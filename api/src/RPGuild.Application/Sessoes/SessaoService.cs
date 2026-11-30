@@ -1,5 +1,6 @@
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Contas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Sessoes;
@@ -17,6 +18,10 @@ public sealed class SessaoService(
     AcessoACampanha acessos,
     INotificador notificador,
     EventosDaSessao eventos,
+    LembretesDaSessao lembretes,
+    AtividadesDaCampanha atividades,
+    ITransacao transacao,
+    IIdentityService identity,
     IStorageService storage,
     TimeProvider relogio)
 {
@@ -24,8 +29,9 @@ public sealed class SessaoService(
     // futuras, na mesma transação da saída.
 
     /// <summary>
-    /// Só o mestre, convidando só jogadores da campanha. Depois de gravar, os convidados recebem o aviso nº 19, e quem
-    /// passou a ter conflito de horário (convidados e mestre), o nº 26. O request já chega validado.
+    /// Só o mestre, convidando só jogadores da campanha. A sessão, a atividade "sessao_marcada" e os lembretes entram
+    /// juntos. Depois de gravar, os convidados recebem o aviso nº 19, e quem passou a ter conflito de horário
+    /// (convidados e mestre), o nº 26. O request já chega validado.
     /// </summary>
     public async Task<Resultado<SessaoResponse>> CriarAsync(
         Guid userId, Guid campanhaId, CriarSessaoRequest request, CancellationToken cancellationToken)
@@ -51,13 +57,26 @@ public sealed class SessaoService(
             RegrasDeSessao.EmUtc(request.InicioComFuso!.Value),
             request.DuracaoMin,
             agora);
-        await sessoes.AdicionarAsync(sessao, cancellationToken);
-        foreach (var convidado in convidados)
-        {
-            await sessoes.AdicionarConviteAsync(ConviteDeSessao.Criar(sessao.Id, convidado, agora), cancellationToken);
-        }
+        var autor = await AutorAsync(userId, cancellationToken);
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                await sessoes.AdicionarAsync(sessao, cancellationToken);
+                foreach (var convidado in convidados)
+                {
+                    await sessoes.AdicionarConviteAsync(ConviteDeSessao.Criar(sessao.Id, convidado, agora), cancellationToken);
+                }
 
-        await sessoes.SalvarAlteracoesAsync(cancellationToken);
+                await atividades.RegistrarAsync(
+                    campanhaId,
+                    autor,
+                    TiposDeAtividade.SessaoMarcada,
+                    new { SessaoId = sessao.Id, sessao.Titulo, sessao.Inicio },
+                    cancellationToken);
+                await lembretes.AgendarAsync(sessao, cancellationToken);
+                await sessoes.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
 
         var criada = await BuscarGravadaAsync(sessao.Id, cancellationToken);
         await eventos.SessaoMudouAsync(sessao, TiposDeMudancaDeSessao.Criada, cancellationToken);
@@ -117,7 +136,8 @@ public sealed class SessaoService(
     /// <summary>
     /// Só o mestre, mesmo com a sessão passada; cancelada dá 409. As respostas continuam como estavam. Se mudou o
     /// título, o início ou a duração, os convidados recebem o aviso nº 20; se mudou o horário, quem passou a ter
-    /// conflito (mestre e convidados) recebe o nº 26. Sessão passada não gera aviso.
+    /// conflito (mestre e convidados) recebe o nº 26. Sessão passada não gera aviso. Mudou o início: atividade
+    /// "sessao_remarcada"; mudou o horário: os lembretes são agendados de novo.
     /// </summary>
     public async Task<Resultado<SessaoResponse>> EditarAsync(
         Guid userId, Guid sessaoId, EditarSessaoRequest request, CancellationToken cancellationToken)
@@ -143,7 +163,31 @@ public sealed class SessaoService(
             return await RespostaAsync(guardada.Valor, userId, agora, cancellationToken);
         }
 
-        await sessoes.SalvarAlteracoesAsync(cancellationToken);
+        IReadOnlyList<string> jobsAntigos = [];
+        var autor = await AutorAsync(userId, cancellationToken);
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                if (sessao.Inicio != horarioAntes.Inicio)
+                {
+                    await atividades.RegistrarAsync(
+                        sessao.CampaignId,
+                        autor,
+                        TiposDeAtividade.SessaoRemarcada,
+                        new { SessaoId = sessao.Id, sessao.Titulo, InicioAntigo = horarioAntes.Inicio, sessao.Inicio },
+                        cancellationToken);
+                }
+
+                if (mudancas.Horario)
+                {
+                    jobsAntigos = await lembretes.AgendarAsync(sessao, cancellationToken);
+                }
+
+                await sessoes.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        lembretes.Desagendar(jobsAntigos);
         await eventos.SessaoMudouAsync(sessao, TiposDeMudancaDeSessao.Alterada, cancellationToken);
 
         if (!sessao.JaPassou(agora))
@@ -226,7 +270,7 @@ public sealed class SessaoService(
 
     /// <summary>
     /// Só o mestre, mesmo com a sessão passada. Ela some das listas, mas continua no banco (o GET dela devolve o status
-    /// "cancelada"). Os convidados recebem o aviso nº 21.
+    /// "cancelada"). Atividade "sessao_cancelada", os lembretes não enviados saem e os convidados recebem o aviso nº 21.
     /// </summary>
     public async Task<Resultado<Vazio>> CancelarAsync(Guid userId, Guid sessaoId, CancellationToken cancellationToken)
     {
@@ -237,9 +281,24 @@ public sealed class SessaoService(
         }
 
         var sessao = guardada.Valor!.Sessao;
-        sessao.Cancelar(relogio.GetUtcNow());
-        await sessoes.SalvarAlteracoesAsync(cancellationToken);
+        var autor = await AutorAsync(userId, cancellationToken);
+        IReadOnlyList<string> jobs = [];
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                sessao.Cancelar(relogio.GetUtcNow());
+                await atividades.RegistrarAsync(
+                    sessao.CampaignId,
+                    autor,
+                    TiposDeAtividade.SessaoCancelada,
+                    new { SessaoId = sessao.Id, sessao.Titulo, sessao.Inicio },
+                    cancellationToken);
+                jobs = await lembretes.CancelarAsync(sessao.Id, cancellationToken);
+                await sessoes.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
 
+        lembretes.Desagendar(jobs);
         await eventos.SessaoMudouAsync(sessao, TiposDeMudancaDeSessao.Cancelada, cancellationToken);
         await AvisarTodosOsConvidadosAsync(guardada.Valor, AvisosDaSessao.Cancelada, cancellationToken);
         return Vazio.Valor;
@@ -357,6 +416,14 @@ public sealed class SessaoService(
             .Select(id => new ConvidadoInvalido(id, id == mestreId ? MotivosDeConvidadoDaSessao.Mestre : MotivosDeConvidadoDaSessao.NaoJogador))
             .ToList();
         return invalidos.Count == 0 ? null : ErrosDeSessao.ConvidadosInvalidos(invalidos);
+    }
+
+    // Quem fez, com o nome e o nick de agora, para o snapshot da atividade.
+    private async Task<PessoaGuardada> AutorAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var perfil = await identity.BuscarPerfilAsync(userId, cancellationToken)
+            ?? throw new InvalidOperationException($"O usuário {userId} sumiu no meio da requisição.");
+        return new PessoaGuardada(perfil.Id, perfil.Nome, perfil.Nick, perfil.AvatarPath);
     }
 
     private async Task<SessaoGuardada> BuscarGravadaAsync(Guid sessaoId, CancellationToken cancellationToken) =>

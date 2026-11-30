@@ -223,6 +223,23 @@ public static class EmailTemplates
         {Assinatura}
         """);
 
+    // Avisos nº 24 e 25, para quem respondeu vou ou talvez. "quandoComeca": "amanhã" ou "daqui a 1 hora".
+    public static EmailMessage LembreteDeSessao(
+        string nome, string email, string titulo, string nomeDaCampanha, string quandoComeca, string quando, string link) => new(
+        email,
+        $"Lembrete: {titulo} começa {quandoComeca}",
+        $"""
+        Olá, {nome}!
+
+        A sessão {titulo}, da campanha {nomeDaCampanha}, começa {quandoComeca}: {quando}.
+
+        Para ver os detalhes ou mudar sua resposta, abra a agenda:
+
+        {link}
+
+        {Assinatura}
+        """);
+
     private static string RespostaEmTexto(string resposta) => resposta switch
     {
         TextoDaResposta.Vou => "vou",

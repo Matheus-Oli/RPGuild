@@ -113,6 +113,10 @@ public sealed class Notificador(
             resposta.Status,
             resposta.Motivo,
             LinkDaSessao(resposta.SessaoId)),
+        LembreteDe24h lembrete => EmailTemplates.LembreteDeSessao(
+            nome, para, lembrete.Titulo, lembrete.CampanhaNome, "amanhã", Horario(lembrete.Inicio, lembrete.DuracaoMin), LinkDaSessao(lembrete.SessaoId)),
+        LembreteDe1h lembrete => EmailTemplates.LembreteDeSessao(
+            nome, para, lembrete.Titulo, lembrete.CampanhaNome, "daqui a 1 hora", Horario(lembrete.Inicio, lembrete.DuracaoMin), LinkDaSessao(lembrete.SessaoId)),
         _ => throw new InvalidOperationException($"O tipo \"{aviso.Tipo}\" tem e-mail na matriz, mas não tem modelo de e-mail."),
     };
 

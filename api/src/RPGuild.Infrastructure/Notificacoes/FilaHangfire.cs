@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Sessoes;
 
 namespace RPGuild.Infrastructure.Notificacoes;
 
@@ -39,6 +40,17 @@ public sealed class EnvioDeEmailJob(IEmailSender emails, ILogger<EnvioDeEmailJob
     }
 }
 
+/// <summary>
+/// Agenda o job do lembrete no Hangfire (estado Scheduled) e o apaga ao desagendar.
+/// </summary>
+public sealed class HangfireAgendadorDeLembretes(IBackgroundJobClient jobs) : IAgendadorDeLembretes
+{
+    public string Agendar(Guid lembreteId, DateTimeOffset quando) =>
+        jobs.Schedule<LembreteDeSessaoJob>(job => job.EnviarAsync(lembreteId, CancellationToken.None), quando);
+
+    public void Desagendar(string jobId) => jobs.Delete(jobId);
+}
+
 public static class FilaHangfire
 {
     public const string Schema = "hangfire";
@@ -69,6 +81,7 @@ public static class FilaHangfire
 
         services.AddTransient<EnvioDeEmailJob>();
         services.AddSingleton<IFilaDeEmail, HangfireFilaDeEmail>();
+        services.AddSingleton<IAgendadorDeLembretes, HangfireAgendadorDeLembretes>();
 
         return services;
     }

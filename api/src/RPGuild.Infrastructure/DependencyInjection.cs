@@ -99,6 +99,8 @@ public static class DependencyInjection
         services.AddScoped<IFichaRepository, FichaRepository>();
         services.AddScoped<ILayoutDaFichaRepository, LayoutDaFichaRepository>();
         services.AddScoped<ISessaoRepository, SessaoRepository>();
+        services.AddScoped<IAtividadeRepository, AtividadeRepository>();
+        services.AddScoped<ILembreteRepository, LembreteRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
 
         var jwt = JwtOptions.Ler(configuration);

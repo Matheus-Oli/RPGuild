@@ -26,6 +26,8 @@ public static class TiposDeNotificacao
     public const string RemovidoDaSessao = "sessao_removido";
     public const string RespostaDeSessao = "sessao_resposta";
     public const string ConflitoDeHorario = "sessao_conflito";
+    public const string LembreteDe24h = "sessao_lembrete_24h";
+    public const string LembreteDe1h = "sessao_lembrete_1h";
 }
 
 public enum EnvioPorEmail
@@ -74,6 +76,8 @@ public static class MatrizDeNotificacoes
         [TiposDeNotificacao.RemovidoDaSessao] = new(Sininho: true, EnvioPorEmail.Fila),
         [TiposDeNotificacao.RespostaDeSessao] = new(Sininho: true, EnvioPorEmail.Fila),
         [TiposDeNotificacao.ConflitoDeHorario] = new(Sininho: true, EnvioPorEmail.Nenhum),
+        [TiposDeNotificacao.LembreteDe24h] = new(Sininho: false, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.LembreteDe1h] = new(Sininho: false, EnvioPorEmail.Fila),
     };
 
     public static CanaisDaNotificacao CanaisDe(string tipo) =>

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
 using RPGuild.Infrastructure.Comum;
 
@@ -87,6 +88,8 @@ public sealed class RPGuildApiFactory(
             {
                 services.RemoveAll<IFilaDeEmail>();
                 services.AddSingleton<IFilaDeEmail>(Fila);
+                services.RemoveAll<IAgendadorDeLembretes>();
+                services.AddSingleton<IAgendadorDeLembretes>(Lembretes);
             }
 
             if (relogio is not null)
@@ -113,6 +116,11 @@ public sealed class RPGuildApiFactory(
     /// E-mails enfileirados pela API desta factory. Cada um é "enviado" na hora para o sender da factory.
     /// </summary>
     public FakeFilaDeEmail Fila => field ??= new FakeFilaDeEmail(emailSender ?? Emails);
+
+    /// <summary>
+    /// Lembretes de sessão "agendados" pela API desta factory (no lugar do Hangfire).
+    /// </summary>
+    public FakeAgendadorDeLembretes Lembretes { get; } = new();
 
     /// <summary>
     /// Arquivos "criados" e "apagados" no storage pela API desta factory.

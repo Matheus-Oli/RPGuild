@@ -29,7 +29,10 @@ public static class DependencyInjection
         services.AddScoped<EventosDaFicha>();
         services.AddScoped<FichaService>();
         services.AddScoped<LayoutDaFichaService>();
+        services.AddScoped<AtividadesDaCampanha>();
         services.AddScoped<EventosDaSessao>();
+        services.AddScoped<LembretesDaSessao>();
+        services.AddScoped<LembreteDeSessaoJob>();
         services.AddScoped<SessaoService>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<EnvioDeEmail>();

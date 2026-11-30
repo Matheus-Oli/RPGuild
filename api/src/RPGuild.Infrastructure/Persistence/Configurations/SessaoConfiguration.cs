@@ -75,3 +75,33 @@ public sealed class ConviteDeSessaoConfiguration : IEntityTypeConfiguration<Conv
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public sealed class LembreteDeSessaoConfiguration : IEntityTypeConfiguration<LembreteDeSessao>
+{
+    public void Configure(EntityTypeBuilder<LembreteDeSessao> builder)
+    {
+        builder.ToTable("session_reminders");
+
+        builder.HasKey(l => l.Id);
+        builder.Property(l => l.Id).ValueGeneratedNever();
+
+        // Guardado como 24h ou 1h.
+        builder.Property(l => l.Tipo)
+            .HasConversion(tipo => tipo.Texto(), texto => TextoDoTipoDeLembrete.Ler(texto))
+            .HasMaxLength(5)
+            .IsRequired();
+        builder.Property(l => l.JobId).HasMaxLength(100);
+
+        // Um não enviado por (sessão, tipo). Os enviados ficam como histórico: remarcar depois de um envio agenda outro.
+        builder.HasIndex(l => new { l.SessionId, l.Tipo })
+            .IsUnique()
+            .HasFilter("enviado_em IS NULL")
+            .HasDatabaseName("ix_session_reminders_pendente");
+
+        builder.HasOne<Sessao>()
+            .WithMany()
+            .HasForeignKey(l => l.SessionId)
+            .HasConstraintName("fk_session_reminders_game_sessions_session_id")
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}

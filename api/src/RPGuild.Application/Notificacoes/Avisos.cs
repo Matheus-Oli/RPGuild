@@ -113,3 +113,11 @@ public sealed record ConflitoDeHorario(
     DateTimeOffset ConflitoComInicio,
     int ConflitoComDuracaoMin)
     : Aviso(TiposDeNotificacao.ConflitoDeHorario);
+
+/// <summary>Nº 24, só e-mail, para os convidados com vou ou talvez na hora do envio.</summary>
+public sealed record LembreteDe24h(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.LembreteDe24h);
+
+/// <summary>Nº 25, só e-mail, para os convidados com vou ou talvez na hora do envio.</summary>
+public sealed record LembreteDe1h(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.LembreteDe1h);
