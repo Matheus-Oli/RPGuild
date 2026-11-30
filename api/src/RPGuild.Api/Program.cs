@@ -1,4 +1,5 @@
 using Hangfire;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.OpenApi;
 using RPGuild.Api.Configuracao;
@@ -8,6 +9,7 @@ using RPGuild.Application;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Sessoes;
 using RPGuild.Infrastructure;
 using RPGuild.Infrastructure.Notificacoes;
 
@@ -32,12 +34,19 @@ builder.Services.AddControllers(options =>
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     options.Filters.Add<ValidacaoFilter>();
 });
+// O 400 automático de model binding também sai com as chaves em camelCase, como o do ValidacaoFilter.
+builder.Services.PostConfigure<ApiBehaviorOptions>(options =>
+{
+    var padrao = options.InvalidModelStateResponseFactory;
+    options.InvalidModelStateResponseFactory = context => ChavesDeValidacao.EmCamelCase(padrao(context));
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, UsuarioPeloSub>();
 builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>();
 builder.Services.AddSingleton<ICampanhaTempoReal, HubCampanhaTempoReal>();
 builder.Services.AddSingleton<IFichaTempoReal, HubFichaTempoReal>();
+builder.Services.AddSingleton<ISessaoTempoReal, HubSessaoTempoReal>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 

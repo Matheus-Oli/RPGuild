@@ -1,6 +1,7 @@
 using System.Text.Json;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Sessoes;
 using RPGuild.Domain.Notificacoes;
 
 namespace RPGuild.Application.Notificacoes;
@@ -26,6 +27,7 @@ public sealed class Notificador(
     IIdentityService identity,
     EventosDoSininho eventos,
     FrontOptions front,
+    AgendaOptions agenda,
     TimeProvider relogio) : INotificador
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -85,8 +87,42 @@ public sealed class Notificador(
         JogadorEntrou entrou => EmailTemplates.JogadorEntrou(
             nome, para, entrou.CampanhaNome, entrou.Nome, entrou.Nick, Link($"campanhas/{entrou.CampanhaId}")),
         CampanhaExcluida excluida => EmailTemplates.CampanhaExcluida(nome, para, excluida.CampanhaNome, excluida.MestreNome),
+        ConvidadoParaSessao convite => EmailTemplates.ConvidadoParaSessao(
+            nome,
+            para,
+            convite.Titulo,
+            convite.CampanhaNome,
+            convite.MestreNome,
+            convite.MestreNick,
+            Horario(convite.Inicio, convite.DuracaoMin),
+            LinkDaSessao(convite.SessaoId)),
+        SessaoAlterada alterada => EmailTemplates.SessaoAlterada(
+            nome, para, alterada.Titulo, alterada.CampanhaNome, Horario(alterada.Inicio, alterada.DuracaoMin), LinkDaSessao(alterada.SessaoId)),
+        SessaoCancelada cancelada => EmailTemplates.SessaoCancelada(
+            nome, para, cancelada.Titulo, cancelada.CampanhaNome, Horario(cancelada.Inicio, cancelada.DuracaoMin), LinkDaSessao(cancelada.SessaoId)),
+        RemovidoDaSessao removido => EmailTemplates.RemovidoDaSessao(
+            nome, para, removido.Titulo, removido.CampanhaNome, Horario(removido.Inicio, removido.DuracaoMin), LinkDaSessao(removido.SessaoId)),
+        RespostaDeSessao resposta => EmailTemplates.RespostaDeSessao(
+            nome,
+            para,
+            resposta.Titulo,
+            resposta.CampanhaNome,
+            Horario(resposta.Inicio, resposta.DuracaoMin),
+            resposta.Nome,
+            resposta.Nick,
+            resposta.Status,
+            resposta.Motivo,
+            LinkDaSessao(resposta.SessaoId)),
+        LembreteDe24h lembrete => EmailTemplates.LembreteDeSessao(
+            nome, para, lembrete.Titulo, lembrete.CampanhaNome, "amanhã", Horario(lembrete.Inicio, lembrete.DuracaoMin), LinkDaSessao(lembrete.SessaoId)),
+        LembreteDe1h lembrete => EmailTemplates.LembreteDeSessao(
+            nome, para, lembrete.Titulo, lembrete.CampanhaNome, "daqui a 1 hora", Horario(lembrete.Inicio, lembrete.DuracaoMin), LinkDaSessao(lembrete.SessaoId)),
         _ => throw new InvalidOperationException($"O tipo \"{aviso.Tipo}\" tem e-mail na matriz, mas não tem modelo de e-mail."),
     };
 
     private string Link(string rota) => $"{front.BaseUrl.TrimEnd('/')}/{rota}";
+
+    private string LinkDaSessao(Guid sessaoId) => Link($"agenda?sessao={sessaoId}");
+
+    private string Horario(DateTimeOffset inicio, int duracaoMin) => HorarioDaSessao.Formatar(inicio, duracaoMin, agenda.Fuso());
 }

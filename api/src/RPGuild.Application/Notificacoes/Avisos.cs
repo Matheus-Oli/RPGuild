@@ -65,3 +65,59 @@ public sealed record ConviteRecusado(Guid ConviteId, Guid CampanhaId, string Cam
 /// Nº 12, para o convidado: o mestre cancelou, a amizade foi desfeita ou a campanha foi excluída.
 /// </summary>
 public sealed record ConviteCancelado(Guid CampanhaId, string CampanhaNome) : Aviso(TiposDeNotificacao.ConviteCancelado);
+
+/// <summary>Nº 19, para o convidado (na criação ou quando entra no PUT de convidados), com o mestre de agora.</summary>
+public sealed record ConvidadoParaSessao(
+    Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, string MestreNome, string MestreNick, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.ConvidadoParaSessao);
+
+/// <summary>Nº 20, para os convidados, com o título, o início e a duração depois da mudança.</summary>
+public sealed record SessaoAlterada(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.SessaoAlterada);
+
+/// <summary>Nº 21, para os convidados.</summary>
+public sealed record SessaoCancelada(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.SessaoCancelada);
+
+/// <summary>Nº 22, para quem saiu da lista no PUT de convidados.</summary>
+public sealed record RemovidoDaSessao(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.RemovidoDaSessao);
+
+/// <summary>Nº 23, para o mestre, com quem respondeu e a resposta (vou, nao_vou ou talvez).</summary>
+public sealed record RespostaDeSessao(
+    Guid SessaoId,
+    string Titulo,
+    Guid CampanhaId,
+    string CampanhaNome,
+    DateTimeOffset Inicio,
+    int DuracaoMin,
+    Guid UserId,
+    string Nome,
+    string Nick,
+    string Status,
+    string? Motivo)
+    : Aviso(TiposDeNotificacao.RespostaDeSessao);
+
+/// <summary>Nº 26, para o próprio usuário: esta sessão se sobrepõe a outra dele. Um aviso por sessão em conflito.</summary>
+public sealed record ConflitoDeHorario(
+    Guid SessaoId,
+    string Titulo,
+    Guid CampanhaId,
+    string CampanhaNome,
+    DateTimeOffset Inicio,
+    int DuracaoMin,
+    Guid ConflitoComId,
+    string ConflitoComTitulo,
+    Guid ConflitoComCampanhaId,
+    string ConflitoComCampanhaNome,
+    DateTimeOffset ConflitoComInicio,
+    int ConflitoComDuracaoMin)
+    : Aviso(TiposDeNotificacao.ConflitoDeHorario);
+
+/// <summary>Nº 24, só e-mail, para os convidados com vou ou talvez na hora do envio.</summary>
+public sealed record LembreteDe24h(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.LembreteDe24h);
+
+/// <summary>Nº 25, só e-mail, para os convidados com vou ou talvez na hora do envio.</summary>
+public sealed record LembreteDe1h(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
+    : Aviso(TiposDeNotificacao.LembreteDe1h);

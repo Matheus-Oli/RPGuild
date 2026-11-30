@@ -126,6 +126,48 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("user_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Campanhas.AtividadeDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Dados")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dados");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tipo");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_activities");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_campaign_activities_user_id");
+
+                    b.HasIndex("CampaignId", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_campaign_activities_campaign_id_created_at");
+
+                    b.ToTable("campaign_activities", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Campanhas.Campanha", b =>
                 {
                     b.Property<Guid>("Id")
@@ -519,6 +561,141 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("notifications", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Sessoes.ConviteDeSessao", b =>
+                {
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("InvitedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("invited_at");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("motivo");
+
+                    b.Property<DateTimeOffset?>("RespondedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("responded_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.HasKey("SessionId", "UserId")
+                        .HasName("pk_session_invites");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_session_invites_user_id");
+
+                    b.ToTable("session_invites", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Sessoes.LembreteDeSessao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("EnviadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviado_em");
+
+                    b.Property<DateTimeOffset>("EnviarEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviar_em");
+
+                    b.Property<string>("JobId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("job_id");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("tipo");
+
+                    b.HasKey("Id")
+                        .HasName("pk_session_reminders");
+
+                    b.HasIndex("SessionId", "Tipo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_session_reminders_pendente")
+                        .HasFilter("enviado_em IS NULL");
+
+                    b.ToTable("session_reminders", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Sessoes.Sessao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("descricao");
+
+                    b.Property<int>("DuracaoMin")
+                        .HasColumnType("integer")
+                        .HasColumnName("duracao_min");
+
+                    b.Property<DateTimeOffset>("Inicio")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("inicio");
+
+                    b.Property<string>("Resumo")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("resumo");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("titulo");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_game_sessions");
+
+                    b.HasIndex("CampaignId", "Inicio")
+                        .HasDatabaseName("ix_game_sessions_campaign_id_inicio");
+
+                    b.ToTable("game_sessions", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Taberna.Amizade", b =>
                 {
                     b.Property<Guid>("Id")
@@ -731,6 +908,23 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_user_tokens_users_user_id");
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Campanhas.AtividadeDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_activities_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_activities_users_user_id");
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Campanhas.Campanha", b =>
                 {
                     b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
@@ -858,6 +1052,43 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_notifications_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Sessoes.ConviteDeSessao", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Sessoes.Sessao", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_session_invites_game_sessions_session_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_session_invites_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Sessoes.LembreteDeSessao", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Sessoes.Sessao", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_session_reminders_game_sessions_session_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Sessoes.Sessao", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_game_sessions_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Taberna.Amizade", b =>

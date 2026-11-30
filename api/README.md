@@ -117,7 +117,7 @@ ASP.NET Identity (sem roles) para usuários e senhas, JWT para o access token e 
 
 Os endpoints do próprio usuário (`/api/me`) estão em [Perfil](#perfil).
 
-Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase) ou token de redefinição inválido · 401 credencial ou sessão inválida (mensagem genérica, sem dizer se foi o e-mail ou a senha) · 404 e-mail não cadastrado (forgot-password) · 409 e-mail ou nick em uso · 423 conta bloqueada.
+Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase, inclusive os parâmetros de query e os erros de model binding, pelo `ChavesDeValidacao`) ou token de redefinição inválido · 401 credencial ou sessão inválida (mensagem genérica, sem dizer se foi o e-mail ou a senha) · 404 e-mail não cadastrado (forgot-password) · 409 e-mail ou nick em uso · 423 conta bloqueada.
 
 **Fluxo**
 
@@ -306,20 +306,35 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
 **Formatos** (nenhum tem e-mail)
 
-- **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao}`. `papel` é o de quem pediu; os jogadores vêm na ordem em que entraram.
+- **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao}`. `papel` é o de quem pediu; os jogadores vêm na ordem em que entraram. `proximaSessao`: `{id, titulo, inicio, fim}` ou null.
 - **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos` e `atividadeRecente`.
-- **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha}`. O mestre vem primeiro, com `entrouEm` = criação da campanha; depois os jogadores, na ordem em que entraram (`joined_at`).
+- **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}`. O mestre vem primeiro, com `entrouEm` = criação da campanha e `presenca: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `presenca: {foi, total}`.
 - `capaUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
 
-**Campos de outros módulos:** já vêm na resposta, vazios, com `TODO(<modulo>)` no `CampanhaService`:
+**Campos das sessões** (calculados pela porta `ISessoesDaCampanha`, implementada pelo `SessaoRepository`). Sessão **jogada** = passada (`inicio + duracao <= agora`) e não cancelada.
 
-| Campo | Valor agora | Módulo |
+| Campo | Valor |
+| --- | --- |
+| `proximaSessao` (card) | a próxima sessão agendada que ainda não passou: `{id, titulo, inicio, fim}`, ou null |
+| `proximaSessao` (detalhe) | `{id, titulo, inicio, fim, duracaoMin, contagem: {vou, talvez, naoVou, pendente}, convidados: [{userId, nome, nick, avatarUrl, status}]}`, ou null |
+| `estatisticas.sessoesJogadas` | quantas sessões jogadas |
+| `estatisticas.horasDeMesa` | soma das durações das sessões jogadas, em horas, com 1 casa decimal |
+| `ondeParamos` | a última sessão jogada: `{sessionId, titulo, inicio, resumo}` (`resumo` pode ser null), ou null |
+| `atividadeRecente` | as 10 últimas atividades, da mais nova para a mais antiga (veja abaixo) |
+| `presenca` (membro) | `total` = sessões jogadas em que o jogador foi convidado; `foi` = dessas, as com resposta `vou` |
+
+Ainda com `TODO`: `estatisticas.documentos` (sempre 0) e o link "Ler o diário da campanha" do `ondeParamos` (`TODO(documentos)`); `ficha` do membro (`null`, `TODO(conteudo-dnd)`).
+
+**Atividade recente** (`campaign_activities`: `id`, `campaign_id` FK cascade, `user_id` (quem fez) FK cascade, `tipo`, `dados` JSONB, `created_at`; índice `(campaign_id, created_at desc)`)
+
+- Só ações públicas da mesa, gravadas na mesma transação da ação. O módulo de Documentos usa a mesma tabela (`TODO(documentos)`).
+- Item: `{id, tipo, autor: {userId, nome, nick, avatarUrl}, dados, criadaEm}`. O nome e o nick do autor são os de quando aconteceu (snapshot em `dados.autor`, que não volta em `dados`); o avatar é o de agora. O front monta a frase.
+
+| Tipo | Quando | `dados` |
 | --- | --- | --- |
-| `proximaSessao` | `null` | Sessões |
-| `estatisticas` | `{sessoesJogadas: 0, horasDeMesa: 0, documentos: 0}` | Sessões e Documentos |
-| `ondeParamos` | `null` | Sessões |
-| `atividadeRecente` | `[]` | Sessões e Documentos |
-| `ficha` (membro) | `null` | Conteúdo D&D (classe, nível e PV dependem da estrutura dos dados da ficha) |
+| `sessao_marcada` | criação da sessão | `{sessaoId, titulo, inicio}` |
+| `sessao_remarcada` | mudou o início | `{sessaoId, titulo, inicioAntigo, inicio}` |
+| `sessao_cancelada` | cancelamento | `{sessaoId, titulo, inicio}` |
 
 **Regras**
 
@@ -466,11 +481,106 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 
 **Campos de outros módulos:** o `ficha` do `GET /campaigns/{id}/members` continua `null`, com `TODO(conteudo-dnd)`: classe, nível e PV dependem da estrutura de `dados`.
 
+## Sessões
+
+Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `POST /api/campaigns/{id}/sessions` | `{titulo, descricao?, resumo?, inicio, duracaoMin, convidados: [userId]}` | 201 sessão · 400 · 403 · 404 |
+| `GET /api/campaigns/{id}/sessions?upcoming=true\|false` | — | 200 `[sessão]` · 404 |
+| `GET /api/sessions?from=&to=` | — | 200 `[sessão]` (agenda) · 400 |
+| `GET /api/sessions/{id}` | — | 200 sessão (inclusive cancelada) · 404 |
+| `PUT /api/sessions/{id}` | `{titulo, descricao?, resumo?, inicio, duracaoMin}` | 200 sessão · 400 · 403 · 404 · 409 cancelada |
+| `PUT /api/sessions/{id}/invitees` | `{userIds[]}` (a nova lista completa; pode ser vazia) | 200 sessão · 400 · 403 · 404 · 409 cancelada ou corrida |
+| `POST /api/sessions/{id}/cancel` | — | 204 · 403 · 404 · 409 já cancelada |
+| `PATCH /api/sessions/{id}/invite` | `{status: "vou"\|"nao_vou"\|"talvez", motivo?}` | 200 sessão · 400 · 403 não convidado · 404 · 409 cancelada ou passada |
+
+**Formato da sessão** (o mesmo no detalhe e nas listas, calculado para quem pede; nenhum leva e-mail):
+
+```
+{ id, campanha: {id, nome}, titulo, descricao, resumo, inicio, fim, duracaoMin, status, passada,
+  mestre: {userId, nome, nick, avatarUrl}, souMestre,
+  minhaResposta: {status, motivo} | null,
+  podeResponder,
+  conflitoCom: [{id, titulo, campanhaNome, inicio, fim}],
+  convidados: [{userId, nome, nick, avatarUrl, status, motivo, respondidoEm}],
+  contagem: {vou, talvez, naoVou, pendente} }
+```
+
+- `descricao` é o "recado do mestre" e `resumo`, o "Onde paramos". `status`: `agendada` ou `cancelada`. `passada`: `inicio + duracaoMin <= agora`.
+- `minhaResposta` é null para quem não é convidado (o mestre nunca é). `podeResponder`: convidado, sessão agendada e que não passou.
+- Os convidados vêm por nome.
+
+**Modelo** (migrations `AddSessoes` e `AddLembretesEAtividades`)
+
+- `game_sessions`: `id`, `campaign_id` (FK cascade), `titulo` (até 120), `descricao` (até 2000), `resumo` (até 4000), `inicio` (timestamptz, UTC), `duracao_min` (30 a 720), `status` (`agendada`/`cancelada`), `created_at`, `updated_at`. Índice `(campaign_id, inicio)`.
+- `session_invites`: `session_id` (FK cascade), `user_id` (FK **restrict**), `status` (`pendente`/`vou`/`nao_vou`/`talvez`), `motivo` (até 200), `invited_at`, `responded_at`. PK `(session_id, user_id)`, índice em `user_id`.
+- `session_reminders`: `id`, `session_id` (FK cascade), `tipo` (`24h`/`1h`), `job_id`, `enviar_em`, `enviado_em`. Índice único parcial `ix_session_reminders_pendente` em `(session_id, tipo)` **só para os não enviados** (`enviado_em IS NULL`): o enviado fica como histórico, e remarcar depois de um envio agenda outro.
+- O mestre não é convidado: ele é o dono da campanha (`campaigns.owner_id`).
+
+**Regras**
+
+1. Só o mestre cria, edita, cancela e muda os convidados. Jogador: 403. Quem não é da campanha: 404.
+2. Só jogadores da campanha podem ser convidados. Os recusados vêm num 400 com a extensão `convidados: [{userId, motivo}]` (o formato dos convites de campanha), com motivo `nao_jogador` ou `mestre`. A lista pode ser vazia; usuário repetido dá 400 pela validação.
+3. `inicio` é ISO 8601 **com fuso** (`Z` ou `±hh:mm`), senão 400 em `inicio`. É gravado em UTC, cortado em microssegundos.
+4. **Passada:** o mestre ainda edita e cancela; o convidado não responde mais (409).
+5. **Cancelada:** some das listas (agenda e campanha) e continua no banco. O `GET /sessions/{id}` ainda a devolve, com `status: "cancelada"`, para o link do aviso abrir. Editar, cancelar, mudar convidados ou responder nela dá 409.
+6. **Visibilidade:** todo membro vê as sessões da campanha (lista e detalhe). A agenda mostra só as sessões em que o usuário é mestre ou convidado (qualquer resposta).
+7. **Resposta:** só o convidado (mestre ou jogador não convidado: 403). Motivo opcional; vazio vira null. Dá para trocar quantas vezes quiser enquanto a sessão não passou. Mudar data, hora ou duração **não** zera as respostas.
+8. **Convidados (`PUT /invitees`):** a lista é a nova lista completa. Quem entrou ganha um convite `pendente`; o convite de quem saiu é apagado, e a sessão some da agenda dele (ele ainda a vê na campanha).
+9. **Corridas:** o mesmo convidado entrando duas vezes ao mesmo tempo bate na PK `pk_session_invites` (23505), e um convite alterado ou removido por outra requisição no meio do caminho dá `DbUpdateConcurrencyException`. Os dois viram **409** ("A sessão mudou").
+10. Saída de player (tirar o jogador dos convites das sessões futuras) fica com `TODO(saida-de-player)` no `SessaoService`.
+
+**Listas**
+
+- `GET /campaigns/{id}/sessions?upcoming=true` (padrão): agendadas que ainda não passaram, da mais próxima para a mais distante. `upcoming=false`: as que já passaram, da mais recente para a mais antiga. Sem paginação.
+- `GET /sessions?from=&to=`: `from` e `to` obrigatórios, ISO 8601 com fuso, `to` depois de `from` e no máximo **62 dias** de intervalo (400 com as chaves `from`/`to`). Traz as sessões não canceladas que se sobrepõem a `[from, to)`, por início.
+
+**Conflito de horário** (`conflitoCom`, calculado para quem pede)
+
+- Só para quem participa da sessão (mestre ou convidado). Vazio na sessão cancelada e se o próprio usuário respondeu `nao_vou` nela.
+- Conta as outras sessões agendadas em que o usuário é mestre ou convidado com resposta diferente de `nao_vou` e que se sobrepõem a `[inicio, inicio + duracao)`. Encostar (uma termina às 20h e a outra começa às 20h) não é conflito.
+- Nas listas, os conflitos de todas as sessões saem de uma consulta só.
+
+**Avisos** (pelo `INotificador`; veja [Notificações](#notificações)). Nenhum aviso sai para sessão passada, menos o nº 21.
+
+| Nº | Quando | Para quem |
+| --- | --- | --- |
+| 19 | criação e entrada no `PUT /invitees` | quem foi convidado |
+| 20 | mudou o título, o início ou a duração (mudar só o recado ou o resumo não avisa) | os convidados |
+| 21 | cancelamento | os convidados |
+| 22 | saída no `PUT /invitees` | quem saiu |
+| 23 | resposta que mudou o status ou o motivo | o mestre |
+| 24 e 25 | lembretes de 24h e 1h antes | os convidados com `vou` ou `talvez` na hora do envio |
+| 26 | a sessão passou a conflitar com outra do usuário: convidado na criação ou no `PUT /invitees`; mestre e convidados quando muda o início ou a duração (só os conflitos novos) | o próprio usuário, um aviso por sessão em conflito |
+
+Os e-mails da agenda escrevem a data no fuso de `Agenda:FusoHorario`, no formato "domingo, 29/11 às 20h (3 h)", e levam o link `{Front:BaseUrl}/agenda?sessao={id}`.
+
+**Lembretes (24h e 1h antes)**
+
+1. Ao criar a sessão e ao mudar o início ou a duração, os lembretes não enviados saem (linhas e jobs) e são agendados de novo, com `enviar_em` = início − 24h e início − 1h. Horário que já passou não é agendado: sessão marcada com menos de 24h só tem o de 1h, e sessão passada não tem nenhum.
+2. Ao cancelar, os não enviados saem (linhas e jobs).
+3. As linhas mudam **na transação da ação**; os jobs antigos são desagendados depois de confirmar (melhor esforço: um job que sobrar não acha a linha e não envia).
+4. O job (`LembreteDeSessaoJob`) confere tudo de novo antes de enviar: a linha existe e `enviado_em` é null, a sessão existe, está agendada, **ainda não começou**, e o `enviar_em` da linha bate com o início atual. Depois marca o envio com `UPDATE ... WHERE enviado_em IS NULL` e só avisa se marcou. Rodar de novo, ou um job de horário antigo, não envia nada.
+5. Destinatários: os convidados com `vou` ou `talvez` na hora do envio (não o mestre). Tipos `sessao_lembrete_24h` e `sessao_lembrete_1h`, só e-mail, pela fila.
+6. Porta `IAgendadorDeLembretes`, implementada por `HangfireAgendadorDeLembretes` (`Schedule` e `Delete` do Hangfire). Sem Hangfire (ambiente Testing), a `RPGuildApiFactory` usa o `FakeAgendadorDeLembretes`, como já faz com a fila de e-mail.
+
+**Atividade recente:** criar, remarcar (mudou o início) e cancelar registram `sessao_marcada`, `sessao_remarcada` e `sessao_cancelada` em `campaign_activities`, na mesma transação. Veja [Campanhas](#campanhas).
+
+**Tempo real:** `SessionChanged` no grupo da campanha, depois de gravar. Veja [CampaignHub](#campaignhub).
+
+**Configuração**
+
+| Chave | Para quê | Padrão |
+| --- | --- | --- |
+| `Agenda:FusoHorario` | Fuso (id IANA) da data e hora nos e-mails da agenda. O banco guarda tudo em UTC. Fuso desconhecido: a API não sobe. | `America/Sao_Paulo` (`appsettings.json`) |
+
 ## Notificações
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
 
-- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(emailNovo)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `CampanhaEditada(...)` e `CampanhaExcluida(...)`.
+- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(emailNovo)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`.
 - O `emailDestino` é para quando o e-mail não vai para o endereço atual do usuário: o antigo no nº 4 e o novo na confirmação.
 
 **Matriz** (`MatrizDeNotificacoes`, o único lugar com os canais):
@@ -492,6 +602,14 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `jogador_entrou` | 13 | sim | fila | os outros jogadores | `{campanhaId, campanhaNome, userId, nome, nick}` |
 | `campanha_editada` | 17 | sim | — | os jogadores (não o mestre) | `{campanhaId, campanhaNome}` |
 | `campanha_excluida` | 18 | sim | fila | os jogadores (não o mestre) | `{campanhaNome, mestreNome}` |
+| `sessao_convite` | 19 | sim | fila | o convidado | `{sessaoId, titulo, campanhaId, campanhaNome, mestreNome, mestreNick, inicio, duracaoMin}` |
+| `sessao_alterada` | 20 | sim | fila | os convidados | `{sessaoId, titulo, campanhaId, campanhaNome, inicio, duracaoMin}` |
+| `sessao_cancelada` | 21 | sim | fila | os convidados | `{sessaoId, titulo, campanhaId, campanhaNome, inicio, duracaoMin}` |
+| `sessao_removido` | 22 | sim | fila | quem saiu da lista | `{sessaoId, titulo, campanhaId, campanhaNome, inicio, duracaoMin}` |
+| `sessao_resposta` | 23 | sim | fila | o mestre | `{sessaoId, titulo, campanhaId, campanhaNome, inicio, duracaoMin, userId, nome, nick, status, motivo}` |
+| `sessao_lembrete_24h` | 24 | — | fila | convidados com vou/talvez | — |
+| `sessao_lembrete_1h` | 25 | — | fila | convidados com vou/talvez | — |
+| `sessao_conflito` | 26 | sim | — | o próprio usuário | `{sessaoId, titulo, campanhaId, campanhaNome, inicio, duracaoMin, conflitoComId, conflitoComTitulo, conflitoComCampanhaId, conflitoComCampanhaNome, conflitoComInicio, conflitoComDuracaoMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.
 - O front monta o texto: a API guarda e devolve só `tipo` e `dados`. Os `dados` levam os ids e os nomes **de quando a notificação foi criada** (não são atualizados se a pessoa mudar o nome ou o nick).
@@ -573,6 +691,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campanhaId, patch, atualizadoEm}`, com `patch` exatamente o merge patch aplicado |
 | `CharacterDeleted` | `DELETE /characters/{id}` | só o dono da ficha e o mestre (`Clients.Users`) | `{characterId, campanhaId}` |
 | `InvitesChanged` | convite criado (na criação da campanha ou depois), aceito, recusado ou cancelado (inclusive pela amizade desfeita) | só `campaign:{id}:mestre` | `{campanhaId, acao: "criado" \| "aceito" \| "recusado" \| "cancelado", convite: {id, status, convidado: {userId, nome, nick, avatarUrl}, criadoEm}}` |
+| `SessionChanged` | sessão criada, alterada (algo mudou), convidados mudaram, cancelada ou resposta que mudou algo | `campaign:{id}` | `{sessionId, campaignId, tipo: "criada" \| "alterada" \| "convidados" \| "cancelada" \| "resposta"}`; o front busca a sessão de novo |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.
@@ -591,6 +710,7 @@ Hangfire (`Hangfire.AspNetCore` + `Hangfire.PostgreSql`) com storage no mesmo Po
 
 - **Fila de e-mail** (`IFilaDeEmail`, implementada por `HangfireFilaDeEmail`): a requisição só enfileira e o job `EnvioDeEmailJob` envia. Se o envio falhar, o job loga o assunto e o destinatário mascarado (`MascaraDeEmail`, como no envio direto, sem o corpo) e deixa a exceção subir para o Hangfire tentar de novo (tentativas automáticas padrão). A mensagem inteira fica gravada nos argumentos do job, com o destinatário em claro, e aparece no painel.
 - **Exceções com token:** `redefinicao_senha` e `confirmacao_email` **não passam pela fila**, porque o token não pode ficar nas tabelas do Hangfire. Eles saem na hora pelo `EnvioDeEmail`; se falhar, loga mascarado e não quebra (veja [E-mail](#e-mail)).
+- **Lembretes de sessão:** `LembreteDeSessaoJob`, agendado (Scheduled) para 24h e 1h antes de cada sessão pelo `IAgendadorDeLembretes`. Veja [Sessões](#sessões).
 - **Limpeza:** o job recorrente diário `limpeza-de-notificacoes` (`LimpezaDeNotificacoes`) apaga as notificações com `created_at` de mais de **90 dias**, lidas ou não.
 - **Painel** em `/hangfire`, **só em Development** (e, pelo padrão do Hangfire, só para requisições locais). Em produção o painel não é mapeado.
 - **Liga/desliga:** o Hangfire sobe em todos os ambientes, menos no `Testing`. A chave `Hangfire:Habilitado` força um ou outro.
@@ -598,7 +718,7 @@ Hangfire (`Hangfire.AspNetCore` + `Hangfire.PostgreSql`) com storage no mesmo Po
 
 ## E-mail
 
-E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Nesta fase saem nove: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`) e campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores).
+E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Saem quinze: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`) e campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores) e os seis da agenda (convite para sessão, sessão alterada, sessão cancelada, removido da sessão, resposta para o mestre e o lembrete de 24h/1h), todos com o link `{Front:BaseUrl}/agenda?sessao={id}` e a data no fuso de `Agenda:FusoHorario`.
 
 **Senha de app do Gmail**
 

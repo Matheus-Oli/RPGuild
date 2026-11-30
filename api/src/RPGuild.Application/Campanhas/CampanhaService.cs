@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Campanhas;
+using RPGuild.Domain.Sessoes;
 
 namespace RPGuild.Application.Campanhas;
 
@@ -12,6 +14,8 @@ public sealed class CampanhaService(
     GradeDeCampanhas grade,
     AcessoACampanha acessos,
     ConviteService convites,
+    ISessoesDaCampanha sessoes,
+    AtividadesDaCampanha atividades,
     IStorageService storage,
     INotificador notificador,
     EventosDaCampanha eventos,
@@ -59,7 +63,7 @@ public sealed class CampanhaService(
 
         var criada = await RecarregarAsync(campanha.Id, cancellationToken);
         await convites.AvisarConvidadosAsync(novos, criada, cancellationToken);
-        return Detalhe(criada, userId);
+        return await DetalheAsync(criada, userId, cancellationToken);
     }
 
     /// <summary>
@@ -106,7 +110,7 @@ public sealed class CampanhaService(
                 cancellationToken);
         }
 
-        return Detalhe(editada, userId);
+        return await DetalheAsync(editada, userId, cancellationToken);
     }
 
     /// <summary>
@@ -153,17 +157,22 @@ public sealed class CampanhaService(
         return Vazio.Valor;
     }
 
-    public async Task<IReadOnlyList<CampanhaCardResponse>> ListarAsync(Guid userId, CancellationToken cancellationToken) =>
-        [.. (await campanhas.ListarDoUsuarioAsync(userId, cancellationToken)).Select(c => Card(c, userId))];
+    public async Task<IReadOnlyList<CampanhaCardResponse>> ListarAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var lista = await campanhas.ListarDoUsuarioAsync(userId, cancellationToken);
+        var proximas = await sessoes.ProximasAsync([.. lista.Select(c => c.Campanha.Id)], relogio.GetUtcNow(), cancellationToken);
+        return [.. lista.Select(c => Card(c, userId, proximas.GetValueOrDefault(c.Campanha.Id)))];
+    }
 
     public async Task<Resultado<CampanhaDetalheResponse>> DetalheAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
     {
         var guardada = await DeMembroAsync(userId, campanhaId, cancellationToken);
-        return guardada.Sucesso ? Detalhe(guardada.Valor!, userId) : guardada.Erro!;
+        return guardada.Sucesso ? await DetalheAsync(guardada.Valor!, userId, cancellationToken) : guardada.Erro!;
     }
 
     /// <summary>
-    /// O mestre primeiro (entrou na criação da campanha), depois os jogadores na ordem em que entraram.
+    /// O mestre primeiro (entrou na criação da campanha), depois os jogadores na ordem em que entraram, cada um com a
+    /// presença nas sessões jogadas.
     /// </summary>
     public async Task<Resultado<MembroDaCampanhaResponse[]>> MembrosAsync(
         Guid userId, Guid campanhaId, CancellationToken cancellationToken)
@@ -175,10 +184,12 @@ public sealed class CampanhaService(
         }
 
         var (campanha, mestre, jogadores) = (guardada.Valor!.Campanha, guardada.Valor.Mestre, guardada.Valor.Jogadores);
+        var presencas = await sessoes.PresencasAsync(campanhaId, relogio.GetUtcNow(), cancellationToken);
         MembroDaCampanhaResponse[] membros =
         [
-            Membro(mestre, PapeisNaCampanha.Mestre, campanha.CreatedAt),
-            .. jogadores.Select(j => Membro(j.Pessoa, PapeisNaCampanha.Jogador, j.EntrouEm)),
+            Membro(mestre, PapeisNaCampanha.Mestre, campanha.CreatedAt, presenca: null),
+            .. jogadores.Select(j => Membro(
+                j.Pessoa, PapeisNaCampanha.Jogador, j.EntrouEm, presencas.GetValueOrDefault(j.Pessoa.Id) ?? new PresencaResponse(Foi: 0, Total: 0))),
         ];
         return membros;
     }
@@ -221,7 +232,7 @@ public sealed class CampanhaService(
     private static bool ImagensDoUsuario(Guid userId, params string?[] paths) =>
         paths.All(path => path is null || CaminhoDeImagemDeCampanha.PertenceAo(userId, path));
 
-    private CampanhaCardResponse Card(CampanhaGuardada guardada, Guid userId)
+    private CampanhaCardResponse Card(CampanhaGuardada guardada, Guid userId, ProximaSessaoGuardada? proxima)
     {
         var campanha = guardada.Campanha;
         return new CampanhaCardResponse(
@@ -232,14 +243,17 @@ public sealed class CampanhaService(
             Url(campanha.CapaPath),
             Pessoa(guardada.Mestre),
             [.. guardada.Jogadores.Select(j => Pessoa(j.Pessoa))],
-            // TODO(sessoes): a próxima sessão agendada.
-            ProximaSessao: null);
+            proxima is null ? null : new ProximaSessaoResponse(proxima.Id, proxima.Titulo, proxima.Inicio, proxima.Fim));
     }
 
-    private CampanhaDetalheResponse Detalhe(CampanhaGuardada guardada, Guid userId)
+    private async Task<CampanhaDetalheResponse> DetalheAsync(CampanhaGuardada guardada, Guid userId, CancellationToken cancellationToken)
     {
-        var card = Card(guardada, userId);
         var campanha = guardada.Campanha;
+        var agora = relogio.GetUtcNow();
+        var proxima = (await sessoes.ProximasAsync([campanha.Id], agora, cancellationToken)).GetValueOrDefault(campanha.Id);
+        var card = Card(guardada, userId, proxima);
+        var jogadas = await sessoes.JogadasAsync(campanha.Id, agora, cancellationToken);
+        var ultima = jogadas.FirstOrDefault();
         return new CampanhaDetalheResponse(
             card.Id,
             card.Nome,
@@ -248,20 +262,43 @@ public sealed class CampanhaService(
             card.CapaUrl,
             card.Mestre,
             card.Jogadores,
-            card.ProximaSessao,
+            proxima is null ? null : await ProximaSessaoAsync(proxima, cancellationToken),
             campanha.Descricao,
             Url(campanha.BannerPath),
             campanha.CreatedAt,
-            // TODO(sessoes, documentos): sessões jogadas, horas de mesa e documentos.
-            new EstatisticasDaCampanhaResponse(SessoesJogadas: 0, HorasDeMesa: 0, Documentos: 0),
-            // TODO(sessoes): o resumo da última sessão jogada.
-            OndeParamos: null,
-            // TODO(sessoes, documentos): só o que é público.
-            AtividadeRecente: []);
+            new EstatisticasDaCampanhaResponse(
+                jogadas.Count,
+                Math.Round(jogadas.Sum(j => j.DuracaoMin) / 60.0, 1, MidpointRounding.AwayFromZero),
+                // TODO(documentos): os documentos da campanha.
+                Documentos: 0),
+            // TODO(documentos): o link "Ler o diário da campanha".
+            ultima is null ? null : new OndeParamosResponse(ultima.Id, ultima.Titulo, ultima.Inicio, ultima.Resumo),
+            // TODO(documentos): as atividades de documento (publicado, público editado).
+            await atividades.UltimasAsync(campanha.Id, cancellationToken));
     }
 
-    private MembroDaCampanhaResponse Membro(PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm) =>
-        MembroDaCampanhaResponse.De(pessoa, papel, entrouEm, Url);
+    private async Task<ProximaSessaoDetalheResponse> ProximaSessaoAsync(ProximaSessaoGuardada proxima, CancellationToken cancellationToken)
+    {
+        var convidados = await sessoes.ConvidadosAsync(proxima.Id, cancellationToken);
+        return new ProximaSessaoDetalheResponse(
+            proxima.Id,
+            proxima.Titulo,
+            proxima.Inicio,
+            proxima.Fim,
+            proxima.DuracaoMin,
+            new ContagemDeRespostasResponse(
+                Vou: convidados.Count(c => c.Status == RespostaDaSessao.Vou),
+                Talvez: convidados.Count(c => c.Status == RespostaDaSessao.Talvez),
+                NaoVou: convidados.Count(c => c.Status == RespostaDaSessao.NaoVou),
+                Pendente: convidados.Count(c => c.Status == RespostaDaSessao.Pendente)),
+            [
+                .. convidados.Select(c => new ConvidadoDaProximaResponse(
+                    c.Pessoa.Id, c.Pessoa.Nome, c.Pessoa.Nick, Url(c.Pessoa.AvatarPath), c.Status.Texto())),
+            ]);
+    }
+
+    private MembroDaCampanhaResponse Membro(PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm, PresencaResponse? presenca) =>
+        MembroDaCampanhaResponse.De(pessoa, papel, entrouEm, presenca, Url);
 
     private PessoaDaCampanhaResponse Pessoa(PessoaGuardada pessoa) => new(pessoa.Id, pessoa.Nome, pessoa.Nick, Url(pessoa.AvatarPath));
 

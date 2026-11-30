@@ -1,3 +1,4 @@
+using RPGuild.Application.Sessoes;
 using RPGuild.Domain.Campanhas;
 
 namespace RPGuild.Application.Campanhas;
@@ -9,8 +10,27 @@ public sealed record SistemaDaCampanhaResponse(string Slug, string Nome);
 /// </summary>
 public sealed record PessoaDaCampanhaResponse(Guid UserId, string Nome, string Nick, string? AvatarUrl);
 
+/// <summary>
+/// A próxima sessão agendada que ainda não passou, no card.
+/// </summary>
+public sealed record ProximaSessaoResponse(Guid Id, string Titulo, DateTimeOffset Inicio, DateTimeOffset Fim);
+
+public sealed record ConvidadoDaProximaResponse(Guid UserId, string Nome, string Nick, string? AvatarUrl, string Status);
+
+/// <summary>
+/// A próxima sessão no detalhe da campanha, com as respostas.
+/// </summary>
+public sealed record ProximaSessaoDetalheResponse(
+    Guid Id,
+    string Titulo,
+    DateTimeOffset Inicio,
+    DateTimeOffset Fim,
+    int DuracaoMin,
+    ContagemDeRespostasResponse Contagem,
+    IReadOnlyList<ConvidadoDaProximaResponse> Convidados);
+
 /// <param name="Papel">"mestre" ou "jogador": o papel de quem pediu.</param>
-/// <param name="ProximaSessao">Sempre null por enquanto (módulo de Sessões).</param>
+/// <param name="ProximaSessao">A próxima sessão agendada que ainda não passou, ou null.</param>
 public sealed record CampanhaCardResponse(
     Guid Id,
     string Nome,
@@ -19,13 +39,25 @@ public sealed record CampanhaCardResponse(
     string? CapaUrl,
     PessoaDaCampanhaResponse Mestre,
     IReadOnlyList<PessoaDaCampanhaResponse> Jogadores,
-    object? ProximaSessao);
+    ProximaSessaoResponse? ProximaSessao);
 
-public sealed record EstatisticasDaCampanhaResponse(int SessoesJogadas, int HorasDeMesa, int Documentos);
+/// <param name="SessoesJogadas">Sessões passadas e não canceladas.</param>
+/// <param name="HorasDeMesa">Soma das durações das sessões jogadas, em horas, com 1 casa decimal.</param>
+/// <param name="Documentos">Sempre 0 por enquanto (módulo de Documentos).</param>
+public sealed record EstatisticasDaCampanhaResponse(int SessoesJogadas, double HorasDeMesa, int Documentos);
 
 /// <summary>
-/// Os campos do card, mais os da visão geral. "Onde paramos", a atividade e as estatísticas vêm vazios até os módulos
-/// de Sessões e Documentos.
+/// A última sessão jogada.
+/// </summary>
+/// <param name="Resumo">O "Onde paramos" escrito pelo mestre, ou null.</param>
+public sealed record OndeParamosResponse(Guid SessionId, string Titulo, DateTimeOffset Inicio, string? Resumo);
+
+/// <param name="Total">Sessões jogadas em que o jogador foi convidado.</param>
+/// <param name="Foi">Dessas, as em que a resposta dele é vou.</param>
+public sealed record PresencaResponse(int Foi, int Total);
+
+/// <summary>
+/// Os campos do card, mais os da visão geral. Os documentos (estatística e atividades) vêm com o módulo de Documentos.
 /// </summary>
 public sealed record CampanhaDetalheResponse(
     Guid Id,
@@ -35,25 +67,27 @@ public sealed record CampanhaDetalheResponse(
     string? CapaUrl,
     PessoaDaCampanhaResponse Mestre,
     IReadOnlyList<PessoaDaCampanhaResponse> Jogadores,
-    object? ProximaSessao,
+    ProximaSessaoDetalheResponse? ProximaSessao,
     string? Descricao,
     string? BannerUrl,
     DateTimeOffset CriadaEm,
     EstatisticasDaCampanhaResponse Estatisticas,
-    object? OndeParamos,
-    IReadOnlyList<object> AtividadeRecente);
+    OndeParamosResponse? OndeParamos,
+    IReadOnlyList<AtividadeResponse> AtividadeRecente);
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>
 /// <param name="Ficha">Sempre null por enquanto (classe, nível e PV dependem da estrutura dos dados, no módulo Conteúdo D&amp;D).</param>
+/// <param name="Presenca">Só nos jogadores; null no mestre.</param>
 public sealed record MembroDaCampanhaResponse(
-    Guid UserId, string Nome, string Nick, string? AvatarUrl, string Papel, DateTimeOffset EntrouEm, object? Ficha)
+    Guid UserId, string Nome, string Nick, string? AvatarUrl, string Papel, DateTimeOffset EntrouEm, object? Ficha, PresencaResponse? Presenca)
 {
     /// <summary>
     /// O membro como sai no GET /campaigns/{id}/members e no MemberChanged.
     /// </summary>
-    public static MembroDaCampanhaResponse De(PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm, Func<string?, string?> url) =>
+    public static MembroDaCampanhaResponse De(
+        PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm, PresencaResponse? presenca, Func<string?, string?> url) =>
         // TODO(conteudo-dnd): classe, nível e PV da ficha do jogador, que dependem da estrutura dos dados da ficha.
-        new(pessoa.Id, pessoa.Nome, pessoa.Nick, url(pessoa.AvatarPath), papel, entrouEm, Ficha: null);
+        new(pessoa.Id, pessoa.Nome, pessoa.Nick, url(pessoa.AvatarPath), papel, entrouEm, Ficha: null, presenca);
 }
 
 public static class PapeisNaCampanha

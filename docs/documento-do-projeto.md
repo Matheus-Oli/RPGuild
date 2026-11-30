@@ -327,14 +327,15 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | characters              | id, campaign_id, owner_id, nome, retrato_path, dados JSONB, anotacoes JSONB, created_at, updated_at                                                          | Sempre privada (dono + mestre) |
 | character_layouts       | user_id, character_id, layout JSONB, updated_at                                                                                                              | PK composta; layout de cada usuário |
 | dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), descricao, formula, modo (normal, vantagem, desvantagem), resultados JSONB, total, created_at | Imutável                       |
-| game_sessions           | id, campaign_id, titulo, descricao, inicio (timestamptz), duracao_min, status (agendada, cancelada), created_at, updated_at                                  |                                |
-| session_invites         | session_id, user_id, status (pendente, vou, nao_vou, talvez), motivo, invited_at, responded_at                                                               | PK composta                    |
-| session_reminders       | id, session_id, tipo (24h, 1h), job_id, enviar_em, enviado_em                                                                                                | Evita envio duplicado          |
+| game_sessions           | id, campaign_id, titulo, descricao (recado do mestre), resumo (Onde paramos), inicio (timestamptz, UTC), duracao_min (30 a 720), status (agendada, cancelada), created_at, updated_at | Cancelada continua no banco    |
+| session_invites         | session_id, user_id, status (pendente, vou, nao_vou, talvez), motivo, invited_at, responded_at                                                               | PK composta; mestre não entra  |
+| session_reminders       | id, session_id, tipo (24h, 1h), job_id, enviar_em, enviado_em                                                                                                | Único (sessão, tipo) não enviado |
+| campaign_activities     | id, campaign_id, user_id (quem fez), tipo, dados JSONB (snapshot de nomes e valores), created_at                                                             | Atividade recente (pública)    |
 | folders                 | id, campaign_id, owner_id, parent_id (null = raiz), nome, created_at                                                                                         | Pastas por usuário             |
 | documents               | id, campaign_id, owner_id, folder_id, titulo, conteudo JSONB, visibilidade (privada, publica), created_at, updated_at                                        |                                |
 | notifications           | id, user_id, tipo, dados JSONB, lida_em, created_at                                                                                                          | Sininho                        |
 
-**Mudanças desde a primeira versão:** entrou nick e amizades; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy.
+**Mudanças desde a primeira versão:** entrou nick e amizades; game_sessions ganhou resumo; entraram campaign_activities (atividade recente) e o único parcial de session_reminders; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy.
 
 ## Arquitetura e stack
 
@@ -435,12 +436,13 @@ DELETE /campaign-invites/{id} (mestre cancela)
 
 Quem não é mestre nem jogador da campanha recebe 404; jogador numa ação de mestre recebe 403. Nenhuma resposta tem e-mail.
 
-- **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao}`.
-- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos` e `atividadeRecente: []`.
-- **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha}`. O mestre vem primeiro, com `entrouEm` = criação da campanha; `ficha` traz classe, nível e PV.
+- **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao: {id, titulo, inicio, fim} | null}`.
+- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos: {sessionId, titulo, inicio, resumo} | null` e `atividadeRecente: [{id, tipo, autor: {userId, nome, nick, avatarUrl}, dados, criadaEm}]` (as 10 últimas). No detalhe, `proximaSessao` traz também `duracaoMin`, `contagem: {vou, talvez, naoVou, pendente}` e `convidados: [{userId, nome, nick, avatarUrl, status}]`.
+- **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}`. O mestre vem primeiro, com `entrouEm` = criação da campanha e `presenca: null`; nos jogadores, `presenca: {foi, total}` (sessões jogadas em que foi convidado e, dessas, as com "vou"). `ficha` traz classe, nível e PV.
 - **Card do convite:** para o convidado e o mestre, `{id, status, podeResponder, campanha: {id, nome, descricao, sistema, capaUrl, bannerUrl}, mestre, naMesa: [mestre + jogadores], convidadoPor: {nome, nick}, para: {nick}, criadoEm}`; para qualquer outro usuário logado, só `{id, podeResponder: false, para: {nick}}`. `podeResponder` = é o convidado e o convite está pendente.
 - **Convites recusados:** 400 (não amigo, o próprio mestre) ou 409 (já jogador, já pendente), com `convidados: [{userId, motivo}]` no ProblemDetails; 400 vence quando há os dois.
-- `proximaSessao`, `estatisticas`, `ondeParamos`, `atividadeRecente` e `ficha` são preenchidos pelos módulos de Sessões, Documentos e Fichas; até lá vêm vazios (null, zeros ou lista vazia).
+- Sessão **jogada** = passada (início + duração <= agora) e não cancelada. `horasDeMesa` é a soma das durações das jogadas, em horas, com 1 casa decimal.
+- `estatisticas.documentos`, as atividades de documento e o link do diário no `ondeParamos` vêm com o módulo de Documentos; `ficha` (classe, nível e PV), com o Conteúdo D&D. Até lá vêm vazios (zero, sem item ou null).
 
 **Saída de player**
 
@@ -478,15 +480,19 @@ GET /campaigns/{id}/rolls (mestre)
 **Sessões e agenda**
 
 ```
-GET /sessions?from=&to=
-GET /campaigns/{id}/sessions?upcoming=true
-POST /campaigns/{id}/sessions {titulo, descricao, inicio, duracaoMin, convidados\[\]}
-GET /sessions/{id}
-PUT /sessions/{id}
-PUT /sessions/{id}/invitees {userIds\[\]}
-POST /sessions/{id}/cancel
-PATCH /sessions/{id}/invite {status, motivo?}
+GET /sessions?from=&to= (ISO 8601 com fuso, até 62 dias; só as do usuário, como mestre ou convidado)
+GET /campaigns/{id}/sessions?upcoming=true|false (membros; sem as canceladas)
+POST /campaigns/{id}/sessions {titulo, descricao?, resumo?, inicio, duracaoMin, convidados\[\]} (mestre) → 201 sessão
+GET /sessions/{id} (membros; também a cancelada)
+PUT /sessions/{id} {titulo, descricao?, resumo?, inicio, duracaoMin} (mestre) → sessão
+PUT /sessions/{id}/invitees {userIds\[\]} (mestre; a nova lista completa) → sessão
+POST /sessions/{id}/cancel (mestre) → 204
+PATCH /sessions/{id}/invite {status: vou|nao_vou|talvez, motivo?} (convidado) → sessão
 ```
+
+- **Sessão:** `{id, campanha: {id, nome}, titulo, descricao, resumo, inicio, fim, duracaoMin, status, passada, mestre, souMestre, minhaResposta: {status, motivo} | null, podeResponder, conflitoCom: [{id, titulo, campanhaNome, inicio, fim}], convidados: [{userId, nome, nick, avatarUrl, status, motivo, respondidoEm}], contagem: {vou, talvez, naoVou, pendente}}`.
+- `inicio` exige fuso (Z ou ±hh:mm). Só jogadores da campanha são convidados (400 com `convidados: [{userId, motivo}]`). Cancelada ou passada: responder dá 409; cancelada: editar e mudar convidados também.
+- Lembretes de 24h e 1h agendados no Hangfire para quem respondeu vou ou talvez na hora do envio; remarcar agenda de novo e cancelar desagenda.
 
 **Documentos**
 

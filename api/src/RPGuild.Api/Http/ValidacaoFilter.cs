@@ -8,7 +8,7 @@ namespace RPGuild.Api.Http;
 
 /// <summary>
 /// Roda o validator do FluentValidation de cada argumento da action e responde 400 em ValidationProblemDetails,
-/// com os campos em camelCase, iguais aos do JSON.
+/// com os campos em camelCase, iguais aos do JSON e da query (<see cref="ChavesDeValidacao"/>).
 /// </summary>
 public sealed class ValidacaoFilter(IServiceProvider services, ProblemDetailsFactory problemDetails) : IAsyncActionFilter
 {
@@ -31,8 +31,8 @@ public sealed class ValidacaoFilter(IServiceProvider services, ProblemDetailsFac
 
         if (!context.ModelState.IsValid)
         {
-            var problema = problemDetails.CreateValidationProblemDetails(
-                context.HttpContext, context.ModelState, StatusCodes.Status400BadRequest, title: "Dados inválidos");
+            var problema = ChavesDeValidacao.EmCamelCase(problemDetails.CreateValidationProblemDetails(
+                context.HttpContext, context.ModelState, StatusCodes.Status400BadRequest, title: "Dados inválidos"));
             context.Result = new ObjectResult(problema)
             {
                 StatusCode = StatusCodes.Status400BadRequest,

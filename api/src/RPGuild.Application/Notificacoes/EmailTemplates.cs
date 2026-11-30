@@ -1,4 +1,5 @@
 using RPGuild.Application.Contas;
+using RPGuild.Application.Sessoes;
 
 namespace RPGuild.Application.Notificacoes;
 
@@ -134,6 +135,118 @@ public static class EmailTemplates
 
         {Assinatura}
         """);
+
+    // Aviso nº 19. Leva o @nick do mestre, nunca o e-mail; o link abre a sessão na agenda.
+    public static EmailMessage ConvidadoParaSessao(
+        string nome, string email, string titulo, string nomeDaCampanha, string nomeDoMestre, string nickDoMestre, string quando, string link) => new(
+        email,
+        $"Sessão marcada: {titulo} ({nomeDaCampanha})",
+        $"""
+        Olá, {nome}!
+
+        {nomeDoMestre} (@{nickDoMestre}) te convidou para a sessão {titulo}, da campanha {nomeDaCampanha}: {quando}.
+
+        Para ver os detalhes e responder se vai, abra a agenda:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Aviso nº 20. Sai quando mudam o título, a data, a hora ou a duração; as respostas continuam como estavam.
+    public static EmailMessage SessaoAlterada(string nome, string email, string titulo, string nomeDaCampanha, string quando, string link) => new(
+        email,
+        $"Sessão alterada: {titulo} ({nomeDaCampanha})",
+        $"""
+        Olá, {nome}!
+
+        O mestre alterou a sessão {titulo}, da campanha {nomeDaCampanha}. Agora ela fica assim: {quando}.
+
+        Sua resposta continua a mesma. Se precisar mudar, abra a agenda:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Aviso nº 21.
+    public static EmailMessage SessaoCancelada(string nome, string email, string titulo, string nomeDaCampanha, string quando, string link) => new(
+        email,
+        $"Sessão cancelada: {titulo} ({nomeDaCampanha})",
+        $"""
+        Olá, {nome}!
+
+        O mestre cancelou a sessão {titulo}, da campanha {nomeDaCampanha}, que estava marcada para {quando}.
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Aviso nº 22.
+    public static EmailMessage RemovidoDaSessao(string nome, string email, string titulo, string nomeDaCampanha, string quando, string link) => new(
+        email,
+        $"Você saiu da sessão {titulo} ({nomeDaCampanha})",
+        $"""
+        Olá, {nome}!
+
+        O mestre tirou você da lista de convidados da sessão {titulo}, da campanha {nomeDaCampanha}, marcada para {quando}. Ela não aparece mais na sua agenda.
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Aviso nº 23, para o mestre. Leva o @nick de quem respondeu, nunca o e-mail.
+    public static EmailMessage RespostaDeSessao(
+        string nome,
+        string email,
+        string titulo,
+        string nomeDaCampanha,
+        string quando,
+        string nomeDoJogador,
+        string nickDoJogador,
+        string resposta,
+        string? motivo,
+        string link) => new(
+        email,
+        $"{nomeDoJogador} respondeu \"{RespostaEmTexto(resposta)}\" para {titulo}",
+        $"""
+        Olá, {nome}!
+
+        {nomeDoJogador} (@{nickDoJogador}) respondeu "{RespostaEmTexto(resposta)}" para a sessão {titulo}, da campanha {nomeDaCampanha} ({quando}).{(motivo is null ? string.Empty : $"\n\nMotivo: {motivo}")}
+
+        Para ver todas as respostas, abra a agenda:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Avisos nº 24 e 25, para quem respondeu vou ou talvez. "quandoComeca": "amanhã" ou "daqui a 1 hora".
+    public static EmailMessage LembreteDeSessao(
+        string nome, string email, string titulo, string nomeDaCampanha, string quandoComeca, string quando, string link) => new(
+        email,
+        $"Lembrete: {titulo} começa {quandoComeca}",
+        $"""
+        Olá, {nome}!
+
+        A sessão {titulo}, da campanha {nomeDaCampanha}, começa {quandoComeca}: {quando}.
+
+        Para ver os detalhes ou mudar sua resposta, abra a agenda:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    private static string RespostaEmTexto(string resposta) => resposta switch
+    {
+        TextoDaResposta.Vou => "vou",
+        TextoDaResposta.NaoVou => "não vou",
+        TextoDaResposta.Talvez => "talvez",
+        _ => resposta,
+    };
 
     private static string Duracao(TimeSpan duracao)
     {
