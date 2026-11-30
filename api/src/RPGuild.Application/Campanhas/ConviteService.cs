@@ -359,7 +359,7 @@ public sealed class ConviteService(
         }
 
         await eventos.JogadorEntrouAsync(
-            campanha.Campanha.Id, MembroDaCampanhaResponse.De(quem, PapeisNaCampanha.Jogador, entrou.EntrouEm, Url), cancellationToken);
+            campanha.Campanha.Id, MembroDaCampanhaResponse.De(quem, PapeisNaCampanha.Jogador, entrou.EntrouEm, new PresencaResponse(Foi: 0, Total: 0), Url), cancellationToken);
     }
 
     // Para quem não é o convidado, o convite "não existe" (404).

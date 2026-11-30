@@ -8,7 +8,7 @@ using RPGuild.Infrastructure.Persistence.Configurations;
 
 namespace RPGuild.Infrastructure.Sessoes;
 
-public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository
+public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISessoesDaCampanha
 {
     // A maior duração possível: uma sessão que começa até esse tanto antes de um instante ainda pode estar acontecendo
     // nele. As consultas por intervalo filtram o início no banco com essa folga e a sobreposição exata em memória.
@@ -71,6 +71,67 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository
                 || db.ConvitesDeSessao.Any(i => i.SessionId == s.Id && i.UserId == userId && i.Status != RespostaDaSessao.NaoVou)
             select new SessaoNaAgenda(s.Id, s.Titulo, c.Id, c.Nome, s.Inicio, s.DuracaoMin))
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, ProximaSessaoGuardada>> ProximasAsync(
+        IReadOnlyCollection<Guid> campanhaIds, DateTimeOffset agora, CancellationToken cancellationToken)
+    {
+        if (campanhaIds.Count == 0)
+        {
+            return new Dictionary<Guid, ProximaSessaoGuardada>();
+        }
+
+        var desde = agora - FolgaDaDuracao;
+        var candidatas = await db.Sessoes.AsNoTracking()
+            .Where(s => campanhaIds.Contains(s.CampaignId) && s.Status == StatusDaSessao.Agendada && s.Inicio > desde)
+            .Select(s => new ProximaSessaoGuardada(s.Id, s.CampaignId, s.Titulo, s.Inicio, s.DuracaoMin))
+            .ToListAsync(cancellationToken);
+
+        return candidatas
+            .Where(s => s.Fim > agora)
+            .GroupBy(s => s.CampanhaId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(s => s.Inicio).ThenBy(s => s.Id).First());
+    }
+
+    public async Task<IReadOnlyList<ConvidadoComResposta>> ConvidadosAsync(Guid sessaoId, CancellationToken cancellationToken) =>
+        await (
+            from i in db.ConvitesDeSessao.AsNoTracking()
+            where i.SessionId == sessaoId
+            join u in db.Users on i.UserId equals u.Id
+            orderby u.Nome, u.Id
+            select new ConvidadoComResposta(new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), i.Status))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<SessaoJogada>> JogadasAsync(Guid campanhaId, DateTimeOffset agora, CancellationToken cancellationToken)
+    {
+        var candidatas = await db.Sessoes.AsNoTracking()
+            .Where(s => s.CampaignId == campanhaId && s.Status == StatusDaSessao.Agendada && s.Inicio < agora)
+            .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. candidatas
+                .Where(s => s.JaPassou(agora))
+                .OrderByDescending(s => s.Inicio)
+                .ThenByDescending(s => s.Id)
+                .Select(s => new SessaoJogada(s.Id, s.Titulo, s.Inicio, s.DuracaoMin, s.Resumo)),
+        ];
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, PresencaResponse>> PresencasAsync(
+        Guid campanhaId, DateTimeOffset agora, CancellationToken cancellationToken)
+    {
+        var convites = await (
+            from s in db.Sessoes.AsNoTracking()
+            where s.CampaignId == campanhaId && s.Status == StatusDaSessao.Agendada && s.Inicio < agora
+            join i in db.ConvitesDeSessao on s.Id equals i.SessionId
+            select new { s.Inicio, s.DuracaoMin, i.UserId, i.Status })
+            .ToListAsync(cancellationToken);
+
+        return convites
+            .Where(c => c.Inicio.AddMinutes(c.DuracaoMin) <= agora)
+            .GroupBy(c => c.UserId)
+            .ToDictionary(g => g.Key, g => new PresencaResponse(Foi: g.Count(c => c.Status == RespostaDaSessao.Vou), Total: g.Count()));
     }
 
     public async Task SalvarAlteracoesAsync(CancellationToken cancellationToken)
