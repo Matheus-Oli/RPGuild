@@ -15,6 +15,7 @@ public sealed class CampanhaService(
     AcessoACampanha acessos,
     ConviteService convites,
     ISessoesDaCampanha sessoes,
+    IPedidosDeSaidaDaCampanha pedidosDeSaida,
     AtividadesDaCampanha atividades,
     IStorageService storage,
     INotificador notificador,
@@ -274,7 +275,8 @@ public sealed class CampanhaService(
             // TODO(documentos): o link "Ler o diário da campanha".
             ultima is null ? null : new OndeParamosResponse(ultima.Id, ultima.Titulo, ultima.Inicio, ultima.Resumo),
             // TODO(documentos): as atividades de documento (publicado, público editado).
-            await atividades.UltimasAsync(campanha.Id, cancellationToken));
+            await atividades.UltimasAsync(campanha.Id, cancellationToken),
+            campanha.OwnerId == userId ? null : await pedidosDeSaida.PendenteDoJogadorAsync(campanha.Id, userId, cancellationToken));
     }
 
     private async Task<ProximaSessaoDetalheResponse> ProximaSessaoAsync(ProximaSessaoGuardada proxima, CancellationToken cancellationToken)
