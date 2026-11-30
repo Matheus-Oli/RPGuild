@@ -1,4 +1,5 @@
 using Hangfire;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.OpenApi;
 using RPGuild.Api.Configuracao;
@@ -32,6 +33,12 @@ builder.Services.AddControllers(options =>
     // Obrigatoriedade dos campos fica a cargo do FluentValidation, não do nullable do C#.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     options.Filters.Add<ValidacaoFilter>();
+});
+// O 400 automático de model binding também sai com as chaves em camelCase, como o do ValidacaoFilter.
+builder.Services.PostConfigure<ApiBehaviorOptions>(options =>
+{
+    var padrao = options.InvalidModelStateResponseFactory;
+    options.InvalidModelStateResponseFactory = context => ChavesDeValidacao.EmCamelCase(padrao(context));
 });
 builder.Services.AddProblemDetails();
 builder.Services.AddSignalR();
