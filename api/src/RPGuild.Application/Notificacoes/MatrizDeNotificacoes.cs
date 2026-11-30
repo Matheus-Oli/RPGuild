@@ -20,6 +20,12 @@ public static class TiposDeNotificacao
     public const string ConviteRecusado = "convite_recusado";
     public const string ConviteCancelado = "convite_cancelado";
     public const string JogadorEntrou = "jogador_entrou";
+    public const string ConvidadoParaSessao = "sessao_convite";
+    public const string SessaoAlterada = "sessao_alterada";
+    public const string SessaoCancelada = "sessao_cancelada";
+    public const string RemovidoDaSessao = "sessao_removido";
+    public const string RespostaDeSessao = "sessao_resposta";
+    public const string ConflitoDeHorario = "sessao_conflito";
 }
 
 public enum EnvioPorEmail
@@ -62,6 +68,12 @@ public static class MatrizDeNotificacoes
         [TiposDeNotificacao.ConviteRecusado] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.ConviteCancelado] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.JogadorEntrou] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.ConvidadoParaSessao] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.SessaoAlterada] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.SessaoCancelada] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.RemovidoDaSessao] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.RespostaDeSessao] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.ConflitoDeHorario] = new(Sininho: true, EnvioPorEmail.Nenhum),
     };
 
     public static CanaisDaNotificacao CanaisDe(string tipo) =>

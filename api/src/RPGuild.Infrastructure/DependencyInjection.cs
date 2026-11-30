@@ -12,6 +12,7 @@ using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Application.Tours;
 using RPGuild.Application.Uploads;
@@ -103,6 +104,7 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
 
         services.AddSingleton(LerFrontOptions(configuration));
+        services.AddSingleton(LerAgendaOptions(configuration));
         services.AddSingleton(EmailOptions.Ler(configuration));
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
@@ -165,6 +167,22 @@ public static class DependencyInjection
             throw new InvalidOperationException(
                 "'Front:BaseUrl' precisa ser uma URL absoluta (ex.: http://localhost:5173). " +
                 "Em desenvolvimento ela fica no appsettings.Development.json; em produção, na variável de ambiente Front__BaseUrl.");
+        }
+
+        return options;
+    }
+
+    private static AgendaOptions LerAgendaOptions(IConfiguration configuration)
+    {
+        var options = configuration.GetSection(AgendaOptions.Secao).Get<AgendaOptions>() ?? new AgendaOptions();
+        try
+        {
+            options.Fuso();
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            throw new InvalidOperationException(
+                $"'Agenda:FusoHorario' precisa ser um fuso conhecido (ex.: {AgendaOptions.FusoPadrao}); veio \"{options.FusoHorario}\".", ex);
         }
 
         return options;

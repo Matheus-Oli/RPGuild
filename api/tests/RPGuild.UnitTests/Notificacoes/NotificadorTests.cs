@@ -4,6 +4,7 @@ using Microsoft.Extensions.Time.Testing;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Sessoes;
 
 namespace RPGuild.UnitTests.Notificacoes;
 
@@ -30,6 +31,7 @@ public class NotificadorTests
             _identity,
             new EventosDoSininho(Substitute.For<INotificacoesTempoReal>(), _repositorio, NullLogger<EventosDoSininho>.Instance),
             new FrontOptions { BaseUrl = "http://localhost:5173" },
+            new AgendaOptions(),
             new FakeTimeProvider(Agora));
     }
 
