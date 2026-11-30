@@ -44,7 +44,7 @@ public sealed record CampanhaDetalheResponse(
     IReadOnlyList<object> AtividadeRecente);
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>
-/// <param name="Ficha">Sempre null por enquanto (módulo de Fichas).</param>
+/// <param name="Ficha">Sempre null por enquanto (classe, nível e PV dependem da estrutura dos dados, no módulo Conteúdo D&amp;D).</param>
 public sealed record MembroDaCampanhaResponse(
     Guid UserId, string Nome, string Nick, string? AvatarUrl, string Papel, DateTimeOffset EntrouEm, object? Ficha)
 {
@@ -52,7 +52,7 @@ public sealed record MembroDaCampanhaResponse(
     /// O membro como sai no GET /campaigns/{id}/members e no MemberChanged.
     /// </summary>
     public static MembroDaCampanhaResponse De(PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm, Func<string?, string?> url) =>
-        // TODO(fichas): classe, nível e PV da ficha do jogador.
+        // TODO(conteudo-dnd): classe, nível e PV da ficha do jogador, que dependem da estrutura dos dados da ficha.
         new(pessoa.Id, pessoa.Nome, pessoa.Nick, url(pessoa.AvatarPath), papel, entrouEm, Ficha: null);
 }
 

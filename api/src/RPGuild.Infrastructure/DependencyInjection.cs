@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Application.Tours;
@@ -17,6 +18,7 @@ using RPGuild.Application.Uploads;
 using RPGuild.Infrastructure.Campanhas;
 using RPGuild.Infrastructure.Comum;
 using RPGuild.Infrastructure.Contas;
+using RPGuild.Infrastructure.Fichas;
 using RPGuild.Infrastructure.Identity;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
@@ -92,6 +94,7 @@ public static class DependencyInjection
         services.AddScoped<ICampanhasEmComum, CampanhaRepository>();
         services.AddScoped<IGradeDeCampanhasRepository, GradeDeCampanhasRepository>();
         services.AddScoped<IConviteRepository, ConviteRepository>();
+        services.AddScoped<IFichaRepository, FichaRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
 
         var jwt = JwtOptions.Ler(configuration);

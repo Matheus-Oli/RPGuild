@@ -1,0 +1,290 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging;
+using RPGuild.Application.Campanhas;
+using RPGuild.Application.Comum;
+using RPGuild.Application.Uploads;
+using RPGuild.Domain.Fichas;
+
+namespace RPGuild.Application.Fichas;
+
+/// <summary>
+/// Fichas da campanha. O dono vê, edita e exclui; o mestre só vê as dos jogadores (nas dele, as de NPC, é o dono).
+/// Para qualquer outra pessoa a ficha "não existe" (404).
+/// </summary>
+public sealed class FichaService(
+    IFichaRepository fichas,
+    AcessoACampanha acessos,
+    IStorageService storage,
+    ITransacao transacao,
+    TimeProvider relogio,
+    ILogger<FichaService> logger)
+{
+    private static readonly string[] CamposDoPatch = ["nome", "retratoPath", "dados", "anotacoes"];
+
+    /// <summary>
+    /// Mestre: todas as fichas da campanha. Jogador: só as dele.
+    /// </summary>
+    public async Task<Resultado<FichaNaListaResponse[]>> ListarAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        var lista = await fichas.ListarDaCampanhaAsync(campanhaId, mestreId, userId == mestreId ? null : userId, cancellationToken);
+        return lista
+            .Select(f => new FichaNaListaResponse(
+                f.Id, f.Nome, Url(f.RetratoPath), new DonoNaListaResponse(f.Dono.Id, f.Dono.Nome, f.Dono.Nick), f.Npc, f.AtualizadoEm))
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Qualquer membro (mestre ou jogador) cria fichas, sem limite; quem cria é o dono. O request já chega validado.
+    /// </summary>
+    public async Task<Resultado<FichaResponse>> CriarAsync(
+        Guid userId, Guid campanhaId, CriarFichaRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        if (!RetratoDoUsuario(userId, request.RetratoPath))
+        {
+            return ErrosDeFicha.RetratoForaDaPasta;
+        }
+
+        var ficha = Ficha.Criar(
+            campanhaId,
+            userId,
+            request.Nome.Trim(),
+            request.RetratoPath,
+            ObjetoOuVazio(request.Dados),
+            ObjetoOuVazio(request.Anotacoes),
+            relogio.GetUtcNow());
+        await fichas.AdicionarAsync(ficha, cancellationToken);
+        await fichas.SalvarAlteracoesAsync(cancellationToken);
+
+        var criada = await fichas.BuscarAsync(ficha.Id, cancellationToken)
+            ?? throw new InvalidOperationException($"A ficha {ficha.Id} sumiu logo depois de criada.");
+        return Resposta(criada, userId);
+    }
+
+    public async Task<Resultado<FichaResponse>> DetalheAsync(Guid userId, Guid fichaId, CancellationToken cancellationToken)
+    {
+        var guardada = await fichas.BuscarAsync(fichaId, cancellationToken);
+        return guardada is not null && PodeVer(guardada, userId) ? Resposta(guardada, userId) : ErrosDeFicha.FichaNaoEncontrada;
+    }
+
+    /// <summary>
+    /// JSON Merge Patch com qualquer subconjunto de nome, retratoPath, dados e anotacoes. Em dados e anotacoes o merge é
+    /// recursivo e null apaga a chave; null no campo inteiro deixa {}. O limite de 512 KB vale para o resultado.
+    /// Retrato trocado ou removido é apagado do storage.
+    /// </summary>
+    public async Task<Resultado<FichaResponse>> AlterarAsync(
+        Guid userId, Guid fichaId, JsonElement patch, CancellationToken cancellationToken)
+    {
+        if (ValidarPatch(userId, patch) is { } invalido)
+        {
+            return invalido;
+        }
+
+        Erro? erro = null;
+        FichaGuardada? guardada = null;
+        string? retratoAntigo = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
+                erro = guardada is null ? ErrosDeFicha.FichaNaoEncontrada : ErroDeAlteracao(guardada, userId);
+                if (erro is not null)
+                {
+                    return;
+                }
+
+                var ficha = guardada!.Ficha;
+                var nome = patch.TryGetProperty("nome", out var novoNome) ? novoNome.GetString()!.Trim() : ficha.Nome;
+                var retrato = patch.TryGetProperty("retratoPath", out var novoRetrato) ? novoRetrato.GetString() : ficha.RetratoPath;
+                var dados = Mesclar(ficha.Dados, patch, "dados");
+                var anotacoes = Mesclar(ficha.Anotacoes, patch, "anotacoes");
+                if (RegrasDeFicha.Tamanho(dados) + RegrasDeFicha.Tamanho(anotacoes) > RegrasDeFicha.DadosTamanhoMaximo)
+                {
+                    erro = ErrosDeFicha.DadosGrandesDemais;
+                    return;
+                }
+
+                retratoAntigo = ficha.RetratoPath;
+                ficha.Atualizar(
+                    nome, retrato, dados.ToJsonString(RegrasDeFicha.Json), anotacoes.ToJsonString(RegrasDeFicha.Json), relogio.GetUtcNow());
+                await fichas.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        if (retratoAntigo is not null && retratoAntigo != guardada!.Ficha.RetratoPath)
+        {
+            await ApagarRetratoAsync(retratoAntigo, cancellationToken);
+        }
+
+        return Resposta(guardada!, userId);
+    }
+
+    /// <summary>
+    /// Só o dono, com o nome da ficha e a frase de confirmação. Apaga o retrato do storage.
+    /// </summary>
+    public async Task<Resultado<Vazio>> ExcluirAsync(
+        Guid userId, Guid fichaId, ExcluirFichaRequest request, CancellationToken cancellationToken)
+    {
+        var guardada = await fichas.BuscarAsync(fichaId, cancellationToken);
+        if (guardada is null)
+        {
+            return ErrosDeFicha.FichaNaoEncontrada;
+        }
+
+        if (ErroDeAlteracao(guardada, userId) is { } erro)
+        {
+            return erro;
+        }
+
+        var ficha = guardada.Ficha;
+        if (!ConfirmacaoDeExclusaoDaFicha.Confere(ficha.Nome, request.ConfirmacaoNome, request.ConfirmacaoFrase))
+        {
+            return ErrosDeFicha.ConfirmacaoIncorreta;
+        }
+
+        fichas.Remover(ficha);
+        await fichas.SalvarAlteracoesAsync(cancellationToken);
+
+        if (ficha.RetratoPath is not null)
+        {
+            await ApagarRetratoAsync(ficha.RetratoPath, cancellationToken);
+        }
+
+        return Vazio.Valor;
+    }
+
+    private static bool PodeVer(FichaGuardada guardada, Guid userId) =>
+        guardada.Ficha.OwnerId == userId || guardada.MestreId == userId;
+
+    // O mestre vê a ficha do jogador, mas não altera (403); quem não vê, nem fica sabendo que ela existe (404).
+    private static Erro? ErroDeAlteracao(FichaGuardada guardada, Guid userId) =>
+        guardada.Ficha.OwnerId == userId ? null
+        : guardada.MestreId == userId ? ErrosDeFicha.SoODono
+        : ErrosDeFicha.FichaNaoEncontrada;
+
+    // A forma do patch, antes de buscar a ficha: o mesmo 400 que o FluentValidation daria num corpo comum.
+    private static Erro? ValidarPatch(Guid userId, JsonElement patch)
+    {
+        if (patch.ValueKind != JsonValueKind.Object)
+        {
+            return ErrosDeFicha.PatchInvalido("O corpo precisa ser um objeto JSON (JSON Merge Patch).");
+        }
+
+        var desconhecidos = patch.EnumerateObject().Select(p => p.Name).Where(nome => !CamposDoPatch.Contains(nome)).ToArray();
+        if (desconhecidos.Length > 0)
+        {
+            return ErrosDeFicha.PatchInvalido(
+                $"Campos que não podem ser alterados: {string.Join(", ", desconhecidos)}. Use {string.Join(", ", CamposDoPatch)}.");
+        }
+
+        if (patch.TryGetProperty("nome", out var nome))
+        {
+            if (nome.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(nome.GetString()))
+            {
+                return ErrosDeFicha.PatchInvalido("Informe o nome da ficha.");
+            }
+
+            if (nome.GetString()!.Trim().Length > RegrasDeFicha.NomeTamanhoMaximo)
+            {
+                return ErrosDeFicha.PatchInvalido($"O nome pode ter no máximo {RegrasDeFicha.NomeTamanhoMaximo} caracteres.");
+            }
+        }
+
+        if (patch.TryGetProperty("retratoPath", out var retrato))
+        {
+            if (retrato.ValueKind is not (JsonValueKind.String or JsonValueKind.Null))
+            {
+                return ErrosDeFicha.PatchInvalido("O retratoPath precisa ser um texto ou null.");
+            }
+
+            if (retrato.GetString() is { } path
+                && (path.Length > RegrasDeFicha.RetratoPathTamanhoMaximo || !CaminhoDeRetrato.PertenceAo(userId, path)))
+            {
+                return ErrosDeFicha.RetratoForaDaPasta;
+            }
+        }
+
+        foreach (var campo in (string[])["dados", "anotacoes"])
+        {
+            if (patch.TryGetProperty(campo, out var valor) && valor.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null))
+            {
+                return ErrosDeFicha.PatchInvalido($"O campo {campo} precisa ser um objeto JSON ou null.");
+            }
+        }
+
+        return null;
+    }
+
+    // Sem o campo no patch, fica como está; null deixa {}; objeto faz o merge recursivo.
+    private static JsonObject Mesclar(string atual, JsonElement patch, string campo)
+    {
+        var objeto = JsonNode.Parse(atual)!.AsObject();
+        if (!patch.TryGetProperty(campo, out var valor))
+        {
+            return objeto;
+        }
+
+        return valor.ValueKind == JsonValueKind.Null ? [] : MergePatch.Aplicar(objeto, JsonNode.Parse(valor.GetRawText()))!.AsObject();
+    }
+
+    private static string ObjetoOuVazio(JsonElement? json) =>
+        json is { ValueKind: JsonValueKind.Object } objeto ? JsonSerializer.Serialize(objeto, RegrasDeFicha.Json) : "{}";
+
+    private static bool RetratoDoUsuario(Guid userId, string? path) => path is null || CaminhoDeRetrato.PertenceAo(userId, path);
+
+    // A ficha já foi salva: um arquivo órfão no bucket não justifica falhar a requisição.
+    private async Task ApagarRetratoAsync(string path, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await storage.ApagarAsync(path, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Falha ao apagar o retrato {Path} do storage", path);
+        }
+    }
+
+    private FichaResponse Resposta(FichaGuardada guardada, Guid userId)
+    {
+        var (ficha, dono) = (guardada.Ficha, guardada.Dono);
+        return new FichaResponse(
+            ficha.Id,
+            ficha.CampaignId,
+            ficha.Nome,
+            Url(ficha.RetratoPath),
+            new PessoaDaCampanhaResponse(dono.Id, dono.Nome, dono.Nick, Url(dono.AvatarPath)),
+            Npc: ficha.OwnerId == guardada.MestreId,
+            PodeEditar: ficha.OwnerId == userId,
+            Json(ficha.Dados),
+            Json(ficha.Anotacoes),
+            ficha.CreatedAt,
+            ficha.UpdatedAt);
+    }
+
+    private static JsonElement Json(string texto)
+    {
+        using var documento = JsonDocument.Parse(texto);
+        return documento.RootElement.Clone();
+    }
+
+    private string? Url(string? path) => path is null ? null : storage.ObterUrlPublica(path);
+}
