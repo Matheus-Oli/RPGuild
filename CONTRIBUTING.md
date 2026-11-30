@@ -33,21 +33,12 @@ Exemplos: `feature/s1-auth-jwt`, `feature/s5-criacao-ficha`, `release/1.0.0`, `h
 
 SemVer (`MAJOR.MINOR.PATCH`), com tag em `main` a cada release (`v1.0.0`).
 
-## TDD
+## Testes
 
-- Ciclo red → green → refactor. Nenhum código de produção sem um teste falhando antes.
-- Regra de domínio/aplicação → `RPGuild.UnitTests`. Endpoint, banco, EF Core → `RPGuild.IntegrationTests` (Postgres real via Testcontainers; precisa do Docker rodando).
-- Nome dos testes: `Metodo_Cenario_ResultadoEsperado` (ex.: `Rolar_JogadorComVisibilidadeOculta_LancaExcecao`). Classe: `<ClasseTestada>Tests`.
-- Estrutura Arrange / Act / Assert, com Shouldly nas asserções e NSubstitute para mocks.
-- Commits do ciclo: `test(<modulo>): ...` no red, `feat(<modulo>): ...` no green, `refactor(<modulo>): ...` no refactor.
-- Durante o ciclo red/green, rode só os testes afetados:
-  - `dotnet test api/RPGuild.sln --filter "FullyQualifiedName~<ClasseDeTeste>"`
-  - Unitários: `dotnet test api/tests/RPGuild.UnitTests`, que roda sem Docker.
-- A suíte inteira (`dotnet test api/RPGuild.sln`) roda ao fim de cada ciclo e antes do push.
-- Se um teste passar de primeira, valide com mutação: quebre de propósito a regra que ele protege e confira que ele falha.
-  - Antes de mutar, garanta que a implementação do green já está commitada ou em stash.
-  - Desfaça a mutação editando o arquivo de volta à mão, ou com `git stash` / `git stash pop`.
-  - Nunca use `git checkout -- <arquivo>`, `git restore` ou `git reset --hard` com trabalho não commitado: eles apagam a implementação junto com a mutação.
+- Os testes existentes ficam no repositório: `RPGuild.UnitTests` (domínio/aplicação) e `RPGuild.IntegrationTests` (endpoint, banco, EF Core, com Postgres real via Testcontainers; precisa do Docker rodando).
+- Eles precisam passar antes de cada push: `dotnet test api/RPGuild.sln`.
+- Os módulos novos não exigem testes novos nem TDD.
+- Nunca use `git checkout -- <arquivo>`, `git restore` ou `git reset --hard` com trabalho não commitado: eles apagam o trabalho junto. Para guardar mudanças temporariamente, use `git stash` / `git stash pop`.
 - O container de testes (`rpguild-tests-db`) é reaproveitado em dev: ele fica rodando entre as execuções, numa porta aleatória, e os dados são limpos (Respawn) ao subir a suíte. Não precisa de flag do Testcontainers. Em CI (`CI=true`) o container é sempre novo e removido no fim. Para recriar: `docker rm -f rpguild-tests-db`.
 
 ## PRs por módulo
