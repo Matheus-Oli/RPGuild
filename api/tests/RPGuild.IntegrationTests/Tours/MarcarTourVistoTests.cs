@@ -17,7 +17,8 @@ public sealed class MarcarTourVistoTests(PostgresFixture postgres) : IDisposable
     public async Task Put_TourValido_Retorna204EGravaNoBanco()
     {
         // Arrange
-        var agora = new DateTimeOffset(2026, 11, 27, 18, 30, 0, TimeSpan.Zero);
+        // Perto do relógio real: o login usa este relógio e o access token não pode nascer vencido.
+        var agora = DateTimeOffset.UtcNow.AddMinutes(-1);
         await using var factory = new RPGuildApiFactory(postgres, new FakeTimeProvider(agora));
         var logado = await factory.CriarUsuarioELogarAsync();
 
