@@ -126,13 +126,13 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 
 ### Saída de player
 
-- O player pede remoção com mensagem (aparece nas configurações do mestre), ou o mestre remove direto.
+- O player pede remoção, com mensagem opcional (aparece nas configurações do mestre), ou o mestre remove direto. Enquanto o pedido está pendente, o player continua na campanha; ele pode cancelar o pedido, e o mestre pode recusar com um motivo opcional (o player é avisado, com o motivo).
 
 - Ao aprovar, o mestre decide, item a item: cada ficha vira dele (NPC) ou é excluída; os documentos são integrados (pasta "Documentos - ex player {nick}", privados) ou excluídos.
 
 - Fechar o fluxo no meio = nada é salvo, o player continua e a solicitação fica pendente.
 
-- Concluir = uma transação única: decisões aplicadas, membro removido, removido dos convites de sessões futuras, player notificado.
+- Concluir = uma transação única: decisões aplicadas, membro removido, removido dos convites de sessões futuras, player notificado. Só o mestre conclui; com pedido pendente, ele fica aprovado.
 
 ## Perfis e user stories
 
@@ -323,7 +323,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | campaign_members        | campaign_id, user_id, joined_at                                                                                                                              | Só jogadores; PK composta      |
 | campaign_user_order     | user_id, campaign_id, posicao                                                                                                                                | Grade de cada usuário; PK composta |
 | campaign_invites        | id, campaign_id, invited_by, user_id, status (pendente, aceito, recusado, cancelado), created_at, responded_at                                               | Só amigos                      |
-| campaign_leave_requests | id, campaign_id, user_id, mensagem, status (pendente, aprovada, recusada), created_at, responded_at                                                          |                                |
+| campaign_leave_requests | id, campaign_id, user_id, mensagem (opcional), status (pendente, aprovada, recusada, cancelada), motivo_recusa (opcional), created_at, responded_at              | Um pendente por player e campanha |
 | characters              | id, campaign_id, owner_id, nome, retrato_path, dados JSONB, anotacoes JSONB, created_at, updated_at                                                          | Sempre privada (dono + mestre) |
 | character_layouts       | user_id, character_id, layout JSONB, updated_at                                                                                                              | PK composta; layout de cada usuário |
 | dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), descricao, formula, modo (normal, vantagem, desvantagem), resultados JSONB, total, created_at | Imutável                       |
@@ -437,7 +437,7 @@ DELETE /campaign-invites/{id} (mestre cancela)
 Quem não é mestre nem jogador da campanha recebe 404; jogador numa ação de mestre recebe 403. Nenhuma resposta tem e-mail.
 
 - **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao: {id, titulo, inicio, fim} | null}`.
-- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos: {sessionId, titulo, inicio, resumo} | null` e `atividadeRecente: [{id, tipo, autor: {userId, nome, nick, avatarUrl}, dados, criadaEm}]` (as 10 últimas). No detalhe, `proximaSessao` traz também `duracaoMin`, `contagem: {vou, talvez, naoVou, pendente}` e `convidados: [{userId, nome, nick, avatarUrl, status}]`.
+- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos: {sessionId, titulo, inicio, resumo} | null` e `atividadeRecente: [{id, tipo, autor: {userId, nome, nick, avatarUrl}, dados, criadaEm}]` (as 10 últimas). `meuPedidoDeSaida: {id, mensagem, criadoEm} | null` é o pedido de saída pendente de quem pede (sempre null para o mestre). No detalhe, `proximaSessao` traz também `duracaoMin`, `contagem: {vou, talvez, naoVou, pendente}` e `convidados: [{userId, nome, nick, avatarUrl, status}]`.
 - **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}`. O mestre vem primeiro, com `entrouEm` = criação da campanha e `presenca: null`; nos jogadores, `presenca: {foi, total}` (sessões jogadas em que foi convidado e, dessas, as com "vou"). `ficha` traz classe, nível e PV.
 - **Card do convite:** para o convidado e o mestre, `{id, status, podeResponder, campanha: {id, nome, descricao, sistema, capaUrl, bannerUrl}, mestre, naMesa: [mestre + jogadores], convidadoPor: {nome, nick}, para: {nick}, criadoEm}`; para qualquer outro usuário logado, só `{id, podeResponder: false, para: {nick}}`. `podeResponder` = é o convidado e o convite está pendente.
 - **Convites recusados:** 400 (não amigo, o próprio mestre) ou 409 (já jogador, já pendente), com `convidados: [{userId, motivo}]` no ProblemDetails; 400 vence quando há os dois.
@@ -447,11 +447,12 @@ Quem não é mestre nem jogador da campanha recebe 404; jogador numa ação de m
 **Saída de player**
 
 ```
-POST /campaigns/{id}/leave-requests {mensagem}
-GET /campaigns/{id}/leave-requests (mestre)
-POST /campaigns/{id}/leave-requests/{rid}/decline
-GET /campaigns/{id}/members/{userId}/removal-preview
-POST /campaigns/{id}/members/{userId}/removal {leaveRequestId?, fichas:\[{id, acao}\], docs: integrar|excluir}
+POST /campaigns/{id}/leave-requests {mensagem?} (player)
+GET /campaigns/{id}/leave-requests (mestre: pendentes, do mais antigo para o mais novo)
+DELETE /campaigns/{id}/leave-requests/{rid} (o próprio player cancela o pendente)
+POST /campaigns/{id}/leave-requests/{rid}/decline {motivo?} (mestre)
+GET /campaigns/{id}/members/{userId}/removal-preview (mestre; não grava nada)
+POST /campaigns/{id}/members/{userId}/removal {fichas:\[{id, acao: npc|excluir}\], docs: integrar|excluir} (mestre; o pedido pendente, se houver, fica aprovado)
 ```
 
 **Fichas e conteúdo**
@@ -522,7 +523,7 @@ DELETE /notifications/{id}
 **Tempo real (SignalR)**
 
 ```
-/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · CharacterUpdated · CharacterDeleted · RollCreated · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · DocumentChanged
+/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · CharacterUpdated · CharacterDeleted · RollCreated · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
 /hubs/notifications NotificationCreated · UnreadCount · NotificationRead · NotificationsReadAll · NotificationDeleted
 ```
 
