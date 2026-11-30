@@ -10,6 +10,11 @@ namespace RPGuild.Api.Controllers;
 [Route("api/me/tours")]
 public sealed class ToursController(TourService tours) : ControllerBase
 {
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<TourVistoResponse>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Vistos(CancellationToken cancellationToken) =>
+        Ok(await tours.ListarAsync(User.Id(), cancellationToken));
+
     [HttpPut("{tour}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
