@@ -21,5 +21,11 @@ public static class ErrosDeFicha
         "Confirmação incorreta",
         $"Digite o nome da ficha e a frase \"{ConfirmacaoDeExclusaoDaFicha.Frase}\" exatamente como aparecem.");
 
+    public static readonly Erro LayoutInvalido = new(
+        TipoErro.Validacao, "Layout inválido", "O layout precisa ser um objeto JSON.");
+
+    public static readonly Erro LayoutGrandeDemais = new(
+        TipoErro.Validacao, "Layout grande demais", "O layout passa de 64 KB.");
+
     public static Erro PatchInvalido(string detalhe) => new(TipoErro.Validacao, "Alteração inválida", detalhe);
 }

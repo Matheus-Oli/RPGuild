@@ -31,6 +31,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<Ficha> Fichas => Set<Ficha>();
 
+    public DbSet<LayoutDaFicha> LayoutsDeFicha => Set<LayoutDaFicha>();
+
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

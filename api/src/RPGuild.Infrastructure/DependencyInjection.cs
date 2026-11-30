@@ -95,6 +95,7 @@ public static class DependencyInjection
         services.AddScoped<IGradeDeCampanhasRepository, GradeDeCampanhasRepository>();
         services.AddScoped<IConviteRepository, ConviteRepository>();
         services.AddScoped<IFichaRepository, FichaRepository>();
+        services.AddScoped<ILayoutDaFichaRepository, LayoutDaFichaRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
 
         var jwt = JwtOptions.Ler(configuration);

@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IConvitesEntreAmigos>(sp => sp.GetRequiredService<ConviteService>());
         services.AddScoped<CampanhaService>();
         services.AddScoped<FichaService>();
+        services.AddScoped<LayoutDaFichaService>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<EnvioDeEmail>();
         services.AddScoped<INotificador, Notificador>();

@@ -9,7 +9,7 @@ namespace RPGuild.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api")]
-public sealed class CharactersController(FichaService fichas) : ControllerBase
+public sealed class CharactersController(FichaService fichas, LayoutDaFichaService layouts) : ControllerBase
 {
     private const string MergePatch = "application/merge-patch+json";
 
@@ -63,6 +63,34 @@ public sealed class CharactersController(FichaService fichas) : ControllerBase
     public async Task<IActionResult> Excluir(Guid id, ExcluirFichaRequest request, CancellationToken cancellationToken)
     {
         var resultado = await fichas.ExcluirAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpGet("characters/{id:guid}/layout")]
+    [ProducesResponseType<LayoutDaFichaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Layout(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await layouts.ObterAsync(User.Id(), id, cancellationToken);
+        return this.ParaResposta(resultado, layout => Ok(layout));
+    }
+
+    [HttpPut("characters/{id:guid}/layout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SalvarLayout(Guid id, SalvarLayoutRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await layouts.SalvarAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpDelete("characters/{id:guid}/layout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestaurarLayout(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await layouts.RemoverAsync(User.Id(), id, cancellationToken);
         return this.ParaResposta(resultado, _ => NoContent());
     }
 }
