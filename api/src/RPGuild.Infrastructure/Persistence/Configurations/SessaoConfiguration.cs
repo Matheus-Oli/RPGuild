@@ -66,7 +66,8 @@ public sealed class ConviteDeSessaoConfiguration : IEntityTypeConfiguration<Conv
             .HasConstraintName("fk_session_invites_game_sessions_session_id")
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Restrict: o convite só some pela saída de player (TODO(saida-de-player)), nunca em cascata.
+        // Restrict: o convite só some pela lista de convidados ou pela saída de player (só nas sessões futuras), nunca em
+        // cascata.
         // Nome fixo: esta configuração roda antes da que renomeia a tabela de usuários para "users".
         builder.HasOne<ApplicationUser>()
             .WithMany()
