@@ -36,6 +36,12 @@ public sealed class FichaRepository(AppDbContext db) : IFichaRepository
                 f.Id, f.Nome, f.RetratoPath, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), f.OwnerId == mestreId, f.UpdatedAt))
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Ficha>> DoDonoNaCampanhaAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
+        await db.Fichas.Where(f => f.CampaignId == campanhaId && f.OwnerId == donoId).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyCollection<Guid>> ExistentesAsync(IReadOnlyCollection<Guid> fichaIds, CancellationToken cancellationToken) =>
+        await db.Fichas.Where(f => fichaIds.Contains(f.Id)).Select(f => f.Id).ToListAsync(cancellationToken);
+
     public void Remover(Ficha ficha) => db.Fichas.Remove(ficha);
 
     public Task SalvarAlteracoesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);

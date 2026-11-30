@@ -4,6 +4,7 @@ using RPGuild.Application.Campanhas;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Application.Tours;
@@ -34,6 +35,8 @@ public static class DependencyInjection
         services.AddScoped<LembretesDaSessao>();
         services.AddScoped<LembreteDeSessaoJob>();
         services.AddScoped<SessaoService>();
+        services.AddScoped<EventosDaSaida>();
+        services.AddScoped<SaidaDePlayerService>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<EnvioDeEmail>();
         services.AddScoped<INotificador, Notificador>();

@@ -27,4 +27,9 @@ public sealed class LayoutDaFichaRepository(AppDbContext db) : ILayoutDaFichaRep
         await db.LayoutsDeFicha
             .Where(l => l.UserId == userId && l.CharacterId == fichaId)
             .ExecuteDeleteAsync(cancellationToken);
+
+    public async Task RemoverDoUsuarioNaCampanhaAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken) =>
+        await db.LayoutsDeFicha
+            .Where(l => l.UserId == userId && db.Fichas.Any(f => f.Id == l.CharacterId && f.CampaignId == campanhaId))
+            .ExecuteDeleteAsync(cancellationToken);
 }
