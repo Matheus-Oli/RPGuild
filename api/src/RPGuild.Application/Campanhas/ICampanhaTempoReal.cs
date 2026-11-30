@@ -27,7 +27,7 @@ public interface ICampanhaTempoReal
     Task ConvitesMudaramAsync(ConvitesMudaramEvento evento, CancellationToken cancellationToken);
 }
 
-/// <param name="Tipo">"entrou" (e, no módulo de saída de player, "saiu").</param>
+/// <param name="Tipo">"entrou" ou "saiu".</param>
 /// <param name="Membro">No formato do GET /campaigns/{id}/members.</param>
 public sealed record MembroMudouEvento(Guid CampanhaId, string Tipo, MembroDaCampanhaResponse Membro);
 
@@ -56,4 +56,5 @@ public static class AcoesDeConvite
 public static class TiposDeMudancaDeMembro
 {
     public const string Entrou = "entrou";
+    public const string Saiu = "saiu";
 }

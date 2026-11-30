@@ -9,6 +9,7 @@ using RPGuild.Application;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Infrastructure;
 using RPGuild.Infrastructure.Notificacoes;
@@ -47,6 +48,8 @@ builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>(
 builder.Services.AddSingleton<ICampanhaTempoReal, HubCampanhaTempoReal>();
 builder.Services.AddSingleton<IFichaTempoReal, HubFichaTempoReal>();
 builder.Services.AddSingleton<ISessaoTempoReal, HubSessaoTempoReal>();
+builder.Services.AddSingleton<ConexoesNaCampanha>();
+builder.Services.AddSingleton<ISaidaTempoReal, HubSaidaTempoReal>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 

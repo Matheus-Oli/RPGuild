@@ -8,12 +8,18 @@ namespace RPGuild.Application.Campanhas;
 /// </summary>
 public sealed class EventosDaCampanha(ICampanhaTempoReal tempoReal, ILogger<EventosDaCampanha> logger)
 {
-    // TODO(saida-de-player): quando o jogador for removido (ou sair), as conexões dele saem dos grupos da campanha e o
-    // grupo recebe MemberChanged com tipo "saiu".
     public Task JogadorEntrouAsync(Guid campanhaId, MembroDaCampanhaResponse membro, CancellationToken cancellationToken) =>
         EmpurrarAsync(
             "membro mudou",
             () => tempoReal.MembroMudouAsync(new MembroMudouEvento(campanhaId, TiposDeMudancaDeMembro.Entrou, membro), cancellationToken));
+
+    /// <summary>
+    /// O jogador foi removido. Mande antes de tirar as conexões dele dos grupos, para ele também receber.
+    /// </summary>
+    public Task JogadorSaiuAsync(Guid campanhaId, MembroDaCampanhaResponse membro, CancellationToken cancellationToken) =>
+        EmpurrarAsync(
+            "membro mudou",
+            () => tempoReal.MembroMudouAsync(new MembroMudouEvento(campanhaId, TiposDeMudancaDeMembro.Saiu, membro), cancellationToken));
 
     public Task CampanhaAtualizadaAsync(CampanhaAtualizadaEvento evento, CancellationToken cancellationToken) =>
         EmpurrarAsync("campanha atualizada", () => tempoReal.CampanhaAtualizadaAsync(evento, cancellationToken));

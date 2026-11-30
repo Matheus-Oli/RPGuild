@@ -7,10 +7,11 @@ namespace RPGuild.Api.TempoReal;
 
 /// <summary>
 /// Campanha em tempo real (/hubs/campaign). O front entra no grupo ao abrir a campanha e sai ao fechar; o mestre
-/// também entra no grupo só dele.
+/// também entra no grupo só dele. As conexões ficam anotadas em <see cref="ConexoesNaCampanha"/>, para a remoção do
+/// jogador conseguir tirá-las dos grupos.
 /// </summary>
 [Authorize]
-public sealed class CampaignHub(AcessoACampanha acessos) : Hub
+public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha conexoes) : Hub
 {
     public const string Rota = "/hubs/campaign";
 
@@ -26,6 +27,7 @@ public sealed class CampaignHub(AcessoACampanha acessos) : Hub
         public const string CharacterUpdated = nameof(CharacterUpdated);
         public const string CharacterDeleted = nameof(CharacterDeleted);
         public const string SessionChanged = nameof(SessionChanged);
+        public const string LeaveRequestChanged = nameof(LeaveRequestChanged);
     }
 
     /// <summary>
@@ -46,6 +48,8 @@ public sealed class CampaignHub(AcessoACampanha acessos) : Hub
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, GruposDaCampanha.Mestre(campanhaId), Context.ConnectionAborted);
         }
+
+        conexoes.Entrou(campanhaId, userId, Context.ConnectionId);
     }
 
     /// <summary>
@@ -55,5 +59,15 @@ public sealed class CampaignHub(AcessoACampanha acessos) : Hub
     {
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, GruposDaCampanha.Todos(campanhaId), Context.ConnectionAborted);
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, GruposDaCampanha.Mestre(campanhaId), Context.ConnectionAborted);
+        conexoes.Saiu(campanhaId, Context.User!.Id(), Context.ConnectionId);
+    }
+
+    /// <summary>
+    /// O SignalR já tira a conexão dos grupos; aqui ela sai também das anotações.
+    /// </summary>
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        conexoes.Desconectou(Context.ConnectionId);
+        await base.OnDisconnectedAsync(exception);
     }
 }
