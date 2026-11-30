@@ -16,6 +16,7 @@ public sealed class FichaService(
     IFichaRepository fichas,
     AcessoACampanha acessos,
     IStorageService storage,
+    EventosDaFicha eventos,
     ITransacao transacao,
     TimeProvider relogio,
     ILogger<FichaService> logger)
@@ -83,7 +84,7 @@ public sealed class FichaService(
     /// <summary>
     /// JSON Merge Patch com qualquer subconjunto de nome, retratoPath, dados e anotacoes. Em dados e anotacoes o merge é
     /// recursivo e null apaga a chave; null no campo inteiro deixa {}. O limite de 512 KB vale para o resultado.
-    /// Retrato trocado ou removido é apagado do storage.
+    /// Retrato trocado ou removido é apagado do storage. Depois de gravar, o dono e o mestre recebem CharacterUpdated.
     /// </summary>
     public async Task<Resultado<FichaResponse>> AlterarAsync(
         Guid userId, Guid fichaId, JsonElement patch, CancellationToken cancellationToken)
@@ -134,11 +135,13 @@ public sealed class FichaService(
             await ApagarRetratoAsync(retratoAntigo, cancellationToken);
         }
 
-        return Resposta(guardada!, userId);
+        await eventos.FichaAtualizadaAsync(guardada!.Ficha, guardada.MestreId, patch.Clone(), cancellationToken);
+        return Resposta(guardada, userId);
     }
 
     /// <summary>
-    /// Só o dono, com o nome da ficha e a frase de confirmação. Apaga o retrato do storage.
+    /// Só o dono, com o nome da ficha e a frase de confirmação. Apaga o retrato do storage, e o dono e o mestre
+    /// recebem CharacterDeleted.
     /// </summary>
     public async Task<Resultado<Vazio>> ExcluirAsync(
         Guid userId, Guid fichaId, ExcluirFichaRequest request, CancellationToken cancellationToken)
@@ -168,6 +171,7 @@ public sealed class FichaService(
             await ApagarRetratoAsync(ficha.RetratoPath, cancellationToken);
         }
 
+        await eventos.FichaExcluidaAsync(ficha, guardada.MestreId, cancellationToken);
         return Vazio.Valor;
     }
 
