@@ -476,6 +476,31 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("friendships", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Tours.TourVisto", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Tour")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("tour");
+
+                    b.Property<int>("Versao")
+                        .HasColumnType("integer")
+                        .HasColumnName("versao");
+
+                    b.Property<DateTimeOffset>("VistoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("visto_em");
+
+                    b.HasKey("UserId", "Tour")
+                        .HasName("pk_user_tours");
+
+                    b.ToTable("user_tours", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -733,6 +758,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_friendships_users_requester_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Tours.TourVisto", b =>
+                {
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_tours_users_user_id");
                 });
 #pragma warning restore 612, 618
         }
