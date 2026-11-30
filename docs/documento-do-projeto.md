@@ -312,6 +312,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------|
 | users                   | id, nome, nick (único), email (único), senha_hash, avatar_path, created_at, updated_at                                                                       | ASP.NET Identity               |
 | refresh_tokens          | id, user_id, token_hash, expires_at, revoked_at                                                                                                              | Refresh em cookie HttpOnly     |
+| user_tours              | user_id, tour (ficha, campanha_mestre, campanha_jogador, agenda), versao, visto_em                                                                           | PK composta; versão nunca diminui |
 | friendships             | id, requester_id, addressee_id, status (pendente, aceita, recusada), created_at, responded_at                                                                | Remover amigo apaga a linha    |
 | game_systems            | id, slug (dnd2024, ordem2, t20, coc, deadlands), nome, ativo                                                                                                 | Só dnd2024 ativo na v1         |
 | system_content          | id, system_id, tipo (classe, subclasse, especie, antecedente, talento, magia, item…), slug, nome, origem (2024, legacy), dados JSONB, versao                 | Preenchida pelo seed           |
@@ -387,6 +388,8 @@ PUT /me {nome, nick, avatarPath}
 PUT /me/email {novoEmail, senha}
 POST /me/email/confirm {token}
 PUT /me/password {atual, nova}
+GET /me/tours → [{tour, versao, vistoEm}]
+PUT /me/tours/{tour} {versao}
 POST /uploads/sign {tipo, contentType} → {uploadUrl, path, publicUrl}
 ```
 

@@ -181,6 +181,26 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 
 `PUT /api/me/password` confere a senha atual (400 se errada) e aplica a mesma política do cadastro na nova. No sucesso, as **outras sessões caem** (a do `sid` continua) e o usuário recebe o aviso "senha alterada", que orienta a usar o "Esqueci minha senha" se não foi a própria pessoa que trocou.
 
+## Tours
+
+Tours guiados da interface. O back só guarda **qual versão de cada tour o usuário já viu**; o conteúdo do tour fica no front. Os dois endpoints exigem `Authorization: Bearer` (401 sem token).
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `GET /api/me/tours` | — | 200 `[{tour, versao, vistoEm}]` |
+| `PUT /api/me/tours/{tour}` | `{versao}` | 204 · 400 tour fora da lista ou `versao` menor que 1 |
+
+**Lista fixa:** `ficha`, `campanha_mestre`, `campanha_jogador` e `agenda`, em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
+
+**Regras**
+
+1. O `PUT` grava a versão e o `visto_em` (pelo `TimeProvider`). **A versão nunca diminui:** se já há uma versão maior gravada, nada muda e a resposta continua 204. Com a mesma versão, só o `visto_em` é atualizado.
+2. A gravação é um upsert só (`INSERT ... ON CONFLICT ... DO UPDATE ... WHERE user_tours.versao <= EXCLUDED.versao`), então dois `PUT` ao mesmo tempo não brigam pela PK.
+3. O `GET` traz só os tours que o usuário já viu (tour nunca visto não aparece), em ordem alfabética do `tour`, e só os do próprio usuário.
+4. **No front:** cada tour tem uma versão atual no código. O front compara com a versão vista; se a atual for maior, ou o tour não aparecer na lista, o tour abre sozinho. Ao fechar ou terminar, o front manda o `PUT` com a versão atual. Mudou o tour e quer mostrar de novo a todo mundo? Sobe a versão no front.
+
+**Modelo:** tabela `user_tours` (`user_id`, `tour`, `versao`, `visto_em`), PK (`user_id`, `tour`), FK para `users` em cascade. Migration `AddTours`.
+
 ## Uploads
 
 | Endpoint | Entrada | Saída |
@@ -548,4 +568,4 @@ dotnet test RPGuild.sln                                       # tudo (precisa do
 dotnet test RPGuild.sln --filter FullyQualifiedName~UnitTests  # só os unitários, sem Docker
 ```
 
-Convenções de TDD em [CONTRIBUTING.md](../CONTRIBUTING.md#tdd).
+Regras de testes em [CONTRIBUTING.md](../CONTRIBUTING.md#testes).

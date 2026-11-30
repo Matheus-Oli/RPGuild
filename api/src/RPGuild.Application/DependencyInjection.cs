@@ -4,6 +4,7 @@ using RPGuild.Application.Campanhas;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Taberna;
+using RPGuild.Application.Tours;
 using RPGuild.Application.Uploads;
 
 namespace RPGuild.Application;
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<EventosDoSininho>();
         services.AddScoped<NotificacoesService>();
         services.AddScoped<LimpezaDeNotificacoes>();
+        services.AddScoped<TourService>();
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 

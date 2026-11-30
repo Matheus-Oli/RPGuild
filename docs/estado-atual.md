@@ -41,7 +41,7 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 
 **Como o back está sendo feito**
 
-- TDD (red → green → refactor), com testes unitários e de integração (Postgres real via Testcontainers, container reaproveitado em dev).
+- Até o módulo de Campanhas: TDD com testes unitários e de integração (Postgres real via Testcontainers). A partir dos próximos módulos: sem testes novos; os existentes precisam continuar passando antes de cada push.
 - Uma branch `feature/<modulo>` e um PR para `develop` por módulo, aberto só quando o módulo fecha.
 - Prompts para o Claude Code montados no projeto RPGuild do Claude; decisões técnicas são perguntadas ao Matheus antes.
 - Antes de cada módulo, as telas do protótipo daquele módulo são conferidas contra os endpoints.

@@ -5,6 +5,7 @@ using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Contas;
 using RPGuild.Domain.Notificacoes;
 using RPGuild.Domain.Taberna;
+using RPGuild.Domain.Tours;
 using RPGuild.Infrastructure.Identity;
 
 namespace RPGuild.Infrastructure.Persistence;
@@ -26,6 +27,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<PosicaoNaGrade> OrdemDasCampanhas => Set<PosicaoNaGrade>();
 
     public DbSet<ConviteDeCampanha> ConvitesDeCampanha => Set<ConviteDeCampanha>();
+
+    public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
