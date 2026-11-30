@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 27/11/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 30/11/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -28,7 +28,7 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 - A parte da ficha que **não** depende das regras entra antes, no módulo **Fichas (base)**: criar, editar (PATCH parcial), permissões (dono e mestre), retrato, anotações, excluir com dupla confirmação, NPCs do mestre e tempo real.
 - **Rolagens** vem depois de Saída de player, logo antes do Conteúdo D&D.
 
-## Andamento da Fase 2 (back-end) — 27/11/2026
+## Andamento da Fase 2 (back-end) — 30/11/2026
 
 | Módulo | Status | PR |
 | --- | --- | --- |
@@ -36,8 +36,11 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 | Contas (Identity, JWT + refresh com rotação, recuperação de senha, perfil, troca de e-mail e senha, avatar no Supabase) | Mergeado | #4 |
 | Taberna (amizades) | Mergeado | #5 |
 | Notificações (serviço central da matriz, sininho paginado, fila de e-mail no Hangfire, limpeza de 90 dias, `NotificationHub`) | Mergeado | #6 |
-| Campanhas e convites | PR aberto (partes 1 a 3: CRUD, grade, convites, tempo real) | #7 |
-| Fichas (base), Sessões e lembretes, Documentos, Saída de player, Rolagens, Conteúdo D&D | A fazer, nesta ordem | — |
+| Campanhas e convites (CRUD, grade, convites, tempo real) | Mergeado | #7 |
+| Tours (versão vista de cada tour por usuário) | Mergeado | #8 |
+| Fichas (base: CRUD com merge patch, permissões, retrato, layout por usuário, tempo real) | Mergeado | #9 |
+| Sessões e lembretes (sessões, convites e respostas, agenda, conflito de horário, avisos 19 a 26, lembretes 24h/1h no Hangfire, próxima sessão, estatísticas, "Onde paramos", atividade recente e presença na campanha) | PR aberto | #10 |
+| Documentos, Saída de player, Rolagens, Conteúdo D&D | A fazer, nesta ordem | — |
 
 **Como o back está sendo feito**
 
