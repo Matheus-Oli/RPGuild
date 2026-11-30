@@ -5,15 +5,22 @@ namespace RPGuild.Application.Sessoes;
 
 /// <param name="Descricao">O "recado do mestre". Vazio vira null.</param>
 /// <param name="Resumo">O "Onde paramos". Vazio vira null.</param>
-/// <param name="Inicio">Data e hora com fuso; é gravado em UTC.</param>
+/// <param name="Inicio">ISO 8601 com fuso (Z ou ±hh:mm), obrigatório; é gravado em UTC.</param>
 /// <param name="Convidados">Jogadores da campanha. Pode ser vazia.</param>
 public sealed record CriarSessaoRequest(
-    string Titulo, string? Descricao, string? Resumo, DateTimeOffset Inicio, int DuracaoMin, IReadOnlyList<Guid>? Convidados);
+    string Titulo, string? Descricao, string? Resumo, string Inicio, int DuracaoMin, IReadOnlyList<Guid>? Convidados)
+{
+    public DateTimeOffset? InicioComFuso => RegrasDeSessao.LerInstanteComFuso(Inicio);
+}
 
 /// <summary>
 /// Os convidados mudam no PUT /sessions/{id}/invitees.
 /// </summary>
-public sealed record EditarSessaoRequest(string Titulo, string? Descricao, string? Resumo, DateTimeOffset Inicio, int DuracaoMin);
+/// <param name="Inicio">ISO 8601 com fuso (Z ou ±hh:mm), obrigatório; é gravado em UTC.</param>
+public sealed record EditarSessaoRequest(string Titulo, string? Descricao, string? Resumo, string Inicio, int DuracaoMin)
+{
+    public DateTimeOffset? InicioComFuso => RegrasDeSessao.LerInstanteComFuso(Inicio);
+}
 
 /// <param name="UserIds">A nova lista completa de convidados (jogadores da campanha). Pode ser vazia.</param>
 public sealed record MudarConvidadosRequest(IReadOnlyList<Guid> UserIds);

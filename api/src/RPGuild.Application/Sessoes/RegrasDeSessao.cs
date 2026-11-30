@@ -37,8 +37,10 @@ public static partial class RegrasDeSessao
         .InclusiveBetween(DuracaoMinima, DuracaoMaxima)
         .WithMessage($"A duração precisa ficar entre {DuracaoMinima} e {DuracaoMaxima} minutos.");
 
-    public static IRuleBuilderOptions<T, DateTimeOffset> InicioDaSessao<T>(this IRuleBuilder<T, DateTimeOffset> regra) => regra
-        .NotEqual(default(DateTimeOffset)).WithMessage("Informe o início da sessão.");
+    public const string FormatoComFuso = "Use data e hora ISO 8601 com fuso (ex.: 2026-12-01T20:00:00-03:00 ou 2026-12-01T23:00:00Z).";
+
+    public static IRuleBuilderOptions<T, string> InicioDaSessao<T>(this IRuleBuilder<T, string> regra) => regra
+        .Must(texto => LerInstanteComFuso(texto) is not null).WithMessage($"Informe o início da sessão. {FormatoComFuso}");
 
     /// <summary>
     /// Texto opcional sem os espaços das pontas; vazio vira null.
@@ -166,14 +168,12 @@ public sealed class ResponderSessaoRequestValidator : AbstractValidator<Responde
 
 public sealed class AgendaRequestValidator : AbstractValidator<AgendaRequest>
 {
-    private const string FormatoComFuso = "Use data e hora ISO 8601 com fuso (ex.: 2026-12-01T00:00:00-03:00 ou 2026-12-01T03:00:00Z).";
-
     public AgendaRequestValidator()
     {
         RuleFor(r => r.From)
-            .Must(texto => RegrasDeSessao.LerInstanteComFuso(texto) is not null).WithMessage($"Informe o from. {FormatoComFuso}");
+            .Must(texto => RegrasDeSessao.LerInstanteComFuso(texto) is not null).WithMessage($"Informe o from. {RegrasDeSessao.FormatoComFuso}");
         RuleFor(r => r.To)
-            .Must(texto => RegrasDeSessao.LerInstanteComFuso(texto) is not null).WithMessage($"Informe o to. {FormatoComFuso}");
+            .Must(texto => RegrasDeSessao.LerInstanteComFuso(texto) is not null).WithMessage($"Informe o to. {RegrasDeSessao.FormatoComFuso}");
         RuleFor(r => r)
             .Must(r => r.Inicio < r.Fim)
             .When(r => r.Inicio is not null && r.Fim is not null)

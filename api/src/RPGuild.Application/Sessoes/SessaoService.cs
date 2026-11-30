@@ -48,7 +48,7 @@ public sealed class SessaoService(
             request.Titulo.Trim(),
             RegrasDeSessao.TextoOpcional(request.Descricao),
             RegrasDeSessao.TextoOpcional(request.Resumo),
-            RegrasDeSessao.EmUtc(request.Inicio),
+            RegrasDeSessao.EmUtc(request.InicioComFuso!.Value),
             request.DuracaoMin,
             agora);
         await sessoes.AdicionarAsync(sessao, cancellationToken);
@@ -135,7 +135,7 @@ public sealed class SessaoService(
             request.Titulo.Trim(),
             RegrasDeSessao.TextoOpcional(request.Descricao),
             RegrasDeSessao.TextoOpcional(request.Resumo),
-            RegrasDeSessao.EmUtc(request.Inicio),
+            RegrasDeSessao.EmUtc(request.InicioComFuso!.Value),
             request.DuracaoMin,
             agora);
         if (!mudancas.Alguma)
