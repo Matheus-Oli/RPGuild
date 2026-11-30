@@ -29,6 +29,19 @@ public static class CaminhoDeImagemDeCampanha
 }
 
 /// <summary>
+/// Onde fica o retrato da ficha no bucket: characters/{userId}/{guid}.{ext}. A pasta é de quem sobe, porque a ficha
+/// pode ainda não existir na hora do upload.
+/// </summary>
+public static class CaminhoDeRetrato
+{
+    private static readonly PastaDoUsuario Pasta = new("characters");
+
+    public static string Gerar(Guid userId, string contentType) => Pasta.Gerar(userId, contentType);
+
+    public static bool PertenceAo(Guid userId, string? path) => Pasta.PertenceAo(userId, path);
+}
+
+/// <summary>
 /// Uma pasta por usuário dentro de uma pasta do bucket ({pasta}/{userId}/{guid}.{ext}).
 /// </summary>
 internal sealed class PastaDoUsuario(string pasta)

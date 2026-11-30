@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Contas;
+using RPGuild.Domain.Fichas;
 using RPGuild.Domain.Notificacoes;
 using RPGuild.Domain.Taberna;
 using RPGuild.Domain.Tours;
@@ -27,6 +28,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<PosicaoNaGrade> OrdemDasCampanhas => Set<PosicaoNaGrade>();
 
     public DbSet<ConviteDeCampanha> ConvitesDeCampanha => Set<ConviteDeCampanha>();
+
+    public DbSet<Ficha> Fichas => Set<Ficha>();
+
+    public DbSet<LayoutDaFicha> LayoutsDeFicha => Set<LayoutDaFicha>();
 
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 

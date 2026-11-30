@@ -23,6 +23,8 @@ public sealed class CampaignHub(AcessoACampanha acessos) : Hub
         public const string CampaignUpdated = nameof(CampaignUpdated);
         public const string CampaignDeleted = nameof(CampaignDeleted);
         public const string InvitesChanged = nameof(InvitesChanged);
+        public const string CharacterUpdated = nameof(CharacterUpdated);
+        public const string CharacterDeleted = nameof(CharacterDeleted);
     }
 
     /// <summary>

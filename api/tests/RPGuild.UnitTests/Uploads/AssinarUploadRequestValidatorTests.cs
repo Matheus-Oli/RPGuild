@@ -36,7 +36,7 @@ public class AssinarUploadRequestValidatorTests
     }
 
     [Theory]
-    [InlineData("retrato")]
+    [InlineData("Retrato")]
     [InlineData("Capa")]
     [InlineData("qualquer")]
     public void Validate_TipoNaoSuportado_TemErroEmTipoDizendoQueAindaNaoESuportado(string tipo)

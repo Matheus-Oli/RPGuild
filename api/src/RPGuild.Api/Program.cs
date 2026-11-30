@@ -6,6 +6,7 @@ using RPGuild.Api.Http;
 using RPGuild.Api.TempoReal;
 using RPGuild.Application;
 using RPGuild.Application.Campanhas;
+using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Infrastructure;
 using RPGuild.Infrastructure.Notificacoes;
@@ -36,6 +37,7 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, UsuarioPeloSub>();
 builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>();
 builder.Services.AddSingleton<ICampanhaTempoReal, HubCampanhaTempoReal>();
+builder.Services.AddSingleton<IFichaTempoReal, HubFichaTempoReal>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 

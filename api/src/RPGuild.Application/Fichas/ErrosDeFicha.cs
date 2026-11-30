@@ -1,0 +1,31 @@
+using RPGuild.Application.Comum;
+
+namespace RPGuild.Application.Fichas;
+
+public static class ErrosDeFicha
+{
+    public static readonly Erro FichaNaoEncontrada = new(
+        TipoErro.NaoEncontrado, "Ficha não encontrada", "A ficha não existe ou você não tem acesso a ela.");
+
+    public static readonly Erro SoODono = new(
+        TipoErro.Proibido, "Só o dono", "Só o dono da ficha pode alterá-la ou excluí-la.");
+
+    public static readonly Erro RetratoForaDaPasta = new(
+        TipoErro.Validacao, "Retrato inválido", "Use uma imagem enviada por você (POST /api/uploads/sign, tipo retrato).");
+
+    public static readonly Erro DadosGrandesDemais = new(
+        TipoErro.Validacao, "Ficha grande demais", "Dados e anotações somados passam de 512 KB.");
+
+    public static readonly Erro ConfirmacaoIncorreta = new(
+        TipoErro.Validacao,
+        "Confirmação incorreta",
+        $"Digite o nome da ficha e a frase \"{ConfirmacaoDeExclusaoDaFicha.Frase}\" exatamente como aparecem.");
+
+    public static readonly Erro LayoutInvalido = new(
+        TipoErro.Validacao, "Layout inválido", "O layout precisa ser um objeto JSON.");
+
+    public static readonly Erro LayoutGrandeDemais = new(
+        TipoErro.Validacao, "Layout grande demais", "O layout passa de 64 KB.");
+
+    public static Erro PatchInvalido(string detalhe) => new(TipoErro.Validacao, "Alteração inválida", detalhe);
+}

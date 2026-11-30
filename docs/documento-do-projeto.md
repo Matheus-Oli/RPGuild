@@ -82,11 +82,15 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 
 - Fichas são sempre privadas: só o dono e o mestre acessam. Não há compartilhamento.
 
-- O jogador pode ter várias fichas na campanha. O mestre cria fichas livres (sem tipo NPC).
+- O mestre só vê as fichas dos jogadores; só o dono edita e exclui.
 
-- Edição simultânea: vale a última alteração de cada campo (PATCH parcial).
+- O jogador pode ter várias fichas na campanha. As fichas do mestre são as de NPC (não há tipo: NPC é a ficha cujo dono é o mestre).
 
-- Exclusão pelo dono ou pelo mestre, com dupla confirmação: nome da ficha + "desejo excluir a ficha".
+- Edição simultânea: vale a última alteração de cada campo (PATCH com JSON Merge Patch).
+
+- Exclusão pelo dono, com dupla confirmação: nome da ficha + "desejo excluir a ficha".
+
+- O layout do "Organizar ficha" é de cada usuário, em cada ficha (dono e mestre têm o seu).
 
 ### Documentos
 
@@ -299,7 +303,6 @@ Cada ação tem um canal fixo: sininho (S), e-mail (E), os dois (SE) ou nada (N)
 | 24  | Lembrete 24h antes                          | quem respondeu vou/talvez            | E     |
 | 25  | Lembrete 1h antes                           | quem respondeu vou/talvez            | E     |
 | 26  | Conflito de horário entre sessões           | o próprio usuário                    | S     |
-| 27  | Mestre editou sua ficha                     | dono da ficha                        | S     |
 | 28  | Novo documento público                      | membros                              | S     |
 | 29  | Documento público editado                   | membros                              | S     |
 | 30  | Player fez uma rolagem                      | mestre (já vê no painel)             | N     |
@@ -322,6 +325,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | campaign_invites        | id, campaign_id, invited_by, user_id, status (pendente, aceito, recusado, cancelado), created_at, responded_at                                               | Só amigos                      |
 | campaign_leave_requests | id, campaign_id, user_id, mensagem, status (pendente, aprovada, recusada), created_at, responded_at                                                          |                                |
 | characters              | id, campaign_id, owner_id, nome, retrato_path, dados JSONB, anotacoes JSONB, created_at, updated_at                                                          | Sempre privada (dono + mestre) |
+| character_layouts       | user_id, character_id, layout JSONB, updated_at                                                                                                              | PK composta; layout de cada usuário |
 | dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), descricao, formula, modo (normal, vantagem, desvantagem), resultados JSONB, total, created_at | Imutável                       |
 | game_sessions           | id, campaign_id, titulo, descricao, inicio (timestamptz), duracao_min, status (agendada, cancelada), created_at, updated_at                                  |                                |
 | session_invites         | session_id, user_id, status (pendente, vou, nao_vou, talvez), motivo, invited_at, responded_at                                                               | PK composta                    |
@@ -393,7 +397,7 @@ PUT /me/tours/{tour} {versao}
 POST /uploads/sign {tipo, contentType} → {uploadUrl, path, publicUrl}
 ```
 
-`tipo`: `avatar` (path `avatars/{userId}/...`), `capa` e `banner` (path `campaigns/{userId}/...`, porque a campanha ainda não existe na hora do upload). Os três aceitam os mesmos `contentType` e o mesmo limite.
+`tipo`: `avatar` (path `avatars/{userId}/...`), `capa` e `banner` (path `campaigns/{userId}/...`, porque a campanha ainda não existe na hora do upload) e `retrato` (path `characters/{userId}/...`, o retrato da ficha). Todos aceitam os mesmos `contentType` e o mesmo limite.
 
 **Taberna**
 
@@ -451,11 +455,14 @@ POST /campaigns/{id}/members/{userId}/removal {leaveRequestId?, fichas:\[{id, ac
 **Fichas e conteúdo**
 
 ```
-GET /campaigns/{id}/characters (mestre: todas · jogador: as dele)
-POST /campaigns/{id}/characters
-GET /characters/{id}
-PATCH /characters/{id} (só campos alterados)
-DELETE /characters/{id} {confirmacaoNome, confirmacaoFrase}
+GET /campaigns/{id}/characters (mestre: todas · jogador: as dele) → [{id, nome, retratoUrl, dono: {userId, nome, nick}, npc, atualizadoEm}]
+POST /campaigns/{id}/characters {nome, retratoPath?, dados?, anotacoes?} → ficha
+GET /characters/{id} → ficha
+PATCH /characters/{id} (application/merge-patch+json, RFC 7396: {nome?, retratoPath?, dados?, anotacoes?}; só o dono) → ficha
+DELETE /characters/{id} {confirmacaoNome, confirmacaoFrase} (só o dono)
+GET /characters/{id}/layout → {layout} (null se nunca salvou)
+PUT /characters/{id}/layout {layout}
+DELETE /characters/{id}/layout (restaura o layout padrão)
 GET /systems/{slug}/content?tipo=…
 GET /systems/{slug}/content/{tipo}/{slug}
 ```
@@ -509,7 +516,7 @@ DELETE /notifications/{id}
 **Tempo real (SignalR)**
 
 ```
-/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · CharacterUpdated · RollCreated · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · DocumentChanged
+/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · CharacterUpdated · CharacterDeleted · RollCreated · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · DocumentChanged
 /hubs/notifications NotificationCreated · UnreadCount · NotificationRead · NotificationsReadAll · NotificationDeleted
 ```
 

@@ -1,0 +1,96 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using RPGuild.Api.Http;
+using RPGuild.Application.Fichas;
+
+namespace RPGuild.Api.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("api")]
+public sealed class CharactersController(FichaService fichas, LayoutDaFichaService layouts) : ControllerBase
+{
+    private const string MergePatch = "application/merge-patch+json";
+
+    [HttpGet("campaigns/{campaignId:guid}/characters")]
+    [ProducesResponseType<IReadOnlyList<FichaNaListaResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Listar(Guid campaignId, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.ListarAsync(User.Id(), campaignId, cancellationToken);
+        return this.ParaResposta(resultado, lista => Ok(lista));
+    }
+
+    [HttpPost("campaigns/{campaignId:guid}/characters")]
+    [ProducesResponseType<FichaResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Criar(Guid campaignId, CriarFichaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.CriarAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, ficha => Created($"/api/characters/{ficha.Id}", ficha));
+    }
+
+    [HttpGet("characters/{id:guid}")]
+    [ProducesResponseType<FichaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Detalhe(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.DetalheAsync(User.Id(), id, cancellationToken);
+        return this.ParaResposta(resultado, ficha => Ok(ficha));
+    }
+
+    // Só application/merge-patch+json (RFC 7396); outro Content-Type dá 415.
+    [HttpPatch("characters/{id:guid}")]
+    [Consumes(MergePatch)]
+    [ProducesResponseType<FichaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType)]
+    public async Task<IActionResult> Alterar(Guid id, [FromBody] JsonElement patch, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.AlterarAsync(User.Id(), id, patch, cancellationToken);
+        return this.ParaResposta(resultado, ficha => Ok(ficha));
+    }
+
+    [HttpDelete("characters/{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Excluir(Guid id, ExcluirFichaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.ExcluirAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpGet("characters/{id:guid}/layout")]
+    [ProducesResponseType<LayoutDaFichaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Layout(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await layouts.ObterAsync(User.Id(), id, cancellationToken);
+        return this.ParaResposta(resultado, layout => Ok(layout));
+    }
+
+    [HttpPut("characters/{id:guid}/layout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SalvarLayout(Guid id, SalvarLayoutRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await layouts.SalvarAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpDelete("characters/{id:guid}/layout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestaurarLayout(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await layouts.RemoverAsync(User.Id(), id, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+}

@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Application.Tours;
@@ -24,6 +25,9 @@ public static class DependencyInjection
         services.AddScoped<ConviteService>();
         services.AddScoped<IConvitesEntreAmigos>(sp => sp.GetRequiredService<ConviteService>());
         services.AddScoped<CampanhaService>();
+        services.AddScoped<EventosDaFicha>();
+        services.AddScoped<FichaService>();
+        services.AddScoped<LayoutDaFichaService>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<EnvioDeEmail>();
         services.AddScoped<INotificador, Notificador>();
