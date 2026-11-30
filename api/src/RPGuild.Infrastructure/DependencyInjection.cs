@@ -23,6 +23,7 @@ using RPGuild.Infrastructure.Fichas;
 using RPGuild.Infrastructure.Identity;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
+using RPGuild.Infrastructure.Sessoes;
 using RPGuild.Infrastructure.Taberna;
 using RPGuild.Infrastructure.Tours;
 using RPGuild.Infrastructure.Uploads;
@@ -97,6 +98,7 @@ public static class DependencyInjection
         services.AddScoped<IConviteRepository, ConviteRepository>();
         services.AddScoped<IFichaRepository, FichaRepository>();
         services.AddScoped<ILayoutDaFichaRepository, LayoutDaFichaRepository>();
+        services.AddScoped<ISessaoRepository, SessaoRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
 
         var jwt = JwtOptions.Ler(configuration);
