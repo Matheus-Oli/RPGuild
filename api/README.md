@@ -211,13 +211,14 @@ Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não rece
 
 **Fluxo**
 
-1. O front chama `POST /api/uploads/sign` com o `tipo` e o `contentType` do arquivo. Tipos: `avatar`, `capa` e `banner` (os dois últimos da [campanha](#campanhas)); retrato responde 400 ("ainda não suportado").
-2. `contentType` permitido (o mesmo para os três tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
+1. O front chama `POST /api/uploads/sign` com o `tipo` e o `contentType` do arquivo. Tipos: `avatar`, `capa` e `banner` (os dois últimos da [campanha](#campanhas)) e `retrato` (da [ficha](#fichas)). Outro tipo responde 400 ("ainda não suportado").
+2. `contentType` permitido (o mesmo para todos os tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
    - avatar: `avatars/{userId}/{guid}.{ext}`;
-   - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload.
+   - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload;
+   - retrato: `characters/{userId}/{guid}.{ext}`, também na pasta de quem sobe.
 3. A resposta traz a `uploadUrl` (assinada, com `?token=`; o Supabase a deixa valer por 2 horas), o `path` e a `publicUrl`.
 4. O front sobe o arquivo com `PUT` na `uploadUrl`, corpo binário e `Content-Type` do arquivo. Não precisa de chave nem de Bearer: o token da URL autoriza só aquele path.
-5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) ou no `POST`/`PUT` da campanha (`capaPath`, `bannerPath`). A imagem antiga é apagada do bucket nessa hora.
+5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) no `POST`/`PUT` da campanha (`capaPath`, `bannerPath`) ou no `POST`/`PATCH` da ficha (`retratoPath`). A imagem antiga é apagada do bucket nessa hora.
 
 **Limites:** 5 MB por arquivo e os mesmos tipos de imagem, configurados **no bucket** do Supabase. Como a API não vê o arquivo, quem barra o tamanho é o Storage.
 
@@ -318,7 +319,7 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `estatisticas` | `{sessoesJogadas: 0, horasDeMesa: 0, documentos: 0}` | Sessões e Documentos |
 | `ondeParamos` | `null` | Sessões |
 | `atividadeRecente` | `[]` | Sessões e Documentos |
-| `ficha` (membro) | `null` | Fichas |
+| `ficha` (membro) | `null` | Conteúdo D&D (classe, nível e PV dependem da estrutura dos dados da ficha) |
 
 **Regras**
 
@@ -400,6 +401,70 @@ Modelo: `campaign_invites` (`id`, `campaign_id` com cascade, `invited_by`, `user
 Nos testes, `ConvitesDeTeste` cria um mestre com amigos (`CriarMestreComAmigosAsync`), grava convites direto no banco com status e data controláveis (`ConvidarNoBancoAsync`) e chama os endpoints (`ConvidarAsync`, `AceitarAsync`, `RecusarAsync`, `CancelarAsync`).
 
 Nos testes, `CampanhasDeTeste` cria campanhas pela API (`CriarCampanhaAsync`, `CriarUsuarioComCampanhasAsync`), põe um jogador direto no banco com a campanha no início da grade dele (`AdicionarJogadorAsync`, como o aceite do convite vai fazer) e lê a grade e as linhas da campanha no banco (`OrdemNoBancoAsync`, `LinhasDaCampanhaAsync`).
+
+## Fichas
+
+Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `GET /api/campaigns/{id}/characters` | — | 200 `[item]` (mestre: todas; jogador: só as dele) · 404 |
+| `POST /api/campaigns/{id}/characters` | `{nome, retratoPath?, dados?, anotacoes?}` | 201 ficha · 400 · 404 |
+| `GET /api/characters/{id}` | — | 200 ficha · 404 |
+| `PATCH /api/characters/{id}` | JSON Merge Patch (`application/merge-patch+json`) | 200 ficha · 400 · 403 · 404 · 415 |
+| `DELETE /api/characters/{id}` | `{confirmacaoNome, confirmacaoFrase}` | 204 · 400 · 403 · 404 |
+| `GET /api/characters/{id}/layout` | — | 200 `{layout}` (`null` se nunca salvou) · 404 |
+| `PUT /api/characters/{id}/layout` | `{layout}` | 204 · 400 · 404 |
+| `DELETE /api/characters/{id}/layout` | — | 204 (mesmo sem layout salvo) · 404 |
+
+**Formatos** (nenhum tem e-mail)
+
+- **Item da lista:** `{id, nome, retratoUrl, dono: {userId, nome, nick}, npc, atualizadoEm}`, os atualizados mais recentemente primeiro.
+- **Ficha:** `{id, campanhaId, nome, retratoUrl, dono: {userId, nome, nick, avatarUrl}, npc, podeEditar, dados, anotacoes, criadoEm, atualizadoEm}`. `podeEditar` é true só para o dono.
+
+**Modelo:** tabela `characters` (`id`, `campaign_id`, `owner_id`, `nome`, `retrato_path`, `dados` JSONB, `anotacoes` JSONB, `created_at`, `updated_at`), migration `AddFichas`. A FK para `campaigns` é cascade: excluir a campanha leva as fichas. A FK para `users` (`owner_id`) é **restrict**: a ficha só troca de dono ou some por decisão do mestre na saída de player (`TODO(saida-de-player)`), nunca em cascata.
+
+**Acesso**
+
+1. Qualquer membro (mestre ou jogador) cria fichas, sem limite por usuário; quem cria é o dono.
+2. **NPC** é a ficha cujo dono é o mestre da campanha. Não há coluna: a resposta traz `npc`.
+3. O **dono** vê, edita e exclui. O **mestre só vê** as fichas dos jogadores: `PATCH` ou `DELETE` nelas dá 403. Nas fichas dele (NPCs), o mestre é o dono.
+4. Outro jogador, ou quem não é da campanha, recebe 404: a ficha "não existe". A lista de uma campanha da qual o usuário não participa também dá 404.
+
+**Regras**
+
+1. Nome obrigatório, até 80 caracteres (sem os espaços das pontas).
+2. **`dados` e `anotacoes` são JSON livre:** a API não valida a estrutura (ela vem com o módulo Conteúdo D&D), só que os dois são objetos JSON. Ausentes no `POST`, viram `{}`.
+3. **Limite de 512 KB** para `dados` + `anotacoes` somados, medido em bytes UTF-8 do JSON compacto (sem escapar acentos); acima disso, 400. No `PATCH`, o limite vale para o resultado depois do merge.
+
+**Merge patch (`PATCH`)**
+
+1. Só `application/merge-patch+json` ([RFC 7396](https://www.rfc-editor.org/rfc/rfc7396)). Outro `Content-Type` dá 415.
+2. O corpo é um objeto com qualquer subconjunto de `{nome, retratoPath, dados, anotacoes}`. Outro campo, ou um corpo que não é objeto, dá 400.
+3. `nome` precisa ser texto não vazio (null dá 400). `retratoPath` null remove o retrato.
+4. Em `dados` e `anotacoes`, o merge é recursivo: objeto faz merge, `null` apaga a chave, qualquer outro valor substitui. `null` no campo inteiro deixa `{}`. Um valor que não é objeto nem null dá 400.
+5. Sem controle de versão: vale a última alteração de cada campo. O merge roda com a linha travada (`SELECT ... FOR UPDATE`), então dois `PATCH` ao mesmo tempo em chaves diferentes de `dados` não se perdem.
+6. O `updated_at` anda a cada `PATCH` com sucesso.
+
+**Exclusão:** só o dono, com `confirmacaoNome` igual ao nome da ficha e `confirmacaoFrase` igual a `desejo excluir a ficha`. Os dois são exatos (maiúsculas e acentos contam) e só os espaços das pontas são ignorados, a mesma regra da exclusão de campanha. Confirmação errada dá 400. O retrato é apagado do bucket.
+
+**Retrato**
+
+1. Sobe pelo [`POST /api/uploads/sign`](#uploads) com `tipo: "retrato"`, com os mesmos `contentType` e o mesmo limite dos outros tipos. Path: `characters/{userId}/{guid}.{ext}`.
+2. `retratoPath` só vale dentro da pasta do próprio usuário (a mesma regra do avatar); senão, 400.
+3. Trocar ou remover o retrato (no `PATCH`) e excluir a ficha apagam o arquivo antigo do bucket, depois de salvar. Se a exclusão falhar, a falha vai para o log (`Warning`, com o path) e a requisição segue.
+4. A URL pública pode continuar respondendo por um tempo depois da exclusão, por causa do cache da CDN do Supabase. Sem cache (outra query string), ela já responde 400.
+
+**Layout ("Organizar ficha")**
+
+1. Tabela `character_layouts` (`user_id`, `character_id`, `layout` JSONB, `updated_at`), PK (`user_id`, `character_id`), cascade nas duas FKs. Migration `AddLayoutDaFicha`.
+2. O layout é JSON livre (o front define), mas precisa ser um objeto de até **64 KB**; senão, 400.
+3. Quem pode ver a ficha (dono ou mestre) tem o **seu próprio** layout dela. O de um usuário nunca aparece para outro. Para quem não vê a ficha, 404.
+4. `PUT` cria ou troca (upsert, vale o último). `DELETE` é o "Restaurar layout padrão": depois dele o `GET` devolve `{layout: null}`, e não dá erro se não havia layout.
+
+**Tempo real:** `CharacterUpdated` (depois de um `PATCH` com sucesso) e `CharacterDeleted` (depois da exclusão), no `CampaignHub`, só para o dono e o mestre. Veja [CampaignHub](#campaignhub).
+
+**Campos de outros módulos:** o `ficha` do `GET /campaigns/{id}/members` continua `null`, com `TODO(conteudo-dnd)`: classe, nível e PV dependem da estrutura de `dados`.
 
 ## Notificações
 
@@ -505,10 +570,13 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `MemberChanged` | aceite de convite (o jogador entrou) | `campaign:{id}` | `{campanhaId, tipo: "entrou", membro}`, com `membro` no formato do `GET /campaigns/{id}/members`: `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha}` |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, nome, descricao, sistema: {slug, nome}, capaUrl, bannerUrl}`, sem `papel` (o evento é igual para todos) |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campanhaId, campanhaNome}` |
+| `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campanhaId, patch, atualizadoEm}`, com `patch` exatamente o merge patch aplicado |
+| `CharacterDeleted` | `DELETE /characters/{id}` | só o dono da ficha e o mestre (`Clients.Users`) | `{characterId, campanhaId}` |
 | `InvitesChanged` | convite criado (na criação da campanha ou depois), aceito, recusado ou cancelado (inclusive pela amizade desfeita) | só `campaign:{id}:mestre` | `{campanhaId, acao: "criado" \| "aceito" \| "recusado" \| "cancelado", convite: {id, status, convidado: {userId, nome, nick, avatarUrl}, criadoEm}}` |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.
+- `CharacterUpdated` e `CharacterDeleted` **não usam o grupo**: vão direto para o dono e o mestre, em todas as conexões deles no `CampaignHub`, mesmo sem `JoinCampaign`. Os outros jogadores nunca recebem, mesmo com a campanha aberta. Na ficha de NPC o dono é o mestre, e ele recebe uma vez só. A emissão fica no `EventosDaFicha`, com a porta `IFichaTempoReal` (implementada por `HubFichaTempoReal`), e uma falha ao empurrar só vira log, como nos eventos de campanha.
 - Na criação da campanha com convidados, ninguém está no grupo ainda, mas o `InvitesChanged` sai do mesmo jeito.
 - Na exclusão, os convites pendentes apagados junto com a campanha não geram `InvitesChanged`: vale o `CampaignDeleted`. Depois dele, `JoinCampaign` na mesma campanha dá "Campanha não encontrada".
 - A emissão fica num lugar só, o `EventosDaCampanha` (Application), usado pelo `CampanhaService` e pelo `ConviteService`. A porta é a `ICampanhaTempoReal`, implementada na Api por `HubCampanhaTempoReal` (`IHubContext<CampaignHub>`). Na amizade desfeita, a Taberna executa, depois de confirmar a transação, o que o `ConviteService` devolve (os avisos nº 12 e o `InvitesChanged`).
