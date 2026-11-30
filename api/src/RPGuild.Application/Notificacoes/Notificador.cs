@@ -1,6 +1,7 @@
 using System.Text.Json;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Domain.Notificacoes;
 
@@ -87,6 +88,12 @@ public sealed class Notificador(
         JogadorEntrou entrou => EmailTemplates.JogadorEntrou(
             nome, para, entrou.CampanhaNome, entrou.Nome, entrou.Nick, Link($"campanhas/{entrou.CampanhaId}")),
         CampanhaExcluida excluida => EmailTemplates.CampanhaExcluida(nome, para, excluida.CampanhaNome, excluida.MestreNome),
+        SaidaSolicitada pedido => EmailTemplates.SaidaSolicitada(
+            nome, para, pedido.CampanhaNome, pedido.Nome, pedido.Nick, pedido.Mensagem, Link($"campanhas/{pedido.CampanhaId}")),
+        SaidaRespondida { Resultado: ResultadosDoPedido.Recusada } recusada => EmailTemplates.SaidaRecusada(
+            nome, para, recusada.CampanhaNome, recusada.Motivo, Link($"campanhas/{recusada.CampanhaId}")),
+        SaidaRespondida aprovada => EmailTemplates.SaidaAprovada(nome, para, aprovada.CampanhaNome),
+        RemovidoDaCampanha removido => EmailTemplates.RemovidoDaCampanha(nome, para, removido.CampanhaNome, removido.MestreNome),
         ConvidadoParaSessao convite => EmailTemplates.ConvidadoParaSessao(
             nome,
             para,
