@@ -25,6 +25,14 @@ public sealed class EventosDaFicha(IFichaTempoReal tempoReal, ILogger<EventosDaF
             () => tempoReal.FichaExcluidaAsync(
                 Destinatarios(ficha, mestreId), new FichaExcluidaEvento(ficha.Id, ficha.CampaignId), cancellationToken));
 
+    /// <summary>
+    /// Ficha excluída na remoção do jogador: só o mestre recebe (o dono já saiu da campanha).
+    /// </summary>
+    public Task FichaExcluidaNaSaidaAsync(Ficha ficha, Guid mestreId, CancellationToken cancellationToken) =>
+        EmpurrarAsync(
+            "ficha excluída",
+            () => tempoReal.FichaExcluidaAsync([mestreId], new FichaExcluidaEvento(ficha.Id, ficha.CampaignId), cancellationToken));
+
     // Na ficha de NPC o dono é o mestre: um destinatário só.
     private static Guid[] Destinatarios(Ficha ficha, Guid mestreId) => [.. new[] { ficha.OwnerId, mestreId }.Distinct()];
 

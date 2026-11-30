@@ -18,6 +18,11 @@ public interface ILayoutDaFichaRepository
     /// Apaga o layout, se existir.
     /// </summary>
     Task RemoverAsync(Guid userId, Guid fichaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga, na hora, os layouts do usuário em todas as fichas da campanha (na saída do jogador).
+    /// </summary>
+    Task RemoverDoUsuarioNaCampanhaAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken);
 }
 
 /// <param name="Layout">Objeto JSON livre, definido pelo front.</param>

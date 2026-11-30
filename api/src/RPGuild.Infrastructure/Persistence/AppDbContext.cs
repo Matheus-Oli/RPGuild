@@ -5,6 +5,7 @@ using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Contas;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.Notificacoes;
+using RPGuild.Domain.SaidaDePlayer;
 using RPGuild.Domain.Sessoes;
 using RPGuild.Domain.Taberna;
 using RPGuild.Domain.Tours;
@@ -41,6 +42,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<ConviteDeSessao> ConvitesDeSessao => Set<ConviteDeSessao>();
 
     public DbSet<LembreteDeSessao> LembretesDeSessao => Set<LembreteDeSessao>();
+
+    public DbSet<PedidoDeSaida> PedidosDeSaida => Set<PedidoDeSaida>();
 
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 

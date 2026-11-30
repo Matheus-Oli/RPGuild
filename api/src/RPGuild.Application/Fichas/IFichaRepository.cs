@@ -23,6 +23,16 @@ public interface IFichaRepository
     Task<IReadOnlyList<FichaDaLista>> ListarDaCampanhaAsync(
         Guid campanhaId, Guid mestreId, Guid? donoId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// As fichas do dono na campanha, rastreadas (podem ser alteradas e salvas).
+    /// </summary>
+    Task<IReadOnlyList<Ficha>> DoDonoNaCampanhaAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Quais dos ids são de fichas que existem (de qualquer dono e campanha).
+    /// </summary>
+    Task<IReadOnlyCollection<Guid>> ExistentesAsync(IReadOnlyCollection<Guid> fichaIds, CancellationToken cancellationToken);
+
     void Remover(Ficha ficha);
 
     Task SalvarAlteracoesAsync(CancellationToken cancellationToken);

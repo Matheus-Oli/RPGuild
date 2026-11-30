@@ -59,6 +59,7 @@ public sealed record PresencaResponse(int Foi, int Total);
 /// <summary>
 /// Os campos do card, mais os da visão geral. Os documentos (estatística e atividades) vêm com o módulo de Documentos.
 /// </summary>
+/// <param name="MeuPedidoDeSaida">O pedido de saída pendente de quem pediu, ou null (sempre null para o mestre).</param>
 public sealed record CampanhaDetalheResponse(
     Guid Id,
     string Nome,
@@ -73,7 +74,8 @@ public sealed record CampanhaDetalheResponse(
     DateTimeOffset CriadaEm,
     EstatisticasDaCampanhaResponse Estatisticas,
     OndeParamosResponse? OndeParamos,
-    IReadOnlyList<AtividadeResponse> AtividadeRecente);
+    IReadOnlyList<AtividadeResponse> AtividadeRecente,
+    PedidoDeSaidaResponse? MeuPedidoDeSaida);
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>
 /// <param name="Ficha">Sempre null por enquanto (classe, nível e PV dependem da estrutura dos dados, no módulo Conteúdo D&amp;D).</param>

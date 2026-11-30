@@ -19,7 +19,7 @@ api/
     RPGuild.IntegrationTests/  Testes de integração: API via WebApplicationFactory + Postgres (Testcontainers)
 ```
 
-Application e Domain são organizados por módulo: `Contas`, `Taberna`, `Campanhas`, `Fichas`, `Rolagens`, `Sessoes`, `Documentos`, `Notificacoes` e `Conteudo`.
+Application e Domain são organizados por módulo: `Contas`, `Taberna`, `Campanhas`, `Fichas`, `Rolagens`, `Sessoes`, `SaidaDePlayer`, `Documentos`, `Notificacoes` e `Conteudo`.
 
 ## Regra de dependência
 
@@ -307,7 +307,8 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 **Formatos** (nenhum tem e-mail)
 
 - **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao}`. `papel` é o de quem pediu; os jogadores vêm na ordem em que entraram. `proximaSessao`: `{id, titulo, inicio, fim}` ou null.
-- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos` e `atividadeRecente`.
+- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos`, `atividadeRecente` e `meuPedidoDeSaida`.
+- `meuPedidoDeSaida`: o pedido de saída pendente de quem pediu, `{id, mensagem, criadoEm}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}`. O mestre vem primeiro, com `entrouEm` = criação da campanha e `presenca: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `presenca: {foi, total}`.
 - `capaUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
 
@@ -437,7 +438,7 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 - **Item da lista:** `{id, nome, retratoUrl, dono: {userId, nome, nick}, npc, atualizadoEm}`, os atualizados mais recentemente primeiro.
 - **Ficha:** `{id, campanhaId, nome, retratoUrl, dono: {userId, nome, nick, avatarUrl}, npc, podeEditar, dados, anotacoes, criadoEm, atualizadoEm}`. `podeEditar` é true só para o dono.
 
-**Modelo:** tabela `characters` (`id`, `campaign_id`, `owner_id`, `nome`, `retrato_path`, `dados` JSONB, `anotacoes` JSONB, `created_at`, `updated_at`), migration `AddFichas`. A FK para `campaigns` é cascade: excluir a campanha leva as fichas. A FK para `users` (`owner_id`) é **restrict**: a ficha só troca de dono ou some por decisão do mestre na saída de player (`TODO(saida-de-player)`), nunca em cascata.
+**Modelo:** tabela `characters` (`id`, `campaign_id`, `owner_id`, `nome`, `retrato_path`, `dados` JSONB, `anotacoes` JSONB, `created_at`, `updated_at`), migration `AddFichas`. A FK para `campaigns` é cascade: excluir a campanha leva as fichas. A FK para `users` (`owner_id`) é **restrict**: a ficha só troca de dono ou some por decisão do mestre na [saída de player](#saída-de-player), nunca em cascata.
 
 **Acesso**
 
@@ -530,7 +531,7 @@ Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorizatio
 7. **Resposta:** só o convidado (mestre ou jogador não convidado: 403). Motivo opcional; vazio vira null. Dá para trocar quantas vezes quiser enquanto a sessão não passou. Mudar data, hora ou duração **não** zera as respostas.
 8. **Convidados (`PUT /invitees`):** a lista é a nova lista completa. Quem entrou ganha um convite `pendente`; o convite de quem saiu é apagado, e a sessão some da agenda dele (ele ainda a vê na campanha).
 9. **Corridas:** o mesmo convidado entrando duas vezes ao mesmo tempo bate na PK `pk_session_invites` (23505), e um convite alterado ou removido por outra requisição no meio do caminho dá `DbUpdateConcurrencyException`. Os dois viram **409** ("A sessão mudou").
-10. Saída de player (tirar o jogador dos convites das sessões futuras) fica com `TODO(saida-de-player)` no `SessaoService`.
+10. **Saída de player:** o jogador removido sai dos convites das sessões agendadas que ainda não passaram, na transação da remoção (`SessaoService.TirarDasFuturasAsync`), sem o aviso nº 22. Os convites das sessões passadas e das canceladas ficam, para o histórico e a presença. Veja [Saída de player](#saída-de-player).
 
 **Listas**
 
@@ -576,11 +577,79 @@ Os e-mails da agenda escrevem a data no fuso de `Agenda:FusoHorario`, no formato
 | --- | --- | --- |
 | `Agenda:FusoHorario` | Fuso (id IANA) da data e hora nos e-mails da agenda. O banco guarda tudo em UTC. Fuso desconhecido: a API não sobe. | `America/Sao_Paulo` (`appsettings.json`) |
 
+## Saída de player
+
+O jogador pede para sair (e pode cancelar o pedido); o mestre recusa ou remove. **Só o mestre remove**, com ou sem pedido, decidindo o destino de cada ficha. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
+
+| Endpoint | Quem | Entrada | Saída |
+| --- | --- | --- | --- |
+| `POST /api/campaigns/{id}/leave-requests` | jogador | `{mensagem?}` (o corpo é opcional) | 201 `{id, mensagem, criadoEm}` · 400 · 403 mestre · 404 · 409 já tem pendente |
+| `GET /api/campaigns/{id}/leave-requests` | mestre | — | 200 `[{id, jogador: {userId, nome, nick, avatarUrl}, mensagem, criadoEm}]` · 403 · 404 |
+| `DELETE /api/campaigns/{id}/leave-requests/{rid}` | o jogador do pedido | — | 204 · 403 mestre · 404 (outro jogador, ou pedido de outra campanha) · 409 não pendente |
+| `POST /api/campaigns/{id}/leave-requests/{rid}/decline` | mestre | `{motivo?}` (o corpo é opcional) | 204 · 400 · 403 · 404 · 409 não pendente |
+| `GET /api/campaigns/{id}/members/{userId}/removal-preview` | mestre | — | 200 prévia · 400 o próprio mestre · 403 · 404 não é jogador |
+| `POST /api/campaigns/{id}/members/{userId}/removal` | mestre | `{fichas: [{id, acao: "npc" \| "excluir"}], docs: "integrar" \| "excluir"}` | 204 · 400 · 403 · 404 · 409 as fichas mudaram |
+
+**Formatos** (nenhum tem e-mail)
+
+- **Prévia:** `{jogador: {userId, nome, nick, avatarUrl}, pedidoPendente: {id, mensagem, criadoEm} | null, fichas: [{id, nome, retratoUrl, atualizadoEm}], documentos, sessoesFuturas}`. `fichas` são as fichas atuais do jogador na campanha, as atualizadas mais recentemente primeiro; `documentos` é sempre 0 (`TODO(documentos)`); `sessoesFuturas` conta as sessões agendadas que ainda não passaram em que ele é convidado.
+- **Detalhe da campanha:** o campo `meuPedidoDeSaida` (veja [Campanhas](#campanhas)).
+
+**Modelo** (migration `AddPedidosDeSaida`)
+
+- `campaign_leave_requests`: `id`, `campaign_id` (FK cascade), `user_id` (FK cascade), `mensagem` (até 500, opcional), `status` (`pendente`/`aprovada`/`recusada`/`cancelada`), `motivo_recusa` (até 500, opcional), `created_at`, `responded_at`.
+- Índice único parcial `ix_campaign_leave_requests_pendente` em `(campaign_id, user_id)` com `status = 'pendente'`: um pendente por jogador e campanha. Os outros status ficam como histórico, e o jogador pode pedir de novo depois.
+
+**Regras**
+
+1. Só jogador pede para sair: o mestre recebe 403. A mensagem é opcional; vazia (ou só espaços) vira null.
+2. Um pedido pendente por jogador e campanha: um segundo dá 409. Dois pedidos ao mesmo tempo batem no índice (23505) e também dão 409.
+3. Enquanto o pedido está pendente, o jogador continua na campanha normalmente.
+4. **Cancelar:** só o próprio jogador, e só pendente; o status vira `cancelada`. O mestre não recebe aviso (só o `LeaveRequestChanged`).
+5. **Recusar:** só o mestre, e só pendente, com motivo opcional (vazio vira null); o status vira `recusada` e o jogador continua.
+6. **Remover:** só o mestre, com ou sem pedido. O mestre não se remove (400), e um `userId` que não é jogador da campanha dá 404. Com pedido pendente, ele vira `aprovada`.
+7. **Prévia:** não grava nada. Fechar o fluxo no meio não salva nada, e o pedido continua pendente.
+8. **A lista de fichas** precisa trazer cada ficha atual do jogador exatamente uma vez:
+   - id repetido, `acao` diferente de `npc`/`excluir` ou `docs` ausente ou inválido: 400 pela validação;
+   - id de uma ficha que existe mas não é do jogador nesta campanha: 400;
+   - o conjunto não bate com as fichas atuais (ele criou ou excluiu uma depois da prévia; um id que não existe conta como excluída): **409**, com a mensagem para abrir a prévia de novo.
+9. Depois da remoção, o usuário pode ser convidado de novo como qualquer amigo, e pedir para sair de novo.
+
+**A remoção é uma transação só** (`ITransacao`), com a linha do jogador em `campaign_members` travada (`SELECT ... FOR UPDATE`): duas remoções do mesmo jogador ao mesmo tempo rodam uma depois da outra, e a segunda dá 404. Na transação:
+
+1. Cada ficha do jogador: `npc` passa para o mestre (troca o `owner_id`, mantém nome, retrato e dados; o `updated_at` anda); `excluir` apaga a ficha.
+2. `docs` (`integrar` ou `excluir`): validado e obrigatório, sem efeito por enquanto (`TODO(documentos)`).
+3. Os layouts ("Organizar ficha") do jogador nas fichas da campanha são apagados.
+4. Ele sai dos convites das sessões agendadas que ainda não passaram. Os das passadas e das canceladas ficam, para o histórico e a presença. Não sai o aviso nº 22.
+5. A posição da campanha na grade dele (`campaign_user_order`) é apagada.
+6. Ele sai de `campaign_members`.
+7. O pedido pendente, se houver, vira `aprovada`, com `responded_at`.
+
+Depois de confirmar: os retratos das fichas excluídas são apagados do storage (falha vai para o log, como no `DELETE` de ficha), o jogador recebe o aviso e saem os eventos. Se algo falhar antes do commit, nada muda.
+
+**Avisos** (pelo `INotificador`, com os nomes de quando aconteceu em `dados`; veja [Notificações](#notificações)). Os outros jogadores não recebem aviso, só o tempo real.
+
+| Nº | Tipo | Quando | Para quem | E-mail |
+| --- | --- | --- | --- | --- |
+| 14 | `saida_solicitada` | pedido criado | o mestre | com o link `{Front:BaseUrl}/campanhas/{id}` |
+| 15 | `saida_respondida` | pedido recusado (`resultado: "recusada"`, com o motivo se houver) ou aprovado na remoção (`resultado: "aprovada"`) | o jogador | recusado: com o link da campanha; aprovado: sem link |
+| 16 | `removido_da_campanha` | remoção sem pedido pendente | o jogador | sem link |
+
+Na remoção sai o nº 15 (aprovada) **ou** o nº 16, nunca os dois.
+
+**Tempo real** (no `CampaignHub`, só depois de gravar; veja [CampaignHub](#campaignhub))
+
+- `LeaveRequestChanged` `{campaignId, requestId, tipo}` com `tipo` `criado`, `cancelado`, `recusado` ou `aprovado`, para o grupo `campaign:{id}:mestre` e para o próprio jogador (`Clients.User`).
+- Na remoção, nesta ordem: `MemberChanged` com `tipo: "saiu"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "aprovado" (se havia pedido), as conexões do jogador saem dos grupos da campanha, `SessionChanged` "convidados" para cada sessão futura de que ele saiu e `CharacterDeleted` (só para o mestre) para cada ficha excluída.
+- A emissão fica no `EventosDaSaida`, com a porta `ISaidaTempoReal` (implementada por `HubSaidaTempoReal`). Uma falha ao empurrar só vira log, como nos outros eventos.
+
+Regras no `SaidaDePlayerService`; repositório `SaidaRepository` (que também implementa a porta `IPedidosDeSaidaDaCampanha` do detalhe da campanha).
+
 ## Notificações
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
 
-- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(emailNovo)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`.
+- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(emailNovo)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`.
 - O `emailDestino` é para quando o e-mail não vai para o endereço atual do usuário: o antigo no nº 4 e o novo na confirmação.
 
 **Matriz** (`MatrizDeNotificacoes`, o único lugar com os canais):
@@ -600,6 +669,9 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `convite_recusado` | 11 | sim | — | o mestre | `{conviteId, campanhaId, campanhaNome, userId, nome, nick}` |
 | `convite_cancelado` | 12 | sim | — | o convidado (cancelado pelo mestre, amizade desfeita ou campanha excluída) | `{campanhaId, campanhaNome}` |
 | `jogador_entrou` | 13 | sim | fila | os outros jogadores | `{campanhaId, campanhaNome, userId, nome, nick}` |
+| `saida_solicitada` | 14 | sim | fila | o mestre | `{pedidoId, campanhaId, campanhaNome, userId, nome, nick, mensagem}` |
+| `saida_respondida` | 15 | sim | fila | o jogador do pedido | `{pedidoId, campanhaId, campanhaNome, resultado: "aprovada" \| "recusada", motivo}` (`motivo` só na recusa, e pode ser null) |
+| `removido_da_campanha` | 16 | sim | fila | o jogador removido sem pedido | `{campanhaId, campanhaNome, mestreNome}` |
 | `campanha_editada` | 17 | sim | — | os jogadores (não o mestre) | `{campanhaId, campanhaNome}` |
 | `campanha_excluida` | 18 | sim | fila | os jogadores (não o mestre) | `{campanhaNome, mestreNome}` |
 | `sessao_convite` | 19 | sim | fila | o convidado | `{sessaoId, titulo, campanhaId, campanhaNome, mestreNome, mestreNick, inicio, duracaoMin}` |
@@ -685,13 +757,14 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 
 | Evento | Quando | Para quem | Payload |
 | --- | --- | --- | --- |
-| `MemberChanged` | aceite de convite (o jogador entrou) | `campaign:{id}` | `{campanhaId, tipo: "entrou", membro}`, com `membro` no formato do `GET /campaigns/{id}/members`: `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha}` |
+| `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campanhaId, tipo: "entrou" \| "saiu", membro}`, com `membro` no formato do `GET /campaigns/{id}/members`: `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}` |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, nome, descricao, sistema: {slug, nome}, capaUrl, bannerUrl}`, sem `papel` (o evento é igual para todos) |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campanhaId, campanhaNome}` |
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campanhaId, patch, atualizadoEm}`, com `patch` exatamente o merge patch aplicado |
-| `CharacterDeleted` | `DELETE /characters/{id}` | só o dono da ficha e o mestre (`Clients.Users`) | `{characterId, campanhaId}` |
+| `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campanhaId}` |
 | `InvitesChanged` | convite criado (na criação da campanha ou depois), aceito, recusado ou cancelado (inclusive pela amizade desfeita) | só `campaign:{id}:mestre` | `{campanhaId, acao: "criado" \| "aceito" \| "recusado" \| "cancelado", convite: {id, status, convidado: {userId, nome, nick, avatarUrl}, criadoEm}}` |
-| `SessionChanged` | sessão criada, alterada (algo mudou), convidados mudaram, cancelada ou resposta que mudou algo | `campaign:{id}` | `{sessionId, campaignId, tipo: "criada" \| "alterada" \| "convidados" \| "cancelada" \| "resposta"}`; o front busca a sessão de novo |
+| `SessionChanged` | sessão criada, alterada (algo mudou), convidados mudaram (inclusive na remoção do jogador, para cada sessão futura de que ele saiu), cancelada ou resposta que mudou algo | `campaign:{id}` | `{sessionId, campaignId, tipo: "criada" \| "alterada" \| "convidados" \| "cancelada" \| "resposta"}`; o front busca a sessão de novo |
+| `LeaveRequestChanged` | pedido de saída criado, cancelado, recusado ou aprovado (na remoção) | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`) | `{campaignId, requestId, tipo: "criado" \| "cancelado" \| "recusado" \| "aprovado"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.
@@ -700,7 +773,8 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 - Na exclusão, os convites pendentes apagados junto com a campanha não geram `InvitesChanged`: vale o `CampaignDeleted`. Depois dele, `JoinCampaign` na mesma campanha dá "Campanha não encontrada".
 - A emissão fica num lugar só, o `EventosDaCampanha` (Application), usado pelo `CampanhaService` e pelo `ConviteService`. A porta é a `ICampanhaTempoReal`, implementada na Api por `HubCampanhaTempoReal` (`IHubContext<CampaignHub>`). Na amizade desfeita, a Taberna executa, depois de confirmar a transação, o que o `ConviteService` devolve (os avisos nº 12 e o `InvitesChanged`).
 - **Falha ao empurrar não quebra a requisição:** o `EventosDaCampanha` loga um Warning (só o nome do evento, sem dados pessoais) e segue.
-- Saída de jogador fica para o módulo dele (`TODO(saida-de-player)`): as conexões do jogador removido saem dos grupos, e o grupo recebe `MemberChanged` com `tipo: "saiu"`.
+- Na remoção de um jogador, o `MemberChanged` "saiu" sai **antes** de tirar as conexões dele dos grupos, para ele também receber e fechar a campanha. Depois, as conexões dele saem dos dois grupos, e o `JoinCampaign` dá "Campanha não encontrada".
+- **Conexões nos grupos:** o SignalR não lista quem está num grupo, então o `CampaignHub` anota as conexões em `ConexoesNaCampanha` (singleton, em memória) no `JoinCampaign`, tira no `LeaveCampaign` e esquece todas no `OnDisconnectedAsync`. Dá certo porque a API roda numa VM só, sem backplane; com mais de uma instância, isso precisaria ir para um backplane ou para o banco.
 
 Nos testes, `ConexaoNoHub` abre a conexão num dos hubs (`AbrirAsync` com a rota) pelo TestServer, com transporte LongPolling e o token na query, sem header. Ele guarda os eventos recebidos e tem `EsperarAsync`/`NaoRecebeAsync`, com timeout curto, além de `EntrarNaCampanhaAsync`/`SairDaCampanhaAsync` para o hub de campanha. `TempoRealDeTeste.EntrarNaCampanhaAsync` abre e já entra no grupo. `TempoRealGravado` substitui o hub quando ninguém pode estar no grupo. `LogsCapturados` captura as linhas de log da API.
 
@@ -718,7 +792,7 @@ Hangfire (`Hangfire.AspNetCore` + `Hangfire.PostgreSql`) com storage no mesmo Po
 
 ## E-mail
 
-E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Saem quinze: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`) e campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores) e os seis da agenda (convite para sessão, sessão alterada, sessão cancelada, removido da sessão, resposta para o mestre e o lembrete de 24h/1h), todos com o link `{Front:BaseUrl}/agenda?sessao={id}` e a data no fuso de `Agenda:FusoHorario`.
+E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Saem dezenove: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`), campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores), os quatro da saída de player (pedido de saída para o mestre e pedido recusado, com o link da campanha; pedido aprovado e removido pelo mestre, sem link) e os seis da agenda (convite para sessão, sessão alterada, sessão cancelada, removido da sessão, resposta para o mestre e o lembrete de 24h/1h), todos com o link `{Front:BaseUrl}/agenda?sessao={id}` e a data no fuso de `Agenda:FusoHorario`.
 
 **Senha de app do Gmail**
 

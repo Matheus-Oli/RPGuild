@@ -136,6 +136,61 @@ public static class EmailTemplates
         {Assinatura}
         """);
 
+    // Aviso nº 14, para o mestre. Leva o @nick do jogador, nunca o e-mail; o link abre a campanha.
+    public static EmailMessage SaidaSolicitada(
+        string nome, string email, string nomeDaCampanha, string nomeDoJogador, string nickDoJogador, string? mensagem, string link) => new(
+        email,
+        $"{nomeDoJogador} pediu para sair da campanha {nomeDaCampanha}",
+        $"""
+        Olá, {nome}!
+
+        {nomeDoJogador} (@{nickDoJogador}) pediu para sair da campanha {nomeDaCampanha}.{(mensagem is null ? string.Empty : $"\n\nMensagem: {mensagem}")}
+
+        Enquanto você não decide, o jogador continua na mesa. Para remover o jogador ou recusar o pedido, abra a campanha:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Aviso nº 15, recusado. O link abre a campanha, onde o jogador continua.
+    public static EmailMessage SaidaRecusada(string nome, string email, string nomeDaCampanha, string? motivo, string link) => new(
+        email,
+        $"Seu pedido para sair da campanha {nomeDaCampanha} foi recusado",
+        $"""
+        Olá, {nome}!
+
+        O mestre recusou seu pedido para sair da campanha {nomeDaCampanha}. Você continua na mesa.{(motivo is null ? string.Empty : $"\n\nMotivo: {motivo}")}
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Aviso nº 15, aprovado. Sem link: o jogador não participa mais da campanha.
+    public static EmailMessage SaidaAprovada(string nome, string email, string nomeDaCampanha) => new(
+        email,
+        $"Você saiu da campanha {nomeDaCampanha}",
+        $"""
+        Olá, {nome}!
+
+        O mestre aprovou seu pedido, e você saiu da campanha {nomeDaCampanha}. Ela não aparece mais na sua lista de campanhas.
+
+        {Assinatura}
+        """);
+
+    // Aviso nº 16. Sem link: o jogador não participa mais da campanha.
+    public static EmailMessage RemovidoDaCampanha(string nome, string email, string nomeDaCampanha, string nomeDoMestre) => new(
+        email,
+        $"Você foi removido da campanha {nomeDaCampanha}",
+        $"""
+        Olá, {nome}!
+
+        {nomeDoMestre} removeu você da campanha {nomeDaCampanha}. Ela não aparece mais na sua lista de campanhas.
+
+        {Assinatura}
+        """);
+
     // Aviso nº 19. Leva o @nick do mestre, nunca o e-mail; o link abre a sessão na agenda.
     public static EmailMessage ConvidadoParaSessao(
         string nome, string email, string titulo, string nomeDaCampanha, string nomeDoMestre, string nickDoMestre, string quando, string link) => new(

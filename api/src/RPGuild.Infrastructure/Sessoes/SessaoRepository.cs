@@ -134,6 +134,23 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISess
             .ToDictionary(g => g.Key, g => new PresencaResponse(Foi: g.Count(c => c.Status == RespostaDaSessao.Vou), Total: g.Count()));
     }
 
+    public async Task<IReadOnlyList<Sessao>> FuturasDoConvidadoAsync(
+        Guid campanhaId, Guid userId, DateTimeOffset agora, CancellationToken cancellationToken)
+    {
+        var desde = agora - FolgaDaDuracao;
+        var candidatas = await db.Sessoes.AsNoTracking()
+            .Where(s => s.CampaignId == campanhaId && s.Status == StatusDaSessao.Agendada && s.Inicio > desde)
+            .Where(s => db.ConvitesDeSessao.Any(i => i.SessionId == s.Id && i.UserId == userId))
+            .ToListAsync(cancellationToken);
+
+        return [.. candidatas.Where(s => !s.JaPassou(agora)).OrderBy(s => s.Inicio).ThenBy(s => s.Id)];
+    }
+
+    public async Task RemoverConvitesAsync(IReadOnlyCollection<Guid> sessaoIds, Guid userId, CancellationToken cancellationToken) =>
+        await db.ConvitesDeSessao
+            .Where(i => i.UserId == userId && sessaoIds.Contains(i.SessionId))
+            .ExecuteDeleteAsync(cancellationToken);
+
     public async Task SalvarAlteracoesAsync(CancellationToken cancellationToken)
     {
         try

@@ -25,8 +25,35 @@ public sealed class SessaoService(
     IStorageService storage,
     TimeProvider relogio)
 {
-    // TODO(saida-de-player): quando o jogador sair (ou for removido) da campanha, ele sai dos convites das sessões
-    // futuras, na mesma transação da saída.
+    /// <summary>
+    /// Quantas sessões agendadas que ainda não passaram têm o usuário como convidado (a prévia da saída de player).
+    /// </summary>
+    public async Task<int> ContarFuturasDoConvidadoAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken) =>
+        (await sessoes.FuturasDoConvidadoAsync(campanhaId, userId, relogio.GetUtcNow(), cancellationToken)).Count;
+
+    /// <summary>
+    /// Na saída do jogador, dentro da transação dela: ele sai dos convites das sessões agendadas que ainda não passaram.
+    /// Os das passadas (e das canceladas) ficam, para o histórico e a presença. Não sai o aviso nº 22, e os lembretes
+    /// não mudam (os destinatários saem na hora do envio). Devolve o que mandar depois de confirmar: o SessionChanged
+    /// "convidados" de cada sessão.
+    /// </summary>
+    public async Task<Func<CancellationToken, Task>> TirarDasFuturasAsync(
+        Guid campanhaId, Guid userId, CancellationToken cancellationToken)
+    {
+        var futuras = await sessoes.FuturasDoConvidadoAsync(campanhaId, userId, relogio.GetUtcNow(), cancellationToken);
+        if (futuras.Count > 0)
+        {
+            await sessoes.RemoverConvitesAsync([.. futuras.Select(s => s.Id)], userId, cancellationToken);
+        }
+
+        return async depoisCancellationToken =>
+        {
+            foreach (var sessao in futuras)
+            {
+                await eventos.SessaoMudouAsync(sessao, TiposDeMudancaDeSessao.Convidados, depoisCancellationToken);
+            }
+        };
+    }
 
     /// <summary>
     /// Só o mestre, convidando só jogadores da campanha. A sessão, a atividade "sessao_marcada" e os lembretes entram

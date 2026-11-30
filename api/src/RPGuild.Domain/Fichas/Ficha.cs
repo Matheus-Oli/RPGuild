@@ -15,8 +15,8 @@ public sealed class Ficha
 
     public Guid CampaignId { get; private set; }
 
-    // TODO(saida-de-player): ao remover o jogador, o mestre decide, ficha a ficha, se ela passa para ele (vira NPC,
-    // trocando o dono) ou é excluída. A FK para users é Restrict: a ficha nunca some como efeito colateral.
+    // A FK para users é Restrict: a ficha só troca de dono ou some pela decisão do mestre na saída do jogador
+    // (PassarParaOMestre ou exclusão), nunca como efeito colateral.
     public Guid OwnerId { get; private set; }
 
     public string Nome { get; private set; } = string.Empty;
@@ -54,6 +54,15 @@ public sealed class Ficha
         RetratoPath = retratoPath;
         Dados = dados;
         Anotacoes = anotacoes;
+        UpdatedAt = agora;
+    }
+
+    /// <summary>
+    /// Na saída do jogador: a ficha vira NPC do mestre, com o mesmo nome, retrato e dados. O updated_at anda.
+    /// </summary>
+    public void PassarParaOMestre(Guid mestreId, DateTimeOffset agora)
+    {
+        OwnerId = mestreId;
         UpdatedAt = agora;
     }
 }

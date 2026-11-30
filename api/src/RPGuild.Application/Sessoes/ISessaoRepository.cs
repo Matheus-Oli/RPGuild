@@ -36,6 +36,17 @@ public interface ISessaoRepository
     Task<IReadOnlyList<SessaoNaAgenda>> CompromissosAsync(Guid userId, DateTimeOffset de, DateTimeOffset ate, CancellationToken cancellationToken);
 
     /// <summary>
+    /// As sessões agendadas da campanha que ainda não passaram e em que o usuário é convidado (qualquer resposta).
+    /// </summary>
+    Task<IReadOnlyList<Sessao>> FuturasDoConvidadoAsync(
+        Guid campanhaId, Guid userId, DateTimeOffset agora, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga, na hora, os convites do usuário nessas sessões.
+    /// </summary>
+    Task RemoverConvitesAsync(IReadOnlyCollection<Guid> sessaoIds, Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Corridas nos convites viram <see cref="SessaoMudouAoMesmoTempoException"/>.
     /// </summary>
     Task SalvarAlteracoesAsync(CancellationToken cancellationToken);

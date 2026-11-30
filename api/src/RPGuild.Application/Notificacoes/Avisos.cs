@@ -39,6 +39,22 @@ public sealed record AmizadeAceita(Guid UserId, string Nome, string Nick) : Avis
 /// <summary>Nº 7, para quem enviou o pedido, com quem recusou.</summary>
 public sealed record AmizadeRecusada(Guid UserId, string Nome, string Nick) : Aviso(TiposDeNotificacao.AmizadeRecusada);
 
+/// <summary>Nº 14, para o mestre, com o jogador que pediu para sair e a mensagem dele (ou null).</summary>
+public sealed record SaidaSolicitada(Guid PedidoId, Guid CampanhaId, string CampanhaNome, Guid UserId, string Nome, string Nick, string? Mensagem)
+    : Aviso(TiposDeNotificacao.SaidaSolicitada);
+
+/// <summary>
+/// Nº 15, para o jogador: o pedido de saída foi aprovado (na remoção) ou recusado. O motivo só vem na recusa, se o mestre
+/// escreveu.
+/// </summary>
+/// <param name="Resultado">aprovada ou recusada.</param>
+public sealed record SaidaRespondida(Guid PedidoId, Guid CampanhaId, string CampanhaNome, string Resultado, string? Motivo)
+    : Aviso(TiposDeNotificacao.SaidaRespondida);
+
+/// <summary>Nº 16, para o jogador que o mestre removeu sem ter pedido.</summary>
+public sealed record RemovidoDaCampanha(Guid CampanhaId, string CampanhaNome, string MestreNome)
+    : Aviso(TiposDeNotificacao.RemovidoDaCampanha);
+
 /// <summary>Nº 17, para os jogadores, com o nome depois da edição.</summary>
 public sealed record CampanhaEditada(Guid CampanhaId, string CampanhaNome) : Aviso(TiposDeNotificacao.CampanhaEditada);
 
