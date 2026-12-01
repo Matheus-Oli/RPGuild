@@ -43,7 +43,7 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
         builder.Property(c => c.CapaPath).HasMaxLength(RegrasDeCampanha.ImagemPathTamanhoMaximo);
         builder.Property(c => c.BannerPath).HasMaxLength(RegrasDeCampanha.ImagemPathTamanhoMaximo);
 
-        // Guardado como texto: livre | so_quando_pedido | pausada.
+        // Guardado como texto: free | only_on_request | paused.
         builder.Property(c => c.ModoBandeja)
             .HasConversion(m => m.Texto(), texto => RegrasDaBandeja.Modo(texto)!.Value)
             .HasMaxLength(20)
@@ -131,15 +131,15 @@ public sealed class ConviteDeCampanhaConfiguration : IEntityTypeConfiguration<Co
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Id).ValueGeneratedNever();
 
-        // Guardado como texto em minúsculas: pendente, aceito, recusado, cancelado.
+        // Guardado como texto: pending, accepted, declined, canceled.
         builder.Property(c => c.Status)
-            .HasConversion(status => status.ToString().ToLowerInvariant(), texto => Enum.Parse<StatusDoConvite>(texto, true))
+            .HasConversion(status => status.Texto(), texto => TextoDoStatus.Ler(texto))
             .HasMaxLength(10)
             .IsRequired();
 
         builder.HasIndex(c => new { c.CampaignId, c.UserId })
             .IsUnique()
-            .HasFilter("status = 'pendente'")
+            .HasFilter("status = 'pending'")
             .HasDatabaseName(IndicePendente);
 
         // "Meus convites pendentes".
