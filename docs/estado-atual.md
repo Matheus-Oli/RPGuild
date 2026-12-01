@@ -25,7 +25,7 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 ### Regras do livro por último (27/11/2026)
 
 - O que depende das regras do livro fica para o fim, no back e no front: o conteúdo do SRD 2024 + Legacy (seed), todas as regras, inclusive as pequenas, e a automação da ficha (motor de regras, criação passo a passo com as escolhas do livro, subir de nível, bônus calculados, inventário com catálogo).
-- A parte da ficha que **não** depende das regras entra antes, no módulo **Fichas (base)**: criar, editar (PATCH parcial), permissões (dono e mestre), retrato, anotações, excluir com dupla confirmação, NPCs do mestre e tempo real.
+- A parte da ficha que **não** depende das regras entra antes, no módulo **Fichas (base)**: criar, editar (PATCH parcial), permissões (o dono edita e exclui; o mestre vê as dos jogadores), retrato, anotações, excluir com dupla confirmação, NPCs do mestre e tempo real.
 - **Rolagens** vem depois de Saída de player, logo antes do Conteúdo D&D.
 
 ## Site aberto (01/12/2026)
@@ -53,9 +53,9 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 | Sessões e lembretes (sessões, convites e respostas, agenda, conflito de horário, avisos 19 a 26, lembretes 24h/1h no Hangfire, próxima sessão, estatísticas, "Onde paramos", atividade recente e presença na campanha) | Mergeado | #10 |
 | Saída de player (pedido, cancelamento e recusa, prévia, remoção numa transação só, avisos 14 a 16, `meuPedidoDeSaida` no detalhe, tempo real com as conexões tiradas dos grupos) | Mergeado | #11 |
 | Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
-| Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | PR aberto | #13 |
-| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | A fazer | — |
-| Conteúdo D&D | A fazer, depois do contrato em inglês | — |
+| Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | Mergeado | #13 |
+| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | PR aberto | #14 |
+| Conteúdo D&D | A fazer (é o que falta) | — |
 
 **Como o back está sendo feito**
 
@@ -157,9 +157,10 @@ Tudo abaixo está no protótipo (Ficha, Ficha de NPC e Nova ficha). A ficha **n�
 - **(base)** Moedas: por padrão aparecem cobre, prata e ouro (PC, PP, PO). Electro e platina são opcionais ("+ Peça de electro", "+ Peça de platina") e podem ser ocultadas.
 - **(base)** Sentidos ganhou "Movimento e tamanho": natação, escalada, voo e tamanho, editáveis.
 
-**Pendências de decisão**
+**Quem vê e mexe nas fichas** (decidido em 01/12/2026)
 
-- Mestre vê as fichas dos jogadores? No protótipo ele vê só as dos NPCs; a bandeja diz "o mestre vê todas".
+- O mestre **vê** as fichas dos jogadores, mas só o dono edita e exclui.
+- NPC é a ficha cujo dono é o mestre: nela, o mestre é o dono.
 
 ## Nova feature v1: Bandeja da mesa — rolagens compartilhadas (25/11/2026, regras atualizadas em 26/11/2026)
 
