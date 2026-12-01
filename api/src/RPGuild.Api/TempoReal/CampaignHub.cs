@@ -28,6 +28,7 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string CharacterDeleted = nameof(CharacterDeleted);
         public const string SessionChanged = nameof(SessionChanged);
         public const string LeaveRequestChanged = nameof(LeaveRequestChanged);
+        public const string DocumentChanged = nameof(DocumentChanged);
     }
 
     /// <summary>
@@ -50,6 +51,14 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         }
 
         conexoes.Entrou(campanhaId, userId, Context.ConnectionId);
+
+        // Corrida com a remoção do jogador: se ela tirou as conexões dele dos grupos entre a primeira conferência e a
+        // entrada nos grupos, esta conexão ficaria lá. Conferido de novo depois de entrar, ela sai se ele não é mais membro.
+        if (!(await acessos.DeMembroAsync(userId, campanhaId, Context.ConnectionAborted)).Sucesso)
+        {
+            await LeaveCampaign(campanhaId);
+            throw new HubException(ErrosDeCampanha.CampanhaNaoEncontrada.Titulo);
+        }
     }
 
     /// <summary>

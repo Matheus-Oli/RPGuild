@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Contas;
+using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.Notificacoes;
 using RPGuild.Domain.SaidaDePlayer;
@@ -44,6 +45,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<LembreteDeSessao> LembretesDeSessao => Set<LembreteDeSessao>();
 
     public DbSet<PedidoDeSaida> PedidosDeSaida => Set<PedidoDeSaida>();
+
+    public DbSet<Pasta> Pastas => Set<Pasta>();
+
+    public DbSet<Documento> Documentos => Set<Documento>();
 
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 

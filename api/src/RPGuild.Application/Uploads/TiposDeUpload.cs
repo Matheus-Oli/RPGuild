@@ -6,18 +6,20 @@ public static class TiposDeUpload
     public const string Capa = "capa";
     public const string Banner = "banner";
     public const string Retrato = "retrato";
+    public const string Documento = "documento";
 
-    public static bool EhSuportado(string? tipo) => tipo is Avatar or Capa or Banner or Retrato;
+    public static bool EhSuportado(string? tipo) => tipo is Avatar or Capa or Banner or Retrato or Documento;
 
     /// <summary>
     /// O path de um upload novo, na pasta do usuário: avatars/ para o avatar, campaigns/ para capa e banner,
-    /// characters/ para o retrato da ficha.
+    /// characters/ para o retrato da ficha, documents/ para as imagens dos documentos.
     /// </summary>
     public static string GerarPath(string tipo, Guid userId, string contentType) => tipo switch
     {
         Avatar => CaminhoDeAvatar.Gerar(userId, contentType),
         Capa or Banner => CaminhoDeImagemDeCampanha.Gerar(userId, contentType),
         Retrato => CaminhoDeRetrato.Gerar(userId, contentType),
+        Documento => CaminhoDeImagemDeDocumento.Gerar(userId, contentType),
         _ => throw new ArgumentException($"Tipo de upload não suportado: {tipo}.", nameof(tipo)),
     };
 }

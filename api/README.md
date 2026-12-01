@@ -211,14 +211,15 @@ Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não rece
 
 **Fluxo**
 
-1. O front chama `POST /api/uploads/sign` com o `tipo` e o `contentType` do arquivo. Tipos: `avatar`, `capa` e `banner` (os dois últimos da [campanha](#campanhas)) e `retrato` (da [ficha](#fichas)). Outro tipo responde 400 ("ainda não suportado").
+1. O front chama `POST /api/uploads/sign` com o `tipo` e o `contentType` do arquivo. Tipos: `avatar`, `capa` e `banner` (os dois últimos da [campanha](#campanhas)), `retrato` (da [ficha](#fichas)) e `documento` (imagem dentro de um [documento](#documentos)). Outro tipo responde 400 ("ainda não suportado").
 2. `contentType` permitido (o mesmo para todos os tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
    - avatar: `avatars/{userId}/{guid}.{ext}`;
    - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload;
-   - retrato: `characters/{userId}/{guid}.{ext}`, também na pasta de quem sobe.
+   - retrato: `characters/{userId}/{guid}.{ext}`, também na pasta de quem sobe;
+   - documento: `documents/{userId}/{guid}.{ext}`, na pasta de quem sobe.
 3. A resposta traz a `uploadUrl` (assinada, com `?token=`; o Supabase a deixa valer por 2 horas), o `path` e a `publicUrl`.
 4. O front sobe o arquivo com `PUT` na `uploadUrl`, corpo binário e `Content-Type` do arquivo. Não precisa de chave nem de Bearer: o token da URL autoriza só aquele path.
-5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) no `POST`/`PUT` da campanha (`capaPath`, `bannerPath`) ou no `POST`/`PATCH` da ficha (`retratoPath`). A imagem antiga é apagada do bucket nessa hora.
+5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) no `POST`/`PUT` da campanha (`capaPath`, `bannerPath`) ou no `POST`/`PATCH` da ficha (`retratoPath`). A imagem antiga é apagada do bucket nessa hora. A imagem de documento não vai por path: vai no conteúdo do documento, pela `publicUrl` (veja [Imagens](#documentos)).
 
 **Limites:** 5 MB por arquivo e os mesmos tipos de imagem, configurados **no bucket** do Supabase. Como a API não vê o arquivo, quem barra o tamanho é o Storage.
 
@@ -307,7 +308,9 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 **Formatos** (nenhum tem e-mail)
 
 - **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao}`. `papel` é o de quem pediu; os jogadores vêm na ordem em que entraram. `proximaSessao`: `{id, titulo, inicio, fim}` ou null.
-- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos`, `atividadeRecente` e `meuPedidoDeSaida`.
+- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos`, `diario`, `atividadeRecente` e `meuPedidoDeSaida`.
+- `diario`: o documento marcado como diário da campanha, `{id, titulo}`, ou null. É o link "Ler o diário da campanha". Veja [Documentos](#documentos).
+- `estatisticas.documentos`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `meuPedidoDeSaida`: o pedido de saída pendente de quem pediu, `{id, mensagem, criadoEm}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}`. O mestre vem primeiro, com `entrouEm` = criação da campanha e `presenca: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `presenca: {foi, total}`.
 - `capaUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
@@ -324,11 +327,11 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `atividadeRecente` | as 10 últimas atividades, da mais nova para a mais antiga (veja abaixo) |
 | `presenca` (membro) | `total` = sessões jogadas em que o jogador foi convidado; `foi` = dessas, as com resposta `vou` |
 
-Ainda com `TODO`: `estatisticas.documentos` (sempre 0) e o link "Ler o diário da campanha" do `ondeParamos` (`TODO(documentos)`); `ficha` do membro (`null`, `TODO(conteudo-dnd)`).
+Os campos de documentos (`estatisticas.documentos` e `diario`) vêm da porta `IDocumentosDaCampanha`, implementada pelo `DocumentoRepository`. Ainda com `TODO`: `ficha` do membro (`null`, `TODO(conteudo-dnd)`).
 
 **Atividade recente** (`campaign_activities`: `id`, `campaign_id` FK cascade, `user_id` (quem fez) FK cascade, `tipo`, `dados` JSONB, `created_at`; índice `(campaign_id, created_at desc)`)
 
-- Só ações públicas da mesa, gravadas na mesma transação da ação. O módulo de Documentos usa a mesma tabela (`TODO(documentos)`).
+- Só ações públicas da mesa, gravadas na mesma transação da ação.
 - Item: `{id, tipo, autor: {userId, nome, nick, avatarUrl}, dados, criadaEm}`. O nome e o nick do autor são os de quando aconteceu (snapshot em `dados.autor`, que não volta em `dados`); o avatar é o de agora. O front monta a frase.
 
 | Tipo | Quando | `dados` |
@@ -336,6 +339,7 @@ Ainda com `TODO`: `estatisticas.documentos` (sempre 0) e o link "Ler o diário d
 | `sessao_marcada` | criação da sessão | `{sessaoId, titulo, inicio}` |
 | `sessao_remarcada` | mudou o início | `{sessaoId, titulo, inicioAntigo, inicio}` |
 | `sessao_cancelada` | cancelamento | `{sessaoId, titulo, inicio}` |
+| `documento_publicado` | o documento fica público pela primeira vez | `{documentoId, titulo}` |
 
 **Regras**
 
@@ -372,7 +376,7 @@ Ainda com `TODO`: `estatisticas.documentos` (sempre 0) e o link "Ler o diário d
 **Excluir**
 
 1. Só o mestre, com `confirmacaoNome` igual ao nome da campanha e `confirmacaoFrase` igual a `desejo excluir a campanha`. As duas são **exatas, ignorando só os espaços nas pontas**: maiúsculas e acentos contam (`ConfirmacaoDeExclusao`). Se não bater, 400 e nada é apagado.
-2. Apaga a campanha e tudo dela: os jogadores (`campaign_members`) e as posições nas grades (`campaign_user_order`), pelo cascade do banco. Capa e banner são apagados do bucket (falha vai para o log e a requisição segue com 204).
+2. Apaga a campanha e tudo dela: os jogadores (`campaign_members`) e as posições nas grades (`campaign_user_order`), pelo cascade do banco. Os documentos e as pastas vão junto, também pelo cascade. Capa e banner são apagados do bucket, e as imagens dos documentos da campanha também, menos as que algum documento de outra campanha ainda usa (falha vai para o log e a requisição segue com 204).
 3. Os jogadores (lidos **antes** de apagar) recebem o aviso nº 18 `campanha_excluida` no sininho e por e-mail, com `{campanhaNome, mestreNome}`.
 
 **Convites**
@@ -592,7 +596,7 @@ O jogador pede para sair (e pode cancelar o pedido); o mestre recusa ou remove. 
 
 **Formatos** (nenhum tem e-mail)
 
-- **Prévia:** `{jogador: {userId, nome, nick, avatarUrl}, pedidoPendente: {id, mensagem, criadoEm} | null, fichas: [{id, nome, retratoUrl, atualizadoEm}], documentos, sessoesFuturas}`. `fichas` são as fichas atuais do jogador na campanha, as atualizadas mais recentemente primeiro; `documentos` é sempre 0 (`TODO(documentos)`); `sessoesFuturas` conta as sessões agendadas que ainda não passaram em que ele é convidado.
+- **Prévia:** `{jogador: {userId, nome, nick, avatarUrl}, pedidoPendente: {id, mensagem, criadoEm} | null, fichas: [{id, nome, retratoUrl, atualizadoEm}], documentos, sessoesFuturas}`. `fichas` são as fichas atuais do jogador na campanha, as atualizadas mais recentemente primeiro; `documentos` conta os documentos do jogador na campanha (privados e públicos); `sessoesFuturas` conta as sessões agendadas que ainda não passaram em que ele é convidado.
 - **Detalhe da campanha:** o campo `meuPedidoDeSaida` (veja [Campanhas](#campanhas)).
 
 **Modelo** (migration `AddPedidosDeSaida`)
@@ -618,14 +622,17 @@ O jogador pede para sair (e pode cancelar o pedido); o mestre recusa ou remove. 
 **A remoção é uma transação só** (`ITransacao`), com a linha do jogador em `campaign_members` travada (`SELECT ... FOR UPDATE`): duas remoções do mesmo jogador ao mesmo tempo rodam uma depois da outra, e a segunda dá 404. Na transação:
 
 1. Cada ficha do jogador: `npc` passa para o mestre (troca o `owner_id`, mantém nome, retrato e dados; o `updated_at` anda); `excluir` apaga a ficha.
-2. `docs` (`integrar` ou `excluir`): validado e obrigatório, sem efeito por enquanto (`TODO(documentos)`).
+2. Os documentos do jogador, pelo `docs`:
+   - `integrar`: se ele tem documentos, nasce uma pasta do mestre na raiz, no fim do nível, chamada `Documentos - ex player {nick}`. Todos os documentos dele vão direto para ela (sem subpastas, para não passar de 2 níveis), na ordem em que estavam na árvore dele (de cima para baixo, entrando nas pastas). Cada um vira do mestre, privado e fora do diário; o `updated_at` não anda. As imagens ficam onde estão (continuam aceitas por já estarem no documento). Sem documentos, não nasce pasta.
+   - `excluir`: os documentos dele são apagados.
+   - Nos dois casos, as pastas dele são apagadas.
 3. Os layouts ("Organizar ficha") do jogador nas fichas da campanha são apagados.
 4. Ele sai dos convites das sessões agendadas que ainda não passaram. Os das passadas e das canceladas ficam, para o histórico e a presença. Não sai o aviso nº 22.
 5. A posição da campanha na grade dele (`campaign_user_order`) é apagada.
 6. Ele sai de `campaign_members`.
 7. O pedido pendente, se houver, vira `aprovada`, com `responded_at`.
 
-Depois de confirmar: os retratos das fichas excluídas são apagados do storage (falha vai para o log, como no `DELETE` de ficha), o jogador recebe o aviso e saem os eventos. Se algo falhar antes do commit, nada muda.
+Depois de confirmar: os retratos das fichas excluídas e, no `excluir`, as imagens dos documentos que nenhum outro documento usa são apagados do storage (falha vai para o log, como no `DELETE` de ficha), o jogador recebe o aviso e saem os eventos. Se algo falhar antes do commit, nada muda.
 
 **Avisos** (pelo `INotificador`, com os nomes de quando aconteceu em `dados`; veja [Notificações](#notificações)). Os outros jogadores não recebem aviso, só o tempo real.
 
@@ -640,16 +647,103 @@ Na remoção sai o nº 15 (aprovada) **ou** o nº 16, nunca os dois.
 **Tempo real** (no `CampaignHub`, só depois de gravar; veja [CampaignHub](#campaignhub))
 
 - `LeaveRequestChanged` `{campaignId, requestId, tipo}` com `tipo` `criado`, `cancelado`, `recusado` ou `aprovado`, para o grupo `campaign:{id}:mestre` e para o próprio jogador (`Clients.User`).
-- Na remoção, nesta ordem: `MemberChanged` com `tipo: "saiu"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "aprovado" (se havia pedido), as conexões do jogador saem dos grupos da campanha, `SessionChanged` "convidados" para cada sessão futura de que ele saiu e `CharacterDeleted` (só para o mestre) para cada ficha excluída.
+- Na remoção, nesta ordem: `MemberChanged` com `tipo: "saiu"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "aprovado" (se havia pedido), as conexões do jogador saem dos grupos da campanha, `SessionChanged` "convidados" para cada sessão futura de que ele saiu, `CharacterDeleted` (só para o mestre) para cada ficha excluída e o `DocumentChanged` dos documentos: a pasta nova do mestre ("criado", se nasceu) e cada documento do jogador ("movido" com `donoId` = mestre no `integrar`, "excluido" no `excluir`), para o grupo `campaign:{id}` se o documento era público, senão só para o mestre.
 - A emissão fica no `EventosDaSaida`, com a porta `ISaidaTempoReal` (implementada por `HubSaidaTempoReal`). Uma falha ao empurrar só vira log, como nos outros eventos.
 
 Regras no `SaidaDePlayerService`; repositório `SaidaRepository` (que também implementa a porta `IPedidosDeSaidaDaCampanha` do detalhe da campanha).
+
+## Documentos
+
+Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `GET /api/campaigns/{id}/documents/tree` | — | 200 árvore · 404 |
+| `POST /api/campaigns/{id}/folders` | `{nome, parentId?}` | 201 `{id, nome, parentId}` · 400 · 404 |
+| `PUT /api/folders/{id}` | `{nome}` | 200 `{id, nome, parentId}` · 400 · 403 · 404 |
+| `DELETE /api/folders/{id}` | — | 204 · 403 · 404 |
+| `POST /api/campaigns/{id}/documents` | `{titulo, folderId?}` | 201 documento · 400 · 404 |
+| `GET /api/documents/{id}` | — | 200 documento · 404 |
+| `PUT /api/documents/{id}` | `{titulo, conteudo, visibilidade: "privada" \| "publica", folderId?}` | 200 documento · 400 · 403 · 404 |
+| `DELETE /api/documents/{id}` | — | 204 · 403 · 404 |
+| `POST /api/campaigns/{id}/documents/move` | `{item: {tipo: "pasta" \| "documento", id}, destino: parentId \| null, antesDe: {tipo, id} \| null}` | 204 · 400 · 403 · 404 |
+| `PUT /api/documents/{id}/diario` | `{marcado: true \| false}` | 200 documento · 400 · 403 · 404 · 409 |
+
+**Formatos** (nenhum tem e-mail)
+
+- **Árvore:** `{meus: [nó], outros: [{dono: {userId, nome, nick, avatarUrl, papel: "mestre" | "jogador"}, documentos: [nó de documento]}]}`.
+  - Nó de pasta: `{tipo: "pasta", id, nome, itens: [nó]}`; nó de documento: `{tipo: "documento", id, titulo, visibilidade, atualizadoEm}`.
+  - `meus` vem em árvore, na ordem manual.
+  - `outros`, para o mestre: os documentos dos jogadores (privados e públicos); para o jogador: os públicos dos outros (mestre e jogadores). Sem pastas, agrupados por dono: o mestre primeiro, depois os jogadores na ordem em que entraram; grupo sem documento não aparece; em cada grupo, do atualizado mais recentemente para o mais antigo.
+- **Documento:** `{id, campanhaId, titulo, conteudo, visibilidade, diario, pasta: {id, nome} | null, caminho: [{id, nome}] | null, dono: {userId, nome, nick, avatarUrl}, podeEditar, criadoEm, atualizadoEm}`. `pasta` e `caminho` (as pastas da raiz até a do documento; `[]` na raiz) só vêm para o dono; para os outros, os dois são null. `podeEditar` é true só para o dono.
+
+**Modelo** (migrations `AddDocumentos` e `AddDiarioEAvisosDeDocumento`)
+
+- `folders`: `id`, `campaign_id` (FK cascade), `owner_id` (FK **restrict**, como em `characters`), `parent_id` (FK para `folders`, cascade; null = raiz), `nome` (até 80), `posicao`, `created_at`, `updated_at`. Índice `(campaign_id, owner_id)`.
+- `documents`: `id`, `campaign_id` (FK cascade), `owner_id` (FK restrict), `folder_id` (FK cascade; null = raiz), `titulo` (até 120), `conteudo` JSONB, `visibilidade` (`privada`/`publica`), `posicao`, `publicado_em` (a primeira vez que ficou público; nunca volta a null), `aviso_edicao_em` (o último aviso nº 28 ou 29), `diario` (bool), `created_at`, `updated_at`. Índice `(campaign_id, owner_id)` e o único parcial `ix_documents_diario` em `(campaign_id)` com `diario`.
+- O `owner_id` restrict: pastas e documentos só trocam de dono ou somem pela decisão do mestre na [saída de player](#saída-de-player).
+
+**Regras**
+
+1. Cada usuário (mestre ou jogador) tem a própria árvore na campanha. Só o dono cria, edita, move e exclui.
+2. **O mestre só vê:** ele vê tudo dos jogadores (documentos privados e públicos e as pastas), mas não altera (403). O jogador vê os próprios e os documentos públicos dos outros, sem as pastas deles; tentar alterar um público de outro dá 403. Qualquer outro caso, e quem não é membro, dá 404.
+3. **No máximo 2 níveis de pastas:** a pasta fica na raiz ou dentro de uma pasta da raiz. Criar ou mover passando disso dá 400 ("Aqui não cabe mais um nível de pastas"), inclusive mover para dentro de outra uma pasta que já tem subpastas. Pasta para dentro dela mesma (ou de uma filha) dá 400.
+4. `parentId`, `folderId` e `destino` precisam ser uma pasta do próprio usuário na mesma campanha (400).
+5. Documento novo nasce privado, com `conteudo` = `{"type":"doc","content":[]}`.
+6. `conteudo` é o JSON do TipTap: um objeto com `"type":"doc"`, até 1 MB serializado (400).
+7. Salvar é `PUT` do documento inteiro; vale a última gravação. Dois `PUT` ao mesmo tempo gravam um depois do outro (`SELECT ... FOR UPDATE`).
+8. Excluir a pasta apaga tudo dentro (subpastas e documentos, em cascata) e as imagens desses documentos.
+
+**Ordem manual**
+
+1. Pastas e documentos do mesmo nível (mesmo dono e mesma pasta-mãe) dividem uma única sequência de `posicao`; no empate, o mais antigo vem primeiro.
+2. Item novo e documento que muda de pasta pelo `PUT` vão para o fim do nível.
+3. `POST .../documents/move`: só itens do próprio usuário. O item vai para o `destino` antes de `antesDe` (que precisa estar no destino; senão 400), ou para o fim, com `antesDe` null. O nível de destino é renumerado (0, 1, 2...) na transação.
+4. Criar, salvar e mover travam a árvore do dono na campanha (advisory lock) até o fim da transação.
+
+**Imagens**
+
+1. Sobem pelo [`POST /api/uploads/sign`](#uploads) com `tipo: "documento"` (mesmo bucket, mesmos tipos, 5 MB). Path: `documents/{userId}/{guid}.{ext}`.
+2. No conteúdo, cada imagem é um nó `image` do TipTap com `attrs.src` = `publicUrl`. O servidor tira o path da URL.
+3. Imagem **nova** (que não estava na versão anterior do documento) precisa estar na pasta do dono do documento; URL de fora do storage ou da pasta de outro usuário dá 400. As que já estavam continuam aceitas (por isso as imagens dos documentos integrados na saída de player seguem valendo para o mestre).
+4. Depois do commit: no `PUT`, as imagens que saíram do conteúdo; no `DELETE` do documento ou da pasta, na remoção do jogador com `excluir` e na exclusão da campanha, as imagens dos documentos apagados. **Só é apagada a imagem que nenhum outro documento ainda usa** (o mesmo path pode estar em mais de um documento, por exemplo depois de copiar e colar). Falha ao apagar só vai para o log.
+
+**Diário da campanha**
+
+1. Só o mestre marca (jogador: 403), e só um documento **dele** e **público** (400). Desmarcar é sempre aceito.
+2. Um por campanha: marcar um novo desmarca o anterior na mesma transação. Duas marcações ao mesmo tempo batem no índice único (23505) e dão 409.
+3. O documento perde a marca sozinho se ficar privado ou for excluído (ou a pasta dele).
+4. O detalhe da campanha traz `diario: {id, titulo}` (veja [Campanhas](#campanhas)).
+
+**Avisos** (pelo `INotificador`, só sininho; veja [Notificações](#notificações)), para todos os membros menos o autor:
+
+| Nº | Tipo | Quando |
+| --- | --- | --- |
+| 28 | `documento_publicado` | o documento fica público pela primeira vez (`publicado_em` era null). Grava `aviso_edicao_em`. |
+| 29 | `documento_editado` | ao salvar um documento público que já tinha sido publicado, se `titulo` ou `conteudo` mudaram e `aviso_edicao_em` é null ou tem mais de 1 hora. Grava `aviso_edicao_em`. |
+
+- Voltar para privado não avisa. Ficar público de novo depois de já publicado segue a regra do 29 (sem mudança de título ou conteúdo, não avisa).
+- O conteúdo é comparado pelo valor do JSON (o JSONB devolve as chaves em outra ordem).
+
+**Atividade recente:** `documento_publicado` (`{documentoId, titulo}`, com o autor), gravada na mesma transação, quando o documento fica público pela primeira vez.
+
+**Tempo real:** `DocumentChanged` no `CampaignHub` (veja [CampaignHub](#campaignhub)).
+
+| Ação | `acao` | Para quem |
+| --- | --- | --- |
+| criar pasta, renomear, mover, excluir | `criado`, `alterado`, `movido`, `excluido` | o dono e o mestre |
+| criar documento | `criado` | o dono e o mestre (nasce privado) |
+| salvar, mover, excluir documento | `alterado`, `movido`, `excluido` | o grupo da campanha se era público antes ou ficou público depois; senão, o dono e o mestre |
+| marcar ou desmarcar diário | `alterado` (para o marcado e para o que perdeu a marca) | o grupo da campanha |
+| excluir pasta com documentos públicos dentro | além do evento da pasta, `excluido` de cada documento público | o grupo da campanha |
+
+Regras em `PastaService`, `DocumentoService` e `ArvoreDeDocumentos`; quem vê e quem mexe em `AcessoAosDocumentos`; imagens em `ImagensDosDocumentos`; repositório `DocumentoRepository` (que também implementa a porta `IDocumentosDaCampanha` do detalhe e da exclusão da campanha).
 
 ## Notificações
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
 
-- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(emailNovo)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`.
+- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(emailNovo)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado` e `DocumentoEditado`.
 - O `emailDestino` é para quando o e-mail não vai para o endereço atual do usuário: o antigo no nº 4 e o novo na confirmação.
 
 **Matriz** (`MatrizDeNotificacoes`, o único lugar com os canais):
@@ -681,6 +775,8 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `sessao_resposta` | 23 | sim | fila | o mestre | `{sessaoId, titulo, campanhaId, campanhaNome, inicio, duracaoMin, userId, nome, nick, status, motivo}` |
 | `sessao_lembrete_24h` | 24 | — | fila | convidados com vou/talvez | — |
 | `sessao_lembrete_1h` | 25 | — | fila | convidados com vou/talvez | — |
+| `documento_publicado` | 28 | sim | — | os membros, menos o autor | `{documentoId, titulo, campanhaId, campanhaNome, nome, nick}` (`nome` e `nick` do autor) |
+| `documento_editado` | 29 | sim | — | os membros, menos o autor | `{documentoId, titulo, campanhaId, campanhaNome, nome, nick}` |
 | `sessao_conflito` | 26 | sim | — | o próprio usuário | `{sessaoId, titulo, campanhaId, campanhaNome, inicio, duracaoMin, conflitoComId, conflitoComTitulo, conflitoComCampanhaId, conflitoComCampanhaNome, conflitoComInicio, conflitoComDuracaoMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.
@@ -764,11 +860,14 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campanhaId}` |
 | `InvitesChanged` | convite criado (na criação da campanha ou depois), aceito, recusado ou cancelado (inclusive pela amizade desfeita) | só `campaign:{id}:mestre` | `{campanhaId, acao: "criado" \| "aceito" \| "recusado" \| "cancelado", convite: {id, status, convidado: {userId, nome, nick, avatarUrl}, criadoEm}}` |
 | `SessionChanged` | sessão criada, alterada (algo mudou), convidados mudaram (inclusive na remoção do jogador, para cada sessão futura de que ele saiu), cancelada ou resposta que mudou algo | `campaign:{id}` | `{sessionId, campaignId, tipo: "criada" \| "alterada" \| "convidados" \| "cancelada" \| "resposta"}`; o front busca a sessão de novo |
+| `DocumentChanged` | pasta ou documento criado, alterado, movido ou excluído; diário marcado ou desmarcado; documentos do jogador na remoção | pasta, ou documento privado antes e depois da ação: o dono (`Clients.User`) e `campaign:{id}:mestre`; documento público antes ou depois: `campaign:{id}` | `{campaignId, donoId, itemTipo: "pasta" \| "documento", itemId, acao: "criado" \| "alterado" \| "movido" \| "excluido"}`, sem título nem conteúdo; o front busca de novo |
 | `LeaveRequestChanged` | pedido de saída criado, cancelado, recusado ou aprovado (na remoção) | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`) | `{campaignId, requestId, tipo: "criado" \| "cancelado" \| "recusado" \| "aprovado"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.
 - `CharacterUpdated` e `CharacterDeleted` **não usam o grupo**: vão direto para o dono e o mestre, em todas as conexões deles no `CampaignHub`, mesmo sem `JoinCampaign`. Os outros jogadores nunca recebem, mesmo com a campanha aberta. Na ficha de NPC o dono é o mestre, e ele recebe uma vez só. A emissão fica no `EventosDaFicha`, com a porta `IFichaTempoReal` (implementada por `HubFichaTempoReal`), e uma falha ao empurrar só vira log, como nos eventos de campanha.
+- `DocumentChanged` em documento do mestre (ou pasta dele) vai só pelo `Clients.User` do mestre, uma vez. A emissão fica no `EventosDosDocumentos`, com a porta `IDocumentoTempoReal` (implementada por `HubDocumentoTempoReal`); falha ao empurrar só vira log.
+- `JoinCampaign` confere de novo, depois de pôr a conexão nos grupos, se o usuário ainda é membro: se a remoção aconteceu no meio, a conexão sai dos grupos e recebe a mesma `HubException`.
 - Na criação da campanha com convidados, ninguém está no grupo ainda, mas o `InvitesChanged` sai do mesmo jeito.
 - Na exclusão, os convites pendentes apagados junto com a campanha não geram `InvitesChanged`: vale o `CampaignDeleted`. Depois dele, `JoinCampaign` na mesma campanha dá "Campanha não encontrada".
 - A emissão fica num lugar só, o `EventosDaCampanha` (Application), usado pelo `CampanhaService` e pelo `ConviteService`. A porta é a `ICampanhaTempoReal`, implementada na Api por `HubCampanhaTempoReal` (`IHubContext<CampaignHub>`). Na amizade desfeita, a Taberna executa, depois de confirmar a transação, o que o `ConviteService` devolve (os avisos nº 12 e o `InvitesChanged`).

@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 30/11/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 01/12/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -18,7 +18,7 @@ Atualizado em 30/11/2026. Este arquivo complementa o "Documento do projeto": ond
 O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 
 1. **Protótipo**: todas as telas no Claude Design, usando o design system da RPGuild. Uma tela (ou grupo) por vez, seguindo o mapa de telas do documento.
-2. **Back-end e banco**: um módulo por vez, nesta ordem (atualizada em 30/11/2026): setup; contas; taberna; notificações; campanhas e convites; **fichas (base)**; sessões e lembretes; **saída de player**; documentos; **rolagens**; **conteúdo D&D (regras do livro)**. A saída de player vem antes de documentos: a parte de documentos dela (integrar ou excluir os documentos do jogador) entra validada, sem efeito, com `TODO(documentos)`, e passa a valer no módulo de Documentos. Cada módulo com entidades, migration, endpoints, regras e testes. Antes de cada módulo, revisar os endpoints contra o protótipo.
+2. **Back-end e banco**: um módulo por vez, nesta ordem (atualizada em 30/11/2026): setup; contas; taberna; notificações; campanhas e convites; **fichas (base)**; sessões e lembretes; **saída de player**; documentos; **rolagens**; **conteúdo D&D (regras do livro)**. A saída de player vem antes de documentos: a parte de documentos dela (integrar ou excluir os documentos do jogador) entra validada, sem efeito, com `TODO(documentos)`, e passou a valer no módulo de Documentos. Cada módulo com entidades, migration, endpoints, regras e testes. Antes de cada módulo, revisar os endpoints contra o protótipo.
 3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API, **na mesma ordem do back** (fichas base antes; rolagens e regras do livro por último).
 4. **Deploy e polimento**: VM Oracle, DuckDNS + Caddy, CI/CD, mobile, backup.
 
@@ -40,8 +40,9 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 | Tours (versão vista de cada tour por usuário) | Mergeado | #8 |
 | Fichas (base: CRUD com merge patch, permissões, retrato, layout por usuário, tempo real) | Mergeado | #9 |
 | Sessões e lembretes (sessões, convites e respostas, agenda, conflito de horário, avisos 19 a 26, lembretes 24h/1h no Hangfire, próxima sessão, estatísticas, "Onde paramos", atividade recente e presença na campanha) | Mergeado | #10 |
-| Saída de player (pedido, cancelamento e recusa, prévia, remoção numa transação só, avisos 14 a 16, `meuPedidoDeSaida` no detalhe, tempo real com as conexões tiradas dos grupos; documentos em `TODO(documentos)`) | PR aberto | #11 |
-| Documentos, Rolagens, Conteúdo D&D | A fazer, nesta ordem | — |
+| Saída de player (pedido, cancelamento e recusa, prévia, remoção numa transação só, avisos 14 a 16, `meuPedidoDeSaida` no detalhe, tempo real com as conexões tiradas dos grupos) | Mergeado | #11 |
+| Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | PR aberto | #12 |
+| Rolagens, Conteúdo D&D | A fazer, nesta ordem | — |
 
 **Como o back está sendo feito**
 

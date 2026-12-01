@@ -43,7 +43,7 @@ public sealed record CampanhaCardResponse(
 
 /// <param name="SessoesJogadas">Sessões passadas e não canceladas.</param>
 /// <param name="HorasDeMesa">Soma das durações das sessões jogadas, em horas, com 1 casa decimal.</param>
-/// <param name="Documentos">Sempre 0 por enquanto (módulo de Documentos).</param>
+/// <param name="Documentos">Os documentos que quem pede vê: o mestre, todos; o jogador, os dele mais os públicos dos outros.</param>
 public sealed record EstatisticasDaCampanhaResponse(int SessoesJogadas, double HorasDeMesa, int Documentos);
 
 /// <summary>
@@ -52,13 +52,19 @@ public sealed record EstatisticasDaCampanhaResponse(int SessoesJogadas, double H
 /// <param name="Resumo">O "Onde paramos" escrito pelo mestre, ou null.</param>
 public sealed record OndeParamosResponse(Guid SessionId, string Titulo, DateTimeOffset Inicio, string? Resumo);
 
+/// <summary>
+/// O documento marcado como diário da campanha (o link "Ler o diário da campanha").
+/// </summary>
+public sealed record DiarioDaCampanhaResponse(Guid Id, string Titulo);
+
 /// <param name="Total">Sessões jogadas em que o jogador foi convidado.</param>
 /// <param name="Foi">Dessas, as em que a resposta dele é vou.</param>
 public sealed record PresencaResponse(int Foi, int Total);
 
 /// <summary>
-/// Os campos do card, mais os da visão geral. Os documentos (estatística e atividades) vêm com o módulo de Documentos.
+/// Os campos do card, mais os da visão geral.
 /// </summary>
+/// <param name="Diario">O documento marcado como diário da campanha (o link "Ler o diário da campanha"), ou null.</param>
 /// <param name="MeuPedidoDeSaida">O pedido de saída pendente de quem pediu, ou null (sempre null para o mestre).</param>
 public sealed record CampanhaDetalheResponse(
     Guid Id,
@@ -74,6 +80,7 @@ public sealed record CampanhaDetalheResponse(
     DateTimeOffset CriadaEm,
     EstatisticasDaCampanhaResponse Estatisticas,
     OndeParamosResponse? OndeParamos,
+    DiarioDaCampanhaResponse? Diario,
     IReadOnlyList<AtividadeResponse> AtividadeRecente,
     PedidoDeSaidaResponse? MeuPedidoDeSaida);
 

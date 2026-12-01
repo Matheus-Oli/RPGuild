@@ -1,10 +1,12 @@
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
+using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.SaidaDePlayer;
 
@@ -21,6 +23,8 @@ public sealed class SaidaDePlayerService(
     AcessoACampanha acessos,
     IFichaRepository fichas,
     ILayoutDaFichaRepository layouts,
+    IDocumentoRepository documentos,
+    ImagensDosDocumentos imagensDosDocumentos,
     SessaoService sessoes,
     ISessoesDaCampanha sessoesDaCampanha,
     ITransacao transacao,
@@ -29,6 +33,7 @@ public sealed class SaidaDePlayerService(
     EventosDaSaida eventos,
     EventosDaCampanha eventosDaCampanha,
     EventosDaFicha eventosDaFicha,
+    EventosDosDocumentos eventosDosDocumentos,
     TimeProvider relogio,
     ILogger<SaidaDePlayerService> logger)
 {
@@ -184,16 +189,17 @@ public sealed class SaidaDePlayerService(
             Pessoa(jogador.Valor!.Jogador.Pessoa),
             pendente is null ? null : new PedidoDeSaidaResponse(pendente.Id, pendente.Mensagem, pendente.CreatedAt),
             [.. lista.Select(f => new FichaNaPreviaResponse(f.Id, f.Nome, Url(f.RetratoPath), f.AtualizadoEm))],
-            // TODO(documentos): os documentos do jogador na campanha.
-            Documentos: 0,
+            await documentos.ContarDoDonoAsync(campanhaId, jogadorId, cancellationToken),
             await sessoes.ContarFuturasDoConvidadoAsync(campanhaId, jogadorId, cancellationToken));
     }
 
     /// <summary>
     /// Só o mestre, com a decisão de cada ficha atual do jogador. Numa transação só: as fichas viram NPC ou são
-    /// excluídas, os layouts dele nas fichas da campanha somem, ele sai dos convites das sessões futuras, da grade e da
-    /// campanha, e o pedido pendente (se houver) fica aprovado. Depois de confirmar, os retratos das fichas excluídas
-    /// saem do storage, o jogador recebe o aviso nº 15 (aprovada) ou, sem pedido, o nº 16, e saem os eventos.
+    /// excluídas, os documentos dele são integrados (viram do mestre, privados, na pasta "Documentos - ex player {nick}")
+    /// ou excluídos, as pastas dele somem, os layouts dele nas fichas da campanha somem, ele sai dos convites das sessões
+    /// futuras, da grade e da campanha, e o pedido pendente (se houver) fica aprovado. Depois de confirmar, os retratos das
+    /// fichas excluídas e as imagens dos documentos excluídos (que nenhum outro documento usa) saem do storage, o jogador
+    /// recebe o aviso nº 15 (aprovada) ou, sem pedido, o nº 16, e saem os eventos.
     /// O request já chega validado.
     /// </summary>
     public async Task<Resultado<Vazio>> RemoverAsync(
@@ -214,6 +220,7 @@ public sealed class SaidaDePlayerService(
         Erro? erro = null;
         PedidoDeSaida? pedido = null;
         List<Ficha> excluidas = [];
+        DocumentosNaSaida docs = new(null, [], new HashSet<string>());
         Func<CancellationToken, Task> depoisDasSessoes = _ => Task.CompletedTask;
         await transacao.ExecutarAsync(
             async () =>
@@ -246,8 +253,7 @@ public sealed class SaidaDePlayerService(
                     }
                 }
 
-                // TODO(documentos): request.Docs (integrar: os documentos dele viram do mestre, privados, na pasta
-                // "Documentos - ex player {nick}"; excluir: são apagados). Por enquanto é só validado.
+                docs = await TirarDocumentosAsync(campanhaId, campanha.OwnerId, jogador.Pessoa, request.Docs!, agora, cancellationToken);
                 await layouts.RemoverDoUsuarioNaCampanhaAsync(jogadorId, campanhaId, cancellationToken);
                 depoisDasSessoes = await sessoes.TirarDasFuturasAsync(campanhaId, jogadorId, cancellationToken);
                 await saidas.TirarJogadorAsync(campanhaId, jogadorId, cancellationToken);
@@ -267,6 +273,8 @@ public sealed class SaidaDePlayerService(
         {
             await ApagarRetratoAsync(retrato, cancellationToken);
         }
+
+        await imagensDosDocumentos.ApagarSemUsoAsync(docs.Imagens, cancellationToken);
 
         Aviso aviso = pedido is null
             ? new RemovidoDaCampanha(campanha.Id, campanha.Nome, guardada.Mestre.Nome)
@@ -288,7 +296,69 @@ public sealed class SaidaDePlayerService(
             await eventosDaFicha.FichaExcluidaNaSaidaAsync(ficha, campanha.OwnerId, cancellationToken);
         }
 
+        await EmpurrarDocumentosAsync(campanhaId, campanha.OwnerId, jogadorId, request.Docs!, docs, cancellationToken);
         return Vazio.Valor;
+    }
+
+    // Dentro da transação da remoção. Integrar: se ele tem documentos, nasce uma pasta do mestre na raiz (no fim do nível)
+    // e todos vão direto para ela, na ordem da árvore dele, privados e fora do diário; as imagens ficam onde estão. Excluir:
+    // os documentos somem, e as imagens deles ficam para apagar depois do commit. Nos dois casos as pastas dele somem.
+    private async Task<DocumentosNaSaida> TirarDocumentosAsync(
+        Guid campanhaId, Guid mestreId, PessoaGuardada jogador, string destino, DateTimeOffset agora, CancellationToken cancellationToken)
+    {
+        var dele = await documentos.DocumentosDoDonoAsync(campanhaId, jogador.Id, cancellationToken);
+        List<(Guid Id, bool EraPublico)> afetados = [.. dele.Select(d => (d.Id, d.EhPublico))];
+        if (destino == DestinosDosDocumentos.Excluir)
+        {
+            var imagens = dele.SelectMany(d => imagensDosDocumentos.Paths(d.Conteudo)).ToHashSet();
+            await documentos.RemoverTudoDoDonoAsync(campanhaId, jogador.Id, cancellationToken);
+            return new DocumentosNaSaida(null, afetados, imagens);
+        }
+
+        Pasta? pasta = null;
+        if (dele.Count > 0)
+        {
+            var ordem = OrdemDaArvore.DeCimaParaBaixo(await documentos.PastasDoDonoAsync(campanhaId, jogador.Id, cancellationToken), dele);
+            await documentos.TravarArvoreAsync(campanhaId, mestreId, cancellationToken);
+            var posicao = await documentos.ProximaPosicaoAsync(campanhaId, mestreId, pastaId: null, cancellationToken);
+            pasta = Pasta.Criar(campanhaId, mestreId, parentId: null, $"Documentos - ex player {jogador.Nick}", posicao, agora);
+            await documentos.AdicionarAsync(pasta, cancellationToken);
+            await documentos.SalvarAlteracoesAsync(cancellationToken);
+            for (var i = 0; i < ordem.Count; i++)
+            {
+                ordem[i].PassarParaOMestre(mestreId, pasta.Id, i);
+            }
+
+            // Os documentos saem das pastas dele antes de elas serem apagadas (o cascade levaria junto).
+            await documentos.SalvarAlteracoesAsync(cancellationToken);
+        }
+
+        await documentos.RemoverPastasDoDonoAsync(campanhaId, jogador.Id, cancellationToken);
+        return new DocumentosNaSaida(pasta, afetados, new HashSet<string>());
+    }
+
+    // Depois do commit: a pasta nova do mestre e cada documento do jogador ("movido" ao integrar, "excluido" ao excluir).
+    // O que era público vai para o grupo; o privado, só para o mestre (o jogador já saiu da campanha).
+    private async Task EmpurrarDocumentosAsync(
+        Guid campanhaId, Guid mestreId, Guid jogadorId, string destino, DocumentosNaSaida docs, CancellationToken cancellationToken)
+    {
+        if (docs.PastaDoMestre is { } pasta)
+        {
+            await eventosDosDocumentos.PastaAsync(pasta, mestreId, AcoesNoDocumento.Criado, cancellationToken);
+        }
+
+        var integrados = destino == DestinosDosDocumentos.Integrar;
+        foreach (var (id, eraPublico) in docs.Afetados)
+        {
+            await eventosDosDocumentos.DocumentoNaSaidaAsync(
+                campanhaId,
+                integrados ? mestreId : jogadorId,
+                id,
+                eraPublico,
+                mestreId,
+                integrados ? AcoesNoDocumento.Movido : AcoesNoDocumento.Excluido,
+                cancellationToken);
+        }
     }
 
     // A lista precisa ter cada ficha atual do jogador exatamente uma vez (repetidas já deram 400 na validação). Uma
@@ -364,3 +434,8 @@ public sealed class SaidaDePlayerService(
 
     private string? Url(string? path) => path is null ? null : storage.ObterUrlPublica(path);
 }
+
+/// <param name="PastaDoMestre">A pasta "Documentos - ex player {nick}", se foi criada.</param>
+/// <param name="Afetados">Os documentos do jogador e se cada um era público antes da remoção.</param>
+/// <param name="Imagens">As imagens dos documentos excluídos, para apagar depois do commit.</param>
+internal sealed record DocumentosNaSaida(Pasta? PastaDoMestre, IReadOnlyList<(Guid Id, bool EraPublico)> Afetados, IReadOnlySet<string> Imagens);

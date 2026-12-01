@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Documentos;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
@@ -16,6 +17,8 @@ public sealed class CampanhaService(
     ConviteService convites,
     ISessoesDaCampanha sessoes,
     IPedidosDeSaidaDaCampanha pedidosDeSaida,
+    IDocumentosDaCampanha documentos,
+    ImagensDosDocumentos imagensDosDocumentos,
     AtividadesDaCampanha atividades,
     IStorageService storage,
     INotificador notificador,
@@ -116,8 +119,9 @@ public sealed class CampanhaService(
 
     /// <summary>
     /// Só o mestre, com o nome da campanha e a frase de confirmação. Apaga a campanha com os jogadores e as posições
-    /// nas grades e os convites, apaga capa e banner do storage e avisa os jogadores (nº 18), quem tinha convite
-    /// pendente (nº 12) e o grupo da campanha (CampaignDeleted).
+    /// nas grades, os convites e os documentos, apaga do storage a capa, o banner e as imagens dos documentos que nenhum
+    /// outro documento usa, e avisa os jogadores (nº 18), quem tinha convite pendente (nº 12) e o grupo da campanha
+    /// (CampaignDeleted).
     /// </summary>
     public async Task<Resultado<Vazio>> ExcluirAsync(
         Guid userId, Guid campanhaId, ExcluirCampanhaRequest request, CancellationToken cancellationToken)
@@ -137,11 +141,15 @@ public sealed class CampanhaService(
         // Os jogadores, o nome do mestre e quem tinha convite pendente, antes que o cascade apague tudo.
         var guardada = await RecarregarAsync(campanhaId, cancellationToken);
         var avisosDeConvite = await convites.AvisosDeCampanhaExcluidaAsync(campanha, cancellationToken);
+        var imagensDosDocumentosDaCampanha = (await documentos.ConteudosAsync(campanhaId, cancellationToken))
+            .SelectMany(imagensDosDocumentos.Paths)
+            .ToHashSet();
 
         campanhas.Remover(campanha);
         await campanhas.SalvarAlteracoesAsync(cancellationToken);
 
         await ApagarImagensAsync([campanha.CapaPath, campanha.BannerPath], cancellationToken);
+        await imagensDosDocumentos.ApagarSemUsoAsync(imagensDosDocumentosDaCampanha, cancellationToken);
         foreach (var jogador in guardada.Jogadores)
         {
             await notificador.NotificarAsync(
@@ -270,11 +278,9 @@ public sealed class CampanhaService(
             new EstatisticasDaCampanhaResponse(
                 jogadas.Count,
                 Math.Round(jogadas.Sum(j => j.DuracaoMin) / 60.0, 1, MidpointRounding.AwayFromZero),
-                // TODO(documentos): os documentos da campanha.
-                Documentos: 0),
-            // TODO(documentos): o link "Ler o diário da campanha".
+                await documentos.ContarVisiveisAsync(campanha.Id, userId, ehMestre: campanha.OwnerId == userId, cancellationToken)),
             ultima is null ? null : new OndeParamosResponse(ultima.Id, ultima.Titulo, ultima.Inicio, ultima.Resumo),
-            // TODO(documentos): as atividades de documento (publicado, público editado).
+            await documentos.DiarioAsync(campanha.Id, cancellationToken),
             await atividades.UltimasAsync(campanha.Id, cancellationToken),
             campanha.OwnerId == userId ? null : await pedidosDeSaida.PendenteDoJogadorAsync(campanha.Id, userId, cancellationToken));
     }

@@ -19,7 +19,8 @@ public static class TiposDeAtividade
     /// <summary>dados: {sessaoId, titulo, inicio}.</summary>
     public const string SessaoCancelada = "sessao_cancelada";
 
-    // TODO(documentos): documento publicado e documento público editado.
+    /// <summary>dados: {documentoId, titulo}. Quando o documento fica público pela primeira vez.</summary>
+    public const string DocumentoPublicado = "documento_publicado";
 }
 
 public interface IAtividadeRepository
