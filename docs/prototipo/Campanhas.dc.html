@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Campanhas</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/rpguild/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=EB+Garamond:wght@400;500;600;700&amp;display=swap">
+<style>
+@font-face{font-family:"Cinzel";src:url(/_blob/9d44b5b5fe98aa6c7c09ca3f1e355763) format("truetype");font-weight:400 900;font-style:normal;font-display:swap}
+body{margin:0;background-color: #e7dcd0; background-image: radial-gradient(ellipse at center, rgba(231, 220, 208, 0) 55%, rgba(18, 18, 18, 0.06) 100%), linear-gradient(170deg, #e7dcd0 0%, #c8b89b 100%); background-attachment: fixed}
+a{color:#121212}a:hover{color:#1c3a69}
+.hero-bg{background-image:url(/_blob/3321e234cba0818a6cd6920f951b3452);background-size:cover;background-position:center}
+.thumb-bg{background-image:url(/_blob/3321e234cba0818a6cd6920f951b3452);background-size:cover;background-position:center 60%}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.som svg line{stroke:currentColor;stroke-width:1.4;transform-box:fill-box;transform-origin:center;transform:scaleY(.18);transition:stroke .3s,transform .5s ease}
+.som:hover svg line{stroke:#7a1212}
+.som.tocando svg line{animation:eq 1s ease-in-out infinite alternate}
+.som.tocando svg line:nth-child(2n){animation-duration:.8s;animation-delay:-.3s}
+.som.tocando svg line:nth-child(3n){animation-duration:1.2s;animation-delay:-.6s}
+.som.tocando svg line:nth-child(5n){animation-duration:.7s;animation-delay:-.15s}
+@keyframes eq{0%{transform:scaleY(.25)}50%{transform:scaleY(1)}100%{transform:scaleY(.45)}}
+input:focus,select:focus,textarea:focus,[contenteditable]:focus{outline:2px solid #1c3a69;outline-offset:1px}
+input::placeholder,textarea::placeholder{color:rgba(18,18,18,.55)}
+.linha:hover{background:rgba(200, 184, 155, 0.45)}
+.rolavel{cursor:pointer}.rolavel:hover{background:rgba(200, 184, 155, 0.45);outline:1px solid #1c3a69;outline-offset:-1px}
+@property --x{syntax:'<percentage>';inherits:false;initial-value:50%}
+@property --y{syntax:'<percentage>';inherits:false;initial-value:0%}
+.specular{position:relative;isolation:isolate;overflow:hidden;background:rgba(28,58,105,.92);color:#e7dcd0;transition:--x .45s cubic-bezier(.215,.61,.355,1),--y .45s cubic-bezier(.215,.61,.355,1),background-color .3s ease,color .3s ease,transform .2s ease,opacity .8s cubic-bezier(.215,.61,.355,1),translate .8s cubic-bezier(.215,.61,.355,1)}
+.specular::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:radial-gradient(140px circle at var(--x) var(--y),rgba(255,255,255,.95),rgba(231,220,208,.35) 45%,rgba(231,220,208,.18));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.specular::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(180px circle at var(--x) var(--y),rgba(255,255,255,.22),rgba(255,255,255,0) 60%);opacity:.35;transition:opacity .3s ease;pointer-events:none}
+.specular:hover{color:#ffffff;background:rgba(28,58,105,.98)}.specular:hover::after{opacity:1}.specular:active{transform:scale(.98)}
+[data-rv]{opacity:0;translate:0 100px;transition:opacity .8s cubic-bezier(.215,.61,.355,1) var(--d,0ms),translate .8s cubic-bezier(.215,.61,.355,1) var(--d,0ms)}
+[data-rv] [data-rv]{translate:0 40px}
+[data-rv][data-in]{opacity:1;translate:none}
+.letra{display:inline-block;transition:opacity 1.25s cubic-bezier(.215,.61,.355,1) calc(var(--i,0)*50ms),transform 1.25s cubic-bezier(.215,.61,.355,1) calc(var(--i,0)*50ms),translate .45s cubic-bezier(.34,1.56,.64,1)}
+.split{opacity:0;transition:opacity .9s ease}.split .letra{opacity:1;transform:none;transition:none}
+.split[data-in]{opacity:1}
+@media (prefers-reduced-motion: reduce){.split{opacity:1;transition:none}}
+.letra:hover{translate:0 -.22em}.letra:has(+ .letra:hover),.letra:hover + .letra{translate:0 -.1em}
+.nav-a{position:relative;z-index:1;display:flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;color:inherit;text-decoration:none;font-family:'Cinzel Decorative',Cinzel,serif;font-weight:700;font-size:14px;letter-spacing:.06em}
+.nav-a:hover{color:inherit}
+.rodape-link{color:rgba(231,220,208,.7);text-decoration:none;transition:color .2s ease}.rodape-link:hover{color:#ffffff}
+.rodape-ico{width:40px;height:40px;border-radius:50%;border:1px solid rgba(231,220,208,.25);display:flex;align-items:center;justify-content:center;color:#e7dcd0;transition:background-color .2s ease,border-color .2s ease}.rodape-ico:hover{background:rgba(231,220,208,.08);border-color:rgba(231,220,208,.6);color:#e7dcd0}
+.marca .letra{color:transparent;-webkit-text-stroke:1.2px rgba(231,220,208,.42);transition:translate .45s cubic-bezier(.34,1.56,.64,1),-webkit-text-stroke-color .3s ease}
+.marca:hover .letra{-webkit-text-stroke-color:rgba(176,74,45,.95)}
+@media (prefers-reduced-motion: reduce){[data-rv],.split .letra{opacity:1;translate:none;transform:none;transition:none}.som.tocando svg line{animation:none}}
+[data-rv="topo"]{translate:0 -24px}
+.menu-sino{border-radius:50%;transition:background-color .25s ease}
+.menu-sino:hover,.menu-sino:focus-visible{background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
+.menu-sino svg{transform-origin:50% 8%}
+.menu-sino:hover svg,.menu-sino:focus-visible svg{animation:badalar .7s ease}
+@keyframes badalar{0%{rotate:0deg}15%{rotate:16deg}30%{rotate:-14deg}45%{rotate:10deg}60%{rotate:-6deg}75%{rotate:3deg}100%{rotate:0deg}}
+.menu-perfil{transition:translate .3s cubic-bezier(.34,1.56,.64,1),scale .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease}
+.menu-perfil:hover,.menu-perfil:focus-visible{translate:0 -2px;scale:1.07;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent),0 6px 16px rgba(18,18,18,.18);color:inherit}
+@media (prefers-reduced-motion: reduce){.menu-sino:hover svg{animation:none}.menu-perfil:hover{translate:none;scale:1}}
+.np{position:absolute;top:calc(100% + 14px);right:var(--np-dir,-10px);z-index:60;width:400px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;box-sizing:border-box;border:1px solid rgba(18,18,18,.16);border-radius:18px;background:#e7dcd0;color:#121212;text-align:left;box-shadow:0 24px 60px rgba(18,18,18,.28);font-family:'EB Garamond',Garamond,Georgia,serif;font-weight:500;font-size:16px;letter-spacing:0;transform-origin:calc(100% - 30px) -8px;opacity:0;scale:.94;translate:0 -8px;visibility:hidden;pointer-events:none;transition:opacity .22s ease,scale .3s cubic-bezier(.215,.61,.355,1),translate .3s cubic-bezier(.215,.61,.355,1),visibility 0s linear .3s}
+.np.aberta{opacity:1;scale:1;translate:none;visibility:visible;pointer-events:auto;transition:opacity .22s ease,scale .35s cubic-bezier(.215,.61,.355,1),translate .35s cubic-bezier(.215,.61,.355,1),visibility 0s}
+.np::before{content:"";position:absolute;top:-7px;right:calc(-1 * var(--np-dir,-10px) + 15px);width:12px;height:12px;background:#e7dcd0;border-left:1px solid rgba(18,18,18,.16);border-top:1px solid rgba(18,18,18,.16);rotate:45deg}
+.np-link{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#1c3a69;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.np-link:hover{background:rgba(28,58,105,.1)}.np-link:disabled{color:rgba(18,18,18,.4);cursor:default;background:transparent}
+.np-aba{height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#121212;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease,color .2s ease}.np-aba:hover{background:rgba(200,184,155,.45)}.np-aba[aria-selected="true"]{background:#315b85;color:#e7dcd0}
+.np-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;color:#121212;text-decoration:none;transition:background-color .2s ease}.np-item:hover{background:rgba(200,184,155,.45);color:#121212}.np-item.nova{background:rgba(49,91,133,.1)}.np-item.nova:hover{background:rgba(49,91,133,.18)}
+.np-ico{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.np.aberta .np-lista li{animation:npEntra .4s cubic-bezier(.215,.61,.355,1) both;animation-delay:calc(var(--i,0) * 45ms + 60ms)}
+@keyframes npEntra{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+.np-badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#7a1212;color:#e7dcd0;font-size:12px;line-height:18px;font-weight:700;text-align:center;font-family:'EB Garamond',Garamond,Georgia,serif;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.np,.np.aberta{transition:none}.np.aberta .np-lista li{animation:none}}
+.cv-fundo{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(18,18,18,.55);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .3s}
+.cv-fundo.aberta{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease,visibility 0s}
+.cv{position:relative;width:100%;max-width:560px;max-height:min(760px,calc(100vh - 48px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(18,18,18,.16);border-radius:18px;background:#e7dcd0;color:#121212;text-align:left;font-family:'EB Garamond',Garamond,Georgia,serif;font-weight:500;font-size:17px;box-shadow:0 30px 80px rgba(18,18,18,.35);scale:.94;translate:0 16px;transition:scale .4s cubic-bezier(.215,.61,.355,1),translate .4s cubic-bezier(.215,.61,.355,1)}
+.cv-fundo.aberta .cv{scale:1;translate:none}
+.cv-fechar{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(231,220,208,.92);color:#121212;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .2s ease,scale .2s ease}.cv-fechar:hover{background:#ffffff;scale:1.06}
+.cv-resposta{animation:cvResp .45s cubic-bezier(.215,.61,.355,1) both}@keyframes cvResp{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+@media (prefers-reduced-motion: reduce){.cv-fundo,.cv{transition:none}.cv-resposta{animation:none}}
+.specular.perigo{background:rgba(122,18,18,.92)}.specular.perigo:hover{background:rgba(122,18,18,.98)}
+.np-li{position:relative;overflow:hidden;border-radius:12px}
+.np-fundo{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 20px;border-radius:12px;background:#7a1212;color:#e7dcd0;font-family:'Cinzel Decorative',Cinzel,serif;font-weight:700;font-size:12px;letter-spacing:.06em;opacity:0}
+.np-item{position:relative;background:#e7dcd0;touch-action:pan-y;user-select:none;-webkit-user-select:none}.np-item:hover{background:#dacfbd}.np-item.nova{background:#d5cfc8}.np-item.nova:hover{background:#c9c6c1}
+footer{overflow:hidden}footer [data-rv]{translate:none !important}footer .st{transform:none !important}
+.split .letra:hover,.split .letra:has(+ .letra:hover),.split .letra:hover + .letra{translate:none !important}
+.mk-cor{opacity:0;transition:opacity .3s ease;pointer-events:none;-webkit-mask-image:radial-gradient(circle 46px at var(--mk-x,50%) var(--mk-y,50%),#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:radial-gradient(circle 46px at var(--mk-x,50%) var(--mk-y,50%),#000 0%,rgba(0,0,0,.55) 45%,transparent 100%)}.mk.ativo .mk-cor{opacity:1}
+.at-fila{display:flex;align-items:center;padding-left:10px;min-height:44px}
+.at{position:relative;margin-left:-10px;--tx:0px;--rot:0deg}
+.at-av{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#c8b89b;border:2px solid #e7dcd0;box-sizing:border-box;font-size:13px;font-weight:700;color:#121212;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.at-av.mestre{background:#7a1212;color:#e7dcd0}
+.at:hover{z-index:30}.at:hover .at-av{transform:scale(1.08)}
+.at-tip{position:absolute;left:50%;bottom:calc(100% + 10px);z-index:50;display:flex;flex-direction:column;align-items:center;padding:8px 16px;border-radius:8px;background:#121212;color:#e7dcd0;white-space:nowrap;pointer-events:none;box-shadow:0 10px 24px rgba(18,18,18,.3);opacity:0;transform:translateX(-50%) translateY(20px) scale(.6);transition:opacity .2s ease,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.at:hover .at-tip{opacity:1;transform:translateX(calc(-50% + var(--tx))) rotate(var(--rot))}
+.at-tip b{font-weight:700;font-size:16px;line-height:20px}.at-tip i{font-style:normal;font-size:13px;line-height:16px;color:rgba(231,220,208,.72)}
+.at-tip::after{content:"";position:absolute;left:12%;right:12%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#b04a2d,transparent)}
+.at-tip::before{content:"";position:absolute;left:35%;right:35%;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,#3f74ad,transparent);filter:blur(1px)}
+@media (prefers-reduced-motion: reduce){.at-av,.at-tip{transition:opacity .2s ease}.at:hover .at-tip{transform:translateX(-50%)}}
+.sem-barra-nv{scrollbar-width:none;-ms-overflow-style:none}.sem-barra-nv::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div ref="{{ guardarRaiz }}" style="min-height: 100vh; display: flex; flex-direction: column; color: #121212; font-family: 'EB Garamond', Garamond, Georgia, serif; font-weight: 500; font-size: 17px; line-height: 26px">
+<sc-if value="{{ deslogado }}" hint-placeholder-val="{{ false }}"><header style="position: sticky; top: 0; z-index: 10; height: 84px; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; pointer-events: none">
+  <div style="pointer-events: auto; width: 100%; max-width: 1120px; height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 10px 0 18px; box-sizing: border-box; border-radius: 999px; background: rgba(231, 220, 208, 0.78); border: 1px solid rgba(18, 18, 18, 0.14); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); color: #121212">
+    <a href="Main.dc.html" aria-label="RPGuild, início" onClick="{{ girarDado }}" style="flex: 1 1 0; display: flex; align-items: center; text-decoration: none">
+      <img src="/_blob/c4ed4a124ad6b79d5c1c3cf7ffa82f7a" alt="" style="width: 34px; height: 40px"><span class="mk" aria-hidden="true" style="position: relative; display: block; height: 24px; margin-left: 10px"><svg viewBox="0 0 250 64" style="display: block; height: 100%; width: auto; overflow: visible"><text x="2" y="50" font-family="'Cinzel Decorative', Cinzel, serif" font-weight="700" font-size="52" fill="transparent" stroke="currentColor" stroke-width="1.6"><tspan>RPG</tspan><tspan>uild</tspan></text></svg><svg class="mk-cor" viewBox="0 0 250 64" style="position: absolute; inset: 0; display: block; height: 100%; width: auto; overflow: visible"><text x="2" y="50" font-family="'Cinzel Decorative', Cinzel, serif" font-weight="700" font-size="52" fill="transparent" stroke-width="2.6"><tspan stroke="#b04a2d">RPG</tspan><tspan stroke="#3f74ad">uild</tspan></text></svg></span>
+    </a>
+    <nav aria-label="Principal" onMouseLeave="{{ navSair }}" style="position: relative; flex: none; display: flex; align-items: center; gap: 2px">
+      <span aria-hidden="true" style="position: absolute; top: 50%; left: {{ indX }}px; width: {{ indW }}px; height: 40px; transform: translateY(-50%); border-radius: 999px; background: rgba(18, 18, 18, 0.08); opacity: {{ indOp }}; transition: left 0.38s cubic-bezier(.215,.61,.355,1), width 0.38s cubic-bezier(.215,.61,.355,1), opacity 0.3s ease"></span>
+      <a href="Main.dc.html" ref="{{ guardarLink0 }}" onMouseEnter="{{ navHover0 }}" onFocus="{{ navHover0 }}" class="nav-a">INÍCIO</a><a href="Campanhas.dc.html" ref="{{ guardarLink1 }}" onMouseEnter="{{ navHover1 }}" onFocus="{{ navHover1 }}" class="nav-a" aria-current="page">CAMPANHAS</a><a href="Taberna.dc.html" ref="{{ guardarLink2 }}" onMouseEnter="{{ navHover2 }}" onFocus="{{ navHover2 }}" class="nav-a">TABERNA</a><a href="Agenda.dc.html" ref="{{ guardarLink3 }}" onMouseEnter="{{ navHover3 }}" onFocus="{{ navHover3 }}" class="nav-a">AGENDA</a>
+    </nav>
+    <div style="flex: 1 1 0; display: flex; justify-content: flex-end; align-items: center; gap: 4px">
+      <button type="button" class="som {{ somClasse }}" aria-label="{{ somLabel }}" aria-pressed="{{ somAtivo }}" onClick="{{ alternarSom }}" style="height: 44px; padding: 0 10px; display: flex; align-items: center; background: transparent; border: 0; color: inherit; cursor: pointer"><svg aria-hidden="true" width="44" height="20" viewBox="0 0 55 25" fill="none"><line x1="0.5" y1="7.5" x2="0.5" y2="17.5"></line><line x1="6.5" y1="4.5" x2="6.5" y2="20.5"></line><line x1="12.5" y1="0.5" x2="12.5" y2="24.5"></line><line x1="18.5" y1="2.5" x2="18.5" y2="22.5"></line><line x1="24.5" y1="5.5" x2="24.5" y2="19.5"></line><line x1="30.5" y1="7.5" x2="30.5" y2="17.5"></line><line x1="36.5" y1="3.5" x2="36.5" y2="21.5"></line><line x1="42.5" y1="0.5" x2="42.5" y2="24.5"></line><line x1="48.5" y1="5.5" x2="48.5" y2="19.5"></line><line x1="54.5" y1="9.5" x2="54.5" y2="15.5"></line></svg></button><audio ref="{{ guardarAudio }}" src="{{ musica }}" loop="{{ true }}" preload="auto"></audio>
+      <span class="np-ancora" style="position: relative; display: flex"><button type="button" aria-haspopup="dialog" aria-expanded="{{ notifExp }}" onClick="{{ alternarNotif }}" aria-label="Notificações" class="menu-sino np-sino" style="position: relative; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #121212"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><sc-if value="{{ temNaoLidas }}" hint-placeholder-val="{{ true }}"><span class="num np-badge">{{ nNaoLidas }}</span></sc-if></button><div class="np {{ clsNotif }}" role="dialog" aria-label="Notificações" aria-hidden="{{ notifOculta }}" onKeyDown="{{ teclaNotif }}" style="--np-dir: -10px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 18px 20px 12px">
+<span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 18px; color: #121212">Notificações</span>
+<sc-if value="{{ temNaoLidas }}" hint-placeholder-val="{{ true }}"><span class="num" style="height: 22px; padding: 0 9px; border-radius: 999px; background: #7a1212; color: #e7dcd0; font-size: 12px; font-weight: 700; line-height: 22px">{{ nNaoLidas }} novas</span></sc-if>
+</div>
+<div role="tablist" aria-label="Filtro" style="display: flex; align-items: center; gap: 6px; padding: 0 20px 12px; border-bottom: 1px solid rgba(18, 18, 18, 0.12)">
+<button type="button" role="tab" aria-selected="{{ selTodas }}" onClick="{{ filtroTodas }}" class="np-aba">Todas</button>
+<button type="button" role="tab" aria-selected="{{ selNovas }}" onClick="{{ filtroNovas }}" class="np-aba">Não lidas</button>
+<button type="button" onClick="{{ lerTodas }}" disabled="{{ semNaoLidas }}" class="np-link" style="margin-left: auto"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg>Marcar todas como lidas</button>
+</div>
+<ul class="np-lista" style="list-style: none; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0">
+<sc-for list="{{ notifs }}" as="n" hint-placeholder-count="4"><li class="np-li" style="--i: {{ n.i }}"><div class="np-fundo" aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>REMOVER</div><a href="{{ n.href }}" onClick="{{ n.ler }}" onPointerDown="{{ n.pd }}" onPointerMove="{{ npMove }}" onPointerUp="{{ n.pu }}" onPointerCancel="{{ npCancelar }}" onDragStart="{{ semArrastoNativo }}" draggable="false" class="np-item {{ n.cls }}">
+<span class="np-ico" style="background: {{ n.fundo }}; color: {{ n.cor }}"><sc-if value="{{ n.eh_convite }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"></path><path d="M12 6.5l4.8 8.3H7.2z"></path></svg></sc-if><sc-if value="{{ n.eh_sessao }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></sc-if><sc-if value="{{ n.eh_conflito }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline><line x1="13" y1="19" x2="19" y2="13"></line><line x1="16" y1="16" x2="20" y2="20"></line><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"></polyline><line x1="5" y1="14" x2="9" y2="18"></line><line x1="7" y1="17" x2="4" y2="20"></line></svg></sc-if><sc-if value="{{ n.eh_amigo }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></sc-if><sc-if value="{{ n.eh_doc }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></sc-if><sc-if value="{{ n.eh_ficha }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></sc-if></span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px"><sc-for list="{{ n.partes }}" as="t" hint-placeholder-count="2"><span style="font-weight: {{ t.peso }}">{{ t.txt }}</span></sc-for></span><span style="font-size: 14px; color: rgba(18, 18, 18, 0.65)">{{ n.quando }} · <span style="color: #1c3a69; font-weight: 600">{{ n.acao }}</span></span></span>
+<sc-if value="{{ n.nova }}" hint-placeholder-val="{{ false }}"><span aria-label="Não lida" style="flex: none; width: 9px; height: 9px; margin-top: 8px; border-radius: 50%; background: #7a1212"></span></sc-if>
+</a></li></sc-for>
+<sc-if value="{{ notifVazia }}" hint-placeholder-val="{{ false }}"><li style="padding: 36px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: rgba(18, 18, 18, 0.72)"><span style="width: 44px; height: 44px; border-radius: 50%; background: rgba(28, 58, 105, 0.12); color: #1c3a69; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span style="font-weight: 600; color: #121212">Tudo em dia!</span><span style="font-size: 15px">Nenhuma notificação nova por aqui.</span></li></sc-if>
+</ul>
+<div style="padding: 12px 20px; border-top: 1px solid rgba(18, 18, 18, 0.12); font-size: 14px; color: rgba(18, 18, 18, 0.65)">Arraste uma notificação para a esquerda para removê-la.</div>
+</div></span>
+      <a href="Login.dc.html" aria-label="Entrar" class="menu-perfil" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(18, 18, 18, 0.55); display: flex; align-items: center; justify-content: center; color: #121212"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
+    </div>
+  </div>
+</header><main style="flex: 1 0 auto; width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 32px 96px; box-sizing: border-box"><div class="st" style="border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; border-radius: 18px; overflow: hidden; padding: 64px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+  <img src="/_blob/a1d9b52c792945274c7b828b2bd1378e" alt="" style="width: 88px; height: auto; opacity: .9">
+  <h2 style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 21px; line-height: 28px">Necessário entrar</h2>
+  <p style="margin: 0; max-width: 460px; color: rgba(18, 18, 18, 0.72)">As campanhas ficam guardadas na sua conta. Entre para ver as suas mesas.</p>
+  <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px"><a href="Login.dc.html" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0">ENTRAR</a><a href="Cadastro.dc.html" class="btn-s specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0">CRIAR CONTA</a></div>
+</div></main></sc-if><sc-if value="{{ logado }}" hint-placeholder-val="{{ true }}"><header style="position: sticky; top: 0; z-index: 10; height: 84px; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; pointer-events: none">
+  <div style="pointer-events: auto; width: 100%; max-width: 1120px; height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 10px 0 18px; box-sizing: border-box; border-radius: 999px; background: rgba(231, 220, 208, 0.78); border: 1px solid rgba(18, 18, 18, 0.14); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); color: #121212">
+    <a href="Main.dc.html" aria-label="RPGuild, início" onClick="{{ girarDado }}" style="flex: 1 1 0; display: flex; align-items: center; text-decoration: none">
+      <img src="/_blob/c4ed4a124ad6b79d5c1c3cf7ffa82f7a" alt="" style="width: 34px; height: 40px"><span class="mk" aria-hidden="true" style="position: relative; display: block; height: 24px; margin-left: 10px"><svg viewBox="0 0 250 64" style="display: block; height: 100%; width: auto; overflow: visible"><text x="2" y="50" font-family="'Cinzel Decorative', Cinzel, serif" font-weight="700" font-size="52" fill="transparent" stroke="currentColor" stroke-width="1.6"><tspan>RPG</tspan><tspan>uild</tspan></text></svg><svg class="mk-cor" viewBox="0 0 250 64" style="position: absolute; inset: 0; display: block; height: 100%; width: auto; overflow: visible"><text x="2" y="50" font-family="'Cinzel Decorative', Cinzel, serif" font-weight="700" font-size="52" fill="transparent" stroke-width="2.6"><tspan stroke="#b04a2d">RPG</tspan><tspan stroke="#3f74ad">uild</tspan></text></svg></span>
+    </a>
+    <nav aria-label="Principal" onMouseLeave="{{ navSair }}" style="position: relative; flex: none; display: flex; align-items: center; gap: 2px">
+      <span aria-hidden="true" style="position: absolute; top: 50%; left: {{ indX }}px; width: {{ indW }}px; height: 40px; transform: translateY(-50%); border-radius: 999px; background: rgba(18, 18, 18, 0.08); opacity: {{ indOp }}; transition: left 0.38s cubic-bezier(.215,.61,.355,1), width 0.38s cubic-bezier(.215,.61,.355,1), opacity 0.3s ease"></span>
+      <a href="Main.dc.html" ref="{{ guardarLink0 }}" onMouseEnter="{{ navHover0 }}" onFocus="{{ navHover0 }}" class="nav-a">INÍCIO</a><a href="Campanhas.dc.html" ref="{{ guardarLink1 }}" onMouseEnter="{{ navHover1 }}" onFocus="{{ navHover1 }}" class="nav-a" aria-current="page">CAMPANHAS</a><a href="Taberna.dc.html" ref="{{ guardarLink2 }}" onMouseEnter="{{ navHover2 }}" onFocus="{{ navHover2 }}" class="nav-a">TABERNA</a><a href="Agenda.dc.html" ref="{{ guardarLink3 }}" onMouseEnter="{{ navHover3 }}" onFocus="{{ navHover3 }}" class="nav-a">AGENDA</a>
+    </nav>
+    <div style="flex: 1 1 0; display: flex; justify-content: flex-end; align-items: center; gap: 4px">
+      <button type="button" class="som {{ somClasse }}" aria-label="{{ somLabel }}" aria-pressed="{{ somAtivo }}" onClick="{{ alternarSom }}" style="height: 44px; padding: 0 10px; display: flex; align-items: center; background: transparent; border: 0; color: inherit; cursor: pointer"><svg aria-hidden="true" width="44" height="20" viewBox="0 0 55 25" fill="none"><line x1="0.5" y1="7.5" x2="0.5" y2="17.5"></line><line x1="6.5" y1="4.5" x2="6.5" y2="20.5"></line><line x1="12.5" y1="0.5" x2="12.5" y2="24.5"></line><line x1="18.5" y1="2.5" x2="18.5" y2="22.5"></line><line x1="24.5" y1="5.5" x2="24.5" y2="19.5"></line><line x1="30.5" y1="7.5" x2="30.5" y2="17.5"></line><line x1="36.5" y1="3.5" x2="36.5" y2="21.5"></line><line x1="42.5" y1="0.5" x2="42.5" y2="24.5"></line><line x1="48.5" y1="5.5" x2="48.5" y2="19.5"></line><line x1="54.5" y1="9.5" x2="54.5" y2="15.5"></line></svg></button><audio ref="{{ guardarAudio }}" src="{{ musica }}" loop="{{ true }}" preload="auto"></audio>
+      <span class="np-ancora" style="position: relative; display: flex"><button type="button" aria-haspopup="dialog" aria-expanded="{{ notifExp }}" onClick="{{ alternarNotif }}" aria-label="Notificações" class="np-sino menu-sino" style="position: relative; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #121212"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><sc-if value="{{ temNaoLidas }}" hint-placeholder-val="{{ true }}"><span class="num np-badge">{{ nNaoLidas }}</span></sc-if></button><div class="np {{ clsNotif }}" role="dialog" aria-label="Notificações" aria-hidden="{{ notifOculta }}" onKeyDown="{{ teclaNotif }}" style="--np-dir: -10px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 18px 20px 12px">
+<span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 18px; color: #121212">Notificações</span>
+<sc-if value="{{ temNaoLidas }}" hint-placeholder-val="{{ true }}"><span class="num" style="height: 22px; padding: 0 9px; border-radius: 999px; background: #7a1212; color: #e7dcd0; font-size: 12px; font-weight: 700; line-height: 22px">{{ nNaoLidas }} novas</span></sc-if>
+</div>
+<div role="tablist" aria-label="Filtro" style="display: flex; align-items: center; gap: 6px; padding: 0 20px 12px; border-bottom: 1px solid rgba(18, 18, 18, 0.12)">
+<button type="button" role="tab" aria-selected="{{ selTodas }}" onClick="{{ filtroTodas }}" class="np-aba">Todas</button>
+<button type="button" role="tab" aria-selected="{{ selNovas }}" onClick="{{ filtroNovas }}" class="np-aba">Não lidas</button>
+<button type="button" onClick="{{ lerTodas }}" disabled="{{ semNaoLidas }}" class="np-link" style="margin-left: auto"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg>Marcar todas como lidas</button>
+</div>
+<ul class="np-lista" style="list-style: none; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0">
+<sc-for list="{{ notifs }}" as="n" hint-placeholder-count="4"><li class="np-li" style="--i: {{ n.i }}"><div class="np-fundo" aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>REMOVER</div><a href="{{ n.href }}" onClick="{{ n.ler }}" onPointerDown="{{ n.pd }}" onPointerMove="{{ npMove }}" onPointerUp="{{ n.pu }}" onPointerCancel="{{ npCancelar }}" onDragStart="{{ semArrastoNativo }}" draggable="false" class="np-item {{ n.cls }}">
+<span class="np-ico" style="background: {{ n.fundo }}; color: {{ n.cor }}"><sc-if value="{{ n.eh_convite }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"></path><path d="M12 6.5l4.8 8.3H7.2z"></path></svg></sc-if><sc-if value="{{ n.eh_sessao }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></sc-if><sc-if value="{{ n.eh_conflito }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline><line x1="13" y1="19" x2="19" y2="13"></line><line x1="16" y1="16" x2="20" y2="20"></line><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"></polyline><line x1="5" y1="14" x2="9" y2="18"></line><line x1="7" y1="17" x2="4" y2="20"></line></svg></sc-if><sc-if value="{{ n.eh_amigo }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></sc-if><sc-if value="{{ n.eh_doc }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></sc-if><sc-if value="{{ n.eh_ficha }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></sc-if></span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px"><sc-for list="{{ n.partes }}" as="t" hint-placeholder-count="2"><span style="font-weight: {{ t.peso }}">{{ t.txt }}</span></sc-for></span><span style="font-size: 14px; color: rgba(18, 18, 18, 0.65)">{{ n.quando }} · <span style="color: #1c3a69; font-weight: 600">{{ n.acao }}</span></span></span>
+<sc-if value="{{ n.nova }}" hint-placeholder-val="{{ false }}"><span aria-label="Não lida" style="flex: none; width: 9px; height: 9px; margin-top: 8px; border-radius: 50%; background: #7a1212"></span></sc-if>
+</a></li></sc-for>
+<sc-if value="{{ notifVazia }}" hint-placeholder-val="{{ false }}"><li style="padding: 36px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: rgba(18, 18, 18, 0.72)"><span style="width: 44px; height: 44px; border-radius: 50%; background: rgba(28, 58, 105, 0.12); color: #1c3a69; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span style="font-weight: 600; color: #121212">Tudo em dia!</span><span style="font-size: 15px">Nenhuma notificação nova por aqui.</span></li></sc-if>
+</ul>
+<div style="padding: 12px 20px; border-top: 1px solid rgba(18, 18, 18, 0.12); font-size: 14px; color: rgba(18, 18, 18, 0.65)">Arraste uma notificação para a esquerda para removê-la.</div>
+</div></span>
+      <a href="Perfil.dc.html" aria-label="Perfil" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #c8b89b; border: 1px solid rgba(18, 18, 18, 0.55); color: #121212; font-size: 14px; font-weight: 600; text-decoration: none">RL</a>
+    </div>
+  </div>
+</header><sc-if value="{{ vazio }}" hint-placeholder-val="{{ false }}"><main style="flex: 1 0 auto; width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 32px 96px; box-sizing: border-box"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 24px; margin-bottom: 32px; border-bottom: 1px solid rgba(18, 18, 18, 0.16)">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    
+    <h1 class="split" aria-label="Campanhas" style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 30px; line-height: 40px"><span aria-hidden="true" style="display: inline-block; white-space: nowrap"><span class="letra" style="--i: 0">C</span><span class="letra" style="--i: 1">a</span><span class="letra" style="--i: 2">m</span><span class="letra" style="--i: 3">p</span><span class="letra" style="--i: 4">a</span><span class="letra" style="--i: 5">n</span><span class="letra" style="--i: 6">h</span><span class="letra" style="--i: 7">a</span><span class="letra" style="--i: 8">s</span></span></h1>
+    
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px"><button type="button" onClick="{{ abrirNova }}" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> NOVA CAMPANHA</button></div>
+</div><div class="st" style="border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; border-radius: 18px; overflow: hidden; padding: 64px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+  <img src="/_blob/a1d9b52c792945274c7b828b2bd1378e" alt="" style="width: 88px; height: auto; opacity: .9">
+  <h2 style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 21px; line-height: 28px">Nenhuma campanha ainda</h2>
+  <p style="margin: 0; max-width: 460px; color: rgba(18, 18, 18, 0.72)">Você ainda não tem campanhas. Crie a primeira ou peça um convite ao seu mestre.</p>
+  <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px"><button type="button" onClick="{{ abrirNova }}" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0">CRIAR CAMPANHA</button><a href="Taberna.dc.html" class="btn-s specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0">IR PARA A TABERNA</a></div>
+</div></main></sc-if><sc-if value="{{ cheio }}" hint-placeholder-val="{{ true }}"><main style="flex: 1 0 auto; width: 100%; max-width: 1200px; margin: 0 auto; padding: 48px 32px 96px; box-sizing: border-box"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 24px; margin-bottom: 32px; border-bottom: 1px solid rgba(18, 18, 18, 0.16)">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    
+    <h1 class="split" aria-label="Campanhas" style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 30px; line-height: 40px"><span aria-hidden="true" style="display: inline-block; white-space: nowrap"><span class="letra" style="--i: 0">C</span><span class="letra" style="--i: 1">a</span><span class="letra" style="--i: 2">m</span><span class="letra" style="--i: 3">p</span><span class="letra" style="--i: 4">a</span><span class="letra" style="--i: 5">n</span><span class="letra" style="--i: 6">h</span><span class="letra" style="--i: 7">a</span><span class="letra" style="--i: 8">s</span></span></h1>
+    <p style="margin: 0; color: rgba(18, 18, 18, 0.72); max-width: 640px">As campanhas em que você é mestre ou jogador.</p>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px"><button type="button" onClick="{{ abrirNova }}" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> NOVA CAMPANHA</button></div>
+</div><div class="st" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 20px; margin-bottom: 32px; border: 1px solid #7a1212; background: #e7dcd0; border-radius: 18px">
+      <span style="color: #7a1212; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 2l9 5v10l-9 5-9-5V7z"></path><path d="M12 2v20"></path><path d="M3 7l9 5 9-5"></path></svg></span>
+      <div style="flex: 1 1 320px"><div style="font-weight: 600">Convite: A Torre Rachada</div><div style="font-size: 15px; line-height: 20px; color: rgba(18, 18, 18, 0.72)">Aldric te convidou para ser jogador. Responda no card do convite.</div></div>
+      <a href="#convite" onClick="{{ abrirConvite }}" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; height: 36px; padding: 0 14px; font-size: 12px; border-radius: 12px">VER CONVITE</a>
+    </div><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px">
+      <a href="CampanhaJogador.dc.html" class="st linha" style="animation-delay: 80ms; display: flex; flex-direction: column; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; border-radius: 18px; text-decoration: none; color: #121212">
+        <div class="thumb-bg" style="height: 150px; border-radius: 17px 17px 0 0; background-position: center 60%; border-bottom: 1px solid rgba(18, 18, 18, 0.16)"></div>
+        <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; gap: 8px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 14px; white-space: nowrap; color: rgba(18, 18, 18, 0.72); border-color: rgba(18, 18, 18, 0.72); font-size: 13px; letter-spacing: 0.08em">D&amp;D 2024</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 14px; white-space: nowrap; color: #315b85; border-color: #315b85; font-size: 13px; letter-spacing: 0.08em">JOGADOR</span></div>
+          <span style="font-size: 22px; font-weight: 700; line-height: 28px">Sombras de Ébano</span>
+          <span class="at-fila"><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Aldric</b><i>Mestre</i></span><span class="at-av mestre" aria-label="Aldric, Mestre">AL</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Rowan</b><i>Jogador · você</i></span><span class="at-av" aria-label="Rowan, Jogador · você">RL</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Muirenn</b><i>Jogadora</i></span><span class="at-av" aria-label="Muirenn, Jogadora">MU</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Selene</b><i>Jogadora</i></span><span class="at-av" aria-label="Selene, Jogadora">SE</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Bram</b><i>Jogador</i></span><span class="at-av" aria-label="Bram, Jogador">BR</span></span></span>
+          <span class="num" style="display: flex; align-items: center; gap: 8px; color: rgba(18, 18, 18, 0.72); font-size: 15px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Próxima: dom, 29/11 · 20h</span>
+        </div>
+      </a>
+      <a href="Campanha.dc.html" class="st linha" style="animation-delay: 160ms; display: flex; flex-direction: column; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; border-radius: 18px; text-decoration: none; color: #121212">
+        <div class="thumb-bg" style="height: 150px; border-radius: 17px 17px 0 0; background-position: left 30%; border-bottom: 1px solid rgba(18, 18, 18, 0.16)"></div>
+        <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; gap: 8px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 14px; white-space: nowrap; color: rgba(18, 18, 18, 0.72); border-color: rgba(18, 18, 18, 0.72); font-size: 13px; letter-spacing: 0.08em">D&amp;D 2024</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 14px; white-space: nowrap; color: #7a1212; border-color: #7a1212; font-size: 13px; letter-spacing: 0.08em">MESTRE</span></div>
+          <span style="font-size: 22px; font-weight: 700; line-height: 28px">As Ruínas de Valdrak</span>
+          <span class="at-fila"><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Rowan</b><i>Mestre · você</i></span><span class="at-av mestre" aria-label="Rowan, Mestre · você">RL</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Muirenn</b><i>Jogadora</i></span><span class="at-av" aria-label="Muirenn, Jogadora">MU</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Thorin</b><i>Jogador</i></span><span class="at-av" aria-label="Thorin, Jogador">TH</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Isolde</b><i>Jogadora</i></span><span class="at-av" aria-label="Isolde, Jogadora">IS</span></span></span>
+          <span class="num" style="display: flex; align-items: center; gap: 8px; color: rgba(18, 18, 18, 0.72); font-size: 15px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Próxima: qui, 26/11 · 20h</span>
+        </div>
+      </a>
+      <a href="CampanhaJogador.dc.html" class="st linha" style="animation-delay: 240ms; display: flex; flex-direction: column; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; border-radius: 18px; text-decoration: none; color: #121212">
+        <div class="thumb-bg" style="height: 150px; border-radius: 17px 17px 0 0; background-position: right 80%; border-bottom: 1px solid rgba(18, 18, 18, 0.16)"></div>
+        <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; gap: 8px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 14px; white-space: nowrap; color: rgba(18, 18, 18, 0.72); border-color: rgba(18, 18, 18, 0.72); font-size: 13px; letter-spacing: 0.08em">D&amp;D 2024</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid; font-size: 14px; white-space: nowrap; color: #315b85; border-color: #315b85; font-size: 13px; letter-spacing: 0.08em">JOGADOR</span></div>
+          <span style="font-size: 22px; font-weight: 700; line-height: 28px">Velas Negras</span>
+          <span class="at-fila"><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Thorin</b><i>Mestre</i></span><span class="at-av mestre" aria-label="Thorin, Mestre">TH</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Rowan</b><i>Jogador · você</i></span><span class="at-av" aria-label="Rowan, Jogador · você">RL</span></span><span class="at" onMouseMove="{{ tipMove }}" onMouseLeave="{{ tipSair }}"><span class="at-tip" role="tooltip"><b>Kael</b><i>Jogador</i></span><span class="at-av" aria-label="Kael, Jogador">KA</span></span></span>
+          <span class="num" style="display: flex; align-items: center; gap: 8px; color: rgba(18, 18, 18, 0.72); font-size: 15px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Próxima: dom, 29/11 · 19h</span>
+        </div>
+      </a>
+    </div></main></sc-if></sc-if><div class="cv-fundo {{ clsConvite }}" onClick="{{ fecharConvite }}" aria-hidden="{{ conviteOculto }}">
+<div class="cv" role="dialog" aria-modal="true" aria-labelledby="cv-titulo" onClick="{{ pararConvite }}" onKeyDown="{{ teclaConvite }}">
+<div class="thumb-bg" style="position: relative; height: 150px; flex: none">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 18, 18, 0) 30%, rgba(18, 18, 18, 0.55) 100%)"></div>
+<button type="button" aria-label="Fechar convite" onClick="{{ fecharConvite }}" class="cv-fechar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+<span style="position: absolute; left: 24px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 999px; background: rgba(231, 220, 208, 0.92); color: #7a1212; font-size: 13px; font-weight: 700; letter-spacing: 0.04em">CONVITE PARA CAMPANHA</span>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; overscroll-behavior: contain">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="cv-titulo" style="margin: 0; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 26px; line-height: 34px; color: #121212">A Torre Rachada</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px">
+<span style="height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(18, 18, 18, 0.3); display: inline-flex; align-items: center">D&amp;D 2024</span>
+<span style="height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid #7a1212; color: #7a1212; display: inline-flex; align-items: center">Mestre: Aldric</span>
+</div>
+</div>
+<p style="margin: 0; color: rgba(18, 18, 18, 0.78); line-height: 25px">Uma torre de magos partida ao meio por um raio. Do lado de dentro, o tempo corre diferente. Campanha de exploração, quinzenal, aos sábados.</p>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="display: flex; padding-left: 8px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #c8b89b; border: 2px solid #e7dcd0; margin-left: -8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">AL</span><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #c8b89b; border: 2px solid #e7dcd0; margin-left: -8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">MU</span><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #c8b89b; border: 2px solid #e7dcd0; margin-left: -8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">SE</span></div>
+<span style="font-size: 15px; color: rgba(18, 18, 18, 0.72)"><b style="color: #121212">Aldric</b>, <b style="color: #121212">Muirenn</b> e <b style="color: #121212">Selene</b> já estão na mesa.</span>
+</div>
+<sc-if value="{{ cvPendente }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px">
+<button type="button" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ aceitarConvite }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; flex: 1 1 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg>ACEITAR CONVITE</button>
+<button type="button" class="btn-s specular perigo" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ recusarConvite }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; flex: 1 1 0">RECUSAR</button>
+</div>
+<span style="font-size: 14px; color: rgba(18, 18, 18, 0.65)">Ao aceitar, as próximas sessões aparecem na sua agenda.</span>
+</sc-if>
+<sc-if value="{{ cvAceito }}" hint-placeholder-val="{{ false }}">
+<div role="status" class="cv-resposta" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: rgba(28, 58, 105, 0.1); color: #1c3a69"><span style="width: 36px; height: 36px; flex: none; border-radius: 50%; background: #1c3a69; color: #e7dcd0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><b>Você entrou na campanha!</b><br><span style="color: rgba(18, 18, 18, 0.72)">O mestre foi avisado.</span></span></div>
+<div style="display: flex; gap: 10px"><a href="CampanhaJogador.dc.html" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; flex: 1 1 0">ABRIR CAMPANHA</a></div>
+</sc-if>
+<sc-if value="{{ cvRecusado }}" hint-placeholder-val="{{ false }}">
+<div role="status" class="cv-resposta" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: rgba(122, 18, 18, 0.08); color: #7a1212"><span style="width: 36px; height: 36px; flex: none; border-radius: 50%; background: #7a1212; color: #e7dcd0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span><span><b>Convite recusado.</b><br><span style="color: rgba(18, 18, 18, 0.72)">Aldric não recebe aviso detalhado, só que você não vai participar.</span></span></div>
+</sc-if>
+</div>
+</div>
+</div>
+<div class="cv-fundo {{ clsNova }}" onClick="{{ fecharNova }}" aria-hidden="{{ novaOculta }}" style="padding: 24px">
+<form class="cv" role="dialog" aria-modal="true" aria-labelledby="nova-titulo-d" onClick="{{ pararNova }}" onKeyDown="{{ teclaNova }}" onSubmit="{{ criar }}" style="max-width: 760px; max-height: min(860px, calc(100vh - 48px))">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 24px 24px 14px; border-bottom: 1px solid rgba(18, 18, 18, 0.12); flex: none">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 id="nova-titulo-d" style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 26px; line-height: 34px">Nova campanha</h2><span style="font-size: 15px; line-height: 20px; color: rgba(18, 18, 18, 0.72)">Quem cria a campanha é o mestre.</span></div>
+<button type="button" aria-label="Fechar" onClick="{{ fecharNova }}" class="cv-fechar" style="position: static; flex: none; background: rgba(200, 184, 155, 0.45)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+</div>
+<div class="sem-barra-nv" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+<section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 18px; line-height: 24px">Dados da campanha</h2>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nv-sistema-d" style="font-weight: 600">Sistema</label><select id="nv-sistema-d" style="height: 44px; padding: 0 14px; border: 1px solid rgba(18, 18, 18, 0.55); background: #e7dcd0; color: #121212; font: inherit; box-sizing: border-box; width: 100%; border-radius: 10px"><option>D&amp;D 5e (regras de 2024)</option><option disabled="{{ true }}">Ordem Paranormal 2 · em breve</option><option disabled="{{ true }}">Tormenta 20 · em breve</option><option disabled="{{ true }}">Call of Cthulhu · em breve</option><option disabled="{{ true }}">Deadlands · em breve</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nv-nome-d" style="font-weight: 600">Nome</label><input id="nv-nome-d" type="text" placeholder="As Ruínas de Valdrak" style="height: 44px; padding: 0 14px; border: 1px solid rgba(18, 18, 18, 0.55); background: #e7dcd0; color: #121212; font: inherit; box-sizing: border-box; width: 100%; border-radius: 10px"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nv-desc-d" style="font-weight: 600">Descrição</label><textarea id="nv-desc-d" placeholder="Do que se trata a campanha, tom, regras da mesa…" style="height: 44px; padding: 0 14px; border: 1px solid rgba(18, 18, 18, 0.55); background: #e7dcd0; color: #121212; font: inherit; box-sizing: border-box; width: 100%; border-radius: 10px; height: auto; min-height: 110px; padding: 10px 14px; resize: vertical"></textarea></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Capa</span><button type="button" style="height: 140px; border: 1px dashed rgba(18, 18, 18, 0.55); border-radius: 14px; background: #e7dcd0; color: rgba(18, 18, 18, 0.72); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Escolher imagem</span></button><span style="font-size: 14px; line-height: 19px; color: rgba(18, 18, 18, 0.72)">No card da campanha. Quadrada ou 4:3.</span></div><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Banner</span><button type="button" style="height: 140px; border: 1px dashed rgba(18, 18, 18, 0.55); border-radius: 14px; background: #e7dcd0; color: rgba(18, 18, 18, 0.72); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span>Escolher imagem</span></button><span style="font-size: 14px; line-height: 19px; color: rgba(18, 18, 18, 0.72)">Topo da página da campanha. Larga, 3:1.</span></div></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px solid rgba(18, 18, 18, 0.12)">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 18px; line-height: 24px">Convidados</h2><span style="font-size: 15px; line-height: 20px; color: rgba(18, 18, 18, 0.72)">Só amigos da Taberna. Os convites saem quando a campanha for criada.</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px"><sc-for list="{{ convidados }}" as="c" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px 0 12px; border: 1px solid rgba(18, 18, 18, 0.55); background: #e7dcd0; border-radius: 10px">{{ c.nome }}<button type="button" aria-label="Tirar {{ c.nome }} da lista" onClick="{{ c.tirar }}" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; color: rgba(18, 18, 18, 0.72); cursor: pointer; border-radius: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></span></sc-for>
+<sc-if value="{{ semConvidados }}" hint-placeholder-val="{{ false }}"><span style="color: rgba(18, 18, 18, 0.72)">Ninguém na lista ainda.</span></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nv-busca-d" style="font-weight: 600">Buscar amigo</label><input id="nv-busca-d" type="search" placeholder="Nome ou nick" style="height: 44px; padding: 0 14px; border: 1px solid rgba(18, 18, 18, 0.55); background: #e7dcd0; color: #121212; font: inherit; box-sizing: border-box; width: 100%; border-radius: 10px"></div>
+<ul style="list-style: none; margin: 0; padding: 0; border: 1px solid rgba(18, 18, 18, 0.16); border-bottom: 0; border-radius: 14px; overflow: hidden"><sc-for list="{{ sugestoes }}" as="s" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid rgba(18, 18, 18, 0.16)"><span aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #c8b89b; border: 1px solid rgba(18, 18, 18, 0.16); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{ s.ini }}</span><span style="flex: 1 1 auto; min-width: 0; line-height: 20px">{{ s.nome }} <span style="font-size: 15px; color: rgba(18, 18, 18, 0.72)">@{{ s.nick }}</span></span><button type="button" aria-label="Adicionar {{ s.nome }}" class="btn-s specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ s.adicionar }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; height: 36px; padding: 0 12px; font-size: 11px; border-radius: 11px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>ADICIONAR</button></li></sc-for></ul>
+</section>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 10px; padding: 24px; border-top: 1px solid rgba(18, 18, 18, 0.12); flex: none"><button type="button" class="btn-s specular perigo" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ fecharNova }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0">CANCELAR</button><button type="submit" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg> CRIAR CAMPANHA</button></div>
+</form>
+</div>
+<sc-if value="{{ criada }}" hint-placeholder-val="{{ false }}"><div role="status" style="position: fixed; right: 32px; bottom: 32px; z-index: 80; display: flex; align-items: center; gap: 10px; padding: 14px 18px; border: 1px solid #1c3a69; background: #e7dcd0; color: #1c3a69; border-radius: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Campanha criada. Os convites foram enviados.</span></div></sc-if>
+<footer style="margin-top: auto; position: relative; padding: 72px 40px 28px; box-sizing: border-box; background: #121212; color: #e7dcd0">
+  <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 340px">
+      <p style="margin: 0; color: #e7dcd0; font-size: 18px; line-height: 28px">Todas as suas mesas em um só lugar, agora com rolagens, agenda e conexões com seus amigos!</p>
+      <div style="display: flex; gap: 10px"><a href="Taberna.dc.html" aria-label="Taberna" class="rodape-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 21c3 0 7-1 7-8V5H3v7h4c0 3-1 5-4 5z"></path><path d="M14 21c3 0 7-1 7-8V5h-7v7h4c0 3-1 5-4 5z"></path></svg></a><a href="#" onClick="{{ alternarNotif }}" aria-label="Notificações" class="rodape-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></a><a href="Perfil.dc.html" aria-label="Perfil" class="rodape-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 16px; color: #e7dcd0">Mesa</span><a href="Campanhas.dc.html" class="rodape-link">Campanhas</a><a href="Agenda.dc.html" class="rodape-link">Agenda</a><a href="Taberna.dc.html" class="rodape-link">Taberna</a></div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 16px; color: #e7dcd0">Conta</span><a href="Perfil.dc.html" class="rodape-link">Perfil</a></div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 16px; color: #e7dcd0">Sobre</span><a href="Main.dc.html" class="rodape-link">Como funcionamos</a></div>
+  </div>
+  <div aria-label="RPGuild" class="marca" style="max-width: 1200px; margin: 56px auto 0; height: 0.74em; overflow: hidden; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: clamp(96px, 15.5vw, 236px); line-height: 1; text-align: center; white-space: nowrap; letter-spacing: 0.02em"><span class="letra" aria-hidden="true">R</span><span class="letra" aria-hidden="true">P</span><span class="letra" aria-hidden="true">G</span><span class="letra" aria-hidden="true">U</span><span class="letra" aria-hidden="true">I</span><span class="letra" aria-hidden="true">L</span><span class="letra" aria-hidden="true">D</span></div>
+  <div style="max-width: 1200px; margin: 0 auto; border-top: 1px solid rgba(231, 220, 208, 0.18); padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 22px; color: rgba(231, 220, 208, 0.62)">
+    <span>© 2026 RPGuild / Site fechado do grupo</span>
+    <span style="max-width: 640px; text-align: right">Conteúdo do SRD 5.2 e do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY-4.0.</span>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"estado": {"editor": "enum", "options": ["com campanhas", "vazio", "deslogado"], "default": "com campanhas"}, "$preview": {"width": 1440, "height": 1250}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ som: (() => { try { return JSON.parse(localStorage.getItem('rpguild-musica') || '{}').on !== false; } catch (e) { return true; } })() }, this.estadoInicial ? this.estadoInicial() : {});
+    this.memMusica = () => { try { return JSON.parse(localStorage.getItem('rpguild-musica') || '{}'); } catch (e) { return {}; } };
+    this.salvarMusica = (extra) => {
+      try {
+        const m = this.memMusica(); const a = this.audio;
+        if (a && a.currentTime) m.t = a.currentTime;
+        localStorage.setItem('rpguild-musica', JSON.stringify(Object.assign(m, extra || {})));
+      } catch (e) {}
+    };
+    this.aoTocar = () => { const agora = Date.now(); if (!this.ultimoSalvo || agora - this.ultimoSalvo > 1000) { this.ultimoSalvo = agora; this.salvarMusica(); } };
+    this.guardarAudio = (el) => {
+      this.audio = el;
+      if (!el || el.dataset.pronto) return;
+      el.dataset.pronto = '1'; el.volume = 0.4;
+      const m = this.memMusica();
+      if (m.t) {
+        const ir = () => { try { el.currentTime = el.duration ? m.t % el.duration : m.t; } catch (e) {} };
+        if (el.readyState >= 1) ir(); else el.addEventListener('loadedmetadata', ir, { once: true });
+      }
+      el.addEventListener('timeupdate', this.aoTocar);
+    };
+    this.tocar = () => {
+      const a = this.audio;
+      if (!a || !a.getAttribute('src')) return Promise.resolve();
+      const p = a.play();
+      return p && p.then ? p : Promise.resolve();
+    };
+    this.soltarEspera = () => { ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.removeEventListener(ev, this.destravar, true)); };
+    this.destravar = (ev) => {
+      this.soltarEspera();
+      if (ev && ev.target && ev.target.closest && ev.target.closest('.som')) { this.bloqueado = true; return; }
+      if (this.state.som) this.tocar().catch(() => {});
+    };
+    this.alternarSom = () => {
+      this.soltarEspera();
+      if (this.bloqueado) { this.bloqueado = false; this.tocar().catch(() => {}); return; }
+      const ligar = !this.state.som;
+      this.setState({ som: ligar });
+      this.salvarMusica({ on: ligar });
+      if (ligar) this.tocar().catch(() => this.setState({ som: false }));
+      else if (this.audio) this.audio.pause();
+    };
+    this.links = [];
+    this.navAtivo = 1;
+    [0, 1, 2, 3].forEach((i) => {
+      this['guardarLink' + i] = (el) => { this.links[i] = el; };
+      this['navHover' + i] = () => this.medirNav(i);
+    });
+    this.medirNav = (i) => {
+      const el = this.links[i];
+      if (i < 0 || !el) { this.setState({ indOn: false }); return; }
+      this.setState({ indOn: true, indX: el.offsetLeft, indW: el.offsetWidth });
+    };
+    this.navSair = () => this.medirNav(this.navAtivo);
+    this.luzMove = (e) => {
+      const el = e.currentTarget; const r = el.getBoundingClientRect();
+      el.style.setProperty('--x', Math.round((e.clientX - r.left) / r.width * 100) + '%');
+      el.style.setProperty('--y', Math.round((e.clientY - r.top) / r.height * 100) + '%');
+    };
+    this.luzSair = (e) => { const el = e.currentTarget; el.style.setProperty('--x', '50%'); el.style.setProperty('--y', '0%'); };
+    this.guardarRaiz = (el) => { this.raiz = el; };
+
+  }
+  componentDidMount() {
+    this.mkMover = (e) => { document.querySelectorAll('.mk').forEach((m) => { const r = m.getBoundingClientRect(); if (!r.width) return; const pad = 14; const dentro = e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad; m.style.setProperty('--mk-x', (e.clientX - r.left).toFixed(0) + 'px'); m.style.setProperty('--mk-y', (e.clientY - r.top).toFixed(0) + 'px'); m.classList.toggle('ativo', dentro); }); };
+    window.addEventListener('pointermove', this.mkMover, { passive: true });
+    if (this.state.som) this.tocar().catch(() => { ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, this.destravar, true)); });
+    this.aoSair = () => this.salvarMusica();
+    window.addEventListener('pagehide', this.aoSair);
+    requestAnimationFrame(() => this.medirNav(this.navAtivo));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.medirNav(this.navAtivo));
+    const raiz = this.raiz;
+    if (!raiz) return;
+    const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vistos = new WeakSet(), grupos = new WeakSet(), anims = new WeakMap();
+    const tocar = (el) => { const a = anims.get(el); if (a && a.playState !== 'running' && a.playState !== 'finished') { a.play(); a.onfinish = () => a.cancel(); } };
+    const io = ('IntersectionObserver' in window && !reduz) ? new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { if (anims.has(e.target)) tocar(e.target); else e.target.setAttribute('data-in', ''); io.unobserve(e.target); } });
+    }, { threshold: 0.08 }) : null;
+    const inicioRv = performance.now() + 1100;
+    const ver = (el) => { if (!io) { el.setAttribute('data-in', ''); return; } const falta = inicioRv - performance.now(); if (falta > 0) setTimeout(() => io.observe(el), falta); else io.observe(el); };
+    const marcar = (el, i, desl) => {
+      if (el.closest && (el.closest('header') || el.classList.contains('split'))) return;
+      if (vistos.has(el)) return; vistos.add(el);
+      if (!io || !el.animate) return;
+      const a = el.animate([{ opacity: 0, transform: 'translateY(' + (desl == null ? 60 : desl) + 'px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 800, delay: Math.min(i, 8) * 80, easing: 'cubic-bezier(.215,.61,.355,1)', fill: 'both' });
+      a.pause(); a.currentTime = 0; anims.set(el, a); ver(el);
+    };
+    const grupo = (pai, prof) => {
+      Array.from(pai.children).forEach((el, i) => {
+        const tag = el.tagName;
+        if (grupos.has(el)) { grupo(el, prof + 1); return; }
+        if (vistos.has(el) || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'HEADER' || tag === 'FOOTER' || tag === 'CANVAS' || tag === 'AUDIO') return;
+        const cs = getComputedStyle(el);
+        if (tag === 'SC-IF' || tag === 'SC-FOR' || cs.display === 'contents') { grupo(el, prof); return; }
+        if (cs.position === 'fixed' || cs.position === 'absolute' || cs.position === 'sticky' || cs.display === 'none') return;
+        const caixa = ['Top', 'Right', 'Bottom', 'Left'].some((l) => parseFloat(cs['border' + l + 'Width']) > 0 && cs['border' + l + 'Style'] !== 'none') || (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none';
+        if (caixa && tag !== 'MAIN') { marcar(el, i, prof > 0 ? 36 : 60); return; }
+        const filhos = Array.from(el.children).filter((c) => c.tagName !== 'SCRIPT');
+        const alto = el.getBoundingClientRect().height > Math.max(240, window.innerHeight * 0.4);
+        if (prof < 4 && alto && filhos.length > 1 && tag !== 'TABLE') { grupos.add(el); grupo(el, prof + 1); return; }
+        if ((cs.display === 'flex' || cs.display === 'grid' || cs.display === 'inline-flex') && filhos.length > 1 && filhos.length < 40 && tag !== 'UL' && tag !== 'TABLE') {
+          grupos.add(el); filhos.forEach((c, k) => marcar(c, i + k, prof > 0 ? 36 : 60));
+        } else marcar(el, i, prof > 0 ? 36 : 60);
+      });
+    };
+    const varrer = () => {
+      const mains = raiz.querySelectorAll('main');
+      if (mains.length) mains.forEach((m) => grupo(m, 0)); else grupo(raiz, 0);
+      raiz.querySelectorAll('.hero-bg').forEach((m) => grupo(m, 0));
+      raiz.querySelectorAll('footer').forEach((m) => { if (!grupos.has(m)) { grupos.add(m); Array.from(m.querySelectorAll(':scope > div > *')).forEach((c, k) => marcar(c, k, 0)); } });
+      raiz.querySelectorAll('.split:not([data-vista])').forEach((el) => { el.setAttribute('data-vista', ''); requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute('data-in', ''))); });
+    };
+    varrer();
+    this.mo = new MutationObserver(() => { clearTimeout(this.moT); this.moT = setTimeout(varrer, 30); });
+    this.mo.observe(raiz, { childList: true, subtree: true });
+  }
+  componentWillUnmount() { window.removeEventListener('pointermove', this.mkMover); if (this.mo) this.mo.disconnect(); this.soltarEspera(); window.removeEventListener('pagehide', this.aoSair); this.salvarMusica(); if (this.audio) this.audio.pause(); }
+
+  renderVals() {
+    const v = this._rvDado0();
+    if (!this.girarDado) this.girarDado = (e) => {
+      const a = e.currentTarget;
+      if (a.dataset.indo) { delete a.dataset.indo; return; }
+      const img = a.querySelector('img');
+      const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!img || reduz || !img.animate) return;
+      e.preventDefault();
+      if (a.dataset.girando) return;
+      a.dataset.girando = '1';
+      img.animate([{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(220deg) scale(1.18)', offset: 0.55 }, { transform: 'rotate(360deg) scale(1)' }],
+        { duration: 750, easing: 'cubic-bezier(.215,.61,.355,1)' }).onfinish = () => { delete a.dataset.girando; a.dataset.indo = '1'; a.click(); };
+    };
+    v.girarDado = this.girarDado;
+    return v;
+  }
+  _rvDado0() { const v = this._rvBase(); return Object.assign(v, this.valsNotif()); }
+  valsNotif() {
+    if (!this._np) {
+      this._np = true;
+      this.NOTIFS = [
+        { id: 'n1', tipo: 'convite', partes: [['Aldric', 1], [' te convidou para a campanha ', 0], ['A Torre Rachada', 1], ['.', 0]], quando: 'há 5 min', acao: 'Ver convite', href: '#convite', nova: true },
+        { id: 'n2', tipo: 'sessao', partes: [['Sessão 12 · A cripta', 1], [' mudou para sábado, 29/11, às 20h.', 0]], quando: 'há 1 h', acao: 'Abrir agenda', href: 'Agenda.dc.html', nova: true },
+        { id: 'n3', tipo: 'conflito', partes: [['Conflito de horário: ', 0], ['Sessão 12', 1], [' e ', 0], ['Um tiro no escuro', 1], [' no mesmo dia.', 0]], quando: 'há 1 h', acao: 'Resolver', href: 'Agenda.dc.html', nova: true },
+        { id: 'n4', tipo: 'amigo', partes: [['Muirenn', 1], [' aceitou seu pedido de amizade.', 0]], quando: 'ontem', acao: 'Ver Taberna', href: 'Taberna.dc.html', nova: false },
+        { id: 'n5', tipo: 'doc', partes: [['O mestre publicou ', 0], ['Mapa da cripta', 1], [' em As Ruínas de Valdrak.', 0]], quando: 'ontem', acao: 'Ler', href: 'Documento.dc.html', nova: false },
+        { id: 'n6', tipo: 'ficha', partes: [['O mestre editou a sua ficha ', 0], ['Rowan', 1], ['.', 0]], quando: '3 dias', acao: 'Ver ficha', href: 'Ficha.dc.html', nova: false },
+        { id: 'n7', tipo: 'amigo', partes: [['Thorin', 1], [' entrou na campanha As Ruínas de Valdrak.', 0]], quando: '1 semana', acao: 'Abrir campanha', href: 'Campanha.dc.html', nova: false }
+      ];
+      this.COR_N = { convite: ['rgba(122, 18, 18, 0.12)', '#7a1212'], sessao: ['rgba(49, 91, 133, 0.14)', '#315b85'], conflito: ['rgba(176, 74, 45, 0.15)', '#b04a2d'], amigo: ['rgba(28, 58, 105, 0.12)', '#1c3a69'], doc: ['rgba(200, 184, 155, 0.55)', '#121212'], ficha: ['rgba(200, 184, 155, 0.55)', '#121212'] };
+      this.fecharNotif = () => { if (this.state.npAberta) this.setState({ npAberta: false }); window.removeEventListener('pointerdown', this.foraNotif, true); };
+      this.foraNotif = (e) => { if (!(e.target.closest && e.target.closest('.np-ancora'))) this.fecharNotif(); };
+      this.alternarNotif = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (this.state.npAberta) { this.fecharNotif(); return; }
+        this.setState({ npAberta: true });
+        window.addEventListener('pointerdown', this.foraNotif, true);
+      };
+      this.teclaNotif = (e) => { if (e.key === 'Escape') { this.fecharNotif(); const b = document.querySelector('.np-sino'); if (b) b.focus(); } };
+      this.lerTodas = () => { const l = Object.assign({}, this.state.npLidas || {}); this.NOTIFS.forEach((n) => { l[n.id] = true; }); this.setState({ npLidas: l }); };
+      this.abrirConvite = (e) => { if (e && e.preventDefault) e.preventDefault(); this.fecharNotif(); this.setState({ cvAberto: true }); setTimeout(() => { const b = document.querySelector('.cv-fechar'); if (b) b.focus(); }, 60); };
+      this.fecharConvite = () => this.setState({ cvAberto: false });
+      this.pararConvite = (e) => e.stopPropagation();
+      this.teclaConvite = (e) => { if (e.key === 'Escape') this.fecharConvite(); };
+      this.aceitarConvite = () => this.setState({ cvResp: 'aceito' });
+      this.recusarConvite = () => { this.setState({ cvResp: 'recusado' }); setTimeout(() => this.setState({ cvAberto: false }), 1800); };
+      this.npPd = (e, id) => {
+        if (e.button) return;
+        const el = e.currentTarget; this.npDrag = { el: el, id: id, x0: e.clientX, dx: 0, moveu: false };
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        el.style.transition = 'none';
+      };
+      this.npMove = (e) => {
+        const d = this.npDrag; if (!d || d.el !== e.currentTarget) return;
+        d.dx = Math.min(0, e.clientX - d.x0); if (Math.abs(d.dx) > 6) d.moveu = true;
+        d.el.style.transform = 'translateX(' + d.dx + 'px)';
+        const f = d.el.previousElementSibling; if (f) { f.style.transition = 'none'; f.style.opacity = String(Math.min(1, -d.dx / 90)); }
+      };
+      this.npPu = (e, cancelar) => {
+        const d = this.npDrag; if (!d || d.el !== e.currentTarget) return;
+        this.npDrag = null; this.npArrastou = d.moveu;
+        const el = d.el, f = el.previousElementSibling, w = el.offsetWidth;
+        el.style.transition = 'transform .28s cubic-bezier(.215,.61,.355,1)';
+        if (!cancelar && d.dx < -Math.min(120, w * 0.35)) {
+          el.style.transform = 'translateX(' + (-w) + 'px)';
+          const li = el.parentElement; const h = li.offsetHeight;
+          setTimeout(() => {
+            li.style.transition = 'height .25s ease'; li.style.height = h + 'px'; void li.offsetHeight; li.style.height = '0px';
+            setTimeout(() => {
+              this.removerNotif(d.id);
+              setTimeout(() => { li.style.removeProperty('height'); li.style.removeProperty('transition'); el.style.transition = 'none'; el.style.transform = ''; if (f) f.style.opacity = '0'; }, 50);
+            }, 260);
+          }, 240);
+        } else {
+          el.style.transform = '';
+          if (f) { f.style.transition = 'opacity .28s ease'; f.style.opacity = '0'; }
+        }
+      };
+      this.npCancelar = (e) => this.npPu(e, true);
+      this.removerNotif = (id) => { const r = Object.assign({}, this.state.npRemovidas || {}); r[id] = true; this.setState({ npRemovidas: r }); };
+      this.semArrastoNativo = (e) => e.preventDefault();
+      this.filtroTodas = () => this.setState({ npFiltro: 'todas' });
+      this.filtroNovas = () => this.setState({ npFiltro: 'novas' });
+    }
+    const st = this.state || {}; const lidas = st.npLidas || {}; const filtro = st.npFiltro || 'todas';
+    const removidas = st.npRemovidas || {};
+    const novaDe = (n) => n.nova && !lidas[n.id] && !removidas[n.id];
+    const naoLidas = this.NOTIFS.filter(novaDe).length;
+    const lista = this.NOTIFS.filter((n) => !removidas[n.id] && (filtro === 'todas' || novaDe(n))).map((n, i) => {
+      const nova = novaDe(n); const c = this.COR_N[n.tipo];
+      const o = { i: i, href: n.href, quando: n.quando, acao: n.acao, nova: nova, cls: nova ? 'nova' : '', fundo: c[0], cor: c[1],
+        partes: n.partes.map((p) => ({ txt: p[0], peso: p[1] ? 700 : 500 })),
+        pd: (e) => this.npPd(e, n.id), pu: (e) => this.npPu(e, false),
+        ler: (e) => { if (this.npArrastou) { this.npArrastou = false; if (e && e.preventDefault) e.preventDefault(); return; } const l = Object.assign({}, this.state.npLidas || {}); l[n.id] = true; if (n.tipo === 'convite') { if (e && e.preventDefault) e.preventDefault(); this.setState({ npLidas: l }); this.abrirConvite(); } else this.setState({ npLidas: l, npAberta: false }); } };
+      Object.keys(this.COR_N).forEach((k) => { o['eh_' + k] = n.tipo === k; });
+      return o;
+    });
+    return {
+      clsConvite: st.cvAberto ? 'aberta' : '', conviteOculto: st.cvAberto ? 'false' : 'true', abrirConvite: this.abrirConvite, fecharConvite: this.fecharConvite, pararConvite: this.pararConvite, teclaConvite: this.teclaConvite,
+      aceitarConvite: this.aceitarConvite, recusarConvite: this.recusarConvite, cvPendente: !st.cvResp, cvAceito: st.cvResp === 'aceito', cvRecusado: st.cvResp === 'recusado',
+      notifs: lista, npMove: this.npMove, npCancelar: this.npCancelar, semArrastoNativo: this.semArrastoNativo, notifVazia: !lista.length, nNaoLidas: naoLidas, temNaoLidas: naoLidas > 0, semNaoLidas: naoLidas === 0,
+      clsNotif: st.npAberta ? 'aberta' : '', notifOculta: st.npAberta ? 'false' : 'true', notifExp: st.npAberta ? 'true' : 'false',
+      alternarNotif: this.alternarNotif, teclaNotif: this.teclaNotif, lerTodas: this.lerTodas, filtroTodas: this.filtroTodas, filtroNovas: this.filtroNovas,
+      selTodas: filtro === 'todas' ? 'true' : 'false', selNovas: filtro === 'novas' ? 'true' : 'false' };
+  }
+  _rvBase() {
+    const st = this.state;
+    const p = this.props;
+    const v = {
+      somAtivo: this.state.som ? 'true' : 'false',
+      somLabel: this.state.som ? 'Desligar música' : 'Ligar música',
+      somClasse: this.state.som ? 'tocando' : '',
+      alternarSom: this.alternarSom, guardarAudio: this.guardarAudio, musica: '/_blob/eff79d372c4afa54258b4c205e9a2085',
+      navSair: this.navSair, luzMove: this.luzMove, luzSair: this.luzSair, guardarRaiz: this.guardarRaiz,
+      guardarLink0: this.guardarLink0, guardarLink1: this.guardarLink1, guardarLink2: this.guardarLink2, guardarLink3: this.guardarLink3,
+      navHover0: this.navHover0, navHover1: this.navHover1, navHover2: this.navHover2, navHover3: this.navHover3,
+      indX: st.indX || 0, indW: st.indW || 0, indOp: (st.indOn && st.indW) ? 1 : 0,
+    };
+    const e = p.estado || 'com campanhas';
+    v.deslogado = e === 'deslogado'; v.logado = !v.deslogado; v.vazio = e === 'vazio'; v.cheio = e === 'com campanhas';
+    if (!this._nova) {
+      this._nova = true;
+      this.abrirNova = (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ novaAberta: true }); setTimeout(() => { const c = document.querySelector('.cv-fundo.aberta input[type=text]'); if (c) c.focus(); }, 120); };
+      this.fecharNova = () => this.setState({ novaAberta: false });
+      this.pararNova = (e) => e.stopPropagation();
+      this.teclaNova = (e) => { if (e.key === 'Escape') this.fecharNova(); };
+      this.criar = (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ novaAberta: false, criada: true }); clearTimeout(this.tCriada); this.tCriada = setTimeout(() => this.setState({ criada: false }), 3200); };
+    }
+    const convs = (this.state && this.state.conv) || ['muirenn', 'selene.arcana'];
+    const AMG = [
+      { ini: 'MU', nome: 'Muirenn', nick: 'muirenn' }, { ini: 'SE', nome: 'Selene', nick: 'selene.arcana' },
+      { ini: 'AL', nome: 'Aldric', nick: 'aldric_mestre' }, { ini: 'BR', nome: 'Bram', nick: 'bram_escudo' }, { ini: 'TH', nome: 'Thorin', nick: 'thorin_martelo' }
+    ];
+    v.convidados = AMG.filter((a) => convs.indexOf(a.nick) > -1).map((a) => Object.assign({}, a, { tirar: () => this.setState({ conv: convs.filter((x) => x !== a.nick) }) }));
+    v.sugestoes = AMG.filter((a) => convs.indexOf(a.nick) < 0).map((a) => Object.assign({}, a, { adicionar: () => this.setState({ conv: convs.concat([a.nick]) }) }));
+    v.semConvidados = !v.convidados.length;
+    v.abrirNova = this.abrirNova; v.fecharNova = this.fecharNova; v.pararNova = this.pararNova; v.teclaNova = this.teclaNova; v.criar = this.criar;
+    if (!this.tipMove) {
+      this.tipMove = (e) => { const el = e.currentTarget; const r = el.getBoundingClientRect(); const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))); el.style.setProperty('--rot', (x * 12).toFixed(1) + 'deg'); el.style.setProperty('--tx', (x * 14).toFixed(1) + 'px'); };
+      this.tipSair = (e) => { const el = e.currentTarget; el.style.setProperty('--rot', '0deg'); el.style.setProperty('--tx', '0px'); };
+    }
+    v.tipMove = this.tipMove; v.tipSair = this.tipSair;
+    v.clsNova = this.state && this.state.novaAberta ? 'aberta' : ''; v.novaOculta = this.state && this.state.novaAberta ? 'false' : 'true'; v.criada = !!(this.state && this.state.criada);
+    return v;
+  }
+}
+</script>
+</body>
+</html>

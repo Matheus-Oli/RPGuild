@@ -1,0 +1,375 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Agenda.dc.html": {
+      "expand": "fill",
+      "h": 1350,
+      "is_interactive": true,
+      "page": "social",
+      "title": "Agenda",
+      "w": 1440,
+      "x": 2150,
+      "y": 0
+    },
+    "AgendaMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "social",
+      "title": "Agenda · celular",
+      "w": 390,
+      "x": 3670,
+      "y": 0
+    },
+    "Cadastro.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Cadastro",
+      "w": 1440,
+      "x": 2150,
+      "y": 0
+    },
+    "CadastroMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Cadastro · celular",
+      "w": 390,
+      "x": 3670,
+      "y": 0
+    },
+    "Campanha.dc.html": {
+      "expand": "fill",
+      "h": 4100,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Página da campanha · mestre",
+      "w": 1440,
+      "x": 4300,
+      "y": 0
+    },
+    "Campanhas.dc.html": {
+      "expand": "fill",
+      "h": 1250,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Campanhas",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Documento.dc.html": {
+      "expand": "fill",
+      "h": 1250,
+      "is_interactive": true,
+      "page": "ficha",
+      "title": "Editor de documento",
+      "w": 1440,
+      "x": 1760,
+      "y": 0
+    },
+    "EsqueciSenha.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Esqueci a senha",
+      "w": 1440,
+      "x": 4300,
+      "y": 0
+    },
+    "EsqueciSenhaMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Esqueci a senha · celular",
+      "w": 390,
+      "x": 5820,
+      "y": 0
+    },
+    "Ficha.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "is_interactive": true,
+      "page": "ficha",
+      "title": "Ficha D&D 2024",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Login.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Login",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "LoginMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Login · celular",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 5463,
+      "is_interactive": true,
+      "page": "home",
+      "title": "Página inicial",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "MainMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "home",
+      "title": "Página inicial · celular",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "NovaCampanha.dc.html": {
+      "expand": "fill",
+      "h": 1650,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Nova campanha (antiga, não usada)",
+      "w": 1440,
+      "x": 8600,
+      "y": 0
+    },
+    "Perfil.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Perfil",
+      "w": 1440,
+      "x": 8600,
+      "y": 0
+    },
+    "PerfilMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Perfil · celular",
+      "w": 390,
+      "x": 10120,
+      "y": 0
+    },
+    "RedefinirSenha.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Redefinir senha",
+      "w": 1440,
+      "x": 6450,
+      "y": 0
+    },
+    "RedefinirSenhaMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "conta",
+      "title": "Redefinir senha · celular",
+      "w": 390,
+      "x": 7970,
+      "y": 0
+    },
+    "Taberna.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "social",
+      "title": "Taberna",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "TabernaMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "social",
+      "title": "Taberna · celular",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "Convite.dc.html": {
+      "expand": "fill",
+      "h": 1150,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Card do convite",
+      "w": 1440,
+      "x": 2150,
+      "y": 0
+    },
+    "CampanhasMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Campanhas · celular",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "NovaCampanhaMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Nova campanha · celular (antiga, não usada)",
+      "w": 390,
+      "x": 10120,
+      "y": 0
+    },
+    "ConviteMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Card do convite · celular",
+      "w": 390,
+      "x": 3670,
+      "y": 0
+    },
+    "CampanhaJogador.dc.html": {
+      "expand": "fill",
+      "h": 4100,
+      "is_interactive": true,
+      "page": "campanhas",
+      "title": "Página da campanha · jogador",
+      "w": 1440,
+      "x": 6450,
+      "y": 0
+    },
+    "CampanhaMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "w": 390,
+      "title": "Página da campanha · mestre · celular",
+      "page": "campanhas",
+      "x": 5820,
+      "y": 0
+    },
+    "CampanhaJogadorMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "w": 390,
+      "title": "Página da campanha · jogador · celular",
+      "page": "campanhas",
+      "x": 7970,
+      "y": 0
+    },
+    "DocumentoMobile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "w": 390,
+      "title": "Editor de documento · celular",
+      "page": "ficha",
+      "x": 3280,
+      "y": 0
+    },
+    "NovaFicha.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "page": "ficha",
+      "title": "Nova ficha · passo a passo",
+      "w": 1440,
+      "x": 0,
+      "y": 2800
+    },
+    "FichaMestre.dc.html": {
+      "expand": "fill",
+      "h": 3000,
+      "is_interactive": true,
+      "page": "ficha",
+      "title": "Ficha de NPC · mestre",
+      "w": 1440,
+      "x": 1760,
+      "y": 1400
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-23T19:28:00Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/artifact/Cx3CwKHaM7kTE5zS9KoFJb",
+      "copiedAt": "2026-11-23T19:27:34Z",
+      "namespace": "rpguild",
+      "title": "RPGuild",
+      "version": "1795458796-999d"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {},
+  "order": [
+    "Main.dc.html",
+    "MainMobile.dc.html",
+    "Login.dc.html",
+    "LoginMobile.dc.html",
+    "Cadastro.dc.html",
+    "CadastroMobile.dc.html",
+    "EsqueciSenha.dc.html",
+    "EsqueciSenhaMobile.dc.html",
+    "RedefinirSenha.dc.html",
+    "RedefinirSenhaMobile.dc.html",
+    "Perfil.dc.html",
+    "PerfilMobile.dc.html",
+    "Taberna.dc.html",
+    "TabernaMobile.dc.html",
+    "Agenda.dc.html",
+    "AgendaMobile.dc.html",
+    "Campanhas.dc.html",
+    "CampanhasMobile.dc.html",
+    "Convite.dc.html",
+    "ConviteMobile.dc.html",
+    "Campanha.dc.html",
+    "CampanhaMobile.dc.html",
+    "CampanhaJogador.dc.html",
+    "CampanhaJogadorMobile.dc.html",
+    "NovaCampanha.dc.html",
+    "NovaCampanhaMobile.dc.html",
+    "Ficha.dc.html",
+    "FichaMestre.dc.html",
+    "NovaFicha.dc.html",
+    "Documento.dc.html",
+    "DocumentoMobile.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "name": "Página inicial"
+    },
+    {
+      "id": "conta",
+      "name": "Conta"
+    },
+    {
+      "id": "social",
+      "name": "Taberna e Agenda"
+    },
+    {
+      "id": "campanhas",
+      "name": "Campanhas"
+    },
+    {
+      "id": "ficha",
+      "name": "Ficha e documentos"
+    }
+  ],
+  "title": "RPGuild — Protótipo"
+}
