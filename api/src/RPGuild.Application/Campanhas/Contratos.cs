@@ -1,6 +1,7 @@
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.Sessoes;
 using RPGuild.Domain.Campanhas;
+using System.Text.Json.Serialization;
 
 namespace RPGuild.Application.Campanhas;
 
@@ -30,7 +31,7 @@ public sealed record ProximaSessaoDetalheResponse(
     ContagemDeRespostasResponse Contagem,
     IReadOnlyList<ConvidadoDaProximaResponse> Convidados);
 
-/// <param name="Papel">"mestre" ou "jogador": o papel de quem pediu.</param>
+/// <param name="Papel">"gm" ou "player": o papel de quem pediu.</param>
 /// <param name="ProximaSessao">A próxima sessão agendada que ainda não passou, ou null.</param>
 public sealed record CampanhaCardResponse(
     Guid Id,
@@ -82,7 +83,7 @@ public sealed record CampanhaDetalheResponse(
     DateTimeOffset CriadaEm,
     EstatisticasDaCampanhaResponse Estatisticas,
     OndeParamosResponse? OndeParamos,
-    DiarioDaCampanhaResponse? Diario,
+    [property: JsonPropertyName("journal")] DiarioDaCampanhaResponse? Diario,
     IReadOnlyList<AtividadeResponse> AtividadeRecente,
     PedidoDeSaidaResponse? MeuPedidoDeSaida,
     BandejaDaCampanhaResponse Bandeja);
@@ -104,8 +105,8 @@ public sealed record MembroDaCampanhaResponse(
 
 public static class PapeisNaCampanha
 {
-    public const string Mestre = "mestre";
-    public const string Jogador = "jogador";
+    public const string Mestre = "gm";
+    public const string Jogador = "player";
 }
 
 /// <summary>

@@ -43,7 +43,7 @@ public sealed class SaidaDePlayerService(
 {
     /// <summary>
     /// Só jogador (o mestre recebe 403), com um pendente por campanha (409). Depois de gravar, o mestre recebe o aviso
-    /// nº 14, e o mestre e o jogador, o LeaveRequestChanged "criado". O request já chega validado.
+    /// nº 14, e o mestre e o jogador, o LeaveRequestChanged "created". O request já chega validado.
     /// </summary>
     public async Task<Resultado<PedidoDeSaidaResponse>> PedirAsync(
         Guid userId, Guid campanhaId, PedirSaidaRequest? request, CancellationToken cancellationToken)
@@ -108,7 +108,7 @@ public sealed class SaidaDePlayerService(
 
     /// <summary>
     /// Só o próprio jogador (o mestre recebe 403; outro jogador, 404), e só pendente (409). O mestre não recebe aviso,
-    /// só o LeaveRequestChanged "cancelado".
+    /// só o LeaveRequestChanged "canceled".
     /// </summary>
     public async Task<Resultado<Vazio>> CancelarAsync(Guid userId, Guid campanhaId, Guid pedidoId, CancellationToken cancellationToken)
     {
@@ -142,7 +142,7 @@ public sealed class SaidaDePlayerService(
 
     /// <summary>
     /// Só o mestre, e só pendente (409). O jogador continua na campanha e recebe o aviso nº 15 (recusada, com o motivo,
-    /// se houver), e os dois, o LeaveRequestChanged "recusado". O request já chega validado.
+    /// se houver), e os dois, o LeaveRequestChanged "declined". O request já chega validado.
     /// </summary>
     public async Task<Resultado<Vazio>> RecusarAsync(
         Guid userId, Guid campanhaId, Guid pedidoId, RecusarPedidoDeSaidaRequest? request, CancellationToken cancellationToken)
@@ -352,7 +352,7 @@ public sealed class SaidaDePlayerService(
         return new DocumentosNaSaida(pasta, afetados, new HashSet<string>());
     }
 
-    // Depois do commit: a pasta nova do mestre e cada documento do jogador ("movido" ao integrar, "excluido" ao excluir).
+    // Depois do commit: a pasta nova do mestre e cada documento do jogador ("moved" ao integrar, "deleted" ao excluir).
     // O que era público vai para o grupo; o privado, só para o mestre (o jogador já saiu da campanha).
     private async Task EmpurrarDocumentosAsync(
         Guid campanhaId, Guid mestreId, Guid jogadorId, string destino, DocumentosNaSaida docs, CancellationToken cancellationToken)

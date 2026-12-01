@@ -23,15 +23,15 @@ public sealed class PedidoDeSaidaConfiguration : IEntityTypeConfiguration<Pedido
         builder.Property(p => p.Mensagem).HasMaxLength(RegrasDeSaida.MensagemTamanhoMaximo);
         builder.Property(p => p.MotivoRecusa).HasMaxLength(RegrasDeSaida.MotivoTamanhoMaximo);
 
-        // Guardado como texto em minúsculas: pendente, aprovada, recusada, cancelada.
+        // Guardado como texto: pending, approved, declined, canceled.
         builder.Property(p => p.Status)
-            .HasConversion(status => status.Texto(), texto => Enum.Parse<StatusDoPedidoDeSaida>(texto, true))
+            .HasConversion(status => status.Texto(), texto => RegrasDeSaida.LerStatus(texto))
             .HasMaxLength(10)
             .IsRequired();
 
         builder.HasIndex(p => new { p.CampaignId, p.UserId })
             .IsUnique()
-            .HasFilter("status = 'pendente'")
+            .HasFilter("status = 'pending'")
             .HasDatabaseName(IndicePendente);
 
         builder.HasOne<Campanha>()

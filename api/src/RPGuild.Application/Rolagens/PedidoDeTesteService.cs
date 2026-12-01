@@ -18,7 +18,7 @@ public sealed class PedidoDeTesteService(
     ITransacao transacao,
     TimeProvider relogio)
 {
-    public const string MotivoNaoEJogador = "nao_e_jogador";
+    public const string MotivoNaoEJogador = "not_player";
 
     /// <summary>
     /// Só o mestre, chamando só jogadores da campanha (400 com os recusados). Com outro pedido aberto, 409. O request já

@@ -20,9 +20,9 @@ public sealed record SessaoMudouEvento(Guid SessionId, Guid CampaignId, string T
 
 public static class TiposDeMudancaDeSessao
 {
-    public const string Criada = "criada";
-    public const string Alterada = "alterada";
-    public const string Convidados = "convidados";
-    public const string Cancelada = "cancelada";
-    public const string Resposta = "resposta";
+    public const string Criada = "created";
+    public const string Alterada = "updated";
+    public const string Convidados = "invitees";
+    public const string Cancelada = "canceled";
+    public const string Resposta = "response";
 }

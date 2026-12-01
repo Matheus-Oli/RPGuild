@@ -8,7 +8,7 @@ public enum StatusDoPedido
 
 /// <summary>
 /// Pedido de teste do mestre para alguns jogadores ("O mestre pediu: Percepção"). Só um aberto por campanha. Fecha
-/// sozinho quando todos os chamados rolam, ou quando o mestre encerra. <see cref="Teste"/> é o JSON {tipo, chave, rotulo},
+/// sozinho quando todos os chamados rolam, ou quando o mestre encerra. <see cref="Teste"/> é o JSON {type, key, label},
 /// guardado como texto do JSONB.
 /// </summary>
 public sealed class PedidoDeTeste

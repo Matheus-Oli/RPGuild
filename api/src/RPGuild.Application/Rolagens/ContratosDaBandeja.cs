@@ -5,7 +5,7 @@ using RPGuild.Domain.Rolagens;
 
 namespace RPGuild.Application.Rolagens;
 
-/// <param name="Modo">"livre", "so_quando_pedido" ou "pausada".</param>
+/// <param name="Modo">"free", "only_on_request" ou "paused".</param>
 public sealed record MudarModoDaBandejaRequest(string Modo);
 
 public sealed class MudarModoDaBandejaRequestValidator : AbstractValidator<MudarModoDaBandejaRequest>
@@ -14,13 +14,13 @@ public sealed class MudarModoDaBandejaRequestValidator : AbstractValidator<Mudar
     {
         RuleFor(r => r.Modo)
             .Must(modo => RegrasDaBandeja.Modo(modo) is not null)
-            .WithMessage("O modo precisa ser \"livre\", \"so_quando_pedido\" ou \"pausada\".");
+            .WithMessage("O modo precisa ser \"free\", \"only_on_request\" ou \"paused\".");
     }
 }
 
 public sealed record ModoDaBandejaResponse(string Modo);
 
-/// <param name="Tipo">"pericia", "atributo", "salvaguarda" ou "iniciativa".</param>
+/// <param name="Tipo">"skill", "ability", "saving_throw" ou "initiative".</param>
 /// <param name="Chave">Ex.: "percepcao". A resposta precisa vir com o mesmo tipo e chave.</param>
 /// <param name="Rotulo">O que aparece no card: "Percepção".</param>
 public sealed record TesteDoPedidoRequest(string Tipo, string Chave, string Rotulo);
@@ -38,7 +38,7 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
         {
             RuleFor(r => r.Teste.Tipo)
                 .Must(tipo => RegrasDaBandeja.TiposDeTeste.Contains(tipo))
-                .WithMessage("O tipo do teste precisa ser \"pericia\", \"atributo\", \"salvaguarda\" ou \"iniciativa\".");
+                .WithMessage("O tipo do teste precisa ser \"skill\", \"ability\", \"saving_throw\" ou \"initiative\".");
             RuleFor(r => r.Teste.Chave)
                 .Must(chave => !string.IsNullOrWhiteSpace(chave)).WithMessage("Informe a chave do teste.")
                 .Must(chave => chave is null || chave.Trim().Length <= RegrasDaBandeja.ChaveDoTesteTamanhoMaximo)
@@ -76,7 +76,7 @@ public sealed record ChamadoResponse(
 /// O mesmo formato nas respostas, no detalhe da campanha, no feed e no RollRequestChanged. <c>cd</c> e <c>sucesso</c> só
 /// existem na versão do mestre.
 /// </summary>
-/// <param name="Status">"aberto" ou "encerrado".</param>
+/// <param name="Status">"open" ou "closed".</param>
 /// <param name="Cd">Só para o mestre.</param>
 public sealed record PedidoDeTesteResponse(
     Guid Id,
@@ -90,7 +90,7 @@ public sealed record PedidoDeTesteResponse(
 /// <summary>
 /// A bandeja no detalhe da campanha.
 /// </summary>
-/// <param name="Modo">"livre", "so_quando_pedido" ou "pausada".</param>
+/// <param name="Modo">"free", "only_on_request" ou "paused".</param>
 /// <param name="AbertaPor">Quem está com a bandeja aberta agora.</param>
 /// <param name="Pedido">O pedido de teste aberto, ou null.</param>
 public sealed record BandejaDaCampanhaResponse(string Modo, IReadOnlyList<PessoaDaCampanhaResponse> AbertaPor, PedidoDeTesteResponse? Pedido);
@@ -98,14 +98,14 @@ public sealed record BandejaDaCampanhaResponse(string Modo, IReadOnlyList<Pessoa
 /// <summary>
 /// Uma linha do histórico curto: uma rolagem ou um pedido encerrado.
 /// </summary>
-/// <param name="Tipo">"rolagem" ou "pedido".</param>
+/// <param name="Tipo">"roll" ou "roll_request".</param>
 public sealed record ItemDoFeedResponse(
     string Tipo,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RolagemResponse? Rolagem,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PedidoDeTesteResponse? Pedido)
 {
-    public const string TipoRolagem = "rolagem";
-    public const string TipoPedido = "pedido";
+    public const string TipoRolagem = "roll";
+    public const string TipoPedido = "roll_request";
 }
 
 /// <summary>

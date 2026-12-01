@@ -5,34 +5,34 @@ namespace RPGuild.Application.Notificacoes;
 /// </summary>
 public static class TiposDeNotificacao
 {
-    public const string BoasVindas = "boas_vindas";
-    public const string RedefinicaoDeSenha = "redefinicao_senha";
-    public const string SenhaAlterada = "senha_alterada";
-    public const string EmailAlterado = "email_alterado";
-    public const string ConfirmacaoDeEmail = "confirmacao_email";
-    public const string AmizadeRecebida = "amizade_recebida";
-    public const string AmizadeAceita = "amizade_aceita";
-    public const string AmizadeRecusada = "amizade_recusada";
-    public const string CampanhaEditada = "campanha_editada";
-    public const string CampanhaExcluida = "campanha_excluida";
-    public const string ConviteRecebido = "convite_recebido";
-    public const string ConviteAceito = "convite_aceito";
-    public const string ConviteRecusado = "convite_recusado";
-    public const string ConviteCancelado = "convite_cancelado";
-    public const string JogadorEntrou = "jogador_entrou";
-    public const string SaidaSolicitada = "saida_solicitada";
-    public const string SaidaRespondida = "saida_respondida";
-    public const string RemovidoDaCampanha = "removido_da_campanha";
-    public const string ConvidadoParaSessao = "sessao_convite";
-    public const string SessaoAlterada = "sessao_alterada";
-    public const string SessaoCancelada = "sessao_cancelada";
-    public const string RemovidoDaSessao = "sessao_removido";
-    public const string RespostaDeSessao = "sessao_resposta";
-    public const string ConflitoDeHorario = "sessao_conflito";
-    public const string LembreteDe24h = "sessao_lembrete_24h";
-    public const string LembreteDe1h = "sessao_lembrete_1h";
-    public const string DocumentoPublicado = "documento_publicado";
-    public const string DocumentoEditado = "documento_editado";
+    public const string BoasVindas = "welcome";
+    public const string RedefinicaoDeSenha = "password_reset";
+    public const string SenhaAlterada = "password_changed";
+    public const string EmailAlterado = "email_changed";
+    public const string ConfirmacaoDeEmail = "email_confirmation";
+    public const string AmizadeRecebida = "friend_request_received";
+    public const string AmizadeAceita = "friend_request_accepted";
+    public const string AmizadeRecusada = "friend_request_declined";
+    public const string CampanhaEditada = "campaign_updated";
+    public const string CampanhaExcluida = "campaign_deleted";
+    public const string ConviteRecebido = "invite_received";
+    public const string ConviteAceito = "invite_accepted";
+    public const string ConviteRecusado = "invite_declined";
+    public const string ConviteCancelado = "invite_canceled";
+    public const string JogadorEntrou = "player_joined";
+    public const string SaidaSolicitada = "leave_requested";
+    public const string SaidaRespondida = "leave_request_answered";
+    public const string RemovidoDaCampanha = "removed_from_campaign";
+    public const string ConvidadoParaSessao = "session_invite";
+    public const string SessaoAlterada = "session_updated";
+    public const string SessaoCancelada = "session_canceled";
+    public const string RemovidoDaSessao = "session_uninvited";
+    public const string RespostaDeSessao = "session_response";
+    public const string ConflitoDeHorario = "session_conflict";
+    public const string LembreteDe24h = "session_reminder_24h";
+    public const string LembreteDe1h = "session_reminder_1h";
+    public const string DocumentoPublicado = "document_published";
+    public const string DocumentoEditado = "document_updated";
 }
 
 public enum EnvioPorEmail

@@ -3,15 +3,16 @@ using System.Text.Json;
 using FluentValidation;
 using RPGuild.Application.Campanhas;
 using RPGuild.Domain.Rolagens;
+using System.Text.Json.Serialization;
 
 namespace RPGuild.Application.Rolagens;
 
 /// <param name="CharacterId">A ficha usada (só as suas); sem ela, rolagem livre.</param>
-/// <param name="Origem">"ficha" ou "bandeja".</param>
+/// <param name="Origem">"character" ou "tray".</param>
 /// <param name="Descricao">Até 120 caracteres; vazia vira null.</param>
 /// <param name="Formula">A notação de dados (veja <see cref="FormulaDeDados"/>), até 100 caracteres.</param>
-/// <param name="Modo">"normal" (padrão), "vantagem" ou "desvantagem". Vale só para esta rolagem.</param>
-/// <param name="Visibilidade">"publica" (padrão) ou "oculta_mestre" (só o mestre, só na bandeja).</param>
+/// <param name="Modo">"normal" (padrão), "advantage" ou "disadvantage". Vale só para esta rolagem.</param>
+/// <param name="Visibilidade">"public" (padrão) ou "gm_hidden" (só o mestre, só na bandeja).</param>
 /// <param name="Teste">O teste rolado. Para responder a um pedido, o mesmo tipo e chave do pedido.</param>
 /// <param name="PedidoId">O pedido de teste que esta rolagem responde (precisa de ficha sua e do mesmo teste).</param>
 public sealed record RolarRequest(
@@ -22,9 +23,9 @@ public sealed record RolarRequest(
     string? Modo,
     string? Visibilidade,
     TesteDaRolagemRequest? Teste,
-    Guid? PedidoId = null);
+    [property: JsonPropertyName("rollRequestId")] Guid? PedidoId = null);
 
-/// <param name="Tipo">Ex.: "pericia", "atributo", "salvaguarda".</param>
+/// <param name="Tipo">Ex.: "skill", "ability", "saving_throw".</param>
 /// <param name="Chave">Ex.: "percepcao".</param>
 public sealed record TesteDaRolagemRequest(string Tipo, string Chave);
 
@@ -34,7 +35,7 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
     {
         RuleFor(r => r.Origem)
             .Must(origem => RegrasDeRolagem.Origem(origem) is not null)
-            .WithMessage("A origem precisa ser \"ficha\" ou \"bandeja\".");
+            .WithMessage("A origem precisa ser \"character\" ou \"tray\".");
 
         RuleFor(r => r.Descricao)
             .Must(descricao => descricao is null || descricao.Trim().Length <= RegrasDeRolagem.DescricaoTamanhoMaximo)
@@ -46,13 +47,13 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
 
         RuleFor(r => r.Modo)
             .Must(modo => modo is null || RegrasDeRolagem.Modo(modo) is not null)
-            .WithMessage("O modo precisa ser \"normal\", \"vantagem\" ou \"desvantagem\".");
+            .WithMessage("O modo precisa ser \"normal\", \"advantage\" ou \"disadvantage\".");
 
         RuleFor(r => r.Visibilidade)
             .Must(visibilidade => visibilidade != RegrasDeRolagem.Secreta)
             .WithMessage("A rolagem secreta não existe nesta versão.")
             .Must(visibilidade => visibilidade is null or RegrasDeRolagem.Secreta || RegrasDeRolagem.Visibilidade(visibilidade) is not null)
-            .WithMessage("A visibilidade precisa ser \"publica\" ou \"oculta_mestre\".");
+            .WithMessage("A visibilidade precisa ser \"public\" ou \"gm_hidden\".");
 
         When(r => r.Teste is not null, () =>
         {
@@ -151,6 +152,7 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
 
         RuleFor(r => r.Teste)
             .Must(teste => teste is null || teste.Trim().Length <= RegrasDeRolagem.DescricaoTamanhoMaximo)
+            .OverridePropertyName(NomesNaQuery.Busca)
             .WithMessage($"O texto do teste pode ter no máximo {RegrasDeRolagem.DescricaoTamanhoMaximo} caracteres.");
 
         RuleFor(r => r.Dia)
@@ -166,11 +168,11 @@ public sealed record PersonagemDaRolagemResponse(Guid? Id, string Nome);
 
 /// <summary>
 /// O mesmo formato nas respostas e no RollCreated. Na rolagem oculta, para quem não é o mestre, <c>resultados</c> traz
-/// só <c>[{lados, quantidade}]</c> de cada termo de dado e <c>total</c> vem null: os valores nunca saem do servidor.
+/// só <c>[{sides, count}]</c> de cada termo de dado e <c>total</c> vem null: os valores nunca saem do servidor.
 /// </summary>
 /// <param name="Personagem">Null na rolagem livre.</param>
-/// <param name="Teste">O teste rolado ({tipo, chave}), ou null.</param>
-/// <param name="Resultados">Na ordem da fórmula: <c>{notacao, lados, dados: [{valor, descartado, explodido, rerrolado,
+/// <param name="Teste">O teste rolado ({type, key}), ou null.</param>
+/// <param name="Resultados">Na ordem da fórmula: <c>{notation, sides, dice: [{value, dropped, exploded, rerolled,
 /// valorAntes?}], subtotal}</c> nos termos de dado e <c>{constante}</c> nos números.</param>
 public sealed record RolagemResponse(
     Guid Id,
@@ -215,3 +217,12 @@ public sealed record FiltroDeRolagens(
     bool? Livre = null,
     string? Teste = null,
     DateTimeOffset? Ate = null);
+
+/// <summary>
+/// Nomes de query que não saem do <see cref="GlossarioDoContrato"/>: o filtro de texto do painel se chama "search" na
+/// query, mas a propriedade (Teste) é "check" no corpo das rolagens.
+/// </summary>
+public static class NomesNaQuery
+{
+    public const string Busca = "search";
+}

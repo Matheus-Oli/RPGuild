@@ -1,3 +1,6 @@
+using RPGuild.Domain.Taberna;
+using System.Text.Json.Serialization;
+
 namespace RPGuild.Application.Taberna;
 
 /// <param name="EmailOuNick">E-mail, nick ou @nick de quem vai receber o pedido.</param>
@@ -8,7 +11,7 @@ public sealed record EnviarPedidoRequest(string EmailOuNick);
 /// </summary>
 public sealed record UsuarioDaTaberna(Guid UserId, string Nome, string Nick, string? AvatarUrl);
 
-public sealed record PedidoEnviadoResponse(Guid Id, UsuarioDaTaberna Para, DateTimeOffset CriadoEm);
+public sealed record PedidoEnviadoResponse(Guid Id, [property: JsonPropertyName("to")] UsuarioDaTaberna Para, DateTimeOffset CriadoEm);
 
 public sealed record PedidoRecebidoResponse(Guid Id, UsuarioDaTaberna De, DateTimeOffset CriadoEm);
 
@@ -30,3 +33,24 @@ public sealed record AmizadeDaLista(PessoaDaLista Amigo, DateTimeOffset AmigosDe
 
 /// <param name="Enviado">Se fui eu que enviei; senão, é um pedido que recebi.</param>
 public sealed record PedidoPendente(Guid Id, bool Enviado, PessoaDaLista Outro, DateTimeOffset CriadoEm);
+
+/// <summary>
+/// O status da amizade como fica gravado: pending, accepted ou declined.
+/// </summary>
+public static class TextoDaAmizade
+{
+    public static string Texto(this StatusDaAmizade status) => status switch
+    {
+        StatusDaAmizade.Pendente => "pending",
+        StatusDaAmizade.Aceita => "accepted",
+        _ => "declined",
+    };
+
+    public static StatusDaAmizade Ler(string texto) => texto switch
+    {
+        "pending" => StatusDaAmizade.Pendente,
+        "accepted" => StatusDaAmizade.Aceita,
+        "declined" => StatusDaAmizade.Recusada,
+        _ => throw new ArgumentException($"Status de amizade desconhecido: \"{texto}\".", nameof(texto)),
+    };
+}

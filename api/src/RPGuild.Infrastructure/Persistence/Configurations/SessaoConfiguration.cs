@@ -19,9 +19,9 @@ public sealed class SessaoConfiguration : IEntityTypeConfiguration<Sessao>
         builder.Property(s => s.Descricao).HasMaxLength(RegrasDeSessao.DescricaoTamanhoMaximo);
         builder.Property(s => s.Resumo).HasMaxLength(RegrasDeSessao.ResumoTamanhoMaximo);
 
-        // Guardado como texto em minúsculas: agendada, cancelada.
+        // Guardado como texto: scheduled, canceled.
         builder.Property(s => s.Status)
-            .HasConversion(status => status.ToString().ToLowerInvariant(), texto => Enum.Parse<StatusDaSessao>(texto, true))
+            .HasConversion(status => status.Texto(), texto => TextoDoStatusDaSessao.Ler(texto))
             .HasMaxLength(10)
             .IsRequired();
 
@@ -50,7 +50,7 @@ public sealed class ConviteDeSessaoConfiguration : IEntityTypeConfiguration<Conv
 
         builder.HasKey(c => new { c.SessionId, c.UserId });
 
-        // Guardado como pendente, vou, nao_vou ou talvez.
+        // Guardado como pending, going, not_going ou maybe.
         builder.Property(c => c.Status)
             .HasConversion(status => status.Texto(), texto => TextoDaResposta.Ler(texto))
             .HasMaxLength(10)

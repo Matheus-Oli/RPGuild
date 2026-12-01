@@ -1,14 +1,14 @@
-using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using RPGuild.Application.Comum;
 
 namespace RPGuild.Api.Http;
 
 /// <summary>
 /// Roda o validator do FluentValidation de cada argumento da action e responde 400 em ValidationProblemDetails,
-/// com os campos em camelCase, iguais aos do JSON e da query (<see cref="ChavesDeValidacao"/>).
+/// com os campos com os nomes do contrato, iguais aos do JSON e da query (<see cref="ChavesDeValidacao"/>).
 /// </summary>
 public sealed class ValidacaoFilter(IServiceProvider services, ProblemDetailsFactory problemDetails) : IAsyncActionFilter
 {
@@ -25,7 +25,7 @@ public sealed class ValidacaoFilter(IServiceProvider services, ProblemDetailsFac
             var resultado = await validator.ValidateAsync(new ValidationContext<object>(argumento), context.HttpContext.RequestAborted);
             foreach (var falha in resultado.Errors)
             {
-                context.ModelState.AddModelError(JsonNamingPolicy.CamelCase.ConvertName(falha.PropertyName), falha.ErrorMessage);
+                context.ModelState.AddModelError(GlossarioDoContrato.Caminho(falha.PropertyName), falha.ErrorMessage);
             }
         }
 

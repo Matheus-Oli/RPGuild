@@ -17,15 +17,15 @@ public sealed record CriarDocumentoRequest(string Titulo, Guid? FolderId);
 /// O documento inteiro; vale a última gravação.
 /// </summary>
 /// <param name="Conteudo">O JSON do TipTap ({"type":"doc",...}), até 1 MB. Imagens são nós "image" com attrs.src = URL
-/// pública de um upload do tipo "documento".</param>
-/// <param name="Visibilidade">"privada" ou "publica".</param>
+/// pública de um upload do tipo "document".</param>
+/// <param name="Visibilidade">"private" ou "public".</param>
 /// <param name="FolderId">null = raiz. Mudou de pasta, vai para o fim dela.</param>
 public sealed record SalvarDocumentoRequest(string Titulo, JsonElement? Conteudo, string Visibilidade, Guid? FolderId);
 
 /// <param name="Marcado">true marca como diário da campanha (desmarcando o anterior); false desmarca.</param>
 public sealed record MarcarDiarioRequest(bool? Marcado);
 
-/// <param name="Tipo">"pasta" ou "documento".</param>
+/// <param name="Tipo">"folder" ou "document".</param>
 public sealed record ItemDaArvoreRequest(string Tipo, Guid Id);
 
 /// <param name="Destino">Pasta para onde o item vai; null = raiz.</param>
@@ -46,7 +46,7 @@ public sealed record DocumentoResponse(
     string Titulo,
     JsonElement Conteudo,
     string Visibilidade,
-    bool Diario,
+    [property: JsonPropertyName("isJournal")] bool Diario,
     PastaResumoResponse? Pasta,
     IReadOnlyList<PastaResumoResponse>? Caminho,
     PessoaDaCampanhaResponse Dono,
@@ -54,7 +54,7 @@ public sealed record DocumentoResponse(
     DateTimeOffset CriadoEm,
     DateTimeOffset AtualizadoEm);
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "tipo")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(PastaNaArvoreResponse), RegrasDeDocumento.TipoPasta)]
 [JsonDerivedType(typeof(DocumentoNaArvoreResponse), RegrasDeDocumento.TipoDocumento)]
 public abstract record NoDaArvoreResponse(Guid Id);
@@ -64,7 +64,7 @@ public sealed record PastaNaArvoreResponse(Guid Id, string Nome, IReadOnlyList<N
 public sealed record DocumentoNaArvoreResponse(Guid Id, string Titulo, string Visibilidade, DateTimeOffset AtualizadoEm)
     : NoDaArvoreResponse(Id);
 
-/// <param name="Papel">"mestre" ou "jogador".</param>
+/// <param name="Papel">"gm" ou "player".</param>
 public sealed record DonoDosDocumentosResponse(Guid UserId, string Nome, string Nick, string? AvatarUrl, string Papel);
 
 /// <param name="Documentos">Do mais recente para o mais antigo, sem pastas.</param>

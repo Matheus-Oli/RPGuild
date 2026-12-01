@@ -5,10 +5,10 @@ namespace RPGuild.Domain.Tours;
 /// </summary>
 public static class Tour
 {
-    public const string Ficha = "ficha";
-    public const string CampanhaMestre = "campanha_mestre";
-    public const string CampanhaJogador = "campanha_jogador";
-    public const string Agenda = "agenda";
+    public const string Ficha = "character";
+    public const string CampanhaMestre = "campaign_gm";
+    public const string CampanhaJogador = "campaign_player";
+    public const string Agenda = "schedule";
 
     public static readonly IReadOnlyList<string> Todos = [Ficha, CampanhaMestre, CampanhaJogador, Agenda];
 

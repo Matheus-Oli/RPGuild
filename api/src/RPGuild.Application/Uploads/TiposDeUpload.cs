@@ -3,10 +3,10 @@ namespace RPGuild.Application.Uploads;
 public static class TiposDeUpload
 {
     public const string Avatar = "avatar";
-    public const string Capa = "capa";
+    public const string Capa = "cover";
     public const string Banner = "banner";
-    public const string Retrato = "retrato";
-    public const string Documento = "documento";
+    public const string Retrato = "portrait";
+    public const string Documento = "document";
 
     public static bool EhSuportado(string? tipo) => tipo is Avatar or Capa or Banner or Retrato or Documento;
 

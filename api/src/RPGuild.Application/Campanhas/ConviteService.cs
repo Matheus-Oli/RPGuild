@@ -165,7 +165,7 @@ public sealed class ConviteService(
     }
 
     /// <summary>
-    /// Aviso nº 9 para cada convidado e o InvitesChanged "criado" para o mestre. Só depois de gravar os convites.
+    /// Aviso nº 9 para cada convidado e o InvitesChanged "created" para o mestre. Só depois de gravar os convites.
     /// </summary>
     public async Task AvisarConvidadosAsync(
         IEnumerable<ConviteDeCampanha> novos, CampanhaGuardada campanha, CancellationToken cancellationToken)

@@ -91,7 +91,7 @@ public sealed class DocumentsController(ArvoreDeDocumentos arvores, PastaService
         return this.ParaResposta(resultado, documento => Ok(documento));
     }
 
-    [HttpPut("documents/{id:guid}/diario")]
+    [HttpPut("documents/{id:guid}/journal")]
     [ProducesResponseType<DocumentoResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]

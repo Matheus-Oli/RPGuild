@@ -25,7 +25,7 @@ public sealed class RolagemConfiguration : IEntityTypeConfiguration<Rolagem>
         builder.Property(r => r.Teste).HasColumnType("jsonb");
         builder.Property(r => r.Resultados).HasColumnType("jsonb").IsRequired();
 
-        // Guardados como texto: ficha | bandeja, normal | vantagem | desvantagem, publica | oculta_mestre.
+        // Guardados como texto: character | tray, normal | advantage | disadvantage, public | gm_hidden.
         builder.Property(r => r.Origem)
             .HasConversion(o => o.Texto(), texto => RegrasDeRolagem.Origem(texto)!.Value)
             .HasMaxLength(10)
@@ -88,7 +88,7 @@ public sealed class PedidoDeTesteConfiguration : IEntityTypeConfiguration<Pedido
         builder.Property(p => p.Teste).HasColumnType("jsonb").IsRequired();
         builder.Ignore(p => p.Aberto);
 
-        // Guardado como texto: aberto | encerrado.
+        // Guardado como texto: open | closed.
         builder.Property(p => p.Status)
             .HasConversion(s => s.Texto(), texto => RegrasDaBandeja.Status(texto)!.Value)
             .HasMaxLength(10)
@@ -96,7 +96,7 @@ public sealed class PedidoDeTesteConfiguration : IEntityTypeConfiguration<Pedido
 
         builder.HasIndex(p => p.CampaignId)
             .IsUnique()
-            .HasFilter("status = 'aberto'")
+            .HasFilter("status = 'open'")
             .HasDatabaseName(IndiceAberto);
 
         // A limpeza de 7 dias.

@@ -11,7 +11,7 @@ public static class ResultadoHttp
     /// <summary>
     /// Extensão de um erro <see cref="TipoErro.MuitasRequisicoes"/> com os segundos de espera.
     /// </summary>
-    public const string AguardeSegundos = "aguardeSegundos";
+    public const string AguardeSegundos = "retryAfterSeconds";
 
     public static IActionResult ParaResposta<T>(this ControllerBase controller, Resultado<T> resultado, Func<T, IActionResult> sucesso) =>
         resultado.Sucesso ? sucesso(resultado.Valor!) : controller.Problema(resultado.Erro!);

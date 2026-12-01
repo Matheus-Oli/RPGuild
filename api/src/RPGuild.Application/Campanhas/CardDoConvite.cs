@@ -1,4 +1,5 @@
 using RPGuild.Domain.Campanhas;
+using System.Text.Json.Serialization;
 
 namespace RPGuild.Application.Campanhas;
 
@@ -13,7 +14,7 @@ public sealed record ParaQuemResponse(string Nick);
 /// O card do convite como alguém o vê: completo (<see cref="CardDoConviteResponse"/>) para o convidado e o mestre, ou só
 /// para quem é (<see cref="CardDoConviteParaOutroResponse"/>) para os outros.
 /// </summary>
-public abstract record CardDoConviteVisto(Guid Id, bool PodeResponder, ParaQuemResponse Para);
+public abstract record CardDoConviteVisto(Guid Id, bool PodeResponder, [property: JsonPropertyName("invitee")] ParaQuemResponse Para);
 
 /// <summary>
 /// O card que o convidado e o mestre veem. Nunca leva e-mail.
