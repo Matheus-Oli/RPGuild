@@ -319,26 +319,26 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------|
 | users                   | id, nome, nick (único), email (único), senha_hash, avatar_path, created_at, updated_at                                                                       | ASP.NET Identity               |
 | refresh_tokens          | id, user_id, token_hash, expires_at, revoked_at                                                                                                              | Refresh em cookie HttpOnly     |
-| user_tours              | user_id, tour (ficha, campanha_mestre, campanha_jogador, agenda), versao, visto_em                                                                           | PK composta; versão nunca diminui |
-| friendships             | id, requester_id, addressee_id, status (pendente, aceita, recusada), created_at, responded_at                                                                | Remover amigo apaga a linha    |
+| user_tours              | user_id, tour (character, campaign_gm, campaign_player, schedule), versao, visto_em                                                                           | PK composta; versão nunca diminui |
+| friendships             | id, requester_id, addressee_id, status (pending, accepted, declined), created_at, responded_at                                                                | Remover amigo apaga a linha    |
 | game_systems            | id, slug (dnd2024, ordem2, t20, coc, deadlands), nome, ativo                                                                                                 | Só dnd2024 ativo na v1         |
 | system_content          | id, system_id, tipo (classe, subclasse, especie, antecedente, talento, magia, item…), slug, nome, origem (2024, legacy), dados JSONB, versao                 | Preenchida pelo seed           |
-| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (livre, so_quando_pedido, pausada), created_at, updated_at                   | owner = mestre                 |
+| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), created_at, updated_at                   | owner = mestre                 |
 | campaign_members        | campaign_id, user_id, joined_at                                                                                                                              | Só jogadores; PK composta      |
 | campaign_user_order     | user_id, campaign_id, posicao                                                                                                                                | Grade de cada usuário; PK composta |
-| campaign_invites        | id, campaign_id, invited_by, user_id, status (pendente, aceito, recusado, cancelado), created_at, responded_at                                               | Só amigos                      |
-| campaign_leave_requests | id, campaign_id, user_id, mensagem (opcional), status (pendente, aprovada, recusada, cancelada), motivo_recusa (opcional), created_at, responded_at              | Um pendente por player e campanha |
+| campaign_invites        | id, campaign_id, invited_by, user_id, status (pending, accepted, declined, canceled), created_at, responded_at                                               | Só amigos                      |
+| campaign_leave_requests | id, campaign_id, user_id, mensagem (opcional), status (pending, approved, declined, canceled), motivo_recusa (opcional), created_at, responded_at              | Um pendente por player e campanha |
 | characters              | id, campaign_id, owner_id, nome, retrato_path, dados JSONB, anotacoes JSONB, created_at, updated_at                                                          | Sempre privada (dono + mestre) |
 | character_layouts       | user_id, character_id, layout JSONB, updated_at                                                                                                              | PK composta; layout de cada usuário |
-| dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), personagem_nome, origem (ficha, bandeja), descricao, formula, formula_final, modo (normal, vantagem, desvantagem), visibilidade (publica, oculta_mestre), teste JSONB, pedido_id, resultados JSONB, total, created_at | Imutável; apagada depois de 7 dias |
-| roll_requests           | id, campaign_id, criado_por, teste JSONB (tipo, chave, rotulo), cd (opcional), status (aberto, encerrado), created_at, encerrado_em                            | Um aberto por campanha (único parcial); 7 dias |
+| dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), personagem_nome, origem (character, tray), descricao, formula, formula_final, modo (normal, advantage, disadvantage), visibilidade (public, gm_hidden), teste JSONB, pedido_id, resultados JSONB, total, created_at | Imutável; apagada depois de 7 dias |
+| roll_requests           | id, campaign_id, criado_por, teste JSONB (type, key, label), cd (opcional), status (open, closed), created_at, encerrado_em                            | Um aberto por campanha (único parcial); 7 dias |
 | roll_request_targets    | request_id, user_id, roll_id (null enquanto não rolou)                                                                                                       | PK composta; os chamados do pedido |
-| game_sessions           | id, campaign_id, titulo, descricao (recado do mestre), resumo (Onde paramos), inicio (timestamptz, UTC), duracao_min (30 a 720), status (agendada, cancelada), created_at, updated_at | Cancelada continua no banco    |
-| session_invites         | session_id, user_id, status (pendente, vou, nao_vou, talvez), motivo, invited_at, responded_at                                                               | PK composta; mestre não entra  |
+| game_sessions           | id, campaign_id, titulo, descricao (recado do mestre), resumo (Onde paramos), inicio (timestamptz, UTC), duracao_min (30 a 720), status (scheduled, canceled), created_at, updated_at | Cancelada continua no banco    |
+| session_invites         | session_id, user_id, status (pending, going, not_going, maybe), motivo, invited_at, responded_at                                                               | PK composta; mestre não entra  |
 | session_reminders       | id, session_id, tipo (24h, 1h), job_id, enviar_em, enviado_em                                                                                                | Único (sessão, tipo) não enviado |
 | campaign_activities     | id, campaign_id, user_id (quem fez), tipo, dados JSONB (snapshot de nomes e valores), created_at                                                             | Atividade recente (pública)    |
 | folders                 | id, campaign_id, owner_id, parent_id (null = raiz), nome, posicao, created_at, updated_at                                                                    | Pastas por usuário; 2 níveis   |
-| documents               | id, campaign_id, owner_id, folder_id, titulo, conteudo JSONB, visibilidade (privada, publica), posicao, publicado_em, aviso_edicao_em, diario, created_at, updated_at | Um diário por campanha (único parcial) |
+| documents               | id, campaign_id, owner_id, folder_id, titulo, conteudo JSONB, visibilidade (private, public), posicao, publicado_em, aviso_edicao_em, diario, created_at, updated_at | Um diário por campanha (único parcial) |
 | notifications           | id, user_id, tipo, dados JSONB, lida_em, created_at                                                                                                          | Sininho                        |
 
 **Mudanças desde a primeira versão:** entrou nick e amizades; game_sessions ganhou resumo; entraram campaign_activities (atividade recente) e o único parcial de session_reminders; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy; rolagens ganharam origem, fórmula final, visibilidade, teste e pedido, e entraram o pedido de teste (roll_requests, roll_request_targets) e o modo da bandeja na campanha.
@@ -380,38 +380,40 @@ O front fala com a API por REST e WebSocket (SignalR). As imagens sobem direto d
 
 Prefixo /api, JWT no header, JSON, erros em ProblemDetails, listas paginadas por cursor, Swagger em /swagger. Autorização por policies (mestre, membro, dono).
 
+**Idioma do contrato:** campos e parâmetros de query em camelCase, em inglês; valores fixos em snake_case (`going`, `gm_hidden`); mestre é `gm`; `title`/`detail` dos erros em PT-BR, e as extensões (`code`...) em inglês. O banco e o código C# continuam em português. Lista completa no [glossário](glossario-api.md).
+
 **Auth**
 
 ```
-POST /auth/register {nome, nick, email, senha}
+POST /auth/register {name, nick, email, password}
 POST /auth/login → access token + refresh (cookie HttpOnly)
 POST /auth/refresh
 POST /auth/logout
 POST /auth/forgot-password {email}
-POST /auth/reset-password {token, novaSenha}
+POST /auth/reset-password {token, newPassword}
 ```
 
 **Perfil e uploads**
 
 ```
 GET /me
-PUT /me {nome, nick, avatarPath}
-PUT /me/email {novoEmail, senha}
+PUT /me {name, nick, avatarPath}
+PUT /me/email {newEmail, password}
 POST /me/email/confirm {token}
-PUT /me/password {atual, nova}
-GET /me/tours → [{tour, versao, vistoEm}]
-PUT /me/tours/{tour} {versao}
-POST /uploads/sign {tipo, contentType} → {uploadUrl, path, publicUrl}
+PUT /me/password {currentPassword, newPassword}
+GET /me/tours → [{tour, version, seenAt}]
+PUT /me/tours/{tour} {version}
+POST /uploads/sign {type, contentType} → {uploadUrl, path, publicUrl}
 ```
 
-`tipo`: `avatar` (path `avatars/{userId}/...`), `capa` e `banner` (path `campaigns/{userId}/...`, porque a campanha ainda não existe na hora do upload) e `retrato` (path `characters/{userId}/...`, o retrato da ficha). Todos aceitam os mesmos `contentType` e o mesmo limite.
+`type`: `avatar` (path `avatars/{userId}/...`), `cover` e `banner` (path `campaigns/{userId}/...`, porque a campanha ainda não existe na hora do upload) e `portrait` (path `characters/{userId}/...`, o retrato da ficha). Todos aceitam os mesmos `contentType` e o mesmo limite.
 
 **Taberna**
 
 ```
-GET /friends → [{userId, nome, nick, avatarUrl, campanhasEmComum, amigosDesde}]
-GET /friends/requests (recebidas + enviadas) → {recebidos: [{id, de: {userId, nome, nick, avatarUrl}, criadoEm}], enviados: [{id, para: {userId, nome, nick, avatarUrl}, criadoEm}]}
-POST /friends/requests {emailOuNick}
+GET /friends → [{userId, name, nick, avatarUrl, campaignsInCommon, friendsSince}]
+GET /friends/requests (recebidas + enviadas) → {received: [{id, from: {userId, name, nick, avatarUrl}, createdAt}], sent: [{id, to: {userId, name, nick, avatarUrl}, createdAt}]}
+POST /friends/requests {emailOrNick}
 POST /friends/requests/{id}/accept
 POST /friends/requests/{id}/decline
 DELETE /friends/requests/{id} (cancelar enviada)
@@ -423,17 +425,17 @@ As listas de amigos e de pedidos não são paginadas.
 **Campanhas e convites**
 
 ```
-GET /systems → [{slug, nome, ativo}]
+GET /systems → [{slug, name, isActive}]
 GET /campaigns (onde sou mestre ou jogador, na ordem da minha grade) → [card]
-POST /campaigns {nome, descricao, capaPath, bannerPath, sistema, convidados\[\]?} → detalhe (convidados: amigos; tudo ou nada)
+POST /campaigns {name, description, coverPath, bannerPath, system, invitees\[\]?} → detalhe (convidados: amigos; tudo ou nada)
 PUT /campaigns/order {campaignIds\[\]} (todas as minhas, na ordem da grade)
 GET /campaigns/{id} → detalhe
-PUT /campaigns/{id} {nome, descricao, capaPath, bannerPath} (só o mestre; o sistema não muda) → detalhe
-DELETE /campaigns/{id} {confirmacaoNome, confirmacaoFrase} (só o mestre)
-GET /campaigns/{id}/members → [membro]
-POST /campaigns/{id}/invites {userIds\[\]} (só amigos; só o mestre) → [{id, convidado, criadoEm}]
-GET /campaigns/{id}/invites (pendentes; só o mestre) → [{id, convidado: {userId, nome, nick, avatarUrl}, criadoEm}]
-GET /campaign-invites (meus pendentes) → [{id, campanha: {id, nome, sistema, capaUrl}, mestre, criadoEm}]
+PUT /campaigns/{id} {name, description, coverPath, bannerPath} (só o mestre; o sistema não muda) → detalhe
+DELETE /campaigns/{id} {confirmName, confirmPhrase} (só o mestre)
+GET /campaigns/{id}/members → [member]
+POST /campaigns/{id}/invites {userIds\[\]} (só amigos; só o mestre) → [{id, invitee, createdAt}]
+GET /campaigns/{id}/invites (pendentes; só o mestre) → [{id, invitee: {userId, name, nick, avatarUrl}, createdAt}]
+GET /campaign-invites (meus pendentes) → [{id, campaign: {id, name, system, coverUrl}, gm, createdAt}]
 GET /campaign-invites/{id} (card; exige login; flag podeResponder)
 POST /campaign-invites/{id}/accept
 POST /campaign-invites/{id}/decline
@@ -442,100 +444,100 @@ DELETE /campaign-invites/{id} (mestre cancela)
 
 Quem não é mestre nem jogador da campanha recebe 404; jogador numa ação de mestre recebe 403. Nenhuma resposta tem e-mail.
 
-- **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao: {id, titulo, inicio, fim} | null}`.
-- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos: {sessionId, titulo, inicio, resumo} | null` e `atividadeRecente: [{id, tipo, autor: {userId, nome, nick, avatarUrl}, dados, criadaEm}]` (as 10 últimas). `meuPedidoDeSaida: {id, mensagem, criadoEm} | null` é o pedido de saída pendente de quem pede (sempre null para o mestre). No detalhe, `proximaSessao` traz também `duracaoMin`, `contagem: {vou, talvez, naoVou, pendente}` e `convidados: [{userId, nome, nick, avatarUrl, status}]`.
-- **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}`. O mestre vem primeiro, com `entrouEm` = criação da campanha e `presenca: null`; nos jogadores, `presenca: {foi, total}` (sessões jogadas em que foi convidado e, dessas, as com "vou"). `ficha` traz classe, nível e PV.
-- **Card do convite:** para o convidado e o mestre, `{id, status, podeResponder, campanha: {id, nome, descricao, sistema, capaUrl, bannerUrl}, mestre, naMesa: [mestre + jogadores], convidadoPor: {nome, nick}, para: {nick}, criadoEm}`; para qualquer outro usuário logado, só `{id, podeResponder: false, para: {nick}}`. `podeResponder` = é o convidado e o convite está pendente.
-- **Convites recusados:** 400 (não amigo, o próprio mestre) ou 409 (já jogador, já pendente), com `convidados: [{userId, motivo}]` no ProblemDetails; 400 vence quando há os dois.
-- Sessão **jogada** = passada (início + duração <= agora) e não cancelada. `horasDeMesa` é a soma das durações das jogadas, em horas, com 1 casa decimal.
-- `estatisticas.documentos`, as atividades de documento e o link do diário no `ondeParamos` vêm com o módulo de Documentos; `ficha` (classe, nível e PV), com o Conteúdo D&D. Até lá vêm vazios (zero, sem item ou null).
+- **Card:** `{id, name, system: {slug, name}, role: "gm"|"player", coverUrl, gm: {userId, name, nick, avatarUrl}, players: [{userId, name, nick, avatarUrl}], nextSession: {id, title, start, end} | null}`.
+- **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession: {sessionId, title, start, summary} | null` e `recentActivity: [{id, type, author: {userId, name, nick, avatarUrl}, data, createdAt}]` (as 10 últimas). `myLeaveRequest: {id, message, createdAt} | null` é o pedido de saída pendente de quem pede (sempre null para o mestre). No detalhe, `nextSession` traz também `durationMin`, `responseCounts: {going, maybe, notGoing, pending}` e `invitees: [{userId, name, nick, avatarUrl, status}]`.
+- **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; nos jogadores, `attendance: {attended, total}` (sessões jogadas em que foi convidado e, dessas, as com "vou"). `character` traz classe, nível e PV.
+- **Card do convite:** para o convidado e o mestre, `{id, status, canRespond, campaign: {id, name, description, system, coverUrl, bannerUrl}, gm, members: [gm + players], invitedBy: {name, nick}, invitee: {nick}, createdAt}`; para qualquer outro usuário logado, só `{id, canRespond: false, to: {nick}}`. `canRespond` = é o convidado e o convite está pendente.
+- **Convites recusados:** 400 (não amigo, o próprio mestre) ou 409 (já jogador, já pendente), com `invitees: [{userId, reason}]` no ProblemDetails; 400 vence quando há os dois.
+- Sessão **jogada** = passada (início + duração <= agora) e não cancelada. `hoursPlayed` é a soma das durações das jogadas, em horas, com 1 casa decimal.
+- `stats.documents`, as atividades de documento e o link do diário no `lastSession` vêm com o módulo de Documentos; `character` (classe, nível e PV), com o Conteúdo D&D. Até lá vêm vazios (zero, sem item ou null).
 
 **Saída de player**
 
 ```
-POST /campaigns/{id}/leave-requests {mensagem?} (player)
+POST /campaigns/{id}/leave-requests {message?} (player)
 GET /campaigns/{id}/leave-requests (mestre: pendentes, do mais antigo para o mais novo)
 DELETE /campaigns/{id}/leave-requests/{rid} (o próprio player cancela o pendente)
-POST /campaigns/{id}/leave-requests/{rid}/decline {motivo?} (mestre)
+POST /campaigns/{id}/leave-requests/{rid}/decline {reason?} (mestre)
 GET /campaigns/{id}/members/{userId}/removal-preview (mestre; não grava nada)
-POST /campaigns/{id}/members/{userId}/removal {fichas:\[{id, acao: npc|excluir}\], docs: integrar|excluir} (mestre; o pedido pendente, se houver, fica aprovado)
+POST /campaigns/{id}/members/{userId}/removal {characters:\[{id, action: npc|delete}\], documents: transfer|delete} (mestre; o pedido pendente, se houver, fica aprovado)
 ```
 
 **Fichas e conteúdo**
 
 ```
-GET /campaigns/{id}/characters (mestre: todas · jogador: as dele) → [{id, nome, retratoUrl, dono: {userId, nome, nick}, npc, atualizadoEm}]
-POST /campaigns/{id}/characters {nome, retratoPath?, dados?, anotacoes?} → ficha
+GET /campaigns/{id}/characters (mestre: todas · jogador: as dele) → [{id, name, portraitUrl, owner: {userId, name, nick}, isNpc, updatedAt}]
+POST /campaigns/{id}/characters {name, portraitPath?, data?, notes?} → ficha
 GET /characters/{id} → ficha
-PATCH /characters/{id} (application/merge-patch+json, RFC 7396: {nome?, retratoPath?, dados?, anotacoes?}; só o dono) → ficha
-DELETE /characters/{id} {confirmacaoNome, confirmacaoFrase} (só o dono)
+PATCH /characters/{id} (application/merge-patch+json, RFC 7396: {name?, portraitPath?, data?, notes?}; só o dono) → ficha
+DELETE /characters/{id} {confirmName, confirmPhrase} (só o dono)
 GET /characters/{id}/layout → {layout} (null se nunca salvou)
 PUT /characters/{id}/layout {layout}
 DELETE /characters/{id}/layout (restaura o layout padrão)
-GET /systems/{slug}/content?tipo=…
-GET /systems/{slug}/content/{tipo}/{slug}
+GET /systems/{slug}/content?type=…
+GET /systems/{slug}/content/{type}/{slug}
 ```
 
 **Rolagens**
 
 ```
-POST /campaigns/{id}/rolls {characterId?, origem: ficha|bandeja, descricao?, formula, modo?, visibilidade?, teste?: {tipo, chave}, pedidoId?} → 201 rolagem
+POST /campaigns/{id}/rolls {characterId?, source: character|tray, description?, formula, mode?, visibility?, check?: {type, key}, rollRequestId?} → 201 rolagem
 GET /characters/{id}/rolls?cursor=&limit= (dono e mestre)
 GET /campaigns/{id}/rolls/feed?limit= (membros; rolagens e pedidos encerrados)
-GET /campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&livre=&teste=&dia= (mestre: painel)
-PUT /campaigns/{id}/tray {modo: livre|so_quando_pedido|pausada} (mestre) → {modo}
-POST /campaigns/{id}/roll-requests {teste: {tipo, chave, rotulo}, userIds[], cd?} (mestre) → 201 pedido
+GET /campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date= (mestre: painel)
+PUT /campaigns/{id}/tray {mode: free|only_on_request|paused} (mestre) → {mode}
+POST /campaigns/{id}/roll-requests {check: {type, key, label}, userIds[], dc?} (mestre) → 201 pedido
 POST /campaigns/{id}/roll-requests/{rid}/close (mestre) → 204
 GET /campaigns/{id}/roll-requests/current (membros) → pedido aberto | null
 ```
 
-- **Rolagem:** `{id, campanhaId, autor, personagem: {id, nome} | null, origem, descricao, formula, formulaFinal, modo, visibilidade, teste, resultados, total, criadaEm}`. Na oculta, para os jogadores, `resultados` traz só `[{lados, quantidade}]` e `total` vem null.
-- **Pedido:** `{id, teste, status, chamados: [{userId, nome, nick, avatarUrl, rolagem: {id, total} | null, sucesso?}], cd?, criadoEm, encerradoEm}`; `cd` e `sucesso` só para o mestre.
-- Fora do modo livre, o jogador só rola respondendo a um pedido em que foi chamado (409 `bandeja_pausada` ou `fora_do_pedido`); o mestre nunca é barrado. Na bandeja, 4 s entre as rolagens de cada pessoa (429 com `Retry-After`). As listas só mostram os últimos 7 dias. Detalhes no `api/README.md`.
+- **Rolagem:** `{id, campaignId, author, character: {id, name} | null, source, description, formula, finalFormula, mode, visibility, check, results, total, createdAt}`. Na oculta, para os jogadores, `results` traz só `[{sides, count}]` e `total` vem null.
+- **Pedido:** `{id, check, status, targets: [{userId, name, nick, avatarUrl, roll: {id, total} | null, success?}], dc?, createdAt, closedAt}`; `dc` e `success` só para o mestre.
+- Fora do modo livre, o jogador só rola respondendo a um pedido em que foi chamado (409 `tray_paused` ou `not_requested`); o mestre nunca é barrado. Na bandeja, 4 s entre as rolagens de cada pessoa (429 com `Retry-After`). As listas só mostram os últimos 7 dias. Detalhes no `api/README.md`.
 
 **Sessões e agenda**
 
 ```
 GET /sessions?from=&to= (ISO 8601 com fuso, até 62 dias; só as do usuário, como mestre ou convidado)
 GET /campaigns/{id}/sessions?upcoming=true|false (membros; sem as canceladas)
-POST /campaigns/{id}/sessions {titulo, descricao?, resumo?, inicio, duracaoMin, convidados\[\]} (mestre) → 201 sessão
+POST /campaigns/{id}/sessions {title, description?, summary?, start, durationMin, invitees\[\]} (mestre) → 201 sessão
 GET /sessions/{id} (membros; também a cancelada)
-PUT /sessions/{id} {titulo, descricao?, resumo?, inicio, duracaoMin} (mestre) → sessão
+PUT /sessions/{id} {title, description?, summary?, start, durationMin} (mestre) → sessão
 PUT /sessions/{id}/invitees {userIds\[\]} (mestre; a nova lista completa) → sessão
 POST /sessions/{id}/cancel (mestre) → 204
-PATCH /sessions/{id}/invite {status: vou|nao_vou|talvez, motivo?} (convidado) → sessão
+PATCH /sessions/{id}/invite {status: going|not_going|maybe, reason?} (convidado) → sessão
 ```
 
-- **Sessão:** `{id, campanha: {id, nome}, titulo, descricao, resumo, inicio, fim, duracaoMin, status, passada, mestre, souMestre, minhaResposta: {status, motivo} | null, podeResponder, conflitoCom: [{id, titulo, campanhaNome, inicio, fim}], convidados: [{userId, nome, nick, avatarUrl, status, motivo, respondidoEm}], contagem: {vou, talvez, naoVou, pendente}}`.
-- `inicio` exige fuso (Z ou ±hh:mm). Só jogadores da campanha são convidados (400 com `convidados: [{userId, motivo}]`). Cancelada ou passada: responder dá 409; cancelada: editar e mudar convidados também.
+- **Sessão:** `{id, campaign: {id, name}, title, description, summary, start, end, durationMin, status, isPast, gm, isGm, myResponse: {status, reason} | null, canRespond, conflictsWith: [{id, title, campaignName, start, end}], invitees: [{userId, name, nick, avatarUrl, status, reason, respondedAt}], responseCounts: {going, maybe, notGoing, pending}}`.
+- `start` exige fuso (Z ou ±hh:mm). Só jogadores da campanha são convidados (400 com `invitees: [{userId, reason}]`). Cancelada ou passada: responder dá 409; cancelada: editar e mudar convidados também.
 - Lembretes de 24h e 1h agendados no Hangfire para quem respondeu vou ou talvez na hora do envio; remarcar agenda de novo e cancelar desagenda.
 
 **Documentos**
 
 ```
 GET /campaigns/{id}/documents/tree
-POST /campaigns/{id}/folders {nome, parentId?}
-PUT /folders/{id} {nome}
+POST /campaigns/{id}/folders {name, parentId?}
+PUT /folders/{id} {name}
 DELETE /folders/{id}
-POST /campaigns/{id}/documents {titulo, folderId?}
+POST /campaigns/{id}/documents {title, folderId?}
 GET /documents/{id}
-PUT /documents/{id} {titulo, conteudo, visibilidade, folderId?}
+PUT /documents/{id} {title, content, visibility, folderId?}
 DELETE /documents/{id}
-POST /campaigns/{id}/documents/move {item: {tipo, id}, destino, antesDe}
-PUT /documents/{id}/diario {marcado}
+POST /campaigns/{id}/documents/move {item: {type, id}, destination, before}
+PUT /documents/{id}/journal {marked}
 ```
 
 **Notificações**
 
 ```
-GET /notifications?naoLidas=&cursor=&limite= → {itens: [{id, tipo, dados, lida, criadoEm}], proximoCursor}
+GET /notifications?unread=&cursor=&limit= → {items: [{id, type, data, isRead, createdAt}], nextCursor}
 GET /notifications/unread-count
 POST /notifications/{id}/read
 POST /notifications/read-all
 DELETE /notifications/{id}
 ```
 
-`naoLidas=true` traz só as não lidas. A lista é paginada por cursor: `limite` padrão 20 (máximo 50), e o `cursor` é o `proximoCursor` da página anterior.
+`unread=true` traz só as não lidas. A lista é paginada por cursor: `limit` padrão 20 (máximo 50), e o `cursor` é o `nextCursor` da página anterior.
 
 **Tempo real (SignalR)**
 
