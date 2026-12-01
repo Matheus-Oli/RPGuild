@@ -59,7 +59,7 @@ public sealed class DocumentoConfiguration : IEntityTypeConfiguration<Documento>
         builder.Property(d => d.Titulo).HasMaxLength(RegrasDeDocumento.TituloTamanhoMaximo).IsRequired();
         builder.Property(d => d.Conteudo).HasColumnType("jsonb").IsRequired();
 
-        // Guardada como texto em minúsculas: privada, publica.
+        // Guardada como texto: private, public.
         builder.Property(d => d.Visibilidade)
             .HasConversion(v => v.Texto(), texto => RegrasDeDocumento.Visibilidade(texto)!.Value)
             .HasMaxLength(10)

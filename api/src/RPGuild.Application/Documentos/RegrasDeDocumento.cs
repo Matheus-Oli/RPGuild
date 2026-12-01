@@ -15,23 +15,24 @@ public static class RegrasDeDocumento
     /// </summary>
     public const int ConteudoTamanhoMaximo = 1024 * 1024;
 
-    public const string TipoPasta = "pasta";
-    public const string TipoDocumento = "documento";
+    public const string TipoPasta = "folder";
+    public const string TipoDocumento = "document";
 
     /// <summary>
     /// JSON compacto, sem escapar acentos: é assim que o conteúdo é gravado e medido.
     /// </summary>
     public static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    public static string Texto(this VisibilidadeDoDocumento visibilidade) => visibilidade.ToString().ToLowerInvariant();
+    public static string Texto(this VisibilidadeDoDocumento visibilidade) =>
+        visibilidade == VisibilidadeDoDocumento.Publica ? "public" : "private";
 
     /// <summary>
-    /// "privada" ou "publica" (exatos); qualquer outro texto dá null.
+    /// "private" ou "public" (exatos); qualquer outro texto dá null.
     /// </summary>
     public static VisibilidadeDoDocumento? Visibilidade(string? texto) => texto switch
     {
-        "privada" => VisibilidadeDoDocumento.Privada,
-        "publica" => VisibilidadeDoDocumento.Publica,
+        "private" => VisibilidadeDoDocumento.Privada,
+        "public" => VisibilidadeDoDocumento.Publica,
         _ => null,
     };
 
@@ -92,7 +93,7 @@ public sealed class SalvarDocumentoRequestValidator : AbstractValidator<SalvarDo
         RuleFor(r => r.Titulo).TituloDoDocumento();
         RuleFor(r => r.Visibilidade)
             .Must(texto => RegrasDeDocumento.Visibilidade(texto) is not null)
-            .WithMessage("A visibilidade precisa ser \"privada\" ou \"publica\".");
+            .WithMessage("A visibilidade precisa ser \"private\" ou \"public\".");
         RuleFor(r => r.Conteudo)
             .Cascade(CascadeMode.Stop)
             .Must(RegrasDeDocumento.EhDocDoTipTap).WithMessage("O conteúdo precisa ser o JSON do editor: um objeto com \"type\": \"doc\".")

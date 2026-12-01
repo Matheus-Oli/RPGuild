@@ -82,7 +82,7 @@ public sealed class PastaService(
     /// <summary>
     /// Apaga a pasta com tudo dentro (subpastas e documentos, em cascata). As imagens desses documentos são apagadas do
     /// storage depois do commit, se nenhum outro documento usa. Além do evento da pasta, cada documento público que estava
-    /// dentro sai com um DocumentChanged "excluido" para o grupo (os outros jogadores não veem a pasta).
+    /// dentro sai com um DocumentChanged "deleted" para o grupo (os outros jogadores não veem a pasta).
     /// </summary>
     public async Task<Resultado<Vazio>> ExcluirAsync(Guid userId, Guid pastaId, CancellationToken cancellationToken)
     {

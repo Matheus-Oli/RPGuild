@@ -38,8 +38,8 @@ public sealed class ArvoreDeDocumentos(
         var meus = await documentos.DocumentosDosDonosAsync(campanhaId, [userId], soPublicos: false, cancellationToken);
 
         // Mestre primeiro, depois os jogadores na ordem em que entraram.
-        var donos = (ehMestre ? [] : new[] { (Pessoa: campanha.Mestre, Papel: "mestre") })
-            .Concat(campanha.Jogadores.Select(j => (j.Pessoa, Papel: "jogador")))
+        var donos = (ehMestre ? [] : new[] { (Pessoa: campanha.Mestre, Papel: PapeisNaCampanha.Mestre) })
+            .Concat(campanha.Jogadores.Select(j => (j.Pessoa, Papel: PapeisNaCampanha.Jogador)))
             .Where(d => d.Pessoa.Id != userId)
             .ToList();
         var deOutros = (await documentos.DocumentosDosDonosAsync(
@@ -59,7 +59,7 @@ public sealed class ArvoreDeDocumentos(
     /// <summary>
     /// Só itens do próprio usuário. O item vai para o destino (pasta dele, ou a raiz) antes de <c>antesDe</c>, ou para o
     /// fim; o nível de destino é renumerado (0, 1, 2...). Pasta só vai para a raiz ou para uma pasta da raiz, e só se não
-    /// tiver subpastas quando sai da raiz (no máximo dois níveis). Depois de gravar, sai o DocumentChanged "movido".
+    /// tiver subpastas quando sai da raiz (no máximo dois níveis). Depois de gravar, sai o DocumentChanged "moved".
     /// </summary>
     public async Task<Resultado<Vazio>> MoverAsync(Guid userId, Guid campanhaId, MoverItemRequest request, CancellationToken cancellationToken)
     {
