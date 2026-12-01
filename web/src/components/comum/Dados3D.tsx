@@ -28,6 +28,12 @@ interface Dados3DProps {
    * recortado nele (clip-path), então nada passa da borda.
    */
   limite?: [number, number][]
+  /**
+   * Quanto as paredes do limite ficam para dentro da borda, em fração do contêiner.
+   * Um dado encostado na parede é desenhado um pouco além dela (tamanho e perspectiva);
+   * a folga faz ele parar antes da borda, em vez de sumir sob ela.
+   */
+  folga?: number
 }
 
 /* Partes internas da biblioteca (cannon-es empacotado) usadas para criar as paredes do limite. */
@@ -75,7 +81,12 @@ function limiteNoMundo(caixa: CaixaInterna, limite: [number, number][]) {
  * Acrescenta uma parede (plano do cannon-es) em cada lado do polígono. No mundo da biblioteca,
  * o contêiner vai de -largura a +largura em x e de +altura (topo) a -altura em y.
  */
-function paredesDoLimite(caixa: CaixaInterna, limite: [number, number][], antigas: CorpoFisico[]) {
+function paredesDoLimite(
+  caixa: CaixaInterna,
+  limite: [number, number][],
+  folga: number,
+  antigas: CorpoFisico[],
+) {
   antigas.splice(0).forEach((p) => caixa.world.removeBody(p))
   const molde = caixa.box_body.leftWall
   if (!molde || limite.length < 3) return
@@ -101,7 +112,9 @@ function paredesDoLimite(caixa: CaixaInterna, limite: [number, number][], antiga
     }
     const parede = new Corpo({ mass: 0, shape: new Plano(), material: molde.material })
     parede.quaternion.setFromVectors(new Vec3(0, 0, 1), new Vec3(nx, ny, 0))
-    parede.position.set(a.x, a.y, 0)
+    // a parede anda para dentro; o contêiner mede 2W × 2H no mundo
+    const recuo = folga * (caixa.display.containerWidth + caixa.display.containerHeight)
+    parede.position.set(a.x + nx * recuo, a.y + ny * recuo, 0)
     caixa.world.addBody(parede)
     antigas.push(parede)
   })
@@ -135,16 +148,17 @@ export function Dados3D({
   volume = 70,
   forca = 1,
   limite,
+  folga = 0.07,
 }: Dados3DProps) {
   const id = `dados-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const contemRef = useRef<HTMLDivElement>(null)
   const caixaRef = useRef<Promise<DiceBox> | null>(null)
-  const configRef = useRef({ sons, volume, forca, limite })
+  const configRef = useRef({ sons, volume, forca, limite, folga })
   const limparRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
-    configRef.current = { sons, volume, forca, limite }
-  }, [sons, volume, forca, limite])
+    configRef.current = { sons, volume, forca, limite, folga }
+  }, [sons, volume, forca, limite, folga])
 
   const carregar = () => {
     caixaRef.current ??= (async () => {
@@ -164,7 +178,7 @@ export function Dados3D({
       interna.makeWorldBox = () => {
         montarCaixa()
         const lim = configRef.current.limite
-        if (lim) paredesDoLimite(interna, lim, paredes)
+        if (lim) paredesDoLimite(interna, lim, configRef.current.folga, paredes)
       }
       // A biblioteca lança os dados dos cantos do retângulo; com limite, eles nascem dentro dele
       // (aproximados do centro até caberem, com folga), para não começarem atrás de uma parede.
@@ -176,7 +190,7 @@ export function Dados3D({
           const pontos = limiteNoMundo(interna, lim)
           res.vectors.forEach(({ pos }) => {
             let k = 1
-            while (k > 0.1 && !dentro(pos.x * k * 1.15, pos.y * k * 1.15, pontos)) k -= 0.05
+            while (k > 0.1 && !dentro(pos.x * k * 1.35, pos.y * k * 1.35, pontos)) k -= 0.05
             pos.x *= k
             pos.y *= k
           })
