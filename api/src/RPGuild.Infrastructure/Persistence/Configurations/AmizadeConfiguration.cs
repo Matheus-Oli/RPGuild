@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RPGuild.Application.Taberna;
 using RPGuild.Domain.Taberna;
 using RPGuild.Infrastructure.Identity;
 
@@ -20,9 +21,9 @@ public sealed class AmizadeConfiguration : IEntityTypeConfiguration<Amizade>
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Id).ValueGeneratedNever();
 
-        // Guardado como texto em minúsculas: pendente, aceita, recusada.
+        // Guardado como texto: pending, accepted, declined.
         builder.Property(a => a.Status)
-            .HasConversion(status => status.ToString().ToLowerInvariant(), texto => Enum.Parse<StatusDaAmizade>(texto, true))
+            .HasConversion(status => status.Texto(), texto => TextoDaAmizade.Ler(texto))
             .HasMaxLength(10)
             .IsRequired();
 
