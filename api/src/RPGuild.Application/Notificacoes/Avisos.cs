@@ -137,3 +137,13 @@ public sealed record LembreteDe24h(Guid SessaoId, string Titulo, Guid CampanhaId
 /// <summary>Nº 25, só e-mail, para os convidados com vou ou talvez na hora do envio.</summary>
 public sealed record LembreteDe1h(Guid SessaoId, string Titulo, Guid CampanhaId, string CampanhaNome, DateTimeOffset Inicio, int DuracaoMin)
     : Aviso(TiposDeNotificacao.LembreteDe1h);
+
+/// <summary>Nº 28, para os membros menos o autor: o documento ficou público pela primeira vez.</summary>
+/// <param name="Nome">O autor.</param>
+public sealed record DocumentoPublicado(Guid DocumentoId, string Titulo, Guid CampanhaId, string CampanhaNome, string Nome, string Nick)
+    : Aviso(TiposDeNotificacao.DocumentoPublicado);
+
+/// <summary>Nº 29, para os membros menos o autor: o documento público foi editado (no máximo um aviso por hora).</summary>
+/// <param name="Nome">O autor.</param>
+public sealed record DocumentoEditado(Guid DocumentoId, string Titulo, Guid CampanhaId, string CampanhaNome, string Nome, string Nick)
+    : Aviso(TiposDeNotificacao.DocumentoEditado);
