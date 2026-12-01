@@ -39,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<EventosDaSaida>();
         services.AddScoped<SaidaDePlayerService>();
         services.AddScoped<ImagensDosDocumentos>();
+        services.AddScoped<EventosDosDocumentos>();
         services.AddScoped<PastaService>();
         services.AddScoped<DocumentoService>();
         services.AddScoped<ArvoreDeDocumentos>();

@@ -28,6 +28,7 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string CharacterDeleted = nameof(CharacterDeleted);
         public const string SessionChanged = nameof(SessionChanged);
         public const string LeaveRequestChanged = nameof(LeaveRequestChanged);
+        public const string DocumentChanged = nameof(DocumentChanged);
     }
 
     /// <summary>
