@@ -9,9 +9,12 @@ namespace RPGuild.Application.Rolagens;
 public interface IRolagemTempoReal
 {
     /// <summary>
-    /// Para quem rolou (todas as conexões dele) e o grupo do mestre da campanha, sempre com os valores.
+    /// <paramref name="completa"/> para quem rolou (todas as conexões dele) e para o mestre (o grupo dele e as conexões dele
+    /// com a bandeja aberta); <paramref name="paraABandeja"/> para as outras conexões com a bandeja aberta. Nenhuma conexão
+    /// recebe a mesma rolagem duas vezes.
     /// </summary>
-    Task ParaOAutorEOMestreAsync(Guid campanhaId, Guid autorId, Guid mestreId, RolagemResponse rolagem, CancellationToken cancellationToken);
+    Task RolagemCriadaAsync(
+        Guid campanhaId, Guid autorId, Guid mestreId, RolagemResponse completa, RolagemResponse paraABandeja, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -21,17 +24,17 @@ public interface IRolagemTempoReal
 public sealed class EventosDasRolagens(IRolagemTempoReal tempoReal, ILogger<EventosDasRolagens> logger)
 {
     /// <param name="completa">A rolagem com os valores: quem rolou e o mestre sempre veem tudo.</param>
-    public async Task RolagemCriadaAsync(Guid campanhaId, Guid autorId, Guid mestreId, RolagemResponse completa, CancellationToken cancellationToken)
+    /// <param name="paraABandeja">A versão dos jogadores com a bandeja aberta (sem os valores, na oculta).</param>
+    public async Task RolagemCriadaAsync(
+        Guid campanhaId, Guid autorId, Guid mestreId, RolagemResponse completa, RolagemResponse paraABandeja, CancellationToken cancellationToken)
     {
         try
         {
-            await tempoReal.ParaOAutorEOMestreAsync(campanhaId, autorId, mestreId, completa, cancellationToken);
+            await tempoReal.RolagemCriadaAsync(campanhaId, autorId, mestreId, completa, paraABandeja, cancellationToken);
         }
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Falha ao empurrar o RollCreated em tempo real");
         }
-
-        // TODO(rolagens-r2): RollCreated para quem está com a bandeja aberta (mascarado para os jogadores na oculta).
     }
 }

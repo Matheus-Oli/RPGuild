@@ -45,8 +45,13 @@ public static class DependencyInjection
         services.AddScoped<DocumentoService>();
         services.AddScoped<ArvoreDeDocumentos>();
         services.AddSingleton<IDados, DadosDoServidor>();
+        services.AddScoped<RespostasDasRolagens>();
         services.AddScoped<EventosDasRolagens>();
+        services.AddScoped<EventosDaBandeja>();
         services.AddScoped<RolagemService>();
+        services.AddScoped<PedidoDeTesteService>();
+        services.AddScoped<BandejaService>();
+        services.AddScoped<IBandejaDaCampanha>(sp => sp.GetRequiredService<BandejaService>());
         services.AddScoped<LimpezaDeRolagens>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<EnvioDeEmail>();

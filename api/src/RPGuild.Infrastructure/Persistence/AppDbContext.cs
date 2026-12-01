@@ -53,6 +53,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<Rolagem> Rolagens => Set<Rolagem>();
 
+    public DbSet<PedidoDeTeste> PedidosDeTeste => Set<PedidoDeTeste>();
+
+    public DbSet<ChamadoDoPedido> ChamadosDePedido => Set<ChamadoDoPedido>();
+
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

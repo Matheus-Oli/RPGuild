@@ -2,16 +2,18 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using RPGuild.Api.Http;
 using RPGuild.Application.Campanhas;
+using RPGuild.Application.Rolagens;
 
 namespace RPGuild.Api.TempoReal;
 
 /// <summary>
 /// Campanha em tempo real (/hubs/campaign). O front entra no grupo ao abrir a campanha e sai ao fechar; o mestre
-/// também entra no grupo só dele. As conexões ficam anotadas em <see cref="ConexoesNaCampanha"/>, para a remoção do
-/// jogador conseguir tirá-las dos grupos.
+/// também entra no grupo só dele. A bandeja abre e fecha à parte (OpenTray e CloseTray), com o grupo dela. As conexões
+/// ficam anotadas em <see cref="ConexoesNaCampanha"/>, para a remoção do jogador conseguir tirá-las dos grupos e para
+/// saber quem está com a bandeja aberta.
 /// </summary>
 [Authorize]
-public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha conexoes) : Hub
+public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha conexoes, EventosDaBandeja eventosDaBandeja) : Hub
 {
     public const string Rota = "/hubs/campaign";
 
@@ -30,6 +32,9 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string LeaveRequestChanged = nameof(LeaveRequestChanged);
         public const string DocumentChanged = nameof(DocumentChanged);
         public const string RollCreated = nameof(RollCreated);
+        public const string TrayPresenceChanged = nameof(TrayPresenceChanged);
+        public const string TrayModeChanged = nameof(TrayModeChanged);
+        public const string RollRequestChanged = nameof(RollRequestChanged);
     }
 
     /// <summary>
@@ -73,11 +78,58 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
     }
 
     /// <summary>
-    /// O SignalR já tira a conexão dos grupos; aqui ela sai também das anotações.
+    /// Abre a bandeja nesta conexão: ela passa a receber as rolagens dos outros. Só o mestre ou um jogador, com a mesma
+    /// checagem do JoinCampaign. Se o usuário não estava com a bandeja aberta em nenhuma conexão, sai o
+    /// TrayPresenceChanged.
+    /// </summary>
+    public async Task OpenTray(Guid campanhaId)
+    {
+        var userId = Context.User!.Id();
+        if (!(await acessos.DeMembroAsync(userId, campanhaId, Context.ConnectionAborted)).Sucesso)
+        {
+            throw new HubException(ErrosDeCampanha.CampanhaNaoEncontrada.Titulo);
+        }
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, GruposDaCampanha.Bandeja(campanhaId), Context.ConnectionAborted);
+        var mudou = conexoes.AbriuBandeja(campanhaId, userId, Context.ConnectionId);
+
+        // A mesma corrida com a remoção do jogador do JoinCampaign.
+        if (!(await acessos.DeMembroAsync(userId, campanhaId, Context.ConnectionAborted)).Sucesso)
+        {
+            await CloseTray(campanhaId);
+            throw new HubException(ErrosDeCampanha.CampanhaNaoEncontrada.Titulo);
+        }
+
+        if (mudou)
+        {
+            await eventosDaBandeja.PresencaMudouAsync(campanhaId, Context.ConnectionAborted);
+        }
+    }
+
+    /// <summary>
+    /// Fecha a bandeja nesta conexão. Sem erro se ela não estava aberta. Se era a última conexão do usuário com a bandeja
+    /// aberta, sai o TrayPresenceChanged.
+    /// </summary>
+    public async Task CloseTray(Guid campanhaId)
+    {
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, GruposDaCampanha.Bandeja(campanhaId), Context.ConnectionAborted);
+        if (conexoes.FechouBandeja(campanhaId, Context.User!.Id(), Context.ConnectionId))
+        {
+            await eventosDaBandeja.PresencaMudouAsync(campanhaId, Context.ConnectionAborted);
+        }
+    }
+
+    /// <summary>
+    /// O SignalR já tira a conexão dos grupos; aqui ela sai também das anotações, e as bandejas que ela deixou vazias para
+    /// o usuário mandam o TrayPresenceChanged.
     /// </summary>
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        conexoes.Desconectou(Context.ConnectionId);
+        foreach (var campanhaId in conexoes.Desconectou(Context.ConnectionId))
+        {
+            await eventosDaBandeja.PresencaMudouAsync(campanhaId, CancellationToken.None);
+        }
+
         await base.OnDisconnectedAsync(exception);
     }
 }

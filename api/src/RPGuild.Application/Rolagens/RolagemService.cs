@@ -1,10 +1,8 @@
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Sessoes;
-using RPGuild.Application.Uploads;
 using RPGuild.Domain.Rolagens;
 
 namespace RPGuild.Application.Rolagens;
@@ -18,14 +16,18 @@ public sealed class RolagemService(
     AcessoACampanha acessos,
     IDados dados,
     EventosDasRolagens eventos,
-    IStorageService storage,
+    EventosDaBandeja eventosDaBandeja,
+    RespostasDasRolagens respostas,
+    ITransacao transacao,
     AgendaOptions agenda,
     TimeProvider relogio)
 {
     /// <summary>
     /// Com ficha, só as suas (o mestre, só as dele: os NPCs). Sem ficha, rolagem livre de qualquer membro. A oculta é só do
-    /// mestre e só pela bandeja. O request já chega validado. Quem rolou recebe sempre os valores, e ele e o mestre
-    /// recebem o RollCreated.
+    /// mestre e só pela bandeja. Fora do modo livre, o jogador só rola respondendo a um pedido aberto em que foi chamado
+    /// (o mestre nunca é barrado pelo modo). Na bandeja, cada pessoa espera 4 s entre uma rolagem e outra. A resposta a um
+    /// pedido preenche o chamado e, quando todos rolaram, encerra o pedido na mesma transação. O request já chega
+    /// validado. Quem rolou recebe sempre os valores; ele, o mestre e quem está com a bandeja aberta recebem o RollCreated.
     /// </summary>
     public async Task<Resultado<RolagemResponse>> RolarAsync(
         Guid userId, Guid campanhaId, RolarRequest request, CancellationToken cancellationToken)
@@ -36,7 +38,8 @@ public sealed class RolagemService(
             return acesso.Erro!;
         }
 
-        var mestreId = acesso.Valor!.OwnerId;
+        var campanha = acesso.Valor!;
+        var mestreId = campanha.OwnerId;
         var origem = RegrasDeRolagem.Origem(request.Origem)!.Value;
         var modo = request.Modo is null ? ModoDaRolagem.Normal : RegrasDeRolagem.Modo(request.Modo)!.Value;
         var visibilidade = request.Visibilidade is null
@@ -71,8 +74,22 @@ public sealed class RolagemService(
             }
         }
 
-        // TODO(rolagens-r2): regras da bandeja antes de sortear: o modo da mesa (livre, só quando pedido, pausada), a espera
-        // de 4 s entre as rolagens de cada pessoa e o pedido de teste aberto (pedido_id).
+        if (request.PedidoId is not null)
+        {
+            if (ficha is null)
+            {
+                return ErrosDaBandeja.PedidoSemFicha;
+            }
+
+            if (visibilidade != VisibilidadeDaRolagem.Publica)
+            {
+                return ErrosDaBandeja.PedidoSoPublica;
+            }
+        }
+        else if (userId != mestreId && campanha.ModoBandeja != ModoDaBandeja.Livre)
+        {
+            return campanha.ModoBandeja == ModoDaBandeja.Pausada ? ErrosDaBandeja.BandejaPausada : ErrosDaBandeja.ForaDoPedido;
+        }
 
         var formula = FormulaDeDados.Interpretar(request.Formula, modo);
         if (!formula.Sucesso)
@@ -86,30 +103,75 @@ public sealed class RolagemService(
             return rolada.Erro!;
         }
 
-        var rolagem = Rolagem.Criar(
-            campanhaId,
-            userId,
-            ficha?.Id,
-            ficha?.Nome,
-            origem,
-            string.IsNullOrWhiteSpace(request.Descricao) ? null : request.Descricao.Trim(),
-            request.Formula,
-            formula.Valor.Final,
-            modo,
-            visibilidade,
-            request.Teste is { } teste
-                ? JsonSerializer.Serialize(new { tipo = teste.Tipo.Trim(), chave = teste.Chave.Trim() }, RegrasDeRolagem.Json)
-                : null,
-            JsonSerializer.Serialize(rolada.Valor!.Resultados, RegrasDeRolagem.Json),
-            rolada.Valor.Total,
-            relogio.GetUtcNow());
-        await rolagens.AdicionarAsync(rolagem, cancellationToken);
-        await rolagens.SalvarAlteracoesAsync(cancellationToken);
+        var teste = request.Teste is { } enviado ? new TesteDaRolagemResponse(enviado.Tipo.Trim(), enviado.Chave.Trim()) : null;
 
-        var autor = await rolagens.PessoaAsync(userId, cancellationToken);
-        var resposta = Resposta(new RolagemGuardada(rolagem, autor), completa: true);
-        await eventos.RolagemCriadaAsync(campanhaId, userId, mestreId, resposta, cancellationToken);
-        return resposta;
+        Erro? erro = null;
+        Rolagem? rolagem = null;
+        PedidoDeTeste? pedido = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                if (request.PedidoId is { } pedidoId)
+                {
+                    pedido = await rolagens.PedidoParaAlterarAsync(pedidoId, cancellationToken);
+                    erro = ErroNaResposta(pedido, campanhaId, userId, teste);
+                    if (erro is not null)
+                    {
+                        return;
+                    }
+                }
+
+                // A trava faz duas rolagens de bandeja da mesma pessoa conferirem a espera uma depois da outra.
+                if (origem == OrigemDaRolagem.Bandeja)
+                {
+                    await rolagens.TravarEsperaAsync(campanhaId, userId, cancellationToken);
+                    var ultima = await rolagens.UltimaDeBandejaAsync(campanhaId, userId, cancellationToken);
+                    var falta = ultima is null ? TimeSpan.Zero : ultima.Value + RegrasDaBandeja.Espera - relogio.GetUtcNow();
+                    if (falta > TimeSpan.Zero)
+                    {
+                        erro = ErrosDaBandeja.Espere((int)Math.Ceiling(falta.TotalSeconds));
+                        return;
+                    }
+                }
+
+                var agora = relogio.GetUtcNow();
+                rolagem = Rolagem.Criar(
+                    campanhaId,
+                    userId,
+                    ficha?.Id,
+                    ficha?.Nome,
+                    origem,
+                    string.IsNullOrWhiteSpace(request.Descricao) ? null : request.Descricao.Trim(),
+                    request.Formula,
+                    formula.Valor.Final,
+                    modo,
+                    visibilidade,
+                    teste is null ? null : JsonSerializer.Serialize(teste, RegrasDeRolagem.Json),
+                    pedido?.Id,
+                    JsonSerializer.Serialize(rolada.Valor!.Resultados, RegrasDeRolagem.Json),
+                    rolada.Valor.Total,
+                    agora);
+                await rolagens.AdicionarAsync(rolagem, cancellationToken);
+                pedido?.Responder(userId, rolagem.Id, agora);
+                await rolagens.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        var guardada = new RolagemGuardada(rolagem!, await rolagens.PessoaAsync(userId, cancellationToken));
+        var completa = respostas.Rolagem(guardada, completa: true);
+        var paraABandeja = visibilidade == VisibilidadeDaRolagem.Publica ? completa : respostas.Rolagem(guardada, completa: false);
+        await eventos.RolagemCriadaAsync(campanhaId, userId, mestreId, completa, paraABandeja, cancellationToken);
+        if (pedido is not null)
+        {
+            await eventosDaBandeja.PedidoMudouAsync(campanhaId, mestreId, await rolagens.GuardadoAsync(pedido, cancellationToken), cancellationToken);
+        }
+
+        return completa;
     }
 
     /// <summary>
@@ -129,9 +191,10 @@ public sealed class RolagemService(
     }
 
     /// <summary>
-    /// O histórico curto da bandeja: as últimas da campanha, para qualquer membro.
+    /// O histórico curto da bandeja, para qualquer membro: as últimas rolagens e os pedidos encerrados da campanha,
+    /// misturados pela data (a da rolagem; a do encerramento, no pedido). O limite conta os dois.
     /// </summary>
-    public async Task<Resultado<RolagemResponse[]>> FeedAsync(
+    public async Task<Resultado<ItemDoFeedResponse[]>> FeedAsync(
         Guid userId, Guid campanhaId, FeedDeRolagensRequest request, CancellationToken cancellationToken)
     {
         var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
@@ -140,9 +203,27 @@ public sealed class RolagemService(
             return acesso.Erro!;
         }
 
-        var lista = await rolagens.ListarAsync(
-            new FiltroDeRolagens(Desde(), CampanhaId: campanhaId), null, request.LimiteEfetivo, cancellationToken);
-        return lista.Select(r => Resposta(r, PodeVerOsValores(r.Rolagem, userId, acesso.Valor!.OwnerId))).ToArray();
+        var mestreId = acesso.Valor!.OwnerId;
+        var limite = request.LimiteEfetivo;
+        var desde = Desde();
+        var lista = await rolagens.ListarAsync(new FiltroDeRolagens(desde, CampanhaId: campanhaId), null, limite, cancellationToken);
+        var pedidos = await rolagens.EncerradosAsync(campanhaId, desde, limite, cancellationToken);
+
+        return lista
+            .Select(r => (
+                Data: r.Rolagem.CreatedAt,
+                Item: new ItemDoFeedResponse(
+                    ItemDoFeedResponse.TipoRolagem, respostas.Rolagem(r, RespostasDasRolagens.PodeVerOsValores(r.Rolagem, userId, mestreId)), null)))
+            .Concat(pedidos.Select(p => (
+                Data: p.Pedido.EncerradoEm!.Value,
+                Item: new ItemDoFeedResponse(ItemDoFeedResponse.TipoPedido, null, respostas.Pedido(p, completo: userId == mestreId)))))
+            .OrderByDescending(i => i.Data)
+            // O pedido que a última resposta encerrou tem a mesma data dela e vem antes (acima) dela. A ordenação é estável:
+            // as rolagens mantêm a ordem da consulta.
+            .ThenBy(i => i.Item.Tipo == ItemDoFeedResponse.TipoPedido ? 0 : 1)
+            .Take(limite)
+            .Select(i => i.Item)
+            .ToArray();
     }
 
     /// <summary>
@@ -177,6 +258,36 @@ public sealed class RolagemService(
         return await PaginaAsync(filtro, request.Cursor, request.LimiteEfetivo, userId, userId, cancellationToken);
     }
 
+    /// <summary>
+    /// A resposta a um pedido: aberto, desta campanha, com quem rola chamado e ainda sem rolagem, e do mesmo teste.
+    /// </summary>
+    private static Erro? ErroNaResposta(PedidoDeTeste? pedido, Guid campanhaId, Guid userId, TesteDaRolagemResponse? teste)
+    {
+        if (pedido is null || pedido.CampaignId != campanhaId)
+        {
+            return ErrosDaBandeja.PedidoNaoEncontrado;
+        }
+
+        if (!pedido.Aberto)
+        {
+            return ErrosDaBandeja.PedidoEncerrado;
+        }
+
+        var chamado = pedido.Chamados.FirstOrDefault(c => c.UserId == userId);
+        if (chamado is null)
+        {
+            return ErrosDaBandeja.NaoChamado;
+        }
+
+        if (chamado.Rolou)
+        {
+            return ErrosDaBandeja.JaRolou;
+        }
+
+        var doPedido = JsonSerializer.Deserialize<TesteDoPedidoResponse>(pedido.Teste, RegrasDeRolagem.Json)!;
+        return teste is not null && teste.Tipo == doPedido.Tipo && teste.Chave == doPedido.Chave ? null : ErrosDaBandeja.TesteDiferente;
+    }
+
     private async Task<PaginaDeRolagensResponse> PaginaAsync(
         FiltroDeRolagens filtro, string? cursor, int limite, Guid userId, Guid mestreId, CancellationToken cancellationToken)
     {
@@ -190,7 +301,7 @@ public sealed class RolagemService(
             : null;
 
         return new PaginaDeRolagensResponse(
-            [.. pagina.Select(r => Resposta(r, PodeVerOsValores(r.Rolagem, userId, mestreId)))], proximo);
+            [.. pagina.Select(r => respostas.Rolagem(r, RespostasDasRolagens.PodeVerOsValores(r.Rolagem, userId, mestreId)))], proximo);
     }
 
     private DateTimeOffset Desde() => relogio.GetUtcNow() - RegrasDeRolagem.Retencao;
@@ -209,51 +320,5 @@ public sealed class RolagemService(
         }
 
         return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(meiaNoite, fuso), TimeSpan.Zero);
-    }
-
-    /// <summary>
-    /// Só a rolagem oculta esconde os valores, e o mestre vê tudo (a oculta é sempre dele).
-    /// </summary>
-    private static bool PodeVerOsValores(Rolagem rolagem, Guid userId, Guid mestreId) =>
-        rolagem.Visibilidade == VisibilidadeDaRolagem.Publica || userId == mestreId || userId == rolagem.UserId;
-
-    /// <param name="completa">Com os valores. Sem eles, os resultados viram só <c>[{lados, quantidade}]</c> e o total, null.</param>
-    private RolagemResponse Resposta(RolagemGuardada guardada, bool completa)
-    {
-        var (rolagem, autor) = (guardada.Rolagem, guardada.Autor);
-        using var resultados = JsonDocument.Parse(completa ? rolagem.Resultados : SoOsDados(rolagem.Resultados));
-        return new RolagemResponse(
-            rolagem.Id,
-            rolagem.CampaignId,
-            new PessoaDaCampanhaResponse(autor.Id, autor.Nome, autor.Nick, autor.AvatarPath is null ? null : storage.ObterUrlPublica(autor.AvatarPath)),
-            rolagem.PersonagemNome is null ? null : new PersonagemDaRolagemResponse(rolagem.CharacterId, rolagem.PersonagemNome),
-            rolagem.Origem.Texto(),
-            rolagem.Descricao,
-            rolagem.Formula,
-            rolagem.FormulaFinal,
-            rolagem.Modo.Texto(),
-            rolagem.Visibilidade.Texto(),
-            resultados.RootElement.Clone(),
-            completa ? rolagem.Total : null,
-            rolagem.CreatedAt);
-    }
-
-    /// <summary>
-    /// De cada termo de dado, só os lados e quantos dados a fórmula pediu (as explosões não contam: elas revelariam o
-    /// resultado). Os números da fórmula ficam de fora: já estão na fórmula final.
-    /// </summary>
-    private static string SoOsDados(string resultados)
-    {
-        var termos = new JsonArray();
-        foreach (var termo in JsonNode.Parse(resultados)!.AsArray())
-        {
-            if (termo?["lados"] is { } lados)
-            {
-                var quantidade = termo["dados"]!.AsArray().Count(dado => dado?["explodido"]?.GetValue<bool>() != true);
-                termos.Add(new JsonObject { ["lados"] = lados.GetValue<int>(), ["quantidade"] = quantidade });
-            }
-        }
-
-        return termos.ToJsonString();
     }
 }

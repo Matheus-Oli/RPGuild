@@ -193,6 +193,14 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("descricao");
 
+                    b.Property<string>("ModoBandeja")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("livre")
+                        .HasColumnName("modo_bandeja");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -691,6 +699,86 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("notifications", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.ChamadoDoPedido", b =>
+                {
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid?>("RollId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("roll_id");
+
+                    b.HasKey("RequestId", "UserId")
+                        .HasName("pk_roll_request_targets");
+
+                    b.HasIndex("RollId")
+                        .HasDatabaseName("ix_roll_request_targets_roll_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_roll_request_targets_user_id");
+
+                    b.ToTable("roll_request_targets", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.PedidoDeTeste", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<int?>("Cd")
+                        .HasColumnType("integer")
+                        .HasColumnName("cd");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CriadoPor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateTimeOffset?>("EncerradoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("encerrado_em");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Teste")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("teste");
+
+                    b.HasKey("Id")
+                        .HasName("pk_roll_requests");
+
+                    b.HasIndex("CampaignId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_roll_requests_aberto")
+                        .HasFilter("status = 'aberto'");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_roll_requests_created_at");
+
+                    b.HasIndex("CriadoPor")
+                        .HasDatabaseName("ix_roll_requests_criado_por");
+
+                    b.ToTable("roll_requests", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Rolagens.Rolagem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -775,6 +863,9 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_dice_rolls_created_at");
+
+                    b.HasIndex("PedidoId")
+                        .HasDatabaseName("ix_dice_rolls_pedido_id");
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_dice_rolls_user_id");
@@ -1381,6 +1472,46 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_notifications_users_user_id");
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.ChamadoDoPedido", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Rolagens.PedidoDeTeste", null)
+                        .WithMany("Chamados")
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_roll_request_targets_roll_requests_request_id");
+
+                    b.HasOne("RPGuild.Domain.Rolagens.Rolagem", null)
+                        .WithMany()
+                        .HasForeignKey("RollId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_roll_request_targets_dice_rolls_roll_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_roll_request_targets_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.PedidoDeTeste", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_roll_requests_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CriadoPor")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_roll_requests_users_criado_por");
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Rolagens.Rolagem", b =>
                 {
                     b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
@@ -1395,6 +1526,12 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CharacterId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_dice_rolls_characters_character_id");
+
+                    b.HasOne("RPGuild.Domain.Rolagens.PedidoDeTeste", null)
+                        .WithMany()
+                        .HasForeignKey("PedidoId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_dice_rolls_roll_requests_pedido_id");
 
                     b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -1483,6 +1620,11 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tours_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.PedidoDeTeste", b =>
+                {
+                    b.Navigation("Chamados");
                 });
 #pragma warning restore 612, 618
         }

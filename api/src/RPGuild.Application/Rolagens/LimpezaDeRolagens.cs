@@ -1,7 +1,8 @@
 namespace RPGuild.Application.Rolagens;
 
 /// <summary>
-/// Job diário (Hangfire): apaga as rolagens criadas há mais de 7 dias, de todas as campanhas, em lotes.
+/// Job diário (Hangfire): apaga as rolagens e os pedidos de teste (abertos ou encerrados) criados há mais de 7 dias, de
+/// todas as campanhas, em lotes.
 /// </summary>
 public sealed class LimpezaDeRolagens(IRolagemRepository rolagens, TimeProvider relogio)
 {
@@ -17,11 +18,17 @@ public sealed class LimpezaDeRolagens(IRolagemRepository rolagens, TimeProvider 
     public async Task ExecutarAsync(CancellationToken cancellationToken)
     {
         var limite = relogio.GetUtcNow() - RegrasDeRolagem.Retencao;
-        int apagadas;
+        int apagados;
         do
         {
-            apagadas = await rolagens.ApagarCriadasAntesDeAsync(limite, Lote, cancellationToken);
+            apagados = await rolagens.ApagarPedidosCriadosAntesDeAsync(limite, Lote, cancellationToken);
         }
-        while (apagadas == Lote);
+        while (apagados == Lote);
+
+        do
+        {
+            apagados = await rolagens.ApagarCriadasAntesDeAsync(limite, Lote, cancellationToken);
+        }
+        while (apagados == Lote);
     }
 }

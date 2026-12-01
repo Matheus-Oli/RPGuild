@@ -12,7 +12,8 @@ namespace RPGuild.Application.Rolagens;
 /// <param name="Formula">A notação de dados (veja <see cref="FormulaDeDados"/>), até 100 caracteres.</param>
 /// <param name="Modo">"normal" (padrão), "vantagem" ou "desvantagem". Vale só para esta rolagem.</param>
 /// <param name="Visibilidade">"publica" (padrão) ou "oculta_mestre" (só o mestre, só na bandeja).</param>
-/// <param name="Teste">O teste rolado, para o pedido de teste.</param>
+/// <param name="Teste">O teste rolado. Para responder a um pedido, o mesmo tipo e chave do pedido.</param>
+/// <param name="PedidoId">O pedido de teste que esta rolagem responde (precisa de ficha sua e do mesmo teste).</param>
 public sealed record RolarRequest(
     Guid? CharacterId,
     string Origem,
@@ -20,7 +21,8 @@ public sealed record RolarRequest(
     string Formula,
     string? Modo,
     string? Visibilidade,
-    TesteDaRolagemRequest? Teste);
+    TesteDaRolagemRequest? Teste,
+    Guid? PedidoId = null);
 
 /// <param name="Tipo">Ex.: "pericia", "atributo", "salvaguarda".</param>
 /// <param name="Chave">Ex.: "percepcao".</param>
@@ -157,6 +159,8 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
     }
 }
 
+public sealed record TesteDaRolagemResponse(string Tipo, string Chave);
+
 /// <param name="Id">Null se a ficha foi excluída depois da rolagem (o nome é o de quando rolou).</param>
 public sealed record PersonagemDaRolagemResponse(Guid? Id, string Nome);
 
@@ -165,6 +169,7 @@ public sealed record PersonagemDaRolagemResponse(Guid? Id, string Nome);
 /// só <c>[{lados, quantidade}]</c> de cada termo de dado e <c>total</c> vem null: os valores nunca saem do servidor.
 /// </summary>
 /// <param name="Personagem">Null na rolagem livre.</param>
+/// <param name="Teste">O teste rolado ({tipo, chave}), ou null.</param>
 /// <param name="Resultados">Na ordem da fórmula: <c>{notacao, lados, dados: [{valor, descartado, explodido, rerrolado,
 /// valorAntes?}], subtotal}</c> nos termos de dado e <c>{constante}</c> nos números.</param>
 public sealed record RolagemResponse(
@@ -178,6 +183,7 @@ public sealed record RolagemResponse(
     string FormulaFinal,
     string Modo,
     string Visibilidade,
+    TesteDaRolagemResponse? Teste,
     JsonElement Resultados,
     int? Total,
     DateTimeOffset CriadaEm);

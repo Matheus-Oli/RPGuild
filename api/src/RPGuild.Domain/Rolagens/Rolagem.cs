@@ -20,6 +20,27 @@ public enum VisibilidadeDaRolagem
 }
 
 /// <summary>
+/// O modo da bandeja da campanha. O mestre nunca é barrado por ele.
+/// </summary>
+public enum ModoDaBandeja
+{
+    /// <summary>
+    /// Todos rolam quando quiserem.
+    /// </summary>
+    Livre,
+
+    /// <summary>
+    /// O jogador só rola o teste que o mestre pediu.
+    /// </summary>
+    SoQuandoPedido,
+
+    /// <summary>
+    /// Ninguém rola, fora quem responde a um pedido aberto.
+    /// </summary>
+    Pausada,
+}
+
+/// <summary>
 /// Uma rolagem de dados numa campanha, sorteada no servidor. Ninguém edita nem apaga: só a limpeza automática de 7 dias.
 /// <see cref="Resultados"/> e <see cref="Teste"/> são JSON guardados como texto do JSONB.
 /// </summary>
@@ -71,7 +92,9 @@ public sealed class Rolagem
     /// </summary>
     public string? Teste { get; private set; }
 
-    // TODO(rolagens-r2): FK para o pedido de teste.
+    /// <summary>
+    /// O pedido de teste que esta rolagem responde, ou null.
+    /// </summary>
     public Guid? PedidoId { get; private set; }
 
     public string Resultados { get; private set; } = "[]";
@@ -92,6 +115,7 @@ public sealed class Rolagem
         ModoDaRolagem modo,
         VisibilidadeDaRolagem visibilidade,
         string? teste,
+        Guid? pedidoId,
         string resultados,
         int total,
         DateTimeOffset agora) => new()
@@ -108,6 +132,7 @@ public sealed class Rolagem
         Modo = modo,
         Visibilidade = visibilidade,
         Teste = teste,
+        PedidoId = pedidoId,
         Resultados = resultados,
         Total = total,
         CreatedAt = agora,

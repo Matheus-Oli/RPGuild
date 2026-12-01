@@ -63,5 +63,86 @@ public sealed class RolagemConfiguration : IEntityTypeConfiguration<Rolagem>
             .HasForeignKey(r => r.CharacterId)
             .HasConstraintName("fk_dice_rolls_characters_character_id")
             .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne<PedidoDeTeste>()
+            .WithMany()
+            .HasForeignKey(r => r.PedidoId)
+            .HasConstraintName("fk_dice_rolls_roll_requests_pedido_id")
+            .OnDelete(DeleteBehavior.SetNull);
+    }
+}
+
+public sealed class PedidoDeTesteConfiguration : IEntityTypeConfiguration<PedidoDeTeste>
+{
+    /// <summary>
+    /// No máximo um pedido aberto por campanha.
+    /// </summary>
+    public const string IndiceAberto = "ix_roll_requests_aberto";
+
+    public void Configure(EntityTypeBuilder<PedidoDeTeste> builder)
+    {
+        builder.ToTable("roll_requests");
+
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.Id).ValueGeneratedNever();
+        builder.Property(p => p.Teste).HasColumnType("jsonb").IsRequired();
+        builder.Ignore(p => p.Aberto);
+
+        // Guardado como texto: aberto | encerrado.
+        builder.Property(p => p.Status)
+            .HasConversion(s => s.Texto(), texto => RegrasDaBandeja.Status(texto)!.Value)
+            .HasMaxLength(10)
+            .IsRequired();
+
+        builder.HasIndex(p => p.CampaignId)
+            .IsUnique()
+            .HasFilter("status = 'aberto'")
+            .HasDatabaseName(IndiceAberto);
+
+        // A limpeza de 7 dias.
+        builder.HasIndex(p => p.CreatedAt);
+
+        builder.HasMany(p => p.Chamados)
+            .WithOne()
+            .HasForeignKey(c => c.RequestId)
+            .HasConstraintName("fk_roll_request_targets_roll_requests_request_id")
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(p => p.Chamados).HasField("chamados");
+
+        builder.HasOne<Campanha>()
+            .WithMany()
+            .HasForeignKey(p => p.CampaignId)
+            .HasConstraintName("fk_roll_requests_campaigns_campaign_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Nome fixo: esta configuração pode rodar antes da que renomeia a tabela de usuários para "users".
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(p => p.CriadoPor)
+            .HasConstraintName("fk_roll_requests_users_criado_por")
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class ChamadoDoPedidoConfiguration : IEntityTypeConfiguration<ChamadoDoPedido>
+{
+    public void Configure(EntityTypeBuilder<ChamadoDoPedido> builder)
+    {
+        builder.ToTable("roll_request_targets");
+
+        builder.HasKey(c => new { c.RequestId, c.UserId });
+        builder.Ignore(c => c.Rolou);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(c => c.UserId)
+            .HasConstraintName("fk_roll_request_targets_users_user_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<Rolagem>()
+            .WithMany()
+            .HasForeignKey(c => c.RollId)
+            .HasConstraintName("fk_roll_request_targets_dice_rolls_roll_id")
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

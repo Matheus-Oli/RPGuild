@@ -8,13 +8,15 @@ namespace RPGuild.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api")]
-public sealed class RollsController(RolagemService rolagens) : ControllerBase
+public sealed class RollsController(RolagemService rolagens, BandejaService bandejas, PedidoDeTesteService pedidos) : ControllerBase
 {
     [HttpPost("campaigns/{campaignId:guid}/rolls")]
     [ProducesResponseType<RolagemResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Rolar(Guid campaignId, RolarRequest request, CancellationToken cancellationToken)
     {
         var resultado = await rolagens.RolarAsync(User.Id(), campaignId, request, cancellationToken);
@@ -35,7 +37,7 @@ public sealed class RollsController(RolagemService rolagens) : ControllerBase
     }
 
     [HttpGet("campaigns/{campaignId:guid}/rolls/feed")]
-    [ProducesResponseType<RolagemResponse[]>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ItemDoFeedResponse[]>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Feed(Guid campaignId, [FromQuery] FeedDeRolagensRequest request, CancellationToken cancellationToken)
@@ -53,5 +55,51 @@ public sealed class RollsController(RolagemService rolagens) : ControllerBase
     {
         var resultado = await rolagens.PainelAsync(User.Id(), campaignId, request, cancellationToken);
         return this.ParaResposta(resultado, pagina => Ok(pagina));
+    }
+
+    [HttpPut("campaigns/{campaignId:guid}/tray")]
+    [ProducesResponseType<ModoDaBandejaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> MudarModo(Guid campaignId, MudarModoDaBandejaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await bandejas.MudarModoAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, modo => Ok(modo));
+    }
+
+    [HttpPost("campaigns/{campaignId:guid}/roll-requests")]
+    [ProducesResponseType<PedidoDeTesteResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Pedir(Guid campaignId, CriarPedidoDeTesteRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await pedidos.CriarAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, pedido => Created($"/api/campaigns/{campaignId}/roll-requests/current", pedido));
+    }
+
+    [HttpPost("campaigns/{campaignId:guid}/roll-requests/{requestId:guid}/close")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> EncerrarPedido(Guid campaignId, Guid requestId, CancellationToken cancellationToken)
+    {
+        var resultado = await pedidos.EncerrarAsync(User.Id(), campaignId, requestId, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    /// <summary>
+    /// O pedido aberto, ou null (200 com corpo null).
+    /// </summary>
+    [HttpGet("campaigns/{campaignId:guid}/roll-requests/current")]
+    [ProducesResponseType<PedidoDeTesteResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> PedidoAtual(Guid campaignId, CancellationToken cancellationToken)
+    {
+        var resultado = await pedidos.AtualAsync(User.Id(), campaignId, cancellationToken);
+        return this.ParaResposta(resultado, pedido => new JsonResult(pedido));
     }
 }
