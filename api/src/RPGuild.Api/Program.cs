@@ -37,6 +37,7 @@ builder.Services.AddControllers(options =>
     // Obrigatoriedade dos campos fica a cargo do FluentValidation, não do nullable do C#.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     options.Filters.Add<ValidacaoFilter>();
+    options.ModelMetadataDetailsProviders.Add(new NomesDoContratoNaQuery());
 })
     // O contrato em inglês (docs/glossario-api.md): as propriedades C# continuam em português. O Swagger lê daqui também.
     .AddJsonOptions(options => options.JsonSerializerOptions.PropertyNamingPolicy = GlossarioDoContrato.Instancia);
