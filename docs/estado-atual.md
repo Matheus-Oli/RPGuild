@@ -19,7 +19,7 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 
 1. **Protótipo**: todas as telas no Claude Design, usando o design system da RPGuild. Uma tela (ou grupo) por vez, seguindo o mapa de telas do documento.
 2. **Back-end e banco**: um módulo por vez, nesta ordem (atualizada em 30/11/2026): setup; contas; taberna; notificações; campanhas e convites; **fichas (base)**; sessões e lembretes; **saída de player**; documentos; **rolagens**; **contrato da API em inglês**; **conteúdo D&D (regras do livro)**. A saída de player vem antes de documentos: a parte de documentos dela (integrar ou excluir os documentos do jogador) entra validada, sem efeito, com `TODO(documentos)`, e passou a valer no módulo de Documentos. Cada módulo com entidades, migration, endpoints, regras e testes. Antes de cada módulo, revisar os endpoints contra o protótipo.
-3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API, **na mesma ordem do back** (fichas base antes; rolagens e regras do livro por último).
+3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API. Ordem (01/12/2026): Início, Contas, Taberna, Notificações, Campanhas, Fichas (base, com a estrutura dos dados da ficha definida antes da tela), Sessões, Documentos, Saída de player, Rolagens. Depois, o **Conteúdo D&D** (back e front juntos). Andamento em "Andamento da Fase 3".
 4. **Deploy e polimento**: VM Oracle, DuckDNS + Caddy, CI/CD, mobile, backup.
 
 ### Regras do livro por último (27/11/2026)
@@ -38,6 +38,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - **Imagens:** a cota grátis do Supabase Storage é de 1 GB.
 - **Rate limit** por usuário e por IP na API.
 - **Termos de uso e política de privacidade** publicados no site.
+- **Imagens da Início com possíveis direitos de terceiros:** trocar a arte de Cyberpunk (capa "Noite em Neon"), as fichas do D&D Beyond e de Ordem Paranormal (imagem da seção Fichas) e, talvez, o GIF do hero (paisagem com ruínas, que também vira a capa "As Ruínas de Valdrak").
 
 ## Andamento da Fase 2 (back-end) — 01/12/2026
 
@@ -54,8 +55,8 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 | Saída de player (pedido, cancelamento e recusa, prévia, remoção numa transação só, avisos 14 a 16, `meuPedidoDeSaida` no detalhe, tempo real com as conexões tiradas dos grupos) | Mergeado | #11 |
 | Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
 | Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | Mergeado | #13 |
-| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | PR aberto | #16 |
-| Conteúdo D&D | A fazer (é o que falta) | — |
+| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | Mergeado | #16 |
+| Conteúdo D&D | A fazer: fica para o fim do projeto, junto com o front dele | — |
 
 **Como o back está sendo feito**
 
@@ -65,6 +66,25 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - Antes de cada módulo, as telas do protótipo daquele módulo são conferidas contra os endpoints.
 - **Campos que dependem de outros módulos** (ex.: campanhas em comum, próxima sessão, classe/nível/PV dos jogadores): entram já no módulo atual, vazios (null, 0 ou lista vazia) e com `TODO`, e passam a ser calculados no módulo dono do dado.
 - Os detalhes de cada módulo (regras, endpoints, eventos, configuração) ficam no `api/README.md` do repositório.
+
+## Andamento da Fase 3 (front-end) — 01/12/2026
+
+A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/README.md`).
+
+| Etapa | Status | PR |
+| --- | --- | --- |
+| Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | PR aberto | #18 |
+| Contas (login, cadastro, esqueci/redefinir senha, perfil) | A fazer | — |
+| Taberna | A fazer | — |
+| Notificações (sininho com dados) | A fazer | — |
+| Campanhas e convites | A fazer | — |
+| Fichas (base; a estrutura dos dados da ficha é definida antes da tela) | A fazer | — |
+| Sessões e agenda | A fazer | — |
+| Documentos | A fazer | — |
+| Saída de player | A fazer | — |
+| Rolagens | A fazer | — |
+| Conteúdo D&D (back e front juntos) | A fazer | — |
+| Deploy e polimento (Fase 4) | A fazer | — |
 
 ## Nova feature v1: visão geral da campanha — "Onde paramos" e "Atividade recente" (26/11/2026)
 
@@ -94,7 +114,7 @@ Não está no protótipo; entra na v1 por decisão do Matheus.
 
 - **Paleta papiro/papel antigo** (substitui o tema escuro "taverna" e o "carvão neutro"): ver "Identidade visual" abaixo.
 - **Home:** o hero usa um GIF de paisagem de fantasia (campina com ruínas).
-- **Música de fundo em todo o site** (não só na Home): trilha medieval "A Quiet Night – Medieval Village", tocada por um botão de som no menu. O arquivo de áudio fica **no front** (`/web/public`), servido pelo Cloudflare Pages junto com o site (não vai para o Supabase).
+- **Música de fundo em todo o site** (não só na Home): trilha medieval "A Quiet Night – Medieval Village", tocada por um botão de som no menu. O arquivo de áudio fica **no front** (`/web/public`), servido pelo Cloudflare Pages junto com o site (não vai para o Supabase). No site entram 10 minutos da trilha (Opus, com MP3 de reserva, cerca de 7 MB cada), com fade no fim para o loop; o original tem 2h27.
 - **Agenda:** só a visualização **mensal**, no estilo do mês do Google Calendar.
 - **Regras para todas as telas:**
   - Bordas arredondadas (nada de canto reto).

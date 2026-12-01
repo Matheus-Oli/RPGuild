@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editor de documento</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/rpguild/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=EB+Garamond:wght@400;500;600;700&amp;display=swap">
+<style>
+@font-face{font-family:"Cinzel";src:url(/_blob/9d44b5b5fe98aa6c7c09ca3f1e355763) format("truetype");font-weight:400 900;font-style:normal;font-display:swap}
+body{margin:0;background-color: #e7dcd0; background-image: radial-gradient(ellipse at center, rgba(231, 220, 208, 0) 55%, rgba(18, 18, 18, 0.06) 100%), linear-gradient(170deg, #e7dcd0 0%, #c8b89b 100%); background-attachment: fixed}
+a{color:#121212}a:hover{color:#1c3a69}
+.hero-bg{background-image:url(/_blob/3321e234cba0818a6cd6920f951b3452);background-size:cover;background-position:center}
+.thumb-bg{background-image:url(/_blob/3321e234cba0818a6cd6920f951b3452);background-size:cover;background-position:center 60%}
+.num{font-variant-numeric:lining-nums tabular-nums}
+.som svg line{stroke:currentColor;stroke-width:1.4;transform-box:fill-box;transform-origin:center;transform:scaleY(.18);transition:stroke .3s,transform .5s ease}
+.som:hover svg line{stroke:#7a1212}
+.som.tocando svg line{animation:eq 1s ease-in-out infinite alternate}
+.som.tocando svg line:nth-child(2n){animation-duration:.8s;animation-delay:-.3s}
+.som.tocando svg line:nth-child(3n){animation-duration:1.2s;animation-delay:-.6s}
+.som.tocando svg line:nth-child(5n){animation-duration:.7s;animation-delay:-.15s}
+@keyframes eq{0%{transform:scaleY(.25)}50%{transform:scaleY(1)}100%{transform:scaleY(.45)}}
+input:focus,select:focus,textarea:focus,[contenteditable]:focus{outline:2px solid #1c3a69;outline-offset:1px}
+input::placeholder,textarea::placeholder{color:rgba(18,18,18,.55)}
+.linha:hover{background:rgba(200, 184, 155, 0.45)}
+.rolavel{cursor:pointer}.rolavel:hover{background:rgba(200, 184, 155, 0.45);outline:1px solid #1c3a69;outline-offset:-1px}
+@property --x{syntax:'<percentage>';inherits:false;initial-value:50%}
+@property --y{syntax:'<percentage>';inherits:false;initial-value:0%}
+.specular{position:relative;isolation:isolate;overflow:hidden;background:rgba(28,58,105,.92);color:#e7dcd0;transition:--x .45s cubic-bezier(.215,.61,.355,1),--y .45s cubic-bezier(.215,.61,.355,1),background-color .3s ease,color .3s ease,transform .2s ease,opacity .8s cubic-bezier(.215,.61,.355,1),translate .8s cubic-bezier(.215,.61,.355,1)}
+.specular::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:radial-gradient(140px circle at var(--x) var(--y),rgba(255,255,255,.95),rgba(231,220,208,.35) 45%,rgba(231,220,208,.18));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.specular::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(180px circle at var(--x) var(--y),rgba(255,255,255,.22),rgba(255,255,255,0) 60%);opacity:.35;transition:opacity .3s ease;pointer-events:none}
+.specular:hover{color:#ffffff;background:rgba(28,58,105,.98)}.specular:hover::after{opacity:1}.specular:active{transform:scale(.98)}
+[data-rv]{opacity:0;translate:0 100px;transition:opacity .8s cubic-bezier(.215,.61,.355,1) var(--d,0ms),translate .8s cubic-bezier(.215,.61,.355,1) var(--d,0ms)}
+[data-rv] [data-rv]{translate:0 40px}
+[data-rv][data-in]{opacity:1;translate:none}
+.letra{display:inline-block;transition:opacity 1.25s cubic-bezier(.215,.61,.355,1) calc(var(--i,0)*50ms),transform 1.25s cubic-bezier(.215,.61,.355,1) calc(var(--i,0)*50ms),translate .45s cubic-bezier(.34,1.56,.64,1)}
+.split{opacity:0;transition:opacity .9s ease}.split .letra{opacity:1;transform:none;transition:none}
+.split[data-in]{opacity:1}
+@media (prefers-reduced-motion: reduce){.split{opacity:1;transition:none}}
+.letra:hover{translate:0 -.22em}.letra:has(+ .letra:hover),.letra:hover + .letra{translate:0 -.1em}
+.nav-a{position:relative;z-index:1;display:flex;align-items:center;height:40px;padding:0 18px;border-radius:999px;color:inherit;text-decoration:none;font-family:'Cinzel Decorative',Cinzel,serif;font-weight:700;font-size:14px;letter-spacing:.06em}
+.nav-a:hover{color:inherit}
+.rodape-link{color:rgba(231,220,208,.7);text-decoration:none;transition:color .2s ease}.rodape-link:hover{color:#ffffff}
+.rodape-ico{width:40px;height:40px;border-radius:50%;border:1px solid rgba(231,220,208,.25);display:flex;align-items:center;justify-content:center;color:#e7dcd0;transition:background-color .2s ease,border-color .2s ease}.rodape-ico:hover{background:rgba(231,220,208,.08);border-color:rgba(231,220,208,.6);color:#e7dcd0}
+.marca .letra{color:transparent;-webkit-text-stroke:1.2px rgba(231,220,208,.42);transition:translate .45s cubic-bezier(.34,1.56,.64,1),-webkit-text-stroke-color .3s ease}
+.marca:hover .letra{-webkit-text-stroke-color:rgba(176,74,45,.95)}
+@media (prefers-reduced-motion: reduce){[data-rv],.split .letra{opacity:1;translate:none;transform:none;transition:none}.som.tocando svg line{animation:none}}
+[data-rv="topo"]{translate:0 -24px}
+.menu-sino{border-radius:50%;transition:background-color .25s ease}
+.menu-sino:hover,.menu-sino:focus-visible{background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
+.menu-sino svg{transform-origin:50% 8%}
+.menu-sino:hover svg,.menu-sino:focus-visible svg{animation:badalar .7s ease}
+@keyframes badalar{0%{rotate:0deg}15%{rotate:16deg}30%{rotate:-14deg}45%{rotate:10deg}60%{rotate:-6deg}75%{rotate:3deg}100%{rotate:0deg}}
+.menu-perfil{transition:translate .3s cubic-bezier(.34,1.56,.64,1),scale .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease}
+.menu-perfil:hover,.menu-perfil:focus-visible{translate:0 -2px;scale:1.07;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 22%,transparent),0 6px 16px rgba(18,18,18,.18);color:inherit}
+@media (prefers-reduced-motion: reduce){.menu-sino:hover svg{animation:none}.menu-perfil:hover{translate:none;scale:1}}
+.np{position:absolute;top:calc(100% + 14px);right:var(--np-dir,-10px);z-index:60;width:400px;max-width:calc(100vw - 24px);max-height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;box-sizing:border-box;border:1px solid rgba(18,18,18,.16);border-radius:18px;background:#e7dcd0;color:#121212;text-align:left;box-shadow:0 24px 60px rgba(18,18,18,.28);font-family:'EB Garamond',Garamond,Georgia,serif;font-weight:500;font-size:16px;letter-spacing:0;transform-origin:calc(100% - 30px) -8px;opacity:0;scale:.94;translate:0 -8px;visibility:hidden;pointer-events:none;transition:opacity .22s ease,scale .3s cubic-bezier(.215,.61,.355,1),translate .3s cubic-bezier(.215,.61,.355,1),visibility 0s linear .3s}
+.np.aberta{opacity:1;scale:1;translate:none;visibility:visible;pointer-events:auto;transition:opacity .22s ease,scale .35s cubic-bezier(.215,.61,.355,1),translate .35s cubic-bezier(.215,.61,.355,1),visibility 0s}
+.np::before{content:"";position:absolute;top:-7px;right:calc(-1 * var(--np-dir,-10px) + 15px);width:12px;height:12px;background:#e7dcd0;border-left:1px solid rgba(18,18,18,.16);border-top:1px solid rgba(18,18,18,.16);rotate:45deg}
+.np-link{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#1c3a69;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.np-link:hover{background:rgba(28,58,105,.1)}.np-link:disabled{color:rgba(18,18,18,.4);cursor:default;background:transparent}
+.np-aba{height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#121212;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease,color .2s ease}.np-aba:hover{background:rgba(200,184,155,.45)}.np-aba[aria-selected="true"]{background:#315b85;color:#e7dcd0}
+.np-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:12px;color:#121212;text-decoration:none;transition:background-color .2s ease}.np-item:hover{background:rgba(200,184,155,.45);color:#121212}.np-item.nova{background:rgba(49,91,133,.1)}.np-item.nova:hover{background:rgba(49,91,133,.18)}
+.np-ico{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.np.aberta .np-lista li{animation:npEntra .4s cubic-bezier(.215,.61,.355,1) both;animation-delay:calc(var(--i,0) * 45ms + 60ms)}
+@keyframes npEntra{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+.np-badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#7a1212;color:#e7dcd0;font-size:12px;line-height:18px;font-weight:700;text-align:center;font-family:'EB Garamond',Garamond,Georgia,serif;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.np,.np.aberta{transition:none}.np.aberta .np-lista li{animation:none}}
+.cv-fundo{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(18,18,18,.55);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .3s}
+.cv-fundo.aberta{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease,visibility 0s}
+.cv{position:relative;width:100%;max-width:560px;max-height:min(760px,calc(100vh - 48px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(18,18,18,.16);border-radius:18px;background:#e7dcd0;color:#121212;text-align:left;font-family:'EB Garamond',Garamond,Georgia,serif;font-weight:500;font-size:17px;box-shadow:0 30px 80px rgba(18,18,18,.35);scale:.94;translate:0 16px;transition:scale .4s cubic-bezier(.215,.61,.355,1),translate .4s cubic-bezier(.215,.61,.355,1)}
+.cv-fundo.aberta .cv{scale:1;translate:none}
+.cv-fechar{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(231,220,208,.92);color:#121212;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background-color .2s ease,scale .2s ease}.cv-fechar:hover{background:#ffffff;scale:1.06}
+.cv-resposta{animation:cvResp .45s cubic-bezier(.215,.61,.355,1) both}@keyframes cvResp{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+@media (prefers-reduced-motion: reduce){.cv-fundo,.cv{transition:none}.cv-resposta{animation:none}}
+.specular.perigo{background:rgba(122,18,18,.92)}.specular.perigo:hover{background:rgba(122,18,18,.98)}
+.np-li{position:relative;overflow:hidden;border-radius:12px}
+.np-fundo{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 20px;border-radius:12px;background:#7a1212;color:#e7dcd0;font-family:'Cinzel Decorative',Cinzel,serif;font-weight:700;font-size:12px;letter-spacing:.06em;opacity:0}
+.np-item{position:relative;background:#e7dcd0;touch-action:pan-y;user-select:none;-webkit-user-select:none}.np-item:hover{background:#dacfbd}.np-item.nova{background:#d5cfc8}.np-item.nova:hover{background:#c9c6c1}
+footer{overflow:hidden}footer [data-rv]{translate:none !important}footer .st{transform:none !important}
+.mk-cor{opacity:0;transition:opacity .3s ease;pointer-events:none;-webkit-mask-image:radial-gradient(circle 46px at var(--mk-x,50%) var(--mk-y,50%),#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:radial-gradient(circle 46px at var(--mk-x,50%) var(--mk-y,50%),#000 0%,rgba(0,0,0,.55) 45%,transparent 100%)}.mk.ativo .mk-cor{opacity:1}
+.dv-voltar{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;margin-bottom:-4px;border-radius:999px;border:1px solid rgba(18,18,18,.2);color:#121212;text-decoration:none;font-weight:600;transition:background-color .2s ease,translate .35s cubic-bezier(.34,1.56,.64,1),border-color .2s ease}
+.dv-voltar:hover{background:rgba(200,184,155,.45);border-color:#1c3a69;color:#121212;translate:-3px 0}
+.dv-status{display:inline-flex;align-items:center;gap:8px}.dv-ponto{width:8px;height:8px;border-radius:50%;background:#315b85;transition:background-color .3s ease}
+.dv-status.sujo{color:#b04a2d;font-weight:600}.dv-status.sujo .dv-ponto{background:#b04a2d;animation:dvPulso 1.4s ease-in-out infinite}
+@keyframes dvPulso{50%{transform:scale(1.5);opacity:.5}}
+.dv-link{height:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:#121212;font:inherit;font-weight:600;cursor:pointer}.dv-link:hover{background:rgba(200,184,155,.45)}
+.wt{position:relative;display:inline-flex}
+.wt-tip{position:absolute;left:50%;bottom:calc(100% + 10px);z-index:40;display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:9px;background:#121212;color:#e7dcd0;font-family:'EB Garamond',Garamond,Georgia,serif;font-size:14px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(18,18,18,.25);opacity:0;transform:translate(-50%,6px) scale(.94);transform-origin:50% 100%;transition:opacity .18s ease,transform .25s cubic-bezier(.34,1.56,.64,1)}
+.wt-tip::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:8px;background:#121212;transform:translate(-50%,-50%) rotate(45deg);border-radius:0 0 2px 0}
+.wt.on .wt-tip{opacity:1;transform:translate(-50%,0) scale(1)}
+.wt.rapido .wt-tip{transition:none}
+.wt-k{padding:1px 6px;border-radius:6px;background:rgba(231,220,208,.16);font-size:12px;font-weight:500;letter-spacing:.04em}
+@media (prefers-reduced-motion: reduce){.wt-tip{transition:opacity .1s ease}.dv-status.sujo .dv-ponto{animation:none}}
+.dv-texto{scrollbar-width:thin;scrollbar-color:rgba(18,18,18,.3) transparent}.dv-texto::-webkit-scrollbar{width:8px}.dv-texto::-webkit-scrollbar-thumb{background:rgba(18,18,18,.25);border-radius:8px}
+aside .wt-tip{bottom:auto;top:calc(100% + 10px);transform:translate(-50%,-6px) scale(.94);transform-origin:50% 0}aside .wt.on .wt-tip{transform:translate(-50%,0) scale(1)}aside .wt-tip::after{top:auto;bottom:100%;transform:translate(-50%,50%) rotate(45deg);border-radius:2px 0 0 0}
+aside .wt-tip{bottom:calc(100% + 10px) !important;top:auto !important;transform:translate(-50%,6px) scale(.94) !important;transform-origin:50% 100% !important}aside .wt.on .wt-tip{transform:translate(-50%,0) scale(1) !important}aside .wt-tip::after{top:100% !important;bottom:auto !important;transform:translate(-50%,-50%) rotate(45deg) !important;border-radius:0 0 2px 0 !important}
+.dv-papel{position:relative;margin:0;border-radius:6px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 24px rgba(42,26,12,.16),0 2px 4px rgba(42,26,12,.12)}
+.dv-folha{background-color:#efe4cd;background-image:linear-gradient(90deg,transparent 0 55px,rgba(122,18,18,.35) 55px 56px,transparent 56px),repeating-linear-gradient(180deg,transparent 0 29px,rgba(28,58,105,.16) 29px 30px),radial-gradient(ellipse at 85% 12%,rgba(160,120,60,.12),transparent 45%),radial-gradient(ellipse at 10% 90%,rgba(160,120,60,.1),transparent 50%),linear-gradient(135deg,#f3ead8,#e4d6b8);background-attachment:local,local,scroll,scroll,scroll;background-position:0 0,0 1px,0 0,0 0,0 0;border-radius:6px !important;padding-left:76px !important;color:#2a1a0c}
+.dv-orelha{position:absolute;top:0;right:0;width:46px;height:46px;padding:0;border:0;border-radius:0 6px 0 0;background:linear-gradient(225deg,#e7dcd0 0 49%,rgba(42,26,12,.18) 50%,#d8c7a2 52%,#e9dcc0 100%);box-shadow:-3px 3px 6px rgba(42,26,12,.18);cursor:grab;touch-action:none;transition:width .3s cubic-bezier(.34,1.56,.64,1),height .3s cubic-bezier(.34,1.56,.64,1)}
+.dv-orelha:hover,.dv-orelha:focus-visible{width:58px;height:58px}.dv-orelha:focus-visible{outline:2px solid #1c3a69;outline-offset:2px}
+.dv-orelha .wt-tip{left:auto;right:0;transform:translate(0,6px) scale(.94);transform-origin:100% 100%}.dv-orelha:hover .wt-tip{opacity:1;transform:translate(0,0) scale(1);transition-delay:.4s}
+.dv-orelha .wt-tip::after{left:auto;right:18px;transform:translate(0,-50%) rotate(45deg)}
+.dv-papel.amassando{visibility:hidden}
+.dv-lixo{position:relative;flex:none;width:58px;height:58px;border-radius:16px;border:1px dashed rgba(18,18,18,.3);display:flex;align-items:center;justify-content:center;color:rgba(18,18,18,.6);transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .25s ease,border-color .25s ease,color .25s ease}
+.dv-lixo .dv-tampa{transform-origin:31px 9px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.dv-lixo.ativo{border-color:#7a1212;color:#7a1212;animation:dvLixo 1.2s ease-in-out infinite}
+.dv-lixo.pronto{transform:scale(1.15);background:rgba(122,18,18,.1);border-style:solid;color:#7a1212;animation:none}.dv-lixo.pronto .dv-tampa,.dv-lixo.engolindo .dv-tampa{transform:rotate(28deg) translate(2px,-3px)}
+.dv-lixo.engolindo{transform:scale(1.1);color:#7a1212}
+@keyframes dvLixo{50%{transform:scale(1.06)}}
+.dv-rodape-acoes{display:flex;align-items:center;gap:12px}
+.dv-toast{position:fixed;left:50%;bottom:28px;z-index:90;display:flex;align-items:center;gap:14px;padding:12px 12px 12px 18px;border-radius:14px;background:#121212;color:#e7dcd0;box-shadow:0 12px 28px rgba(18,18,18,.3);transform:translateX(-50%);animation:dvToast .4s cubic-bezier(.34,1.56,.64,1) both}
+.dv-toast button{height:36px;padding:0 14px;border:1px solid rgba(231,220,208,.4);border-radius:10px;background:transparent;color:#e7dcd0;font:inherit;font-weight:700;cursor:pointer}.dv-toast button:hover{background:rgba(231,220,208,.12)}
+@keyframes dvToast{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.dv-lixo,.dv-lixo .dv-tampa,.dv-orelha{transition:none}.dv-lixo.ativo{animation:none}.dv-toast{animation:none}}
+</style>
+</helmet>
+<div ref="{{ guardarRaiz }}" style="min-height: 100vh; display: flex; flex-direction: column; color: #121212; font-family: 'EB Garamond', Garamond, Georgia, serif; font-weight: 500; font-size: 17px; line-height: 26px">
+<header style="position: sticky; top: 0; z-index: 10; height: 84px; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; pointer-events: none">
+  <div style="pointer-events: auto; width: 100%; max-width: 1120px; height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 10px 0 18px; box-sizing: border-box; border-radius: 999px; background: rgba(231, 220, 208, 0.78); border: 1px solid rgba(18, 18, 18, 0.14); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); color: #121212">
+    <a href="Main.dc.html" aria-label="RPGuild, início" onClick="{{ girarDado }}" style="flex: 1 1 0; display: flex; align-items: center; text-decoration: none">
+      <img src="/_blob/c4ed4a124ad6b79d5c1c3cf7ffa82f7a" alt="" style="width: 34px; height: 40px"><span class="mk" aria-hidden="true" style="position: relative; display: block; height: 24px; margin-left: 10px"><svg viewBox="0 0 250 64" style="display: block; height: 100%; width: auto; overflow: visible"><text x="2" y="50" font-family="'Cinzel Decorative', Cinzel, serif" font-weight="700" font-size="52" fill="transparent" stroke="currentColor" stroke-width="1.6"><tspan>RPG</tspan><tspan>uild</tspan></text></svg><svg class="mk-cor" viewBox="0 0 250 64" style="position: absolute; inset: 0; display: block; height: 100%; width: auto; overflow: visible"><text x="2" y="50" font-family="'Cinzel Decorative', Cinzel, serif" font-weight="700" font-size="52" fill="transparent" stroke-width="2.6"><tspan stroke="#b04a2d">RPG</tspan><tspan stroke="#3f74ad">uild</tspan></text></svg></span>
+    </a>
+    <nav aria-label="Principal" onMouseLeave="{{ navSair }}" style="position: relative; flex: none; display: flex; align-items: center; gap: 2px">
+      <span aria-hidden="true" style="position: absolute; top: 50%; left: {{ indX }}px; width: {{ indW }}px; height: 40px; transform: translateY(-50%); border-radius: 999px; background: rgba(18, 18, 18, 0.08); opacity: {{ indOp }}; transition: left 0.38s cubic-bezier(.215,.61,.355,1), width 0.38s cubic-bezier(.215,.61,.355,1), opacity 0.3s ease"></span>
+      <a href="Main.dc.html" ref="{{ guardarLink0 }}" onMouseEnter="{{ navHover0 }}" onFocus="{{ navHover0 }}" class="nav-a">INÍCIO</a><a href="Campanhas.dc.html" ref="{{ guardarLink1 }}" onMouseEnter="{{ navHover1 }}" onFocus="{{ navHover1 }}" class="nav-a" aria-current="page">CAMPANHAS</a><a href="Taberna.dc.html" ref="{{ guardarLink2 }}" onMouseEnter="{{ navHover2 }}" onFocus="{{ navHover2 }}" class="nav-a">TABERNA</a><a href="Agenda.dc.html" ref="{{ guardarLink3 }}" onMouseEnter="{{ navHover3 }}" onFocus="{{ navHover3 }}" class="nav-a">AGENDA</a>
+    </nav>
+    <div style="flex: 1 1 0; display: flex; justify-content: flex-end; align-items: center; gap: 4px">
+      <button type="button" class="som {{ somClasse }}" aria-label="{{ somLabel }}" aria-pressed="{{ somAtivo }}" onClick="{{ alternarSom }}" style="height: 44px; padding: 0 10px; display: flex; align-items: center; background: transparent; border: 0; color: inherit; cursor: pointer"><svg aria-hidden="true" width="44" height="20" viewBox="0 0 55 25" fill="none"><line x1="0.5" y1="7.5" x2="0.5" y2="17.5"></line><line x1="6.5" y1="4.5" x2="6.5" y2="20.5"></line><line x1="12.5" y1="0.5" x2="12.5" y2="24.5"></line><line x1="18.5" y1="2.5" x2="18.5" y2="22.5"></line><line x1="24.5" y1="5.5" x2="24.5" y2="19.5"></line><line x1="30.5" y1="7.5" x2="30.5" y2="17.5"></line><line x1="36.5" y1="3.5" x2="36.5" y2="21.5"></line><line x1="42.5" y1="0.5" x2="42.5" y2="24.5"></line><line x1="48.5" y1="5.5" x2="48.5" y2="19.5"></line><line x1="54.5" y1="9.5" x2="54.5" y2="15.5"></line></svg></button><audio ref="{{ guardarAudio }}" src="{{ musica }}" loop="{{ true }}" preload="auto"></audio>
+      <span class="np-ancora" style="position: relative; display: flex"><button type="button" aria-haspopup="dialog" aria-expanded="{{ notifExp }}" onClick="{{ alternarNotif }}" aria-label="Notificações" class="menu-sino np-sino" style="position: relative; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #121212"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><sc-if value="{{ temNaoLidas }}" hint-placeholder-val="{{ true }}"><span class="num np-badge">{{ nNaoLidas }}</span></sc-if></button><div class="np {{ clsNotif }}" role="dialog" aria-label="Notificações" aria-hidden="{{ notifOculta }}" onKeyDown="{{ teclaNotif }}" style="--np-dir: -10px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 18px 20px 12px">
+<span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 18px; color: #121212">Notificações</span>
+<sc-if value="{{ temNaoLidas }}" hint-placeholder-val="{{ true }}"><span class="num" style="height: 22px; padding: 0 9px; border-radius: 999px; background: #7a1212; color: #e7dcd0; font-size: 12px; font-weight: 700; line-height: 22px">{{ nNaoLidas }} novas</span></sc-if>
+</div>
+<div role="tablist" aria-label="Filtro" style="display: flex; align-items: center; gap: 6px; padding: 0 20px 12px; border-bottom: 1px solid rgba(18, 18, 18, 0.12)">
+<button type="button" role="tab" aria-selected="{{ selTodas }}" onClick="{{ filtroTodas }}" class="np-aba">Todas</button>
+<button type="button" role="tab" aria-selected="{{ selNovas }}" onClick="{{ filtroNovas }}" class="np-aba">Não lidas</button>
+<button type="button" onClick="{{ lerTodas }}" disabled="{{ semNaoLidas }}" class="np-link" style="margin-left: auto"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg>Marcar todas como lidas</button>
+</div>
+<ul class="np-lista" style="list-style: none; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0">
+<sc-for list="{{ notifs }}" as="n" hint-placeholder-count="4"><li class="np-li" style="--i: {{ n.i }}"><div class="np-fundo" aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>REMOVER</div><a href="{{ n.href }}" onClick="{{ n.ler }}" onPointerDown="{{ n.pd }}" onPointerMove="{{ npMove }}" onPointerUp="{{ n.pu }}" onPointerCancel="{{ npCancelar }}" onDragStart="{{ semArrastoNativo }}" draggable="false" class="np-item {{ n.cls }}">
+<span class="np-ico" style="background: {{ n.fundo }}; color: {{ n.cor }}"><sc-if value="{{ n.eh_convite }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"></path><path d="M12 6.5l4.8 8.3H7.2z"></path></svg></sc-if><sc-if value="{{ n.eh_sessao }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></sc-if><sc-if value="{{ n.eh_conflito }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline><line x1="13" y1="19" x2="19" y2="13"></line><line x1="16" y1="16" x2="20" y2="20"></line><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"></polyline><line x1="5" y1="14" x2="9" y2="18"></line><line x1="7" y1="17" x2="4" y2="20"></line></svg></sc-if><sc-if value="{{ n.eh_amigo }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></sc-if><sc-if value="{{ n.eh_doc }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></sc-if><sc-if value="{{ n.eh_ficha }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></sc-if></span>
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px"><sc-for list="{{ n.partes }}" as="t" hint-placeholder-count="2"><span style="font-weight: {{ t.peso }}">{{ t.txt }}</span></sc-for></span><span style="font-size: 14px; color: rgba(18, 18, 18, 0.65)">{{ n.quando }} · <span style="color: #1c3a69; font-weight: 600">{{ n.acao }}</span></span></span>
+<sc-if value="{{ n.nova }}" hint-placeholder-val="{{ false }}"><span aria-label="Não lida" style="flex: none; width: 9px; height: 9px; margin-top: 8px; border-radius: 50%; background: #7a1212"></span></sc-if>
+</a></li></sc-for>
+<sc-if value="{{ notifVazia }}" hint-placeholder-val="{{ false }}"><li style="padding: 36px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: rgba(18, 18, 18, 0.72)"><span style="width: 44px; height: 44px; border-radius: 50%; background: rgba(28, 58, 105, 0.12); color: #1c3a69; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span style="font-weight: 600; color: #121212">Tudo em dia!</span><span style="font-size: 15px">Nenhuma notificação nova por aqui.</span></li></sc-if>
+</ul>
+<div style="padding: 12px 20px; border-top: 1px solid rgba(18, 18, 18, 0.12); font-size: 14px; color: rgba(18, 18, 18, 0.65)">Arraste uma notificação para a esquerda para removê-la.</div>
+</div></span>
+      <a href="Perfil.dc.html" aria-label="Perfil" class="menu-perfil" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #c8b89b; border: 1px solid rgba(18, 18, 18, 0.55); color: #121212; font-size: 14px; font-weight: 600; text-decoration: none">RL</a>
+    </div>
+  </div>
+</header><div style="flex: 1 0 auto; width: 100%; max-width: 1320px; margin: 0 auto; padding: 32px 32px 96px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start"><div class="st" style="animation-delay: 80ms; flex: 1 1 560px; min-width: 0; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+      <a href="Campanha.dc.html" class="dv-voltar" onClick="{{ guardarSaida }}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="15 18 9 12 15 6"></polyline></svg> Voltar para a campanha</a><nav aria-label="Caminho" style="font-size: 15px; line-height: 20px; color: rgba(18, 18, 18, 0.72)"><a href="Campanha.dc.html" onClick="{{ guardarSaida }}" style="color: rgba(18, 18, 18, 0.72)">As Ruínas de Valdrak</a> / Documentos / Diários</nav>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between">
+        <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 360px"><label for="d-tit" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Título</label>
+          <input id="d-tit" type="text" value="Diário de Rowan" onInput="{{ sujar }}" style="height: 52px; padding: 0 4px; border: 0; border-bottom: 1px solid rgba(18, 18, 18, 0.55); background: transparent; color: #121212; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 28px"></div>
+        <div style="display: flex; gap: 8px; align-items: center">
+          <div role="group" aria-label="Visibilidade" style="display: flex; gap: 8px">
+            <span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" onClick="{{ privar }}" aria-pressed="{{ pPriv }}" style="height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border: 1px solid {{ bPriv }}; background: {{ bgPriv }}; color: {{ cPriv }}; font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Privado</button><span class="wt-tip" role="tooltip">Só você e o mestre</span></span>
+            <span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" onClick="{{ publicar }}" aria-pressed="{{ pPub }}" style="height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border: 1px solid {{ bPub }}; background: {{ bgPub }}; color: {{ cPub }}; font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg> Público</button><span class="wt-tip" role="tooltip">Todos da campanha</span></span>
+          </div>
+          <label for="d-pasta" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Pasta</label>
+          <select id="d-pasta" onChange="{{ sujar }}" style="height: 44px; padding: 0 14px; border: 1px solid rgba(18, 18, 18, 0.55); background: #e7dcd0; color: #121212; font: inherit; box-sizing: border-box; width: 100%; width: 150px; height: 40px; border-radius: 10px"><option>Diários</option><option>Mapas</option><option>Sem pasta</option></select>
+          <button type="button" onClick="{{ salvar }}" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; height: 40px">{{ txtSalvar }}</button>
+        </div>
+      </div>
+      <span style="font-size: 15px; line-height: 20px; color: rgba(18, 18, 18, 0.72)">{{ visTexto }}</span>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div role="toolbar" aria-label="Formatação" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 0; position: relative; z-index: 2">
+          <span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Negrito" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px"><b>B</b></button><span class="wt-tip" role="tooltip">Negrito<span class="wt-k">Ctrl B</span></span></span><span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Itálico" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px"><i>I</i></button><span class="wt-tip" role="tooltip">Itálico<span class="wt-k">Ctrl I</span></span></span><span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Sublinhado" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px"><u>U</u></button><span class="wt-tip" role="tooltip">Sublinhado<span class="wt-k">Ctrl U</span></span></span><span style="width: 8px"></span>
+          <span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Título 1" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px">H1</button><span class="wt-tip" role="tooltip">Título 1</span></span><span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Título 2" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px">H2</button><span class="wt-tip" role="tooltip">Título 2</span></span><span style="width: 8px"></span>
+          <span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Lista" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></button><span class="wt-tip" role="tooltip">Lista</span></span><span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Citação" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 21c3 0 7-1 7-8V5H3v7h4c0 3-1 5-4 5z"></path><path d="M14 21c3 0 7-1 7-8V5h-7v7h4c0 3-1 5-4 5z"></path></svg></button><span class="wt-tip" role="tooltip">Citação</span></span><span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Link" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button><span class="wt-tip" role="tooltip">Link<span class="wt-k">Ctrl K</span></span></span><span class="wt" onMouseEnter="{{ wtIn }}" onMouseLeave="{{ wtOut }}" onFocus="{{ wtIn }}" onBlur="{{ wtOut }}"><button type="button" aria-label="Imagem" style="min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid rgba(18, 18, 18, 0.16); background: #e7dcd0; color: #121212; font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 10px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg></button><span class="wt-tip" role="tooltip">Imagem</span></span>
+        </div>
+        <div class="dv-papel"><div contenteditable="true" class="dv-texto dv-folha" aria-label="Conteúdo do documento" onInput="{{ sujar }}" style="height: 520px; overflow-y: auto; overscroll-behavior: contain; padding: 32px 40px; box-sizing: border-box; font-size: 18px; line-height: 30px; outline: none; border-radius: 0 0 18px 18px">
+          <h2 style="margin: 0; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 21px; line-height: 28px; margin: 0 0 12px">Sessão 11 · O portão</h2>
+          <p style="margin: 0 0 14px">Chegamos ao portão da cripta ao anoitecer. Os selos estavam intactos, mas alguém tinha limpado o musgo das runas faz pouco tempo. Muirenn reconheceu o símbolo do Senhor das Cinzas.</p>
+          <blockquote style="margin: 0 0 14px; padding: 4px 16px; border-left: 2px solid #7a1212; color: rgba(18, 18, 18, 0.72)">“Quem cruza o portão deixa o nome do lado de fora.”</blockquote>
+          <p style="margin: 0 0 8px"><b>Pistas:</b></p>
+          <ul style="margin: 0 0 14px; padding-left: 22px"><li>Três selos, um já rachado.</li><li>Pegadas de botas pequenas indo para dentro.</li><li>O carniçal falou o nome do meu irmão.</li></ul>
+          <p style="margin: 0; color: rgba(18, 18, 18, 0.72)"><i>Perguntar à Capitã Ysra sobre a caravana de 1347.</i></p>
+        </div><button type="button" class="dv-orelha" onPointerDown="{{ amassarInicio }}" onKeyDown="{{ teclaOrelha }}" aria-label="Amassar o papel e arrastar até a lixeira para excluir"><span class="wt-tip" role="tooltip">Puxe para amassar</span></button></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px; line-height: 20px; color: rgba(18, 18, 18, 0.72)"><span class="dv-status {{ stCls }}"><span class="dv-ponto"></span>{{ stTexto }}</span><span class="dv-rodape-acoes"><div class="dv-lixo" role="img" aria-label="Lixeira: amasse o papel e solte aqui para excluir"><svg class="dv-lixo-svg" aria-hidden="true" width="34" height="38" viewBox="0 0 34 38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="dv-tampa"><path d="M3 9h28"></path><path d="M12 9V5.5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 22 5.5V9"></path></g><path d="M6 12l2 21a2.5 2.5 0 0 0 2.5 2.3h13a2.5 2.5 0 0 0 2.5-2.3l2-21"></path><path d="M13.5 17v13"></path><path d="M20.5 17v13"></path></svg></div><button type="button" class="btn-s specular perigo" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ pedirExcluir }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg> EXCLUIR DOCUMENTO</button></span></div>
+    </div></div><div class="cv-fundo {{ clsConvite }}" onClick="{{ fecharConvite }}" aria-hidden="{{ conviteOculto }}">
+<div class="cv" role="dialog" aria-modal="true" aria-labelledby="cv-titulo" onClick="{{ pararConvite }}" onKeyDown="{{ teclaConvite }}">
+<div class="thumb-bg" style="position: relative; height: 150px; flex: none">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 18, 18, 0) 30%, rgba(18, 18, 18, 0.55) 100%)"></div>
+<button type="button" aria-label="Fechar convite" onClick="{{ fecharConvite }}" class="cv-fechar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+<span style="position: absolute; left: 24px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 999px; background: rgba(231, 220, 208, 0.92); color: #7a1212; font-size: 13px; font-weight: 700; letter-spacing: 0.04em">CONVITE PARA CAMPANHA</span>
+</div>
+<div style="padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; overscroll-behavior: contain">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 id="cv-titulo" style="margin: 0; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 26px; line-height: 34px; color: #121212">A Torre Rachada</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px">
+<span style="height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(18, 18, 18, 0.3); display: inline-flex; align-items: center">D&amp;D 2024</span>
+<span style="height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid #7a1212; color: #7a1212; display: inline-flex; align-items: center">Mestre: Aldric</span>
+</div>
+</div>
+<p style="margin: 0; color: rgba(18, 18, 18, 0.78); line-height: 25px">Uma torre de magos partida ao meio por um raio. Do lado de dentro, o tempo corre diferente. Campanha de exploração, quinzenal, aos sábados.</p>
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="display: flex; padding-left: 8px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #c8b89b; border: 2px solid #e7dcd0; margin-left: -8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">AL</span><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #c8b89b; border: 2px solid #e7dcd0; margin-left: -8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">MU</span><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #c8b89b; border: 2px solid #e7dcd0; margin-left: -8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">SE</span></div>
+<span style="font-size: 15px; color: rgba(18, 18, 18, 0.72)"><b style="color: #121212">Aldric</b>, <b style="color: #121212">Muirenn</b> e <b style="color: #121212">Selene</b> já estão na mesa.</span>
+</div>
+<sc-if value="{{ cvPendente }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px">
+<button type="button" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ aceitarConvite }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; flex: 1 1 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg>ACEITAR CONVITE</button>
+<button type="button" class="btn-s specular perigo" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ recusarConvite }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; flex: 1 1 0">RECUSAR</button>
+</div>
+<span style="font-size: 14px; color: rgba(18, 18, 18, 0.65)">Ao aceitar, as próximas sessões aparecem na sua agenda.</span>
+</sc-if>
+<sc-if value="{{ cvAceito }}" hint-placeholder-val="{{ false }}">
+<div role="status" class="cv-resposta" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: rgba(28, 58, 105, 0.1); color: #1c3a69"><span style="width: 36px; height: 36px; flex: none; border-radius: 50%; background: #1c3a69; color: #e7dcd0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span><b>Você entrou na campanha!</b><br><span style="color: rgba(18, 18, 18, 0.72)">O mestre foi avisado.</span></span></div>
+<div style="display: flex; gap: 10px"><a href="Campanha.dc.html" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0; flex: 1 1 0">ABRIR CAMPANHA</a></div>
+</sc-if>
+<sc-if value="{{ cvRecusado }}" hint-placeholder-val="{{ false }}">
+<div role="status" class="cv-resposta" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: rgba(122, 18, 18, 0.08); color: #7a1212"><span style="width: 36px; height: 36px; flex: none; border-radius: 50%; background: #7a1212; color: #e7dcd0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span><span><b>Convite recusado.</b><br><span style="color: rgba(18, 18, 18, 0.72)">Aldric não recebe aviso detalhado, só que você não vai participar.</span></span></div>
+</sc-if>
+</div>
+</div>
+</div>
+<div class="cv-fundo {{ clsSair }}" onClick="{{ ficar }}" aria-hidden="{{ sairOculto }}">
+<div class="cv" role="alertdialog" aria-modal="true" aria-labelledby="dv-sair-t" aria-describedby="dv-sair-d" onClick="{{ parar }}" onKeyDown="{{ teclaModal }}" style="max-width: 480px">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(176, 74, 45, 0.12); color: #b04a2d; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>
+<h2 id="dv-sair-t" style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 22px; line-height: 28px">Salvar as alterações?</h2>
+<p id="dv-sair-d" style="margin: 0; color: rgba(18, 18, 18, 0.72)">Você mudou <b style="color: #121212">{{ tituloDoc }}</b> e ainda não salvou. Se sair agora sem salvar, as mudanças se perdem.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 6px">
+<button type="button" class="dv-link" onClick="{{ ficar }}">Continuar editando</button>
+<button type="button" class="btn-s specular perigo" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ descartarSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0">DESCARTAR</button>
+<button type="button" class="btn-p specular" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ salvarSair }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0">SALVAR</button>
+</div></div></div></div>
+<div class="cv-fundo {{ clsExc }}" onClick="{{ fecharExc }}" aria-hidden="{{ excOculto }}">
+<div class="cv" role="alertdialog" aria-modal="true" aria-labelledby="dv-exc-t" onClick="{{ parar }}" onKeyDown="{{ teclaModal }}" style="max-width: 480px">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<span style="width: 48px; height: 48px; border-radius: 14px; background: rgba(122, 18, 18, 0.1); color: #7a1212; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></span>
+<h2 id="dv-exc-t" style="margin: 0; font-family: &quot;Cinzel&quot;; font-weight: 700; font-size: 22px; line-height: 28px">Excluir este documento?</h2>
+<p style="margin: 0; color: rgba(18, 18, 18, 0.72)"><b style="color: #121212">{{ tituloDoc }}</b> vai ser apagado. Não dá para desfazer.</p>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 6px">
+<button type="button" class="dv-link" onClick="{{ fecharExc }}">Cancelar</button>
+<button type="button" class="btn-s specular perigo" onMouseMove="{{ luzMove }}" onMouseLeave="{{ luzSair }}" onClick="{{ confirmarExc }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 14px; font: inherit; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-decoration: none; cursor: pointer; box-sizing: border-box; white-space: nowrap; border: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg> EXCLUIR</button>
+</div></div></div></div>
+<a href="Campanha.dc.html" ref="{{ guardarVolta }}" tabindex="-1" aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">campanha</a>
+
+<footer style="margin-top: auto; position: relative; padding: 72px 40px 28px; box-sizing: border-box; background: #121212; color: #e7dcd0">
+  <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 20px; max-width: 340px">
+      <p style="margin: 0; color: #e7dcd0; font-size: 18px; line-height: 28px">Todas as suas mesas em um só lugar, agora com rolagens, agenda e conexões com seus amigos!</p>
+      <div style="display: flex; gap: 10px"><a href="Taberna.dc.html" aria-label="Taberna" class="rodape-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 21c3 0 7-1 7-8V5H3v7h4c0 3-1 5-4 5z"></path><path d="M14 21c3 0 7-1 7-8V5h-7v7h4c0 3-1 5-4 5z"></path></svg></a><a href="#" onClick="{{ alternarNotif }}" aria-label="Notificações" class="rodape-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></a><a href="Perfil.dc.html" aria-label="Perfil" class="rodape-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 16px; color: #e7dcd0">Mesa</span><a href="Campanhas.dc.html" class="rodape-link">Campanhas</a><a href="Agenda.dc.html" class="rodape-link">Agenda</a><a href="Taberna.dc.html" class="rodape-link">Taberna</a></div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 16px; color: #e7dcd0">Conta</span><a href="Perfil.dc.html" class="rodape-link">Perfil</a></div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: 16px; color: #e7dcd0">Sobre</span><a href="Main.dc.html" class="rodape-link">Como funcionamos</a></div>
+  </div>
+  <div aria-label="RPGuild" class="marca" style="max-width: 1200px; margin: 56px auto 0; height: 0.74em; overflow: hidden; font-family: 'Cinzel Decorative', Cinzel, serif; font-weight: 700; font-size: clamp(96px, 15.5vw, 236px); line-height: 1; text-align: center; white-space: nowrap; letter-spacing: 0.02em"><span class="letra" aria-hidden="true">R</span><span class="letra" aria-hidden="true">P</span><span class="letra" aria-hidden="true">G</span><span class="letra" aria-hidden="true">U</span><span class="letra" aria-hidden="true">I</span><span class="letra" aria-hidden="true">L</span><span class="letra" aria-hidden="true">D</span></div>
+  <div style="max-width: 1200px; margin: 0 auto; border-top: 1px solid rgba(231, 220, 208, 0.18); padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 22px; color: rgba(231, 220, 208, 0.62)">
+    <span>© 2026 RPGuild / Site fechado do grupo</span>
+    <span style="max-width: 640px; text-align: right">Conteúdo do SRD 5.2 e do SRD 5.1 da Wizards of the Coast, sob a licença CC-BY-4.0.</span>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1250}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ som: (() => { try { return JSON.parse(localStorage.getItem('rpguild-musica') || '{}').on !== false; } catch (e) { return true; } })() }, this.estadoInicial ? this.estadoInicial() : {});
+    this.memMusica = () => { try { return JSON.parse(localStorage.getItem('rpguild-musica') || '{}'); } catch (e) { return {}; } };
+    this.salvarMusica = (extra) => {
+      try {
+        const m = this.memMusica(); const a = this.audio;
+        if (a && a.currentTime) m.t = a.currentTime;
+        localStorage.setItem('rpguild-musica', JSON.stringify(Object.assign(m, extra || {})));
+      } catch (e) {}
+    };
+    this.aoTocar = () => { const agora = Date.now(); if (!this.ultimoSalvo || agora - this.ultimoSalvo > 1000) { this.ultimoSalvo = agora; this.salvarMusica(); } };
+    this.guardarAudio = (el) => {
+      this.audio = el;
+      if (!el || el.dataset.pronto) return;
+      el.dataset.pronto = '1'; el.volume = 0.4;
+      const m = this.memMusica();
+      if (m.t) {
+        const ir = () => { try { el.currentTime = el.duration ? m.t % el.duration : m.t; } catch (e) {} };
+        if (el.readyState >= 1) ir(); else el.addEventListener('loadedmetadata', ir, { once: true });
+      }
+      el.addEventListener('timeupdate', this.aoTocar);
+    };
+    this.tocar = () => {
+      const a = this.audio;
+      if (!a || !a.getAttribute('src')) return Promise.resolve();
+      const p = a.play();
+      return p && p.then ? p : Promise.resolve();
+    };
+    this.soltarEspera = () => { ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.removeEventListener(ev, this.destravar, true)); };
+    this.destravar = (ev) => {
+      this.soltarEspera();
+      if (ev && ev.target && ev.target.closest && ev.target.closest('.som')) { this.bloqueado = true; return; }
+      if (this.state.som) this.tocar().catch(() => {});
+    };
+    this.alternarSom = () => {
+      this.soltarEspera();
+      if (this.bloqueado) { this.bloqueado = false; this.tocar().catch(() => {}); return; }
+      const ligar = !this.state.som;
+      this.setState({ som: ligar });
+      this.salvarMusica({ on: ligar });
+      if (ligar) this.tocar().catch(() => this.setState({ som: false }));
+      else if (this.audio) this.audio.pause();
+    };
+    this.links = [];
+    this.navAtivo = 1;
+    [0, 1, 2, 3].forEach((i) => {
+      this['guardarLink' + i] = (el) => { this.links[i] = el; };
+      this['navHover' + i] = () => this.medirNav(i);
+    });
+    this.medirNav = (i) => {
+      const el = this.links[i];
+      if (i < 0 || !el) { this.setState({ indOn: false }); return; }
+      this.setState({ indOn: true, indX: el.offsetLeft, indW: el.offsetWidth });
+    };
+    this.navSair = () => this.medirNav(this.navAtivo);
+    this.luzMove = (e) => {
+      const el = e.currentTarget; const r = el.getBoundingClientRect();
+      el.style.setProperty('--x', Math.round((e.clientX - r.left) / r.width * 100) + '%');
+      el.style.setProperty('--y', Math.round((e.clientY - r.top) / r.height * 100) + '%');
+    };
+    this.luzSair = (e) => { const el = e.currentTarget; el.style.setProperty('--x', '50%'); el.style.setProperty('--y', '0%'); };
+    this.guardarRaiz = (el) => { this.raiz = el; };
+
+  }
+  componentDidMount() {
+    this.mkMover = (e) => { document.querySelectorAll('.mk').forEach((m) => { const r = m.getBoundingClientRect(); if (!r.width) return; const pad = 14; const dentro = e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad; m.style.setProperty('--mk-x', (e.clientX - r.left).toFixed(0) + 'px'); m.style.setProperty('--mk-y', (e.clientY - r.top).toFixed(0) + 'px'); m.classList.toggle('ativo', dentro); }); };
+    window.addEventListener('pointermove', this.mkMover, { passive: true });
+    if (this.state.som) this.tocar().catch(() => { ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, this.destravar, true)); });
+    this.aoSair = () => this.salvarMusica();
+    window.addEventListener('pagehide', this.aoSair);
+    requestAnimationFrame(() => this.medirNav(this.navAtivo));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.medirNav(this.navAtivo));
+    const raiz = this.raiz;
+    if (!raiz) return;
+    const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const vistos = new WeakSet(), grupos = new WeakSet(), anims = new WeakMap();
+    const tocar = (el) => { const a = anims.get(el); if (a && a.playState !== 'running' && a.playState !== 'finished') { a.play(); a.onfinish = () => a.cancel(); } };
+    const io = ('IntersectionObserver' in window && !reduz) ? new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { if (anims.has(e.target)) tocar(e.target); else e.target.setAttribute('data-in', ''); io.unobserve(e.target); } });
+    }, { threshold: 0.08 }) : null;
+    const inicioRv = performance.now() + 1100;
+    const ver = (el) => { if (!io) { el.setAttribute('data-in', ''); return; } const falta = inicioRv - performance.now(); if (falta > 0) setTimeout(() => io.observe(el), falta); else io.observe(el); };
+    const marcar = (el, i, desl) => {
+      if (el.closest && (el.closest('header') || el.classList.contains('split'))) return;
+      if (vistos.has(el)) return; vistos.add(el);
+      if (!io || !el.animate) return;
+      const a = el.animate([{ opacity: 0, transform: 'translateY(' + (desl == null ? 60 : desl) + 'px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 800, delay: Math.min(i, 8) * 80, easing: 'cubic-bezier(.215,.61,.355,1)', fill: 'both' });
+      a.pause(); a.currentTime = 0; anims.set(el, a); ver(el);
+    };
+    const grupo = (pai, prof) => {
+      Array.from(pai.children).forEach((el, i) => {
+        const tag = el.tagName;
+        if (grupos.has(el)) { grupo(el, prof + 1); return; }
+        if (vistos.has(el) || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'HEADER' || tag === 'FOOTER' || tag === 'CANVAS' || tag === 'AUDIO') return;
+        const cs = getComputedStyle(el);
+        if (tag === 'SC-IF' || tag === 'SC-FOR' || cs.display === 'contents') { grupo(el, prof); return; }
+        if (cs.position === 'fixed' || cs.position === 'absolute' || cs.position === 'sticky' || cs.display === 'none') return;
+        const caixa = ['Top', 'Right', 'Bottom', 'Left'].some((l) => parseFloat(cs['border' + l + 'Width']) > 0 && cs['border' + l + 'Style'] !== 'none') || (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || cs.backgroundImage !== 'none';
+        if (caixa && tag !== 'MAIN') { marcar(el, i, prof > 0 ? 36 : 60); return; }
+        const filhos = Array.from(el.children).filter((c) => c.tagName !== 'SCRIPT');
+        const alto = el.getBoundingClientRect().height > Math.max(240, window.innerHeight * 0.4);
+        if (prof < 4 && alto && filhos.length > 1 && tag !== 'TABLE') { grupos.add(el); grupo(el, prof + 1); return; }
+        if ((cs.display === 'flex' || cs.display === 'grid' || cs.display === 'inline-flex') && filhos.length > 1 && filhos.length < 40 && tag !== 'UL' && tag !== 'TABLE') {
+          grupos.add(el); filhos.forEach((c, k) => marcar(c, i + k, prof > 0 ? 36 : 60));
+        } else marcar(el, i, prof > 0 ? 36 : 60);
+      });
+    };
+    const varrer = () => {
+      const mains = raiz.querySelectorAll('main');
+      if (mains.length) mains.forEach((m) => grupo(m, 0)); else grupo(raiz, 0);
+      raiz.querySelectorAll('.hero-bg').forEach((m) => grupo(m, 0));
+      raiz.querySelectorAll('footer').forEach((m) => { if (!grupos.has(m)) { grupos.add(m); Array.from(m.querySelectorAll(':scope > div > *')).forEach((c, k) => marcar(c, k, 0)); } });
+      raiz.querySelectorAll('.split:not([data-vista])').forEach((el) => { el.setAttribute('data-vista', ''); requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute('data-in', ''))); });
+    };
+    varrer();
+    this.mo = new MutationObserver(() => { clearTimeout(this.moT); this.moT = setTimeout(varrer, 30); });
+    this.mo.observe(raiz, { childList: true, subtree: true });
+  }
+  componentWillUnmount() { window.removeEventListener('pointermove', this.mkMover); if (this.mo) this.mo.disconnect(); this.soltarEspera(); window.removeEventListener('pagehide', this.aoSair); this.salvarMusica(); if (this.audio) this.audio.pause(); }
+  estadoInicial() { return { vis: 'priv' }; }
+  renderVals() {
+    const v = this._rvDado0();
+    if (!this.girarDado) this.girarDado = (e) => {
+      const a = e.currentTarget;
+      if (a.dataset.indo) { delete a.dataset.indo; return; }
+      const img = a.querySelector('img');
+      const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!img || reduz || !img.animate) return;
+      e.preventDefault();
+      if (a.dataset.girando) return;
+      a.dataset.girando = '1';
+      img.animate([{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(220deg) scale(1.18)', offset: 0.55 }, { transform: 'rotate(360deg) scale(1)' }],
+        { duration: 750, easing: 'cubic-bezier(.215,.61,.355,1)' }).onfinish = () => { delete a.dataset.girando; a.dataset.indo = '1'; a.click(); };
+    };
+    v.girarDado = this.girarDado;
+    return v;
+  }
+  _rvDado0() { const v = this._rvBase(); return Object.assign(v, this.valsNotif()); }
+  valsNotif() {
+    if (!this._np) {
+      this._np = true;
+      this.NOTIFS = [
+        { id: 'n1', tipo: 'convite', partes: [['Aldric', 1], [' te convidou para a campanha ', 0], ['A Torre Rachada', 1], ['.', 0]], quando: 'há 5 min', acao: 'Ver convite', href: '#convite', nova: true },
+        { id: 'n2', tipo: 'sessao', partes: [['Sessão 12 · A cripta', 1], [' mudou para sábado, 29/11, às 20h.', 0]], quando: 'há 1 h', acao: 'Abrir agenda', href: 'Agenda.dc.html', nova: true },
+        { id: 'n3', tipo: 'conflito', partes: [['Conflito de horário: ', 0], ['Sessão 12', 1], [' e ', 0], ['Um tiro no escuro', 1], [' no mesmo dia.', 0]], quando: 'há 1 h', acao: 'Resolver', href: 'Agenda.dc.html', nova: true },
+        { id: 'n4', tipo: 'amigo', partes: [['Muirenn', 1], [' aceitou seu pedido de amizade.', 0]], quando: 'ontem', acao: 'Ver Taberna', href: 'Taberna.dc.html', nova: false },
+        { id: 'n5', tipo: 'doc', partes: [['O mestre publicou ', 0], ['Mapa da cripta', 1], [' em As Ruínas de Valdrak.', 0]], quando: 'ontem', acao: 'Ler', href: 'Documento.dc.html', nova: false },
+        { id: 'n6', tipo: 'ficha', partes: [['O mestre editou a sua ficha ', 0], ['Rowan', 1], ['.', 0]], quando: '3 dias', acao: 'Ver ficha', href: 'Ficha.dc.html', nova: false },
+        { id: 'n7', tipo: 'amigo', partes: [['Thorin', 1], [' entrou na campanha As Ruínas de Valdrak.', 0]], quando: '1 semana', acao: 'Abrir campanha', href: 'Campanha.dc.html', nova: false }
+      ];
+      this.COR_N = { convite: ['rgba(122, 18, 18, 0.12)', '#7a1212'], sessao: ['rgba(49, 91, 133, 0.14)', '#315b85'], conflito: ['rgba(176, 74, 45, 0.15)', '#b04a2d'], amigo: ['rgba(28, 58, 105, 0.12)', '#1c3a69'], doc: ['rgba(200, 184, 155, 0.55)', '#121212'], ficha: ['rgba(200, 184, 155, 0.55)', '#121212'] };
+      this.fecharNotif = () => { if (this.state.npAberta) this.setState({ npAberta: false }); window.removeEventListener('pointerdown', this.foraNotif, true); };
+      this.foraNotif = (e) => { if (!(e.target.closest && e.target.closest('.np-ancora'))) this.fecharNotif(); };
+      this.alternarNotif = (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (this.state.npAberta) { this.fecharNotif(); return; }
+        this.setState({ npAberta: true });
+        window.addEventListener('pointerdown', this.foraNotif, true);
+      };
+      this.teclaNotif = (e) => { if (e.key === 'Escape') { this.fecharNotif(); const b = document.querySelector('.np-sino'); if (b) b.focus(); } };
+      this.lerTodas = () => { const l = Object.assign({}, this.state.npLidas || {}); this.NOTIFS.forEach((n) => { l[n.id] = true; }); this.setState({ npLidas: l }); };
+      this.abrirConvite = (e) => { if (e && e.preventDefault) e.preventDefault(); this.fecharNotif(); this.setState({ cvAberto: true }); setTimeout(() => { const b = document.querySelector('.cv-fechar'); if (b) b.focus(); }, 60); };
+      this.fecharConvite = () => this.setState({ cvAberto: false });
+      this.pararConvite = (e) => e.stopPropagation();
+      this.teclaConvite = (e) => { if (e.key === 'Escape') this.fecharConvite(); };
+      this.aceitarConvite = () => this.setState({ cvResp: 'aceito' });
+      this.recusarConvite = () => { this.setState({ cvResp: 'recusado' }); setTimeout(() => this.setState({ cvAberto: false }), 1800); };
+      this.npPd = (e, id) => {
+        if (e.button) return;
+        const el = e.currentTarget; this.npDrag = { el: el, id: id, x0: e.clientX, dx: 0, moveu: false };
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        el.style.transition = 'none';
+      };
+      this.npMove = (e) => {
+        const d = this.npDrag; if (!d || d.el !== e.currentTarget) return;
+        d.dx = Math.min(0, e.clientX - d.x0); if (Math.abs(d.dx) > 6) d.moveu = true;
+        d.el.style.transform = 'translateX(' + d.dx + 'px)';
+        const f = d.el.previousElementSibling; if (f) { f.style.transition = 'none'; f.style.opacity = String(Math.min(1, -d.dx / 90)); }
+      };
+      this.npPu = (e, cancelar) => {
+        const d = this.npDrag; if (!d || d.el !== e.currentTarget) return;
+        this.npDrag = null; this.npArrastou = d.moveu;
+        const el = d.el, f = el.previousElementSibling, w = el.offsetWidth;
+        el.style.transition = 'transform .28s cubic-bezier(.215,.61,.355,1)';
+        if (!cancelar && d.dx < -Math.min(120, w * 0.35)) {
+          el.style.transform = 'translateX(' + (-w) + 'px)';
+          const li = el.parentElement; const h = li.offsetHeight;
+          setTimeout(() => {
+            li.style.transition = 'height .25s ease'; li.style.height = h + 'px'; void li.offsetHeight; li.style.height = '0px';
+            setTimeout(() => {
+              this.removerNotif(d.id);
+              setTimeout(() => { li.style.removeProperty('height'); li.style.removeProperty('transition'); el.style.transition = 'none'; el.style.transform = ''; if (f) f.style.opacity = '0'; }, 50);
+            }, 260);
+          }, 240);
+        } else {
+          el.style.transform = '';
+          if (f) { f.style.transition = 'opacity .28s ease'; f.style.opacity = '0'; }
+        }
+      };
+      this.npCancelar = (e) => this.npPu(e, true);
+      this.removerNotif = (id) => { const r = Object.assign({}, this.state.npRemovidas || {}); r[id] = true; this.setState({ npRemovidas: r }); };
+      this.semArrastoNativo = (e) => e.preventDefault();
+      this.filtroTodas = () => this.setState({ npFiltro: 'todas' });
+      this.filtroNovas = () => this.setState({ npFiltro: 'novas' });
+    }
+    const st = this.state || {}; const lidas = st.npLidas || {}; const filtro = st.npFiltro || 'todas';
+    const removidas = st.npRemovidas || {};
+    const novaDe = (n) => n.nova && !lidas[n.id] && !removidas[n.id];
+    const naoLidas = this.NOTIFS.filter(novaDe).length;
+    const lista = this.NOTIFS.filter((n) => !removidas[n.id] && (filtro === 'todas' || novaDe(n))).map((n, i) => {
+      const nova = novaDe(n); const c = this.COR_N[n.tipo];
+      const o = { i: i, href: n.href, quando: n.quando, acao: n.acao, nova: nova, cls: nova ? 'nova' : '', fundo: c[0], cor: c[1],
+        partes: n.partes.map((p) => ({ txt: p[0], peso: p[1] ? 700 : 500 })),
+        pd: (e) => this.npPd(e, n.id), pu: (e) => this.npPu(e, false),
+        ler: (e) => { if (this.npArrastou) { this.npArrastou = false; if (e && e.preventDefault) e.preventDefault(); return; } const l = Object.assign({}, this.state.npLidas || {}); l[n.id] = true; if (n.tipo === 'convite') { if (e && e.preventDefault) e.preventDefault(); this.setState({ npLidas: l }); this.abrirConvite(); } else this.setState({ npLidas: l, npAberta: false }); } };
+      Object.keys(this.COR_N).forEach((k) => { o['eh_' + k] = n.tipo === k; });
+      return o;
+    });
+    return {
+      clsConvite: st.cvAberto ? 'aberta' : '', conviteOculto: st.cvAberto ? 'false' : 'true', abrirConvite: this.abrirConvite, fecharConvite: this.fecharConvite, pararConvite: this.pararConvite, teclaConvite: this.teclaConvite,
+      aceitarConvite: this.aceitarConvite, recusarConvite: this.recusarConvite, cvPendente: !st.cvResp, cvAceito: st.cvResp === 'aceito', cvRecusado: st.cvResp === 'recusado',
+      notifs: lista, npMove: this.npMove, npCancelar: this.npCancelar, semArrastoNativo: this.semArrastoNativo, notifVazia: !lista.length, nNaoLidas: naoLidas, temNaoLidas: naoLidas > 0, semNaoLidas: naoLidas === 0,
+      clsNotif: st.npAberta ? 'aberta' : '', notifOculta: st.npAberta ? 'false' : 'true', notifExp: st.npAberta ? 'true' : 'false',
+      alternarNotif: this.alternarNotif, teclaNotif: this.teclaNotif, lerTodas: this.lerTodas, filtroTodas: this.filtroTodas, filtroNovas: this.filtroNovas,
+      selTodas: filtro === 'todas' ? 'true' : 'false', selNovas: filtro === 'novas' ? 'true' : 'false' };
+  }
+  _rvBase() {
+    const st = this.state;
+    const p = this.props;
+    const v = {
+      somAtivo: this.state.som ? 'true' : 'false',
+      somLabel: this.state.som ? 'Desligar música' : 'Ligar música',
+      somClasse: this.state.som ? 'tocando' : '',
+      alternarSom: this.alternarSom, guardarAudio: this.guardarAudio, musica: '/_blob/eff79d372c4afa54258b4c205e9a2085',
+      navSair: this.navSair, luzMove: this.luzMove, luzSair: this.luzSair, guardarRaiz: this.guardarRaiz,
+      guardarLink0: this.guardarLink0, guardarLink1: this.guardarLink1, guardarLink2: this.guardarLink2, guardarLink3: this.guardarLink3,
+      navHover0: this.navHover0, navHover1: this.navHover1, navHover2: this.navHover2, navHover3: this.navHover3,
+      indX: st.indX || 0, indW: st.indW || 0, indOp: (st.indOn && st.indW) ? 1 : 0,
+    };
+    const pub = st.vis === 'pub';
+    v.privar = () => this.setState({ vis: 'priv' }); v.publicar = () => this.setState({ vis: 'pub' });
+    v.pPriv = pub ? 'false' : 'true'; v.pPub = pub ? 'true' : 'false';
+    v.bPriv = pub ? 'rgba(18, 18, 18, 0.55)' : '#1c3a69'; v.bgPriv = pub ? 'transparent' : '#1c3a69'; v.cPriv = pub ? '#121212' : '#e7dcd0';
+    v.bPub = pub ? '#1c3a69' : 'rgba(18, 18, 18, 0.55)'; v.bgPub = pub ? '#1c3a69' : 'transparent'; v.cPub = pub ? '#e7dcd0' : '#121212';
+    if (!this._dv) {
+      this._dv = true;
+      this.sujar = () => { if (!this.state.sujo) this.setState({ sujo: true }); };
+      const hora = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+      this.salvar = () => this.setState({ sujo: false, salvoEm: hora() });
+      this.guardarVolta = (el) => { this.linkVolta = el; };
+      this.guardarSaida = (e) => {
+        const a = e.currentTarget;
+        if (a.dataset.liberado) { delete a.dataset.liberado; return; }
+        if (!this.state.sujo) return;
+        e.preventDefault(); this.destino = a; this.setState({ sairAberto: true });
+      };
+      this.irDestino = () => { const a = this.destino; this.destino = null; if (a) { a.dataset.liberado = '1'; a.click(); } };
+      this.ficar = () => { this.destino = null; this.setState({ sairAberto: false }); };
+      this.descartarSair = () => { this.setState({ sairAberto: false, sujo: false }); setTimeout(this.irDestino, 0); };
+      this.salvarSair = () => { this.setState({ sairAberto: false, sujo: false, salvoEm: hora() }); setTimeout(this.irDestino, 0); };
+      this.pedirExcluir = () => this.setState({ excAberto: true });
+      this.fecharExc = () => this.setState({ excAberto: false });
+      this.confirmarExc = () => { try { localStorage.setItem('rpg_aviso', JSON.stringify({ txt: 'Documento “' + (((document.getElementById('d-tit') || {}).value) || 'sem título') + '” excluído.', t: Date.now() })); } catch (er) {} this.setState({ excAberto: false, sujo: false }); if (this.linkVolta) { this.linkVolta.dataset.liberado = '1'; this.linkVolta.click(); } };
+      this.parar = (e) => e.stopPropagation();
+      this.teclaModal = (e) => { if (e.key === 'Escape') this.setState({ sairAberto: false, excAberto: false }); };
+      // Warm tooltip: o primeiro espera; os vizinhos abrem na hora enquanto o grupo está "quente"
+      this.wtIn = (e) => {
+        const el = e.currentTarget; clearTimeout(this.wtT); clearTimeout(this.wtFrio);
+        if (this.wtAtual && this.wtAtual !== el) this.wtAtual.classList.remove('on', 'rapido');
+        const mostrar = (rapido) => { el.classList.toggle('rapido', !!rapido); el.classList.add('on'); this.wtAtual = el; this.wtQuente = true; };
+        if (this.wtQuente || e.type === 'focus') mostrar(this.wtQuente); else this.wtT = setTimeout(() => mostrar(false), 550);
+      };
+      this.wtOut = (e) => {
+        const el = e.currentTarget; clearTimeout(this.wtT); el.classList.remove('on', 'rapido');
+        if (this.wtAtual === el) this.wtAtual = null;
+        clearTimeout(this.wtFrio); this.wtFrio = setTimeout(() => { this.wtQuente = false; }, 350);
+      };
+    }
+    v.sujar = this.sujar; v.salvar = this.salvar; v.guardarSaida = this.guardarSaida; v.guardarVolta = this.guardarVolta;
+    v.ficar = this.ficar; v.descartarSair = this.descartarSair; v.salvarSair = this.salvarSair; v.pedirExcluir = this.pedirExcluir; v.fecharExc = this.fecharExc; v.confirmarExc = this.confirmarExc;
+    v.parar = this.parar; v.teclaModal = this.teclaModal; v.wtIn = this.wtIn; v.wtOut = this.wtOut;
+    v.clsSair = st.sairAberto ? 'aberta' : ''; v.sairOculto = st.sairAberto ? 'false' : 'true';
+    v.clsExc = st.excAberto ? 'aberta' : ''; v.excOculto = st.excAberto ? 'false' : 'true';
+    v.tituloDoc = 'Diário de Rowan';
+    v.stCls = st.sujo ? 'sujo' : ''; v.stTexto = st.sujo ? 'Alterações não salvas' : ('Salvo às ' + (st.salvoEm || '21:52'));
+    v.txtSalvar = st.sujo ? 'SALVAR •' : 'SALVAR';
+    if (!this._am) {
+      this._am = true;
+      const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let somPapel = null; try { somPapel = new Audio('/_blob/f72240f678ce1191bb1be25229e9d002'); somPapel.preload = 'auto'; } catch (er) {}
+      const som = () => { try { if (somPapel) { somPapel.currentTime = 0; somPapel.volume = 0.85; const pr = somPapel.play(); if (pr && pr.catch) pr.catch(() => {}); } } catch (er) {} };
+      const NX = 16, NY = 21;
+      const rnd = (() => { let s = 7; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
+      const dobras = []; for (let i = 0; i < 9; i++) { const a = rnd() * Math.PI; dobras.push({ dx: Math.cos(a), dy: Math.sin(a), k: 3 + rnd() * 4, f: rnd() * 6.28, amp: 0.35 + rnd() * 0.45 }); }
+      const dobra = (u, v) => { let z = 0; dobras.forEach((d) => { z += d.amp * (Math.abs(Math.sin((u * d.dx + v * d.dy) * d.k + d.f)) - 0.63); }); return z; };
+      const p = { c: 0, alvo: 0, ox: 0, oy: 0, gx: 0.9, gy: 0.08, arr: null, raf: 0, ult: 0, esc: 1, fora: false, g: null, tex: null, dpr: 1 };
+      this.am = p;
+      const ov = document.createElement('canvas'); ov.setAttribute('aria-hidden', 'true');
+      ov.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;display:none';
+      document.body.appendChild(ov); const ctx = ov.getContext('2d'); p.ov = ov;
+      const el = (sel) => document.querySelector(sel);
+      const textura = (g) => {
+        const s = 2, w = g.pw, h = g.ph, t = document.createElement('canvas'); t.width = Math.round(w * s); t.height = Math.round(h * s);
+        const c = t.getContext('2d'); c.scale(s, s);
+        const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f3ead8'); gr.addColorStop(1, '#e4d6b8'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 260; i++) { c.fillStyle = 'rgba(120,90,40,' + (0.03 + rnd() * 0.05).toFixed(3) + ')'; c.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
+        c.strokeStyle = 'rgba(28,58,105,.18)'; c.lineWidth = 1; for (let y = 31; y < h; y += 30) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+        c.strokeStyle = 'rgba(122,18,18,.35)'; c.beginPath(); c.moveTo(55.5, 0); c.lineTo(55.5, h); c.stroke();
+        const tit = (el('#d-tit') || {}).value || 'Documento';
+        c.fillStyle = '#7a1212'; c.font = '700 22px "Cinzel", "Cinzel Decorative", serif'; c.textBaseline = 'alphabetic'; c.fillText(tit, 76, 50);
+        const folha = el('.dv-folha'); const txt = folha ? (folha.innerText || '') : '';
+        c.fillStyle = '#2a1a0c'; c.font = '500 18px "EB Garamond", Georgia, serif';
+        const maxW = w - 76 - 28; let y = 90;
+        txt.split('\n').forEach((par) => {
+          if (y > h - 20) return; if (!par.trim()) { y += 12; return; }
+          let linha = ''; par.split(' ').forEach((pal) => { const tst = linha ? linha + ' ' + pal : pal; if (c.measureText(tst).width > maxW && linha) { if (y < h - 20) c.fillText(linha, 76, y); y += 30; linha = pal; } else linha = tst; });
+          if (linha && y < h - 20) { c.fillText(linha, 76, y); y += 30; }
+        });
+        p.tex = t; p.tw = w; p.th = h;
+      };
+      const tri = (s0, s1, s2, d0, d1, d2, sombra) => {
+        const cx = (d0[0] + d1[0] + d2[0]) / 3, cy = (d0[1] + d1[1] + d2[1]) / 3;
+        const ex = (q) => { const dx = q[0] - cx, dy = q[1] - cy, l = Math.hypot(dx, dy) || 1; return [q[0] + dx / l * 0.7, q[1] + dy / l * 0.7]; };
+        const e0 = ex(d0), e1 = ex(d1), e2 = ex(d2);
+        ctx.save(); ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.clip();
+        const [x0, y0] = s0, [x1, y1] = s1, [x2, y2] = s2; const den = x0 * (y1 - y2) + x1 * (y2 - y0) + x2 * (y0 - y1);
+        if (Math.abs(den) > 1e-6) {
+          const a = (d0[0] * (y1 - y2) + d1[0] * (y2 - y0) + d2[0] * (y0 - y1)) / den, c2 = (d0[0] * (x2 - x1) + d1[0] * (x0 - x2) + d2[0] * (x1 - x0)) / den, e = (d0[0] * (x1 * y2 - x2 * y1) + d1[0] * (x2 * y0 - x0 * y2) + d2[0] * (x0 * y1 - x1 * y0)) / den;
+          const b = (d0[1] * (y1 - y2) + d1[1] * (y2 - y0) + d2[1] * (y0 - y1)) / den, dd = (d0[1] * (x2 - x1) + d1[1] * (x0 - x2) + d2[1] * (x1 - x0)) / den, f = (d0[1] * (x1 * y2 - x2 * y1) + d1[1] * (x2 * y0 - x0 * y2) + d2[1] * (x0 * y1 - x1 * y0)) / den;
+          ctx.transform(a, b, c2, dd, e, f); ctx.drawImage(p.tex, 0, 0, p.tw, p.th);
+        }
+        ctx.restore();
+        if (sombra) { ctx.beginPath(); ctx.moveTo(e0[0], e0[1]); ctx.lineTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.fillStyle = sombra; ctx.fill(); }
+      };
+      const centro = () => { const g = p.g; return [g.x0 + g.pw * p.gx + p.ox, g.y0 + g.ph * p.gy + p.oy]; };
+      const desenhar = () => {
+        const vw = window.innerWidth, vh = window.innerHeight, g = p.g; if (!g || !p.tex) return;
+        if (ov.width !== Math.round(vw * p.dpr) || ov.height !== Math.round(vh * p.dpr)) { ov.width = Math.round(vw * p.dpr); ov.height = Math.round(vh * p.dpr); }
+        ctx.setTransform(p.dpr, 0, 0, p.dpr, 0, 0); ctx.clearRect(0, 0, vw, vh);
+        const c = p.c, e = c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+        const gpx = g.pw * p.gx, gpy = g.ph * p.gy;
+        const maxR = Math.max(Math.hypot(gpx, gpy), Math.hypot(g.pw - gpx, gpy), Math.hypot(gpx, g.ph - gpy), Math.hypot(g.pw - gpx, g.ph - gpy));
+        const R = Math.min(70, Math.sqrt(g.pw * g.ph) * 0.12);
+        const [cxs, cys] = centro(); const esc = p.esc;
+        const pts = [];
+        for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+          const u = i / NX, v = j / NY; const dx = u * g.pw - gpx, dy = v * g.ph - gpy;
+          const r = Math.hypot(dx, dy) / maxR, th = Math.atan2(dy, dx); const n = dobra(u, v);
+          const phi = Math.min(Math.PI * 0.96, r * Math.PI * (0.95 + 0.08 * n));
+          const n2 = dobra(u * 2.6 + 0.31, v * 2.6 + 0.73); const rad = R * (1 + 0.3 * n2);
+          const bx = Math.sin(phi) * Math.cos(th) * rad, by = Math.sin(phi) * Math.sin(th) * rad, bz = Math.cos(phi) * rad;
+          const ruga = 4 * e * (1 - e) * g.pw * 0.03 * n;
+          const x = (dx * (1 - e) + bx * e) * esc, y = (dy * (1 - e) + by * e) * esc, z = (bz * e + ruga) * esc;
+          const persp = 1 / (1 - z / 1100);
+          pts.push({ s: [u * p.tw, v * p.th], d: [cxs + x * persp, cys + y * persp], x3: x, y3: y, z: z });
+        }
+        const at = (i, j) => pts[j * (NX + 1) + i];
+        const sR = (R * (0.4 + 0.6 * e) + (1 - e) * g.pw * 0.45) * esc;
+        ctx.save(); ctx.globalAlpha = (0.32 + 0.1 * e) * Math.min(1, esc * 1.4); ctx.filter = 'blur(' + (10 + 6 * e).toFixed(0) + 'px)'; ctx.fillStyle = '#120a04';
+        ctx.beginPath(); ctx.ellipse(cxs + 6, cys + R * 0.9 * e * esc + 14 * esc, sR * 1.05, sR * (0.55 + 0.45 * (1 - e)), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        const L = [-0.38, -0.55, 0.74]; const tris = [];
+        for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = at(i, j), b = at(i + 1, j), cc = at(i, j + 1), d = at(i + 1, j + 1); tris.push([a, b, d]); tris.push([a, d, cc]); }
+        tris.forEach((t) => { t.z = (t[0].z + t[1].z + t[2].z) / 3; });
+        tris.sort((m, n2) => m.z - n2.z).forEach((t) => {
+          const [a, b, d] = t;
+          const area = (b.d[0] - a.d[0]) * (d.d[1] - a.d[1]) - (b.d[1] - a.d[1]) * (d.d[0] - a.d[0]);
+          const ux = b.x3 - a.x3, uy = b.y3 - a.y3, uz = b.z - a.z, vx = d.x3 - a.x3, vy = d.y3 - a.y3, vz = d.z - a.z;
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+          if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+          const luz = nx * L[0] + ny * L[1] + nz * L[2]; const oclu = Math.max(0, (R * 0.6 - t.z) / (R * 1.6)) * e;
+          const k = (luz - 0.74 - oclu * 0.6) * Math.min(1, 0.35 + e * 0.9);
+          const sombra = k < 0 ? 'rgba(46,28,8,' + Math.min(0.62, -k * 1.25).toFixed(3) + ')' : 'rgba(255,250,236,' + Math.min(0.4, k * 1.3).toFixed(3) + ')';
+          if (area > 0) tri(a.s, b.s, d.s, a.d, b.d, d.d, sombra);
+          else { const cx = (a.d[0] + b.d[0] + d.d[0]) / 3, cy = (a.d[1] + b.d[1] + d.d[1]) / 3; ctx.beginPath(); [a.d, b.d, d.d].forEach((q, m) => { const qx = q[0] + (q[0] - cx) * 0.04, qy = q[1] + (q[1] - cy) * 0.04; m ? ctx.lineTo(qx, qy) : ctx.moveTo(qx, qy); }); ctx.closePath(); ctx.fillStyle = '#e2d3b3'; ctx.fill(); ctx.fillStyle = sombra; ctx.fill(); }
+        });
+      };
+      const lixoRect = () => { const l = el('.dv-lixo'); return l ? l.getBoundingClientRect() : null; };
+      const sobreLixo = () => { const r = lixoRect(); if (!r || p.c < 0.6) return false; const [x, y] = centro(); return x > r.left - 36 && x < r.right + 36 && y > r.top - 36 && y < r.bottom + 36; };
+      const marcarLixo = () => { const l = el('.dv-lixo'); if (!l) return; l.classList.toggle('ativo', !!p.arr && !sobreLixo()); l.classList.toggle('pronto', !!p.arr && sobreLixo()); };
+      const terminar = () => { ov.style.display = 'none'; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ov.width, ov.height); const pa = el('.dv-papel'); if (pa) pa.classList.remove('amassando'); };
+      const passo = (t) => {
+        const dt = Math.min(0.033, (t - (p.ult || t)) / 1000) || 0.016; p.ult = t;
+        p.c += (p.alvo - p.c) * Math.min(1, dt * (p.alvo > p.c ? 3.6 : 3));
+        if (p.fora) {
+          const r = lixoRect(); if (r) { const [x, y] = centro(); const tx = r.left + r.width / 2, ty = r.top + r.height * 0.55; p.ox += (tx - x) * Math.min(1, dt * 9); p.oy += (ty - y) * Math.min(1, dt * 9); }
+          p.esc += (0 - p.esc) * Math.min(1, dt * 5);
+          if (p.esc < 0.05) { p.raf = 0; p.ult = 0; terminar(); const l = el('.dv-lixo'); if (l) { l.classList.remove('pronto', 'ativo'); l.classList.add('engolindo'); setTimeout(() => l.classList.remove('engolindo'), 450); } this.jogarFora(); return; }
+        } else if (!p.arr) { p.ox += (0 - p.ox) * Math.min(1, dt * 5); p.oy += (0 - p.oy) * Math.min(1, dt * 5); }
+        if (!p.fora && !p.arr && Math.abs(p.alvo - p.c) < 0.002 && Math.abs(p.ox) + Math.abs(p.oy) < 0.3) { p.c = 0; p.ox = 0; p.oy = 0; p.raf = 0; p.ult = 0; terminar(); return; }
+        desenhar(); p.raf = requestAnimationFrame(passo);
+      };
+      const rodar = () => { if (!p.raf) p.raf = requestAnimationFrame(passo); };
+      const mover = (e) => { if (!p.arr) return; p.ox = e.clientX - p.arr.x; p.oy = e.clientY - p.arr.y; marcarLixo(); rodar(); };
+      const soltar = () => {
+        if (!p.arr) return; window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar); window.removeEventListener('pointercancel', soltar);
+        const noLixo = sobreLixo(); p.arr = null; marcarLixo();
+        if (noLixo) { p.fora = true; } else { p.alvo = 0; }
+        rodar();
+      };
+      this.amassarInicio = (e) => {
+        if (p.raf || p.fora) return;
+        const pa = el('.dv-papel'); if (!pa) return; e.preventDefault();
+        const r = pa.getBoundingClientRect();
+        p.g = { pw: r.width, ph: Math.min(r.height, window.innerHeight * 1.2), x0: r.left, y0: r.top };
+        p.dpr = Math.min(2, window.devicePixelRatio || 1);
+        p.gx = Math.min(0.97, Math.max(0.03, (e.clientX - r.left) / r.width)); p.gy = Math.min(0.97, Math.max(0.03, (e.clientY - r.top) / p.g.ph));
+        p.ox = 0; p.oy = 0; p.esc = 1; p.c = 0; p.alvo = reduz ? 0.6 : 1;
+        p.arr = { x: e.clientX, y: e.clientY };
+        textura(p.g); ov.style.display = 'block'; pa.classList.add('amassando'); som(); desenhar();
+        window.addEventListener('pointermove', mover); window.addEventListener('pointerup', soltar); window.addEventListener('pointercancel', soltar);
+        marcarLixo(); rodar();
+      };
+      this.jogarFora = () => {
+        this.setState({ jogado: true, sujo: false }); clearTimeout(this.tLixo);
+        try { localStorage.setItem('rpg_aviso', JSON.stringify({ txt: 'Documento “' + (((document.getElementById('d-tit') || {}).value) || 'sem título') + '” excluído.', t: Date.now() })); } catch (er) {} 
+        this.tLixo = setTimeout(() => { if (this.state.jogado && this.linkVolta) { this.linkVolta.dataset.liberado = '1'; this.linkVolta.click(); } }, 450);
+      };
+      this.desfazerLixo = () => { clearTimeout(this.tLixo); p.fora = false; p.esc = 1; p.c = 0; p.ox = 0; p.oy = 0; terminar(); this.setState({ jogado: false }); };
+      this.teclaOrelha = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setState({ excAberto: true }); } };
+    }
+    v.amassarInicio = this.amassarInicio; v.desfazerLixo = this.desfazerLixo; v.teclaOrelha = this.teclaOrelha; v.jogado = !!st.jogado;
+    v.visTexto = pub ? 'Público: todos da campanha podem ler. Eles recebem um aviso no sininho.' : 'Privado: só você e o mestre veem.';
+    return v;
+  }
+}
+</script>
+</body>
+</html>
