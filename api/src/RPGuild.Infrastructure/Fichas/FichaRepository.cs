@@ -1,0 +1,58 @@
+using Microsoft.EntityFrameworkCore;
+using RPGuild.Application.Campanhas;
+using RPGuild.Application.Fichas;
+using RPGuild.Domain.Fichas;
+using RPGuild.Infrastructure.Persistence;
+
+namespace RPGuild.Infrastructure.Fichas;
+
+public sealed class FichaRepository(AppDbContext db) : IFichaRepository
+{
+    public async Task AdicionarAsync(Ficha ficha, CancellationToken cancellationToken) =>
+        await db.Fichas.AddAsync(ficha, cancellationToken);
+
+    public async Task<FichaGuardada?> BuscarAsync(Guid fichaId, CancellationToken cancellationToken)
+    {
+        var ficha = await db.Fichas.SingleOrDefaultAsync(f => f.Id == fichaId, cancellationToken);
+        return ficha is null ? null : await ComPessoasAsync(ficha, cancellationToken);
+    }
+
+    public async Task<FichaGuardada?> BuscarParaAlterarAsync(Guid fichaId, CancellationToken cancellationToken)
+    {
+        var ficha = await db.Fichas
+            .FromSql($"SELECT * FROM characters WHERE id = {fichaId} FOR UPDATE")
+            .SingleOrDefaultAsync(cancellationToken);
+        return ficha is null ? null : await ComPessoasAsync(ficha, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<FichaDaLista>> ListarDaCampanhaAsync(
+        Guid campanhaId, Guid mestreId, Guid? donoId, CancellationToken cancellationToken) =>
+        await (
+            from f in db.Fichas.AsNoTracking()
+            where f.CampaignId == campanhaId && (donoId == null || f.OwnerId == donoId)
+            join u in db.Users on f.OwnerId equals u.Id
+            orderby f.UpdatedAt descending
+            select new FichaDaLista(
+                f.Id, f.Nome, f.RetratoPath, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), f.OwnerId == mestreId, f.UpdatedAt))
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Ficha>> DoDonoNaCampanhaAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
+        await db.Fichas.Where(f => f.CampaignId == campanhaId && f.OwnerId == donoId).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyCollection<Guid>> ExistentesAsync(IReadOnlyCollection<Guid> fichaIds, CancellationToken cancellationToken) =>
+        await db.Fichas.Where(f => fichaIds.Contains(f.Id)).Select(f => f.Id).ToListAsync(cancellationToken);
+
+    public void Remover(Ficha ficha) => db.Fichas.Remove(ficha);
+
+    public Task SalvarAlteracoesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+
+    private async Task<FichaGuardada> ComPessoasAsync(Ficha ficha, CancellationToken cancellationToken)
+    {
+        var mestreId = await db.Campanhas.Where(c => c.Id == ficha.CampaignId).Select(c => c.OwnerId).SingleAsync(cancellationToken);
+        var dono = await db.Users
+            .Where(u => u.Id == ficha.OwnerId)
+            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath))
+            .SingleAsync(cancellationToken);
+        return new FichaGuardada(ficha, mestreId, dono);
+    }
+}

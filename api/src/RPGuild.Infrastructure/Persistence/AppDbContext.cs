@@ -1,0 +1,62 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using RPGuild.Domain.Campanhas;
+using RPGuild.Domain.Contas;
+using RPGuild.Domain.Documentos;
+using RPGuild.Domain.Fichas;
+using RPGuild.Domain.Notificacoes;
+using RPGuild.Domain.SaidaDePlayer;
+using RPGuild.Domain.Sessoes;
+using RPGuild.Domain.Taberna;
+using RPGuild.Domain.Tours;
+using RPGuild.Infrastructure.Identity;
+
+namespace RPGuild.Infrastructure.Persistence;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUserContext<ApplicationUser, Guid>(options), IDataProtectionKeyContext
+{
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<Amizade> Amizades => Set<Amizade>();
+
+    public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
+
+    public DbSet<SistemaDeJogo> SistemasDeJogo => Set<SistemaDeJogo>();
+
+    public DbSet<Campanha> Campanhas => Set<Campanha>();
+
+    public DbSet<MembroDaCampanha> MembrosDeCampanha => Set<MembroDaCampanha>();
+
+    public DbSet<PosicaoNaGrade> OrdemDasCampanhas => Set<PosicaoNaGrade>();
+
+    public DbSet<ConviteDeCampanha> ConvitesDeCampanha => Set<ConviteDeCampanha>();
+
+    public DbSet<AtividadeDaCampanha> AtividadesDeCampanha => Set<AtividadeDaCampanha>();
+
+    public DbSet<Ficha> Fichas => Set<Ficha>();
+
+    public DbSet<LayoutDaFicha> LayoutsDeFicha => Set<LayoutDaFicha>();
+
+    public DbSet<Sessao> Sessoes => Set<Sessao>();
+
+    public DbSet<ConviteDeSessao> ConvitesDeSessao => Set<ConviteDeSessao>();
+
+    public DbSet<LembreteDeSessao> LembretesDeSessao => Set<LembreteDeSessao>();
+
+    public DbSet<PedidoDeSaida> PedidosDeSaida => Set<PedidoDeSaida>();
+
+    public DbSet<Pasta> Pastas => Set<Pasta>();
+
+    public DbSet<Documento> Documentos => Set<Documento>();
+
+    public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
+
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+}

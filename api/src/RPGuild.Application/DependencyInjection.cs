@@ -1,0 +1,58 @@
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+using RPGuild.Application.Campanhas;
+using RPGuild.Application.Contas;
+using RPGuild.Application.Documentos;
+using RPGuild.Application.Fichas;
+using RPGuild.Application.Notificacoes;
+using RPGuild.Application.SaidaDePlayer;
+using RPGuild.Application.Sessoes;
+using RPGuild.Application.Taberna;
+using RPGuild.Application.Tours;
+using RPGuild.Application.Uploads;
+
+namespace RPGuild.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IPerfilService, PerfilService>();
+        services.AddScoped<UploadService>();
+        services.AddScoped<AmizadeService>();
+        services.AddScoped<SistemasService>();
+        services.AddScoped<GradeDeCampanhas>();
+        services.AddScoped<AcessoACampanha>();
+        services.AddScoped<EventosDaCampanha>();
+        services.AddScoped<ConviteService>();
+        services.AddScoped<IConvitesEntreAmigos>(sp => sp.GetRequiredService<ConviteService>());
+        services.AddScoped<CampanhaService>();
+        services.AddScoped<EventosDaFicha>();
+        services.AddScoped<FichaService>();
+        services.AddScoped<LayoutDaFichaService>();
+        services.AddScoped<AtividadesDaCampanha>();
+        services.AddScoped<EventosDaSessao>();
+        services.AddScoped<LembretesDaSessao>();
+        services.AddScoped<LembreteDeSessaoJob>();
+        services.AddScoped<SessaoService>();
+        services.AddScoped<EventosDaSaida>();
+        services.AddScoped<SaidaDePlayerService>();
+        services.AddScoped<ImagensDosDocumentos>();
+        services.AddScoped<EventosDosDocumentos>();
+        services.AddScoped<PastaService>();
+        services.AddScoped<DocumentoService>();
+        services.AddScoped<ArvoreDeDocumentos>();
+        services.AddScoped<RefreshTokenService>();
+        services.AddScoped<EnvioDeEmail>();
+        services.AddScoped<INotificador, Notificador>();
+        services.AddScoped<EventosDoSininho>();
+        services.AddScoped<NotificacoesService>();
+        services.AddScoped<LimpezaDeNotificacoes>();
+        services.AddScoped<TourService>();
+
+        services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
+
+        return services;
+    }
+}
