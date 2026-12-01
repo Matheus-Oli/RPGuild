@@ -12,7 +12,7 @@ public sealed record RecusarPedidoDeSaidaRequest(string? Motivo);
 public sealed record FichaNaRemocaoRequest(Guid Id, string Acao);
 
 /// <param name="Fichas">Cada ficha atual do jogador na campanha, exatamente uma vez.</param>
-/// <param name="Docs">integrar ou excluir (sem efeito até o módulo de Documentos).</param>
+/// <param name="Docs">integrar (viram do mestre, privados, na pasta "Documentos - ex player {nick}") ou excluir.</param>
 public sealed record RemoverJogadorRequest(IReadOnlyList<FichaNaRemocaoRequest>? Fichas, string? Docs);
 
 /// <summary>
@@ -26,7 +26,7 @@ public sealed record FichaNaPreviaResponse(Guid Id, string Nome, string? Retrato
 /// O que a remoção vai mexer, sem gravar nada.
 /// </summary>
 /// <param name="PedidoPendente">O pedido de saída pendente do jogador, ou null (o mestre remove direto).</param>
-/// <param name="Documentos">Sempre 0 por enquanto (módulo de Documentos).</param>
+/// <param name="Documentos">Os documentos do jogador na campanha (privados e públicos).</param>
 /// <param name="SessoesFuturas">Sessões agendadas que ainda não passaram em que o jogador é convidado.</param>
 public sealed record PreviaDaRemocaoResponse(
     PessoaDaCampanhaResponse Jogador,
