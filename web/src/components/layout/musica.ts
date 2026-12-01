@@ -15,7 +15,7 @@ export const gravarMemoriaDaMusica = (extra: Memoria) =>
   gravarJson(CHAVE, { ...lerMemoriaDaMusica(), ...extra })
 
 interface MusicaState {
-  /** Escolha da pessoa (salva no navegador). Começa desligada até ela clicar no botão de som. */
+  /** Escolha da pessoa (salva no navegador). Vem ligada; só fica desligada se ela desligar no botão de som. */
   ligada: boolean
   /** O áudio está tocando de fato (o navegador pode segurar o play até a primeira interação). */
   tocando: boolean
@@ -26,7 +26,7 @@ interface MusicaState {
 }
 
 export const useMusica = create<MusicaState>()((set, get) => ({
-  ligada: lerMemoriaDaMusica().on === true,
+  ligada: lerMemoriaDaMusica().on !== false,
   tocando: false,
   pedidoDePlay: 0,
   alternar: () => {

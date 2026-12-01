@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { gravarMemoriaDaMusica, lerMemoriaDaMusica, useMusica } from './musica'
 
-const EVENTOS_DE_INTERACAO = ['pointerdown', 'keydown', 'touchstart'] as const
+/** Eventos que contam como interação para o navegador liberar o áudio. */
+const EVENTOS_DE_INTERACAO = ['pointerdown', 'click', 'keydown', 'touchend'] as const
 
 /**
  * Trilha de fundo do site inteiro. Fica no layout, então continua tocando entre as páginas.
- * Só toca quando a pessoa liga pelo botão de som; a escolha e o ponto da música ficam no navegador.
+ * Vem ligada e tenta tocar ao abrir; se a pessoa desligar no botão de som, a escolha fica salva
+ * no navegador (junto com o ponto da música) e ela não volta sozinha nas próximas visitas.
  */
 export function MusicaDeFundo() {
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -54,17 +56,22 @@ export function MusicaDeFundo() {
       audio.pause()
       return
     }
-    // Quem ligou numa visita anterior: o navegador só deixa tocar depois de uma interação.
+    // Tenta tocar ao abrir; se o navegador bloquear o autoplay, toca na primeira interação
+    // em qualquer lugar da página e aí solta os ouvintes.
     const destravar = (ev: Event) => {
-      soltar()
       // o clique no próprio botão de som já pede o play (pedidoDePlay)
       if (ev.target instanceof Element && ev.target.closest('.som')) return
+      // nem todo evento libera o áudio (ex.: pointerdown no toque); se falhar, espera o próximo
       void audio.play().catch(() => {})
     }
-    const soltar = () =>
+    const soltar = () => {
       EVENTOS_DE_INTERACAO.forEach((ev) => window.removeEventListener(ev, destravar, true))
+      audio.removeEventListener('play', soltar)
+    }
+    audio.addEventListener('play', soltar)
     audio.play().catch(() => {
-      EVENTOS_DE_INTERACAO.forEach((ev) => window.addEventListener(ev, destravar, true))
+      if (audio.paused)
+        EVENTOS_DE_INTERACAO.forEach((ev) => window.addEventListener(ev, destravar, true))
     })
     return soltar
   }, [ligada])
@@ -77,7 +84,7 @@ export function MusicaDeFundo() {
     <audio
       ref={audioRef}
       loop
-      preload="none"
+      preload={ligada ? 'auto' : 'none'}
       onPlay={() => setTocando(true)}
       onPause={() => setTocando(false)}
     >
