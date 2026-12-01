@@ -1,3 +1,4 @@
+using RPGuild.Application.Rolagens;
 using RPGuild.Application.Sessoes;
 using RPGuild.Domain.Campanhas;
 
@@ -66,6 +67,7 @@ public sealed record PresencaResponse(int Foi, int Total);
 /// </summary>
 /// <param name="Diario">O documento marcado como diário da campanha (o link "Ler o diário da campanha"), ou null.</param>
 /// <param name="MeuPedidoDeSaida">O pedido de saída pendente de quem pediu, ou null (sempre null para o mestre).</param>
+/// <param name="Bandeja">O modo da bandeja, quem está com ela aberta e o pedido de teste aberto (a CD só para o mestre).</param>
 public sealed record CampanhaDetalheResponse(
     Guid Id,
     string Nome,
@@ -82,7 +84,8 @@ public sealed record CampanhaDetalheResponse(
     OndeParamosResponse? OndeParamos,
     DiarioDaCampanhaResponse? Diario,
     IReadOnlyList<AtividadeResponse> AtividadeRecente,
-    PedidoDeSaidaResponse? MeuPedidoDeSaida);
+    PedidoDeSaidaResponse? MeuPedidoDeSaida,
+    BandejaDaCampanhaResponse Bandeja);
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>
 /// <param name="Ficha">Sempre null por enquanto (classe, nível e PV dependem da estrutura dos dados, no módulo Conteúdo D&amp;D).</param>

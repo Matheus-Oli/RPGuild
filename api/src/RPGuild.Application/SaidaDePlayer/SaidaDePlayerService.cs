@@ -4,6 +4,7 @@ using RPGuild.Application.Comum;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Rolagens;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Documentos;
@@ -34,6 +35,9 @@ public sealed class SaidaDePlayerService(
     EventosDaCampanha eventosDaCampanha,
     EventosDaFicha eventosDaFicha,
     EventosDosDocumentos eventosDosDocumentos,
+    PedidoDeTesteService pedidosDeTeste,
+    IPresencaNaBandeja presencaNaBandeja,
+    EventosDaBandeja eventosDaBandeja,
     TimeProvider relogio,
     ILogger<SaidaDePlayerService> logger)
 {
@@ -197,7 +201,8 @@ public sealed class SaidaDePlayerService(
     /// Só o mestre, com a decisão de cada ficha atual do jogador. Numa transação só: as fichas viram NPC ou são
     /// excluídas, os documentos dele são integrados (viram do mestre, privados, na pasta "Documentos - ex player {nick}")
     /// ou excluídos, as pastas dele somem, os layouts dele nas fichas da campanha somem, ele sai dos convites das sessões
-    /// futuras, da grade e da campanha, e o pedido pendente (se houver) fica aprovado. Depois de confirmar, os retratos das
+    /// futuras, dos chamados do pedido de teste aberto (que encerra se não sobrar ninguém para rolar), da grade e da
+    /// campanha, e o pedido pendente (se houver) fica aprovado. Depois de confirmar, os retratos das
     /// fichas excluídas e as imagens dos documentos excluídos (que nenhum outro documento usa) saem do storage, o jogador
     /// recebe o aviso nº 15 (aprovada) ou, sem pedido, o nº 16, e saem os eventos.
     /// O request já chega validado.
@@ -222,6 +227,7 @@ public sealed class SaidaDePlayerService(
         List<Ficha> excluidas = [];
         DocumentosNaSaida docs = new(null, [], new HashSet<string>());
         Func<CancellationToken, Task> depoisDasSessoes = _ => Task.CompletedTask;
+        Func<CancellationToken, Task> depoisDoPedidoDeTeste = _ => Task.CompletedTask;
         await transacao.ExecutarAsync(
             async () =>
             {
@@ -256,6 +262,7 @@ public sealed class SaidaDePlayerService(
                 docs = await TirarDocumentosAsync(campanhaId, campanha.OwnerId, jogador.Pessoa, request.Docs!, agora, cancellationToken);
                 await layouts.RemoverDoUsuarioNaCampanhaAsync(jogadorId, campanhaId, cancellationToken);
                 depoisDasSessoes = await sessoes.TirarDasFuturasAsync(campanhaId, jogadorId, cancellationToken);
+                depoisDoPedidoDeTeste = await pedidosDeTeste.TirarJogadorAsync(campanhaId, campanha.OwnerId, jogadorId, cancellationToken);
                 await saidas.TirarJogadorAsync(campanhaId, jogadorId, cancellationToken);
 
                 pedido = await saidas.PendenteAsync(campanhaId, jogadorId, cancellationToken);
@@ -289,8 +296,16 @@ public sealed class SaidaDePlayerService(
             await eventos.PedidoMudouAsync(pedido, TiposDeMudancaDoPedido.Aprovado, cancellationToken);
         }
 
+        // As conexões dele saem também do grupo da bandeja; se ele estava com ela aberta, a lista muda.
+        var estavaNaBandeja = presencaNaBandeja.EstaNaBandeja(campanhaId, jogadorId);
         await eventos.TirarDosGruposAsync(campanhaId, jogadorId, cancellationToken);
+        if (estavaNaBandeja)
+        {
+            await eventosDaBandeja.PresencaMudouAsync(campanhaId, cancellationToken);
+        }
+
         await depoisDasSessoes(cancellationToken);
+        await depoisDoPedidoDeTeste(cancellationToken);
         foreach (var ficha in excluidas)
         {
             await eventosDaFicha.FichaExcluidaNaSaidaAsync(ficha, campanha.OwnerId, cancellationToken);

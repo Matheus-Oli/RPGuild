@@ -1,6 +1,6 @@
 # RPGuild
 
-Site fechado para o grupo de RPG de mesa: agenda de sessões, campanhas, fichas (D&D 2024 na v1), rolagens em tempo real e documentos, tudo num lugar só.
+Site aberto para grupos de RPG de mesa: qualquer pessoa cria conta e monta a própria mesa, com agenda de sessões, campanhas, fichas (D&D 2024 na v1), rolagens em tempo real e documentos, tudo num lugar só.
 
 ## Estrutura
 

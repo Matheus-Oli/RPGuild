@@ -6,7 +6,7 @@ namespace RPGuild.Api.TempoReal;
 
 /// <summary>
 /// O tempo real da saída de player no <see cref="CampaignHub"/>: o LeaveRequestChanged para o mestre e o jogador, e a
-/// retirada das conexões do jogador removido dos grupos da campanha. Payload em camelCase (JSON do SignalR).
+/// retirada das conexões do jogador removido dos grupos da campanha (inclusive o da bandeja). Payload em camelCase (JSON do SignalR).
 /// </summary>
 public sealed class HubSaidaTempoReal(IHubContext<CampaignHub> hub, ConexoesNaCampanha conexoes) : ISaidaTempoReal
 {
@@ -23,6 +23,7 @@ public sealed class HubSaidaTempoReal(IHubContext<CampaignHub> hub, ConexoesNaCa
         {
             await hub.Groups.RemoveFromGroupAsync(connectionId, GruposDaCampanha.Todos(campanhaId), cancellationToken);
             await hub.Groups.RemoveFromGroupAsync(connectionId, GruposDaCampanha.Mestre(campanhaId), cancellationToken);
+            await hub.Groups.RemoveFromGroupAsync(connectionId, GruposDaCampanha.Bandeja(campanhaId), cancellationToken);
         }
     }
 }

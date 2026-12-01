@@ -18,6 +18,7 @@ public sealed class CampanhaService(
     ISessoesDaCampanha sessoes,
     IPedidosDeSaidaDaCampanha pedidosDeSaida,
     IDocumentosDaCampanha documentos,
+    IBandejaDaCampanha bandeja,
     ImagensDosDocumentos imagensDosDocumentos,
     AtividadesDaCampanha atividades,
     IStorageService storage,
@@ -282,7 +283,8 @@ public sealed class CampanhaService(
             ultima is null ? null : new OndeParamosResponse(ultima.Id, ultima.Titulo, ultima.Inicio, ultima.Resumo),
             await documentos.DiarioAsync(campanha.Id, cancellationToken),
             await atividades.UltimasAsync(campanha.Id, cancellationToken),
-            campanha.OwnerId == userId ? null : await pedidosDeSaida.PendenteDoJogadorAsync(campanha.Id, userId, cancellationToken));
+            campanha.OwnerId == userId ? null : await pedidosDeSaida.PendenteDoJogadorAsync(campanha.Id, userId, cancellationToken),
+            await bandeja.BandejaAsync(campanha, userId, cancellationToken));
     }
 
     private async Task<ProximaSessaoDetalheResponse> ProximaSessaoAsync(ProximaSessaoGuardada proxima, CancellationToken cancellationToken)
