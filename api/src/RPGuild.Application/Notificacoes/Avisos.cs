@@ -30,7 +30,7 @@ public sealed record EmailAlterado(string EmailNovo) : Aviso(TiposDeNotificacao.
 public sealed record ConfirmacaoDeEmail(string Link) : Aviso(TiposDeNotificacao.ConfirmacaoDeEmail);
 
 /// <summary>Nº 5, para o destinatário do pedido.</summary>
-public sealed record AmizadeRecebida(Guid PedidoId, Guid DeUserId, string DeNome, string DeNick)
+public sealed record AmizadeRecebida([property: JsonPropertyName("friendRequestId")] Guid PedidoId, Guid DeUserId, string DeNome, string DeNick)
     : Aviso(TiposDeNotificacao.AmizadeRecebida);
 
 /// <summary>Nº 6, para quem enviou o pedido, com quem aceitou.</summary>
@@ -40,7 +40,7 @@ public sealed record AmizadeAceita(Guid UserId, string Nome, string Nick) : Avis
 public sealed record AmizadeRecusada(Guid UserId, string Nome, string Nick) : Aviso(TiposDeNotificacao.AmizadeRecusada);
 
 /// <summary>Nº 14, para o mestre, com o jogador que pediu para sair e a mensagem dele (ou null).</summary>
-public sealed record SaidaSolicitada(Guid PedidoId, Guid CampanhaId, string CampanhaNome, Guid UserId, string Nome, string Nick, string? Mensagem)
+public sealed record SaidaSolicitada([property: JsonPropertyName("leaveRequestId")] Guid PedidoId, Guid CampanhaId, string CampanhaNome, Guid UserId, string Nome, string Nick, string? Mensagem)
     : Aviso(TiposDeNotificacao.SaidaSolicitada);
 
 /// <summary>
@@ -48,7 +48,7 @@ public sealed record SaidaSolicitada(Guid PedidoId, Guid CampanhaId, string Camp
 /// escreveu.
 /// </summary>
 /// <param name="Resultado">aprovada ou recusada.</param>
-public sealed record SaidaRespondida(Guid PedidoId, Guid CampanhaId, string CampanhaNome, string Resultado, string? Motivo)
+public sealed record SaidaRespondida([property: JsonPropertyName("leaveRequestId")] Guid PedidoId, Guid CampanhaId, string CampanhaNome, string Resultado, string? Motivo)
     : Aviso(TiposDeNotificacao.SaidaRespondida);
 
 /// <summary>Nº 16, para o jogador que o mestre removeu sem ter pedido.</summary>
