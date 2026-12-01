@@ -9,8 +9,17 @@ export interface Dados3DHandle {
   /**
    * Rola os dados já com o resultado definido, na notação da biblioteca:
    * `1d20@17`, `2d6@3,5`. Resolve quando os dados param.
+   * Se os dados estiverem sendo segurados (`segurar`), são lançados de onde estão.
+   * `forca` troca a força do arremesso só nesta rolagem.
    */
-  rolar: (notacao: string) => Promise<ResultadoDosDados>
+  rolar: (notacao: string, opcoes?: { forca?: number }) => Promise<ResultadoDosDados>
+  /**
+   * Mostra os dados (ex.: `2d20`) parados no centro, girando cada vez mais rápido,
+   * enquanto a pessoa segura o clique. O resultado ainda não precisa existir.
+   */
+  segurar: (dados: string) => Promise<void>
+  /** Larga os dados segurados sem lançar. */
+  cancelar: () => void
 }
 
 interface Dados3DProps {
@@ -52,12 +61,43 @@ interface CorpoFisico {
   material: unknown
   constructor: new (opcoes: object) => CorpoFisico
 }
+interface Malha {
+  position: Vetor3 & { set(x: number, y: number, z: number): void }
+  rotation: Vetor3
+  quaternion: Vetor3 & { w: number }
+  geometry: { boundingSphere: { radius: number } | null; computeBoundingSphere(): void }
+}
+interface Vetor {
+  pos: Vetor3
+  axis: Vetor3 & { a: number }
+}
 interface CaixaInterna {
+  scene: { add(m: Malha): void; remove(m: Malha): void }
+  camera: unknown
+  renderer: { render(cena: unknown, camera: unknown): void }
+  DiceFactory: { create(tipo: string): Malha | null }
+  strength: number
+  clearDice(): void
   world: { addBody(c: CorpoFisico): void; removeBody(c: CorpoFisico): void }
   box_body: { leftWall?: CorpoFisico }
   display: { containerWidth: number; containerHeight: number }
   makeWorldBox(): void
-  getNotationVectors(...args: unknown[]): { vectors: { pos: Vetor3 }[] } | null
+  getNotationVectors(...args: unknown[]): { vectors: Vetor[] } | null
+}
+
+/** "2d20+1d6" → ["d20", "d20", "d6"] */
+function tiposDosDados(dados: string) {
+  const tipos: string[] = []
+  for (const [, n, lados] of dados.toLowerCase().matchAll(/(d*)d(d+)/g))
+    for (let i = 0; i < (Number(n) || 1); i++) tipos.push(`d${lados}`)
+  return tipos
+}
+
+interface DadoSeguro {
+  x: number
+  y: number
+  z: number
+  q: Vetor3 & { w: number }
 }
 
 /** Ponto dentro do polígono (ray casting). */
@@ -155,6 +195,11 @@ export function Dados3D({
   const caixaRef = useRef<Promise<DiceBox> | null>(null)
   const configRef = useRef({ sons, volume, forca, limite, folga })
   const limparRef = useRef<(() => void) | null>(null)
+  /** Dados girando enquanto a pessoa segura. */
+  const seguroRef = useRef<{ malhas: Malha[]; raf: number; caixa: CaixaInterna } | null>(null)
+  /** Onde os dados segurados estavam ao soltar: a próxima rolagem sai dali. */
+  const lancamentoRef = useRef<DadoSeguro[] | null>(null)
+  const pedidoRef = useRef(0)
 
   useEffect(() => {
     configRef.current = { sons, volume, forca, limite, folga }
@@ -185,6 +230,26 @@ export function Dados3D({
       const vetores = interna.getNotationVectors.bind(interna)
       interna.getNotationVectors = (...args: unknown[]) => {
         const res = vetores(...args)
+        const lancamento = lancamentoRef.current
+        lancamentoRef.current = null
+        if (res && lancamento) {
+          // sai de onde os dados estavam girando, com a mesma orientação
+          res.vectors.forEach((v, i) => {
+            const d = lancamento[i % lancamento.length]
+            v.pos.x = d.x
+            v.pos.y = d.y
+            v.pos.z = d.z
+            const ang = 2 * Math.acos(Math.min(1, Math.max(-1, d.q.w)))
+            const s = Math.sin(ang / 2)
+            if (s > 1e-4) {
+              v.axis.x = d.q.x / s
+              v.axis.y = d.q.y / s
+              v.axis.z = d.q.z / s
+              v.axis.a = ang / (Math.PI * 2)
+            }
+          })
+          return res
+        }
         const lim = configRef.current.limite
         if (res && lim) {
           const pontos = limiteNoMundo(interna, lim)
@@ -230,12 +295,74 @@ export function Dados3D({
     return caixaRef.current
   }
 
+  /** Para o giro e tira os dados segurados da cena; devolve onde cada um estava. */
+  const largar = (): DadoSeguro[] | null => {
+    pedidoRef.current++
+    const seguro = seguroRef.current
+    if (!seguro) return null
+    seguroRef.current = null
+    cancelAnimationFrame(seguro.raf)
+    const onde = seguro.malhas.map((m) => ({
+      x: m.position.x,
+      y: m.position.y,
+      z: m.position.z,
+      q: { x: m.quaternion.x, y: m.quaternion.y, z: m.quaternion.z, w: m.quaternion.w },
+    }))
+    seguro.malhas.forEach((m) => seguro.caixa.scene.remove(m))
+    seguro.caixa.renderer.render(seguro.caixa.scene, seguro.caixa.camera)
+    return onde
+  }
+
   useImperativeHandle(ref, () => ({
-    rolar: async (notacao) => {
+    rolar: async (notacao, opcoes) => {
       const caixa = await carregar()
+      const onde = largar()
+      if (onde?.length) lancamentoRef.current = onde
+      const interna = caixa as unknown as CaixaInterna
+      interna.strength = opcoes?.forca ?? configRef.current.forca
       const resultado = await caixa.roll(notacao)
       if (!resultado) throw new Error(`Notação de dados inválida: ${notacao}`)
       return resultado
+    },
+    segurar: async (dados) => {
+      largar()
+      const pedido = pedidoRef.current
+      const caixa = (await carregar()) as unknown as CaixaInterna
+      if (pedido !== pedidoRef.current) return // soltou antes de carregar
+      caixa.clearDice()
+      const malhas = tiposDosDados(dados)
+        .map((t) => caixa.DiceFactory.create(t))
+        .filter((m): m is Malha => !!m)
+      if (!malhas.length) return
+      malhas[0].geometry.computeBoundingSphere()
+      const raio = malhas[0].geometry.boundingSphere?.radius ?? 60
+      const passo = raio * 2.3
+      malhas.forEach((m, i) => {
+        m.position.set((i - (malhas.length - 1) / 2) * passo, 0, raio * 2.2)
+        m.rotation.x = Math.random() * Math.PI * 2
+        m.rotation.y = Math.random() * Math.PI * 2
+        caixa.scene.add(m)
+      })
+      const inicio = performance.now()
+      let antes = inicio
+      const girar = (agora: number) => {
+        const dt = Math.min(0.05, (agora - antes) / 1000)
+        antes = agora
+        // gira mais rápido quanto mais tempo a pessoa segura (chega no máximo em 1,5 s)
+        const carga = Math.min(1, (agora - inicio) / 1500)
+        const velocidade = 4 + 14 * carga
+        malhas.forEach((m, i) => {
+          m.rotation.x += velocidade * dt * (i % 2 ? 0.8 : 1)
+          m.rotation.y += velocidade * dt * (i % 2 ? 1 : 0.7)
+          m.position.z = raio * 2.2 + Math.sin(agora / 90 + i) * raio * 0.12 * (0.4 + carga)
+        })
+        caixa.renderer.render(caixa.scene, caixa.camera)
+        if (seguroRef.current) seguroRef.current.raf = requestAnimationFrame(girar)
+      }
+      seguroRef.current = { malhas, raf: requestAnimationFrame(girar), caixa }
+    },
+    cancelar: () => {
+      largar()
     },
   }))
 
@@ -254,6 +381,8 @@ export function Dados3D({
     obs.observe(el)
     return () => {
       obs.disconnect()
+      if (seguroRef.current) cancelAnimationFrame(seguroRef.current.raf)
+      seguroRef.current = null
       limparRef.current?.()
       limparRef.current = null
       caixaRef.current = null
