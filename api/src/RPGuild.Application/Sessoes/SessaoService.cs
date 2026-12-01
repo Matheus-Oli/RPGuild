@@ -35,7 +35,7 @@ public sealed class SessaoService(
     /// Na saída do jogador, dentro da transação dela: ele sai dos convites das sessões agendadas que ainda não passaram.
     /// Os das passadas (e das canceladas) ficam, para o histórico e a presença. Não sai o aviso nº 22, e os lembretes
     /// não mudam (os destinatários saem na hora do envio). Devolve o que mandar depois de confirmar: o SessionChanged
-    /// "convidados" de cada sessão.
+    /// "invitees" de cada sessão.
     /// </summary>
     public async Task<Func<CancellationToken, Task>> TirarDasFuturasAsync(
         Guid campanhaId, Guid userId, CancellationToken cancellationToken)
@@ -297,7 +297,7 @@ public sealed class SessaoService(
 
     /// <summary>
     /// Só o mestre, mesmo com a sessão passada. Ela some das listas, mas continua no banco (o GET dela devolve o status
-    /// "cancelada"). Atividade "sessao_cancelada", os lembretes não enviados saem e os convidados recebem o aviso nº 21.
+    /// "canceled"). Atividade "session_canceled", os lembretes não enviados saem e os convidados recebem o aviso nº 21.
     /// </summary>
     public async Task<Resultado<Vazio>> CancelarAsync(Guid userId, Guid sessaoId, CancellationToken cancellationToken)
     {

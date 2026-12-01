@@ -198,7 +198,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
-                        .HasDefaultValue("livre")
+                        .HasDefaultValue("free")
                         .HasColumnName("modo_bandeja");
 
                     b.Property<string>("Nome")
@@ -275,7 +275,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.HasIndex("CampaignId", "UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_campaign_invites_pendente")
-                        .HasFilter("status = 'pendente'");
+                        .HasFilter("status = 'pending'");
 
                     b.ToTable("campaign_invites", (string)null);
                 });
@@ -768,7 +768,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.HasIndex("CampaignId")
                         .IsUnique()
                         .HasDatabaseName("ix_roll_requests_aberto")
-                        .HasFilter("status = 'aberto'");
+                        .HasFilter("status = 'open'");
 
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_roll_requests_created_at");
@@ -928,7 +928,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.HasIndex("CampaignId", "UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_campaign_leave_requests_pendente")
-                        .HasFilter("status = 'pendente'");
+                        .HasFilter("status = 'pending'");
 
                     b.ToTable("campaign_leave_requests", (string)null);
                 });

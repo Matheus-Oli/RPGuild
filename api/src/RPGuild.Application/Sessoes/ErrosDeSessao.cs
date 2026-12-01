@@ -21,7 +21,7 @@ public static class ErrosDeSessao
         TipoErro.Conflito, "A sessão mudou", "A sessão foi alterada ao mesmo tempo por outra requisição. Carregue de novo e tente outra vez.");
 
     /// <summary>
-    /// 400 com os recusados na extensão "convidados": [{userId, motivo}], o mesmo formato dos convites de campanha.
+    /// 400 com os recusados na extensão "invitees": [{userId, reason}], o mesmo formato dos convites de campanha.
     /// </summary>
     public static Erro ConvidadosInvalidos(IReadOnlyList<ConvidadoInvalido> invalidos) => new(
         TipoErro.Validacao,
@@ -36,7 +36,7 @@ public static class MotivosDeConvidadoDaSessao
     public const string Mestre = MotivosDeConvite.Mestre;
 
     /// <summary>Não é jogador da campanha.</summary>
-    public const string NaoJogador = "nao_jogador";
+    public const string NaoJogador = "not_player";
 }
 
 /// <summary>

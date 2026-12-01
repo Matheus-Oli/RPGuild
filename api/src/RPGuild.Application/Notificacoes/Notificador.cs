@@ -31,7 +31,7 @@ public sealed class Notificador(
     AgendaOptions agenda,
     TimeProvider relogio) : INotificador
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { PropertyNamingPolicy = GlossarioDoContrato.Instancia };
 
     public Task NotificarAsync(Guid userId, Aviso aviso, CancellationToken cancellationToken) =>
         ProcessarAsync(userId, aviso, emailDestino: null, cancellationToken);

@@ -15,46 +15,46 @@ public static class RegrasDaBandeja
     public const int CdMinima = 1;
     public const int CdMaxima = 99;
 
-    public static readonly string[] TiposDeTeste = ["pericia", "atributo", "salvaguarda", "iniciativa"];
+    public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative"];
 
     public static string Texto(this ModoDaBandeja modo) => modo switch
     {
-        ModoDaBandeja.SoQuandoPedido => "so_quando_pedido",
-        ModoDaBandeja.Pausada => "pausada",
-        _ => "livre",
+        ModoDaBandeja.SoQuandoPedido => "only_on_request",
+        ModoDaBandeja.Pausada => "paused",
+        _ => "free",
     };
 
     /// <summary>
-    /// "livre", "so_quando_pedido" ou "pausada" (exatos); qualquer outro texto dá null.
+    /// "free", "only_on_request" ou "paused" (exatos); qualquer outro texto dá null.
     /// </summary>
     public static ModoDaBandeja? Modo(string? texto) => texto switch
     {
-        "livre" => ModoDaBandeja.Livre,
-        "so_quando_pedido" => ModoDaBandeja.SoQuandoPedido,
-        "pausada" => ModoDaBandeja.Pausada,
+        "free" => ModoDaBandeja.Livre,
+        "only_on_request" => ModoDaBandeja.SoQuandoPedido,
+        "paused" => ModoDaBandeja.Pausada,
         _ => null,
     };
 
-    public static string Texto(this StatusDoPedido status) => status == StatusDoPedido.Aberto ? "aberto" : "encerrado";
+    public static string Texto(this StatusDoPedido status) => status == StatusDoPedido.Aberto ? "open" : "closed";
 
     public static StatusDoPedido? Status(string? texto) => texto switch
     {
-        "aberto" => StatusDoPedido.Aberto,
-        "encerrado" => StatusDoPedido.Encerrado,
+        "open" => StatusDoPedido.Aberto,
+        "closed" => StatusDoPedido.Encerrado,
         _ => null,
     };
 }
 
 /// <summary>
-/// Os erros da bandeja e do pedido de teste. Os 409, 400 e 429 do POST /rolls levam o motivo na extensão "codigo".
+/// Os erros da bandeja e do pedido de teste. Os 409, 400 e 429 do POST /rolls levam o motivo na extensão "code".
 /// </summary>
 public static class ErrosDaBandeja
 {
     public static readonly Erro BandejaPausada = ComCodigo(
-        TipoErro.Conflito, "Bandeja pausada", "O mestre pausou a bandeja: só dá para responder a um pedido de teste.", "bandeja_pausada");
+        TipoErro.Conflito, "Bandeja pausada", "O mestre pausou a bandeja: só dá para responder a um pedido de teste.", "tray_paused");
 
     public static readonly Erro ForaDoPedido = ComCodigo(
-        TipoErro.Conflito, "Fora do pedido", "Agora só dá para rolar o teste que o mestre pediu.", "fora_do_pedido");
+        TipoErro.Conflito, "Fora do pedido", "Agora só dá para rolar o teste que o mestre pediu.", "not_requested");
 
     public static readonly Erro PedidoNaoEncontrado = new(
         TipoErro.NaoEncontrado, "Pedido não encontrado", "O pedido de teste não existe nesta campanha.");
@@ -63,39 +63,39 @@ public static class ErrosDaBandeja
         TipoErro.Conflito, "Já existe um pedido aberto", "Encerre o pedido de teste aberto antes de fazer outro.");
 
     public static readonly Erro PedidoEncerrado = ComCodigo(
-        TipoErro.Conflito, "Pedido encerrado", "Este pedido de teste já foi encerrado.", "pedido_encerrado");
+        TipoErro.Conflito, "Pedido encerrado", "Este pedido de teste já foi encerrado.", "roll_request_closed");
 
     public static readonly Erro NaoChamado = ComCodigo(
-        TipoErro.Conflito, "Fora do pedido", "Você não foi chamado neste pedido de teste.", "nao_chamado");
+        TipoErro.Conflito, "Fora do pedido", "Você não foi chamado neste pedido de teste.", "not_targeted");
 
     public static readonly Erro JaRolou = ComCodigo(
-        TipoErro.Conflito, "Já rolou", "Você já respondeu a este pedido de teste.", "ja_rolou");
+        TipoErro.Conflito, "Já rolou", "Você já respondeu a este pedido de teste.", "already_rolled");
 
     public static readonly Erro PedidoSemFicha = ComCodigo(
-        TipoErro.Validacao, "Falta a ficha", "Para responder ao pedido, role com uma ficha sua (characterId).", "pedido_sem_ficha");
+        TipoErro.Validacao, "Falta a ficha", "Para responder ao pedido, role com uma ficha sua (characterId).", "character_required");
 
     public static readonly Erro TesteDiferente = ComCodigo(
-        TipoErro.Validacao, "Teste diferente", "A rolagem precisa ser do teste pedido (mesmo tipo e chave).", "teste_diferente");
+        TipoErro.Validacao, "Teste diferente", "A rolagem precisa ser do teste pedido (mesmo tipo e chave).", "check_mismatch");
 
     public static readonly Erro PedidoSoPublica = ComCodigo(
-        TipoErro.Validacao, "Resposta pública", "A resposta a um pedido de teste é sempre pública.", "pedido_publica");
+        TipoErro.Validacao, "Resposta pública", "A resposta a um pedido de teste é sempre pública.", "roll_request_must_be_public");
 
     public static Erro Espere(int segundos) => new(
         TipoErro.MuitasRequisicoes,
         "Aguarde",
         $"Espere {segundos} s para rolar de novo na bandeja.",
-        new Dictionary<string, object> { ["codigo"] = "aguarde", ["aguardeSegundos"] = segundos });
+        new Dictionary<string, object> { ["code"] = "retry_later", ["retryAfterSeconds"] = segundos });
 
-    /// <param name="recusados">{userId, motivo} de cada chamado que não é jogador da campanha.</param>
+    /// <param name="recusados">{userId, reason} de cada chamado que não é jogador da campanha.</param>
     public static Erro ChamadosInvalidos(IReadOnlyList<ChamadoRecusado> recusados) => new(
         TipoErro.Validacao,
         "Chamados inválidos",
         "Só jogadores da campanha podem ser chamados num pedido de teste.",
-        new Dictionary<string, object> { ["recusados"] = recusados });
+        new Dictionary<string, object> { ["rejected"] = recusados });
 
     private static Erro ComCodigo(TipoErro tipo, string titulo, string detalhe, string codigo) =>
-        new(tipo, titulo, detalhe, new Dictionary<string, object> { ["codigo"] = codigo });
+        new(tipo, titulo, detalhe, new Dictionary<string, object> { ["code"] = codigo });
 }
 
-/// <param name="Motivo">"nao_e_jogador".</param>
+/// <param name="Motivo">"not_player".</param>
 public sealed record ChamadoRecusado(Guid UserId, string Motivo);

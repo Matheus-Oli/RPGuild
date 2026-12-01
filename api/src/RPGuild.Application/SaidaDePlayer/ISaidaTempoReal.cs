@@ -25,8 +25,8 @@ public sealed record PedidoDeSaidaMudouEvento(Guid CampaignId, Guid RequestId, s
 
 public static class TiposDeMudancaDoPedido
 {
-    public const string Criado = "criado";
-    public const string Cancelado = "cancelado";
-    public const string Recusado = "recusado";
-    public const string Aprovado = "aprovado";
+    public const string Criado = "created";
+    public const string Cancelado = "canceled";
+    public const string Recusado = "declined";
+    public const string Aprovado = "approved";
 }

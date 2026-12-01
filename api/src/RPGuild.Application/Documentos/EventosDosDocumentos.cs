@@ -23,16 +23,16 @@ public interface IDocumentoTempoReal
 /// <summary>
 /// Sem título nem conteúdo: o front busca de novo.
 /// </summary>
-/// <param name="ItemTipo">"pasta" ou "documento".</param>
-/// <param name="Acao">"criado", "alterado", "movido" ou "excluido".</param>
+/// <param name="ItemTipo">"folder" ou "document".</param>
+/// <param name="Acao">"created", "updated", "moved" ou "deleted".</param>
 public sealed record DocumentoMudouEvento(Guid CampaignId, Guid DonoId, string ItemTipo, Guid ItemId, string Acao);
 
 public static class AcoesNoDocumento
 {
-    public const string Criado = "criado";
-    public const string Alterado = "alterado";
-    public const string Movido = "movido";
-    public const string Excluido = "excluido";
+    public const string Criado = "created";
+    public const string Alterado = "updated";
+    public const string Movido = "moved";
+    public const string Excluido = "deleted";
 }
 
 /// <summary>

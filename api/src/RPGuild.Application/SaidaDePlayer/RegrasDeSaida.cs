@@ -14,9 +14,24 @@ public static class RegrasDeSaida
     public static string? TextoOpcional(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
 
     /// <summary>
-    /// O status como fica gravado e sai nas respostas: pendente, aprovada, recusada ou cancelada.
+    /// O status como fica gravado e sai nas respostas: pending, approved, declined ou canceled.
     /// </summary>
-    public static string Texto(this StatusDoPedidoDeSaida status) => status.ToString().ToLowerInvariant();
+    public static string Texto(this StatusDoPedidoDeSaida status) => status switch
+    {
+        StatusDoPedidoDeSaida.Pendente => "pending",
+        StatusDoPedidoDeSaida.Aprovada => "approved",
+        StatusDoPedidoDeSaida.Recusada => "declined",
+        _ => "canceled",
+    };
+
+    public static StatusDoPedidoDeSaida LerStatus(string texto) => texto switch
+    {
+        "pending" => StatusDoPedidoDeSaida.Pendente,
+        "approved" => StatusDoPedidoDeSaida.Aprovada,
+        "declined" => StatusDoPedidoDeSaida.Recusada,
+        "canceled" => StatusDoPedidoDeSaida.Cancelada,
+        _ => throw new ArgumentException($"Status de pedido de saída desconhecido: \"{texto}\".", nameof(texto)),
+    };
 }
 
 /// <summary>
@@ -28,7 +43,7 @@ public static class AcoesDaFicha
     public const string Npc = "npc";
 
     /// <summary>A ficha é excluída, com o retrato.</summary>
-    public const string Excluir = "excluir";
+    public const string Excluir = "delete";
 
     public static bool Valida(string? acao) => acao is Npc or Excluir;
 }
@@ -39,9 +54,9 @@ public static class AcoesDaFicha
 public static class DestinosDosDocumentos
 {
     /// <summary>Viram do mestre, na pasta "Documentos - ex player {nick}", privados.</summary>
-    public const string Integrar = "integrar";
+    public const string Integrar = "transfer";
 
-    public const string Excluir = "excluir";
+    public const string Excluir = "delete";
 
     public static bool Valido(string? destino) => destino is Integrar or Excluir;
 }
@@ -51,8 +66,8 @@ public static class DestinosDosDocumentos
 /// </summary>
 public static class ResultadosDoPedido
 {
-    public const string Aprovada = "aprovada";
-    public const string Recusada = "recusada";
+    public const string Aprovada = "approved";
+    public const string Recusada = "declined";
 }
 
 public sealed class PedirSaidaRequestValidator : AbstractValidator<PedirSaidaRequest>

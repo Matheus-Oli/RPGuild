@@ -27,7 +27,7 @@ public interface ICampanhaTempoReal
     Task ConvitesMudaramAsync(ConvitesMudaramEvento evento, CancellationToken cancellationToken);
 }
 
-/// <param name="Tipo">"entrou" ou "saiu".</param>
+/// <param name="Tipo">"joined" ou "left".</param>
 /// <param name="Membro">No formato do GET /campaigns/{id}/members.</param>
 public sealed record MembroMudouEvento(Guid CampanhaId, string Tipo, MembroDaCampanhaResponse Membro);
 
@@ -39,7 +39,7 @@ public sealed record CampanhaAtualizadaEvento(
 
 public sealed record CampanhaExcluidaEvento(Guid CampanhaId, string CampanhaNome);
 
-/// <param name="Acao">"criado", "aceito", "recusado" ou "cancelado".</param>
+/// <param name="Acao">"created", "accepted", "declined" ou "canceled".</param>
 public sealed record ConvitesMudaramEvento(Guid CampanhaId, string Acao, ConviteDoEvento Convite);
 
 /// <param name="Status">O status depois da ação: pendente, aceito, recusado ou cancelado.</param>
@@ -47,14 +47,14 @@ public sealed record ConviteDoEvento(Guid Id, string Status, PessoaDaCampanhaRes
 
 public static class AcoesDeConvite
 {
-    public const string Criado = "criado";
-    public const string Aceito = "aceito";
-    public const string Recusado = "recusado";
-    public const string Cancelado = "cancelado";
+    public const string Criado = "created";
+    public const string Aceito = "accepted";
+    public const string Recusado = "declined";
+    public const string Cancelado = "canceled";
 }
 
 public static class TiposDeMudancaDeMembro
 {
-    public const string Entrou = "entrou";
-    public const string Saiu = "saiu";
+    public const string Entrou = "joined";
+    public const string Saiu = "left";
 }

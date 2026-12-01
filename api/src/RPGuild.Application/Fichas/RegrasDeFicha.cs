@@ -50,7 +50,7 @@ public sealed class CriarFichaRequestValidator : AbstractValidator<CriarFichaReq
         RuleFor(r => r.Anotacoes).ObjetoJsonOpcional();
         RuleFor(r => r)
             .Must(r => RegrasDeFicha.Tamanho(r.Dados) + RegrasDeFicha.Tamanho(r.Anotacoes) <= RegrasDeFicha.DadosTamanhoMaximo)
-            .OverridePropertyName("dados")
+            .OverridePropertyName(nameof(CriarFichaRequest.Dados))
             .WithMessage("Dados e anotações somados passam de 512 KB.");
     }
 }

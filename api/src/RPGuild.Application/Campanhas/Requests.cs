@@ -3,7 +3,7 @@ using FluentValidation;
 namespace RPGuild.Application.Campanhas;
 
 /// <param name="Sistema">Slug do sistema (ex.: "dnd2024"); precisa estar ativo. Não muda depois de criada.</param>
-/// <param name="CapaPath">Path devolvido pelo POST /api/uploads/sign (tipo "capa"), na pasta do usuário.</param>
+/// <param name="CapaPath">Path devolvido pelo POST /api/uploads/sign (tipo "cover"), na pasta do usuário.</param>
 /// <param name="BannerPath">Path devolvido pelo POST /api/uploads/sign (tipo "banner"), na pasta do usuário.</param>
 /// <param name="Convidados">Amigos convidados já na criação (opcional). Os convites saem com a campanha, ou nada é criado.</param>
 public sealed record CriarCampanhaRequest(

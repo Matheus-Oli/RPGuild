@@ -3,7 +3,7 @@ using RPGuild.Application.Campanhas;
 
 namespace RPGuild.Application.Fichas;
 
-/// <param name="RetratoPath">Path devolvido pelo POST /api/uploads/sign (tipo "retrato"), na pasta do usuário.</param>
+/// <param name="RetratoPath">Path devolvido pelo POST /api/uploads/sign (tipo "portrait"), na pasta do usuário.</param>
 /// <param name="Dados">Objeto JSON livre; ausente vira {}.</param>
 /// <param name="Anotacoes">Objeto JSON livre; ausente vira {}.</param>
 public sealed record CriarFichaRequest(string Nome, string? RetratoPath, JsonElement? Dados, JsonElement? Anotacoes);

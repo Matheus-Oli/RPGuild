@@ -76,14 +76,14 @@ public static partial class RegrasDeSessao
 }
 
 /// <summary>
-/// A resposta como sai nas respostas, nos avisos e no banco: pendente, vou, nao_vou ou talvez.
+/// A resposta como sai nas respostas, nos avisos e no banco: pending, going, not_going ou maybe.
 /// </summary>
 public static class TextoDaResposta
 {
-    public const string Pendente = "pendente";
-    public const string Vou = "vou";
-    public const string NaoVou = "nao_vou";
-    public const string Talvez = "talvez";
+    public const string Pendente = "pending";
+    public const string Vou = "going";
+    public const string NaoVou = "not_going";
+    public const string Talvez = "maybe";
 
     public static string Texto(this RespostaDaSessao resposta) => resposta switch
     {
@@ -112,9 +112,16 @@ public static class TextoDaResposta
 public static class TextoDoStatusDaSessao
 {
     /// <summary>
-    /// agendada ou cancelada.
+    /// O status como fica gravado e sai nas respostas: scheduled ou canceled.
     /// </summary>
-    public static string Texto(this StatusDaSessao status) => status.ToString().ToLowerInvariant();
+    public static string Texto(this StatusDaSessao status) => status == StatusDaSessao.Cancelada ? "canceled" : "scheduled";
+
+    public static StatusDaSessao Ler(string texto) => texto switch
+    {
+        "scheduled" => StatusDaSessao.Agendada,
+        "canceled" => StatusDaSessao.Cancelada,
+        _ => throw new ArgumentException($"Status de sessão desconhecido: \"{texto}\".", nameof(texto)),
+    };
 }
 
 public sealed class CriarSessaoRequestValidator : AbstractValidator<CriarSessaoRequest>

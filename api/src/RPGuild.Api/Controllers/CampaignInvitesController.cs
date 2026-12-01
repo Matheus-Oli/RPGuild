@@ -16,7 +16,7 @@ public sealed class CampaignInvitesController(ConviteService convites) : Control
         Ok(await convites.ListarMeusAsync(User.Id(), cancellationToken));
 
     /// <summary>
-    /// O card do convite. O convidado e o mestre veem tudo; qualquer outro usuário logado, só {id, podeResponder, para}.
+    /// O card do convite. O convidado e o mestre veem tudo; qualquer outro usuário logado, só {id, canRespond, invitee}.
     /// </summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType<CardDoConviteResponse>(StatusCodes.Status200OK)]

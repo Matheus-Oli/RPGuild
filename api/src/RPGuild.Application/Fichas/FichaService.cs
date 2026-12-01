@@ -21,7 +21,7 @@ public sealed class FichaService(
     TimeProvider relogio,
     ILogger<FichaService> logger)
 {
-    private static readonly string[] CamposDoPatch = ["nome", "retratoPath", "dados", "anotacoes"];
+    private static readonly string[] CamposDoPatch = ["name", "portraitPath", "data", "notes"];
 
     /// <summary>
     /// Mestre: todas as fichas da campanha. Jogador: só as dele.
@@ -108,10 +108,10 @@ public sealed class FichaService(
                 }
 
                 var ficha = guardada!.Ficha;
-                var nome = patch.TryGetProperty("nome", out var novoNome) ? novoNome.GetString()!.Trim() : ficha.Nome;
-                var retrato = patch.TryGetProperty("retratoPath", out var novoRetrato) ? novoRetrato.GetString() : ficha.RetratoPath;
-                var dados = Mesclar(ficha.Dados, patch, "dados");
-                var anotacoes = Mesclar(ficha.Anotacoes, patch, "anotacoes");
+                var nome = patch.TryGetProperty("name", out var novoNome) ? novoNome.GetString()!.Trim() : ficha.Nome;
+                var retrato = patch.TryGetProperty("portraitPath", out var novoRetrato) ? novoRetrato.GetString() : ficha.RetratoPath;
+                var dados = Mesclar(ficha.Dados, patch, "data");
+                var anotacoes = Mesclar(ficha.Anotacoes, patch, "notes");
                 if (RegrasDeFicha.Tamanho(dados) + RegrasDeFicha.Tamanho(anotacoes) > RegrasDeFicha.DadosTamanhoMaximo)
                 {
                     erro = ErrosDeFicha.DadosGrandesDemais;
@@ -199,7 +199,7 @@ public sealed class FichaService(
                 $"Campos que não podem ser alterados: {string.Join(", ", desconhecidos)}. Use {string.Join(", ", CamposDoPatch)}.");
         }
 
-        if (patch.TryGetProperty("nome", out var nome))
+        if (patch.TryGetProperty("name", out var nome))
         {
             if (nome.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(nome.GetString()))
             {
@@ -212,11 +212,11 @@ public sealed class FichaService(
             }
         }
 
-        if (patch.TryGetProperty("retratoPath", out var retrato))
+        if (patch.TryGetProperty("portraitPath", out var retrato))
         {
             if (retrato.ValueKind is not (JsonValueKind.String or JsonValueKind.Null))
             {
-                return ErrosDeFicha.PatchInvalido("O retratoPath precisa ser um texto ou null.");
+                return ErrosDeFicha.PatchInvalido("O portraitPath precisa ser um texto ou null.");
             }
 
             if (retrato.GetString() is { } path
@@ -226,7 +226,7 @@ public sealed class FichaService(
             }
         }
 
-        foreach (var campo in (string[])["dados", "anotacoes"])
+        foreach (var campo in (string[])["data", "notes"])
         {
             if (patch.TryGetProperty(campo, out var valor) && valor.ValueKind is not (JsonValueKind.Object or JsonValueKind.Null))
             {

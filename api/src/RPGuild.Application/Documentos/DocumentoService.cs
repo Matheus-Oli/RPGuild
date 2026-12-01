@@ -171,7 +171,7 @@ public sealed class DocumentoService(
                         campanha.Id,
                         autor!,
                         TiposDeAtividade.DocumentoPublicado,
-                        new { documentoId = documento.Id, titulo = documento.Titulo },
+                        new { DocumentoId = documento.Id, documento.Titulo },
                         cancellationToken);
                 }
 
@@ -236,7 +236,7 @@ public sealed class DocumentoService(
 
     /// <summary>
     /// Só o mestre (jogador: 403), e só num documento público dele (400). Um diário por campanha: marcar um novo desmarca o
-    /// anterior na mesma transação. Depois de gravar, o grupo recebe DocumentChanged "alterado" de cada documento que mudou.
+    /// anterior na mesma transação. Depois de gravar, o grupo recebe DocumentChanged "updated" de cada documento que mudou.
     /// </summary>
     public async Task<Resultado<DocumentoResponse>> MarcarDiarioAsync(
         Guid userId, Guid documentoId, MarcarDiarioRequest request, CancellationToken cancellationToken)
