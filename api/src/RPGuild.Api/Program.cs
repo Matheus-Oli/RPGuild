@@ -10,6 +10,7 @@ using RPGuild.Application.Campanhas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Infrastructure;
@@ -49,6 +50,7 @@ builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>(
 builder.Services.AddSingleton<ICampanhaTempoReal, HubCampanhaTempoReal>();
 builder.Services.AddSingleton<IFichaTempoReal, HubFichaTempoReal>();
 builder.Services.AddSingleton<IDocumentoTempoReal, HubDocumentoTempoReal>();
+builder.Services.AddSingleton<IRolagemTempoReal, HubRolagemTempoReal>();
 builder.Services.AddSingleton<ISessaoTempoReal, HubSessaoTempoReal>();
 builder.Services.AddSingleton<ConexoesNaCampanha>();
 builder.Services.AddSingleton<ISaidaTempoReal, HubSaidaTempoReal>();
@@ -109,8 +111,14 @@ app.MapHealthChecks("/health");
 
 if (hangfireHabilitado)
 {
-    app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<LimpezaDeNotificacoes>(
+    var jobsRecorrentes = app.Services.GetRequiredService<IRecurringJobManager>();
+    jobsRecorrentes.AddOrUpdate<LimpezaDeNotificacoes>(
         LimpezaDeNotificacoes.IdDoJob, job => job.ExecutarAsync(CancellationToken.None), Cron.Daily());
+    jobsRecorrentes.AddOrUpdate<LimpezaDeRolagens>(
+        LimpezaDeRolagens.IdDoJob,
+        job => job.ExecutarAsync(CancellationToken.None),
+        Cron.Daily(LimpezaDeRolagens.Hora),
+        new RecurringJobOptions { TimeZone = app.Services.GetRequiredService<AgendaOptions>().Fuso() });
 
     // Painel do Hangfire só em Development (e, pelo padrão do Hangfire, só para requisições locais).
     if (app.Environment.IsDevelopment())
