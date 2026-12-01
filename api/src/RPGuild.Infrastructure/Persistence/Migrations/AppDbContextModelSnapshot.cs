@@ -691,6 +691,105 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("notifications", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.Rolagem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<Guid?>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("descricao");
+
+                    b.Property<string>("Formula")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("formula");
+
+                    b.Property<string>("FormulaFinal")
+                        .IsRequired()
+                        .HasMaxLength(110)
+                        .HasColumnType("character varying(110)")
+                        .HasColumnName("formula_final");
+
+                    b.Property<string>("Modo")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("modo");
+
+                    b.Property<string>("Origem")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("origem");
+
+                    b.Property<Guid?>("PedidoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pedido_id");
+
+                    b.Property<string>("PersonagemNome")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("personagem_nome");
+
+                    b.Property<string>("Resultados")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("resultados");
+
+                    b.Property<string>("Teste")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("teste");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("integer")
+                        .HasColumnName("total");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Visibilidade")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("visibilidade");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dice_rolls");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_dice_rolls_created_at");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_dice_rolls_user_id");
+
+                    b.HasIndex("CampaignId", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_dice_rolls_campaign_id_created_at");
+
+                    b.HasIndex("CharacterId", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_dice_rolls_character_id_created_at");
+
+                    b.ToTable("dice_rolls", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.SaidaDePlayer.PedidoDeSaida", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1280,6 +1379,29 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_notifications_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.Rolagem", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_dice_rolls_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Domain.Fichas.Ficha", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_dice_rolls_characters_character_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_dice_rolls_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.SaidaDePlayer.PedidoDeSaida", b =>
