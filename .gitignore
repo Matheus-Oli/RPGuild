@@ -19,10 +19,10 @@ appsettings.*.local.json
 *.pfx
 secrets.json
 
-# Front (Angular / Node)
+# Front (React / Node)
 node_modules/
 web/dist/
-web/.angular/
+web/_originais/
 web/coverage/
 npm-debug.log*
 yarn-error.log*
