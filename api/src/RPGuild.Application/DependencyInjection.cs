@@ -5,6 +5,7 @@ using RPGuild.Application.Contas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
@@ -43,6 +44,10 @@ public static class DependencyInjection
         services.AddScoped<PastaService>();
         services.AddScoped<DocumentoService>();
         services.AddScoped<ArvoreDeDocumentos>();
+        services.AddSingleton<IDados, DadosDoServidor>();
+        services.AddScoped<EventosDasRolagens>();
+        services.AddScoped<RolagemService>();
+        services.AddScoped<LimpezaDeRolagens>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<EnvioDeEmail>();
         services.AddScoped<INotificador, Notificador>();

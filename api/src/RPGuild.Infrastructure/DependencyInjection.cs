@@ -13,6 +13,7 @@ using RPGuild.Application.Contas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
@@ -26,6 +27,7 @@ using RPGuild.Infrastructure.Fichas;
 using RPGuild.Infrastructure.Identity;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
+using RPGuild.Infrastructure.Rolagens;
 using RPGuild.Infrastructure.SaidaDePlayer;
 using RPGuild.Infrastructure.Sessoes;
 using RPGuild.Infrastructure.Taberna;
@@ -110,6 +112,7 @@ public static class DependencyInjection
         services.AddScoped<IPedidosDeSaidaDaCampanha, SaidaRepository>();
         services.AddScoped<IDocumentoRepository, DocumentoRepository>();
         services.AddScoped<IDocumentosDaCampanha, DocumentoRepository>();
+        services.AddScoped<IRolagemRepository, RolagemRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
 
         var jwt = JwtOptions.Ler(configuration);
