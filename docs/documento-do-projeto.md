@@ -94,9 +94,11 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 
 ### Documentos
 
-- Cada usuário tem as próprias pastas (com subpastas) dentro da campanha.
+- Cada usuário tem as próprias pastas dentro da campanha, com no máximo 2 níveis: a pasta fica na raiz ou dentro de uma pasta da raiz. Pastas e documentos do mesmo nível seguem uma ordem manual.
 
-- Documento privado ou público. Jogador vê os seus e os públicos dos outros (não as pastas deles). Mestre vê tudo.
+- Documento privado ou público. Jogador vê os seus e os públicos dos outros (não as pastas deles). Mestre vê tudo, mas só vê: quem cria, edita, move e exclui é o dono.
+
+- O mestre pode marcar um documento público dele como diário da campanha (um por campanha): é o link "Ler o diário da campanha".
 
 - Anotações da ficha ficam na própria ficha e seguem a visibilidade dela.
 
@@ -331,8 +333,8 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | session_invites         | session_id, user_id, status (pendente, vou, nao_vou, talvez), motivo, invited_at, responded_at                                                               | PK composta; mestre não entra  |
 | session_reminders       | id, session_id, tipo (24h, 1h), job_id, enviar_em, enviado_em                                                                                                | Único (sessão, tipo) não enviado |
 | campaign_activities     | id, campaign_id, user_id (quem fez), tipo, dados JSONB (snapshot de nomes e valores), created_at                                                             | Atividade recente (pública)    |
-| folders                 | id, campaign_id, owner_id, parent_id (null = raiz), nome, created_at                                                                                         | Pastas por usuário             |
-| documents               | id, campaign_id, owner_id, folder_id, titulo, conteudo JSONB, visibilidade (privada, publica), created_at, updated_at                                        |                                |
+| folders                 | id, campaign_id, owner_id, parent_id (null = raiz), nome, posicao, created_at, updated_at                                                                    | Pastas por usuário; 2 níveis   |
+| documents               | id, campaign_id, owner_id, folder_id, titulo, conteudo JSONB, visibilidade (privada, publica), posicao, publicado_em, aviso_edicao_em, diario, created_at, updated_at | Um diário por campanha (único parcial) |
 | notifications           | id, user_id, tipo, dados JSONB, lida_em, created_at                                                                                                          | Sininho                        |
 
 **Mudanças desde a primeira versão:** entrou nick e amizades; game_sessions ganhou resumo; entraram campaign_activities (atividade recente) e o único parcial de session_reminders; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy.
@@ -500,12 +502,14 @@ PATCH /sessions/{id}/invite {status: vou|nao_vou|talvez, motivo?} (convidado) �
 ```
 GET /campaigns/{id}/documents/tree
 POST /campaigns/{id}/folders {nome, parentId?}
-PUT /folders/{id} {nome, parentId?}
+PUT /folders/{id} {nome}
 DELETE /folders/{id}
 POST /campaigns/{id}/documents {titulo, folderId?}
 GET /documents/{id}
 PUT /documents/{id} {titulo, conteudo, visibilidade, folderId?}
 DELETE /documents/{id}
+POST /campaigns/{id}/documents/move {item: {tipo, id}, destino, antesDe}
+PUT /documents/{id}/diario {marcado}
 ```
 
 **Notificações**
