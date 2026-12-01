@@ -77,7 +77,7 @@ public sealed class AssinarUploadTests(PostgresFixture postgres) : IDisposable
         using var cliente = _factory.CriarClienteAutenticado(logado.AccessToken);
 
         // Act
-        var resposta = await cliente.PostAsJsonAsync(Url, new { tipo = "documento", contentType = "image/png" });
+        var resposta = await cliente.PostAsJsonAsync(Url, new { tipo = "mapa", contentType = "image/png" });
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.BadRequest);

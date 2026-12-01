@@ -42,10 +42,40 @@ public static class CaminhoDeRetrato
 }
 
 /// <summary>
+/// Onde ficam as imagens dos documentos no bucket: documents/{userId}/{guid}.{ext}. A pasta é de quem sobe; no
+/// conteúdo do documento a imagem vai pela URL pública, e o path é tirado dela (<see cref="PathDaUrl"/>).
+/// </summary>
+public static class CaminhoDeImagemDeDocumento
+{
+    private static readonly PastaDoUsuario Pasta = new("documents");
+
+    public static string Gerar(Guid userId, string contentType) => Pasta.Gerar(userId, contentType);
+
+    public static bool PertenceAo(Guid userId, string? path) => Pasta.PertenceAo(userId, path);
+
+    /// <summary>
+    /// O path no bucket de uma URL pública de imagem de documento, ou null se a URL não é do storage (ou não é da pasta
+    /// documents/). <paramref name="urlPublica"/> monta a URL pública de um path (IStorageService.ObterUrlPublica).
+    /// </summary>
+    public static string? PathDaUrl(string url, Func<string, string> urlPublica)
+    {
+        var prefixo = urlPublica($"{Pasta.Nome}/");
+        if (!url.StartsWith(prefixo, StringComparison.Ordinal) || url.Contains('?') || url.Contains('#'))
+        {
+            return null;
+        }
+
+        return $"{Pasta.Nome}/{string.Join('/', url[prefixo.Length..].Split('/').Select(Uri.UnescapeDataString))}";
+    }
+}
+
+/// <summary>
 /// Uma pasta por usuário dentro de uma pasta do bucket ({pasta}/{userId}/{guid}.{ext}).
 /// </summary>
 internal sealed class PastaDoUsuario(string pasta)
 {
+    public string Nome => pasta;
+
     public string Gerar(Guid userId, string contentType) =>
         $"{Prefixo(userId)}{Guid.NewGuid()}.{TiposDeImagem.Extensao(contentType)}";
 
