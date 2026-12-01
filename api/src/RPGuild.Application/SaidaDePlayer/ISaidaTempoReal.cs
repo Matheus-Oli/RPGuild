@@ -12,7 +12,7 @@ public interface ISaidaTempoReal
     Task PedidoDeSaidaMudouAsync(Guid jogadorId, PedidoDeSaidaMudouEvento evento, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Tira as conexões do usuário dos grupos da campanha (o de todos e o do mestre).
+    /// Tira as conexões do usuário dos grupos da campanha (o de todos, o do mestre e o da bandeja).
     /// </summary>
     Task TirarDosGruposAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
 }
