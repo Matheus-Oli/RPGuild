@@ -73,7 +73,7 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 
 | Etapa | Status | PR |
 | --- | --- | --- |
-| Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | PR aberto | — |
+| Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | PR aberto | #18 |
 | Contas (login, cadastro, esqueci/redefinir senha, perfil) | A fazer | — |
 | Taberna | A fazer | — |
 | Notificações (sininho com dados) | A fazer | — |
