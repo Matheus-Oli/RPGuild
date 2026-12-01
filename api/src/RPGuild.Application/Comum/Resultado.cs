@@ -8,6 +8,11 @@ public enum TipoErro
     Bloqueado,
     NaoEncontrado,
     Proibido,
+
+    /// <summary>
+    /// 429: espere antes de tentar de novo. A extensão "aguardeSegundos" vira o header Retry-After.
+    /// </summary>
+    MuitasRequisicoes,
 }
 
 /// <summary>

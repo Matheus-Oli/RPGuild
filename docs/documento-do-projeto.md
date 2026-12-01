@@ -4,11 +4,11 @@ Nov 23, 2026 · @Matheus oliveira
 
 ## Visão
 
-O RPGuild é um site fechado para o grupo de RPG de mesa do Matheus que junta num lugar só o que hoje fica espalhado: agenda de sessões, campanhas, fichas e documentos. Ele é usado antes, durante e depois das sessões.
+O RPGuild é um site aberto para grupos de RPG de mesa que junta num lugar só o que hoje fica espalhado: agenda de sessões, campanhas, fichas e documentos. Ele é usado antes, durante e depois das sessões.
 
 - **Problema:** sessões marcadas no WhatsApp/Discord, fichas em PDFs e sites diferentes, lore em Google Docs, rolagens sem histórico.
 
-- **Para quem:** o grupo de amigos (uso fechado, não é plataforma pública).
+- **Para quem:** grupos de RPG de mesa que querem centralizar campanhas, agenda, fichas, rolagens e documentos. O site é aberto: qualquer pessoa cria conta e monta a própria mesa.
 
 - **Regra central de visibilidade:** o mestre vê tudo da campanha dele; cada jogador vê o que é seu e os documentos que os outros deixaram públicos.
 
@@ -104,11 +104,13 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 
 ### Rolagens
 
-- Os dados são sorteados no servidor. O histórico é corrido (horário, ficha, rolagem, resultado) e não pode ser editado nem apagado.
+- Os dados são sorteados no servidor. O histórico é corrido (horário, ficha, rolagem, resultado) e ninguém edita nem apaga; as rolagens ficam 7 dias e depois são apagadas automaticamente.
 
-- Jogador vê só as rolagens das próprias fichas; mestre vê todas no painel.
+- Cada um vê o histórico das próprias fichas; o mestre vê todas no painel. Na bandeja da mesa, quem está com ela aberta vê as rolagens de todos (a oculta do mestre, sem os valores).
 
 - Vantagem/desvantagem: seletor que vale para uma rolagem e volta sozinho para Normal.
+
+- **O servidor valida as regras da bandeja:** o modo (livre, só quando pedido, pausada), o pedido de teste (quem foi chamado, se já rolou, se é o teste pedido) e a espera de 4 s entre as rolagens de bandeja. O front só reflete o que a API responde.
 
 ### Agenda
 
@@ -321,14 +323,16 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | friendships             | id, requester_id, addressee_id, status (pendente, aceita, recusada), created_at, responded_at                                                                | Remover amigo apaga a linha    |
 | game_systems            | id, slug (dnd2024, ordem2, t20, coc, deadlands), nome, ativo                                                                                                 | Só dnd2024 ativo na v1         |
 | system_content          | id, system_id, tipo (classe, subclasse, especie, antecedente, talento, magia, item…), slug, nome, origem (2024, legacy), dados JSONB, versao                 | Preenchida pelo seed           |
-| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, created_at, updated_at                                                                     | owner = mestre                 |
+| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (livre, so_quando_pedido, pausada), created_at, updated_at                   | owner = mestre                 |
 | campaign_members        | campaign_id, user_id, joined_at                                                                                                                              | Só jogadores; PK composta      |
 | campaign_user_order     | user_id, campaign_id, posicao                                                                                                                                | Grade de cada usuário; PK composta |
 | campaign_invites        | id, campaign_id, invited_by, user_id, status (pendente, aceito, recusado, cancelado), created_at, responded_at                                               | Só amigos                      |
 | campaign_leave_requests | id, campaign_id, user_id, mensagem (opcional), status (pendente, aprovada, recusada, cancelada), motivo_recusa (opcional), created_at, responded_at              | Um pendente por player e campanha |
 | characters              | id, campaign_id, owner_id, nome, retrato_path, dados JSONB, anotacoes JSONB, created_at, updated_at                                                          | Sempre privada (dono + mestre) |
 | character_layouts       | user_id, character_id, layout JSONB, updated_at                                                                                                              | PK composta; layout de cada usuário |
-| dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), descricao, formula, modo (normal, vantagem, desvantagem), resultados JSONB, total, created_at | Imutável                       |
+| dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), personagem_nome, origem (ficha, bandeja), descricao, formula, formula_final, modo (normal, vantagem, desvantagem), visibilidade (publica, oculta_mestre), teste JSONB, pedido_id, resultados JSONB, total, created_at | Imutável; apagada depois de 7 dias |
+| roll_requests           | id, campaign_id, criado_por, teste JSONB (tipo, chave, rotulo), cd (opcional), status (aberto, encerrado), created_at, encerrado_em                            | Um aberto por campanha (único parcial); 7 dias |
+| roll_request_targets    | request_id, user_id, roll_id (null enquanto não rolou)                                                                                                       | PK composta; os chamados do pedido |
 | game_sessions           | id, campaign_id, titulo, descricao (recado do mestre), resumo (Onde paramos), inicio (timestamptz, UTC), duracao_min (30 a 720), status (agendada, cancelada), created_at, updated_at | Cancelada continua no banco    |
 | session_invites         | session_id, user_id, status (pendente, vou, nao_vou, talvez), motivo, invited_at, responded_at                                                               | PK composta; mestre não entra  |
 | session_reminders       | id, session_id, tipo (24h, 1h), job_id, enviar_em, enviado_em                                                                                                | Único (sessão, tipo) não enviado |
@@ -337,7 +341,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | documents               | id, campaign_id, owner_id, folder_id, titulo, conteudo JSONB, visibilidade (privada, publica), posicao, publicado_em, aviso_edicao_em, diario, created_at, updated_at | Um diário por campanha (único parcial) |
 | notifications           | id, user_id, tipo, dados JSONB, lida_em, created_at                                                                                                          | Sininho                        |
 
-**Mudanças desde a primeira versão:** entrou nick e amizades; game_sessions ganhou resumo; entraram campaign_activities (atividade recente) e o único parcial de session_reminders; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy.
+**Mudanças desde a primeira versão:** entrou nick e amizades; game_sessions ganhou resumo; entraram campaign_activities (atividade recente) e o único parcial de session_reminders; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy; rolagens ganharam origem, fórmula final, visibilidade, teste e pedido, e entraram o pedido de teste (roll_requests, roll_request_targets) e o modo da bandeja na campanha.
 
 ## Arquitetura e stack
 
@@ -475,10 +479,19 @@ GET /systems/{slug}/content/{tipo}/{slug}
 **Rolagens**
 
 ```
-POST /campaigns/{id}/rolls {characterId?, descricao, formula, modo}
-GET /characters/{id}/rolls
-GET /campaigns/{id}/rolls (mestre)
+POST /campaigns/{id}/rolls {characterId?, origem: ficha|bandeja, descricao?, formula, modo?, visibilidade?, teste?: {tipo, chave}, pedidoId?} → 201 rolagem
+GET /characters/{id}/rolls?cursor=&limit= (dono e mestre)
+GET /campaigns/{id}/rolls/feed?limit= (membros; rolagens e pedidos encerrados)
+GET /campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&livre=&teste=&dia= (mestre: painel)
+PUT /campaigns/{id}/tray {modo: livre|so_quando_pedido|pausada} (mestre) → {modo}
+POST /campaigns/{id}/roll-requests {teste: {tipo, chave, rotulo}, userIds[], cd?} (mestre) → 201 pedido
+POST /campaigns/{id}/roll-requests/{rid}/close (mestre) → 204
+GET /campaigns/{id}/roll-requests/current (membros) → pedido aberto | null
 ```
+
+- **Rolagem:** `{id, campanhaId, autor, personagem: {id, nome} | null, origem, descricao, formula, formulaFinal, modo, visibilidade, teste, resultados, total, criadaEm}`. Na oculta, para os jogadores, `resultados` traz só `[{lados, quantidade}]` e `total` vem null.
+- **Pedido:** `{id, teste, status, chamados: [{userId, nome, nick, avatarUrl, rolagem: {id, total} | null, sucesso?}], cd?, criadoEm, encerradoEm}`; `cd` e `sucesso` só para o mestre.
+- Fora do modo livre, o jogador só rola respondendo a um pedido em que foi chamado (409 `bandeja_pausada` ou `fora_do_pedido`); o mestre nunca é barrado. Na bandeja, 4 s entre as rolagens de cada pessoa (429 com `Retry-After`). As listas só mostram os últimos 7 dias. Detalhes no `api/README.md`.
 
 **Sessões e agenda**
 
@@ -527,7 +540,7 @@ DELETE /notifications/{id}
 **Tempo real (SignalR)**
 
 ```
-/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · CharacterUpdated · CharacterDeleted · RollCreated · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
+/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · OpenTray(id) · CloseTray(id) · CharacterUpdated · CharacterDeleted · RollCreated · TrayPresenceChanged · TrayModeChanged · RollRequestChanged · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
 /hubs/notifications NotificationCreated · UnreadCount · NotificationRead · NotificationsReadAll · NotificationDeleted
 ```
 

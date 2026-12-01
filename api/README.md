@@ -308,10 +308,11 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 **Formatos** (nenhum tem e-mail)
 
 - **Card:** `{id, nome, sistema: {slug, nome}, papel: "mestre"|"jogador", capaUrl, mestre: {userId, nome, nick, avatarUrl}, jogadores: [{userId, nome, nick, avatarUrl}], proximaSessao}`. `papel` é o de quem pediu; os jogadores vêm na ordem em que entraram. `proximaSessao`: `{id, titulo, inicio, fim}` ou null.
-- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos`, `diario`, `atividadeRecente` e `meuPedidoDeSaida`.
+- **Detalhe:** os campos do card, mais `descricao`, `bannerUrl`, `criadaEm`, `estatisticas: {sessoesJogadas, horasDeMesa, documentos}`, `ondeParamos`, `diario`, `atividadeRecente`, `meuPedidoDeSaida` e `bandeja`.
 - `diario`: o documento marcado como diário da campanha, `{id, titulo}`, ou null. É o link "Ler o diário da campanha". Veja [Documentos](#documentos).
 - `estatisticas.documentos`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `meuPedidoDeSaida`: o pedido de saída pendente de quem pediu, `{id, mensagem, criadoEm}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
+- `bandeja`: `{modo, abertaPor: [{userId, nome, nick, avatarUrl}], pedido}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
 - **Membro:** `{userId, nome, nick, avatarUrl, papel, entrouEm, ficha, presenca}`. O mestre vem primeiro, com `entrouEm` = criação da campanha e `presenca: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `presenca: {foi, total}`.
 - `capaUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
 
@@ -629,8 +630,9 @@ O jogador pede para sair (e pode cancelar o pedido); o mestre recusa ou remove. 
 3. Os layouts ("Organizar ficha") do jogador nas fichas da campanha são apagados.
 4. Ele sai dos convites das sessões agendadas que ainda não passaram. Os das passadas e das canceladas ficam, para o histórico e a presença. Não sai o aviso nº 22.
 5. A posição da campanha na grade dele (`campaign_user_order`) é apagada.
-6. Ele sai de `campaign_members`.
-7. O pedido pendente, se houver, vira `aprovada`, com `responded_at`.
+6. Ele sai dos chamados do pedido de teste aberto, que encerra se não sobrar ninguém ou se todos os que sobraram já rolaram (veja [Rolagens](#rolagens)).
+7. Ele sai de `campaign_members`.
+8. O pedido pendente, se houver, vira `aprovada`, com `responded_at`.
 
 Depois de confirmar: os retratos das fichas excluídas e, no `excluir`, as imagens dos documentos que nenhum outro documento usa são apagados do storage (falha vai para o log, como no `DELETE` de ficha), o jogador recebe o aviso e saem os eventos. Se algo falhar antes do commit, nada muda.
 
@@ -647,7 +649,7 @@ Na remoção sai o nº 15 (aprovada) **ou** o nº 16, nunca os dois.
 **Tempo real** (no `CampaignHub`, só depois de gravar; veja [CampaignHub](#campaignhub))
 
 - `LeaveRequestChanged` `{campaignId, requestId, tipo}` com `tipo` `criado`, `cancelado`, `recusado` ou `aprovado`, para o grupo `campaign:{id}:mestre` e para o próprio jogador (`Clients.User`).
-- Na remoção, nesta ordem: `MemberChanged` com `tipo: "saiu"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "aprovado" (se havia pedido), as conexões do jogador saem dos grupos da campanha, `SessionChanged` "convidados" para cada sessão futura de que ele saiu, `CharacterDeleted` (só para o mestre) para cada ficha excluída e o `DocumentChanged` dos documentos: a pasta nova do mestre ("criado", se nasceu) e cada documento do jogador ("movido" com `donoId` = mestre no `integrar`, "excluido" no `excluir`), para o grupo `campaign:{id}` se o documento era público, senão só para o mestre.
+- Na remoção, nesta ordem: `MemberChanged` com `tipo: "saiu"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "aprovado" (se havia pedido), as conexões do jogador saem dos grupos da campanha (inclusive o da bandeja), `TrayPresenceChanged` (se ele estava com a bandeja aberta), `SessionChanged` "convidados" para cada sessão futura de que ele saiu, `RollRequestChanged` (se ele estava no pedido de teste aberto), `CharacterDeleted` (só para o mestre) para cada ficha excluída e o `DocumentChanged` dos documentos: a pasta nova do mestre ("criado", se nasceu) e cada documento do jogador ("movido" com `donoId` = mestre no `integrar`, "excluido" no `excluir`), para o grupo `campaign:{id}` se o documento era público, senão só para o mestre.
 - A emissão fica no `EventosDaSaida`, com a porta `ISaidaTempoReal` (implementada por `HubSaidaTempoReal`). Uma falha ao empurrar só vira log, como nos outros eventos.
 
 Regras no `SaidaDePlayerService`; repositório `SaidaRepository` (que também implementa a porta `IPedidosDeSaidaDaCampanha` do detalhe da campanha).
@@ -738,6 +740,99 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 | excluir pasta com documentos públicos dentro | além do evento da pasta, `excluido` de cada documento público | o grupo da campanha |
 
 Regras em `PastaService`, `DocumentoService` e `ArvoreDeDocumentos`; quem vê e quem mexe em `AcessoAosDocumentos`; imagens em `ImagensDosDocumentos`; repositório `DocumentoRepository` (que também implementa a porta `IDocumentosDaCampanha` do detalhe e da exclusão da campanha).
+
+## Rolagens
+
+Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator`), e a bandeja da mesa (quem está com ela aberta, modo, espera e pedido de teste). Ninguém edita nem apaga uma rolagem: só a limpeza automática de 7 dias. Todos os endpoints exigem `Authorization: Bearer` (401 sem token), e **todas as listas só mostram os últimos 7 dias**.
+
+| Endpoint | Quem | Entrada | Saída |
+| --- | --- | --- | --- |
+| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, origem: "ficha" \| "bandeja", descricao?, formula, modo?, visibilidade?, teste?: {tipo, chave}, pedidoId?}` | 201 rolagem (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{itens: [rolagem], proximoCursor}` · 400 · 404 |
+| `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{tipo: "rolagem", rolagem} \| {tipo: "pedido", pedido}]` · 400 · 404 |
+| `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&livre=&teste=&dia=` | mestre (painel) | — | 200 `{itens: [rolagem], proximoCursor}` · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/tray` | mestre | `{modo: "livre" \| "so_quando_pedido" \| "pausada"}` | 200 `{modo}` · 400 · 403 · 404 |
+| `POST /api/campaigns/{id}/roll-requests` | mestre | `{teste: {tipo, chave, rotulo}, userIds[], cd?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
+| `POST /api/campaigns/{id}/roll-requests/{rid}/close` | mestre | — | 204 · 403 · 404 · 409 já encerrado |
+| `GET /api/campaigns/{id}/roll-requests/current` | membros | — | 200 pedido aberto, ou `null` · 404 |
+
+**Formatos** (nenhum tem e-mail)
+
+- **Rolagem:** `{id, campanhaId, autor: {userId, nome, nick, avatarUrl}, personagem: {id, nome} | null, origem, descricao, formula, formulaFinal, modo, visibilidade, teste: {tipo, chave} | null, resultados, total, criadaEm}`.
+  - `personagem` é null na rolagem livre. O `nome` é o de quando rolou; se a ficha foi excluída depois, `id` vem null.
+  - `formula` é como foi enviada; `formulaFinal`, como foi rolada: sem espaços, em minúsculas e com a vantagem ou a desvantagem aplicada.
+  - `resultados`, na ordem da fórmula: `{notacao, lados, dados: [{valor, descartado, explodido, rerrolado, valorAntes?}], subtotal}` em cada termo de dado e `{constante}` em cada número. Os dados vêm na ordem em que foram lançados (cada explosão logo depois do dado que explodiu), para o dado 3D (dice-box-threejs com resultado predeterminado) cair nos mesmos números.
+- **Rolagem oculta, para quem não é o mestre:** os mesmos campos, mas `resultados` é só `[{lados, quantidade}]` de cada termo de dado (a quantidade da fórmula: as explosões não contam, porque revelariam o resultado) e `total` é null. Vale para **toda** resposta e **todo** evento que um jogador recebe: os valores nunca saem do servidor.
+- **Pedido:** `{id, teste: {tipo, chave, rotulo}, status: "aberto" | "encerrado", chamados: [{userId, nome, nick, avatarUrl, rolagem: {id, total} | null, sucesso?}], cd?, criadoEm, encerradoEm}`. Os chamados vêm em ordem de nome. **`cd` e `sucesso` (total ≥ CD) só existem na versão do mestre**: os jogadores nunca recebem essas chaves.
+- **Detalhe da campanha:** o campo `bandeja: {modo, abertaPor: [{userId, nome, nick, avatarUrl}], pedido: pedido aberto | null}` (veja [Campanhas](#campanhas)), com a mesma regra da CD.
+
+**Modelo** (migrations `AddRolagens` e `AddBandeja`)
+
+- `dice_rolls`: `id`, `campaign_id` (FK cascade), `user_id` (quem rolou; FK cascade), `character_id` (FK set null; null = rolagem livre), `personagem_nome` (snapshot), `origem` (`ficha`/`bandeja`), `descricao` (até 120), `formula` (até 100), `formula_final`, `modo` (`normal`/`vantagem`/`desvantagem`), `visibilidade` (`publica`/`oculta_mestre`), `teste` JSONB `{tipo, chave}`, `pedido_id` (FK para `roll_requests`, set null), `resultados` JSONB, `total`, `created_at`. Índices `(campaign_id, created_at desc)`, `(character_id, created_at desc)` e `created_at`.
+- `roll_requests`: `id`, `campaign_id` (FK cascade), `criado_por` (FK cascade), `teste` JSONB `{tipo, chave, rotulo}`, `cd` (opcional), `status` (`aberto`/`encerrado`), `created_at`, `encerrado_em`. Índice único parcial `ix_roll_requests_aberto` em `campaign_id` com `status = 'aberto'`: um pedido aberto por campanha.
+- `roll_request_targets`: `request_id` (FK cascade), `user_id` (FK cascade), `roll_id` (FK set null), PK `(request_id, user_id)`.
+- `campaigns.modo_bandeja` (`livre`/`so_quando_pedido`/`pausada`), padrão `livre`.
+
+**Fórmula** (`FormulaDeDados`). Sem diferença de maiúsculas e minúsculas; espaços ignorados.
+
+1. Termo de dado `NdM`: N de 1 a 50 (omitido = 1) e M em 4, 6, 8, 10, 12, 20 e 100 (os dados do 3D). `d100` é um dado de 1 a 100.
+2. Modificadores do termo, **nesta ordem** quando houver mais de um:
+   - `rX`: rerrola uma vez cada dado com resultado ≤ X e fica o novo (`rerrolado: true`, `valorAntes`). X vai de 1 a M−1.
+   - `!`: explode: cada dado que tira o máximo rola mais um, que soma (`explodido: true`), até 10 explosões por dado. Os dados de explosão não são rerrolados.
+   - `khX` / `klX`: mantém os X maiores / menores (X de 1 a N); os outros ficam `descartado: true`. As explosões contam como dados.
+3. Inteiros, `+ - *` (só entre dois termos: não há sinal de menos na frente) e parênteses, com a precedência normal.
+4. **Limites:** fórmula até 100 caracteres; até 50 dados no total antes das explosões e rerrolagens; até 200 dados lançados (conferido ao rolar); total que caiba num inteiro.
+5. **Vantagem / desvantagem** (`modo`): a fórmula precisa ter exatamente um `1d20` (ou `d20`) sem modificadores, trocado por `2d20kh1` / `2d20kl1` na `formulaFinal`. Sem ele, 400. Vale só para aquela rolagem.
+6. Fórmula inválida ou acima de um limite: **400** com as extensões `posicao` (1 = primeiro caractere da fórmula enviada; o tamanho + 1 = o fim) e `motivo`.
+
+**Quem rola** (na ordem em que o `POST /rolls` confere)
+
+1. Só membros (404 para os outros). Com `characterId`: ficha de outra campanha, 404; ficha de outra pessoa, 403 (o jogador rola só com as dele; o mestre, só com as dele, os NPCs). Sem `characterId`: rolagem livre, de qualquer membro, por `ficha` ou `bandeja`.
+2. `visibilidade`: `publica` (padrão) ou `oculta_mestre`, só do mestre (403) e só com `origem: "bandeja"` (400). `secreta` não existe nesta versão (400).
+3. **Resposta a um pedido** (`pedidoId`): precisa de `characterId` (400 `pedido_sem_ficha`) e é sempre pública (400 `pedido_publica`). Veja abaixo.
+4. **Modo da bandeja** (vale para `ficha` e `bandeja`, com ficha ou livre; **o mestre nunca é barrado**): em `livre`, todos rolam; em `so_quando_pedido` e `pausada`, o jogador só rola respondendo a um pedido aberto em que foi chamado. Fora disso, **409** com a extensão `codigo`: `bandeja_pausada` ou `fora_do_pedido`.
+5. Fórmula (400, acima).
+6. Na transação: o pedido (travado com `SELECT ... FOR UPDATE`) e a espera (abaixo).
+
+**Espera de 4 s** (só `origem: "bandeja"`, para todos, inclusive o mestre): conferida no servidor pela última rolagem de bandeja daquele usuário na campanha, com uma trava (`pg_advisory_xact_lock`) por usuário e campanha, para duas requisições ao mesmo tempo conferirem uma depois da outra. Antes dos 4 s: **429** com o header `Retry-After` e as extensões `aguardeSegundos` e `codigo: "aguarde"`. Pela ficha, não há espera.
+
+**Pedido de teste**
+
+1. Só o mestre cria. `teste.tipo` em `pericia`, `atributo`, `salvaguarda` ou `iniciativa`; `chave` (até 50) e `rotulo` (até 80) obrigatórios; `cd` de 1 a 99, opcional. `userIds` com pelo menos 1, todos jogadores da campanha: senão, 400 com `recusados: [{userId, motivo: "nao_e_jogador"}]`.
+2. Um aberto por campanha: outro dá **409** (dois ao mesmo tempo batem no índice, 23505, e também dão 409).
+3. **Responder:** `POST /rolls` com `pedidoId`, valendo em qualquer modo e por `ficha` ou `bandeja` (a espera continua valendo na bandeja). Pedido de outra campanha: 404. Senão, com `codigo`: encerrado, 409 `pedido_encerrado`; quem rola não foi chamado (inclusive o mestre), 409 `nao_chamado`; já rolou, 409 `ja_rolou`; `teste` diferente do pedido (tipo e chave), 400 `teste_diferente`.
+4. Ao gravar a rolagem, o `roll_id` do chamado é preenchido; quando **todos os chamados rolaram, o pedido encerra sozinho na mesma transação**.
+5. **Encerrar** (`close`): só o mestre; já encerrado, 409.
+
+**Listas**
+
+1. **Histórico da ficha:** dono e mestre (para os outros, 404, como a ficha). Mais recentes primeiro; `limit` padrão 50, máximo 100.
+2. **Feed** (histórico curto da bandeja): rolagens e pedidos encerrados da campanha, misturados pela data (`criadaEm` da rolagem; `encerradoEm` do pedido). No empate, o pedido vem antes da rolagem que o encerrou. `limit` (padrão 20, máximo 50) conta os dois. Ocultas mascaradas e pedido sem CD para os jogadores.
+3. **Painel do mestre:** `characterId`, `userId`; `livre=true` só as sem ficha (`false`, só as com ficha); `teste` filtra por texto na `descricao`, sem diferenciar maiúsculas (o banco não tem a extensão `unaccent`, então os acentos contam); `dia` (`yyyy-MM-dd`) no fuso de `Agenda:FusoHorario`. `limit` padrão 50, máximo 100.
+4. As listas com cursor seguem o padrão das notificações: `created_at` decrescente com desempate pelo `id`, cursor opaco `Base64Url("{ticks}:{id}")` (`CursorDeRolagens`), `proximoCursor` null na última página, cursor ou `limit` inválido dá 400. Acima do máximo vira o máximo.
+
+**Bandeja aberta**
+
+- O front chama `OpenTray(campanhaId)` e `CloseTray(campanhaId)` no `CampaignHub` (veja [CampaignHub](#campaignhub)). O usuário conta como presente se pelo menos uma conexão dele está com a bandeja aberta. Desconectar ou ser removido da campanha tira da bandeja.
+- Quem está com a bandeja fechada não recebe as rolagens dos outros (só as próprias).
+
+**Tempo real** (no `CampaignHub`, só depois de gravar; falha ao empurrar só vira log)
+
+| Evento | Quando | Para quem | Payload |
+| --- | --- | --- | --- |
+| `RollCreated` | rolagem gravada | quem rolou (`Clients.User`), o mestre (`campaign:{id}:mestre`, e as conexões dele com a bandeja aberta fora desse grupo) e `campaign:{id}:bandeja` | a rolagem; completa para quem rolou e para o mestre, mascarada na oculta para os jogadores da bandeja |
+| `TrayPresenceChanged` | a lista de quem está com a bandeja aberta mudou (abrir, fechar, desconectar, remoção) | `campaign:{id}` | `{campaignId, usuarios: [{userId, nome, nick, avatarUrl}]}` |
+| `TrayModeChanged` | `PUT /tray` que mudou o modo | `campaign:{id}` | `{campaignId, modo}` |
+| `RollRequestChanged` | pedido criado, respondido ou encerrado (pelo mestre, sozinho ou na remoção) | completo para `campaign:{id}:mestre`; sem `cd`/`sucesso` para as outras conexões de `campaign:{id}` | `{pedido}` |
+
+- **Ninguém recebe a mesma rolagem duas vezes:** quem rolou recebe só pelo `Clients.User`, e as conexões dele e do mestre ficam de fora do envio para a bandeja (`GroupExcept`). O mestre não recebe a versão sem CD do pedido.
+- Emissão em `EventosDasRolagens` (porta `IRolagemTempoReal`, implementada por `HubRolagemTempoReal`) e `EventosDaBandeja` (porta `IBandejaTempoReal`, implementada por `HubBandejaTempoReal`). A presença vem da porta `IPresencaNaBandeja`, implementada pela `ConexoesNaCampanha`.
+
+**Saída de player:** na remoção, o jogador sai dos chamados do pedido aberto; se não sobrar ninguém, ou se todos os que sobraram já rolaram, o pedido encerra (sai o `RollRequestChanged`). As conexões dele saem do grupo da bandeja e, se ele estava com ela aberta, sai o `TrayPresenceChanged`.
+
+**Limpeza:** o job recorrente diário `limpeza-de-rolagens` (`LimpezaDeRolagens`), às **04:00 no fuso de `Agenda:FusoHorario`**, apaga em lotes de 1000 os pedidos (abertos ou encerrados, com os chamados) e as rolagens com `created_at` de mais de **7 dias**. Veja [Jobs](#jobs-hangfire).
+
+Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que implementa a porta `IBandejaDaCampanha` do detalhe da campanha); respostas e ocultação no `RespostasDasRolagens`; repositório `RolagemRepository`.
 
 ## Notificações
 
@@ -845,8 +940,10 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | --- | --- |
 | `JoinCampaign(campanhaId)` | Só o mestre ou um jogador, conferido a cada chamada. Põe a conexão no grupo `campaign:{id}` e, se for o mestre, também no `campaign:{id}:mestre`. Quem não participa, ou campanha inexistente, recebe `HubException` com a mensagem genérica "Campanha não encontrada" (não revela que a campanha existe). |
 | `LeaveCampaign(campanhaId)` | Tira a conexão dos dois grupos. Não dá erro se ela não estava neles. |
+| `OpenTray(campanhaId)` | Abre a bandeja: a mesma checagem do `JoinCampaign` (e a mesma `HubException`), e a conexão entra no grupo `campaign:{id}:bandeja`. Se era a primeira conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`. |
+| `CloseTray(campanhaId)` | Tira a conexão do grupo da bandeja. Não dá erro se ela não estava nele. Se era a última conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`. |
 
-- Os grupos são por conexão: cada aba (ou aparelho) entra no seu. Os nomes ficam em `GruposDaCampanha` (`Todos(id)` e `Mestre(id)`).
+- Os grupos são por conexão: cada aba (ou aparelho) entra no seu. Os nomes ficam em `GruposDaCampanha` (`Todos(id)`, `Mestre(id)` e `Bandeja(id)`).
 - Depois de reconectar (por exemplo, com o token novo do refresh), o front chama `JoinCampaign` de novo: a conexão nova não está em grupo nenhum.
 
 **Eventos** (payload em camelCase; saem só **depois** de gravar no banco; nenhum leva e-mail):
@@ -861,6 +958,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `InvitesChanged` | convite criado (na criação da campanha ou depois), aceito, recusado ou cancelado (inclusive pela amizade desfeita) | só `campaign:{id}:mestre` | `{campanhaId, acao: "criado" \| "aceito" \| "recusado" \| "cancelado", convite: {id, status, convidado: {userId, nome, nick, avatarUrl}, criadoEm}}` |
 | `SessionChanged` | sessão criada, alterada (algo mudou), convidados mudaram (inclusive na remoção do jogador, para cada sessão futura de que ele saiu), cancelada ou resposta que mudou algo | `campaign:{id}` | `{sessionId, campaignId, tipo: "criada" \| "alterada" \| "convidados" \| "cancelada" \| "resposta"}`; o front busca a sessão de novo |
 | `DocumentChanged` | pasta ou documento criado, alterado, movido ou excluído; diário marcado ou desmarcado; documentos do jogador na remoção | pasta, ou documento privado antes e depois da ação: o dono (`Clients.User`) e `campaign:{id}:mestre`; documento público antes ou depois: `campaign:{id}` | `{campaignId, donoId, itemTipo: "pasta" \| "documento", itemId, acao: "criado" \| "alterado" \| "movido" \| "excluido"}`, sem título nem conteúdo; o front busca de novo |
+| `RollCreated` · `TrayPresenceChanged` · `TrayModeChanged` · `RollRequestChanged` | rolagens e bandeja | veja [Rolagens](#rolagens) | veja [Rolagens](#rolagens) |
 | `LeaveRequestChanged` | pedido de saída criado, cancelado, recusado ou aprovado (na remoção) | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`) | `{campaignId, requestId, tipo: "criado" \| "cancelado" \| "recusado" \| "aprovado"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
@@ -873,7 +971,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 - A emissão fica num lugar só, o `EventosDaCampanha` (Application), usado pelo `CampanhaService` e pelo `ConviteService`. A porta é a `ICampanhaTempoReal`, implementada na Api por `HubCampanhaTempoReal` (`IHubContext<CampaignHub>`). Na amizade desfeita, a Taberna executa, depois de confirmar a transação, o que o `ConviteService` devolve (os avisos nº 12 e o `InvitesChanged`).
 - **Falha ao empurrar não quebra a requisição:** o `EventosDaCampanha` loga um Warning (só o nome do evento, sem dados pessoais) e segue.
 - Na remoção de um jogador, o `MemberChanged` "saiu" sai **antes** de tirar as conexões dele dos grupos, para ele também receber e fechar a campanha. Depois, as conexões dele saem dos dois grupos, e o `JoinCampaign` dá "Campanha não encontrada".
-- **Conexões nos grupos:** o SignalR não lista quem está num grupo, então o `CampaignHub` anota as conexões em `ConexoesNaCampanha` (singleton, em memória) no `JoinCampaign`, tira no `LeaveCampaign` e esquece todas no `OnDisconnectedAsync`. Dá certo porque a API roda numa VM só, sem backplane; com mais de uma instância, isso precisaria ir para um backplane ou para o banco.
+- **Conexões nos grupos:** o SignalR não lista quem está num grupo, então o `CampaignHub` anota as conexões em `ConexoesNaCampanha` (singleton, em memória) no `JoinCampaign` e no `OpenTray`, tira no `LeaveCampaign` e no `CloseTray` e esquece todas no `OnDisconnectedAsync` (as bandejas que ficaram sem conexão do usuário mandam o `TrayPresenceChanged`). Dá certo porque a API roda numa VM só, sem backplane; com mais de uma instância, isso precisaria ir para um backplane ou para o banco.
 
 Nos testes, `ConexaoNoHub` abre a conexão num dos hubs (`AbrirAsync` com a rota) pelo TestServer, com transporte LongPolling e o token na query, sem header. Ele guarda os eventos recebidos e tem `EsperarAsync`/`NaoRecebeAsync`, com timeout curto, além de `EntrarNaCampanhaAsync`/`SairDaCampanhaAsync` para o hub de campanha. `TempoRealDeTeste.EntrarNaCampanhaAsync` abre e já entra no grupo. `TempoRealGravado` substitui o hub quando ninguém pode estar no grupo. `LogsCapturados` captura as linhas de log da API.
 
@@ -884,7 +982,7 @@ Hangfire (`Hangfire.AspNetCore` + `Hangfire.PostgreSql`) com storage no mesmo Po
 - **Fila de e-mail** (`IFilaDeEmail`, implementada por `HangfireFilaDeEmail`): a requisição só enfileira e o job `EnvioDeEmailJob` envia. Se o envio falhar, o job loga o assunto e o destinatário mascarado (`MascaraDeEmail`, como no envio direto, sem o corpo) e deixa a exceção subir para o Hangfire tentar de novo (tentativas automáticas padrão). A mensagem inteira fica gravada nos argumentos do job, com o destinatário em claro, e aparece no painel.
 - **Exceções com token:** `redefinicao_senha` e `confirmacao_email` **não passam pela fila**, porque o token não pode ficar nas tabelas do Hangfire. Eles saem na hora pelo `EnvioDeEmail`; se falhar, loga mascarado e não quebra (veja [E-mail](#e-mail)).
 - **Lembretes de sessão:** `LembreteDeSessaoJob`, agendado (Scheduled) para 24h e 1h antes de cada sessão pelo `IAgendadorDeLembretes`. Veja [Sessões](#sessões).
-- **Limpeza:** o job recorrente diário `limpeza-de-notificacoes` (`LimpezaDeNotificacoes`) apaga as notificações com `created_at` de mais de **90 dias**, lidas ou não.
+- **Limpeza:** o job recorrente diário `limpeza-de-notificacoes` (`LimpezaDeNotificacoes`) apaga as notificações com `created_at` de mais de **90 dias**, lidas ou não. O `limpeza-de-rolagens` (`LimpezaDeRolagens`), às 04:00 no fuso de `Agenda:FusoHorario`, apaga em lotes os pedidos de teste e as rolagens com mais de **7 dias** (veja [Rolagens](#rolagens)). Os dois são registrados no `Program`.
 - **Painel** em `/hangfire`, **só em Development** (e, pelo padrão do Hangfire, só para requisições locais). Em produção o painel não é mapeado.
 - **Liga/desliga:** o Hangfire sobe em todos os ambientes, menos no `Testing`. A chave `Hangfire:Habilitado` força um ou outro.
 - **Testes:** no `Testing`, a `RPGuildApiFactory` usa uma `FakeFilaDeEmail`, que "executa o job" na hora para o `FakeEmailSender` e engole a falha, como um job faria. Com `usarHangfire: true`, a factory sobe o Hangfire de verdade no container; os testes da fila (`FilaHangfireTests`) usam isso para conferir os jobs gravados.

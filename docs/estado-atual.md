@@ -18,7 +18,7 @@ Atualizado em 01/12/2026. Este arquivo complementa o "Documento do projeto": ond
 O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 
 1. **Protótipo**: todas as telas no Claude Design, usando o design system da RPGuild. Uma tela (ou grupo) por vez, seguindo o mapa de telas do documento.
-2. **Back-end e banco**: um módulo por vez, nesta ordem (atualizada em 30/11/2026): setup; contas; taberna; notificações; campanhas e convites; **fichas (base)**; sessões e lembretes; **saída de player**; documentos; **rolagens**; **conteúdo D&D (regras do livro)**. A saída de player vem antes de documentos: a parte de documentos dela (integrar ou excluir os documentos do jogador) entra validada, sem efeito, com `TODO(documentos)`, e passou a valer no módulo de Documentos. Cada módulo com entidades, migration, endpoints, regras e testes. Antes de cada módulo, revisar os endpoints contra o protótipo.
+2. **Back-end e banco**: um módulo por vez, nesta ordem (atualizada em 30/11/2026): setup; contas; taberna; notificações; campanhas e convites; **fichas (base)**; sessões e lembretes; **saída de player**; documentos; **rolagens**; **contrato da API em inglês**; **conteúdo D&D (regras do livro)**. A saída de player vem antes de documentos: a parte de documentos dela (integrar ou excluir os documentos do jogador) entra validada, sem efeito, com `TODO(documentos)`, e passou a valer no módulo de Documentos. Cada módulo com entidades, migration, endpoints, regras e testes. Antes de cada módulo, revisar os endpoints contra o protótipo.
 3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API, **na mesma ordem do back** (fichas base antes; rolagens e regras do livro por último).
 4. **Deploy e polimento**: VM Oracle, DuckDNS + Caddy, CI/CD, mobile, backup.
 
@@ -28,7 +28,18 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 - A parte da ficha que **não** depende das regras entra antes, no módulo **Fichas (base)**: criar, editar (PATCH parcial), permissões (dono e mestre), retrato, anotações, excluir com dupla confirmação, NPCs do mestre e tempo real.
 - **Rolagens** vem depois de Saída de player, logo antes do Conteúdo D&D.
 
-## Andamento da Fase 2 (back-end) — 30/11/2026
+## Site aberto (01/12/2026)
+
+O RPGuild deixa de ser um site fechado para um grupo de amigos: é aberto, e qualquer pessoa cria conta e monta a própria mesa. As regras não mudam (amizade na Taberna, convites só para amigos etc.); mudam só os textos.
+
+Pontos para a Fase 4 (deploy), por causa do uso aberto:
+
+- **E-mail:** o Gmail SMTP tem limite de envio de cerca de 500 e-mails por dia.
+- **Imagens:** a cota grátis do Supabase Storage é de 1 GB.
+- **Rate limit** por usuário e por IP na API.
+- **Termos de uso e política de privacidade** publicados no site.
+
+## Andamento da Fase 2 (back-end) — 01/12/2026
 
 | Módulo | Status | PR |
 | --- | --- | --- |
@@ -41,8 +52,10 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 | Fichas (base: CRUD com merge patch, permissões, retrato, layout por usuário, tempo real) | Mergeado | #9 |
 | Sessões e lembretes (sessões, convites e respostas, agenda, conflito de horário, avisos 19 a 26, lembretes 24h/1h no Hangfire, próxima sessão, estatísticas, "Onde paramos", atividade recente e presença na campanha) | Mergeado | #10 |
 | Saída de player (pedido, cancelamento e recusa, prévia, remoção numa transação só, avisos 14 a 16, `meuPedidoDeSaida` no detalhe, tempo real com as conexões tiradas dos grupos) | Mergeado | #11 |
-| Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | PR aberto | #12 |
-| Rolagens, Conteúdo D&D | A fazer, nesta ordem | — |
+| Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
+| Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | PR aberto | #13 |
+| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | A fazer | — |
+| Conteúdo D&D | A fazer, depois do contrato em inglês | — |
 
 **Como o back está sendo feito**
 
@@ -147,7 +160,6 @@ Tudo abaixo está no protótipo (Ficha, Ficha de NPC e Nova ficha). A ficha **n�
 **Pendências de decisão**
 
 - Mestre vê as fichas dos jogadores? No protótipo ele vê só as dos NPCs; a bandeja diz "o mestre vê todas".
-- O servidor valida as regras da bandeja (modo, pedido, espera de 4 s) ou só o front?
 
 ## Nova feature v1: Bandeja da mesa — rolagens compartilhadas (25/11/2026, regras atualizadas em 26/11/2026)
 
@@ -176,6 +188,7 @@ Entra na v1, dentro do módulo de rolagens. Muda a regra antiga "jogador vê só
   - Só um pedido aberto por vez.
 - **Fila no pote:** só uma rolagem anima por vez, com o nome de quem rolou; as outras esperam com o indicador "+N na fila". Se houver mais de 3 na fila, as extras vão direto para o histórico, sem animação.
 - **Espera entre rolagens:** cada pessoa espera 4 segundos entre uma rolagem e outra na bandeja (o botão mostra "AGUARDE Xs").
+- **O servidor valida as regras da bandeja** (decidido em 01/12/2026): o modo, o pedido de teste e a espera de 4 s são conferidos na API, não só no front. Detalhes no `api/README.md` (Rolagens).
 - **Som:** botão no cabeçalho da bandeja para silenciar o som dos dados. Vale para a bandeja e para os dados na tela da ficha; preferência de cada pessoa, salva no navegador.
 - **Visibilidade da rolagem** (campo novo em `dice_rolls`):
   - `publica`: padrão, todos veem os valores.

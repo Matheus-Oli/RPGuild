@@ -1,0 +1,140 @@
+namespace RPGuild.Domain.Rolagens;
+
+public enum OrigemDaRolagem
+{
+    Ficha,
+    Bandeja,
+}
+
+public enum ModoDaRolagem
+{
+    Normal,
+    Vantagem,
+    Desvantagem,
+}
+
+public enum VisibilidadeDaRolagem
+{
+    Publica,
+    OcultaMestre,
+}
+
+/// <summary>
+/// O modo da bandeja da campanha. O mestre nunca é barrado por ele.
+/// </summary>
+public enum ModoDaBandeja
+{
+    /// <summary>
+    /// Todos rolam quando quiserem.
+    /// </summary>
+    Livre,
+
+    /// <summary>
+    /// O jogador só rola o teste que o mestre pediu.
+    /// </summary>
+    SoQuandoPedido,
+
+    /// <summary>
+    /// Ninguém rola, fora quem responde a um pedido aberto.
+    /// </summary>
+    Pausada,
+}
+
+/// <summary>
+/// Uma rolagem de dados numa campanha, sorteada no servidor. Ninguém edita nem apaga: só a limpeza automática de 7 dias.
+/// <see cref="Resultados"/> e <see cref="Teste"/> são JSON guardados como texto do JSONB.
+/// </summary>
+public sealed class Rolagem
+{
+    private Rolagem()
+    {
+    }
+
+    public Guid Id { get; private set; }
+
+    public Guid CampaignId { get; private set; }
+
+    /// <summary>
+    /// Quem rolou.
+    /// </summary>
+    public Guid UserId { get; private set; }
+
+    /// <summary>
+    /// A ficha usada; null na rolagem livre (ou se a ficha foi excluída depois).
+    /// </summary>
+    public Guid? CharacterId { get; private set; }
+
+    /// <summary>
+    /// O nome da ficha na hora da rolagem; null na rolagem livre.
+    /// </summary>
+    public string? PersonagemNome { get; private set; }
+
+    public OrigemDaRolagem Origem { get; private set; }
+
+    public string? Descricao { get; private set; }
+
+    /// <summary>
+    /// A fórmula como foi enviada.
+    /// </summary>
+    public string Formula { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// A fórmula como foi rolada: sem espaços, em minúsculas, já com a vantagem ou a desvantagem aplicada.
+    /// </summary>
+    public string FormulaFinal { get; private set; } = string.Empty;
+
+    public ModoDaRolagem Modo { get; private set; }
+
+    public VisibilidadeDaRolagem Visibilidade { get; private set; }
+
+    /// <summary>
+    /// O teste pedido ({tipo, chave}), ou null.
+    /// </summary>
+    public string? Teste { get; private set; }
+
+    /// <summary>
+    /// O pedido de teste que esta rolagem responde, ou null.
+    /// </summary>
+    public Guid? PedidoId { get; private set; }
+
+    public string Resultados { get; private set; } = "[]";
+
+    public int Total { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public static Rolagem Criar(
+        Guid campanhaId,
+        Guid userId,
+        Guid? fichaId,
+        string? personagemNome,
+        OrigemDaRolagem origem,
+        string? descricao,
+        string formula,
+        string formulaFinal,
+        ModoDaRolagem modo,
+        VisibilidadeDaRolagem visibilidade,
+        string? teste,
+        Guid? pedidoId,
+        string resultados,
+        int total,
+        DateTimeOffset agora) => new()
+    {
+        Id = Guid.CreateVersion7(agora),
+        CampaignId = campanhaId,
+        UserId = userId,
+        CharacterId = fichaId,
+        PersonagemNome = personagemNome,
+        Origem = origem,
+        Descricao = descricao,
+        Formula = formula,
+        FormulaFinal = formulaFinal,
+        Modo = modo,
+        Visibilidade = visibilidade,
+        Teste = teste,
+        PedidoId = pedidoId,
+        Resultados = resultados,
+        Total = total,
+        CreatedAt = agora,
+    };
+}

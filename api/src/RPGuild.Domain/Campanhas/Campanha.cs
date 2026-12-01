@@ -1,3 +1,5 @@
+using RPGuild.Domain.Rolagens;
+
 namespace RPGuild.Domain.Campanhas;
 
 /// <summary>
@@ -54,6 +56,11 @@ public sealed class Campanha
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>
+    /// Quem pode rolar agora (o mestre sempre pode). Não é edição da campanha: o updated_at não anda.
+    /// </summary>
+    public ModoDaBandeja ModoBandeja { get; private set; } = ModoDaBandeja.Livre;
+
     public static Campanha Criar(
         Guid mestreId, int sistemaId, string nome, string? descricao, string? capaPath, string? bannerPath, DateTimeOffset agora) => new()
     {
@@ -83,6 +90,20 @@ public sealed class Campanha
         CapaPath = capaPath;
         BannerPath = bannerPath;
         UpdatedAt = agora;
+        return true;
+    }
+
+    /// <summary>
+    /// Devolve se o modo mudou.
+    /// </summary>
+    public bool MudarModoDaBandeja(ModoDaBandeja modo)
+    {
+        if (modo == ModoBandeja)
+        {
+            return false;
+        }
+
+        ModoBandeja = modo;
         return true;
     }
 }

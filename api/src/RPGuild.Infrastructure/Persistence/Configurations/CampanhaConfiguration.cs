@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RPGuild.Application.Campanhas;
+using RPGuild.Application.Rolagens;
 using RPGuild.Domain.Campanhas;
+using RPGuild.Domain.Rolagens;
 using RPGuild.Infrastructure.Identity;
 
 namespace RPGuild.Infrastructure.Persistence.Configurations;
@@ -40,6 +42,14 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
         builder.Property(c => c.Descricao).HasMaxLength(RegrasDeCampanha.DescricaoTamanhoMaximo);
         builder.Property(c => c.CapaPath).HasMaxLength(RegrasDeCampanha.ImagemPathTamanhoMaximo);
         builder.Property(c => c.BannerPath).HasMaxLength(RegrasDeCampanha.ImagemPathTamanhoMaximo);
+
+        // Guardado como texto: livre | so_quando_pedido | pausada.
+        builder.Property(c => c.ModoBandeja)
+            .HasConversion(m => m.Texto(), texto => RegrasDaBandeja.Modo(texto)!.Value)
+            .HasMaxLength(20)
+            .HasDefaultValue(ModoDaBandeja.Livre)
+            .HasSentinel(ModoDaBandeja.Livre)
+            .IsRequired();
 
         builder.HasOne<ApplicationUser>()
             .WithMany()
