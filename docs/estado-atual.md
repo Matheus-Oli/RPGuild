@@ -54,7 +54,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 | Saída de player (pedido, cancelamento e recusa, prévia, remoção numa transação só, avisos 14 a 16, `meuPedidoDeSaida` no detalhe, tempo real com as conexões tiradas dos grupos) | Mergeado | #11 |
 | Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
 | Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | Mergeado | #13 |
-| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | PR aberto | #14 |
+| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | PR aberto | #16 |
 | Conteúdo D&D | A fazer (é o que falta) | — |
 
 **Como o back está sendo feito**
