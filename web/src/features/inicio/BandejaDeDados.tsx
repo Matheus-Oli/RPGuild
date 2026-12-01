@@ -4,6 +4,16 @@ import { reduzMovimento } from '@/lib/movimento'
 
 type Fase = 'parado' | 'rolando' | 'fim'
 
+/** Hexágono do feltro, em frações da área .bandeja-dados (medido na imagem 1059×884). */
+const FELTRO: [number, number][] = [
+  [0.241, 0.004],
+  [0.755, 0.004],
+  [0.989, 0.499],
+  [0.753, 0.997],
+  [0.246, 0.997],
+  [0.024, 0.499],
+]
+
 const sortearD20 = () => 1 + Math.floor(Math.random() * 20)
 
 /** O aviso embaixo da bandeja: o mesmo do protótipo (convite, resultado, 20 natural, falha crítica). */
@@ -79,7 +89,7 @@ export function BandejaDeDados() {
           height={884}
           className="bandeja-img block h-auto w-full"
         />
-        <Dados3D ref={dadosRef} className="bandeja-dados" />
+        <Dados3D ref={dadosRef} className="bandeja-dados" limite={FELTRO} forca={1.5} />
         <span role="status" aria-live="polite" className="sr-only">
           {fase === 'fim'
             ? `Resultado: ${resultado[0]} e ${resultado[1]}, total ${resultado[0] + resultado[1]}`

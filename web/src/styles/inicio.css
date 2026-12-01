@@ -453,14 +453,9 @@
     drop-shadow(0 0 1.5px var(--azul-escuro));
 }
 
-/*
- * Área dos dados: a caixa do feltro, recortada no hexágono dele. Os vértices foram medidos
- * na imagem (1059×884) e convertidos para % da própria caixa, então o recorte acompanha
- * a bandeja em qualquer tamanho de tela.
- */
+/* Área dos dados: a caixa do feltro. O recorte e as paredes no hexágono vêm do componente (FELTRO). */
 .bandeja-dados {
   inset: 7.1% 6% 7% 6%;
-  clip-path: polygon(24.1% 0.4%, 75.5% 0.4%, 98.9% 49.9%, 75.3% 99.7%, 24.6% 99.7%, 2.4% 49.9%);
 }
 
 @media (prefers-reduced-motion: reduce) {
