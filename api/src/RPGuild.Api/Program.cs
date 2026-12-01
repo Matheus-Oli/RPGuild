@@ -7,6 +7,7 @@ using RPGuild.Api.Http;
 using RPGuild.Api.TempoReal;
 using RPGuild.Application;
 using RPGuild.Application.Campanhas;
+using RPGuild.Application.Comum;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
@@ -36,7 +37,9 @@ builder.Services.AddControllers(options =>
     // Obrigatoriedade dos campos fica a cargo do FluentValidation, não do nullable do C#.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
     options.Filters.Add<ValidacaoFilter>();
-});
+})
+    // O contrato em inglês (docs/glossario-api.md): as propriedades C# continuam em português. O Swagger lê daqui também.
+    .AddJsonOptions(options => options.JsonSerializerOptions.PropertyNamingPolicy = GlossarioDoContrato.Instancia);
 // O 400 automático de model binding também sai com as chaves em camelCase, como o do ValidacaoFilter.
 builder.Services.PostConfigure<ApiBehaviorOptions>(options =>
 {
@@ -44,7 +47,8 @@ builder.Services.PostConfigure<ApiBehaviorOptions>(options =>
     options.InvalidModelStateResponseFactory = context => ChavesDeValidacao.EmCamelCase(padrao(context));
 });
 builder.Services.AddProblemDetails();
-builder.Services.AddSignalR();
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options => options.PayloadSerializerOptions.PropertyNamingPolicy = GlossarioDoContrato.Instancia);
 builder.Services.AddSingleton<IUserIdProvider, UsuarioPeloSub>();
 builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>();
 builder.Services.AddSingleton<ICampanhaTempoReal, HubCampanhaTempoReal>();

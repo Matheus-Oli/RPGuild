@@ -1,10 +1,11 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using RPGuild.Application.Comum;
 
 namespace RPGuild.Api.Http;
 
 /// <summary>
-/// As chaves de <c>errors</c> do 400 de validação em camelCase, iguais aos campos do JSON e da query. O ModelState não
+/// As chaves de <c>errors</c> do 400 de validação com os nomes do contrato (<see cref="GlossarioDoContrato"/>), iguais aos
+/// campos do JSON e da query. O ModelState não
 /// diferencia caixa e guarda a chave com que o model binding registrou o campo (ex.: "From" de um parâmetro de query),
 /// então o nome que a validação dá ("from") não basta: a troca é feita na resposta, para todas as chaves.
 /// </summary>
@@ -36,7 +37,6 @@ public static class ChavesDeValidacao
         return resultado;
     }
 
-    // Cada segmento de um caminho ("Convidados[0]", "Request.Nome") vira camelCase.
-    private static string CamelCase(string chave) =>
-        string.Join('.', chave.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName));
+    // Cada segmento de um caminho ("Convidados[0]", "Request.Nome") vira o nome do contrato.
+    private static string CamelCase(string chave) => GlossarioDoContrato.Caminho(chave);
 }
