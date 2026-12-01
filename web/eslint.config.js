@@ -25,7 +25,7 @@ export default defineConfig([
   {
     // Componentes do React Bits, copiados do registro como vieram.
     files: ['src/components/reactbits/**/*.tsx'],
-    rules: { 'react-hooks/refs': 'off' },
+    rules: { 'react-hooks/refs': 'off', 'react-hooks/set-state-in-effect': 'off' },
   },
   {
     // Componentes do shadcn exportam variantes junto com o componente.

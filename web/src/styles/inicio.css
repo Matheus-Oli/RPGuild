@@ -447,10 +447,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.rol-area:focus-visible > div {
-  outline: 2px solid var(--azul-escuro);
-  outline-offset: 6px;
-  border-radius: 12px;
+/* O foco segue o contorno do hexágono (a imagem tem alfa), sem caixa retangular. */
+.rol-area:focus-visible .bandeja-img {
+  filter: drop-shadow(0 0 1.5px var(--azul-escuro)) drop-shadow(0 0 1.5px var(--azul-escuro))
+    drop-shadow(0 0 1.5px var(--azul-escuro));
+}
+
+/* Área dos dados: a caixa do feltro. O recorte e as paredes no hexágono vêm do componente (FELTRO). */
+.bandeja-dados {
+  inset: 7.1% 6% 7% 6%;
 }
 
 @media (prefers-reduced-motion: reduce) {
