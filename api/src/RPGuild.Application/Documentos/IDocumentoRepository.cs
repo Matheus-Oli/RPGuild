@@ -64,9 +64,31 @@ public interface IDocumentoRepository
         Guid campanhaId, IReadOnlyCollection<Guid> donoIds, bool soPublicos, CancellationToken cancellationToken);
 
     /// <summary>
-    /// O conteúdo dos documentos da pasta e das subpastas dela.
+    /// Os documentos da pasta e das subpastas dela (o que a exclusão da pasta leva junto).
     /// </summary>
-    Task<IReadOnlyList<string>> ConteudosDaPastaAsync(Guid pastaId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<DocumentoApagado>> DocumentosDaPastaAsync(Guid pastaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os documentos do dono na campanha, rastreados (podem ser alterados e salvos).
+    /// </summary>
+    Task<IReadOnlyList<Documento>> DocumentosDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
+
+    Task<int> ContarDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// O diário da campanha, rastreado, ou null.
+    /// </summary>
+    Task<Documento?> DiarioDaCampanhaAsync(Guid campanhaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga as pastas do dono na campanha (direto no banco). Os documentos que ainda estiverem nelas vão junto.
+    /// </summary>
+    Task RemoverPastasDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga os documentos e as pastas do dono na campanha (direto no banco).
+    /// </summary>
+    Task RemoverTudoDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Quais destes paths do storage ainda aparecem no conteúdo de algum documento.
@@ -80,5 +102,14 @@ public interface IDocumentoRepository
 
     void Remover(Documento documento);
 
+    /// <summary>
+    /// Dois diários na mesma campanha ao mesmo tempo viram <see cref="DiarioJaMarcadoException"/>.
+    /// </summary>
     Task SalvarAlteracoesAsync(CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// Outro documento da campanha foi marcado como diário ao mesmo tempo (índice único parcial).
+/// </summary>
+public sealed class DiarioJaMarcadoException(Exception inner)
+    : Exception("Já existe um diário nesta campanha.", inner);

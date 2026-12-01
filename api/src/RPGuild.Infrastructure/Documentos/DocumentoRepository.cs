@@ -1,12 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Documentos;
 using RPGuild.Domain.Documentos;
 using RPGuild.Infrastructure.Persistence;
+using RPGuild.Infrastructure.Persistence.Configurations;
 
 namespace RPGuild.Infrastructure.Documentos;
 
-public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository
+public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository, IDocumentosDaCampanha
 {
     public async Task AdicionarAsync(Pasta pasta, CancellationToken cancellationToken) =>
         await db.Pastas.AddAsync(pasta, cancellationToken);
@@ -106,11 +108,43 @@ public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository
             .Select(d => new DocumentoNaLista(d.Id, d.OwnerId, d.FolderId, d.Titulo, d.Visibilidade, d.Posicao, d.CreatedAt, d.UpdatedAt))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<string>> ConteudosDaPastaAsync(Guid pastaId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<DocumentoApagado>> DocumentosDaPastaAsync(Guid pastaId, CancellationToken cancellationToken) =>
         await db.Documentos.AsNoTracking()
             .Where(d => d.FolderId == pastaId || db.Pastas.Any(p => p.Id == d.FolderId && p.ParentId == pastaId))
-            .Select(d => d.Conteudo)
+            .Select(d => new DocumentoApagado(d.Id, d.OwnerId, d.Visibilidade == VisibilidadeDoDocumento.Publica, d.Conteudo))
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Documento>> DocumentosDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
+        await db.Documentos.Where(d => d.CampaignId == campanhaId && d.OwnerId == donoId).ToListAsync(cancellationToken);
+
+    public Task<int> ContarDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
+        db.Documentos.CountAsync(d => d.CampaignId == campanhaId && d.OwnerId == donoId, cancellationToken);
+
+    public Task<Documento?> DiarioDaCampanhaAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        db.Documentos.SingleOrDefaultAsync(d => d.CampaignId == campanhaId && d.Diario, cancellationToken);
+
+    public async Task RemoverPastasDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
+        await db.Pastas.Where(p => p.CampaignId == campanhaId && p.OwnerId == donoId).ExecuteDeleteAsync(cancellationToken);
+
+    public async Task RemoverTudoDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken)
+    {
+        await db.Documentos.Where(d => d.CampaignId == campanhaId && d.OwnerId == donoId).ExecuteDeleteAsync(cancellationToken);
+        await RemoverPastasDoDonoAsync(campanhaId, donoId, cancellationToken);
+    }
+
+    public async Task<DiarioDaCampanhaResponse?> DiarioAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        await db.Documentos.AsNoTracking()
+            .Where(d => d.CampaignId == campanhaId && d.Diario)
+            .Select(d => new DiarioDaCampanhaResponse(d.Id, d.Titulo))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<int> ContarVisiveisAsync(Guid campanhaId, Guid userId, bool ehMestre, CancellationToken cancellationToken) =>
+        db.Documentos.CountAsync(
+            d => d.CampaignId == campanhaId && (ehMestre || d.OwnerId == userId || d.Visibilidade == VisibilidadeDoDocumento.Publica),
+            cancellationToken);
+
+    public async Task<IReadOnlyList<string>> ConteudosAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        await db.Documentos.AsNoTracking().Where(d => d.CampaignId == campanhaId).Select(d => d.Conteudo).ToListAsync(cancellationToken);
 
     // O path aparece no conteúdo dentro da URL pública da imagem (attrs.src); basta procurá-lo no texto do JSONB.
     public async Task<IReadOnlyCollection<string>> PathsEmUsoAsync(IReadOnlyCollection<string> paths, CancellationToken cancellationToken) =>
@@ -127,7 +161,21 @@ public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository
 
     public void Remover(Documento documento) => db.Documentos.Remove(documento);
 
-    public Task SalvarAlteracoesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+    public async Task SalvarAlteracoesAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: DocumentoConfiguration.IndiceDiario,
+        })
+        {
+            throw new DiarioJaMarcadoException(ex);
+        }
+    }
 
     private IQueryable<Pasta> PastasDoNivel(Guid campanhaId, Guid donoId, Guid? pastaId) =>
         db.Pastas.Where(p => p.CampaignId == campanhaId && p.OwnerId == donoId && p.ParentId == pastaId);

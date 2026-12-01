@@ -91,6 +91,18 @@ public sealed class DocumentsController(ArvoreDeDocumentos arvores, PastaService
         return this.ParaResposta(resultado, documento => Ok(documento));
     }
 
+    [HttpPut("documents/{id:guid}/diario")]
+    [ProducesResponseType<DocumentoResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> MarcarDiario(Guid id, MarcarDiarioRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await documentos.MarcarDiarioAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, documento => Ok(documento));
+    }
+
     [HttpDelete("documents/{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]

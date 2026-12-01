@@ -1,25 +1,31 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Uploads;
+using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Documentos;
 
 namespace RPGuild.Application.Documentos;
 
 /// <summary>
-/// Documentos da campanha: criar, ver, salvar (o documento inteiro; vale a última gravação) e excluir. As regras de quem
-/// vê e quem mexe estão em <see cref="AcessoAosDocumentos"/>.
+/// Documentos da campanha: criar, ver, salvar (o documento inteiro; vale a última gravação), excluir e marcar o diário.
+/// As regras de quem vê e quem mexe estão em <see cref="AcessoAosDocumentos"/>. Depois de gravar saem o DocumentChanged
+/// e, ao publicar ou editar um documento público, os avisos nº 28 e 29.
 /// </summary>
 public sealed class DocumentoService(
     IDocumentoRepository documentos,
+    ICampanhaRepository campanhas,
     AcessoACampanha acessos,
     ImagensDosDocumentos imagens,
+    AtividadesDaCampanha atividades,
+    INotificador notificador,
+    EventosDosDocumentos eventos,
     IStorageService storage,
     ITransacao transacao,
     TimeProvider relogio)
 {
-    // TODO(documentos): avisos 28 e 29, atividade recente e DocumentChanged (D2).
-
     /// <summary>
     /// Qualquer membro cria, na raiz ou numa pasta dele; o documento nasce privado e vazio, no fim do nível.
     /// </summary>
@@ -57,7 +63,9 @@ public sealed class DocumentoService(
             return erro;
         }
 
-        return await RespostaAsync(documento!, userId, cancellationToken);
+        await eventos.DocumentoAsync(
+            campanhaId, userId, documento!.Id, publico: false, acesso.Valor!.OwnerId, AcoesNoDocumento.Criado, cancellationToken);
+        return await RespostaAsync(documento, userId, cancellationToken);
     }
 
     public async Task<Resultado<DocumentoResponse>> DetalheAsync(Guid userId, Guid documentoId, CancellationToken cancellationToken)
@@ -80,6 +88,8 @@ public sealed class DocumentoService(
     /// <summary>
     /// Só o dono. Mudou de pasta, vai para o fim do nível novo. Imagem nova precisa ser um upload do dono (tipo
     /// documento); as que saíram do conteúdo são apagadas do storage depois do commit, se nenhum documento ainda usa.
+    /// Ficar público pela primeira vez grava a atividade documento_publicado na mesma transação e manda o aviso nº 28;
+    /// editar um público já publicado manda o nº 29 (no máximo um por hora). Ficar privado tira a marca de diário.
     /// O request já chega validado (título, visibilidade e o conteúdo com "type":"doc" e até 1 MB).
     /// </summary>
     public async Task<Resultado<DocumentoResponse>> SalvarAsync(
@@ -87,6 +97,10 @@ public sealed class DocumentoService(
     {
         Erro? erro = null;
         Documento? documento = null;
+        Campanha? campanha = null;
+        PessoaGuardada? autor = null;
+        var eraPublico = false;
+        var aviso = AvisoDoDocumento.Nenhum;
         IReadOnlySet<string> removidas = new HashSet<string>();
         await transacao.ExecutarAsync(
             async () =>
@@ -98,14 +112,22 @@ public sealed class DocumentoService(
                 }
 
                 documento = await documentos.BuscarDocumentoParaAlterarAsync(documentoId, cancellationToken);
-                erro = documento is null ? ErrosDeDocumento.DocumentoNaoEncontrado : await ErroDeAlteracaoAsync(documento, userId, cancellationToken);
-                if (erro is not null)
+                if (documento is null)
                 {
+                    erro = ErrosDeDocumento.DocumentoNaoEncontrado;
                     return;
                 }
 
+                var paraAlterar = await CampanhaParaAlterarAsync(documento, userId, cancellationToken);
+                if (!paraAlterar.Sucesso)
+                {
+                    erro = paraAlterar.Erro;
+                    return;
+                }
+
+                campanha = paraAlterar.Valor!;
                 var conteudo = request.Conteudo!.Value;
-                if (!imagens.NovasSaoDoDono(documento!.OwnerId, conteudo, documento.Conteudo))
+                if (!imagens.NovasSaoDoDono(documento.OwnerId, conteudo, documento.Conteudo))
                 {
                     erro = ErrosDeDocumento.ImagemInvalida;
                     return;
@@ -125,13 +147,34 @@ public sealed class DocumentoService(
                     documento.Mover(request.FolderId, posicao);
                 }
 
+                eraPublico = documento.EhPublico;
                 var antes = imagens.Paths(documento.Conteudo);
                 removidas = antes.Except(imagens.Paths(conteudo)).ToHashSet();
-                documento.Salvar(
+
+                // O que vem do banco é o texto do JSONB (chaves reordenadas, com espaços): a comparação é pelo valor.
+                var conteudoMudou = !JsonNode.DeepEquals(JsonNode.Parse(documento.Conteudo), JsonNode.Parse(conteudo.GetRawText()));
+                aviso = documento.Salvar(
                     request.Titulo.Trim(),
                     JsonSerializer.Serialize(conteudo, RegrasDeDocumento.Json),
+                    conteudoMudou,
                     RegrasDeDocumento.Visibilidade(request.Visibilidade)!.Value,
                     relogio.GetUtcNow());
+
+                if (aviso != AvisoDoDocumento.Nenhum)
+                {
+                    autor = await documentos.PessoaAsync(documento.OwnerId, cancellationToken);
+                }
+
+                if (aviso == AvisoDoDocumento.Publicado)
+                {
+                    await atividades.RegistrarAsync(
+                        campanha.Id,
+                        autor!,
+                        TiposDeAtividade.DocumentoPublicado,
+                        new { documentoId = documento.Id, titulo = documento.Titulo },
+                        cancellationToken);
+                }
+
                 await documentos.SalvarAlteracoesAsync(cancellationToken);
             },
             cancellationToken);
@@ -142,11 +185,25 @@ public sealed class DocumentoService(
         }
 
         await imagens.ApagarSemUsoAsync(removidas.ToArray(), cancellationToken);
-        return await RespostaAsync(documento!, userId, cancellationToken);
+        if (aviso != AvisoDoDocumento.Nenhum)
+        {
+            await AvisarMembrosAsync(documento!, campanha!, autor!, aviso, cancellationToken);
+        }
+
+        await eventos.DocumentoAsync(
+            documento!.CampaignId,
+            documento.OwnerId,
+            documento.Id,
+            publico: eraPublico || documento.EhPublico,
+            campanha!.OwnerId,
+            AcoesNoDocumento.Alterado,
+            cancellationToken);
+        return await RespostaAsync(documento, userId, cancellationToken);
     }
 
     /// <summary>
-    /// Só o dono. As imagens do documento são apagadas do storage depois do commit, se nenhum outro documento usa.
+    /// Só o dono. As imagens do documento são apagadas do storage depois do commit, se nenhum outro documento usa. Se
+    /// era o diário, a campanha fica sem diário.
     /// </summary>
     public async Task<Resultado<Vazio>> ExcluirAsync(Guid userId, Guid documentoId, CancellationToken cancellationToken)
     {
@@ -156,24 +213,131 @@ public sealed class DocumentoService(
             return ErrosDeDocumento.DocumentoNaoEncontrado;
         }
 
-        if (await ErroDeAlteracaoAsync(documento, userId, cancellationToken) is { } erro)
+        var paraAlterar = await CampanhaParaAlterarAsync(documento, userId, cancellationToken);
+        if (!paraAlterar.Sucesso)
         {
-            return erro;
+            return paraAlterar.Erro!;
         }
 
         documentos.Remover(documento);
         await documentos.SalvarAlteracoesAsync(cancellationToken);
 
         await imagens.ApagarSemUsoAsync(imagens.Paths(documento.Conteudo).ToArray(), cancellationToken);
+        await eventos.DocumentoAsync(
+            documento.CampaignId,
+            documento.OwnerId,
+            documento.Id,
+            documento.EhPublico,
+            paraAlterar.Valor!.OwnerId,
+            AcoesNoDocumento.Excluido,
+            cancellationToken);
         return Vazio.Valor;
     }
 
-    private async Task<Erro?> ErroDeAlteracaoAsync(Documento documento, Guid userId, CancellationToken cancellationToken)
+    /// <summary>
+    /// Só o mestre (jogador: 403), e só num documento público dele (400). Um diário por campanha: marcar um novo desmarca o
+    /// anterior na mesma transação. Depois de gravar, o grupo recebe DocumentChanged "alterado" de cada documento que mudou.
+    /// </summary>
+    public async Task<Resultado<DocumentoResponse>> MarcarDiarioAsync(
+        Guid userId, Guid documentoId, MarcarDiarioRequest request, CancellationToken cancellationToken)
+    {
+        var documento = await documentos.BuscarDocumentoAsync(documentoId, cancellationToken);
+        if (documento is null)
+        {
+            return ErrosDeDocumento.DocumentoNaoEncontrado;
+        }
+
+        var acesso = await acessos.DeMembroAsync(userId, documento.CampaignId, cancellationToken);
+        if (!acesso.Sucesso || !AcessoAosDocumentos.PodeVer(documento, userId, acesso.Valor!.OwnerId))
+        {
+            return ErrosDeDocumento.DocumentoNaoEncontrado;
+        }
+
+        var mestreId = acesso.Valor.OwnerId;
+        if (userId != mestreId)
+        {
+            return ErrosDeDocumento.SoOMestreMarcaODiario;
+        }
+
+        var marcado = request.Marcado!.Value;
+        if (marcado && (documento.OwnerId != mestreId || !documento.EhPublico))
+        {
+            return ErrosDeDocumento.DiarioInvalido;
+        }
+
+        List<Documento> mudaram = [];
+        try
+        {
+            await transacao.ExecutarAsync(
+                async () =>
+                {
+                    // O anterior sai primeiro: o índice único é conferido a cada UPDATE.
+                    if (marcado && await documentos.DiarioDaCampanhaAsync(documento.CampaignId, cancellationToken) is { } anterior
+                        && anterior.Id != documento.Id)
+                    {
+                        anterior.MarcarComoDiario(false);
+                        await documentos.SalvarAlteracoesAsync(cancellationToken);
+                        mudaram.Add(anterior);
+                    }
+
+                    if (documento.Diario != marcado)
+                    {
+                        documento.MarcarComoDiario(marcado);
+                        await documentos.SalvarAlteracoesAsync(cancellationToken);
+                        mudaram.Add(documento);
+                    }
+                },
+                cancellationToken);
+        }
+        catch (DiarioJaMarcadoException)
+        {
+            return ErrosDeDocumento.DiarioEmConflito;
+        }
+
+        foreach (var mudou in mudaram)
+        {
+            await eventos.DocumentoAsync(
+                mudou.CampaignId, mudou.OwnerId, mudou.Id, publico: true, mestreId, AcoesNoDocumento.Alterado, cancellationToken);
+        }
+
+        return await RespostaAsync(documento, userId, cancellationToken);
+    }
+
+    // Nº 28 ou 29 para todos os membros, menos o autor.
+    private async Task AvisarMembrosAsync(
+        Documento documento, Campanha campanha, PessoaGuardada autor, AvisoDoDocumento tipo, CancellationToken cancellationToken)
+    {
+        var guardada = await campanhas.BuscarComPessoasAsync(campanha.Id, cancellationToken);
+        if (guardada is null)
+        {
+            return;
+        }
+
+        Aviso aviso = tipo == AvisoDoDocumento.Publicado
+            ? new DocumentoPublicado(documento.Id, documento.Titulo, campanha.Id, campanha.Nome, autor.Nome, autor.Nick)
+            : new DocumentoEditado(documento.Id, documento.Titulo, campanha.Id, campanha.Nome, autor.Nome, autor.Nick);
+        var membros = guardada.Jogadores.Select(j => j.Pessoa.Id).Prepend(guardada.Mestre.Id).Where(id => id != autor.Id);
+        foreach (var membro in membros)
+        {
+            await notificador.NotificarAsync(membro, aviso, cancellationToken);
+        }
+    }
+
+    // A campanha (com o mestre) se quem pede é o dono; senão, o erro de quem vê (403) ou de quem não vê (404).
+    private async Task<Resultado<Campanha>> CampanhaParaAlterarAsync(Documento documento, Guid userId, CancellationToken cancellationToken)
     {
         var acesso = await acessos.DeMembroAsync(userId, documento.CampaignId, cancellationToken);
-        return acesso.Sucesso
-            ? AcessoAosDocumentos.ErroDeAlteracao(documento, userId, acesso.Valor!.OwnerId)
-            : ErrosDeDocumento.DocumentoNaoEncontrado;
+        if (!acesso.Sucesso)
+        {
+            return ErrosDeDocumento.DocumentoNaoEncontrado;
+        }
+
+        if (AcessoAosDocumentos.ErroDeAlteracao(documento, userId, acesso.Valor!.OwnerId) is { } erro)
+        {
+            return erro;
+        }
+
+        return acesso.Valor;
     }
 
     private async Task<DocumentoResponse> RespostaAsync(Documento documento, Guid userId, CancellationToken cancellationToken)
@@ -188,6 +352,7 @@ public sealed class DocumentoService(
             documento.Titulo,
             conteudo.RootElement.Clone(),
             documento.Visibilidade.Texto(),
+            documento.Diario,
             caminho?.LastOrDefault(),
             caminho,
             new PessoaDaCampanhaResponse(dono.Id, dono.Nome, dono.Nick, dono.AvatarPath is null ? null : storage.ObterUrlPublica(dono.AvatarPath)),

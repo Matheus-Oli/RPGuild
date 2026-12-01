@@ -22,6 +22,9 @@ public sealed record CriarDocumentoRequest(string Titulo, Guid? FolderId);
 /// <param name="FolderId">null = raiz. Mudou de pasta, vai para o fim dela.</param>
 public sealed record SalvarDocumentoRequest(string Titulo, JsonElement? Conteudo, string Visibilidade, Guid? FolderId);
 
+/// <param name="Marcado">true marca como diário da campanha (desmarcando o anterior); false desmarca.</param>
+public sealed record MarcarDiarioRequest(bool? Marcado);
+
 /// <param name="Tipo">"pasta" ou "documento".</param>
 public sealed record ItemDaArvoreRequest(string Tipo, Guid Id);
 
@@ -33,6 +36,7 @@ public sealed record PastaResponse(Guid Id, string Nome, Guid? ParentId);
 
 public sealed record PastaResumoResponse(Guid Id, string Nome);
 
+/// <param name="Diario">Se é o diário da campanha.</param>
 /// <param name="Pasta">A pasta onde o documento está. Só para o dono (para os outros, null).</param>
 /// <param name="Caminho">As pastas da raiz até a do documento ([] na raiz). Só para o dono (para os outros, null).</param>
 /// <param name="PodeEditar">Só o dono edita, move e exclui.</param>
@@ -42,6 +46,7 @@ public sealed record DocumentoResponse(
     string Titulo,
     JsonElement Conteudo,
     string Visibilidade,
+    bool Diario,
     PastaResumoResponse? Pasta,
     IReadOnlyList<PastaResumoResponse>? Caminho,
     PessoaDaCampanhaResponse Dono,
@@ -75,6 +80,11 @@ public sealed record ArvoreDeDocumentosResponse(IReadOnlyList<NoDaArvoreResponse
 /// </summary>
 public sealed record DocumentoNaLista(
     Guid Id, Guid OwnerId, Guid? FolderId, string Titulo, VisibilidadeDoDocumento Visibilidade, int Posicao, DateTimeOffset CriadoEm, DateTimeOffset AtualizadoEm);
+
+/// <summary>
+/// Um documento que uma exclusão leva junto: para os eventos e as imagens.
+/// </summary>
+public sealed record DocumentoApagado(Guid Id, Guid OwnerId, bool Publico, string Conteudo);
 
 /// <summary>
 /// Uma pasta ou um documento de um nível da árvore, na ordem guardada.

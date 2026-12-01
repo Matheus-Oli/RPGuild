@@ -101,6 +101,14 @@ public sealed class SalvarDocumentoRequestValidator : AbstractValidator<SalvarDo
     }
 }
 
+public sealed class MarcarDiarioRequestValidator : AbstractValidator<MarcarDiarioRequest>
+{
+    public MarcarDiarioRequestValidator()
+    {
+        RuleFor(r => r.Marcado).NotNull().WithMessage("Informe se o documento é o diário (marcado: true ou false).");
+    }
+}
+
 public sealed class MoverItemRequestValidator : AbstractValidator<MoverItemRequest>
 {
     public MoverItemRequestValidator()

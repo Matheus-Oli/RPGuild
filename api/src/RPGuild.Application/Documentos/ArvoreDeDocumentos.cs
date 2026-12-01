@@ -14,6 +14,7 @@ public sealed class ArvoreDeDocumentos(
     ICampanhaRepository campanhas,
     AcessoACampanha acessos,
     IStorageService storage,
+    EventosDosDocumentos eventos,
     ITransacao transacao,
     TimeProvider relogio)
 {
@@ -58,7 +59,7 @@ public sealed class ArvoreDeDocumentos(
     /// <summary>
     /// Só itens do próprio usuário. O item vai para o destino (pasta dele, ou a raiz) antes de <c>antesDe</c>, ou para o
     /// fim; o nível de destino é renumerado (0, 1, 2...). Pasta só vai para a raiz ou para uma pasta da raiz, e só se não
-    /// tiver subpastas quando sai da raiz (no máximo dois níveis).
+    /// tiver subpastas quando sai da raiz (no máximo dois níveis). Depois de gravar, sai o DocumentChanged "movido".
     /// </summary>
     public async Task<Resultado<Vazio>> MoverAsync(Guid userId, Guid campanhaId, MoverItemRequest request, CancellationToken cancellationToken)
     {
@@ -69,19 +70,33 @@ public sealed class ArvoreDeDocumentos(
         }
 
         var mestreId = acesso.Valor!.OwnerId;
-        Erro? erro = null;
+        Resultado<object> movido = ErrosDeDocumento.DocumentoNaoEncontrado;
         await transacao.ExecutarAsync(
             async () =>
             {
                 await documentos.TravarArvoreAsync(campanhaId, userId, cancellationToken);
-                erro = await MoverNaArvoreAsync(userId, campanhaId, mestreId, request, cancellationToken);
+                movido = await MoverNaArvoreAsync(userId, campanhaId, mestreId, request, cancellationToken);
             },
             cancellationToken);
 
-        return erro is null ? Vazio.Valor : erro;
+        switch (movido.Valor)
+        {
+            case Pasta pasta:
+                await eventos.PastaAsync(pasta, mestreId, AcoesNoDocumento.Movido, cancellationToken);
+                break;
+            case Documento documento:
+                await eventos.DocumentoAsync(
+                    campanhaId, documento.OwnerId, documento.Id, documento.EhPublico, mestreId, AcoesNoDocumento.Movido, cancellationToken);
+                break;
+            default:
+                return movido.Erro!;
+        }
+
+        return Vazio.Valor;
     }
 
-    private async Task<Erro?> MoverNaArvoreAsync(
+    // O item movido (a pasta ou o documento), ou o erro.
+    private async Task<Resultado<object>> MoverNaArvoreAsync(
         Guid userId, Guid campanhaId, Guid mestreId, MoverItemRequest request, CancellationToken cancellationToken)
     {
         var ehPasta = request.Item.Tipo == RegrasDeDocumento.TipoPasta;
@@ -117,7 +132,7 @@ public sealed class ArvoreDeDocumentos(
         var destino = await AcessoAosDocumentos.PastaDoDonoAsync(documentos, request.Destino, campanhaId, userId, cancellationToken);
         if (!destino.Sucesso)
         {
-            return destino.Erro;
+            return destino.Erro!;
         }
 
         if (pasta is not null && destino.Valor is { } mae)
@@ -152,7 +167,7 @@ public sealed class ArvoreDeDocumentos(
         documento?.Mover(request.Destino, indice);
         await documentos.SalvarAlteracoesAsync(cancellationToken);
         await documentos.RenumerarAsync(nivel, cancellationToken);
-        return null;
+        return pasta is not null ? pasta : documento!;
     }
 
     // Pastas e documentos do nível, na ordem manual; as pastas com os itens delas.

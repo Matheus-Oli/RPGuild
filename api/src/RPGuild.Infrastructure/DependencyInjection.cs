@@ -109,6 +109,7 @@ public static class DependencyInjection
         services.AddScoped<ISaidaRepository, SaidaRepository>();
         services.AddScoped<IPedidosDeSaidaDaCampanha, SaidaRepository>();
         services.AddScoped<IDocumentoRepository, DocumentoRepository>();
+        services.AddScoped<IDocumentosDaCampanha, DocumentoRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
 
         var jwt = JwtOptions.Ler(configuration);

@@ -45,6 +45,11 @@ public sealed class PastaConfiguration : IEntityTypeConfiguration<Pasta>
 
 public sealed class DocumentoConfiguration : IEntityTypeConfiguration<Documento>
 {
+    /// <summary>
+    /// No máximo um diário por campanha.
+    /// </summary>
+    public const string IndiceDiario = "ix_documents_diario";
+
     public void Configure(EntityTypeBuilder<Documento> builder)
     {
         builder.ToTable("documents");
@@ -61,6 +66,11 @@ public sealed class DocumentoConfiguration : IEntityTypeConfiguration<Documento>
             .IsRequired();
 
         builder.HasIndex(d => new { d.CampaignId, d.OwnerId });
+
+        builder.HasIndex(d => d.CampaignId)
+            .IsUnique()
+            .HasFilter("diario")
+            .HasDatabaseName(IndiceDiario);
 
         builder.HasOne<Campanha>()
             .WithMany()

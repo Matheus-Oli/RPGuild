@@ -445,6 +445,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AvisoEdicaoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("aviso_edicao_em");
+
                     b.Property<Guid>("CampaignId")
                         .HasColumnType("uuid")
                         .HasColumnName("campaign_id");
@@ -458,6 +462,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<bool>("Diario")
+                        .HasColumnType("boolean")
+                        .HasColumnName("diario");
+
                     b.Property<Guid?>("FolderId")
                         .HasColumnType("uuid")
                         .HasColumnName("folder_id");
@@ -469,6 +477,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.Property<int>("Posicao")
                         .HasColumnType("integer")
                         .HasColumnName("posicao");
+
+                    b.Property<DateTimeOffset?>("PublicadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("publicado_em");
 
                     b.Property<string>("Titulo")
                         .IsRequired()
@@ -488,6 +500,11 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_documents");
+
+                    b.HasIndex("CampaignId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_documents_diario")
+                        .HasFilter("diario");
 
                     b.HasIndex("FolderId")
                         .HasDatabaseName("ix_documents_folder_id");

@@ -6,12 +6,14 @@ namespace RPGuild.Application.Documentos;
 
 /// <summary>
 /// Pastas de documentos: cada usuário tem as dele, com no máximo dois níveis. Só o dono cria, renomeia e exclui; o
-/// mestre vê (403 ao tentar mexer), os outros jogadores nem ficam sabendo (404).
+/// mestre vê (403 ao tentar mexer), os outros jogadores nem ficam sabendo (404). Depois de gravar, o dono e o mestre
+/// recebem o DocumentChanged da pasta.
 /// </summary>
 public sealed class PastaService(
     IDocumentoRepository documentos,
     AcessoACampanha acessos,
     ImagensDosDocumentos imagens,
+    EventosDosDocumentos eventos,
     ITransacao transacao,
     TimeProvider relogio)
 {
@@ -52,6 +54,7 @@ public sealed class PastaService(
             return erro;
         }
 
+        await eventos.PastaAsync(pasta!, acesso.Valor!.OwnerId, AcoesNoDocumento.Criado, cancellationToken);
         return Resposta(pasta!);
     }
 
@@ -64,19 +67,22 @@ public sealed class PastaService(
             return ErrosDeDocumento.PastaNaoEncontrada;
         }
 
-        if (await ErroDeAlteracaoAsync(pasta, userId, cancellationToken) is { } erro)
+        var mestre = await MestreParaAlterarAsync(pasta, userId, cancellationToken);
+        if (!mestre.Sucesso)
         {
-            return erro;
+            return mestre.Erro!;
         }
 
         pasta.Renomear(request.Nome.Trim(), relogio.GetUtcNow());
         await documentos.SalvarAlteracoesAsync(cancellationToken);
+        await eventos.PastaAsync(pasta, mestre.Valor, AcoesNoDocumento.Alterado, cancellationToken);
         return Resposta(pasta);
     }
 
     /// <summary>
     /// Apaga a pasta com tudo dentro (subpastas e documentos, em cascata). As imagens desses documentos são apagadas do
-    /// storage depois do commit, se nenhum outro documento usa.
+    /// storage depois do commit, se nenhum outro documento usa. Além do evento da pasta, cada documento público que estava
+    /// dentro sai com um DocumentChanged "excluido" para o grupo (os outros jogadores não veem a pasta).
     /// </summary>
     public async Task<Resultado<Vazio>> ExcluirAsync(Guid userId, Guid pastaId, CancellationToken cancellationToken)
     {
@@ -86,19 +92,22 @@ public sealed class PastaService(
             return ErrosDeDocumento.PastaNaoEncontrada;
         }
 
-        if (await ErroDeAlteracaoAsync(pasta, userId, cancellationToken) is { } erro)
+        var mestre = await MestreParaAlterarAsync(pasta, userId, cancellationToken);
+        if (!mestre.Sucesso)
         {
-            return erro;
+            return mestre.Erro!;
         }
 
         var paths = new HashSet<string>();
+        IReadOnlyList<DocumentoApagado> apagados = [];
         await transacao.ExecutarAsync(
             async () =>
             {
                 await documentos.TravarArvoreAsync(pasta.CampaignId, pasta.OwnerId, cancellationToken);
-                foreach (var conteudo in await documentos.ConteudosDaPastaAsync(pasta.Id, cancellationToken))
+                apagados = await documentos.DocumentosDaPastaAsync(pasta.Id, cancellationToken);
+                foreach (var apagado in apagados)
                 {
-                    paths.UnionWith(imagens.Paths(conteudo));
+                    paths.UnionWith(imagens.Paths(apagado.Conteudo));
                 }
 
                 documentos.Remover(pasta);
@@ -107,15 +116,31 @@ public sealed class PastaService(
             cancellationToken);
 
         await imagens.ApagarSemUsoAsync(paths, cancellationToken);
+        await eventos.PastaAsync(pasta, mestre.Valor, AcoesNoDocumento.Excluido, cancellationToken);
+        foreach (var publico in apagados.Where(d => d.Publico))
+        {
+            await eventos.DocumentoAsync(
+                pasta.CampaignId, publico.OwnerId, publico.Id, publico: true, mestre.Valor, AcoesNoDocumento.Excluido, cancellationToken);
+        }
+
         return Vazio.Valor;
     }
 
-    private async Task<Erro?> ErroDeAlteracaoAsync(Pasta pasta, Guid userId, CancellationToken cancellationToken)
+    // O mestre da campanha se quem pede é o dono; senão, o erro de quem vê (403) ou de quem não vê (404).
+    private async Task<Resultado<Guid>> MestreParaAlterarAsync(Pasta pasta, Guid userId, CancellationToken cancellationToken)
     {
         var acesso = await acessos.DeMembroAsync(userId, pasta.CampaignId, cancellationToken);
-        return acesso.Sucesso
-            ? AcessoAosDocumentos.ErroDeAlteracao(pasta, userId, acesso.Valor!.OwnerId)
-            : ErrosDeDocumento.PastaNaoEncontrada;
+        if (!acesso.Sucesso)
+        {
+            return ErrosDeDocumento.PastaNaoEncontrada;
+        }
+
+        if (AcessoAosDocumentos.ErroDeAlteracao(pasta, userId, acesso.Valor!.OwnerId) is { } erro)
+        {
+            return erro;
+        }
+
+        return acesso.Valor.OwnerId;
     }
 
     private static PastaResponse Resposta(Pasta pasta) => new(pasta.Id, pasta.Nome, pasta.ParentId);
