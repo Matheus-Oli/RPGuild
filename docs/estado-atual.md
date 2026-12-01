@@ -28,6 +28,17 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 - A parte da ficha que **não** depende das regras entra antes, no módulo **Fichas (base)**: criar, editar (PATCH parcial), permissões (dono e mestre), retrato, anotações, excluir com dupla confirmação, NPCs do mestre e tempo real.
 - **Rolagens** vem depois de Saída de player, logo antes do Conteúdo D&D.
 
+## Site aberto (01/12/2026)
+
+O RPGuild deixa de ser um site fechado para um grupo de amigos: é aberto, e qualquer pessoa cria conta e monta a própria mesa. As regras não mudam (amizade na Taberna, convites só para amigos etc.); mudam só os textos.
+
+Pontos para a Fase 4 (deploy), por causa do uso aberto:
+
+- **E-mail:** o Gmail SMTP tem limite de envio de cerca de 500 e-mails por dia.
+- **Imagens:** a cota grátis do Supabase Storage é de 1 GB.
+- **Rate limit** por usuário e por IP na API.
+- **Termos de uso e política de privacidade** publicados no site.
+
 ## Andamento da Fase 2 (back-end) — 30/11/2026
 
 | Módulo | Status | PR |

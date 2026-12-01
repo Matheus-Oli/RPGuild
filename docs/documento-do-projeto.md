@@ -4,11 +4,11 @@ Nov 23, 2026 · @Matheus oliveira
 
 ## Visão
 
-O RPGuild é um site fechado para o grupo de RPG de mesa do Matheus que junta num lugar só o que hoje fica espalhado: agenda de sessões, campanhas, fichas e documentos. Ele é usado antes, durante e depois das sessões.
+O RPGuild é um site aberto para grupos de RPG de mesa que junta num lugar só o que hoje fica espalhado: agenda de sessões, campanhas, fichas e documentos. Ele é usado antes, durante e depois das sessões.
 
 - **Problema:** sessões marcadas no WhatsApp/Discord, fichas em PDFs e sites diferentes, lore em Google Docs, rolagens sem histórico.
 
-- **Para quem:** o grupo de amigos (uso fechado, não é plataforma pública).
+- **Para quem:** grupos de RPG de mesa que querem centralizar campanhas, agenda, fichas, rolagens e documentos. O site é aberto: qualquer pessoa cria conta e monta a própria mesa.
 
 - **Regra central de visibilidade:** o mestre vê tudo da campanha dele; cada jogador vê o que é seu e os documentos que os outros deixaram públicos.
 
