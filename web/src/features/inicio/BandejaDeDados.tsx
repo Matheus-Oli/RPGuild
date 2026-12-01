@@ -77,9 +77,9 @@ export function BandejaDeDados() {
           loading="lazy"
           width={1059}
           height={884}
-          className="block h-auto w-full"
+          className="bandeja-img block h-auto w-full"
         />
-        <Dados3D ref={dadosRef} />
+        <Dados3D ref={dadosRef} className="bandeja-dados" />
         <span role="status" aria-live="polite" className="sr-only">
           {fase === 'fim'
             ? `Resultado: ${resultado[0]} e ${resultado[1]}, total ${resultado[0] + resultado[1]}`

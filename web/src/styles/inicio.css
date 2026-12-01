@@ -447,10 +447,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.rol-area:focus-visible > div {
-  outline: 2px solid var(--azul-escuro);
-  outline-offset: 6px;
-  border-radius: 12px;
+/* O foco segue o contorno do hexágono (a imagem tem alfa), sem caixa retangular. */
+.rol-area:focus-visible .bandeja-img {
+  filter: drop-shadow(0 0 1.5px var(--azul-escuro)) drop-shadow(0 0 1.5px var(--azul-escuro))
+    drop-shadow(0 0 1.5px var(--azul-escuro));
+}
+
+/* Área dos dados: retângulo dentro do feltro, medido na imagem (1059×884). */
+.bandeja-dados {
+  inset: auto;
+  left: 25%;
+  top: 16.1%;
+  width: 51%;
+  height: 67.9%;
 }
 
 @media (prefers-reduced-motion: reduce) {
