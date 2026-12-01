@@ -15,57 +15,59 @@ public static class RegrasDeRolagem
     /// </summary>
     public static readonly TimeSpan Retencao = TimeSpan.FromDays(7);
 
-    public const string Secreta = "secreta";
+    public const string Secreta = "secret";
 
     /// <summary>
-    /// JSON em camelCase, sem escapar acentos: é assim que resultados e teste são gravados.
+    /// JSON com os nomes do contrato (<see cref="GlossarioDoContrato"/>), sem escapar acentos: é assim que resultados e
+    /// teste são gravados e devolvidos.
     /// </summary>
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
+        PropertyNamingPolicy = GlossarioDoContrato.Instancia,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
     public static string Texto(this OrigemDaRolagem origem) => origem switch
     {
-        OrigemDaRolagem.Ficha => "ficha",
-        _ => "bandeja",
+        OrigemDaRolagem.Ficha => "character",
+        _ => "tray",
     };
 
     public static string Texto(this ModoDaRolagem modo) => modo switch
     {
-        ModoDaRolagem.Vantagem => "vantagem",
-        ModoDaRolagem.Desvantagem => "desvantagem",
+        ModoDaRolagem.Vantagem => "advantage",
+        ModoDaRolagem.Desvantagem => "disadvantage",
         _ => "normal",
     };
 
     public static string Texto(this VisibilidadeDaRolagem visibilidade) => visibilidade switch
     {
-        VisibilidadeDaRolagem.OcultaMestre => "oculta_mestre",
-        _ => "publica",
+        VisibilidadeDaRolagem.OcultaMestre => "gm_hidden",
+        _ => "public",
     };
 
     /// <summary>
-    /// "ficha" ou "bandeja" (exatos); qualquer outro texto dá null.
+    /// "character" ou "tray" (exatos); qualquer outro texto dá null.
     /// </summary>
     public static OrigemDaRolagem? Origem(string? texto) => texto switch
     {
-        "ficha" => OrigemDaRolagem.Ficha,
-        "bandeja" => OrigemDaRolagem.Bandeja,
+        "character" => OrigemDaRolagem.Ficha,
+        "tray" => OrigemDaRolagem.Bandeja,
         _ => null,
     };
 
     public static ModoDaRolagem? Modo(string? texto) => texto switch
     {
         "normal" => ModoDaRolagem.Normal,
-        "vantagem" => ModoDaRolagem.Vantagem,
-        "desvantagem" => ModoDaRolagem.Desvantagem,
+        "advantage" => ModoDaRolagem.Vantagem,
+        "disadvantage" => ModoDaRolagem.Desvantagem,
         _ => null,
     };
 
     public static VisibilidadeDaRolagem? Visibilidade(string? texto) => texto switch
     {
-        "publica" => VisibilidadeDaRolagem.Publica,
-        "oculta_mestre" => VisibilidadeDaRolagem.OcultaMestre,
+        "public" => VisibilidadeDaRolagem.Publica,
+        "gm_hidden" => VisibilidadeDaRolagem.OcultaMestre,
         _ => null,
     };
 }
@@ -79,12 +81,12 @@ public static class ErrosDeRolagem
         TipoErro.Proibido, "Só o mestre", "Só o mestre pode fazer uma rolagem oculta.");
 
     public static readonly Erro OcultaSoNaBandeja = new(
-        TipoErro.Validacao, "Rolagem oculta só na bandeja", "A rolagem oculta só pode ser feita pela bandeja (origem \"bandeja\").");
+        TipoErro.Validacao, "Rolagem oculta só na bandeja", "A rolagem oculta só pode ser feita pela bandeja (origem \"tray\").");
 
     /// <param name="posicao">1 = primeiro caractere da fórmula enviada; o tamanho dela + 1 = o fim.</param>
     public static Erro Formula(int posicao, string motivo) => new(
         TipoErro.Validacao,
         "Fórmula inválida",
         $"{motivo} (posição {posicao})",
-        new Dictionary<string, object> { ["posicao"] = posicao, ["motivo"] = motivo });
+        new Dictionary<string, object> { ["position"] = posicao, ["reason"] = motivo });
 }

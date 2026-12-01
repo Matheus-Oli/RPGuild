@@ -88,7 +88,7 @@ public sealed class Rolagem
     public VisibilidadeDaRolagem Visibilidade { get; private set; }
 
     /// <summary>
-    /// O teste pedido ({tipo, chave}), ou null.
+    /// O teste pedido ({type, key}), ou null.
     /// </summary>
     public string? Teste { get; private set; }
 

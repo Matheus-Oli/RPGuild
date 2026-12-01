@@ -495,7 +495,8 @@ public sealed record FormulaRolada(IReadOnlyList<object> Resultados, int Total);
 
 /// <param name="Dados">Na ordem em que foram lançados (as explosões logo depois do dado que explodiu), para o 3D cair nos
 /// mesmos números.</param>
-public sealed record TermoRolado(string Notacao, int Lados, IReadOnlyList<DadoRolado> Dados, int Subtotal);
+public sealed record TermoRolado(
+    string Notacao, int Lados, [property: JsonPropertyName("dice")] IReadOnlyList<DadoRolado> Dados, int Subtotal);
 
 public sealed record ConstanteRolada(int Constante);
 

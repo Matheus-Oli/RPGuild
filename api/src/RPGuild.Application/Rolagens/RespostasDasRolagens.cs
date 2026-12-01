@@ -3,12 +3,14 @@ using System.Text.Json.Nodes;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Rolagens;
+using RPGuild.Application.Comum;
 
 namespace RPGuild.Application.Rolagens;
 
 /// <summary>
 /// Monta as rolagens e os pedidos de teste como saem nas respostas e nos eventos, com as regras de ocultação: a
-/// rolagem oculta sem os valores para quem não é o mestre, e o pedido sem CD e sem sucesso para os jogadores.
+/// rolagem oculta sem os valores para quem não é o mestre, e o pedido sem CD e sem sucesso para os jogadores. Os nomes
+/// saem do <see cref="GlossarioDoContrato"/>.
 /// </summary>
 public sealed class RespostasDasRolagens(IStorageService storage)
 {
@@ -21,7 +23,7 @@ public sealed class RespostasDasRolagens(IStorageService storage)
     public PessoaDaCampanhaResponse Pessoa(PessoaGuardada pessoa) =>
         new(pessoa.Id, pessoa.Nome, pessoa.Nick, pessoa.AvatarPath is null ? null : storage.ObterUrlPublica(pessoa.AvatarPath));
 
-    /// <param name="completa">Com os valores. Sem eles, os resultados viram só <c>[{lados, quantidade}]</c> e o total, null.</param>
+    /// <param name="completa">Com os valores. Sem eles, os resultados viram só <c>[{sides, count}]</c> e o total, null.</param>
     public RolagemResponse Rolagem(RolagemGuardada guardada, bool completa)
     {
         var (rolagem, autor) = (guardada.Rolagem, guardada.Autor);
@@ -84,10 +86,10 @@ public sealed class RespostasDasRolagens(IStorageService storage)
         var termos = new JsonArray();
         foreach (var termo in JsonNode.Parse(resultados)!.AsArray())
         {
-            if (termo?["lados"] is { } lados)
+            if (termo?["sides"] is { } lados)
             {
-                var quantidade = termo["dados"]!.AsArray().Count(dado => dado?["explodido"]?.GetValue<bool>() != true);
-                termos.Add(new JsonObject { ["lados"] = lados.GetValue<int>(), ["quantidade"] = quantidade });
+                var quantidade = termo["dice"]!.AsArray().Count(dado => dado?["exploded"]?.GetValue<bool>() != true);
+                termos.Add(new JsonObject { ["sides"] = lados.GetValue<int>(), ["count"] = quantidade });
             }
         }
 
