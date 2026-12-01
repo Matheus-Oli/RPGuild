@@ -1,0 +1,146 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { sairDaConta } from '@/lib/api/auth'
+import { useUsuario } from '@/lib/api/me'
+import { cn } from '@/lib/utils'
+import { ABAS } from './navegacao'
+
+interface MenuCelularProps {
+  aberto: boolean
+  setAberto: (aberto: boolean) => void
+  ativa: number
+}
+
+/** Atraso de cada item ao abrir (o mesmo escalonamento do protótipo). */
+const atraso = (aberto: boolean, i: number) => ({
+  transitionDelay: aberto ? `${180 + i * 70}ms` : '0ms',
+})
+
+export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
+  const { logado } = useUsuario()
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    if (!aberto) return
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false)
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [aberto, setAberto])
+
+  const sair = async () => {
+    await sairDaConta()
+    queryClient.removeQueries()
+    setAberto(false)
+  }
+
+  const classeAtivo = aberto ? 'ativo' : ''
+
+  return (
+    <>
+      <button
+        type="button"
+        className={cn(
+          'menu-btn relative z-[3] flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 border-0 bg-transparent',
+          classeAtivo,
+        )}
+        aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
+        aria-expanded={aberto}
+        aria-controls="menu-movel"
+        onClick={() => setAberto(!aberto)}
+        style={{ color: aberto ? '#121212' : 'inherit' }}
+      >
+        <span className="linha" aria-hidden="true" />
+        <span className="linha" aria-hidden="true" />
+        <span className="linha" aria-hidden="true" />
+      </button>
+
+      {createPortal(
+        <div className="lg:hidden">
+          <div
+            aria-hidden="true"
+            onClick={() => setAberto(false)}
+            className="fixed inset-0 z-30 bg-[rgb(18_18_18/0.55)] transition-opacity duration-[450ms]"
+            style={{ opacity: aberto ? 1 : 0, pointerEvents: aberto ? 'auto' : 'none' }}
+          />
+          <div
+            id="menu-movel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            aria-hidden={!aberto}
+            inert={!aberto}
+            className="menu-movel fixed top-0 right-0 z-30 flex h-dvh w-[320px] max-w-[85vw] flex-col border-l bg-papiro text-tinta"
+            style={{
+              backgroundImage:
+                'radial-gradient(ellipse at center, rgba(231, 220, 208, 0) 55%, rgba(18, 18, 18, 0.06) 100%), linear-gradient(170deg, #e7dcd0 0%, #c8b89b 100%)',
+              transform: `translateX(${aberto ? 0 : 100}%)`,
+              visibility: aberto ? 'visible' : 'hidden',
+              pointerEvents: aberto ? 'auto' : 'none',
+              transition: `transform 0.55s cubic-bezier(.215,.61,.355,1), visibility 0s linear ${aberto ? '0s' : '0.55s'}`,
+            }}
+          >
+            <div className={cn('flex h-[72px] flex-none items-center pr-16 pl-7', classeAtivo)}>
+              <p
+                className="mi m-0 text-[13px] font-semibold tracking-[0.3em] text-vinho"
+                style={atraso(aberto, 0)}
+              >
+                A SUA MESA DE RPG
+              </p>
+            </div>
+            <nav
+              aria-label="Principal"
+              className={cn(
+                'flex flex-auto flex-col items-stretch justify-center px-7 text-center',
+                classeAtivo,
+              )}
+            >
+              {ABAS.map((aba, i) => (
+                <Link
+                  key={aba.para}
+                  to={aba.para}
+                  aria-current={i === ativa ? 'page' : undefined}
+                  onClick={() => setAberto(false)}
+                  className="mi border-b py-3.5 font-display text-[28px] leading-9 font-bold no-underline"
+                  style={{ ...atraso(aberto, i + 1), color: i === ativa ? '#7a1212' : '#121212' }}
+                >
+                  {aba.rotulo}
+                </Link>
+              ))}
+            </nav>
+            <div className={cn('flex flex-row gap-2.5 border-t px-5 pt-5 pb-7', classeAtivo)}>
+              {logado ? (
+                <>
+                  <Button asChild size="menu" className="mi" style={atraso(aberto, 5)}>
+                    <Link to="/perfil">PERFIL</Link>
+                  </Button>
+                  <Button
+                    size="menu"
+                    variant="perigo"
+                    className="mi"
+                    style={atraso(aberto, 6)}
+                    onClick={sair}
+                  >
+                    SAIR
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button asChild size="menu" className="mi" style={atraso(aberto, 5)}>
+                    <Link to="/login">ENTRAR</Link>
+                  </Button>
+                  <Button asChild size="menu" className="mi" style={atraso(aberto, 6)}>
+                    <Link to="/cadastro">CRIAR CONTA</Link>
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  )
+}

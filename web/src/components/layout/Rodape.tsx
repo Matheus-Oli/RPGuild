@@ -1,0 +1,97 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import AnimatedContent from '@/components/reactbits/AnimatedContent'
+import FadeContent from '@/components/reactbits/FadeContent'
+import { LetrasQueSobem } from '@/components/comum/LetrasQueSobem'
+import { sairDaConta } from '@/lib/api/auth'
+import { useUsuario } from '@/lib/api/me'
+import { ABAS } from './navegacao'
+
+/** Marca grande do rodapé: aparece com fade; as letras sobem perto do cursor. */
+function Marca() {
+  return (
+    <FadeContent
+      duration={1.25}
+      threshold={0.05}
+      aria-label="RPGuild"
+      className="marca mx-auto mt-11 h-[0.74em] max-w-[1200px] overflow-hidden text-center font-display text-[58px] leading-none font-bold tracking-[0.02em] whitespace-nowrap lg:mt-14 lg:text-[clamp(96px,15.5vw,236px)]"
+    >
+      <LetrasQueSobem trechos={[{ texto: 'RPGUILD' }]} classeDaLetra="letra" />
+    </FadeContent>
+  )
+}
+
+export function Rodape() {
+  const { logado } = useUsuario()
+  const queryClient = useQueryClient()
+
+  const sair = async () => {
+    await sairDaConta()
+    queryClient.removeQueries()
+  }
+
+  return (
+    <footer className="relative overflow-hidden bg-tinta px-5 pt-14 pb-6 text-papiro lg:px-10 lg:pt-[72px] lg:pb-7">
+      <AnimatedContent
+        stagger={0.08}
+        distance={60}
+        duration={0.8}
+        ease="power2.out"
+        threshold={0.05}
+        className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))] lg:gap-8"
+      >
+        <div className="col-span-full flex max-w-[340px] flex-col gap-5 lg:col-span-1">
+          <p className="m-0 text-lg leading-7 text-papiro">
+            Todas as suas mesas em um só lugar, agora com rolagens, agenda e conexões com seus
+            amigos!
+          </p>
+        </div>
+        <div className="flex flex-col gap-2.5">
+          <span className="font-display text-base font-bold text-papiro">Mesa</span>
+          {ABAS.slice(1).map((aba) => (
+            <Link key={aba.para} to={aba.para} className="rodape-link">
+              {aba.rotulo}
+            </Link>
+          ))}
+        </div>
+        <div className="flex flex-col gap-2.5">
+          <span className="font-display text-base font-bold text-papiro">Conta</span>
+          <Link to="/perfil" className="rodape-link">
+            Perfil
+          </Link>
+          {logado ? (
+            <button
+              type="button"
+              onClick={sair}
+              className="rodape-link cursor-pointer border-0 bg-transparent p-0 text-left font-[inherit] text-[length:inherit]"
+            >
+              Sair
+            </button>
+          ) : (
+            <Link to="/login" className="rodape-link">
+              Entrar
+            </Link>
+          )}
+        </div>
+      </AnimatedContent>
+
+      <Marca />
+
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[rgb(231_220_208/0.18)] pt-5 text-sm leading-[22px] text-[rgb(231_220_208/0.62)] lg:flex-row lg:flex-wrap lg:justify-between lg:gap-3 lg:text-[15px]">
+        <span>© 2026 RPGuild</span>
+        <span className="max-w-[640px] lg:text-right">
+          Conteúdo do SRD 5.2 e do SRD 5.1 da Wizards of the Coast, sob a licença{' '}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/legalcode.pt"
+            target="_blank"
+            rel="noreferrer"
+            className="rodape-link underline underline-offset-2"
+          >
+            CC-BY-4.0
+          </a>
+          .
+        </span>
+      </div>
+    </footer>
+  )
+}
