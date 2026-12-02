@@ -41,8 +41,8 @@ src/
     reactbits/         componentes do React Bits, como vieram do registro (SideRays, FadeContent, AnimatedContent)
     layout/            menu (PC e celular), rodapé, botão de som e música de fundo
     comum/             peças reaproveitadas entre telas (título com fade, empty state, página, avatar, botão de segurar)
-  features/<modulo>/   telas de cada módulo (inicio, contas, acesso, em-construcao...)
-  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, Taberna e erros nos formulários
+  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, acesso, em-construcao...)
+  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, Taberna, notificações e erros nos formulários
   lib/tempo-real/      conexão com o NotificationHub (SignalR) e o hook para ouvir os eventos
   styles/              tema do Tailwind (paleta papiro), estilos do layout e da Início
 public/                vídeo do hero, música, imagens e sons (os dos dados ficam em public/dados/)
@@ -107,6 +107,33 @@ O ouvinte vale enquanto o componente estiver montado e continua valendo depois d
 - **Enviar:** ENVIAR SOLICITAÇÃO abre o painel "E-mail ou nick do amigo" (`POST /api/friends/requests`). Vazio, o formulário balança. Os erros ficam no campo: 404 "Ninguém encontrado com esse e-mail ou nick.", 400 e 409 com a mensagem da API. Deu certo: o pedido entra no topo dos enviados com o destaque de chegada e o aviso "Pedido de amizade enviado para @nick.".
 - **Listas** em seções recolhíveis (Pedidos recebidos, Pedidos enviados, Amigos, com o total); Amigos abre logo depois da página, com os itens subindo um a um. Pedido recebido mostra a data relativa (`quandoFoi` em `src/lib/datas.ts`: "agora", "há 5 min", "há 2 h", "ontem", "há 3 dias" e, depois de 6 dias, a data). Enviado mostra o @nick (nunca o e-mail) e "aguardando". Amigo mostra "N campanhas em comum", "1 campanha em comum" ou "nenhuma campanha em comum".
 - **Ações:** ACEITAR, RECUSAR, CANCELAR e o botão de segurar do amigo ("SEGURE PARA REMOVER" no PC, "REMOVER" no celular, 2 s, vira "REMOVIDO"). Arrastar a linha para a esquerda também recusa ou cancela um pedido (amigo não: remover é só segurando). Ao recusar, cancelar ou remover, a linha vira pó (`src/lib/virarPo.ts`) e sai da lista; depois as listas são buscadas de novo. Cada ação mostra o aviso do protótipo ("Pedido de X recusado.", "X foi removido da Taberna."...). Erro da API (ex.: o pedido já foi cancelado do outro lado) aparece no aviso flutuante em vinho, e as listas são buscadas de novo.
+
+## Sininho (notificações)
+
+O sino do menu (`src/components/layout/Sininho.tsx`), com o painel em `src/features/notificacoes/`, igual ao protótipo no PC e no celular. Deslogado, o sino só leva ao login (sem contador e sem painel).
+
+- **Contador:** `useNaoLidas()` (`src/lib/api/notificacoes.ts`, `['notificacoes', 'nao-lidas']`) busca `GET /api/notifications/unread-count` ao entrar; depois, quem atualiza é o `UnreadCount`. Sem número quando é 0 (acima de 99, "99+"). O mesmo total vai para o título da aba: "(3) RPGuild".
+- **Notificação nova** (`NotificationCreated`): o contador sobe e o sino dá uma balançada curta (sem aviso flutuante e sem som; sem a balançada com o movimento reduzido no sistema).
+- **Painel:** só as não lidas, as mais novas primeiro (`GET /api/notifications?unread=true&limit=20`, `useInfiniteQuery` em `['notificacoes', 'lista']`). Só busca na primeira vez que abre; a próxima página vem pelo `nextCursor` ao rolar até o fim (ou em "Carregar mais"). Abre e fecha como no protótipo: clique fora e Esc fecham, e com Esc o foco volta ao sino.
+- **Ações** (`useAcoesDasNotificacoes`), que mudam a lista e o contador na hora, antes da resposta:
+  - Clicar no aviso marca como lido (`POST /api/notifications/{id}/read`) e abre o link do tipo; sem link, só marca como lido. Lido sai da lista: as lidas não aparecem em lugar nenhum.
+  - "Marcar todas como lidas" (`POST /api/notifications/read-all`) esvazia a lista.
+  - Arrastar para a esquerda apaga (`DELETE /api/notifications/{id}`), no PC e no celular.
+  - Erro da API aparece no aviso flutuante em vinho e tudo é buscado de novo; 404 (já lida ou apagada em outra aba) é ignorado.
+- **Tempo real** (`useNotificacoesAoVivo`, nos providers): `NotificationCreated` entra no topo da lista em cache; `NotificationRead` e `NotificationDeleted` tiram da lista; `NotificationsReadAll` esvazia. Ler numa aba some nas outras. Contador e lista também buscam de novo quando a janela volta a ter foco (cobre eventos perdidos numa queda da conexão).
+- **Datas:** `quandoFoi` ("agora", "há 5 min"...) no aviso e `dataDaSessao` ("sábado, 29/11, às 20h", no fuso do navegador) nos textos de sessão, as duas em `src/lib/datas.ts`.
+
+**Adicionar um tipo novo:** o texto é montado no front a partir do `type` e do `data` (a API manda só os dois). Acrescente uma entrada em `TIPOS` (`src/features/notificacoes/textos.ts`) com:
+
+```ts
+novo_tipo: (d) => ({
+  categoria: 'convite', // convite, sessao, conflito, amigo ou doc (escolhe o ícone e as cores)
+  partes: [n(pessoa(d, 'name', 'nick')), t(' fez algo em '), n(texto(d, 'campaignName')), t('.')],
+  acao: abrirCampanha(d), // ou { rotulo, para }, ou null (sem botão: clicar só marca como lida)
+}),
+```
+
+`n()` é o trecho em negrito (pessoas, campanhas, sessões, documentos) e `t()` o texto normal; `texto(d, chave)` lê um campo do `data` sem quebrar se ele faltar. Tipo que o front ainda não conhece aparece como "Nova notificação", sem botão.
 
 ## Design system
 
