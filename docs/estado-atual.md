@@ -76,8 +76,8 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | Mergeado | #18, #19 |
 | Contas (login, cadastro, esqueci/redefinir senha, confirmar e-mail, perfil, excluir conta; na API: nick-available, forgot-password sempre 204 e `DELETE /api/me`) | Mergeado | #20 |
 | Taberna (pedidos e amigos) + conexão de tempo real com o `NotificationHub` (base do sininho) | Mergeado | #21 |
-| Notificações (sininho com contador, painel das não lidas, textos de cada tipo e tempo real) | PR aberto | — |
-| Campanhas e convites | A fazer | — |
+| Notificações (sininho com contador, painel das não lidas, textos de cada tipo e tempo real) | Mergeado | #22 |
+| Campanhas e convites: CA1 feito (grade com ordem, nova campanha, card do convite, página da campanha com Jogadores, Visão geral e Configurações, tempo real pelo `CampaignHub`; na API, `lastRoll` no membro). Faltam o CA2 e o CA3 (próximas sessões, fichas, documentos, rolagens, remover jogador, pedidos de saída e sair da campanha) | Em andamento | — |
 | Fichas (base; a estrutura dos dados da ficha é definida antes da tela) | A fazer | — |
 | Sessões e agenda | A fazer | — |
 | Documentos | A fazer | — |
