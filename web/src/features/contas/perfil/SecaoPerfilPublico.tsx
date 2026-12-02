@@ -1,0 +1,292 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
+import { Camera, Upload } from 'lucide-react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { z } from 'zod'
+import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
+import { Button } from '@/components/ui/button'
+import { atualizarPerfil, enviarAvatar } from '@/lib/api/contas'
+import { aplicarErrosDaApi } from '@/lib/api/formulario'
+import { chaveDoPerfil, type Perfil } from '@/lib/api/me'
+import { isApiError } from '@/lib/api/problem'
+import { avisar } from '@/lib/avisos'
+import { iniciais } from '@/lib/pessoas'
+import { cn } from '@/lib/utils'
+import { NICK_MAXIMO, NICK_MINIMO, NOME_MAXIMO, esquemaDoNick, esquemaDoNome } from '../regras'
+import { statusDoNick } from '../statusDoNick'
+import { useNickDisponivel } from '../useNickDisponivel'
+import { TIPOS_DE_FOTO, recortarEmQuadrado } from './recortarFoto'
+import { SecaoDoPerfil } from './SecaoDoPerfil'
+
+const NICK_EM_USO = 'Esse nick já está em uso.'
+
+const esquema = z.object({ name: esquemaDoNome, nick: esquemaDoNick })
+
+type Dados = z.infer<typeof esquema>
+
+/** A foto como está agora no formulário: a salva, uma nova (já recortada) ou removida. */
+type Foto = { tipo: 'salva' } | { tipo: 'nova'; imagem: Blob; url: string } | { tipo: 'removida' }
+
+function Avatar({ url, nome, className }: { url: string | null; nome: string; className: string }) {
+  return (
+    <span
+      className={cn(
+        'flex flex-none items-center justify-center overflow-hidden rounded-full border bg-papiro-escuro font-bold text-tinta',
+        className,
+      )}
+    >
+      {url ? <img src={url} alt="" className="size-full object-cover" /> : iniciais(nome || '?')}
+    </span>
+  )
+}
+
+/** Dica do nick quando ele está fora da regra (o resto vem da consulta ao vivo). */
+function dicaDoNick(nick: string): string {
+  if (nick.length < NICK_MINIMO) return `Use pelo menos ${NICK_MINIMO} caracteres.`
+  return 'Só letras sem acento, números e "_".'
+}
+
+export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
+  const queryClient = useQueryClient()
+  const arquivo = useRef<HTMLInputElement>(null)
+  const [foto, setFoto] = useState<Foto>({ tipo: 'salva' })
+  const [erroDaFoto, setErroDaFoto] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    setError,
+    reset,
+    control,
+    formState: { errors, isDirty, isSubmitting },
+  } = useForm<Dados>({
+    resolver: zodResolver(esquema),
+    defaultValues: { name: usuario.name, nick: usuario.nick },
+  })
+
+  const nome = useWatch({ control, name: 'name' })
+  const nick = useWatch({ control, name: 'nick' })
+  const estadoDoNick = useNickDisponivel(nick, usuario.nick)
+  const nickStatus =
+    estadoDoNick === 'invalido'
+      ? { mensagem: dicaDoNick(nick), tom: 'erro' as const, bloqueia: true }
+      : statusDoNick(estadoDoNick, '', NICK_EM_USO)
+
+  // A prévia da foto nova vive enquanto ela estiver no formulário.
+  useEffect(() => {
+    if (foto.tipo !== 'nova') return
+    return () => URL.revokeObjectURL(foto.url)
+  }, [foto])
+
+  const urlDaFoto =
+    foto.tipo === 'nova' ? foto.url : foto.tipo === 'removida' ? null : usuario.avatarUrl
+  const sujo = isDirty || foto.tipo !== 'salva'
+
+  const escolherFoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const escolhido = e.target.files?.[0]
+    e.target.value = ''
+    if (!escolhido) return
+    if (!TIPOS_DE_FOTO.includes(escolhido.type)) {
+      setErroDaFoto('Escolha uma imagem PNG, JPG, WebP ou GIF.')
+      return
+    }
+    try {
+      const imagem = await recortarEmQuadrado(escolhido)
+      setErroDaFoto(null)
+      setFoto({ tipo: 'nova', imagem, url: URL.createObjectURL(imagem) })
+    } catch {
+      setErroDaFoto('Não foi possível abrir essa imagem. Tente outra.')
+    }
+  }
+
+  const descartar = () => {
+    reset({ name: usuario.name, nick: usuario.nick })
+    setFoto({ tipo: 'salva' })
+    setErroDaFoto(null)
+  }
+
+  const salvar = handleSubmit(async ({ name, nick }) => {
+    if (nickStatus.bloqueia) {
+      setError('nick', { message: estadoDoNick === 'em-uso' ? NICK_EM_USO : dicaDoNick(nick) })
+      return
+    }
+    try {
+      let avatarPath = usuario.avatarPath
+      if (foto.tipo === 'nova') avatarPath = await enviarAvatar(foto.imagem)
+      if (foto.tipo === 'removida') avatarPath = null
+
+      const salvo = await atualizarPerfil({ name, nick, avatarPath })
+      queryClient.setQueryData(chaveDoPerfil, salvo)
+      reset({ name: salvo.name, nick: salvo.nick })
+      setFoto({ tipo: 'salva' })
+      avisar('Perfil atualizado.')
+    } catch (erro) {
+      if (isApiError(erro) && erro.status === 409) {
+        setError('nick', { message: NICK_EM_USO })
+        return
+      }
+      if (!isApiError(erro) && foto.tipo === 'nova') {
+        setError('root', { message: 'Não foi possível enviar a foto. Tente de novo.' })
+        return
+      }
+      const mensagem = aplicarErrosDaApi(erro, setError, ['name', 'nick'])
+      if (mensagem) setError('root', { message: mensagem })
+    }
+  })
+
+  return (
+    <SecaoDoPerfil
+      id="perfil"
+      titulo="Perfil público"
+      subtitulo="É assim que mestres e jogadores te veem nas campanhas e na Taberna."
+    >
+      <form noValidate onSubmit={salvar} className="flex flex-wrap items-start gap-8">
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-[18px]">
+          {errors.root?.message && (
+            <AvisoDoFormulario tipo="erro">{errors.root.message}</AvisoDoFormulario>
+          )}
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={() => arquivo.current?.click()}
+              aria-label="Trocar foto de perfil"
+              className="pf-avatar relative size-24 flex-none cursor-pointer overflow-hidden rounded-full border bg-papiro-escuro p-0 text-[30px] font-bold text-tinta"
+            >
+              {urlDaFoto ? (
+                <img src={urlDaFoto} alt="" className="size-full object-cover" />
+              ) : (
+                <span>{iniciais(nome || '?')}</span>
+              )}
+              <span
+                aria-hidden="true"
+                className="pf-avatar-capa absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-[rgb(18_18_18/0.55)] text-xs font-semibold text-papiro"
+              >
+                <Camera size={18} strokeWidth={1.8} />
+                Trocar
+              </span>
+            </button>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  className="h-9 rounded-[12px] px-3.5 text-xs"
+                  onClick={() => arquivo.current?.click()}
+                >
+                  <Upload aria-hidden="true" size={15} strokeWidth={2} /> ENVIAR FOTO
+                </Button>
+                {urlDaFoto && (
+                  <Button
+                    type="button"
+                    variant="perigo"
+                    className="h-9 rounded-[12px] px-3.5 text-xs"
+                    onClick={() =>
+                      setFoto(usuario.avatarUrl ? { tipo: 'removida' } : { tipo: 'salva' })
+                    }
+                  >
+                    REMOVER
+                  </Button>
+                )}
+              </div>
+              <span
+                className={cn(
+                  'text-[15px] leading-5',
+                  erroDaFoto ? 'text-vinho' : 'text-muted-foreground',
+                )}
+              >
+                {erroDaFoto ?? 'PNG, JPG ou WebP. A foto é recortada em quadrado.'}
+              </span>
+              <input
+                ref={arquivo}
+                type="file"
+                accept={TIPOS_DE_FOTO.join(',')}
+                hidden
+                onChange={(e) => void escolherFoto(e)}
+              />
+            </div>
+          </div>
+          <Campo
+            id="pf-nome"
+            rotulo="Nome"
+            erro={errors.name?.message}
+            extra={
+              <span className="text-[15px] leading-5 text-muted-foreground num">
+                {nome.length}/{NOME_MAXIMO}
+              </span>
+            }
+          >
+            <Entrada
+              id="pf-nome"
+              type="text"
+              autoComplete="name"
+              maxLength={NOME_MAXIMO}
+              invalido={!!errors.name}
+              {...register('name')}
+            />
+          </Campo>
+          <Campo
+            id="pf-nick"
+            rotulo="Nick"
+            erro={errors.nick?.message}
+            mensagem={nickStatus.mensagem || undefined}
+            tom={nickStatus.tom}
+          >
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 left-3.5 -translate-y-1/2 text-[rgb(18_18_18/0.55)]"
+              >
+                @
+              </span>
+              <Entrada
+                id="pf-nick"
+                type="text"
+                autoComplete="username"
+                maxLength={NICK_MAXIMO}
+                className="pl-[30px]"
+                invalido={!!errors.nick || nickStatus.tom === 'erro'}
+                {...register('nick')}
+              />
+            </div>
+          </Campo>
+        </div>
+
+        <aside aria-label="Prévia do perfil" className="flex flex-[0_1_260px] flex-col gap-2.5">
+          <span className="text-[13px] font-bold tracking-[0.06em] text-muted-foreground">
+            PRÉVIA
+          </span>
+          <div className="flex flex-col gap-1 overflow-hidden rounded-[18px] border bg-[rgb(200_184_155/0.35)] px-[18px] pt-[18px] pb-[18px]">
+            <Avatar url={urlDaFoto} nome={nome} className="size-14" />
+            <span className="mt-1.5 truncate text-lg font-bold">{nome || 'Sem nome'}</span>
+            <span className="text-[15px] leading-5 text-muted-foreground">@{nick || 'nick'}</span>
+          </div>
+        </aside>
+
+        <div
+          role="region"
+          aria-label="Alterações não salvas"
+          aria-hidden={!sujo}
+          inert={!sujo}
+          className={cn(
+            'pf-barra-salvar fixed bottom-6 left-1/2 z-[35] flex w-max max-w-[calc(100vw-32px)] flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] bg-tinta py-2.5 pr-2.5 pl-5 text-papiro shadow-flutuante',
+            sujo && 'ativa',
+          )}
+        >
+          <span className="font-semibold">Você tem alterações não salvas.</span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={descartar}
+              className="pf-descartar h-10 cursor-pointer rounded-[12px] border-0 bg-transparent px-4 font-[inherit] font-semibold text-papiro"
+            >
+              Descartar
+            </button>
+            <Button type="submit" disabled={isSubmitting} className="h-10">
+              {isSubmitting ? 'SALVANDO...' : 'SALVAR'}
+            </Button>
+          </div>
+        </div>
+      </form>
+    </SecaoDoPerfil>
+  )
+}

@@ -5,7 +5,7 @@ import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
 import { useUsuario } from '@/lib/api/me'
-import { linkDeLogin } from '@/lib/rotas'
+import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
 
 interface ExigeLoginProps {
   titulo: string
@@ -35,7 +35,7 @@ export function ExigeLogin({ titulo, texto, children }: ExigeLoginProps) {
               <Link to={linkDeLogin(pathname + search)}>ENTRAR</Link>
             </Button>
             <Button asChild>
-              <Link to="/cadastro">CRIAR CONTA</Link>
+              <Link to={linkDeCadastro(pathname + search)}>CRIAR CONTA</Link>
             </Button>
           </>
         }
