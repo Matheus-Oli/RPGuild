@@ -1,10 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import AnimatedContent from '@/components/reactbits/AnimatedContent'
 import FadeContent from '@/components/reactbits/FadeContent'
 import { LetrasQueSobem } from '@/components/comum/LetrasQueSobem'
-import { sairDaConta } from '@/lib/api/auth'
+import { useSair } from '@/lib/api/auth'
 import { useUsuario } from '@/lib/api/me'
+import { linkDeLogin } from '@/lib/rotas'
 import { ABAS } from './navegacao'
 
 /** Marca grande do rodapé: aparece com fade; as letras sobem perto do cursor. */
@@ -23,12 +23,8 @@ function Marca() {
 
 export function Rodape() {
   const { logado } = useUsuario()
-  const queryClient = useQueryClient()
-
-  const sair = async () => {
-    await sairDaConta()
-    queryClient.removeQueries()
-  }
+  const sair = useSair()
+  const { pathname, search } = useLocation()
 
   return (
     <footer className="relative overflow-hidden bg-tinta px-5 pt-14 pb-6 text-papiro lg:px-10 lg:pt-[72px] lg:pb-7">
@@ -62,13 +58,13 @@ export function Rodape() {
           {logado ? (
             <button
               type="button"
-              onClick={sair}
+              onClick={() => void sair()}
               className="rodape-link cursor-pointer border-0 bg-transparent p-0 text-left font-[inherit] text-[length:inherit]"
             >
               Sair
             </button>
           ) : (
-            <Link to="/login" className="rodape-link">
+            <Link to={linkDeLogin(pathname + search)} className="rodape-link">
               Entrar
             </Link>
           )}
