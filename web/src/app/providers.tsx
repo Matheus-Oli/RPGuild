@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { renovarSessao } from '@/lib/api/client'
 import { isApiError } from '@/lib/api/problem'
+import { useConexaoDoSininho } from '@/lib/tempo-real/sininho'
 
 function criarQueryClient() {
   return new QueryClient({
@@ -26,11 +27,18 @@ function RestaurarSessao() {
   return null
 }
 
+/** A conexão de tempo real (NotificationHub), aberta enquanto a pessoa está logada. */
+function TempoReal() {
+  useConexaoDoSininho()
+  return null
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(criarQueryClient)
   return (
     <QueryClientProvider client={queryClient}>
       <RestaurarSessao />
+      <TempoReal />
       {children}
     </QueryClientProvider>
   )
