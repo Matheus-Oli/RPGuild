@@ -9,6 +9,7 @@ import { PerfilPage } from '@/features/contas/perfil/PerfilPage'
 import { RedefinirSenhaPage } from '@/features/contas/RedefinirSenhaPage'
 import { EmConstrucao } from '@/features/em-construcao/EmConstrucao'
 import { InicioPage } from '@/features/inicio/InicioPage'
+import { TabernaPage } from '@/features/taberna/TabernaPage'
 import { NaoEncontrada } from '@/features/em-construcao/NaoEncontrada'
 
 const TEXTO_CAMPANHAS = 'As campanhas ficam guardadas na sua conta. Entre para ver as suas mesas.'
@@ -51,7 +52,7 @@ export const router = createBrowserRouter([
             titulo="Taberna"
             texto="Os seus amigos ficam guardados na sua conta. Entre para ver a sua Taberna."
           >
-            <EmConstrucao titulo="Taberna" modulo="Taberna" />
+            <TabernaPage />
           </ExigeLogin>
         ),
       },
