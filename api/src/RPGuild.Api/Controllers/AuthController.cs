@@ -33,9 +33,9 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
         return this.ParaResposta(resultado, Sessao);
     }
 
+    // Sempre 204, com ou sem conta para o e-mail: a resposta não revela quais e-mails estão cadastrados.
     [HttpPost("forgot-password")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ForgotPassword(EsqueciSenhaRequest request, CancellationToken cancellationToken)
     {
         var resultado = await auth.EsqueciSenhaAsync(request, cancellationToken);

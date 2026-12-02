@@ -16,9 +16,6 @@ public static class ErrosDeConta
     public static readonly Erro ContaBloqueada = new(
         TipoErro.Bloqueado, "Conta bloqueada", "Muitas tentativas de login. Tente de novo em 15 minutos.");
 
-    public static readonly Erro EmailNaoCadastrado = new(
-        TipoErro.NaoEncontrado, "E-mail não cadastrado", "Não existe conta com este e-mail.");
-
     public static readonly Erro TokenDeRedefinicaoInvalido = new(
         TipoErro.Validacao, "Token inválido", "O link de redefinição é inválido, já foi usado ou expirou. Peça um novo.");
 

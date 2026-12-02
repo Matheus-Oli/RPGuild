@@ -52,7 +52,7 @@ public sealed class ForgotPasswordTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
-    public async Task ForgotPassword_EmailNaoCadastrado_Retorna404SemEnviarEmail()
+    public async Task ForgotPassword_EmailNaoCadastrado_Retorna204SemEnviarEmail()
     {
         // Arrange
         using var cliente = _factory.CriarCliente();
@@ -61,10 +61,8 @@ public sealed class ForgotPasswordTests(PostgresFixture postgres) : IDisposable
         // Act
         var resposta = await cliente.PostAsJsonAsync(Url, new { email });
 
-        // Assert
-        resposta.DeveSerProblema(HttpStatusCode.NotFound);
-        var problema = (await resposta.Content.ReadFromJsonAsync<ProblemaResponse>())!;
-        problema.Title.ShouldBe("E-mail não cadastrado");
+        // Assert: a mesma resposta de quando a conta existe, para não revelar quais e-mails têm conta.
+        resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         _factory.Emails.UltimaPara(email).ShouldBeNull();
     }
 
