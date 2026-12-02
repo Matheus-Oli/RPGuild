@@ -23,3 +23,22 @@ export function quandoFoi(iso: string, agora: Date = new Date()): string {
   if (dias <= 6) return `há ${dias} dias`
   return data.toLocaleDateString('pt-BR')
 }
+
+/**
+ * Dia e hora de uma sessão, no fuso de quem está vendo: "sábado, 29/11, às 20h" ("às 20h30" com
+ * minutos; o ano só aparece quando não é o atual).
+ */
+export function dataDaSessao(iso: string, agora: Date = new Date()): string {
+  const data = new Date(iso)
+  if (Number.isNaN(data.getTime())) return ''
+  const dia = data.toLocaleDateString('pt-BR', { weekday: 'long' })
+  const outroAno = data.getFullYear() !== agora.getFullYear()
+  const diaMes = data.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    ...(outroAno ? { year: 'numeric' } : null),
+  })
+  const minutos = data.getMinutes()
+  const hora = `${data.getHours()}h${minutos ? String(minutos).padStart(2, '0') : ''}`
+  return `${dia}, ${diaMes}, às ${hora}`
+}

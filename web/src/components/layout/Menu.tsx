@@ -179,7 +179,7 @@ export function Menu() {
           )}
         >
           <BotaoDeSom cor={cores.som} compacto />
-          <Sininho />
+          <Sininho celular />
         </div>
         <MenuCelular aberto={menuAberto} setAberto={setMenuAberto} ativa={ativa} />
       </div>
