@@ -13,6 +13,9 @@ public sealed class AuthService(
     FrontOptions front,
     ILogger<AuthService> logger) : IAuthService
 {
+    public async Task<NickDisponivelResponse> NickDisponivelAsync(NickDisponivelRequest request, CancellationToken cancellationToken) =>
+        new(await identity.BuscarPorNickAsync(Nick.Normalizar(request.Nick), cancellationToken) is null);
+
     public async Task<Resultado<UsuarioResponse>> RegistrarAsync(RegistrarRequest request, CancellationToken cancellationToken)
     {
         var criado = await identity.CriarUsuarioAsync(
