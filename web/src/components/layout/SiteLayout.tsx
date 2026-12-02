@@ -1,9 +1,10 @@
 import { Outlet, ScrollRestoration } from 'react-router'
+import { AvisoFlutuante } from '@/components/comum/AvisoFlutuante'
 import { Menu } from './Menu'
 import { MusicaDeFundo } from './MusicaDeFundo'
 import { Rodape } from './Rodape'
 
-/** Menu, rodapé e música, iguais em todas as telas. */
+/** Menu, rodapé, música e aviso flutuante, iguais em todas as telas. */
 export function SiteLayout() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
@@ -13,6 +14,7 @@ export function SiteLayout() {
       </div>
       <Rodape />
       <MusicaDeFundo />
+      <AvisoFlutuante />
       <ScrollRestoration />
     </div>
   )
