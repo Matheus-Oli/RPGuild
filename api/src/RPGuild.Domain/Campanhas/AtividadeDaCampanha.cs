@@ -15,9 +15,9 @@ public sealed class AtividadeDaCampanha
     public Guid CampaignId { get; private set; }
 
     /// <summary>
-    /// Quem fez.
+    /// Quem fez; null depois que a pessoa excluiu a conta (o nome e o nick continuam no snapshot, em <see cref="Dados"/>).
     /// </summary>
-    public Guid UserId { get; private set; }
+    public Guid? UserId { get; private set; }
 
     public string Tipo { get; private set; } = string.Empty;
 

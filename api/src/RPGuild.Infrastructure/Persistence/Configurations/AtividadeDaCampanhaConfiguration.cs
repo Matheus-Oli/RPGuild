@@ -27,10 +27,11 @@ public sealed class AtividadeDaCampanhaConfiguration : IEntityTypeConfiguration<
             .OnDelete(DeleteBehavior.Cascade);
 
         // Nome fixo: esta configuração roda antes da que renomeia a tabela de usuários para "users".
+        // Set null: a atividade fica na campanha depois que o autor exclui a conta, com o nome gravado no snapshot.
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(a => a.UserId)
             .HasConstraintName("fk_campaign_activities_users_user_id")
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

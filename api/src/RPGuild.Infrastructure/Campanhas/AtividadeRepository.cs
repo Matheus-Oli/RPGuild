@@ -14,9 +14,10 @@ public sealed class AtividadeRepository(AppDbContext db) : IAtividadeRepository
         await (
             from a in db.AtividadesDeCampanha.AsNoTracking()
             where a.CampaignId == campanhaId
-            join u in db.Users on a.UserId equals u.Id
+            join u in db.Users on a.UserId equals u.Id into autores
+            from u in autores.DefaultIfEmpty()
             orderby a.CreatedAt descending, a.Id descending
-            select new AtividadeGuardada(a.Id, a.Tipo, a.UserId, u.AvatarPath, a.Dados, a.CreatedAt))
+            select new AtividadeGuardada(a.Id, a.Tipo, a.UserId, u == null ? null : u.AvatarPath, a.Dados, a.CreatedAt))
             .Take(limite)
             .ToListAsync(cancellationToken);
 }
