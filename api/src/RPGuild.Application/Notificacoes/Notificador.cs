@@ -15,6 +15,11 @@ public interface INotificador
     /// Para onde vai o e-mail, quando não é o e-mail atual do usuário: o antigo (nº 4) ou o novo (confirmação).
     /// </param>
     Task NotificarAsync(Guid userId, Aviso aviso, string emailDestino, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Para quem não tem mais conta (ex.: depois de excluí-la): só o e-mail, com o nome e o endereço guardados antes.
+    /// </summary>
+    Task NotificarSemContaAsync(Aviso aviso, string nome, string email, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -64,8 +69,22 @@ public sealed class Notificador(
             return;
         }
 
-        var mensagem = Email(aviso, usuario.Nome, emailDestino ?? usuario.Email);
-        if (canais.Email == EnvioPorEmail.Direto)
+        await EnviarEmailAsync(canais.Email, Email(aviso, usuario.Nome, emailDestino ?? usuario.Email), cancellationToken);
+    }
+
+    public async Task NotificarSemContaAsync(Aviso aviso, string nome, string email, CancellationToken cancellationToken)
+    {
+        // Sem usuário não há sininho: só o e-mail, se a matriz manda.
+        var canais = MatrizDeNotificacoes.CanaisDe(aviso.Tipo);
+        if (canais.Email != EnvioPorEmail.Nenhum)
+        {
+            await EnviarEmailAsync(canais.Email, Email(aviso, nome, email), cancellationToken);
+        }
+    }
+
+    private async Task EnviarEmailAsync(EnvioPorEmail envio, EmailMessage mensagem, CancellationToken cancellationToken)
+    {
+        if (envio == EnvioPorEmail.Direto)
         {
             await envioDireto.EnviarAsync(mensagem, cancellationToken);
         }
@@ -82,6 +101,7 @@ public sealed class Notificador(
         SenhaAlterada => EmailTemplates.SenhaAlterada(nome, para, front.BaseUrl),
         EmailAlterado alterado => EmailTemplates.EmailAlterado(nome, para, alterado.EmailNovo),
         ConfirmacaoDeEmail confirmacao => EmailTemplates.ConfirmacaoDeNovoEmail(nome, para, confirmacao.Link),
+        ContaExcluida => EmailTemplates.ContaExcluida(nome, para),
         AmizadeRecebida pedido => EmailTemplates.PedidoDeAmizade(nome, para, pedido.DeNome, pedido.DeNick, Link("taberna")),
         ConviteRecebido convite => EmailTemplates.ConviteDeCampanha(
             nome, para, convite.CampanhaNome, convite.MestreNome, convite.MestreNick, Link($"convites/{convite.ConviteId}")),

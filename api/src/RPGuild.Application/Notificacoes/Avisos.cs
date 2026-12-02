@@ -29,6 +29,9 @@ public sealed record EmailAlterado(string EmailNovo) : Aviso(TiposDeNotificacao.
 /// <summary>Confirmação do e-mail novo (emailDestino). Leva o token no link: sai direto, sem fila.</summary>
 public sealed record ConfirmacaoDeEmail(string Link) : Aviso(TiposDeNotificacao.ConfirmacaoDeEmail);
 
+/// <summary>Só e-mail, para o endereço que a conta tinha, depois de ela ser excluída.</summary>
+public sealed record ContaExcluida() : Aviso(TiposDeNotificacao.ContaExcluida);
+
 /// <summary>Nº 5, para o destinatário do pedido.</summary>
 public sealed record AmizadeRecebida([property: JsonPropertyName("friendRequestId")] Guid PedidoId, Guid DeUserId, string DeNome, string DeNick)
     : Aviso(TiposDeNotificacao.AmizadeRecebida);
