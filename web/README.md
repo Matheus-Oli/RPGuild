@@ -40,9 +40,10 @@ src/
     ui/                componentes do shadcn (o Button é o "specular" da Início)
     reactbits/         componentes do React Bits, como vieram do registro (SideRays, FadeContent, AnimatedContent)
     layout/            menu (PC e celular), rodapé, botão de som e música de fundo
-    comum/             peças reaproveitadas entre telas (título com fade, empty state, página)
+    comum/             peças reaproveitadas entre telas (título com fade, empty state, página, avatar, botão de segurar)
   features/<modulo>/   telas de cada módulo (inicio, contas, acesso, em-construcao...)
-  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas e erros nos formulários
+  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, Taberna e erros nos formulários
+  lib/tempo-real/      conexão com o NotificationHub (SignalR) e o hook para ouvir os eventos
   styles/              tema do Tailwind (paleta papiro), estilos do layout e da Início
 public/                vídeo do hero, música, imagens e sons (os dos dados ficam em public/dados/)
 ```
@@ -75,7 +76,37 @@ Em `src/features/contas/`, iguais ao protótipo (PC e celular). Formulários com
 - **Nick ao vivo** (`useNickDisponivel`): `GET /api/auth/nick-available` 400 ms depois de parar de digitar, só com o nick dentro da regra. No Perfil, o nick atual mostra "Este é o seu nick atual." e trocar só a caixa dele vale. O 409 no envio continua tratado.
 - **Foto do perfil:** recortada no centro em quadrado (até 512×512, WebP ou JPEG) no navegador (`recortarFoto.ts`), enviada pela URL assinada de `POST /api/uploads/sign` e gravada com `PUT /api/me`.
 - **Excluir conta:** senha atual e o botão de segurar (2 s). O 409 lista as campanhas em que a pessoa é mestre, com link para cada uma.
-- **Aviso flutuante:** `avisar(texto)` (`src/lib/avisos.ts`) mostra o aviso do canto da tela por 3,2 s.
+- **Aviso flutuante:** `avisar(texto)` (`src/lib/avisos.ts`) mostra o aviso do canto da tela por 3,2 s; `avisar(texto, 'erro')` mostra em vinho, com o ícone de alerta.
+- **Botão de segurar:** `BotaoDeSegurar` (`src/components/comum/`), usado no Perfil e na Taberna.
+
+## Tempo real
+
+Uma conexão só com o `NotificationHub` (`{VITE_API_URL}/hubs/notifications`, `@microsoft/signalr`) para o site inteiro, em `src/lib/tempo-real/sininho.ts`.
+
+- **Quando abre:** `useConexaoDoSininho()` (montado uma vez nos providers) abre a conexão quando a pessoa está logada e fecha no logout.
+- **Token:** vai pelo `accessTokenFactory` (a query `access_token` do hub). A cada refresh do access token, a conexão é trocada por outra com o token novo (a aberta não troca de token sozinha). Se o token estiver vencendo na hora de (re)conectar, o `accessTokenFactory` renova a sessão antes.
+- **Reconexão:** automática, com esperas de 0, 2 e 10 s e depois a cada 30 s, sem desistir. Se a primeira conexão falhar (API fora do ar), tenta de novo no mesmo ritmo.
+- **Falhas:** nunca quebram a tela. Só aparecem no console em desenvolvimento; em produção, nada é logado.
+
+**Ouvir um evento** (`NotificationCreated`, `UnreadCount`, `NotificationRead`, `NotificationsReadAll`, `NotificationDeleted`), com o payload já tipado (`EventosDoSininho`):
+
+```tsx
+import { useEventoDoSininho } from '@/lib/tempo-real/sininho'
+
+useEventoDoSininho('UnreadCount', ({ total }) => setNaoLidas(total))
+```
+
+O ouvinte vale enquanto o componente estiver montado e continua valendo depois de reconectar; o callback pode mudar a cada render. Para ouvir fora das telas (ex.: manter um cache em dia), monte o hook no `TempoReal` de `src/app/providers.tsx`, como faz a Taberna.
+
+## Taberna
+
+`/taberna` (`src/features/taberna/`), igual ao protótipo no PC e no celular; deslogado, o empty state "Necessário entrar".
+
+- **Dados** com TanStack Query (`src/lib/api/taberna.ts`): `GET /api/friends` (`['taberna', 'amigos']`) e `GET /api/friends/requests` (`['taberna', 'pedidos']`). As duas buscam de novo quando a janela volta a ter foco (cancelar pedido e remover amigo não geram aviso para o outro lado).
+- **Tempo real:** `useTabernaAoVivo()` (nos providers) ouve o `NotificationCreated` e, em `friend_request_received`, `friend_request_accepted` e `friend_request_declined`, invalida as listas: a tela aberta busca na hora e o cache busca ao abrir.
+- **Enviar:** ENVIAR SOLICITAÇÃO abre o painel "E-mail ou nick do amigo" (`POST /api/friends/requests`). Vazio, o formulário balança. Os erros ficam no campo: 404 "Ninguém encontrado com esse e-mail ou nick.", 400 e 409 com a mensagem da API. Deu certo: o pedido entra no topo dos enviados com o destaque de chegada e o aviso "Pedido de amizade enviado para @nick.".
+- **Listas** em seções recolhíveis (Pedidos recebidos, Pedidos enviados, Amigos, com o total); Amigos abre logo depois da página, com os itens subindo um a um. Pedido recebido mostra a data relativa (`quandoFoi` em `src/lib/datas.ts`: "agora", "há 5 min", "há 2 h", "ontem", "há 3 dias" e, depois de 6 dias, a data). Enviado mostra o @nick (nunca o e-mail) e "aguardando". Amigo mostra "N campanhas em comum", "1 campanha em comum" ou "nenhuma campanha em comum".
+- **Ações:** ACEITAR, RECUSAR, CANCELAR e o botão de segurar do amigo ("SEGURE PARA REMOVER" no PC, "REMOVER" no celular, 2 s, vira "REMOVIDO"). Arrastar a linha para a esquerda também recusa ou cancela um pedido (amigo não: remover é só segurando). Ao recusar, cancelar ou remover, a linha vira pó (`src/lib/virarPo.ts`) e sai da lista; depois as listas são buscadas de novo. Cada ação mostra o aviso do protótipo ("Pedido de X recusado.", "X foi removido da Taberna."...). Erro da API (ex.: o pedido já foi cancelado do outro lado) aparece no aviso flutuante em vinho, e as listas são buscadas de novo.
 
 ## Design system
 
