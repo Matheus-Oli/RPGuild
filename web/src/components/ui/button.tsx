@@ -20,6 +20,7 @@ const buttonVariants = cva(
         sm: 'h-[46px] rounded-[15px] px-[26px] text-[13px]',
         lg: 'h-14 rounded-[18px] px-11 text-[15px]',
         menu: 'h-12 flex-1 rounded-[14px] px-4 text-[14px] tracking-[0.12em]',
+        linha: 'h-9 rounded-[12px] px-3.5 text-[12px] tracking-[0.06em]',
       },
     },
     defaultVariants: {

@@ -74,8 +74,8 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Etapa | Status | PR |
 | --- | --- | --- |
 | Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | Mergeado | #18, #19 |
-| Contas (login, cadastro, esqueci/redefinir senha, confirmar e-mail, perfil, excluir conta; na API: nick-available, forgot-password sempre 204 e `DELETE /api/me`) | PR aberto | — |
-| Taberna | A fazer | — |
+| Contas (login, cadastro, esqueci/redefinir senha, confirmar e-mail, perfil, excluir conta; na API: nick-available, forgot-password sempre 204 e `DELETE /api/me`) | Mergeado | #20 |
+| Taberna (pedidos e amigos) + conexão de tempo real com o `NotificationHub` (base do sininho) | PR aberto | — |
 | Notificações (sininho com dados) | A fazer | — |
 | Campanhas e convites | A fazer | — |
 | Fichas (base; a estrutura dos dados da ficha é definida antes da tela) | A fazer | — |
