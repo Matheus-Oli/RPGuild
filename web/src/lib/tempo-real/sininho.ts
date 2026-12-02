@@ -5,9 +5,9 @@ import {
   type HubConnection,
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
-import { renovarSessao } from '@/lib/api/client'
 import { API_URL } from '@/lib/api/config'
 import { useSessao } from '@/lib/api/session'
+import { esperaDaTentativa, tokenAtual } from './comum'
 
 /** Item do sininho, no mesmo formato do `GET /api/notifications`. */
 export interface Notificacao {
@@ -38,14 +38,6 @@ const EVENTOS: NomeDoEvento[] = [
   'NotificationDeleted',
 ]
 
-/** Esperas entre as tentativas de reconectar; depois da última, tenta a cada 30 s sem desistir. */
-const ESPERAS_MS = [0, 2000, 10000]
-const ESPERA_MAXIMA_MS = 30000
-/** Renova o token antes de abrir a conexão se faltar menos que isso para ele vencer. */
-const MARGEM_DO_TOKEN_MS = 30000
-
-const esperaDaTentativa = (tentativa: number) => ESPERAS_MS[tentativa] ?? ESPERA_MAXIMA_MS
-
 type Ouvinte = (payload: never) => void
 const ouvintes = new Map<NomeDoEvento, Set<Ouvinte>>()
 
@@ -55,18 +47,6 @@ let novaTentativa = 0
 /** Falha de conexão não quebra a tela: só aparece no console em desenvolvimento. */
 function logar(mensagem: string, erro?: unknown) {
   if (import.meta.env.DEV) console.warn(`[sininho] ${mensagem}`, erro ?? '')
-}
-
-/**
- * O token para o negotiate (a query `access_token`). Se estiver vencendo, renova antes:
- * a reconexão automática pode acontecer muito depois do último refresh.
- */
-async function tokenAtual(): Promise<string> {
-  const { accessToken, expiresAt } = useSessao.getState()
-  const vence = expiresAt ? new Date(expiresAt).getTime() : 0
-  if (accessToken && vence - Date.now() > MARGEM_DO_TOKEN_MS) return accessToken
-  await renovarSessao()
-  return useSessao.getState().accessToken ?? ''
 }
 
 function criarConexao(): HubConnection {

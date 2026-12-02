@@ -1,5 +1,6 @@
 import { api, type TokenResponse } from './client'
 import type { Perfil } from './me'
+import { enviarImagem } from './uploads'
 
 /** `POST /api/auth/register` */
 export interface DadosDoCadastro {
@@ -77,26 +78,7 @@ export interface CampanhaDoMestre {
   name: string
 }
 
-interface UploadAssinado {
-  uploadUrl: string
-  path: string
-  publicUrl: string
-}
-
-/**
- * Sobe a imagem do avatar direto no Storage (`POST /api/uploads/sign` e `PUT` na URL assinada)
- * e devolve o `path` para o `PUT /api/me`.
- */
-export async function enviarAvatar(imagem: Blob): Promise<string> {
-  const assinado = await api<UploadAssinado>('/api/uploads/sign', {
-    method: 'POST',
-    body: { type: 'avatar', contentType: imagem.type },
-  })
-  const resposta = await fetch(assinado.uploadUrl, {
-    method: 'PUT',
-    headers: { 'Content-Type': imagem.type },
-    body: imagem,
-  })
-  if (!resposta.ok) throw new Error(`Falha ao enviar a foto (${resposta.status}).`)
-  return assinado.path
+/** Sobe a imagem do avatar no Storage e devolve o `path` para o `PUT /api/me`. */
+export function enviarAvatar(imagem: Blob): Promise<string> {
+  return enviarImagem(imagem, 'avatar')
 }
