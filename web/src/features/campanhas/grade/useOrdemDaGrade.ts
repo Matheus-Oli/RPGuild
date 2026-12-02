@@ -30,22 +30,21 @@ export function useOrdemDaGrade(cards: CardDaCampanha[] | undefined) {
     return ordem.flatMap((id) => porId.get(id) ?? [])
   }, [cards, ordem])
 
+  /** A ordem do arrasto some só depois que o cache já tem a nova (sem piscar a antiga). */
   const salvar = async (novaOrdem: string[]) => {
     const antes = queryClient.getQueryData<CardDaCampanha[]>(chaveDaGrade)
-    if (
-      !antes ||
-      mesmaOrdem(
-        novaOrdem,
-        antes.map((c) => c.id),
-      )
-    )
+    const ids = antes?.map((c) => c.id) ?? []
+    if (!antes || mesmaOrdem(novaOrdem, ids)) {
+      setOrdem(null)
       return
+    }
     await queryClient.cancelQueries({ queryKey: chaveDaGrade })
     const porId = new Map(antes.map((c) => [c.id, c]))
     queryClient.setQueryData(
       chaveDaGrade,
       novaOrdem.flatMap((id) => porId.get(id) ?? []),
     )
+    setOrdem(null)
     try {
       await reordenarCampanhas(novaOrdem)
     } catch {
@@ -56,9 +55,9 @@ export function useOrdemDaGrade(cards: CardDaCampanha[] | undefined) {
   }
 
   const terminar = (salvarOrdem: boolean) => {
-    if (salvarOrdem && ordem) void salvar(ordem)
     setArrastando(null)
-    setOrdem(null)
+    if (salvarOrdem && ordem) void salvar(ordem)
+    else setOrdem(null)
   }
 
   const alca = (id: string) => ({

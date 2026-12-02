@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ExigeLogin } from '@/features/acesso/ExigeLogin'
+import { ConvitePage } from '@/features/campanhas/convite/ConvitePage'
 import { CampanhasPage } from '@/features/campanhas/grade/CampanhasPage'
 import { CadastroPage } from '@/features/contas/CadastroPage'
 import { ConfirmarEmailPage } from '@/features/contas/ConfirmarEmailPage'
@@ -52,7 +53,7 @@ export const router = createBrowserRouter([
       },
       {
         path: '/convites/:id',
-        element: <EmConstrucao titulo="Convite" modulo="Campanhas" />,
+        element: <ConvitePage />,
       },
       {
         path: '/taberna',
