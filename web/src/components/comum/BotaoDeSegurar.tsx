@@ -1,15 +1,15 @@
 import { Check } from 'lucide-react'
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
 /** Tempo segurando até concluir, e a volta ao soltar antes. */
 const SEGURAR_MS = 2000
 const SOLTAR_MS = 200
-/** Espera depois de encher, para o "EXCLUÍDA" aparecer antes da ação. */
+/** Espera depois de encher, para o "EXCLUÍDA" (ou "REMOVIDO") aparecer antes da ação. */
 const DEPOIS_MS = 450
 
 interface BotaoDeSegurarProps {
-  rotulo: string
-  rotuloFeito: string
+  rotulo: ReactNode
+  rotuloFeito: ReactNode
   /** Texto para leitor de tela (ex.: "Segure para excluir a conta"). */
   descricao: string
   disabled?: boolean
@@ -23,7 +23,7 @@ interface Progresso {
 }
 
 /**
- * O botão da Zona de perigo do protótipo: segurar (mouse, toque, Espaço ou Enter) enche o botão
+ * O botão de segurar do protótipo (Zona de perigo do Perfil, remover amigo na Taberna): segurar (mouse, toque, Espaço ou Enter) enche o botão
  * em 2 s e dispara a ação; soltar antes esvazia. Para recomeçar depois de um erro, o pai troca a `key`.
  */
 export function BotaoDeSegurar({
