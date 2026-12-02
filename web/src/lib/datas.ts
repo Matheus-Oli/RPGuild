@@ -38,7 +38,47 @@ export function dataDaSessao(iso: string, agora: Date = new Date()): string {
     month: '2-digit',
     ...(outroAno ? { year: 'numeric' } : null),
   })
+  return `${dia}, ${diaMes}, às ${hora(data)}`
+}
+
+/** Hora no formato do protótipo: "20h" ou "20h30". */
+function hora(data: Date): string {
   const minutos = data.getMinutes()
-  const hora = `${data.getHours()}h${minutos ? String(minutos).padStart(2, '0') : ''}`
-  return `${dia}, ${diaMes}, às ${hora}`
+  return `${data.getHours()}h${minutos ? String(minutos).padStart(2, '0') : ''}`
+}
+
+/** "29/11" (com o ano, "29/11/2025", quando não é o atual). */
+export function diaDoMes(iso: string, agora: Date = new Date()): string {
+  const data = new Date(iso)
+  return data.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    ...(data.getFullYear() !== agora.getFullYear() ? { year: 'numeric' } : null),
+  })
+}
+
+/** Dia da semana curto, data e hora, no fuso de quem está vendo: "dom, 29/11 · 20h". */
+export function diaEHora(iso: string, agora: Date = new Date()): string {
+  const data = new Date(iso)
+  if (Number.isNaN(data.getTime())) return ''
+  const semana = data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')
+  return `${semana}, ${diaDoMes(iso, agora)} · ${hora(data)}`
+}
+
+/** Início e fim da sessão: "Dom, 29/11 · 20h às 23h". */
+export function horarioDaSessao(inicio: string, fim: string, agora: Date = new Date()): string {
+  const texto = `${diaEHora(inicio, agora)} às ${hora(new Date(fim))}`
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+/** Dias de calendário daqui até a data (0 = hoje). */
+export function diasAte(iso: string, agora: Date = new Date()): number {
+  return diasEntre(agora, new Date(iso))
+}
+
+/** Mês curto e ano: "set/2026". */
+export function mesEAno(iso: string): string {
+  const data = new Date(iso)
+  const mes = data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
+  return `${mes}/${data.getFullYear()}`
 }

@@ -1,0 +1,94 @@
+import type { CSSProperties, PointerEvent, ReactNode } from 'react'
+import type { Pessoa } from '@/lib/api/campanhas'
+import { iniciais } from '@/lib/pessoas'
+import { cn } from '@/lib/utils'
+
+type TomDaEtiqueta = 'neutra' | 'mestre' | 'jogador' | 'hero' | 'hero-forte'
+
+/** Etiqueta arredondada do protótipo ("D&D 2024", "MESTRE", "JOGADOR"). */
+export function Etiqueta({
+  tom = 'neutra',
+  children,
+}: {
+  tom?: TomDaEtiqueta
+  children: ReactNode
+}) {
+  return <span className={cn('etq', `etq-${tom}`)}>{children}</span>
+}
+
+/** A imagem da campanha como fundo; sem imagem, o papiro escuro com o brasão. */
+export function FundoDaCampanha({
+  url,
+  className,
+  style,
+  children,
+}: {
+  url: string | null
+  className?: string
+  style?: CSSProperties
+  children?: ReactNode
+}) {
+  return (
+    <div
+      className={cn('camp-fundo', !url && 'camp-sem-imagem', className)}
+      style={url ? { ...style, backgroundImage: `url("${url}")` } : style}
+    >
+      {children}
+    </div>
+  )
+}
+
+/** Inclina a dica do avatar para o lado do cursor, como no protótipo. */
+function inclinarDica(e: PointerEvent<HTMLElement>) {
+  const el = e.currentTarget
+  const r = el.getBoundingClientRect()
+  const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2)))
+  el.style.setProperty('--rot', `${(x * 12).toFixed(1)}deg`)
+  el.style.setProperty('--tx', `${(x * 14).toFixed(1)}px`)
+}
+
+function endireitarDica(e: PointerEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty('--rot', '0deg')
+  e.currentTarget.style.setProperty('--tx', '0px')
+}
+
+export interface AvatarNaFila {
+  pessoa: Pessoa
+  /** Segunda linha da dica ("Mestre · você", "vai"). */
+  detalhe: string
+  mestre?: boolean
+  /** Cor do anel em volta do avatar (a resposta à sessão). */
+  anel?: string
+}
+
+/** Avatares sobrepostos com a dica de nome ao passar o mouse. */
+export function FilaDeAvatares({ itens }: { itens: AvatarNaFila[] }) {
+  return (
+    <span className="at-fila">
+      {itens.map(({ pessoa, detalhe, mestre, anel }) => (
+        <span
+          key={pessoa.userId}
+          className="at"
+          onPointerMove={inclinarDica}
+          onPointerLeave={endireitarDica}
+        >
+          <span className="at-tip" role="tooltip">
+            <b>{pessoa.name}</b>
+            <i>{detalhe}</i>
+          </span>
+          <span
+            className={cn('at-av', mestre && 'mestre')}
+            aria-label={`${pessoa.name}, ${detalhe}`}
+            style={anel ? { boxShadow: `0 0 0 2px ${anel}` } : undefined}
+          >
+            {pessoa.avatarUrl ? (
+              <img src={pessoa.avatarUrl} alt="" className="size-full object-cover" />
+            ) : (
+              iniciais(pessoa.name)
+            )}
+          </span>
+        </span>
+      ))}
+    </span>
+  )
+}

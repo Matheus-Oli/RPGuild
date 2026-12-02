@@ -1,0 +1,34 @@
+import { enviarImagem } from '@/lib/api/uploads'
+
+/** Capa: aparece no card da campanha (4:3). */
+export const CAPA = { tipo: 'cover', proporcao: 4 / 3, largura: 1200 } as const
+/** Banner: topo da página da campanha (3:1). */
+export const BANNER = { tipo: 'banner', proporcao: 3, largura: 2400 } as const
+
+export type FormatoDaImagem = typeof CAPA | typeof BANNER
+
+/** A imagem como está no formulário: a salva, uma nova (já recortada) ou removida. */
+export type ImagemNoForm =
+  { tipo: 'salva' } | { tipo: 'nova'; imagem: Blob; url: string } | { tipo: 'removida' }
+
+/**
+ * O path de uma imagem do Storage a partir da URL pública
+ * (`.../storage/v1/object/public/{bucket}/{path}`). O detalhe da campanha só traz a URL, e o `PUT`
+ * precisa do path para manter a imagem.
+ */
+export function pathDaUrl(url: string | null): string | null {
+  if (!url) return null
+  const achado = /\/object\/public\/[^/]+\/(.+)$/.exec(new URL(url).pathname)
+  return achado ? decodeURIComponent(achado[1]) : null
+}
+
+/** Sobe a imagem nova (se houver) e devolve o path que vai para a API. */
+export async function pathParaSalvar(
+  estado: ImagemNoForm,
+  formato: FormatoDaImagem,
+  urlSalva: string | null,
+): Promise<string | null> {
+  if (estado.tipo === 'removida') return null
+  if (estado.tipo === 'salva') return pathDaUrl(urlSalva)
+  return enviarImagem(estado.imagem, formato.tipo)
+}

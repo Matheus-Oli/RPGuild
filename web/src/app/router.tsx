@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ExigeLogin } from '@/features/acesso/ExigeLogin'
+import { CampanhasPage } from '@/features/campanhas/grade/CampanhasPage'
 import { CadastroPage } from '@/features/contas/CadastroPage'
 import { ConfirmarEmailPage } from '@/features/contas/ConfirmarEmailPage'
 import { EsqueciSenhaPage } from '@/features/contas/EsqueciSenhaPage'
@@ -29,7 +30,7 @@ export const router = createBrowserRouter([
         path: '/campanhas',
         element: (
           <ExigeLogin titulo="Campanhas" texto={TEXTO_CAMPANHAS}>
-            <EmConstrucao titulo="Campanhas" modulo="Campanhas" />
+            <CampanhasPage />
           </ExigeLogin>
         ),
       },
