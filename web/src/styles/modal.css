@@ -1,5 +1,48 @@
 /* Modal do protótipo: fundo escuro e cartão de papiro que cresce ao abrir. */
 
+@layer components {
+  .cv {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: min(760px, calc(100dvh - 48px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--papiro);
+    color: var(--tinta);
+    text-align: left;
+    box-shadow: var(--shadow-modal);
+    outline: none;
+    scale: 0.94;
+    translate: 0 16px;
+    transition:
+      scale 0.4s var(--ease-saida),
+      translate 0.4s var(--ease-saida);
+  }
+
+  .cv-fechar {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(231 220 208 / 0.92);
+    color: var(--tinta);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      background-color 0.2s ease,
+      scale 0.2s ease;
+  }
+}
+
 .cv-fundo {
   position: fixed;
   inset: 0;
@@ -27,50 +70,9 @@
     visibility 0s;
 }
 
-.cv {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  max-height: min(760px, calc(100dvh - 48px));
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--papiro);
-  color: var(--tinta);
-  text-align: left;
-  box-shadow: var(--shadow-modal);
-  outline: none;
-  scale: 0.94;
-  translate: 0 16px;
-  transition:
-    scale 0.4s var(--ease-saida),
-    translate 0.4s var(--ease-saida);
-}
-
 .cv-fundo.aberta .cv {
   scale: 1;
   translate: none;
-}
-
-.cv-fechar {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(231 220 208 / 0.92);
-  color: var(--tinta);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background-color 0.2s ease,
-    scale 0.2s ease;
 }
 
 .cv-fechar:hover {
