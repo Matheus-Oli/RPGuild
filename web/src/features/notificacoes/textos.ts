@@ -58,7 +58,7 @@ type Montador = (d: Dados) => NotificacaoMontada
 const TIPOS: Record<string, Montador> = {
   welcome: () => ({
     categoria: 'amigo',
-    partes: [t('Boas-vindas à '), n('RPGuild'), t('! Que tal completar o seu perfil?')],
+    partes: [t('Boas-vindas ao '), n('RPGuild'), t('! Que tal completar o seu perfil?')],
     acao: { rotulo: 'Ver perfil', para: '/perfil' },
   }),
 
