@@ -345,7 +345,7 @@ public sealed class SaidaDePlayerService(
 
         // O MemberChanged sai antes de tirar as conexões dele dos grupos: ele também recebe e fecha a campanha.
         await eventosDaCampanha.JogadorSaiuAsync(
-            campanha.Id, MembroDaCampanhaResponse.De(jogador.Pessoa, PapeisNaCampanha.Jogador, jogador.EntrouEm, presenca, Url), cancellationToken);
+            campanha.Id, MembroDaCampanhaResponse.De(jogador.Pessoa, PapeisNaCampanha.Jogador, jogador.EntrouEm, presenca, ultimaRolagem: null, Url), cancellationToken);
         if (feita.Pedido is not null)
         {
             await eventos.PedidoMudouAsync(feita.Pedido, TiposDeMudancaDoPedido.Aprovado, cancellationToken);

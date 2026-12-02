@@ -341,7 +341,8 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 - `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
-- **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
+- **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
+- `lastRoll`: a última rolagem **pública** do membro na campanha, dentro dos 7 dias das rolagens, `{description, total, createdAt}`, ou null. As ocultas do mestre não contam. Sem descrição, `description` traz a fórmula como foi enviada. Vem da porta `IRolagensDaCampanha`, implementada pelo `RolagemRepository`. No `MemberChanged` vem sempre null (quem acabou de entrar ou de sair).
 - `coverUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
 
 **Campos das sessões** (calculados pela porta `ISessoesDaCampanha`, implementada pelo `SessaoRepository`). Sessão **jogada** = passada (`start + duracao <= agora`) e não cancelada.
@@ -980,7 +981,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 
 | Evento | Quando | Para quem | Payload |
 | --- | --- | --- | --- |
-| `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance}` |
+| `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos) |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campaignId, campaignName}` |
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado |
