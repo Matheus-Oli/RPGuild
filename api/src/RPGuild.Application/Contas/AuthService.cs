@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Domain.Contas;
@@ -9,8 +10,12 @@ public sealed class AuthService(
     ITokenService tokens,
     RefreshTokenService refreshTokens,
     INotificador notificador,
-    FrontOptions front) : IAuthService
+    FrontOptions front,
+    ILogger<AuthService> logger) : IAuthService
 {
+    public async Task<NickDisponivelResponse> NickDisponivelAsync(NickDisponivelRequest request, CancellationToken cancellationToken) =>
+        new(await identity.BuscarPorNickAsync(Nick.Normalizar(request.Nick), cancellationToken) is null);
+
     public async Task<Resultado<UsuarioResponse>> RegistrarAsync(RegistrarRequest request, CancellationToken cancellationToken)
     {
         var criado = await identity.CriarUsuarioAsync(
@@ -63,10 +68,13 @@ public sealed class AuthService(
 
     public async Task<Resultado<Vazio>> EsqueciSenhaAsync(EsqueciSenhaRequest request, CancellationToken cancellationToken)
     {
-        var dados = await identity.GerarTokenDeRedefinicaoAsync(request.Email.Trim(), cancellationToken);
+        var email = request.Email.Trim();
+        var dados = await identity.GerarTokenDeRedefinicaoAsync(email, cancellationToken);
         if (dados is null)
         {
-            return ErrosDeConta.EmailNaoCadastrado;
+            // A resposta é a mesma de quando a conta existe: não revela quais e-mails têm conta.
+            logger.LogInformation("Pedido de redefinição para um e-mail sem conta: {Email}", MascaraDeEmail.Mascarar(email));
+            return Vazio.Valor;
         }
 
         // Só o token opaco vai na URL; o e-mail não.

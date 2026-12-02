@@ -125,12 +125,13 @@ ASP.NET Identity (sem roles) para usuários e senhas, JWT para o access token e 
 | `POST /api/auth/login` | `{email, password}` | 200 `{accessToken, expiresAt}` + cookie `rpguild_refresh` |
 | `POST /api/auth/refresh` | cookie | 200 `{accessToken, expiresAt}` + cookie novo |
 | `POST /api/auth/logout` | cookie | 204, revoga o refresh e apaga o cookie |
-| `POST /api/auth/forgot-password` | `{email}` | 204 e manda o link por e-mail · 404 se o e-mail não tem conta |
+| `GET /api/auth/nick-available?nick=` | — | 200 `{available}` · 400 nick fora da regra (erro em `nick`) |
+| `POST /api/auth/forgot-password` | `{email}` | 204 sempre; manda o link por e-mail só se o e-mail tem conta |
 | `POST /api/auth/reset-password` | `{token, newPassword}` | 204 · 400 se o token for inválido, usado ou vencido, ou se a senha não seguir a política |
 
 Os endpoints do próprio usuário (`/api/me`) estão em [Perfil](#perfil).
 
-Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase, inclusive os parâmetros de query e os erros de model binding, pelo `ChavesDeValidacao`) ou token de redefinição inválido · 401 credencial ou sessão inválida (mensagem genérica, sem dizer se foi o e-mail ou a senha) · 404 e-mail não cadastrado (forgot-password) · 409 e-mail ou nick em uso · 423 conta bloqueada.
+Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase, inclusive os parâmetros de query e os erros de model binding, pelo `ChavesDeValidacao`) ou token de redefinição inválido · 401 credencial ou sessão inválida (mensagem genérica, sem dizer se foi o e-mail ou a senha) · 409 e-mail ou nick em uso · 423 conta bloqueada.
 
 **Fluxo**
 
@@ -141,10 +142,11 @@ Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase, incl
 4. **Reuso:** se chegar um refresh já revogado, alguém pode ter copiado o cookie. A família inteira é revogada e a resposta é 401: os dois lados precisam entrar de novo.
 5. **Lockout:** 5 senhas erradas bloqueiam a conta por 15 minutos (423). A senha atual errada em `PUT /api/me/email` e `PUT /api/me/password` também conta, no mesmo contador do login (`AccessFailedAsync`). Com a conta bloqueada, os dois endpoints respondem 423 como o login, mesmo com a senha certa, e a senha certa zera o contador.
 6. **Regras de conta:** nick com 3 a 20 caracteres (`A-Z`, `a-z`, `0-9`, `_`), único sem diferenciar caixa (`nick_normalizado`); e-mail único; senha com 8+ caracteres, uma letra e um número.
+7. **Consulta de nick** (`nick-available`, anônimo): para o cadastro e o perfil avisarem enquanto a pessoa digita. Nick fora da regra dá 400 com o erro em `nick`; a comparação é a mesma do cadastro, sem diferenciar caixa. O próprio nick de quem está logado também sai `available: false` (o front trata o nick atual). O 409 do cadastro e do `PUT /api/me` continua valendo.
 
 **Recuperação de senha**
 
-1. `forgot-password` com um e-mail que **não** tem conta responde 404. Com conta, responde 204 e manda o e-mail com o link `{Front:BaseUrl}/redefinir-senha?token=<token>`. O e-mail não vai na URL.
+1. `forgot-password` responde **sempre 204**, para não revelar quais e-mails têm conta. Sem conta, não manda nada: só registra no log (`Information`), com o e-mail mascarado. Com conta, manda o e-mail com o link `{Front:BaseUrl}/redefinir-senha?token=<token>`. O e-mail não vai na URL.
 2. O token é opaco: `Base64Url("{userId}:{token do Identity}")`, gerado por `GeneratePasswordResetTokenAsync`. Ele vale **1 hora** (`DataProtectionTokenProviderOptions.TokenLifespan`).
 3. **Uso único:** o reset troca o security stamp do usuário, e o token usado (e qualquer outro emitido antes dele) deixa de valer.
 4. Depois do reset, **todas as sessões caem**: todos os refresh tokens do usuário são revogados e é preciso entrar de novo. O lockout não muda. A revogação é a mesma da troca de senha e de e-mail (`RefreshTokenService.RevogarOutrasSessoesAsync`), aqui sem sessão atual.
@@ -175,6 +177,7 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 | `PUT /api/me/email` | `{newEmail, password}` | 202 e manda a confirmação para o novo endereço · 400 senha incorreta ou mesmo e-mail · 409 e-mail em uso · 423 conta bloqueada |
 | `POST /api/me/email/confirm` | `{token}` (anônimo; Bearer opcional) | 204 · 400 token inválido, usado ou vencido · 409 e-mail tomado depois do pedido |
 | `PUT /api/me/password` | `{currentPassword, newPassword}` | 204 · 400 senha atual incorreta ou nova fora da política · 423 conta bloqueada |
+| `DELETE /api/me` | `{password}` | 204 e apaga o cookie de refresh · 400 senha incorreta · 409 mestre de campanha (extensão `campaigns: [{id, name}]`) · 423 conta bloqueada |
 
 **Nome, nick e avatar (`PUT /api/me`)**
 
@@ -193,6 +196,18 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 **Troca de senha**
 
 `PUT /api/me/password` confere a senha atual (400 se errada) e aplica a mesma política do cadastro na nova. No sucesso, as **outras sessões caem** (a do `sid` continua) e o usuário recebe o aviso "senha alterada", que orienta a usar o "Esqueci minha senha" se não foi a própria pessoa que trocou.
+
+**Exclusão da conta (`DELETE /api/me`)**
+
+1. Confere a senha atual com o bloqueio do login, como a troca de e-mail e de senha: errada dá 400 e conta no contador; com a conta bloqueada, 423.
+2. **Mestre de alguma campanha:** 409 com a extensão `campaigns: [{id, name}]`. A pessoa precisa excluir essas campanhas antes (não há transferência de campanha).
+3. **Numa transação só** (`ExclusaoDeContaService`):
+   - Em cada campanha em que joga, ela sai como numa [remoção de jogador](#saída-de-player) em que o mestre escolhe `delete` para todas as fichas e para os documentos (`SaidaDePlayerService.TirarNaExclusaoDaContaAsync`, o mesmo núcleo da remoção): fichas, pastas, documentos, layouts, convites das sessões futuras, chamados do pedido de teste aberto (que encerra se for o caso), a linha da grade e `campaign_members`; o pedido de saída pendente fica aprovado.
+   - Todos os convites de sessão dela são apagados, inclusive os das sessões passadas e os das campanhas de que ela já tinha saído (a FK é restrict).
+   - O usuário é apagado. Vão junto, pelo cascade do banco: amizades e pedidos de amizade (enviados e recebidos), notificações, tours vistos, rolagens, refresh tokens, convites de campanha recebidos e pedidos de saída.
+   - As **atividades** das campanhas (`campaign_activities`) ficam: a FK `user_id` é `SET NULL` (migration `AtividadeSemAutorAposExcluirConta`), e o autor sai com `userId: null`, o nome e o nick do snapshot e `avatarUrl: null`.
+4. **Depois do commit:** o avatar, os retratos das fichas e as imagens dos documentos que nenhum outro documento usa saem do storage (falha só no log); saem os eventos de cada campanha, como na remoção (`MemberChanged` "left", `LeaveRequestChanged` "approved" se havia pedido, `TrayPresenceChanged`, `SessionChanged` "invitees", `RollRequestChanged` e `CharacterDeleted`, quando couber), sem os avisos nº 15 e 16; e o e-mail `account_deleted` vai para o endereço que a conta tinha (guardado antes de apagar).
+5. O cookie `rpguild_refresh` é apagado na resposta. O access token que o front ainda tiver deixa de servir: `GET /api/me` responde 401.
 
 ## Tours
 
@@ -343,10 +358,10 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
 Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocumentosDaCampanha`, implementada pelo `DocumentoRepository`. Ainda com `TODO`: `character` do membro (`null`, `TODO(content-dnd)`).
 
-**Atividade recente** (`campaign_activities`: `id`, `campaign_id` FK cascade, `user_id` (quem fez) FK cascade, `tipo`, `dados` JSONB, `created_at`; índice `(campaign_id, created_at desc)`)
+**Atividade recente** (`campaign_activities`: `id`, `campaign_id` FK cascade, `user_id` (quem fez; anulável) FK set null, `tipo`, `dados` JSONB, `created_at`; índice `(campaign_id, created_at desc)`)
 
 - Só ações públicas da mesa, gravadas na mesma transação da ação.
-- Item: `{id, type, author: {userId, name, nick, avatarUrl}, data, createdAt}`. O nome e o nick do autor são os de quando aconteceu (snapshot em `data.author`, que não volta em `data`); o avatar é o de agora. O front monta a frase.
+- Item: `{id, type, author: {userId, name, nick, avatarUrl}, data, createdAt}`. O nome e o nick do autor são os de quando aconteceu (snapshot em `data.author`, que não volta em `data`); o avatar é o de agora. O front monta a frase. Se o autor excluiu a conta, a atividade fica, com `userId` e `avatarUrl` null.
 
 | Tipo | Quando | `data` |
 | --- | --- | --- |
@@ -851,8 +866,9 @@ Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que imple
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
 
-- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado` e `DocumentoEditado`.
+- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `ContaExcluida`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado` e `DocumentoEditado`.
 - O `emailDestino` é para quando o e-mail não vai para o endereço atual do usuário: o antigo no nº 4 e o novo na confirmação.
+- `NotificarSemContaAsync(aviso, nome, email)` é para quem não tem mais conta: manda só o e-mail (se a matriz manda), com o nome e o endereço guardados antes. Usado na exclusão da conta.
 
 **Matriz** (`MatrizDeNotificacoes`, o único lugar com os canais):
 
@@ -863,6 +879,7 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `password_changed` | 3 | — | fila | o próprio usuário | — |
 | `email_changed` | 4 | — | fila | o e-mail **antigo** | — |
 | `email_confirmation` | — | — | **direto** | o e-mail novo | — |
+| `account_deleted` | — | — | fila | o endereço que a conta tinha, depois de excluída | — |
 | `friend_request_received` | 5 | sim | fila | destinatário do pedido | `{friendRequestId, fromUserId, fromName, fromNick}` |
 | `friend_request_accepted` | 6 | sim | — | quem enviou o pedido | `{userId, name, nick}` |
 | `friend_request_declined` | 7 | sim | — | quem enviou o pedido | `{userId, name, nick}` |
@@ -1002,7 +1019,7 @@ Hangfire (`Hangfire.AspNetCore` + `Hangfire.PostgreSql`) com storage no mesmo Po
 
 ## E-mail
 
-E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Saem dezenove: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`), campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores), os quatro da saída de player (pedido de saída para o mestre e pedido recusado, com o link da campanha; pedido aprovado e removido pelo mestre, sem link) e os seis da agenda (convite para sessão, sessão alterada, sessão cancelada, removido da sessão, resposta para o mestre e o lembrete de 24h/1h), todos com o link `{Front:BaseUrl}/agenda?sessao={id}` e a data no fuso de `Agenda:FusoHorario`.
+E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Saem vinte: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), conta excluída (no `DELETE /api/me`, para o endereço que a conta tinha), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`), campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores), os quatro da saída de player (pedido de saída para o mestre e pedido recusado, com o link da campanha; pedido aprovado e removido pelo mestre, sem link) e os seis da agenda (convite para sessão, sessão alterada, sessão cancelada, removido da sessão, resposta para o mestre e o lembrete de 24h/1h), todos com o link `{Front:BaseUrl}/agenda?sessao={id}` e a data no fuso de `Agenda:FusoHorario`.
 
 **Senha de app do Gmail**
 

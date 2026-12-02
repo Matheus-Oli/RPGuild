@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 01/12/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 02/12/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -67,14 +67,14 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - **Campos que dependem de outros módulos** (ex.: campanhas em comum, próxima sessão, classe/nível/PV dos jogadores): entram já no módulo atual, vazios (null, 0 ou lista vazia) e com `TODO`, e passam a ser calculados no módulo dono do dado.
 - Os detalhes de cada módulo (regras, endpoints, eventos, configuração) ficam no `api/README.md` do repositório.
 
-## Andamento da Fase 3 (front-end) — 01/12/2026
+## Andamento da Fase 3 (front-end) — 02/12/2026
 
 A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/README.md`).
 
 | Etapa | Status | PR |
 | --- | --- | --- |
-| Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | PR aberto | #18 |
-| Contas (login, cadastro, esqueci/redefinir senha, perfil) | A fazer | — |
+| Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | Mergeado | #18, #19 |
+| Contas (login, cadastro, esqueci/redefinir senha, confirmar e-mail, perfil, excluir conta; na API: nick-available, forgot-password sempre 204 e `DELETE /api/me`) | PR aberto | — |
 | Taberna | A fazer | — |
 | Notificações (sininho com dados) | A fazer | — |
 | Campanhas e convites | A fazer | — |
@@ -85,6 +85,14 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Rolagens | A fazer | — |
 | Conteúdo D&D (back e front juntos) | A fazer | — |
 | Deploy e polimento (Fase 4) | A fazer | — |
+
+## Nova feature v1: exclusão de conta (02/12/2026)
+
+- A pessoa exclui a própria conta no Perfil (Zona de perigo), com a senha atual e o botão de segurar.
+- **Bloqueada para quem é mestre de alguma campanha:** a API responde 409 com as campanhas, e elas precisam ser excluídas antes (não há transferência de campanha).
+- **Apaga tudo da pessoa:** ela sai de cada campanha em que joga como numa remoção com fichas e documentos excluídos; somem também convites de sessão, amizades e pedidos, notificações, tours, rolagens, sessões abertas e o avatar. Chega um e-mail "sua conta foi excluída".
+- **As atividades das campanhas ficam**, com o nome gravado no snapshot; o autor sai sem `userId`.
+- Detalhes no `api/README.md` (Perfil, "Exclusão da conta").
 
 ## Nova feature v1: visão geral da campanha — "Onde paramos" e "Atividade recente" (26/11/2026)
 

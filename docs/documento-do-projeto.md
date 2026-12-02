@@ -36,7 +36,7 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 
 ### Funcionais
 
-- **Conta:** cadastro (nome, nick único, e-mail, senha), login, recuperação de senha por e-mail, perfil (nome, nick, foto, e-mail, senha).
+- **Conta:** cadastro (nome, nick único, e-mail, senha), login, recuperação de senha por e-mail, perfil (nome, nick, foto, e-mail, senha) e exclusão da conta (bloqueada para quem é mestre de alguma campanha).
 
 - **Taberna:** amizades por e-mail ou nick; só amigos podem ser convidados para campanhas.
 
@@ -285,6 +285,7 @@ Cada ação tem um canal fixo: sininho (S), e-mail (E), os dois (SE) ou nada (N)
 | 2   | Pedido de redefinição de senha              | o próprio usuário                    | E     |
 | 3   | Senha alterada                              | o próprio usuário                    | E     |
 | 4   | E-mail alterado                             | o próprio usuário                    | E     |
+| —   | Conta excluída                              | o endereço que a conta tinha         | E     |
 | 5   | Recebeu solicitação de amizade              | destinatário                         | SE    |
 | 6   | Solicitação de amizade aceita               | quem enviou                          | S     |
 | 7   | Solicitação de amizade recusada             | quem enviou                          | S     |
@@ -389,7 +390,8 @@ POST /auth/register {name, nick, email, password}
 POST /auth/login → access token + refresh (cookie HttpOnly)
 POST /auth/refresh
 POST /auth/logout
-POST /auth/forgot-password {email}
+GET /auth/nick-available?nick= → {available} (anônimo)
+POST /auth/forgot-password {email} → 204 sempre (não revela se o e-mail tem conta)
 POST /auth/reset-password {token, newPassword}
 ```
 
@@ -401,6 +403,7 @@ PUT /me {name, nick, avatarPath}
 PUT /me/email {newEmail, password}
 POST /me/email/confirm {token}
 PUT /me/password {currentPassword, newPassword}
+DELETE /me {password} → 204 · 409 mestre de campanha, com campaigns: [{id, name}]
 GET /me/tours → [{tour, version, seenAt}]
 PUT /me/tours/{tour} {version}
 POST /uploads/sign {type, contentType} → {uploadUrl, path, publicUrl}

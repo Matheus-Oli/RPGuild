@@ -230,6 +230,34 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         return new UsuarioResponse(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!);
     }
 
+    public async Task<Resultado<DadosDoPerfil>> ConferirSenhaAsync(Guid userId, string senha, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString());
+        if (usuario is null)
+        {
+            return ErrosDeConta.SessaoInvalida;
+        }
+
+        if (await ConferirSenhaAsync(usuario, senha, ErrosDeConta.SenhaIncorreta) is { } erro)
+        {
+            return erro;
+        }
+
+        return new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath);
+    }
+
+    public async Task ExcluirAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException($"O usuário {userId} sumiu no meio da exclusão da conta.");
+
+        var resultado = await userManager.DeleteAsync(usuario);
+        if (!resultado.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        }
+    }
+
     /// <summary>
     /// Confere a senha com o bloqueio do login: o contador é o mesmo para login, troca de e-mail e troca de senha.
     /// Conta bloqueada dá <see cref="ErrosDeConta.ContaBloqueada"/> mesmo com a senha certa; senha errada soma um erro

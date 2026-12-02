@@ -1,10 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { sairDaConta } from '@/lib/api/auth'
+import { useSair } from '@/lib/api/auth'
 import { useUsuario } from '@/lib/api/me'
+import { iniciais } from '@/lib/pessoas'
+import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
 import { cn } from '@/lib/utils'
 import { ABAS } from './navegacao'
 
@@ -20,8 +21,9 @@ const atraso = (aberto: boolean, i: number) => ({
 })
 
 export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
-  const { logado } = useUsuario()
-  const queryClient = useQueryClient()
+  const { logado, usuario } = useUsuario()
+  const sairDaConta = useSair()
+  const { pathname, search } = useLocation()
 
   useEffect(() => {
     if (!aberto) return
@@ -31,9 +33,8 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
   }, [aberto, setAberto])
 
   const sair = async () => {
-    await sairDaConta()
-    queryClient.removeQueries()
     setAberto(false)
+    await sairDaConta()
   }
 
   const classeAtivo = aberto ? 'ativo' : ''
@@ -110,7 +111,33 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
                 </Link>
               ))}
             </nav>
-            <div className={cn('flex flex-row gap-2.5 border-t px-5 pt-5 pb-7', classeAtivo)}>
+            {logado && usuario && (
+              <div className={cn('flex items-center gap-3 border-t px-5 pt-5', classeAtivo)}>
+                <span
+                  className="mi flex size-10 flex-none items-center justify-center overflow-hidden rounded-full border border-[rgb(18_18_18/0.55)] bg-papiro-escuro text-sm font-semibold"
+                  style={atraso(aberto, 5)}
+                >
+                  {usuario.avatarUrl ? (
+                    <img src={usuario.avatarUrl} alt="" className="size-full object-cover" />
+                  ) : (
+                    iniciais(usuario.name || usuario.nick)
+                  )}
+                </span>
+                <span className="mi flex min-w-0 flex-col leading-5" style={atraso(aberto, 5)}>
+                  <span className="truncate font-semibold">{usuario.name}</span>
+                  <span className="truncate text-[15px] text-muted-foreground">
+                    @{usuario.nick}
+                  </span>
+                </span>
+              </div>
+            )}
+            <div
+              className={cn(
+                'flex flex-row gap-2.5 px-5 pt-5 pb-7',
+                !(logado && usuario) && 'border-t',
+                classeAtivo,
+              )}
+            >
               {logado ? (
                 <>
                   <Button asChild size="menu" className="mi" style={atraso(aberto, 5)}>
@@ -129,10 +156,14 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
               ) : (
                 <>
                   <Button asChild size="menu" className="mi" style={atraso(aberto, 5)}>
-                    <Link to="/login">ENTRAR</Link>
+                    <Link to={linkDeLogin(pathname + search)} onClick={() => setAberto(false)}>
+                      ENTRAR
+                    </Link>
                   </Button>
                   <Button asChild size="menu" className="mi" style={atraso(aberto, 6)}>
-                    <Link to="/cadastro">CRIAR CONTA</Link>
+                    <Link to={linkDeCadastro(pathname + search)} onClick={() => setAberto(false)}>
+                      CRIAR CONTA
+                    </Link>
                   </Button>
                 </>
               )}

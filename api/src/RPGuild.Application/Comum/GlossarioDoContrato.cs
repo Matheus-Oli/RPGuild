@@ -60,6 +60,7 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Atual"] = "currentPassword",
         ["Nova"] = "newPassword",
         ["EmailNovo"] = "newEmail",
+        ["Disponivel"] = "available",
 
         // Tours
         ["Versao"] = "version",

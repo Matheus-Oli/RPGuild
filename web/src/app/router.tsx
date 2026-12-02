@@ -1,7 +1,12 @@
 import { createBrowserRouter } from 'react-router'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ExigeLogin } from '@/features/acesso/ExigeLogin'
-import { PerfilPage } from '@/features/acesso/PerfilPage'
+import { CadastroPage } from '@/features/contas/CadastroPage'
+import { ConfirmarEmailPage } from '@/features/contas/ConfirmarEmailPage'
+import { EsqueciSenhaPage } from '@/features/contas/EsqueciSenhaPage'
+import { LoginPage } from '@/features/contas/LoginPage'
+import { PerfilPage } from '@/features/contas/perfil/PerfilPage'
+import { RedefinirSenhaPage } from '@/features/contas/RedefinirSenhaPage'
 import { EmConstrucao } from '@/features/em-construcao/EmConstrucao'
 import { InicioPage } from '@/features/inicio/InicioPage'
 import { NaoEncontrada } from '@/features/em-construcao/NaoEncontrada'
@@ -13,16 +18,11 @@ export const router = createBrowserRouter([
     element: <SiteLayout />,
     children: [
       { path: '/', element: <InicioPage /> },
-      { path: '/login', element: <EmConstrucao titulo="Entrar" modulo="Contas" /> },
-      { path: '/cadastro', element: <EmConstrucao titulo="Criar conta" modulo="Contas" /> },
-      {
-        path: '/esqueci-senha',
-        element: <EmConstrucao titulo="Esqueci minha senha" modulo="Contas" />,
-      },
-      {
-        path: '/redefinir-senha',
-        element: <EmConstrucao titulo="Redefinir senha" modulo="Contas" />,
-      },
+      { path: '/login', element: <LoginPage /> },
+      { path: '/cadastro', element: <CadastroPage /> },
+      { path: '/esqueci-senha', element: <EsqueciSenhaPage /> },
+      { path: '/redefinir-senha', element: <RedefinirSenhaPage /> },
+      { path: '/confirmar-email', element: <ConfirmarEmailPage /> },
       { path: '/perfil', element: <PerfilPage /> },
       {
         path: '/campanhas',

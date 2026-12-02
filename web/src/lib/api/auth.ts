@@ -1,4 +1,7 @@
-import { api } from './client'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
+import { useNavigate } from 'react-router'
+import { api, type TokenResponse } from './client'
 import { useSessao } from './session'
 
 /** Encerra a sessão na API (revoga o refresh e apaga o cookie) e limpa o token da memória. */
@@ -10,4 +13,21 @@ export async function sairDaConta(): Promise<void> {
   } finally {
     useSessao.getState().sair()
   }
+}
+
+/** Guarda o access token do login (o refresh já veio no cookie). */
+export function iniciarSessao(token: TokenResponse): void {
+  useSessao.getState().entrar(token.accessToken, token.expiresAt)
+}
+
+/** "Sair" do menu, do rodapé e do Perfil: encerra a sessão, esquece os dados e vai para a Início. */
+export function useSair() {
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+
+  return useCallback(async () => {
+    await sairDaConta()
+    queryClient.removeQueries()
+    navigate('/')
+  }, [queryClient, navigate])
 }

@@ -67,6 +67,20 @@ public static class EmailTemplates
         {Assinatura}
         """);
 
+    // Vai depois de a conta sumir, para o endereço que ela tinha.
+    public static EmailMessage ContaExcluida(string nome, string email) => new(
+        email,
+        "Sua conta na RPGuild foi excluída",
+        $"""
+        Olá, {nome}!
+
+        Sua conta na RPGuild foi excluída, junto com o seu perfil, as suas fichas, os seus documentos e as suas amizades. Você saiu de todas as campanhas em que jogava.
+
+        Se quiser voltar, é só criar uma conta nova. Se não foi você que excluiu, responda a este e-mail.
+
+        {Assinatura}
+        """);
+
     public static EmailMessage SenhaAlterada(string nome, string email, string site) => new(
         email,
         "A senha da sua conta na RPGuild foi alterada",

@@ -34,12 +34,18 @@ public interface IAtividadeRepository
     Task<IReadOnlyList<AtividadeGuardada>> UltimasAsync(Guid campanhaId, int limite, CancellationToken cancellationToken);
 }
 
+/// <param name="UserId">Quem fez; null se a pessoa excluiu a conta.</param>
 /// <param name="AvatarPath">O avatar de agora de quem fez (o nome e o nick vêm do snapshot, em Dados).</param>
-public sealed record AtividadeGuardada(Guid Id, string Tipo, Guid UserId, string? AvatarPath, string Dados, DateTimeOffset CriadaEm);
+public sealed record AtividadeGuardada(Guid Id, string Tipo, Guid? UserId, string? AvatarPath, string Dados, DateTimeOffset CriadaEm);
+
+/// <summary>
+/// O autor como em <see cref="PessoaDaCampanhaResponse"/>, mas com <c>userId</c> null quando a pessoa excluiu a conta.
+/// </summary>
+public sealed record AutorDaAtividadeResponse(Guid? UserId, string Nome, string Nick, string? AvatarUrl);
 
 /// <param name="Autor">Nome e nick de quando aconteceu; o avatar é o de agora.</param>
 /// <param name="Dados">Os nomes e valores de quando aconteceu, sem o autor.</param>
-public sealed record AtividadeResponse(Guid Id, string Tipo, PessoaDaCampanhaResponse Autor, JsonElement Dados, DateTimeOffset CriadaEm);
+public sealed record AtividadeResponse(Guid Id, string Tipo, AutorDaAtividadeResponse Autor, JsonElement Dados, DateTimeOffset CriadaEm);
 
 /// <summary>
 /// Atividade recente da campanha: grava (na transação de quem chama) e lê as últimas. O autor vai no snapshot dos dados,
@@ -77,7 +83,7 @@ public sealed class AtividadesDaCampanha(IAtividadeRepository atividades, IStora
         return new AtividadeResponse(
             atividade.Id,
             atividade.Tipo,
-            new PessoaDaCampanhaResponse(
+            new AutorDaAtividadeResponse(
                 atividade.UserId,
                 autor?["name"]?.GetValue<string>() ?? string.Empty,
                 autor?["nick"]?.GetValue<string>() ?? string.Empty,

@@ -50,6 +50,18 @@ public interface IIdentityService
         Guid userId, string senha, string novoEmail, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Confere a senha atual com o bloqueio do login (o mesmo contador). Erros: senha incorreta, conta bloqueada, ou
+    /// usuário que não existe mais.
+    /// </summary>
+    Task<Resultado<DadosDoPerfil>> ConferirSenhaAsync(Guid userId, string senha, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga o usuário. O que tem cascade no banco vai junto; quem chama tira antes o que é restrict (fichas,
+    /// documentos, pastas e convites de sessão).
+    /// </summary>
+    Task ExcluirAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Gera o token de redefinição de senha do usuário com este e-mail, ou null se não houver conta.
     /// </summary>
     Task<DadosDeRedefinicao?> GerarTokenDeRedefinicaoAsync(string email, CancellationToken cancellationToken);

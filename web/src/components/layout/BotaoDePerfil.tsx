@@ -1,23 +1,21 @@
 import { User } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useUsuario } from '@/lib/api/me'
+import { iniciais } from '@/lib/pessoas'
+import { linkDeLogin } from '@/lib/rotas'
 
-function iniciais(nome: string): string {
-  const partes = nome.trim().split(/\s+/).filter(Boolean)
-  const letras =
-    partes.length > 1 ? partes[0][0] + partes[partes.length - 1][0] : (partes[0] ?? '?').slice(0, 2)
-  return letras.toUpperCase()
-}
-
-/** Avatar de quem está logado (leva ao Perfil) ou o "Entrar". */
+/** Avatar de quem está logado (leva ao Perfil; nome e nick na dica) ou o "Entrar". */
 export function BotaoDePerfil() {
   const { logado, usuario } = useUsuario()
+  const { pathname, search } = useLocation()
 
   if (logado && usuario) {
+    const quem = `${usuario.name} (@${usuario.nick})`
     return (
       <Link
         to="/perfil"
-        aria-label="Perfil"
+        aria-label={`Perfil de ${quem}`}
+        title={quem}
         className="menu-perfil flex size-10 items-center justify-center overflow-hidden rounded-full border border-[rgb(18_18_18/0.55)] bg-papiro-escuro text-sm font-semibold text-tinta no-underline"
       >
         {usuario.avatarUrl ? (
@@ -31,7 +29,7 @@ export function BotaoDePerfil() {
 
   return (
     <Link
-      to="/login"
+      to={linkDeLogin(pathname + search)}
       aria-label="Entrar"
       className="menu-perfil flex size-10 items-center justify-center rounded-full border border-current text-inherit"
     >
