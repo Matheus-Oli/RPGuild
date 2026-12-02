@@ -41,10 +41,10 @@ src/
     reactbits/         componentes do React Bits, como vieram do registro (SideRays, FadeContent, AnimatedContent)
     layout/            menu (PC e celular), rodapé, botão de som e música de fundo
     comum/             peças reaproveitadas entre telas (título com fade, empty state, página)
-  features/<modulo>/   telas de cada módulo (inicio, acesso, em-construcao...)
-  lib/api/             cliente HTTP, ProblemDetails, sessão e usuário logado
+  features/<modulo>/   telas de cada módulo (inicio, contas, acesso, em-construcao...)
+  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas e erros nos formulários
   styles/              tema do Tailwind (paleta papiro), estilos do layout e da Início
-public/                vídeo do hero, música, imagens e sons
+public/                vídeo do hero, música, imagens e sons (os dos dados ficam em public/dados/)
 ```
 
 Componentes novos do shadcn: `npx shadcn@latest add <nome>`. Do React Bits (variante TS + Tailwind): `npx shadcn@latest add @react-bits/<Nome>-TS-TW` e mova o arquivo para `src/components/reactbits/`.
@@ -55,7 +55,27 @@ Componentes novos do shadcn: `npx shadcn@latest add <nome>`. Do React Bits (vari
 - Ao abrir o site, o front chama `POST /api/auth/refresh` (com `credentials: "include"`) para restaurar a sessão.
 - `api()` (`src/lib/api/client.ts`) manda o `Authorization: Bearer` e, em 401, faz **um** refresh por vez e repete a requisição. Se o refresh falhar, sai da sessão. Erros viram `ApiError` com o ProblemDetails.
 - `useUsuario()` (`src/lib/api/me.ts`) diz se está logado e quem é (`GET /api/me`); o menu e os empty states usam.
-- As telas de login, cadastro e perfil entram no módulo Contas. O login recebe `?redirect=<aba>` e volta para ela.
+- **Entrar:** o login (e o cadastro, que já entra com os mesmos dados depois do 201) guarda o access token com `iniciarSessao` e volta para o `?redirect=`. Só vale caminho interno começando com uma barra (`destinoSeguro` em `src/lib/rotas.ts`); qualquer outro vai para `/`. "Entrar" no menu, no rodapé e nos empty states leva `?redirect=<página atual>` (`linkDeLogin`).
+- **Sair:** `useSair()` (`src/lib/api/auth.ts`) chama `POST /api/auth/logout`, limpa a sessão e os dados do TanStack Query e vai para `/`.
+- **Conta excluída:** o `DELETE /api/me` já apaga o cookie; o front limpa a sessão, vai para `/` e mostra o aviso "Sua conta foi excluída.".
+
+## Telas de conta
+
+Em `src/features/contas/`, iguais ao protótipo (PC e celular). Formulários com React Hook Form + Zod; os erros do ProblemDetails (`errors` por campo, em camelCase) vão para o campo de mesmo nome (`aplicarErrosDaApi`), e o resto para o aviso do formulário.
+
+| Rota | Tela |
+| --- | --- |
+| `/login` | e-mail e senha; 401 "E-mail ou senha incorretos.", 423 conta bloqueada por 15 minutos |
+| `/cadastro` | nome, nick (consulta ao vivo), e-mail, senha e confirmar, com a lista da regra da senha (8+ caracteres, uma letra, um número) |
+| `/esqueci-senha` | sempre a mesma mensagem ("Se existir uma conta com esse e-mail...") |
+| `/redefinir-senha?token=` | nova senha e confirmar; token inválido mostra "Este link expirou ou já foi usado" |
+| `/confirmar-email?token=` | confirma sozinha ao abrir (com Bearer, se houver sessão): sucesso, link inválido (400) ou e-mail tomado (409) |
+| `/perfil` | perfil público (nome, nick, foto), e-mail, senha e Zona de perigo; deslogado, o empty state |
+
+- **Nick ao vivo** (`useNickDisponivel`): `GET /api/auth/nick-available` 400 ms depois de parar de digitar, só com o nick dentro da regra. No Perfil, o nick atual mostra "Este é o seu nick atual." e trocar só a caixa dele vale. O 409 no envio continua tratado.
+- **Foto do perfil:** recortada no centro em quadrado (até 512×512, WebP ou JPEG) no navegador (`recortarFoto.ts`), enviada pela URL assinada de `POST /api/uploads/sign` e gravada com `PUT /api/me`.
+- **Excluir conta:** senha atual e o botão de segurar (2 s). O 409 lista as campanhas em que a pessoa é mestre, com link para cada uma.
+- **Aviso flutuante:** `avisar(texto)` (`src/lib/avisos.ts`) mostra o aviso do canto da tela por 3,2 s.
 
 ## Design system
 
