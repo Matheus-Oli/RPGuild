@@ -47,6 +47,11 @@ public interface ISessaoRepository
     Task RemoverConvitesAsync(IReadOnlyCollection<Guid> sessaoIds, Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Apaga, na hora, todos os convites de sessão do usuário, em qualquer campanha (na exclusão da conta).
+    /// </summary>
+    Task RemoverTodosOsConvitesAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Corridas nos convites viram <see cref="SessaoMudouAoMesmoTempoException"/>.
     /// </summary>
     Task SalvarAlteracoesAsync(CancellationToken cancellationToken);
