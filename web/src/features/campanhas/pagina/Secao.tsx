@@ -19,7 +19,7 @@ interface SecaoProps {
 export function Secao({ id, titulo, aberta, onAlternar, info, acoes, children }: SecaoProps) {
   const corpo = `corpo-${id}`
   return (
-    <section id={ancoraDaSecao(id)} className="sec camp-entra">
+    <section id={ancoraDaSecao(id)} className="sec camp-entra" data-tour={`campanha-${id}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5">
           <h2 className="m-0 font-cinzel text-[21px] leading-7 font-bold max-lg:text-[19px] max-lg:leading-[26px]">
