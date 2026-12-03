@@ -25,7 +25,8 @@ export const useAvisos = create<AvisosState>()((set) => ({
   tom: 'ok',
   acao: null,
   id: 0,
-  mostrar: (texto, tom = 'ok', acao) => set((s) => ({ texto, tom, acao: acao ?? null, id: s.id + 1 })),
+  mostrar: (texto, tom = 'ok', acao) =>
+    set((s) => ({ texto, tom, acao: acao ?? null, id: s.id + 1 })),
   fechar: () => set({ texto: null, acao: null }),
 }))
 

@@ -113,7 +113,11 @@ export const esquema = z.object({
   abilities: porChave(ATRIBUTOS, inteiro(1, 30, 10)),
   saves: porChave(ATRIBUTOS, z.enum(NIVEIS_DE_SALVAGUARDA).catch('none')),
   skills: porChave(PERICIAS, z.enum(NIVEIS_DE_PERICIA).catch('none')),
-  hp: objeto({ current: inteiro(0, 9999, 10), max: inteiro(1, 9999, 10), temp: inteiro(0, 9999, 0) }),
+  hp: objeto({
+    current: inteiro(0, 9999, 10),
+    max: inteiro(1, 9999, 10),
+    temp: inteiro(0, 9999, 0),
+  }),
   hitDice: objeto({
     total: inteiro(0, 20, 1),
     used: inteiro(0, 20, 0),

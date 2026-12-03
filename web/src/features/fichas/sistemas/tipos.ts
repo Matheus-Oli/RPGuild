@@ -35,7 +35,10 @@ export interface AbaDoCelular {
 
 /** Campos do "Editar personagem" além do nome, num rascunho que só vale ao salvar. */
 export interface PropsDoEditarPersonagem<D> {
+  /** O rascunho (dados da ficha com as mudanças ainda não salvas). */
   dados: D
+  /** Os dados de antes de abrir o modal. */
+  original: D
   aoMudar: (remendo: Remendo<D>) => void
 }
 

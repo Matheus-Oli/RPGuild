@@ -32,7 +32,8 @@ export function useSalvamentoAutomatico(fichaId: string) {
 
   const mostrar = useCallback(
     (ficha: Ficha | null) => {
-      if (ficha) qc.setQueryData(chaveDaFicha(fichaId), aplicarRemendo(ficha, pendente.current ?? {}))
+      if (ficha)
+        qc.setQueryData(chaveDaFicha(fichaId), aplicarRemendo(ficha, pendente.current ?? {}))
     },
     [qc, fichaId],
   )
