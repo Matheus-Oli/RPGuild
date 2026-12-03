@@ -779,7 +779,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 | `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key}, rollRequestId?}` | 201 rolagem (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
 | `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
-| `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | mestre (painel) | — | 200 `{items: [roll], nextCursor}` · 400 · 403 · 404 |
+| `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `PUT /api/campaigns/{id}/tray` | mestre | `{mode: "free" \| "only_on_request" \| "paused"}` | 200 `{mode}` · 400 · 403 · 404 |
 | `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
 | `POST /api/campaigns/{id}/roll-requests/{rid}/close` | mestre | — | 204 · 403 · 404 · 409 já encerrado |
@@ -837,7 +837,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 1. **Histórico da ficha:** dono e mestre (para os outros, 404, como a ficha). Mais recentes primeiro; `limit` padrão 50, máximo 100.
 2. **Feed** (histórico curto da bandeja): rolagens e pedidos encerrados da campanha, misturados pela data (`createdAt` da rolagem; `closedAt` do pedido). No empate, o pedido vem antes da rolagem que o encerrou. `limit` (padrão 20, máximo 50) conta os dois. Ocultas mascaradas e pedido sem CD para os jogadores.
-3. **Painel do mestre:** `characterId`, `userId`; `free=true` só as sem ficha (`false`, só as com ficha); `search` filtra por texto na `description`, sem diferenciar maiúsculas (o banco não tem a extensão `unaccent`, então os acentos contam); `date` (`yyyy-MM-dd`) no fuso de `Agenda:FusoHorario`. `limit` padrão 50, máximo 100.
+3. **Painel (mestre: todas; jogador: só as dele, o `userId` é ignorado):** `characterId`, `userId`; `free=true` só as sem ficha (`false`, só as com ficha); `search` filtra por texto na `description`, sem diferenciar maiúsculas (o banco não tem a extensão `unaccent`, então os acentos contam); `date` (`yyyy-MM-dd`) no fuso de `Agenda:FusoHorario`. `limit` padrão 50, máximo 100.
 4. As listas com cursor seguem o padrão das notificações: `created_at` decrescente com desempate pelo `id`, cursor opaco `Base64Url("{ticks}:{id}")` (`CursorDeRolagens`), `proximoCursor` null na última página, cursor ou `limit` inválido dá 400. Acima do máximo vira o máximo.
 
 **Bandeja aberta**
