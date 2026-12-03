@@ -41,8 +41,8 @@ src/
     reactbits/         componentes do React Bits, como vieram do registro (SideRays, FadeContent, AnimatedContent)
     layout/            menu (PC e celular), rodapé, botão de som e música de fundo
     comum/             peças reaproveitadas entre telas (título com fade, empty state, página, avatar, botão de segurar, modal)
-  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, campanhas, sessoes, agenda, documentos, fichas, acesso, em-construcao...)
-  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, uploads, Taberna, notificações, campanhas, sessões e agenda, documentos, fichas e erros nos formulários
+  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, campanhas, sessoes, agenda, documentos, fichas, tours, acesso, em-construcao...)
+  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, uploads, Taberna, notificações, campanhas, sessões e agenda, documentos, fichas, tours vistos e erros nos formulários
   lib/tempo-real/      conexões com o NotificationHub e o CampaignHub (SignalR) e os hooks para ouvir os eventos
   styles/              tema do Tailwind (paleta papiro), estilos do layout e da Início
 public/                vídeo do hero, música, imagens e sons (os dos dados ficam em public/dados/)
@@ -303,6 +303,52 @@ O `notes` da ficha (campo separado da API) guarda a aba Anotações: `{text}` (t
 - **Marcar sessão:** MARCAR SESSÃO abre o `ModalSessao` com o seletor de campanha (só as do mestre); trocar a campanha troca os jogadores para convidar. No PC, clicar num dia vazio de hoje em diante (sendo mestre) abre o mesmo modal com a data preenchida. Se a sessão marcada ou editada cair em outro mês, a Agenda vai para ele.
 - **Depois de criar, editar, cancelar ou responder:** invalida a agenda e a campanha da sessão (`invalidarSessoes`).
 - **Tempo real:** sem entrar nos grupos das campanhas. O `NotificationCreated` do sininho com um aviso de sessão (`session_invite`, `session_updated`, `session_canceled`, `session_uninvited`, `session_response` e `session_conflict`, os nº 19 a 23 e 26) busca o mês e o painel aberto de novo; voltar o foco da janela também.
+
+## Tours
+
+Tours guiados (driver.js) em `src/features/tours/`. A API só guarda **qual versão de cada tour a pessoa já viu** (`GET /api/me/tours`, `PUT /api/me/tours/{tour}`, em `src/lib/api/tours.ts`); o conteúdo fica aqui. O driver.js e o CSS do balão (`src/styles/tour.css`) só são baixados quando um tour abre (`executar.ts` entra por `import()`).
+
+| Tour (`id` da API) | Tela                    | Definição                 | Passos |
+| ------------------ | ----------------------- | ------------------------- | ------ |
+| `character`        | Ficha (também a de NPC) | `definicoes/character.ts` | 4      |
+| `campaign_gm`      | Campanha do mestre      | `definicoes/campanha.ts`  | 6      |
+| `campaign_player`  | Campanha do jogador     | `definicoes/campanha.ts`  | 5      |
+| `schedule`         | Agenda                  | `definicoes/agenda.ts`    | 4      |
+
+- **Quando abre:** sozinho na primeira visita à tela, se o tour não está na lista de vistos ou se a versão vista é menor que a do código. Só depois da tela carregar (`pronto`), nunca por cima de um modal (espera fechar) e nunca na visita que chegou por deep link com modal (`bloqueado`; hoje, `/agenda?sessao=`: abre na próxima). O botão fixo "Tour" (canto inferior esquerdo) abre mesmo já visto. Ao concluir ou pular, grava a versão do código (`PUT`) e atualiza o cache (`['me', 'tours']`, buscado uma vez por sessão). Sair da tela com o tour aberto fecha, sem marcar como visto.
+- **Passo pulado:** elemento que não existe ou não está visível (depois do `preparar()`), como o menu lateral no celular, o lápis da ficha só leitura ou MARCAR SESSÃO para quem não é mestre. O contador ("2 de 5") só conta os passos que vão aparecer.
+- **Teclado e movimento:** ← → navegam, Esc sai e o Tab fica preso no balão; com `prefers-reduced-motion`, sem animação e sem rolagem suave. Abaixo de 1024 px o balão fica na base da tela, na largura toda.
+
+**Criar um tour**
+
+1. Marque os elementos com `data-tour="nome"` (o tour nunca usa classe CSS para achar o elemento).
+2. Ponha o nome do tour na lista fixa da API (`Tour` em `RPGuild.Domain.Tours`) e em `NomeDoTour` (`lib/api/tours.ts`).
+3. Escreva a definição em `features/tours/definicoes/`:
+
+```ts
+export const tourDaTela: Tour = {
+  id: 'schedule', // o nome da API
+  version: 1,
+  steps: [
+    { alvo: 'agenda-mes', titulo: 'Calendário do mês', texto: 'Cada sessão aparece no dia...' },
+    {
+      alvo: 'agenda-mesas',
+      titulo: 'Suas mesas',
+      texto: 'Cada campanha tem uma cor...',
+      alto: true, // o elemento é mais alto que a tela: rola até o topo dele, não ao meio
+      preparar: async () => {
+        // deixa o elemento na tela (trocar de aba, abrir uma seção); roda ao chegar no passo
+      },
+    },
+  ],
+}
+```
+
+4. Na tela, ponha `<TourDaTela tour={tourDaTela} pronto={dadosCarregados} />` (e `bloqueado` se ela abre um modal por link). Ele cuida de abrir sozinho e do botão "Tour".
+
+**Subir a versão:** mude `version` na definição quando o conteúdo mudar a ponto de valer rever (passo novo, texto que muda o sentido). Quem viu uma versão menor ganha o tour de novo na próxima visita; quem já viu a atual, não. Correção pequena de texto não precisa subir.
+
+**Versão 2** (depois do módulo Rolagens): cada definição tem um comentário no lugar dos passos de rolagem e bandeja (ficha: rolar clicando nos números, histórico e vantagem/desvantagem, bandeja; campanhas: bandeja). Ao entrar, é só acrescentar os passos e subir a `version`.
 
 ## Design system
 
