@@ -83,10 +83,9 @@ export function useAgenda(de: Date, ate: Date) {
   return useQuery({
     queryKey: chaveDoMes(from, to),
     queryFn: ({ signal }) =>
-      api<Sessao[]>(
-        `/api/sessions?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-        { signal },
-      ),
+      api<Sessao[]>(`/api/sessions?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, {
+        signal,
+      }),
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: true,
   })
