@@ -24,6 +24,8 @@ export interface DefinicaoDeCard {
   /** Tamanho mínimo na grade do PC, em colunas e linhas. */
   minimo: { w: number; h: number }
   recolhivel: boolean
+  /** O `data-tour` do card, para o passo do tour que o destaca (só na grade do PC). */
+  tour?: string
 }
 
 /** Aba do celular: cada uma mostra os seus cards numa coluna. */

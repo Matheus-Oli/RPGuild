@@ -107,7 +107,7 @@ export function CalendarioDoMes({
   const livre = (dia: Date) => podeMarcar && !porDia.has(chaveDoDia(dia)) && hojeOuDepois(dia)
 
   return (
-    <div className="ag-cal">
+    <div className="ag-cal" data-tour="agenda-mes">
       <div className="ag-cal-dentro">
         <FullCalendar
           ref={calendario}

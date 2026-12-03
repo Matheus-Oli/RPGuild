@@ -26,6 +26,11 @@ import { chaveDasSessoes, type Sessao } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { ModalSessao } from '@/features/sessoes/ModalSessao'
+import { TourDaTela } from '@/features/tours/TourDaTela'
+import {
+  tourDaCampanhaDoJogador,
+  tourDaCampanhaDoMestre,
+} from '@/features/tours/definicoes/campanha'
 import { Etiqueta, FundoDaCampanha } from '../comum'
 import { siglaDoSistema } from '../textos'
 import { MenuDaCampanha } from './MenuDaCampanha'
@@ -257,6 +262,10 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
           )}
         </div>
       </div>
+      <TourDaTela
+        tour={mestre ? tourDaCampanhaDoMestre : tourDaCampanhaDoJogador}
+        pronto={!membros.isPending}
+      />
       {mestre && (
         <>
           <ModalSessao

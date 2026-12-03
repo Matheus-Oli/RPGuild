@@ -133,7 +133,10 @@ export function CalendarioMovel({
         </button>
       </div>
 
-      <div className="rounded-[18px] border bg-[rgb(231_220_208/0.88)] px-2 pt-2.5 pb-3">
+      <div
+        className="rounded-[18px] border bg-[rgb(231_220_208/0.88)] px-2 pt-2.5 pb-3"
+        data-tour="agenda-mes"
+      >
         <FullCalendar
           ref={calendario}
           plugins={[dayGridPlugin, interactionPlugin]}
@@ -193,7 +196,7 @@ export function CalendarioMovel({
         </ul>
       </div>
 
-      <details className="ag-leg">
+      <details className="ag-leg" data-tour="agenda-legenda">
         <summary>Legenda</summary>
         <div className="flex flex-col gap-[18px] pt-3.5">{legenda}</div>
       </details>

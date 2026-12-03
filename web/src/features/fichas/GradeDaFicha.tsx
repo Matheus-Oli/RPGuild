@@ -68,6 +68,8 @@ export function GradeDaFicha({ def, salvo, organizando, aoMudar }: GradeDaFichaP
                 recolhido={recolhidos.includes(card.id)}
                 aoRecolher={() => alternar(card.id)}
                 organizando={organizando}
+                tour={card.tour}
+                marcarDica={card.id === def.abas[0]?.cards[0]}
               />
             </div>
           ))}

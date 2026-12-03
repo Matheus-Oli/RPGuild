@@ -19,7 +19,7 @@ export function MenuDaCampanha({
   recolherTudo,
 }: MenuDaCampanhaProps) {
   return (
-    <nav aria-label="Seções da campanha" className="lat max-lg:hidden">
+    <nav aria-label="Seções da campanha" className="lat max-lg:hidden" data-tour="campanha-menu">
       <div className="flex flex-col gap-1">
         <span className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-[0.18em] text-[rgb(18_18_18/0.6)]">
           NESTA CAMPANHA

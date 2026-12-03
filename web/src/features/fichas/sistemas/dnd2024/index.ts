@@ -54,6 +54,7 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
       Componente: PontosDeVida,
       minimo: { w: 4, h: 6 },
       recolhivel: true,
+      tour: 'ficha-pv',
     },
     {
       id: 'combate',

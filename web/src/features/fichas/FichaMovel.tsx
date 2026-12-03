@@ -66,7 +66,7 @@ export function FichaMovel({ def, salvo, organizando, aoMudar }: FichaMovelProps
 
   return (
     <div className="fm">
-      <div className="fm-abas" role="tablist" aria-label="Partes da ficha">
+      <div className="fm-abas" role="tablist" aria-label="Partes da ficha" data-tour="ficha-abas">
         {def.abas.map((a) => (
           <button
             key={a.id}
@@ -93,6 +93,7 @@ export function FichaMovel({ def, salvo, organizando, aoMudar }: FichaMovelProps
               className={cn(arrastando === id && 'arrastando')}
               card={card}
               organizando={organizando}
+              marcarDica={id === def.abas[0]?.cards[0]}
               aoPegarAlca={comecar(id)}
               recolhido={recolhidos.includes(id)}
               aoRecolher={() =>
