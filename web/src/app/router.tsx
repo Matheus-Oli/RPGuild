@@ -53,6 +53,14 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: '/campanhas/:id/fichas/:fichaId',
+        element: (
+          <ExigeLogin titulo="Ficha" texto={TEXTO_CAMPANHAS}>
+            <EmConstrucao titulo="Ficha" modulo="Fichas" />
+          </ExigeLogin>
+        ),
+      },
+      {
         path: '/convites/:id',
         element: <ConvitePage />,
       },

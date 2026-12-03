@@ -18,6 +18,9 @@ import {
 } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
+import { chaveDosDocumentos } from '@/lib/api/documentos'
+import { chaveDasFichas } from '@/lib/api/fichas'
+import { chaveDasRolagens } from '@/lib/api/rolagens'
 import { chaveDosPedidosDeSaida } from '@/lib/api/saida'
 import { chaveDasSessoes, type Sessao } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
@@ -27,9 +30,11 @@ import { Etiqueta, FundoDaCampanha } from '../comum'
 import { siglaDoSistema } from '../textos'
 import { MenuDaCampanha } from './MenuDaCampanha'
 import { ModalRemocao } from './ModalRemocao'
-import { EmBreve, Secao } from './Secao'
 import { SecaoConfiguracoes } from './SecaoConfiguracoes'
+import { SecaoDocumentos } from './SecaoDocumentos'
+import { SecaoFichas } from './SecaoFichas'
 import { SecaoJogadores } from './SecaoJogadores'
+import { SecaoRolagens } from './SecaoRolagens'
 import { SecaoSair } from './SecaoSair'
 import { SecaoSessoes } from './SecaoSessoes'
 import { SecaoVisaoGeral } from './SecaoVisaoGeral'
@@ -114,7 +119,24 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
       avisar('O mestre recusou o seu pedido de saída. Você continua na campanha.')
     }
   })
-  useEventoDaCampanha('DocumentChanged', ({ campaignId }) => recarregarDetalhe(campaignId))
+  useEventoDaCampanha('DocumentChanged', ({ campaignId }) => {
+    if (campaignId !== id) return
+    void queryClient.invalidateQueries({ queryKey: chaveDosDocumentos(id) })
+    recarregarDetalhe(campaignId)
+  })
+
+  useEventoDaCampanha('CharacterUpdated', ({ campaignId }) => {
+    if (campaignId === id) void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
+  })
+
+  useEventoDaCampanha('CharacterDeleted', ({ campaignId }) => {
+    if (campaignId === id) void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
+  })
+
+  // O mestre recebe todas as rolagens; o jogador, as dele.
+  useEventoDaCampanha('RollCreated', ({ campaignId }) => {
+    if (campaignId === id) void queryClient.invalidateQueries({ queryKey: chaveDasRolagens(id) })
+  })
 }
 
 function Hero({ detalhe }: { detalhe: DetalheDaCampanha }) {
@@ -140,12 +162,6 @@ function Hero({ detalhe }: { detalhe: DetalheDaCampanha }) {
   )
 }
 
-const TEXTOS_EM_BREVE = {
-  fichas: 'As fichas da mesa vão aparecer aqui.',
-  documentos: 'Os documentos da campanha vão aparecer aqui.',
-  rolagens: 'As rolagens da mesa vão aparecer aqui.',
-} as const
-
 function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const { usuario } = useUsuario()
   const membros = useMembros(detalhe.id)
@@ -168,22 +184,6 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const removerJogador = (jogador: Pessoa) => {
     setRemovendo(jogador)
     setRemoverAberto(true)
-  }
-
-  const emBreve = (id: keyof typeof TEXTOS_EM_BREVE) => {
-    const secao = visiveis.find((s) => s.id === id)
-    if (!secao) return null
-    return (
-      <Secao
-        key={id}
-        id={id}
-        titulo={secao.titulo}
-        aberta={secoes.aberta(id)}
-        onAlternar={secoes.alternar}
-      >
-        <EmBreve texto={TEXTOS_EM_BREVE[id]} />
-      </Secao>
-    )
   }
 
   return (
@@ -221,9 +221,23 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             onMarcar={marcarSessao}
             onEditar={editarSessao}
           />
-          {emBreve('fichas')}
-          {emBreve('documentos')}
-          {emBreve('rolagens')}
+          <SecaoFichas
+            detalhe={detalhe}
+            meuId={usuario?.id}
+            aberta={secoes.aberta('fichas')}
+            onAlternar={secoes.alternar}
+          />
+          <SecaoDocumentos
+            detalhe={detalhe}
+            aberta={secoes.aberta('documentos')}
+            onAlternar={secoes.alternar}
+          />
+          <SecaoRolagens
+            detalhe={detalhe}
+            meuId={usuario?.id}
+            aberta={secoes.aberta('rolagens')}
+            onAlternar={secoes.alternar}
+          />
           {mestre && (
             <SecaoConfiguracoes
               detalhe={detalhe}
