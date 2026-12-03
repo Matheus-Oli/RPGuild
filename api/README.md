@@ -534,7 +534,7 @@ Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorizatio
 **Formato da sessão** (o mesmo no detalhe e nas listas, calculado para quem pede; nenhum leva e-mail):
 
 ```
-{ id, campanha: {id, nome}, titulo, descricao, resumo, inicio, fim, duracaoMin, status, passada,
+{ id, campaign: {id, name}, title, description, summary, start, end, durationMin, status, isPast,
   gm: {userId, name, nick, avatarUrl}, isGm,
   myResponse: {status, reason} | null,
   canRespond,
