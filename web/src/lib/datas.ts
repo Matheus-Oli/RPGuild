@@ -42,7 +42,7 @@ export function dataDaSessao(iso: string, agora: Date = new Date()): string {
 }
 
 /** Hora no formato do protótipo: "20h" ou "20h30". */
-function hora(data: Date): string {
+export function hora(data: Date): string {
   const minutos = data.getMinutes()
   return `${data.getHours()}h${minutos ? String(minutos).padStart(2, '0') : ''}`
 }
