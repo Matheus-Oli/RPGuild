@@ -10,6 +10,7 @@ import { EsqueciSenhaPage } from '@/features/contas/EsqueciSenhaPage'
 import { LoginPage } from '@/features/contas/LoginPage'
 import { PerfilPage } from '@/features/contas/perfil/PerfilPage'
 import { RedefinirSenhaPage } from '@/features/contas/RedefinirSenhaPage'
+import { DocumentoSobDemanda } from '@/features/documentos/DocumentoSobDemanda'
 import { EmConstrucao } from '@/features/em-construcao/EmConstrucao'
 import { InicioPage } from '@/features/inicio/InicioPage'
 import { TabernaPage } from '@/features/taberna/TabernaPage'
@@ -48,7 +49,7 @@ export const router = createBrowserRouter([
         path: '/campanhas/:id/documentos/:documentoId',
         element: (
           <ExigeLogin titulo="Documento" texto={TEXTO_CAMPANHAS}>
-            <EmConstrucao titulo="Documento" modulo="Documentos" />
+            <DocumentoSobDemanda />
           </ExigeLogin>
         ),
       },
