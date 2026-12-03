@@ -23,7 +23,7 @@ public sealed class AvisoDePedidoTests(PostgresFixture postgres) : IDisposable
         // Assert
         var aviso = _factory.Emails.UltimaPara(b.Dados.Email);
         aviso.ShouldNotBeNull();
-        aviso.Assunto.ShouldBe($"{a.Dados.Nome} te enviou um pedido de amizade na RPGuild");
+        aviso.Assunto.ShouldBe($"{a.Dados.Nome} te enviou um pedido de amizade no RPGuild");
         aviso.Texto.ShouldContain($"{a.Dados.Nome} (@{a.Dados.Nick})");
         aviso.Texto.ShouldContain($"{RPGuildApiFactory.FrontBaseUrl}/taberna");
         aviso.Texto.ShouldNotContain(a.Dados.Email, Case.Insensitive);

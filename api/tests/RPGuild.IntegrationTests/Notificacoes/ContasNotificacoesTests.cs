@@ -23,8 +23,8 @@ public sealed class ContasNotificacoesTests(PostgresFixture postgres) : IDisposa
         await _factory.PedirRedefinicaoAsync(usuario.Email);
 
         // Assert
-        _factory.Emails.UltimaPara(usuario.Email)!.Assunto.ShouldBe("Redefinição de senha da RPGuild");
-        _factory.Fila.Enfileiradas.ShouldNotContain(m => m.Assunto == "Redefinição de senha da RPGuild");
+        _factory.Emails.UltimaPara(usuario.Email)!.Assunto.ShouldBe("Redefinição de senha do RPGuild");
+        _factory.Fila.Enfileiradas.ShouldNotContain(m => m.Assunto == "Redefinição de senha do RPGuild");
         await SoBoasVindasAsync(criado.Id);
     }
 
@@ -40,12 +40,12 @@ public sealed class ContasNotificacoesTests(PostgresFixture postgres) : IDisposa
         (await cliente.PostAsJsonAsync("/api/me/email/confirm", new { token })).EnsureSuccessStatusCode();
 
         // Assert: a confirmação leva token, então sai direto para o endereço novo.
-        _factory.Emails.Enviadas.ShouldContain(m => m.Para == novoEmail && m.Assunto == "Confirme seu novo e-mail na RPGuild");
+        _factory.Emails.Enviadas.ShouldContain(m => m.Para == novoEmail && m.Assunto == "Confirme seu novo e-mail no RPGuild");
         _factory.Fila.PassouPelaFila(novoEmail).ShouldBeFalse();
 
         // O aviso nº 4 vai para o endereço antigo, pela fila.
         _factory.Fila.Enfileiradas.ShouldContain(
-            m => m.Para == logado.Dados.Email && m.Assunto == "O e-mail da sua conta na RPGuild foi alterado");
+            m => m.Para == logado.Dados.Email && m.Assunto == "O e-mail da sua conta no RPGuild foi alterado");
         await SoBoasVindasAsync(logado.Id);
     }
 
@@ -61,7 +61,7 @@ public sealed class ContasNotificacoesTests(PostgresFixture postgres) : IDisposa
 
         // Assert
         _factory.Fila.Enfileiradas.ShouldContain(
-            m => m.Para == logado.Dados.Email && m.Assunto == "A senha da sua conta na RPGuild foi alterada");
+            m => m.Para == logado.Dados.Email && m.Assunto == "A senha da sua conta no RPGuild foi alterada");
         await SoBoasVindasAsync(logado.Id);
     }
 

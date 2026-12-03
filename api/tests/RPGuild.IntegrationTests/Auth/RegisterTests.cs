@@ -43,7 +43,7 @@ public sealed class RegisterTests(PostgresFixture postgres) : IDisposable
         // Assert
         var mensagem = _factory.Emails.UltimaPara(usuario.Email);
         mensagem.ShouldNotBeNull();
-        mensagem.Assunto.ShouldBe("Boas-vindas à RPGuild");
+        mensagem.Assunto.ShouldBe("Boas-vindas ao RPGuild");
         mensagem.Texto.ShouldContain(usuario.Nome);
     }
 

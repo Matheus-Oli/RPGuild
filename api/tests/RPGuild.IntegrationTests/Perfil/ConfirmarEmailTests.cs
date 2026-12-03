@@ -54,7 +54,7 @@ public sealed class ConfirmarEmailTests(PostgresFixture postgres) : IDisposable
         // Assert
         var aviso = _factory.Emails.UltimaPara(logado.Dados.Email);
         aviso.ShouldNotBeNull();
-        aviso.Assunto.ShouldBe("O e-mail da sua conta na RPGuild foi alterado");
+        aviso.Assunto.ShouldBe("O e-mail da sua conta no RPGuild foi alterado");
     }
 
     [Fact]

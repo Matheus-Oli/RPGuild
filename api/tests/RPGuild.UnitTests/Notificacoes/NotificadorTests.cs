@@ -60,7 +60,7 @@ public class NotificadorTests
         // Assert
         var mensagem = _fila.Mensagens.ShouldHaveSingleItem();
         mensagem.Para.ShouldBe(Usuario.Email);
-        mensagem.Assunto.ShouldBe("Boas-vindas à RPGuild");
+        mensagem.Assunto.ShouldBe("Boas-vindas ao RPGuild");
         await _envioDireto.DidNotReceiveWithAnyArgs().EnviarAsync(default!, default);
     }
 
@@ -92,7 +92,7 @@ public class NotificadorTests
         // Assert
         var mensagem = _fila.Mensagens.ShouldHaveSingleItem();
         mensagem.Para.ShouldBe("antigo@rpguild.app");
-        mensagem.Assunto.ShouldBe("O e-mail da sua conta na RPGuild foi alterado");
+        mensagem.Assunto.ShouldBe("O e-mail da sua conta no RPGuild foi alterado");
         _repositorio.Notificacoes.ShouldBeEmpty();
     }
 
@@ -103,7 +103,7 @@ public class NotificadorTests
         await _notificador.NotificarAsync(Usuario.Id, new SenhaAlterada(), CancellationToken.None);
 
         // Assert
-        _fila.Mensagens.ShouldHaveSingleItem().Assunto.ShouldBe("A senha da sua conta na RPGuild foi alterada");
+        _fila.Mensagens.ShouldHaveSingleItem().Assunto.ShouldBe("A senha da sua conta no RPGuild foi alterada");
         _repositorio.Notificacoes.ShouldBeEmpty();
     }
 
