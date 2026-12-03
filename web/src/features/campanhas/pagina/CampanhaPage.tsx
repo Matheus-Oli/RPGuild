@@ -205,6 +205,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             aberta={secoes.aberta('jogadores')}
             onAlternar={secoes.alternar}
             onRemover={removerJogador}
+            meuId={usuario?.id}
           />
           <SecaoVisaoGeral
             detalhe={detalhe}

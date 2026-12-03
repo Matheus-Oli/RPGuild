@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 
 interface ModalProps extends Omit<ComponentProps<'div'>, 'role'> {
@@ -12,7 +13,9 @@ interface ModalProps extends Omit<ComponentProps<'div'>, 'role'> {
 
 /**
  * Modal do protótipo (fundo escuro, cartão de papiro que cresce ao abrir). Fecha com Esc e com
- * clique fora; trava a rolagem da página e devolve o foco para onde estava ao fechar.
+ * clique fora; trava a rolagem da página e devolve o foco para onde estava ao fechar. Vai num
+ * portal no `body`: dentro de uma seção com `translate` ou `overflow` (as da campanha), o fundo
+ * `fixed` ficaria preso nela em vez de cobrir a página.
  */
 export function Modal({ aberto, onFechar, rotuloId, children, className, ...props }: ModalProps) {
   const painel = useRef<HTMLDivElement>(null)
@@ -41,7 +44,7 @@ export function Modal({ aberto, onFechar, rotuloId, children, className, ...prop
     }
   }, [aberto])
 
-  return (
+  return createPortal(
     <div
       className={cn('cv-fundo', aberto && 'aberta')}
       onClick={onFechar}
@@ -60,7 +63,8 @@ export function Modal({ aberto, onFechar, rotuloId, children, className, ...prop
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

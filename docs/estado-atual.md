@@ -78,8 +78,8 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Taberna (pedidos e amigos) + conexão de tempo real com o `NotificationHub` (base do sininho) | Mergeado | #21 |
 | Notificações (sininho com contador, painel das não lidas, textos de cada tipo e tempo real) | Mergeado | #22 |
 | Campanhas e convites: CA1 feito (grade com ordem, nova campanha, card do convite, página da campanha com Jogadores, Visão geral e Configurações, tempo real pelo `CampaignHub`; na API, `lastRoll` no membro). CA2 feito (modal de marcar e editar sessão, seção Próximas sessões com editar e cancelar, saída de player: sair da campanha, solicitações de saída, remover jogador e o fluxo de remoção; na API, "ao RPGuild" nos e-mails). CA3 feito (seções Fichas, Documentos com árvore e arrastar e soltar, e Rolagens com filtros e rolagem livre; na API, o painel de rolagens também para o jogador, só com as dele). | Mergeado | #23 |
-| Fichas (base; a estrutura dos dados da ficha é definida antes da tela) | A fazer | — |
-| Sessões e agenda (as sessões da campanha entraram no CA2; aqui, a Agenda: mês do FullCalendar no PC e no celular, cores das mesas, legenda, painel da sessão com resposta, editar e cancelar, marcar sessão pela Agenda e pelo clique no dia, deep link `/agenda?sessao={id}` e recarga pelos avisos de sessão do sininho). PR aberto (`feature/front-agenda` → `develop`), à espera de revisão | Em revisão | — |
+| Fichas (base): registro de sistemas (a ficha segue o sistema da campanha), estrutura do `data` do D&D 2024 com padrões, contas simples sem SRD, página com todos os cards, edição no próprio lugar com salvamento automático (merge patch), Organizar ficha (react-grid-layout no PC; ordem e recolher por aba no celular), versão do celular (topo fixo e abas), Nova ficha (modal simples; o passo a passo vem com o Conteúdo D&D), ficha de NPC, retrato, excluir com dupla confirmação, tempo real (`CharacterUpdated`/`CharacterDeleted`) e ABRIR FICHA na seção Jogadores. PR aberto (`feature/front-fichas` → `develop`), à espera de revisão | Em revisão | — |
+| Sessões e agenda (as sessões da campanha entraram no CA2; aqui, a Agenda: mês do FullCalendar no PC e no celular, cores das mesas, legenda, painel da sessão com resposta, editar e cancelar, marcar sessão pela Agenda e pelo clique no dia, deep link `/agenda?sessao={id}` e recarga pelos avisos de sessão do sininho) | Mergeado | #26 |
 | Documentos (página do documento: editor TipTap com negrito, itálico, sublinhado, títulos, lista, citação, link e imagem; salvar manual com Ctrl S e o modal de sair sem salvar; Privado/Público, pasta e diário da campanha; excluir pelo botão ou amassando o papel até a lixeira com o PaperCrumple; leitura para quem não é dono; tempo real pelo `DocumentChanged`) | Mergeado | #24 |
 | Saída de player | A fazer | — |
 | Rolagens | A fazer | — |
@@ -137,7 +137,7 @@ Não está no protótipo; entra na v1 por decisão do Matheus.
 
 ## Ficha do protótipo: o que entrou (26–27/11/2026)
 
-Tudo abaixo está no protótipo (Ficha, Ficha de NPC e Nova ficha). A ficha **não tem versão mobile**. Cada item indica onde entra: **(base)** no módulo Fichas (base); **(regras)** na automação, com o Conteúdo D&D.
+Tudo abaixo está no protótipo (Ficha, Ficha de NPC e Nova ficha). O protótipo não tem versão mobile da ficha; no front, ela ganhou uma (topo fixo e abas, no F1 de Fichas). Cada item indica onde entra: **(base)** no módulo Fichas (base); **(regras)** na automação, com o Conteúdo D&D.
 
 **Estrutura e uso**
 

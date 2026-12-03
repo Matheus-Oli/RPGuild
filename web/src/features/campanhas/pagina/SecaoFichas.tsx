@@ -1,6 +1,7 @@
 import { ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { ModalNovaFicha } from '@/features/fichas/ModalNovaFicha'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFichas, type FichaDaLista } from '@/lib/api/fichas'
 import { iniciais } from '@/lib/pessoas'
@@ -73,6 +74,7 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
   const fichas = useFichas(detalhe.id)
   const [aba, setAba] = useState<AbaDeFichas>('minhas')
   const [busca, setBusca] = useState('')
+  const [criando, setCriando] = useState(false)
 
   const todas = fichas.data ?? []
   const minhas = mestre ? todas.filter((f) => f.owner.userId === meuId) : todas
@@ -131,18 +133,21 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
             />
           ))}
           {naAbaDeMinhas && !termo && (
-            <div className="fx-novo" aria-disabled="true">
+            <button
+              type="button"
+              className="fx-novo"
+              aria-haspopup="dialog"
+              onClick={() => setCriando(true)}
+            >
               <span className="fx-novo-ico">
                 <Plus aria-hidden="true" size={22} strokeWidth={1.6} />
               </span>
               <span className="leading-[22px]">
-                <b>Nova ficha</b>
+                <b>{mestre ? 'Novo NPC' : 'Nova ficha'}</b>
                 <br />
-                <span className="text-[15px] text-muted-foreground">
-                  Criar no passo a passo · Em breve
-                </span>
+                <span className="text-[15px] text-muted-foreground">Criar ficha</span>
               </span>
-            </div>
+            </button>
           )}
         </div>
       )}
@@ -153,6 +158,7 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
           Nada bate com “{termo}” nesta aba.
         </div>
       )}
+      <ModalNovaFicha campanha={detalhe} aberto={criando} onFechar={() => setCriando(false)} />
     </Secao>
   )
 }
