@@ -82,3 +82,38 @@ export function mesEAno(iso: string): string {
   const mes = data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
   return `${mes}/${data.getFullYear()}`
 }
+
+/** Dia da semana, dia e mês curtos do cartão de data ("DOM", "29", "NOV"), no fuso de quem vê. */
+export function cartaoDeData(iso: string): { semana: string; dia: string; mes: string } {
+  const data = new Date(iso)
+  const curto = (opcoes: Intl.DateTimeFormatOptions) =>
+    data.toLocaleDateString('pt-BR', opcoes).replace('.', '').toUpperCase()
+  return {
+    semana: curto({ weekday: 'short' }),
+    dia: String(data.getDate()),
+    mes: curto({ month: 'short' }),
+  }
+}
+
+/** "Domingo, 29/11 · 20h às 23h" (o dia da semana por extenso). */
+export function horarioCompletoDaSessao(
+  inicio: string,
+  fim: string,
+  agora: Date = new Date(),
+): string {
+  const semana = new Date(inicio).toLocaleDateString('pt-BR', { weekday: 'long' })
+  const texto = `${semana}, ${diaDoMes(inicio, agora)} · ${faixaDeHoras(inicio, fim)}`
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+/** "20h às 23h". */
+export function faixaDeHoras(inicio: string, fim: string): string {
+  return `${hora(new Date(inicio))} às ${hora(new Date(fim))}`
+}
+
+/** "hoje", "há 1 dia" ou "há 3 dias" (dias de calendário, no fuso de quem vê). */
+export function haQuantosDias(iso: string, agora: Date = new Date()): string {
+  const dias = Math.max(0, diasEntre(new Date(iso), agora))
+  if (dias === 0) return 'hoje'
+  return dias === 1 ? 'há 1 dia' : `há ${dias} dias`
+}
