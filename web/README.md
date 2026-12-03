@@ -108,7 +108,7 @@ useEventoDaCampanha('SessionChanged', ({ campaignId }) => recarregar(campaignId)
 ```
 
 - `useCampanhaAoVivo(id)` chama `JoinCampaign(id)` ao conectar e de novo a cada reconexão (a conexão nova não está em grupo nenhum) e `LeaveCampaign(id)` ao desmontar. Sem campanha aberta, a conexão fecha. Várias telas da mesma campanha podem chamar ao mesmo tempo: o grupo só é deixado quando a última desmonta.
-- `useEventoDaCampanha(nome, cb)` funciona como o `useEventoDoSininho`. Os eventos ficam tipados em `EventosDaCampanha`; os de fichas, rolagens, bandeja e saída de player ainda estão como `Record<string, unknown>` e ganham o tipo nas telas deles. O `JoinCampaign` recusado ("Campanha não encontrada") só vai para o console em desenvolvimento.
+- `useEventoDaCampanha(nome, cb)` funciona como o `useEventoDoSininho`. Os eventos ficam tipados em `EventosDaCampanha`; os de fichas, rolagens e bandeja ainda estão como `Record<string, unknown>` e ganham o tipo nas telas deles. O `JoinCampaign` recusado ("Campanha não encontrada") só vai para o console em desenvolvimento.
 
 ## Taberna
 
@@ -155,7 +155,7 @@ Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com
 | --- | --- |
 | `/campanhas` | a grade (`GET /api/campaigns`), os convites pendentes no topo (`GET /api/campaign-invites`, com VER CONVITE) e o empty state "Nenhuma campanha ainda"; NOVA CAMPANHA abre o modal |
 | `/convites/:id` | o card do convite (`GET /api/campaign-invites/{id}`): aceitar ou recusar, "para outra pessoa", "Entre para responder" (deslogado, com volta para o convite) e convite que não está mais pendente |
-| `/campanhas/:id` | a página da campanha: hero, menu "NESTA CAMPANHA", Jogadores, Visão geral e Configurações; Próximas sessões, Fichas, Documentos, Rolagens e Sair da campanha mostram "Em breve". 404 mostra "Campanha não encontrada" |
+| `/campanhas/:id` | a página da campanha: hero, menu "NESTA CAMPANHA", Jogadores, Visão geral, Próximas sessões, Configurações (mestre) e Sair da campanha (jogador); Fichas, Documentos e Rolagens mostram "Em breve". 404 mostra "Campanha não encontrada" |
 
 - **Grade:** cada card tem a alça de arrastar (mouse, toque ou setas do teclado). Ao soltar, a ordem nova entra na hora e vai inteira para `PUT /api/campaigns/order`; se der erro, volta a ordem antiga e aparece o aviso em vinho. A próxima sessão sai no fuso do navegador ("Próxima: dom, 29/11 · 20h", `diaEHora` em `src/lib/datas.ts`). A etiqueta do sistema usa o nome curto ("D&D 2024", `siglaDoSistema`).
 - **Nova campanha** (modal): sistemas de `GET /api/systems` (os inativos aparecem com "em breve" e não podem ser escolhidos), nome, descrição, capa (recortada em 4:3) e banner (3:1) no navegador e enviados por `enviarImagem` com o tipo `cover` / `banner`, e os convidados escolhidos entre os amigos (`GET /api/friends`). O 400 com a extensão `invitees` mostra o motivo de cada recusado. Deu certo: vai para a página da campanha.
@@ -163,7 +163,21 @@ Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com
 - **Página da campanha:** o papel ("VOCÊ É O MESTRE" ou "JOGADOR") vem do `role` da API. As seções abrem e fecham pelo título; "Abrir tudo" e "Recolher tudo" ficam no menu, que marca a seção que está na tela. No celular o menu não aparece, como no protótipo.
 - **Jogadores:** a faixa de jogadores com avatar, nome e @nick. O mestre abre o painel do jogador: classe, nível e PV com "—" (vêm do Conteúdo D&D), presença ("2 de 3 sessões"), última rolagem pública (`lastRoll` do membro) e "na mesa desde". O ponto colorido é a resposta à próxima sessão. CONVIDAR (só o mestre) abre a lista de amigos com "Já na mesa", "Convite enviado" (com cancelar, `DELETE /api/campaign-invites/{id}`) e CONVIDAR (`POST /api/campaigns/{id}/invites`).
 - **Visão geral:** descrição, "Onde paramos" (com "Ler o diário da campanha" quando há diário), próxima sessão com a contagem de dias e as respostas, estatísticas e atividade recente (a frase é montada no front em `pagina/textos.ts`; "Você" quando o autor é quem está vendo).
-- **Configurações** (só o mestre): nome, descrição, capa e banner com "Você tem alterações não salvas" (`PUT /api/campaigns/{id}`), e excluir campanha em dois passos (o nome e a frase "desejo excluir a campanha"). Jogadores na mesa e solicitações de saída ainda mostram "Em breve".
+- **Configurações** (só o mestre): nome, descrição, capa e banner com "Você tem alterações não salvas" (`PUT /api/campaigns/{id}`), jogadores na mesa (com "Remover"), solicitações de saída (só aparece quando há pedido) e excluir campanha em dois passos (o nome e a frase "desejo excluir a campanha").
+- **Próximas sessões** (`SecaoSessoes`, `GET /api/campaigns/{id}/sessions?upcoming=true`, em `['campanha', id, 'sessoes']`): a primeira em destaque (dia, "PRÓXIMA · EM N DIAS", recado do mestre, "QUEM VAI" com a resposta e o motivo, VER NA AGENDA em `/agenda?sessao={id}`) e as seguintes em "DEPOIS DISSO". O mestre marca, edita e cancela (`POST .../cancel`, com confirmação). A resposta do jogador (vou, talvez, não vou) fica na Agenda. O MARCAR SESSÃO da Visão geral abre o mesmo modal.
+- **Modal de sessão** (`src/features/sessoes/ModalSessao.tsx`): marca ou edita, e serve à Agenda sem mudar nada:
+
+  ```tsx
+  // Na página da campanha: campanha fixa (sem o seletor).
+  <ModalSessao aberto={aberto} onFechar={fechar} campanhaId={id} />
+  // Na Agenda: o seletor lista só as campanhas em que a pessoa é mestre.
+  <ModalSessao aberto={aberto} onFechar={fechar} campanhas={[{ id, name }]} onSalva={irParaASessao} />
+  // Editar: com a sessão (os mesmos campos mais o "Resumo da sessão").
+  <ModalSessao aberto={aberto} onFechar={fechar} sessao={sessao} />
+  ```
+
+  Data e hora vão no fuso do navegador, em ISO 8601 com o offset (`inicioComOffset` em `regras.ts`). Criar é `POST /api/campaigns/{id}/sessions`; editar é `PUT /api/sessions/{id}` e, se os convidados mudaram, `PUT /api/sessions/{id}/invitees` com a lista completa. Os erros da API ficam nos campos (`start` aparece sob a data); o 400 com `invitees` mostra quem foi recusado. Se a resposta vem com `conflictsWith`, o modal mostra o aviso de conflito antes de fechar. `onSalva` recebe a sessão devolvida. `SessionChanged` recarrega a seção e a Visão geral.
+- **Saída de player** (`lib/api/saida.ts`): o jogador, em "Sair da campanha", escreve uma mensagem opcional e pede a remoção (`POST .../leave-requests`; 409 = já existe pedido, o detalhe é buscado de novo). Com `myLeaveRequest` aparece "Pedido enviado..." e CANCELAR PEDIDO (`DELETE .../leave-requests/{rid}`). O mestre vê as solicitações em Configurações (avatar, nome, quando e a mensagem): RECUSAR abre o campo de motivo opcional (`.../decline`) e APROVAR SAÍDA abre o fluxo de remoção, o mesmo de "Remover" (na lista de jogadores das Configurações e no painel do jogador). O fluxo (`ModalRemocao`) busca a prévia (`removal-preview`), pede o destino de cada ficha ("virar NPC" ou "excluir") e dos documentos ("integrar à pasta Documentos - ex player {nick}" ou "excluir"), mostra as sessões futuras que o jogador perde e grava em `POST .../removal`; o 409 (as fichas mudaram) avisa e abre a prévia de novo, e fechar no meio não salva nada. `LeaveRequestChanged` recarrega as solicitações (mestre) e o detalhe (jogador); `MemberChanged` recarrega jogadores e membros.
 - **Tempo real:** a página abre a campanha no `CampaignHub`. `CampaignUpdated` atualiza os dados na hora; `MemberChanged`, `SessionChanged` e `DocumentChanged` recarregam o detalhe; `InvitesChanged` recarrega os convites do modal. Se quem saiu foi a própria pessoa (ou a campanha foi excluída), ela volta para a grade com um aviso.
 - **Modal:** `Modal` e `FecharModal` (`src/components/comum/Modal.tsx`) fecham com Esc e clique fora, travam a rolagem da página e devolvem o foco.
 
