@@ -68,6 +68,8 @@ interface SecaoVisaoGeralProps {
   aberta: boolean
   onAlternar: (id: IdDaSecao) => void
   irPara: (id: IdDaSecao) => void
+  /** Abre o modal de marcar sessão (o mestre, quando não há próxima). */
+  onMarcarSessao: () => void
 }
 
 export function SecaoVisaoGeral({
@@ -76,6 +78,7 @@ export function SecaoVisaoGeral({
   aberta,
   onAlternar,
   irPara,
+  onMarcarSessao,
 }: SecaoVisaoGeralProps) {
   const mestre = detalhe.role === 'gm'
   const { lastSession, nextSession, journal, stats, recentActivity } = detalhe
@@ -148,10 +151,14 @@ export function SecaoVisaoGeral({
                 </span>
               )}
               {mestre && (
-                <Button asChild size="linha" className="self-start">
-                  <Link to="/agenda">
-                    <CalendarPlus aria-hidden="true" size={15} strokeWidth={1.8} /> MARCAR SESSÃO
-                  </Link>
+                <Button
+                  type="button"
+                  size="linha"
+                  className="self-start"
+                  aria-haspopup="dialog"
+                  onClick={onMarcarSessao}
+                >
+                  <CalendarPlus aria-hidden="true" size={15} strokeWidth={1.8} /> MARCAR SESSÃO
                 </Button>
               )}
             </div>

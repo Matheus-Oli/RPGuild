@@ -31,7 +31,9 @@ export function respostaDe(proxima: ProximaSessao | null, userId: string): Respo
 }
 
 /** "3 vão · 1 talvez · 1 sem resposta". */
-export function resumoDasRespostas({ responseCounts: c }: ProximaSessao): string {
+export function resumoDasRespostas({
+  responseCounts: c,
+}: Pick<ProximaSessao, 'responseCounts'>): string {
   const partes = [
     c.going && `${c.going} ${c.going === 1 ? 'vai' : 'vão'}`,
     c.maybe && `${c.maybe} talvez`,

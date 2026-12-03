@@ -2,7 +2,7 @@ import { ChevronRight, UserPlus } from 'lucide-react'
 import { useState, type PointerEvent } from 'react'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
-import type { DetalheDaCampanha, Membro } from '@/lib/api/campanhas'
+import type { DetalheDaCampanha, Membro, Pessoa } from '@/lib/api/campanhas'
 import { mesEAno } from '@/lib/datas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
@@ -39,11 +39,13 @@ function PainelDoJogador({
   detalhe,
   aberto,
   onFechar,
+  onRemover,
 }: {
   membro: Membro | null
   detalhe: DetalheDaCampanha
   aberto: boolean
   onFechar: () => void
+  onRemover: (jogador: Pessoa) => void
 }) {
   const resposta = membro ? respostaDe(detalhe.nextSession, membro.userId) : null
   const cor = resposta ? COR_DA_RESPOSTA[resposta] : null
@@ -95,6 +97,16 @@ function PainelDoJogador({
                       {RESPOSTA_LONGA[resposta]}
                     </span>
                   )}
+                  <Button
+                    type="button"
+                    size="linha"
+                    variant="perigo"
+                    className="mt-2.5 self-start"
+                    aria-haspopup="dialog"
+                    onClick={() => onRemover(membro)}
+                  >
+                    REMOVER
+                  </Button>
                 </div>
               </div>
               <div className="flex flex-col gap-[18px]">
@@ -147,6 +159,8 @@ interface SecaoJogadoresProps {
   erroNosMembros: boolean
   aberta: boolean
   onAlternar: (id: IdDaSecao) => void
+  /** Abre o fluxo de remoção do jogador. */
+  onRemover: (jogador: Pessoa) => void
 }
 
 export function SecaoJogadores({
@@ -155,6 +169,7 @@ export function SecaoJogadores({
   erroNosMembros,
   aberta,
   onAlternar,
+  onRemover,
 }: SecaoJogadoresProps) {
   const mestre = detalhe.role === 'gm'
   const [selecionado, setSelecionado] = useState<string | null>(null)
@@ -263,6 +278,7 @@ export function SecaoJogadores({
           detalhe={detalhe}
           aberto={!!sel}
           onFechar={() => setSelecionado(null)}
+          onRemover={onRemover}
         />
       )}
       {mestre && (

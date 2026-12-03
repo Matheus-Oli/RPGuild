@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { Pagina } from '@/components/comum/Pagina'
@@ -14,17 +14,24 @@ import {
   useCampanha,
   useMembros,
   type DetalheDaCampanha,
+  type Pessoa,
 } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
+import { chaveDosPedidosDeSaida } from '@/lib/api/saida'
+import { chaveDasSessoes, type Sessao } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
+import { ModalSessao } from '@/features/sessoes/ModalSessao'
 import { Etiqueta, FundoDaCampanha } from '../comum'
 import { siglaDoSistema } from '../textos'
 import { MenuDaCampanha } from './MenuDaCampanha'
+import { ModalRemocao } from './ModalRemocao'
 import { EmBreve, Secao } from './Secao'
 import { SecaoConfiguracoes } from './SecaoConfiguracoes'
 import { SecaoJogadores } from './SecaoJogadores'
+import { SecaoSair } from './SecaoSair'
+import { SecaoSessoes } from './SecaoSessoes'
 import { SecaoVisaoGeral } from './SecaoVisaoGeral'
 import { SECOES, useSecoes } from './secoes'
 
@@ -63,6 +70,7 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
 
   useEventoDaCampanha('MemberChanged', ({ campaignId, type, member }) => {
     if (campaignId !== id) return
+    void queryClient.invalidateQueries({ queryKey: chaveDosMembros(id) })
     if (type === 'left' && member.userId === meuId) {
       const nome = queryClient.getQueryData<DetalheDaCampanha>(chaveDaCampanha(id))?.name
       avisar(
@@ -89,7 +97,23 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
     }
   })
 
-  useEventoDaCampanha('SessionChanged', ({ campaignId }) => recarregarDetalhe(campaignId))
+  useEventoDaCampanha('SessionChanged', ({ campaignId }) => {
+    if (campaignId !== id) return
+    // A seção Próximas sessões e a Visão geral (próxima sessão, onde paramos) buscam de novo.
+    void queryClient.invalidateQueries({ queryKey: chaveDasSessoes(id) })
+    recarregarDetalhe(campaignId)
+  })
+
+  useEventoDaCampanha('LeaveRequestChanged', ({ campaignId, type }) => {
+    if (campaignId !== id) return
+    // O mestre busca as solicitações; o jogador, o detalhe (o "Pedido enviado" some ou volta).
+    void queryClient.invalidateQueries({ queryKey: chaveDosPedidosDeSaida(id) })
+    void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(id) })
+    const detalhe = queryClient.getQueryData<DetalheDaCampanha>(chaveDaCampanha(id))
+    if (type === 'declined' && detalhe?.role === 'player') {
+      avisar('O mestre recusou o seu pedido de saída. Você continua na campanha.')
+    }
+  })
   useEventoDaCampanha('DocumentChanged', ({ campaignId }) => recarregarDetalhe(campaignId))
 }
 
@@ -117,11 +141,9 @@ function Hero({ detalhe }: { detalhe: DetalheDaCampanha }) {
 }
 
 const TEXTOS_EM_BREVE = {
-  sessoes: 'As próximas sessões da campanha vão aparecer aqui.',
   fichas: 'As fichas da mesa vão aparecer aqui.',
   documentos: 'Os documentos da campanha vão aparecer aqui.',
   rolagens: 'As rolagens da mesa vão aparecer aqui.',
-  sair: 'Aqui você vai poder pedir para sair da campanha.',
 } as const
 
 function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
@@ -130,6 +152,23 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const mestre = detalhe.role === 'gm'
   const visiveis = SECOES.filter((s) => !s.so || s.so === detalhe.role)
   const secoes = useSecoes(visiveis)
+  const [sessaoAberta, setSessaoAberta] = useState(false)
+  const [sessaoEmEdicao, setSessaoEmEdicao] = useState<Sessao | null>(null)
+  const [removendo, setRemovendo] = useState<Pessoa | null>(null)
+  const [removerAberto, setRemoverAberto] = useState(false)
+
+  const marcarSessao = () => {
+    setSessaoEmEdicao(null)
+    setSessaoAberta(true)
+  }
+  const editarSessao = (sessao: Sessao) => {
+    setSessaoEmEdicao(sessao)
+    setSessaoAberta(true)
+  }
+  const removerJogador = (jogador: Pessoa) => {
+    setRemovendo(jogador)
+    setRemoverAberto(true)
+  }
 
   const emBreve = (id: keyof typeof TEXTOS_EM_BREVE) => {
     const secao = visiveis.find((s) => s.id === id)
@@ -165,6 +204,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             erroNosMembros={membros.isError}
             aberta={secoes.aberta('jogadores')}
             onAlternar={secoes.alternar}
+            onRemover={removerJogador}
           />
           <SecaoVisaoGeral
             detalhe={detalhe}
@@ -172,21 +212,52 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             aberta={secoes.aberta('visao')}
             onAlternar={secoes.alternar}
             irPara={secoes.irPara}
+            onMarcarSessao={marcarSessao}
           />
-          {emBreve('sessoes')}
+          <SecaoSessoes
+            detalhe={detalhe}
+            aberta={secoes.aberta('sessoes')}
+            onAlternar={secoes.alternar}
+            onMarcar={marcarSessao}
+            onEditar={editarSessao}
+          />
           {emBreve('fichas')}
           {emBreve('documentos')}
           {emBreve('rolagens')}
           {mestre && (
             <SecaoConfiguracoes
               detalhe={detalhe}
+              membros={membros.data}
               aberta={secoes.aberta('configuracoes')}
+              onAlternar={secoes.alternar}
+              onRemover={removerJogador}
+            />
+          )}
+          {!mestre && (
+            <SecaoSair
+              detalhe={detalhe}
+              aberta={secoes.aberta('sair')}
               onAlternar={secoes.alternar}
             />
           )}
-          {emBreve('sair')}
         </div>
       </div>
+      {mestre && (
+        <>
+          <ModalSessao
+            aberto={sessaoAberta}
+            onFechar={() => setSessaoAberta(false)}
+            campanhaId={detalhe.id}
+            sessao={sessaoEmEdicao}
+          />
+          <ModalRemocao
+            campanhaId={detalhe.id}
+            jogador={removendo}
+            aberto={removerAberto}
+            onFechar={() => setRemoverAberto(false)}
+          />
+        </>
+      )}
     </>
   )
 }

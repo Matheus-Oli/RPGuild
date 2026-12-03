@@ -42,7 +42,11 @@ export interface EventosDaCampanha {
     itemId: string
     action: 'created' | 'updated' | 'moved' | 'deleted'
   }
-  LeaveRequestChanged: Record<string, unknown>
+  LeaveRequestChanged: {
+    campaignId: string
+    requestId: string
+    type: 'created' | 'canceled' | 'declined' | 'approved'
+  }
   CharacterUpdated: Record<string, unknown>
   CharacterDeleted: Record<string, unknown>
   RollCreated: Record<string, unknown>

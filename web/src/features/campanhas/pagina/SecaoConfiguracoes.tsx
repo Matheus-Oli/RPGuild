@@ -11,6 +11,8 @@ import {
   chaveDaGrade,
   editarCampanha,
   type DetalheDaCampanha,
+  type Membro,
+  type Pessoa,
 } from '@/lib/api/campanhas'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
 import { cn } from '@/lib/utils'
@@ -19,6 +21,7 @@ import { BANNER, CAPA, pathParaSalvar, type ImagemNoForm } from '../imagens'
 import { descricaoParaApi, esquemaDaDescricao, esquemaDoNome } from '../regras'
 import { siglaDoSistema } from '../textos'
 import { usePreviaDaImagem, useSeletorDeImagem } from '../useSeletorDeImagem'
+import { JogadoresNaMesa, SolicitacoesDeSaida } from './CartoesDoMestre'
 import { ModalExcluir } from './ModalExcluir'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
@@ -29,25 +32,23 @@ type Dados = z.infer<typeof esquema>
 
 const SALVA: ImagemNoForm = { tipo: 'salva' }
 
-function EmBreveNoCartao({ rotulo }: { rotulo: string }) {
-  return (
-    <div className="cartao flex flex-col gap-2.5 p-6 max-lg:p-[18px]">
-      <span className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">
-        {rotulo}
-      </span>
-      <span className="text-muted-foreground">Em breve.</span>
-    </div>
-  )
-}
-
 interface SecaoConfiguracoesProps {
   detalhe: DetalheDaCampanha
+  membros: Membro[] | undefined
   aberta: boolean
   onAlternar: (id: IdDaSecao) => void
+  /** Abre o fluxo de remoção do jogador. */
+  onRemover: (jogador: Pessoa) => void
 }
 
 /** Configurações (só o mestre): dados da campanha, imagens e excluir. */
-export function SecaoConfiguracoes({ detalhe, aberta, onAlternar }: SecaoConfiguracoesProps) {
+export function SecaoConfiguracoes({
+  detalhe,
+  membros,
+  aberta,
+  onAlternar,
+  onRemover,
+}: SecaoConfiguracoesProps) {
   const queryClient = useQueryClient()
   const [capa, setCapa] = useState<ImagemNoForm>(SALVA)
   const [banner, setBanner] = useState<ImagemNoForm>(SALVA)
@@ -110,7 +111,7 @@ export function SecaoConfiguracoes({ detalhe, aberta, onAlternar }: SecaoConfigu
 
   return (
     <Secao id="configuracoes" titulo="Configurações" aberta={aberta} onAlternar={onAlternar}>
-      <div className="flex max-w-[820px] flex-col gap-5">
+      <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)] items-start gap-6 max-lg:grid-cols-1 max-lg:gap-4">
         <form
           noValidate
           onSubmit={handleSubmit(salvar)}
@@ -209,10 +210,12 @@ export function SecaoConfiguracoes({ detalhe, aberta, onAlternar }: SecaoConfigu
           )}
         </form>
 
-        <EmBreveNoCartao rotulo="JOGADORES NA MESA" />
-        <EmBreveNoCartao rotulo="SOLICITAÇÕES DE SAÍDA" />
+        <aside className="flex flex-col gap-6 max-lg:gap-4">
+          <JogadoresNaMesa membros={membros} onRemover={onRemover} />
+          <SolicitacoesDeSaida campanhaId={detalhe.id} onAprovar={onRemover} />
+        </aside>
 
-        <div className="cf-perigo">
+        <div className="cf-perigo col-span-full">
           <span className="cf-perigo-ico">
             <Trash2 aria-hidden="true" size={22} strokeWidth={1.6} />
           </span>
