@@ -1,6 +1,6 @@
 # web
 
-Front-end do RPGuild: React + Vite + TypeScript, Tailwind v4 + shadcn/ui, React Bits, React Router, TanStack Query, Zustand, React Hook Form + Zod, TipTap e Lucide.
+Front-end do RPGuild: React + Vite + TypeScript, Tailwind v4 + shadcn/ui, React Bits, React Router, TanStack Query, Zustand, React Hook Form + Zod, TipTap, FullCalendar e Lucide.
 
 ## Como rodar
 
@@ -41,8 +41,8 @@ src/
     reactbits/         componentes do React Bits, como vieram do registro (SideRays, FadeContent, AnimatedContent)
     layout/            menu (PC e celular), rodapé, botão de som e música de fundo
     comum/             peças reaproveitadas entre telas (título com fade, empty state, página, avatar, botão de segurar, modal)
-  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, campanhas, documentos, acesso, em-construcao...)
-  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, uploads, Taberna, notificações, campanhas, documentos e erros nos formulários
+  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, campanhas, sessoes, agenda, documentos, acesso, em-construcao...)
+  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, uploads, Taberna, notificações, campanhas, sessões e agenda, documentos e erros nos formulários
   lib/tempo-real/      conexões com o NotificationHub e o CampaignHub (SignalR) e os hooks para ouvir os eventos
   styles/              tema do Tailwind (paleta papiro), estilos do layout e da Início
 public/                vídeo do hero, música, imagens e sons (os dos dados ficam em public/dados/)
@@ -170,13 +170,13 @@ Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com
   ```tsx
   // Na página da campanha: campanha fixa (sem o seletor).
   <ModalSessao aberto={aberto} onFechar={fechar} campanhaId={id} />
-  // Na Agenda: o seletor lista só as campanhas em que a pessoa é mestre.
-  <ModalSessao aberto={aberto} onFechar={fechar} campanhas={[{ id, name }]} onSalva={irParaASessao} />
+  // Na Agenda: o seletor lista só as campanhas em que a pessoa é mestre (e a data pode vir do dia clicado).
+  <ModalSessao aberto={aberto} onFechar={fechar} campanhas={[{ id, name }]} dataInicial="2026-12-06" onSalva={irParaASessao} />
   // Editar: com a sessão (os mesmos campos mais o "Resumo da sessão").
   <ModalSessao aberto={aberto} onFechar={fechar} sessao={sessao} />
   ```
 
-  Data e hora vão no fuso do navegador, em ISO 8601 com o offset (`inicioComOffset` em `regras.ts`). Criar é `POST /api/campaigns/{id}/sessions`; editar é `PUT /api/sessions/{id}` e, se os convidados mudaram, `PUT /api/sessions/{id}/invitees` com a lista completa. Os erros da API ficam nos campos (`start` aparece sob a data); o 400 com `invitees` mostra quem foi recusado. Se a resposta vem com `conflictsWith`, o modal mostra o aviso de conflito antes de fechar. `onSalva` recebe a sessão devolvida. `SessionChanged` recarrega a seção e a Visão geral.
+  Data e hora vão no fuso do navegador, em ISO 8601 com o offset (`inicioComOffset` em `regras.ts`). Criar é `POST /api/campaigns/{id}/sessions`; editar é `PUT /api/sessions/{id}` e, se os convidados mudaram, `PUT /api/sessions/{id}/invitees` com a lista completa. Os erros da API ficam nos campos (`start` aparece sob a data); o 400 com `invitees` mostra quem foi recusado. Se a resposta vem com `conflictsWith`, o modal mostra o aviso de conflito antes de fechar. `onSalva` recebe a sessão devolvida. Criar, editar e cancelar invalidam a agenda e a campanha (`invalidarSessoes` em `lib/api/sessoes.ts`). `SessionChanged` recarrega a seção e a Visão geral. A confirmação de cancelar (`ModalCancelarSessao`, com `onCancelada` opcional) também fica em `src/features/sessoes/`.
 
 - **Saída de player** (`lib/api/saida.ts`): o jogador, em "Sair da campanha", escreve uma mensagem opcional e pede a remoção (`POST .../leave-requests`; 409 = já existe pedido, o detalhe é buscado de novo). Com `myLeaveRequest` aparece "Pedido enviado..." e CANCELAR PEDIDO (`DELETE .../leave-requests/{rid}`). O mestre vê as solicitações em Configurações (avatar, nome, quando e a mensagem): RECUSAR abre o campo de motivo opcional (`.../decline`) e APROVAR SAÍDA abre o fluxo de remoção, o mesmo de "Remover" (na lista de jogadores das Configurações e no painel do jogador). O fluxo (`ModalRemocao`) busca a prévia (`removal-preview`), pede o destino de cada ficha ("virar NPC" ou "excluir") e dos documentos ("integrar à pasta Documentos - ex player {nick}" ou "excluir"), mostra as sessões futuras que o jogador perde e grava em `POST .../removal`; o 409 (as fichas mudaram) avisa e abre a prévia de novo, e fechar no meio não salva nada. `LeaveRequestChanged` recarrega as solicitações (mestre) e o detalhe (jogador); `MemberChanged` recarrega jogadores e membros.
 - **Tempo real:** a página abre a campanha no `CampaignHub`. `CampaignUpdated` atualiza os dados na hora; `MemberChanged`, `SessionChanged` e `DocumentChanged` recarregam o detalhe; `InvitesChanged` recarrega os convites do modal. Se quem saiu foi a própria pessoa (ou a campanha foi excluída), ela volta para a grade com um aviso.
@@ -200,6 +200,24 @@ Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com
 - **Diário:** `PUT /api/documents/{id}/journal {marked}`, desativado enquanto o documento (salvo ou na tela) estiver privado ("Só um documento público pode ser o diário"). 409 avisa e busca o documento de novo. Salvar como privado tira a marca (a chave segue a resposta).
 - **Excluir:** EXCLUIR DOCUMENTO abre "Excluir este documento?". "Puxe para amassar" (`useAmassar` e `PecasDoPapel`): segurar a orelha da folha troca a folha por um `PaperCrumple` no mesmo lugar (num portal, com a foto da folha desenhada num canvas) e passa para ele o mesmo toque; soltar na lixeira encolhe o papel para dentro dela e abre o mesmo modal, soltar fora devolve a folha. O three.js só é baixado quando o ponteiro chega na orelha. Pelo teclado (Enter ou Espaço na orelha) e com o movimento reduzido, a orelha abre o modal direto. Se o WebGL falhar (`onError`), a orelha e a lixeira somem e fica só o botão. Depois de excluir, volta para a seção Documentos com o aviso "Documento “X” excluído.".
 - **Tempo real:** a página abre a campanha no `CampaignHub` e ouve o `DocumentChanged` do documento: `deleted` (ou a pasta dele excluída) avisa "Este documento foi excluído." e volta para a campanha; `updated` e `moved` buscam o documento de novo, e uma versão nova entra no editor se não houver mudança local. Com mudança local (o dono em outra aba), aparece "Este documento foi alterado em outra aba. Salvar aqui sobrescreve.". A própria gravação também chega como evento e é ignorada. Salvar, marcar o diário e excluir invalidam a árvore e o detalhe da campanha.
+
+## Agenda
+
+`/agenda` (`src/features/agenda/`), igual ao protótipo no PC e no celular (abaixo de 1024 px, o layout do celular). A rota é carregada sob demanda (`AgendaSobDemanda`): o FullCalendar (`@fullcalendar/react`, `core`, `daygrid` e `interaction`, versão 6, só a visão mensal, locale `pt-br`) fica fora do pacote principal.
+
+- **Dados** (`src/lib/api/sessoes.ts`, tudo debaixo de `['agenda']`): o mês em `['agenda', 'mes', from, to]` (`GET /api/sessions?from=&to=`, com o mês anterior na tela enquanto o novo chega) e o detalhe em `['agenda', 'sessao', id]` (`GET /api/sessions/{id}`). Os dois buscam de novo quando a janela volta a ter foco. O intervalo é a grade visível do mês (`gradeDoMes` em `regras.ts`): semanas de domingo a sábado, no máximo 42 dias (a API aceita 62), no fuso do navegador.
+- **Topo:** título, o texto do protótipo e MARCAR SESSÃO, que só aparece para quem é mestre de alguma campanha.
+- **PC:** à esquerda, o mês pequeno com a navegação e a legenda; à direita, HOJE, as setas, o nome do mês e o calendário (`CalendarioDoMes`). Cada sessão mostra o ícone da resposta, o conflito (espadas), a hora ("20h") e o título, na cor da mesa: cheia para mestre e Vou, clara para Talvez, contornada para Sem resposta e riscada para Não vou. Mais de 3 sessões no dia viram "+N", que abre a lista do dia. Sessão que atravessa a meia-noite aparece só no dia em que começa.
+- **Celular** (`CalendarioMovel`): o mês com um ponto por sessão (até 3), a lista do dia escolhido abaixo ("Nenhuma sessão neste dia.") e a legenda em "Legenda", que abre e fecha. Trocar de mês escolhe o dia de hoje (se for o mês de hoje) ou o dia 1.
+- **Cores das mesas** (`PALETA_DAS_MESAS` em `regras.ts`): paleta fixa, na ordem da grade de campanhas (`GET /api/campaigns`): 1ª campanha, 1ª cor; acabou a paleta, recomeça.
+- **Legenda:** "Minhas mesas" (as cores) e "Sua resposta" (Mestre, Vou, Talvez, Sem resposta, Não vou e Conflito, com os textos do protótipo).
+- **Painel da sessão** (`PainelDaSessao`; no celular, sobe de baixo): campanha, título, quando (`dataDaSessao`, com a duração), mestre, recado do mestre, "Conflito de horário com ..." (`conflictsWith`), convidados com status e motivo e "Abrir a campanha →". Sessão passada: "Esta sessão já aconteceu e está no histórico.", sem responder. Cancelada: o selo "Cancelada", sem ações.
+  - **Convidado** (`canRespond`): Vou / Talvez / Não vou, motivo opcional (até 200) e SALVAR RESPOSTA (`PATCH /api/sessions/{id}/invite`). O 409 busca tudo de novo e mostra o texto da API no painel.
+  - **Mestre:** EDITAR SESSÃO abre o `ModalSessao` na edição e CANCELAR SESSÃO, o `ModalCancelarSessao`; o painel dá lugar ao modal e volta quando ele fecha (menos depois de cancelar).
+- **Deep link:** `/agenda?sessao={id}` (link dos e-mails e dos avisos do sininho) busca o detalhe, vai para o mês (e o dia) da sessão e abre o painel. Clicar numa sessão também põe o `?sessao=` na URL (sem nova entrada no histórico); fechar o painel tira. 404: aviso "Sessão não encontrada.".
+- **Marcar sessão:** MARCAR SESSÃO abre o `ModalSessao` com o seletor de campanha (só as do mestre); trocar a campanha troca os jogadores para convidar. No PC, clicar num dia vazio de hoje em diante (sendo mestre) abre o mesmo modal com a data preenchida. Se a sessão marcada ou editada cair em outro mês, a Agenda vai para ele.
+- **Depois de criar, editar, cancelar ou responder:** invalida a agenda e a campanha da sessão (`invalidarSessoes`).
+- **Tempo real:** sem entrar nos grupos das campanhas. O `NotificationCreated` do sininho com um aviso de sessão (`session_invite`, `session_updated`, `session_canceled`, `session_uninvited`, `session_response` e `session_conflict`, os nº 19 a 23 e 26) busca o mês e o painel aberto de novo; voltar o foco da janela também.
 
 ## Design system
 
