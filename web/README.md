@@ -1,6 +1,6 @@
 # web
 
-Front-end do RPGuild: React + Vite + TypeScript, Tailwind v4 + shadcn/ui, React Bits, React Router, TanStack Query, Zustand, React Hook Form + Zod e Lucide.
+Front-end do RPGuild: React + Vite + TypeScript, Tailwind v4 + shadcn/ui, React Bits, React Router, TanStack Query, Zustand, React Hook Form + Zod, TipTap e Lucide.
 
 ## Como rodar
 
@@ -15,21 +15,21 @@ npm run dev            # http://localhost:5173
 
 A API (`/api`) precisa estar rodando para a sessão funcionar (veja `api/README.md`). Sem ela, o site abre normalmente, como deslogado.
 
-| Variável | Para quê | Padrão |
-| --- | --- | --- |
+| Variável       | Para quê                           | Padrão                                                           |
+| -------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `VITE_API_URL` | Endereço da API, sem `/api` no fim | `http://localhost:5180` (perfil `http` do `launchSettings.json`) |
 
 O `Cors:Origins` da API em desenvolvimento já aceita `http://localhost:5173`.
 
 ## Scripts
 
-| Script | O que faz |
-| --- | --- |
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Confere os tipos (`tsc -b`) e gera o `dist/` |
-| `npm run lint` | ESLint |
+| Script                            | O que faz                                          |
+| --------------------------------- | -------------------------------------------------- |
+| `npm run dev`                     | Servidor de desenvolvimento                        |
+| `npm run build`                   | Confere os tipos (`tsc -b`) e gera o `dist/`       |
+| `npm run lint`                    | ESLint                                             |
 | `npm run format` / `format:check` | Prettier (com a ordenação das classes do Tailwind) |
-| `npm run preview` | Serve o `dist/` |
+| `npm run preview`                 | Serve o `dist/`                                    |
 
 ## Estrutura
 
@@ -41,8 +41,8 @@ src/
     reactbits/         componentes do React Bits, como vieram do registro (SideRays, FadeContent, AnimatedContent)
     layout/            menu (PC e celular), rodapé, botão de som e música de fundo
     comum/             peças reaproveitadas entre telas (título com fade, empty state, página, avatar, botão de segurar, modal)
-  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, campanhas, acesso, em-construcao...)
-  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, uploads, Taberna, notificações, campanhas e erros nos formulários
+  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, campanhas, documentos, acesso, em-construcao...)
+  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, uploads, Taberna, notificações, campanhas, documentos e erros nos formulários
   lib/tempo-real/      conexões com o NotificationHub e o CampaignHub (SignalR) e os hooks para ouvir os eventos
   styles/              tema do Tailwind (paleta papiro), estilos do layout e da Início
 public/                vídeo do hero, música, imagens e sons (os dos dados ficam em public/dados/)
@@ -64,14 +64,14 @@ Componentes novos do shadcn: `npx shadcn@latest add <nome>`. Do React Bits (vari
 
 Em `src/features/contas/`, iguais ao protótipo (PC e celular). Formulários com React Hook Form + Zod; os erros do ProblemDetails (`errors` por campo, em camelCase) vão para o campo de mesmo nome (`aplicarErrosDaApi`), e o resto para o aviso do formulário.
 
-| Rota | Tela |
-| --- | --- |
-| `/login` | e-mail e senha; 401 "E-mail ou senha incorretos.", 423 conta bloqueada por 15 minutos |
-| `/cadastro` | nome, nick (consulta ao vivo), e-mail, senha e confirmar, com a lista da regra da senha (8+ caracteres, uma letra, um número) |
-| `/esqueci-senha` | sempre a mesma mensagem ("Se existir uma conta com esse e-mail...") |
-| `/redefinir-senha?token=` | nova senha e confirmar; token inválido mostra "Este link expirou ou já foi usado" |
-| `/confirmar-email?token=` | confirma sozinha ao abrir (com Bearer, se houver sessão): sucesso, link inválido (400) ou e-mail tomado (409) |
-| `/perfil` | perfil público (nome, nick, foto), e-mail, senha e Zona de perigo; deslogado, o empty state |
+| Rota                      | Tela                                                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `/login`                  | e-mail e senha; 401 "E-mail ou senha incorretos.", 423 conta bloqueada por 15 minutos                                         |
+| `/cadastro`               | nome, nick (consulta ao vivo), e-mail, senha e confirmar, com a lista da regra da senha (8+ caracteres, uma letra, um número) |
+| `/esqueci-senha`          | sempre a mesma mensagem ("Se existir uma conta com esse e-mail...")                                                           |
+| `/redefinir-senha?token=` | nova senha e confirmar; token inválido mostra "Este link expirou ou já foi usado"                                             |
+| `/confirmar-email?token=` | confirma sozinha ao abrir (com Bearer, se houver sessão): sucesso, link inválido (400) ou e-mail tomado (409)                 |
+| `/perfil`                 | perfil público (nome, nick, foto), e-mail, senha e Zona de perigo; deslogado, o empty state                                   |
 
 - **Nick ao vivo** (`useNickDisponivel`): `GET /api/auth/nick-available` 400 ms depois de parar de digitar, só com o nick dentro da regra. No Perfil, o nick atual mostra "Este é o seu nick atual." e trocar só a caixa dele vale. O 409 no envio continua tratado.
 - **Foto do perfil:** recortada no centro em quadrado (até 512×512, WebP ou JPEG) no navegador (`recortarFoto.ts`, que usa `recortarNaProporcao` de `src/lib/recortarImagem.ts`), enviada pela URL assinada de `POST /api/uploads/sign` (`enviarImagem` em `src/lib/api/uploads.ts`) e gravada com `PUT /api/me`.
@@ -151,11 +151,11 @@ novo_tipo: (d) => ({
 
 Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com TanStack Query em `src/lib/api/campanhas.ts`: a grade em `['campanhas', 'grade']`, os meus convites em `['campanhas', 'convites']`, o detalhe em `['campanha', id]` e, debaixo dele, `['campanha', id, 'membros']` e `['campanha', id, 'convites']`. `useCampanhasAoVivo()` (nos providers) recarrega a grade e os convites quando chega pelo sininho um aviso de convite, entrada, saída, edição, exclusão ou sessão.
 
-| Rota | Tela |
-| --- | --- |
-| `/campanhas` | a grade (`GET /api/campaigns`), os convites pendentes no topo (`GET /api/campaign-invites`, com VER CONVITE) e o empty state "Nenhuma campanha ainda"; NOVA CAMPANHA abre o modal |
-| `/convites/:id` | o card do convite (`GET /api/campaign-invites/{id}`): aceitar ou recusar, "para outra pessoa", "Entre para responder" (deslogado, com volta para o convite) e convite que não está mais pendente |
-| `/campanhas/:id` | a página da campanha: hero, menu "NESTA CAMPANHA", Jogadores, Visão geral, Próximas sessões, Configurações (mestre) e Sair da campanha (jogador); Fichas, Documentos e Rolagens também ficam na página. 404 mostra "Campanha não encontrada" |
+| Rota             | Tela                                                                                                                                                                                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/campanhas`     | a grade (`GET /api/campaigns`), os convites pendentes no topo (`GET /api/campaign-invites`, com VER CONVITE) e o empty state "Nenhuma campanha ainda"; NOVA CAMPANHA abre o modal                                                                                                                                |
+| `/convites/:id`  | o card do convite (`GET /api/campaign-invites/{id}`): aceitar ou recusar, "para outra pessoa", "Entre para responder" (deslogado, com volta para o convite) e convite que não está mais pendente                                                                                                                 |
+| `/campanhas/:id` | a página da campanha (com `#sec-documentos` e as outras âncoras, vai direto até a seção): hero, menu "NESTA CAMPANHA", Jogadores, Visão geral, Próximas sessões, Configurações (mestre) e Sair da campanha (jogador); Fichas, Documentos e Rolagens também ficam na página. 404 mostra "Campanha não encontrada" |
 
 - **Grade:** cada card tem a alça de arrastar (mouse, toque ou setas do teclado). Ao soltar, a ordem nova entra na hora e vai inteira para `PUT /api/campaigns/order`; se der erro, volta a ordem antiga e aparece o aviso em vinho. A próxima sessão sai no fuso do navegador ("Próxima: dom, 29/11 · 20h", `diaEHora` em `src/lib/datas.ts`). A etiqueta do sistema usa o nome curto ("D&D 2024", `siglaDoSistema`).
 - **Nova campanha** (modal): sistemas de `GET /api/systems` (os inativos aparecem com "em breve" e não podem ser escolhidos), nome, descrição, capa (recortada em 4:3) e banner (3:1) no navegador e enviados por `enviarImagem` com o tipo `cover` / `banner`, e os convidados escolhidos entre os amigos (`GET /api/friends`). O 400 com a extensão `invitees` mostra o motivo de cada recusado. Deu certo: vai para a página da campanha.
@@ -177,12 +177,29 @@ Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com
   ```
 
   Data e hora vão no fuso do navegador, em ISO 8601 com o offset (`inicioComOffset` em `regras.ts`). Criar é `POST /api/campaigns/{id}/sessions`; editar é `PUT /api/sessions/{id}` e, se os convidados mudaram, `PUT /api/sessions/{id}/invitees` com a lista completa. Os erros da API ficam nos campos (`start` aparece sob a data); o 400 com `invitees` mostra quem foi recusado. Se a resposta vem com `conflictsWith`, o modal mostra o aviso de conflito antes de fechar. `onSalva` recebe a sessão devolvida. `SessionChanged` recarrega a seção e a Visão geral.
+
 - **Saída de player** (`lib/api/saida.ts`): o jogador, em "Sair da campanha", escreve uma mensagem opcional e pede a remoção (`POST .../leave-requests`; 409 = já existe pedido, o detalhe é buscado de novo). Com `myLeaveRequest` aparece "Pedido enviado..." e CANCELAR PEDIDO (`DELETE .../leave-requests/{rid}`). O mestre vê as solicitações em Configurações (avatar, nome, quando e a mensagem): RECUSAR abre o campo de motivo opcional (`.../decline`) e APROVAR SAÍDA abre o fluxo de remoção, o mesmo de "Remover" (na lista de jogadores das Configurações e no painel do jogador). O fluxo (`ModalRemocao`) busca a prévia (`removal-preview`), pede o destino de cada ficha ("virar NPC" ou "excluir") e dos documentos ("integrar à pasta Documentos - ex player {nick}" ou "excluir"), mostra as sessões futuras que o jogador perde e grava em `POST .../removal`; o 409 (as fichas mudaram) avisa e abre a prévia de novo, e fechar no meio não salva nada. `LeaveRequestChanged` recarrega as solicitações (mestre) e o detalhe (jogador); `MemberChanged` recarrega jogadores e membros.
 - **Tempo real:** a página abre a campanha no `CampaignHub`. `CampaignUpdated` atualiza os dados na hora; `MemberChanged`, `SessionChanged` e `DocumentChanged` recarregam o detalhe; `InvitesChanged` recarrega os convites do modal. Se quem saiu foi a própria pessoa (ou a campanha foi excluída), ela volta para a grade com um aviso.
 - **Fichas** (`SecaoFichas`, `GET /api/campaigns/{id}/characters`, `lib/api/fichas.ts`): o mestre tem as abas "Minhas fichas" (os NPCs, com o selo "Ficha de NPC") e "Outras fichas" (as dos jogadores, com o dono); o jogador só vê as dele, sem a aba "Outras" (as fichas são privadas). O cartão mostra retrato (ou iniciais), nome e dono; classe e nível chegam com o Conteúdo D&D. O filtro é por nome (e pelo jogador, no mestre). Clicar leva a `/campanhas/:id/fichas/:fichaId`, uma rota "em construção" com login. "Nova ficha" aparece desabilitada ("Em breve"). `CharacterUpdated` e `CharacterDeleted` recarregam a lista.
-- **Documentos** (`SecaoDocumentos`, `ArvoreDeDocumentos`, `GET .../documents/tree`, `lib/api/documentos.ts`): "Meus documentos" é a árvore própria, com pastas em até 2 níveis; "Documentos públicos" mostra os dos outros agrupados por dono, sem pastas (mestre: os dos jogadores, privados e públicos; jogador: só os públicos). Em cada nível, "Adicionar · Pasta / Documento" (`POST .../folders` e `.../documents`); a pasta tem renomear (`PUT /folders/{id}`) e excluir, e o documento tem excluir, os dois com confirmação (excluir pasta apaga tudo dentro). Arrastar e soltar (HTML5, só com mouse) usa `POST .../documents/move {item, destination, before}`: soltar numa pasta move para dentro; soltar num documento coloca antes dele. Os erros da API (por exemplo "Aqui não cabe mais um nível de pastas") aparecem como aviso sob a árvore. Cada item mostra o nome, o "há quanto tempo" e as etiquetas de visibilidade (Privado/Público) e de Diário (o documento de `journal` do detalhe). O filtro por nome abre as pastas com resultado. Clicar num documento leva à rota "em construção" `/campanhas/:id/documentos/:documentoId`; o editor é um módulo próprio. `DocumentChanged` recarrega a árvore.
+- **Documentos** (`SecaoDocumentos`, `ArvoreDeDocumentos`, `GET .../documents/tree`, `lib/api/documentos.ts`): "Meus documentos" é a árvore própria, com pastas em até 2 níveis; "Documentos públicos" mostra os dos outros agrupados por dono, sem pastas (mestre: os dos jogadores, privados e públicos; jogador: só os públicos). Em cada nível, "Adicionar · Pasta / Documento" (`POST .../folders` e `.../documents`); a pasta tem renomear (`PUT /folders/{id}`) e excluir, e o documento tem excluir, os dois com confirmação (excluir pasta apaga tudo dentro). Arrastar e soltar (HTML5, só com mouse) usa `POST .../documents/move {item, destination, before}`: soltar numa pasta move para dentro; soltar num documento coloca antes dele. Os erros da API (por exemplo "Aqui não cabe mais um nível de pastas") aparecem como aviso sob a árvore. Cada item mostra o nome, o "há quanto tempo" e as etiquetas de visibilidade (Privado/Público) e de Diário (o documento de `journal` do detalhe). O filtro por nome abre as pastas com resultado. Clicar num documento abre a página dele (veja [Documentos](#documentos)). `DocumentChanged` recarrega a árvore.
 - **Rolagens** (`SecaoRolagens`, `GET .../rolls` com cursor, `lib/api/rolagens.ts`): "Minhas rolagens" e, só para o mestre, "Todas as rolagens" (o jogador recebe da API apenas as dele). A tabela é agrupada por dia (Personagem, Jogador, Teste, Dados, Total, Hora), com o grupo "Rolagens livres · Sem ficha" e o selo "oculta" nas ocultas do mestre; a página seguinte vem ao rolar até o fim (`IntersectionObserver`, com o botão CARREGAR MAIS de reserva). "Filtrar" abre o modal com personagem (`characterId`), jogador (`userId`, só o mestre em "Todas"), dia (`date`, os últimos 7), teste (`search`) e "só as sem ficha" (`free`), com as fichas ativas e "Limpar filtros". "Rolagem livre" (em "Minhas") manda fórmula e descrição opcional em `POST .../rolls {source: "tray", formula, description}` e mostra "Saiu N em fórmula."; os erros ficam no campo (fórmula inválida com a posição, 409 `tray_paused` e `not_requested`, 429 com os segundos de espera). Sem o dado 3D: ele é da bandeja. `RollCreated` recarrega a lista.
 - **Modal:** `Modal` e `FecharModal` (`src/components/comum/Modal.tsx`) fecham com Esc e clique fora, travam a rolagem da página e devolvem o foco.
+
+## Documentos
+
+`/campanhas/:id/documentos/:documentoId` (`src/features/documentos/`), igual ao protótipo no PC e no celular. A rota é carregada sob demanda (`DocumentoSobDemanda`): o TipTap fica fora do pacote principal. Dados em `src/lib/api/documentos.ts`: o documento em `['documento', id]` (`GET /api/documents/{id}`, sem busca ao voltar o foco).
+
+- **Topo:** "Voltar para a campanha" e o caminho levam a `/campanhas/:id#sec-documentos`. O caminho é "Campanha / Documentos / pasta / subpasta" (o `breadcrumb` da API); para quem não é dono, só "Campanha / Documentos".
+- **Dono (`canEdit`):** título (até 120), Privado / Público com o texto do protótipo, a chave "Diário da campanha" (só o mestre), o seletor de pasta (as pastas dele na campanha, subpastas recuadas, e "Sem pasta"; não cria pasta) e SALVAR.
+- **Quem não é dono:** o mesmo layout, com o editor só para leitura, sem barra, seletores, salvar e excluir; o autor (avatar e nome) fica no lugar dos controles, e o rodapé mostra "Atualizado há 5 min".
+- **Editor** (`useEditorDoDocumento`, TipTap 3): StarterKit (títulos 1 e 2, lista, citação, sublinhado e link) mais `Image` e `Placeholder` ("Comece a escrever..."). A barra (`BarraDoEditor`) tem Negrito (Ctrl B), Itálico (Ctrl I), Sublinhado (Ctrl U), Título 1, Título 2, Lista, Citação, Link (Ctrl K) e Imagem, com a dica "morna" do protótipo (`Dica`: a primeira espera, as vizinhas abrem na hora). No Mac, as dicas mostram ⌘. No celular, a barra rola na horizontal e as dicas somem.
+  - **Link:** o modal pede a URL; só http e https (sem protocolo, ganha `https://`). Abre em nova aba (`target="_blank"`, `rel="noopener noreferrer"`). Com o link já na seleção, dá para editar ou remover.
+  - **Imagem:** PNG, JPEG, WebP ou GIF de até 5 MB (`problemaDaImagem`), enviada por `subirImagem(arquivo, 'document')` (`src/lib/api/uploads.ts`) e inserida com `src` = `publicUrl`.
+- **Salvar (manual):** SALVAR vira "SALVAR •" com mudança; Ctrl S (Cmd S) também salva. `PUT /api/documents/{id}` com `{title, content, visibility, folderId}`; a pasta nova só vale ao salvar. O rodapé mostra "Alterações não salvas" ou "Salvo às 21:52" ("Salvo em 28/11 às 21:52" quando não é de hoje). 400 vai para o aviso flutuante em vinho; 403 e 404 trocam a página por "Documento não encontrado".
+- **Sair sem salvar:** link interno e voltar abrem "Salvar as alterações?" (Continuar editando, DESCARTAR, SALVAR), pelo `useBlocker` do React Router (`useSaidaProtegida`). Fechar ou recarregar a aba mostra só o aviso nativo (`beforeunload`).
+- **Diário:** `PUT /api/documents/{id}/journal {marked}`, desativado enquanto o documento (salvo ou na tela) estiver privado ("Só um documento público pode ser o diário"). 409 avisa e busca o documento de novo. Salvar como privado tira a marca (a chave segue a resposta).
+- **Excluir:** EXCLUIR DOCUMENTO abre "Excluir este documento?". "Puxe para amassar" (`useAmassar` e `PecasDoPapel`): segurar a orelha da folha troca a folha por um `PaperCrumple` no mesmo lugar (num portal, com a foto da folha desenhada num canvas) e passa para ele o mesmo toque; soltar na lixeira encolhe o papel para dentro dela e abre o mesmo modal, soltar fora devolve a folha. O three.js só é baixado quando o ponteiro chega na orelha. Pelo teclado (Enter ou Espaço na orelha) e com o movimento reduzido, a orelha abre o modal direto. Se o WebGL falhar (`onError`), a orelha e a lixeira somem e fica só o botão. Depois de excluir, volta para a seção Documentos com o aviso "Documento “X” excluído.".
+- **Tempo real:** a página abre a campanha no `CampaignHub` e ouve o `DocumentChanged` do documento: `deleted` (ou a pasta dele excluída) avisa "Este documento foi excluído." e volta para a campanha; `updated` e `moved` buscam o documento de novo, e uma versão nova entra no editor se não houver mudança local. Com mudança local (o dono em outra aba), aparece "Este documento foi alterado em outra aba. Salvar aqui sobrescreve.". A própria gravação também chega como evento e é ignorada. Salvar, marcar o diário e excluir invalidam a árvore e o detalhe da campanha.
 
 ## Design system
 

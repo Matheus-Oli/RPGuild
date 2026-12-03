@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 
 export type IdDaSecao =
   | 'jogadores'
@@ -95,6 +96,15 @@ export function useSecoes(visiveis: SecaoDoMenu[]) {
     window.addEventListener('scroll', medir, { passive: true })
     return () => window.removeEventListener('scroll', medir)
   }, [chave])
+
+  // Chegou com a âncora de uma seção (ex.: "#sec-documentos", na volta de um documento): vai até ela.
+  const { hash } = useLocation()
+  useEffect(() => {
+    const id = chave.split(',').find((s) => `#${ancoraDaSecao(s as IdDaSecao)}` === hash)
+    if (!id) return
+    const quadro = requestAnimationFrame(() => irPara(id as IdDaSecao))
+    return () => cancelAnimationFrame(quadro)
+  }, [hash, chave, irPara])
 
   return {
     aberta: (id: IdDaSecao) => !fechadas.has(id),

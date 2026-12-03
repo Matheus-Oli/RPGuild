@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import type { JSONContent } from '@tiptap/react'
 import { api } from './client'
 import { chaveDaCampanha, type Papel, type Pessoa } from './campanhas'
 
@@ -29,6 +30,34 @@ export interface ArvoreDeDocumentos {
   others: { owner: Pessoa & { role: Papel }; documents: NoDeDocumento[] }[]
 }
 
+/** O JSON do TipTap (`{"type":"doc","content":[...]}`). */
+export type ConteudoDoDocumento = JSONContent & { type: 'doc' }
+
+/** `GET /api/documents/{id}`. `folder` e `breadcrumb` só vêm para o dono (para os outros, null). */
+export interface Documento {
+  id: string
+  campaignId: string
+  title: string
+  content: ConteudoDoDocumento
+  visibility: Visibilidade
+  isJournal: boolean
+  folder: { id: string; name: string } | null
+  /** As pastas da raiz até a do documento (`[]` na raiz). */
+  breadcrumb: { id: string; name: string }[] | null
+  owner: Pessoa
+  /** Só o dono edita. */
+  canEdit: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DadosDoDocumento {
+  title: string
+  content: ConteudoDoDocumento
+  visibility: Visibilidade
+  folderId: string | null
+}
+
 export interface ItemMovido {
   type: 'folder' | 'document'
   id: string
@@ -44,6 +73,31 @@ export function useArvoreDeDocumentos(campanhaId: string) {
       api<ArvoreDeDocumentos>(`/api/campaigns/${campanhaId}/documents/tree`, { signal }),
     refetchOnWindowFocus: true,
   })
+}
+
+export const chaveDoDocumento = (id: string) => ['documento', id] as const
+
+export const buscarDocumento = (id: string, signal?: AbortSignal) =>
+  api<Documento>(`/api/documents/${id}`, { signal })
+
+/** Sem busca ao voltar o foco: quem mantém o documento em dia é o `DocumentChanged`. */
+export function useDocumento(id: string) {
+  return useQuery({
+    queryKey: chaveDoDocumento(id),
+    queryFn: ({ signal }) => buscarDocumento(id, signal),
+    refetchOnWindowFocus: false,
+    retry: false,
+  })
+}
+
+/** Grava o documento inteiro; trocar `folderId` leva o documento para o fim da pasta nova. */
+export function salvarDocumento(id: string, dados: DadosDoDocumento) {
+  return api<Documento>(`/api/documents/${id}`, { method: 'PUT', body: dados })
+}
+
+/** Marca (ou desmarca) o documento como o diário da campanha; marcar um tira a marca do anterior. */
+export function marcarDiario(id: string, marked: boolean) {
+  return api<Documento>(`/api/documents/${id}/journal`, { method: 'PUT', body: { marked } })
 }
 
 interface PastaCriada {
