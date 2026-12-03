@@ -1,8 +1,10 @@
 import { ChevronRight, UserPlus } from 'lucide-react'
 import { useState, type PointerEvent } from 'react'
+import { Link } from 'react-router'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha, Membro, Pessoa } from '@/lib/api/campanhas'
+import { useFichas, type FichaDaLista } from '@/lib/api/fichas'
 import { mesEAno } from '@/lib/datas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
@@ -33,6 +35,12 @@ function AvatarDoJogador({ membro, cor }: { membro: Membro; cor: string | null }
 
 const classeENivel = `${SEM_DADO} · nível ${SEM_DADO}`
 
+/** A ficha mais recente da pessoa (a lista já vem com as atualizadas por último primeiro). */
+const linkDaFicha = (fichas: FichaDaLista[] | undefined, campanhaId: string, userId: string) => {
+  const ficha = fichas?.find((f) => f.owner.userId === userId)
+  return ficha ? `/campanhas/${campanhaId}/fichas/${ficha.id}` : null
+}
+
 /** Painel do jogador selecionado (só o mestre): presença, última rolagem e desde quando joga. */
 function PainelDoJogador({
   membro,
@@ -40,9 +48,12 @@ function PainelDoJogador({
   aberto,
   onFechar,
   onRemover,
+  ficha,
 }: {
   membro: Membro | null
   detalhe: DetalheDaCampanha
+  /** Link da ficha do jogador, se ele tiver uma. */
+  ficha: string | null
   aberto: boolean
   onFechar: () => void
   onRemover: (jogador: Pessoa) => void
@@ -97,16 +108,22 @@ function PainelDoJogador({
                       {RESPOSTA_LONGA[resposta]}
                     </span>
                   )}
-                  <Button
-                    type="button"
-                    size="linha"
-                    variant="perigo"
-                    className="mt-2.5 self-start"
-                    aria-haspopup="dialog"
-                    onClick={() => onRemover(membro)}
-                  >
-                    REMOVER
-                  </Button>
+                  <div className="mt-2.5 flex flex-wrap gap-2.5">
+                    {ficha && (
+                      <Button asChild size="linha">
+                        <Link to={ficha}>ABRIR FICHA</Link>
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="linha"
+                      variant="perigo"
+                      aria-haspopup="dialog"
+                      onClick={() => onRemover(membro)}
+                    >
+                      REMOVER
+                    </Button>
+                  </div>
                 </div>
               </div>
               <div className="flex flex-col gap-[18px]">
@@ -161,6 +178,7 @@ interface SecaoJogadoresProps {
   onAlternar: (id: IdDaSecao) => void
   /** Abre o fluxo de remoção do jogador. */
   onRemover: (jogador: Pessoa) => void
+  meuId: string | undefined
 }
 
 export function SecaoJogadores({
@@ -170,8 +188,11 @@ export function SecaoJogadores({
   aberta,
   onAlternar,
   onRemover,
+  meuId,
 }: SecaoJogadoresProps) {
   const mestre = detalhe.role === 'gm'
+  const fichas = useFichas(detalhe.id)
+  const minhaFicha = meuId ? linkDaFicha(fichas.data, detalhe.id, meuId) : null
   const [selecionado, setSelecionado] = useState<string | null>(null)
   const [convidarAberto, setConvidarAberto] = useState(false)
 
@@ -180,6 +201,7 @@ export function SecaoJogadores({
   // O painel fica com o último jogador enquanto fecha, para não sumir no meio da animação.
   const [ultimo, setUltimo] = useState<Membro | null>(null)
   if (sel && sel !== ultimo) setUltimo(sel)
+  const painel = sel ?? ultimo
 
   return (
     <Secao
@@ -228,6 +250,11 @@ export function SecaoJogadores({
                       <i>@{j.nick}</i>
                     </span>
                   </span>
+                  {j.userId === meuId && minhaFicha && (
+                    <Button asChild size="linha" className="self-start">
+                      <Link to={minhaFicha}>ABRIR FICHA</Link>
+                    </Button>
+                  )}
                 </div>
               )
             }
@@ -274,11 +301,12 @@ export function SecaoJogadores({
       )}
       {mestre && (
         <PainelDoJogador
-          membro={sel ?? ultimo}
+          membro={painel}
           detalhe={detalhe}
           aberto={!!sel}
           onFechar={() => setSelecionado(null)}
           onRemover={onRemover}
+          ficha={painel ? linkDaFicha(fichas.data, detalhe.id, painel.userId) : null}
         />
       )}
       {mestre && (
