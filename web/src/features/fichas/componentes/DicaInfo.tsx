@@ -15,7 +15,16 @@ interface Posicao {
  * O "i" das dicas da ficha (ícone `info` do Lucide). Abre ao passar o mouse, focar ou tocar;
  * fecha ao tirar o mouse, tocar fora ou apertar Esc. Texto para quem nunca jogou.
  */
-export function DicaInfo({ texto, className }: { texto: string; className?: string }) {
+export function DicaInfo({
+  texto,
+  className,
+  tour,
+}: {
+  texto: string
+  className?: string
+  /** O `data-tour` do "i", quando um passo do tour o destaca. */
+  tour?: string
+}) {
   const [pos, setPos] = useState<Posicao | null>(null)
   const alvo = useRef<HTMLSpanElement>(null)
   const ponteiro = useRef('mouse')
@@ -60,6 +69,7 @@ export function DicaInfo({ texto, className }: { texto: string; className?: stri
         role="button"
         tabIndex={0}
         className={cn('tt-i', className)}
+        data-tour={tour}
         aria-label={`Mais informações: ${texto}`}
         aria-describedby={pos ? id : undefined}
         onPointerDown={(e) => {

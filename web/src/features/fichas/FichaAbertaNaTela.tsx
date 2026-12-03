@@ -16,6 +16,8 @@ import { Avatar } from '@/components/comum/Avatar'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { useCelular } from '@/features/agenda/useCelular'
+import { tourDaFicha } from '@/features/tours/definicoes/character'
+import { TourDaTela } from '@/features/tours/TourDaTela'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import type { Ficha } from '@/lib/api/fichas'
 import { avisar } from '@/lib/avisos'
@@ -128,6 +130,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
 
   return (
     <Pagina className="ficha max-w-[1440px]">
+      <TourDaTela tour={tourDaFicha} pronto={!!contexto && layout.carregado} />
       <Link to={voltar} className="fx-voltar">
         <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
       </Link>
@@ -150,6 +153,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                 type="button"
                 className="fx-editar"
                 aria-label="Editar personagem"
+                data-tour="ficha-editar"
                 title="Editar nome, espécie, classe e nível"
                 onClick={() => setEditando(true)}
               >
@@ -173,6 +177,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
               type="button"
               size="linha"
               className="fx-bt-org"
+              data-tour="ficha-organizar"
               onClick={() => setOrganizando(true)}
             >
               <LayoutGrid aria-hidden="true" size={16} strokeWidth={1.8} />
@@ -237,7 +242,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
       ) : (
         <ContextoDaFicha.Provider value={contexto}>
           {celular && (
-            <div className="fm-topo">
+            <div className="fm-topo" data-tour="ficha-pv">
               <Avatar nome={ficha.name} url={ficha.portraitUrl} className="fm-retrato" />
               <div className="fm-topo-in">
                 <b className="fm-nome">{ficha.name}</b>

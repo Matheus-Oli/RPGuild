@@ -13,6 +13,10 @@ interface CartaoDaFichaProps {
   controles?: ReactNode
   /** Segurar a alça (no celular, para arrastar o card). */
   aoPegarAlca?: PointerEventHandler<HTMLElement>
+  /** O `data-tour` do card (o tour da ficha). */
+  tour?: string
+  /** Marca o "i" deste card como o do passo "Ficou com dúvida?" do tour. */
+  marcarDica?: boolean
   className?: string
   style?: CSSProperties
   ref?: Ref<HTMLElement>
@@ -26,6 +30,8 @@ export function CartaoDaFicha({
   organizando,
   controles,
   aoPegarAlca,
+  tour,
+  marcarDica,
   className,
   style,
   ref,
@@ -37,6 +43,7 @@ export function CartaoDaFicha({
       className={cn('fb', recolhido && 'recolhido', className)}
       style={style}
       aria-label={card.titulo}
+      data-tour={tour}
     >
       <div className="fb-cab">
         {organizando && (
@@ -48,7 +55,7 @@ export function CartaoDaFicha({
           <Icone size={16} strokeWidth={1.8} />
         </span>
         <h2>{card.titulo}</h2>
-        <DicaInfo texto={card.dica} />
+        <DicaInfo texto={card.dica} tour={marcarDica ? 'ficha-dica' : undefined} />
         {NoCabecalho && !recolhido && <NoCabecalho />}
         {controles}
         {card.recolhivel && (
