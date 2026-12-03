@@ -28,7 +28,7 @@ public sealed class ForgotPasswordTests(PostgresFixture postgres) : IDisposable
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         var mensagem = _factory.Emails.UltimaPara(usuario.Email);
         mensagem.ShouldNotBeNull();
-        mensagem.Assunto.ShouldBe("Redefinição de senha da RPGuild");
+        mensagem.Assunto.ShouldBe("Redefinição de senha do RPGuild");
 
         var link = LinkNoEmail.Extrair(mensagem, LinkNoEmail.RedefinirSenha);
         link.ShouldStartWith($"{RPGuildApiFactory.FrontBaseUrl}/redefinir-senha?token=");

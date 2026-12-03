@@ -1,6 +1,9 @@
 import { createBrowserRouter } from 'react-router'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ExigeLogin } from '@/features/acesso/ExigeLogin'
+import { ConvitePage } from '@/features/campanhas/convite/ConvitePage'
+import { CampanhasPage } from '@/features/campanhas/grade/CampanhasPage'
+import { CampanhaPage } from '@/features/campanhas/pagina/CampanhaPage'
 import { CadastroPage } from '@/features/contas/CadastroPage'
 import { ConfirmarEmailPage } from '@/features/contas/ConfirmarEmailPage'
 import { EsqueciSenhaPage } from '@/features/contas/EsqueciSenhaPage'
@@ -29,7 +32,7 @@ export const router = createBrowserRouter([
         path: '/campanhas',
         element: (
           <ExigeLogin titulo="Campanhas" texto={TEXTO_CAMPANHAS}>
-            <EmConstrucao titulo="Campanhas" modulo="Campanhas" />
+            <CampanhasPage />
           </ExigeLogin>
         ),
       },
@@ -37,7 +40,7 @@ export const router = createBrowserRouter([
         path: '/campanhas/:id',
         element: (
           <ExigeLogin titulo="Campanha" texto={TEXTO_CAMPANHAS}>
-            <EmConstrucao titulo="Campanha" modulo="Campanhas" />
+            <CampanhaPage />
           </ExigeLogin>
         ),
       },
@@ -50,8 +53,16 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: '/campanhas/:id/fichas/:fichaId',
+        element: (
+          <ExigeLogin titulo="Ficha" texto={TEXTO_CAMPANHAS}>
+            <EmConstrucao titulo="Ficha" modulo="Fichas" />
+          </ExigeLogin>
+        ),
+      },
+      {
         path: '/convites/:id',
-        element: <EmConstrucao titulo="Convite" modulo="Campanhas" />,
+        element: <ConvitePage />,
       },
       {
         path: '/taberna',

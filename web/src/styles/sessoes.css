@@ -1,0 +1,233 @@
+/* Sessões e saída de player na página da campanha: modal de sessão, cartão da próxima, "depois disso", solicitações de saída. */
+
+/* Convidado escolhido no modal de sessão. */
+.ms-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgb(200 184 155 / 0.35);
+}
+
+.ms-chip-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ms-chip-x:hover {
+  background: rgb(18 18 18 / 0.1);
+}
+
+/* A próxima sessão em destaque. */
+.ps {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 0.4s var(--ease-mola),
+    box-shadow 0.3s ease;
+}
+
+.ps::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(122 18 18 / 0.1),
+    rgb(122 18 18 / 0) 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ps:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgb(18 18 18 / 0.12);
+}
+
+.ps:hover::before {
+  opacity: 1;
+}
+
+.ps-data {
+  transition: transform 0.45s var(--ease-mola);
+}
+
+.ps:hover .ps-data {
+  transform: rotate(-3deg) scale(1.04);
+}
+
+/* As sessões seguintes, compactas. */
+.ps-linha {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--papiro);
+  color: var(--tinta);
+  text-decoration: none;
+  transition:
+    transform 0.4s var(--ease-mola),
+    border-color 0.3s ease,
+    background-color 0.2s ease;
+}
+
+.ps-linha:hover {
+  transform: translateX(4px);
+  border-color: rgb(28 58 105 / 0.5);
+  background: #ebe2d6;
+}
+
+.ps-linha .seta {
+  margin-left: auto;
+  display: flex;
+  color: rgb(18 18 18 / 0.5);
+  transition:
+    transform 0.4s var(--ease-mola),
+    color 0.3s ease;
+}
+
+.ps-linha:hover .seta {
+  color: var(--azul-escuro);
+  transform: translateX(3px);
+}
+
+/* Linha de quem vai (avatar, nome, motivo e resposta). */
+.rsvp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  transition: background-color 0.2s ease;
+}
+
+.rsvp:hover {
+  background: rgb(200 184 155 / 0.4);
+}
+
+/* Jogadores na mesa e solicitações de saída (Configurações do mestre). */
+.cf-av {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2px solid var(--papiro);
+  border-radius: 50%;
+  background: var(--papiro-escuro);
+  box-shadow: 0 0 0 1px rgb(18 18 18 / 0.2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cf-jog {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  transition: background-color 0.2s ease;
+}
+
+.cf-jog:hover {
+  background: rgb(200 184 155 / 0.4);
+}
+
+.cf-remover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--vinho);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0.55;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.cf-jog:hover .cf-remover,
+.cf-remover:focus-visible {
+  opacity: 1;
+  border-color: rgb(122 18 18 / 0.4);
+}
+
+.cf-remover:hover {
+  background: rgb(122 18 18 / 0.08);
+}
+
+.cf-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--vinho);
+  border-radius: 14px;
+  animation: cvResp 0.4s ease both;
+}
+
+.rl-contagem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--vinho);
+  color: var(--papiro);
+  font-size: 13px;
+}
+
+@media (max-width: 1023px) {
+  .ps:hover,
+  .ps-linha:hover {
+    transform: none;
+  }
+
+  .cf-remover {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps,
+  .ps-data,
+  .ps-linha,
+  .ps-linha .seta {
+    transition: none;
+  }
+
+  .cf-pedido {
+    animation: none;
+  }
+}

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Rolagens;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Campanhas;
@@ -19,6 +20,7 @@ public sealed class CampanhaService(
     IPedidosDeSaidaDaCampanha pedidosDeSaida,
     IDocumentosDaCampanha documentos,
     IBandejaDaCampanha bandeja,
+    IRolagensDaCampanha rolagens,
     ImagensDosDocumentos imagensDosDocumentos,
     AtividadesDaCampanha atividades,
     IStorageService storage,
@@ -194,12 +196,18 @@ public sealed class CampanhaService(
         }
 
         var (campanha, mestre, jogadores) = (guardada.Valor!.Campanha, guardada.Valor.Mestre, guardada.Valor.Jogadores);
-        var presencas = await sessoes.PresencasAsync(campanhaId, relogio.GetUtcNow(), cancellationToken);
+        var agora = relogio.GetUtcNow();
+        var presencas = await sessoes.PresencasAsync(campanhaId, agora, cancellationToken);
+        var ultimas = await rolagens.UltimasPublicasAsync(campanhaId, agora - RegrasDeRolagem.Retencao, cancellationToken);
         MembroDaCampanhaResponse[] membros =
         [
-            Membro(mestre, PapeisNaCampanha.Mestre, campanha.CreatedAt, presenca: null),
+            Membro(mestre, PapeisNaCampanha.Mestre, campanha.CreatedAt, presenca: null, ultimas.GetValueOrDefault(mestre.Id)),
             .. jogadores.Select(j => Membro(
-                j.Pessoa, PapeisNaCampanha.Jogador, j.EntrouEm, presencas.GetValueOrDefault(j.Pessoa.Id) ?? new PresencaResponse(Foi: 0, Total: 0))),
+                j.Pessoa,
+                PapeisNaCampanha.Jogador,
+                j.EntrouEm,
+                presencas.GetValueOrDefault(j.Pessoa.Id) ?? new PresencaResponse(Foi: 0, Total: 0),
+                ultimas.GetValueOrDefault(j.Pessoa.Id))),
         ];
         return membros;
     }
@@ -307,8 +315,9 @@ public sealed class CampanhaService(
             ]);
     }
 
-    private MembroDaCampanhaResponse Membro(PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm, PresencaResponse? presenca) =>
-        MembroDaCampanhaResponse.De(pessoa, papel, entrouEm, presenca, Url);
+    private MembroDaCampanhaResponse Membro(
+        PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm, PresencaResponse? presenca, UltimaRolagemResponse? ultimaRolagem) =>
+        MembroDaCampanhaResponse.De(pessoa, papel, entrouEm, presenca, ultimaRolagem, Url);
 
     private PessoaDaCampanhaResponse Pessoa(PessoaGuardada pessoa) => new(pessoa.Id, pessoa.Nome, pessoa.Nick, Url(pessoa.AvatarPath));
 

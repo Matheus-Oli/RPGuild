@@ -1,0 +1,326 @@
+/* Campanhas: grade, nova campanha, convite e a página da campanha. */
+
+/* Etiquetas ("D&D 2024", "MESTRE", "JOGADOR") */
+.etq {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.etq-neutra {
+  color: var(--muted-foreground);
+  border-color: var(--muted-foreground);
+}
+
+.etq-mestre {
+  color: var(--vinho);
+  border-color: var(--vinho);
+}
+
+.etq-jogador {
+  color: var(--azul);
+  border-color: var(--azul);
+}
+
+.etq-hero {
+  color: #d6d2ca;
+  border-color: #d6d2ca;
+}
+
+.etq-hero-forte {
+  color: #fff;
+  border-color: #fff;
+}
+
+/* Imagem da campanha como fundo; sem imagem, papiro escuro com o brasão */
+.camp-fundo {
+  background-size: cover;
+  background-position: center;
+}
+
+.camp-sem-imagem {
+  background-color: var(--papiro-escuro);
+  background-image:
+    url('/img/brasao.webp'),
+    radial-gradient(ellipse at center, rgb(231 220 208 / 0.35) 0%, rgb(18 18 18 / 0.12) 100%);
+  background-size:
+    auto 56%,
+    cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* Avatares sobrepostos com a dica de nome */
+.at-fila {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  min-height: 44px;
+}
+
+.at {
+  position: relative;
+  margin-left: -10px;
+  --tx: 0px;
+  --rot: 0deg;
+}
+
+.at-av {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--papiro-escuro);
+  border: 2px solid var(--papiro);
+  box-sizing: border-box;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tinta);
+  transition: transform 0.5s var(--ease-mola);
+}
+
+.at-av.mestre {
+  background: var(--vinho);
+  color: var(--papiro);
+}
+
+.at:hover {
+  z-index: 30;
+}
+
+.at:hover .at-av {
+  transform: scale(1.08);
+}
+
+.at-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--tinta);
+  color: var(--papiro);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgb(18 18 18 / 0.3);
+  opacity: 0;
+  transform: translateX(-50%) translateY(20px) scale(0.6);
+  transition:
+    opacity 0.2s ease,
+    transform 0.5s var(--ease-mola);
+}
+
+.at:hover .at-tip {
+  opacity: 1;
+  transform: translateX(calc(-50% + var(--tx))) rotate(var(--rot));
+}
+
+.at-tip b {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.at-tip i {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 16px;
+  color: rgb(231 220 208 / 0.72);
+}
+
+.at-tip::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--terracota), transparent);
+}
+
+.at-tip::before {
+  content: '';
+  position: absolute;
+  left: 35%;
+  right: 35%;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #3f74ad, transparent);
+  filter: blur(1px);
+}
+
+/* Entrada dos blocos da página, um depois do outro */
+.camp-entra {
+  animation: campEntra 0.7s var(--ease-saida) both;
+}
+
+@keyframes campEntra {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Grade */
+.camp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--papiro);
+  color: var(--tinta);
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.3s ease,
+    scale 0.3s var(--ease-mola),
+    opacity 0.2s ease;
+}
+
+.camp-card:hover {
+  background: rgb(200 184 155 / 0.45);
+  color: var(--tinta);
+}
+
+.camp-card.arrastando {
+  z-index: 5;
+  scale: 1.03;
+  box-shadow: var(--shadow-flutuante);
+  opacity: 0.92;
+}
+
+.camp-alca {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(231 220 208 / 0.92);
+  color: var(--tinta);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0.85;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.camp-alca:hover,
+.camp-alca:focus-visible {
+  opacity: 1;
+  background: #fff;
+}
+
+.camp-card.arrastando .camp-alca {
+  cursor: grabbing;
+}
+
+/* Modal "Nova campanha" */
+.nc-img-vazia {
+  height: 140px;
+  border: 1px dashed rgb(18 18 18 / 0.55);
+  border-radius: 14px;
+  background: var(--papiro);
+  color: var(--muted-foreground);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.nc-img-vazia:hover {
+  background: rgb(200 184 155 / 0.35);
+  border-color: var(--azul-escuro);
+}
+
+.nc-img-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(231 220 208 / 0.92);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nc-img-acao:hover {
+  background: #fff;
+}
+
+@media (min-width: 1024px) {
+  .nc-img-vazia {
+    height: 160px;
+  }
+}
+
+/* Linha de pessoa nas listas dos modais */
+.cx-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.cx-item:hover {
+  background: rgb(200 184 155 / 0.35);
+}
+
+.cx-ok {
+  animation: cxOk 0.45s var(--ease-mola);
+}
+
+@keyframes cxOk {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-entra,
+  .cx-ok {
+    animation: none;
+  }
+}

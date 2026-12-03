@@ -111,6 +111,7 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Ficha"] = "character",
         ["Presenca"] = "attendance",
         ["Foi"] = "attended",
+        ["UltimaRolagem"] = "lastRoll",
         ["Campanha"] = "campaign",
         ["NaMesa"] = "members",
         ["ConvidadoPor"] = "invitedBy",

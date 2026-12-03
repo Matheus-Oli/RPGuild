@@ -45,7 +45,7 @@ public sealed class TrocarEmailTests(PostgresFixture postgres) : IDisposable
         // Assert
         var mensagem = _factory.Emails.UltimaPara(novoEmail);
         mensagem.ShouldNotBeNull();
-        mensagem.Assunto.ShouldBe("Confirme seu novo e-mail na RPGuild");
+        mensagem.Assunto.ShouldBe("Confirme seu novo e-mail no RPGuild");
         _factory.Emails.UltimaPara(logado.Dados.Email)!.Assunto.ShouldNotBe(mensagem.Assunto);
 
         var link = LinkNoEmail.Extrair(mensagem, LinkNoEmail.ConfirmarEmail);

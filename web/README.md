@@ -40,10 +40,10 @@ src/
     ui/                componentes do shadcn (o Button é o "specular" da Início)
     reactbits/         componentes do React Bits, como vieram do registro (SideRays, FadeContent, AnimatedContent)
     layout/            menu (PC e celular), rodapé, botão de som e música de fundo
-    comum/             peças reaproveitadas entre telas (título com fade, empty state, página, avatar, botão de segurar)
-  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, acesso, em-construcao...)
-  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, Taberna, notificações e erros nos formulários
-  lib/tempo-real/      conexão com o NotificationHub (SignalR) e o hook para ouvir os eventos
+    comum/             peças reaproveitadas entre telas (título com fade, empty state, página, avatar, botão de segurar, modal)
+  features/<modulo>/   telas de cada módulo (inicio, contas, taberna, notificacoes, campanhas, acesso, em-construcao...)
+  lib/api/             cliente HTTP, ProblemDetails, sessão, usuário logado, contas, uploads, Taberna, notificações, campanhas e erros nos formulários
+  lib/tempo-real/      conexões com o NotificationHub e o CampaignHub (SignalR) e os hooks para ouvir os eventos
   styles/              tema do Tailwind (paleta papiro), estilos do layout e da Início
 public/                vídeo do hero, música, imagens e sons (os dos dados ficam em public/dados/)
 ```
@@ -74,7 +74,7 @@ Em `src/features/contas/`, iguais ao protótipo (PC e celular). Formulários com
 | `/perfil` | perfil público (nome, nick, foto), e-mail, senha e Zona de perigo; deslogado, o empty state |
 
 - **Nick ao vivo** (`useNickDisponivel`): `GET /api/auth/nick-available` 400 ms depois de parar de digitar, só com o nick dentro da regra. No Perfil, o nick atual mostra "Este é o seu nick atual." e trocar só a caixa dele vale. O 409 no envio continua tratado.
-- **Foto do perfil:** recortada no centro em quadrado (até 512×512, WebP ou JPEG) no navegador (`recortarFoto.ts`), enviada pela URL assinada de `POST /api/uploads/sign` e gravada com `PUT /api/me`.
+- **Foto do perfil:** recortada no centro em quadrado (até 512×512, WebP ou JPEG) no navegador (`recortarFoto.ts`, que usa `recortarNaProporcao` de `src/lib/recortarImagem.ts`), enviada pela URL assinada de `POST /api/uploads/sign` (`enviarImagem` em `src/lib/api/uploads.ts`) e gravada com `PUT /api/me`.
 - **Excluir conta:** senha atual e o botão de segurar (2 s). O 409 lista as campanhas em que a pessoa é mestre, com link para cada uma.
 - **Aviso flutuante:** `avisar(texto)` (`src/lib/avisos.ts`) mostra o aviso do canto da tela por 3,2 s; `avisar(texto, 'erro')` mostra em vinho, com o ícone de alerta.
 - **Botão de segurar:** `BotaoDeSegurar` (`src/components/comum/`), usado no Perfil e na Taberna.
@@ -97,6 +97,18 @@ useEventoDoSininho('UnreadCount', ({ total }) => setNaoLidas(total))
 ```
 
 O ouvinte vale enquanto o componente estiver montado e continua valendo depois de reconectar; o callback pode mudar a cada render. Para ouvir fora das telas (ex.: manter um cache em dia), monte o hook no `TempoReal` de `src/app/providers.tsx`, como faz a Taberna.
+
+**CampaignHub:** a conexão com `{VITE_API_URL}/hubs/campaign` fica em `src/lib/tempo-real/campanha.ts`, com o mesmo `accessTokenFactory`, as mesmas esperas de reconexão e a mesma troca de conexão a cada refresh do token (as duas usam `src/lib/tempo-real/comum.ts`). Ela só fica aberta enquanto alguma campanha estiver na tela:
+
+```tsx
+import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
+
+useCampanhaAoVivo(campanhaId) // abre a conexão e chama JoinCampaign(id); sai do grupo ao desmontar
+useEventoDaCampanha('SessionChanged', ({ campaignId }) => recarregar(campaignId))
+```
+
+- `useCampanhaAoVivo(id)` chama `JoinCampaign(id)` ao conectar e de novo a cada reconexão (a conexão nova não está em grupo nenhum) e `LeaveCampaign(id)` ao desmontar. Sem campanha aberta, a conexão fecha. Várias telas da mesma campanha podem chamar ao mesmo tempo: o grupo só é deixado quando a última desmonta.
+- `useEventoDaCampanha(nome, cb)` funciona como o `useEventoDoSininho`. Os eventos ficam tipados em `EventosDaCampanha`; os de fichas, rolagens e bandeja ainda estão como `Record<string, unknown>` e ganham o tipo nas telas deles. O `JoinCampaign` recusado ("Campanha não encontrada") só vai para o console em desenvolvimento.
 
 ## Taberna
 
@@ -134,6 +146,43 @@ novo_tipo: (d) => ({
 ```
 
 `n()` é o trecho em negrito (pessoas, campanhas, sessões, documentos) e `t()` o texto normal; `texto(d, chave)` lê um campo do `data` sem quebrar se ele faltar. Tipo que o front ainda não conhece aparece como "Nova notificação", sem botão.
+
+## Campanhas
+
+Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com TanStack Query em `src/lib/api/campanhas.ts`: a grade em `['campanhas', 'grade']`, os meus convites em `['campanhas', 'convites']`, o detalhe em `['campanha', id]` e, debaixo dele, `['campanha', id, 'membros']` e `['campanha', id, 'convites']`. `useCampanhasAoVivo()` (nos providers) recarrega a grade e os convites quando chega pelo sininho um aviso de convite, entrada, saída, edição, exclusão ou sessão.
+
+| Rota | Tela |
+| --- | --- |
+| `/campanhas` | a grade (`GET /api/campaigns`), os convites pendentes no topo (`GET /api/campaign-invites`, com VER CONVITE) e o empty state "Nenhuma campanha ainda"; NOVA CAMPANHA abre o modal |
+| `/convites/:id` | o card do convite (`GET /api/campaign-invites/{id}`): aceitar ou recusar, "para outra pessoa", "Entre para responder" (deslogado, com volta para o convite) e convite que não está mais pendente |
+| `/campanhas/:id` | a página da campanha: hero, menu "NESTA CAMPANHA", Jogadores, Visão geral, Próximas sessões, Configurações (mestre) e Sair da campanha (jogador); Fichas, Documentos e Rolagens também ficam na página. 404 mostra "Campanha não encontrada" |
+
+- **Grade:** cada card tem a alça de arrastar (mouse, toque ou setas do teclado). Ao soltar, a ordem nova entra na hora e vai inteira para `PUT /api/campaigns/order`; se der erro, volta a ordem antiga e aparece o aviso em vinho. A próxima sessão sai no fuso do navegador ("Próxima: dom, 29/11 · 20h", `diaEHora` em `src/lib/datas.ts`). A etiqueta do sistema usa o nome curto ("D&D 2024", `siglaDoSistema`).
+- **Nova campanha** (modal): sistemas de `GET /api/systems` (os inativos aparecem com "em breve" e não podem ser escolhidos), nome, descrição, capa (recortada em 4:3) e banner (3:1) no navegador e enviados por `enviarImagem` com o tipo `cover` / `banner`, e os convidados escolhidos entre os amigos (`GET /api/friends`). O 400 com a extensão `invitees` mostra o motivo de cada recusado. Deu certo: vai para a página da campanha.
+- **Capa e banner na edição:** o detalhe só traz a URL, e o `PUT` precisa do path para manter a imagem; o path sai da própria URL pública do Storage (`pathDaUrl` em `imagens.ts`).
+- **Página da campanha:** o papel ("VOCÊ É O MESTRE" ou "JOGADOR") vem do `role` da API. As seções abrem e fecham pelo título; "Abrir tudo" e "Recolher tudo" ficam no menu, que marca a seção que está na tela. No celular o menu não aparece, como no protótipo.
+- **Jogadores:** a faixa de jogadores com avatar, nome e @nick. O mestre abre o painel do jogador: classe, nível e PV com "—" (vêm do Conteúdo D&D), presença ("2 de 3 sessões"), última rolagem pública (`lastRoll` do membro) e "na mesa desde". O ponto colorido é a resposta à próxima sessão. CONVIDAR (só o mestre) abre a lista de amigos com "Já na mesa", "Convite enviado" (com cancelar, `DELETE /api/campaign-invites/{id}`) e CONVIDAR (`POST /api/campaigns/{id}/invites`).
+- **Visão geral:** descrição, "Onde paramos" (com "Ler o diário da campanha" quando há diário), próxima sessão com a contagem de dias e as respostas, estatísticas e atividade recente (a frase é montada no front em `pagina/textos.ts`; "Você" quando o autor é quem está vendo).
+- **Configurações** (só o mestre): nome, descrição, capa e banner com "Você tem alterações não salvas" (`PUT /api/campaigns/{id}`), jogadores na mesa (com "Remover"), solicitações de saída (só aparece quando há pedido) e excluir campanha em dois passos (o nome e a frase "desejo excluir a campanha").
+- **Próximas sessões** (`SecaoSessoes`, `GET /api/campaigns/{id}/sessions?upcoming=true`, em `['campanha', id, 'sessoes']`): a primeira em destaque (dia, "PRÓXIMA · EM N DIAS", recado do mestre, "QUEM VAI" com a resposta e o motivo, VER NA AGENDA em `/agenda?sessao={id}`) e as seguintes em "DEPOIS DISSO". O mestre marca, edita e cancela (`POST .../cancel`, com confirmação). A resposta do jogador (vou, talvez, não vou) fica na Agenda. O MARCAR SESSÃO da Visão geral abre o mesmo modal.
+- **Modal de sessão** (`src/features/sessoes/ModalSessao.tsx`): marca ou edita, e serve à Agenda sem mudar nada:
+
+  ```tsx
+  // Na página da campanha: campanha fixa (sem o seletor).
+  <ModalSessao aberto={aberto} onFechar={fechar} campanhaId={id} />
+  // Na Agenda: o seletor lista só as campanhas em que a pessoa é mestre.
+  <ModalSessao aberto={aberto} onFechar={fechar} campanhas={[{ id, name }]} onSalva={irParaASessao} />
+  // Editar: com a sessão (os mesmos campos mais o "Resumo da sessão").
+  <ModalSessao aberto={aberto} onFechar={fechar} sessao={sessao} />
+  ```
+
+  Data e hora vão no fuso do navegador, em ISO 8601 com o offset (`inicioComOffset` em `regras.ts`). Criar é `POST /api/campaigns/{id}/sessions`; editar é `PUT /api/sessions/{id}` e, se os convidados mudaram, `PUT /api/sessions/{id}/invitees` com a lista completa. Os erros da API ficam nos campos (`start` aparece sob a data); o 400 com `invitees` mostra quem foi recusado. Se a resposta vem com `conflictsWith`, o modal mostra o aviso de conflito antes de fechar. `onSalva` recebe a sessão devolvida. `SessionChanged` recarrega a seção e a Visão geral.
+- **Saída de player** (`lib/api/saida.ts`): o jogador, em "Sair da campanha", escreve uma mensagem opcional e pede a remoção (`POST .../leave-requests`; 409 = já existe pedido, o detalhe é buscado de novo). Com `myLeaveRequest` aparece "Pedido enviado..." e CANCELAR PEDIDO (`DELETE .../leave-requests/{rid}`). O mestre vê as solicitações em Configurações (avatar, nome, quando e a mensagem): RECUSAR abre o campo de motivo opcional (`.../decline`) e APROVAR SAÍDA abre o fluxo de remoção, o mesmo de "Remover" (na lista de jogadores das Configurações e no painel do jogador). O fluxo (`ModalRemocao`) busca a prévia (`removal-preview`), pede o destino de cada ficha ("virar NPC" ou "excluir") e dos documentos ("integrar à pasta Documentos - ex player {nick}" ou "excluir"), mostra as sessões futuras que o jogador perde e grava em `POST .../removal`; o 409 (as fichas mudaram) avisa e abre a prévia de novo, e fechar no meio não salva nada. `LeaveRequestChanged` recarrega as solicitações (mestre) e o detalhe (jogador); `MemberChanged` recarrega jogadores e membros.
+- **Tempo real:** a página abre a campanha no `CampaignHub`. `CampaignUpdated` atualiza os dados na hora; `MemberChanged`, `SessionChanged` e `DocumentChanged` recarregam o detalhe; `InvitesChanged` recarrega os convites do modal. Se quem saiu foi a própria pessoa (ou a campanha foi excluída), ela volta para a grade com um aviso.
+- **Fichas** (`SecaoFichas`, `GET /api/campaigns/{id}/characters`, `lib/api/fichas.ts`): o mestre tem as abas "Minhas fichas" (os NPCs, com o selo "Ficha de NPC") e "Outras fichas" (as dos jogadores, com o dono); o jogador só vê as dele, sem a aba "Outras" (as fichas são privadas). O cartão mostra retrato (ou iniciais), nome e dono; classe e nível chegam com o Conteúdo D&D. O filtro é por nome (e pelo jogador, no mestre). Clicar leva a `/campanhas/:id/fichas/:fichaId`, uma rota "em construção" com login. "Nova ficha" aparece desabilitada ("Em breve"). `CharacterUpdated` e `CharacterDeleted` recarregam a lista.
+- **Documentos** (`SecaoDocumentos`, `ArvoreDeDocumentos`, `GET .../documents/tree`, `lib/api/documentos.ts`): "Meus documentos" é a árvore própria, com pastas em até 2 níveis; "Documentos públicos" mostra os dos outros agrupados por dono, sem pastas (mestre: os dos jogadores, privados e públicos; jogador: só os públicos). Em cada nível, "Adicionar · Pasta / Documento" (`POST .../folders` e `.../documents`); a pasta tem renomear (`PUT /folders/{id}`) e excluir, e o documento tem excluir, os dois com confirmação (excluir pasta apaga tudo dentro). Arrastar e soltar (HTML5, só com mouse) usa `POST .../documents/move {item, destination, before}`: soltar numa pasta move para dentro; soltar num documento coloca antes dele. Os erros da API (por exemplo "Aqui não cabe mais um nível de pastas") aparecem como aviso sob a árvore. Cada item mostra o nome, o "há quanto tempo" e as etiquetas de visibilidade (Privado/Público) e de Diário (o documento de `journal` do detalhe). O filtro por nome abre as pastas com resultado. Clicar num documento leva à rota "em construção" `/campanhas/:id/documentos/:documentoId`; o editor é um módulo próprio. `DocumentChanged` recarrega a árvore.
+- **Rolagens** (`SecaoRolagens`, `GET .../rolls` com cursor, `lib/api/rolagens.ts`): "Minhas rolagens" e, só para o mestre, "Todas as rolagens" (o jogador recebe da API apenas as dele). A tabela é agrupada por dia (Personagem, Jogador, Teste, Dados, Total, Hora), com o grupo "Rolagens livres · Sem ficha" e o selo "oculta" nas ocultas do mestre; a página seguinte vem ao rolar até o fim (`IntersectionObserver`, com o botão CARREGAR MAIS de reserva). "Filtrar" abre o modal com personagem (`characterId`), jogador (`userId`, só o mestre em "Todas"), dia (`date`, os últimos 7), teste (`search`) e "só as sem ficha" (`free`), com as fichas ativas e "Limpar filtros". "Rolagem livre" (em "Minhas") manda fórmula e descrição opcional em `POST .../rolls {source: "tray", formula, description}` e mostra "Saiu N em fórmula."; os erros ficam no campo (fórmula inválida com a posição, 409 `tray_paused` e `not_requested`, 429 com os segundos de espera). Sem o dado 3D: ele é da bandeja. `RollCreated` recarrega a lista.
+- **Modal:** `Modal` e `FecharModal` (`src/components/comum/Modal.tsx`) fecham com Esc e clique fora, travam a rolagem da página e devolvem o foco.
 
 ## Design system
 

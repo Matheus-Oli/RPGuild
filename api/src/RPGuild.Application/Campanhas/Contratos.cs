@@ -63,6 +63,9 @@ public sealed record DiarioDaCampanhaResponse(Guid Id, string Titulo);
 /// <param name="Foi">Dessas, as em que a resposta dele é vou.</param>
 public sealed record PresencaResponse(int Foi, int Total);
 
+/// <param name="Descricao">A descrição da rolagem; sem descrição, a fórmula como foi enviada.</param>
+public sealed record UltimaRolagemResponse(string Descricao, int Total, DateTimeOffset CriadaEm);
+
 /// <summary>
 /// Os campos do card, mais os da visão geral.
 /// </summary>
@@ -91,16 +94,30 @@ public sealed record CampanhaDetalheResponse(
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>
 /// <param name="Ficha">Sempre null por enquanto (classe, nível e PV dependem da estrutura dos dados, no módulo Conteúdo D&amp;D).</param>
 /// <param name="Presenca">Só nos jogadores; null no mestre.</param>
+/// <param name="UltimaRolagem">A última rolagem pública do membro na campanha (dos últimos 7 dias), ou null.</param>
 public sealed record MembroDaCampanhaResponse(
-    Guid UserId, string Nome, string Nick, string? AvatarUrl, string Papel, DateTimeOffset EntrouEm, object? Ficha, PresencaResponse? Presenca)
+    Guid UserId,
+    string Nome,
+    string Nick,
+    string? AvatarUrl,
+    string Papel,
+    DateTimeOffset EntrouEm,
+    object? Ficha,
+    PresencaResponse? Presenca,
+    UltimaRolagemResponse? UltimaRolagem)
 {
     /// <summary>
     /// O membro como sai no GET /campaigns/{id}/members e no MemberChanged.
     /// </summary>
     public static MembroDaCampanhaResponse De(
-        PessoaGuardada pessoa, string papel, DateTimeOffset entrouEm, PresencaResponse? presenca, Func<string?, string?> url) =>
+        PessoaGuardada pessoa,
+        string papel,
+        DateTimeOffset entrouEm,
+        PresencaResponse? presenca,
+        UltimaRolagemResponse? ultimaRolagem,
+        Func<string?, string?> url) =>
         // TODO(conteudo-dnd): classe, nível e PV da ficha do jogador, que dependem da estrutura dos dados da ficha.
-        new(pessoa.Id, pessoa.Nome, pessoa.Nick, url(pessoa.AvatarPath), papel, entrouEm, Ficha: null, presenca);
+        new(pessoa.Id, pessoa.Nome, pessoa.Nick, url(pessoa.AvatarPath), papel, entrouEm, Ficha: null, presenca, ultimaRolagem);
 }
 
 public static class PapeisNaCampanha

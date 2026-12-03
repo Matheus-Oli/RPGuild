@@ -227,17 +227,20 @@ public sealed class RolagemService(
     }
 
     /// <summary>
-    /// O painel do mestre: todas as rolagens da campanha, com filtros. O request já chega validado.
+    /// O painel de rolagens, com filtros (o request já chega validado). O mestre vê todas as da campanha; o jogador, só as
+    /// dele (o <c>userId</c> da query é ignorado), com os valores, e com os mesmos filtros e cursor.
     /// </summary>
     public async Task<Resultado<PaginaDeRolagensResponse>> PainelAsync(
         Guid userId, Guid campanhaId, PainelDeRolagensRequest request, CancellationToken cancellationToken)
     {
-        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
         if (!acesso.Sucesso)
         {
             return acesso.Erro!;
         }
 
+        var mestreId = acesso.Valor!.OwnerId;
+        var ehMestre = userId == mestreId;
         var desde = Desde();
         DateTimeOffset? ate = null;
         if (PainelDeRolagensRequest.LerDia(request.Dia) is { } dia)
@@ -251,11 +254,11 @@ public sealed class RolagemService(
             desde,
             CampanhaId: campanhaId,
             FichaId: request.CharacterId,
-            AutorId: request.UserId,
+            AutorId: ehMestre ? request.UserId : userId,
             Livre: request.Livre,
             Teste: string.IsNullOrWhiteSpace(request.Teste) ? null : request.Teste.Trim(),
             Ate: ate);
-        return await PaginaAsync(filtro, request.Cursor, request.LimiteEfetivo, userId, userId, cancellationToken);
+        return await PaginaAsync(filtro, request.Cursor, request.LimiteEfetivo, userId, mestreId, cancellationToken);
     }
 
     /// <summary>

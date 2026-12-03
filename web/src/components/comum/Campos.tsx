@@ -73,6 +73,39 @@ export function Entrada({ className, invalido, ...props }: EntradaProps) {
   )
 }
 
+type AreaDeTextoProps = ComponentProps<'textarea'> & { invalido?: boolean }
+
+/** Caixa de texto de várias linhas, no mesmo visual da entrada. */
+export function AreaDeTexto({ className, invalido, ...props }: AreaDeTextoProps) {
+  return (
+    <textarea
+      aria-invalid={invalido || undefined}
+      aria-describedby={props.id ? `${props.id}-msg` : undefined}
+      className={cn(
+        'entrada box-border min-h-[110px] w-full resize-y rounded-[10px] border border-[rgb(18_18_18/0.55)] bg-papiro px-3.5 py-2.5 font-[inherit] text-[length:inherit] leading-6 text-tinta',
+        invalido && 'border-vinho',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+type SeletorProps = ComponentProps<'select'>
+
+/** Seletor nativo no mesmo visual da entrada. */
+export function Seletor({ className, ...props }: SeletorProps) {
+  return (
+    <select
+      className={cn(
+        'entrada box-border h-11 w-full cursor-pointer rounded-[10px] border border-[rgb(18_18_18/0.55)] bg-papiro px-3.5 font-[inherit] text-[length:inherit] text-tinta',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
 /** Entrada de senha com o botão de olho para mostrar e esconder. */
 export function EntradaDeSenha({ className, ...props }: Omit<EntradaProps, 'type'>) {
   const [visivel, setVisivel] = useState(false)
