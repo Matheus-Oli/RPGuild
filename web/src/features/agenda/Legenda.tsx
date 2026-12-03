@@ -77,7 +77,7 @@ function Item({
 export function Legenda({ mesas }: { mesas: Mesa[] }) {
   return (
     <>
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5" data-tour="agenda-mesas">
         <span className="font-cinzel text-[15px] font-bold">Minhas mesas</span>
         {mesas.length > 0 ? (
           <ul className="m-0 flex list-none flex-col gap-2 p-0 text-[15px]">
@@ -96,7 +96,7 @@ export function Legenda({ mesas }: { mesas: Mesa[] }) {
           <span className="text-[15px] text-muted-foreground">Nenhuma campanha ainda.</span>
         )}
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5" data-tour="agenda-resp">
         <span className="font-cinzel text-[15px] font-bold">Sua resposta</span>
         <ul className="m-0 flex list-none flex-col gap-3 p-0 text-[15px]">
           {RESPOSTAS.map((r) => (

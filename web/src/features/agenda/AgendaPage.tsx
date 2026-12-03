@@ -7,6 +7,8 @@ import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
 import { ModalCancelarSessao } from '@/features/sessoes/ModalCancelarSessao'
 import { ModalSessao } from '@/features/sessoes/ModalSessao'
+import { tourDaAgenda } from '@/features/tours/definicoes/agenda'
+import { TourDaTela } from '@/features/tours/TourDaTela'
 import { useGrade } from '@/lib/api/campanhas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { useUsuario } from '@/lib/api/me'
@@ -54,6 +56,8 @@ export function AgendaPage() {
   const [params, setParams] = useSearchParams()
   const idAberto = params.get('sessao')
   const { usuario } = useUsuario()
+  // Chegou por um link de sessão (e-mail, sininho): o painel abre, então o tour fica para a próxima.
+  const [chegouPorLink] = useState(() => !!idAberto)
 
   const [hoje] = useState(() => new Date())
   const [mes, setMes] = useState(() => inicioDoMes(hoje))
@@ -171,6 +175,11 @@ export function AgendaPage() {
 
   return (
     <Pagina className="max-w-[1360px]">
+      <TourDaTela
+        tour={tourDaAgenda}
+        pronto={!agenda.isPending && !grade.isPending}
+        bloqueado={chegouPorLink}
+      />
       <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b pb-6">
         <div className="flex flex-col gap-2">
           <TituloDaPagina>Agenda</TituloDaPagina>
@@ -183,6 +192,7 @@ export function AgendaPage() {
           <Button
             type="button"
             aria-haspopup="dialog"
+            data-tour="agenda-marcar"
             onClick={() => setMarcacao({ aberta: true, dia: '' })}
           >
             <CalendarPlus aria-hidden="true" size={18} strokeWidth={1.6} /> MARCAR SESSÃO
