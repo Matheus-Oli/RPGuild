@@ -39,6 +39,8 @@ export interface PropsDoEditarPersonagem<D> {
   dados: D
   /** Os dados de antes de abrir o modal. */
   original: D
+  /** Está criando a ficha (o "Nova ficha"), não editando. */
+  criando?: boolean
   aoMudar: (remendo: Remendo<D>) => void
 }
 

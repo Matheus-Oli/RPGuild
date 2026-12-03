@@ -14,6 +14,7 @@ export function CamposDoPersonagem({
   dados,
   aoMudar,
   original,
+  criando = false,
 }: PropsDoEditarPersonagem<DadosDnd2024>) {
   const id = dados.identity
   const campo = (
@@ -46,7 +47,11 @@ export function CamposDoPersonagem({
       <div className="ed-nivel">
         <div>
           <span className="lb">Nível</span>
-          <small>{DICA_DO_NIVEL(id.level, original.identity.level)}</small>
+          <small>
+            {criando
+              ? 'O nível com que o personagem começa.'
+              : DICA_DO_NIVEL(id.level, original.identity.level)}
+          </small>
         </div>
         <div className="hp-step">
           <button
