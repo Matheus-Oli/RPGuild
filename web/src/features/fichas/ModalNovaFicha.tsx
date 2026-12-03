@@ -165,7 +165,9 @@ function Formulario({ campanha, onFechar }: Omit<ModalNovaFichaProps, 'aberto'>)
               }
             />
           )}
-          <p className="cr-nota">Em breve: criar a ficha passo a passo, com as escolhas do livro.</p>
+          <p className="cr-nota">
+            Em breve: criar a ficha passo a passo, com as escolhas do livro.
+          </p>
           {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
         </div>
         <div className="ed-pe">

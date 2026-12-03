@@ -89,6 +89,31 @@ export function useSalvamentoAutomatico(fichaId: string) {
     [qc, fichaId],
   )
 
+  /**
+   * `CharacterUpdated` de outra conexão (outra aba, ou o jogador editando enquanto o mestre olha):
+   * entra no cache se for mais novo que o local. O que está pendente aqui vale por cima (sai logo
+   * depois), e o eco do próprio PATCH (mesmo `updatedAt`) é ignorado. Retrato novo só chega com a
+   * URL buscando a ficha de novo.
+   */
+  const aplicarRemoto = useCallback(
+    (patch: unknown, updatedAt: string) => {
+      const chave = chaveDaFicha(fichaId)
+      const atual = qc.getQueryData<Ficha>(chave)
+      if (!atual || Date.parse(updatedAt) <= Date.parse(atual.updatedAt)) return
+      if (typeof patch === 'object' && patch !== null && 'portraitPath' in patch) {
+        void qc.invalidateQueries({ queryKey: chave, exact: true })
+      }
+      const doServidor = aplicarRemendo(base.current ?? atual, patch)
+      base.current = { ...doServidor, updatedAt }
+      const comOsMeus = aplicarRemendo(
+        aplicarRemendo(aplicarRemendo(atual, patch), emVoo.current ?? {}),
+        pendente.current ?? {},
+      )
+      qc.setQueryData(chave, { ...comOsMeus, updatedAt })
+    },
+    [qc, fichaId],
+  )
+
   // Saiu da página: o que estava na fila vai agora.
   useEffect(
     () => () => {
@@ -110,5 +135,5 @@ export function useSalvamentoAutomatico(fichaId: string) {
     return () => window.removeEventListener('beforeunload', segurar)
   }, [temPendencia])
 
-  return { estado, mudar, tentarDeNovo: enviar }
+  return { estado, mudar, tentarDeNovo: enviar, aplicarRemoto }
 }

@@ -2,24 +2,32 @@ import {
   Check,
   ChevronLeft,
   Cloud,
+  Crown,
+  Ellipsis,
   LayoutGrid,
   Pencil,
   RotateCcw,
+  Trash2,
   TriangleAlert,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { useCelular } from '@/features/agenda/useCelular'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import type { Ficha } from '@/lib/api/fichas'
+import { avisar } from '@/lib/avisos'
+import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { useTextoQueCabe } from './componentes/useTextoQueCabe'
 import { ContextoDaFicha, type FichaAberta } from './contexto'
 import { FichaMovel } from './FichaMovel'
 import { GradeDaFicha } from './GradeDaFicha'
+import { MenuSuspenso } from './MenuSuspenso'
 import { ModalEditarPersonagem } from './ModalEditarPersonagem'
+import { ModalExcluirFicha } from './ModalExcluirFicha'
+import { RetratoDaFicha } from './RetratoDaFicha'
 import { linkDasFichas } from './regras'
 import type { Mudanca } from './remendo'
 import { definicaoDoSistema } from './sistemas/registro'
@@ -69,6 +77,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
   const celular = useCelular()
   const [organizando, setOrganizando] = useState(false)
   const [editando, setEditando] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
+  const excluiuAqui = useRef(false)
+  const navigate = useNavigate()
   const organizarRef = useTextoQueCabe<HTMLButtonElement>()
   const restaurarRef = useTextoQueCabe<HTMLButtonElement>()
   const concluirRef = useTextoQueCabe<HTMLButtonElement>()
@@ -103,6 +115,17 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
 
   const voltar = linkDasFichas(campanha.id)
 
+  // Os eventos da ficha chegam direto para o dono e o mestre; a conexão fica aberta com a campanha.
+  useCampanhaAoVivo(campanha.id)
+  useEventoDaCampanha('CharacterUpdated', ({ characterId, patch, updatedAt }) => {
+    if (characterId === ficha.id) salvamento.aplicarRemoto(patch, updatedAt)
+  })
+  useEventoDaCampanha('CharacterDeleted', ({ characterId }) => {
+    if (characterId !== ficha.id || excluiuAqui.current) return
+    avisar('Esta ficha foi excluída.')
+    void navigate(voltar)
+  })
+
   return (
     <Pagina className="ficha max-w-[1440px]">
       <Link to={voltar} className="fx-voltar">
@@ -110,13 +133,18 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
       </Link>
 
       <header className="fx-cabecalho">
-        <Avatar nome={ficha.name} url={ficha.portraitUrl} className="fx-retrato" />
+        <RetratoDaFicha ficha={ficha} mudar={mudar} className="fx-retrato" />
         <div className="fx-quem">
           <Link to={`/campanhas/${campanha.id}`} className="fx-campanha">
             {campanha.name}
           </Link>
           <div className="fx-nome-linha">
             <h1>{ficha.name}</h1>
+            {ficha.isNpc && (
+              <span className="npc-selo">
+                <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC
+              </span>
+            )}
             {ficha.canEdit && def && (
               <button
                 type="button"
@@ -151,8 +179,58 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
               ORGANIZAR FICHA
             </Button>
           )}
+          {ficha.canEdit && (
+            <span className="fx-ancora">
+              <button
+                type="button"
+                className="fx-mais"
+                aria-label="Mais ações"
+                aria-haspopup="menu"
+                aria-expanded={menu}
+                onClick={() => setMenu((m) => !m)}
+              >
+                <Ellipsis aria-hidden="true" size={18} strokeWidth={2} />
+              </button>
+              <MenuSuspenso
+                aberto={menu}
+                onFechar={() => setMenu(false)}
+                aDireita
+                rotulo="Mais ações"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="perigo"
+                  onClick={() => setExcluindo(true)}
+                >
+                  <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} /> Excluir ficha
+                </button>
+              </MenuSuspenso>
+            </span>
+          )}
         </div>
       </header>
+
+      {ficha.isNpc && ficha.canEdit && (
+        <div className="npc-faixa" role="note">
+          <span className="npc-ico" aria-hidden="true">
+            <Crown size={18} strokeWidth={1.8} />
+          </span>
+          <span>
+            <b>Ficha de NPC.</b> <b>{ficha.name}</b> é um personagem do mestre: só você vê esta
+            ficha.
+          </span>
+        </div>
+      )}
+
+      {ficha.canEdit && (
+        <ModalExcluirFicha
+          ficha={ficha}
+          aberto={excluindo}
+          onFechar={() => setExcluindo(false)}
+          aoExcluir={() => (excluiuAqui.current = true)}
+        />
+      )}
 
       {!def || !contexto ? (
         <p className="fx-sem-sistema">Este sistema ainda não tem ficha no RPGuild.</p>
