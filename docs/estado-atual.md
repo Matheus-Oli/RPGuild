@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 02/12/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 03/12/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -67,7 +67,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - **Campos que dependem de outros módulos** (ex.: campanhas em comum, próxima sessão, classe/nível/PV dos jogadores): entram já no módulo atual, vazios (null, 0 ou lista vazia) e com `TODO`, e passam a ser calculados no módulo dono do dado.
 - Os detalhes de cada módulo (regras, endpoints, eventos, configuração) ficam no `api/README.md` do repositório.
 
-## Andamento da Fase 3 (front-end) — 02/12/2026
+## Andamento da Fase 3 (front-end) — 03/12/2026
 
 A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/README.md`).
 
@@ -77,10 +77,10 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Contas (login, cadastro, esqueci/redefinir senha, confirmar e-mail, perfil, excluir conta; na API: nick-available, forgot-password sempre 204 e `DELETE /api/me`) | Mergeado | #20 |
 | Taberna (pedidos e amigos) + conexão de tempo real com o `NotificationHub` (base do sininho) | Mergeado | #21 |
 | Notificações (sininho com contador, painel das não lidas, textos de cada tipo e tempo real) | Mergeado | #22 |
-| Campanhas e convites: CA1 feito (grade com ordem, nova campanha, card do convite, página da campanha com Jogadores, Visão geral e Configurações, tempo real pelo `CampaignHub`; na API, `lastRoll` no membro). CA2 feito (modal de marcar e editar sessão, seção Próximas sessões com editar e cancelar, saída de player: sair da campanha, solicitações de saída, remover jogador e o fluxo de remoção; na API, "ao RPGuild" nos e-mails). CA3 feito (seções Fichas, Documentos com árvore e arrastar e soltar, e Rolagens com filtros e rolagem livre; na API, o painel de rolagens também para o jogador, só com as dele). Campanhas com PR aberto (`feature/front-campanhas` → `develop`), à espera de revisão | Em revisão | — |
+| Campanhas e convites: CA1 feito (grade com ordem, nova campanha, card do convite, página da campanha com Jogadores, Visão geral e Configurações, tempo real pelo `CampaignHub`; na API, `lastRoll` no membro). CA2 feito (modal de marcar e editar sessão, seção Próximas sessões com editar e cancelar, saída de player: sair da campanha, solicitações de saída, remover jogador e o fluxo de remoção; na API, "ao RPGuild" nos e-mails). CA3 feito (seções Fichas, Documentos com árvore e arrastar e soltar, e Rolagens com filtros e rolagem livre; na API, o painel de rolagens também para o jogador, só com as dele). | Mergeado | #23 |
 | Fichas (base; a estrutura dos dados da ficha é definida antes da tela) | A fazer | — |
 | Sessões e agenda | A fazer | — |
-| Documentos | A fazer | — |
+| Documentos (página do documento: editor TipTap com negrito, itálico, sublinhado, títulos, lista, citação, link e imagem; salvar manual com Ctrl S e o modal de sair sem salvar; Privado/Público, pasta e diário da campanha; excluir pelo botão ou amassando o papel até a lixeira com o PaperCrumple; leitura para quem não é dono; tempo real pelo `DocumentChanged`). PR aberto (`feature/front-documentos` → `develop`), à espera de revisão | Em revisão | — |
 | Saída de player | A fazer | — |
 | Rolagens | A fazer | — |
 | Conteúdo D&D (back e front juntos) | A fazer | — |
