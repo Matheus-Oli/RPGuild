@@ -12,7 +12,7 @@ import { LoginPage } from '@/features/contas/LoginPage'
 import { PerfilPage } from '@/features/contas/perfil/PerfilPage'
 import { RedefinirSenhaPage } from '@/features/contas/RedefinirSenhaPage'
 import { DocumentoSobDemanda } from '@/features/documentos/DocumentoSobDemanda'
-import { EmConstrucao } from '@/features/em-construcao/EmConstrucao'
+import { FichaSobDemanda } from '@/features/fichas/FichaSobDemanda'
 import { InicioPage } from '@/features/inicio/InicioPage'
 import { TabernaPage } from '@/features/taberna/TabernaPage'
 import { NaoEncontrada } from '@/features/em-construcao/NaoEncontrada'
@@ -58,7 +58,7 @@ export const router = createBrowserRouter([
         path: '/campanhas/:id/fichas/:fichaId',
         element: (
           <ExigeLogin titulo="Ficha" texto={TEXTO_CAMPANHAS}>
-            <EmConstrucao titulo="Ficha" modulo="Fichas" />
+            <FichaSobDemanda />
           </ExigeLogin>
         ),
       },

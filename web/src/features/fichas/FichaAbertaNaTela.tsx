@@ -1,0 +1,239 @@
+import {
+  Check,
+  ChevronLeft,
+  Cloud,
+  LayoutGrid,
+  Pencil,
+  RotateCcw,
+  TriangleAlert,
+} from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { Avatar } from '@/components/comum/Avatar'
+import { Pagina } from '@/components/comum/Pagina'
+import { Button } from '@/components/ui/button'
+import { useCelular } from '@/features/agenda/useCelular'
+import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import type { Ficha } from '@/lib/api/fichas'
+import { useTextoQueCabe } from './componentes/useTextoQueCabe'
+import { ContextoDaFicha, type FichaAberta } from './contexto'
+import { FichaMovel } from './FichaMovel'
+import { GradeDaFicha } from './GradeDaFicha'
+import { ModalEditarPersonagem } from './ModalEditarPersonagem'
+import { linkDasFichas } from './regras'
+import type { Mudanca } from './remendo'
+import { definicaoDoSistema } from './sistemas/registro'
+import { useLayoutDaFicha } from './useLayoutDaFicha'
+import { useSalvamentoAutomatico, type EstadoDoSalvamento } from './useSalvamentoAutomatico'
+
+function IndicadorDeSalvamento({
+  estado,
+  tentarDeNovo,
+}: {
+  estado: EstadoDoSalvamento
+  tentarDeNovo: () => void
+}) {
+  if (estado === 'parado') return null
+  if (estado === 'erro')
+    return (
+      <span className="fx-salvo erro" role="status">
+        <TriangleAlert aria-hidden="true" size={15} strokeWidth={2} />
+        Não foi possível salvar.
+        <button type="button" className="bj-link" onClick={tentarDeNovo}>
+          Tentar de novo
+        </button>
+      </span>
+    )
+  return (
+    <span className="fx-salvo" role="status">
+      {estado === 'salvando' ? (
+        <Cloud aria-hidden="true" size={15} strokeWidth={2} />
+      ) : (
+        <Check aria-hidden="true" size={15} strokeWidth={2.2} />
+      )}
+      {estado === 'salvando' ? 'Salvando…' : 'Salvo'}
+    </span>
+  )
+}
+
+interface FichaAbertaNaTelaProps {
+  ficha: Ficha
+  campanha: DetalheDaCampanha
+}
+
+/** A ficha carregada: cabeçalho, os cards do sistema da campanha (PC ou celular) e o organizar. */
+export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
+  const def = definicaoDoSistema(campanha.system.slug)
+  const salvamento = useSalvamentoAutomatico(ficha.id)
+  const layout = useLayoutDaFicha(ficha.id)
+  const celular = useCelular()
+  const [organizando, setOrganizando] = useState(false)
+  const [editando, setEditando] = useState(false)
+  const organizarRef = useTextoQueCabe<HTMLButtonElement>()
+  const restaurarRef = useTextoQueCabe<HTMLButtonElement>()
+  const concluirRef = useTextoQueCabe<HTMLButtonElement>()
+
+  const { mudar } = salvamento
+  const dados = useMemo(() => def?.lerDados(ficha.data), [def, ficha.data])
+  const contexto = useMemo<FichaAberta | null>(() => {
+    if (!def || dados === undefined) return null
+    return {
+      ficha,
+      dados,
+      podeEditar: ficha.canEdit,
+      mudarDados: (mudanca: Mudanca<unknown>) => {
+        if (!ficha.canEdit) return
+        mudar((atual) => ({
+          data: (typeof mudanca === 'function'
+            ? mudanca(def.lerDados(atual.data))
+            : mudanca) as Record<string, unknown>,
+        }))
+      },
+      mudarNotas: (mudanca) => {
+        if (!ficha.canEdit) return
+        mudar((atual) => ({
+          notes: (typeof mudanca === 'function' ? mudanca(atual.notes) : mudanca) as Record<
+            string,
+            unknown
+          >,
+        }))
+      },
+    }
+  }, [def, dados, ficha, mudar])
+
+  const voltar = linkDasFichas(campanha.id)
+
+  return (
+    <Pagina className="ficha max-w-[1440px]">
+      <Link to={voltar} className="fx-voltar">
+        <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
+      </Link>
+
+      <header className="fx-cabecalho">
+        <Avatar nome={ficha.name} url={ficha.portraitUrl} className="fx-retrato" />
+        <div className="fx-quem">
+          <Link to={`/campanhas/${campanha.id}`} className="fx-campanha">
+            {campanha.name}
+          </Link>
+          <div className="fx-nome-linha">
+            <h1>{ficha.name}</h1>
+            {ficha.canEdit && def && (
+              <button
+                type="button"
+                className="fx-editar"
+                aria-label="Editar personagem"
+                title="Editar nome, espécie, classe e nível"
+                onClick={() => setEditando(true)}
+              >
+                <Pencil aria-hidden="true" size={16} strokeWidth={1.8} />
+              </button>
+            )}
+          </div>
+          {def && dados !== undefined && <span className="fx-resumo">{def.resumo(dados)}</span>}
+          {!ficha.canEdit && (
+            <span className="fx-pq">Ficha de {ficha.owner.name}. Só o dono edita.</span>
+          )}
+        </div>
+        <div className="fx-acoes">
+          <IndicadorDeSalvamento
+            estado={salvamento.estado}
+            tentarDeNovo={salvamento.tentarDeNovo}
+          />
+          {def && !organizando && (
+            <Button
+              ref={organizarRef}
+              type="button"
+              size="linha"
+              className="fx-bt-org"
+              onClick={() => setOrganizando(true)}
+            >
+              <LayoutGrid aria-hidden="true" size={16} strokeWidth={1.8} />
+              ORGANIZAR FICHA
+            </Button>
+          )}
+        </div>
+      </header>
+
+      {!def || !contexto ? (
+        <p className="fx-sem-sistema">Este sistema ainda não tem ficha no RPGuild.</p>
+      ) : (
+        <ContextoDaFicha.Provider value={contexto}>
+          {celular && (
+            <div className="fm-topo">
+              <Avatar nome={ficha.name} url={ficha.portraitUrl} className="fm-retrato" />
+              <div className="fm-topo-in">
+                <b className="fm-nome">{ficha.name}</b>
+                <def.TopoDoCelular />
+              </div>
+            </div>
+          )}
+
+          {organizando && (
+            <div className="fx-orgbar" role="status">
+              <span className="fx-orgbar-ico" aria-hidden="true">
+                <LayoutGrid size={18} strokeWidth={1.6} />
+              </span>
+              <span>
+                <b>Organizando a ficha.</b>{' '}
+                {celular
+                  ? 'Mude a ordem dos blocos de cada aba pelas setas ou pela alça, e recolha os que quiser.'
+                  : 'Arraste os blocos pelo título e mude o tamanho pelo canto de baixo. Os valores continuam editáveis fora deste modo.'}
+              </span>
+              <Button
+                ref={restaurarRef}
+                type="button"
+                size="linha"
+                onClick={() => (celular ? layout.restaurarCelular() : layout.restaurarPC())}
+              >
+                <RotateCcw aria-hidden="true" size={15} strokeWidth={1.8} />
+                RESTAURAR PADRÃO
+              </Button>
+              <Button
+                ref={concluirRef}
+                type="button"
+                size="linha"
+                onClick={() => setOrganizando(false)}
+              >
+                <Check aria-hidden="true" size={15} strokeWidth={2} />
+                CONCLUIR
+              </Button>
+            </div>
+          )}
+
+          {layout.carregado &&
+            (celular ? (
+              <FichaMovel
+                def={def}
+                salvo={layout.salvo.mobile}
+                organizando={organizando}
+                aoMudar={layout.mudarCelular}
+              />
+            ) : (
+              <GradeDaFicha
+                def={def}
+                salvo={layout.salvo.desktop}
+                organizando={organizando}
+                aoMudar={layout.mudarPC}
+              />
+            ))}
+
+          {ficha.canEdit && (
+            <ModalEditarPersonagem
+              aberto={editando}
+              onFechar={() => setEditando(false)}
+              def={def}
+              nome={ficha.name}
+              dados={dados}
+              aoSalvar={(nome, remendo) =>
+                mudar({
+                  ...(nome !== ficha.name ? { name: nome } : {}),
+                  ...(remendo ? { data: remendo as Record<string, unknown> } : {}),
+                })
+              }
+            />
+          )}
+        </ContextoDaFicha.Provider>
+      )}
+    </Pagina>
+  )
+}

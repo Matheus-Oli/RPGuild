@@ -79,6 +79,7 @@ export function useSalvamentoAutomatico(fichaId: string) {
       if (!atual) return
       base.current ??= atual
       const r = typeof remendo === 'function' ? remendo(atual) : remendo
+      if (!Object.keys(r).length) return
       pendente.current = juntarRemendos(pendente.current, r)
       qc.setQueryData(chaveDaFicha(fichaId), aplicarRemendo(atual, r))
       setEstado('salvando')

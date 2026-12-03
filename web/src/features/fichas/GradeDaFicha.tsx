@@ -1,0 +1,78 @@
+import { useMemo } from 'react'
+import ReactGridLayout, { useContainerWidth, type Layout } from 'react-grid-layout'
+import 'react-grid-layout/css/styles.css'
+import { cn } from '@/lib/utils'
+import { CartaoDaFicha } from './CartaoDaFicha'
+import { COLUNAS, posicoesDoPC, recolhidosValidos, type LayoutDoPC } from './layout'
+import type { QualquerSistema } from './sistemas/registro'
+
+interface GradeDaFichaProps {
+  def: QualquerSistema
+  salvo?: LayoutDoPC
+  organizando: boolean
+  aoMudar: (layout: LayoutDoPC) => void
+}
+
+/** A grade do PC (react-grid-layout, 12 colunas). Fora do modo organizar, nada se mexe. */
+export function GradeDaFicha({ def, salvo, organizando, aoMudar }: GradeDaFichaProps) {
+  const { width, containerRef, mounted } = useContainerWidth()
+  const posicoes = useMemo(() => posicoesDoPC(def, salvo), [def, salvo])
+  const recolhidos = useMemo(() => recolhidosValidos(def, salvo?.collapsed), [def, salvo])
+
+  const layout: Layout = posicoes.map((p) => {
+    const card = def.cards.find((c) => c.id === p.i)
+    return recolhidos.includes(p.i)
+      ? { ...p, h: 1, minH: 1, isResizable: false }
+      : { ...p, minW: card?.minimo.w, minH: card?.minimo.h }
+  })
+
+  // Card recolhido ocupa 1 linha na grade, mas guarda a altura de aberto.
+  const guardar = (novo: Layout, recolhidosNovos = recolhidos) =>
+    aoMudar({
+      items: novo.map(({ i, x, y, w, h }) => ({
+        i,
+        x,
+        y,
+        w,
+        h: recolhidos.includes(i) ? (posicoes.find((p) => p.i === i)?.h ?? h) : h,
+      })),
+      collapsed: recolhidosNovos,
+    })
+
+  const alternar = (id: string) =>
+    guardar(
+      layout,
+      recolhidos.includes(id) ? recolhidos.filter((r) => r !== id) : [...recolhidos, id],
+    )
+
+  return (
+    <div ref={containerRef} className={cn('fg', organizando && 'org')}>
+      {mounted && (
+        <ReactGridLayout
+          width={width}
+          layout={layout}
+          gridConfig={{ cols: COLUNAS, rowHeight: 32, margin: [12, 12], containerPadding: [0, 0] }}
+          dragConfig={{
+            enabled: organizando,
+            handle: '.fb-cab',
+            cancel: '.fb-tog, .tt-i',
+          }}
+          resizeConfig={{ enabled: organizando, handles: ['se'] }}
+          onDragStop={(novo) => guardar(novo)}
+          onResizeStop={(novo) => guardar(novo)}
+        >
+          {def.cards.map((card) => (
+            <div key={card.id}>
+              <CartaoDaFicha
+                card={card}
+                recolhido={recolhidos.includes(card.id)}
+                aoRecolher={() => alternar(card.id)}
+                organizando={organizando}
+              />
+            </div>
+          ))}
+        </ReactGridLayout>
+      )}
+    </div>
+  )
+}
