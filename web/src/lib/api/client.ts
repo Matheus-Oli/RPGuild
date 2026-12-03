@@ -13,6 +13,8 @@ export interface OpcoesDaRequisicao {
   method?: Metodo
   /** Corpo em JSON. */
   body?: unknown
+  /** `Content-Type` do corpo (padrão: `application/json`; o PATCH da ficha usa o merge patch). */
+  contentType?: string
   /** Manda o `Authorization: Bearer` (padrão: sim). */
   auth?: boolean
   signal?: AbortSignal
@@ -50,9 +52,9 @@ export function renovarSessao(): Promise<boolean> {
 }
 
 async function enviar(caminho: string, opcoes: OpcoesDaRequisicao): Promise<Response> {
-  const { method = 'GET', body, auth = true, signal } = opcoes
+  const { method = 'GET', body, contentType = 'application/json', auth = true, signal } = opcoes
   const headers = new Headers({ Accept: 'application/json' })
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
+  if (body !== undefined) headers.set('Content-Type', contentType)
   const token = useSessao.getState().accessToken
   if (auth && token) headers.set('Authorization', `Bearer ${token}`)
 
