@@ -7,9 +7,15 @@ import { Avatar } from '@/components/comum/Avatar'
 import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada, Seletor } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
-import { chaveDaCampanha, useMembros, type Pessoa } from '@/lib/api/campanhas'
+import { useMembros, type Pessoa } from '@/lib/api/campanhas'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
-import { criarSessao, editarSessao, mudarConvidados, type Sessao } from '@/lib/api/sessoes'
+import {
+  criarSessao,
+  editarSessao,
+  invalidarSessoes,
+  mudarConvidados,
+  type Sessao,
+} from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { diaEHora } from '@/lib/datas'
 import {
@@ -40,6 +46,8 @@ export interface ModalSessaoProps {
   campanhas?: CampanhaDoMestre[]
   /** A sessão a editar; sem ela, o modal marca uma nova. */
   sessao?: Sessao | null
+  /** Ao marcar, a data que já vem preenchida ("2026-12-06"), como no clique num dia da Agenda. */
+  dataInicial?: string
   /** Depois de gravar (a sessão como a API devolveu). */
   onSalva?: (sessao: Sessao) => void
 }
@@ -53,13 +61,14 @@ function Formulario({
   campanhaId: campanhaFixa,
   campanhas = [],
   sessao,
+  dataInicial = '',
   onSalva,
 }: ModalSessaoProps) {
   const queryClient = useQueryClient()
   const editando = !!sessao
   const escolhendoCampanha = !campanhaFixa && !sessao
 
-  const inicial = sessao ? dataEHoraLocais(sessao.start) : { date: '', time: '' }
+  const inicial = sessao ? dataEHoraLocais(sessao.start) : { date: dataInicial, time: '' }
   const {
     register,
     handleSubmit,
@@ -169,10 +178,10 @@ function Formulario({
         )
       }
       // A edição pode ter gravado os dados e falhado nos convidados: a tela busca o que ficou.
-      void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(dados.campaignId) })
+      invalidarSessoes(queryClient, dados.campaignId)
       return
     }
-    void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(resultado.campaign.id) })
+    invalidarSessoes(queryClient, resultado.campaign.id)
     onSalva?.(resultado)
     if (resultado.conflictsWith.length > 0) {
       setSalva(resultado)
@@ -399,7 +408,10 @@ export function ModalSessao(props: ModalSessaoProps) {
       className="max-w-[560px] overflow-y-auto overscroll-contain p-7 max-lg:p-5"
     >
       <FecharModal onClick={onFechar} className="top-4 right-4 bg-[rgb(200_184_155/0.45)]" />
-      <Formulario key={`${versao}-${props.sessao?.id ?? 'nova'}`} {...props} />
+      <Formulario
+        key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
+        {...props}
+      />
     </Modal>
   )
 }

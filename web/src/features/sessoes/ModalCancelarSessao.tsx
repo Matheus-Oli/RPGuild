@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
-import { chaveDaCampanha, chaveDaGrade } from '@/lib/api/campanhas'
+import { chaveDaGrade } from '@/lib/api/campanhas'
 import { ERRO_DE_CONEXAO } from '@/lib/api/formulario'
 import { isApiError } from '@/lib/api/problem'
-import { cancelarSessao, type Sessao } from '@/lib/api/sessoes'
+import { cancelarSessao, invalidarSessoes, type Sessao } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { horarioCompletoDaSessao } from '@/lib/datas'
 
@@ -14,10 +14,17 @@ interface ModalCancelarSessaoProps {
   sessao: Sessao | null
   aberto: boolean
   onFechar: () => void
+  /** Depois de cancelar (ou de descobrir que já estava cancelada); vem antes do `onFechar`. */
+  onCancelada?: () => void
 }
 
 /** Confirmação de cancelar a sessão (os convidados recebem o aviso). */
-export function ModalCancelarSessao({ sessao, aberto, onFechar }: ModalCancelarSessaoProps) {
+export function ModalCancelarSessao({
+  sessao,
+  aberto,
+  onFechar,
+  onCancelada,
+}: ModalCancelarSessaoProps) {
   const queryClient = useQueryClient()
   const [cancelando, setCancelando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -35,10 +42,12 @@ export function ModalCancelarSessao({ sessao, aberto, onFechar }: ModalCancelarS
     try {
       await cancelarSessao(sessao.id)
       avisar(`A sessão ${sessao.title} foi cancelada.`)
+      onCancelada?.()
       onFechar()
     } catch (e) {
       // 409: já estava cancelada (por outra aba); a lista nova mostra como ficou.
       if (isApiError(e) && e.status === 409) {
+        onCancelada?.()
         onFechar()
       } else {
         setErro(
@@ -49,7 +58,7 @@ export function ModalCancelarSessao({ sessao, aberto, onFechar }: ModalCancelarS
       }
     } finally {
       setCancelando(false)
-      void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(sessao.campaign.id) })
+      invalidarSessoes(queryClient, sessao.campaign.id)
       void queryClient.invalidateQueries({ queryKey: chaveDaGrade })
     }
   }

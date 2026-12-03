@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ExigeLogin } from '@/features/acesso/ExigeLogin'
+import { AgendaSobDemanda } from '@/features/agenda/AgendaSobDemanda'
 import { ConvitePage } from '@/features/campanhas/convite/ConvitePage'
 import { CampanhasPage } from '@/features/campanhas/grade/CampanhasPage'
 import { CampanhaPage } from '@/features/campanhas/pagina/CampanhaPage'
@@ -83,7 +84,7 @@ export const router = createBrowserRouter([
             titulo="Agenda"
             texto="As sessões ficam guardadas na sua conta. Entre para ver a sua agenda."
           >
-            <EmConstrucao titulo="Agenda" modulo="Sessões" />
+            <AgendaSobDemanda />
           </ExigeLogin>
         ),
       },

@@ -12,7 +12,7 @@ import {
   horarioCompletoDaSessao,
 } from '@/lib/datas'
 import { iniciais } from '@/lib/pessoas'
-import { ModalCancelarSessao } from './ModalCancelarSessao'
+import { ModalCancelarSessao } from '@/features/sessoes/ModalCancelarSessao'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 import { COR_DA_RESPOSTA, RESPOSTA_CURTA, resumoDasRespostas } from './textos'
