@@ -1,0 +1,71 @@
+import { useState, type ReactNode } from 'react'
+import { AvisoDoFormulario } from '@/components/comum/Campos'
+import { Modal } from '@/components/comum/Modal'
+import { Button } from '@/components/ui/button'
+import { mensagemDoErro } from '@/lib/api/formulario'
+
+interface ModalConfirmarProps {
+  aberto: boolean
+  onFechar: () => void
+  titulo: string
+  texto: ReactNode
+  /** O botão que confirma ("EXCLUIR PASTA"). */
+  rotulo: string
+  /** Roda a ação; se falhar, o erro aparece no modal. */
+  onConfirmar: () => Promise<void>
+}
+
+/** Confirmação de uma ação sem volta (excluir pasta, excluir documento). */
+export function ModalConfirmar({
+  aberto,
+  onFechar,
+  titulo,
+  texto,
+  rotulo,
+  onConfirmar,
+}: ModalConfirmarProps) {
+  const [enviando, setEnviando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+
+  const fechar = () => {
+    if (enviando) return
+    onFechar()
+    setErro(null)
+  }
+
+  const confirmar = async () => {
+    setErro(null)
+    setEnviando(true)
+    try {
+      await onConfirmar()
+      onFechar()
+    } catch (e) {
+      setErro(mensagemDoErro(e))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <Modal
+      aberto={aberto}
+      onFechar={fechar}
+      rotuloId="cf-confirmar-titulo"
+      className="max-w-[480px] gap-3.5 overflow-y-auto overscroll-contain border-vinho p-7 max-lg:p-5"
+    >
+      <h2 id="cf-confirmar-titulo" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+        {titulo}
+      </h2>
+      <div className="leading-6 text-muted-foreground">{texto}</div>
+      {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
+      <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+        <Button type="button" onClick={fechar} disabled={enviando} data-autofoco>
+          CANCELAR
+        </Button>
+        <Button type="button" variant="perigo" onClick={() => void confirmar()} disabled={enviando}>
+          {enviando ? 'EXCLUINDO…' : rotulo}
+        </Button>
+      </div>
+    </Modal>
+  )
+}

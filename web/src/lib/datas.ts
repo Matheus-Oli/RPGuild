@@ -117,3 +117,42 @@ export function haQuantosDias(iso: string, agora: Date = new Date()): string {
   if (dias === 0) return 'hoje'
   return dias === 1 ? 'há 1 dia' : `há ${dias} dias`
 }
+
+const doisDigitos = (n: number) => String(n).padStart(2, '0')
+
+/** O dia no fuso de quem vê, como a API pede em `date` ("2026-11-22"). */
+export function diaParaApi(data: Date): string {
+  return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`
+}
+
+/** "Hoje", "Ontem" ou "domingo, 22/11" (com o ano, se não for o atual). */
+export function tituloDoDia(iso: string, agora: Date = new Date()): string {
+  const data = new Date(iso)
+  const dias = diasEntre(data, agora)
+  if (dias === 0) return 'Hoje'
+  if (dias === 1) return 'Ontem'
+  const semana = data.toLocaleDateString('pt-BR', { weekday: 'long' })
+  return `${semana}, ${diaDoMes(iso, agora)}`
+}
+
+/** "21:47", no fuso de quem vê. */
+export function horaDaRolagem(iso: string): string {
+  const data = new Date(iso)
+  return `${doisDigitos(data.getHours())}:${doisDigitos(data.getMinutes())}`
+}
+
+/** Os dias que ainda têm rolagem (a API guarda 7), do mais novo para o mais antigo. */
+export function ultimosDias(agora: Date = new Date()): { id: string; texto: string }[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const dia = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - i)
+    const curto = dia.toLocaleDateString('pt-BR', {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+    })
+    return {
+      id: diaParaApi(dia),
+      texto: i === 0 ? 'Hoje' : i === 1 ? 'Ontem' : curto.replace('.', ''),
+    }
+  })
+}

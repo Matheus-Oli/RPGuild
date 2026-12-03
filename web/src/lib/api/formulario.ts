@@ -26,3 +26,14 @@ export function aplicarErrosDaApi<T extends FieldValues>(
   }
   return sobras.length > 0 ? sobras.join(' ') : null
 }
+
+/**
+ * O texto de um erro da API para mostrar numa tela: o primeiro erro de campo, o `detail` ou o
+ * `title`; sem resposta da API, a falha de conexão.
+ */
+export function mensagemDoErro(erro: unknown): string {
+  if (!isApiError(erro)) return ERRO_DE_CONEXAO
+  const { detail, errors, title } = erro.problem
+  const doCampo = errors ? Object.values(errors)[0]?.[0] : undefined
+  return doCampo ?? detail ?? title ?? ERRO_DE_CONEXAO
+}

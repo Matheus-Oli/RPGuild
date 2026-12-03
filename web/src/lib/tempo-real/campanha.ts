@@ -6,6 +6,7 @@ import {
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
 import type { Membro, Sistema } from '@/lib/api/campanhas'
+import type { Rolagem } from '@/lib/api/rolagens'
 import { API_URL } from '@/lib/api/config'
 import { useSessao } from '@/lib/api/session'
 import { esperaDaTentativa, tokenAtual } from './comum'
@@ -47,9 +48,9 @@ export interface EventosDaCampanha {
     requestId: string
     type: 'created' | 'canceled' | 'declined' | 'approved'
   }
-  CharacterUpdated: Record<string, unknown>
-  CharacterDeleted: Record<string, unknown>
-  RollCreated: Record<string, unknown>
+  CharacterUpdated: { characterId: string; campaignId: string; patch: unknown; updatedAt: string }
+  CharacterDeleted: { characterId: string; campaignId: string }
+  RollCreated: Rolagem
   TrayPresenceChanged: Record<string, unknown>
   TrayModeChanged: Record<string, unknown>
   RollRequestChanged: Record<string, unknown>
