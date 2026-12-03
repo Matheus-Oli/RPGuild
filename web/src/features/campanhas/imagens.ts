@@ -5,7 +5,10 @@ export const CAPA = { tipo: 'cover', proporcao: 4 / 3, largura: 1200 } as const
 /** Banner: topo da página da campanha (3:1). */
 export const BANNER = { tipo: 'banner', proporcao: 3, largura: 2400 } as const
 
-export type FormatoDaImagem = typeof CAPA | typeof BANNER
+/** Retrato da ficha: quadrado, como a foto do perfil. */
+export const RETRATO = { tipo: 'portrait', proporcao: 1, largura: 512 } as const
+
+export type FormatoDaImagem = typeof CAPA | typeof BANNER | typeof RETRATO
 
 /** A imagem como está no formulário: a salva, uma nova (já recortada) ou removida. */
 export type ImagemNoForm =

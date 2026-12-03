@@ -32,6 +32,8 @@ export interface Ficha {
 /** Corpo do `PATCH` (JSON Merge Patch): só o que mudou. */
 export interface RemendoDaFicha {
   name?: string
+  /** Path do retrato (de `POST /api/uploads/sign` com `portrait`); `null` remove. */
+  portraitPath?: string | null
   data?: Record<string, unknown>
   notes?: Record<string, unknown>
 }
@@ -86,4 +88,20 @@ export function salvarLayoutDaFicha(id: string, layout: unknown): Promise<void> 
 
 export function apagarLayoutDaFicha(id: string): Promise<void> {
   return api<void>(`/api/characters/${id}/layout`, { method: 'DELETE' })
+}
+
+/** `POST /api/campaigns/{id}/characters`: quem cria é o dono (a do mestre é NPC). */
+export function criarFicha(
+  campanhaId: string,
+  dados: { name: string; portraitPath?: string; data: Record<string, unknown> },
+): Promise<Ficha> {
+  return api<Ficha>(`/api/campaigns/${campanhaId}/characters`, { method: 'POST', body: dados })
+}
+
+/** `DELETE /api/characters/{id}` com o nome exato e a frase "desejo excluir a ficha". */
+export function excluirFicha(id: string, confirmName: string, confirmPhrase: string) {
+  return api<void>(`/api/characters/${id}`, {
+    method: 'DELETE',
+    body: { confirmName, confirmPhrase },
+  })
 }
