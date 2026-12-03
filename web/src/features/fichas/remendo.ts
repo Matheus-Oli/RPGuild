@@ -30,7 +30,7 @@ export function aplicarRemendo<T>(alvo: T, remendo: unknown): T {
 /** Junta dois remendos seguidos num só (o segundo vale por cima do primeiro). */
 export function juntarRemendos<T extends object>(primeiro: T | null, segundo: T): T {
   if (!primeiro) return segundo
-  const junto: Record<string, unknown> = { ...primeiro }
+  const junto: Record<string, unknown> = { ...(primeiro as Record<string, unknown>) }
   for (const [chave, valor] of Object.entries(segundo)) {
     const antes = junto[chave]
     junto[chave] = ehObjeto(antes) && ehObjeto(valor) ? juntarRemendos(antes, valor) : valor
