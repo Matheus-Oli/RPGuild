@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import type { JSONContent } from '@tiptap/react'
 import { api } from './client'
 import { chaveDaCampanha, type Papel, type Pessoa } from './campanhas'
 
@@ -30,10 +31,7 @@ export interface ArvoreDeDocumentos {
 }
 
 /** O JSON do TipTap (`{"type":"doc","content":[...]}`). */
-export interface ConteudoDoDocumento {
-  type: 'doc'
-  content?: unknown[]
-}
+export type ConteudoDoDocumento = JSONContent & { type: 'doc' }
 
 /** `GET /api/documents/{id}`. `folder` e `breadcrumb` só vêm para o dono (para os outros, null). */
 export interface Documento {

@@ -1,0 +1,732 @@
+/* Página do documento: cabeçalho, barra do editor, folha pautada, papel que amassa e lixeira. */
+
+.dv-voltar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  margin-bottom: -4px;
+  border-radius: 999px;
+  border: 1px solid rgb(18 18 18 / 0.2);
+  color: var(--tinta);
+  text-decoration: none;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    translate 0.35s var(--ease-mola),
+    border-color 0.2s ease;
+}
+
+.dv-voltar:hover {
+  background: rgb(200 184 155 / 0.45);
+  border-color: var(--azul-escuro);
+  translate: -3px 0;
+}
+
+.dv-caminho {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+}
+
+.dv-caminho a {
+  color: inherit;
+}
+
+.dv-caminho a:hover {
+  color: var(--azul-escuro);
+}
+
+.dv-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.dv-titulo-campo {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.dv-titulo {
+  height: 52px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid rgb(18 18 18 / 0.55);
+  background: transparent;
+  color: var(--tinta);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+}
+
+.dv-titulo-leitura {
+  flex: 1 1 360px;
+  min-width: 0;
+  height: auto;
+  min-height: 52px;
+  padding: 8px 4px;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+}
+
+.dv-autor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+.dv-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dv-opcao,
+.dv-diario {
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgb(18 18 18 / 0.55);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dv-opcao:hover,
+.dv-diario:hover:not(:disabled) {
+  background: rgb(200 184 155 / 0.45);
+}
+
+.dv-opcao[aria-pressed='true'] {
+  border-color: var(--azul-escuro);
+  background: var(--azul-escuro);
+  color: var(--papiro);
+}
+
+.dv-diario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dv-chave {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  margin-left: 2px;
+  border-radius: 999px;
+  background: rgb(18 18 18 / 0.22);
+  transition: background-color 0.2s ease;
+}
+
+.dv-chave::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--papiro);
+  box-shadow: 0 1px 2px rgb(18 18 18 / 0.3);
+  transition: translate 0.25s var(--ease-mola);
+}
+
+.dv-diario[aria-checked='true'] {
+  border-color: var(--vinho);
+  color: var(--vinho);
+}
+
+.dv-diario[aria-checked='true'] .dv-chave {
+  background: var(--vinho);
+}
+
+.dv-diario[aria-checked='true'] .dv-chave::after {
+  translate: 12px 0;
+}
+
+.dv-pasta {
+  width: 150px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgb(18 18 18 / 0.55);
+  border-radius: 10px;
+  background: var(--papiro);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dv-ajuda {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+}
+
+.dv-alerta {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--terracota);
+  background: rgb(176 74 45 / 0.1);
+  color: var(--terracota);
+  font-weight: 600;
+}
+
+.dv-pagina input:focus-visible,
+.dv-pagina select:focus-visible,
+.dv-pagina .ProseMirror:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 1px;
+}
+
+/* Barra do editor */
+
+.dv-barra {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dv-ferramenta {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(18 18 18 / 0.16);
+  border-radius: 10px;
+  background: var(--papiro);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.dv-ferramenta:hover {
+  background: rgb(200 184 155 / 0.6);
+}
+
+.dv-ferramenta.ativa {
+  border-color: var(--azul-escuro);
+  background: rgb(28 58 105 / 0.14);
+  color: var(--azul-escuro);
+}
+
+.dv-ferramenta:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* Dica (warm tooltip) */
+
+.wt {
+  position: relative;
+  display: inline-flex;
+}
+
+.wt-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--tinta);
+  color: var(--papiro);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgb(18 18 18 / 0.25);
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(0.94);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.18s ease,
+    transform 0.25s var(--ease-mola);
+}
+
+.wt-tip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 8px;
+  height: 8px;
+  background: var(--tinta);
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 0 0 2px 0;
+}
+
+.wt.on .wt-tip {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.wt.rapido .wt-tip {
+  transition: none;
+}
+
+.wt-k {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgb(231 220 208 / 0.16);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+/* Folha pautada com o texto */
+
+.dv-papel {
+  position: relative;
+  margin: 0;
+  border-radius: 6px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.5) inset,
+    0 10px 24px rgb(42 26 12 / 0.16),
+    0 2px 4px rgb(42 26 12 / 0.12);
+}
+
+.dv-papel.amassando {
+  visibility: hidden;
+}
+
+.dv-folha {
+  --dv-margem: 55px;
+  --dv-linha: 30px;
+  height: 520px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 6px;
+  color: #2a1a0c;
+  font-size: 18px;
+  line-height: var(--dv-linha);
+  background-color: #efe4cd;
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 0 var(--dv-margem),
+      rgb(122 18 18 / 0.35) var(--dv-margem) calc(var(--dv-margem) + 1px),
+      transparent calc(var(--dv-margem) + 1px)
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--dv-linha) - 1px),
+      rgb(28 58 105 / 0.16) calc(var(--dv-linha) - 1px) var(--dv-linha)
+    ),
+    radial-gradient(ellipse at 85% 12%, rgb(160 120 60 / 0.12), transparent 45%),
+    radial-gradient(ellipse at 10% 90%, rgb(160 120 60 / 0.1), transparent 50%),
+    linear-gradient(135deg, #f3ead8, #e4d6b8);
+  background-attachment: local, local, scroll, scroll, scroll;
+  background-position:
+    0 0,
+    0 1px,
+    0 0,
+    0 0,
+    0 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(18 18 18 / 0.3) transparent;
+}
+
+.dv-folha .ProseMirror {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 32px 40px 32px calc(var(--dv-margem) + 21px);
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.dv-folha .ProseMirror > * {
+  margin: 0 0 14px;
+}
+
+.dv-folha .ProseMirror > :last-child {
+  margin-bottom: 0;
+}
+
+.dv-folha .ProseMirror h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 36px;
+  margin-bottom: 12px;
+}
+
+.dv-folha .ProseMirror h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 28px;
+  margin-bottom: 12px;
+}
+
+.dv-folha .ProseMirror ul,
+.dv-folha .ProseMirror ol {
+  padding-left: 22px;
+}
+
+.dv-folha .ProseMirror ul {
+  list-style: disc;
+}
+
+.dv-folha .ProseMirror ol {
+  list-style: decimal;
+}
+
+.dv-folha .ProseMirror li > p {
+  margin: 0;
+}
+
+.dv-folha .ProseMirror blockquote {
+  padding: 4px 16px;
+  border-left: 2px solid var(--vinho);
+  color: var(--muted-foreground);
+}
+
+.dv-folha .ProseMirror a {
+  color: var(--azul-escuro);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dv-folha .ProseMirror img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(42 26 12 / 0.18);
+}
+
+.dv-folha .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.dv-folha .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: rgb(42 26 12 / 0.45);
+  font-style: italic;
+  pointer-events: none;
+}
+
+/* Orelha, lixeira e o PaperCrumple por cima da tela */
+
+.dv-orelha {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 6px 0 0;
+  background: linear-gradient(
+    225deg,
+    var(--papiro) 0 49%,
+    rgb(42 26 12 / 0.18) 50%,
+    #d8c7a2 52%,
+    #e9dcc0 100%
+  );
+  box-shadow: -3px 3px 6px rgb(42 26 12 / 0.18);
+  cursor: grab;
+  touch-action: none;
+  transition:
+    width 0.3s var(--ease-mola),
+    height 0.3s var(--ease-mola);
+}
+
+.dv-orelha:hover,
+.dv-orelha:focus-visible {
+  width: 58px;
+  height: 58px;
+}
+
+.dv-orelha:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.dv-orelha .wt-tip {
+  left: auto;
+  right: 0;
+  transform: translate(0, 6px) scale(0.94);
+  transform-origin: 100% 100%;
+}
+
+.dv-orelha:hover .wt-tip {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+  transition-delay: 0.4s;
+}
+
+.dv-orelha .wt-tip::after {
+  left: auto;
+  right: 18px;
+  transform: translate(0, -50%) rotate(45deg);
+}
+
+.dv-cena {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  touch-action: none;
+  transition:
+    scale 0.35s var(--ease-saida),
+    opacity 0.35s ease;
+}
+
+.dv-cena.sumindo {
+  scale: 0.05;
+  opacity: 0;
+}
+
+.dv-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+}
+
+.dv-rodape-acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dv-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dv-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--azul);
+  transition: background-color 0.3s ease;
+}
+
+.dv-status.sujo {
+  color: var(--terracota);
+  font-weight: 600;
+}
+
+.dv-status.sujo .dv-ponto {
+  background: var(--terracota);
+  animation: dvPulso 1.4s ease-in-out infinite;
+}
+
+@keyframes dvPulso {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.5;
+  }
+}
+
+.dv-lixo {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  border: 1px dashed rgb(18 18 18 / 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(18 18 18 / 0.6);
+  transition:
+    transform 0.35s var(--ease-mola),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.dv-lixo .dv-tampa {
+  transform-origin: 31px 9px;
+  transition: transform 0.35s var(--ease-mola);
+}
+
+.dv-lixo.ativa {
+  border-color: var(--vinho);
+  color: var(--vinho);
+  animation: dvLixo 1.2s ease-in-out infinite;
+}
+
+.dv-lixo.pronta {
+  transform: scale(1.15);
+  background: rgb(122 18 18 / 0.1);
+  border-style: solid;
+  color: var(--vinho);
+}
+
+.dv-lixo.engolindo {
+  transform: scale(1.1);
+  color: var(--vinho);
+}
+
+.dv-lixo.pronta .dv-tampa,
+.dv-lixo.engolindo .dv-tampa {
+  transform: rotate(28deg) translate(2px, -3px);
+}
+
+@keyframes dvLixo {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* Modais de confirmação (sair sem salvar, excluir) e do link */
+
+.dv-confirmar {
+  max-width: 480px;
+  gap: 14px;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dv-confirmar-icone {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dv-confirmar-titulo {
+  margin: 0;
+  font-family: var(--font-cinzel);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.dv-confirmar-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.dv-link {
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dv-link:hover:not(:disabled) {
+  background: rgb(200 184 155 / 0.45);
+}
+
+/* Celular: a barra rola na horizontal, sem dicas, e a folha fica mais baixa */
+
+@media (width < 64rem) {
+  .dv-barra {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dv-barra::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dv-pagina .wt-tip {
+    display: none;
+  }
+
+  .dv-titulo-campo,
+  .dv-titulo-leitura {
+    flex-basis: 100%;
+  }
+
+  .dv-folha {
+    --dv-margem: 37px;
+    --dv-linha: 28px;
+    height: 420px;
+    font-size: 17px;
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent 0 var(--dv-margem),
+        rgb(122 18 18 / 0.35) var(--dv-margem) calc(var(--dv-margem) + 1px),
+        transparent calc(var(--dv-margem) + 1px)
+      ),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(var(--dv-linha) - 1px),
+        rgb(28 58 105 / 0.16) calc(var(--dv-linha) - 1px) var(--dv-linha)
+      ),
+      linear-gradient(135deg, #f3ead8, #e4d6b8);
+    background-attachment: local, local, scroll;
+  }
+
+  .dv-folha .ProseMirror {
+    padding: 20px 20px 20px calc(var(--dv-margem) + 15px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-tip {
+    transition: opacity 0.1s ease;
+  }
+
+  .dv-status.sujo .dv-ponto,
+  .dv-lixo.ativa {
+    animation: none;
+  }
+
+  .dv-lixo,
+  .dv-lixo .dv-tampa,
+  .dv-orelha,
+  .dv-voltar,
+  .dv-cena {
+    transition: none;
+  }
+}
