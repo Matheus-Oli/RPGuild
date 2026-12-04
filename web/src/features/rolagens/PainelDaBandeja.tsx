@@ -9,7 +9,9 @@ import { chaveDoFeedDaBandeja } from '@/lib/api/rolagens'
 import { useBandejaAoVivoNoHub, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { cn } from '@/lib/utils'
 import { useBandeja, useBandejaDaTela, useSomDosDados } from './estado'
+import { CardDoPedido } from './CardDoPedido'
 import { FeedDaBandeja } from './FeedDaBandeja'
+import { SeletorDoModo, SeloDoModo } from './ModoDaMesa'
 import { PoteDaBandeja } from './PoteDaBandeja'
 import { BANDEJA_LIVRE } from './regras'
 import { RolarNaBandeja } from './RolarNaBandeja'
@@ -55,6 +57,8 @@ interface PainelDaBandejaProps {
    * na lateral direita (PC) ou subindo de baixo (celular), sem fundo escuro: não é um popup.
    */
   como: 'coluna' | 'gaveta'
+  /** A ficha aberta na tela (na página da ficha): o card do pedido responde com ela, se for sua. */
+  fichaId?: string
 }
 
 /**
@@ -62,7 +66,7 @@ interface PainelDaBandejaProps {
  * o rolar pela bandeja e as últimas rolagens da mesa. Toda rolagem da campanha (`RollCreated`)
  * passa pelo pote. Esc fecha; o foco vai para o título ao abrir.
  */
-export function PainelDaBandeja({ campanha, como }: PainelDaBandejaProps) {
+export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProps) {
   const queryClient = useQueryClient()
   const { usuario } = useUsuario()
   const { fechar } = useBandejaDaTela(campanha.id)
@@ -107,8 +111,7 @@ export function PainelDaBandeja({ campanha, como }: PainelDaBandejaProps) {
             Bandeja da mesa
           </h2>
           <small>
-            {campanha.name}
-            {/* TODO(r3): o selo do modo da mesa (livre, só quando pedido, pausada) entra aqui. */}
+            <SeloDoModo modo={campanha.tray?.mode ?? 'free'} /> {campanha.name}
           </small>
         </div>
         <button
@@ -134,12 +137,12 @@ export function PainelDaBandeja({ campanha, como }: PainelDaBandejaProps) {
         >
           <X aria-hidden="true" size={19} strokeWidth={1.8} />
         </button>
+        {campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
       </div>
       <div className="bj-corpo">
+        <CardDoPedido campanha={campanha} meuId={usuario?.id} fichaId={fichaId} />
         <Presenca campanha={campanha} />
-        {/* TODO(r3): o seletor do modo da mesa (só o mestre) entra aqui. */}
         <PoteDaBandeja campanhaId={campanha.id} />
-        {/* TODO(r3): o card "O mestre pediu: <teste>" entra aqui. */}
         <RolarNaBandeja campanha={campanha} meuId={usuario?.id} />
         <FeedDaBandeja campanhaId={campanha.id} />
       </div>

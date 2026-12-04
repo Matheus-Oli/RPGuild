@@ -316,7 +316,9 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                     organizando={organizando}
                     aoMudar={layout.mudarCelular}
                   />
-                  {bandejaAberta && <PainelDaBandeja campanha={campanha} como="gaveta" />}
+                  {bandejaAberta && (
+                    <PainelDaBandeja campanha={campanha} como="gaveta" fichaId={ficha.id} />
+                  )}
                 </>
               ) : (
                 <div className="fx-com-painel">
@@ -330,7 +332,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                   </div>
                   {/* Uma coluna só à direita: a bandeja aberta fica no lugar do ROLAGENS. */}
                   {bandejaAberta ? (
-                    <PainelDaBandeja campanha={campanha} como="coluna" />
+                    <PainelDaBandeja campanha={campanha} como="coluna" fichaId={ficha.id} />
                   ) : (
                     <PainelDeRolagens {...conteudoDasRolagens} />
                   )}
