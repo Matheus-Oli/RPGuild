@@ -6,7 +6,10 @@ import { chaveDoFeedDaBandeja, semValores, type ItemDoFeed, type Rolagem } from 
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import { useBandeja, useSomDosDados } from './estado'
-import { naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } from './regras'
+import { escalaDosDados, naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } from './regras'
+
+/** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
+const ESCALA_NO_POTE = 0.75
 
 /** Na fila, no máximo isso esperando; as que chegam depois vão direto para o histórico. */
 const MAXIMO_NA_FILA = 3
@@ -66,7 +69,7 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
       let limite = 0
       try {
         await Promise.race([
-          dados.current.rolar(notacao),
+          dados.current.rolar(notacao, { escala: escalaDosDados(notacao, ESCALA_NO_POTE) }),
           new Promise((_, falha) => {
             limite = window.setTimeout(() => falha(new Error('3D demorou')), LIMITE_DA_ANIMACAO_MS)
           }),

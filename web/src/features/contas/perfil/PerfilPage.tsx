@@ -1,4 +1,12 @@
-import { AlertTriangle, KeyRound, LogOut, Mail, UserRound, type LucideIcon } from 'lucide-react'
+import {
+  AlertTriangle,
+  Dices,
+  KeyRound,
+  LogOut,
+  Mail,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
@@ -10,6 +18,7 @@ import { useUsuario, type Perfil } from '@/lib/api/me'
 import { reduzMovimento } from '@/lib/movimento'
 import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
 import { cn } from '@/lib/utils'
+import { SecaoDosDados } from './SecaoDosDados'
 import { SecaoEmail } from './SecaoEmail'
 import { SecaoPerfilPublico } from './SecaoPerfilPublico'
 import { SecaoSenha } from './SecaoSenha'
@@ -19,6 +28,7 @@ const SECOES: { id: string; rotulo: string; icone: LucideIcon }[] = [
   { id: 'perfil', rotulo: 'Perfil público', icone: UserRound },
   { id: 'email', rotulo: 'E-mail', icone: Mail },
   { id: 'senha', rotulo: 'Senha e segurança', icone: KeyRound },
+  { id: 'dados', rotulo: 'Cor dos dados', icone: Dices },
   { id: 'perigo', rotulo: 'Zona de perigo', icone: AlertTriangle },
 ]
 
@@ -94,6 +104,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
           <SecaoPerfilPublico usuario={usuario} />
           <SecaoEmail usuario={usuario} />
           <SecaoSenha />
+          <SecaoDosDados />
           <SecaoZonaDePerigo />
         </div>
       </div>

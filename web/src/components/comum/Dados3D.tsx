@@ -1,6 +1,7 @@
-import { useEffect, useId, useImperativeHandle, useRef, type Ref } from 'react'
+import { useEffect, useId, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
 import type DiceBox from '@3d-dice/dice-box-threejs'
 import type { ResultadoDaDiceBox } from '@3d-dice/dice-box-threejs'
+import { coresDaEscolha, useCorDosDados, type CoresDoDado } from '@/lib/corDosDados'
 import { cn } from '@/lib/utils'
 
 export type ResultadoDosDados = ResultadoDaDiceBox
@@ -10,9 +11,13 @@ export interface Dados3DHandle {
    * Rola os dados já com o resultado definido, na notação da biblioteca:
    * `1d20@17`, `2d6@3,5`. Resolve quando os dados param.
    * Se os dados estiverem sendo segurados (`segurar`), são lançados de onde estão.
-   * `forca` troca a força do arremesso só nesta rolagem.
+   * `forca` troca a força do arremesso só nesta rolagem. `escala` é o tamanho dos dados em relação
+   * ao padrão da biblioteca (1); sem ela, vale a `escala` do componente.
    */
-  rolar: (notacao: string, opcoes?: { forca?: number }) => Promise<ResultadoDosDados>
+  rolar: (
+    notacao: string,
+    opcoes?: { forca?: number; escala?: number },
+  ) => Promise<ResultadoDosDados>
   /**
    * Mostra os dados (ex.: `2d20`) parados no centro, girando cada vez mais rápido,
    * enquanto a pessoa segura o clique. O resultado ainda não precisa existir.
@@ -31,6 +36,8 @@ interface Dados3DProps {
   volume?: number
   /** Força do arremesso (1 = padrão da biblioteca; mais alto, os dados rolam mais). */
   forca?: number
+  /** Tamanho dos dados (1 = padrão da biblioteca); cada rolagem pode trocar (`rolar`). */
+  escala?: number
   /**
    * Contorno da área (ex.: o hexágono de uma bandeja), em frações de 0 a 1 do contêiner,
    * no sentido horário a partir do topo. Os dados batem nessas paredes e o desenho é
@@ -75,7 +82,12 @@ interface CaixaInterna {
   scene: { add(m: Malha): void; remove(m: Malha): void }
   camera: unknown
   renderer: { render(cena: unknown, camera: unknown): void }
-  DiceFactory: { create(tipo: string): Malha | null }
+  DiceFactory: {
+    create(tipo: string): Malha | null
+    /** Tamanho dos dados (geometria e corpo físico); a geometria fica em cache por tipo. */
+    baseScale: number
+    geometries: Record<string, unknown>
+  }
   strength: number
   clearDice(): void
   world: { addBody(c: CorpoFisico): void; removeBody(c: CorpoFisico): void }
@@ -88,7 +100,7 @@ interface CaixaInterna {
 /** "2d20+1d6" → ["d20", "d20", "d6"] */
 function tiposDosDados(dados: string) {
   const tipos: string[] = []
-  for (const [, n, lados] of dados.toLowerCase().matchAll(/(d*)d(d+)/g))
+  for (const [, n, lados] of dados.toLowerCase().matchAll(/(\d*)d(\d+)/g))
     for (let i = 0; i < (Number(n) || 1); i++) tipos.push(`d${lados}`)
   return tipos
 }
@@ -160,21 +172,23 @@ function paredesDoLimite(
   })
 }
 
-/** Tema da RPGuild: dado dourado como o do logo, números em marrom-escuro, mesa de feltro. */
+/** Tema da RPGuild: mesa de feltro e luz quente; a cor do dado é a escolhida pela pessoa. */
 const TEMA = {
   theme_surface: 'red-felt',
-  theme_customColorset: {
-    name: 'rpguild-ouro',
-    foreground: '#3a1d06',
-    background: '#d6a046',
-    outline: '#f3e2b8',
-    edge: '#b8842f',
-    texture: 'none',
-    material: 'none',
-  },
   color_spotlight: 0xfff1dc,
   light_intensity: 0.85,
 } as const
+
+/**
+ * O conjunto de cores na forma da biblioteca. Ela guarda cada conjunto pelo nome, então o nome
+ * leva as cores: outra cor é outro conjunto.
+ */
+const conjuntoDeCores = (cores: CoresDoDado) => ({
+  name: `rpguild-${cores.background}-${cores.foreground}-${cores.outline}-${cores.edge}`,
+  ...cores,
+  texture: 'none',
+  material: 'none' as const,
+})
 
 /**
  * Dados 3D (three.js + cannon-es, via @3d-dice/dice-box-threejs) que caem no resultado
@@ -189,11 +203,14 @@ export function Dados3D({
   forca = 1,
   limite,
   folga = 0.07,
+  escala = 1,
 }: Dados3DProps) {
   const id = `dados-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const contemRef = useRef<HTMLDivElement>(null)
   const caixaRef = useRef<Promise<DiceBox> | null>(null)
-  const configRef = useRef({ sons, volume, forca, limite, folga })
+  const configRef = useRef({ sons, volume, forca, limite, folga, escala })
+  /** O `baseScale` da biblioteca ao iniciar: a `escala` multiplica ele. */
+  const baseRef = useRef<number | null>(null)
   const limparRef = useRef<(() => void) | null>(null)
   /** Dados girando enquanto a pessoa segura. */
   const seguroRef = useRef<{ malhas: Malha[]; raf: number; caixa: CaixaInterna } | null>(null)
@@ -202,14 +219,43 @@ export function Dados3D({
   const pedidoRef = useRef(0)
 
   useEffect(() => {
-    configRef.current = { sons, volume, forca, limite, folga }
+    configRef.current = { sons, volume, forca, limite, folga, escala }
     // Ligar e desligar o som depois de iniciada: a biblioteca não toca com volume 0.
     void caixaRef.current
       ?.then((caixa) => {
         ;(caixa as unknown as { volume: number }).volume = sons ? volume : 0
       })
       .catch(() => {})
-  }, [sons, volume, forca, limite, folga])
+  }, [sons, volume, forca, limite, folga, escala])
+
+  // A cor escolhida pela pessoa (Perfil ou bandeja): troca na hora, sem recriar a caixa.
+  const escolhaDaCor = useCorDosDados((s) => s.escolha)
+  const cores = useMemo(() => coresDaEscolha(escolhaDaCor), [escolhaDaCor])
+  const coresRef = useRef(cores)
+  useEffect(() => {
+    if (coresRef.current === cores) return
+    coresRef.current = cores
+    void caixaRef.current
+      ?.then((caixa) =>
+        (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
+          theme_customColorset: conjuntoDeCores(cores),
+        }),
+      )
+      .catch(() => {})
+  }, [cores])
+
+  /**
+   * Troca o tamanho dos dados: a biblioteca cria a geometria (e o corpo físico) de cada tipo com o
+   * `baseScale` e guarda em cache, então o cache é limpo quando o tamanho muda.
+   */
+  const ajustarTamanho = (caixa: CaixaInterna, fator: number) => {
+    const fabrica = caixa.DiceFactory
+    baseRef.current ??= fabrica.baseScale
+    const novo = baseRef.current * fator
+    if (Math.abs(fabrica.baseScale - novo) < 0.5) return
+    fabrica.baseScale = novo
+    fabrica.geometries = {}
+  }
 
   const carregar = () => {
     caixaRef.current ??= (async () => {
@@ -221,7 +267,7 @@ export function Dados3D({
         volume: configRef.current.sons ? configRef.current.volume : 0,
         strength: configRef.current.forca,
         ...TEMA,
-        theme_customColorset: { ...TEMA.theme_customColorset },
+        theme_customColorset: conjuntoDeCores(coresRef.current),
       })
       // Paredes do limite: refeitas toda vez que a biblioteca remonta a caixa (ao redimensionar).
       const interna = caixa as unknown as CaixaInterna
@@ -327,6 +373,7 @@ export function Dados3D({
       if (onde?.length) lancamentoRef.current = onde
       const interna = caixa as unknown as CaixaInterna
       interna.strength = opcoes?.forca ?? configRef.current.forca
+      ajustarTamanho(interna, opcoes?.escala ?? configRef.current.escala)
       const resultado = await caixa.roll(notacao)
       if (!resultado) throw new Error(`Notação de dados inválida: ${notacao}`)
       return resultado
@@ -337,6 +384,7 @@ export function Dados3D({
       const caixa = (await carregar()) as unknown as CaixaInterna
       if (pedido !== pedidoRef.current) return // soltou antes de carregar
       caixa.clearDice()
+      ajustarTamanho(caixa, configRef.current.escala)
       const malhas = tiposDosDados(dados)
         .map((t) => caixa.DiceFactory.create(t))
         .filter((m): m is Malha => !!m)

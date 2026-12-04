@@ -106,6 +106,19 @@ function notacaoSemValores(r: Rolagem): string | null {
   return [...grupos].map(([lados, n]) => `${n}d${lados}`).join('+')
 }
 
+/**
+ * O tamanho dos dados para a quantidade que cai de uma vez: 1 ou 2 dados no tamanho cheio, e
+ * cada dado a mais encolhe um pouco, até 45% (com 12 ou mais), para caberem sem se amontoar.
+ * `base` é o tamanho cheio do destino (o pote é menor que a tela).
+ */
+export function escalaDosDados(notacao: string, base = 1) {
+  const quantos = [...notacao.split('@')[0].matchAll(/(\d*)d(\d+)/g)].reduce(
+    (s, [, n]) => s + (Number(n) || 1),
+    0,
+  )
+  return base * Math.min(1, Math.max(0.45, 1.15 - 0.065 * quantos))
+}
+
 /** Quantos dados a rolagem lançou (na oculta vista por um jogador, os da fórmula). */
 export const quantosDados = (r: Rolagem) =>
   r.results.reduce((s, t) => s + (t.dice?.length ?? t.count ?? 0), 0)
