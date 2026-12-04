@@ -133,7 +133,7 @@ export function Ataques() {
                     max={99}
                     aoMudar={(toHit) => mudar({ toHit })}
                   />
-                  <BotaoDeRolar teste={testeDeAcerto(a)} />
+                  <BotaoDeRolar teste={testeDeAcerto(a)} tour="ficha-dadinho" />
                 </span>
                 <div className="fx-tab-nome">
                   <span className="fx-com-dado">

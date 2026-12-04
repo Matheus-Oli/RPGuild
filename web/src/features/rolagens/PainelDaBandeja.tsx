@@ -179,6 +179,7 @@ export function BotaoDaBandeja({ campanha }: { campanha: DetalheDaCampanha }) {
       className={cn('botao-flutuante bj-fab', aberta && 'escondido')}
       aria-expanded={aberta}
       aria-controls="bandeja-da-mesa"
+      data-tour="bandeja"
       aria-label={
         outros
           ? `Abrir a bandeja da mesa (${outros} ${outros === 1 ? 'pessoa' : 'pessoas'} com ela aberta)`

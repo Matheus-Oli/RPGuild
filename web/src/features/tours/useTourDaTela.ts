@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useUsuario } from '@/lib/api/me'
 import { useMarcarTourVisto, useToursVistos, type NomeDoTour } from '@/lib/api/tours'
-import { modalAberto } from './dom'
+import { bandejaAberta, modalAberto } from './dom'
 import type { Tour } from './tipos'
 
 /** Tours que já abriram sozinhos nesta visita ao site: se o PUT falhar, não insiste. */
 const abertosSozinhos = new Set<NomeDoTour>()
 
 const ESPERA_ANTES_DE_ABRIR_MS = 700
-const ESPERA_DO_MODAL_MS = 800
+const ESPERA_DO_MODAL_MS = 800 // também espera a bandeja fechar
 
 interface Opcoes {
   /** A tela terminou de carregar (dados e layout): só então o tour pode abrir sozinho. */
@@ -19,7 +19,8 @@ interface Opcoes {
 
 /**
  * O tour de uma tela. Abre sozinho na primeira visita (ou quando a versão do código é maior que
- * a vista), depois que a tela carregou e nunca por cima de um modal. `abrir` serve ao botão
+ * a vista), depois que a tela carregou e nunca por cima de um modal nem com a bandeja aberta (espera
+ * fechar). `abrir` serve ao botão
  * "Tour", que mostra o tour mesmo já visto. Ao concluir ou pular, grava a versão vista.
  */
 export function useTourDaTela(tour: Tour, { pronto, bloqueado = false }: Opcoes) {
@@ -52,7 +53,7 @@ export function useTourDaTela(tour: Tour, { pronto, bloqueado = false }: Opcoes)
   useEffect(() => {
     if (!logado || !pronto || bloqueado || !novo || abertosSozinhos.has(tour.id)) return
     let espera = window.setTimeout(function tentar() {
-      if (modalAberto()) {
+      if (modalAberto() || bandejaAberta()) {
         espera = window.setTimeout(tentar, ESPERA_DO_MODAL_MS)
         return
       }

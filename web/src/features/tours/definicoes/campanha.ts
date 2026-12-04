@@ -29,7 +29,7 @@ const menuDaCampanha = (texto: string): PassoDoTour => ({
 /** Campanha vista pelo mestre. O menu lateral não existe no celular: esse passo é pulado lá. */
 export const tourDaCampanhaDoMestre: Tour = {
   id: 'campaign_gm',
-  version: 1,
+  version: 2,
   steps: [
     menuDaCampanha(
       'Pule direto para qualquer parte: jogadores, visão geral, sessões, fichas, documentos, rolagens e configurações.',
@@ -51,15 +51,19 @@ export const tourDaCampanhaDoMestre: Tour = {
       'As fichas dos seus NPCs ficam aqui. Crie uma nova quando precisar.',
     ),
     secao('documentos', 'Documentos', 'Diário, anotações e materiais da campanha, num lugar só.'),
-    // Versão 2 (depois do módulo Rolagens): "Bandeja da mesa", por último. Como mestre, a pessoa
-    // escolhe o modo da mesa, pede testes aos jogadores e pode rolar oculto.
+    {
+      alvo: 'bandeja',
+      titulo: 'Bandeja da mesa',
+      texto:
+        'Rolagens compartilhadas. Como mestre, você escolhe o modo da mesa, pede testes aos jogadores e pode rolar oculto.',
+    },
   ],
 }
 
 /** Campanha vista pelo jogador. */
 export const tourDaCampanhaDoJogador: Tour = {
   id: 'campaign_player',
-  version: 1,
+  version: 2,
   steps: [
     menuDaCampanha('Pule direto para qualquer parte da campanha por aqui.'),
     secao(
@@ -74,7 +78,16 @@ export const tourDaCampanhaDoJogador: Tour = {
     ),
     secao('fichas', 'Sua ficha', 'Sua ficha fica aqui. Ainda não tem? Crie uma em Nova ficha.'),
     secao('documentos', 'Documentos', 'Diário, anotações e materiais que a mesa compartilha.'),
-    // Versão 2 (depois do módulo Rolagens): "Bandeja da mesa", por último. Abre o pote para rolar
-    // junto com a mesa; o mestre também pode pedir testes por ali.
+    {
+      alvo: 'bandeja',
+      titulo: 'Bandeja da mesa',
+      texto: 'Abra para rolar junto com a mesa. O mestre também pode pedir testes por aqui.',
+    },
+    {
+      alvo: 'bandeja',
+      titulo: 'Pedido do mestre',
+      texto:
+        'Quando o mestre pede um teste, aparece "O mestre pediu" no topo da bandeja, com um botão para rolar. Ele vale mesmo com a mesa em "Só quando pedido" ou pausada.',
+    },
   ],
 }

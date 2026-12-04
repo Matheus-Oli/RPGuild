@@ -170,7 +170,7 @@ export function Magias() {
                     valor={m.damage}
                     aoMudar={(damage) => mudar({ damage })}
                   />
-                  <BotaoDeRolar teste={testeDeMagia(m)} />
+                  <BotaoDeRolar teste={testeDeMagia(m)} tour="ficha-dadinho" />
                 </span>
               )}
             </div>
