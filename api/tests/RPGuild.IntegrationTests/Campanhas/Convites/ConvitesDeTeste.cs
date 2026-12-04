@@ -44,7 +44,7 @@ public static class ConvitesDeTeste
         Guid campanhaId,
         UsuarioLogado mestre,
         UsuarioLogado convidado,
-        string status = "pendente",
+        string status = "pending",
         DateTimeOffset? criadoEm = null)
     {
         var quando = RelogioEmMicrossegundos.Truncar(criadoEm ?? DateTimeOffset.UtcNow);
@@ -64,7 +64,7 @@ public static class ConvitesDeTeste
         comando.Parameters.AddWithValue("convidado", convidado.Id);
         comando.Parameters.AddWithValue("status", status);
         comando.Parameters.AddWithValue("criado", quando);
-        comando.Parameters.AddWithValue("respondido", status == "pendente" ? DBNull.Value : quando);
+        comando.Parameters.AddWithValue("respondido", status == "pending" ? DBNull.Value : quando);
         await comando.ExecuteNonQueryAsync();
 
         return id;
@@ -113,12 +113,12 @@ public static class ConvitesDeTeste
     }
 
     /// <summary>
-    /// Os convidados recusados que vieram no ProblemDetails (extensão "convidados").
+    /// Os convidados recusados que vieram no ProblemDetails (extensão "invitees").
     /// </summary>
     public static async Task<List<ConvidadoInvalidoResponse>> ConvidadosInvalidosAsync(this HttpResponseMessage resposta)
     {
         var problema = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync()).RootElement;
-        return problema.GetProperty("convidados").Deserialize<List<ConvidadoInvalidoResponse>>(JsonSerializerOptions.Web)!;
+        return problema.GetProperty("invitees").Deserialize<List<ConvidadoInvalidoResponse>>(JsonSerializerOptions.Web)!;
     }
 
     public static Task<HttpResponseMessage> AceitarAsync(this RPGuildApiFactory factory, UsuarioLogado convidado, Guid conviteId) =>

@@ -32,7 +32,7 @@ public sealed class MembroMudouTests(PostgresFixture postgres) : IDisposable
         {
             var evento = await conexao.EsperarAsync("MemberChanged");
             evento.GetProperty("campanhaId").GetGuid().ShouldBe(campanhaId);
-            evento.GetProperty("tipo").GetString().ShouldBe("entrou");
+            evento.GetProperty("tipo").GetString().ShouldBe("joined");
             evento.GetProperty("membro").Deserialize<MembroResponse>(JsonSerializerOptions.Web).ShouldBe(esperado);
             evento.GetProperty("membro").TryGetProperty("email", out _).ShouldBeFalse();
         }

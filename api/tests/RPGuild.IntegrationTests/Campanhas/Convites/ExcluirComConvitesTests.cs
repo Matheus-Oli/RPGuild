@@ -20,7 +20,7 @@ public sealed class ExcluirComConvitesTests(PostgresFixture postgres) : IDisposa
         var campanha = await _factory.CriarCampanhaAsync(mestre, nome: "A Mina Perdida");
         await _factory.AdicionarJogadorAsync(campanha.Id, jogador);
         await _factory.ConvidarComSucessoAsync(mestre, campanha.Id, pendente);
-        await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, recusou, status: "recusado");
+        await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, recusou, status: "declined");
 
         // Act
         var resposta = await _factory.ExcluirAsync(mestre, campanha.Id, "A Mina Perdida", "desejo excluir a campanha");
@@ -28,15 +28,15 @@ public sealed class ExcluirComConvitesTests(PostgresFixture postgres) : IDisposa
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
-        var cancelado = (await _factory.NotificacoesNoBancoAsync(pendente.Id)).Where(n => n.Tipo == "convite_cancelado").ShouldHaveSingleItem();
+        var cancelado = (await _factory.NotificacoesNoBancoAsync(pendente.Id)).Where(n => n.Tipo == "invite_canceled").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(cancelado.Dados).RootElement;
         dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
         dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
-        (await _factory.NotificacoesNoBancoAsync(pendente.Id)).ShouldNotContain(n => n.Tipo == "campanha_excluida");
+        (await _factory.NotificacoesNoBancoAsync(pendente.Id)).ShouldNotContain(n => n.Tipo == "campaign_deleted");
 
-        (await _factory.NotificacoesNoBancoAsync(jogador.Id)).ShouldContain(n => n.Tipo == "campanha_excluida");
-        (await _factory.NotificacoesNoBancoAsync(jogador.Id)).ShouldNotContain(n => n.Tipo == "convite_cancelado");
-        (await _factory.NotificacoesNoBancoAsync(recusou.Id)).ShouldNotContain(n => n.Tipo == "convite_cancelado" || n.Tipo == "campanha_excluida");
+        (await _factory.NotificacoesNoBancoAsync(jogador.Id)).ShouldContain(n => n.Tipo == "campaign_deleted");
+        (await _factory.NotificacoesNoBancoAsync(jogador.Id)).ShouldNotContain(n => n.Tipo == "invite_canceled");
+        (await _factory.NotificacoesNoBancoAsync(recusou.Id)).ShouldNotContain(n => n.Tipo == "invite_canceled" || n.Tipo == "campaign_deleted");
 
         (await _factory.ConvitesNoBancoAsync(campanha.Id)).ShouldBe(0);
     }
@@ -54,7 +54,7 @@ public sealed class ExcluirComConvitesTests(PostgresFixture postgres) : IDisposa
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.BadRequest);
-        (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "convite_cancelado");
+        (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "invite_canceled");
         (await _factory.ConvitesNoBancoAsync(campanha.Id)).ShouldBe(1);
     }
 }

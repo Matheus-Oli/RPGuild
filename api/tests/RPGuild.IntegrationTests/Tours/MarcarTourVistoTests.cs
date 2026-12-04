@@ -23,11 +23,11 @@ public sealed class MarcarTourVistoTests(PostgresFixture postgres) : IDisposable
         var logado = await factory.CriarUsuarioELogarAsync();
 
         // Act
-        var resposta = await factory.MarcarVistoAsync(logado, "ficha", 3);
+        var resposta = await factory.MarcarVistoAsync(logado, "character", 3);
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        var gravado = await factory.TourNoBancoAsync(logado.Id, "ficha");
+        var gravado = await factory.TourNoBancoAsync(logado.Id, "character");
         gravado.ShouldNotBeNull();
         gravado.Versao.ShouldBe(3);
         gravado.VistoEm.ShouldBe(RelogioEmMicrossegundos.Truncar(agora));
@@ -66,7 +66,7 @@ public sealed class MarcarTourVistoTests(PostgresFixture postgres) : IDisposable
         using var cliente = _factory.CriarCliente();
 
         // Act
-        var resposta = await cliente.PutAsJsonAsync(ToursDeTeste.Url("ficha"), new { versao = 1 });
+        var resposta = await cliente.PutAsJsonAsync(ToursDeTeste.Url("character"), new { versao = 1 });
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);

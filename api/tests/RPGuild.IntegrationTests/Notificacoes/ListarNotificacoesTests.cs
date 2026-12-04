@@ -18,7 +18,7 @@ public sealed class ListarNotificacoesTests(PostgresFixture postgres) : IDisposa
         var agora = DateTimeOffset.UtcNow;
         var ha3h = await _factory.CriarNotificacaoAsync(logado.Id, agora.AddHours(-3), lida: true);
         var ha1h = await _factory.CriarNotificacaoAsync(
-            logado.Id, agora.AddHours(-1), "amizade_aceita", """{"userId":"00000000-0000-0000-0000-000000000001","nome":"Bilbo","nick":"bilbo"}""");
+            logado.Id, agora.AddHours(-1), "friend_request_accepted", """{"userId":"00000000-0000-0000-0000-000000000001","name":"Bilbo","nick":"bilbo"}""");
         var ha2h = await _factory.CriarNotificacaoAsync(logado.Id, agora.AddHours(-2));
 
         // Act
@@ -26,11 +26,11 @@ public sealed class ListarNotificacoesTests(PostgresFixture postgres) : IDisposa
 
         // Assert
         pagina.Itens.Skip(1).Select(n => n.Id).ShouldBe([ha1h, ha2h, ha3h]);
-        pagina.Itens[0].Tipo.ShouldBe("boas_vindas");
+        pagina.Itens[0].Tipo.ShouldBe("welcome");
         pagina.ProximoCursor.ShouldBeNull();
 
         var aceita = pagina.Itens[1];
-        aceita.Tipo.ShouldBe("amizade_aceita");
+        aceita.Tipo.ShouldBe("friend_request_accepted");
         aceita.Dados.GetProperty("nome").GetString().ShouldBe("Bilbo");
         aceita.Lida.ShouldBeFalse();
         pagina.Itens[3].Lida.ShouldBeTrue();

@@ -22,7 +22,7 @@ public sealed class AmizadeNotificacoesTests(PostgresFixture postgres) : IDispos
 
         // Assert
         var notificacao = (await SemBoasVindasAsync(b)).ShouldHaveSingleItem();
-        notificacao.Tipo.ShouldBe("amizade_recebida");
+        notificacao.Tipo.ShouldBe("friend_request_received");
         var dados = JsonDocument.Parse(notificacao.Dados).RootElement;
         dados.GetProperty("pedidoId").GetGuid().ShouldBe(pedido.Id);
         dados.GetProperty("deUserId").GetGuid().ShouldBe(a.Id);
@@ -34,8 +34,8 @@ public sealed class AmizadeNotificacoesTests(PostgresFixture postgres) : IDispos
     }
 
     [Theory]
-    [InlineData("accept", "amizade_aceita")]
-    [InlineData("decline", "amizade_recusada")]
+    [InlineData("accept", "friend_request_accepted")]
+    [InlineData("decline", "friend_request_declined")]
     public async Task Resposta_AoPedido_QuemPediuRecebeOTipoComQuemRespondeuSemEmail(string acao, string tipo)
     {
         // Arrange
@@ -56,7 +56,7 @@ public sealed class AmizadeNotificacoesTests(PostgresFixture postgres) : IDispos
         _factory.EmailsPara(a).ShouldBe(emailsDeA);
 
         // Quem respondeu não ganha nada além do pedido que já tinha.
-        (await SemBoasVindasAsync(b)).ShouldHaveSingleItem().Tipo.ShouldBe("amizade_recebida");
+        (await SemBoasVindasAsync(b)).ShouldHaveSingleItem().Tipo.ShouldBe("friend_request_received");
     }
 
     [Fact]
@@ -78,5 +78,5 @@ public sealed class AmizadeNotificacoesTests(PostgresFixture postgres) : IDispos
     }
 
     private async Task<List<NotificacaoNoBanco>> SemBoasVindasAsync(UsuarioLogado usuario) =>
-        [.. (await _factory.NotificacoesNoBancoAsync(usuario.Id)).Where(n => n.Tipo != "boas_vindas")];
+        [.. (await _factory.NotificacoesNoBancoAsync(usuario.Id)).Where(n => n.Tipo != "welcome")];
 }

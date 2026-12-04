@@ -24,7 +24,7 @@ public sealed class RecusarConviteTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("recusado");
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("declined");
         (await _factory.CampanhasDeAsync(amigos[0])).ShouldBeEmpty();
         (await _factory.LinhasDaCampanhaAsync(campanha.Id)).Membros.ShouldBe(0);
     }
@@ -42,7 +42,7 @@ public sealed class RecusarConviteTests(PostgresFixture postgres) : IDisposable
         (await _factory.RecusarAsync(amigos[0], convite.Id)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        var aviso = (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Where(n => n.Tipo == "convite_recusado").ShouldHaveSingleItem();
+        var aviso = (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Where(n => n.Tipo == "invite_declined").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(aviso.Dados).RootElement;
         dados.GetProperty("conviteId").GetGuid().ShouldBe(convite.Id);
         dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
@@ -67,7 +67,7 @@ public sealed class RecusarConviteTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.Conflict);
-        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Count(n => n.Tipo == "convite_recusado").ShouldBe(1);
+        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Count(n => n.Tipo == "invite_declined").ShouldBe(1);
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public sealed class RecusarConviteTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.NotFound);
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pendente");
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pending");
     }
 
     [Fact]

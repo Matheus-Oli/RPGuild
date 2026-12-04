@@ -27,14 +27,14 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        (await _factory.CampanhasDeAsync(convidado)).Select(c => (c.Id, c.Papel)).ShouldBe([(campanha.Id, "jogador"), (propria.Id, "mestre")]);
+        (await _factory.CampanhasDeAsync(convidado)).Select(c => (c.Id, c.Papel)).ShouldBe([(campanha.Id, "player"), (propria.Id, "gm")]);
         var membros = await (await _factory.GetAsync(convidado, CampanhasDeTeste.Membros(campanha.Id))).Content
             .ReadFromJsonAsync<List<MembroResponse>>();
         membros!.Select(m => m.UserId).ShouldBe([mestre.Id, convidado.Id]);
 
         var card = (await (await _factory.GetAsync(convidado, ConvitesDeTeste.Convite(convite.Id))).Content
             .ReadFromJsonAsync<CardDoConviteResponse>())!;
-        card.Status.ShouldBe("aceito");
+        card.Status.ShouldBe("accepted");
         card.PodeResponder.ShouldBeFalse();
         (await (await _factory.GetAsync(convidado, ConvitesDeTeste.MeusConvites)).Content.ReadFromJsonAsync<List<MeuConviteResponse>>())!
             .ShouldBeEmpty();
@@ -54,7 +54,7 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
         (await _factory.AceitarAsync(convidado, convite.Id)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        var aviso = (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Where(n => n.Tipo == "convite_aceito").ShouldHaveSingleItem();
+        var aviso = (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Where(n => n.Tipo == "invite_accepted").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(aviso.Dados).RootElement;
         dados.GetProperty("conviteId").GetGuid().ShouldBe(convite.Id);
         dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
@@ -63,7 +63,7 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
         dados.GetProperty("nome").GetString().ShouldBe(convidado.Dados.Nome);
         dados.GetProperty("nick").GetString().ShouldBe(convidado.Dados.Nick);
         _factory.EmailsPara(mestre).ShouldBe(emailsDoMestre, "o aviso nº 10 é só no sininho");
-        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "jogador_entrou");
+        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "player_joined");
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
         // Assert
         foreach (var jogador in jogadores)
         {
-            var aviso = (await _factory.NotificacoesNoBancoAsync(jogador.Id)).Where(n => n.Tipo == "jogador_entrou").ShouldHaveSingleItem();
+            var aviso = (await _factory.NotificacoesNoBancoAsync(jogador.Id)).Where(n => n.Tipo == "player_joined").ShouldHaveSingleItem();
             var dados = JsonDocument.Parse(aviso.Dados).RootElement;
             dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
             dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
@@ -99,7 +99,7 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
             email.Texto.ShouldContain($"{RPGuildApiFactory.FrontBaseUrl}/campanhas/{campanha.Id}");
         }
 
-        (await _factory.NotificacoesNoBancoAsync(convidado.Id)).ShouldNotContain(n => n.Tipo == "jogador_entrou");
+        (await _factory.NotificacoesNoBancoAsync(convidado.Id)).ShouldNotContain(n => n.Tipo == "player_joined");
         _factory.Fila.Enfileiradas.ShouldNotContain(m => m.Para == convidado.Dados.Email && m.Assunto.Contains("entrou na campanha"));
     }
 
@@ -120,7 +120,7 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
             resposta.DeveSerProblema(HttpStatusCode.NotFound);
         }
 
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pendente");
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pending");
         (await _factory.CampanhasDeAsync(amigos[1])).ShouldBeEmpty();
     }
 
@@ -138,7 +138,7 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.Conflict);
-        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Count(n => n.Tipo == "convite_aceito").ShouldBe(1);
+        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Count(n => n.Tipo == "invite_accepted").ShouldBe(1);
     }
 
     [Fact]

@@ -22,7 +22,7 @@ public sealed class ContadorEmTempoRealTests(PostgresFixture postgres) : IDispos
         (await TotalAsync(hub)).ShouldBe(2);
 
         // Ler uma.
-        var pedido = (await _factory.PaginaAsync(b)).Itens.Single(n => n.Tipo == "amizade_recebida");
+        var pedido = (await _factory.PaginaAsync(b)).Itens.Single(n => n.Tipo == "friend_request_received");
         hub.Esquecer();
         (await _factory.PostAsync(b, ClienteDeNotificacoes.Ler(pedido.Id))).EnsureSuccessStatusCode();
         (await TotalAsync(hub)).ShouldBe(1);

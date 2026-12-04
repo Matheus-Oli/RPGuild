@@ -36,7 +36,7 @@ public sealed class CriarCampanhaTests(PostgresFixture postgres) : IDisposable
         detalhe.Nome.ShouldBe("A Mina Perdida");
         detalhe.Descricao.ShouldBe("Phandelver.");
         detalhe.Sistema.ShouldBe(new SistemaResponse("dnd2024", "D&D 5e (regras de 2024)"));
-        detalhe.Papel.ShouldBe("mestre");
+        detalhe.Papel.ShouldBe("gm");
         detalhe.Mestre.ShouldBe(new PessoaDaCampanhaResponse(mestre.Id, mestre.Dados.Nome, mestre.Dados.Nick, null));
         detalhe.Jogadores.ShouldBeEmpty();
         detalhe.CapaUrl.ShouldBe(_factory.Storage.ObterUrlPublica(capa));

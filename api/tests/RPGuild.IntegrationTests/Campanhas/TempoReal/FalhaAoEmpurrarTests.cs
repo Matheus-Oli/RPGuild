@@ -32,7 +32,7 @@ public sealed class FalhaAoEmpurrarTests(PostgresFixture postgres)
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        (await factory.StatusNoBancoAsync(conviteId)).ShouldBe("aceito");
+        (await factory.StatusNoBancoAsync(conviteId)).ShouldBe("accepted");
         (await factory.LinhasDaCampanhaAsync(campanha.Id)).Membros.ShouldBe(1);
 
         var avisos = logs.Linhas.Where(l => l.StartsWith($"Warning {typeof(EventosDaCampanha).FullName}:")).ToList();

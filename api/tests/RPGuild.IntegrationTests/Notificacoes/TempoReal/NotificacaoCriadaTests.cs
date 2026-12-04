@@ -23,10 +23,10 @@ public sealed class NotificacaoCriadaTests(PostgresFixture postgres) : IDisposab
         // Assert
         var evento = await hubDeB.EsperarAsync("NotificationCreated");
         var item = (await _factory.PaginaAsync(b)).Itens[0];
-        item.Tipo.ShouldBe("amizade_recebida");
+        item.Tipo.ShouldBe("friend_request_received");
 
         evento.GetProperty("id").GetGuid().ShouldBe(item.Id);
-        evento.GetProperty("tipo").GetString().ShouldBe("amizade_recebida");
+        evento.GetProperty("tipo").GetString().ShouldBe("friend_request_received");
         evento.GetProperty("lida").GetBoolean().ShouldBeFalse();
         evento.GetProperty("criadoEm").GetDateTimeOffset().ShouldBe(item.CriadoEm);
         evento.GetProperty("dados").GetProperty("pedidoId").GetGuid().ShouldBe(pedido.Id);

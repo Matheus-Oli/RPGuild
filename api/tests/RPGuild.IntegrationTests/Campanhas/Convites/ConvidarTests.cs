@@ -29,8 +29,8 @@ public sealed class ConvidarTests(PostgresFixture postgres) : IDisposable
             [.. amigos.Select(a => new PessoaDaCampanhaResponse(a.Id, a.Dados.Nome, a.Dados.Nick, null))]);
         foreach (var (convite, amigo) in convites.Zip(amigos))
         {
-            (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pendente");
-            var aviso = (await _factory.NotificacoesNoBancoAsync(amigo.Id)).Where(n => n.Tipo == "convite_recebido").ShouldHaveSingleItem();
+            (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pending");
+            var aviso = (await _factory.NotificacoesNoBancoAsync(amigo.Id)).Where(n => n.Tipo == "invite_received").ShouldHaveSingleItem();
             JsonDocument.Parse(aviso.Dados).RootElement.GetProperty("conviteId").GetGuid().ShouldBe(convite.Id);
             _factory.Fila.Enfileiradas.ShouldContain(m => m.Para == amigo.Dados.Email && m.Texto.Contains($"/convites/{convite.Id}"));
         }
@@ -49,9 +49,9 @@ public sealed class ConvidarTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.BadRequest);
-        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(estranho.Id, "nao_amigo")]);
+        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(estranho.Id, "not_friend")]);
         (await _factory.ConvitesNoBancoAsync(campanha.Id)).ShouldBe(0);
-        (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "convite_recebido");
+        (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "invite_received");
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class ConvidarTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.BadRequest);
-        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(mestre.Id, "mestre")]);
+        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(mestre.Id, "gm")]);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class ConvidarTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.Conflict);
-        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(amigos[0].Id, "ja_jogador")]);
+        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(amigos[0].Id, "already_player")]);
         (await _factory.ConvitesNoBancoAsync(campanha.Id)).ShouldBe(0);
     }
 
@@ -99,7 +99,7 @@ public sealed class ConvidarTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.Conflict);
-        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(amigos[0].Id, "ja_convidado")]);
+        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(amigos[0].Id, "already_invited")]);
         (await _factory.ConvitesNoBancoAsync(campanha.Id)).ShouldBe(1);
     }
 
@@ -119,8 +119,8 @@ public sealed class ConvidarTests(PostgresFixture postgres) : IDisposable
         resposta.DeveSerProblema(HttpStatusCode.BadRequest);
         (await resposta.ConvidadosInvalidosAsync()).ShouldBe(
         [
-            new ConvidadoInvalidoResponse(amigos[0].Id, "ja_jogador"),
-            new ConvidadoInvalidoResponse(estranho.Id, "nao_amigo"),
+            new ConvidadoInvalidoResponse(amigos[0].Id, "already_player"),
+            new ConvidadoInvalidoResponse(estranho.Id, "not_friend"),
         ]);
     }
 

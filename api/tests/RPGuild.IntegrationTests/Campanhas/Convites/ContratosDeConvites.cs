@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace RPGuild.IntegrationTests.Campanhas.Convites;
 
 public sealed record ConviteDaCampanhaResponse(Guid Id, PessoaDaCampanhaResponse Convidado, DateTimeOffset CriadoEm);
@@ -24,7 +26,7 @@ public sealed record CardDoConviteResponse(
     PessoaDaCampanhaResponse? Mestre,
     List<PessoaDaCampanhaResponse>? NaMesa,
     QuemConvidouResponse? ConvidadoPor,
-    ParaQuemResponse Para,
+    [property: JsonPropertyName("invitee")] ParaQuemResponse Para,
     DateTimeOffset? CriadoEm);
 
 /// <param name="Motivo">nao_amigo, mestre, ja_jogador ou ja_convidado.</param>

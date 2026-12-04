@@ -33,7 +33,7 @@ public sealed class AssinarUploadTests(PostgresFixture postgres) : IDisposable
     }
 
     [Theory]
-    [InlineData("capa", "image/jpeg", "jpg")]
+    [InlineData("cover", "image/jpeg", "jpg")]
     [InlineData("banner", "image/webp", "webp")]
     public async Task Sign_CapaOuBanner_Retorna200ComPathNaPastaDeCampanhasDoUsuario(string tipo, string contentType, string extensao)
     {
@@ -53,7 +53,7 @@ public sealed class AssinarUploadTests(PostgresFixture postgres) : IDisposable
     }
 
     [Theory]
-    [InlineData("capa", "image/svg+xml")]
+    [InlineData("cover", "image/svg+xml")]
     [InlineData("banner", "application/pdf")]
     public async Task Sign_CapaOuBannerComContentTypeForaDaLista_Retorna400(string tipo, string contentType)
     {

@@ -32,7 +32,7 @@ public sealed class EditarCampanhaTests(PostgresFixture postgres) : IDisposable
         detalhe.Descricao.ShouldBe("Nova descrição.");
         detalhe.CapaUrl.ShouldBe(_factory.Storage.ObterUrlPublica(capa));
         detalhe.BannerUrl.ShouldBe(_factory.Storage.ObterUrlPublica(banner));
-        detalhe.Papel.ShouldBe("mestre");
+        detalhe.Papel.ShouldBe("gm");
         (await (await _factory.GetAsync(mestre, CampanhasDeTeste.Campanha(criada.Id))).Content.ReadAsStringAsync())
             .ShouldBe(await resposta.Content.ReadAsStringAsync(), "o GET devolve o mesmo que o PUT");
     }
@@ -217,14 +217,14 @@ public sealed class EditarCampanhaTests(PostgresFixture postgres) : IDisposable
         resposta.StatusCode.ShouldBe(HttpStatusCode.OK);
         foreach (var jogador in jogadores)
         {
-            var aviso = (await _factory.NotificacoesNoBancoAsync(jogador.Id)).Where(n => n.Tipo == "campanha_editada").ShouldHaveSingleItem();
+            var aviso = (await _factory.NotificacoesNoBancoAsync(jogador.Id)).Where(n => n.Tipo == "campaign_updated").ShouldHaveSingleItem();
             var dados = JsonDocument.Parse(aviso.Dados).RootElement;
             dados.GetProperty("campanhaId").GetGuid().ShouldBe(criada.Id);
             dados.GetProperty("campanhaNome").GetString().ShouldBe("Nome novo");
         }
 
         jogadores.Select(j => _factory.EmailsPara(j)).ShouldBe(emailsAntes, "o aviso nº 17 é só no sininho");
-        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "campanha_editada");
+        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "campaign_updated");
     }
 
     [Fact]

@@ -26,8 +26,8 @@ public sealed class CancelarConviteTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("cancelado");
-        var aviso = (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).Where(n => n.Tipo == "convite_cancelado").ShouldHaveSingleItem();
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("canceled");
+        var aviso = (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).Where(n => n.Tipo == "invite_canceled").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(aviso.Dados).RootElement;
         dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
         dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
@@ -50,7 +50,7 @@ public sealed class CancelarConviteTests(PostgresFixture postgres) : IDisposable
         var cancelarDeNovo = await _factory.CancelarAsync(mestre, convite.Id);
 
         // Assert
-        card.Status.ShouldBe("cancelado");
+        card.Status.ShouldBe("canceled");
         card.PodeResponder.ShouldBeFalse();
         aceite.DeveSerProblema(HttpStatusCode.Conflict);
         cancelarDeNovo.DeveSerProblema(HttpStatusCode.Conflict);
@@ -75,7 +75,7 @@ public sealed class CancelarConviteTests(PostgresFixture postgres) : IDisposable
             resposta.DeveSerProblema(HttpStatusCode.Forbidden);
         }
 
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pendente");
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pending");
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class CancelarConviteTests(PostgresFixture postgres) : IDisposable
         // Assert
         deEstranho.DeveSerProblema(HttpStatusCode.NotFound);
         inexistente.DeveSerProblema(HttpStatusCode.NotFound);
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pendente");
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pending");
     }
 
     [Fact]
