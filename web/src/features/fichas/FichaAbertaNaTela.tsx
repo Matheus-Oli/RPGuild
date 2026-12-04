@@ -13,9 +13,12 @@ import {
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { useCelular } from '@/features/agenda/useCelular'
+import { AlertaDaRolagem } from '@/features/rolagens/AlertaDaRolagem'
+import { DadosNaTela } from '@/features/rolagens/DadosNaTela'
 import { tourDaFicha } from '@/features/tours/definicoes/character'
 import { TourDaTela } from '@/features/tours/TourDaTela'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
@@ -30,6 +33,9 @@ import { MenuSuspenso } from './MenuSuspenso'
 import { ModalEditarPersonagem } from './ModalEditarPersonagem'
 import { ModalExcluirFicha } from './ModalExcluirFicha'
 import { RetratoDaFicha } from './RetratoDaFicha'
+import { ContextoDasRolagens } from './rolagens/contexto'
+import { PainelDeRolagens, RolagensNoCelular } from './rolagens/PainelDeRolagens'
+import { useRolagensNaFicha } from './rolagens/useRolagensNaFicha'
 import { linkDasFichas } from './regras'
 import type { Mudanca } from './remendo'
 import { definicaoDoSistema } from './sistemas/registro'
@@ -114,6 +120,18 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
       },
     }
   }, [def, dados, ficha, mudar])
+
+  const { rolarNaFicha, mestre, modo, setModo, alerta, fecharAlerta, destino } = useRolagensNaFicha(
+    ficha,
+    campanha,
+  )
+  const conteudoDasRolagens = {
+    fichaId: ficha.id,
+    podeRolar: rolarNaFicha.podeRolar,
+    mestre,
+    modo,
+    aoMudarModo: setModo,
+  }
 
   const voltar = linkDasFichas(campanha.id)
 
@@ -241,80 +259,95 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
         <p className="fx-sem-sistema">Este sistema ainda não tem ficha no RPGuild.</p>
       ) : (
         <ContextoDaFicha.Provider value={contexto}>
-          {celular && (
-            <div className="fm-topo" data-tour="ficha-pv">
-              <Avatar nome={ficha.name} url={ficha.portraitUrl} className="fm-retrato" />
-              <div className="fm-topo-in">
-                <b className="fm-nome">{ficha.name}</b>
-                <def.TopoDoCelular />
+          <ContextoDasRolagens.Provider value={rolarNaFicha}>
+            {celular && (
+              <div className="fm-topo" data-tour="ficha-pv">
+                <Avatar nome={ficha.name} url={ficha.portraitUrl} className="fm-retrato" />
+                <div className="fm-topo-in">
+                  <b className="fm-nome">{ficha.name}</b>
+                  <def.TopoDoCelular />
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {organizando && (
-            <div className="fx-orgbar" role="status">
-              <span className="fx-orgbar-ico" aria-hidden="true">
-                <LayoutGrid size={18} strokeWidth={1.6} />
-              </span>
-              <span>
-                <b>Organizando a ficha.</b>{' '}
-                {celular
-                  ? 'Mude a ordem dos blocos de cada aba pelas setas ou pela alça, e recolha os que quiser.'
-                  : 'Arraste os blocos pelo título e mude o tamanho pelo canto de baixo. Os valores continuam editáveis fora deste modo.'}
-              </span>
-              <Button
-                ref={restaurarRef}
-                type="button"
-                size="linha"
-                onClick={() => (celular ? layout.restaurarCelular() : layout.restaurarPC())}
-              >
-                <RotateCcw aria-hidden="true" size={15} strokeWidth={1.8} />
-                RESTAURAR PADRÃO
-              </Button>
-              <Button
-                ref={concluirRef}
-                type="button"
-                size="linha"
-                onClick={() => setOrganizando(false)}
-              >
-                <Check aria-hidden="true" size={15} strokeWidth={2} />
-                CONCLUIR
-              </Button>
-            </div>
-          )}
+            {organizando && (
+              <div className="fx-orgbar" role="status">
+                <span className="fx-orgbar-ico" aria-hidden="true">
+                  <LayoutGrid size={18} strokeWidth={1.6} />
+                </span>
+                <span>
+                  <b>Organizando a ficha.</b>{' '}
+                  {celular
+                    ? 'Mude a ordem dos blocos de cada aba pelas setas ou pela alça, e recolha os que quiser.'
+                    : 'Arraste os blocos pelo título e mude o tamanho pelo canto de baixo. Os valores continuam editáveis fora deste modo.'}
+                </span>
+                <Button
+                  ref={restaurarRef}
+                  type="button"
+                  size="linha"
+                  onClick={() => (celular ? layout.restaurarCelular() : layout.restaurarPC())}
+                >
+                  <RotateCcw aria-hidden="true" size={15} strokeWidth={1.8} />
+                  RESTAURAR PADRÃO
+                </Button>
+                <Button
+                  ref={concluirRef}
+                  type="button"
+                  size="linha"
+                  onClick={() => setOrganizando(false)}
+                >
+                  <Check aria-hidden="true" size={15} strokeWidth={2} />
+                  CONCLUIR
+                </Button>
+              </div>
+            )}
 
-          {layout.carregado &&
-            (celular ? (
-              <FichaMovel
+            {layout.carregado &&
+              (celular ? (
+                <>
+                  <FichaMovel
+                    def={def}
+                    salvo={layout.salvo.mobile}
+                    organizando={organizando}
+                    aoMudar={layout.mudarCelular}
+                  />
+                  <BotoesFlutuantes>
+                    <RolagensNoCelular {...conteudoDasRolagens} />
+                  </BotoesFlutuantes>
+                </>
+              ) : (
+                <div className="fx-com-painel">
+                  <div className="fx-principal">
+                    <GradeDaFicha
+                      def={def}
+                      salvo={layout.salvo.desktop}
+                      organizando={organizando}
+                      aoMudar={layout.mudarPC}
+                    />
+                  </div>
+                  <PainelDeRolagens {...conteudoDasRolagens} />
+                </div>
+              ))}
+
+            <DadosNaTela ref={destino} />
+            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} />
+
+            {ficha.canEdit && (
+              <ModalEditarPersonagem
+                aberto={editando}
+                onFechar={() => setEditando(false)}
                 def={def}
-                salvo={layout.salvo.mobile}
-                organizando={organizando}
-                aoMudar={layout.mudarCelular}
+                nome={ficha.name}
+                dados={dados}
+                aoSalvar={(nome, remendo) =>
+                  mudar({
+                    ...(nome !== ficha.name ? { name: nome } : {}),
+                    ...(remendo ? { data: remendo as Record<string, unknown> } : {}),
+                  })
+                }
               />
-            ) : (
-              <GradeDaFicha
-                def={def}
-                salvo={layout.salvo.desktop}
-                organizando={organizando}
-                aoMudar={layout.mudarPC}
-              />
-            ))}
-
-          {ficha.canEdit && (
-            <ModalEditarPersonagem
-              aberto={editando}
-              onFechar={() => setEditando(false)}
-              def={def}
-              nome={ficha.name}
-              dados={dados}
-              aoSalvar={(nome, remendo) =>
-                mudar({
-                  ...(nome !== ficha.name ? { name: nome } : {}),
-                  ...(remendo ? { data: remendo as Record<string, unknown> } : {}),
-                })
-              }
-            />
-          )}
+            )}
+          </ContextoDasRolagens.Provider>
         </ContextoDaFicha.Provider>
       )}
     </Pagina>
