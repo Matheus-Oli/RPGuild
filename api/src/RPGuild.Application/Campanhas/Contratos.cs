@@ -129,7 +129,7 @@ public static class PapeisNaCampanha
 /// <summary>
 /// Uma pessoa como está guardada (o avatar ainda é o path no storage).
 /// </summary>
-public sealed record PessoaGuardada(Guid Id, string Nome, string Nick, string? AvatarPath);
+public sealed record PessoaGuardada(Guid Id, string Nome, string Nick, string? AvatarPath, string? CorDoDado = null);
 
 public sealed record JogadorGuardado(PessoaGuardada Pessoa, DateTimeOffset EntrouEm);
 

@@ -24,7 +24,7 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
     public Task<PessoaGuardada> PessoaAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users
             .Where(u => u.Id == userId)
-            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath))
+            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath, u.CorDoDado))
             .SingleAsync(cancellationToken);
 
     public async Task<IReadOnlyList<RolagemGuardada>> ListarAsync(
