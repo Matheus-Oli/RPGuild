@@ -203,15 +203,22 @@ export function Dados3D({
 
   useEffect(() => {
     configRef.current = { sons, volume, forca, limite, folga }
+    // Ligar e desligar o som depois de iniciada: a biblioteca não toca com volume 0.
+    void caixaRef.current
+      ?.then((caixa) => {
+        ;(caixa as unknown as { volume: number }).volume = sons ? volume : 0
+      })
+      .catch(() => {})
   }, [sons, volume, forca, limite, folga])
 
   const carregar = () => {
     caixaRef.current ??= (async () => {
       const { default: DiceBoxClass } = await import('@3d-dice/dice-box-threejs')
+      // Os sons sempre carregam: desligar é volume 0, para dar para ligar de novo depois.
       const caixa = new DiceBoxClass(`#${id}`, {
         assetPath: '/dados/',
-        sounds: configRef.current.sons,
-        volume: configRef.current.volume,
+        sounds: true,
+        volume: configRef.current.sons ? configRef.current.volume : 0,
         strength: configRef.current.forca,
         ...TEMA,
         theme_customColorset: { ...TEMA.theme_customColorset },

@@ -2,6 +2,7 @@ import { ChevronRight, Dices, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Campo, Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
+import { Faces } from '@/features/rolagens/Faces'
 import { useMembros, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFichas } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
@@ -31,31 +32,6 @@ const MODOS = {
 /** O texto do que foi rolado: a descrição, o teste (a chave) ou nada. */
 function testeDaRolagem(r: Rolagem): string {
   return r.description ?? r.check?.key ?? '—'
-}
-
-/** Os dados lançados (os valores só vêm para quem pode vê-los), com o descartado riscado. */
-function Faces({ rolagem }: { rolagem: Rolagem }) {
-  const dados = rolagem.results.flatMap((t) =>
-    (t.dice ?? []).map((d) => ({ ...d, lados: t.sides ?? 0 })),
-  )
-  if (dados.length === 0) return null
-  return (
-    <span className="rl-faces">
-      {dados.map((d, i) => (
-        <span
-          key={i}
-          className={cn(
-            'rl-face num',
-            d.dropped && 'fora',
-            !d.dropped && d.lados > 1 && d.value === d.lados && 'max',
-            !d.dropped && d.lados > 1 && d.value === 1 && 'min',
-          )}
-        >
-          {d.value}
-        </span>
-      ))}
-    </span>
-  )
 }
 
 function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }) {

@@ -19,7 +19,7 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 
 1. **Protótipo**: todas as telas no Claude Design, usando o design system da RPGuild. Uma tela (ou grupo) por vez, seguindo o mapa de telas do documento.
 2. **Back-end e banco**: um módulo por vez, nesta ordem (atualizada em 30/11/2026): setup; contas; taberna; notificações; campanhas e convites; **fichas (base)**; sessões e lembretes; **saída de player**; documentos; **rolagens**; **contrato da API em inglês**; **conteúdo D&D (regras do livro)**. A saída de player vem antes de documentos: a parte de documentos dela (integrar ou excluir os documentos do jogador) entra validada, sem efeito, com `TODO(documentos)`, e passou a valer no módulo de Documentos. Cada módulo com entidades, migration, endpoints, regras e testes. Antes de cada módulo, revisar os endpoints contra o protótipo.
-3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API. Ordem (01/12/2026): Início, Contas, Taberna, Notificações, Campanhas, Fichas (base, com a estrutura dos dados da ficha definida antes da tela), Sessões, Documentos, Saída de player, Rolagens. Depois, o **Conteúdo D&D** (back e front juntos). Andamento em "Andamento da Fase 3".
+3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API. Ordem (01/12/2026): Início, Contas, Taberna, Notificações, Campanhas, Fichas (base, com a estrutura dos dados da ficha definida antes da tela), Sessões, Documentos, Saída de player, Rolagens (concluído). Depois, o **Conteúdo D&D** (back e front juntos). Andamento em "Andamento da Fase 3".
 4. **Deploy e polimento**: VM Oracle, DuckDNS + Caddy, CI/CD, mobile, backup.
 
 ### Regras do livro por último (27/11/2026)
@@ -67,7 +67,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - **Campos que dependem de outros módulos** (ex.: campanhas em comum, próxima sessão, classe/nível/PV dos jogadores): entram já no módulo atual, vazios (null, 0 ou lista vazia) e com `TODO`, e passam a ser calculados no módulo dono do dado.
 - Os detalhes de cada módulo (regras, endpoints, eventos, configuração) ficam no `api/README.md` do repositório.
 
-## Andamento da Fase 3 (front-end) — 03/12/2026
+## Andamento da Fase 3 (front-end) — 04/12/2026
 
 A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/README.md`).
 
@@ -81,9 +81,9 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Fichas (base): registro de sistemas (a ficha segue o sistema da campanha), estrutura do `data` do D&D 2024 com padrões, contas simples sem SRD, página com todos os cards, edição no próprio lugar com salvamento automático (merge patch), Organizar ficha (react-grid-layout no PC; ordem e recolher por aba no celular), versão do celular (topo fixo e abas), Nova ficha (modal simples; o passo a passo vem com o Conteúdo D&D), ficha de NPC, retrato, excluir com dupla confirmação, tempo real (`CharacterUpdated`/`CharacterDeleted`) e ABRIR FICHA na seção Jogadores. | Mergeado | #27 |
 | Sessões e agenda (as sessões da campanha entraram no CA2; aqui, a Agenda: mês do FullCalendar no PC e no celular, cores das mesas, legenda, painel da sessão com resposta, editar e cancelar, marcar sessão pela Agenda e pelo clique no dia, deep link `/agenda?sessao={id}` e recarga pelos avisos de sessão do sininho) | Mergeado | #26 |
 | Documentos (página do documento: editor TipTap com negrito, itálico, sublinhado, títulos, lista, citação, link e imagem; salvar manual com Ctrl S e o modal de sair sem salvar; Privado/Público, pasta e diário da campanha; excluir pelo botão ou amassando o papel até a lixeira com o PaperCrumple; leitura para quem não é dono; tempo real pelo `DocumentChanged`) | Mergeado | #24 |
-| Tours guiados (v1): driver.js carregado só quando um tour abre; os 4 tours da API (ficha, campanha do mestre, campanha do jogador e agenda) no PC e no celular, com os textos do protótipo; abrem sozinhos na primeira visita (ou quando a versão do código passa da vista) e nunca por cima de um modal; botão fixo "Tour" para rever; passo cujo elemento não aparece é pulado e o contador só conta os que aparecem. Sem os passos de rolagem e bandeja, que entram na versão 2, depois das Rolagens. PR `feature/front-tours` → `develop` aberto, à espera de revisão | Em revisão | — |
+| Tours guiados (v1): driver.js carregado só quando um tour abre; os 4 tours da API (ficha, campanha do mestre, campanha do jogador e agenda) no PC e no celular, com os textos do protótipo; abrem sozinhos na primeira visita (ou quando a versão do código passa da vista) e nunca por cima de um modal; botão fixo "Tour" para rever; passo cujo elemento não aparece é pulado e o contador só conta os que aparecem. Sem os passos de rolagem e bandeja, que entram na versão 2, depois das Rolagens. | Mergeado | #28 |
 | Saída de player | A fazer | — |
-| Rolagens | A fazer | — |
+| Rolagens: R1 (rolar pela ficha: `testes(data)` na definição do sistema, números clicáveis com o modo da bandeja e o pedido de teste respeitados, vantagem/desvantagem para a próxima rolagem de d20, dado 3D na tela com o resultado do servidor e o alerta, painel ROLAGENS no PC e bottom sheet no celular, histórico da ficha em tempo real) feito. R2 (a bandeja da mesa: botão e painel na ficha e na campanha, presença com `OpenTray`/`CloseTray`, pote com o dado 3D e fila, rolar da ficha e dados livres, oculta do mestre, histórico curto, espera de 4 s e som) feito. R3 (modo da mesa com selo e seletor do mestre, pedido de teste com a aba "Pedir teste" e o card "O mestre pediu", o mestre rolando com qualquer ficha da campanha, reconexão refazendo modo e pedido) feito. PR `feature/front-rolagens` → `develop` aberto, à espera de revisão | Feito | #30 |
 | Conteúdo D&D (back e front juntos) | A fazer | — |
 | Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
 

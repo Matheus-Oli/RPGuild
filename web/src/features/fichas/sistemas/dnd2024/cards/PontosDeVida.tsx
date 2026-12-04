@@ -4,10 +4,12 @@ import { cn } from '@/lib/utils'
 import { CampoNumerico } from '../../../componentes/campos'
 import { Contador } from '../../../componentes/Contador'
 import { useEdicao } from '../../../componentes/edicao'
+import { Rolavel } from '../../../componentes/Rolavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
 import { comSinal, iniciativa } from '../calculos'
 import { DADOS_DE_VIDA, type DadosDnd2024 } from '../dados'
 import type { Remendo } from '../../../remendo'
+import { testeDeIniciativa } from '../testes'
 import { useDnd } from '../useDnd'
 
 /** Cura: soma no atual, sem passar do máximo; sair do 0 zera os testes contra a morte. */
@@ -279,10 +281,10 @@ export function TopoDoCelular() {
         <span className="lb">CA</span>
         <b>{dados.combat.ac}</b>
       </div>
-      <div className="fm-mini num">
+      <Rolavel teste={testeDeIniciativa(dados)} className="fm-mini num" como="div">
         <span className="lb">Inic.</span>
         <b>{comSinal(iniciativa(dados))}</b>
-      </div>
+      </Rolavel>
       <ControlesDePV compacto />
     </div>
   )

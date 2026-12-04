@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { FELTRO } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { reduzMovimento } from '@/lib/movimento'
 
@@ -8,16 +9,6 @@ type Fase = 'parado' | 'segurando' | 'rolando' | 'fim'
 const FORCA_MIN = 1
 const FORCA_MAX = 2.6
 const CARGA_MS = 1500
-
-/** Hexágono do feltro, em frações da área .bandeja-dados (medido na imagem 1059×884). */
-const FELTRO: [number, number][] = [
-  [0.241, 0.004],
-  [0.755, 0.004],
-  [0.989, 0.499],
-  [0.753, 0.997],
-  [0.246, 0.997],
-  [0.024, 0.499],
-]
 
 const sortearD20 = () => 1 + Math.floor(Math.random() * 20)
 

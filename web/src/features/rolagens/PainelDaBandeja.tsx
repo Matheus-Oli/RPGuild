@@ -1,0 +1,199 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Dices, Volume2, VolumeX, X } from 'lucide-react'
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { Avatar } from '@/components/comum/Avatar'
+import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import { useUsuario } from '@/lib/api/me'
+import { chaveDoFeedDaBandeja } from '@/lib/api/rolagens'
+import { useBandejaAoVivoNoHub, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
+import { cn } from '@/lib/utils'
+import { useBandeja, useBandejaDaTela, useSomDosDados } from './estado'
+import { CardDoPedido } from './CardDoPedido'
+import { FeedDaBandeja } from './FeedDaBandeja'
+import { SeletorDoModo, SeloDoModo } from './ModoDaMesa'
+import { PoteDaBandeja } from './PoteDaBandeja'
+import { BANDEJA_LIVRE } from './regras'
+import { RolarNaBandeja } from './RolarNaBandeja'
+
+/** Avatares de quem está com a bandeja aberta: até 5 e "+N". */
+const MAXIMO_DE_AVATARES = 5
+
+function Presenca({ campanha }: { campanha: DetalheDaCampanha }) {
+  const pessoas = (campanha.tray ?? BANDEJA_LIVRE).openBy
+  const visiveis = pessoas.slice(0, MAXIMO_DE_AVATARES)
+  const resto = pessoas.length - visiveis.length
+  return (
+    <div className="bj-quem">
+      <span className="lb">Na bandeja agora</span>
+      <ul className="bj-av" aria-label={`${pessoas.length} com a bandeja aberta`}>
+        {visiveis.map((p) => (
+          <li key={p.userId} className="bj-avi" title={p.name}>
+            <Avatar nome={p.name} url={p.avatarUrl} className="bj-avi-img" />
+            <span className="sr-only">{p.name}</span>
+            <i aria-hidden="true" />
+          </li>
+        ))}
+        {resto > 0 && (
+          <li
+            className="bj-avi bj-avi-mais"
+            title={pessoas
+              .slice(MAXIMO_DE_AVATARES)
+              .map((p) => p.name)
+              .join(', ')}
+          >
+            +{resto}
+          </li>
+        )}
+      </ul>
+    </div>
+  )
+}
+
+interface PainelDaBandejaProps {
+  campanha: DetalheDaCampanha
+  /**
+   * `coluna`: na coluna da direita da ficha no PC (no lugar do painel ROLAGENS). `gaveta`: presa
+   * na lateral direita (PC) ou subindo de baixo (celular), sem fundo escuro: não é um popup.
+   */
+  como: 'coluna' | 'gaveta'
+  /** A ficha aberta na tela (na página da ficha): o card do pedido responde com ela, se for sua. */
+  fichaId?: string
+}
+
+/**
+ * A bandeja da mesa aberta: presença (`OpenTray` enquanto estiver na tela), o pote com o dado 3D,
+ * o rolar pela bandeja e as últimas rolagens da mesa. Toda rolagem da campanha (`RollCreated`)
+ * passa pelo pote. Esc fecha; o foco vai para o título ao abrir.
+ */
+export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProps) {
+  const queryClient = useQueryClient()
+  const { usuario } = useUsuario()
+  const { fechar } = useBandejaDaTela(campanha.id)
+  const som = useSomDosDados()
+  const tituloId = useId()
+  const tituloRef = useRef<HTMLHeadingElement>(null)
+
+  useBandejaAoVivoNoHub(campanha.id, true)
+
+  useEventoDaCampanha('RollCreated', (r) => {
+    if (r.campaignId === campanha.id) void useBandeja.getState().pote?.animar(r)
+  })
+  // Pedido encerrado vira uma linha do histórico curto: busca de novo.
+  useEventoDaCampanha('RollRequestChanged', ({ rollRequest }) => {
+    if (rollRequest.status === 'closed')
+      void queryClient.invalidateQueries({ queryKey: chaveDoFeedDaBandeja(campanha.id) })
+  })
+
+  useEffect(() => {
+    tituloRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  const tecla = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return
+    e.stopPropagation()
+    fechar()
+  }
+
+  const painel = (
+    <aside
+      id="bandeja-da-mesa"
+      className={cn('bj', como === 'coluna' ? 'bj-coluna' : 'bj-gaveta')}
+      aria-labelledby={tituloId}
+      onKeyDown={tecla}
+    >
+      <div className="bj-cab">
+        <span className="bj-cab-ico" aria-hidden="true">
+          <Dices size={20} strokeWidth={1.8} />
+        </span>
+        <div>
+          <h2 id={tituloId} ref={tituloRef} tabIndex={-1}>
+            Bandeja da mesa
+          </h2>
+          <small>
+            <SeloDoModo modo={campanha.tray?.mode ?? 'free'} /> {campanha.name}
+          </small>
+        </div>
+        <button
+          type="button"
+          className="bj-x"
+          aria-pressed={!som.ligado}
+          aria-label={som.ligado ? 'Silenciar os dados' : 'Ligar o som dos dados'}
+          title={som.ligado ? 'Silenciar os dados' : 'Ligar o som dos dados'}
+          onClick={som.alternar}
+        >
+          {som.ligado ? (
+            <Volume2 aria-hidden="true" size={19} strokeWidth={1.8} />
+          ) : (
+            <VolumeX aria-hidden="true" size={19} strokeWidth={1.8} />
+          )}
+        </button>
+        <button
+          type="button"
+          className="bj-x"
+          aria-label="Fechar a bandeja"
+          title="Fechar a bandeja"
+          onClick={fechar}
+        >
+          <X aria-hidden="true" size={19} strokeWidth={1.8} />
+        </button>
+        {campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
+      </div>
+      <div className="bj-corpo">
+        <CardDoPedido campanha={campanha} meuId={usuario?.id} fichaId={fichaId} />
+        <Presenca campanha={campanha} />
+        <PoteDaBandeja campanhaId={campanha.id} />
+        <RolarNaBandeja campanha={campanha} meuId={usuario?.id} />
+        <FeedDaBandeja campanhaId={campanha.id} />
+      </div>
+    </aside>
+  )
+  // A gaveta vai num portal: dentro de um ancestral com `transform`, o `fixed` ficaria preso nele.
+  return como === 'gaveta' ? createPortal(painel, document.body) : painel
+}
+
+/**
+ * O botão flutuante da bandeja (para `BotoesFlutuantes`), com quantas outras pessoas estão com ela
+ * aberta. Some enquanto a bandeja está aberta; ao fechar, o foco volta para ele.
+ */
+export function BotaoDaBandeja({ campanha }: { campanha: DetalheDaCampanha }) {
+  const { usuario } = useUsuario()
+  const { aberta, abrir } = useBandejaDaTela(campanha.id)
+  const botao = useRef<HTMLButtonElement>(null)
+  const estavaAberta = useRef(aberta)
+  const outros = (campanha.tray ?? BANDEJA_LIVRE).openBy.filter(
+    (p) => p.userId !== usuario?.id,
+  ).length
+
+  useEffect(() => {
+    const ativo = document.activeElement
+    if (estavaAberta.current && !aberta && (!ativo || ativo === document.body))
+      botao.current?.focus({ preventScroll: true })
+    estavaAberta.current = aberta
+  }, [aberta])
+
+  return (
+    <button
+      ref={botao}
+      type="button"
+      className={cn('botao-flutuante bj-fab', aberta && 'escondido')}
+      aria-expanded={aberta}
+      aria-controls="bandeja-da-mesa"
+      aria-label={
+        outros
+          ? `Abrir a bandeja da mesa (${outros} ${outros === 1 ? 'pessoa' : 'pessoas'} com ela aberta)`
+          : 'Abrir a bandeja da mesa'
+      }
+      tabIndex={aberta ? -1 : 0}
+      onClick={abrir}
+    >
+      <Dices aria-hidden="true" size={18} strokeWidth={1.8} />
+      <span className="bj-fab-txt">Bandeja</span>
+      {outros > 0 && (
+        <span className="bj-fab-n num" aria-hidden="true">
+          {outros}
+        </span>
+      )}
+    </button>
+  )
+}

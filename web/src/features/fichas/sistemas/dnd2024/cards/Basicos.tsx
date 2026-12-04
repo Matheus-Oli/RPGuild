@@ -2,6 +2,7 @@ import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { SeletorDeProficiencia } from '../../../componentes/SeletorDeProficiencia'
 import { useEdicao } from '../../../componentes/edicao'
+import { Rolavel } from '../../../componentes/Rolavel'
 import {
   bonusDeProficiencia,
   comSinal,
@@ -22,6 +23,7 @@ import {
   NOME_DO_ATRIBUTO,
   TAMANHOS,
 } from '../textos'
+import { testeDeAtributo, testeDeIniciativa, testeDePericia, testeDeSalvaguarda } from '../testes'
 import { useDnd } from '../useDnd'
 
 export function Atributos() {
@@ -35,9 +37,10 @@ export function Atributos() {
             <span className="lb" title={nome}>
               {sigla}
             </span>
-            <span className="fx-mod num" aria-label={`Modificador de ${nome}`}>
+            <Rolavel teste={testeDeAtributo(dados, a)} className="fx-mod num">
+              <span className="sr-only">Modificador de {nome}: </span>
               {comSinal(modDoAtributo(dados, a))}
-            </span>
+            </Rolavel>
             <CampoNumerico
               className="fx-pill num"
               rotulo={`Valor de ${nome}`}
@@ -80,10 +83,10 @@ export function Combate() {
   return (
     <>
       <div className="fx-tiles num">
-        <div className="ft">
+        <Rolavel teste={testeDeIniciativa(dados)} className="ft" como="div">
           <span className="lb">Iniciativa</span>
           <span className="fx-val">{comSinal(iniciativa(dados))}</span>
-        </div>
+        </Rolavel>
         <div className="ft fx-ca">
           <svg
             className="fx-escudo"
@@ -241,7 +244,9 @@ export function Salvaguardas() {
             aoMudar={(v) => mudarDados({ saves: { [a]: v } })}
           />
           <span className="fx-nome">{NOME_DO_ATRIBUTO[a].nome}</span>
-          <span className="fx-bonus">{comSinal(salvaguarda(dados, a))}</span>
+          <Rolavel teste={testeDeSalvaguarda(dados, a)} className="fx-bonus">
+            {comSinal(salvaguarda(dados, a))}
+          </Rolavel>
         </div>
       ))}
       <p className="cr-nota pr-exp">
@@ -289,7 +294,9 @@ export function Pericias() {
           />
           <span className="fx-atr">{NOME_DO_ATRIBUTO[ATRIBUTO_DA_PERICIA[p]].sigla}</span>
           <span className="fx-nome">{NOME_DA_PERICIA[p]}</span>
-          <span className="fx-bonus">{comSinal(pericia(dados, p))}</span>
+          <Rolavel teste={testeDePericia(dados, p)} className="fx-bonus">
+            {comSinal(pericia(dados, p))}
+          </Rolavel>
         </div>
       ))}
     </>

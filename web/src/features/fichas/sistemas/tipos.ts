@@ -46,6 +46,34 @@ export interface PropsDoEditarPersonagem<D> {
   aoMudar: (remendo: Remendo<D>) => void
 }
 
+/** O que um teste é, na API (`check.type` dos quatro primeiros) e na bandeja ("Da ficha"). */
+export type CategoriaDoTeste =
+  'skill' | 'ability' | 'saving_throw' | 'initiative' | 'attack' | 'damage' | 'spell' | 'other'
+
+/** As categorias que a API aceita no `check` da rolagem e no pedido de teste do mestre. */
+export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
+  'skill',
+  'ability',
+  'saving_throw',
+  'initiative',
+]
+
+/** O `check` da API (só perícia, atributo, salvaguarda e iniciativa), ou null. */
+export const checkDoTeste = (teste: Pick<TesteDaFicha, 'categoria' | 'key'>) =>
+  CATEGORIAS_COM_CHECK.includes(teste.categoria) ? { type: teste.categoria, key: teste.key } : null
+
+/** Algo que a ficha rola (um clique num número, a bandeja ou o pedido de teste do mestre). */
+export interface TesteDaFicha {
+  categoria: CategoriaDoTeste
+  /** Chave do `data` (inglês) em perícias, atributos e salvaguardas; o id do item nos outros. */
+  key: string
+  /** O que aparece no histórico e no alerta ("Furtividade", "Ataque · Espada longa"). */
+  label: string
+  formula: string
+  /** Tem exatamente um 1d20 sem modificadores: aceita vantagem e desvantagem. */
+  usaD20: boolean
+}
+
 /**
  * Tudo o que é de um sistema de jogo (`features/fichas/sistemas/<slug>/`). A página da ficha é
  * genérica: ela só conhece esta definição, escolhida pelo sistema da campanha (`registro.ts`).
@@ -71,6 +99,11 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   /** A linha abaixo do nome no cabeçalho (ex.: "Elfo · Patrulheiro 5"). */
   resumo: (dados: D) => string
   CamposDoPersonagem?: ComponentType<PropsDoEditarPersonagem<D>>
+  /**
+   * Tudo o que a ficha rola, com a fórmula já calculada. Só entra o que dá para rolar (ex.: dano
+   * com fórmula válida no campo).
+   */
+  testes: (dados: D) => TesteDaFicha[]
   /** As contas do sistema (funções puras). */
   calculos: C
   /** Os textos dos "i", por termo. */
