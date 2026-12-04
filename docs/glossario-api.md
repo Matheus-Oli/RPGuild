@@ -68,6 +68,8 @@ Aparecem em vários módulos: cada um está listado só aqui.
 | `PUT /me/email` | `novoEmail` | `newEmail` |
 | `PUT /me/password` | `atual` / `nova` | `currentPassword` / `newPassword` |
 | `GET /me`, `PUT /me`, register (resposta) | `email` | igual |
+| `GET /me` (resposta) | — (novo) | `preferences` (`{diceColor, trayColor}`) |
+| `PUT /me/preferences` | — (novo) | `diceColor`, `trayColor` |
 
 ## Uploads
 
@@ -215,6 +217,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `POST /rolls`, rolagem, pedido | `teste` (`{tipo, chave}` e `{tipo, chave, rotulo}`) | `check` (`{type, key}` e `{type, key, label}`) |
 | `POST /rolls` | `pedidoId` | `rollRequestId` |
 | Rolagem | `autor` | `author` |
+| `POST /rolls` (resposta), `RollCreated` | — (novo; não vai no feed nem nas listas) | `diceColor` |
 | Rolagem | `personagem` (`{id, nome}`) | `character` (`{id, name}`) |
 | Rolagem | `resultados` | `results` |
 | Termo de dado | `notacao` | `notation` |
