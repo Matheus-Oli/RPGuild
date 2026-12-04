@@ -5,10 +5,10 @@ namespace RPGuild.UnitTests.Tours;
 public class TourTests
 {
     [Theory]
-    [InlineData("ficha")]
-    [InlineData("campanha_mestre")]
-    [InlineData("campanha_jogador")]
-    [InlineData("agenda")]
+    [InlineData("character")]
+    [InlineData("campaign_gm")]
+    [InlineData("campaign_player")]
+    [InlineData("schedule")]
     public void EhValido_TourDaLista_RetornaTrue(string tour)
     {
         // Act

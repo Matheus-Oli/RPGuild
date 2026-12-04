@@ -24,7 +24,7 @@ public class AssinarUploadRequestValidatorTests
     }
 
     [Theory]
-    [InlineData("capa")]
+    [InlineData("cover")]
     [InlineData("banner")]
     public void Validate_CapaOuBannerComContentTypePermitido_NaoTemErros(string tipo)
     {
