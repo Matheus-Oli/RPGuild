@@ -5,7 +5,7 @@ import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import type { DestinoDosDados } from './destino'
 import { useSomDosDados } from './estado'
-import { notacaoDoDado3D } from './regras'
+import { escalaDosDados, notacaoDoDado3D } from './regras'
 
 /** Depois que os dados param, quanto tempo eles ficam na tela antes de sumir. */
 const DADOS_NA_TELA_MS = 2400
@@ -45,7 +45,7 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
         let limite = 0
         try {
           await Promise.race([
-            dados.rolar(notacao),
+            dados.rolar(notacao, { escala: escalaDosDados(notacao) }),
             new Promise((_, falha) => {
               limite = window.setTimeout(
                 () => falha(new Error('3D demorou')),

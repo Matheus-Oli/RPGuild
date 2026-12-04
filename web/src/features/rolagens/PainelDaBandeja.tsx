@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Dices, Volume2, VolumeX, X } from 'lucide-react'
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { Dices, Palette, Volume2, VolumeX, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Avatar } from '@/components/comum/Avatar'
+import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
 import { chaveDoFeedDaBandeja } from '@/lib/api/rolagens'
@@ -72,6 +73,8 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
   const { fechar } = useBandejaDaTela(campanha.id)
   const som = useSomDosDados()
   const tituloId = useId()
+  const corId = useId()
+  const [corAberta, setCorAberta] = useState(false)
   const tituloRef = useRef<HTMLHeadingElement>(null)
 
   useBandejaAoVivoNoHub(campanha.id, true)
@@ -117,6 +120,17 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
         <button
           type="button"
           className="bj-x"
+          aria-expanded={corAberta}
+          aria-controls={corId}
+          aria-label="Cor dos dados"
+          title="Cor dos dados"
+          onClick={() => setCorAberta((a) => !a)}
+        >
+          <Palette aria-hidden="true" size={19} strokeWidth={1.8} />
+        </button>
+        <button
+          type="button"
+          className="bj-x"
           aria-pressed={!som.ligado}
           aria-label={som.ligado ? 'Silenciar os dados' : 'Ligar o som dos dados'}
           title={som.ligado ? 'Silenciar os dados' : 'Ligar o som dos dados'}
@@ -137,12 +151,21 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
         >
           <X aria-hidden="true" size={19} strokeWidth={1.8} />
         </button>
+        {corAberta && (
+          <div id={corId} className="bj-cor">
+            <span className="lb">Cor dos dados · só você vê</span>
+            <EscolhaDaCorDosDados />
+          </div>
+        )}
         {campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
+      </div>
+      {/* O pote fica sempre à vista: só o que vem depois dele rola. */}
+      <div className="bj-fixo">
+        <Presenca campanha={campanha} />
+        <PoteDaBandeja campanhaId={campanha.id} />
       </div>
       <div className="bj-corpo">
         <CardDoPedido campanha={campanha} meuId={usuario?.id} fichaId={fichaId} />
-        <Presenca campanha={campanha} />
-        <PoteDaBandeja campanhaId={campanha.id} />
         <RolarNaBandeja campanha={campanha} meuId={usuario?.id} />
         <FeedDaBandeja campanhaId={campanha.id} />
       </div>
