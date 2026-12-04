@@ -8,18 +8,21 @@ Precisa do Node 22 ou mais novo.
 
 ```bash
 cd web
-cp .env.example .env   # ajuste VITE_API_URL se a API rodar em outra porta
+cp .env.example .env   # opcional: API_PROXY_TARGET se a API local não estiver na 5180
 npm i
 npm run dev            # http://localhost:5173
 ```
 
 A API (`/api`) precisa estar rodando para a sessão funcionar (veja `api/README.md`). Sem ela, o site abre normalmente, como deslogado.
 
-| Variável       | Para quê                           | Padrão                                                           |
-| -------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| `VITE_API_URL` | Endereço da API, sem `/api` no fim | `http://localhost:5180` (perfil `http` do `launchSettings.json`) |
+O front chama `/api/...` e `/hubs/...` no próprio endereço (URLs relativas), em desenvolvimento e em produção:
 
-O `Cors:Origins` da API em desenvolvimento já aceita `http://localhost:5173`.
+- **Desenvolvimento:** o proxy do Vite (`vite.config.ts`) leva `/api` e `/hubs` (com WebSocket) para a API local, `http://localhost:5180` (perfil `http` do `launchSettings.json`). Para outra porta, defina `API_PROXY_TARGET` ao rodar o `npm run dev`.
+- **Produção:** as Pages Functions em `functions/` (`/api` e `/hubs`) repassam para a VM, no endereço da variável `API_ORIGIN` do Cloudflare Pages, mandando o IP real em `X-Forwarded-For`. O `public/_redirects` faz o fallback do React Router. Como o site e a API ficam no mesmo endereço, o cookie do refresh token é first-party. Passo a passo em `docs/deploy.md`.
+
+| Variável       | Para quê                                                                                    | Padrão |
+| -------------- | ------------------------------------------------------------------------------------------- | ------ |
+| `VITE_API_URL` | Origem da API, sem barra no fim. Só preencha para chamar outra origem direto (exige o CORS) | vazio  |
 
 ## Scripts
 
@@ -81,7 +84,7 @@ Em `src/features/contas/`, iguais ao protótipo (PC e celular). Formulários com
 
 ## Tempo real
 
-Uma conexão só com o `NotificationHub` (`{VITE_API_URL}/hubs/notifications`, `@microsoft/signalr`) para o site inteiro, em `src/lib/tempo-real/sininho.ts`.
+Uma conexão só com o `NotificationHub` (`/hubs/notifications`, `@microsoft/signalr`) para o site inteiro, em `src/lib/tempo-real/sininho.ts`.
 
 - **Quando abre:** `useConexaoDoSininho()` (montado uma vez nos providers) abre a conexão quando a pessoa está logada e fecha no logout.
 - **Token:** vai pelo `accessTokenFactory` (a query `access_token` do hub). A cada refresh do access token, a conexão é trocada por outra com o token novo (a aberta não troca de token sozinha). Se o token estiver vencendo na hora de (re)conectar, o `accessTokenFactory` renova a sessão antes.
@@ -98,7 +101,7 @@ useEventoDoSininho('UnreadCount', ({ total }) => setNaoLidas(total))
 
 O ouvinte vale enquanto o componente estiver montado e continua valendo depois de reconectar; o callback pode mudar a cada render. Para ouvir fora das telas (ex.: manter um cache em dia), monte o hook no `TempoReal` de `src/app/providers.tsx`, como faz a Taberna.
 
-**CampaignHub:** a conexão com `{VITE_API_URL}/hubs/campaign` fica em `src/lib/tempo-real/campanha.ts`, com o mesmo `accessTokenFactory`, as mesmas esperas de reconexão e a mesma troca de conexão a cada refresh do token (as duas usam `src/lib/tempo-real/comum.ts`). Ela só fica aberta enquanto alguma campanha estiver na tela:
+**CampaignHub:** a conexão com `/hubs/campaign` fica em `src/lib/tempo-real/campanha.ts`, com o mesmo `accessTokenFactory`, as mesmas esperas de reconexão e a mesma troca de conexão a cada refresh do token (as duas usam `src/lib/tempo-real/comum.ts`). Ela só fica aberta enquanto alguma campanha estiver na tela:
 
 ```tsx
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'

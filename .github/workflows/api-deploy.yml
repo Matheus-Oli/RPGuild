@@ -1,0 +1,91 @@
+name: API deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "deploy/**"
+      - ".github/workflows/api-deploy.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+# Um deploy por vez; um novo push espera o anterior terminar.
+concurrency:
+  group: api-deploy
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/matheus-oli/rpguild-api
+
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sha curto
+        id: sha
+        run: echo "curto=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: api
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ steps.sha.outputs.curto }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: imagem
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Chave SSH
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+
+      - name: Copia /deploy para ~/rpguild
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$VM_USER@$VM_HOST" 'mkdir -p ~/rpguild'
+          # O .env fica só na VM e não está em /deploy: nunca é sobrescrito.
+          scp -i ~/.ssh/id_deploy deploy/docker-compose.prod.yml deploy/Caddyfile deploy/.env.example deploy/setup-vm.sh \
+            "$VM_USER@$VM_HOST:rpguild/"
+
+      - name: Atualiza os contêineres
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$VM_USER@$VM_HOST" bash -se <<'REMOTO'
+          set -euo pipefail
+          cd ~/rpguild
+          docker compose -f docker-compose.prod.yml pull
+          docker compose -f docker-compose.prod.yml up -d
+          # O Caddyfile é um bind mount: mudar o arquivo não recria o contêiner, então recarrega a configuração.
+          docker compose -f docker-compose.prod.yml exec -T caddy caddy reload --config /etc/caddy/Caddyfile || true
+          docker image prune -f
+          REMOTO

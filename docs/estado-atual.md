@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 03/12/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 03/12/2026 (deploy: etapa 1 em andamento). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -85,7 +85,24 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Saída de player | A fazer | — |
 | Rolagens | A fazer | — |
 | Conteúdo D&D (back e front juntos) | A fazer | — |
-| Deploy e polimento (Fase 4) | A fazer | — |
+| Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
+
+## Andamento do deploy (Fase 4) — 03/12/2026
+
+Decisões fixas: front no Cloudflare Pages; API numa VM Oracle (Docker Compose + Caddy + DuckDNS); banco no Supabase (RPGuild-DB, São Paulo, Session pooler); imagem no GHCR (`ghcr.io/matheus-oli/rpguild-api`). Tudo a custo zero. Passo a passo e lista de variáveis em `docs/deploy.md`.
+
+| Etapa | Status | PR |
+| --- | --- | --- |
+| 1. Repositório: Dockerfile e healthcheck da API, `deploy/` (Compose de produção, Caddyfile, `.env.example`, `setup-vm.sh`), proxy do Pages (`web/functions`), URLs relativas no front com proxy do Vite, workflows (CI da API e do front, deploy da API) e `docs/deploy.md` | Em revisão (`feature/deploy-infra` → `develop`) | — |
+| 2. Infra: VM, Security List, DuckDNS, `.env`, secrets do GitHub, pacote GHCR público, Cloudflare Pages, primeiro deploy | A fazer (Matheus) | — |
+
+**O que mudou na API por causa do deploy**
+
+- O Pages repassa `/api` e `/hubs` para a VM, então site e API ficam no mesmo endereço: o cookie do refresh token passou a `SameSite=Lax` (era `None`) e o CORS só existe em Development.
+- `UseForwardedHeaders` (X-Forwarded-For e X-Forwarded-Proto) confiando no proxy; `UseHttpsRedirection` só em Development (o HTTPS termina no Caddy).
+- Migrations na subida com `Database__MigrateOnStartup=true`.
+- Hangfire com 2 workers (pool de 10 conexões do Npgsql); memória enxuta para a VM de 1 GB (Server GC desligado, teto do heap em 70% do limite do contêiner).
+- Se o WebSocket não passar pela Pages Function, o SignalR cai para SSE e long polling sozinho.
 
 ## Nova feature v1: exclusão de conta (02/12/2026)
 

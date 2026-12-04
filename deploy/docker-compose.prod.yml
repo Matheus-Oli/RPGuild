@@ -1,0 +1,45 @@
+# Produção na VM (~/rpguild). Uso: docker compose -f docker-compose.prod.yml up -d
+# O .env fica só na VM (veja .env.example). O Postgres é o do Supabase, então não há serviço de banco aqui.
+services:
+  api:
+    image: ghcr.io/matheus-oli/rpguild-api:${API_TAG:-latest}
+    container_name: rpguild-api
+    restart: unless-stopped
+    env_file: .env
+    mem_limit: 600m
+    # Sem "ports": a API só é alcançada pelo Caddy, pela rede do Compose.
+    expose:
+      - "8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: rpguild-caddy
+    restart: unless-stopped
+    depends_on:
+      - api
+    mem_limit: 128m
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?defina DOMAIN no .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificados do Let's Encrypt: precisam sobreviver a recriações do contêiner.
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:

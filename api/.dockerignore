@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+tests/
+.vs/
+.vscode/
+.idea/
+**/*.user
+**/appsettings.*.local.json
+**/.env
+**/.env.*
+*.md
+Dockerfile
+.dockerignore

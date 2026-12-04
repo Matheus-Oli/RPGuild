@@ -1,0 +1,3 @@
+# Fallback do React Router: toda rota que não é arquivo abre o index.html.
+# /api e /hubs não chegam aqui: as Pages Functions respondem antes.
+/* /index.html 200

@@ -3,8 +3,8 @@ using RPGuild.Application.Contas;
 namespace RPGuild.Api.Http;
 
 /// <summary>
-/// Cookie do refresh token. SameSite=None porque o front (Cloudflare Pages) e a API ficam em domínios diferentes;
-/// por isso também precisa de Secure. O Path restringe o envio às rotas de auth.
+/// Cookie do refresh token. O front (Cloudflare Pages) repassa /api para a API e os dois ficam no mesmo endereço,
+/// então o cookie é first-party e basta SameSite=Lax. O Path restringe o envio às rotas de auth (dentro de /api).
 /// </summary>
 public static class RefreshCookie
 {
@@ -22,7 +22,7 @@ public static class RefreshCookie
     {
         HttpOnly = true,
         Secure = true,
-        SameSite = SameSiteMode.None,
+        SameSite = SameSiteMode.Lax,
         Path = Path,
         Expires = expiraEm,
         IsEssential = true,
