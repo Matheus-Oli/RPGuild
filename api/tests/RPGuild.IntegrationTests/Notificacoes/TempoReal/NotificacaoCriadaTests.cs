@@ -26,12 +26,12 @@ public sealed class NotificacaoCriadaTests(PostgresFixture postgres) : IDisposab
         item.Tipo.ShouldBe("friend_request_received");
 
         evento.GetProperty("id").GetGuid().ShouldBe(item.Id);
-        evento.GetProperty("tipo").GetString().ShouldBe("friend_request_received");
-        evento.GetProperty("lida").GetBoolean().ShouldBeFalse();
-        evento.GetProperty("criadoEm").GetDateTimeOffset().ShouldBe(item.CriadoEm);
-        evento.GetProperty("dados").GetProperty("pedidoId").GetGuid().ShouldBe(pedido.Id);
-        evento.GetProperty("dados").GetProperty("deNick").GetString().ShouldBe(a.Dados.Nick);
-        evento.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "tipo", "dados", "lida", "criadoEm"], ignoreOrder: true);
+        evento.GetProperty("type").GetString().ShouldBe("friend_request_received");
+        evento.GetProperty("isRead").GetBoolean().ShouldBeFalse();
+        evento.GetProperty("createdAt").GetDateTimeOffset().ShouldBe(item.CriadoEm);
+        evento.GetProperty("data").GetProperty("friendRequestId").GetGuid().ShouldBe(pedido.Id);
+        evento.GetProperty("data").GetProperty("fromNick").GetString().ShouldBe(a.Dados.Nick);
+        evento.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "type", "data", "isRead", "createdAt"], ignoreOrder: true);
     }
 
     [Fact]

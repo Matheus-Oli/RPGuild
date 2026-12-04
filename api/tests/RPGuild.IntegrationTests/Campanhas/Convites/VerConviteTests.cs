@@ -71,10 +71,10 @@ public sealed class VerConviteTests(PostgresFixture postgres) : IDisposable
             resposta.StatusCode.ShouldBe(HttpStatusCode.OK);
             var json = await resposta.Content.ReadAsStringAsync();
             var card = JsonDocument.Parse(json).RootElement;
-            card.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "podeResponder", "para"], ignoreOrder: true);
+            card.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "canRespond", "invitee"], ignoreOrder: true);
             card.GetProperty("id").GetGuid().ShouldBe(conviteId);
-            card.GetProperty("podeResponder").GetBoolean().ShouldBeFalse();
-            card.GetProperty("para").EnumerateObject().Select(p => (p.Name, p.Value.GetString())).ShouldBe([("nick", convidado.Dados.Nick)]);
+            card.GetProperty("canRespond").GetBoolean().ShouldBeFalse();
+            card.GetProperty("invitee").EnumerateObject().Select(p => (p.Name, p.Value.GetString())).ShouldBe([("nick", convidado.Dados.Nick)]);
             json.ShouldNotContain(campanha.Nome);
             json.ShouldNotContain(campanha.Id.ToString());
             json.ShouldNotContain(mestre.Dados.Nick);

@@ -44,11 +44,11 @@ public sealed class RecusarConviteTests(PostgresFixture postgres) : IDisposable
         // Assert
         var aviso = (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Where(n => n.Tipo == "invite_declined").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-        dados.GetProperty("conviteId").GetGuid().ShouldBe(convite.Id);
-        dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-        dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
+        dados.GetProperty("inviteId").GetGuid().ShouldBe(convite.Id);
+        dados.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+        dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
         dados.GetProperty("userId").GetGuid().ShouldBe(amigos[0].Id);
-        dados.GetProperty("nome").GetString().ShouldBe(amigos[0].Dados.Nome);
+        dados.GetProperty("name").GetString().ShouldBe(amigos[0].Dados.Nome);
         dados.GetProperty("nick").GetString().ShouldBe(amigos[0].Dados.Nick);
         _factory.EmailsPara(mestre).ShouldBe(emailsDoMestre);
     }

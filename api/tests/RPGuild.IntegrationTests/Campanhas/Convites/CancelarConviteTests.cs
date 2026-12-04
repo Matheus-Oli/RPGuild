@@ -29,8 +29,8 @@ public sealed class CancelarConviteTests(PostgresFixture postgres) : IDisposable
         (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("canceled");
         var aviso = (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).Where(n => n.Tipo == "invite_canceled").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-        dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-        dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
+        dados.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+        dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
         _factory.EmailsPara(amigos[0]).ShouldBe(emailsDoConvidado);
     }
 

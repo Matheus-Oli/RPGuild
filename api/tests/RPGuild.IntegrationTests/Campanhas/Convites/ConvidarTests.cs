@@ -31,7 +31,7 @@ public sealed class ConvidarTests(PostgresFixture postgres) : IDisposable
         {
             (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pending");
             var aviso = (await _factory.NotificacoesNoBancoAsync(amigo.Id)).Where(n => n.Tipo == "invite_received").ShouldHaveSingleItem();
-            JsonDocument.Parse(aviso.Dados).RootElement.GetProperty("conviteId").GetGuid().ShouldBe(convite.Id);
+            JsonDocument.Parse(aviso.Dados).RootElement.GetProperty("inviteId").GetGuid().ShouldBe(convite.Id);
             _factory.Fila.Enfileiradas.ShouldContain(m => m.Para == amigo.Dados.Email && m.Texto.Contains($"/convites/{convite.Id}"));
         }
     }

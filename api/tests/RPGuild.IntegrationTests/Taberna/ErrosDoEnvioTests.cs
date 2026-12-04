@@ -28,7 +28,7 @@ public sealed class ErrosDoEnvioTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.BadRequest);
-        (await resposta.Content.ReadAsStringAsync()).ShouldContain("\"emailOuNick\"");
+        (await resposta.Content.ReadAsStringAsync()).ShouldContain("\"emailOrNick\"");
     }
 
     [Theory]

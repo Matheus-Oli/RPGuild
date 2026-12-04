@@ -31,7 +31,7 @@ public sealed class ListarNotificacoesTests(PostgresFixture postgres) : IDisposa
 
         var aceita = pagina.Itens[1];
         aceita.Tipo.ShouldBe("friend_request_accepted");
-        aceita.Dados.GetProperty("nome").GetString().ShouldBe("Bilbo");
+        aceita.Dados.GetProperty("name").GetString().ShouldBe("Bilbo");
         aceita.Lida.ShouldBeFalse();
         pagina.Itens[3].Lida.ShouldBeTrue();
     }
@@ -82,7 +82,7 @@ public sealed class ListarNotificacoesTests(PostgresFixture postgres) : IDisposa
         }
 
         // Act
-        var pagina = await _factory.PaginaAsync(logado, "?limite=100");
+        var pagina = await _factory.PaginaAsync(logado, "?limit=100");
 
         // Assert
         pagina.Itens.Count.ShouldBe(50);
@@ -98,7 +98,7 @@ public sealed class ListarNotificacoesTests(PostgresFixture postgres) : IDisposa
         await _factory.CriarNotificacaoAsync(logado.Id, DateTimeOffset.UtcNow.AddMinutes(-2));
 
         // Act
-        var pagina = await _factory.PaginaAsync(logado, "?limite=2");
+        var pagina = await _factory.PaginaAsync(logado, "?limit=2");
 
         // Assert
         pagina.Itens.Count.ShouldBe(2);
@@ -108,9 +108,9 @@ public sealed class ListarNotificacoesTests(PostgresFixture postgres) : IDisposa
     [Theory]
     [InlineData("?cursor=lixo")]
     [InlineData("?cursor=bm9wZQ")]
-    [InlineData("?limite=0")]
-    [InlineData("?limite=-1")]
-    [InlineData("?limite=abc")]
+    [InlineData("?limit=0")]
+    [InlineData("?limit=-1")]
+    [InlineData("?limit=abc")]
     public async Task Listar_CursorOuLimiteInvalido_Retorna400(string query)
     {
         // Arrange
@@ -132,7 +132,7 @@ public sealed class ListarNotificacoesTests(PostgresFixture postgres) : IDisposa
         var naoLida = await _factory.CriarNotificacaoAsync(logado.Id, DateTimeOffset.UtcNow.AddMinutes(-2));
 
         // Act
-        var pagina = await _factory.PaginaAsync(logado, "?naoLidas=true");
+        var pagina = await _factory.PaginaAsync(logado, "?unread=true");
 
         // Assert: as boas-vindas e a não lida.
         pagina.Itens.ShouldAllBe(n => !n.Lida);

@@ -104,8 +104,8 @@ public sealed class ExcluirCampanhaTests(PostgresFixture postgres) : IDisposable
         {
             var aviso = (await _factory.NotificacoesNoBancoAsync(jogador.Id)).Where(n => n.Tipo == "campaign_deleted").ShouldHaveSingleItem();
             var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-            dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
-            dados.GetProperty("mestreNome").GetString().ShouldBe(mestre.Dados.Nome);
+            dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
+            dados.GetProperty("gmName").GetString().ShouldBe(mestre.Dados.Nome);
             _factory.Fila.Enfileiradas.ShouldContain(m =>
                 m.Para == jogador.Dados.Email && m.Assunto == "A campanha A Mina Perdida foi excluída");
         }

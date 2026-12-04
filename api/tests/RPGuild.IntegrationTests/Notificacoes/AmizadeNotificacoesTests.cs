@@ -24,10 +24,10 @@ public sealed class AmizadeNotificacoesTests(PostgresFixture postgres) : IDispos
         var notificacao = (await SemBoasVindasAsync(b)).ShouldHaveSingleItem();
         notificacao.Tipo.ShouldBe("friend_request_received");
         var dados = JsonDocument.Parse(notificacao.Dados).RootElement;
-        dados.GetProperty("pedidoId").GetGuid().ShouldBe(pedido.Id);
-        dados.GetProperty("deUserId").GetGuid().ShouldBe(a.Id);
-        dados.GetProperty("deNome").GetString().ShouldBe(a.Dados.Nome);
-        dados.GetProperty("deNick").GetString().ShouldBe(a.Dados.Nick);
+        dados.GetProperty("friendRequestId").GetGuid().ShouldBe(pedido.Id);
+        dados.GetProperty("fromUserId").GetGuid().ShouldBe(a.Id);
+        dados.GetProperty("fromName").GetString().ShouldBe(a.Dados.Nome);
+        dados.GetProperty("fromNick").GetString().ShouldBe(a.Dados.Nick);
 
         _factory.Fila.Enfileiradas.ShouldContain(m => m.Para == b.Dados.Email && m.Assunto.Contains("pedido de amizade"));
         (await SemBoasVindasAsync(a)).ShouldBeEmpty();
@@ -51,7 +51,7 @@ public sealed class AmizadeNotificacoesTests(PostgresFixture postgres) : IDispos
         notificacao.Tipo.ShouldBe(tipo);
         var dados = JsonDocument.Parse(notificacao.Dados).RootElement;
         dados.GetProperty("userId").GetGuid().ShouldBe(b.Id);
-        dados.GetProperty("nome").GetString().ShouldBe(b.Dados.Nome);
+        dados.GetProperty("name").GetString().ShouldBe(b.Dados.Nome);
         dados.GetProperty("nick").GetString().ShouldBe(b.Dados.Nick);
         _factory.EmailsPara(a).ShouldBe(emailsDeA);
 

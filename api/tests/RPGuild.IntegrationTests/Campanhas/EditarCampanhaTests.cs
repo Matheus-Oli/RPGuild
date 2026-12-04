@@ -219,8 +219,8 @@ public sealed class EditarCampanhaTests(PostgresFixture postgres) : IDisposable
         {
             var aviso = (await _factory.NotificacoesNoBancoAsync(jogador.Id)).Where(n => n.Tipo == "campaign_updated").ShouldHaveSingleItem();
             var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-            dados.GetProperty("campanhaId").GetGuid().ShouldBe(criada.Id);
-            dados.GetProperty("campanhaNome").GetString().ShouldBe("Nome novo");
+            dados.GetProperty("campaignId").GetGuid().ShouldBe(criada.Id);
+            dados.GetProperty("campaignName").GetString().ShouldBe("Nome novo");
         }
 
         jogadores.Select(j => _factory.EmailsPara(j)).ShouldBe(emailsAntes, "o aviso nº 17 é só no sininho");

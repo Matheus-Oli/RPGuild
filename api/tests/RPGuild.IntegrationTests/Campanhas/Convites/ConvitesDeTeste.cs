@@ -118,7 +118,7 @@ public static class ConvitesDeTeste
     public static async Task<List<ConvidadoInvalidoResponse>> ConvidadosInvalidosAsync(this HttpResponseMessage resposta)
     {
         var problema = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync()).RootElement;
-        return problema.GetProperty("invitees").Deserialize<List<ConvidadoInvalidoResponse>>(JsonSerializerOptions.Web)!;
+        return problema.GetProperty("invitees").Deserialize<List<ConvidadoInvalidoResponse>>(JsonDoContrato.Opcoes)!;
     }
 
     public static Task<HttpResponseMessage> AceitarAsync(this RPGuildApiFactory factory, UsuarioLogado convidado, Guid conviteId) =>

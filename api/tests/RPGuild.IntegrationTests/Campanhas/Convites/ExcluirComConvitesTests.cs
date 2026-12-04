@@ -30,8 +30,8 @@ public sealed class ExcluirComConvitesTests(PostgresFixture postgres) : IDisposa
 
         var cancelado = (await _factory.NotificacoesNoBancoAsync(pendente.Id)).Where(n => n.Tipo == "invite_canceled").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(cancelado.Dados).RootElement;
-        dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-        dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
+        dados.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+        dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
         (await _factory.NotificacoesNoBancoAsync(pendente.Id)).ShouldNotContain(n => n.Tipo == "campaign_deleted");
 
         (await _factory.NotificacoesNoBancoAsync(jogador.Id)).ShouldContain(n => n.Tipo == "campaign_deleted");

@@ -56,11 +56,11 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
         // Assert
         var aviso = (await _factory.NotificacoesNoBancoAsync(mestre.Id)).Where(n => n.Tipo == "invite_accepted").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-        dados.GetProperty("conviteId").GetGuid().ShouldBe(convite.Id);
-        dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-        dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
+        dados.GetProperty("inviteId").GetGuid().ShouldBe(convite.Id);
+        dados.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+        dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
         dados.GetProperty("userId").GetGuid().ShouldBe(convidado.Id);
-        dados.GetProperty("nome").GetString().ShouldBe(convidado.Dados.Nome);
+        dados.GetProperty("name").GetString().ShouldBe(convidado.Dados.Nome);
         dados.GetProperty("nick").GetString().ShouldBe(convidado.Dados.Nick);
         _factory.EmailsPara(mestre).ShouldBe(emailsDoMestre, "o aviso nº 10 é só no sininho");
         (await _factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "player_joined");
@@ -88,10 +88,10 @@ public sealed class AceitarConviteTests(PostgresFixture postgres) : IDisposable
         {
             var aviso = (await _factory.NotificacoesNoBancoAsync(jogador.Id)).Where(n => n.Tipo == "player_joined").ShouldHaveSingleItem();
             var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-            dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-            dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
+            dados.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+            dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
             dados.GetProperty("userId").GetGuid().ShouldBe(convidado.Id);
-            dados.GetProperty("nome").GetString().ShouldBe(convidado.Dados.Nome);
+            dados.GetProperty("name").GetString().ShouldBe(convidado.Dados.Nome);
             dados.GetProperty("nick").GetString().ShouldBe(convidado.Dados.Nick);
 
             var email = _factory.Fila.Enfileiradas.Where(m => m.Para == jogador.Dados.Email && m.Assunto.Contains("entrou na campanha"))

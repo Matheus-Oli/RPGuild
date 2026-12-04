@@ -24,8 +24,8 @@ public sealed class VariasAbasNaCampanhaTests(PostgresFixture postgres) : IDispo
         await _factory.EditarAsync(mestre, campanha.Id, new { nome = "Outro nome" });
 
         // Assert
-        (await abaUm.EsperarAsync("CampaignUpdated")).GetProperty("nome").GetString().ShouldBe("Outro nome");
-        (await abaDois.EsperarAsync("CampaignUpdated")).GetProperty("nome").GetString().ShouldBe("Outro nome");
+        (await abaUm.EsperarAsync("CampaignUpdated")).GetProperty("name").GetString().ShouldBe("Outro nome");
+        (await abaDois.EsperarAsync("CampaignUpdated")).GetProperty("name").GetString().ShouldBe("Outro nome");
     }
 
     [Fact]

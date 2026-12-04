@@ -31,10 +31,10 @@ public sealed class MembroMudouTests(PostgresFixture postgres) : IDisposable
         foreach (var conexao in new[] { doMestre, doJogador })
         {
             var evento = await conexao.EsperarAsync("MemberChanged");
-            evento.GetProperty("campanhaId").GetGuid().ShouldBe(campanhaId);
-            evento.GetProperty("tipo").GetString().ShouldBe("joined");
-            evento.GetProperty("membro").Deserialize<MembroResponse>(JsonSerializerOptions.Web).ShouldBe(esperado);
-            evento.GetProperty("membro").TryGetProperty("email", out _).ShouldBeFalse();
+            evento.GetProperty("campaignId").GetGuid().ShouldBe(campanhaId);
+            evento.GetProperty("type").GetString().ShouldBe("joined");
+            evento.GetProperty("member").Deserialize<MembroResponse>(JsonDoContrato.Opcoes).ShouldBe(esperado);
+            evento.GetProperty("member").TryGetProperty("email", out _).ShouldBeFalse();
         }
     }
 

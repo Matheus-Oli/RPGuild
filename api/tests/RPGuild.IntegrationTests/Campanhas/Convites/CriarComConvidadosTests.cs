@@ -34,11 +34,11 @@ public sealed class CriarComConvidadosTests(PostgresFixture postgres) : IDisposa
         {
             var aviso = (await _factory.NotificacoesNoBancoAsync(amigo.Id)).Where(n => n.Tipo == "invite_received").ShouldHaveSingleItem();
             var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-            var conviteId = dados.GetProperty("conviteId").GetGuid();
-            dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-            dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
-            dados.GetProperty("mestreNome").GetString().ShouldBe(mestre.Dados.Nome);
-            dados.GetProperty("mestreNick").GetString().ShouldBe(mestre.Dados.Nick);
+            var conviteId = dados.GetProperty("inviteId").GetGuid();
+            dados.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+            dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
+            dados.GetProperty("gmName").GetString().ShouldBe(mestre.Dados.Nome);
+            dados.GetProperty("gmNick").GetString().ShouldBe(mestre.Dados.Nick);
             (await _factory.StatusNoBancoAsync(conviteId)).ShouldBe("pending");
 
             var email = _factory.Fila.Enfileiradas.Where(m => m.Para == amigo.Dados.Email && m.Assunto.Contains("te convidou")).ShouldHaveSingleItem();
