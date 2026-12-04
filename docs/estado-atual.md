@@ -67,7 +67,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - **Campos que dependem de outros módulos** (ex.: campanhas em comum, próxima sessão, classe/nível/PV dos jogadores): entram já no módulo atual, vazios (null, 0 ou lista vazia) e com `TODO`, e passam a ser calculados no módulo dono do dado.
 - Os detalhes de cada módulo (regras, endpoints, eventos, configuração) ficam no `api/README.md` do repositório.
 
-## Andamento da Fase 3 (front-end) — 03/12/2026
+## Andamento da Fase 3 (front-end) — 04/12/2026
 
 A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/README.md`).
 
@@ -83,7 +83,7 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Documentos (página do documento: editor TipTap com negrito, itálico, sublinhado, títulos, lista, citação, link e imagem; salvar manual com Ctrl S e o modal de sair sem salvar; Privado/Público, pasta e diário da campanha; excluir pelo botão ou amassando o papel até a lixeira com o PaperCrumple; leitura para quem não é dono; tempo real pelo `DocumentChanged`) | Mergeado | #24 |
 | Tours guiados (v1): driver.js carregado só quando um tour abre; os 4 tours da API (ficha, campanha do mestre, campanha do jogador e agenda) no PC e no celular, com os textos do protótipo; abrem sozinhos na primeira visita (ou quando a versão do código passa da vista) e nunca por cima de um modal; botão fixo "Tour" para rever; passo cujo elemento não aparece é pulado e o contador só conta os que aparecem. Sem os passos de rolagem e bandeja, que entram na versão 2, depois das Rolagens. PR `feature/front-tours` → `develop` aberto, à espera de revisão | Em revisão | — |
 | Saída de player | A fazer | — |
-| Rolagens | A fazer | — |
+| Rolagens: R1 (rolar pela ficha: `testes(data)` na definição do sistema, números clicáveis com o modo da bandeja e o pedido de teste respeitados, vantagem/desvantagem para a próxima rolagem de d20, dado 3D na tela com o resultado do servidor e o alerta, painel ROLAGENS no PC e bottom sheet no celular, histórico da ficha em tempo real) feito; R2 (a bandeja da mesa) a fazer. Branch `feature/front-rolagens`; o PR sai no fim do R2 | Em andamento | — |
 | Conteúdo D&D (back e front juntos) | A fazer | — |
 | Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
 
