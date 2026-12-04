@@ -4,9 +4,11 @@ import { Contador } from '../../../componentes/Contador'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
+import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import { ataqueDeMagia, cdDeMagia, comSinal } from '../calculos'
 import { ATRIBUTOS, NIVEIS_DE_MAGIA, type Atributo, type Magia } from '../dados'
 import { DICAS } from '../dicas'
+import { testeDeMagia } from '../testes'
 import { NOME_DO_ATRIBUTO, nomeDoNivelDeMagia } from '../textos'
 import { useDnd } from '../useDnd'
 
@@ -158,6 +160,19 @@ export function Magias() {
                 valor={m.notes}
                 aoMudar={(notes) => mudar({ notes })}
               />
+              {(editavel || m.damage) && (
+                <span className="fx-com-dado mg-dano">
+                  <span className="fx-pq">Dano/cura</span>
+                  <CampoDeTexto
+                    className="fx-dano num"
+                    rotulo={`Dano ou cura de ${m.name}`}
+                    placeholder="8d6"
+                    valor={m.damage}
+                    aoMudar={(damage) => mudar({ damage })}
+                  />
+                  <BotaoDeRolar teste={testeDeMagia(m)} />
+                </span>
+              )}
             </div>
             <button
               type="button"

@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { BotaoAdicionar, CampoDeTexto, CampoNumerico, Pilulas } from '../../../componentes/campos'
 import { novoId } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
+import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import type { Ataque } from '../dados'
+import { testeDeAcerto, testeDeDano } from '../testes'
 import { useDnd } from '../useDnd'
 
 const FILTROS = [
@@ -131,15 +133,19 @@ export function Ataques() {
                     max={99}
                     aoMudar={(toHit) => mudar({ toHit })}
                   />
+                  <BotaoDeRolar teste={testeDeAcerto(a)} />
                 </span>
                 <div className="fx-tab-nome">
-                  <CampoDeTexto
-                    className="fx-dano"
-                    rotulo={`Dano de ${a.name || 'ataque'}`}
-                    placeholder="1d8+3"
-                    valor={a.damage}
-                    aoMudar={(damage) => mudar({ damage })}
-                  />
+                  <span className="fx-com-dado">
+                    <CampoDeTexto
+                      className="fx-dano"
+                      rotulo={`Dano de ${a.name || 'ataque'}`}
+                      placeholder="1d8+3"
+                      valor={a.damage}
+                      aoMudar={(damage) => mudar({ damage })}
+                    />
+                    <BotaoDeRolar teste={testeDeDano(a)} />
+                  </span>
                   <CampoDeTexto
                     className="fx-pq"
                     rotulo={`Tipo de dano de ${a.name || 'ataque'}`}
