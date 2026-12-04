@@ -22,15 +22,10 @@ export const useBandeja = create<EstadoDaBandeja>()((set) => ({
   setPote: (pote) => set({ pote }),
 }))
 
-/**
- * A bandeja de uma tela (ficha ou página da campanha): se está aberta e como abrir e fechar. Ao
- * sair da tela, ela fecha (e o `CloseTray` sai junto).
- */
+/** A bandeja de uma campanha: se está aberta e como abrir e fechar. */
 export function useBandejaDaTela(campanhaId: string) {
   const aberta = useBandeja((s) => s.abertaEm === campanhaId)
   const { abrir, fechar } = useBandeja.getState()
-
-  useEffect(() => () => useBandeja.getState().fechar(), [campanhaId])
 
   return {
     aberta,
@@ -38,6 +33,14 @@ export function useBandejaDaTela(campanhaId: string) {
     fechar,
     alternar: () => (aberta ? fechar() : abrir(campanhaId)),
   }
+}
+
+/**
+ * Para a tela (ficha ou página da campanha): ao sair dela, a bandeja fecha (o painel desmonta e o
+ * `CloseTray` sai junto).
+ */
+export function useFecharBandejaAoSair(campanhaId: string) {
+  useEffect(() => () => useBandeja.getState().fechar(), [campanhaId])
 }
 
 const CHAVE_DO_SOM = 'rpguild-som-dados'

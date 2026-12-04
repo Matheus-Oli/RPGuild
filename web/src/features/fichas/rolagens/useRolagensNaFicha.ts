@@ -17,12 +17,8 @@ import {
 } from '@/lib/api/rolagens'
 import { avisar } from '@/lib/avisos'
 import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
-import { CATEGORIAS_COM_CHECK, type TesteDaFicha } from '../sistemas/tipos'
+import { checkDoTeste, type TesteDaFicha } from '../sistemas/tipos'
 import type { RolarNaFicha } from './contexto'
-
-/** O `check` da API (só perícia, atributo, salvaguarda e iniciativa), ou null. */
-export const checkDoTeste = (teste: TesteDaFicha) =>
-  CATEGORIAS_COM_CHECK.includes(teste.categoria) ? { type: teste.categoria, key: teste.key } : null
 
 /**
  * Rolar pela ficha: confere o modo da bandeja (o mestre nunca é barrado) e o pedido de teste

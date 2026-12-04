@@ -58,6 +58,10 @@ export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
   'initiative',
 ]
 
+/** O `check` da API (só perícia, atributo, salvaguarda e iniciativa), ou null. */
+export const checkDoTeste = (teste: Pick<TesteDaFicha, 'categoria' | 'key'>) =>
+  CATEGORIAS_COM_CHECK.includes(teste.categoria) ? { type: teste.categoria, key: teste.key } : null
+
 /** Algo que a ficha rola (um clique num número, a bandeja ou o pedido de teste do mestre). */
 export interface TesteDaFicha {
   categoria: CategoriaDoTeste

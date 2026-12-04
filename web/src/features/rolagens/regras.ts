@@ -106,5 +106,6 @@ export function formulaDaRolagem(r: Rolagem): string {
   return r.finalFormula
 }
 
-/** O que foi rolado: a descrição, a chave do teste ou "Rolagem". */
-export const testeDaRolagem = (r: Rolagem) => r.description ?? r.check?.key ?? 'Rolagem'
+/** O que foi rolado: a descrição, a chave do teste ou "Rolagem" ("Dados livres" sem ficha). */
+export const testeDaRolagem = (r: Rolagem) =>
+  r.description ?? r.check?.key ?? (r.character ? 'Rolagem' : 'Dados livres')
