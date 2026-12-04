@@ -7,6 +7,7 @@ import { useFichas } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
 import {
   chaveDasRolagens,
+  dadosDaRolagem,
   rolarLivre,
   useRolagens,
   type FiltrosDeRolagens,
@@ -35,9 +36,7 @@ function testeDaRolagem(r: Rolagem): string {
 
 /** Os dados lançados (os valores só vêm para quem pode vê-los), com o descartado riscado. */
 function Faces({ rolagem }: { rolagem: Rolagem }) {
-  const dados = rolagem.results.flatMap((t) =>
-    (t.dice ?? []).map((d) => ({ ...d, lados: t.sides ?? 0 })),
-  )
+  const dados = dadosDaRolagem(rolagem)
   if (dados.length === 0) return null
   return (
     <span className="rl-faces">

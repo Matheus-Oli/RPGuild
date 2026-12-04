@@ -79,6 +79,72 @@ export function useRolagens(campanhaId: string, filtros: FiltrosDeRolagens) {
   })
 }
 
+/** O teste de uma rolagem ou de um pedido (`skill`, `ability`, `saving_throw`, `initiative`). */
+export interface TesteDaRolagem {
+  type: string
+  key: string
+}
+
+/** Modo da bandeja: só o mestre muda; ele nunca é barrado. */
+export type ModoDaBandeja = 'free' | 'only_on_request' | 'paused'
+
+/** Pedido de teste do mestre. `dc` e `success` só vêm na versão do mestre. */
+export interface PedidoDeTeste {
+  id: string
+  check: TesteDaRolagem & { label: string }
+  status: 'open' | 'closed'
+  targets: (Pessoa & { roll: { id: string; total: number | null } | null; success?: boolean })[]
+  dc?: number | null
+  createdAt: string
+  closedAt: string | null
+}
+
+/** O `tray` do detalhe da campanha. */
+export interface Bandeja {
+  mode: ModoDaBandeja
+  openBy: Pessoa[]
+  rollRequest: PedidoDeTeste | null
+}
+
+/** O corpo de `POST /api/campaigns/{id}/rolls` feito pela ficha. */
+export interface RolagemPelaFicha {
+  characterId: string
+  description: string
+  formula: string
+  mode: ModoDaRolagem
+  check?: TesteDaRolagem
+  rollRequestId?: string
+}
+
+/** Rola pela ficha: `POST /api/campaigns/{id}/rolls` com `source: "character"`. */
+export function rolarPelaFicha(campanhaId: string, corpo: RolagemPelaFicha) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls`, {
+    method: 'POST',
+    body: { ...corpo, source: 'character' },
+  })
+}
+
+export const chaveDasRolagensDaFicha = (fichaId: string) => ['ficha', fichaId, 'rolagens'] as const
+
+/** O histórico da ficha (`GET /api/characters/{id}/rolls` com cursor), para o dono e o mestre. */
+export function useRolagensDaFicha(fichaId: string) {
+  return useInfiniteQuery({
+    queryKey: chaveDasRolagensDaFicha(fichaId),
+    queryFn: ({ pageParam, signal }) => {
+      const query = new URLSearchParams({ limit: '20' })
+      if (pageParam) query.set('cursor', pageParam)
+      return api<PaginaDeRolagens>(`/api/characters/${fichaId}/rolls?${query}`, { signal })
+    },
+    initialPageParam: null as string | null,
+    getNextPageParam: (ultima) => ultima.nextCursor,
+    refetchOnWindowFocus: false,
+  })
+}
+
+/** Os dados lançados de uma rolagem, na ordem, com os lados de cada um. */
+export const dadosDaRolagem = (r: Rolagem) =>
+  r.results.flatMap((t) => (t.dice ?? []).map((d) => ({ ...d, lados: t.sides ?? 0 })))
+
 /** Rolagem livre pela bandeja (sem ficha): `POST /api/campaigns/{id}/rolls`. */
 export function rolarLivre(campanhaId: string, formula: string, description: string | null) {
   return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls`, {

@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import { useEventoDoSininho, type Notificacao } from '@/lib/tempo-real/sininho'
 import { api } from './client'
 import { isApiError } from './problem'
+import type { Bandeja } from './rolagens'
 import type { Pessoa } from './taberna'
 
 export type { Pessoa }
@@ -70,7 +71,7 @@ export interface DetalheDaCampanha extends Omit<CardDaCampanha, 'nextSession'> {
   journal: { id: string; title: string } | null
   recentActivity: Atividade[]
   myLeaveRequest: { id: string; message: string | null; createdAt: string } | null
-  tray: unknown
+  tray: Bandeja
 }
 
 /** `GET /api/campaigns/{id}/members`: o mestre primeiro, depois os jogadores. */
