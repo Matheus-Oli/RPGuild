@@ -54,11 +54,15 @@ export function useFichas(campanhaId: string) {
   })
 }
 
-/** A ficha inteira. Sem busca ao voltar o foco: o salvamento automático cuida do cache. */
+/**
+ * A ficha inteira (id vazio: não busca). Sem busca ao voltar o foco: o salvamento automático cuida
+ * do cache.
+ */
 export function useFicha(id: string) {
   return useQuery({
     queryKey: chaveDaFicha(id),
     queryFn: ({ signal }) => api<Ficha>(`/api/characters/${id}`, { signal }),
+    enabled: !!id,
     refetchOnWindowFocus: false,
   })
 }
