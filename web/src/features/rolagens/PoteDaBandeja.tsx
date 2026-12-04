@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { FELTRO, IMAGEM_DA_BANDEJA } from '@/components/comum/bandejaDeDados'
+import { FELTRO, useImagemDaBandeja } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
+import { coresDoTexto } from '@/lib/corDosDados'
 import { chaveDoFeedDaBandeja, semValores, type ItemDoFeed, type Rolagem } from '@/lib/api/rolagens'
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
@@ -37,6 +38,7 @@ interface NaFila {
 export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   const queryClient = useQueryClient()
   const sons = useSomDosDados((s) => s.ligado)
+  const imagem = useImagemDaBandeja()
   const dados = useRef<Dados3DHandle>(null)
   const fila = useRef<NaFila[]>([])
   const vistas = useRef(new Map<string, Promise<void>>())
@@ -69,7 +71,10 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
       let limite = 0
       try {
         await Promise.race([
-          dados.current.rolar(notacao, { escala: escalaDosDados(notacao, ESCALA_NO_POTE) }),
+          dados.current.rolar(notacao, {
+            escala: escalaDosDados(notacao, ESCALA_NO_POTE),
+            cores: coresDoTexto(r.diceColor),
+          }),
           new Promise((_, falha) => {
             limite = window.setTimeout(() => falha(new Error('3D demorou')), LIMITE_DA_ANIMACAO_MS)
           }),
@@ -137,10 +142,10 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   return (
     <div className="bj-mesa">
       <img
-        src={IMAGEM_DA_BANDEJA.src}
+        src={imagem.src}
         alt="Bandeja de dados hexagonal com forro vermelho"
-        width={IMAGEM_DA_BANDEJA.largura}
-        height={IMAGEM_DA_BANDEJA.altura}
+        width={imagem.largura}
+        height={imagem.altura}
         draggable={false}
       />
       <Dados3D

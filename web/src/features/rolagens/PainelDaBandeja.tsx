@@ -3,6 +3,7 @@ import { Dices, Palette, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { Avatar } from '@/components/comum/Avatar'
+import { EscolhaDaCorDaBandeja } from '@/components/comum/EscolhaDaCorDaBandeja'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
@@ -122,8 +123,8 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
           className="bj-x"
           aria-expanded={corAberta}
           aria-controls={corId}
-          aria-label="Cor dos dados"
-          title="Cor dos dados"
+          aria-label="Cores dos dados e da bandeja"
+          title="Cores dos dados e da bandeja"
           onClick={() => setCorAberta((a) => !a)}
         >
           <Palette aria-hidden="true" size={19} strokeWidth={1.8} />
@@ -153,8 +154,10 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
         </button>
         {corAberta && (
           <div id={corId} className="bj-cor">
-            <span className="lb">Cor dos dados · só você vê</span>
+            <span className="lb">Cor dos dados · todos na mesa veem</span>
             <EscolhaDaCorDosDados />
+            <span className="lb">Cor da bandeja · só você vê</span>
+            <EscolhaDaCorDaBandeja />
           </div>
         )}
         {campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
