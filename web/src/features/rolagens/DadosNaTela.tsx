@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { createPortal } from 'react-dom'
-import { useMusica } from '@/components/layout/musica'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import type { DestinoDosDados } from './destino'
+import { useSomDosDados } from './estado'
 import { notacaoDoDado3D } from './regras'
 
 /** Depois que os dados param, quanto tempo eles ficam na tela antes de sumir. */
@@ -18,7 +18,7 @@ const LIMITE_DA_ANIMACAO_MS = 15000
  * movimento reduzido, ou se o 3D falhar uma vez, as rolagens seguintes vão sem animação.
  */
 export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
-  const sons = useMusica((s) => s.ligada)
+  const sons = useSomDosDados((s) => s.ligado)
   const [montado, setMontado] = useState(false)
   const [visivel, setVisivel] = useState(false)
   const dadosRef = useRef<Dados3DHandle | null>(null)

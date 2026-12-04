@@ -80,6 +80,9 @@ const ouvintes = new Map<NomeDoEventoDaCampanha, Set<Ouvinte>>()
 /** As campanhas abertas agora (quantas telas de cada uma estão montadas). */
 const abertas = new Map<string, number>()
 
+/** As campanhas com a bandeja da mesa aberta nesta aba. */
+const bandejas = new Set<string>()
+
 let conexao: HubConnection | null = null
 let novaTentativa = 0
 
@@ -101,8 +104,22 @@ function sairDoGrupo(alvo: HubConnection, campanhaId: string) {
   alvo.invoke('LeaveCampaign', campanhaId).catch((erro: unknown) => logar('erro ao sair', erro))
 }
 
+/** Abre a bandeja da campanha nesta conexão (a presença conta por conexão). */
+function abrirBandejaNoHub(alvo: HubConnection, campanhaId: string) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo
+    .invoke('OpenTray', campanhaId)
+    .catch((erro: unknown) => logar(`não abriu a bandeja de ${campanhaId}`, erro))
+}
+
+function fecharBandejaNoHub(alvo: HubConnection, campanhaId: string) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo.invoke('CloseTray', campanhaId).catch((erro: unknown) => logar('erro ao fechar', erro))
+}
+
 function entrarEmTodas(alvo: HubConnection) {
   for (const id of abertas.keys()) entrarNoGrupo(alvo, id)
+  for (const id of bandejas) abrirBandejaNoHub(alvo, id)
 }
 
 function criarConexao(): HubConnection {
@@ -190,6 +207,26 @@ export function useCampanhaAoVivo(campanhaId: string | undefined) {
     abrir(campanhaId)
     return () => fechar(campanhaId)
   }, [campanhaId, accessToken])
+}
+
+/**
+ * Deixa a bandeja da mesa aberta no `CampaignHub` (`OpenTray`) enquanto `aberta` for true e o
+ * componente estiver montado; fecha (`CloseTray`) ao mudar para false ou desmontar. Depois de
+ * reconectar (ou trocar a conexão no refresh do token), a bandeja é aberta de novo. Use junto com
+ * `useCampanhaAoVivo` da mesma campanha.
+ */
+export function useBandejaAoVivoNoHub(campanhaId: string, aberta: boolean) {
+  const accessToken = useSessao((s) => s.accessToken)
+
+  useEffect(() => {
+    if (!aberta || !accessToken) return
+    bandejas.add(campanhaId)
+    if (conexao) abrirBandejaNoHub(conexao, campanhaId)
+    return () => {
+      bandejas.delete(campanhaId)
+      if (conexao) fecharBandejaNoHub(conexao, campanhaId)
+    }
+  }, [campanhaId, aberta, accessToken])
 }
 
 /**

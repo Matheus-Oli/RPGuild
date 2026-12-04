@@ -1,6 +1,8 @@
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFilaDosDados, type DestinoDosDados } from '@/features/rolagens/destino'
+import { useBandeja } from '@/features/rolagens/estado'
+import { BANDEJA_LIVRE, conferirBandeja, erroAoRolar } from '@/features/rolagens/regras'
 import { useBandejaAoVivo } from '@/features/rolagens/useBandejaAoVivo'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import type { Ficha } from '@/lib/api/fichas'
@@ -9,7 +11,6 @@ import { isApiError } from '@/lib/api/problem'
 import {
   chaveDasRolagensDaFicha,
   rolarPelaFicha,
-  type Bandeja,
   type ModoDaRolagem,
   type PaginaDeRolagens,
   type Rolagem,
@@ -19,31 +20,16 @@ import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { CATEGORIAS_COM_CHECK, type TesteDaFicha } from '../sistemas/tipos'
 import type { RolarNaFicha } from './contexto'
 
-export const AVISO_PAUSADA = 'A bandeja está pausada pelo mestre.'
-export const AVISO_SO_PEDIDO = 'Agora o mestre só libera o teste que ele pedir.'
-
-/** O texto do aviso quando a API recusa a rolagem. */
-function erroAoRolar(erro: unknown, teste: TesteDaFicha): string {
-  if (!isApiError(erro)) return 'Não foi possível rolar agora. Tente de novo.'
-  const { status, code, position, reason, detail } = erro.problem
-  if (status === 409 && code === 'tray_paused') return AVISO_PAUSADA
-  if (status === 409 && code === 'not_requested') return AVISO_SO_PEDIDO
-  if (status === 400 && typeof position === 'number')
-    return `A fórmula ${teste.formula} não vale${typeof reason === 'string' ? `: ${reason}` : '.'}`
-  if (status === 403) return 'Só o dono da ficha rola com ela.'
-  return detail ?? 'Não foi possível rolar agora. Tente de novo.'
-}
-
-/** Se o detalhe vier sem `tray`, a API decide (ela confere o modo de novo). */
-const BANDEJA_LIVRE: Bandeja = { mode: 'free', openBy: [], rollRequest: null }
-
-const ehCheck = (teste: TesteDaFicha) => CATEGORIAS_COM_CHECK.includes(teste.categoria)
+/** O `check` da API (só perícia, atributo, salvaguarda e iniciativa), ou null. */
+export const checkDoTeste = (teste: TesteDaFicha) =>
+  CATEGORIAS_COM_CHECK.includes(teste.categoria) ? { type: teste.categoria, key: teste.key } : null
 
 /**
  * Rolar pela ficha: confere o modo da bandeja (o mestre nunca é barrado) e o pedido de teste
- * aberto, manda para a API, põe a rolagem na fila do dado 3D e, quando o alerta aparece, no topo
- * do histórico. Rolagens desta ficha feitas em outro lugar (outra aba, o jogador quando o mestre
- * está olhando) entram no histórico pelo `RollCreated`, sem animação.
+ * aberto, manda para a API e põe a rolagem na fila do dado 3D. Com a bandeja fechada, os dados
+ * caem na tela e, quando o alerta aparece, a rolagem entra no topo do histórico; com ela aberta,
+ * os dados caem no pote (sem o alerta). Rolagens desta ficha feitas em outro lugar (outra aba, o
+ * jogador quando o mestre está olhando) entram no histórico pelo `RollCreated`, sem animação.
  */
 export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
   const queryClient = useQueryClient()
@@ -92,16 +78,11 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
 
   const bandeja = campanha.tray ?? BANDEJA_LIVRE
   const rolar = async (teste: TesteDaFicha) => {
+    const check = checkDoTeste(teste)
     // Chamado num pedido aberto, rolando o teste pedido: vale em qualquer modo.
-    const pedido = bandeja.rollRequest
-    const chamado =
-      pedido?.status === 'open' &&
-      pedido.targets.some((t) => t.userId === meuId && !t.roll) &&
-      ehCheck(teste) &&
-      pedido.check.type === teste.categoria &&
-      pedido.check.key === teste.key
-    if (!chamado && !mestre && bandeja.mode !== 'free') {
-      avisar(bandeja.mode === 'paused' ? AVISO_PAUSADA : AVISO_SO_PEDIDO, 'erro')
+    const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
+    if (aviso) {
+      avisar(aviso, 'erro')
       return
     }
 
@@ -112,17 +93,19 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
         description: teste.label,
         formula: teste.formula,
         mode: teste.usaD20 ? modo : 'normal',
-        ...(ehCheck(teste) ? { check: { type: teste.categoria, key: teste.key } } : {}),
-        ...(chamado && pedido ? { rollRequestId: pedido.id } : {}),
+        ...(check ? { check } : {}),
+        ...(rollRequestId ? { rollRequestId } : {}),
       })
       daqui.current.add(r.id)
       if (teste.usaD20) setModo('normal')
-      entrarNaFila(r, destino.current, (rolada) => {
-        setAlerta(rolada)
+      // Bandeja aberta: os dados caem no pote, e o resultado aparece lá (sem o alerta).
+      const pote = useBandeja.getState().pote
+      entrarNaFila(r, pote ?? destino.current, (rolada) => {
+        if (!pote) setAlerta(rolada)
         noHistorico(rolada)
       })
     } catch (erro) {
-      avisar(erroAoRolar(erro, teste), 'erro')
+      avisar(erroAoRolar(erro, teste.formula), 'erro')
       // O modo ou o pedido mudou sem o evento chegar: busca a campanha de novo.
       if (isApiError(erro) && erro.status === 409)
         void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(campanha.id), exact: true })

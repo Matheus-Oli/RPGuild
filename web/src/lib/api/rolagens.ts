@@ -1,4 +1,4 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import { chaveDaCampanha, type Pessoa } from './campanhas'
 
@@ -19,6 +19,8 @@ export interface TermoDaRolagem {
   dice?: DadoRolado[]
   subtotal?: number
   constant?: number
+  /** Só na rolagem oculta vista por um jogador: quantos dados (sem os valores). */
+  count?: number
 }
 
 export interface Rolagem {
@@ -140,6 +142,49 @@ export function useRolagensDaFicha(fichaId: string) {
     refetchOnWindowFocus: false,
   })
 }
+
+/** O corpo de `POST /api/campaigns/{id}/rolls` feito pela bandeja (com ficha ou dados livres). */
+export interface RolagemPelaBandeja {
+  characterId?: string
+  description?: string
+  formula: string
+  mode: ModoDaRolagem
+  /** `gm_hidden` só o mestre usa. */
+  visibility: 'public' | 'gm_hidden'
+  check?: TesteDaRolagem
+  rollRequestId?: string
+}
+
+/** Rola pela bandeja: `POST /api/campaigns/{id}/rolls` com `source: "tray"` (espera de 4 s na API). */
+export function rolarPelaBandeja(campanhaId: string, corpo: RolagemPelaBandeja) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls`, {
+    method: 'POST',
+    body: { ...corpo, source: 'tray' },
+  })
+}
+
+/** Um item do histórico curto da bandeja: uma rolagem ou um pedido de teste encerrado. */
+export type ItemDoFeed =
+  { type: 'roll'; roll: Rolagem } | { type: 'roll_request'; rollRequest: PedidoDeTeste }
+
+export const chaveDoFeedDaBandeja = (campanhaId: string) =>
+  [...chaveDaCampanha(campanhaId), 'bandeja', 'feed'] as const
+
+/** O histórico curto da bandeja (`GET /api/campaigns/{id}/rolls/feed`); só busca com ela aberta. */
+export function useFeedDaBandeja(campanhaId: string, aberta: boolean) {
+  return useQuery({
+    queryKey: chaveDoFeedDaBandeja(campanhaId),
+    queryFn: ({ signal }) =>
+      api<ItemDoFeed[]>(`/api/campaigns/${campanhaId}/rolls/feed?limit=20`, { signal }),
+    enabled: aberta,
+    // Fechada, a bandeja não recebe as rolagens dos outros: ao abrir, busca de novo.
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  })
+}
+
+/** Rolagem oculta do mestre vista por um jogador: sem os valores (`total` null). */
+export const semValores = (r: Rolagem) => r.visibility === 'gm_hidden' && r.total === null
 
 /** Os dados lançados de uma rolagem, na ordem, com os lados de cada um. */
 export const dadosDaRolagem = (r: Rolagem) =>

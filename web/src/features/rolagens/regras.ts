@@ -1,4 +1,52 @@
-import { dadosDaRolagem, type Rolagem } from '@/lib/api/rolagens'
+import { isApiError } from '@/lib/api/problem'
+import {
+  dadosDaRolagem,
+  semValores,
+  type Bandeja,
+  type Rolagem,
+  type TesteDaRolagem,
+} from '@/lib/api/rolagens'
+
+export const AVISO_PAUSADA = 'A bandeja está pausada pelo mestre.'
+export const AVISO_SO_PEDIDO = 'Agora o mestre só libera o teste que ele pedir.'
+
+/** Se o detalhe vier sem `tray`, a API decide (ela confere o modo de novo). */
+export const BANDEJA_LIVRE: Bandeja = { mode: 'free', openBy: [], rollRequest: null }
+
+/**
+ * O que o modo da bandeja e o pedido de teste dizem sobre uma rolagem (pela ficha ou pela
+ * bandeja): o `rollRequestId` quando a pessoa foi chamada e o teste é o pedido (vale em qualquer
+ * modo), ou o aviso quando o jogador não pode rolar. O mestre nunca é barrado.
+ */
+export function conferirBandeja(
+  bandeja: Bandeja,
+  meuId: string | undefined,
+  mestre: boolean,
+  check: TesteDaRolagem | null,
+): { aviso: string | null; rollRequestId?: string } {
+  const pedido = bandeja.rollRequest
+  const chamado =
+    !!check &&
+    pedido?.status === 'open' &&
+    pedido.targets.some((t) => t.userId === meuId && !t.roll) &&
+    pedido.check.type === check.type &&
+    pedido.check.key === check.key
+  if (chamado && pedido) return { aviso: null, rollRequestId: pedido.id }
+  if (mestre || bandeja.mode === 'free') return { aviso: null }
+  return { aviso: bandeja.mode === 'paused' ? AVISO_PAUSADA : AVISO_SO_PEDIDO }
+}
+
+/** O texto do aviso quando a API recusa uma rolagem (`formula` entra na mensagem do 400). */
+export function erroAoRolar(erro: unknown, formula: string): string {
+  if (!isApiError(erro)) return 'Não foi possível rolar agora. Confira a conexão e tente de novo.'
+  const { status, code, position, reason, detail } = erro.problem
+  if (status === 409 && code === 'tray_paused') return AVISO_PAUSADA
+  if (status === 409 && code === 'not_requested') return AVISO_SO_PEDIDO
+  if (status === 400 && typeof position === 'number')
+    return `A fórmula ${formula} não vale${typeof reason === 'string' ? `: ${reason}` : '.'}`
+  if (status === 403) return 'Só o dono da ficha rola com ela.'
+  return detail ?? 'Não foi possível rolar agora. Tente de novo.'
+}
 
 /** Acima disso, o dado 3D não aparece (só o alerta): a tela vira uma chuva de dados. */
 const MAXIMO_DE_DADOS_NO_3D = 20
@@ -10,6 +58,7 @@ const MAXIMO_DE_DADOS_NO_3D = 20
  * dado para mostrar (só constantes, valores ocultos ou dados demais).
  */
 export function notacaoDoDado3D(r: Rolagem): string | null {
+  if (semValores(r)) return notacaoSemValores(r)
   const grupos = new Map<number, number[]>()
   for (const termo of r.results) {
     if (!termo.sides || !termo.dice?.length) continue
@@ -22,6 +71,25 @@ export function notacaoDoDado3D(r: Rolagem): string | null {
   const tipos = [...grupos].map(([lados, valores]) => `${valores.length}d${lados}`).join('+')
   return `${tipos}@${todos.join(',')}`
 }
+
+/**
+ * A oculta do mestre vista por um jogador: só os tipos e as quantidades (`2d6+1d20`), sem `@`. Os
+ * dados caem onde a física mandar, e o pote fica borrado: nenhum número real aparece.
+ */
+function notacaoSemValores(r: Rolagem): string | null {
+  const grupos = new Map<number, number>()
+  for (const termo of r.results) {
+    if (!termo.sides || !termo.count) continue
+    grupos.set(termo.sides, (grupos.get(termo.sides) ?? 0) + termo.count)
+  }
+  const total = [...grupos.values()].reduce((s, n) => s + n, 0)
+  if (!total || total > MAXIMO_DE_DADOS_NO_3D) return null
+  return [...grupos].map(([lados, n]) => `${n}d${lados}`).join('+')
+}
+
+/** Quantos dados a rolagem lançou (na oculta vista por um jogador, os da fórmula). */
+export const quantosDados = (r: Rolagem) =>
+  r.results.reduce((s, t) => s + (t.dice?.length ?? t.count ?? 0), 0)
 
 /** 20 ou 1 natural num d20 que valeu (não descartado). O 20 ganha do 1. */
 export function naturalDaRolagem(r: Rolagem): 20 | 1 | null {
