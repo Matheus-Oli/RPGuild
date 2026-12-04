@@ -37,7 +37,7 @@ function erroAoRolar(erro: unknown, teste: TesteDaFicha): string {
 /** Se o detalhe vier sem `tray`, a API decide (ela confere o modo de novo). */
 const BANDEJA_LIVRE: Bandeja = { mode: 'free', openBy: [], rollRequest: null }
 
-const ehCheck =(teste: TesteDaFicha) => CATEGORIAS_COM_CHECK.includes(teste.categoria)
+const ehCheck = (teste: TesteDaFicha) => CATEGORIAS_COM_CHECK.includes(teste.categoria)
 
 /**
  * Rolar pela ficha: confere o modo da bandeja (o mestre nunca é barrado) e o pedido de teste
