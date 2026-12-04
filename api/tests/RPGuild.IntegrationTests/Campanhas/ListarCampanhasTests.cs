@@ -24,8 +24,8 @@ public sealed class ListarCampanhasTests(PostgresFixture postgres) : IDisposable
         var doJogador = (await _factory.CampanhasDeAsync(jogador)).ShouldHaveSingleItem();
 
         // Assert
-        doMestre.Papel.ShouldBe("mestre");
-        doJogador.Papel.ShouldBe("jogador");
+        doMestre.Papel.ShouldBe("gm");
+        doJogador.Papel.ShouldBe("player");
         foreach (var card in new[] { doMestre, doJogador })
         {
             card.Id.ShouldBe(campanha.Id);
@@ -77,7 +77,7 @@ public sealed class ListarCampanhasTests(PostgresFixture postgres) : IDisposable
         var campanhas = await _factory.CampanhasDeAsync(jogador);
 
         // Assert
-        campanhas.Select(c => (c.Id, c.Papel)).ShouldBe([(outra.Id, "jogador"), (propria.Id, "mestre")]);
+        campanhas.Select(c => (c.Id, c.Papel)).ShouldBe([(outra.Id, "player"), (propria.Id, "gm")]);
     }
 
     [Fact]

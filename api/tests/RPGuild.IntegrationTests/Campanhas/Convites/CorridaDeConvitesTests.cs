@@ -29,9 +29,9 @@ public sealed class CorridaDeConvitesTests(PostgresFixture postgres)
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.Conflict);
-        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(b.Id, "ja_convidado")]);
+        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(b.Id, "already_invited")]);
         (await factory.ConvitesNoBancoAsync(campanhaId)).ShouldBe(1, "só o do outro request");
-        (await factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "convite_recebido");
+        (await factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "invite_received");
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class CorridaDeConvitesTests(PostgresFixture postgres)
 
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.Conflict);
-        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(amigos[0].Id, "ja_convidado")]);
+        (await resposta.ConvidadosInvalidosAsync()).ShouldBe([new ConvidadoInvalidoResponse(amigos[0].Id, "already_invited")]);
         (await factory.ConvitesNoBancoAsync(campanha.Id)).ShouldBe(0);
     }
 
@@ -68,10 +68,10 @@ public sealed class CorridaDeConvitesTests(PostgresFixture postgres)
         // Assert
         resposta.DeveSerProblema(HttpStatusCode.Conflict);
         (await resposta.Content.ReadFromJsonAsync<ProblemaResponse>())!.Detail.ShouldBe("Este convite não está mais pendente.");
-        (await factory.StatusNoBancoAsync(conviteId)).ShouldBe("pendente");
+        (await factory.StatusNoBancoAsync(conviteId)).ShouldBe("pending");
         (await factory.LinhasDaCampanhaAsync(campanha.Id)).Membros.ShouldBe(0);
         (await factory.OrdemNoBancoAsync(convidado.Id)).ShouldBe([propria.Id]);
-        (await factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "convite_aceito");
+        (await factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "invite_accepted");
     }
 
     private RPGuildApiFactory Factory(SaveChangesInterceptor interceptador) => new(

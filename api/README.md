@@ -1052,6 +1052,7 @@ Em dev, as credenciais ficam no `.env` da raiz do monorepo, que está no `.gitig
 
 - `RPGuild.UnitTests`: regras de Domain e Application, organizadas por módulo (`Contas/`, `Fichas/`, ...). `Arquitetura/` verifica a regra de dependência entre camadas (NetArchTest).
 - `RPGuild.IntegrationTests`: endpoints, banco e EF Core. `Infra/` tem a `PostgresFixture` (container `postgres:17-alpine` reaproveitado entre execuções em dev, compartilhado pela coleção `Integration`, com as migrations já aplicadas e os dados limpos pelo Respawn) e a `RPGuildApiFactory` (ambiente `Testing`, `ConnectionStrings:Default` apontando para o container).
+- O JSON dos testes de integração usa o `GlossarioDoContrato` (`Infra/JsonDoContrato.cs`): records e objetos anônimos dos testes ficam com nomes em português, e o nome do contrato em inglês sai ao enviar e ao ler. Chaves lidas como texto (`GetProperty("...")`), query, valores fixos e SQL cru usam o nome do contrato.
 - Bibliotecas: xUnit, Shouldly, NSubstitute, NetArchTest, Testcontainers.
 
 ```bash

@@ -66,5 +66,5 @@ public sealed class ContasNotificacoesTests(PostgresFixture postgres) : IDisposa
     }
 
     private async Task SoBoasVindasAsync(Guid userId) =>
-        (await _factory.NotificacoesNoBancoAsync(userId)).ShouldHaveSingleItem().Tipo.ShouldBe("boas_vindas");
+        (await _factory.NotificacoesNoBancoAsync(userId)).ShouldHaveSingleItem().Tipo.ShouldBe("welcome");
 }

@@ -40,9 +40,12 @@ export function Rolavel({ teste, className, como: Como = 'span', children }: Rol
 export function BotaoDeRolar({
   teste,
   className,
+  tour,
 }: {
   teste: TesteDaFicha | null
   className?: string
+  /** O `data-tour` do dadinho, quando um passo do tour o destaca. */
+  tour?: string
 }) {
   const { podeRolar, rolar } = useRolarNaFicha()
   if (!teste || !podeRolar) return null
@@ -50,6 +53,7 @@ export function BotaoDeRolar({
     <button
       type="button"
       className={cn('rolavel fx-rolar', className)}
+      data-tour={tour}
       aria-label={`Rolar ${teste.label}`}
       title={`Rolar ${teste.formula}`}
       onClick={() => rolar(teste)}

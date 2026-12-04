@@ -29,7 +29,7 @@ public sealed class DetalheDaCampanhaTests(PostgresFixture postgres) : IDisposab
         detalhe.Id.ShouldBe(criada.Id);
         detalhe.Nome.ShouldBe("Tumba da Aniquilação");
         detalhe.Descricao.ShouldBe("Uma aventura de teste.");
-        detalhe.Papel.ShouldBe("mestre");
+        detalhe.Papel.ShouldBe("gm");
         detalhe.Sistema.ShouldBe(new SistemaResponse("dnd2024", "D&D 5e (regras de 2024)"));
         detalhe.BannerUrl.ShouldBe(_factory.Storage.ObterUrlPublica(banner));
         detalhe.CapaUrl.ShouldBeNull();
@@ -51,7 +51,7 @@ public sealed class DetalheDaCampanhaTests(PostgresFixture postgres) : IDisposab
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await resposta.Content.ReadFromJsonAsync<DetalheResponse>())!.Papel.ShouldBe("jogador");
+        (await resposta.Content.ReadFromJsonAsync<DetalheResponse>())!.Papel.ShouldBe("player");
     }
 
     [Fact]

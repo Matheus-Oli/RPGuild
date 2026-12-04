@@ -25,7 +25,7 @@ public sealed class VerConviteTests(PostgresFixture postgres) : IDisposable
         resposta.StatusCode.ShouldBe(HttpStatusCode.OK);
         var card = (await resposta.Content.ReadFromJsonAsync<CardDoConviteResponse>())!;
         card.Id.ShouldBe(conviteId);
-        card.Status.ShouldBe("pendente");
+        card.Status.ShouldBe("pending");
         card.PodeResponder.ShouldBeTrue();
         card.Campanha.ShouldBe(new CampanhaDoCardResponse(
             campanha.Id, campanha.Nome, campanha.Descricao, new SistemaResponse("dnd2024", "D&D 5e (regras de 2024)"),
@@ -50,7 +50,7 @@ public sealed class VerConviteTests(PostgresFixture postgres) : IDisposable
         resposta.StatusCode.ShouldBe(HttpStatusCode.OK);
         var card = (await resposta.Content.ReadFromJsonAsync<CardDoConviteResponse>())!;
         card.PodeResponder.ShouldBeFalse();
-        card.Status.ShouldBe("pendente");
+        card.Status.ShouldBe("pending");
         card.Campanha!.Id.ShouldBe(campanha.Id);
         card.Para.ShouldBe(new ParaQuemResponse(convidado.Dados.Nick));
     }
@@ -71,10 +71,10 @@ public sealed class VerConviteTests(PostgresFixture postgres) : IDisposable
             resposta.StatusCode.ShouldBe(HttpStatusCode.OK);
             var json = await resposta.Content.ReadAsStringAsync();
             var card = JsonDocument.Parse(json).RootElement;
-            card.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "podeResponder", "para"], ignoreOrder: true);
+            card.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "canRespond", "invitee"], ignoreOrder: true);
             card.GetProperty("id").GetGuid().ShouldBe(conviteId);
-            card.GetProperty("podeResponder").GetBoolean().ShouldBeFalse();
-            card.GetProperty("para").EnumerateObject().Select(p => (p.Name, p.Value.GetString())).ShouldBe([("nick", convidado.Dados.Nick)]);
+            card.GetProperty("canRespond").GetBoolean().ShouldBeFalse();
+            card.GetProperty("invitee").EnumerateObject().Select(p => (p.Name, p.Value.GetString())).ShouldBe([("nick", convidado.Dados.Nick)]);
             json.ShouldNotContain(campanha.Nome);
             json.ShouldNotContain(campanha.Id.ToString());
             json.ShouldNotContain(mestre.Dados.Nick);
@@ -87,14 +87,14 @@ public sealed class VerConviteTests(PostgresFixture postgres) : IDisposable
         // Arrange
         var (mestre, convidado) = await _factory.CriarDoisUsuariosLogadosAsync();
         var campanha = await _factory.CriarCampanhaAsync(mestre);
-        var conviteId = await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, convidado, status: "aceito");
+        var conviteId = await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, convidado, status: "accepted");
 
         // Act
         var card = (await (await _factory.GetAsync(convidado, ConvitesDeTeste.Convite(conviteId))).Content
             .ReadFromJsonAsync<CardDoConviteResponse>())!;
 
         // Assert
-        card.Status.ShouldBe("aceito");
+        card.Status.ShouldBe("accepted");
         card.PodeResponder.ShouldBeFalse();
     }
 

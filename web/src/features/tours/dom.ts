@@ -31,3 +31,6 @@ export async function esperarAlvo(alvo: string, ate = 1500): Promise<HTMLElement
 
 /** Há um modal aberto (o `Modal` de `components/comum`): o tour nunca abre por cima dele. */
 export const modalAberto = () => document.querySelector('.cv-fundo.aberta') !== null
+
+/** A bandeja da mesa está aberta (`PainelDaBandeja`): o tour não abre sozinho junto com ela. */
+export const bandejaAberta = () => document.getElementById('bandeja-da-mesa') !== null

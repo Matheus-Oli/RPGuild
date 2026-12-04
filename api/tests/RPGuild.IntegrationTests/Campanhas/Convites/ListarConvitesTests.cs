@@ -21,7 +21,7 @@ public sealed class ListarConvitesTests(PostgresFixture postgres) : IDisposable
         var agora = RelogioEmMicrossegundos.Truncar(DateTimeOffset.UtcNow);
         var antigo = await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, amigos[0], criadoEm: agora.AddMinutes(-10));
         var novo = await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, amigos[1], criadoEm: agora.AddMinutes(-5));
-        await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, amigos[2], status: "recusado", criadoEm: agora);
+        await _factory.ConvidarNoBancoAsync(campanha.Id, mestre, amigos[2], status: "declined", criadoEm: agora);
 
         // Act
         var resposta = await _factory.GetAsync(mestre, ConvitesDeTeste.ConvitesDaCampanha(campanha.Id));
@@ -77,7 +77,7 @@ public sealed class ListarConvitesTests(PostgresFixture postgres) : IDisposable
         var agora = RelogioEmMicrossegundos.Truncar(DateTimeOffset.UtcNow);
         var antigo = await _factory.ConvidarNoBancoAsync(primeira.Id, mestre, eu, criadoEm: agora.AddMinutes(-10));
         var novo = await _factory.ConvidarNoBancoAsync(segunda.Id, mestre, eu, criadoEm: agora.AddMinutes(-5));
-        await _factory.ConvidarNoBancoAsync(terceira.Id, mestre, eu, status: "cancelado", criadoEm: agora);
+        await _factory.ConvidarNoBancoAsync(terceira.Id, mestre, eu, status: "canceled", criadoEm: agora);
         await _factory.ConvidarNoBancoAsync(primeira.Id, mestre, amigos[1], criadoEm: agora);
 
         // Act

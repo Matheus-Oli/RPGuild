@@ -3,6 +3,7 @@ import { DicaInfo } from '../../../componentes/DicaInfo'
 import { SeletorDeProficiencia } from '../../../componentes/SeletorDeProficiencia'
 import { useEdicao } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
+import { useRolarNaFicha } from '../../../rolagens/contexto'
 import {
   bonusDeProficiencia,
   comSinal,
@@ -28,8 +29,9 @@ import { useDnd } from '../useDnd'
 
 export function Atributos() {
   const { dados, mudarDados } = useDnd()
+  const { podeRolar } = useRolarNaFicha()
   return (
-    <div className="fx-attrs">
+    <div className="fx-attrs" data-tour={podeRolar ? 'ficha-rolar' : undefined}>
       {ATRIBUTOS.map((a) => {
         const { sigla, nome } = NOME_DO_ATRIBUTO[a]
         return (

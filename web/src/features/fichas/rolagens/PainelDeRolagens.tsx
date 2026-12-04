@@ -124,7 +124,11 @@ export function PainelDeRolagens(props: ConteudoProps) {
     gravarJson(CHAVE_DO_PAINEL, !aberto)
   }
   return (
-    <aside className={cn('rf-painel', !aberto && 'recolhido')} aria-label="Rolagens">
+    <aside
+      className={cn('rf-painel', !aberto && 'recolhido')}
+      aria-label="Rolagens"
+      data-tour="ficha-rolagens"
+    >
       <div className="rf-painel-cab">
         {aberto && <span className="rf-painel-tit">ROLAGENS</span>}
         <button
@@ -161,6 +165,7 @@ export function RolagensNoCelular(props: ConteudoProps) {
         type="button"
         className="botao-flutuante"
         aria-haspopup="dialog"
+        data-tour="ficha-rolagens"
         onClick={() => setAberto(true)}
       >
         <Dices aria-hidden="true" size={18} strokeWidth={1.8} />

@@ -33,21 +33,21 @@ public class MatrizDeNotificacoesTests
     public void Tipos_ValoresGravados_SaoOsTextosDaMatriz()
     {
         // Assert: é o texto que vai para notifications.tipo e que o front lê.
-        TiposDeNotificacao.BoasVindas.ShouldBe("boas_vindas");
-        TiposDeNotificacao.RedefinicaoDeSenha.ShouldBe("redefinicao_senha");
-        TiposDeNotificacao.SenhaAlterada.ShouldBe("senha_alterada");
-        TiposDeNotificacao.EmailAlterado.ShouldBe("email_alterado");
-        TiposDeNotificacao.ConfirmacaoDeEmail.ShouldBe("confirmacao_email");
-        TiposDeNotificacao.AmizadeRecebida.ShouldBe("amizade_recebida");
-        TiposDeNotificacao.AmizadeAceita.ShouldBe("amizade_aceita");
-        TiposDeNotificacao.AmizadeRecusada.ShouldBe("amizade_recusada");
-        TiposDeNotificacao.CampanhaEditada.ShouldBe("campanha_editada");
-        TiposDeNotificacao.CampanhaExcluida.ShouldBe("campanha_excluida");
-        TiposDeNotificacao.ConviteRecebido.ShouldBe("convite_recebido");
-        TiposDeNotificacao.ConviteAceito.ShouldBe("convite_aceito");
-        TiposDeNotificacao.ConviteRecusado.ShouldBe("convite_recusado");
-        TiposDeNotificacao.ConviteCancelado.ShouldBe("convite_cancelado");
-        TiposDeNotificacao.JogadorEntrou.ShouldBe("jogador_entrou");
+        TiposDeNotificacao.BoasVindas.ShouldBe("welcome");
+        TiposDeNotificacao.RedefinicaoDeSenha.ShouldBe("password_reset");
+        TiposDeNotificacao.SenhaAlterada.ShouldBe("password_changed");
+        TiposDeNotificacao.EmailAlterado.ShouldBe("email_changed");
+        TiposDeNotificacao.ConfirmacaoDeEmail.ShouldBe("email_confirmation");
+        TiposDeNotificacao.AmizadeRecebida.ShouldBe("friend_request_received");
+        TiposDeNotificacao.AmizadeAceita.ShouldBe("friend_request_accepted");
+        TiposDeNotificacao.AmizadeRecusada.ShouldBe("friend_request_declined");
+        TiposDeNotificacao.CampanhaEditada.ShouldBe("campaign_updated");
+        TiposDeNotificacao.CampanhaExcluida.ShouldBe("campaign_deleted");
+        TiposDeNotificacao.ConviteRecebido.ShouldBe("invite_received");
+        TiposDeNotificacao.ConviteAceito.ShouldBe("invite_accepted");
+        TiposDeNotificacao.ConviteRecusado.ShouldBe("invite_declined");
+        TiposDeNotificacao.ConviteCancelado.ShouldBe("invite_canceled");
+        TiposDeNotificacao.JogadorEntrou.ShouldBe("player_joined");
     }
 
     [Theory]

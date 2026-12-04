@@ -40,7 +40,7 @@ public static class TabernaDeTeste
         await using var comando = new NpgsqlCommand(
             """
             INSERT INTO friendships (id, requester_id, addressee_id, status, created_at, responded_at)
-            VALUES (@id, @requester, @addressee, 'aceita', @criado, @aceite)
+            VALUES (@id, @requester, @addressee, 'accepted', @criado, @aceite)
             """,
             conexao);
         comando.Parameters.AddWithValue("id", Guid.CreateVersion7());

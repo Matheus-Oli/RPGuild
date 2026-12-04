@@ -17,7 +17,7 @@ public sealed class BoasVindasTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         var notificacao = (await _factory.NotificacoesNoBancoAsync(criado.Id)).ShouldHaveSingleItem();
-        notificacao.Tipo.ShouldBe("boas_vindas");
+        notificacao.Tipo.ShouldBe("welcome");
         notificacao.Dados.ShouldBe("{}");
         notificacao.Lida.ShouldBeFalse();
 
