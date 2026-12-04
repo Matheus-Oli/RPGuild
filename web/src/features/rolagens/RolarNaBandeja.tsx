@@ -1,6 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { EyeOff, Minus } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { EyeOff, Lock, Minus } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import {
@@ -8,17 +7,15 @@ import {
   type CategoriaDoTeste,
   type TesteDaFicha,
 } from '@/features/fichas/sistemas/tipos'
-import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
+import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFicha, useFichas } from '@/lib/api/fichas'
-import { isApiError } from '@/lib/api/problem'
-import { rolarPelaBandeja, type ModoDaRolagem, type RolagemPelaBandeja } from '@/lib/api/rolagens'
+import type { ModoDaRolagem, RolagemPelaBandeja } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
-import { useBandeja } from './estado'
 import { formulaValida } from './formula'
-import { BANDEJA_LIVRE, conferirBandeja, erroAoRolar } from './regras'
+import { PedirTeste } from './PedirTeste'
+import { BANDEJA_LIVRE, bonusDoTeste, conferirBandeja, textoDoBloqueio } from './regras'
+import { useEnviarPelaBandeja } from './useEnviarPelaBandeja'
 
-/** Espera entre rolagens de bandeja (a API confere; aqui é só para o botão). */
-const ESPERA_MS = 4000
 const MAXIMO_DE_DADOS_LIVRES = 12
 
 const GRUPOS: { id: string; nome: string; categorias: CategoriaDoTeste[] }[] = [
@@ -39,14 +36,7 @@ const MODOS: { id: ModoDaRolagem; rotulo: string; classe: string }[] = [
   { id: 'disadvantage', rotulo: 'DESVANT.', classe: 'm-d' },
 ]
 
-/** O instante daqui a `ms` milissegundos. */
-const daquiA = (ms: number) => Date.now() + ms
-
 const idDoTeste = (t: TesteDaFicha) => `${t.categoria}:${t.key}`
-
-/** "+5" de "1d20+5" (o bônus do d20); a fórmula inteira nos outros. */
-const bonusDoTeste = (t: TesteDaFicha) =>
-  t.usaD20 ? t.formula.replace(/^1d20/, '').replace('-', '−') || '+0' : t.formula
 
 /** A fórmula dos dados livres: "2d6+1d20+3". */
 function formulaLivre(dados: Record<Lado, number>, modificador: number) {
@@ -56,48 +46,34 @@ function formulaLivre(dados: Record<Lado, number>, modificador: number) {
   return termos.join('+') + mod
 }
 
-/** Os segundos que faltam até `ate`, contando para baixo. */
-function useSegundosAte(ate: number) {
-  const [agora, setAgora] = useState(() => Date.now())
-  useEffect(() => {
-    if (ate <= Date.now()) return
-    const relogio = window.setInterval(() => {
-      const t = Date.now()
-      setAgora(t)
-      if (t >= ate) window.clearInterval(relogio)
-    }, 250)
-    return () => window.clearInterval(relogio)
-  }, [ate])
-  return Math.max(0, Math.ceil((ate - agora) / 1000))
-}
-
 interface RolarNaBandejaProps {
   campanha: DetalheDaCampanha
   meuId: string | undefined
 }
 
 /**
- * Rolar pela bandeja: "Da ficha" (as fichas da pessoa; o mestre, os NPCs dele) com os `testes` do
- * sistema, ou "Dados livres" (até 12 dados e modificador). O mestre pode deixar a próxima rolagem
- * oculta. Depois de rolar, 4 s de espera ("AGUARDE Xs"; no 429, o tempo da API). O que a pessoa
- * montou continua lá quando dá erro.
+ * Rolar pela bandeja: "Da ficha" com os `testes` do sistema (o jogador, as fichas dele; o mestre,
+ * todas da campanha), "Dados livres" (até 12 dados e modificador) e, para o mestre, "Pedir teste".
+ * O mestre pode deixar a próxima rolagem oculta. Depois de rolar, 4 s de espera ("AGUARDE Xs"; no
+ * 429, o tempo da API). O que a pessoa montou continua lá quando dá erro. Fora do modo livre, o
+ * jogador vê só o aviso (o teste pedido ele rola pelo card do pedido).
  */
 export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
-  const queryClient = useQueryClient()
   const mestre = campanha.role === 'gm'
+  const bandeja = campanha.tray ?? BANDEJA_LIVRE
   const def = definicaoDoSistema(campanha.system.slug)
-  const [aba, setAba] = useState<'ficha' | 'livre'>('ficha')
+  const [aba, setAba] = useState<'ficha' | 'livre' | 'pedido'>('ficha')
   const [oculta, setOculta] = useState(false)
-  const [esperaAte, setEsperaAte] = useState(0)
-  const segundos = useSegundosAte(esperaAte)
-  const [rolando, setRolando] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
+  const { enviar, rolando, erro, setErro, segundos, aguardando } = useEnviarPelaBandeja(campanha.id)
 
-  // Da ficha: só as que a API deixa rolar (as da pessoa; para o mestre, os NPCs).
+  // Da ficha: o jogador, as dele; o mestre, todas (as dos jogadores só para ler os bônus).
   const fichas = useFichas(campanha.id)
-  const minhas = (fichas.data ?? []).filter((f) => f.owner.userId === meuId)
+  const possiveis = (fichas.data ?? []).filter((f) => mestre || f.owner.userId === meuId)
   const [fichaId, setFichaId] = useState<string | null>(null)
-  const fichaEscolhida = minhas.find((f) => f.id === fichaId)?.id ?? minhas[0]?.id ?? ''
+  const escolhida = possiveis.find((f) => f.id === fichaId) ?? possiveis[0] ?? null
+  const fichaEscolhida = escolhida?.id ?? ''
+  /** A API só deixa rolar com as fichas da própria pessoa (o mestre: os NPCs). */
+  const fichaPropria = escolhida?.owner.userId === meuId
   const ficha = useFicha(fichaEscolhida)
   const testes = useMemo(
     () => (def && ficha.data ? def.testes(def.lerDados(ficha.data.data)) : []),
@@ -120,7 +96,6 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const livreValida = !!formula && formulaValida(formula)
 
   const pronto = aba === 'ficha' ? !!teste : livreValida
-  const aguardando = segundos > 0
 
   const mudarDado = (lado: Lado, passo: 1 | -1) =>
     setDados((d) => {
@@ -130,53 +105,56 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
 
   const rolar = async () => {
     if (!pronto || aguardando || rolando) return
-    const check = aba === 'ficha' && teste ? checkDoTeste(teste) : null
-    const { aviso, rollRequestId } = conferirBandeja(
-      campanha.tray ?? BANDEJA_LIVRE,
-      meuId,
-      mestre,
-      check,
-    )
-    if (aviso) {
-      setErro(aviso)
-      return
-    }
-    const corpo: RolagemPelaBandeja =
-      aba === 'ficha' && teste
-        ? {
-            characterId: fichaEscolhida,
-            description: teste.label,
-            formula: teste.formula,
-            mode: teste.usaD20 ? modo : 'normal',
-            visibility: mestre && oculta ? 'gm_hidden' : 'public',
-            ...(check ? { check } : {}),
-            ...(rollRequestId ? { rollRequestId } : {}),
-          }
-        : { formula, mode: 'normal', visibility: mestre && oculta ? 'gm_hidden' : 'public' }
-
-    setRolando(true)
-    setErro(null)
-    try {
-      const r = await rolarPelaBandeja(campanha.id, corpo)
-      setEsperaAte(daquiA(ESPERA_MS))
-      if (aba === 'ficha' && teste?.usaD20) setModo('normal')
-      setOculta(false)
-      void useBandeja.getState().pote?.animar(r)
-    } catch (e) {
-      if (isApiError(e) && e.status === 429) {
-        const { retryAfterSeconds } = e.problem
-        setEsperaAte(
-          daquiA(typeof retryAfterSeconds === 'number' ? retryAfterSeconds * 1000 : ESPERA_MS),
-        )
+    const visibility = mestre && oculta ? ('gm_hidden' as const) : ('public' as const)
+    let corpo: RolagemPelaBandeja
+    if (aba === 'ficha' && teste && fichaPropria) {
+      const check = checkDoTeste(teste)
+      const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
+      if (aviso) {
+        setErro(aviso)
         return
       }
-      setErro(erroAoRolar(e, corpo.formula))
-      if (isApiError(e) && e.status === 409)
-        void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(campanha.id), exact: true })
-    } finally {
-      setRolando(false)
+      corpo = {
+        characterId: fichaEscolhida,
+        description: teste.label,
+        formula: teste.formula,
+        mode: teste.usaD20 ? modo : 'normal',
+        visibility,
+        ...(check ? { check } : {}),
+        ...(rollRequestId ? { rollRequestId } : {}),
+      }
+    } else if (aba === 'ficha' && teste && escolhida) {
+      // O mestre com a ficha de um jogador: a API não aceita o `characterId` dela, então vai como
+      // rolagem sem ficha, com o bônus e o nome do personagem na descrição.
+      corpo = {
+        description: `${teste.label} · ${escolhida.name}`,
+        formula: teste.formula,
+        mode: teste.usaD20 ? modo : 'normal',
+        visibility,
+      }
+    } else {
+      const { aviso } = conferirBandeja(bandeja, meuId, mestre, null)
+      if (aviso) {
+        setErro(aviso)
+        return
+      }
+      corpo = { formula, mode: 'normal', visibility }
+    }
+
+    if (await enviar(corpo)) {
+      if (aba === 'ficha' && teste?.usaD20) setModo('normal')
+      setOculta(false)
     }
   }
+
+  const bloqueio = mestre ? null : textoDoBloqueio(bandeja, meuId)
+  if (bloqueio)
+    return (
+      <div className="bj-aviso" role="status">
+        <Lock aria-hidden="true" size={18} strokeWidth={1.8} />
+        <span>{bloqueio}</span>
+      </div>
+    )
 
   const rotuloDoBotao = aguardando
     ? `AGUARDE ${segundos}s`
@@ -190,7 +168,6 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
 
   return (
     <>
-      {/* TODO(r3): no modo "só quando pedido", o seletor some e aparece o aviso (bj-aviso). */}
       <div className="bj-abas" role="tablist" aria-label="Tipo de rolagem">
         <button
           type="button"
@@ -208,33 +185,45 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         >
           Dados livres
         </button>
-        {/* TODO(r3): a aba "Pedir teste" do mestre entra aqui. */}
+        {mestre && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={aba === 'pedido'}
+            onClick={() => setAba('pedido')}
+          >
+            Pedir teste
+          </button>
+        )}
       </div>
 
-      {aba === 'ficha' ? (
+      {aba === 'pedido' ? (
+        <PedirTeste campanha={campanha} />
+      ) : aba === 'ficha' ? (
         <div className="bj-bloco" role="tabpanel" aria-label="Da ficha">
           {!def ? (
             <p className="bj-vazio">Este sistema ainda não tem ficha no RPGuild.</p>
           ) : fichas.isPending ? (
             <p className="bj-vazio">Carregando as fichas…</p>
-          ) : !minhas.length ? (
+          ) : !possiveis.length ? (
             <p className="bj-vazio">
               {mestre
-                ? 'Você ainda não tem NPCs nesta campanha. Use os dados livres.'
+                ? 'Ainda não há fichas nesta campanha. Use os dados livres.'
                 : 'Você ainda não tem ficha nesta campanha. Use os dados livres.'}
             </p>
           ) : (
             <>
-              {minhas.length > 1 && (
+              {possiveis.length > 1 && (
                 <>
                   <span className="lb">Ficha</span>
                   <div className="bj-chips" role="group" aria-label="Ficha">
-                    {minhas.map((f) => (
+                    {possiveis.map((f) => (
                       <button
                         key={f.id}
                         type="button"
                         className="bj-chip"
                         aria-pressed={f.id === fichaEscolhida}
+                        title={f.isNpc ? 'NPC' : `Ficha de ${f.owner.name}`}
                         onClick={() => {
                           setFichaId(f.id)
                           setTesteId(null)
@@ -245,6 +234,12 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
                     ))}
                   </div>
                 </>
+              )}
+              {escolhida && !fichaPropria && (
+                <p className="bj-vazio">
+                  Ficha de {escolhida.owner.name}: você rola com o bônus dela, como rolagem sem
+                  ficha. Não entra no histórico da ficha nem responde a um pedido.
+                </p>
               )}
               <span className="lb">O que rolar</span>
               <div className="bj-chips" role="group" aria-label="Categoria">
@@ -369,7 +364,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         </div>
       )}
 
-      {mestre && (
+      {mestre && aba !== 'pedido' && (
         <button
           type="button"
           className="bj-oc"
@@ -385,21 +380,24 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         </button>
       )}
 
-      {erro && (
-        <p className="bj-erro" role="alert">
-          {erro}
-        </p>
+      {aba !== 'pedido' && (
+        <>
+          {erro && (
+            <p className="bj-erro" role="alert">
+              {erro}
+            </p>
+          )}
+          <Button
+            type="button"
+            className={cn('bj-rolar', aguardando && 'aguardando')}
+            disabled={!pronto || aguardando || rolando}
+            aria-live="polite"
+            onClick={() => void rolar()}
+          >
+            {rotuloDoBotao}
+          </Button>
+        </>
       )}
-
-      <Button
-        type="button"
-        className={cn('bj-rolar', aguardando && 'aguardando')}
-        disabled={!pronto || aguardando || rolando}
-        aria-live="polite"
-        onClick={() => void rolar()}
-      >
-        {rotuloDoBotao}
-      </Button>
     </>
   )
 }
