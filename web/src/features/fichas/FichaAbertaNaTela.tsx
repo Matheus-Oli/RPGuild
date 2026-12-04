@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button'
 import { useCelular } from '@/features/agenda/useCelular'
 import { AlertaDaRolagem } from '@/features/rolagens/AlertaDaRolagem'
 import { DadosNaTela } from '@/features/rolagens/DadosNaTela'
+import { useBandejaDaTela, useFecharBandejaAoSair } from '@/features/rolagens/estado'
+import { BotaoDaBandeja, PainelDaBandeja } from '@/features/rolagens/PainelDaBandeja'
 import { tourDaFicha } from '@/features/tours/definicoes/character'
 import { TourDaTela } from '@/features/tours/TourDaTela'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
@@ -132,6 +134,9 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
     modo,
     aoMudarModo: setModo,
   }
+
+  const bandejaAberta = useBandejaDaTela(campanha.id).aberta
+  useFecharBandejaAoSair(campanha.id)
 
   const voltar = linkDasFichas(campanha.id)
 
@@ -311,9 +316,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                     organizando={organizando}
                     aoMudar={layout.mudarCelular}
                   />
-                  <BotoesFlutuantes>
-                    <RolagensNoCelular {...conteudoDasRolagens} />
-                  </BotoesFlutuantes>
+                  {bandejaAberta && <PainelDaBandeja campanha={campanha} como="gaveta" />}
                 </>
               ) : (
                 <div className="fx-com-painel">
@@ -325,9 +328,19 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                       aoMudar={layout.mudarPC}
                     />
                   </div>
-                  <PainelDeRolagens {...conteudoDasRolagens} />
+                  {/* Uma coluna só à direita: a bandeja aberta fica no lugar do ROLAGENS. */}
+                  {bandejaAberta ? (
+                    <PainelDaBandeja campanha={campanha} como="coluna" />
+                  ) : (
+                    <PainelDeRolagens {...conteudoDasRolagens} />
+                  )}
                 </div>
               ))}
+
+            <BotoesFlutuantes>
+              {celular && <RolagensNoCelular {...conteudoDasRolagens} />}
+              <BotaoDaBandeja campanha={campanha} />
+            </BotoesFlutuantes>
 
             <DadosNaTela ref={destino} />
             <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} />

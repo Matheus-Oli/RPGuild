@@ -25,6 +25,10 @@ import { chaveDosPedidosDeSaida } from '@/lib/api/saida'
 import { chaveDasSessoes, type Sessao } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
+import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
+import { useBandejaDaTela, useFecharBandejaAoSair } from '@/features/rolagens/estado'
+import { BotaoDaBandeja, PainelDaBandeja } from '@/features/rolagens/PainelDaBandeja'
+import { useBandejaAoVivo } from '@/features/rolagens/useBandejaAoVivo'
 import { ModalSessao } from '@/features/sessoes/ModalSessao'
 import { TourDaTela } from '@/features/tours/TourDaTela'
 import {
@@ -190,6 +194,9 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     setRemovendo(jogador)
     setRemoverAberto(true)
   }
+  const bandejaAberta = useBandejaDaTela(detalhe.id).aberta
+  useFecharBandejaAoSair(detalhe.id)
+  useBandejaAoVivo(detalhe.id)
 
   return (
     <>
@@ -266,6 +273,10 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         tour={mestre ? tourDaCampanhaDoMestre : tourDaCampanhaDoJogador}
         pronto={!membros.isPending}
       />
+      <BotoesFlutuantes>
+        <BotaoDaBandeja campanha={detalhe} />
+      </BotoesFlutuantes>
+      {bandejaAberta && <PainelDaBandeja campanha={detalhe} como="gaveta" />}
       {mestre && (
         <>
           <ModalSessao
