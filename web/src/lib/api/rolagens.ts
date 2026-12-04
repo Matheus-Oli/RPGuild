@@ -108,6 +108,36 @@ export interface Bandeja {
   rollRequest: PedidoDeTeste | null
 }
 
+/** Troca o modo da bandeja (só o mestre): `PUT /api/campaigns/{id}/tray`. */
+export function mudarModoDaBandeja(campanhaId: string, mode: ModoDaBandeja) {
+  return api<{ mode: ModoDaBandeja }>(`/api/campaigns/${campanhaId}/tray`, {
+    method: 'PUT',
+    body: { mode },
+  })
+}
+
+/** O corpo de `POST /api/campaigns/{id}/roll-requests`. */
+export interface NovoPedidoDeTeste {
+  check: TesteDaRolagem & { label: string }
+  userIds: string[]
+  dc?: number
+}
+
+/** O mestre pede um teste (um aberto por vez: outro dá 409). */
+export function pedirTeste(campanhaId: string, pedido: NovoPedidoDeTeste) {
+  return api<PedidoDeTeste>(`/api/campaigns/${campanhaId}/roll-requests`, {
+    method: 'POST',
+    body: pedido,
+  })
+}
+
+/** O mestre encerra o pedido (já encerrado: 409). */
+export function encerrarPedido(campanhaId: string, pedidoId: string) {
+  return api<void>(`/api/campaigns/${campanhaId}/roll-requests/${pedidoId}/close`, {
+    method: 'POST',
+  })
+}
+
 /** O corpo de `POST /api/campaigns/{id}/rolls` feito pela ficha. */
 export interface RolagemPelaFicha {
   characterId: string

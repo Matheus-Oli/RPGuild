@@ -86,6 +86,21 @@ const bandejas = new Set<string>()
 let conexao: HubConnection | null = null
 let novaTentativa = 0
 
+/** Quem quer saber que a conexão voltou (eventos podem ter se perdido no meio). */
+const aoReconectar = new Set<() => void>()
+/** Já houve uma conexão nesta aba: a próxima (refresh do token, reconexão) é uma volta. */
+let jaConectou = false
+
+function avisarReconexao() {
+  aoReconectar.forEach((ouvir) => {
+    try {
+      ouvir()
+    } catch (erro) {
+      logar('ouvinte da reconexão falhou', erro)
+    }
+  })
+}
+
 /** Falha de conexão não quebra a tela: só aparece no console em desenvolvimento. */
 function logar(mensagem: string, erro?: unknown) {
   if (import.meta.env.DEV) console.warn(`[campanha] ${mensagem}`, erro ?? '')
@@ -143,14 +158,21 @@ function criarConexao(): HubConnection {
       })
     })
   }
-  nova.onreconnected(() => entrarEmTodas(nova))
+  nova.onreconnected(() => {
+    entrarEmTodas(nova)
+    avisarReconexao()
+  })
   return nova
 }
 
 async function iniciar(alvo: HubConnection, tentativa = 0): Promise<void> {
   try {
     await alvo.start()
-    if (conexao === alvo) entrarEmTodas(alvo)
+    if (conexao !== alvo) return
+    entrarEmTodas(alvo)
+    // Conexão nova depois de outra (refresh do token, volta à campanha): algo pode ter mudado.
+    if (jaConectou) avisarReconexao()
+    jaConectou = true
   } catch (erro) {
     // Se a conexão foi trocada ou fechada no meio (saiu da página, token novo), não tenta de novo.
     if (conexao !== alvo) return
@@ -227,6 +249,26 @@ export function useBandejaAoVivoNoHub(campanhaId: string, aberta: boolean) {
       if (conexao) fecharBandejaNoHub(conexao, campanhaId)
     }
   }, [campanhaId, aberta, accessToken])
+}
+
+/**
+ * Chama `callback` quando a conexão com o `CampaignHub` volta (reconexão ou conexão nova depois de
+ * outra): os eventos do meio podem ter se perdido, então quem ouve busca o estado de novo.
+ */
+export function useReconexaoDaCampanha(callback: () => void) {
+  const atual = useRef(callback)
+
+  useEffect(() => {
+    atual.current = callback
+  }, [callback])
+
+  useEffect(() => {
+    const ouvir = () => atual.current()
+    aoReconectar.add(ouvir)
+    return () => {
+      aoReconectar.delete(ouvir)
+    }
+  }, [])
 }
 
 /**

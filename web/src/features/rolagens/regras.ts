@@ -36,6 +36,25 @@ export function conferirBandeja(
   return { aviso: bandeja.mode === 'paused' ? AVISO_PAUSADA : AVISO_SO_PEDIDO }
 }
 
+/** O aviso no lugar do seletor da bandeja, para o jogador, quando a mesa não está livre. */
+export function textoDoBloqueio(bandeja: Bandeja, meuId: string | undefined) {
+  if (bandeja.mode === 'free') return null
+  const pedido = bandeja.rollRequest
+  const chamado =
+    pedido?.status === 'open' && pedido.targets.some((t) => t.userId === meuId && !t.roll)
+  if (bandeja.mode === 'paused')
+    return chamado
+      ? 'Bandeja pausada pelo mestre. Você só pode rolar o teste pedido, no card acima.'
+      : 'Bandeja pausada pelo mestre. Ninguém rola agora.'
+  return chamado
+    ? 'Só quando pedido: role o teste pedido no card acima.'
+    : 'Só quando pedido: aguarde o mestre pedir um teste.'
+}
+
+/** "+5" de "1d20+5" (o bônus do d20); a fórmula inteira nos outros. */
+export const bonusDoTeste = (t: { formula: string; usaD20: boolean }) =>
+  t.usaD20 ? t.formula.replace(/^1d20/, '').replace('-', '−') || '+0' : t.formula
+
 /** O texto do aviso quando a API recusa uma rolagem (`formula` entra na mensagem do 400). */
 export function erroAoRolar(erro: unknown, formula: string): string {
   if (!isApiError(erro)) return 'Não foi possível rolar agora. Confira a conexão e tente de novo.'

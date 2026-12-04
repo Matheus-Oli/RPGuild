@@ -8,18 +8,23 @@ interface EstadoDaBandeja {
   abertaEm: string | null
   /** O pote da bandeja aberta: enquanto existir, as rolagens da pessoa animam nele, não na tela. */
   pote: DestinoDosDados | null
+  /** Até quando a pessoa espera para rolar de novo pela bandeja (4 s, ou o `Retry-After`). */
+  esperaAte: number
   abrir: (campanhaId: string) => void
   fechar: () => void
   setPote: (pote: DestinoDosDados | null) => void
+  esperar: (ms: number) => void
 }
 
 /** A bandeja da mesa desta aba (uma só, da campanha na tela). */
 export const useBandeja = create<EstadoDaBandeja>()((set) => ({
   abertaEm: null,
   pote: null,
+  esperaAte: 0,
   abrir: (campanhaId) => set({ abertaEm: campanhaId }),
   fechar: () => set({ abertaEm: null }),
   setPote: (pote) => set({ pote }),
+  esperar: (ms) => set({ esperaAte: Date.now() + ms }),
 }))
 
 /** A bandeja de uma campanha: se está aberta e como abrir e fechar. */
