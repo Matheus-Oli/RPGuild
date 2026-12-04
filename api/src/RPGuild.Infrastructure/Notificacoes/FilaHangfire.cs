@@ -77,7 +77,8 @@ public static class FilaHangfire
             .UsePostgreSqlStorage(
                 postgres => postgres.UseNpgsqlConnection(connectionString),
                 new PostgreSqlStorageOptions { SchemaName = Schema, PrepareSchemaIfNecessary = true }));
-        services.AddHangfireServer();
+        // Poucos workers: só e-mail e lembretes, e cada job em andamento ocupa uma conexão do pool (Maximum Pool Size=10 em produção).
+        services.AddHangfireServer(options => options.WorkerCount = 2);
 
         services.AddTransient<EnvioDeEmailJob>();
         services.AddSingleton<IFilaDeEmail, HangfireFilaDeEmail>();
