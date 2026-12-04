@@ -28,6 +28,7 @@ import { PontosDeVida, TopoDoCelular } from './cards/PontosDeVida'
 import { Proficiencias } from './cards/Proficiencias'
 import { dadosIniciais, lerDados, VERSAO, type DadosDnd2024 } from './dados'
 import { DICAS } from './dicas'
+import { testes } from './testes'
 
 /** D&D 2024: a definição que a página da ficha usa quando a campanha é `dnd2024`. */
 export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
@@ -208,6 +209,7 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
     return [species, classe, background].filter(Boolean).join(' · ') || `Nível ${level}`
   },
   CamposDoPersonagem,
+  testes,
   calculos,
   dicas: DICAS,
 }

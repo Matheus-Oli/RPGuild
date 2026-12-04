@@ -155,6 +155,8 @@ export const esquema = z.object({
         level: inteiro(0, 9, 0),
         prepared: simNao(),
         concentration: simNao(),
+        /** Dano ou cura que a magia rola ("8d6", "1d8+3"); vazio, nada para rolar. */
+        damage: texto(),
         notes: texto(),
       }),
     ),

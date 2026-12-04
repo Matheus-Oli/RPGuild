@@ -29,6 +29,7 @@ export function Magias() {
       level: nova.level,
       prepared: true,
       concentration: false,
+      damage: '',
       notes: '',
     }
     mudarLista((l) => [...l, magia])
