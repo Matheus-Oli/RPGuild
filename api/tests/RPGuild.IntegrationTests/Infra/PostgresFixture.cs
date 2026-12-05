@@ -59,8 +59,9 @@ public sealed class PostgresFixture : IAsyncLifetime
             DbAdapter = DbAdapter.Postgres,
             // Só o schema do EF: o "hangfire" (fila e jobs, criado pela própria lib) fica de fora.
             SchemasToInclude = ["public"],
-            // Dados de referência que vêm das migrations (seed), e não dos testes.
-            TablesToIgnore = [new Table("__EFMigrationsHistory"), new Table("game_systems")],
+            // Dados de referência que vêm das migrations (seed), e não dos testes. O system_content é do seed do
+            // Conteúdo D&D, que não roda nos testes.
+            TablesToIgnore = [new Table("__EFMigrationsHistory"), new Table("game_systems"), new Table("system_content")],
         });
         await respawner.ResetAsync(conexao);
     }

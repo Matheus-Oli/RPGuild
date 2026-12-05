@@ -14,4 +14,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
   </ItemGroup>
 
+  <!-- Seed do Conteúdo D&D: os JSONs vão para o output e o publish em seed/dnd (ConteudoDnd:Pasta). Os schemas são só documentação. -->
+  <ItemGroup>
+    <None Include="..\..\seed\dnd\**\*.json" Exclude="..\..\seed\dnd\_schemas\**" Link="seed\dnd\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

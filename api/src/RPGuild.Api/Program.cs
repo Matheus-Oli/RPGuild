@@ -17,6 +17,7 @@ using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Infrastructure;
+using RPGuild.Infrastructure.Conteudo;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
 
@@ -66,6 +67,7 @@ builder.Services.AddSingleton<IPresencaNaBandeja>(sp => sp.GetRequiredService<Co
 builder.Services.AddSingleton<ISaidaTempoReal, HubSaidaTempoReal>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddConteudoDnd(builder.Configuration, builder.Environment.IsEnvironment("Testing"));
 
 // Fila de e-mail e jobs. Desligado no ambiente Testing (os testes usam uma fila falsa), salvo "Hangfire:Habilitado".
 var hangfireHabilitado = FilaHangfire.EstaHabilitado(builder.Configuration, builder.Environment.IsEnvironment("Testing"));
