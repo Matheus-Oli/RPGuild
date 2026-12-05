@@ -447,6 +447,59 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Conteudo.ConteudoDoSistema", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Dados")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("dados");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nome");
+
+                    b.Property<string>("Origem")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("origem");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("system_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tipo");
+
+                    b.Property<int>("Versao")
+                        .HasColumnType("integer")
+                        .HasColumnName("versao");
+
+                    b.HasKey("Id")
+                        .HasName("pk_system_content");
+
+                    b.HasIndex("SystemId", "Tipo", "Slug", "Origem")
+                        .IsUnique()
+                        .HasDatabaseName("ix_system_content_system_id_tipo_slug_origem");
+
+                    b.ToTable("system_content", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Documentos.Documento", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1379,6 +1432,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Conteudo.ConteudoDoSistema", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.SistemaDeJogo", null)
+                        .WithMany()
+                        .HasForeignKey("SystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_system_content_game_systems_system_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Documentos.Documento", b =>

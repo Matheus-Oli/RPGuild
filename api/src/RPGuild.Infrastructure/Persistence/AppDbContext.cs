@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Contas;
+using RPGuild.Domain.Conteudo;
 using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.Notificacoes;
@@ -58,6 +59,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<ChamadoDoPedido> ChamadosDePedido => Set<ChamadoDoPedido>();
 
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
+
+    public DbSet<ConteudoDoSistema> ConteudosDoSistema => Set<ConteudoDoSistema>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
