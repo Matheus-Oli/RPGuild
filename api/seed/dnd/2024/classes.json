@@ -1,0 +1,7114 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "barbaro",
+    "name": "Bárbaro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "barbarian",
+      "originalName": "Barbarian",
+      "hitDie": "d12",
+      "primaryAbilities": [
+        "str"
+      ],
+      "savingThrows": [
+        "str",
+        "con"
+      ],
+      "grants": {
+        "weapons": [
+          "simple",
+          "martial"
+        ],
+        "armor": [
+          "light",
+          "medium",
+          "shield"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "animalHandling",
+            "athletics",
+            "intimidation",
+            "nature",
+            "perception",
+            "survival"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "machado-grande",
+              "qty": 1
+            },
+            {
+              "slug": "machadinha",
+              "qty": 4
+            },
+            {
+              "slug": "pacote-de-aventureiro",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 15,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 75,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "str": 13
+          }
+        },
+        "grants": {
+          "weapons": [
+            "martial"
+          ],
+          "armor": [
+            "shield"
+          ]
+        }
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "caminho-do-berserker"
+      ],
+      "resources": [
+        {
+          "id": "furia",
+          "name": "Fúria",
+          "max": {
+            "counter": "rages"
+          },
+          "recharge": "longRest",
+          "partialRecharge": {
+            "on": "shortRest",
+            "amount": 1
+          }
+        }
+      ],
+      "counterLabels": {
+        "rages": "Fúrias",
+        "rageDamage": "Dano de Fúria",
+        "weaponMastery": "Maestria em Arma"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "barbaro-furia",
+            "barbaro-defesa-sem-armadura",
+            "barbaro-maestria-em-arma"
+          ],
+          "counters": {
+            "rages": 2,
+            "rageDamage": 2,
+            "weaponMastery": 2
+          }
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "barbaro-sentido-de-perigo",
+            "barbaro-ataque-descuidado"
+          ],
+          "counters": {
+            "rages": 2,
+            "rageDamage": 2,
+            "weaponMastery": 2
+          }
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "barbaro-subclasse-de-barbaro",
+            "barbaro-conhecimento-primitivo"
+          ],
+          "counters": {
+            "rages": 3,
+            "rageDamage": 2,
+            "weaponMastery": 2
+          }
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "barbaro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "rages": 3,
+            "rageDamage": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "barbaro-ataque-extra",
+            "barbaro-movimento-rapido"
+          ],
+          "counters": {
+            "rages": 3,
+            "rageDamage": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "rages": 4,
+            "rageDamage": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            "barbaro-instinto-feral",
+            "barbaro-bote-instintivo"
+          ],
+          "counters": {
+            "rages": 4,
+            "rageDamage": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "barbaro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "rages": 4,
+            "rageDamage": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            "barbaro-golpe-brutal"
+          ],
+          "counters": {
+            "rages": 4,
+            "rageDamage": 3,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "rages": 4,
+            "rageDamage": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [
+            "barbaro-furia-implacavel"
+          ],
+          "counters": {
+            "rages": 4,
+            "rageDamage": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "barbaro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "rages": 5,
+            "rageDamage": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [
+            "barbaro-golpe-brutal-aprimorado"
+          ],
+          "counters": {
+            "rages": 5,
+            "rageDamage": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "rages": 5,
+            "rageDamage": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            "barbaro-furia-persistente"
+          ],
+          "counters": {
+            "rages": 5,
+            "rageDamage": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "barbaro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "rages": 5,
+            "rageDamage": 4,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [
+            "barbaro-golpe-brutal-aprimorado-17"
+          ],
+          "counters": {
+            "rages": 6,
+            "rageDamage": 4,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "barbaro-poder-indomavel"
+          ],
+          "counters": {
+            "rages": 6,
+            "rageDamage": 4,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "barbaro-dadiva-epica"
+          ],
+          "counters": {
+            "rages": 6,
+            "rageDamage": 4,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "barbaro-campeao-primitivo"
+          ],
+          "counters": {
+            "rages": 6,
+            "rageDamage": 4,
+            "weaponMastery": 4
+          }
+        }
+      ],
+      "summary": "Guerreiro feroz movido pela Fúria primal. Atributo principal: Força. Dado de Vida d12.",
+      "description": "O Bárbaro canaliza uma força primal chamada Fúria, que lhe dá resistência a dano físico, dano extra e vantagem em testes de Força. Atributo principal: Força. Dado de Vida: d12 por nível de Bárbaro. Salvaguardas: Força e Constituição. Perícias: escolha 2 entre Adestrar Animais, Atletismo, Intimidação, Natureza, Percepção e Sobrevivência. Armas: simples e marciais. Treino com armadura: leve, média e escudos. Equipamento inicial: (A) Machado Grande, 4 Machadinhas, Pacote de Aventureiro e 15 PO; ou (B) 75 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida, proficiência com armas marciais e treino com escudos, além das características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Barbarian"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "bardo",
+    "name": "Bardo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "bard",
+      "originalName": "Bard",
+      "hitDie": "d8",
+      "primaryAbilities": [
+        "cha"
+      ],
+      "savingThrows": [
+        "dex",
+        "cha"
+      ],
+      "grants": {
+        "weapons": [
+          "simple"
+        ],
+        "armor": [
+          "light"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 3 perícias",
+          "kind": "skill",
+          "choose": 3,
+          "from": [
+            "acrobatics",
+            "animalHandling",
+            "arcana",
+            "athletics",
+            "deception",
+            "history",
+            "insight",
+            "intimidation",
+            "investigation",
+            "medicine",
+            "nature",
+            "perception",
+            "performance",
+            "persuasion",
+            "religion",
+            "sleightOfHand",
+            "stealth",
+            "survival"
+          ]
+        },
+        {
+          "id": "instrumentos",
+          "label": "Escolha 3 Instrumentos Musicais",
+          "kind": "tool",
+          "choose": 3,
+          "from": {
+            "filter": {
+              "type": "equipment",
+              "kind": "tool",
+              "toolCategory": "musical"
+            }
+          }
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "armadura-de-couro",
+              "qty": 1
+            },
+            {
+              "slug": "adaga",
+              "qty": 2
+            },
+            {
+              "choiceOf": {
+                "filter": {
+                  "type": "equipment",
+                  "kind": "tool",
+                  "toolCategory": "musical"
+                }
+              },
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-artista",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 19,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 90,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "cha": 13
+          }
+        },
+        "grants": {
+          "armor": [
+            "light"
+          ]
+        },
+        "choices": [
+          {
+            "id": "pericia",
+            "kind": "skill",
+            "choose": 1,
+            "from": [
+              "acrobatics",
+              "animalHandling",
+              "arcana",
+              "athletics",
+              "deception",
+              "history",
+              "insight",
+              "intimidation",
+              "investigation",
+              "medicine",
+              "nature",
+              "perception",
+              "performance",
+              "persuasion",
+              "religion",
+              "sleightOfHand",
+              "stealth",
+              "survival"
+            ]
+          },
+          {
+            "id": "instrumento",
+            "kind": "tool",
+            "choose": 1,
+            "from": {
+              "filter": {
+                "type": "equipment",
+                "kind": "tool",
+                "toolCategory": "musical"
+              }
+            }
+          }
+        ]
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "full",
+        "preparation": "prepared",
+        "focus": "musical-instrument",
+        "ritualCasting": false
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "colegio-do-conhecimento"
+      ],
+      "resources": [
+        {
+          "id": "inspiracao-de-bardo",
+          "name": "Inspiração de Bardo",
+          "max": {
+            "ability": "cha",
+            "min": 1
+          },
+          "recharge": "longRest",
+          "rechargeFromLevel": {
+            "5": "shortRest"
+          }
+        }
+      ],
+      "counterLabels": {
+        "bardicDie": "Dado de Inspiração",
+        "cantrips": "Truques",
+        "preparedSpells": "Magias Preparadas"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "bardo-inspiracao-de-bardo",
+            "bardo-conjuracao-de-magia"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D6"
+          },
+          "cantrips": 2,
+          "preparedSpells": 4
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "bardo-especializacao",
+            "bardo-pau-para-toda-obra"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D6"
+          },
+          "cantrips": 2,
+          "preparedSpells": 5
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "bardo-subclasse-de-bardo"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D6"
+          },
+          "cantrips": 2,
+          "preparedSpells": 6
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "bardo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D6"
+          },
+          "cantrips": 3,
+          "preparedSpells": 7
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "bardo-fonte-de-inspiracao"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D8"
+          },
+          "cantrips": 3,
+          "preparedSpells": 9
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D8"
+          },
+          "cantrips": 3,
+          "preparedSpells": 10
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            "bardo-contraencanto"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D8"
+          },
+          "cantrips": 3,
+          "preparedSpells": 11
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "bardo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D8"
+          },
+          "cantrips": 3,
+          "preparedSpells": 12
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            "bardo-especializacao"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D8"
+          },
+          "cantrips": 3,
+          "preparedSpells": 14
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            "bardo-segredos-magicos"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D10"
+          },
+          "cantrips": 4,
+          "preparedSpells": 15
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D10"
+          },
+          "cantrips": 4,
+          "preparedSpells": 16
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "bardo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D10"
+          },
+          "cantrips": 4,
+          "preparedSpells": 16
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D10"
+          },
+          "cantrips": 4,
+          "preparedSpells": 17
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D10"
+          },
+          "cantrips": 4,
+          "preparedSpells": 17
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D12"
+          },
+          "cantrips": 4,
+          "preparedSpells": 18
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "bardo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "bardicDie": "D12"
+          },
+          "cantrips": 4,
+          "preparedSpells": 18
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "bardicDie": "D12"
+          },
+          "cantrips": 4,
+          "preparedSpells": 19
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "bardo-inspiracao-superior"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "bardicDie": "D12"
+          },
+          "cantrips": 4,
+          "preparedSpells": 20
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "bardo-dadiva-epica"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "bardicDie": "D12"
+          },
+          "cantrips": 4,
+          "preparedSpells": 21
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "bardo-palavras-da-criacao"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "counters": {
+            "bardicDie": "D12"
+          },
+          "cantrips": 4,
+          "preparedSpells": 22
+        }
+      ],
+      "spellList": {
+        "0": [
+          "luzes-dancantes",
+          "luz",
+          "mao-magica",
+          "consertar",
+          "mensagem",
+          "ilusao-menor",
+          "prestidigitacao",
+          "fagulha-estelar",
+          "golpe-certeiro",
+          "zombaria-cruel"
+        ],
+        "1": [
+          "amizade-animal",
+          "perdicao",
+          "enfeiticar-pessoa",
+          "spray-de-cores",
+          "comando",
+          "compreender-idiomas",
+          "curar-ferimentos",
+          "detectar-magia",
+          "disfarcar-se",
+          "sussurros-dissonantes",
+          "fogo-das-fadas",
+          "queda-suave",
+          "palavra-curativa",
+          "heroismo",
+          "riso-histerico",
+          "identificar",
+          "escrita-ilusoria",
+          "passos-largos",
+          "imagem-silenciosa",
+          "sono",
+          "falar-com-animais",
+          "onda-trovejante",
+          "servo-invisivel"
+        ],
+        "2": [
+          "auxilio",
+          "mensageiro-animal",
+          "cegueira-surdez",
+          "acalmar-emocoes",
+          "detectar-pensamentos",
+          "aprimorar-atributo",
+          "aumentar-reduzir",
+          "fascinar",
+          "esquentar-metal",
+          "imobilizar-pessoa",
+          "invisibilidade",
+          "arrombar",
+          "restauracao-menor",
+          "localizar-animais-ou-plantas",
+          "localizar-objeto",
+          "boca-magica",
+          "imagem-espelhada",
+          "ver-o-invisivel",
+          "despedacar",
+          "silencio",
+          "sugestao",
+          "zona-da-verdade"
+        ],
+        "3": [
+          "rogar-maldicao",
+          "clarividencia",
+          "dissipar-magia",
+          "medo",
+          "glifo-de-protecao",
+          "padrao-hipnotico",
+          "imagem-maior",
+          "palavra-curativa-em-massa",
+          "indetectavel",
+          "crescimento-de-plantas",
+          "enviar-mensagem",
+          "lentidao",
+          "falar-com-os-mortos",
+          "falar-com-plantas",
+          "nuvem-fetida",
+          "cabana-minuscula",
+          "idiomas"
+        ],
+        "4": [
+          "enfeiticar-monstro",
+          "compulsao",
+          "confusao",
+          "porta-dimensional",
+          "liberdade-de-movimento",
+          "invisibilidade-maior",
+          "terreno-alucinatorio",
+          "localizar-criatura",
+          "assassino-fantasmagorico",
+          "metamorfose"
+        ],
+        "5": [
+          "animar-objetos",
+          "despertar",
+          "dominar-pessoa",
+          "sonho",
+          "missao",
+          "restauracao-maior",
+          "imobilizar-monstro",
+          "conhecimento-lendario",
+          "curar-ferimentos-em-massa",
+          "despistar",
+          "modificar-memoria",
+          "vinculo-planar",
+          "reviver-os-mortos",
+          "videncia",
+          "aparencia-falsa",
+          "vinculo-telepatico",
+          "circulo-de-teletransporte"
+        ],
+        "6": [
+          "olhar-nefasto",
+          "encontrar-o-caminho",
+          "guardas-e-protecoes",
+          "banquete-de-herois",
+          "danca-irresistivel",
+          "sugestao-em-massa",
+          "ilusao-programada",
+          "visao-da-verdade"
+        ],
+        "7": [
+          "espada-arcana",
+          "forma-eterea",
+          "jaula-de-forca",
+          "mansao-magnifica",
+          "miragem-arcana",
+          "spray-prismatico",
+          "projetar-imagem",
+          "regenerar",
+          "ressurreicao",
+          "simbolo",
+          "teletransporte"
+        ],
+        "8": [
+          "antipatia-simpatia",
+          "confundir-a-mente",
+          "dominar-monstro",
+          "labia",
+          "mente-em-branco",
+          "palavra-de-poder-atordoar"
+        ],
+        "9": [
+          "presciencia",
+          "palavra-de-poder-curar",
+          "palavra-de-poder-matar",
+          "muralha-prismatica",
+          "metamorfose-verdadeira"
+        ]
+      },
+      "summary": "Artista mágico que inspira aliados e conjura magias com Carisma. Dado de Vida d8.",
+      "description": "O Bardo inspira os outros com palavras, música ou dança e conjura magias pela arte. Atributo principal: Carisma. Dado de Vida: d8 por nível de Bardo. Salvaguardas: Destreza e Carisma. Perícias: escolha 3 quaisquer. Armas: simples. Ferramentas: 3 Instrumentos Musicais à escolha. Treino com armadura: leve. Equipamento inicial: (A) Armadura de Couro, 2 Adagas, Instrumento Musical à escolha, Pacote de Artista e 19 PO; ou (B) 90 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida, proficiência numa perícia à escolha, num Instrumento Musical à escolha e treino com armadura leve, além das características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Bard"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "clerigo",
+    "name": "Clérigo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cleric",
+      "originalName": "Cleric",
+      "hitDie": "d8",
+      "primaryAbilities": [
+        "wis"
+      ],
+      "savingThrows": [
+        "wis",
+        "cha"
+      ],
+      "grants": {
+        "weapons": [
+          "simple"
+        ],
+        "armor": [
+          "light",
+          "medium",
+          "shield"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "history",
+            "insight",
+            "medicine",
+            "persuasion",
+            "religion"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "camisao-de-malha",
+              "qty": 1
+            },
+            {
+              "slug": "escudo",
+              "qty": 1
+            },
+            {
+              "slug": "maca",
+              "qty": 1
+            },
+            {
+              "choiceOf": [
+                "amuleto",
+                "emblema",
+                "relicario"
+              ],
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-sacerdote",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 7,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 110,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "wis": 13
+          }
+        },
+        "grants": {
+          "armor": [
+            "light",
+            "medium",
+            "shield"
+          ]
+        }
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "full",
+        "preparation": "prepared",
+        "focus": "holy-symbol",
+        "ritualCasting": false
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "dominio-da-vida"
+      ],
+      "resources": [
+        {
+          "id": "canalizar-divindade",
+          "name": "Canalizar Divindade",
+          "max": {
+            "counter": "channelDivinity"
+          },
+          "recharge": "longRest",
+          "partialRecharge": {
+            "on": "shortRest",
+            "amount": 1
+          }
+        },
+        {
+          "id": "intervencao-divina",
+          "name": "Intervenção Divina",
+          "max": 1,
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "channelDivinity": "Canalizar Divindade",
+        "cantrips": "Truques",
+        "preparedSpells": "Magias Preparadas"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "clerigo-conjuracao-de-magia",
+            "clerigo-ordem-divina"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": "—"
+          },
+          "cantrips": 3,
+          "preparedSpells": 4
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "clerigo-canalizar-divindade"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "cantrips": 3,
+          "preparedSpells": 5
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "clerigo-subclasse-de-clerigo"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "cantrips": 3,
+          "preparedSpells": 6
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "clerigo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "cantrips": 4,
+          "preparedSpells": 7
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "clerigo-calcinar-mortos-vivos"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "cantrips": 4,
+          "preparedSpells": 9
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 10
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            "clerigo-golpes-abencoados"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 11
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "clerigo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 12
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 14
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            "clerigo-intervencao-divina"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 15
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 16
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "clerigo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 16
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 17
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            "clerigo-golpes-abencoados-aprimorados"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 17
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 18
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "clerigo-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 18
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "cantrips": 5,
+          "preparedSpells": 19
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "channelDivinity": 4
+          },
+          "cantrips": 5,
+          "preparedSpells": 20
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "clerigo-dadiva-epica"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "channelDivinity": 4
+          },
+          "cantrips": 5,
+          "preparedSpells": 21
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "clerigo-intervencao-divina-maior"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "counters": {
+            "channelDivinity": 4
+          },
+          "cantrips": 5,
+          "preparedSpells": 22
+        }
+      ],
+      "spellList": {
+        "0": [
+          "orientacao",
+          "luz",
+          "consertar",
+          "resistencia",
+          "chama-sagrada",
+          "poupar-os-moribundos",
+          "taumaturgia"
+        ],
+        "1": [
+          "perdicao",
+          "bencao",
+          "comando",
+          "criar-ou-destruir-agua",
+          "curar-ferimentos",
+          "detectar-o-bem-e-o-mal",
+          "detectar-magia",
+          "detectar-veneno-e-doenca",
+          "raio-guia",
+          "palavra-curativa",
+          "infligir-ferimentos",
+          "protecao-contra-o-bem-e-o-mal",
+          "purificar-comida-e-bebida",
+          "santuario",
+          "escudo-da-fe"
+        ],
+        "2": [
+          "auxilio",
+          "augurio",
+          "cegueira-surdez",
+          "acalmar-emocoes",
+          "chama-continua",
+          "aprimorar-atributo",
+          "encontrar-armadilhas",
+          "repouso-tranquilo",
+          "imobilizar-pessoa",
+          "restauracao-menor",
+          "localizar-objeto",
+          "oracao-de-cura",
+          "protecao-contra-veneno",
+          "silencio",
+          "arma-espiritual",
+          "vinculo-de-protecao",
+          "zona-da-verdade"
+        ],
+        "3": [
+          "animar-mortos",
+          "farol-de-esperanca",
+          "rogar-maldicao",
+          "clarividencia",
+          "criar-comida-e-agua",
+          "luz-do-dia",
+          "dissipar-magia",
+          "glifo-de-protecao",
+          "circulo-magico",
+          "palavra-curativa-em-massa",
+          "fundir-se-a-pedra",
+          "protecao-contra-energia",
+          "remover-maldicao",
+          "revivificar",
+          "enviar-mensagem",
+          "falar-com-os-mortos",
+          "guardioes-espirituais",
+          "idiomas",
+          "caminhar-na-agua"
+        ],
+        "4": [
+          "aura-de-vida",
+          "banimento",
+          "controlar-agua",
+          "protecao-contra-a-morte",
+          "adivinhacao",
+          "liberdade-de-movimento",
+          "guardiao-da-fe",
+          "localizar-criatura",
+          "moldar-pedra"
+        ],
+        "5": [
+          "comunhao",
+          "contagio",
+          "dissipar-o-bem-e-o-mal",
+          "coluna-de-chamas",
+          "missao",
+          "restauracao-maior",
+          "consagrar",
+          "praga-de-insetos",
+          "conhecimento-lendario",
+          "curar-ferimentos-em-massa",
+          "vinculo-planar",
+          "reviver-os-mortos",
+          "videncia"
+        ],
+        "6": [
+          "barreira-de-laminas",
+          "criar-mortos-vivos",
+          "encontrar-o-caminho",
+          "proibicao",
+          "ferir",
+          "cura-completa",
+          "banquete-de-herois",
+          "aliado-planar",
+          "raio-solar",
+          "visao-da-verdade",
+          "palavra-de-retorno"
+        ],
+        "7": [
+          "conjurar-celestial",
+          "palavra-divina",
+          "forma-eterea",
+          "tempestade-de-fogo",
+          "mudanca-de-plano",
+          "regenerar",
+          "ressurreicao",
+          "simbolo"
+        ],
+        "8": [
+          "campo-antimagia",
+          "controlar-o-clima",
+          "terremoto",
+          "aura-sagrada",
+          "explosao-solar"
+        ],
+        "9": [
+          "projecao-astral",
+          "portal",
+          "cura-completa-em-massa",
+          "palavra-de-poder-curar",
+          "ressurreicao-verdadeira"
+        ]
+      },
+      "summary": "Sacerdote que canaliza poder divino e conjura magias com Sabedoria. Dado de Vida d8.",
+      "description": "O Clérigo conjura magias por meio de oração e meditação e canaliza energia divina. Atributo principal: Sabedoria. Dado de Vida: d8 por nível de Clérigo. Salvaguardas: Sabedoria e Carisma. Perícias: escolha 2 entre História, Intuição, Medicina, Persuasão e Religião. Armas: simples. Treino com armadura: leve, média e escudos. Equipamento inicial: (A) Camisão de Malha, Escudo, Maça, Símbolo Sagrado, Pacote de Sacerdote e 7 PO; ou (B) 110 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida e treino com armadura leve, média e escudos, além das características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Cleric"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "druida",
+    "name": "Druida",
+    "origin": "2024",
+    "version": 2,
+    "data": {
+      "key": "druid",
+      "originalName": "Druid",
+      "hitDie": "d8",
+      "primaryAbilities": [
+        "wis"
+      ],
+      "savingThrows": [
+        "int",
+        "wis"
+      ],
+      "grants": {
+        "weapons": [
+          "simple"
+        ],
+        "armor": [
+          "light",
+          "shield"
+        ],
+        "tools": [
+          "kit-de-herbalismo"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "animalHandling",
+            "arcana",
+            "insight",
+            "medicine",
+            "nature",
+            "perception",
+            "religion",
+            "survival"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "armadura-de-couro",
+              "qty": 1
+            },
+            {
+              "slug": "escudo",
+              "qty": 1
+            },
+            {
+              "slug": "foice",
+              "qty": 1
+            },
+            {
+              "slug": "bordao",
+              "qty": 1,
+              "note": "foco druídico"
+            },
+            {
+              "slug": "pacote-de-aventureiro",
+              "qty": 1
+            },
+            {
+              "slug": "kit-de-herbalismo",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 9,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 50,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "wis": 13
+          }
+        },
+        "grants": {
+          "armor": [
+            "light",
+            "shield"
+          ]
+        }
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "full",
+        "preparation": "prepared",
+        "focus": "druidic-focus",
+        "ritualCasting": false
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "circulo-da-terra"
+      ],
+      "resources": [
+        {
+          "id": "forma-selvagem",
+          "name": "Forma Selvagem",
+          "max": {
+            "counter": "wildShape"
+          },
+          "recharge": "longRest",
+          "partialRecharge": {
+            "on": "shortRest",
+            "amount": 1
+          }
+        }
+      ],
+      "counterLabels": {
+        "wildShape": "Forma Selvagem",
+        "cantrips": "Truques",
+        "preparedSpells": "Magias Preparadas"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "druida-conjuracao-de-magia",
+            "druida-druidico",
+            "druida-ordem-primitiva"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": "—"
+          },
+          "cantrips": 2,
+          "preparedSpells": 4
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "druida-forma-selvagem",
+            "druida-companheiro-selvagem"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 2
+          },
+          "cantrips": 2,
+          "preparedSpells": 5
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "druida-subclasse-de-druida"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 2
+          },
+          "cantrips": 2,
+          "preparedSpells": 6
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "druida-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 2
+          },
+          "cantrips": 3,
+          "preparedSpells": 7
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "druida-ressurgimento-selvagem"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 2
+          },
+          "cantrips": 3,
+          "preparedSpells": 9
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 3,
+          "preparedSpells": 10
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            "druida-furia-elemental"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 3,
+          "preparedSpells": 11
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "druida-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 3,
+          "preparedSpells": 12
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 3,
+          "preparedSpells": 14
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 15
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 16
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "druida-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 16
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 17
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 17
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            "druida-furia-elemental-aprimorada"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 18
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "druida-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "wildShape": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 18
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "wildShape": 4
+          },
+          "cantrips": 4,
+          "preparedSpells": 19
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "druida-magias-de-fera"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "wildShape": 4
+          },
+          "cantrips": 4,
+          "preparedSpells": 20
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "druida-dadiva-epica"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "wildShape": 4
+          },
+          "cantrips": 4,
+          "preparedSpells": 21
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "druida-arquidruida"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "counters": {
+            "wildShape": 4
+          },
+          "cantrips": 4,
+          "preparedSpells": 22
+        }
+      ],
+      "spellList": {
+        "0": [
+          "arte-druidica",
+          "orientacao",
+          "consertar",
+          "mensagem",
+          "spray-venenoso",
+          "produzir-chamas",
+          "resistencia",
+          "shillelagh",
+          "poupar-os-moribundos",
+          "fagulha-estelar"
+        ],
+        "1": [
+          "amizade-animal",
+          "enfeiticar-pessoa",
+          "criar-ou-destruir-agua",
+          "curar-ferimentos",
+          "detectar-magia",
+          "detectar-veneno-e-doenca",
+          "enredar",
+          "fogo-das-fadas",
+          "nuvem-de-nevoa",
+          "bom-fruto",
+          "palavra-curativa",
+          "faca-de-gelo",
+          "salto",
+          "passos-largos",
+          "protecao-contra-o-bem-e-o-mal",
+          "purificar-comida-e-bebida",
+          "falar-com-animais",
+          "onda-trovejante"
+        ],
+        "2": [
+          "auxilio",
+          "mensageiro-animal",
+          "augurio",
+          "pele-de-arvore",
+          "chama-continua",
+          "visao-no-escuro",
+          "aprimorar-atributo",
+          "aumentar-reduzir",
+          "encontrar-armadilhas",
+          "lamina-flamejante",
+          "esfera-flamejante",
+          "lufada-de-vento",
+          "esquentar-metal",
+          "imobilizar-pessoa",
+          "restauracao-menor",
+          "localizar-animais-ou-plantas",
+          "localizar-objeto",
+          "raio-lunar",
+          "passos-sem-rastro",
+          "protecao-contra-veneno",
+          "crescer-espinhos"
+        ],
+        "3": [
+          "invocar-relampagos",
+          "conjurar-animais",
+          "luz-do-dia",
+          "dissipar-magia",
+          "fundir-se-a-pedra",
+          "crescimento-de-plantas",
+          "protecao-contra-energia",
+          "revivificar",
+          "tempestade-de-granizo",
+          "falar-com-plantas",
+          "respirar-na-agua",
+          "caminhar-na-agua",
+          "muralha-de-vento"
+        ],
+        "4": [
+          "praga",
+          "enfeiticar-monstro",
+          "confusao",
+          "conjurar-elementais-menores",
+          "conjurar-seres-da-floresta",
+          "controlar-agua",
+          "adivinhacao",
+          "dominar-fera",
+          "escudo-de-fogo",
+          "liberdade-de-movimento",
+          "inseto-gigante",
+          "terreno-alucinatorio",
+          "tempestade-de-gelo",
+          "localizar-criatura",
+          "metamorfose",
+          "moldar-pedra",
+          "pele-de-pedra",
+          "muralha-de-fogo"
+        ],
+        "5": [
+          "concha-antivida",
+          "despertar",
+          "comunhao-com-a-natureza",
+          "cone-de-frio",
+          "conjurar-elemental",
+          "contagio",
+          "missao",
+          "restauracao-maior",
+          "praga-de-insetos",
+          "curar-ferimentos-em-massa",
+          "vinculo-planar",
+          "reencarnar",
+          "videncia",
+          "caminhar-em-arvores",
+          "muralha-de-pedra"
+        ],
+        "6": [
+          "conjurar-fada",
+          "encontrar-o-caminho",
+          "carne-para-pedra",
+          "cura-completa",
+          "banquete-de-herois",
+          "mover-terra",
+          "raio-solar",
+          "transporte-pelas-plantas",
+          "muralha-de-espinhos",
+          "caminhar-no-vento"
+        ],
+        "7": [
+          "tempestade-de-fogo",
+          "miragem-arcana",
+          "mudanca-de-plano",
+          "regenerar",
+          "inverter-a-gravidade",
+          "simbolo"
+        ],
+        "8": [
+          "formas-animais",
+          "antipatia-simpatia",
+          "confundir-a-mente",
+          "controlar-o-clima",
+          "terremoto",
+          "nuvem-incendiaria",
+          "explosao-solar",
+          "tsunami"
+        ],
+        "9": [
+          "presciencia",
+          "mudanca-de-forma",
+          "tempestade-da-vinganca",
+          "ressurreicao-verdadeira"
+        ]
+      },
+      "summary": "Guardião da natureza que muda de forma e conjura magias com Sabedoria. Dado de Vida d8.",
+      "description": "O Druida conjura magias estudando as forças místicas da natureza e pode assumir formas de animais. Atributo principal: Sabedoria. Dado de Vida: d8 por nível de Druida. Salvaguardas: Inteligência e Sabedoria. Perícias: escolha 2 entre Adestrar Animais, Arcanismo, Intuição, Medicina, Natureza, Percepção, Religião e Sobrevivência. Armas: simples. Ferramentas: Kit de Herbalismo. Treino com armadura: leve e escudos. Equipamento inicial: (A) Armadura de Couro, Escudo, Foice, Foco Druídico (Bordão), Pacote de Aventureiro, Kit de Herbalismo e 9 PO; ou (B) 50 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida e treino com armadura leve e escudos, além das características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Druid"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "guerreiro",
+    "name": "Guerreiro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "fighter",
+      "originalName": "Fighter",
+      "hitDie": "d10",
+      "primaryAbilities": [
+        "str",
+        "dex"
+      ],
+      "savingThrows": [
+        "str",
+        "con"
+      ],
+      "grants": {
+        "weapons": [
+          "simple",
+          "martial"
+        ],
+        "armor": [
+          "light",
+          "medium",
+          "heavy",
+          "shield"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "acrobatics",
+            "animalHandling",
+            "athletics",
+            "history",
+            "insight",
+            "intimidation",
+            "persuasion",
+            "perception",
+            "survival"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "cota-de-malha",
+              "qty": 1
+            },
+            {
+              "slug": "espada-grande",
+              "qty": 1
+            },
+            {
+              "slug": "mangual",
+              "qty": 1
+            },
+            {
+              "slug": "azagaia",
+              "qty": 8
+            },
+            {
+              "slug": "pacote-de-explorador-de-masmorras",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 4,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [
+            {
+              "slug": "armadura-de-couro-batido",
+              "qty": 1
+            },
+            {
+              "slug": "cimitarra",
+              "qty": 1
+            },
+            {
+              "slug": "espada-curta",
+              "qty": 1
+            },
+            {
+              "slug": "arco-longo",
+              "qty": 1
+            },
+            {
+              "slug": "flechas",
+              "qty": 1,
+              "note": "20 flechas"
+            },
+            {
+              "slug": "aljava",
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-explorador-de-masmorras",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 11,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "C",
+          "items": [],
+          "coins": {
+            "amount": 155,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "str": 13,
+            "dex": 13
+          },
+          "any": true
+        },
+        "grants": {
+          "weapons": [
+            "martial"
+          ],
+          "armor": [
+            "light",
+            "medium",
+            "shield"
+          ]
+        }
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "campeao"
+      ],
+      "resources": [
+        {
+          "id": "retomar-o-folego",
+          "name": "Retomar o Fôlego",
+          "max": {
+            "counter": "secondWind"
+          },
+          "recharge": "longRest",
+          "partialRecharge": {
+            "on": "shortRest",
+            "amount": 1
+          }
+        },
+        {
+          "id": "surto-de-acao",
+          "name": "Surto de Ação",
+          "max": {
+            "byLevel": {
+              "2": 1,
+              "17": 2
+            }
+          },
+          "recharge": "shortRest"
+        },
+        {
+          "id": "indomavel",
+          "name": "Indomável",
+          "max": {
+            "byLevel": {
+              "9": 1,
+              "13": 2,
+              "17": 3
+            }
+          },
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "secondWind": "Retomar o Fôlego",
+        "weaponMastery": "Maestria em Arma"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "guerreiro-estilo-de-luta",
+            "guerreiro-retomar-o-folego",
+            "guerreiro-maestria-em-arma"
+          ],
+          "counters": {
+            "secondWind": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "guerreiro-mente-tatica"
+          ],
+          "counters": {
+            "secondWind": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "guerreiro-subclasse-de-guerreiro"
+          ],
+          "counters": {
+            "secondWind": 2,
+            "weaponMastery": 3
+          }
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "guerreiro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "secondWind": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "guerreiro-ataque-extra",
+            "guerreiro-mudanca-tatica"
+          ],
+          "counters": {
+            "secondWind": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            "guerreiro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "secondWind": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "secondWind": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "guerreiro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "secondWind": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            "guerreiro-mestre-tatico"
+          ],
+          "counters": {
+            "secondWind": 3,
+            "weaponMastery": 4
+          }
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 5
+          }
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [
+            "guerreiro-dois-ataques-extras"
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 5
+          }
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "guerreiro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 5
+          }
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [
+            "guerreiro-ataques-estudados"
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 5
+          }
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            "guerreiro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 5
+          }
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 5
+          }
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "guerreiro-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 6
+          }
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 6
+          }
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 6
+          }
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "guerreiro-dadiva-epica"
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 6
+          }
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "guerreiro-tres-ataques-extras"
+          ],
+          "counters": {
+            "secondWind": 4,
+            "weaponMastery": 6
+          }
+        }
+      ],
+      "summary": "Mestre das armas e da armadura, versátil em combate. Atributo principal: Força ou Destreza. Dado de Vida d10.",
+      "description": "O Guerreiro domina armas e armaduras e aguenta mais que qualquer um na linha de frente. Atributo principal: Força ou Destreza. Dado de Vida: d10 por nível de Guerreiro. Salvaguardas: Força e Constituição. Perícias: escolha 2 entre Acrobacia, Adestrar Animais, Atletismo, História, Intuição, Intimidação, Persuasão, Percepção e Sobrevivência. Armas: simples e marciais. Treino com armadura: leve, média, pesada e escudos. Equipamento inicial: (A) Cota de Malha, Espada Grande, Mangual, 8 Azagaias, Pacote de Explorador de Masmorras e 4 PO; (B) Armadura de Couro Batido, Cimitarra, Espada Curta, Arco Longo, 20 Flechas, Aljava, Pacote de Explorador de Masmorras e 11 PO; ou (C) 155 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida, proficiência com armas marciais e treino com armadura leve, média e escudos, além das características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Fighter"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "monge",
+    "name": "Monge",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "monk",
+      "originalName": "Monk",
+      "hitDie": "d8",
+      "primaryAbilities": [
+        "dex",
+        "wis"
+      ],
+      "savingThrows": [
+        "str",
+        "dex"
+      ],
+      "grants": {
+        "weapons": [
+          "simple",
+          "martialLight"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "acrobatics",
+            "athletics",
+            "history",
+            "insight",
+            "religion",
+            "stealth"
+          ]
+        },
+        {
+          "id": "ferramenta",
+          "label": "Ferramenta de Artesão ou Instrumento Musical",
+          "kind": "tool",
+          "choose": 1,
+          "from": {
+            "filter": {
+              "type": "equipment",
+              "kind": "tool",
+              "toolCategory": [
+                "artisan",
+                "musical"
+              ]
+            }
+          }
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "lanca",
+              "qty": 1
+            },
+            {
+              "slug": "adaga",
+              "qty": 5
+            },
+            {
+              "choiceRef": "ferramenta",
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-aventureiro",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 11,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 50,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "dex": 13,
+            "wis": 13
+          }
+        },
+        "grants": {}
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "guerreiro-da-mao-aberta"
+      ],
+      "resources": [
+        {
+          "id": "pontos-de-foco",
+          "name": "Pontos de Foco",
+          "max": {
+            "counter": "focusPoints"
+          },
+          "recharge": "shortRest"
+        },
+        {
+          "id": "metabolismo-sobrenatural",
+          "name": "Metabolismo Sobrenatural",
+          "max": 1,
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "martialArtsDie": "Artes Marciais",
+        "focusPoints": "Pontos de Foco",
+        "unarmoredMovement": "Movimento sem Armadura"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "monge-artes-marciais",
+            "monge-defesa-sem-armadura"
+          ],
+          "counters": {
+            "martialArtsDie": "1d6",
+            "focusPoints": 0,
+            "unarmoredMovement": 0
+          }
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "monge-foco-do-monge",
+            "monge-movimento-sem-armadura",
+            "monge-metabolismo-sobrenatural"
+          ],
+          "counters": {
+            "martialArtsDie": "1d6",
+            "focusPoints": 2,
+            "unarmoredMovement": 3.0
+          }
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "monge-desviar-ataques",
+            "monge-subclasse-de-monge"
+          ],
+          "counters": {
+            "martialArtsDie": "1d6",
+            "focusPoints": 3,
+            "unarmoredMovement": 3.0
+          }
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "monge-aumento-no-valor-de-atributo",
+            "monge-queda-lenta"
+          ],
+          "counters": {
+            "martialArtsDie": "1d6",
+            "focusPoints": 4,
+            "unarmoredMovement": 3.0
+          }
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "monge-ataque-extra",
+            "monge-golpe-atordoante"
+          ],
+          "counters": {
+            "martialArtsDie": "1d8",
+            "focusPoints": 5,
+            "unarmoredMovement": 3.0
+          }
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            "monge-golpes-potencializados",
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "martialArtsDie": "1d8",
+            "focusPoints": 6,
+            "unarmoredMovement": 4.5
+          }
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            "monge-evasao"
+          ],
+          "counters": {
+            "martialArtsDie": "1d8",
+            "focusPoints": 7,
+            "unarmoredMovement": 4.5
+          }
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "monge-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "martialArtsDie": "1d8",
+            "focusPoints": 8,
+            "unarmoredMovement": 4.5
+          }
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            "monge-movimento-acrobatico"
+          ],
+          "counters": {
+            "martialArtsDie": "1d8",
+            "focusPoints": 9,
+            "unarmoredMovement": 4.5
+          }
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            "monge-foco-elevado",
+            "monge-autorrestauracao"
+          ],
+          "counters": {
+            "martialArtsDie": "1d8",
+            "focusPoints": 10,
+            "unarmoredMovement": 6.0
+          }
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "martialArtsDie": "1d10",
+            "focusPoints": 11,
+            "unarmoredMovement": 6.0
+          }
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "monge-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "martialArtsDie": "1d10",
+            "focusPoints": 12,
+            "unarmoredMovement": 6.0
+          }
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [
+            "monge-desviar-energia"
+          ],
+          "counters": {
+            "martialArtsDie": "1d10",
+            "focusPoints": 13,
+            "unarmoredMovement": 6.0
+          }
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            "monge-sobrevivente-disciplinado"
+          ],
+          "counters": {
+            "martialArtsDie": "1d10",
+            "focusPoints": 14,
+            "unarmoredMovement": 7.5
+          }
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            "monge-foco-perfeito"
+          ],
+          "counters": {
+            "martialArtsDie": "1d10",
+            "focusPoints": 15,
+            "unarmoredMovement": 7.5
+          }
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "monge-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "martialArtsDie": "1d10",
+            "focusPoints": 16,
+            "unarmoredMovement": 7.5
+          }
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "martialArtsDie": "1d12",
+            "focusPoints": 17,
+            "unarmoredMovement": 7.5
+          }
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "monge-defesa-superior"
+          ],
+          "counters": {
+            "martialArtsDie": "1d12",
+            "focusPoints": 18,
+            "unarmoredMovement": 9.0
+          }
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "monge-dadiva-epica"
+          ],
+          "counters": {
+            "martialArtsDie": "1d12",
+            "focusPoints": 19,
+            "unarmoredMovement": 9.0
+          }
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "monge-corpo-e-mente"
+          ],
+          "counters": {
+            "martialArtsDie": "1d12",
+            "focusPoints": 20,
+            "unarmoredMovement": 9.0
+          }
+        }
+      ],
+      "summary": "Lutador desarmado que canaliza Foco interior. Atributos principais: Destreza e Sabedoria. Dado de Vida d8.",
+      "description": "O Monge domina artes marciais e uma reserva de energia interior chamada Foco. Atributos principais: Destreza e Sabedoria. Dado de Vida: d8 por nível de Monge. Salvaguardas: Força e Destreza. Perícias: escolha 2 entre Acrobacia, Atletismo, História, Intuição, Religião e Furtividade. Armas: simples e marciais com a propriedade Leve. Ferramentas: um tipo de Ferramentas de Artesão ou um Instrumento Musical. Treino com armadura: nenhum. Equipamento inicial: (A) Lança, 5 Adagas, a ferramenta ou instrumento escolhido, Pacote de Aventureiro e 11 PO; ou (B) 50 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida e as características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Monk"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "paladino",
+    "name": "Paladino",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "paladin",
+      "originalName": "Paladin",
+      "hitDie": "d10",
+      "primaryAbilities": [
+        "str",
+        "cha"
+      ],
+      "savingThrows": [
+        "wis",
+        "cha"
+      ],
+      "grants": {
+        "weapons": [
+          "simple",
+          "martial"
+        ],
+        "armor": [
+          "light",
+          "medium",
+          "heavy",
+          "shield"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "athletics",
+            "insight",
+            "intimidation",
+            "medicine",
+            "persuasion",
+            "religion"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "cota-de-malha",
+              "qty": 1
+            },
+            {
+              "slug": "escudo",
+              "qty": 1
+            },
+            {
+              "slug": "espada-longa",
+              "qty": 1
+            },
+            {
+              "slug": "azagaia",
+              "qty": 6
+            },
+            {
+              "choiceOf": [
+                "amuleto",
+                "emblema",
+                "relicario"
+              ],
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-sacerdote",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 9,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 150,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "str": 13,
+            "cha": 13
+          }
+        },
+        "grants": {
+          "weapons": [
+            "martial"
+          ],
+          "armor": [
+            "light",
+            "medium",
+            "shield"
+          ]
+        }
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "half",
+        "preparation": "prepared",
+        "focus": "holy-symbol",
+        "ritualCasting": false
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "juramento-de-devocao"
+      ],
+      "resources": [
+        {
+          "id": "cura-pelas-maos",
+          "name": "Cura pelas Mãos",
+          "max": {
+            "perClassLevel": 5
+          },
+          "recharge": "longRest",
+          "pool": true
+        },
+        {
+          "id": "canalizar-divindade",
+          "name": "Canalizar Divindade",
+          "max": {
+            "counter": "channelDivinity"
+          },
+          "recharge": "longRest",
+          "partialRecharge": {
+            "on": "shortRest",
+            "amount": 1
+          }
+        },
+        {
+          "id": "golpe-do-paladino",
+          "name": "Golpe Divino grátis",
+          "max": 1,
+          "recharge": "longRest"
+        },
+        {
+          "id": "corcel-fiel",
+          "name": "Encontrar Montaria grátis",
+          "max": 1,
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "channelDivinity": "Canalizar Divindade",
+        "preparedSpells": "Magias Preparadas"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "paladino-cura-pelas-maos",
+            "paladino-conjuracao-de-magia",
+            "paladino-maestria-em-arma"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 0
+          },
+          "preparedSpells": 2
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "paladino-estilo-de-luta",
+            "paladino-golpe-do-paladino"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 0
+          },
+          "preparedSpells": 3
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "paladino-canalizar-divindade",
+            "paladino-subclasse-de-paladino"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 4
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "paladino-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 5
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "paladino-ataque-extra",
+            "paladino-corcel-fiel"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 6
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            "paladino-aura-de-protecao"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 6
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 7
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "paladino-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 7
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            "paladino-abjurar-inimigos"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 9
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            "paladino-aura-de-coragem"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 2
+          },
+          "preparedSpells": 9
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [
+            "paladino-golpes-radiantes"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 10
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "paladino-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 10
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 11
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            "paladino-toque-restaurador"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 11
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 12
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "paladino-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 12
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 14
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "paladino-expansao-de-aura"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 14
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "paladino-dadiva-epica"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 15
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "counters": {
+            "channelDivinity": 3
+          },
+          "preparedSpells": 15
+        }
+      ],
+      "spellList": {
+        "1": [
+          "bencao",
+          "comando",
+          "curar-ferimentos",
+          "detectar-o-bem-e-o-mal",
+          "detectar-magia",
+          "detectar-veneno-e-doenca",
+          "favor-divino",
+          "golpe-divino",
+          "heroismo",
+          "protecao-contra-o-bem-e-o-mal",
+          "purificar-comida-e-bebida",
+          "golpe-abrasador",
+          "escudo-da-fe"
+        ],
+        "2": [
+          "auxilio",
+          "encontrar-montaria",
+          "repouso-tranquilo",
+          "restauracao-menor",
+          "localizar-objeto",
+          "arma-magica",
+          "oracao-de-cura",
+          "protecao-contra-veneno",
+          "golpe-reluzente",
+          "vinculo-de-protecao",
+          "zona-da-verdade"
+        ],
+        "3": [
+          "criar-comida-e-agua",
+          "luz-do-dia",
+          "dissipar-magia",
+          "circulo-magico",
+          "remover-maldicao",
+          "revivificar"
+        ],
+        "4": [
+          "aura-de-vida",
+          "banimento",
+          "protecao-contra-a-morte",
+          "localizar-criatura"
+        ],
+        "5": [
+          "dissipar-o-bem-e-o-mal",
+          "missao",
+          "restauracao-maior",
+          "reviver-os-mortos"
+        ]
+      },
+      "summary": "Guerreiro sagrado ligado a um juramento. Atributos principais: Força e Carisma. Dado de Vida d10.",
+      "description": "O Paladino une habilidade marcial e magia divina, sustentado por um juramento sagrado. Atributos principais: Força e Carisma. Dado de Vida: d10 por nível de Paladino. Salvaguardas: Sabedoria e Carisma. Perícias: escolha 2 entre Atletismo, Intuição, Intimidação, Medicina, Persuasão e Religião. Armas: simples e marciais. Treino com armadura: leve, média, pesada e escudos. Equipamento inicial: (A) Cota de Malha, Escudo, Espada Longa, 6 Azagaias, Símbolo Sagrado, Pacote de Sacerdote e 9 PO; ou (B) 150 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida, proficiência com armas marciais e treino com armadura leve, média e escudos, além das características de nível 1.\n\n**Quebrando o Juramento.** O Paladino tenta seguir os mais altos padrões de conduta, mas até os mais dedicados erram. Quem quebra um voto costuma buscar perdão com uma vigília noturna ou um jejum; depois de um rito de perdão, recomeça. Se o Paladino violar o juramento sem arrependimento, converse com o mestre: talvez seja o caso de trocar de subclasse ou até de classe.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Paladin"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "patrulheiro",
+    "name": "Patrulheiro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "ranger",
+      "originalName": "Ranger",
+      "hitDie": "d10",
+      "primaryAbilities": [
+        "dex",
+        "wis"
+      ],
+      "savingThrows": [
+        "str",
+        "dex"
+      ],
+      "grants": {
+        "weapons": [
+          "simple",
+          "martial"
+        ],
+        "armor": [
+          "light",
+          "medium",
+          "shield"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 3 perícias",
+          "kind": "skill",
+          "choose": 3,
+          "from": [
+            "animalHandling",
+            "athletics",
+            "insight",
+            "investigation",
+            "nature",
+            "perception",
+            "stealth",
+            "survival"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "armadura-de-couro-batido",
+              "qty": 1
+            },
+            {
+              "slug": "cimitarra",
+              "qty": 1
+            },
+            {
+              "slug": "espada-curta",
+              "qty": 1
+            },
+            {
+              "slug": "arco-longo",
+              "qty": 1
+            },
+            {
+              "slug": "flechas",
+              "qty": 1,
+              "note": "20 flechas"
+            },
+            {
+              "slug": "aljava",
+              "qty": 1
+            },
+            {
+              "slug": "ramo-de-visco",
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-aventureiro",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 7,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 150,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "dex": 13,
+            "wis": 13
+          }
+        },
+        "grants": {
+          "weapons": [
+            "martial"
+          ],
+          "armor": [
+            "light",
+            "medium",
+            "shield"
+          ]
+        },
+        "choices": [
+          {
+            "id": "pericia",
+            "kind": "skill",
+            "choose": 1,
+            "from": [
+              "animalHandling",
+              "athletics",
+              "insight",
+              "investigation",
+              "nature",
+              "perception",
+              "stealth",
+              "survival"
+            ]
+          }
+        ]
+      },
+      "spellcasting": {
+        "ability": "wis",
+        "progression": "half",
+        "preparation": "prepared",
+        "focus": "druidic-focus",
+        "ritualCasting": false
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "cacador"
+      ],
+      "resources": [
+        {
+          "id": "inimigo-favorito",
+          "name": "Marca do Caçador grátis",
+          "max": {
+            "counter": "favoredEnemy"
+          },
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "favoredEnemy": "Inimigo Favorito",
+        "preparedSpells": "Magias Preparadas"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "patrulheiro-conjuracao-de-magia",
+            "patrulheiro-inimigo-favorito",
+            "patrulheiro-maestria-em-arma"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 2
+          },
+          "preparedSpells": 2
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "patrulheiro-explorador-habil",
+            "patrulheiro-estilo-de-luta"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 2
+          },
+          "preparedSpells": 3
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "patrulheiro-subclasse-de-patrulheiro"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 2
+          },
+          "preparedSpells": 4
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "patrulheiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 2
+          },
+          "preparedSpells": 5
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "patrulheiro-ataque-extra"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 3
+          },
+          "preparedSpells": 6
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            "patrulheiro-andarilho"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 3
+          },
+          "preparedSpells": 6
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 3
+          },
+          "preparedSpells": 7
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "patrulheiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 3
+          },
+          "preparedSpells": 7
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            "patrulheiro-especializacao"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 4
+          },
+          "preparedSpells": 9
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            "patrulheiro-incansavel"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 4
+          },
+          "preparedSpells": 9
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 4
+          },
+          "preparedSpells": 10
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "patrulheiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 4
+          },
+          "preparedSpells": 10
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [
+            "patrulheiro-cacador-implacavel"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 5
+          },
+          "preparedSpells": 11
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            "patrulheiro-veu-da-natureza"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 5
+          },
+          "preparedSpells": 11
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 5
+          },
+          "preparedSpells": 12
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "patrulheiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0
+          ],
+          "counters": {
+            "favoredEnemy": 5
+          },
+          "preparedSpells": 12
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [
+            "patrulheiro-cacador-preciso"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "counters": {
+            "favoredEnemy": 6
+          },
+          "preparedSpells": 14
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "patrulheiro-sentidos-ferais"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1
+          ],
+          "counters": {
+            "favoredEnemy": 6
+          },
+          "preparedSpells": 14
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "patrulheiro-dadiva-epica"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "counters": {
+            "favoredEnemy": 6
+          },
+          "preparedSpells": 15
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "patrulheiro-matador-de-inimigos"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2
+          ],
+          "counters": {
+            "favoredEnemy": 6
+          },
+          "preparedSpells": 15
+        }
+      ],
+      "spellList": {
+        "1": [
+          "alarme",
+          "amizade-animal",
+          "curar-ferimentos",
+          "detectar-magia",
+          "detectar-veneno-e-doenca",
+          "golpe-enredante",
+          "enredar",
+          "nuvem-de-nevoa",
+          "bom-fruto",
+          "marca-do-cacador",
+          "salto",
+          "passos-largos",
+          "falar-com-animais"
+        ],
+        "2": [
+          "auxilio",
+          "mensageiro-animal",
+          "pele-de-arvore",
+          "visao-no-escuro",
+          "aprimorar-atributo",
+          "encontrar-armadilhas",
+          "lufada-de-vento",
+          "restauracao-menor",
+          "localizar-animais-ou-plantas",
+          "localizar-objeto",
+          "arma-magica",
+          "passos-sem-rastro",
+          "protecao-contra-veneno",
+          "silencio",
+          "crescer-espinhos"
+        ],
+        "3": [
+          "conjurar-animais",
+          "luz-do-dia",
+          "dissipar-magia",
+          "fundir-se-a-pedra",
+          "indetectavel",
+          "crescimento-de-plantas",
+          "protecao-contra-energia",
+          "revivificar",
+          "falar-com-plantas",
+          "respirar-na-agua",
+          "caminhar-na-agua",
+          "muralha-de-vento"
+        ],
+        "4": [
+          "conjurar-seres-da-floresta",
+          "dominar-fera",
+          "liberdade-de-movimento",
+          "localizar-criatura",
+          "pele-de-pedra"
+        ],
+        "5": [
+          "comunhao-com-a-natureza",
+          "restauracao-maior",
+          "caminhar-em-arvores"
+        ]
+      },
+      "summary": "Caçador e explorador que mistura armas e magia da natureza. Atributos principais: Destreza e Sabedoria. Dado de Vida d10.",
+      "description": "O Patrulheiro canaliza a essência mágica da natureza e caça suas presas com a Marca do Caçador. Atributos principais: Destreza e Sabedoria. Dado de Vida: d10 por nível de Patrulheiro. Salvaguardas: Força e Destreza. Perícias: escolha 3 entre Adestrar Animais, Atletismo, Intuição, Investigação, Natureza, Percepção, Furtividade e Sobrevivência. Armas: simples e marciais. Treino com armadura: leve, média e escudos. Equipamento inicial: (A) Armadura de Couro Batido, Cimitarra, Espada Curta, Arco Longo, 20 Flechas, Aljava, Foco Druídico (ramo de visco), Pacote de Aventureiro e 7 PO; ou (B) 150 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida, proficiência numa perícia da lista do Patrulheiro, com armas marciais e treino com armadura leve, média e escudos, além das características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Ranger"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "ladino",
+    "name": "Ladino",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "rogue",
+      "originalName": "Rogue",
+      "hitDie": "d8",
+      "primaryAbilities": [
+        "dex"
+      ],
+      "savingThrows": [
+        "dex",
+        "int"
+      ],
+      "grants": {
+        "weapons": [
+          "simple",
+          "martialFinesseOrLight"
+        ],
+        "armor": [
+          "light"
+        ],
+        "tools": [
+          "ferramentas-de-ladrao"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 4 perícias",
+          "kind": "skill",
+          "choose": 4,
+          "from": [
+            "acrobatics",
+            "athletics",
+            "deception",
+            "insight",
+            "intimidation",
+            "investigation",
+            "perception",
+            "persuasion",
+            "sleightOfHand",
+            "stealth"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "armadura-de-couro",
+              "qty": 1
+            },
+            {
+              "slug": "adaga",
+              "qty": 2
+            },
+            {
+              "slug": "espada-curta",
+              "qty": 1
+            },
+            {
+              "slug": "arco-curto",
+              "qty": 1
+            },
+            {
+              "slug": "flechas",
+              "qty": 1,
+              "note": "20 flechas"
+            },
+            {
+              "slug": "aljava",
+              "qty": 1
+            },
+            {
+              "slug": "ferramentas-de-ladrao",
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-assaltante",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 8,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 100,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "dex": 13
+          }
+        },
+        "grants": {
+          "armor": [
+            "light"
+          ],
+          "tools": [
+            "ferramentas-de-ladrao"
+          ]
+        },
+        "choices": [
+          {
+            "id": "pericia",
+            "kind": "skill",
+            "choose": 1,
+            "from": [
+              "acrobatics",
+              "athletics",
+              "deception",
+              "insight",
+              "intimidation",
+              "investigation",
+              "perception",
+              "persuasion",
+              "sleightOfHand",
+              "stealth"
+            ]
+          }
+        ]
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "ladrao"
+      ],
+      "resources": [
+        {
+          "id": "golpe-de-sorte",
+          "name": "Golpe de Sorte",
+          "max": {
+            "byLevel": {
+              "20": 1
+            }
+          },
+          "recharge": "shortRest"
+        }
+      ],
+      "counterLabels": {
+        "sneakAttack": "Ataque Furtivo"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "ladino-especializacao",
+            "ladino-ataque-furtivo",
+            "ladino-giria-de-ladrao",
+            "ladino-maestria-em-arma"
+          ],
+          "counters": {
+            "sneakAttack": "1d6"
+          }
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "ladino-acao-ardilosa"
+          ],
+          "counters": {
+            "sneakAttack": "1d6"
+          }
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "ladino-subclasse-de-ladino",
+            "ladino-mira-firme"
+          ],
+          "counters": {
+            "sneakAttack": "2d6"
+          }
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "ladino-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "sneakAttack": "2d6"
+          }
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "ladino-golpe-ardiloso",
+            "ladino-esquiva-sobrenatural"
+          ],
+          "counters": {
+            "sneakAttack": "3d6"
+          }
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            "ladino-especializacao"
+          ],
+          "counters": {
+            "sneakAttack": "3d6"
+          }
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            "ladino-evasao",
+            "ladino-talento-confiavel"
+          ],
+          "counters": {
+            "sneakAttack": "4d6"
+          }
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "ladino-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "sneakAttack": "4d6"
+          }
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "sneakAttack": "5d6"
+          }
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            "ladino-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "sneakAttack": "5d6"
+          }
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [
+            "ladino-golpe-ardiloso-aprimorado"
+          ],
+          "counters": {
+            "sneakAttack": "6d6"
+          }
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "ladino-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "sneakAttack": "6d6"
+          }
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "sneakAttack": "7d6"
+          }
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            "ladino-golpes-desonestos"
+          ],
+          "counters": {
+            "sneakAttack": "7d6"
+          }
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            "ladino-mente-escorregadia"
+          ],
+          "counters": {
+            "sneakAttack": "8d6"
+          }
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "ladino-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "sneakAttack": "8d6"
+          }
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "sneakAttack": "9d6"
+          }
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "ladino-esquivo"
+          ],
+          "counters": {
+            "sneakAttack": "9d6"
+          }
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "ladino-dadiva-epica"
+          ],
+          "counters": {
+            "sneakAttack": "10d6"
+          }
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "ladino-golpe-de-sorte"
+          ],
+          "counters": {
+            "sneakAttack": "10d6"
+          }
+        }
+      ],
+      "summary": "Especialista furtivo que explora brechas com o Ataque Furtivo. Atributo principal: Destreza. Dado de Vida d8.",
+      "description": "O Ladino age com esperteza, furtividade e precisão, explorando a distração dos inimigos. Atributo principal: Destreza. Dado de Vida: d8 por nível de Ladino. Salvaguardas: Destreza e Inteligência. Perícias: escolha 4 entre Acrobacia, Atletismo, Enganação, Intuição, Intimidação, Investigação, Percepção, Persuasão, Prestidigitação e Furtividade. Armas: simples e marciais com a propriedade Acuidade ou Leve. Ferramentas: Ferramentas de Ladrão. Treino com armadura: leve. Equipamento inicial: (A) Armadura de Couro, 2 Adagas, Espada Curta, Arco Curto, 20 Flechas, Aljava, Ferramentas de Ladrão, Pacote de Assaltante e 8 PO; ou (B) 100 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida, proficiência numa perícia da lista do Ladino, em Ferramentas de Ladrão e treino com armadura leve, além das características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Rogue"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "feiticeiro",
+    "name": "Feiticeiro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "sorcerer",
+      "originalName": "Sorcerer",
+      "hitDie": "d6",
+      "primaryAbilities": [
+        "cha"
+      ],
+      "savingThrows": [
+        "con",
+        "cha"
+      ],
+      "grants": {
+        "weapons": [
+          "simple"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "arcana",
+            "deception",
+            "insight",
+            "intimidation",
+            "persuasion",
+            "religion"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "lanca",
+              "qty": 1
+            },
+            {
+              "slug": "adaga",
+              "qty": 2
+            },
+            {
+              "slug": "cristal",
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-explorador-de-masmorras",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 28,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 50,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "cha": 13
+          }
+        },
+        "grants": {}
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "full",
+        "preparation": "prepared",
+        "focus": "arcane-focus",
+        "ritualCasting": false
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "feiticaria-draconica"
+      ],
+      "resources": [
+        {
+          "id": "pontos-de-feiticaria",
+          "name": "Pontos de Feitiçaria",
+          "max": {
+            "counter": "sorceryPoints"
+          },
+          "recharge": "longRest"
+        },
+        {
+          "id": "feiticaria-inata",
+          "name": "Feitiçaria Inata",
+          "max": 2,
+          "recharge": "longRest"
+        },
+        {
+          "id": "restauracao-feiticeira",
+          "name": "Restauração Feiticeira",
+          "max": 1,
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "sorceryPoints": "Pontos de Feitiçaria",
+        "cantrips": "Truques",
+        "preparedSpells": "Magias Preparadas"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "feiticeiro-conjuracao-de-magia",
+            "feiticeiro-feiticaria-inata"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 0
+          },
+          "cantrips": 4,
+          "preparedSpells": 2
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "feiticeiro-fonte-de-magia",
+            "feiticeiro-metamagia"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 2
+          },
+          "cantrips": 4,
+          "preparedSpells": 4
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "feiticeiro-subclasse-de-feiticeiro"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 3
+          },
+          "cantrips": 4,
+          "preparedSpells": 6
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "feiticeiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 4
+          },
+          "cantrips": 5,
+          "preparedSpells": 7
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "feiticeiro-restauracao-feiticeira"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 5
+          },
+          "cantrips": 5,
+          "preparedSpells": 9
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 6
+          },
+          "cantrips": 5,
+          "preparedSpells": 10
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [
+            "feiticeiro-feiticaria-encarnada"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 7
+          },
+          "cantrips": 5,
+          "preparedSpells": 11
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "feiticeiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 8
+          },
+          "cantrips": 5,
+          "preparedSpells": 12
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 9
+          },
+          "cantrips": 5,
+          "preparedSpells": 14
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            "feiticeiro-metamagia"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 10
+          },
+          "cantrips": 6,
+          "preparedSpells": 15
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 11
+          },
+          "cantrips": 6,
+          "preparedSpells": 16
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "feiticeiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 12
+          },
+          "cantrips": 6,
+          "preparedSpells": 16
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 13
+          },
+          "cantrips": 6,
+          "preparedSpells": 17
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 14
+          },
+          "cantrips": 6,
+          "preparedSpells": 17
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 15
+          },
+          "cantrips": 6,
+          "preparedSpells": 18
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "feiticeiro-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "counters": {
+            "sorceryPoints": 16
+          },
+          "cantrips": 6,
+          "preparedSpells": 18
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [
+            "feiticeiro-metamagia"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "sorceryPoints": 17
+          },
+          "cantrips": 6,
+          "preparedSpells": 19
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "sorceryPoints": 18
+          },
+          "cantrips": 6,
+          "preparedSpells": 20
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "feiticeiro-dadiva-epica"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "counters": {
+            "sorceryPoints": 19
+          },
+          "cantrips": 6,
+          "preparedSpells": 21
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "feiticeiro-apoteose-arcana"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "counters": {
+            "sorceryPoints": 20
+          },
+          "cantrips": 6,
+          "preparedSpells": 22
+        }
+      ],
+      "spellList": {
+        "0": [
+          "respingo-acido",
+          "toque-gelido",
+          "luzes-dancantes",
+          "elementalismo",
+          "raio-de-fogo",
+          "luz",
+          "mao-magica",
+          "consertar",
+          "mensagem",
+          "ilusao-menor",
+          "spray-venenoso",
+          "prestidigitacao",
+          "raio-de-gelo",
+          "toque-chocante",
+          "explosao-feiticeira",
+          "golpe-certeiro"
+        ],
+        "1": [
+          "maos-flamejantes",
+          "enfeiticar-pessoa",
+          "orbe-cromatico",
+          "spray-de-cores",
+          "compreender-idiomas",
+          "detectar-magia",
+          "disfarcar-se",
+          "retirada-acelerada",
+          "vida-falsa",
+          "queda-suave",
+          "nuvem-de-nevoa",
+          "graxa",
+          "faca-de-gelo",
+          "salto",
+          "armadura-arcana",
+          "misseis-magicos",
+          "raio-nauseante",
+          "escudo-arcano",
+          "imagem-silenciosa",
+          "sono",
+          "onda-trovejante"
+        ],
+        "2": [
+          "alterar-a-si-mesmo",
+          "cegueira-surdez",
+          "borrao",
+          "escuridao",
+          "visao-no-escuro",
+          "detectar-pensamentos",
+          "sopro-de-dragao",
+          "aprimorar-atributo",
+          "aumentar-reduzir",
+          "lamina-flamejante",
+          "esfera-flamejante",
+          "lufada-de-vento",
+          "imobilizar-pessoa",
+          "invisibilidade",
+          "arrombar",
+          "levitacao",
+          "arma-magica",
+          "imagem-espelhada",
+          "passo-nebuloso",
+          "raio-ardente",
+          "ver-o-invisivel",
+          "despedacar",
+          "patas-de-aranha",
+          "sugestao",
+          "teia"
+        ],
+        "3": [
+          "piscar",
+          "clarividencia",
+          "contramagica",
+          "luz-do-dia",
+          "dissipar-magia",
+          "medo",
+          "bola-de-fogo",
+          "voo",
+          "forma-gasosa",
+          "velocidade",
+          "padrao-hipnotico",
+          "relampago",
+          "imagem-maior",
+          "protecao-contra-energia",
+          "tempestade-de-granizo",
+          "lentidao",
+          "nuvem-fetida",
+          "idiomas",
+          "toque-vampirico",
+          "respirar-na-agua",
+          "caminhar-na-agua"
+        ],
+        "4": [
+          "banimento",
+          "praga",
+          "enfeiticar-monstro",
+          "confusao",
+          "porta-dimensional",
+          "dominar-fera",
+          "escudo-de-fogo",
+          "invisibilidade-maior",
+          "tempestade-de-gelo",
+          "metamorfose",
+          "pele-de-pedra",
+          "esfera-vitriolica",
+          "muralha-de-fogo"
+        ],
+        "5": [
+          "animar-objetos",
+          "mao-arcana",
+          "nevoa-mortal",
+          "cone-de-frio",
+          "criacao",
+          "dominar-pessoa",
+          "imobilizar-monstro",
+          "praga-de-insetos",
+          "aparencia-falsa",
+          "telecinesia",
+          "circulo-de-teletransporte",
+          "muralha-de-pedra"
+        ],
+        "6": [
+          "relampago-em-cadeia",
+          "circulo-da-morte",
+          "desintegrar",
+          "olhar-nefasto",
+          "carne-para-pedra",
+          "esfera-congelante",
+          "globo-de-invulnerabilidade",
+          "sugestao-em-massa",
+          "mover-terra",
+          "raio-solar",
+          "visao-da-verdade"
+        ],
+        "7": [
+          "bola-de-fogo-retardada",
+          "forma-eterea",
+          "dedo-da-morte",
+          "tempestade-de-fogo",
+          "mudanca-de-plano",
+          "spray-prismatico",
+          "inverter-a-gravidade",
+          "teletransporte"
+        ],
+        "8": [
+          "semiplano",
+          "dominar-monstro",
+          "terremoto",
+          "nuvem-incendiaria",
+          "palavra-de-poder-atordoar",
+          "explosao-solar"
+        ],
+        "9": [
+          "portal",
+          "chuva-de-meteoros",
+          "palavra-de-poder-matar",
+          "parar-o-tempo",
+          "desejo"
+        ]
+      },
+      "summary": "Conjurador de magia inata, que molda magias com Metamagia. Atributo principal: Carisma. Dado de Vida d6.",
+      "description": "O Feiticeiro conjura magias a partir de um poder inato e as molda com Pontos de Feitiçaria e Metamagia. Atributo principal: Carisma. Dado de Vida: d6 por nível de Feiticeiro. Salvaguardas: Constituição e Carisma. Perícias: escolha 2 entre Arcanismo, Enganação, Intuição, Intimidação, Persuasão e Religião. Armas: simples. Treino com armadura: nenhum. Equipamento inicial: (A) Lança, 2 Adagas, Foco Arcano (cristal), Pacote de Explorador de Masmorras e 28 PO; ou (B) 50 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida e as características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Sorcerer"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "bruxo",
+    "name": "Bruxo",
+    "origin": "2024",
+    "version": 2,
+    "data": {
+      "key": "warlock",
+      "originalName": "Warlock",
+      "hitDie": "d8",
+      "primaryAbilities": [
+        "cha"
+      ],
+      "savingThrows": [
+        "wis",
+        "cha"
+      ],
+      "grants": {
+        "weapons": [
+          "simple"
+        ],
+        "armor": [
+          "light"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "arcana",
+            "deception",
+            "history",
+            "intimidation",
+            "investigation",
+            "nature",
+            "religion"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "armadura-de-couro",
+              "qty": 1
+            },
+            {
+              "slug": "foice",
+              "qty": 1
+            },
+            {
+              "slug": "adaga",
+              "qty": 2
+            },
+            {
+              "slug": "orbe",
+              "qty": 1
+            },
+            {
+              "slug": "livro",
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-estudioso",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 15,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 100,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "cha": 13
+          }
+        },
+        "grants": {
+          "armor": [
+            "light"
+          ]
+        }
+      },
+      "spellcasting": {
+        "ability": "cha",
+        "progression": "pact",
+        "preparation": "prepared",
+        "focus": "arcane-focus",
+        "ritualCasting": false,
+        "slotRecharge": "shortRest"
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "patrono-infero"
+      ],
+      "resources": [
+        {
+          "id": "astucia-magica",
+          "name": "Astúcia Mágica",
+          "max": 1,
+          "recharge": "longRest"
+        },
+        {
+          "id": "contatar-o-patrono",
+          "name": "Contatar o Patrono",
+          "max": 1,
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "invocations": "Invocações",
+        "cantrips": "Truques",
+        "preparedSpells": "Magias Preparadas",
+        "pactSlots": "Espaços de Magia"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "bruxo-invocacoes-misticas",
+            "bruxo-magia-de-pacto"
+          ],
+          "counters": {
+            "invocations": 1
+          },
+          "cantrips": 2,
+          "preparedSpells": 2,
+          "pactSlots": {
+            "count": 1,
+            "level": 1
+          }
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "bruxo-astucia-magica"
+          ],
+          "counters": {
+            "invocations": 3
+          },
+          "cantrips": 2,
+          "preparedSpells": 3,
+          "pactSlots": {
+            "count": 2,
+            "level": 1
+          }
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "bruxo-subclasse-de-bruxo"
+          ],
+          "counters": {
+            "invocations": 3
+          },
+          "cantrips": 2,
+          "preparedSpells": 4,
+          "pactSlots": {
+            "count": 2,
+            "level": 2
+          }
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "bruxo-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "invocations": 3
+          },
+          "cantrips": 3,
+          "preparedSpells": 5,
+          "pactSlots": {
+            "count": 2,
+            "level": 2
+          }
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [],
+          "counters": {
+            "invocations": 5
+          },
+          "cantrips": 3,
+          "preparedSpells": 6,
+          "pactSlots": {
+            "count": 2,
+            "level": 3
+          }
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "invocations": 5
+          },
+          "cantrips": 3,
+          "preparedSpells": 7,
+          "pactSlots": {
+            "count": 2,
+            "level": 3
+          }
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [],
+          "counters": {
+            "invocations": 6
+          },
+          "cantrips": 3,
+          "preparedSpells": 8,
+          "pactSlots": {
+            "count": 2,
+            "level": 4
+          }
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "bruxo-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "invocations": 6
+          },
+          "cantrips": 3,
+          "preparedSpells": 9,
+          "pactSlots": {
+            "count": 2,
+            "level": 4
+          }
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [
+            "bruxo-contatar-o-patrono"
+          ],
+          "counters": {
+            "invocations": 7
+          },
+          "cantrips": 3,
+          "preparedSpells": 10,
+          "pactSlots": {
+            "count": 2,
+            "level": 5
+          }
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "invocations": 7
+          },
+          "cantrips": 4,
+          "preparedSpells": 10,
+          "pactSlots": {
+            "count": 2,
+            "level": 5
+          }
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [
+            "bruxo-arcana-mistica"
+          ],
+          "counters": {
+            "invocations": 7
+          },
+          "cantrips": 4,
+          "preparedSpells": 11,
+          "pactSlots": {
+            "count": 3,
+            "level": 5
+          }
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "bruxo-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "invocations": 8
+          },
+          "cantrips": 4,
+          "preparedSpells": 11,
+          "pactSlots": {
+            "count": 3,
+            "level": 5
+          }
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [
+            "bruxo-arcana-mistica"
+          ],
+          "counters": {
+            "invocations": 8
+          },
+          "cantrips": 4,
+          "preparedSpells": 12,
+          "pactSlots": {
+            "count": 3,
+            "level": 5
+          }
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "counters": {
+            "invocations": 8
+          },
+          "cantrips": 4,
+          "preparedSpells": 12,
+          "pactSlots": {
+            "count": 3,
+            "level": 5
+          }
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [
+            "bruxo-arcana-mistica"
+          ],
+          "counters": {
+            "invocations": 9
+          },
+          "cantrips": 4,
+          "preparedSpells": 13,
+          "pactSlots": {
+            "count": 3,
+            "level": 5
+          }
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "bruxo-aumento-no-valor-de-atributo"
+          ],
+          "counters": {
+            "invocations": 9
+          },
+          "cantrips": 4,
+          "preparedSpells": 13,
+          "pactSlots": {
+            "count": 3,
+            "level": 5
+          }
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [
+            "bruxo-arcana-mistica"
+          ],
+          "counters": {
+            "invocations": 9
+          },
+          "cantrips": 4,
+          "preparedSpells": 14,
+          "pactSlots": {
+            "count": 4,
+            "level": 5
+          }
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [],
+          "counters": {
+            "invocations": 10
+          },
+          "cantrips": 4,
+          "preparedSpells": 14,
+          "pactSlots": {
+            "count": 4,
+            "level": 5
+          }
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "bruxo-dadiva-epica"
+          ],
+          "counters": {
+            "invocations": 10
+          },
+          "cantrips": 4,
+          "preparedSpells": 15,
+          "pactSlots": {
+            "count": 4,
+            "level": 5
+          }
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "bruxo-mestre-mistico"
+          ],
+          "counters": {
+            "invocations": 10
+          },
+          "cantrips": 4,
+          "preparedSpells": 15,
+          "pactSlots": {
+            "count": 4,
+            "level": 5
+          }
+        }
+      ],
+      "spellList": {
+        "0": [
+          "toque-gelido",
+          "rajada-mistica",
+          "mao-magica",
+          "ilusao-menor",
+          "spray-venenoso",
+          "prestidigitacao",
+          "golpe-certeiro"
+        ],
+        "1": [
+          "perdicao",
+          "enfeiticar-pessoa",
+          "compreender-idiomas",
+          "detectar-magia",
+          "retirada-acelerada",
+          "repreensao-infernal",
+          "maldicao-do-bruxo",
+          "riso-histerico",
+          "escrita-ilusoria",
+          "protecao-contra-o-bem-e-o-mal",
+          "falar-com-animais",
+          "servo-invisivel"
+        ],
+        "2": [
+          "escuridao",
+          "fascinar",
+          "imobilizar-pessoa",
+          "invisibilidade",
+          "espinho-mental",
+          "imagem-espelhada",
+          "passo-nebuloso",
+          "raio-de-enfraquecimento",
+          "patas-de-aranha",
+          "sugestao"
+        ],
+        "3": [
+          "contramagica",
+          "dissipar-magia",
+          "medo",
+          "voo",
+          "forma-gasosa",
+          "padrao-hipnotico",
+          "circulo-magico",
+          "imagem-maior",
+          "remover-maldicao",
+          "idiomas",
+          "toque-vampirico"
+        ],
+        "4": [
+          "banimento",
+          "praga",
+          "enfeiticar-monstro",
+          "porta-dimensional",
+          "terreno-alucinatorio"
+        ],
+        "5": [
+          "contatar-outro-plano",
+          "sonho",
+          "imobilizar-monstro",
+          "despistar",
+          "vinculo-planar",
+          "videncia",
+          "circulo-de-teletransporte"
+        ],
+        "6": [
+          "circulo-da-morte",
+          "criar-mortos-vivos",
+          "olhar-nefasto",
+          "visao-da-verdade"
+        ],
+        "7": [
+          "forma-eterea",
+          "dedo-da-morte",
+          "jaula-de-forca",
+          "mudanca-de-plano"
+        ],
+        "8": [
+          "confundir-a-mente",
+          "semiplano",
+          "dominar-monstro",
+          "labia",
+          "palavra-de-poder-atordoar"
+        ],
+        "9": [
+          "projecao-astral",
+          "presciencia",
+          "portal",
+          "aprisionamento",
+          "palavra-de-poder-matar",
+          "metamorfose-verdadeira",
+          "pesadelo-coletivo"
+        ]
+      },
+      "summary": "Conjurador que obtém magia de um pacto com uma entidade, com Invocações Místicas. Atributo principal: Carisma. Dado de Vida d8.",
+      "description": "O Bruxo obtém magia de um pacto com uma entidade sobrenatural e a molda com Invocações Místicas. Atributo principal: Carisma. Dado de Vida: d8 por nível de Bruxo. Salvaguardas: Sabedoria e Carisma. Perícias: escolha 2 entre Arcanismo, Enganação, História, Intimidação, Investigação, Natureza e Religião. Armas: simples. Treino com armadura: leve. Equipamento inicial: (A) Armadura de Couro, Foice, 2 Adagas, Foco Arcano (orbe), Livro (saber oculto), Pacote de Estudioso e 15 PO; ou (B) 100 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida, treino com armadura leve e as características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Warlock"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "class",
+    "slug": "mago",
+    "name": "Mago",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "wizard",
+      "originalName": "Wizard",
+      "hitDie": "d6",
+      "primaryAbilities": [
+        "int"
+      ],
+      "savingThrows": [
+        "int",
+        "wis"
+      ],
+      "grants": {
+        "weapons": [
+          "simple"
+        ]
+      },
+      "choices": [
+        {
+          "id": "pericias",
+          "label": "Escolha 2 perícias",
+          "kind": "skill",
+          "choose": 2,
+          "from": [
+            "arcana",
+            "history",
+            "insight",
+            "investigation",
+            "medicine",
+            "nature",
+            "religion"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "adaga",
+              "qty": 2
+            },
+            {
+              "slug": "bordao",
+              "qty": 1
+            },
+            {
+              "slug": "manto",
+              "qty": 1
+            },
+            {
+              "slug": "grimorio",
+              "qty": 1
+            },
+            {
+              "slug": "pacote-de-estudioso",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 5,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 55,
+            "coin": "gp"
+          }
+        }
+      ],
+      "multiclass": {
+        "prerequisites": {
+          "abilities": {
+            "int": 13
+          }
+        },
+        "grants": {}
+      },
+      "spellcasting": {
+        "ability": "int",
+        "progression": "full",
+        "preparation": "spellbook",
+        "focus": "arcane-focus",
+        "ritualCasting": true
+      },
+      "subclassLevel": 3,
+      "subclasses": [
+        "evocador"
+      ],
+      "resources": [
+        {
+          "id": "recuperacao-arcana",
+          "name": "Recuperação Arcana",
+          "max": 1,
+          "recharge": "longRest"
+        }
+      ],
+      "counterLabels": {
+        "cantrips": "Truques",
+        "preparedSpells": "Magias Preparadas"
+      },
+      "progression": [
+        {
+          "level": 1,
+          "profBonus": 2,
+          "features": [
+            "mago-conjuracao-de-magia",
+            "mago-adepto-de-rituais",
+            "mago-recuperacao-arcana"
+          ],
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 3,
+          "preparedSpells": 4
+        },
+        {
+          "level": 2,
+          "profBonus": 2,
+          "features": [
+            "mago-estudioso"
+          ],
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 3,
+          "preparedSpells": 5
+        },
+        {
+          "level": 3,
+          "profBonus": 2,
+          "features": [
+            "mago-subclasse-de-mago"
+          ],
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 3,
+          "preparedSpells": 6
+        },
+        {
+          "level": 4,
+          "profBonus": 2,
+          "features": [
+            "mago-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 4,
+          "preparedSpells": 7
+        },
+        {
+          "level": 5,
+          "profBonus": 3,
+          "features": [
+            "mago-memorizar-magia"
+          ],
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 4,
+          "preparedSpells": 9
+        },
+        {
+          "level": 6,
+          "profBonus": 3,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 4,
+          "preparedSpells": 10
+        },
+        {
+          "level": 7,
+          "profBonus": 3,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 4,
+          "preparedSpells": 11
+        },
+        {
+          "level": 8,
+          "profBonus": 3,
+          "features": [
+            "mago-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 4,
+          "preparedSpells": 12
+        },
+        {
+          "level": 9,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 4,
+          "preparedSpells": 14
+        },
+        {
+          "level": 10,
+          "profBonus": 4,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 5,
+          "preparedSpells": 15
+        },
+        {
+          "level": 11,
+          "profBonus": 4,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 5,
+          "preparedSpells": 16
+        },
+        {
+          "level": 12,
+          "profBonus": 4,
+          "features": [
+            "mago-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ],
+          "cantrips": 5,
+          "preparedSpells": 16
+        },
+        {
+          "level": 13,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "cantrips": 5,
+          "preparedSpells": 17
+        },
+        {
+          "level": 14,
+          "profBonus": 5,
+          "features": [
+            {
+              "subclassFeature": true
+            }
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ],
+          "cantrips": 5,
+          "preparedSpells": 18
+        },
+        {
+          "level": 15,
+          "profBonus": 5,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "cantrips": 5,
+          "preparedSpells": 19
+        },
+        {
+          "level": 16,
+          "profBonus": 5,
+          "features": [
+            "mago-aumento-no-valor-de-atributo"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ],
+          "cantrips": 5,
+          "preparedSpells": 21
+        },
+        {
+          "level": 17,
+          "profBonus": 6,
+          "features": [],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips": 5,
+          "preparedSpells": 22
+        },
+        {
+          "level": 18,
+          "profBonus": 6,
+          "features": [
+            "mago-dominio-de-magia"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ],
+          "cantrips": 5,
+          "preparedSpells": 23
+        },
+        {
+          "level": 19,
+          "profBonus": 6,
+          "features": [
+            "mago-dadiva-epica"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ],
+          "cantrips": 5,
+          "preparedSpells": 24
+        },
+        {
+          "level": 20,
+          "profBonus": 6,
+          "features": [
+            "mago-magias-assinatura"
+          ],
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "cantrips": 5,
+          "preparedSpells": 25
+        }
+      ],
+      "spellList": {
+        "0": [
+          "respingo-acido",
+          "toque-gelido",
+          "luzes-dancantes",
+          "elementalismo",
+          "raio-de-fogo",
+          "luz",
+          "mao-magica",
+          "consertar",
+          "mensagem",
+          "ilusao-menor",
+          "spray-venenoso",
+          "prestidigitacao",
+          "raio-de-gelo",
+          "toque-chocante",
+          "golpe-certeiro"
+        ],
+        "1": [
+          "alarme",
+          "maos-flamejantes",
+          "enfeiticar-pessoa",
+          "orbe-cromatico",
+          "spray-de-cores",
+          "compreender-idiomas",
+          "detectar-magia",
+          "disfarcar-se",
+          "retirada-acelerada",
+          "vida-falsa",
+          "queda-suave",
+          "encontrar-familiar",
+          "disco-flutuante",
+          "nuvem-de-nevoa",
+          "graxa",
+          "riso-histerico",
+          "faca-de-gelo",
+          "identificar",
+          "escrita-ilusoria",
+          "salto",
+          "passos-largos",
+          "armadura-arcana",
+          "misseis-magicos",
+          "protecao-contra-o-bem-e-o-mal",
+          "raio-nauseante",
+          "escudo-arcano",
+          "imagem-silenciosa",
+          "sono",
+          "onda-trovejante",
+          "servo-invisivel"
+        ],
+        "2": [
+          "flecha-acida",
+          "alterar-a-si-mesmo",
+          "tranca-arcana",
+          "aura-magica-do-arcanista",
+          "augurio",
+          "cegueira-surdez",
+          "borrao",
+          "chama-continua",
+          "escuridao",
+          "visao-no-escuro",
+          "detectar-pensamentos",
+          "sopro-de-dragao",
+          "aprimorar-atributo",
+          "aumentar-reduzir",
+          "esfera-flamejante",
+          "repouso-tranquilo",
+          "lufada-de-vento",
+          "imobilizar-pessoa",
+          "invisibilidade",
+          "arrombar",
+          "levitacao",
+          "localizar-objeto",
+          "boca-magica",
+          "arma-magica",
+          "espinho-mental",
+          "imagem-espelhada",
+          "passo-nebuloso",
+          "raio-de-enfraquecimento",
+          "truque-da-corda",
+          "raio-ardente",
+          "ver-o-invisivel",
+          "despedacar",
+          "patas-de-aranha",
+          "sugestao",
+          "teia"
+        ],
+        "3": [
+          "animar-mortos",
+          "rogar-maldicao",
+          "piscar",
+          "clarividencia",
+          "contramagica",
+          "dissipar-magia",
+          "medo",
+          "bola-de-fogo",
+          "voo",
+          "forma-gasosa",
+          "glifo-de-protecao",
+          "velocidade",
+          "padrao-hipnotico",
+          "relampago",
+          "circulo-magico",
+          "imagem-maior",
+          "indetectavel",
+          "corcel-fantasma",
+          "protecao-contra-energia",
+          "remover-maldicao",
+          "enviar-mensagem",
+          "tempestade-de-granizo",
+          "lentidao",
+          "falar-com-os-mortos",
+          "nuvem-fetida",
+          "cabana-minuscula",
+          "idiomas",
+          "toque-vampirico",
+          "respirar-na-agua"
+        ],
+        "4": [
+          "olho-arcano",
+          "banimento",
+          "tentaculos-negros",
+          "praga",
+          "enfeiticar-monstro",
+          "confusao",
+          "conjurar-elementais-menores",
+          "controlar-agua",
+          "porta-dimensional",
+          "adivinhacao",
+          "fabricar",
+          "cao-fiel",
+          "escudo-de-fogo",
+          "invisibilidade-maior",
+          "terreno-alucinatorio",
+          "tempestade-de-gelo",
+          "localizar-criatura",
+          "assassino-fantasmagorico",
+          "metamorfose",
+          "santuario-particular",
+          "esfera-resiliente",
+          "bau-secreto",
+          "moldar-pedra",
+          "pele-de-pedra",
+          "esfera-vitriolica",
+          "muralha-de-fogo"
+        ],
+        "5": [
+          "animar-objetos",
+          "mao-arcana",
+          "nevoa-mortal",
+          "cone-de-frio",
+          "conjurar-elemental",
+          "contatar-outro-plano",
+          "criacao",
+          "dominar-pessoa",
+          "sonho",
+          "missao",
+          "imobilizar-monstro",
+          "conhecimento-lendario",
+          "despistar",
+          "modificar-memoria",
+          "passagem-pela-parede",
+          "vinculo-planar",
+          "videncia",
+          "aparencia-falsa",
+          "invocar-dragao",
+          "telecinesia",
+          "vinculo-telepatico",
+          "circulo-de-teletransporte",
+          "muralha-de-forca",
+          "muralha-de-pedra"
+        ],
+        "6": [
+          "relampago-em-cadeia",
+          "circulo-da-morte",
+          "contingencia",
+          "criar-mortos-vivos",
+          "desintegrar",
+          "olhar-nefasto",
+          "carne-para-pedra",
+          "esfera-congelante",
+          "globo-de-invulnerabilidade",
+          "guardas-e-protecoes",
+          "convocacao-instantanea",
+          "danca-irresistivel",
+          "receptaculo-magico",
+          "sugestao-em-massa",
+          "mover-terra",
+          "ilusao-programada",
+          "raio-solar",
+          "visao-da-verdade",
+          "muralha-de-gelo"
+        ],
+        "7": [
+          "espada-arcana",
+          "bola-de-fogo-retardada",
+          "forma-eterea",
+          "dedo-da-morte",
+          "jaula-de-forca",
+          "mansao-magnifica",
+          "miragem-arcana",
+          "mudanca-de-plano",
+          "spray-prismatico",
+          "projetar-imagem",
+          "inverter-a-gravidade",
+          "isolamento",
+          "simulacro",
+          "simbolo",
+          "teletransporte"
+        ],
+        "8": [
+          "campo-antimagia",
+          "antipatia-simpatia",
+          "confundir-a-mente",
+          "clone",
+          "controlar-o-clima",
+          "semiplano",
+          "dominar-monstro",
+          "nuvem-incendiaria",
+          "labirinto",
+          "mente-em-branco",
+          "palavra-de-poder-atordoar",
+          "explosao-solar"
+        ],
+        "9": [
+          "projecao-astral",
+          "presciencia",
+          "portal",
+          "aprisionamento",
+          "chuva-de-meteoros",
+          "palavra-de-poder-matar",
+          "muralha-prismatica",
+          "mudanca-de-forma",
+          "parar-o-tempo",
+          "metamorfose-verdadeira",
+          "pesadelo-coletivo",
+          "desejo"
+        ]
+      },
+      "summary": "Estudioso da magia arcana que aprende magias num grimório. Atributo principal: Inteligência. Dado de Vida d6.",
+      "description": "O Mago estuda a magia arcana e guarda as magias que aprende num grimório. Atributo principal: Inteligência. Dado de Vida: d6 por nível de Mago. Salvaguardas: Inteligência e Sabedoria. Perícias: escolha 2 entre Arcanismo, História, Intuição, Investigação, Medicina, Natureza e Religião. Armas: simples. Treino com armadura: nenhum. Equipamento inicial: (A) 2 Adagas, Foco Arcano (bordão), Manto, Grimório, Pacote de Estudioso e 5 PO; ou (B) 55 PO.\n\n**Como multiclasse:** você ganha o Dado de Vida e as características de nível 1.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Wizard"
+      }
+    }
+  }
+]
