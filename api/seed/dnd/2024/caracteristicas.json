@@ -8294,7 +8294,7 @@
     "slug": "bruxo-dadiva-das-profundezas",
     "name": "Dádiva das Profundezas",
     "origin": "2024",
-    "version": 1,
+    "version": 2,
     "data": {
       "key": "GiftOfTheDepths",
       "originalName": "Gift of the Depths",
@@ -8313,7 +8313,7 @@
         "speeds": [
           {
             "kind": "swim",
-            "equalsWalk": true
+            "meters": "equalWalk"
           }
         ],
         "traits": [
