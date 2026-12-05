@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 03/12/2026 (deploy: etapa 1 em andamento). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 04/12/2026 (Conteúdo D&D: prompt 1 de 10 concluído). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -56,7 +56,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 | Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
 | Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | Mergeado | #13 |
 | Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | Mergeado | #16 |
-| Conteúdo D&D | A fazer: fica para o fim do projeto, junto com o front dele | — |
+| Conteúdo D&D | Em andamento, junto com o front dele: ver "Andamento do Conteúdo D&D" | — |
 
 **Como o back está sendo feito**
 
@@ -86,8 +86,17 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Saída de player | A fazer | — |
 | Rolagens: R1 (rolar pela ficha: `testes(data)` na definição do sistema, números clicáveis com o modo da bandeja e o pedido de teste respeitados, vantagem/desvantagem para a próxima rolagem de d20, dado 3D na tela com o resultado do servidor e o alerta, painel ROLAGENS no PC e bottom sheet no celular, histórico da ficha em tempo real) feito. R2 (a bandeja da mesa: botão e painel na ficha e na campanha, presença com `OpenTray`/`CloseTray`, pote com o dado 3D e fila, rolar da ficha e dados livres, oculta do mestre, histórico curto, espera de 4 s e som) feito. R3 (modo da mesa com selo e seletor do mestre, pedido de teste com a aba "Pedir teste" e o card "O mestre pediu", o mestre rolando com qualquer ficha da campanha, reconexão refazendo modo e pedido) feito. PR `feature/front-rolagens` → `develop` aberto, à espera de revisão | Feito | #30 |
 | Testes consertados depois do contrato em inglês (04/12/2026): antes, 16 unitários e 318 de integração falhavam (370 e 368 no total); agora os 370 unitários e os 368 de integração passam. Causas: o JSON dos testes saía com os nomes antigos (agora usa o `GlossarioDoContrato`, a mesma política da API, em `Infra/JsonDoContrato.cs`); valores fixos antigos (status, papel, motivos, tipos de notificação e de upload, tours); chaves de eventos, de erro e de `data` das notificações; DTOs de teste com `[JsonPropertyName]` (`to`, `invitee`); parâmetros de query; um INSERT cru com `'aceita'` na amizade. Nenhum teste novo, apagado ou ignorado; nada no código de produção. Vai no PR de `feature/tours-v2-e-testes`. | Feito | — |
-| Conteúdo D&D (back e front juntos): é o que falta antes do deploy | A fazer | — |
+| Conteúdo D&D (back e front juntos): é o que falta antes do deploy | Em andamento (prompt 1 de 10); ver "Andamento do Conteúdo D&D" | — |
 | Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
+
+## Andamento do Conteúdo D&D — 04/12/2026
+
+Especificação, glossário e decisões em `docs/conteudo-dnd/`. Os JSONs do seed são gerados prontos fora do repositório (opção B) e entregues em lotes; o Claude Code monta a infra, valida e carrega. Uma branch (`feature/conteudo-dnd`) e um PR só, no fim do módulo.
+
+| Prompt | Status |
+| --- | --- |
+| 1. Infra do seed (back): tabela `system_content`, configuração `ConteudoDnd` (Carregar, Pasta), leitor de `api/seed/dnd/{2024,legacy}`, validador da seção 8, carga idempotente na subida (advisory lock, regra de versão, nunca apaga), JSON Schemas de documentação, seed na imagem Docker. Lote 1 (referência 2024, 13 arquivos, 145 registros) carregado. | Feito |
+| 2 a 10 (o próximo carrega os lotes 2 a 11) | A fazer |
 
 ## Andamento do deploy (Fase 4) — 03/12/2026
 

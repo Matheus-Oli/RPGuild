@@ -864,6 +864,72 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que implementa a porta `IBandejaDaCampanha` do detalhe da campanha); respostas e ocultação no `RespostasDasRolagens`; repositório `RolagemRepository`.
 
+## Conteúdo D&D (seed)
+
+O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Ainda não há endpoint de leitura: o catálogo entra nos próximos prompts do módulo.
+
+**Arquivos**
+
+| Pasta | O quê |
+| --- | --- |
+| `seed/dnd/2024/*.json` | Registros do SRD 5.2.1 (`origin: "2024"`), um array por arquivo (ex.: `condicoes.json`) |
+| `seed/dnd/legacy/*.json` | Registros do SRD 5.1 (`origin: "legacy"`) |
+| `seed/dnd/_schemas/<tipo>.schema.json` | JSON Schema de cada tipo (seção 5 da especificação) e `common.schema.json` (envelope, `effects`, `grants`…). **Só documentação**: a carga não usa |
+
+O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e do publish (`<app>/seed/dnd`), e o `Dockerfile` copia a pasta para a imagem (`/app/seed/dnd`).
+
+**Tabela** `system_content` (`id`, `system_id` FK para `game_systems`, `tipo`, `slug`, `nome`, `origem`, `dados` JSONB, `versao`), com índice único `(system_id, tipo, slug, origem)`. Migration `AddConteudoDoSistema`. Cada registro do arquivo vira uma linha: `system` → `system_id` (pelo slug do sistema; o Legacy também é `dnd2024`), `type` → `tipo`, `slug`, `name` → `nome`, `origin` → `origem`, `version` → `versao` e `data` → `dados`, inteiro e sem mudança.
+
+**Configuração**
+
+| Chave | Para quê | Padrão |
+| --- | --- | --- |
+| `ConteudoDnd:Carregar` | Carrega o seed na subida | `true`; `false` no ambiente Testing (a `RPGuildApiFactory` também desliga) |
+| `ConteudoDnd:Pasta` | Pasta com `2024/` e `legacy/`. Relativa ao diretório da aplicação, ou absoluta | `seed/dnd` (vale no `dotnet run` e no Docker) |
+
+**Carga** (`CargaDoSeed`, na subida, depois das migrations quando `Database:MigrateOnStartup` está ligado)
+
+1. Se a tabela ainda não existe (migration não aplicada), registra um aviso e segue.
+2. Lê os arquivos e roda o validador (`ValidadorDoSeed`). **Qualquer erro: nada é gravado**, e o log traz a lista com arquivo, slug e problema.
+3. Grava tudo numa transação só, sob `pg_advisory_xact_lock`: duas instâncias que subam juntas não carregam ao mesmo tempo; a segunda espera e acha tudo gravado.
+4. **Regra de versão**, por (sistema, tipo, slug, origem):
+   - não existe no banco: insere (`ON CONFLICT DO NOTHING`: se outra escrita gravou a mesma chave antes, conta como já existente, sem 23505 nem 500);
+   - `version` do arquivo maior que a do banco: atualiza `nome`, `dados` e `versao`;
+   - mesma `version` e mesmo conteúdo (nome e `data`, comparados como JSON): igual, nada muda;
+   - mesma `version` e conteúdo diferente: **não grava** e avisa. Para mudar um registro, suba a `version` dele no arquivo;
+   - `version` do arquivo menor que a do banco: não grava e avisa;
+   - **nunca apaga**: o que está no banco e sumiu dos arquivos só gera aviso.
+5. **A API sempre sobe**: erro de validação, de leitura ou de banco vai para o log, e a API continua.
+
+**Validação** (seção 8 da especificação)
+
+- Envelope completo (`system`, `type`, `slug`, `name`, `origin`, `version` ≥ 1, `data` objeto); `system` existe em `game_systems`; `type` é um dos tipos da seção 5; `slug` só com `a-z`, `0-9` e hífens entre as palavras; `origin` igual à pasta do arquivo.
+- `data.originalName`, `data.description` e `data.source` presentes.
+- `slug` e `data.key` únicos por (tipo, origem).
+- Referências: todo slug referenciado existe na mesma origem (ou na indicada no `origin` da referência, como em `grants.spells`). Os campos de referência de cada tipo estão no `ValidadorDoSeed` (ex.: `includes` da condição, `classes` da magia, `progression[].features` da classe, `grants.languages`).
+- Todo `effects[].target` e `effects[].mode`, em qualquer nível de `data`, dentro do vocabulário da seção 4.1.
+- Contagens da tabela da seção 8, só para os tipos presentes nos arquivos (no 2024, também magias por nível e talentos por categoria). Contagem diferente é erro.
+
+**Log** (categoria `RPGuild.Application.Conteudo.CargaDoSeed`, sempre com o prefixo "Conteúdo D&D:")
+
+| Nível | Mensagem |
+| --- | --- |
+| Information | `seed carregado de <pasta>: N inseridos, N atualizados, N iguais, N avisos.` |
+| Warning | `conteúdo mudou sem subir a version em <tipo> <slug> (<origem>); não gravado.` |
+| Warning | `version do arquivo (X) menor que a do banco (Y) em <tipo> <slug> (<origem>); não gravado.` |
+| Warning | `<tipo> <slug> (<origem>) está no banco, mas sumiu dos arquivos; mantido.` |
+| Warning | `a tabela system_content ainda não existe (migration pendente?); seed não carregado.` |
+| Error | `seed com N erro(s); nada foi gravado.` e uma linha por erro: `<arquivo> › <slug>: <problema>` |
+| Error | `a carga do seed falhou e nada foi gravado.` (exceção, ex.: banco fora) |
+
+**Testes:** a carga não roda nos testes de integração (`ConteudoDnd:Carregar=false`), e o Respawn não limpa `system_content`.
+
+**Atribuição (CC-BY 4.0).** O conteúdo do seed vem do SRD e precisa desta atribuição, em inglês e exatamente assim, na página de créditos:
+
+> This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
 ## Notificações
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
