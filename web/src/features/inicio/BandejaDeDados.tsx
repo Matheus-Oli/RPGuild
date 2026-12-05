@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import { FELTRO } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { reduzMovimento } from '@/lib/movimento'
@@ -9,6 +16,18 @@ type Fase = 'parado' | 'segurando' | 'rolando' | 'fim'
 const FORCA_MIN = 1
 const FORCA_MAX = 2.6
 const CARGA_MS = 1500
+
+/** No celular a bandeja fica com até 340px (abaixo do corte `md`): os dados encolhem como no pote. */
+const CELULAR = '(max-width: 767.98px)'
+const ESCALA_NO_CELULAR = 0.75
+
+function assinarCelular(avisar: () => void) {
+  const media = window.matchMedia(CELULAR)
+  media.addEventListener('change', avisar)
+  return () => media.removeEventListener('change', avisar)
+}
+
+const ehCelular = () => window.matchMedia(CELULAR).matches
 
 const sortearD20 = () => 1 + Math.floor(Math.random() * 20)
 
@@ -45,6 +64,7 @@ export function BandejaDeDados() {
   const [resultado, setResultado] = useState<[number, number]>([20, 20])
   const inicioRef = useRef<number | null>(null)
   const cargaRef = useRef<HTMLSpanElement>(null)
+  const celular = useSyncExternalStore(assinarCelular, ehCelular, () => false)
 
   // Barra de carga no aviso enquanto segura.
   useEffect(() => {
@@ -141,7 +161,13 @@ export function BandejaDeDados() {
           height={884}
           className="bandeja-img block h-auto w-full"
         />
-        <Dados3D ref={dadosRef} className="bandeja-dados" limite={FELTRO} forca={1.5} />
+        <Dados3D
+          ref={dadosRef}
+          className="bandeja-dados"
+          limite={FELTRO}
+          forca={1.5}
+          escala={celular ? ESCALA_NO_CELULAR : 1}
+        />
         <span role="status" aria-live="polite" className="sr-only">
           {fase === 'fim'
             ? `Resultado: ${resultado[0]} e ${resultado[1]}, total ${resultado[0] + resultado[1]}`
