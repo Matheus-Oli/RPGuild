@@ -1,0 +1,2423 @@
+﻿categoria;en;pt_br;origem;nota;tema
+atributo;Strength;Força;ambos;"sigla FOR; chave str";Personagem
+atributo;Dexterity;Destreza;ambos;"sigla DES; chave dex";Personagem
+atributo;Constitution;Constituição;ambos;"sigla CON; chave con";Personagem
+atributo;Intelligence;Inteligência;ambos;"sigla INT; chave int";Personagem
+atributo;Wisdom;Sabedoria;ambos;"sigla SAB; chave wis";Personagem
+atributo;Charisma;Carisma;ambos;"sigla CAR; chave cha";Personagem
+pericia;Acrobatics;Acrobacia;ambos;;Personagem
+pericia;Animal Handling;Adestrar Animais;ambos;;Personagem
+pericia;Arcana;Arcanismo;ambos;;Personagem
+pericia;Athletics;Atletismo;ambos;;Personagem
+pericia;Deception;Enganação;ambos;;Personagem
+pericia;History;História;ambos;;Personagem
+pericia;Insight;Intuição;ambos;;Personagem
+pericia;Intimidation;Intimidação;ambos;;Personagem
+pericia;Investigation;Investigação;ambos;;Personagem
+pericia;Medicine;Medicina;ambos;;Personagem
+pericia;Nature;Natureza;ambos;;Personagem
+pericia;Perception;Percepção;ambos;;Personagem
+pericia;Performance;Atuação;ambos;;Personagem
+pericia;Persuasion;Persuasão;ambos;;Personagem
+pericia;Religion;Religião;ambos;;Personagem
+pericia;Sleight of Hand;Prestidigitação;ambos;;Personagem
+pericia;Stealth;Furtividade;ambos;;Personagem
+pericia;Survival;Sobrevivência;ambos;;Personagem
+condicao;Blinded;Cego;ambos;;Condições
+condicao;Charmed;Enfeitiçado;ambos;;Condições
+condicao;Deafened;Surdo;ambos;;Condições
+condicao;Exhaustion;Exaustão;ambos;;Condições
+condicao;Frightened;Amedrontado;ambos;;Condições
+condicao;Grappled;Agarrado;ambos;;Condições
+condicao;Incapacitated;Incapacitado;ambos;;Condições
+condicao;Invisible;Invisível;ambos;;Condições
+condicao;Paralyzed;Paralisado;ambos;;Condições
+condicao;Petrified;Petrificado;ambos;;Condições
+condicao;Poisoned;Envenenado;ambos;;Condições
+condicao;Prone;Caído;ambos;;Condições
+condicao;Restrained;Impedido;ambos;;Condições
+condicao;Stunned;Atordoado;ambos;;Condições
+condicao;Unconscious;Inconsciente;ambos;;Condições
+tipo_de_dano;Acid;Ácido;ambos;no texto: dano de ácido;Defesa
+tipo_de_dano;Bludgeoning;Concussão;ambos;no texto: dano de concussão;Defesa
+tipo_de_dano;Cold;Frio;ambos;no texto: dano de frio;Defesa
+tipo_de_dano;Fire;Fogo;ambos;no texto: dano de fogo;Defesa
+tipo_de_dano;Force;Energético;ambos;no texto: dano energético;Defesa
+tipo_de_dano;Lightning;Elétrico;ambos;no texto: dano elétrico;Defesa
+tipo_de_dano;Necrotic;Necrótico;ambos;no texto: dano necrótico;Defesa
+tipo_de_dano;Piercing;Perfurante;ambos;no texto: dano perfurante;Defesa
+tipo_de_dano;Poison;Veneno;ambos;no texto: dano de veneno;Defesa
+tipo_de_dano;Psychic;Psíquico;ambos;no texto: dano psíquico;Defesa
+tipo_de_dano;Radiant;Radiante;ambos;no texto: dano radiante;Defesa
+tipo_de_dano;Slashing;Cortante;ambos;no texto: dano cortante;Defesa
+tipo_de_dano;Thunder;Trovejante;ambos;no texto: dano trovejante;Defesa
+idioma;Common;Comum;ambos;;Interação
+idioma;Common Sign Language;Língua de Sinais Comum;2024;;Interação
+idioma;Draconic;Dracônico;ambos;;Interação
+idioma;Dwarvish;Anão;ambos;;Interação
+idioma;Elvish;Élfico;ambos;;Interação
+idioma;Giant;Gigante;ambos;;Interação
+idioma;Gnomish;Gnômico;ambos;;Interação
+idioma;Goblin;Goblin;ambos;;Interação
+idioma;Halfling;Pequenino;ambos;;Interação
+idioma;Orc;Orc;ambos;;Interação
+idioma;Abyssal;Abissal;ambos;;Interação
+idioma;Celestial;Celestial;ambos;;Interação
+idioma;Deep Speech;Fala Profunda;ambos;;Interação
+idioma;Druidic;Druídico;2024;;Interação
+idioma;Infernal;Infernal;ambos;;Interação
+idioma;Primordial;Primordial;ambos;dialetos: Aquan, Auran, Ignan, Terran (mantêm o nome);Interação
+idioma;Sylvan;Silvestre;ambos;;Interação
+idioma;Thieves' Cant;Gíria de Ladrão;2024;;Interação
+idioma;Undercommon;Subcomum;ambos;;Interação
+escola;Abjuration;Abjuração;ambos;;Magia
+escola;Conjuration;Conjuração;ambos;;Magia
+escola;Divination;Adivinhação;ambos;;Magia
+escola;Enchantment;Encantamento;ambos;;Magia
+escola;Evocation;Evocação;ambos;;Magia
+escola;Illusion;Ilusão;ambos;;Magia
+escola;Necromancy;Necromancia;ambos;;Magia
+escola;Transmutation;Transmutação;ambos;;Magia
+propriedade_de_arma;Ammunition;Munição;ambos;;Combate
+propriedade_de_arma;Finesse;Acuidade;ambos;;Combate
+propriedade_de_arma;Heavy;Pesada;ambos;;Combate
+propriedade_de_arma;Light;Leve;ambos;;Combate
+propriedade_de_arma;Loading;Carregamento;ambos;;Combate
+propriedade_de_arma;Range;Distância;2024;ex.: Distância (24/96 m);Combate
+propriedade_de_arma;Reach;Alcance;ambos;;Combate
+propriedade_de_arma;Thrown;Arremesso;ambos;;Combate
+propriedade_de_arma;Two-Handed;Duas Mãos;ambos;;Combate
+propriedade_de_arma;Versatile;Versátil;ambos;;Combate
+propriedade_de_arma;Special;Especial;legacy;;Combate
+propriedade_de_arma;Monk;Monge;legacy;;Combate
+maestria;Cleave;Trespassar;2024;;Combate
+maestria;Graze;Raspão;2024;;Combate
+maestria;Nick;Golpe Rápido;2024;;Combate
+maestria;Push;Empurrar;2024;;Combate
+maestria;Sap;Enfraquecer;2024;;Combate
+maestria;Slow;Lentidão;2024;;Combate
+maestria;Topple;Derrubar;2024;;Combate
+maestria;Vex;Perturbar;2024;;Combate
+tendencia;Lawful Good;Leal e Bom;ambos;sigla LB;Personagem
+tendencia;Neutral Good;Neutro e Bom;ambos;sigla NB;Personagem
+tendencia;Chaotic Good;Caótico e Bom;ambos;sigla CB;Personagem
+tendencia;Lawful Neutral;Leal e Neutro;ambos;sigla LN;Personagem
+tendencia;Neutral;Neutro;ambos;sigla N;Personagem
+tendencia;Chaotic Neutral;Caótico e Neutro;ambos;sigla CN;Personagem
+tendencia;Lawful Evil;Leal e Mau;ambos;sigla LM;Personagem
+tendencia;Neutral Evil;Neutro e Mau;ambos;sigla NM;Personagem
+tendencia;Chaotic Evil;Caótico e Mau;ambos;sigla CM;Personagem
+tendencia;Unaligned;Sem Tendência;ambos;;Personagem
+tendencia;Any Alignment;Qualquer Tendência;ambos;;Personagem
+tipo_de_criatura;Aberration;Aberração;ambos;;Criaturas
+tipo_de_criatura;Beast;Fera;ambos;;Criaturas
+tipo_de_criatura;Celestial;Celestial;ambos;;Criaturas
+tipo_de_criatura;Construct;Constructo;ambos;;Criaturas
+tipo_de_criatura;Dragon;Dragão;ambos;;Criaturas
+tipo_de_criatura;Elemental;Elemental;ambos;;Criaturas
+tipo_de_criatura;Fey;Fada;ambos;;Criaturas
+tipo_de_criatura;Fiend;Ínfero;ambos;;Criaturas
+tipo_de_criatura;Giant;Gigante;ambos;;Criaturas
+tipo_de_criatura;Humanoid;Humanoide;ambos;;Criaturas
+tipo_de_criatura;Monstrosity;Monstruosidade;ambos;;Criaturas
+tipo_de_criatura;Ooze;Limo;ambos;;Criaturas
+tipo_de_criatura;Plant;Planta;ambos;;Criaturas
+tipo_de_criatura;Undead;Morto-Vivo;ambos;;Criaturas
+tipo_de_criatura;Swarm;Enxame;ambos;ex.: Enxame de Feras Minúsculas;Criaturas
+tamanho;Tiny;Minúsculo;ambos;;Personagem
+tamanho;Small;Pequeno;ambos;;Personagem
+tamanho;Medium;Médio;ambos;;Personagem
+tamanho;Large;Grande;ambos;;Personagem
+tamanho;Huge;Enorme;ambos;;Personagem
+tamanho;Gargantuan;Imenso;ambos;;Personagem
+raridade;Common;Comum;ambos;;Equipamento
+raridade;Uncommon;Incomum;ambos;;Equipamento
+raridade;Rare;Raro;ambos;;Equipamento
+raridade;Very Rare;Muito Raro;ambos;;Equipamento
+raridade;Legendary;Lendário;ambos;;Equipamento
+raridade;Artifact;Artefato;ambos;;Equipamento
+raridade;Rarity Varies;Raridade Variável;ambos;;Equipamento
+acao;Attack;Atacar;2024;;Combate
+acao;Dash;Disparada;ambos;;Combate
+acao;Disengage;Desengajar;ambos;;Combate
+acao;Dodge;Esquivar;ambos;;Combate
+acao;Help;Ajudar;ambos;;Combate
+acao;Hide;Esconder-se;ambos;;Interação
+acao;Influence;Influenciar;2024;;Interação
+acao;Magic;Magia;2024;ação de usar magia;Magia
+acao;Ready;Preparar;ambos;;Combate
+acao;Search;Procurar;ambos;;Exploração
+acao;Study;Estudar;2024;;Exploração
+acao;Utilize;Usar;2024;;Exploração
+acao;Use an Object;Usar um Objeto;legacy;;Combate
+acao;Cast a Spell;Conjurar uma Magia;legacy;;Magia
+moeda;Copper Piece;Peça de Cobre;ambos;"sigla PC; chave cp";Equipamento
+moeda;Silver Piece;Peça de Prata;ambos;"sigla PP; chave sp";Equipamento
+moeda;Electrum Piece;Peça de Electro;ambos;"sigla PE; chave ep";Equipamento
+moeda;Gold Piece;Peça de Ouro;ambos;"sigla PO; chave gp";Equipamento
+moeda;Platinum Piece;Peça de Platina;ambos;"sigla PL; chave pp (atenção: PP no texto é prata)";Equipamento
+area;Cone;Cone;ambos;;Magia
+area;Cube;Cubo;ambos;;Magia
+area;Cylinder;Cilindro;ambos;;Magia
+area;Emanation;Emanação;2024;;Magia
+area;Line;Linha;ambos;;Magia
+area;Sphere;Esfera;ambos;;Magia
+classe;Barbarian;Bárbaro;ambos;;
+classe;Bard;Bardo;ambos;;
+classe;Cleric;Clérigo;ambos;;
+classe;Druid;Druida;ambos;;
+classe;Fighter;Guerreiro;ambos;;
+classe;Monk;Monge;ambos;;
+classe;Paladin;Paladino;ambos;;
+classe;Ranger;Patrulheiro;ambos;;
+classe;Rogue;Ladino;ambos;;
+classe;Sorcerer;Feiticeiro;ambos;;
+classe;Warlock;Bruxo;ambos;;
+classe;Wizard;Mago;ambos;;
+subclasse;Path of the Berserker;Caminho do Berserker;ambos;legacy: Berserker;
+subclasse;College of Lore;Colégio do Conhecimento;ambos;legacy: Lore;
+subclasse;Life Domain;Domínio da Vida;ambos;legacy: Life;
+subclasse;Circle of the Land;Círculo da Terra;ambos;legacy: Land;
+subclasse;Champion;Campeão;ambos;;
+subclasse;Warrior of the Open Hand;Guerreiro da Mão Aberta;2024;;
+subclasse;Way of the Open Hand;Caminho da Mão Aberta;legacy;no 5e-database: Open Hand;
+subclasse;Oath of Devotion;Juramento de Devoção;ambos;legacy: Devotion;
+subclasse;Hunter;Caçador;ambos;;
+subclasse;Thief;Ladrão;ambos;;
+subclasse;Draconic Sorcery;Feitiçaria Dracônica;2024;;
+subclasse;Draconic Bloodline;Linhagem Dracônica;legacy;no 5e-database: Draconic;
+subclasse;Fiend Patron;Patrono Ínfero;2024;;
+subclasse;The Fiend;O Ínfero;legacy;no 5e-database: Fiend;
+subclasse;Evoker;Evocador;2024;;
+subclasse;School of Evocation;Escola de Evocação;legacy;no 5e-database: Evocation;
+especie;Dragonborn;Draconato;ambos;;
+especie;Dwarf;Anão;ambos;;
+especie;Elf;Elfo;ambos;;
+especie;Gnome;Gnomo;ambos;;
+especie;Goliath;Golias;2024;;
+especie;Halfling;Pequenino;ambos;;
+especie;Human;Humano;ambos;;
+especie;Orc;Orc;2024;;
+especie;Tiefling;Tiferino;ambos;;
+especie;Half-Elf;Meio-Elfo;legacy;;
+especie;Half-Orc;Meio-Orc;legacy;;
+subespecie;Draconic Ancestor;Ancestral Dracônico;2024;rótulo da escolha;
+subespecie;Black;Preto;2024;cor do ancestral dracônico;
+subespecie;Blue;Azul;2024;;
+subespecie;Brass;Latão;2024;;
+subespecie;Bronze;Bronze;2024;;
+subespecie;Copper;Cobre;2024;;
+subespecie;Gold;Ouro;2024;;
+subespecie;Green;Verde;2024;;
+subespecie;Red;Vermelho;2024;;
+subespecie;Silver;Prata;2024;;
+subespecie;White;Branco;2024;;
+subespecie;Elven Lineage;Linhagem Élfica;2024;rótulo da escolha;
+subespecie;Drow;Drow;2024;;
+subespecie;High Elf;Alto Elfo;ambos;;
+subespecie;Wood Elf;Elfo da Floresta;2024;;
+subespecie;Gnomish Lineage;Linhagem Gnômica;2024;rótulo da escolha;
+subespecie;Forest Gnome;Gnomo da Floresta;2024;;
+subespecie;Rock Gnome;Gnomo das Rochas;ambos;;
+subespecie;Giant Ancestry;Ancestralidade Gigante;2024;rótulo da escolha;
+subespecie;Cloud's Jaunt;Salto das Nuvens;2024;;
+subespecie;Fire's Burn;Queimadura do Fogo;2024;;
+subespecie;Frost's Chill;Calafrio do Gelo;2024;;
+subespecie;Hill's Tumble;Tombo da Colina;2024;;
+subespecie;Stone's Endurance;Resistência da Pedra;2024;;
+subespecie;Storm's Thunder;Trovão da Tempestade;2024;;
+subespecie;Fiendish Legacy;Legado Ínfero;2024;rótulo da escolha;
+subespecie;Abyssal;Abissal;2024;;
+subespecie;Chthonic;Ctônico;2024;;
+subespecie;Infernal;Infernal;2024;;
+subespecie;Hill Dwarf;Anão da Colina;legacy;;
+subespecie;Lightfoot Halfling;Pequenino Pés-Leves;legacy;;
+antecedente;Acolyte;Acólito;ambos;;
+antecedente;Criminal;Criminoso;2024;;
+antecedente;Sage;Sábio;2024;;
+antecedente;Soldier;Soldado;2024;;
+talento;Alert;Alerta;2024;origem;
+talento;Magic Initiate;Iniciado em Magia;2024;"origem; ex.: Iniciado em Magia (Clérigo)";
+talento;Savage Attacker;Atacante Selvagem;2024;origem;
+talento;Skilled;Habilidoso;2024;origem;
+talento;Ability Score Improvement;Aumento no Valor de Atributo;ambos;"no 2024 é talento geral; no legacy é característica de classe";
+talento;Grappler;Agarrador;ambos;;
+talento;Archery;Arquearia;ambos;estilo de luta;
+talento;Defense;Defesa;ambos;estilo de luta;
+talento;Great Weapon Fighting;Combate com Armas Grandes;ambos;estilo de luta;
+talento;Two-Weapon Fighting;Combate com Duas Armas;ambos;estilo de luta (5e-database: Two Weapon Fighting);
+talento;Boon of Combat Prowess;Dádiva da Proeza em Combate;2024;dádiva épica;
+talento;Boon of Dimensional Travel;Dádiva da Viagem Dimensional;2024;dádiva épica;
+talento;Boon of Fate;Dádiva do Destino;2024;dádiva épica;
+talento;Boon of Irresistible Offense;Dádiva da Ofensiva Irresistível;2024;dádiva épica;
+talento;Boon of Spell Recall;Dádiva da Recuperação de Magia;2024;dádiva épica;
+talento;Boon of the Night Spirit;Dádiva do Espírito Noturno;2024;dádiva épica;
+talento;Boon of Truesight;Dádiva da Visão Verdadeira;2024;dádiva épica;
+categoria_de_talento;Origin Feat;Talento de Origem;2024;;Personagem
+categoria_de_talento;General Feat;Talento Geral;2024;;Personagem
+categoria_de_talento;Fighting Style Feat;Talento de Estilo de Luta;2024;;Personagem
+categoria_de_talento;Epic Boon Feat;Dádiva Épica;2024;;Personagem
+categoria_de_equipamento;Adventuring Gear;Equipamento de Aventura;ambos;;Equipamento
+categoria_de_equipamento;Ammunition;Munição;ambos;;Equipamento
+categoria_de_equipamento;Arcane Focus;Foco Arcano;ambos;;Equipamento
+categoria_de_equipamento;Armor;Armadura;ambos;;Equipamento
+categoria_de_equipamento;Light Armor;Armadura Leve;ambos;;Equipamento
+categoria_de_equipamento;Medium Armor;Armadura Média;ambos;;Equipamento
+categoria_de_equipamento;Heavy Armor;Armadura Pesada;ambos;;Equipamento
+categoria_de_equipamento;Shield;Escudo;ambos;;Equipamento
+categoria_de_equipamento;Weapon;Arma;ambos;;Equipamento
+categoria_de_equipamento;Simple Weapon;Arma Simples;ambos;;Equipamento
+categoria_de_equipamento;Martial Weapon;Arma Marcial;ambos;;Equipamento
+categoria_de_equipamento;Melee Weapon;Arma Corpo a Corpo;ambos;;Equipamento
+categoria_de_equipamento;Ranged Weapon;Arma à Distância;ambos;;Equipamento
+categoria_de_equipamento;Simple Melee Weapon;Arma Simples Corpo a Corpo;ambos;;Equipamento
+categoria_de_equipamento;Simple Ranged Weapon;Arma Simples à Distância;ambos;;Equipamento
+categoria_de_equipamento;Martial Melee Weapon;Arma Marcial Corpo a Corpo;ambos;;Equipamento
+categoria_de_equipamento;Martial Ranged Weapon;Arma Marcial à Distância;ambos;;Equipamento
+categoria_de_equipamento;Druidic Focus;Foco Druídico;ambos;;Equipamento
+categoria_de_equipamento;Holy Symbol;Símbolo Sagrado;ambos;;Equipamento
+categoria_de_equipamento;Equipment Pack;Pacote de Equipamento;ambos;;Equipamento
+categoria_de_equipamento;Tools;Ferramentas;ambos;;Equipamento
+categoria_de_equipamento;Artisan's Tools;Ferramentas de Artesão;ambos;;Equipamento
+categoria_de_equipamento;Gaming Set;Jogo;ambos;;Equipamento
+categoria_de_equipamento;Musical Instrument;Instrumento Musical;ambos;;Equipamento
+categoria_de_equipamento;Other Tools;Outras Ferramentas;ambos;;Equipamento
+categoria_de_equipamento;Kits;Kits;legacy;;Equipamento
+categoria_de_equipamento;Standard Gear;Equipamento Padrão;legacy;;Equipamento
+categoria_de_equipamento;Mounts and Vehicles;Montarias e Veículos;ambos;;Equipamento
+categoria_de_equipamento;Mounts and Other Animals;Montarias e Outros Animais;legacy;;Equipamento
+categoria_de_equipamento;Tack, Harness, and Drawn Vehicles;Arreios e Veículos de Tração;ambos;;Equipamento
+categoria_de_equipamento;Land Vehicles;Veículos Terrestres;legacy;;Equipamento
+categoria_de_equipamento;Waterborne Vehicles;Embarcações;ambos;;Equipamento
+categoria_de_equipamento;Potion;Poção;ambos;;Equipamento
+categoria_de_equipamento;Ring;Anel;ambos;;Equipamento
+categoria_de_equipamento;Rod;Bastão;ambos;;Equipamento
+categoria_de_equipamento;Scroll;Pergaminho;ambos;;Equipamento
+categoria_de_equipamento;Staff;Cajado;ambos;;Equipamento
+categoria_de_equipamento;Wand;Varinha;ambos;;Equipamento
+categoria_de_equipamento;Wondrous Item;Item Maravilhoso;ambos;;Equipamento
+categoria_de_equipamento;Poison;Veneno;2024;contato, ingerido, inalado, ferimento;Equipamento
+regra;Ability Check;Teste de Atributo;ambos;;Personagem
+regra;Ability Score;Valor de Atributo;ambos;;Personagem
+regra;Ability Modifier;Modificador de Atributo;ambos;;Personagem
+regra;Action;Ação;ambos;;Combate
+regra;Bonus Action;Ação Bônus;ambos;;Combate
+regra;Reaction;Reação;ambos;;Combate
+regra;Advantage;Vantagem;ambos;;Combate
+regra;Disadvantage;Desvantagem;ambos;;Combate
+regra;Adventure;Aventura;ambos;;Exploração
+regra;Alignment;Tendência;ambos;;Personagem
+regra;Ally;Aliado;ambos;;Combate
+regra;Enemy;Inimigo;ambos;;Combate
+regra;Area of Effect;Área de Efeito;ambos;;Magia
+regra;Armor Class;Classe de Armadura;ambos;sigla CA;Defesa
+regra;Armor Training;Treino com Armadura;2024;;Defesa
+regra;Attack Roll;Jogada de Ataque;ambos;;Combate
+regra;Attitude;Atitude;2024;;Interação
+regra;Friendly;Amistoso;2024;atitude;Interação
+regra;Indifferent;Indiferente;2024;atitude;Interação
+regra;Hostile;Hostil;2024;atitude;Interação
+regra;Attunement;Sintonização;ambos;verbo: sintonizar-se;Equipamento
+regra;Blindsight;Percepção às Cegas;ambos;;Sentidos
+regra;Bloodied;Sangrando;2024;com metade dos PV ou menos;Morte e cura
+regra;Breaking Objects;Quebrar Objetos;2024;;Exploração
+regra;Bright Light;Luz Plena;ambos;;Sentidos
+regra;Dim Light;Penumbra;ambos;;Sentidos
+regra;Darkness;Escuridão;ambos;;Sentidos
+regra;Burning;Queimando;2024;perigo;Exploração
+regra;Burrow Speed;Deslocamento de Escavação;ambos;;Movimento
+regra;Climb Speed;Deslocamento de Escalada;ambos;;Movimento
+regra;Fly Speed;Deslocamento de Voo;ambos;;Movimento
+regra;Swim Speed;Deslocamento de Natação;ambos;;Movimento
+regra;Hover;Pairar;ambos;;Movimento
+regra;Campaign;Campanha;ambos;;Exploração
+regra;Cantrip;Truque;ambos;;Magia
+regra;Carrying Capacity;Capacidade de Carga;ambos;;Personagem
+regra;Challenge Rating;Nível de Desafio;ambos;sigla ND;Criaturas
+regra;Character Sheet;Ficha de Personagem;ambos;;Personagem
+regra;Climbing;Escalar;ambos;;Movimento
+regra;Concentration;Concentração;ambos;;Magia
+regra;Condition;Condição;ambos;;Condições
+regra;Cover;Cobertura;ambos;meia, três quartos, total;Defesa
+regra;Half Cover;Meia Cobertura;ambos;;Defesa
+regra;Three-Quarters Cover;Cobertura de Três Quartos;ambos;;Defesa
+regra;Total Cover;Cobertura Total;ambos;;Defesa
+regra;Crawling;Rastejar;ambos;;Movimento
+regra;Creature;Criatura;ambos;;Criaturas
+regra;Creature Type;Tipo de Criatura;ambos;;Criaturas
+regra;Critical Hit;Acerto Crítico;ambos;;Combate
+regra;Curse;Maldição;ambos;;Exploração
+regra;D20 Test;Teste de d20;2024;teste de atributo, salvaguarda ou jogada de ataque;Combate
+regra;Damage;Dano;ambos;;Combate
+regra;Damage Roll;Jogada de Dano;ambos;;Combate
+regra;Damage Threshold;Limiar de Dano;ambos;;Defesa
+regra;Damage Types;Tipos de Dano;ambos;;Combate
+regra;Darkvision;Visão no Escuro;ambos;;Sentidos
+regra;Dead;Morto;ambos;;Morte e cura
+regra;Death Saving Throw;Salvaguarda contra a Morte;ambos;;Morte e cura
+regra;Dehydration;Desidratação;2024;perigo;Exploração
+regra;Malnutrition;Desnutrição;2024;perigo;Exploração
+regra;Suffocation;Sufocamento;ambos;perigo;Exploração
+regra;Falling;Queda;ambos;perigo;Exploração
+regra;Hazard;Perigo;2024;;Exploração
+regra;Difficult Terrain;Terreno Difícil;ambos;;Movimento
+regra;Difficulty Class;Classe de Dificuldade;ambos;sigla CD;Personagem
+regra;Encounter;Encontro;ambos;;Combate
+regra;Experience Points;Pontos de Experiência;ambos;sigla XP;Personagem
+regra;Expertise;Especialização;ambos;na ficha: Especialista;Personagem
+regra;Flying;Voar;ambos;;Movimento
+regra;Grappling;Agarrar;ambos;;Combate
+regra;Healing;Cura;ambos;;Morte e cura
+regra;Heavily Obscured;Totalmente Obscurecido;ambos;;Sentidos
+regra;Lightly Obscured;Levemente Obscurecido;ambos;;Sentidos
+regra;Heroic Inspiration;Inspiração Heroica;2024;legacy: Inspiração;Personagem
+regra;Inspiration;Inspiração;legacy;;Personagem
+regra;High Jump;Salto em Altura;ambos;;Movimento
+regra;Long Jump;Salto em Distância;ambos;;Movimento
+regra;Jumping;Saltar;ambos;;Movimento
+regra;Hit Point Dice;Dados de Vida;ambos;também Hit Dice;Descanso
+regra;Hit Dice;Dados de Vida;ambos;;Descanso
+regra;Hit Points;Pontos de Vida;ambos;sigla PV;Morte e cura
+regra;Temporary Hit Points;Pontos de Vida Temporários;ambos;sigla PV temporários;Morte e cura
+regra;Hit Point Maximum;Pontos de Vida Máximos;ambos;;Morte e cura
+regra;Illusion;Ilusão;ambos;;Magia
+regra;Immunity;Imunidade;ambos;;Defesa
+regra;Resistance;Resistência;ambos;;Defesa
+regra;Vulnerability;Vulnerabilidade;ambos;;Defesa
+regra;Improvised Weapon;Arma Improvisada;ambos;;Combate
+regra;Initiative;Iniciativa;ambos;;Combate
+regra;Knocking Out a Creature;Nocautear uma Criatura;ambos;;Combate
+regra;Long Rest;Descanso Longo;ambos;;Descanso
+regra;Short Rest;Descanso Curto;ambos;;Descanso
+regra;Magical Effect;Efeito Mágico;2024;;Magia
+regra;Monster;Monstro;ambos;;Criaturas
+regra;Nonplayer Character;Personagem do Mestre;ambos;sigla PdM;Criaturas
+regra;Player Character;Personagem de Jogador;ambos;;Personagem
+regra;Game Master;Mestre;ambos;GM / DM;Exploração
+regra;Object;Objeto;ambos;;Exploração
+regra;Occupied Space;Espaço Ocupado;2024;;Movimento
+regra;Unoccupied Space;Espaço Desocupado;2024;;Movimento
+regra;Opportunity Attack;Ataque de Oportunidade;ambos;;Combate
+regra;Passive Perception;Percepção Passiva;ambos;;Sentidos
+regra;Per Day;Por Dia;ambos;;Criaturas
+regra;Possession;Possessão;2024;;Criaturas
+regra;Proficiency;Proficiência;ambos;;Personagem
+regra;Proficiency Bonus;Bônus de Proficiência;ambos;;Personagem
+regra;Reach;Alcance;ambos;alcance corpo a corpo;Equipamento
+regra;Ritual;Ritual;ambos;;Magia
+regra;Round Down;Arredondar para Baixo;ambos;;Personagem
+regra;Round;Rodada;ambos;;Combate
+regra;Turn;Turno;ambos;;Combate
+regra;Saving Throw;Salvaguarda;ambos;;Personagem
+regra;Save;Salvaguarda;ambos;;Personagem
+regra;Shape-Shifting;Mudar de Forma;2024;;Criaturas
+regra;Simultaneous Effects;Efeitos Simultâneos;2024;;Combate
+regra;Size;Tamanho;ambos;;Personagem
+regra;Skill;Perícia;ambos;;Personagem
+regra;Speed;Deslocamento;ambos;;Movimento
+regra;Spell;Magia;ambos;;Magia
+regra;Spell Attack;Ataque de Magia;ambos;;Magia
+regra;Spell Save DC;CD de Magia;ambos;CD de salvaguarda de magia;Magia
+regra;Spell Slot;Espaço de Magia;ambos;;Magia
+regra;Spell Level;Nível de Magia;ambos;também chamado de círculo;Magia
+regra;Spellcasting;Conjuração de Magia;ambos;;Magia
+regra;Spellcasting Ability;Atributo de Conjuração;ambos;;Magia
+regra;Spellcasting Focus;Foco de Conjuração;ambos;;Magia
+regra;Spellbook;Grimório;ambos;;Magia
+regra;Prepared Spells;Magias Preparadas;ambos;;Magia
+regra;Pact Magic;Magia de Pacto;ambos;;Magia
+regra;Stable;Estável;ambos;;Morte e cura
+regra;Stat Block;Bloco de Estatísticas;ambos;;Criaturas
+regra;Surprise;Surpresa;ambos;;Combate
+regra;Swimming;Nadar;ambos;;Movimento
+regra;Target;Alvo;ambos;;Combate
+regra;Telepathy;Telepatia;ambos;;Sentidos
+regra;Teleportation;Teletransporte;ambos;;Movimento
+regra;Tremorsense;Sentido Sísmico;ambos;;Sentidos
+regra;Truesight;Visão Verdadeira;ambos;;Sentidos
+regra;Unarmed Strike;Ataque Desarmado;ambos;;Combate
+regra;Weapon Attack;Ataque com Arma;ambos;;Combate
+regra;Melee Attack;Ataque Corpo a Corpo;ambos;;Combate
+regra;Ranged Attack;Ataque à Distância;ambos;;Combate
+regra;Weapon Mastery;Maestria em Arma;2024;;Combate
+regra;Mastery Property;Propriedade de Maestria;2024;;Combate
+regra;Areas of Knowledge;Áreas de Conhecimento;2024;;Personagem
+regra;Character Level;Nível de Personagem;ambos;;Personagem
+regra;Class Level;Nível de Classe;ambos;;Personagem
+regra;Subclass;Subclasse;ambos;;Personagem
+regra;Class Feature;Característica de Classe;ambos;;Personagem
+regra;Species;Espécie;2024;;Personagem
+regra;Race;Raça;legacy;;Personagem
+regra;Subrace;Sub-raça;legacy;;Personagem
+regra;Lineage;Linhagem;2024;;Personagem
+regra;Background;Antecedente;ambos;;Personagem
+regra;Feat;Talento;ambos;;Personagem
+regra;Multiclassing;Multiclasse;ambos;;Personagem
+regra;Prerequisite;Pré-requisito;ambos;;Personagem
+regra;Starting Equipment;Equipamento Inicial;ambos;;Personagem
+regra;Standard Array;Arranjo Padrão;ambos;;Personagem
+regra;Point Buy;Compra de Pontos;ambos;2024: Point Cost;Personagem
+regra;Point Cost;Compra de Pontos;2024;;Personagem
+regra;Tiers of Play;Patamares de Jogo;2024;;Personagem
+regra;Trinket;Bugiganga;ambos;;Exploração
+regra;Lifestyle Expenses;Despesas de Estilo de Vida;ambos;;Exploração
+regra;Hireling;Contratado;2024;;Interação
+regra;Charges;Cargas;ambos;item mágico;Equipamento
+regra;Cursed;Amaldiçoado;ambos;;Equipamento
+regra;Sentient Magic Item;Item Mágico Senciente;ambos;;Equipamento
+regra;Don;Vestir;ambos;armadura;Defesa
+regra;Doff;Despir;ambos;armadura;Defesa
+regra;Components;Componentes;ambos;;Magia
+regra;Verbal;Verbal;ambos;sigla V;Magia
+regra;Somatic;Somático;ambos;sigla S;Magia
+regra;Material;Material;ambos;sigla M;Magia
+regra;Casting Time;Tempo de Conjuração;ambos;;Magia
+regra;Duration;Duração;ambos;;Magia
+regra;Instantaneous;Instantânea;ambos;;Magia
+regra;Until Dispelled;Até ser Dissipada;ambos;;Magia
+regra;Self;Pessoal;ambos;alcance;Magia
+regra;Touch;Toque;ambos;alcance;Magia
+regra;Sight;Visão;ambos;alcance;Sentidos
+regra;Unlimited;Ilimitado;ambos;alcance;Magia
+regra;Using a Higher-Level Spell Slot;Usando um Espaço de Nível Superior;2024;;Magia
+regra;At Higher Levels;Em Níveis Superiores;legacy;;Magia
+regra;Cantrip Upgrade;Aprimoramento de Truque;2024;;Magia
+regra;Recharge;Recarga;ambos;ex.: Recarga 5–6;Criaturas
+regra;Legendary Action;Ação Lendária;ambos;;Criaturas
+regra;Legendary Resistance;Resistência Lendária;ambos;;Criaturas
+regra;Lair;Covil;ambos;;Criaturas
+regra;Gear;Equipamento;2024;bloco de monstro;Criaturas
+regra;Hit;Acerto;ambos;"""Acerto:"" no bloco de ataque";Combate
+regra;Miss;Erro;ambos;;Combate
+regra;Failure;Falha;ambos;;Personagem
+regra;Success;Sucesso;ambos;;Personagem
+regra;Trigger;Gatilho;2024;;Criaturas
+regra;Response;Resposta;2024;;Criaturas
+regra;Rage;Fúria;ambos;;Personagem
+magia;Acid Arrow;Flecha Ácida;ambos;nível 2;
+magia;Acid Splash;Respingo Ácido;ambos;truque;
+magia;Aid;Auxílio;ambos;nível 2;
+magia;Alarm;Alarme;ambos;nível 1;
+magia;Alter Self;Alterar a Si Mesmo;ambos;nível 2;
+magia;Animal Friendship;Amizade Animal;ambos;nível 1;
+magia;Animal Messenger;Mensageiro Animal;ambos;nível 2;
+magia;Animal Shapes;Formas Animais;ambos;nível 8;
+magia;Animate Dead;Animar Mortos;ambos;nível 3;
+magia;Animate Objects;Animar Objetos;ambos;nível 5;
+magia;Antilife Shell;Concha Antivida;ambos;nível 5;
+magia;Antimagic Field;Campo Antimagia;ambos;nível 8;
+magia;Antipathy/Sympathy;Antipatia/Simpatia;ambos;nível 8;
+magia;Arcane Eye;Olho Arcano;ambos;nível 4;
+magia;Arcane Hand;Mão Arcana;ambos;nível 5;
+magia;Arcane Lock;Tranca Arcana;ambos;nível 2;
+magia;Arcane Sword;Espada Arcana;ambos;nível 7;
+magia;Arcanist's Magic Aura;Aura Mágica do Arcanista;ambos;nível 2;
+magia;Astral Projection;Projeção Astral;ambos;nível 9;
+magia;Augury;Augúrio;ambos;nível 2;
+magia;Aura of Life;Aura de Vida;2024;nível 4;
+magia;Awaken;Despertar;ambos;nível 5;
+magia;Bane;Perdição;ambos;nível 1;
+magia;Banishment;Banimento;ambos;nível 4;
+magia;Barkskin;Pele de Árvore;ambos;nível 2;
+magia;Beacon of Hope;Farol de Esperança;ambos;nível 3;
+magia;Befuddlement;Confundir a Mente;2024;nível 8;
+magia;Bestow Curse;Rogar Maldição;ambos;nível 3;
+magia;Black Tentacles;Tentáculos Negros;ambos;nível 4;
+magia;Blade Barrier;Barreira de Lâminas;ambos;nível 6;
+magia;Bless;Bênção;ambos;nível 1;
+magia;Blight;Praga;ambos;nível 4;
+magia;Blindness/Deafness;Cegueira/Surdez;ambos;nível 2;
+magia;Blink;Piscar;ambos;nível 3;
+magia;Blur;Borrão;ambos;nível 2;
+magia;Branding Smite;Golpe Marcante;legacy;nível 2;
+magia;Burning Hands;Mãos Flamejantes;ambos;nível 1;
+magia;Call Lightning;Invocar Relâmpagos;ambos;nível 3;
+magia;Calm Emotions;Acalmar Emoções;ambos;nível 2;
+magia;Chain Lightning;Relâmpago em Cadeia;ambos;nível 6;
+magia;Charm Monster;Enfeitiçar Monstro;2024;nível 4;
+magia;Charm Person;Enfeitiçar Pessoa;ambos;nível 1;
+magia;Chill Touch;Toque Gélido;ambos;truque;
+magia;Chromatic Orb;Orbe Cromático;2024;nível 1;
+magia;Circle of Death;Círculo da Morte;ambos;nível 6;
+magia;Clairvoyance;Clarividência;ambos;nível 3;
+magia;Clone;Clone;ambos;nível 8;
+magia;Cloudkill;Névoa Mortal;ambos;nível 5;
+magia;Color Spray;Spray de Cores;ambos;nível 1;
+magia;Command;Comando;ambos;nível 1;
+magia;Commune;Comunhão;ambos;nível 5;
+magia;Commune with Nature;Comunhão com a Natureza;ambos;"nível 5; legacy grafa ""Commune With Nature""";
+magia;Comprehend Languages;Compreender Idiomas;ambos;nível 1;
+magia;Compulsion;Compulsão;ambos;nível 4;
+magia;Cone of Cold;Cone de Frio;ambos;nível 5;
+magia;Confusion;Confusão;ambos;nível 4;
+magia;Conjure Animals;Conjurar Animais;ambos;nível 3;
+magia;Conjure Celestial;Conjurar Celestial;ambos;nível 7;
+magia;Conjure Elemental;Conjurar Elemental;ambos;nível 5;
+magia;Conjure Fey;Conjurar Fada;ambos;nível 6;
+magia;Conjure Minor Elementals;Conjurar Elementais Menores;ambos;nível 4;
+magia;Conjure Woodland Beings;Conjurar Seres da Floresta;ambos;nível 4;
+magia;Contact Other Plane;Contatar Outro Plano;ambos;nível 5;
+magia;Contagion;Contágio;ambos;nível 5;
+magia;Contingency;Contingência;ambos;nível 6;
+magia;Continual Flame;Chama Contínua;ambos;nível 2;
+magia;Control Water;Controlar Água;ambos;nível 4;
+magia;Control Weather;Controlar o Clima;ambos;nível 8;
+magia;Counterspell;Contramágica;ambos;nível 3;
+magia;Create Food and Water;Criar Comida e Água;ambos;nível 3;
+magia;Create Undead;Criar Mortos-Vivos;ambos;nível 6;
+magia;Create or Destroy Water;Criar ou Destruir Água;ambos;nível 1;
+magia;Creation;Criação;ambos;nível 5;
+magia;Cure Wounds;Curar Ferimentos;ambos;nível 1;
+magia;Dancing Lights;Luzes Dançantes;ambos;truque;
+magia;Darkness;Escuridão;ambos;nível 2;
+magia;Darkvision;Visão no Escuro;ambos;nível 2;
+magia;Daylight;Luz do Dia;ambos;nível 3;
+magia;Death Ward;Proteção contra a Morte;ambos;nível 4;
+magia;Delayed Blast Fireball;Bola de Fogo Retardada;ambos;nível 7;
+magia;Demiplane;Semiplano;ambos;nível 8;
+magia;Detect Evil and Good;Detectar o Bem e o Mal;ambos;nível 1;
+magia;Detect Magic;Detectar Magia;ambos;nível 1;
+magia;Detect Poison and Disease;Detectar Veneno e Doença;ambos;nível 1;
+magia;Detect Thoughts;Detectar Pensamentos;ambos;nível 2;
+magia;Dimension Door;Porta Dimensional;ambos;nível 4;
+magia;Disguise Self;Disfarçar-se;ambos;nível 1;
+magia;Disintegrate;Desintegrar;ambos;nível 6;
+magia;Dispel Evil and Good;Dissipar o Bem e o Mal;ambos;nível 5;
+magia;Dispel Magic;Dissipar Magia;ambos;nível 3;
+magia;Dissonant Whispers;Sussurros Dissonantes;2024;nível 1;
+magia;Divination;Adivinhação;ambos;nível 4;
+magia;Divine Favor;Favor Divino;ambos;nível 1;
+magia;Divine Smite;Golpe Divino;2024;"nível 1; no legacy é característica do paladino";
+magia;Divine Word;Palavra Divina;ambos;nível 7;
+magia;Dominate Beast;Dominar Fera;ambos;nível 4;
+magia;Dominate Monster;Dominar Monstro;ambos;nível 8;
+magia;Dominate Person;Dominar Pessoa;ambos;nível 5;
+magia;Dragon's Breath;Sopro de Dragão;2024;nível 2;
+magia;Dream;Sonho;ambos;nível 5;
+magia;Druidcraft;Arte Druídica;ambos;truque;
+magia;Earthquake;Terremoto;ambos;nível 8;
+magia;Eldritch Blast;Rajada Mística;ambos;truque;
+magia;Elementalism;Elementalismo;2024;truque;
+magia;Enhance Ability;Aprimorar Atributo;ambos;nível 2;
+magia;Enlarge/Reduce;Aumentar/Reduzir;ambos;nível 2;
+magia;Ensnaring Strike;Golpe Enredante;2024;nível 1;
+magia;Entangle;Enredar;ambos;nível 1;
+magia;Enthrall;Fascinar;ambos;nível 2;
+magia;Etherealness;Forma Etérea;ambos;nível 7;
+magia;Expeditious Retreat;Retirada Acelerada;ambos;nível 1;
+magia;Eyebite;Olhar Nefasto;ambos;nível 6;
+magia;Fabricate;Fabricar;ambos;nível 4;
+magia;Faerie Fire;Fogo das Fadas;ambos;nível 1;
+magia;Faithful Hound;Cão Fiel;ambos;nível 4;
+magia;False Life;Vida Falsa;ambos;nível 1;
+magia;Fear;Medo;ambos;nível 3;
+magia;Feather Fall;Queda Suave;ambos;nível 1;
+magia;Feeblemind;Debilitar Mente;legacy;nível 8;
+magia;Find Familiar;Encontrar Familiar;ambos;nível 1;
+magia;Find Steed;Encontrar Montaria;ambos;nível 2;
+magia;Find Traps;Encontrar Armadilhas;ambos;nível 2;
+magia;Find the Path;Encontrar o Caminho;ambos;nível 6;
+magia;Finger of Death;Dedo da Morte;ambos;nível 7;
+magia;Fire Bolt;Raio de Fogo;ambos;truque;
+magia;Fire Shield;Escudo de Fogo;ambos;nível 4;
+magia;Fire Storm;Tempestade de Fogo;ambos;nível 7;
+magia;Fireball;Bola de Fogo;ambos;nível 3;
+magia;Flame Blade;Lâmina Flamejante;ambos;nível 2;
+magia;Flame Strike;Coluna de Chamas;ambos;nível 5;
+magia;Flaming Sphere;Esfera Flamejante;ambos;nível 2;
+magia;Flesh to Stone;Carne para Pedra;ambos;nível 6;
+magia;Floating Disk;Disco Flutuante;ambos;nível 1;
+magia;Fly;Voo;ambos;nível 3;
+magia;Fog Cloud;Nuvem de Névoa;ambos;nível 1;
+magia;Forbiddance;Proibição;ambos;nível 6;
+magia;Forcecage;Jaula de Força;ambos;nível 7;
+magia;Foresight;Presciência;ambos;nível 9;
+magia;Freedom of Movement;Liberdade de Movimento;ambos;nível 4;
+magia;Freezing Sphere;Esfera Congelante;ambos;nível 6;
+magia;Gaseous Form;Forma Gasosa;ambos;nível 3;
+magia;Gate;Portal;ambos;nível 9;
+magia;Geas;Missão;ambos;nível 5;
+magia;Gentle Repose;Repouso Tranquilo;ambos;nível 2;
+magia;Giant Insect;Inseto Gigante;ambos;nível 4;
+magia;Glibness;Lábia;ambos;nível 8;
+magia;Globe of Invulnerability;Globo de Invulnerabilidade;ambos;nível 6;
+magia;Glyph of Warding;Glifo de Proteção;ambos;nível 3;
+magia;Goodberry;Bom Fruto;ambos;nível 1;
+magia;Grease;Graxa;ambos;nível 1;
+magia;Greater Invisibility;Invisibilidade Maior;ambos;nível 4;
+magia;Greater Restoration;Restauração Maior;ambos;nível 5;
+magia;Guardian of Faith;Guardião da Fé;ambos;nível 4;
+magia;Guards and Wards;Guardas e Proteções;ambos;nível 6;
+magia;Guidance;Orientação;ambos;truque;
+magia;Guiding Bolt;Raio Guia;ambos;nível 1;
+magia;Gust of Wind;Lufada de Vento;ambos;nível 2;
+magia;Hallow;Consagrar;ambos;nível 5;
+magia;Hallucinatory Terrain;Terreno Alucinatório;ambos;nível 4;
+magia;Harm;Ferir;ambos;nível 6;
+magia;Haste;Velocidade;ambos;nível 3;
+magia;Heal;Cura Completa;ambos;nível 6;
+magia;Healing Word;Palavra Curativa;ambos;nível 1;
+magia;Heat Metal;Esquentar Metal;ambos;nível 2;
+magia;Hellish Rebuke;Repreensão Infernal;ambos;nível 1;
+magia;Heroes' Feast;Banquete de Heróis;ambos;nível 6;
+magia;Heroism;Heroísmo;ambos;nível 1;
+magia;Hex;Maldição do Bruxo;2024;nível 1;
+magia;Hideous Laughter;Riso Histérico;ambos;nível 1;
+magia;Hold Monster;Imobilizar Monstro;ambos;nível 5;
+magia;Hold Person;Imobilizar Pessoa;ambos;nível 2;
+magia;Holy Aura;Aura Sagrada;ambos;nível 8;
+magia;Hunter's Mark;Marca do Caçador;ambos;nível 1;
+magia;Hypnotic Pattern;Padrão Hipnótico;ambos;nível 3;
+magia;Ice Knife;Faca de Gelo;2024;nível 1;
+magia;Ice Storm;Tempestade de Gelo;ambos;nível 4;
+magia;Identify;Identificar;ambos;nível 1;
+magia;Illusory Script;Escrita Ilusória;ambos;nível 1;
+magia;Imprisonment;Aprisionamento;ambos;nível 9;
+magia;Incendiary Cloud;Nuvem Incendiária;ambos;nível 8;
+magia;Inflict Wounds;Infligir Ferimentos;ambos;nível 1;
+magia;Insect Plague;Praga de Insetos;ambos;nível 5;
+magia;Instant Summons;Convocação Instantânea;ambos;nível 6;
+magia;Invisibility;Invisibilidade;ambos;nível 2;
+magia;Irresistible Dance;Dança Irresistível;ambos;nível 6;
+magia;Jump;Salto;ambos;nível 1;
+magia;Knock;Arrombar;ambos;nível 2;
+magia;Legend Lore;Conhecimento Lendário;ambos;nível 5;
+magia;Lesser Restoration;Restauração Menor;ambos;nível 2;
+magia;Levitate;Levitação;ambos;nível 2;
+magia;Light;Luz;ambos;truque;
+magia;Lightning Bolt;Relâmpago;ambos;nível 3;
+magia;Locate Animals or Plants;Localizar Animais ou Plantas;ambos;nível 2;
+magia;Locate Creature;Localizar Criatura;ambos;nível 4;
+magia;Locate Object;Localizar Objeto;ambos;nível 2;
+magia;Longstrider;Passos Largos;ambos;nível 1;
+magia;Mage Armor;Armadura Arcana;ambos;nível 1;
+magia;Mage Hand;Mão Mágica;ambos;truque;
+magia;Magic Circle;Círculo Mágico;ambos;nível 3;
+magia;Magic Jar;Receptáculo Mágico;ambos;nível 6;
+magia;Magic Missile;Mísseis Mágicos;ambos;nível 1;
+magia;Magic Mouth;Boca Mágica;ambos;nível 2;
+magia;Magic Weapon;Arma Mágica;ambos;nível 2;
+magia;Magnificent Mansion;Mansão Magnífica;ambos;nível 7;
+magia;Major Image;Imagem Maior;ambos;nível 3;
+magia;Mass Cure Wounds;Curar Ferimentos em Massa;ambos;nível 5;
+magia;Mass Heal;Cura Completa em Massa;ambos;nível 9;
+magia;Mass Healing Word;Palavra Curativa em Massa;ambos;nível 3;
+magia;Mass Suggestion;Sugestão em Massa;ambos;nível 6;
+magia;Maze;Labirinto;ambos;nível 8;
+magia;Meld into Stone;Fundir-se à Pedra;ambos;"nível 3; legacy grafa ""Meld Into Stone""";
+magia;Mending;Consertar;ambos;truque;
+magia;Message;Mensagem;ambos;truque;
+magia;Meteor Swarm;Chuva de Meteoros;ambos;nível 9;
+magia;Mind Blank;Mente em Branco;ambos;nível 8;
+magia;Mind Spike;Espinho Mental;2024;nível 2;
+magia;Minor Illusion;Ilusão Menor;ambos;truque;
+magia;Mirage Arcane;Miragem Arcana;ambos;nível 7;
+magia;Mirror Image;Imagem Espelhada;ambos;nível 2;
+magia;Mislead;Despistar;ambos;nível 5;
+magia;Misty Step;Passo Nebuloso;ambos;nível 2;
+magia;Modify Memory;Modificar Memória;ambos;nível 5;
+magia;Moonbeam;Raio Lunar;ambos;nível 2;
+magia;Move Earth;Mover Terra;ambos;nível 6;
+magia;Nondetection;Indetectável;ambos;nível 3;
+magia;Pass without Trace;Passos sem Rastro;ambos;"nível 2; legacy grafa ""Pass Without Trace""";
+magia;Passwall;Passagem pela Parede;ambos;nível 5;
+magia;Phantasmal Force;Força Fantasmagórica;2024;nível 2;
+magia;Phantasmal Killer;Assassino Fantasmagórico;ambos;nível 4;
+magia;Phantom Steed;Corcel Fantasma;ambos;nível 3;
+magia;Planar Ally;Aliado Planar;ambos;nível 6;
+magia;Planar Binding;Vínculo Planar;ambos;nível 5;
+magia;Plane Shift;Mudança de Plano;ambos;nível 7;
+magia;Plant Growth;Crescimento de Plantas;ambos;nível 3;
+magia;Poison Spray;Spray Venenoso;ambos;truque;
+magia;Polymorph;Metamorfose;ambos;nível 4;
+magia;Power Word Heal;Palavra de Poder: Curar;2024;nível 9;
+magia;Power Word Kill;Palavra de Poder: Matar;ambos;nível 9;
+magia;Power Word Stun;Palavra de Poder: Atordoar;ambos;nível 8;
+magia;Prayer of Healing;Oração de Cura;ambos;nível 2;
+magia;Prestidigitation;Prestidigitação;ambos;truque;
+magia;Prismatic Spray;Spray Prismático;ambos;nível 7;
+magia;Prismatic Wall;Muralha Prismática;ambos;nível 9;
+magia;Private Sanctum;Santuário Particular;ambos;nível 4;
+magia;Produce Flame;Produzir Chamas;ambos;truque;
+magia;Programmed Illusion;Ilusão Programada;ambos;nível 6;
+magia;Project Image;Projetar Imagem;ambos;nível 7;
+magia;Protection from Energy;Proteção contra Energia;ambos;"nível 3; legacy grafa ""Protection From Energy""";
+magia;Protection from Evil and Good;Proteção contra o Bem e o Mal;ambos;nível 1;
+magia;Protection from Poison;Proteção contra Veneno;ambos;nível 2;
+magia;Purify Food and Drink;Purificar Comida e Bebida;ambos;nível 1;
+magia;Raise Dead;Reviver os Mortos;ambos;nível 5;
+magia;Ray of Enfeeblement;Raio de Enfraquecimento;ambos;nível 2;
+magia;Ray of Frost;Raio de Gelo;ambos;truque;
+magia;Ray of Sickness;Raio Nauseante;2024;nível 1;
+magia;Regenerate;Regenerar;ambos;nível 7;
+magia;Reincarnate;Reencarnar;ambos;nível 5;
+magia;Remove Curse;Remover Maldição;ambos;nível 3;
+magia;Resilient Sphere;Esfera Resiliente;ambos;nível 4;
+magia;Resistance;Resistência;ambos;truque;
+magia;Resurrection;Ressurreição;ambos;nível 7;
+magia;Reverse Gravity;Inverter a Gravidade;ambos;nível 7;
+magia;Revivify;Revivificar;ambos;nível 3;
+magia;Rope Trick;Truque da Corda;ambos;nível 2;
+magia;Sacred Flame;Chama Sagrada;ambos;truque;
+magia;Sanctuary;Santuário;ambos;nível 1;
+magia;Scorching Ray;Raio Ardente;ambos;nível 2;
+magia;Scrying;Vidência;ambos;nível 5;
+magia;Searing Smite;Golpe Abrasador;2024;nível 1;
+magia;Secret Chest;Baú Secreto;ambos;nível 4;
+magia;See Invisibility;Ver o Invisível;ambos;nível 2;
+magia;Seeming;Aparência Falsa;ambos;nível 5;
+magia;Sending;Enviar Mensagem;ambos;nível 3;
+magia;Sequester;Isolamento;ambos;nível 7;
+magia;Shapechange;Mudança de Forma;ambos;nível 9;
+magia;Shatter;Despedaçar;ambos;nível 2;
+magia;Shield;Escudo Arcano;ambos;"nível 1; não confundir com o escudo (equipamento)";
+magia;Shield of Faith;Escudo da Fé;ambos;nível 1;
+magia;Shillelagh;Shillelagh;ambos;truque;
+magia;Shining Smite;Golpe Reluzente;2024;nível 2;
+magia;Shocking Grasp;Toque Chocante;ambos;truque;
+magia;Silence;Silêncio;ambos;nível 2;
+magia;Silent Image;Imagem Silenciosa;ambos;nível 1;
+magia;Simulacrum;Simulacro;ambos;nível 7;
+magia;Sleep;Sono;ambos;nível 1;
+magia;Sleet Storm;Tempestade de Granizo;ambos;nível 3;
+magia;Slow;Lentidão;ambos;nível 3;
+magia;Sorcerous Burst;Explosão Feiticeira;2024;truque;
+magia;Spare the Dying;Poupar os Moribundos;ambos;truque;
+magia;Speak with Animals;Falar com Animais;ambos;nível 1;
+magia;Speak with Dead;Falar com os Mortos;ambos;nível 3;
+magia;Speak with Plants;Falar com Plantas;ambos;nível 3;
+magia;Spider Climb;Patas de Aranha;ambos;nível 2;
+magia;Spike Growth;Crescer Espinhos;ambos;nível 2;
+magia;Spirit Guardians;Guardiões Espirituais;ambos;nível 3;
+magia;Spiritual Weapon;Arma Espiritual;ambos;nível 2;
+magia;Starry Wisp;Fagulha Estelar;2024;truque;
+magia;Stinking Cloud;Nuvem Fétida;ambos;nível 3;
+magia;Stone Shape;Moldar Pedra;ambos;nível 4;
+magia;Stoneskin;Pele de Pedra;ambos;nível 4;
+magia;Storm of Vengeance;Tempestade da Vingança;ambos;nível 9;
+magia;Suggestion;Sugestão;ambos;nível 2;
+magia;Summon Dragon;Invocar Dragão;2024;nível 5;
+magia;Sunbeam;Raio Solar;ambos;nível 6;
+magia;Sunburst;Explosão Solar;ambos;nível 8;
+magia;Symbol;Símbolo;ambos;nível 7;
+magia;Telekinesis;Telecinesia;ambos;nível 5;
+magia;Telepathic Bond;Vínculo Telepático;ambos;nível 5;
+magia;Teleport;Teletransporte;ambos;nível 7;
+magia;Teleportation Circle;Círculo de Teletransporte;ambos;nível 5;
+magia;Thaumaturgy;Taumaturgia;ambos;truque;
+magia;Thunderwave;Onda Trovejante;ambos;nível 1;
+magia;Time Stop;Parar o Tempo;ambos;nível 9;
+magia;Tiny Hut;Cabana Minúscula;ambos;nível 3;
+magia;Tongues;Idiomas;ambos;nível 3;
+magia;Transport via Plants;Transporte pelas Plantas;ambos;nível 6;
+magia;Tree Stride;Caminhar em Árvores;ambos;nível 5;
+magia;True Polymorph;Metamorfose Verdadeira;ambos;nível 9;
+magia;True Resurrection;Ressurreição Verdadeira;ambos;nível 9;
+magia;True Seeing;Visão da Verdade;ambos;nível 6;
+magia;True Strike;Golpe Certeiro;ambos;truque;
+magia;Tsunami;Tsunami;2024;nível 8;
+magia;Unseen Servant;Servo Invisível;ambos;nível 1;
+magia;Vampiric Touch;Toque Vampírico;ambos;nível 3;
+magia;Vicious Mockery;Zombaria Cruel;ambos;truque;
+magia;Vitriolic Sphere;Esfera Vitriólica;2024;nível 4;
+magia;Wall of Fire;Muralha de Fogo;ambos;nível 4;
+magia;Wall of Force;Muralha de Força;ambos;nível 5;
+magia;Wall of Ice;Muralha de Gelo;ambos;nível 6;
+magia;Wall of Stone;Muralha de Pedra;ambos;nível 5;
+magia;Wall of Thorns;Muralha de Espinhos;ambos;nível 6;
+magia;Warding Bond;Vínculo de Proteção;ambos;nível 2;
+magia;Water Breathing;Respirar na Água;ambos;nível 3;
+magia;Water Walk;Caminhar na Água;ambos;nível 3;
+magia;Web;Teia;ambos;nível 2;
+magia;Weird;Pesadelo Coletivo;ambos;nível 9;
+magia;Wind Walk;Caminhar no Vento;ambos;nível 6;
+magia;Wind Wall;Muralha de Vento;ambos;nível 3;
+magia;Wish;Desejo;ambos;nível 9;
+magia;Word of Recall;Palavra de Retorno;ambos;nível 6;
+magia;Zone of Truth;Zona da Verdade;ambos;nível 2;
+equipamento;Abacus;Ábaco;legacy;;
+equipamento;Acid;Ácido (frasco);2024;equipamento de aventura;
+equipamento;Acid (vial);Ácido (frasco);legacy;;
+equipamento;Alchemist's Fire;Fogo Alquímico;2024;;
+equipamento;Alchemist's fire (flask);Fogo Alquímico;legacy;;
+equipamento;Alchemist's Supplies;Suprimentos de Alquimista;ambos;ferramenta de artesão;
+equipamento;Alms box;Caixa de Esmolas;legacy;;
+equipamento;Amulet;Amuleto;ambos;símbolo sagrado;
+equipamento;Animal Feed (1 day);Ração Animal (1 dia);legacy;;
+equipamento;Antitoxin;Antitoxina;2024;;
+equipamento;Antitoxin (vial);Antitoxina;legacy;;
+equipamento;Arrow;Flecha;legacy;;
+equipamento;Arrows;Flechas;2024;;
+equipamento;Backpack;Mochila;ambos;;
+equipamento;Bagpipes;Gaita de Foles;ambos;;
+equipamento;Ball bearings;Rolamentos de Esferas;2024;;
+equipamento;Ball bearings (bag of 1,000);Rolamentos de Esferas (saco com 1.000);legacy;;
+equipamento;Barding: Breastplate;Barda: Peitoral;legacy;;
+equipamento;Barding: Chain mail;Barda: Cota de Malha;legacy;;
+equipamento;Barding: Chain shirt;Barda: Camisão de Malha;legacy;;
+equipamento;Barding: Half plate;Barda: Meia Armadura;legacy;;
+equipamento;Barding: Hide;Barda: Gibão de Peles;legacy;;
+equipamento;Barding: Leather;Barda: Couro;legacy;;
+equipamento;Barding: Padded;Barda: Acolchoada;legacy;;
+equipamento;Barding: Plate;Barda: Armadura de Placas;legacy;;
+equipamento;Barding: Ring mail;Barda: Cota de Anéis;legacy;;
+equipamento;Barding: Scale mail;Barda: Brunea;legacy;;
+equipamento;Barding: Splint;Barda: Armadura de Talas;legacy;;
+equipamento;Barding: Studded Leather;Barda: Couro Batido;legacy;;
+equipamento;Barrel;Barril;ambos;;
+equipamento;Basket;Cesta;ambos;;
+equipamento;Battleaxe;Machado de Batalha;ambos;;
+equipamento;Bedroll;Saco de Dormir;ambos;;
+equipamento;Bell;Sino;ambos;;
+equipamento;Bit and bridle;Freio e Rédeas;legacy;;
+equipamento;Blanket;Cobertor;ambos;;
+equipamento;Block and tackle;Polia;ambos;;
+equipamento;Block of incense;Bloco de Incenso;legacy;;
+equipamento;Blowgun;Zarabatana;ambos;;
+equipamento;Blowgun needle;Agulha de Zarabatana;legacy;;
+equipamento;Bolts;Virotes;2024;;
+equipamento;Book;Livro;ambos;;
+equipamento;Bottle, Glass;Garrafa de Vidro;ambos;;
+equipamento;Breastplate;Peitoral;ambos;;
+equipamento;Brewer's Supplies;Suprimentos de Cervejeiro;ambos;;
+equipamento;Bucket;Balde;ambos;;
+equipamento;Bullets, Firearm;Balas de Arma de Fogo;2024;;
+equipamento;Bullets, Sling;Balas de Funda;2024;;
+equipamento;Burglar's Pack;Pacote de Assaltante;ambos;;
+equipamento;Calligrapher's Supplies;Suprimentos de Calígrafo;ambos;;
+equipamento;Caltrops;Estrepes;ambos;;
+equipamento;Camel;Camelo;legacy;;
+equipamento;Candle;Vela;ambos;;
+equipamento;Carpenter's Tools;Ferramentas de Carpinteiro;ambos;;
+equipamento;Carriage;Carruagem;legacy;;
+equipamento;Cart;Carroça;legacy;;
+equipamento;Cartographer's Tools;Ferramentas de Cartógrafo;ambos;;
+equipamento;Case, Crossbow Bolt;Estojo de Virotes;ambos;;
+equipamento;Case, Map or Scroll;Estojo de Mapas ou Pergaminhos;ambos;;
+equipamento;Censer;Incensário;legacy;;
+equipamento;Chain;Corrente;2024;;
+equipamento;Chain (10 feet);Corrente (3 m);legacy;;
+equipamento;Chain Mail;Cota de Malha;ambos;;
+equipamento;Chain Shirt;Camisão de Malha;ambos;;
+equipamento;Chalk (1 piece);Giz (1 pedaço);legacy;;
+equipamento;Chariot;Biga;legacy;;
+equipamento;Chest;Baú;ambos;;
+equipamento;Climber's Kit;Kit de Escalada;ambos;;
+equipamento;Clothes, common;Roupas Comuns;legacy;;
+equipamento;Clothes, costume;Fantasia;legacy;;
+equipamento;Clothes, Fine;Roupas Finas;ambos;;
+equipamento;Clothes, Traveler's;Roupas de Viajante;ambos;;
+equipamento;Club;Clava;ambos;;
+equipamento;Cobbler's Tools;Ferramentas de Sapateiro;ambos;;
+equipamento;Component Pouch;Bolsa de Componentes;ambos;;
+equipamento;Cook's Utensils;Utensílios de Cozinheiro;ambos;;
+equipamento;Costume;Fantasia;2024;;
+equipamento;Crossbow bolt;Virote;legacy;;
+equipamento;Crossbow, hand;Besta de Mão;legacy;;
+equipamento;Crossbow, heavy;Besta Pesada;legacy;;
+equipamento;Crossbow, light;Besta Leve;legacy;;
+equipamento;Crowbar;Pé de Cabra;ambos;;
+equipamento;Crystal;Cristal;ambos;foco arcano;
+equipamento;Dagger;Adaga;ambos;;
+equipamento;Dart;Dardo;ambos;;
+equipamento;Dice;Dados;2024;jogo;
+equipamento;Dice Set;Jogo de Dados;legacy;;
+equipamento;Diplomat's Pack;Pacote de Diplomata;ambos;;
+equipamento;Disguise Kit;Kit de Disfarce;ambos;;
+equipamento;Donkey;Asno;legacy;;
+equipamento;Dragonchess;Xadrez de Dragão;2024;jogo;
+equipamento;Drum;Tambor;ambos;;
+equipamento;Dulcimer;Saltério;ambos;;
+equipamento;Dungeoneer's Pack;Pacote de Explorador de Masmorras;ambos;;
+equipamento;Elephant;Elefante;legacy;;
+equipamento;Emblem;Emblema;ambos;símbolo sagrado;
+equipamento;Entertainer's Pack;Pacote de Artista;ambos;;
+equipamento;Explorer's Pack;Pacote de Aventureiro;ambos;;
+equipamento;Fishing tackle;Equipamento de Pesca;legacy;;
+equipamento;Flail;Mangual;ambos;;
+equipamento;Flask;Frasco;2024;;
+equipamento;Flask or tankard;Frasco ou Caneca;legacy;;
+equipamento;Flute;Flauta;ambos;;
+equipamento;Forgery Kit;Kit de Falsificação;ambos;;
+equipamento;Galley;Galé;legacy;;
+equipamento;Glaive;Glaive;ambos;;
+equipamento;Glassblower's Tools;Ferramentas de Vidreiro;ambos;;
+equipamento;Grappling Hook;Gancho de Escalada;ambos;;
+equipamento;Greataxe;Machado Grande;ambos;;
+equipamento;Greatclub;Clava Grande;ambos;;
+equipamento;Greatsword;Espada Grande;ambos;;
+equipamento;Halberd;Alabarda;ambos;;
+equipamento;Half Plate Armor;Meia Armadura;legacy;;
+equipamento;Half-Plate Armor;Meia Armadura;2024;;
+equipamento;Hammer;Martelo;legacy;;
+equipamento;Hammer, sledge;Marreta;legacy;;
+equipamento;Hand Crossbow;Besta de Mão;2024;;
+equipamento;Handaxe;Machadinha;ambos;;
+equipamento;Healer's Kit;Kit de Curandeiro;ambos;;
+equipamento;Heavy Crossbow;Besta Pesada;2024;;
+equipamento;Herbalism Kit;Kit de Herbalismo;ambos;;
+equipamento;Hide Armor;Gibão de Peles;ambos;;
+equipamento;Holy Water;Água Benta;2024;;
+equipamento;Holy water (flask);Água Benta;legacy;;
+equipamento;Horn;Trompa;ambos;;
+equipamento;Horse, draft;Cavalo de Tração;ambos;;
+equipamento;Horse, riding;Cavalo de Montaria;ambos;;
+equipamento;Hourglass;Ampulheta;legacy;;
+equipamento;Hunting Trap;Armadilha de Caça;ambos;;
+equipamento;Ink;Tinta;2024;;
+equipamento;Ink (1 ounce bottle);Tinta (frasco de 30 ml);legacy;;
+equipamento;Ink Pen;Caneta-Tinteiro;ambos;;
+equipamento;Javelin;Azagaia;ambos;;
+equipamento;Jeweler's Tools;Ferramentas de Joalheiro;ambos;;
+equipamento;Jug;Jarro;2024;;
+equipamento;Jug or pitcher;Jarro ou Moringa;legacy;;
+equipamento;Keelboat;Barco de Quilha;legacy;;
+equipamento;Ladder;Escada;2024;;
+equipamento;Ladder (10-foot);Escada (3 m);legacy;;
+equipamento;Lamp;Lamparina;ambos;;
+equipamento;Lance;Lança de Montaria;ambos;;
+equipamento;Lantern, Bullseye;Lanterna Direcional;ambos;;
+equipamento;Lantern, Hooded;Lanterna Coberta;ambos;;
+equipamento;Leather Armor;Armadura de Couro;ambos;;
+equipamento;Leatherworker's Tools;Ferramentas de Coureiro;ambos;;
+equipamento;Light Crossbow;Besta Leve;2024;;
+equipamento;Light Hammer;Martelo Leve;ambos;;
+equipamento;Little bag of sand;Saquinho de Areia;legacy;;
+equipamento;Lock;Cadeado;ambos;;
+equipamento;Longbow;Arco Longo;ambos;;
+equipamento;Longship;Navio Longo;legacy;;
+equipamento;Longsword;Espada Longa;ambos;;
+equipamento;Lute;Alaúde;ambos;;
+equipamento;Lyre;Lira;ambos;;
+equipamento;Mace;Maça;ambos;;
+equipamento;Magnifying Glass;Lupa;ambos;;
+equipamento;Manacles;Algemas;ambos;;
+equipamento;Map;Mapa;2024;;
+equipamento;Mason's Tools;Ferramentas de Pedreiro;ambos;;
+equipamento;Mastiff;Mastim;legacy;;
+equipamento;Maul;Malho;ambos;;
+equipamento;Mess Kit;Kit de Refeição;legacy;;
+equipamento;Mirror;Espelho;2024;;
+equipamento;Mirror, steel;Espelho de Aço;legacy;;
+equipamento;Morningstar;Maça Estrela;ambos;;
+equipamento;Mule;Mula;legacy;;
+equipamento;Musket;Mosquete;2024;;
+equipamento;Navigator's Tools;Ferramentas de Navegador;ambos;;
+equipamento;Needles;Agulhas;2024;munição de zarabatana;
+equipamento;Net;Rede;ambos;;
+equipamento;Oil;Óleo (frasco);2024;;
+equipamento;Oil (flask);Óleo (frasco);legacy;;
+equipamento;Orb;Orbe;ambos;foco arcano;
+equipamento;Padded Armor;Armadura Acolchoada;ambos;;
+equipamento;Painter's Supplies;Suprimentos de Pintor;ambos;;
+equipamento;Pan flute;Flauta de Pã;ambos;;
+equipamento;Paper;Papel;2024;;
+equipamento;Paper (one sheet);Papel (uma folha);legacy;;
+equipamento;Parchment;Pergaminho em Branco;2024;"folha; não confundir com pergaminho mágico";
+equipamento;Parchment (one sheet);Pergaminho em Branco (uma folha);legacy;;
+equipamento;Perfume;Perfume;2024;;
+equipamento;Perfume (vial);Perfume (frasco);legacy;;
+equipamento;Pick, miner's;Picareta de Mineiro;legacy;;
+equipamento;Pike;Pique;ambos;;
+equipamento;Pistol;Pistola;2024;;
+equipamento;Piton;Pitão;legacy;;
+equipamento;Plate Armor;Armadura de Placas;ambos;;
+equipamento;Playing Card Set;Baralho;legacy;;
+equipamento;Playing Cards;Baralho;2024;;
+equipamento;Poison, Basic;Veneno Básico;2024;;
+equipamento;Poison, basic (vial);Veneno Básico (frasco);legacy;;
+equipamento;Poisoner's Kit;Kit de Envenenador;ambos;;
+equipamento;Pole;Vara;2024;;
+equipamento;Pole (10-foot);Vara (3 m);legacy;;
+equipamento;Pony;Pônei;legacy;;
+equipamento;Pot, Iron;Panela de Ferro;ambos;;
+equipamento;Potion of Healing;Poção de Cura;2024;;
+equipamento;Potter's Tools;Ferramentas de Oleiro;ambos;;
+equipamento;Pouch;Bolsa;ambos;;
+equipamento;Priest's Pack;Pacote de Sacerdote;ambos;;
+equipamento;Quarterstaff;Bordão;ambos;;
+equipamento;Quiver;Aljava;ambos;;
+equipamento;Ram, Portable;Aríete Portátil;ambos;;
+equipamento;Rapier;Rapieira;ambos;;
+equipamento;Rations;Rações;2024;;
+equipamento;Rations (1 day);Rações (1 dia);legacy;;
+equipamento;Reliquary;Relicário;ambos;símbolo sagrado;
+equipamento;Ring Mail;Cota de Anéis;ambos;;
+equipamento;Robe;Manto;2024;;
+equipamento;Robes;Manto;legacy;;
+equipamento;Rod;Bastão;ambos;foco arcano;
+equipamento;Rope;Corda;2024;;
+equipamento;Rope, hempen (50 feet);Corda de Cânhamo (15 m);legacy;;
+equipamento;Rope, silk (50 feet);Corda de Seda (15 m);legacy;;
+equipamento;Rowboat;Bote a Remo;legacy;;
+equipamento;Sack;Saco;ambos;;
+equipamento;Saddle, Exotic;Sela Exótica;legacy;;
+equipamento;Saddle, Military;Sela Militar;legacy;;
+equipamento;Saddle, Pack;Sela de Carga;legacy;;
+equipamento;Saddle, Riding;Sela de Montaria;legacy;;
+equipamento;Saddlebags;Alforjes;legacy;;
+equipamento;Sailing ship;Navio a Vela;ambos;;
+equipamento;Scale Mail;Brunea;ambos;;
+equipamento;Scale, merchant's;Balança de Mercador;legacy;;
+equipamento;Scholar's Pack;Pacote de Estudioso;ambos;;
+equipamento;Scimitar;Cimitarra;ambos;;
+equipamento;Sealing wax;Lacre;legacy;;
+equipamento;Shawm;Charamela;ambos;;
+equipamento;Shield;Escudo;ambos;;
+equipamento;Shortbow;Arco Curto;ambos;;
+equipamento;Shortsword;Espada Curta;ambos;;
+equipamento;Shovel;Pá;ambos;;
+equipamento;Sickle;Foice;ambos;;
+equipamento;Signal Whistle;Apito de Sinalização;ambos;;
+equipamento;Signet ring;Anel de Sinete;legacy;;
+equipamento;Sled;Trenó;legacy;;
+equipamento;Sling;Funda;ambos;;
+equipamento;Sling bullet;Bala de Funda;legacy;;
+equipamento;Small knife;Faca Pequena;legacy;;
+equipamento;Smith's Tools;Ferramentas de Ferreiro;ambos;;
+equipamento;Soap;Sabão;legacy;;
+equipamento;Spear;Lança;ambos;;
+equipamento;Spell Scroll, Cantrip;Pergaminho de Magia (Truque);2024;;
+equipamento;Spell Scroll, Level 1;Pergaminho de Magia (Nível 1);2024;;
+equipamento;Spellbook;Grimório;ambos;;
+equipamento;Spike, iron;Cravo de Ferro;legacy;;
+equipamento;Spikes, Iron;Cravos de Ferro;2024;;
+equipamento;Splint Armor;Armadura de Talas;ambos;;
+equipamento;Sprig of Mistletoe;Ramo de Visco;ambos;foco druídico;
+equipamento;Spyglass;Luneta;ambos;;
+equipamento;Stabling (1 day);Estábulo (1 dia);legacy;;
+equipamento;Staff;Cajado;ambos;foco arcano;
+equipamento;String;Barbante;2024;;
+equipamento;String (10 feet);Barbante (3 m);legacy;;
+equipamento;Studded Leather Armor;Armadura de Couro Batido;ambos;;
+equipamento;Tent;Barraca;2024;;
+equipamento;Tent, two-person;Barraca para Duas Pessoas;legacy;;
+equipamento;Thieves' Tools;Ferramentas de Ladrão;ambos;;
+equipamento;Three-Dragon Ante;Aposta dos Três Dragões;2024;jogo;
+equipamento;Tinderbox;Isqueiro;ambos;pederneira e isca;
+equipamento;Tinker's Tools;Ferramentas de Funileiro;ambos;;
+equipamento;Torch;Tocha;ambos;;
+equipamento;Totem;Totem;legacy;foco druídico;
+equipamento;Trident;Tridente;ambos;;
+equipamento;Vestments;Vestes Sacerdotais;legacy;;
+equipamento;Vial;Frasco Pequeno;ambos;;
+equipamento;Viol;Viola;ambos;;
+equipamento;Wagon;Carroção;legacy;;
+equipamento;Wand;Varinha;ambos;foco arcano;
+equipamento;War Pick;Picareta de Guerra;ambos;;
+equipamento;Warhammer;Martelo de Guerra;ambos;;
+equipamento;Warhorse;Cavalo de Guerra;legacy;;
+equipamento;Warship;Navio de Guerra;legacy;;
+equipamento;Waterskin;Odre;ambos;;
+equipamento;Weaver's Tools;Ferramentas de Tecelão;ambos;;
+equipamento;Whetstone;Pedra de Amolar;legacy;;
+equipamento;Whip;Chicote;ambos;;
+equipamento;Woodcarver's Tools;Ferramentas de Entalhador;ambos;;
+equipamento;Wooden staff;Cajado de Madeira;legacy;foco druídico;
+equipamento;Yew Wand;Varinha de Teixo;ambos;foco druídico;
+veneno;Assassin's Blood;Sangue de Assassino;2024;veneno;
+veneno;Burnt Othur Fumes;Vapores de Othur Queimado;2024;veneno;
+veneno;Crawler Mucus;Muco de Rastejador;2024;veneno;
+veneno;Essence of Ether;Essência de Éter;2024;veneno;
+veneno;Malice;Malícia;2024;veneno;
+veneno;Midnight Tears;Lágrimas da Meia-Noite;2024;veneno;
+veneno;Oil of Taggit;Óleo de Taggit;2024;veneno;
+veneno;Pale Tincture;Tintura Pálida;2024;veneno;
+veneno;Purple Worm Poison;Veneno de Verme Púrpura;2024;veneno;
+veneno;Serpent Venom;Peçonha de Serpente;2024;veneno;
+veneno;Spider's Sting;Ferrão de Aranha;2024;veneno;
+veneno;Torpor;Torpor;2024;veneno;
+veneno;Truth Serum;Soro da Verdade;2024;veneno;
+veneno;Wyvern Poison;Veneno de Serpe;2024;veneno;
+equipamento;Feed per day;Ração por Dia;2024;markdown 5.2.1;
+equipamento;Saddle - Exotic;Sela Exótica;2024;markdown 5.2.1;
+equipamento;Saddle - Military;Sela Militar;2024;markdown 5.2.1;
+equipamento;Saddle - Riding;Sela de Montaria;2024;markdown 5.2.1;
+equipamento;Stabling per day;Estábulo por Dia;2024;markdown 5.2.1;
+equipamento;Airship;Aeronave;2024;markdown 5.2.1;
+equipamento;Ale (mug);Cerveja (caneca);2024;markdown 5.2.1;
+equipamento;Bread (loaf);Pão (unidade);2024;markdown 5.2.1;
+equipamento;Cheese (wedge);Queijo (fatia);2024;markdown 5.2.1;
+equipamento;Meal;Refeição;2024;"markdown 5.2.1; + estilo de vida";
+equipamento;Wine (bottle) - Common;Vinho Comum (garrafa);2024;markdown 5.2.1;
+equipamento;Wine (bottle) - Fine;Vinho Fino (garrafa);2024;markdown 5.2.1;
+equipamento;Inn Stay;Hospedagem;2024;"markdown 5.2.1; + estilo de vida";
+equipamento;Skilled hireling;Contratado Especializado;2024;markdown 5.2.1;
+equipamento;Untrained hireling;Contratado Sem Treino;2024;markdown 5.2.1;
+equipamento;Messenger;Mensageiro;2024;markdown 5.2.1;
+equipamento;Spellcasting Service;Serviço de Conjuração;2024;markdown 5.2.1;
+estilo_de_vida;Wretched;Miserável;ambos;;
+estilo_de_vida;Squalid;Esquálido;ambos;;
+estilo_de_vida;Poor;Pobre;ambos;;
+estilo_de_vida;Modest;Modesto;ambos;;
+estilo_de_vida;Comfortable;Confortável;ambos;;
+estilo_de_vida;Wealthy;Rico;ambos;;
+estilo_de_vida;Aristocratic;Aristocrático;ambos;;
+caracteristica;Ability Score Improvement;Aumento no Valor de Atributo;ambos;;
+caracteristica;Abjure Foes;Abjurar Inimigos;2024;;
+caracteristica;Acrobatic Movement;Movimento Acrobático;2024;;
+caracteristica;Action Surge;Surto de Ação;2024;;
+caracteristica;Action Surge (1 use);Surto de Ação (1 uso);legacy;;
+caracteristica;Action Surge (2 uses);Surto de Ação (2 usos);legacy;;
+caracteristica;Additional Fighting Style;Estilo de Luta Adicional;ambos;;
+caracteristica;Additional Magical Secrets;Segredos Mágicos Adicionais;legacy;;
+caracteristica;Arcane Apotheosis;Apoteose Arcana;2024;;
+caracteristica;Arcane Recovery;Recuperação Arcana;ambos;;
+caracteristica;Arcane Tradition;Tradição Arcana;legacy;;
+caracteristica;Arcane Tradition feature;Característica da Tradição Arcana;legacy;;
+caracteristica;Archdruid;Arquidruida;ambos;;
+caracteristica;Aura Expansion;Expansão de Aura;2024;;
+caracteristica;Aura improvements;Aprimoramentos de Aura;legacy;;
+caracteristica;Aura of Courage;Aura de Coragem;ambos;;
+caracteristica;Aura of Devotion;Aura de Devoção;ambos;;
+caracteristica;Aura of Protection;Aura de Proteção;ambos;;
+caracteristica;Barbarian Subclass;Subclasse de Bárbaro;2024;;
+caracteristica;Bard College;Colégio de Bardo;legacy;;
+caracteristica;Bard College feature;Característica do Colégio de Bardo;legacy;;
+caracteristica;Bard Subclass;Subclasse de Bardo;2024;;
+caracteristica;Bardic Inspiration;Inspiração de Bardo;2024;;
+caracteristica;Bardic Inspiration (d10);Inspiração de Bardo (d10);legacy;;
+caracteristica;Bardic Inspiration (d12);Inspiração de Bardo (d12);legacy;;
+caracteristica;Bardic Inspiration (d6);Inspiração de Bardo (d6);legacy;;
+caracteristica;Bardic Inspiration (d8);Inspiração de Bardo (d8);legacy;;
+caracteristica;Beast Spells;Magias de Fera;ambos;;
+caracteristica;Blessed Healer;Curandeiro Abençoado;ambos;;
+caracteristica;Blessed Strikes;Golpes Abençoados;2024;;
+caracteristica;Blindsense;Sentido Cego;legacy;;
+caracteristica;Body and Mind;Corpo e Mente;2024;;
+caracteristica;Bonus Cantrip;Truque Adicional;legacy;;
+caracteristica;Bonus Proficiencies;Proficiências Adicionais;ambos;;
+caracteristica;Bonus Proficiency;Proficiência Adicional;legacy;;
+caracteristica;Brutal Critical (1 die);Crítico Brutal (1 dado);legacy;;
+caracteristica;Brutal Critical (2 dice);Crítico Brutal (2 dados);legacy;;
+caracteristica;Brutal Critical (3 dice);Crítico Brutal (3 dados);legacy;;
+caracteristica;Brutal Strike;Golpe Brutal;2024;;
+caracteristica;Channel Divinity;Canalizar Divindade;ambos;;
+caracteristica;Channel Divinity (1/rest);Canalizar Divindade (1 por descanso);legacy;;
+caracteristica;Channel Divinity (2/rest);Canalizar Divindade (2 por descanso);legacy;;
+caracteristica;Channel Divinity (3/rest);Canalizar Divindade (3 por descanso);legacy;;
+caracteristica;Channel Divinity: Preserve Life;Canalizar Divindade: Preservar a Vida;legacy;;
+caracteristica;Channel Divinity: Sacred Weapon;Canalizar Divindade: Arma Sagrada;legacy;;
+caracteristica;Channel Divinity: Turn the Unholy;Canalizar Divindade: Expulsar o Profano;legacy;;
+caracteristica;Channel Divinity: Turn Undead;Canalizar Divindade: Expulsar Mortos-Vivos;legacy;;
+caracteristica;Circle of the Land;Círculo da Terra;legacy;;
+caracteristica;Circle of the Land Spells;Magias do Círculo da Terra;2024;;
+caracteristica;Circle of the Land: Arctic;Círculo da Terra: Ártico;legacy;;
+caracteristica;Circle of the Land: Coast;Círculo da Terra: Costa;legacy;;
+caracteristica;Circle of the Land: Desert;Círculo da Terra: Deserto;legacy;;
+caracteristica;Circle of the Land: Forest;Círculo da Terra: Floresta;legacy;;
+caracteristica;Circle of the Land: Grassland;Círculo da Terra: Pradaria;legacy;;
+caracteristica;Circle of the Land: Mountain;Círculo da Terra: Montanha;legacy;;
+caracteristica;Circle of the Land: Swamp;Círculo da Terra: Pântano;legacy;;
+caracteristica;Circle Spells;Magias do Círculo;legacy;;
+caracteristica;Cleansing Touch;Toque Purificador;legacy;;
+caracteristica;Cleric Subclass;Subclasse de Clérigo;2024;;
+caracteristica;Contact Patron;Contatar o Patrono;2024;;
+caracteristica;Countercharm;Contraencanto;ambos;;
+caracteristica;Cunning Action;Ação Ardilosa;ambos;;
+caracteristica;Cunning Strike;Golpe Ardiloso;2024;;
+caracteristica;Cutting Words;Palavras Cortantes;ambos;;
+caracteristica;Danger Sense;Sentido de Perigo;ambos;;
+caracteristica;Dark One's Blessing;Bênção do Obscuro;ambos;;
+caracteristica;Dark One's Own Luck;Sorte do Próprio Obscuro;ambos;;
+caracteristica;Defensive Tactics;Táticas Defensivas;ambos;;
+caracteristica;Defensive Tactics: Escape the Horde;Táticas Defensivas: Escapar da Horda;legacy;;
+caracteristica;Defensive Tactics: Multiattack Defense;Táticas Defensivas: Defesa contra Ataques Múltiplos;legacy;;
+caracteristica;Defensive Tactics: Steel Will;Táticas Defensivas: Vontade de Aço;legacy;;
+caracteristica;Deflect Attacks;Desviar Ataques;2024;;
+caracteristica;Deflect Energy;Desviar Energia;2024;;
+caracteristica;Deflect Missiles;Desviar Projéteis;legacy;;
+caracteristica;Deft Explorer;Explorador Hábil;2024;;
+caracteristica;Destroy Undead (CR 1 or below);Destruir Mortos-Vivos (ND 1 ou menor);legacy;;
+caracteristica;Destroy Undead (CR 1/2 or below);Destruir Mortos-Vivos (ND 1/2 ou menor);legacy;;
+caracteristica;Destroy Undead (CR 2 or below);Destruir Mortos-Vivos (ND 2 ou menor);legacy;;
+caracteristica;Destroy Undead (CR 3 or below);Destruir Mortos-Vivos (ND 3 ou menor);legacy;;
+caracteristica;Destroy Undead (CR 4 or below);Destruir Mortos-Vivos (ND 4 ou menor);legacy;;
+caracteristica;Devious Strikes;Golpes Desonestos;2024;;
+caracteristica;Diamond Soul;Alma de Diamante;legacy;;
+caracteristica;Disciple of Life;Discípulo da Vida;ambos;;
+caracteristica;Disciplined Survivor;Sobrevivente Disciplinado;2024;;
+caracteristica;Divine Domain;Domínio Divino;legacy;;
+caracteristica;Divine Domain feature;Característica do Domínio Divino;legacy;;
+caracteristica;Divine Health;Saúde Divina;legacy;;
+caracteristica;Divine Intervention;Intervenção Divina;ambos;;
+caracteristica;Divine Intervention Improvement;Intervenção Divina Aprimorada;legacy;;
+caracteristica;Divine Order;Ordem Divina;2024;;
+caracteristica;Divine Sense;Sentido Divino;legacy;;
+caracteristica;Divine Smite;Golpe Divino;legacy;;
+caracteristica;Divine Strike;Ataque Divino;legacy;;
+caracteristica;Domain Spells;Magias de Domínio;legacy;;
+caracteristica;Draconic Presence;Presença Dracônica;legacy;;
+caracteristica;Draconic Resilience;Resiliência Dracônica;ambos;;
+caracteristica;Draconic Spells;Magias Dracônicas;2024;;
+caracteristica;Dragon Ancestor;Ancestral Dragão;legacy;;
+caracteristica;Dragon Ancestor: Black - Acid Damage;Ancestral Dragão: Preto - Dano de Ácido;legacy;;
+caracteristica;Dragon Ancestor: Blue - Lightning Damage;Ancestral Dragão: Azul - Dano Elétrico;legacy;;
+caracteristica;Dragon Ancestor: Brass - Fire Damage;Ancestral Dragão: Latão - Dano de Fogo;legacy;;
+caracteristica;Dragon Ancestor: Bronze - Lightning Damage;Ancestral Dragão: Bronze - Dano Elétrico;legacy;;
+caracteristica;Dragon Ancestor: Copper - Acid Damage;Ancestral Dragão: Cobre - Dano de Ácido;legacy;;
+caracteristica;Dragon Ancestor: Gold - Fire Damage;Ancestral Dragão: Ouro - Dano de Fogo;legacy;;
+caracteristica;Dragon Ancestor: Green - Poison Damage;Ancestral Dragão: Verde - Dano de Veneno;legacy;;
+caracteristica;Dragon Ancestor: Red - Fire Damage;Ancestral Dragão: Vermelho - Dano de Fogo;legacy;;
+caracteristica;Dragon Ancestor: Silver - Cold Damage;Ancestral Dragão: Prata - Dano de Frio;legacy;;
+caracteristica;Dragon Ancestor: White - Cold Damage;Ancestral Dragão: Branco - Dano de Frio;legacy;;
+caracteristica;Dragon Companion;Companheiro Dragão;2024;;
+caracteristica;Dragon Wings;Asas de Dragão;ambos;;
+caracteristica;Druid Circle;Círculo Druídico;legacy;;
+caracteristica;Druid Circle feature;Característica do Círculo Druídico;legacy;;
+caracteristica;Druid Subclass;Subclasse de Druida;2024;;
+caracteristica;Druidic;Druídico;ambos;;
+caracteristica;Eldritch Invocation: Agonizing Blast;Invocação Mística: Rajada Agonizante;legacy;;
+caracteristica;Eldritch Invocation: Armor of Shadows;Invocação Mística: Armadura de Sombras;legacy;;
+caracteristica;Eldritch Invocation: Ascendant Step;Invocação Mística: Passo Ascendente;legacy;;
+caracteristica;Eldritch Invocation: Beast Speech;Invocação Mística: Fala Bestial;legacy;;
+caracteristica;Eldritch Invocation: Beguiling Influence;Invocação Mística: Influência Sedutora;legacy;;
+caracteristica;Eldritch Invocation: Bewitching Whispers;Invocação Mística: Sussurros Enfeitiçantes;legacy;;
+caracteristica;Eldritch Invocation: Book of Ancient Secrets;Invocação Mística: Livro de Segredos Antigos;legacy;;
+caracteristica;Eldritch Invocation: Chains of Carceri;Invocação Mística: Correntes de Carceri;legacy;;
+caracteristica;Eldritch Invocation: Devil's Sight;Invocação Mística: Visão do Diabo;legacy;;
+caracteristica;Eldritch Invocation: Dreadful Word;Invocação Mística: Palavra Terrível;legacy;;
+caracteristica;Eldritch Invocation: Eldritch Sight;Invocação Mística: Visão Mística;legacy;;
+caracteristica;Eldritch Invocation: Eldritch Spear;Invocação Mística: Lança Mística;legacy;;
+caracteristica;Eldritch Invocation: Eyes of the Rune Keeper;Invocação Mística: Olhos do Guardião das Runas;legacy;;
+caracteristica;Eldritch Invocation: Fiendish Vigor;Invocação Mística: Vigor Ínfero;legacy;;
+caracteristica;Eldritch Invocation: Gaze of Two Minds;Invocação Mística: Olhar de Duas Mentes;legacy;;
+caracteristica;Eldritch Invocation: Lifedrinker;Invocação Mística: Bebedor de Vida;legacy;;
+caracteristica;Eldritch Invocation: Mask of Many Faces;Invocação Mística: Máscara de Muitas Faces;legacy;;
+caracteristica;Eldritch Invocation: Master of Myriad Forms;Invocação Mística: Mestre das Miríades de Formas;legacy;;
+caracteristica;Eldritch Invocation: Minions of Chaos;Invocação Mística: Lacaios do Caos;legacy;;
+caracteristica;Eldritch Invocation: Mire the Mind;Invocação Mística: Atolar a Mente;legacy;;
+caracteristica;Eldritch Invocation: Misty Visions;Invocação Mística: Visões Nebulosas;legacy;;
+caracteristica;Eldritch Invocation: One with Shadows;Invocação Mística: Um com as Sombras;legacy;;
+caracteristica;Eldritch Invocation: Otherworldly Leap;Invocação Mística: Salto Sobrenatural;legacy;;
+caracteristica;Eldritch Invocation: Repelling Blast;Invocação Mística: Rajada Repulsora;legacy;;
+caracteristica;Eldritch Invocation: Sculptor of Flesh;Invocação Mística: Escultor de Carne;legacy;;
+caracteristica;Eldritch Invocation: Sign of Ill Omen;Invocação Mística: Sinal de Mau Agouro;legacy;;
+caracteristica;Eldritch Invocation: Thief of Five Fates;Invocação Mística: Ladrão dos Cinco Destinos;legacy;;
+caracteristica;Eldritch Invocation: Thirsting Blade;Invocação Mística: Lâmina Sedenta;legacy;;
+caracteristica;Eldritch Invocation: Visions of Distant Realms;Invocação Mística: Visões de Reinos Distantes;legacy;;
+caracteristica;Eldritch Invocation: Voice of the Chain Master;Invocação Mística: Voz do Mestre das Correntes;legacy;;
+caracteristica;Eldritch Invocation: Whispers of the Grave;Invocação Mística: Sussurros da Sepultura;legacy;;
+caracteristica;Eldritch Invocation: Witch Sight;Invocação Mística: Visão da Bruxa;legacy;;
+caracteristica;Eldritch Invocations;Invocações Místicas;ambos;;
+caracteristica;Eldritch Master;Mestre Místico;ambos;;
+caracteristica;Elemental Affinity;Afinidade Elemental;ambos;;
+caracteristica;Elemental Fury;Fúria Elemental;2024;;
+caracteristica;Elusive;Esquivo;ambos;;
+caracteristica;Empowered Evocation;Evocação Potencializada;ambos;;
+caracteristica;Empowered Strikes;Golpes Potencializados;2024;;
+caracteristica;Empty Body;Corpo Vazio;legacy;;
+caracteristica;Epic Boon;Dádiva Épica;2024;;
+caracteristica;Evasion;Evasão;ambos;;
+caracteristica;Evocation Savant;Sábio da Evocação;ambos;;
+caracteristica;Expertise;Especialização;ambos;;
+caracteristica;Extra Attack;Ataque Extra;ambos;;
+caracteristica;Extra Attack (2);Ataque Extra (2);legacy;;
+caracteristica;Extra Attack (3);Ataque Extra (3);legacy;;
+caracteristica;Faithful Steed;Corcel Fiel;2024;;
+caracteristica;Fast Hands;Mãos Rápidas;ambos;;
+caracteristica;Fast Movement;Movimento Rápido;ambos;;
+caracteristica;Favored Enemy;Inimigo Favorito;2024;;
+caracteristica;Favored Enemy (1 type);Inimigo Favorito (1 tipo);legacy;;
+caracteristica;Favored Enemy (2 types);Inimigo Favorito (2 tipos);legacy;;
+caracteristica;Favored Enemy (3 enemies);Inimigo Favorito (3 inimigos);legacy;;
+caracteristica;Feral Instinct;Instinto Feral;ambos;;
+caracteristica;Feral Senses;Sentidos Ferais;ambos;;
+caracteristica;Fiend Spells;Magias do Ínfero;2024;;
+caracteristica;Fiendish Resilience;Resiliência Ínfera;ambos;;
+caracteristica;Fighter Subclass;Subclasse de Guerreiro;2024;;
+caracteristica;Fighting Style;Estilo de Luta;ambos;;
+caracteristica;Fighting Style: Archery;Estilo de Luta: Arquearia;legacy;;
+caracteristica;Fighting Style: Defense;Estilo de Luta: Defesa;legacy;;
+caracteristica;Fighting Style: Dueling;Estilo de Luta: Duelismo;legacy;;
+caracteristica;Fighting Style: Great Weapon Fighting;Estilo de Luta: Combate com Armas Grandes;legacy;;
+caracteristica;Fighting Style: Protection;Estilo de Luta: Proteção;legacy;;
+caracteristica;Fighting Style: Two-Weapon Fighting;Estilo de Luta: Combate com Duas Armas;legacy;;
+caracteristica;Fleet Step;Passo Ligeiro;2024;;
+caracteristica;Flexible Casting: Converting Spell Slot;Conjuração Flexível: Convertendo Espaço de Magia;legacy;;
+caracteristica;Flexible Casting: Creating Spell Slots;Conjuração Flexível: Criando Espaços de Magia;legacy;;
+caracteristica;Flurry of Blows;Rajada de Golpes;legacy;;
+caracteristica;Foe Slayer;Matador de Inimigos;ambos;;
+caracteristica;Font of Inspiration;Fonte de Inspiração;ambos;;
+caracteristica;Font of Magic;Fonte de Magia;ambos;;
+caracteristica;Frenzy;Frenesi;ambos;;
+caracteristica;Greater Divine Intervention;Intervenção Divina Maior;2024;;
+caracteristica;Heightened Focus;Foco Elevado;2024;;
+caracteristica;Heroic Warrior;Guerreiro Heroico;2024;;
+caracteristica;Hide in Plain Sight;Esconder-se à Vista;legacy;;
+caracteristica;Holy Nimbus;Nimbo Sagrado;ambos;;
+caracteristica;Hunter's Lore;Saber do Caçador;2024;;
+caracteristica;Hunter's Prey;Presa do Caçador;ambos;;
+caracteristica;Hunter's Prey: Colossus Slayer;Presa do Caçador: Matador de Colossos;legacy;;
+caracteristica;Hunter's Prey: Giant Killer;Presa do Caçador: Matador de Gigantes;legacy;;
+caracteristica;Hunter's Prey: Horde Breaker;Presa do Caçador: Quebrador de Hordas;legacy;;
+caracteristica;Hurl Through Hell;Arremessar pelo Inferno;ambos;;
+caracteristica;Improved Blessed Strikes;Golpes Abençoados Aprimorados;2024;;
+caracteristica;Improved Brutal Strike;Golpe Brutal Aprimorado;2024;;
+caracteristica;Improved Critical;Crítico Aprimorado;ambos;;
+caracteristica;Improved Cunning Strike;Golpe Ardiloso Aprimorado;2024;;
+caracteristica;Improved Divine Smite;Golpe Divino Aprimorado;legacy;;
+caracteristica;Improved Elemental Fury;Fúria Elemental Aprimorada;2024;;
+caracteristica;Indomitable;Indomável;2024;;
+caracteristica;Indomitable (1 use);Indomável (1 uso);legacy;;
+caracteristica;Indomitable (2 uses);Indomável (2 usos);legacy;;
+caracteristica;Indomitable (3 uses);Indomável (3 usos);legacy;;
+caracteristica;Indomitable Might;Poder Indomável;ambos;;
+caracteristica;Innate Sorcery;Feitiçaria Inata;2024;;
+caracteristica;Instinctive Pounce;Bote Instintivo;2024;;
+caracteristica;Intimidating Presence;Presença Intimidadora;ambos;;
+caracteristica;Jack of All Trades;Pau para Toda Obra;ambos;;
+caracteristica;Ki;Ki;legacy;;
+caracteristica;Ki Empowered Strikes;Golpes Potencializados por Ki;legacy;;
+caracteristica;Land's Aid;Auxílio da Terra;2024;;
+caracteristica;Land's Stride;Caminhar pela Terra;legacy;;
+caracteristica;Lay On Hands;Cura pelas Mãos;legacy;;
+caracteristica;Life Domain Spells;Magias do Domínio da Vida;2024;;
+caracteristica;Magical Cunning;Astúcia Mágica;2024;;
+caracteristica;Magical Discoveries;Descobertas Mágicas;2024;;
+caracteristica;Magical Secrets;Segredos Mágicos;ambos;;
+caracteristica;Martial Archetype;Arquétipo Marcial;legacy;;
+caracteristica;Martial Archetype feature;Característica do Arquétipo Marcial;legacy;;
+caracteristica;Martial Arts;Artes Marciais;ambos;;
+caracteristica;Memorize Spell;Memorizar Magia;2024;;
+caracteristica;Metamagic;Metamagia;ambos;;
+caracteristica;Metamagic: Careful Spell;Metamagia: Magia Cuidadosa;legacy;;
+caracteristica;Metamagic: Distant Spell;Metamagia: Magia Distante;legacy;;
+caracteristica;Metamagic: Empowered Spell;Metamagia: Magia Potencializada;legacy;;
+caracteristica;Metamagic: Extended Spell;Metamagia: Magia Estendida;legacy;;
+caracteristica;Metamagic: Heightened Spell;Metamagia: Magia Elevada;legacy;;
+caracteristica;Metamagic: Quickened Spell;Metamagia: Magia Acelerada;legacy;;
+caracteristica;Metamagic: Subtle Spell;Metamagia: Magia Sutil;legacy;;
+caracteristica;Metamagic: Twinned Spell;Metamagia: Magia Duplicada;legacy;;
+caracteristica;Mindless Rage;Fúria Irracional;ambos;;
+caracteristica;Monastic Tradition;Tradição Monástica;legacy;;
+caracteristica;Monastic Tradition feature;Característica da Tradição Monástica;legacy;;
+caracteristica;Monk Subclass;Subclasse de Monge;2024;;
+caracteristica;Monk's Focus;Foco do Monge;2024;;
+caracteristica;Multiattack;Ataques Múltiplos;legacy;;
+caracteristica;Multiattack: Volley;Ataques Múltiplos: Saraivada;legacy;;
+caracteristica;Multiattack: Whirlwind Attack;Ataques Múltiplos: Ataque Giratório;legacy;;
+caracteristica;Mystic Arcanum;Arcana Mística;2024;;
+caracteristica;Mystic Arcanum (6th level);Arcana Mística (nível 6);legacy;;
+caracteristica;Mystic Arcanum (7th level);Arcana Mística (nível 7);legacy;;
+caracteristica;Mystic Arcanum (8th level);Arcana Mística (nível 8);legacy;;
+caracteristica;Mystic Arcanum (9th level);Arcana Mística (nível 9);legacy;;
+caracteristica;Natural Explorer (1 terrain type);Explorador Natural (1 tipo de terreno);legacy;;
+caracteristica;Natural Explorer (2 terrain types);Explorador Natural (2 tipos de terreno);legacy;;
+caracteristica;Natural Explorer (3 terrain types);Explorador Natural (3 tipos de terreno);legacy;;
+caracteristica;Natural Recovery;Recuperação Natural;ambos;;
+caracteristica;Nature's Sanctuary;Santuário da Natureza;ambos;;
+caracteristica;Nature's Veil;Véu da Natureza;2024;;
+caracteristica;Nature's Ward;Proteção da Natureza;ambos;;
+caracteristica;Oath of Devotion Spells;Magias do Juramento de Devoção;2024;;
+caracteristica;Oath Spells;Magias do Juramento;legacy;;
+caracteristica;Open Hand Technique;Técnica da Mão Aberta;ambos;;
+caracteristica;Otherworldly Patron;Patrono Transcendental;legacy;;
+caracteristica;Otherworldly Patron feature;Característica do Patrono Transcendental;legacy;;
+caracteristica;Overchannel;Sobrecanalizar;ambos;;
+caracteristica;Pact Boon;Dádiva do Pacto;legacy;;
+caracteristica;Pact Magic;Magia de Pacto;ambos;;
+caracteristica;Pact of the Blade;Pacto da Lâmina;legacy;;
+caracteristica;Pact of the Chain;Pacto da Corrente;legacy;;
+caracteristica;Pact of the Tome;Pacto do Tomo;legacy;;
+caracteristica;Paladin Subclass;Subclasse de Paladino;2024;;
+caracteristica;Paladin's Smite;Golpe do Paladino;2024;;
+caracteristica;Path feature;Característica do Caminho;legacy;;
+caracteristica;Patient Defense;Defesa Paciente;legacy;;
+caracteristica;Peerless Skill;Perícia Inigualável;ambos;;
+caracteristica;Perfect Focus;Foco Perfeito;2024;;
+caracteristica;Perfect Self;Ser Perfeito;legacy;;
+caracteristica;Persistent Rage;Fúria Persistente;ambos;;
+caracteristica;Potent Cantrip;Truque Potente;ambos;;
+caracteristica;Precise Hunter;Caçador Preciso;2024;;
+caracteristica;Preserve Life;Preservar a Vida;2024;;
+caracteristica;Primal Champion;Campeão Primitivo;ambos;;
+caracteristica;Primal Knowledge;Conhecimento Primitivo;2024;;
+caracteristica;Primal Order;Ordem Primitiva;2024;;
+caracteristica;Primal Path;Caminho Primitivo;legacy;;
+caracteristica;Primeval Awareness;Consciência Primeva;legacy;;
+caracteristica;Purity of Body;Pureza do Corpo;legacy;;
+caracteristica;Purity of Spirit;Pureza do Espírito;legacy;;
+caracteristica;Quivering Palm;Palma Vibrante;ambos;;
+caracteristica;Radiant Strikes;Golpes Radiantes;2024;;
+caracteristica;Rage;Fúria;ambos;;
+caracteristica;Ranger Archetype;Arquétipo de Patrulheiro;legacy;;
+caracteristica;Ranger Archetype feature;Característica do Arquétipo de Patrulheiro;legacy;;
+caracteristica;Ranger Subclass;Subclasse de Patrulheiro;2024;;
+caracteristica;Reckless Attack;Ataque Descuidado;ambos;;
+caracteristica;Relentless Hunter;Caçador Implacável;2024;;
+caracteristica;Relentless Rage;Fúria Implacável;ambos;;
+caracteristica;Reliable Talent;Talento Confiável;ambos;;
+caracteristica;Remarkable Athlete;Atleta Extraordinário;ambos;;
+caracteristica;Restoring Touch;Toque Restaurador;2024;;
+caracteristica;Retaliation;Retaliação;ambos;;
+caracteristica;Ritual Adept;Adepto de Rituais;2024;;
+caracteristica;Rogue Subclass;Subclasse de Ladino;2024;;
+caracteristica;Roguish Archetype;Arquétipo de Ladino;legacy;;
+caracteristica;Roguish Archetype feature;Característica do Arquétipo de Ladino;legacy;;
+caracteristica;Roving;Andarilho;2024;;
+caracteristica;Sacred Oath;Juramento Sagrado;legacy;;
+caracteristica;Sacred Oath feature;Característica do Juramento Sagrado;legacy;;
+caracteristica;Sacred Weapon;Arma Sagrada;2024;;
+caracteristica;Scholar;Estudioso;2024;;
+caracteristica;Sculpt Spells;Esculpir Magias;ambos;;
+caracteristica;Sear Undead;Calcinar Mortos-Vivos;2024;;
+caracteristica;Second Wind;Retomar o Fôlego;ambos;;
+caracteristica;Second-Story Work;Trabalho de Segundo Andar;ambos;;
+caracteristica;Self-Restoration;Autorrestauração;2024;;
+caracteristica;Signature Spell;Magia Assinatura;legacy;;
+caracteristica;Signature Spells;Magias Assinatura;2024;;
+caracteristica;Slippery Mind;Mente Escorregadia;ambos;;
+caracteristica;Slow Fall;Queda Lenta;ambos;;
+caracteristica;Smite of Protection;Golpe de Proteção;2024;;
+caracteristica;Sneak Attack;Ataque Furtivo;ambos;;
+caracteristica;Song of Rest (d10);Canção de Descanso (d10);legacy;;
+caracteristica;Song of Rest (d12);Canção de Descanso (d12);legacy;;
+caracteristica;Song of Rest (d6);Canção de Descanso (d6);legacy;;
+caracteristica;Song of Rest (d8);Canção de Descanso (d8);legacy;;
+caracteristica;Sorcerer Subclass;Subclasse de Feiticeiro;2024;;
+caracteristica;Sorcerous Origin;Origem de Feitiçaria;legacy;;
+caracteristica;Sorcerous Origin feature;Característica da Origem de Feitiçaria;legacy;;
+caracteristica;Sorcerous Restoration;Restauração Feiticeira;ambos;;
+caracteristica;Sorcery Incarnate;Feitiçaria Encarnada;2024;;
+caracteristica;Spell Mastery;Domínio de Magia;ambos;;
+caracteristica;Spellcasting;Conjuração de Magia;2024;;
+caracteristica;Spellcasting: Bard;Conjuração de Magia: Bardo;legacy;;
+caracteristica;Spellcasting: Cleric;Conjuração de Magia: Clérigo;legacy;;
+caracteristica;Spellcasting: Druid;Conjuração de Magia: Druida;legacy;;
+caracteristica;Spellcasting: Paladin;Conjuração de Magia: Paladino;legacy;;
+caracteristica;Spellcasting: Ranger;Conjuração de Magia: Patrulheiro;legacy;;
+caracteristica;Spellcasting: Sorcerer;Conjuração de Magia: Feiticeiro;legacy;;
+caracteristica;Spellcasting: Wizard;Conjuração de Magia: Mago;legacy;;
+caracteristica;Steady Aim;Mira Firme;2024;;
+caracteristica;Step of the Wind;Passo do Vento;legacy;;
+caracteristica;Stillness of Mind;Quietude da Mente;legacy;;
+caracteristica;Stroke of Luck;Golpe de Sorte;ambos;;
+caracteristica;Studied Attacks;Ataques Estudados;2024;;
+caracteristica;Stunning Strike;Golpe Atordoante;ambos;;
+caracteristica;Superior Critical;Crítico Superior;ambos;;
+caracteristica;Superior Defense;Defesa Superior;2024;;
+caracteristica;Superior Hunter's Defense;Defesa Superior do Caçador;ambos;;
+caracteristica;Superior Hunter's Defense: Evasion;Defesa Superior do Caçador: Evasão;legacy;;
+caracteristica;Superior Hunter's Defense: Stand Against the Tide;Defesa Superior do Caçador: Resistir à Maré;legacy;;
+caracteristica;Superior Hunter's Defense: Uncanny Dodge;Defesa Superior do Caçador: Esquiva Sobrenatural;legacy;;
+caracteristica;Superior Hunter's Prey;Presa Superior do Caçador;2024;;
+caracteristica;Superior Inspiration;Inspiração Superior;ambos;;
+caracteristica;Supreme Healing;Cura Suprema;ambos;;
+caracteristica;Supreme Sneak;Furtividade Suprema;ambos;;
+caracteristica;Survivor;Sobrevivente;ambos;;
+caracteristica;Tactical Master;Mestre Tático;2024;;
+caracteristica;Tactical Mind;Mente Tática;2024;;
+caracteristica;Tactical Shift;Mudança Tática;2024;;
+caracteristica;Thief's Reflexes;Reflexos de Ladrão;ambos;;
+caracteristica;Thieves' Cant;Gíria de Ladrão;ambos;;
+caracteristica;Three Extra Attacks;Três Ataques Extras;2024;;
+caracteristica;Timeless Body;Corpo Atemporal;legacy;;
+caracteristica;Tireless;Incansável;2024;;
+caracteristica;Tongue of the Sun and Moon;Língua do Sol e da Lua;legacy;;
+caracteristica;Tranquility;Tranquilidade;legacy;;
+caracteristica;Two Extra Attacks;Dois Ataques Extras;2024;;
+caracteristica;Unarmored Defense;Defesa sem Armadura;ambos;;
+caracteristica;Unarmored Movement;Movimento sem Armadura;ambos;;
+caracteristica;Uncanny Dodge;Esquiva Sobrenatural;ambos;;
+caracteristica;Uncanny Metabolism;Metabolismo Sobrenatural;2024;;
+caracteristica;Use Magic Device;Usar Dispositivo Mágico;ambos;;
+caracteristica;Vanish;Desaparecer;legacy;;
+caracteristica;Warlock Subclass;Subclasse de Bruxo;2024;;
+caracteristica;Weapon Mastery;Maestria em Arma;2024;;
+caracteristica;Wholeness of Body;Integridade do Corpo;ambos;;
+caracteristica;Wild Companion;Companheiro Selvagem;2024;;
+caracteristica;Wild Resurgence;Ressurgimento Selvagem;2024;;
+caracteristica;Wild Shape;Forma Selvagem;2024;;
+caracteristica;Wild Shape (CR 1 or below);Forma Selvagem (ND 1 ou menor);legacy;;
+caracteristica;Wild Shape (CR 1/2 or below, no flying speed);Forma Selvagem (ND 1/2 ou menor, sem deslocamento de voo);legacy;;
+caracteristica;Wild Shape (CR 1/4 or below, no flying or swim speed);Forma Selvagem (ND 1/4 ou menor, sem deslocamento de voo ou natação);legacy;;
+caracteristica;Wizard Subclass;Subclasse de Mago;2024;;
+caracteristica;Words of Creation;Palavras da Criação;2024;;
+traco;Adrenaline Rush;Ímpeto de Adrenalina;2024;;
+traco;Artificer's Lore;Saber de Artífice;legacy;;
+traco;Brave;Bravura;ambos;;
+traco;Breath Weapon;Arma de Sopro;legacy;;
+traco;Breath Weapon: Acid;Arma de Sopro: Ácido;2024;;
+traco;Breath Weapon: Cold;Arma de Sopro: Frio;2024;;
+traco;Breath Weapon: Fire;Arma de Sopro: Fogo;2024;;
+traco;Breath Weapon: Lightning;Arma de Sopro: Elétrico;2024;;
+traco;Breath Weapon: Poison;Arma de Sopro: Veneno;2024;;
+traco;Chill Touch;Toque Gélido;2024;;
+traco;Damage Resistance;Resistência a Dano;legacy;;
+traco;Damage Resistance: Acid;Resistência a Dano: Ácido;2024;;
+traco;Damage Resistance: Cold;Resistência a Dano: Frio;2024;;
+traco;Damage Resistance: Fire;Resistência a Dano: Fogo;2024;;
+traco;Damage Resistance: Lightning;Resistência a Dano: Elétrico;2024;;
+traco;Damage Resistance: Necrotic;Resistência a Dano: Necrótico;2024;;
+traco;Damage Resistance: Poison;Resistência a Dano: Veneno;2024;;
+traco;Dancing Lights;Luzes Dançantes;2024;;
+traco;Darkness;Escuridão;2024;;
+traco;Darkvision;Visão no Escuro;legacy;;
+traco;Darkvision (120 ft.);Visão no Escuro (36 m);2024;;
+traco;Darkvision (60 ft.);Visão no Escuro (18 m);2024;;
+traco;Detect Magic;Detectar Magia;2024;;
+traco;Draconic Ancestry;Ancestralidade Dracônica;ambos;;
+traco;Draconic Ancestry (Black);Ancestralidade Dracônica (Preto);legacy;;
+traco;Draconic Ancestry (Blue);Ancestralidade Dracônica (Azul);legacy;;
+traco;Draconic Ancestry (Brass);Ancestralidade Dracônica (Latão);legacy;;
+traco;Draconic Ancestry (Bronze);Ancestralidade Dracônica (Bronze);legacy;;
+traco;Draconic Ancestry (Copper);Ancestralidade Dracônica (Cobre);legacy;;
+traco;Draconic Ancestry (Gold);Ancestralidade Dracônica (Ouro);legacy;;
+traco;Draconic Ancestry (Green);Ancestralidade Dracônica (Verde);legacy;;
+traco;Draconic Ancestry (Red);Ancestralidade Dracônica (Vermelho);legacy;;
+traco;Draconic Ancestry (Silver);Ancestralidade Dracônica (Prata);legacy;;
+traco;Draconic Ancestry (White);Ancestralidade Dracônica (Branco);legacy;;
+traco;Draconic Flight;Voo Dracônico;2024;;
+traco;Dwarven Combat Training;Treinamento de Combate Anão;legacy;;
+traco;Dwarven Resilience;Resiliência Anã;ambos;;
+traco;Dwarven Toughness;Robustez Anã;ambos;;
+traco;Elf Weapon Training;Treinamento com Armas Élficas;legacy;;
+traco;Elven Lineage;Linhagem Élfica;2024;;
+traco;Extra Language;Idioma Adicional;legacy;;
+traco;Faerie Fire;Fogo das Fadas;2024;;
+traco;False Life;Vida Falsa;2024;;
+traco;Fey Ancestry;Ancestralidade Feérica;ambos;;
+traco;Fiendish Legacy;Legado Ínfero;2024;;
+traco;Fire Bolt;Raio de Fogo;2024;;
+traco;Giant Ancestry;Ancestralidade Gigante;2024;;
+traco;Giant Ancestry: Cloud's Jaunt;Ancestralidade Gigante: Salto das Nuvens;2024;;
+traco;Giant Ancestry: Fire's Burn;Ancestralidade Gigante: Queimadura do Fogo;2024;;
+traco;Giant Ancestry: Frost's Chill;Ancestralidade Gigante: Calafrio do Gelo;2024;;
+traco;Giant Ancestry: Hill's Tumble;Ancestralidade Gigante: Tombo da Colina;2024;;
+traco;Giant Ancestry: Stone's Endurance;Ancestralidade Gigante: Resistência da Pedra;2024;;
+traco;Giant Ancestry: Storm's Thunder;Ancestralidade Gigante: Trovão da Tempestade;2024;;
+traco;Gnome Cunning;Astúcia Gnômica;legacy;;
+traco;Gnomish Cunning;Astúcia Gnômica;2024;;
+traco;Gnomish Lineage;Linhagem Gnômica;2024;;
+traco;Gnomish Lineage: Forest Gnome;Linhagem Gnômica: Gnomo da Floresta;2024;;
+traco;Gnomish Lineage: Rock Gnome;Linhagem Gnômica: Gnomo das Rochas;2024;;
+traco;Halfling Nimbleness;Agilidade Pequenina;ambos;;
+traco;Hellish Rebuke;Repreensão Infernal;2024;;
+traco;Hellish Resistance;Resistência Infernal;legacy;;
+traco;High Elf Cantrip;Truque de Alto Elfo;legacy;;
+traco;High Elf: Cantrip Versatility;Alto Elfo: Versatilidade de Truques;2024;;
+traco;Hold Person;Imobilizar Pessoa;2024;;
+traco;Infernal Legacy;Legado Infernal;legacy;;
+traco;Keen Senses;Sentidos Aguçados;ambos;;
+traco;Large Form;Forma Grande;2024;;
+traco;Longstrider;Passos Largos;2024;;
+traco;Luck;Sorte;2024;;
+traco;Lucky;Sortudo;legacy;;
+traco;Menacing;Ameaçador;legacy;;
+traco;Mending;Consertar;2024;;
+traco;Minor Illusion;Ilusão Menor;2024;;
+traco;Misty Step;Passo Nebuloso;2024;;
+traco;Naturally Stealthy;Furtividade Natural;ambos;;
+traco;Otherworldly Presence;Presença Sobrenatural;2024;;
+traco;Pass without Trace;Passos sem Rastro;2024;;
+traco;Poison Spray;Spray Venenoso;2024;;
+traco;Powerful Build;Constituição Poderosa;2024;;
+traco;Ray of Enfeeblement;Raio de Enfraquecimento;2024;;
+traco;Ray of Sickness;Raio Nauseante;2024;;
+traco;Relentless Endurance;Resistência Implacável;ambos;;
+traco;Resourceful;Engenhoso;2024;;
+traco;Savage Attacks;Ataques Selvagens;legacy;;
+traco;Skill Versatility;Versatilidade em Perícias;legacy;;
+traco;Skillful;Talentoso;2024;;
+traco;Stonecunning;Especialização em Rochas;ambos;;
+traco;Tinker;Engenhoqueiro;legacy;;
+traco;Tool Proficiency;Proficiência em Ferramenta;legacy;;
+traco;Trance;Transe;ambos;;
+traco;Versatile;Versátil;2024;;
+traco;Wood Elf: Movement Speed Increase;Elfo da Floresta: Deslocamento Aumentado;2024;;
+caracteristica;Lay on Hands;Cura pelas Mãos;2024;"legacy grafa ""Lay On Hands""";
+item_magico;Adamantine Armor;Armadura de Adamante;ambos;;
+item_magico;Air Elemental Gem;Gema Elemental do Ar;legacy;;
+item_magico;Ammunition;Munição;2024;;
+item_magico;Ammunition of Slaying;Munição Assassina;2024;;
+item_magico;Ammunition, +1;Munição, +1;ambos;;
+item_magico;Ammunition, +1, +2, or +3;Munição, +1, +2, ou +3;legacy;;
+item_magico;Ammunition, +2;Munição, +2;ambos;;
+item_magico;Ammunition, +3;Munição, +3;ambos;;
+item_magico;Amulet of Health;Amuleto da Saúde;ambos;;
+item_magico;Amulet of Proof against Detection and Location;Amuleto contra Detecção e Localização;ambos;;
+item_magico;Amulet of the Planes;Amuleto dos Planos;ambos;;
+item_magico;Anchor Feather Token;Símbolo de Pena: Âncora;legacy;;
+item_magico;Animated Shield;Escudo Animado;ambos;;
+item_magico;Apparatus of the Crab;Aparato do Caranguejo;ambos;;
+item_magico;Armor;Armadura;2024;;
+item_magico;Armor +1;Armadura, +1;2024;;
+item_magico;Armor +2;Armadura, +2;2024;;
+item_magico;Armor +3;Armadura, +3;2024;;
+item_magico;Armor of Invulnerability;Armadura da Invulnerabilidade;ambos;;
+item_magico;Armor of Resistance;Armadura de Resistência;ambos;;
+item_magico;Armor of Vulnerability;Armadura da Vulnerabilidade;ambos;;
+item_magico;Armor, +1;Armadura, +1;legacy;;
+item_magico;Armor, +1, +2, or +3;Armadura, +1, +2, ou +3;legacy;;
+item_magico;Armor, +2;Armadura, +2;legacy;;
+item_magico;Armor, +3;Armadura, +3;legacy;;
+item_magico;Arrow of Slaying;Flecha Assassina;legacy;;
+item_magico;Arrow-Catching Shield;Escudo Apanha-Flechas;ambos;;
+item_magico;Bag of Beans;Saco de Feijões;ambos;;
+item_magico;Bag of Devouring;Saco Devorador;ambos;;
+item_magico;Bag of Holding;Bolsa Sem Fundo;ambos;;
+item_magico;Bag of Tricks;Saco de Truques;ambos;;
+item_magico;Bead of Force;Conta de Força;ambos;;
+item_magico;Bead of Nourishment;Conta de Nutrição;2024;SRD 5.2.1 (markdown);
+item_magico;Belt of Cloud Giant Strength;Cinto de Força do Gigante das Nuvens;legacy;;
+item_magico;Belt of Dwarvenkind;Cinto dos Anões;ambos;;
+item_magico;Belt of Fire Giant Strength;Cinto de Força do Gigante do Fogo;legacy;;
+item_magico;Belt of Frost Giant Strength;Cinto de Força do Gigante do Gelo;legacy;;
+item_magico;Belt of Giant Strength;Cinto de Força do Gigante;ambos;;
+item_magico;Belt of Hill Giant Strength;Cinto de Força do Gigante da Colina;legacy;;
+item_magico;Belt of Stone Giant Strength;Cinto de Força do Gigante da Pedra;legacy;;
+item_magico;Belt of Storm Giant Strength;Cinto de Força do Gigante da Tempestade;legacy;;
+item_magico;Berserker Axe;Machado do Berserker;ambos;;
+item_magico;Bird Feather Token;Símbolo de Pena: Pássaro;legacy;;
+item_magico;Black Dragon Scale Mail;Brunea de Escamas de Dragão Preto;legacy;;
+item_magico;Blue Dragon Scale Mail;Brunea de Escamas de Dragão Azul;legacy;;
+item_magico;Boots of Elvenkind;Botas Élficas;ambos;;
+item_magico;Boots of Levitation;Botas da Levitação;ambos;;
+item_magico;Boots of Speed;Botas da Velocidade;ambos;;
+item_magico;Boots of Striding and Springing;Botas de Passos e Saltos;ambos;;
+item_magico;Boots of the Winterlands;Botas das Terras Invernais;ambos;;
+item_magico;Bowl of Commanding Water Elementals;Tigela de Comando de Elementais da Água;ambos;;
+item_magico;Bracers of Archery;Braçadeiras de Arquearia;ambos;;
+item_magico;Bracers of Defense;Braçadeiras de Defesa;ambos;;
+item_magico;Brass Dragon Scale Mail;Brunea de Escamas de Dragão Latão;legacy;;
+item_magico;Brass Horn of Valhalla;Trompa de Valhalla de Latão;ambos;;
+item_magico;Brazier of Commanding Fire Elementals;Braseiro de Comando de Elementais do Fogo;ambos;;
+item_magico;Bronze Dragon Scale Mail;Brunea de Escamas de Dragão Bronze;legacy;;
+item_magico;Bronze Griffon Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Grifo de Bronze;legacy;;
+item_magico;Bronze Horn of Valhalla;Trompa de Valhalla de Bronze;ambos;;
+item_magico;Brooch of Shielding;Broche de Proteção;ambos;;
+item_magico;Broom of Flying;Vassoura Voadora;ambos;;
+item_magico;Candle of Invocation;Vela da Invocação;ambos;;
+item_magico;Cape of the Mountebank;Capa do Charlatão;ambos;;
+item_magico;Carpet of Flying;Tapete Voador;ambos;;
+item_magico;Carpet of Flying (3 ft. × 5 ft.);Tapete Voador (0,9 m × 1,5 m);legacy;;
+item_magico;Carpet of Flying (4 ft. × 6 ft.);Tapete Voador (1,2 m × 1,8 m);legacy;;
+item_magico;Carpet of Flying (5 ft. × 7 ft.);Tapete Voador (1,5 m × 2,1 m);legacy;;
+item_magico;Carpet of Flying (6 ft. × 9 ft.);Tapete Voador (1,8 m × 2,7 m);legacy;;
+item_magico;Censer of Controlling Air Elementals;Incensário de Controle de Elementais do Ar;ambos;;
+item_magico;Chime of Opening;Sineta da Abertura;ambos;;
+item_magico;Circlet of Blasting;Diadema Explosivo;ambos;;
+item_magico;Cloak of Arachnida;Manto Aracnídeo;ambos;;
+item_magico;Cloak of Displacement;Manto do Deslocamento;ambos;;
+item_magico;Cloak of Elvenkind;Manto Élfico;ambos;;
+item_magico;Cloak of Invisibility;Manto da Invisibilidade;2024;SRD 5.2.1 (markdown);
+item_magico;Cloak of Protection;Manto de Proteção;ambos;;
+item_magico;Cloak of the Bat;Manto do Morcego;ambos;;
+item_magico;Cloak of the Manta Ray;Manto da Arraia;ambos;;
+item_magico;Copper Dragon Scale Mail;Brunea de Escamas de Dragão Cobre;legacy;;
+item_magico;Crystal Ball;Bola de Cristal;ambos;;
+item_magico;Crystal Ball of Mind Reading;Bola de Cristal de Leitura Mental;ambos;;
+item_magico;Crystal Ball of Telepathy;Bola de Cristal de Telepatia;ambos;;
+item_magico;Crystal Ball of True Seeing;Bola de Cristal da Visão da Verdade;ambos;;
+item_magico;Cube of Force;Cubo de Força;ambos;;
+item_magico;Cubic Gate;Portal Cúbico;ambos;;
+item_magico;Dagger of Venom;Adaga Venenosa;ambos;;
+item_magico;Dancing Sword;Espada Dançante;ambos;;
+item_magico;Decanter of Endless Water;Jarra de Água Infinita;ambos;;
+item_magico;Deck of Illusions;Baralho de Ilusões;ambos;;
+item_magico;Deck of Many Things;Baralho das Muitas Coisas;legacy;;
+item_magico;Defender;Defensora;ambos;;
+item_magico;Demon Armor;Armadura Demoníaca;ambos;;
+item_magico;Dimensional Shackles;Grilhões Dimensionais;ambos;;
+item_magico;Dragon Orb;Orbe de Dragão;2024;;
+item_magico;Dragon Scale Mail;Brunea de Escamas de Dragão;ambos;;
+item_magico;Dragon Slayer;Matadora de Dragões;ambos;;
+item_magico;Dust of Disappearance;Pó do Desaparecimento;ambos;;
+item_magico;Dust of Dryness;Pó da Secura;ambos;;
+item_magico;Dust of Sneezing and Choking;Pó de Espirro e Engasgo;ambos;;
+item_magico;Dwarven Plate;Armadura de Placas Anã;ambos;;
+item_magico;Dwarven Thrower;Arremessador Anão;ambos;;
+item_magico;Earth Elemental Gem;Gema Elemental da Terra;legacy;;
+item_magico;Ebony Fly Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Mosca de Ébano;legacy;;
+item_magico;Efficient Quiver;Aljava Eficiente;ambos;;
+item_magico;Efreeti Bottle;Garrafa do Efreeti;ambos;;
+item_magico;Elemental Gem;Gema Elemental;ambos;;
+item_magico;Elixir of Health;Elixir da Saúde;2024;SRD 5.2.1 (markdown);
+item_magico;Elven Chain;Cota Élfica;ambos;;
+item_magico;Energy Bow;Arco de Energia;2024;SRD 5.2.1 (markdown);
+item_magico;Eversmoking Bottle;Garrafa de Fumaça Eterna;ambos;;
+item_magico;Eyes of Charming;Olhos Encantadores;ambos;;
+item_magico;Eyes of Minute Seeing;Olhos da Visão Minuciosa;ambos;;
+item_magico;Eyes of the Eagle;Olhos de Águia;ambos;;
+item_magico;Fan Feather Token;Símbolo de Pena: Leque;legacy;;
+item_magico;Feather Token;Símbolo de Pena;ambos;;
+item_magico;Figurine of Wondrous Power;Estatueta de Poder Maravilhoso;ambos;;
+item_magico;Fire Elemental Gem;Gema Elemental do Fogo;legacy;;
+item_magico;Flame Tongue;Língua de Fogo;ambos;;
+item_magico;Folding Boat;Barco Dobrável;ambos;;
+item_magico;Frost Brand;Marca Gélida;ambos;;
+item_magico;Gauntlets of Ogre Power;Manoplas do Poder do Ogro;ambos;;
+item_magico;Gem of Brightness;Gema do Brilho;ambos;;
+item_magico;Gem of Seeing;Gema da Visão;ambos;;
+item_magico;Giant Slayer;Matadora de Gigantes;ambos;;
+item_magico;Glamoured Studded Leather;Couro Batido Ilusório;2024;;
+item_magico;Glamoured Studded Leather Armor;Armadura de Couro Batido Ilusória;legacy;;
+item_magico;Gloves of Missile Snaring;Luvas Apanha-Projéteis;ambos;;
+item_magico;Gloves of Swimming and Climbing;Luvas de Natação e Escalada;ambos;;
+item_magico;Gloves of Thievery;Luvas do Ladrão;2024;SRD 5.2.1 (markdown);
+item_magico;Goggles of Night;Óculos Noturnos;ambos;;
+item_magico;Gold Dragon Scale Mail;Brunea de Escamas de Dragão Ouro;legacy;;
+item_magico;Golden Lions Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Leões Dourados;legacy;;
+item_magico;Gray Bag of Tricks;Saco de Truques Cinza;legacy;;
+item_magico;Green Dragon Scale Mail;Brunea de Escamas de Dragão Verde;legacy;;
+item_magico;Hammer of Thunderbolts;Martelo dos Trovões;ambos;;
+item_magico;Handy Haversack;Mochila Prática;ambos;;
+item_magico;Hat of Disguise;Chapéu do Disfarce;ambos;;
+item_magico;Hat of Many Spells;Chapéu das Muitas Magias;2024;SRD 5.2.1 (markdown);
+item_magico;Headband of Intellect;Tiara do Intelecto;ambos;;
+item_magico;Helm of Brilliance;Elmo do Brilho;ambos;;
+item_magico;Helm of Comprehending Languages;Elmo da Compreensão de Idiomas;ambos;;
+item_magico;Helm of Telepathy;Elmo da Telepatia;ambos;;
+item_magico;Helm of Teleportation;Elmo do Teletransporte;ambos;;
+item_magico;Holy Avenger;Vingadora Sagrada;ambos;;
+item_magico;Horn of Blasting;Trompa da Explosão;ambos;;
+item_magico;Horn of Valhalla;Trompa de Valhalla;ambos;;
+item_magico;Horseshoes of a Zephyr;Ferraduras do Zéfiro;ambos;;
+item_magico;Horseshoes of Speed;Ferraduras da Velocidade;ambos;;
+item_magico;Immovable Rod;Bastão Imóvel;ambos;;
+item_magico;Instant Fortress;Fortaleza Instantânea;ambos;;
+item_magico;Ioun Stone;Pedra Ioun;ambos;;
+item_magico;Ioun Stone of Absorption;Pedra Ioun da Absorção;legacy;;
+item_magico;Ioun Stone of Agility;Pedra Ioun da Agilidade;legacy;;
+item_magico;Ioun Stone of Awareness;Pedra Ioun da Percepção;legacy;;
+item_magico;Ioun Stone of Fortitude;Pedra Ioun da Fortitude;legacy;;
+item_magico;Ioun Stone of Greater Absorption;Pedra Ioun da Absorção Maior;legacy;;
+item_magico;Ioun Stone of Insight;Pedra Ioun da Intuição;legacy;;
+item_magico;Ioun Stone of Intellect;Pedra Ioun do Intelecto;legacy;;
+item_magico;Ioun Stone of Leadership;Pedra Ioun da Liderança;legacy;;
+item_magico;Ioun Stone of Mastery;Pedra Ioun da Maestria;legacy;;
+item_magico;Ioun Stone of Protection;Pedra Ioun da Proteção;legacy;;
+item_magico;Ioun Stone of Regeneration;Pedra Ioun da Regeneração;legacy;;
+item_magico;Ioun Stone of Reserve;Pedra Ioun da Reserva;legacy;;
+item_magico;Ioun Stone of Strength;Pedra Ioun da Força;legacy;;
+item_magico;Ioun Stone of Sustenance;Pedra Ioun do Sustento;legacy;;
+item_magico;Iron Bands;Faixas de Ferro;2024;;
+item_magico;Iron Bands of Binding;Faixas de Ferro da Prisão;legacy;;
+item_magico;Iron Flask;Frasco de Ferro;ambos;;
+item_magico;Iron Horn of Valhalla;Trompa de Valhalla de Ferro;ambos;;
+item_magico;Ivory Goats Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Bodes de Marfim;legacy;;
+item_magico;Javelin of Lightning;Azagaia do Relâmpago;ambos;;
+item_magico;Lantern of Revealing;Lanterna da Revelação;ambos;;
+item_magico;Luck Blade;Lâmina da Sorte;ambos;;
+item_magico;Mace of Disruption;Maça da Ruptura;ambos;;
+item_magico;Mace of Smiting;Maça do Esmagamento;ambos;;
+item_magico;Mace of Terror;Maça do Terror;ambos;;
+item_magico;Mantle of Spell Resistance;Manto de Resistência à Magia;ambos;;
+item_magico;Manual of Bodily Health;Manual da Saúde Corporal;ambos;;
+item_magico;Manual of Clay Golems;Manual dos Golens de Argila;legacy;;
+item_magico;Manual of Flesh Golems;Manual dos Golens de Carne;legacy;;
+item_magico;Manual of Gainful Exercise;Manual do Exercício Proveitoso;ambos;;
+item_magico;Manual of Golems;Manual dos Golens;ambos;;
+item_magico;Manual of Iron Golems;Manual dos Golens de Ferro;legacy;;
+item_magico;Manual of Quickness of Action;Manual da Rapidez de Ação;ambos;;
+item_magico;Manual of Stone Golems;Manual dos Golens de Pedra;legacy;;
+item_magico;Marble Elephant Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Elefante de Mármore;legacy;;
+item_magico;Marvelous Pigments;Pigmentos Maravilhosos;ambos;;
+item_magico;Medallion of Thoughts;Medalhão dos Pensamentos;ambos;;
+item_magico;Mirror of Life Trapping;Espelho Aprisionador de Vidas;ambos;;
+item_magico;Mithral Armor;Armadura de Mitral;ambos;;
+item_magico;Mysterious Deck;Baralho Misterioso;2024;;
+item_magico;Necklace of Adaptation;Colar da Adaptação;ambos;;
+item_magico;Necklace of Fireballs;Colar de Bolas de Fogo;ambos;;
+item_magico;Necklace of Prayer Beads;Colar de Contas de Oração;ambos;;
+item_magico;Nine Lives Stealer;Ladra de Nove Vidas;ambos;;
+item_magico;Oathbow;Arco do Juramento;ambos;;
+item_magico;Obsidian Steed Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Corcel de Obsidiana;legacy;;
+item_magico;Oil of Etherealness;Óleo da Forma Etérea;ambos;;
+item_magico;Oil of Sharpness;Óleo do Afiamento;ambos;;
+item_magico;Oil of Slipperiness;Óleo Escorregadio;ambos;;
+item_magico;Onyx Dog Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Cão de Ônix;legacy;;
+item_magico;Orb of Dragonkind;Orbe dos Dragões;legacy;;
+item_magico;Pearl of Power;Pérola do Poder;ambos;;
+item_magico;Periapt of Health;Amuleto da Boa Saúde;ambos;;
+item_magico;Periapt of Proof against Poison;Amuleto contra Veneno;ambos;;
+item_magico;Periapt of Wound Closure;Amuleto do Fechamento de Ferimentos;ambos;;
+item_magico;Philter of Love;Filtro do Amor;ambos;;
+item_magico;Pipes of Haunting;Flauta Assombrosa;ambos;;
+item_magico;Pipes of the Sewers;Flauta dos Esgotos;ambos;;
+item_magico;Plate Armor of Etherealness;Armadura de Placas Etérea;ambos;;
+item_magico;Portable Hole;Buraco Portátil;ambos;;
+item_magico;Potion of Acid Resistance;Poção de Resistência a Dano de Ácido;legacy;;
+item_magico;Potion of Animal Friendship;Poção de Amizade Animal;ambos;;
+item_magico;Potion of Clairvoyance;Poção de Clarividência;ambos;;
+item_magico;Potion of Climbing;Poção de Escalada;ambos;;
+item_magico;Potion of Cloud Giant Strength;Poção de Força do Gigante das Nuvens;legacy;;
+item_magico;Potion of Cold Resistance;Poção de Resistência a Dano de Frio;legacy;;
+item_magico;Potion of Diminution;Poção de Diminuição;ambos;;
+item_magico;Potion of Fire Giant Strength;Poção de Força do Gigante do Fogo;legacy;;
+item_magico;Potion of Fire Resistance;Poção de Resistência a Dano de Fogo;legacy;;
+item_magico;Potion of Flying;Poção de Voo;ambos;;
+item_magico;Potion of Force Resistance;Poção de Resistência a Dano Energético;legacy;;
+item_magico;Potion of Frost Giant Strength;Poção de Força do Gigante do Gelo;legacy;;
+item_magico;Potion of Gaseous Form;Poção de Forma Gasosa;ambos;;
+item_magico;Potion of Giant Strength;Poção de Força do Gigante;ambos;;
+item_magico;Potion of Greater Healing;Poção de Cura Maior;legacy;;
+item_magico;Potion of Growth;Poção de Crescimento;ambos;;
+item_magico;Potion of Healing;Poção de Cura;legacy;;
+item_magico;Potion of Heroism;Poção de Heroísmo;ambos;;
+item_magico;Potion of Hill Giant Strength;Poção de Força do Gigante da Colina;legacy;;
+item_magico;Potion of Invisibility;Poção de Invisibilidade;ambos;;
+item_magico;Potion of Invulnerability;Poção de Invulnerabilidade;2024;SRD 5.2.1 (markdown);
+item_magico;Potion of Lightning Resistance;Poção de Resistência a Dano Elétrico;legacy;;
+item_magico;Potion of Longevity;Poção de Longevidade;2024;SRD 5.2.1 (markdown);
+item_magico;Potion of Mind Reading;Poção de Leitura Mental;ambos;;
+item_magico;Potion of Necrotic Resistance;Poção de Resistência a Dano Necrótico;legacy;;
+item_magico;Potion of Poison;Poção de Veneno;ambos;;
+item_magico;Potion of Poison Resistance;Poção de Resistência a Dano de Veneno;legacy;;
+item_magico;Potion of Psychic Resistance;Poção de Resistência a Dano Psíquico;legacy;;
+item_magico;Potion of Radiant Resistance;Poção de Resistência a Dano Radiante;legacy;;
+item_magico;Potion of Resistance;Poção de Resistência;ambos;;
+item_magico;Potion of Speed;Poção de Velocidade;ambos;;
+item_magico;Potion of Stone Giant Strength;Poção de Força do Gigante da Pedra;legacy;;
+item_magico;Potion of Storm Giant Strength;Poção de Força do Gigante da Tempestade;legacy;;
+item_magico;Potion of Superior Healing;Poção de Cura Superior;legacy;;
+item_magico;Potion of Supreme Healing;Poção de Cura Suprema;legacy;;
+item_magico;Potion of Thunder Resistance;Poção de Resistência a Dano Trovejante;legacy;;
+item_magico;Potion of Vitality;Poção de Vitalidade;2024;SRD 5.2.1 (markdown);
+item_magico;Potion of Water Breathing;Poção de Respirar na Água;ambos;;
+item_magico;Potions of Healing;Poções de Cura;2024;;
+item_magico;Quarterstaff of the Acrobat;Bordão do Acrobata;2024;SRD 5.2.1 (markdown);
+item_magico;Red Dragon Scale Mail;Brunea de Escamas de Dragão Vermelho;legacy;;
+item_magico;Restorative Ointment;Unguento Restaurador;legacy;;
+item_magico;Ring of Acid Resistance;Anel de Resistência a Dano de Ácido;legacy;;
+item_magico;Ring of Air Elemental Command;Anel de Comando Elemental do Ar;legacy;;
+item_magico;Ring of Animal Influence;Anel de Influência Animal;ambos;;
+item_magico;Ring of Cold Resistance;Anel de Resistência a Dano de Frio;legacy;;
+item_magico;Ring of Djinni Summoning;Anel de Invocação de Djinni;ambos;;
+item_magico;Ring of Earth Elemental Command;Anel de Comando Elemental da Terra;legacy;;
+item_magico;Ring of Elemental Command;Anel de Comando Elemental;ambos;;
+item_magico;Ring of Evasion;Anel da Evasão;ambos;;
+item_magico;Ring of Feather Falling;Anel de Queda Suave;ambos;;
+item_magico;Ring of Fire Elemental Command;Anel de Comando Elemental do Fogo;legacy;;
+item_magico;Ring of Fire Resistance;Anel de Resistência a Dano de Fogo;legacy;;
+item_magico;Ring of Force Resistance;Anel de Resistência a Dano Energético;legacy;;
+item_magico;Ring of Free Action;Anel da Ação Livre;ambos;;
+item_magico;Ring of Invisibility;Anel da Invisibilidade;ambos;;
+item_magico;Ring of Jumping;Anel do Salto;ambos;;
+item_magico;Ring of Lightning Resistance;Anel de Resistência a Dano Elétrico;legacy;;
+item_magico;Ring of Mind Shielding;Anel de Proteção Mental;ambos;;
+item_magico;Ring of Necrotic Resistance;Anel de Resistência a Dano Necrótico;legacy;;
+item_magico;Ring of Poison Resistance;Anel de Resistência a Dano de Veneno;legacy;;
+item_magico;Ring of Protection;Anel de Proteção;ambos;;
+item_magico;Ring of Psychic Resistance;Anel de Resistência a Dano Psíquico;legacy;;
+item_magico;Ring of Radiant Resistance;Anel de Resistência a Dano Radiante;legacy;;
+item_magico;Ring of Regeneration;Anel da Regeneração;ambos;;
+item_magico;Ring of Resistance;Anel de Resistência;ambos;;
+item_magico;Ring of Shooting Stars;Anel das Estrelas Cadentes;ambos;;
+item_magico;Ring of Spell Storing;Anel de Armazenar Magia;ambos;;
+item_magico;Ring of Spell Turning;Anel de Refletir Magia;ambos;;
+item_magico;Ring of Swimming;Anel da Natação;ambos;;
+item_magico;Ring of Telekinesis;Anel da Telecinesia;ambos;;
+item_magico;Ring of the Ram;Anel do Aríete;ambos;;
+item_magico;Ring of Three Wishes;Anel dos Três Desejos;ambos;;
+item_magico;Ring of Thunder Resistance;Anel de Resistência a Dano Trovejante;legacy;;
+item_magico;Ring of Warmth;Anel do Calor;ambos;;
+item_magico;Ring of Water Elemental Command;Anel de Comando Elemental da Água;legacy;;
+item_magico;Ring of Water Walking;Anel de Caminhar na Água;ambos;;
+item_magico;Ring of X-ray Vision;Anel de Visão de Raio X;ambos;;
+item_magico;Robe of Eyes;Manto de Olhos;ambos;;
+item_magico;Robe of Scintillating Colors;Manto de Cores Cintilantes;ambos;;
+item_magico;Robe of Stars;Manto das Estrelas;ambos;;
+item_magico;Robe of the Archmagi;Manto do Arquimago;ambos;;
+item_magico;Robe of Useful Items;Manto de Itens Úteis;ambos;;
+item_magico;Rod of Absorption;Bastão da Absorção;ambos;;
+item_magico;Rod of Alertness;Bastão do Alerta;ambos;;
+item_magico;Rod of Lordly Might;Bastão do Poder Senhorial;ambos;;
+item_magico;Rod of Resurrection;Bastão da Ressurreição;2024;SRD 5.2.1 (markdown);
+item_magico;Rod of Rulership;Bastão do Governo;ambos;;
+item_magico;Rod of Security;Bastão da Segurança;ambos;;
+item_magico;Rope of Climbing;Corda de Escalada;ambos;;
+item_magico;Rope of Entanglement;Corda Enredante;ambos;;
+item_magico;Rust Bag of Tricks;Saco de Truques Ferrugem;legacy;;
+item_magico;Scarab of Protection;Escaravelho de Proteção;ambos;;
+item_magico;Scimitar of Speed;Cimitarra da Velocidade;ambos;;
+item_magico;Sending Stones;Pedras de Mensagem;2024;SRD 5.2.1 (markdown);
+item_magico;Sentinel Shield;Escudo Sentinela;2024;SRD 5.2.1 (markdown);
+item_magico;Serpentine Owl Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Coruja Serpentina;legacy;;
+item_magico;Shield;Escudo;2024;;
+item_magico;Shield +1;Escudo, +1;2024;;
+item_magico;Shield +2;Escudo, +2;2024;;
+item_magico;Shield +3;Escudo, +3;2024;;
+item_magico;Shield of Missile Attraction;Escudo Atrai-Projéteis;ambos;;
+item_magico;Shield of the Cavalier;Escudo do Cavaleiro;2024;SRD 5.2.1 (markdown);
+item_magico;Silver Dragon Scale Mail;Brunea de Escamas de Dragão Prata;legacy;;
+item_magico;Silver Horn of Valhalla;Trompa de Valhalla de Prata;ambos;;
+item_magico;Silver Raven Figurine of Wondrous Power;Estatueta de Poder Maravilhoso: Corvo de Prata;legacy;;
+item_magico;Slippers of Spider Climbing;Sapatilhas de Patas de Aranha;ambos;;
+item_magico;Sovereign Glue;Cola Soberana;ambos;;
+item_magico;Spell Scroll;Pergaminho de Magia;ambos;;
+item_magico;Spell Scroll (1st);Pergaminho de Magia (Nível 1);legacy;;
+item_magico;Spell Scroll (2nd);Pergaminho de Magia (Nível 2);legacy;;
+item_magico;Spell Scroll (3rd);Pergaminho de Magia (Nível 3);legacy;;
+item_magico;Spell Scroll (4th);Pergaminho de Magia (Nível 4);legacy;;
+item_magico;Spell Scroll (5th);Pergaminho de Magia (Nível 5);legacy;;
+item_magico;Spell Scroll (6th);Pergaminho de Magia (Nível 6);legacy;;
+item_magico;Spell Scroll (7th);Pergaminho de Magia (Nível 7);legacy;;
+item_magico;Spell Scroll (8th);Pergaminho de Magia (Nível 8);legacy;;
+item_magico;Spell Scroll (9th);Pergaminho de Magia (Nível 9);legacy;;
+item_magico;Spell Scroll (Cantrip);Pergaminho de Magia (Truque);legacy;;
+item_magico;Spellguard Shield;Escudo Antimagia;ambos;;
+item_magico;Sphere of Annihilation;Esfera da Aniquilação;ambos;;
+item_magico;Staff of Charming;Cajado do Encantamento;ambos;;
+item_magico;Staff of Fire;Cajado do Fogo;ambos;;
+item_magico;Staff of Frost;Cajado do Gelo;ambos;;
+item_magico;Staff of Healing;Cajado da Cura;ambos;;
+item_magico;Staff of Power;Cajado do Poder;ambos;;
+item_magico;Staff of Striking;Cajado do Impacto;ambos;;
+item_magico;Staff of Swarming Insects;Cajado do Enxame de Insetos;ambos;;
+item_magico;Staff of the Magi;Cajado do Magi;ambos;;
+item_magico;Staff of the Python;Cajado da Píton;ambos;;
+item_magico;Staff of the Woodlands;Cajado dos Bosques;ambos;;
+item_magico;Staff of Thunder and Lightning;Cajado do Trovão e do Relâmpago;ambos;;
+item_magico;Staff of Withering;Cajado do Definhamento;ambos;;
+item_magico;Stone of Controlling Earth Elementals;Pedra de Controle de Elementais da Terra;ambos;;
+item_magico;Stone of Good Luck (Luckstone);Pedra da Boa Sorte;ambos;;
+item_magico;Sun Blade;Lâmina Solar;ambos;;
+item_magico;Swan Boat Feather Token;Símbolo de Pena: Barco-Cisne;legacy;;
+item_magico;Sword of Life Stealing;Espada Ladra de Vida;ambos;;
+item_magico;Sword of Sharpness;Espada Afiada;ambos;;
+item_magico;Sword of Wounding;Espada Ferina;ambos;;
+item_magico;Talisman of Pure Good;Talismã do Bem Puro;ambos;;
+item_magico;Talisman of the Sphere;Talismã da Esfera;ambos;;
+item_magico;Talisman of Ultimate Evil;Talismã do Mal Supremo;ambos;;
+item_magico;Tan Bag of Tricks;Saco de Truques Castanho;legacy;;
+item_magico;Thunderous Greatclub;Clava Grande Trovejante;2024;SRD 5.2.1 (markdown);
+item_magico;Tome of Clear Thought;Tomo do Pensamento Claro;ambos;;
+item_magico;Tome of Leadership and Influence;Tomo da Liderança e Influência;ambos;;
+item_magico;Tome of Understanding;Tomo da Compreensão;ambos;;
+item_magico;Tree Feather Token;Símbolo de Pena: Árvore;legacy;;
+item_magico;Trident of Fish Command;Tridente de Comando dos Peixes;ambos;;
+item_magico;Universal Solvent;Solvente Universal;ambos;;
+item_magico;Vicious Weapon;Arma Cruel;ambos;;
+item_magico;Vorpal Sword;Espada Vorpal;ambos;;
+item_magico;Wand of Binding;Varinha da Prisão;ambos;;
+item_magico;Wand of Enemy Detection;Varinha de Detectar Inimigos;ambos;;
+item_magico;Wand of Fear;Varinha do Medo;ambos;;
+item_magico;Wand of Fireballs;Varinha de Bolas de Fogo;ambos;;
+item_magico;Wand of Lightning Bolts;Varinha de Relâmpagos;ambos;;
+item_magico;Wand of Magic Detection;Varinha de Detectar Magia;ambos;;
+item_magico;Wand of Magic Missiles;Varinha de Mísseis Mágicos;ambos;;
+item_magico;Wand of Paralysis;Varinha da Paralisia;ambos;;
+item_magico;Wand of Polymorph;Varinha de Metamorfose;ambos;;
+item_magico;Wand of Secrets;Varinha dos Segredos;ambos;;
+item_magico;Wand of the War Mage;Varinha do Mago de Guerra;2024;;
+item_magico;Wand of the War Mage +1;Varinha do Mago de Guerra, +1;2024;;
+item_magico;Wand of the War Mage +2;Varinha do Mago de Guerra, +2;2024;;
+item_magico;Wand of the War Mage +3;Varinha do Mago de Guerra, +3;2024;;
+item_magico;Wand of the War Mage, +1;Varinha do Mago de Guerra, +1;legacy;;
+item_magico;Wand of the War Mage, +1, +2, or +3;Varinha do Mago de Guerra, +1, +2, ou +3;legacy;;
+item_magico;Wand of the War Mage, +2;Varinha do Mago de Guerra, +2;legacy;;
+item_magico;Wand of the War Mage, +3;Varinha do Mago de Guerra, +3;legacy;;
+item_magico;Wand of Web;Varinha da Teia;ambos;;
+item_magico;Wand of Wonder;Varinha das Maravilhas;ambos;;
+item_magico;Water Elemental Gem;Gema Elemental da Água;legacy;;
+item_magico;Weapon;Arma;2024;;
+item_magico;Weapon +1;Arma, +1;2024;;
+item_magico;Weapon +2;Arma, +2;2024;;
+item_magico;Weapon +3;Arma, +3;2024;;
+item_magico;Weapon of Warning;Arma de Alerta;2024;;
+item_magico;Weapon, +1;Arma, +1;legacy;;
+item_magico;Weapon, +1, +2, or +3;Arma, +1, +2, ou +3;legacy;;
+item_magico;Weapon, +2;Arma, +2;legacy;;
+item_magico;Weapon, +3;Arma, +3;legacy;;
+item_magico;Well of Many Worlds;Poço dos Muitos Mundos;ambos;;
+item_magico;Whip Feather Token;Símbolo de Pena: Chicote;legacy;;
+item_magico;White Dragon Scale Mail;Brunea de Escamas de Dragão Branco;legacy;;
+item_magico;Wind Fan;Leque dos Ventos;ambos;;
+item_magico;Winged Boots;Botas Aladas;ambos;;
+item_magico;Wings of Flying;Asas Voadoras;ambos;;
+monstro;Aboleth;Aboleth;ambos;;
+monstro;Acolyte;Acólito;legacy;;
+monstro;Adult Black Dragon;Dragão Preto Adulto;ambos;;
+monstro;Adult Blue Dragon;Dragão Azul Adulto;ambos;;
+monstro;Adult Brass Dragon;Dragão de Latão Adulto;ambos;;
+monstro;Adult Bronze Dragon;Dragão de Bronze Adulto;ambos;;
+monstro;Adult Copper Dragon;Dragão de Cobre Adulto;ambos;;
+monstro;Adult Gold Dragon;Dragão de Ouro Adulto;ambos;;
+monstro;Adult Green Dragon;Dragão Verde Adulto;ambos;;
+monstro;Adult Red Dragon;Dragão Vermelho Adulto;ambos;;
+monstro;Adult Silver Dragon;Dragão de Prata Adulto;ambos;;
+monstro;Adult White Dragon;Dragão Branco Adulto;ambos;;
+monstro;Air Elemental;Elemental do Ar;ambos;;
+monstro;Allosaurus;Alossauro;2024;;
+monstro;Ancient Black Dragon;Dragão Preto Ancião;ambos;;
+monstro;Ancient Blue Dragon;Dragão Azul Ancião;ambos;;
+monstro;Ancient Brass Dragon;Dragão de Latão Ancião;ambos;;
+monstro;Ancient Bronze Dragon;Dragão de Bronze Ancião;ambos;;
+monstro;Ancient Copper Dragon;Dragão de Cobre Ancião;ambos;;
+monstro;Ancient Gold Dragon;Dragão de Ouro Ancião;ambos;;
+monstro;Ancient Green Dragon;Dragão Verde Ancião;ambos;;
+monstro;Ancient Red Dragon;Dragão Vermelho Ancião;ambos;;
+monstro;Ancient Silver Dragon;Dragão de Prata Ancião;ambos;;
+monstro;Ancient White Dragon;Dragão Branco Ancião;ambos;;
+monstro;Androsphinx;Androesfinge;legacy;;
+monstro;Animated Armor;Armadura Animada;ambos;;
+monstro;Animated Flying Sword;Espada Voadora Animada;2024;;
+monstro;Animated Rug of Smothering;Tapete Sufocante Animado;2024;;
+monstro;Ankheg;Ankheg;ambos;;
+monstro;Ankylosaurus;Anquilossauro;2024;;
+monstro;Ape;Macaco;ambos;;
+monstro;Archelon;Arquelon;2024;;
+monstro;Archmage;Arquimago;ambos;;
+monstro;Assassin;Assassino;ambos;;
+monstro;Awakened Shrub;Arbusto Desperto;ambos;;
+monstro;Awakened Tree;Árvore Desperta;ambos;;
+monstro;Axe Beak;Bico-de-Machado;ambos;;
+monstro;Azer;Azer;legacy;;
+monstro;Azer Sentinel;Azer Sentinela;2024;;
+monstro;Baboon;Babuíno;ambos;;
+monstro;Badger;Texugo;ambos;;
+monstro;Balor;Balor;ambos;;
+monstro;Bandit;Bandido;ambos;;
+monstro;Bandit Captain;Capitão Bandido;ambos;;
+monstro;Barbed Devil;Diabo Farpado;ambos;;
+monstro;Basilisk;Basilisco;ambos;;
+monstro;Bat;Morcego;ambos;;
+monstro;Bearded Devil;Diabo Barbudo;ambos;;
+monstro;Behir;Behir;ambos;;
+monstro;Berserker;Berserker;ambos;;
+monstro;Black Bear;Urso-Negro;ambos;;
+monstro;Black Dragon Wyrmling;Filhote de Dragão Preto;ambos;;
+monstro;Black Pudding;Pudim Negro;ambos;;
+monstro;Blink Dog;Cão Intermitente;ambos;;
+monstro;Blood Hawk;Falcão Sangrento;ambos;;
+monstro;Blue Dragon Wyrmling;Filhote de Dragão Azul;ambos;;
+monstro;Boar;Javali;ambos;;
+monstro;Bone Devil;Diabo dos Ossos;ambos;;
+monstro;Brass Dragon Wyrmling;Filhote de Dragão de Latão;ambos;;
+monstro;Bronze Dragon Wyrmling;Filhote de Dragão de Bronze;ambos;;
+monstro;Brown Bear;Urso-Pardo;ambos;;
+monstro;Bugbear;Bugbear;legacy;;
+monstro;Bugbear Stalker;Bugbear Espreitador;2024;;
+monstro;Bugbear Warrior;Bugbear Guerreiro;2024;;
+monstro;Bulette;Bulette;ambos;;
+monstro;Camel;Camelo;ambos;;
+monstro;Cat;Gato;ambos;;
+monstro;Centaur;Centauro;legacy;;
+monstro;Centaur Trooper;Centauro Combatente;2024;;
+monstro;Chain Devil;Diabo das Correntes;ambos;;
+monstro;Chimera;Quimera;ambos;;
+monstro;Chuul;Chuul;ambos;;
+monstro;Clay Golem;Golem de Argila;ambos;;
+monstro;Cloaker;Manto Sombrio;ambos;;
+monstro;Cloud Giant;Gigante das Nuvens;ambos;;
+monstro;Cockatrice;Cocatriz;ambos;;
+monstro;Commoner;Plebeu;ambos;;
+monstro;Constrictor Snake;Cobra Constritora;ambos;;
+monstro;Copper Dragon Wyrmling;Filhote de Dragão de Cobre;ambos;;
+monstro;Couatl;Couatl;ambos;;
+monstro;Crab;Caranguejo;ambos;;
+monstro;Crocodile;Crocodilo;ambos;;
+monstro;Cult Fanatic;Fanático do Culto;legacy;;
+monstro;Cultist;Cultista;ambos;;
+monstro;Cultist Fanatic;Cultista Fanático;2024;;
+monstro;Darkmantle;Manto Escuro;ambos;;
+monstro;Death Dog;Cão da Morte;ambos;;
+monstro;Deep Gnome (Svirfneblin);Gnomo das Profundezas (Svirfneblin);legacy;;
+monstro;Deer;Cervo;ambos;;
+monstro;Deva;Deva;ambos;;
+monstro;Dire Wolf;Lobo Atroz;ambos;;
+monstro;Djinni;Djinni;ambos;;
+monstro;Doppelganger;Doppelganger;ambos;;
+monstro;Draft Horse;Cavalo de Tração;ambos;;
+monstro;Dragon Turtle;Tartaruga-Dragão;ambos;;
+monstro;Dretch;Dretch;ambos;;
+monstro;Drider;Drider;ambos;;
+monstro;Drow;Drow;legacy;;
+monstro;Druid;Druida;ambos;;
+monstro;Dryad;Dríade;ambos;;
+monstro;Duergar;Duergar;legacy;;
+monstro;Dust Mephit;Mefit do Pó;ambos;;
+monstro;Eagle;Águia;ambos;;
+monstro;Earth Elemental;Elemental da Terra;ambos;;
+monstro;Efreeti;Efreeti;ambos;;
+monstro;Elephant;Elefante;ambos;;
+monstro;Elk;Alce;ambos;;
+monstro;Erinyes;Erínia;ambos;;
+monstro;Ettercap;Ettercap;ambos;;
+monstro;Ettin;Ettin;ambos;;
+monstro;Fire Elemental;Elemental do Fogo;ambos;;
+monstro;Fire Giant;Gigante do Fogo;ambos;;
+monstro;Flesh Golem;Golem de Carne;ambos;;
+monstro;Flying Snake;Cobra Voadora;ambos;;
+monstro;Flying Sword;Espada Voadora;legacy;;
+monstro;Frog;Rã;ambos;;
+monstro;Frost Giant;Gigante do Gelo;ambos;;
+monstro;Gargoyle;Gárgula;ambos;;
+monstro;Gelatinous Cube;Cubo Gelatinoso;ambos;;
+monstro;Ghast;Lívido;ambos;;
+monstro;Ghost;Fantasma;ambos;;
+monstro;Ghoul;Carniçal;ambos;;
+monstro;Giant Ape;Macaco Gigante;ambos;;
+monstro;Giant Badger;Texugo Gigante;ambos;;
+monstro;Giant Bat;Morcego Gigante;ambos;;
+monstro;Giant Boar;Javali Gigante;ambos;;
+monstro;Giant Centipede;Centopeia Gigante;ambos;;
+monstro;Giant Constrictor Snake;Cobra Constritora Gigante;ambos;;
+monstro;Giant Crab;Caranguejo Gigante;ambos;;
+monstro;Giant Crocodile;Crocodilo Gigante;ambos;;
+monstro;Giant Eagle;Águia Gigante;ambos;;
+monstro;Giant Elk;Alce Gigante;ambos;;
+monstro;Giant Fire Beetle;Besouro de Fogo Gigante;ambos;;
+monstro;Giant Frog;Rã Gigante;ambos;;
+monstro;Giant Goat;Bode Gigante;ambos;;
+monstro;Giant Hyena;Hiena Gigante;ambos;;
+monstro;Giant Lizard;Lagarto Gigante;ambos;;
+monstro;Giant Octopus;Polvo Gigante;ambos;;
+monstro;Giant Owl;Coruja Gigante;ambos;;
+monstro;Giant Poisonous Snake;Cobra Venenosa Gigante;legacy;;
+monstro;Giant Rat;Rato Gigante;ambos;;
+monstro;Giant Rat (Diseased);Rato Gigante (Doente);legacy;;
+monstro;Giant Scorpion;Escorpião Gigante;ambos;;
+monstro;Giant Sea Horse;Cavalo-Marinho Gigante;legacy;;
+monstro;Giant Seahorse;Cavalo-Marinho Gigante;2024;;
+monstro;Giant Shark;Tubarão Gigante;ambos;;
+monstro;Giant Spider;Aranha Gigante;ambos;;
+monstro;Giant Toad;Sapo Gigante;ambos;;
+monstro;Giant Venomous Snake;Cobra Peçonhenta Gigante;2024;;
+monstro;Giant Vulture;Abutre Gigante;ambos;;
+monstro;Giant Wasp;Vespa Gigante;ambos;;
+monstro;Giant Weasel;Doninha Gigante;ambos;;
+monstro;Giant Wolf Spider;Aranha-Lobo Gigante;ambos;;
+monstro;Gibbering Mouther;Boca Balbuciante;ambos;;
+monstro;Glabrezu;Glabrezu;ambos;;
+monstro;Gladiator;Gladiador;ambos;;
+monstro;Gnoll;Gnoll;legacy;;
+monstro;Gnoll Warrior;Gnoll Guerreiro;2024;;
+monstro;Goat;Bode;ambos;;
+monstro;Goblin;Goblin;legacy;;
+monstro;Goblin Boss;Chefe Goblin;2024;;
+monstro;Goblin Minion;Lacaio Goblin;2024;;
+monstro;Goblin Warrior;Goblin Guerreiro;2024;;
+monstro;Gold Dragon Wyrmling;Filhote de Dragão de Ouro;ambos;;
+monstro;Gorgon;Gorgona;ambos;;
+monstro;Gray Ooze;Limo Cinzento;ambos;;
+monstro;Green Dragon Wyrmling;Filhote de Dragão Verde;ambos;;
+monstro;Green Hag;Bruxa Verde;ambos;;
+monstro;Grick;Grick;ambos;;
+monstro;Griffon;Grifo;ambos;;
+monstro;Grimlock;Grimlock;ambos;;
+monstro;Guard;Guarda;ambos;;
+monstro;Guard Captain;Capitão da Guarda;2024;;
+monstro;Guardian Naga;Naga Guardiã;ambos;;
+monstro;Gynosphinx;Ginoesfinge;legacy;;
+monstro;Half-Dragon;Meio-Dragão;2024;;
+monstro;Half-Red Dragon Veteran;Veterano Meio-Dragão Vermelho;legacy;;
+monstro;Harpy;Harpia;ambos;;
+monstro;Hawk;Falcão;ambos;;
+monstro;Hell Hound;Cão Infernal;ambos;;
+monstro;Hezrou;Hezrou;ambos;;
+monstro;Hill Giant;Gigante da Colina;ambos;;
+monstro;Hippogriff;Hipogrifo;ambos;;
+monstro;Hippopotamus;Hipopótamo;2024;;
+monstro;Hobgoblin;Hobgoblin;legacy;;
+monstro;Hobgoblin Captain;Capitão Hobgoblin;2024;;
+monstro;Hobgoblin Warrior;Hobgoblin Guerreiro;2024;;
+monstro;Homunculus;Homúnculo;ambos;;
+monstro;Horned Devil;Diabo Chifrudo;ambos;;
+monstro;Hunter Shark;Tubarão Caçador;ambos;;
+monstro;Hydra;Hidra;ambos;;
+monstro;Hyena;Hiena;ambos;;
+monstro;Ice Devil;Diabo do Gelo;ambos;;
+monstro;Ice Mephit;Mefit do Gelo;ambos;;
+monstro;Imp;Diabrete;ambos;;
+monstro;Incubus;Íncubo;2024;;
+monstro;Invisible Stalker;Perseguidor Invisível;ambos;;
+monstro;Iron Golem;Golem de Ferro;ambos;;
+monstro;Jackal;Chacal;ambos;;
+monstro;Killer Whale;Orca;ambos;;
+monstro;Knight;Cavaleiro;ambos;;
+monstro;Kobold;Kobold;legacy;;
+monstro;Kobold Warrior;Kobold Guerreiro;2024;;
+monstro;Kraken;Kraken;ambos;;
+monstro;Lamia;Lâmia;ambos;;
+monstro;Lemure;Lêmure;ambos;;
+monstro;Lich;Lich;ambos;;
+monstro;Lion;Leão;ambos;;
+monstro;Lizard;Lagarto;ambos;;
+monstro;Lizardfolk;Homem-Lagarto;legacy;;
+monstro;Mage;Mago;ambos;;
+monstro;Magma Mephit;Mefit do Magma;ambos;;
+monstro;Magmin;Magmin;ambos;;
+monstro;Mammoth;Mamute;ambos;;
+monstro;Manticore;Mantícora;ambos;;
+monstro;Marilith;Marilith;ambos;;
+monstro;Mastiff;Mastim;ambos;;
+monstro;Medusa;Medusa;ambos;;
+monstro;Merfolk;Tritão;legacy;;
+monstro;Merfolk Skirmisher;Tritão Escaramuçador;2024;;
+monstro;Merrow;Merrow;ambos;;
+monstro;Mimic;Mímico;ambos;;
+monstro;Minotaur;Minotauro;legacy;;
+monstro;Minotaur of Baphomet;Minotauro de Baphomet;2024;;
+monstro;Minotaur Skeleton;Esqueleto de Minotauro;ambos;;
+monstro;Mule;Mula;ambos;;
+monstro;Mummy;Múmia;ambos;;
+monstro;Mummy Lord;Senhor Múmia;ambos;;
+monstro;Nalfeshnee;Nalfeshnee;ambos;;
+monstro;Night Hag;Bruxa Noturna;ambos;;
+monstro;Nightmare;Pesadelo;ambos;;
+monstro;Noble;Nobre;ambos;;
+monstro;Ochre Jelly;Geleia Ocre;ambos;;
+monstro;Octopus;Polvo;legacy;;
+monstro;Ogre;Ogro;ambos;;
+monstro;Ogre Zombie;Zumbi Ogro;ambos;;
+monstro;Oni;Oni;ambos;;
+monstro;Orc;Orc;legacy;;
+monstro;Otyugh;Otyugh;ambos;;
+monstro;Owl;Coruja;ambos;;
+monstro;Owlbear;Urso-Coruja;ambos;;
+monstro;Panther;Pantera;ambos;;
+monstro;Pegasus;Pégaso;ambos;;
+monstro;Phase Spider;Aranha de Fase;ambos;;
+monstro;Piranha;Piranha;2024;;
+monstro;Pirate;Pirata;2024;;
+monstro;Pirate Captain;Capitão Pirata;2024;;
+monstro;Pit Fiend;Ínfero do Fosso;ambos;;
+monstro;Planetar;Planetar;ambos;;
+monstro;Plesiosaurus;Plesiossauro;ambos;;
+monstro;Poisonous Snake;Cobra Venenosa;legacy;;
+monstro;Polar Bear;Urso-Polar;ambos;;
+monstro;Pony;Pônei;ambos;;
+monstro;Priest;Sacerdote;ambos;;
+monstro;Priest Acolyte;Sacerdote Acólito;2024;;
+monstro;Pseudodragon;Pseudodragão;ambos;;
+monstro;Pteranodon;Pteranodonte;2024;;
+monstro;Purple Worm;Verme Púrpura;ambos;;
+monstro;Quasit;Quasit;ambos;;
+monstro;Quipper;Piranha;legacy;;
+monstro;Rakshasa;Rakshasa;ambos;;
+monstro;Rat;Rato;ambos;;
+monstro;Raven;Corvo;ambos;;
+monstro;Red Dragon Wyrmling;Filhote de Dragão Vermelho;ambos;;
+monstro;Reef Shark;Tubarão-de-Recife;ambos;;
+monstro;Remorhaz;Remorhaz;ambos;;
+monstro;Rhinoceros;Rinoceronte;ambos;;
+monstro;Riding Horse;Cavalo de Montaria;ambos;;
+monstro;Roc;Roca;ambos;;
+monstro;Roper;Laçador;ambos;;
+monstro;Rug of Smothering;Tapete Sufocante;legacy;;
+monstro;Rust Monster;Monstro da Ferrugem;ambos;;
+monstro;Saber-Toothed Tiger;Tigre-Dentes-de-Sabre;ambos;;
+monstro;Sahuagin;Sahuagin;legacy;;
+monstro;Sahuagin Warrior;Sahuagin Guerreiro;2024;;
+monstro;Salamander;Salamandra;ambos;;
+monstro;Satyr;Sátiro;ambos;;
+monstro;Scorpion;Escorpião;ambos;;
+monstro;Scout;Batedor;ambos;;
+monstro;Sea Hag;Bruxa do Mar;ambos;;
+monstro;Sea Horse;Cavalo-Marinho;legacy;;
+monstro;Seahorse;Cavalo-Marinho;2024;;
+monstro;Shadow;Sombra;ambos;;
+monstro;Shambling Mound;Monte Errante;ambos;;
+monstro;Shield Guardian;Guardião Protetor;ambos;;
+monstro;Shrieker;Fungo Guinchador;legacy;;
+monstro;Shrieker Fungus;Fungo Guinchador;2024;;
+monstro;Silver Dragon Wyrmling;Filhote de Dragão de Prata;ambos;;
+monstro;Skeleton;Esqueleto;ambos;;
+monstro;Solar;Solar;ambos;;
+monstro;Specter;Espectro;ambos;;
+monstro;Sphinx of Lore;Esfinge do Saber;2024;;
+monstro;Sphinx of Valor;Esfinge do Valor;2024;;
+monstro;Sphinx of Wonder;Esfinge da Maravilha;2024;;
+monstro;Spider;Aranha;ambos;;
+monstro;Spirit Naga;Naga Espiritual;ambos;;
+monstro;Sprite;Duende;ambos;;
+monstro;Spy;Espião;ambos;;
+monstro;Steam Mephit;Mefit do Vapor;ambos;;
+monstro;Stirge;Stirge;ambos;;
+monstro;Stone Giant;Gigante da Pedra;ambos;;
+monstro;Stone Golem;Golem de Pedra;ambos;;
+monstro;Storm Giant;Gigante da Tempestade;ambos;;
+monstro;Succubus;Súcubo;2024;;
+monstro;Succubus/Incubus;Súcubo/Íncubo;legacy;;
+monstro;Swarm of Bats;Enxame de Morcegos;ambos;;
+monstro;Swarm of Beetles;Enxame de Besouros;legacy;;
+monstro;Swarm of Centipedes;Enxame de Centopeias;legacy;;
+monstro;Swarm of Crawling Claws;Enxame de Garras Rastejantes;2024;;
+monstro;Swarm of Insects;Enxame de Insetos;ambos;;
+monstro;Swarm of Piranhas;Enxame de Piranhas;2024;;
+monstro;Swarm of Poisonous Snakes;Enxame de Cobras Venenosas;legacy;;
+monstro;Swarm of Quippers;Enxame de Piranhas;legacy;;
+monstro;Swarm of Rats;Enxame de Ratos;ambos;;
+monstro;Swarm of Ravens;Enxame de Corvos;ambos;;
+monstro;Swarm of Spiders;Enxame de Aranhas;legacy;;
+monstro;Swarm of Venomous Snakes;Enxame de Cobras Peçonhentas;2024;;
+monstro;Swarm of Wasps;Enxame de Vespas;legacy;;
+monstro;Tarrasque;Tarrasque;ambos;;
+monstro;Thug;Bandoleiro;legacy;;
+monstro;Tiger;Tigre;ambos;;
+monstro;Tough;Valentão;2024;;
+monstro;Tough Boss;Chefe Valentão;2024;;
+monstro;Treant;Ente;ambos;;
+monstro;Tribal Warrior;Guerreiro Tribal;legacy;;
+monstro;Triceratops;Tricerátops;ambos;;
+monstro;Troll;Troll;ambos;;
+monstro;Troll Limb;Membro de Troll;2024;;
+monstro;Tyrannosaurus Rex;Tiranossauro Rex;ambos;;
+monstro;Unicorn;Unicórnio;ambos;;
+monstro;Vampire Familiar;Familiar Vampiro;2024;;
+monstro;Vampire Spawn;Cria Vampírica;ambos;;
+monstro;Vampire, Bat Form;Vampiro, Forma de Morcego;ambos;;
+monstro;Vampire, Mist Form;Vampiro, Forma de Névoa;ambos;;
+monstro;Vampire, Vampire Form;Vampiro, Forma Vampírica;ambos;;
+monstro;Venomous Snake;Cobra Peçonhenta;2024;;
+monstro;Veteran;Veterano;legacy;;
+monstro;Violet Fungus;Fungo Violeta;ambos;;
+monstro;Vrock;Vrock;ambos;;
+monstro;Vulture;Abutre;ambos;;
+monstro;Warhorse;Cavalo de Guerra;ambos;;
+monstro;Warhorse Skeleton;Esqueleto de Cavalo de Guerra;ambos;;
+monstro;Warrior Infantry;Guerreiro de Infantaria;2024;;
+monstro;Warrior Veteran;Guerreiro Veterano;2024;;
+monstro;Water Elemental;Elemental da Água;ambos;;
+monstro;Weasel;Doninha;ambos;;
+monstro;Werebear, Bear Form;Homem-Urso, Forma de Urso;ambos;;
+monstro;Werebear, Human Form;Homem-Urso, Forma Humana;ambos;;
+monstro;Werebear, Hybrid Form;Homem-Urso, Forma Híbrida;ambos;;
+monstro;Wereboar, Boar Form;Homem-Javali, Forma de Javali;ambos;;
+monstro;Wereboar, Human Form;Homem-Javali, Forma Humana;ambos;;
+monstro;Wereboar, Hybrid Form;Homem-Javali, Forma Híbrida;ambos;;
+monstro;Wererat, Human Form;Homem-Rato, Forma Humana;ambos;;
+monstro;Wererat, Hybrid Form;Homem-Rato, Forma Híbrida;ambos;;
+monstro;Wererat, Rat Form;Homem-Rato, Forma de Rato;ambos;;
+monstro;Weretiger, Human Form;Homem-Tigre, Forma Humana;ambos;;
+monstro;Weretiger, Hybrid Form;Homem-Tigre, Forma Híbrida;ambos;;
+monstro;Weretiger, Tiger Form;Homem-Tigre, Forma de Tigre;ambos;;
+monstro;Werewolf, Human Form;Lobisomem, Forma Humana;ambos;;
+monstro;Werewolf, Hybrid Form;Lobisomem, Forma Híbrida;ambos;;
+monstro;Werewolf, Wolf Form;Lobisomem, Forma de Lobo;ambos;;
+monstro;White Dragon Wyrmling;Filhote de Dragão Branco;ambos;;
+monstro;Wight;Aparição;ambos;;
+monstro;Will-o'-Wisp;Fogo-Fátuo;legacy;;
+monstro;Will-o’-Wisp;Fogo-Fátuo;2024;;
+monstro;Winter Wolf;Lobo do Inverno;ambos;;
+monstro;Wolf;Lobo;ambos;;
+monstro;Worg;Worg;ambos;;
+monstro;Wraith;Espectro Sombrio;ambos;;
+monstro;Wyvern;Serpe;ambos;;
+monstro;Xorn;Xorn;ambos;;
+monstro;Young Black Dragon;Dragão Preto Jovem;ambos;;
+monstro;Young Blue Dragon;Dragão Azul Jovem;ambos;;
+monstro;Young Brass Dragon;Dragão de Latão Jovem;ambos;;
+monstro;Young Bronze Dragon;Dragão de Bronze Jovem;ambos;;
+monstro;Young Copper Dragon;Dragão de Cobre Jovem;ambos;;
+monstro;Young Gold Dragon;Dragão de Ouro Jovem;ambos;;
+monstro;Young Green Dragon;Dragão Verde Jovem;ambos;;
+monstro;Young Red Dragon;Dragão Vermelho Jovem;ambos;;
+monstro;Young Silver Dragon;Dragão de Prata Jovem;ambos;;
+monstro;Young White Dragon;Dragão Branco Jovem;ambos;;
+monstro;Zombie;Zumbi;ambos;;
+regra;Minute;Minuto;ambos;;Unidades
+regra;Hour;Hora;ambos;;Unidades
+regra;Mile;Milha;ambos;converter: 1 milha = 1,5 km;Unidades
+regra;Foot;Pé;ambos;converter: 1 pé = 0,3 m;Unidades
+regra;Hit Point;Ponto de Vida;ambos;singular de Pontos de Vida;Morte e cura
+regra;Dying;Morrendo;ambos;com 0 PV fazendo salvaguardas contra a morte;Morte e cura
+regra;Magic Resistance;Resistência à Magia;ambos;traço de monstro;Magia
+regra;Spellcaster;Conjurador;ambos;;Magia
+regra;Lair Action;Ação de Covil;legacy;;Criaturas
+regra;Initiative Order;Ordem de Iniciativa;ambos;;Combate
+regra;Melee Spell Attack;Ataque Mágico Corpo a Corpo;legacy;;Combate
+regra;Ranged Spell Attack;Ataque Mágico à Distância;legacy;;Combate

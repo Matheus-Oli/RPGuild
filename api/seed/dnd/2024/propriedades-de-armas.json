@@ -1,0 +1,182 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "municao",
+    "name": "Munição",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "ammunition",
+      "originalName": "Ammunition",
+      "description": "Só dá para fazer um ataque à distância com uma arma de Munição se você tiver munição para disparar. O tipo de munição aparece junto com o alcance da arma. Cada ataque gasta uma munição. Pegar a munição faz parte do ataque (você precisa de uma mão livre para carregar uma arma de uma mão). Depois de uma luta, você pode gastar 1 minuto para recuperar metade da munição usada (arredondada para baixo); o resto se perde.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "ammunition"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "acuidade",
+    "name": "Acuidade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "finesse",
+      "originalName": "Finesse",
+      "description": "Ao atacar com uma arma de Acuidade, use o modificador de Força ou de Destreza, à sua escolha, nas jogadas de ataque e de dano. Use o mesmo modificador nas duas.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "finesse"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "pesada",
+    "name": "Pesada",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "heavy",
+      "originalName": "Heavy",
+      "description": "Você tem desvantagem em jogadas de ataque com uma arma Pesada se ela for corpo a corpo e sua Força for menor que 13, ou se for à distância e sua Destreza for menor que 13.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "heavy"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "leve",
+    "name": "Leve",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "light",
+      "originalName": "Light",
+      "description": "Quando você realiza a ação Atacar no seu turno e ataca com uma arma Leve, pode fazer um ataque extra como ação bônus mais tarde no mesmo turno. Esse ataque extra precisa ser com outra arma Leve, e você não soma seu modificador de atributo ao dano dele, a menos que o modificador seja negativo. Por exemplo, você pode atacar com uma Espada Curta numa mão e uma Adaga na outra usando a ação Atacar e uma ação bônus, mas não soma o modificador de Força ou Destreza ao dano da ação bônus, a menos que ele seja negativo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "light"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "carregamento",
+    "name": "Carregamento",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "loading",
+      "originalName": "Loading",
+      "description": "Você só dispara uma munição de uma arma de Carregamento quando usa uma ação, ação bônus ou reação para dispará-la, não importa quantos ataques possa fazer normalmente.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "loading"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "distancia",
+    "name": "Distância",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "range",
+      "originalName": "Range",
+      "description": "Uma arma de Distância tem o alcance entre parênteses depois da propriedade Munição ou Arremesso. São dois números: o primeiro é o alcance normal, em metros, e o segundo é o alcance longo. Ao atacar um alvo além do alcance normal, você tem desvantagem na jogada de ataque. Não dá para atacar além do alcance longo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "range"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "alcance",
+    "name": "Alcance",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "reach",
+      "originalName": "Reach",
+      "description": "Uma arma de Alcance soma 1,5 m ao seu alcance quando você ataca com ela e também para seus ataques de oportunidade com ela.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "reach"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "arremesso",
+    "name": "Arremesso",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "thrown",
+      "originalName": "Thrown",
+      "description": "Se uma arma tem a propriedade Arremesso, você pode arremessá-la para fazer um ataque à distância e pode sacá-la como parte do ataque. Se a arma for corpo a corpo, use o mesmo modificador de atributo que usaria num ataque corpo a corpo com ela nas jogadas de ataque e de dano.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "thrown"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "duas-maos",
+    "name": "Duas Mãos",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "twoHanded",
+      "originalName": "Two-Handed",
+      "description": "Uma arma de Duas Mãos exige as duas mãos para atacar.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "two-handed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponProperty",
+    "slug": "versatil",
+    "name": "Versátil",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "versatile",
+      "originalName": "Versatile",
+      "description": "Uma arma Versátil pode ser usada com uma ou duas mãos. Um valor de dano entre parênteses aparece com a propriedade: é o dano que a arma causa quando usada com as duas mãos num ataque corpo a corpo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Properties",
+        "sourceIndex": "versatile"
+      }
+    }
+  }
+]

@@ -1,0 +1,151 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "ability",
+    "slug": "forca",
+    "name": "Força",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "str",
+      "originalName": "Strength",
+      "abbreviation": "FOR",
+      "summary": "Poder físico.",
+      "description": "Poder físico.",
+      "skills": [
+        "athletics"
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Ability Scores",
+        "sourceIndex": "str"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "ability",
+    "slug": "destreza",
+    "name": "Destreza",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dex",
+      "originalName": "Dexterity",
+      "abbreviation": "DES",
+      "summary": "Agilidade, reflexos e equilíbrio.",
+      "description": "Agilidade, reflexos e equilíbrio.",
+      "skills": [
+        "acrobatics",
+        "sleightOfHand",
+        "stealth"
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Ability Scores",
+        "sourceIndex": "dex"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "ability",
+    "slug": "constituicao",
+    "name": "Constituição",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "con",
+      "originalName": "Constitution",
+      "abbreviation": "CON",
+      "summary": "Saúde e vigor.",
+      "description": "Saúde e vigor.",
+      "skills": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Ability Scores",
+        "sourceIndex": "con"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "ability",
+    "slug": "inteligencia",
+    "name": "Inteligência",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "int",
+      "originalName": "Intelligence",
+      "abbreviation": "INT",
+      "summary": "Raciocínio e memória.",
+      "description": "Raciocínio e memória.",
+      "skills": [
+        "arcana",
+        "history",
+        "investigation",
+        "nature",
+        "religion"
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Ability Scores",
+        "sourceIndex": "int"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "ability",
+    "slug": "sabedoria",
+    "name": "Sabedoria",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "wis",
+      "originalName": "Wisdom",
+      "abbreviation": "SAB",
+      "summary": "Percepção e firmeza mental.",
+      "description": "Percepção e firmeza mental.",
+      "skills": [
+        "animalHandling",
+        "insight",
+        "medicine",
+        "perception",
+        "survival"
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Ability Scores",
+        "sourceIndex": "wis"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "ability",
+    "slug": "carisma",
+    "name": "Carisma",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cha",
+      "originalName": "Charisma",
+      "abbreviation": "CAR",
+      "summary": "Confiança, compostura e charme.",
+      "description": "Confiança, compostura e charme.",
+      "skills": [
+        "deception",
+        "intimidation",
+        "performance",
+        "persuasion"
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Ability Scores",
+        "sourceIndex": "cha"
+      }
+    }
+  }
+]

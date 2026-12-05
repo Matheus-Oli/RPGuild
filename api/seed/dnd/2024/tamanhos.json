@@ -1,0 +1,122 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "size",
+    "slug": "minusculo",
+    "name": "Minúsculo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "tiny",
+      "originalName": "Tiny",
+      "spaceMeters": 0.75,
+      "carryMultiplier": 0.5,
+      "description": "Espaço ocupado em combate: 0,75 por 0,75 m (4 por quadrado). O tamanho de uma criatura define quanto espaço ela ocupa; o de um objeto afeta seus Pontos de Vida.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Creature Size and Space",
+        "sourceIndex": "tiny"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "size",
+    "slug": "pequeno",
+    "name": "Pequeno",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "small",
+      "originalName": "Small",
+      "spaceMeters": 1.5,
+      "carryMultiplier": 1,
+      "description": "Espaço ocupado em combate: 1,5 por 1,5 m (1 quadrado). O tamanho de uma criatura define quanto espaço ela ocupa; o de um objeto afeta seus Pontos de Vida.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Creature Size and Space",
+        "sourceIndex": "small"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "size",
+    "slug": "medio",
+    "name": "Médio",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "medium",
+      "originalName": "Medium",
+      "spaceMeters": 1.5,
+      "carryMultiplier": 1,
+      "description": "Espaço ocupado em combate: 1,5 por 1,5 m (1 quadrado). O tamanho de uma criatura define quanto espaço ela ocupa; o de um objeto afeta seus Pontos de Vida.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Creature Size and Space",
+        "sourceIndex": "medium"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "size",
+    "slug": "grande",
+    "name": "Grande",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "large",
+      "originalName": "Large",
+      "spaceMeters": 3,
+      "carryMultiplier": 2,
+      "description": "Espaço ocupado em combate: 3 por 3 m (4 quadrados, 2 por 2). O tamanho de uma criatura define quanto espaço ela ocupa; o de um objeto afeta seus Pontos de Vida.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Creature Size and Space",
+        "sourceIndex": "large"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "size",
+    "slug": "enorme",
+    "name": "Enorme",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "huge",
+      "originalName": "Huge",
+      "spaceMeters": 4.5,
+      "carryMultiplier": 4,
+      "description": "Espaço ocupado em combate: 4,5 por 4,5 m (9 quadrados, 3 por 3). O tamanho de uma criatura define quanto espaço ela ocupa; o de um objeto afeta seus Pontos de Vida.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Creature Size and Space",
+        "sourceIndex": "huge"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "size",
+    "slug": "imenso",
+    "name": "Imenso",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "gargantuan",
+      "originalName": "Gargantuan",
+      "spaceMeters": 6,
+      "carryMultiplier": 8,
+      "description": "Espaço ocupado em combate: 6 por 6 m (16 quadrados, 4 por 4). O tamanho de uma criatura define quanto espaço ela ocupa; o de um objeto afeta seus Pontos de Vida.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Creature Size and Space",
+        "sourceIndex": "gargantuan"
+      }
+    }
+  }
+]
