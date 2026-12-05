@@ -53,7 +53,8 @@ public static partial class ValidadorDoSeed
 
     /// <summary>
     /// Campos de referência por tipo (seção 5). <c>[]</c> percorre um array; um objeto no fim do caminho é lido como
-    /// <c>{slug, origin?}</c>. Alvos null: o slug pode ser de qualquer tipo da origem.
+    /// <c>{slug, origin?}</c>. Alvos null: o slug pode ser de qualquer tipo da origem. Referência do Legacy sem
+    /// <c>origin</c> que não existe no Legacy é procurada no 2024.
     /// </summary>
     private static readonly FrozenDictionary<string, (string Caminho, string[]? Alvos)[]> Referencias =
         new Dictionary<string, (string Caminho, string[]? Alvos)[]>
@@ -99,30 +100,29 @@ public static partial class ValidadorDoSeed
         }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>
-    /// Contagens da seção 8 por (origem, tipo). "—" na tabela vira 0. Tipos sem número fechado (equipamento e monstros
-    /// do 2024) ficam de fora.
+    /// Contagens da seção 8 por (origem, tipo). No Legacy (opção B, só os exclusivos), tipo fora da tabela conta como 0.
     /// </summary>
     private static readonly FrozenDictionary<(string Origem, string Tipo), int> Contagens = new Dictionary<(string, string), int>
     {
-        [("2024", "class")] = 12, [("legacy", "class")] = 12,
-        [("2024", "subclass")] = 12, [("legacy", "subclass")] = 12,
-        [("2024", "species")] = 9, [("legacy", "species")] = 9,
-        [("2024", "subspecies")] = 24, [("legacy", "subspecies")] = 4,
-        [("2024", "background")] = 4, [("legacy", "background")] = 1,
-        [("2024", "feat")] = 17, [("legacy", "feat")] = 1,
-        [("2024", "spell")] = 339, [("legacy", "spell")] = 319,
-        [("2024", "magicItem")] = 277, [("legacy", "magicItem")] = 362,
-        [("legacy", "monster")] = 334,
-        [("2024", "condition")] = 15, [("legacy", "condition")] = 15,
-        [("2024", "damageType")] = 13, [("legacy", "damageType")] = 13,
-        [("2024", "skill")] = 18, [("legacy", "skill")] = 18,
-        [("2024", "ability")] = 6, [("legacy", "ability")] = 6,
-        [("2024", "language")] = 19, [("legacy", "language")] = 16,
-        [("2024", "weaponProperty")] = 10, [("legacy", "weaponProperty")] = 11,
-        [("2024", "weaponMastery")] = 8, [("legacy", "weaponMastery")] = 0,
-        [("2024", "magicSchool")] = 8, [("legacy", "magicSchool")] = 8,
-        [("2024", "alignment")] = 10, [("legacy", "alignment")] = 9,
-        [("legacy", "equipment")] = 237,
+        [("2024", "class")] = 12,
+        [("2024", "subclass")] = 12,
+        [("2024", "species")] = 9, [("legacy", "species")] = 4,
+        [("2024", "subspecies")] = 24, [("legacy", "subspecies")] = 2,
+        [("2024", "background")] = 4,
+        [("2024", "feat")] = 17,
+        [("2024", "spell")] = 339,
+        [("2024", "magicItem")] = 277, [("legacy", "magicItem")] = 1,
+        [("2024", "monster")] = 330, [("legacy", "monster")] = 9,
+        [("2024", "condition")] = 15,
+        [("2024", "damageType")] = 13,
+        [("2024", "skill")] = 18,
+        [("2024", "ability")] = 6,
+        [("2024", "language")] = 19,
+        [("2024", "weaponProperty")] = 10,
+        [("2024", "weaponMastery")] = 8,
+        [("2024", "magicSchool")] = 8,
+        [("2024", "alignment")] = 10,
+        [("2024", "equipment")] = 239, [("legacy", "equipment")] = 26,
     }.ToFrozenDictionary();
 
     // Detalhe das contagens do 2024: magias por nível e talentos por categoria.
@@ -293,13 +293,18 @@ public static partial class ValidadorDoSeed
                         continue;
                     }
 
-                    var existe = alvos is null
-                        ? porOrigem.Contains((origem, slug))
-                        : alvos.Any(tipo => porTipo.Contains((origem, tipo, slug)));
+                    bool Existe(string o) => alvos is null
+                        ? porOrigem.Contains((o, slug))
+                        : alvos.Any(tipo => porTipo.Contains((o, tipo, slug)));
+
+                    // Opção B: o Legacy joga com as regras e o equipamento do 2024. Sem origem indicada, o que não
+                    // existe no Legacy é procurado no 2024.
+                    var existe = Existe(origem) || (origemIndicada is null && origem == "legacy" && Existe("2024"));
                     if (!existe)
                     {
                         var onde = alvos is null ? "nenhum tipo" : string.Join(" ou ", alvos);
-                        erros.Add(Mensagem(registro, $"{caminho}: \"{slug}\" não existe em {onde} ({origem})."));
+                        var origens = origemIndicada is null && origem == "legacy" ? "legacy nem 2024" : origem;
+                        erros.Add(Mensagem(registro, $"{caminho}: \"{slug}\" não existe em {onde} ({origens})."));
                     }
                 }
             }
@@ -341,7 +346,8 @@ public static partial class ValidadorDoSeed
     {
         foreach (var grupo in registros.GroupBy(r => (Origem: r.Origin!, Tipo: r.Type!)).OrderBy(g => g.Key))
         {
-            if (Contagens.TryGetValue(grupo.Key, out var esperado) && grupo.Count() != esperado)
+            var esperado = Contagens.TryGetValue(grupo.Key, out var contagem) ? contagem : grupo.Key.Origem == "legacy" ? 0 : (int?)null;
+            if (esperado is not null && grupo.Count() != esperado)
             {
                 erros.Add($"Contagem › {grupo.Key.Tipo} ({grupo.Key.Origem}): {grupo.Count()} registros; a seção 8 pede {esperado}.");
             }
