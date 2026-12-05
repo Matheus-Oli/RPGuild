@@ -265,6 +265,8 @@ Subir de nível segue o mesmo modelo: PV, características novas, subclasse no n
 
   8.  Extras (familiares, montarias, companheiros)
 
+**Dados da ficha (versão 2, 05/12/2026):** a ficha guarda as escolhas do jogador (valor base dos atributos e os aumentos com a origem, classes com o PV de cada nível, proficiências extras, ajustes manuais e um bloco `manual` para o que só o catálogo daria), com referência opcional ao catálogo (`{type, slug, origin}`); modificadores, proficiência, salvaguardas, perícias, CA, iniciativa e PV máximo são calculados. Inventário com equipado e sintonizado (máximo 3). Estrutura completa na seção 12.16 da especificação do Conteúdo D&D e no `web/README.md`. As fichas da v1 eram de teste e foram apagadas (sem migração).
+
 **Rolagens:**
 
 - Tudo que tem bônus é clicável: atributos, salvaguardas, perícias, iniciativa, ataque, dano, magias.

@@ -517,6 +517,20 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 
 **Campos de outros módulos:** o `character` do `GET /campaigns/{id}/members` continua `null`, com `TODO(content-dnd)`: classe, nível e PV dependem da estrutura de `data`.
 
+**Ficha v2 (Conteúdo D&D, prompt 4):** o `data` do D&D 2024 passou para a versão 2 (estrutura no [`web/README.md`](../web/README.md#estrutura-do-data-dd-2024)). Não há migração: as fichas v1 eram de teste e são apagadas. A API continua sem validar o `data`.
+
+> **Limpeza das fichas v1 em produção: rodar UMA vez, no deploy da ficha v2. É irreversível:** apaga todas as fichas, de todas as campanhas, e os layouts delas. As rolagens ficam no histórico, sem a ficha (o nome do personagem continua na rolagem). Faça um backup antes.
+>
+> ```sql
+> BEGIN;
+> DELETE FROM character_layouts;                                           -- FK cascade, apagado explicitamente
+> UPDATE dice_rolls SET character_id = NULL WHERE character_id IS NOT NULL; -- FK set null, explicitado
+> DELETE FROM characters;
+> COMMIT;
+> ```
+>
+> Os retratos das fichas ficam no bucket (pasta `characters` de cada usuário); o SQL não os apaga.
+
 ## Sessões
 
 Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
