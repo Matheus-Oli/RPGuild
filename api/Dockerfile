@@ -14,6 +14,8 @@ COPY src/RPGuild.Api/RPGuild.Api.csproj src/RPGuild.Api/
 RUN dotnet restore src/RPGuild.Api/RPGuild.Api.csproj -a $TARGETARCH
 
 COPY src/ src/
+# Seed do Conteúdo D&D: o publish copia os JSONs para /app/seed/dnd (ConteudoDnd:Pasta).
+COPY seed/dnd/ seed/dnd/
 RUN dotnet publish src/RPGuild.Api/RPGuild.Api.csproj \
     -c Release -a $TARGETARCH --no-restore -o /app/publish /p:UseAppHost=false
 

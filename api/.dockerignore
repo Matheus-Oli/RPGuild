@@ -11,3 +11,4 @@ tests/
 *.md
 Dockerfile
 .dockerignore
+# seed/ (Conteúdo D&D) entra na imagem: não excluir.
