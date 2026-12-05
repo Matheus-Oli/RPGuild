@@ -112,15 +112,20 @@ export function SecaoVisaoGeral({
               </p>
             )}
           </div>
-          {lastSession && (
+          {/* Sem sessão jogada, o cartão aparece só com o link do diário. */}
+          {(lastSession || journal) && (
             <div className="cartao flex flex-auto flex-col gap-3 p-7 max-lg:p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <span className="rotulo-cartao">ONDE PARAMOS</span>
+                <span className="rotulo-cartao">
+                  {lastSession ? 'ONDE PARAMOS' : 'DIÁRIO DA CAMPANHA'}
+                </span>
                 <span className="text-[15px] text-muted-foreground tabular-nums">
-                  {lastSession.title} · {diaDoMes(lastSession.start)}
+                  {lastSession
+                    ? `${lastSession.title} · ${diaDoMes(lastSession.start)}`
+                    : journal?.title}
                 </span>
               </div>
-              {lastSession.summary && (
+              {lastSession?.summary && (
                 <p className="m-0 leading-[27px] break-words whitespace-pre-line">
                   {lastSession.summary}
                 </p>

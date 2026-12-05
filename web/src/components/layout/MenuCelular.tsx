@@ -141,7 +141,9 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
               {logado ? (
                 <>
                   <Button asChild size="menu" className="mi" style={atraso(aberto, 5)}>
-                    <Link to="/perfil">PERFIL</Link>
+                    <Link to="/perfil" onClick={() => setAberto(false)}>
+                      PERFIL
+                    </Link>
                   </Button>
                   <Button
                     size="menu"
