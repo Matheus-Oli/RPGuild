@@ -10,6 +10,7 @@ using RPGuild.Api.TempoReal;
 using RPGuild.Application;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
@@ -119,6 +120,13 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var escopo = app.Services.CreateScope();
     await escopo.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
+// Seed do Conteúdo D&D (api/seed/dnd), depois das migrations. Não derruba a API: erro de validação ou de banco fica no log.
+if (app.Services.GetRequiredService<ConteudoDndOptions>().Carregar)
+{
+    using var escopo = app.Services.CreateScope();
+    await escopo.ServiceProvider.GetRequiredService<CargaDoSeed>().ExecutarAsync(CancellationToken.None);
 }
 
 app.UseForwardedHeaders();

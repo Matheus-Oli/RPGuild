@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using RPGuild.Application.Conteudo;
 
 namespace RPGuild.Infrastructure.Conteudo;
 
@@ -11,6 +12,8 @@ public static class ConteudoDnd
     public static IServiceCollection AddConteudoDnd(this IServiceCollection services, IConfiguration configuration, bool ambienteDeTestes)
     {
         services.AddSingleton(ConteudoDndOptions.Ler(configuration, ambienteDeTestes));
+        services.AddSingleton<IArquivosDoSeed, ArquivosDoSeed>();
+        services.AddScoped<IConteudoDoSistemaRepository, ConteudoDoSistemaRepository>();
 
         return services;
     }
