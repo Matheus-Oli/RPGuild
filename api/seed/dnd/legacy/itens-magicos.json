@@ -1,0 +1,34 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "magicItem",
+    "slug": "unguento-restaurador",
+    "name": "Unguento Restaurador",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "restorativeOintment",
+      "originalName": "Restorative Ointment",
+      "itemKind": "wondrous",
+      "rarity": "uncommon",
+      "attunement": {
+        "required": false
+      },
+      "consumable": true,
+      "charges": {
+        "max": "1d4+1",
+        "note": "doses"
+      },
+      "summary": "Item Maravilhoso, Incomum",
+      "description": "Este pote de vidro, de 7,5 cm de diâmetro, contém 1d4 + 1 doses de uma mistura espessa com leve cheiro de babosa. O pote e o conteúdo pesam 250 g.\n\nCom uma ação, uma dose do unguento pode ser engolida ou aplicada na pele. A criatura que a recebe recupera 2d8 + 2 Pontos de Vida, deixa de estar Envenenada e é curada de qualquer doença.",
+      "healing": {
+        "dice": "2d8+2"
+      },
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Magic Items › Restorative Ointment",
+        "sourceIndex": "restorative-ointment"
+      }
+    }
+  }
+]

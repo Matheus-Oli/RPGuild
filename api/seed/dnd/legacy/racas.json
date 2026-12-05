@@ -1,0 +1,354 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "species",
+    "slug": "anao",
+    "name": "Anão",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "dwarf",
+      "originalName": "Dwarf",
+      "creatureType": "humanoid",
+      "sizeOptions": [
+        "medium"
+      ],
+      "speedMeters": 7.5,
+      "speedNote": "Seu deslocamento não é reduzido por usar armadura pesada.",
+      "traits": [
+        {
+          "name": "Visão no Escuro",
+          "description": "Você enxerga na Penumbra a até 18 m como se fosse Luz Plena e na escuridão como se fosse Penumbra. Na escuridão, não distingue cores, só tons de cinza.",
+          "grants": {
+            "senses": [
+              {
+                "kind": "darkvision",
+                "meters": 18
+              }
+            ]
+          }
+        },
+        {
+          "name": "Resiliência Anã",
+          "description": "Você tem vantagem em salvaguardas contra veneno e resistência a dano de veneno.",
+          "grants": {
+            "resistances": [
+              "poison"
+            ]
+          },
+          "effects": [
+            {
+              "target": "savingThrow",
+              "mode": "advantage",
+              "when": "Contra veneno"
+            }
+          ]
+        },
+        {
+          "name": "Treinamento de Combate Anão",
+          "description": "Você tem proficiência com Machado de Batalha, Machadinha, Martelo Leve e Martelo de Guerra.",
+          "grants": {
+            "weapons": [
+              "machado-de-batalha",
+              "machadinha",
+              "martelo-leve",
+              "martelo-de-guerra"
+            ]
+          }
+        },
+        {
+          "name": "Proficiência em Ferramenta",
+          "description": "Você ganha proficiência com as ferramentas de artesão à sua escolha: Ferramentas de Ferreiro, Suprimentos de Cervejeiro ou Ferramentas de Pedreiro.",
+          "choices": [
+            {
+              "id": "ferramenta",
+              "label": "Escolha 1 ferramenta de artesão",
+              "kind": "tool",
+              "choose": 1,
+              "from": [
+                "ferramentas-de-ferreiro",
+                "suprimentos-de-cervejeiro",
+                "ferramentas-de-pedreiro"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Especialização em Rochas",
+          "description": "Sempre que fizer um teste de Inteligência (História) sobre a origem de uma obra em pedra, você é considerado proficiente em História e soma o dobro do bônus de proficiência ao teste, em vez do bônus normal.",
+          "effects": [
+            {
+              "target": "abilityCheck",
+              "mode": "bonus",
+              "value": "profBonus",
+              "skills": [
+                "history"
+              ],
+              "when": "Sobre a origem de obras em pedra (proficiência em dobro)"
+            }
+          ]
+        }
+      ],
+      "subspecies": [
+        "anao-da-colina"
+      ],
+      "subspeciesLabel": "Sub-raça",
+      "description": "Como Anão, você tem estes traços raciais. Seu personagem anão tem um conjunto de habilidades inatas, parte da natureza anã.",
+      "abilityBonuses": {
+        "con": 2
+      },
+      "abilityBonusesIgnored": true,
+      "abilityBonusesNote": "Nas regras de 2024, este aumento de atributo é ignorado: os aumentos vêm do antecedente (opção B).",
+      "ageText": "Anões amadurecem no mesmo ritmo que humanos, mas são considerados jovens até os 50 anos. Em média, vivem cerca de 350 anos.",
+      "alignmentText": "A maioria dos anões é leal e acredita firmemente nos benefícios de uma sociedade bem ordenada. Também tendem ao bem, com forte senso de jogo limpo e a crença de que todos merecem partilhar os benefícios de uma ordem justa.",
+      "sizeText": "Anões têm entre 1,2 e 1,5 m de altura e pesam em média 75 kg. Seu tamanho é Médio.",
+      "languages": [
+        "comum",
+        "anao"
+      ],
+      "languagesText": "Você fala, lê e escreve Comum e Anão. O Anão é cheio de consoantes duras e sons guturais, e essas características aparecem em qualquer outro idioma que um anão fale.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Races › Dwarf",
+        "sourceIndex": "dwarf"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "species",
+    "slug": "pequenino",
+    "name": "Pequenino",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "halfling",
+      "originalName": "Halfling",
+      "creatureType": "humanoid",
+      "sizeOptions": [
+        "small"
+      ],
+      "speedMeters": 7.5,
+      "traits": [
+        {
+          "name": "Sortudo",
+          "description": "Quando tira 1 no d20 de uma jogada de ataque, teste de atributo ou salvaguarda, você pode rolar o dado de novo e precisa usar o novo resultado.",
+          "rerollOnNatural": 1
+        },
+        {
+          "name": "Bravura",
+          "description": "Você tem vantagem em salvaguardas contra ficar Amedrontado.",
+          "effects": [
+            {
+              "target": "savingThrow",
+              "mode": "advantage",
+              "when": "Contra a condição Amedrontado"
+            }
+          ]
+        },
+        {
+          "name": "Agilidade Pequenina",
+          "description": "Você pode atravessar o espaço de qualquer criatura de tamanho maior que o seu."
+        }
+      ],
+      "subspecies": [
+        "pequenino-pes-leves"
+      ],
+      "subspeciesLabel": "Sub-raça",
+      "description": "Como Pequenino, você tem estes traços raciais, comuns a todos os pequeninos.",
+      "abilityBonuses": {
+        "dex": 2
+      },
+      "abilityBonusesIgnored": true,
+      "abilityBonusesNote": "Nas regras de 2024, este aumento de atributo é ignorado: os aumentos vêm do antecedente (opção B).",
+      "ageText": "Um pequenino chega à idade adulta aos 20 anos e costuma viver até a metade do segundo século.",
+      "alignmentText": "A maioria dos pequeninos é leal e boa. Em geral têm bom coração e são gentis, detestam ver os outros sofrerem e não toleram opressão. Também são muito ordeiros e tradicionais, apoiando-se na comunidade e no conforto dos velhos costumes.",
+      "sizeText": "Pequeninos têm em média 90 cm de altura e pesam cerca de 20 kg. Seu tamanho é Pequeno.",
+      "languages": [
+        "comum",
+        "pequenino"
+      ],
+      "languagesText": "Você fala, lê e escreve Comum e Pequenino. O idioma Pequenino não é secreto, mas os pequeninos não gostam de ensiná-lo a outros. Escrevem muito pouco, então não têm uma literatura rica, mas a tradição oral deles é muito forte. Quase todos falam Comum para conversar com os povos das terras onde vivem ou por onde viajam.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Races › Halfling",
+        "sourceIndex": "halfling"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "species",
+    "slug": "meio-elfo",
+    "name": "Meio-Elfo",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "halfElf",
+      "originalName": "Half-Elf",
+      "creatureType": "humanoid",
+      "sizeOptions": [
+        "medium"
+      ],
+      "speedMeters": 9.0,
+      "traits": [
+        {
+          "name": "Visão no Escuro",
+          "description": "Você enxerga na Penumbra a até 18 m como se fosse Luz Plena e na escuridão como se fosse Penumbra. Na escuridão, não distingue cores, só tons de cinza.",
+          "grants": {
+            "senses": [
+              {
+                "kind": "darkvision",
+                "meters": 18
+              }
+            ]
+          }
+        },
+        {
+          "name": "Ancestralidade Feérica",
+          "description": "Você tem vantagem em salvaguardas contra ficar Enfeitiçado, e magias não podem fazer você dormir.",
+          "effects": [
+            {
+              "target": "savingThrow",
+              "mode": "advantage",
+              "when": "Contra a condição Enfeitiçado"
+            }
+          ]
+        },
+        {
+          "name": "Versatilidade em Perícias",
+          "description": "Você ganha proficiência em duas perícias à sua escolha.",
+          "choices": [
+            {
+              "id": "pericias",
+              "label": "Escolha 2 perícias",
+              "kind": "skill",
+              "choose": 2,
+              "from": {
+                "filter": {
+                  "type": "skill"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "idioma",
+          "label": "Escolha 1 idioma adicional",
+          "kind": "language",
+          "choose": 1,
+          "from": {
+            "filter": {
+              "type": "language"
+            }
+          }
+        }
+      ],
+      "description": "Como Meio-Elfo, você tem estes traços raciais, alguns em comum com os elfos e outros só dos meio-elfos.",
+      "abilityBonuses": {
+        "cha": 2,
+        "choice": {
+          "choose": 2,
+          "amount": 1,
+          "exclude": [
+            "cha"
+          ]
+        }
+      },
+      "abilityBonusesIgnored": true,
+      "abilityBonusesNote": "Nas regras de 2024, este aumento de atributo é ignorado: os aumentos vêm do antecedente (opção B).",
+      "ageText": "Meio-elfos amadurecem no mesmo ritmo que humanos e chegam à idade adulta por volta dos 20 anos. Vivem muito mais que humanos, porém, muitas vezes passando dos 180 anos.",
+      "alignmentText": "Meio-elfos herdam a inclinação caótica dos elfos. Valorizam a liberdade pessoal e a expressão criativa e não demonstram amor por líderes nem desejo de ter seguidores. Irritam-se com regras, ressentem-se das exigências dos outros e às vezes se mostram pouco confiáveis, ou ao menos imprevisíveis.",
+      "sizeText": "Meio-elfos têm mais ou menos o tamanho dos humanos, de 1,5 a 1,8 m de altura. Seu tamanho é Médio.",
+      "languages": [
+        "comum",
+        "elfico"
+      ],
+      "languagesText": "Você fala, lê e escreve Comum, Élfico e mais um idioma à sua escolha.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Races › Half-Elf",
+        "sourceIndex": "half-elf"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "species",
+    "slug": "meio-orc",
+    "name": "Meio-Orc",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "halfOrc",
+      "originalName": "Half-Orc",
+      "creatureType": "humanoid",
+      "sizeOptions": [
+        "medium"
+      ],
+      "speedMeters": 9.0,
+      "traits": [
+        {
+          "name": "Visão no Escuro",
+          "description": "Você enxerga na Penumbra a até 18 m como se fosse Luz Plena e na escuridão como se fosse Penumbra. Na escuridão, não distingue cores, só tons de cinza.",
+          "grants": {
+            "senses": [
+              {
+                "kind": "darkvision",
+                "meters": 18
+              }
+            ]
+          }
+        },
+        {
+          "name": "Ameaçador",
+          "description": "Você ganha proficiência na perícia Intimidação.",
+          "grants": {
+            "skills": [
+              "intimidation"
+            ]
+          }
+        },
+        {
+          "name": "Resistência Implacável",
+          "description": "Quando cai a 0 Pontos de Vida sem morrer na hora, você pode ficar com 1 Ponto de Vida em vez disso. Só pode usar este traço de novo depois de terminar um descanso longo.",
+          "resources": [
+            {
+              "id": "resistencia-implacavel",
+              "name": "Resistência Implacável",
+              "max": 1,
+              "recharge": "longRest"
+            }
+          ]
+        },
+        {
+          "name": "Ataques Selvagens",
+          "description": "Quando consegue um acerto crítico com um ataque corpo a corpo com arma, você pode rolar mais uma vez um dos dados de dano da arma e somar ao dano extra do crítico.",
+          "extraCritDice": 1
+        }
+      ],
+      "description": "Como Meio-Orc, você tem estes traços raciais, herdados da ancestralidade orc.",
+      "abilityBonuses": {
+        "str": 2,
+        "con": 1
+      },
+      "abilityBonusesIgnored": true,
+      "abilityBonusesNote": "Nas regras de 2024, este aumento de atributo é ignorado: os aumentos vêm do antecedente (opção B).",
+      "ageText": "Meio-orcs amadurecem um pouco mais rápido que humanos e chegam à idade adulta por volta dos 14 anos. Envelhecem bem mais depressa e raramente passam dos 75 anos.",
+      "alignmentText": "Meio-orcs herdam dos pais orcs a inclinação ao caos e não têm forte tendência ao bem. Os criados entre orcs e dispostos a viver entre eles costumam ser maus.",
+      "sizeText": "Meio-orcs são um pouco maiores e mais robustos que humanos, de 1,5 m a bem mais de 1,8 m de altura. Seu tamanho é Médio.",
+      "languages": [
+        "comum",
+        "orc"
+      ],
+      "languagesText": "Você fala, lê e escreve Comum e Orc. O Orc é um idioma áspero, de consoantes duras. Não tem escrita própria e usa o alfabeto anão.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Races › Half-Orc",
+        "sourceIndex": "half-orc"
+      }
+    }
+  }
+]
