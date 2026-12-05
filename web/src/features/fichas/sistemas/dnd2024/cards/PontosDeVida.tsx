@@ -6,15 +6,15 @@ import { Contador } from '../../../componentes/Contador'
 import { useEdicao } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
-import { comSinal, iniciativa } from '../calculos'
-import { DADOS_DE_VIDA, type DadosDnd2024 } from '../dados'
+import { classeDeArmadura, comSinal, dadosDeVida, iniciativa, pvMaximo } from '../calculos'
+import type { DadosDnd2024 } from '../dados'
 import type { Remendo } from '../../../remendo'
 import { testeDeIniciativa } from '../testes'
 import { useDnd } from '../useDnd'
 
 /** Cura: soma no atual, sem passar do máximo; sair do 0 zera os testes contra a morte. */
 function curar(d: DadosDnd2024, qtd: number): Remendo<DadosDnd2024> {
-  const atual = Math.min(d.hp.max, d.hp.current + qtd)
+  const atual = Math.min(pvMaximo(d), d.hp.current + qtd)
   return {
     hp: { current: atual },
     ...(d.hp.current === 0 && atual > 0 ? { deathSaves: { successes: 0, failures: 0 } } : {}),
@@ -119,8 +119,8 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
 
 export function PontosDeVida() {
   const { dados, mudarDados } = useDnd()
-  const editavel = useEdicao()
-  const { current, max, temp } = dados.hp
+  const { current, temp } = dados.hp
+  const max = pvMaximo(dados)
   const r = 54
   const volta = 2 * Math.PI * r
   const fracao = Math.min(1, current / max)
@@ -177,13 +177,9 @@ export function PontosDeVida() {
           </label>
           <label>
             Máximo
-            <CampoNumerico
-              rotulo="PV máximo"
-              valor={max}
-              min={1}
-              max={9999}
-              aoMudar={(v) => mudarDados({ hp: { max: v, current: Math.min(current, v) } })}
-            />
+            <span className="ed ed-ro" aria-label="PV máximo" title="PV dos níveis + CON × nível">
+              {max}
+            </span>
           </label>
           <label>
             Temp.
@@ -196,44 +192,22 @@ export function PontosDeVida() {
             />
           </label>
         </div>
-        <div className="hp-mini hp-dv">
-          <span title="Dados de vida disponíveis">DV</span>
-          <CampoNumerico
-            rotulo="Dados de vida disponíveis"
-            valor={dados.hitDice.total - dados.hitDice.used}
-            min={0}
-            max={dados.hitDice.total}
-            aoMudar={(v) => mudarDados({ hitDice: { used: dados.hitDice.total - v } })}
-          />
-          <span>de</span>
-          <CampoNumerico
-            rotulo="Total de dados de vida"
-            valor={dados.hitDice.total}
-            min={0}
-            max={20}
-            aoMudar={(v) =>
-              mudarDados({ hitDice: { total: v, used: Math.min(dados.hitDice.used, v) } })
-            }
-          />
-          {editavel ? (
-            <select
-              className="ed hp-die"
-              aria-label="Dado de vida"
-              value={dados.hitDice.die}
-              onChange={(e) =>
-                mudarDados({ hitDice: { die: e.target.value as DadosDnd2024['hitDice']['die'] } })
-              }
-            >
-              {DADOS_DE_VIDA.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <b>{dados.hitDice.die}</b>
-          )}
-        </div>
+        {/* Um por dado: o total sai dos níveis das classes com aquele dado. */}
+        {dadosDeVida(dados).map(({ dado, total, usados }) => (
+          <div key={dado} className="hp-mini hp-dv">
+            <span title="Dados de vida disponíveis">DV</span>
+            <CampoNumerico
+              rotulo={`Dados de vida ${dado} disponíveis`}
+              valor={total - usados}
+              min={0}
+              max={total}
+              aoMudar={(v) => mudarDados({ hitDice: { used: { [dado]: total - v } } })}
+            />
+            <span>de</span>
+            <b>{total}</b>
+            <b>{dado}</b>
+          </div>
+        ))}
         {current === 0 && (
           <div className="hp-morte">
             <div className="hp-mrow">
@@ -268,7 +242,8 @@ export function PontosDeVida() {
 /** O topo fixo do celular: PV com CURAR/DANO, CA e Iniciativa. */
 export function TopoDoCelular() {
   const { dados } = useDnd()
-  const { current, max, temp } = dados.hp
+  const { current, temp } = dados.hp
+  const max = pvMaximo(dados)
   return (
     <div className="fm-topo-d">
       <div className="fm-pv num">
@@ -279,7 +254,7 @@ export function TopoDoCelular() {
       </div>
       <div className="fm-mini num">
         <span className="lb">CA</span>
-        <b>{dados.combat.ac}</b>
+        <b>{classeDeArmadura(dados)}</b>
       </div>
       <Rolavel teste={testeDeIniciativa(dados)} className="fm-mini num" como="div">
         <span className="lb">Inic.</span>

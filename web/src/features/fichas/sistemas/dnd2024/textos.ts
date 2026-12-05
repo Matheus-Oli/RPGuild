@@ -1,4 +1,4 @@
-import type { Atributo, Condicao, Pericia } from './dados'
+import type { Atributo, Condicao, Pericia, Tamanho } from './dados'
 
 /** Nomes em português do que fica em inglês no `data`. */
 
@@ -146,7 +146,14 @@ export const TIPO_DE_COMPANHEIRO = {
   other: 'Outro',
 } as const
 
-export const TAMANHOS = ['Minúsculo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso']
+export const NOME_DO_TAMANHO: Record<Tamanho, string> = {
+  tiny: 'Minúsculo',
+  small: 'Pequeno',
+  medium: 'Médio',
+  large: 'Grande',
+  huge: 'Enorme',
+  gargantuan: 'Imenso',
+}
 
 export const NIVEL_DE_PERICIA = {
   none: 'Sem treino',

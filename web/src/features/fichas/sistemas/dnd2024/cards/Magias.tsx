@@ -18,7 +18,9 @@ export function Magias() {
   const [nova, setNova] = useState<{ name: string; level: number } | null>(null)
   const sc = dados.spellcasting
   const magias = [...sc.spells].sort((a, b) => a.level - b.level)
-  const preparadas = sc.spells.filter((m) => m.level > 0 && m.prepared).length
+  const preparada = (m: Magia) => m.level === 0 || m.prepared || m.alwaysPrepared
+  const preparadas = sc.spells.filter((m) => m.level > 0 && (m.prepared || m.alwaysPrepared)).length
+  const atributo = dados.manual.spellcastingAbility
 
   const mudarLista = (f: (l: Magia[]) => Magia[]) =>
     mudarDados((d) => ({ spellcasting: { spells: f(d.spellcasting.spells) } }))
@@ -30,6 +32,8 @@ export function Magias() {
       name: nova.name.trim(),
       level: nova.level,
       prepared: true,
+      alwaysPrepared: false,
+      source: '',
       concentration: false,
       damage: '',
       notes: '',
@@ -61,9 +65,9 @@ export function Magias() {
             <select
               className="ed fx-val fx-sel"
               aria-label="Atributo de conjuração"
-              value={sc.ability}
+              value={atributo}
               onChange={(e) =>
-                mudarDados({ spellcasting: { ability: e.target.value as Atributo } })
+                mudarDados({ manual: { spellcastingAbility: e.target.value as Atributo } })
               }
             >
               {ATRIBUTOS.map((a) => (
@@ -73,7 +77,7 @@ export function Magias() {
               ))}
             </select>
           ) : (
-            <span className="fx-val">{NOME_DO_ATRIBUTO[sc.ability].sigla}</span>
+            <span className="fx-val">{NOME_DO_ATRIBUTO[atributo].sigla}</span>
           )}
         </div>
       </div>
@@ -84,7 +88,10 @@ export function Magias() {
         </span>
       </div>
       {NIVEIS_DE_MAGIA.map((n) => {
-        const slot = sc.slots[n]
+        const slot = {
+          max: dados.manual.slotsMax[n],
+          used: Math.min(sc.slotsUsed[n], dados.manual.slotsMax[n]),
+        }
         if (!editavel && slot.max === 0) return null
         return (
           <div key={n} className="fx-esp">
@@ -99,7 +106,8 @@ export function Magias() {
                   max={9}
                   aoMudar={(max) =>
                     mudarDados({
-                      spellcasting: { slots: { [n]: { max, used: Math.min(slot.used, max) } } },
+                      manual: { slotsMax: { [n]: max } },
+                      spellcasting: { slotsUsed: { [n]: Math.min(slot.used, max) } },
                     })
                   }
                 />
@@ -109,7 +117,7 @@ export function Magias() {
               total={slot.max}
               usados={slot.used}
               rotulo={(i, u) => `Espaço ${i + 1} de nível ${n}${u ? ', usado' : ''}`}
-              aoMudar={(used) => mudarDados({ spellcasting: { slots: { [n]: { used } } } })}
+              aoMudar={(used) => mudarDados({ spellcasting: { slotsUsed: { [n]: used } } })}
             />
           </div>
         )
@@ -131,15 +139,18 @@ export function Magias() {
             <button
               type="button"
               className="fx-dot mg-prep"
-              data-nivel={m.prepared || m.level === 0 ? 2 : 0}
-              disabled={!editavel || m.level === 0}
+              data-nivel={preparada(m) ? 2 : 0}
+              disabled={!editavel || m.level === 0 || m.alwaysPrepared}
               title={
                 m.level === 0
                   ? 'Truques estão sempre prontos'
-                  : m.prepared
-                    ? 'Preparada'
-                    : 'Não preparada'
+                  : m.alwaysPrepared
+                    ? 'Sempre preparada'
+                    : m.prepared
+                      ? 'Preparada'
+                      : 'Não preparada'
               }
+
               aria-label={m.prepared ? `Desmarcar ${m.name} como preparada` : `Preparar ${m.name}`}
               onClick={() => mudar({ prepared: !m.prepared })}
             />

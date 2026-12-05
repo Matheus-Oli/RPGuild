@@ -203,11 +203,18 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
     { id: 'personagem', rotulo: 'Personagem', cards: ['caract', 'profs', 'anot', 'extras'] },
   ],
   TopoDoCelular,
+  // "Elfo · Guerreiro 3 / Mago 2 · Soldado".
   resumo: (d) => {
-    const { species, className, background, level } = d.identity
-    const classe = [className, level].filter(Boolean).join(' ')
-    return [species, classe, background].filter(Boolean).join(' · ') || `Nível ${level}`
+    const { speciesText, backgroundText, classes } = d.identity
+    const comNome = classes.filter((c) => c.name.trim())
+    const nivel = classes.reduce((t, c) => t + c.level, 0)
+    const daClasse = comNome.map((c) => `${c.name.trim()} ${c.level}`).join(' / ')
+    return (
+      [speciesText.trim(), daClasse, backgroundText.trim()].filter(Boolean).join(' · ') ||
+      `Nível ${nivel}`
+    )
   },
+
   CamposDoPersonagem,
   testes,
   calculos,

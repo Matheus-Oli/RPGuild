@@ -1,6 +1,6 @@
 import { formulaDoD20, formulaValida } from '@/features/rolagens/formula'
 import type { TesteDaFicha } from '../tipos'
-import { iniciativa, modDoAtributo, pericia, salvaguarda } from './calculos'
+import { iniciativa, pericia, salvaguarda, testeDoAtributo } from './calculos'
 import {
   ATRIBUTOS,
   PERICIAS,
@@ -13,7 +13,7 @@ import {
 import { NOME_DA_PERICIA, NOME_DO_ATRIBUTO } from './textos'
 
 /**
- * O que a ficha de D&D 2024 rola. As chaves de perícia, atributo e salvaguarda são as do `data`
+ * O que a ficha de D&D 2024 rola, com os números de `calculos.ts` (v2). As chaves de perícia, atributo e salvaguarda são as do `data`
  * (o pedido de teste do mestre compara `type` e `key`); nos ataques e magias, o id do item.
  */
 
@@ -28,7 +28,7 @@ export const testeDePericia = (d: DadosDnd2024, p: Pericia) =>
   d20('skill', p, NOME_DA_PERICIA[p], pericia(d, p))
 
 export const testeDeAtributo = (d: DadosDnd2024, a: Atributo) =>
-  d20('ability', a, `Teste de ${NOME_DO_ATRIBUTO[a].nome}`, modDoAtributo(d, a))
+  d20('ability', a, `Teste de ${NOME_DO_ATRIBUTO[a].nome}`, testeDoAtributo(d, a))
 
 export const testeDeSalvaguarda = (d: DadosDnd2024, a: Atributo) =>
   d20('saving_throw', a, `Salvaguarda de ${NOME_DO_ATRIBUTO[a].nome}`, salvaguarda(d, a))

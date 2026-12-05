@@ -7,10 +7,10 @@ import {
   CampoDeTexto,
   CampoNumerico,
 } from '../../../componentes/campos'
-import { novoId } from '../../../componentes/edicao'
+import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
-import { carga, pesoEmKg } from '../calculos'
+import { carga, MAXIMO_DE_SINTONIZADOS, pesoEmKg, sintonizados } from '../calculos'
 import type { ItemDoInventario } from '../dados'
 import { useDnd } from '../useDnd'
 
@@ -28,7 +28,10 @@ export function CargaNoCabecalho() {
 
 function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
   const { dados, mudarDados } = useDnd()
+  const editavel = useEdicao()
+  const [aviso, setAviso] = useState(false)
   const itens = dados.inventory[onde]
+  const lotado = sintonizados(dados) >= MAXIMO_DE_SINTONIZADOS
   return (
     <>
       <div className="fx-item fx-item-cab lb">
@@ -56,6 +59,36 @@ function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
               <span className="fx-tag pers" title="Criado por você">
                 pers.
               </span>
+              <button
+                type="button"
+                className="mg-conc"
+                aria-pressed={it.equipped}
+                title={it.equipped ? 'Equipado' : 'Não equipado'}
+                aria-label={it.equipped ? `Desequipar ${it.name}` : `Equipar ${it.name}`}
+                disabled={!editavel}
+                onClick={() => mudar({ equipped: !it.equipped })}
+              >
+                E
+              </button>
+              <button
+                type="button"
+                className="mg-conc"
+                aria-pressed={it.attuned}
+                title={it.attuned ? 'Sintonizado' : 'Não sintonizado'}
+                aria-label={it.attuned ? `Dessintonizar ${it.name}` : `Sintonizar ${it.name}`}
+                disabled={!editavel}
+                onClick={() => {
+                  // No máximo 3 sintonizados: o 4º é bloqueado com o aviso.
+                  if (!it.attuned && lotado) {
+                    setAviso(true)
+                    return
+                  }
+                  setAviso(false)
+                  mudar({ attuned: !it.attuned })
+                }}
+              >
+                S
+              </button>
             </span>
             <CampoNumerico
               className="fx-q"
@@ -78,6 +111,11 @@ function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
           </div>
         )}
       </ListaEditavel>
+      {aviso && lotado && (
+        <p className="fx-pq text-vinho" role="alert">
+          Já há {MAXIMO_DE_SINTONIZADOS} itens sintonizados, o máximo. Dessintonize um antes.
+        </p>
+      )}
     </>
   )
 }
@@ -113,8 +151,10 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
       qty: Number.isFinite(qtd) && qtd >= 0 ? qtd : 1,
       weight: Number.isFinite(peso) && peso >= 0 ? peso : 0,
       notes: form.notes.trim(),
-      source: 'custom',
+      equipped: false,
+      attuned: false,
     }
+
     mudarDados((d) => ({ inventory: { [onde]: [...d.inventory[onde], item] } }))
     fechar()
   }

@@ -34,7 +34,7 @@ export function CondicoesEDefesas() {
   const adicionar = () => {
     if (!nova?.text.trim()) return
     const defesa = { type: nova.type, text: nova.text.trim() }
-    mudarDados((d) => ({ defenses: [...d.defenses, defesa] }))
+    mudarDados((d) => ({ manual: { defenses: [...d.manual.defenses, defesa] } }))
     setNova(null)
   }
 
@@ -104,7 +104,9 @@ export function CondicoesEDefesas() {
       <div className="cd-sec">
         <span className="lb cd-tit">Defesas</span>
         {TIPOS_DE_DEFESA.map((tipo) => {
-          const doGrupo = dados.defenses.map((d, i) => ({ ...d, i })).filter((d) => d.type === tipo)
+          const doGrupo = dados.manual.defenses
+            .map((d, i) => ({ ...d, i }))
+            .filter((d) => d.type === tipo)
           return (
             <div key={tipo} className="fx-def">
               <span className="lb">{GRUPO_DE_DEFESA[tipo].nome}</span>
@@ -118,7 +120,7 @@ export function CondicoesEDefesas() {
                         aria-label={`Remover ${d.text}`}
                         onClick={() =>
                           mudarDados((atual) => ({
-                            defenses: atual.defenses.filter((_, j) => j !== d.i),
+                            manual: { defenses: atual.manual.defenses.filter((_, j) => j !== d.i) },
                           }))
                         }
                       >
