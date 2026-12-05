@@ -1870,5 +1870,434 @@
         "section": "Gameplay Toolbox › Combat Encounters"
       }
     }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "bugigangas",
+    "name": "Bugigangas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "trinkets",
+      "originalName": "Trinkets",
+      "columns": [
+        {
+          "key": "roll",
+          "label": "1d100"
+        },
+        {
+          "key": "trinket",
+          "label": "Bugiganga"
+        }
+      ],
+      "rows": [
+        {
+          "roll": 1,
+          "trinket": "Uma mão de goblin mumificada"
+        },
+        {
+          "roll": 2,
+          "trinket": "Um cristal que brilha de leve ao luar"
+        },
+        {
+          "roll": 3,
+          "trinket": "Uma moeda de ouro cunhada numa terra desconhecida"
+        },
+        {
+          "roll": 4,
+          "trinket": "Um diário escrito num idioma que você não conhece"
+        },
+        {
+          "roll": 5,
+          "trinket": "Um anel de latão que nunca escurece"
+        },
+        {
+          "roll": 6,
+          "trinket": "Uma peça de xadrez antiga feita de vidro"
+        },
+        {
+          "roll": 7,
+          "trinket": "Um par de dados de osso, cada um com uma caveira no lugar do seis"
+        },
+        {
+          "roll": 8,
+          "trinket": "Um pequeno ídolo de uma criatura pesadelar que lhe dá sonhos inquietantes quando você dorme perto dele"
+        },
+        {
+          "roll": 9,
+          "trinket": "Uma mecha de cabelo de alguém"
+        },
+        {
+          "roll": 10,
+          "trinket": "A escritura de um terreno num reino que você não conhece"
+        },
+        {
+          "roll": 11,
+          "trinket": "Um bloco de 30 g feito de um material desconhecido"
+        },
+        {
+          "roll": 12,
+          "trinket": "Uma bonequinha de pano espetada com agulhas"
+        },
+        {
+          "roll": 13,
+          "trinket": "Um dente de uma fera desconhecida"
+        },
+        {
+          "roll": 14,
+          "trinket": "Uma escama enorme, talvez de dragão"
+        },
+        {
+          "roll": 15,
+          "trinket": "Uma pena verde-viva"
+        },
+        {
+          "roll": 16,
+          "trinket": "Uma carta de adivinhação antiga com o seu retrato"
+        },
+        {
+          "roll": 17,
+          "trinket": "Um orbe de vidro cheio de fumaça em movimento"
+        },
+        {
+          "roll": 18,
+          "trinket": "Um ovo de 0,5 kg com casca vermelho-viva"
+        },
+        {
+          "roll": 19,
+          "trinket": "Um cachimbo que solta bolhas de sabão"
+        },
+        {
+          "roll": 20,
+          "trinket": "Um pote de vidro com um pedaço de carne boiando em conserva"
+        },
+        {
+          "roll": 21,
+          "trinket": "Uma caixinha de música feita por gnomos que toca uma canção da qual você se lembra vagamente da infância"
+        },
+        {
+          "roll": 22,
+          "trinket": "Uma estatueta de madeira de um pequenino convencido"
+        },
+        {
+          "roll": 23,
+          "trinket": "Um orbe de latão gravado com runas estranhas"
+        },
+        {
+          "roll": 24,
+          "trinket": "Um disco de pedra multicolorido"
+        },
+        {
+          "roll": 25,
+          "trinket": "Um ícone de prata de um corvo"
+        },
+        {
+          "roll": 26,
+          "trinket": "Um saquinho com quarenta e sete dentes, um deles podre"
+        },
+        {
+          "roll": 27,
+          "trinket": "Um caco de obsidiana sempre morno ao toque"
+        },
+        {
+          "roll": 28,
+          "trinket": "Uma garra de dragão pendurada num colar de couro"
+        },
+        {
+          "roll": 29,
+          "trinket": "Um par de meias velhas"
+        },
+        {
+          "roll": 30,
+          "trinket": "Um livro em branco cujas páginas não aceitam tinta, giz, grafite nem qualquer outra marca"
+        },
+        {
+          "roll": 31,
+          "trinket": "Um distintivo de prata em forma de estrela de cinco pontas"
+        },
+        {
+          "roll": 32,
+          "trinket": "Uma faca que pertenceu a um parente"
+        },
+        {
+          "roll": 33,
+          "trinket": "Um frasco de vidro cheio de unhas cortadas"
+        },
+        {
+          "roll": 34,
+          "trinket": "Um aparelho retangular de metal com duas tacinhas numa ponta que solta faíscas quando molhado"
+        },
+        {
+          "roll": 35,
+          "trinket": "Uma luva branca de lantejoulas do tamanho de um humano"
+        },
+        {
+          "roll": 36,
+          "trinket": "Um colete com cem bolsinhos"
+        },
+        {
+          "roll": 37,
+          "trinket": "Uma pedra sem peso"
+        },
+        {
+          "roll": 38,
+          "trinket": "O esboço de um goblin"
+        },
+        {
+          "roll": 39,
+          "trinket": "Um frasco de vidro vazio com cheiro de perfume"
+        },
+        {
+          "roll": 40,
+          "trinket": "Uma gema que parece um pedaço de carvão para qualquer um que não seja você"
+        },
+        {
+          "roll": 41,
+          "trinket": "Um retalho de um estandarte antigo"
+        },
+        {
+          "roll": 42,
+          "trinket": "A insígnia de patente de um legionário desaparecido"
+        },
+        {
+          "roll": 43,
+          "trinket": "Um sino de prata sem badalo"
+        },
+        {
+          "roll": 44,
+          "trinket": "Um canário mecânico dentro de uma lamparina"
+        },
+        {
+          "roll": 45,
+          "trinket": "Um baú em miniatura entalhado como se tivesse vários pés embaixo"
+        },
+        {
+          "roll": 46,
+          "trinket": "Uma fada morta dentro de uma garrafa de vidro transparente"
+        },
+        {
+          "roll": 47,
+          "trinket": "Uma lata de metal sem abertura que parece estar cheia de líquido, areia, aranhas ou vidro quebrado (à sua escolha)"
+        },
+        {
+          "roll": 48,
+          "trinket": "Um orbe de vidro cheio de água onde nada um peixinho dourado de corda"
+        },
+        {
+          "roll": 49,
+          "trinket": "Uma colher de prata com um M gravado no cabo"
+        },
+        {
+          "roll": 50,
+          "trinket": "Um apito de madeira cor de ouro"
+        },
+        {
+          "roll": 51,
+          "trinket": "Um escaravelho morto do tamanho da sua mão"
+        },
+        {
+          "roll": 52,
+          "trinket": "Dois soldadinhos de brinquedo, um sem cabeça"
+        },
+        {
+          "roll": 53,
+          "trinket": "Uma caixinha cheia de botões de tamanhos diferentes"
+        },
+        {
+          "roll": 54,
+          "trinket": "Uma vela que não acende"
+        },
+        {
+          "roll": 55,
+          "trinket": "Uma gaiola em miniatura sem porta"
+        },
+        {
+          "roll": 56,
+          "trinket": "Uma chave antiga"
+        },
+        {
+          "roll": 57,
+          "trinket": "Um mapa do tesouro indecifrável"
+        },
+        {
+          "roll": 58,
+          "trinket": "O punho de uma espada quebrada"
+        },
+        {
+          "roll": 59,
+          "trinket": "Um pé de coelho"
+        },
+        {
+          "roll": 60,
+          "trinket": "Um olho de vidro"
+        },
+        {
+          "roll": 61,
+          "trinket": "Um camafeu de uma pessoa horrorosa"
+        },
+        {
+          "roll": 62,
+          "trinket": "Uma caveira de prata do tamanho de uma moeda"
+        },
+        {
+          "roll": 63,
+          "trinket": "Uma máscara de alabastro"
+        },
+        {
+          "roll": 64,
+          "trinket": "Um cone de incenso preto e pegajoso que fede"
+        },
+        {
+          "roll": 65,
+          "trinket": "Uma touca de dormir que dá sonhos agradáveis quando usada"
+        },
+        {
+          "roll": 66,
+          "trinket": "Um estrepe único feito de osso"
+        },
+        {
+          "roll": 67,
+          "trinket": "A armação de um monóculo de ouro sem a lente"
+        },
+        {
+          "roll": 68,
+          "trinket": "Um cubo de 2,5 cm com cada face de uma cor"
+        },
+        {
+          "roll": 69,
+          "trinket": "Uma maçaneta de cristal"
+        },
+        {
+          "roll": 70,
+          "trinket": "Um pacotinho cheio de pó cor-de-rosa"
+        },
+        {
+          "roll": 71,
+          "trinket": "Um trecho de uma bela canção, escrito em notas musicais em dois pedaços de pergaminho"
+        },
+        {
+          "roll": 72,
+          "trinket": "Um brinco de prata em forma de lágrima que contém uma lágrima de verdade"
+        },
+        {
+          "roll": 73,
+          "trinket": "Uma casca de ovo pintada com cenas de sofrimento em detalhes perturbadores"
+        },
+        {
+          "roll": 74,
+          "trinket": "Um leque que, aberto, mostra um gato sonolento"
+        },
+        {
+          "roll": 75,
+          "trinket": "Um conjunto de flautas de osso"
+        },
+        {
+          "roll": 76,
+          "trinket": "Um trevo de quatro folhas prensado num livro sobre boas maneiras e etiqueta"
+        },
+        {
+          "roll": 77,
+          "trinket": "Uma folha de pergaminho com o desenho de uma engenhoca mecânica"
+        },
+        {
+          "roll": 78,
+          "trinket": "Uma bainha ornamentada em que não cabe nenhuma lâmina que você já encontrou"
+        },
+        {
+          "roll": 79,
+          "trinket": "Um convite para uma festa onde aconteceu um assassinato"
+        },
+        {
+          "roll": 80,
+          "trinket": "Um pentáculo de bronze com a cabeça de um rato gravada no centro"
+        },
+        {
+          "roll": 81,
+          "trinket": "Um lenço roxo bordado com o nome de um arquimago"
+        },
+        {
+          "roll": 82,
+          "trinket": "Metade da planta de um templo, castelo ou outra construção"
+        },
+        {
+          "roll": 83,
+          "trinket": "Um pedaço de pano dobrado que, desdobrado, vira um chapéu elegante"
+        },
+        {
+          "roll": 84,
+          "trinket": "Um recibo de depósito num banco de uma cidade distante"
+        },
+        {
+          "roll": 85,
+          "trinket": "Um diário com sete páginas faltando"
+        },
+        {
+          "roll": 86,
+          "trinket": "Uma tabaqueira de prata vazia com a palavra \"sonhos\" gravada na tampa"
+        },
+        {
+          "roll": 87,
+          "trinket": "Um símbolo sagrado de ferro dedicado a um deus desconhecido"
+        },
+        {
+          "roll": 88,
+          "trinket": "Um livro sobre a ascensão e a queda de um herói lendário, sem o último capítulo"
+        },
+        {
+          "roll": 89,
+          "trinket": "Um frasco de sangue de dragão"
+        },
+        {
+          "roll": 90,
+          "trinket": "Uma flecha antiga de feitio élfico"
+        },
+        {
+          "roll": 91,
+          "trinket": "Uma agulha que nunca entorta"
+        },
+        {
+          "roll": 92,
+          "trinket": "Um broche ornamentado de feitio anão"
+        },
+        {
+          "roll": 93,
+          "trinket": "Uma garrafa de vinho vazia com um rótulo bonito que diz: \"Vinícola do Mago dos Vinhos, Safra Dragão Vermelho, 331422-W\""
+        },
+        {
+          "roll": 94,
+          "trinket": "Um azulejo de mosaico com superfície esmaltada multicolorida"
+        },
+        {
+          "roll": 95,
+          "trinket": "Um rato petrificado"
+        },
+        {
+          "roll": 96,
+          "trinket": "Uma bandeira pirata preta com caveira de dragão e ossos cruzados"
+        },
+        {
+          "roll": 97,
+          "trinket": "Um caranguejo ou aranha mecânica minúscula que se mexe quando ninguém está olhando"
+        },
+        {
+          "roll": 98,
+          "trinket": "Um pote de vidro com banha e um rótulo que diz: \"Graxa de Grifo\""
+        },
+        {
+          "roll": 99,
+          "trinket": "Uma caixa de madeira com fundo de cerâmica que guarda uma minhoca viva com uma cabeça em cada ponta"
+        },
+        {
+          "roll": 100,
+          "trinket": "Uma urna de metal com as cinzas de um herói"
+        }
+      ],
+      "description": "Ao criar o personagem, você pode rolar uma bugiganga: um objeto curioso, com um toque de mistério.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Trinkets"
+      }
+    }
   }
 ]
