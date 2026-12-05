@@ -38,7 +38,7 @@ public static partial class ValidadorDoSeed
         "bonus", "penalty", "set", "setMin", "reduce", "multiply", "advantage", "disadvantage", "autoFail", "autoCrit",
         "resistance", "immunity", "vulnerability", "ends", "blocked");
 
-    // Campos de Grants (seção 4.2) que guardam slugs. "weapons" também aceita as categorias simple e martial.
+    // Campos de Grants (seção 4.2) que guardam slugs. "weapons" também aceita as categorias de arma (CategoriasDeArma).
     private static readonly (string Campo, string[] Alvos)[] CamposDeGrants =
     [
         ("weapons[]", ["equipment"]),
@@ -49,7 +49,10 @@ public static partial class ValidadorDoSeed
         ("features[]", ["feature"]),
     ];
 
-    private static readonly FrozenSet<string> CategoriasDeArma = FrozenSet.Create(StringComparer.Ordinal, "simple", "martial");
+    // simple e martial da seção 4.2, mais as categorias filtradas que as classes usam: marciais leves (Monge) e marciais
+    // com acuidade ou leves (Ladino).
+    private static readonly FrozenSet<string> CategoriasDeArma = FrozenSet.Create(
+        StringComparer.Ordinal, "simple", "martial", "martialLight", "martialFinesseOrLight");
 
     /// <summary>
     /// Campos de referência por tipo (seção 5). <c>[]</c> percorre um array; um objeto no fim do caminho é lido como
@@ -243,7 +246,7 @@ public static partial class ValidadorDoSeed
     private static void ValidarUnicidade(List<RegistroDoSeed> registros, List<string> erros)
     {
         var slugs = new Dictionary<(string, string, string), RegistroDoSeed>();
-        var chaves = new Dictionary<(string, string, string), RegistroDoSeed>();
+        var chaves = new Dictionary<(string, string, string, string), RegistroDoSeed>();
 
         foreach (var registro in registros)
         {
@@ -256,13 +259,29 @@ public static partial class ValidadorDoSeed
             if (registro.Data!.Value.TryGetProperty("key", out var chave) && chave.ValueKind == JsonValueKind.String)
             {
                 var valor = chave.GetString()!;
-                if (!chaves.TryAdd((registro.Type!, registro.Origin!, valor), registro))
+                var dono = DonoDaCaracteristica(registro);
+                if (!chaves.TryAdd((registro.Type!, registro.Origin!, dono, valor), registro))
                 {
-                    var primeiro = chaves[(registro.Type!, registro.Origin!, valor)];
-                    erros.Add(Mensagem(registro, $"data.key \"{valor}\" repetida no tipo {registro.Type} ({registro.Origin}); já está em {primeiro.Arquivo} › {primeiro.Slug}."));
+                    var primeiro = chaves[(registro.Type!, registro.Origin!, dono, valor)];
+                    var onde = dono.Length == 0 ? "" : $", dono {dono}";
+                    erros.Add(Mensagem(registro, $"data.key \"{valor}\" repetida no tipo {registro.Type} ({registro.Origin}{onde}); já está em {primeiro.Arquivo} › {primeiro.Slug}."));
                 }
             }
         }
+    }
+
+    // Na característica, a key é a do conceito (ExtraAttack, Spellcasting...) e se repete entre classes; ela é única
+    // por dono (classe, subclasse e nível). Nos outros tipos, vazio.
+    private static string DonoDaCaracteristica(RegistroDoSeed registro)
+    {
+        if (registro.Type != "feature" || !registro.Data!.Value.TryGetProperty("owner", out var dono) || dono.ValueKind != JsonValueKind.Object)
+        {
+            return "";
+        }
+
+        string Campo(string nome) => dono.TryGetProperty(nome, out var valor) ? valor.ToString() : "";
+
+        return $"{Campo("class")}/{Campo("subclass")}/{Campo("level")}";
     }
 
     private static void ValidarReferencias(List<RegistroDoSeed> registros, List<string> erros)
