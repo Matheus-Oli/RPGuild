@@ -199,7 +199,7 @@ export function Dados3D({
   ref,
   className,
   sons = true,
-  volume = 70,
+  volume = 90,
   forca = 1,
   limite,
   folga = 0.07,
@@ -340,10 +340,11 @@ export function Dados3D({
       limparRef.current = () => {
         ouvintes.forEach((o) => window.removeEventListener('resize', o))
         const r = caixa.renderer
+        // Sem forceContextLoss: forçar a perda do contexto deste renderer derruba o de outra caixa
+        // aberta na página (o pote fechando quebrava os dados da tela).
         if (r) {
           r.domElement.remove()
           r.dispose()
-          r.forceContextLoss()
         }
       }
       await inicio
