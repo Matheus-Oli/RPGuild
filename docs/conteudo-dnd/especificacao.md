@@ -8,7 +8,7 @@ Anexo obrigatório: `glossario.csv` (inglês → PT-BR; colunas `categoria;en;pt
 
 Status do glossário: **completo** (2.446 termos em 6 lotes + revisão de 04/12 + 16 propostos nos lotes de seed 7 e 8, e 1 no lote 9, e 6 no lote 10): regras e referência, classes, subclasses, espécies, antecedentes, talentos, categorias de equipamento (lote 1); 341 magias (lote 2); 318 itens de equipamento, venenos, montarias, veículos, serviços e estilos de vida (lote 3); 474 características de classe e traços de espécie (lote 4); 400 itens mágicos, incluindo os 15 do SRD 5.2.1 (lote 5); 382 monstros (lote 6). A busca no glossário ignora maiúsculas/minúsculas e trata `’` como `'`. Nomes compostos (dragões por idade e cor, "Giant X", "Swarm of X", formas de licantropos, poções e anéis de resistência, pedras Ioun, estatuetas) foram montados por partes; o gerador usa os nomes inteiros do CSV.
 
-Versão do documento: 04/12/2026.
+Versão do documento: 05/12/2026 (regras do validador ajustadas no prompt 2).
 
 ---
 
@@ -105,7 +105,7 @@ type Grants = {
   skills?: Pericia[]
   expertise?: Pericia[]
   armor?: ('light' | 'medium' | 'heavy' | 'shield')[]
-  weapons?: ('simple' | 'martial' | string)[]   // string = slug de arma específica
+  weapons?: ('simple' | 'martial' | 'martialLight' | 'martialFinesseOrLight' | string)[]   // string = slug de arma específica; martialLight = armas marciais com Leve (Monge); martialFinesseOrLight = marciais com Acuidade ou Leve (Ladino)
   tools?: string[]                              // slugs de ferramentas
   languages?: string[]                          // slugs de idiomas
   senses?: { kind: 'darkvision' | 'blindsight' | 'tremorsense' | 'truesight'; meters: number }[]
@@ -505,7 +505,7 @@ Tudo que o regex não resolver vai para `relatorio-derivacoes.md` (o Matheus con
 ## 8. Validação (cada lote só fecha se passar)
 
 1. **Esquema**: JSON Schema por tipo em `/api/seed/dnd/_schemas/<tipo>.schema.json`, gerado a partir da seção 5; todos os arquivos validam.
-2. **Unicidade**: `slug` único por `(type, origin)`; `key` único por `(type, origin)`.
+2. **Unicidade**: `slug` único por `(type, origin)`; `key` único por `(type, origin)`, **exceto `feature`**: a `key` só precisa ser única por dono (`owner.class` + `owner.subclass` + `owner.level`), porque várias classes têm a mesma característica (`extraAttack`, `spellcasting`…).
 3. **Referências**: todo slug referenciado existe (mesma origem, ou a origem indicada).
 4. **Glossário**: todo `name` está no glossário; nenhum termo de regra em inglês sobrou no texto (lista de termos proibidos = coluna `en` do glossário).
 5. **Contagens** (falha se diferente; o Matheus aprova qualquer ajuste):
