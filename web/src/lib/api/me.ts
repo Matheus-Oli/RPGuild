@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './client'
+import type { Preferencias } from './preferencias'
 import { useSessao } from './session'
 
 /** `GET /api/me` */
@@ -10,6 +11,7 @@ export interface Perfil {
   email: string
   avatarPath: string | null
   avatarUrl: string | null
+  preferences: Preferencias
 }
 
 export const chaveDoPerfil = ['me'] as const

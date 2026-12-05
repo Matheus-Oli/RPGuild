@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { FELTRO } from '@/components/comum/bandejaDeDados'
+import { FELTRO, useImagemDaBandeja } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { reduzMovimento } from '@/lib/movimento'
 
@@ -40,6 +40,7 @@ function aviso(fase: Fase, [a, b]: [number, number]) {
  * sorteia e passa o resultado com `@` (no módulo Rolagens, o resultado vem do servidor).
  */
 export function BandejaDeDados() {
+  const imagem = useImagemDaBandeja()
   const dadosRef = useRef<Dados3DHandle>(null)
   const [fase, setFase] = useState<Fase>('parado')
   const [resultado, setResultado] = useState<[number, number]>([20, 20])
@@ -134,7 +135,7 @@ export function BandejaDeDados() {
     >
       <div className="[container-type:inline-size] relative w-full max-w-[340px] md:max-w-[500px]">
         <img
-          src="/img/inicio/bandeja-de-dados.webp"
+          src={imagem.src}
           alt="Bandeja de dados hexagonal com forro vermelho"
           loading="lazy"
           width={1059}

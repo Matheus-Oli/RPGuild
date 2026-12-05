@@ -29,7 +29,7 @@ public sealed class RolagemService(
     /// pedido preenche o chamado e, quando todos rolaram, encerra o pedido na mesma transação. O request já chega
     /// validado. Quem rolou recebe sempre os valores; ele, o mestre e quem está com a bandeja aberta recebem o RollCreated.
     /// </summary>
-    public async Task<Resultado<RolagemResponse>> RolarAsync(
+    public async Task<Resultado<RolagemCriadaResponse>> RolarAsync(
         Guid userId, Guid campanhaId, RolarRequest request, CancellationToken cancellationToken)
     {
         var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
@@ -163,8 +163,11 @@ public sealed class RolagemService(
         }
 
         var guardada = new RolagemGuardada(rolagem!, await rolagens.PessoaAsync(userId, cancellationToken));
-        var completa = respostas.Rolagem(guardada, completa: true);
-        var paraABandeja = visibilidade == VisibilidadeDaRolagem.Publica ? completa : respostas.Rolagem(guardada, completa: false);
+        var corDoDado = guardada.Autor.CorDoDado;
+        var completa = new RolagemCriadaResponse(respostas.Rolagem(guardada, completa: true), corDoDado);
+        var paraABandeja = visibilidade == VisibilidadeDaRolagem.Publica
+            ? completa
+            : new RolagemCriadaResponse(respostas.Rolagem(guardada, completa: false), corDoDado);
         await eventos.RolagemCriadaAsync(campanhaId, userId, mestreId, completa, paraABandeja, cancellationToken);
         if (pedido is not null)
         {

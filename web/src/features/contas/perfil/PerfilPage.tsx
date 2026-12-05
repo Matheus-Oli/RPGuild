@@ -28,7 +28,7 @@ const SECOES: { id: string; rotulo: string; icone: LucideIcon }[] = [
   { id: 'perfil', rotulo: 'Perfil público', icone: UserRound },
   { id: 'email', rotulo: 'E-mail', icone: Mail },
   { id: 'senha', rotulo: 'Senha e segurança', icone: KeyRound },
-  { id: 'dados', rotulo: 'Cor dos dados', icone: Dices },
+  { id: 'dados', rotulo: 'Dados e bandeja', icone: Dices },
   { id: 'perigo', rotulo: 'Zona de perigo', icone: AlertTriangle },
 ]
 

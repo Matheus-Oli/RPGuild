@@ -62,6 +62,10 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["EmailNovo"] = "newEmail",
         ["Disponivel"] = "available",
 
+        ["Preferencias"] = "preferences",
+        ["CorDoDado"] = "diceColor",
+        ["CorDaBandeja"] = "trayColor",
+
         // Tours
         ["Versao"] = "version",
         ["VistoEm"] = "seenAt",

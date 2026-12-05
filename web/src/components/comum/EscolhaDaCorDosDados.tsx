@@ -23,7 +23,7 @@ function Amostra({ cores, className }: { cores: CoresDoDado; className?: string 
 /**
  * A cor dos dados 3D: os conjuntos prontos e "Personalizada" (o corpo na cor escolhida; os números
  * contrastam sozinhos). Rádios de verdade, então as setas do teclado trocam a cor. Só a própria
- * pessoa vê (fica no navegador). Usado na bandeja da mesa e no Perfil.
+ * pessoa vê a sua (fica na conta, `PUT /api/me/preferences`). Usado na bandeja da mesa e no Perfil.
  */
 export function EscolhaDaCorDosDados({ className }: { className?: string }) {
   const nome = useId()

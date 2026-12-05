@@ -39,6 +39,11 @@ export interface Rolagem {
   results: TermoDaRolagem[]
   total: number | null
   createdAt: string
+  /**
+   * A cor atual do dado de quem rolou (id de cor pronta ou `#rrggbb`), só no POST e no `RollCreated`;
+   * null (ou sem o campo, no histórico) é o padrão.
+   */
+  diceColor?: string | null
 }
 
 export interface PaginaDeRolagens {
