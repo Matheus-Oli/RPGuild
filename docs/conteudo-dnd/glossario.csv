@@ -2260,7 +2260,7 @@ monstro;Night Hag;Bruxa Noturna;ambos;;
 monstro;Nightmare;Pesadelo;ambos;;
 monstro;Noble;Nobre;ambos;;
 monstro;Ochre Jelly;Geleia Ocre;ambos;;
-monstro;Octopus;Polvo;legacy;;
+monstro;Octopus;Polvo;ambos;no 2024 também (lote 10);
 monstro;Ogre;Ogro;ambos;;
 monstro;Ogre Zombie;Zumbi Ogro;ambos;;
 monstro;Oni;Oni;ambos;;
@@ -2421,3 +2421,27 @@ regra;Lair Action;Ação de Covil;legacy;;Criaturas
 regra;Initiative Order;Ordem de Iniciativa;ambos;;Combate
 regra;Melee Spell Attack;Ataque Mágico Corpo a Corpo;legacy;;Combate
 regra;Ranged Spell Attack;Ataque Mágico à Distância;legacy;;Combate
+regra;Ability Score and Modifier;Valor e Modificador de Atributo;2024;verbete do glossário de regras;Personagem
+monstro;Otherworldly Steed;Montaria Sobrenatural;2024;"ficha da magia Encontrar Montaria; proposto no lote 8";
+monstro;Animated Object;Objeto Animado;2024;"ficha da magia Animar Objetos; proposto no lote 8";
+monstro;Draconic Spirit;Espírito Dracônico;2024;"ficha da magia Invocar Dragão; proposto no lote 8";
+regra;Shadowfell;Pendor das Sombras;ambos;"plano; proposto no lote 8";Exploração
+regra;Feywild;Agrestia das Fadas;ambos;"plano; proposto no lote 8";Exploração
+regra;Border Ethereal;Etéreo Fronteiriço;ambos;proposto no lote 8;Exploração
+caracteristica;Eldritch Invocation: Devouring Blade;Invocação Mística: Lâmina Devoradora;2024;proposto no lote 7;
+caracteristica;Eldritch Invocation: Eldritch Mind;Invocação Mística: Mente Mística;2024;proposto no lote 7;
+caracteristica;Eldritch Invocation: Eldritch Smite;Invocação Mística: Golpe Místico;2024;proposto no lote 7;
+caracteristica;Eldritch Invocation: Gift of the Depths;Invocação Mística: Dádiva das Profundezas;2024;proposto no lote 7;
+caracteristica;Eldritch Invocation: Gift of the Protectors;Invocação Mística: Dádiva dos Protetores;2024;proposto no lote 7;
+caracteristica;Eldritch Invocation: Investment of the Chain Master;Invocação Mística: Investidura do Mestre das Correntes;2024;proposto no lote 7;
+caracteristica;Eldritch Invocation: Lessons of the First Ones;Invocação Mística: Lições dos Primordiais;2024;proposto no lote 7;
+caracteristica;Book of Shadows;Livro das Sombras;2024;"Pacto do Tomo; proposto no lote 7";
+caracteristica;Metamagic: Seeking Spell;Metamagia: Magia Buscadora;2024;proposto no lote 7;
+caracteristica;Metamagic: Transmuted Spell;Metamagia: Magia Transmutada;2024;proposto no lote 7;
+item_magico;Shield, +1, +2, or +3;Escudo, +1, +2, ou +3;2024;"base das variantes; proposto no lote 9";
+monstro;Vampire;Vampiro;2024;"bloco único com as formas no SRD 5.2.1; proposto no lote 10";
+monstro;Werebear;Homem-Urso;2024;"bloco único com as formas no SRD 5.2.1; proposto no lote 10";
+monstro;Wereboar;Homem-Javali;2024;"bloco único com as formas no SRD 5.2.1; proposto no lote 10";
+monstro;Wererat;Homem-Rato;2024;"bloco único com as formas no SRD 5.2.1; proposto no lote 10";
+monstro;Weretiger;Homem-Tigre;2024;"bloco único com as formas no SRD 5.2.1; proposto no lote 10";
+monstro;Werewolf;Lobisomem;2024;"bloco único com as formas no SRD 5.2.1; proposto no lote 10";
