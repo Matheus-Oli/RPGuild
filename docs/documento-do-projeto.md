@@ -477,8 +477,9 @@ DELETE /characters/{id} {confirmName, confirmPhrase} (só o dono)
 GET /characters/{id}/layout → {layout} (null se nunca salvou)
 PUT /characters/{id}/layout {layout}
 DELETE /characters/{id}/layout (restaura o layout padrão)
-GET /systems/{slug}/content?type=…
-GET /systems/{slug}/content/{type}/{slug}
+GET /systems/{systemSlug}/content?type=&origin=&q=&level=&school=&class=&kind=&rarity=&cr=&creatureType=&category= → [{type, slug, origin, name, originalName, version, summary, + campos de filtro do tipo}] (sem paginação; ETag)
+GET /systems/{systemSlug}/content/{type}/{origin}/{slug} → {type, slug, origin, name, version, data} (ETag)
+POST /systems/{systemSlug}/content/batch {refs: [{type, slug, origin}]} (máx. 500) → {items, notFound} (só leitura; ETag)
 ```
 
 **Rolagens**

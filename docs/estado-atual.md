@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 05/12/2026 (Conteúdo D&D: prompt 2 de 10 concluído, seed completo carregado). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 05/12/2026 (Conteúdo D&D: prompt 3 de 10 concluído, API de catálogo). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -86,7 +86,7 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Saída de player | A fazer | — |
 | Rolagens: R1 (rolar pela ficha: `testes(data)` na definição do sistema, números clicáveis com o modo da bandeja e o pedido de teste respeitados, vantagem/desvantagem para a próxima rolagem de d20, dado 3D na tela com o resultado do servidor e o alerta, painel ROLAGENS no PC e bottom sheet no celular, histórico da ficha em tempo real) feito. R2 (a bandeja da mesa: botão e painel na ficha e na campanha, presença com `OpenTray`/`CloseTray`, pote com o dado 3D e fila, rolar da ficha e dados livres, oculta do mestre, histórico curto, espera de 4 s e som) feito. R3 (modo da mesa com selo e seletor do mestre, pedido de teste com a aba "Pedir teste" e o card "O mestre pediu", o mestre rolando com qualquer ficha da campanha, reconexão refazendo modo e pedido) feito. PR `feature/front-rolagens` → `develop` aberto, à espera de revisão | Feito | #30 |
 | Testes consertados depois do contrato em inglês (04/12/2026): antes, 16 unitários e 318 de integração falhavam (370 e 368 no total); agora os 370 unitários e os 368 de integração passam. Causas: o JSON dos testes saía com os nomes antigos (agora usa o `GlossarioDoContrato`, a mesma política da API, em `Infra/JsonDoContrato.cs`); valores fixos antigos (status, papel, motivos, tipos de notificação e de upload, tours); chaves de eventos, de erro e de `data` das notificações; DTOs de teste com `[JsonPropertyName]` (`to`, `invitee`); parâmetros de query; um INSERT cru com `'aceita'` na amizade. Nenhum teste novo, apagado ou ignorado; nada no código de produção. Vai no PR de `feature/tours-v2-e-testes`. | Feito | — |
-| Conteúdo D&D (back e front juntos): é o que falta antes do deploy | Em andamento (prompt 2 de 10); ver "Andamento do Conteúdo D&D" | — |
+| Conteúdo D&D (back e front juntos): é o que falta antes do deploy | Em andamento (prompt 3 de 10); ver "Andamento do Conteúdo D&D" | — |
 | Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
 
 ## Andamento do Conteúdo D&D — 05/12/2026
@@ -97,7 +97,8 @@ Especificação, glossário e decisões em `docs/conteudo-dnd/`. Os JSONs do see
 | --- | --- |
 | 1. Infra do seed (back): tabela `system_content`, configuração `ConteudoDnd` (Carregar, Pasta), leitor de `api/seed/dnd/{2024,legacy}`, validador da seção 8, carga idempotente na subida (advisory lock, regra de versão, nunca apaga), JSON Schemas de documentação, seed na imagem Docker. Lote 1 (referência 2024, 13 arquivos, 145 registros) carregado. | Feito |
 | 2. Carga dos lotes 2 a 11 (back): seed completo da opção B, 1.825 registros 2024 e 42 Legacy (só os exclusivos). Validador com as contagens fechadas (equipamento 239, monstros 330, Legacy pela tabela da opção B), referências do Legacy que caem no 2024 quando não existem no Legacy, `key` de característica única por dono e as categorias de arma `martialLight`/`martialFinesseOrLight`. Relatórios dos lotes em `docs/conteudo-dnd/relatorios/`. | Feito |
-| 3 a 10 (o próximo: endpoints de catálogo) | A fazer |
+| 3. API de catálogo (back): `GET /api/systems/{systemSlug}/content` (listagem leve, sem paginação, busca sem acento com `unaccent`, filtros por tipo), `GET .../content/{type}/{origin}/{slug}` (registro completo) e `POST .../content/batch` (até 500 refs), para qualquer usuário autenticado, com ETag e 304. | Feito |
+| 4 a 10 | A fazer |
 
 ## Andamento do deploy (Fase 4) — 03/12/2026
 

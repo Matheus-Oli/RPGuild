@@ -866,7 +866,7 @@ Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que imple
 
 ## Conteúdo D&D (seed)
 
-O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. Ainda não há endpoint de leitura: o catálogo entra nos próximos prompts do módulo.
+O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
 
 **Arquivos**
 
@@ -950,6 +950,36 @@ O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e d
 > This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 > This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+### Catálogo (API)
+
+Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar campanha). 401 sem token. Regras no `CatalogoService`, consultas no `CatalogoRepository`, controller `SystemContentController`.
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `GET /api/systems/{systemSlug}/content` | query: `type` (obrigatório), `origin?` (`2024` \| `legacy`; sem ele, as duas), `q?`, filtros do tipo | 200 `[item leve]` · 304 · 400 · 404 |
+| `GET /api/systems/{systemSlug}/content/{type}/{origin}/{slug}` | — | 200 `{type, slug, origin, name, version, data}` · 304 · 400 · 404 |
+| `POST /api/systems/{systemSlug}/content/batch` | `{refs: [{type, slug, origin}]}` (até **500**) | 200 `{items: [registro completo], notFound: [refs]}` · 304 · 400 · 404 |
+
+**Listagem:** sem paginação, um tipo por chamada, ordenada pelo nome sem acento (`lower(unaccent(nome))`, depois origem e slug). Item leve: `type`, `slug`, `origin`, `name`, `originalName`, `version`, `summary` (`data.summary` ou null) e os campos de filtro do tipo (abaixo). Tamanho aproximado: spell 91 KB (339), monster 73 KB (339), magicItem 60 KB (278), equipment 54 KB (265), sem compressão.
+
+**Busca** (`q`, mín. 2 caracteres): no nome em PT e em `data.originalName`, sem acento e sem diferenciar maiúsculas (extensão `unaccent` do Postgres, criada pela migration `AddExtensaoUnaccent`). `%` e `_` contam como texto.
+
+**Filtros** (lidos de `data`; filtro de outro tipo é 400):
+
+| Tipo | Filtro | Campo | Volta no item |
+| --- | --- | --- | --- |
+| `spell` | `level`, `school`, `class` | `level`, `school`, `classes` (o slug da classe está na lista) | `level`, `school`, `classes` |
+| `equipment` | `kind` | `kind` | `kind` |
+| `magicItem` | `rarity` | `rarity`: o texto, ou uma das variantes de `byVariant`; `rarity=varies` acha os `"varies"` e todos os `byVariant` | `rarity` (texto ou `{byVariant}`) |
+| `monster` | `cr`, `creatureType` | `cr` (texto: `"1/4"`, `"17"`), `creatureType` | `cr`, `creatureType` |
+| `feat` | `category` | `category` | `category` |
+
+**Lote:** referências repetidas contam uma vez; `items` vêm na ordem das refs e `notFound` traz as que não existem. É só leitura: POST só por causa do corpo.
+
+**Erros** (ProblemDetails): sistema inexistente → 404; `type` ou `origin` inválidos, filtro que não é do tipo, `q` com menos de 2 caracteres, lote sem `refs` ou com mais de 500 → 400; registro inexistente no detalhe → 404.
+
+**Cache (ETag):** as três respostas têm `ETag` e `Cache-Control: private, no-cache` (o navegador guarda e revalida sempre). Com `If-None-Match` igual (também `W/` e `*`), 304 sem corpo. A ETag sai dos hashes do conteúdo de cada (tipo, origem) (`md5` de slug, versão, nome e `data`), calculados no banco na primeira consulta e guardados em memória (`VersoesDoCatalogo`); a carga do seed limpa esse cache. Listagem: hashes do tipo nas origens pedidas; detalhe: hash do grupo + slug; lote: as refs + os hashes dos grupos delas. Como o conteúdo só muda em deploy, várias instâncias calculam a mesma ETag.
 
 ## Notificações
 
