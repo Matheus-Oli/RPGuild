@@ -46,7 +46,8 @@ public sealed record ResultadoDaCarga(int Inseridos, int Atualizados, int Iguais
 /// quando a <c>version</c> do arquivo é maior e nunca apaga. Com qualquer erro de validação, nada é gravado. Nunca lança:
 /// a API sobe mesmo com o seed quebrado, e o problema fica no log.
 /// </summary>
-public sealed class CargaDoSeed(IArquivosDoSeed arquivos, IConteudoDoSistemaRepository repositorio, ILogger<CargaDoSeed> logger)
+public sealed class CargaDoSeed(
+    IArquivosDoSeed arquivos, IConteudoDoSistemaRepository repositorio, VersoesDoCatalogo versoes, ILogger<CargaDoSeed> logger)
 {
     public async Task<ResultadoDaCarga?> ExecutarAsync(CancellationToken cancellationToken)
     {
@@ -83,6 +84,9 @@ public sealed class CargaDoSeed(IArquivosDoSeed arquivos, IConteudoDoSistemaRepo
             await repositorio.ExecutarComTravaAsync(
                 async () => resultado = await GravarAsync(leitura.Registros, sistemas, cancellationToken),
                 cancellationToken);
+
+            // O conteúdo pode ter mudado: as ETags do catálogo são recalculadas na próxima consulta.
+            versoes.Limpar();
 
             logger.LogInformation(
                 "Conteúdo D&D: seed carregado de {Pasta}: {Inseridos} inseridos, {Atualizados} atualizados, {Iguais} iguais, {Avisos} avisos.",

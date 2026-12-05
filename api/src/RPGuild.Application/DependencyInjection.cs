@@ -63,6 +63,8 @@ public static class DependencyInjection
         services.AddScoped<LimpezaDeNotificacoes>();
         services.AddScoped<TourService>();
         services.AddScoped<CargaDoSeed>();
+        services.AddSingleton<VersoesDoCatalogo>();
+        services.AddScoped<CatalogoService>();
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 

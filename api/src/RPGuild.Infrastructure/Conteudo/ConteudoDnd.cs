@@ -14,6 +14,7 @@ public static class ConteudoDnd
         services.AddSingleton(ConteudoDndOptions.Ler(configuration, ambienteDeTestes));
         services.AddSingleton<IArquivosDoSeed, ArquivosDoSeed>();
         services.AddScoped<IConteudoDoSistemaRepository, ConteudoDoSistemaRepository>();
+        services.AddScoped<ICatalogoRepository, CatalogoRepository>();
 
         return services;
     }

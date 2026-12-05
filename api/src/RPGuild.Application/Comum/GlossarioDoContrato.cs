@@ -181,6 +181,15 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["EncerradoEm"] = "closedAt",
         ["AbertaPor"] = "openBy",
         ["Usuarios"] = "users",
+
+        // Conteúdo D&D (catálogo). "origin" usa [JsonPropertyName]: "Origem" já é "source" nas rolagens.
+        ["NomeOriginal"] = "originalName",
+        ["Nivel"] = "level",
+        ["Escola"] = "school",
+        ["Raridade"] = "rarity",
+        ["TipoDeCriatura"] = "creatureType",
+        ["Categoria"] = "category",
+        ["NaoEncontrados"] = "notFound",
     }.ToFrozenDictionary();
 
     public override string ConvertName(string name) => Nomes.TryGetValue(name, out var novo) ? novo : CamelCase.ConvertName(name);
