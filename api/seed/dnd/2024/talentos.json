@@ -1,0 +1,689 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "alerta",
+    "name": "Alerta",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "alert",
+      "originalName": "Alert",
+      "category": "origin",
+      "repeatable": false,
+      "effects": [
+        {
+          "target": "initiative",
+          "mode": "bonus",
+          "value": "profBonus"
+        }
+      ],
+      "summary": "+bônus de proficiência na iniciativa; pode trocar a iniciativa com um aliado.",
+      "description": "**Proficiência em Iniciativa.** Quando rola a iniciativa, você pode somar seu bônus de proficiência à rolagem.\n\n**Troca de Iniciativa.** Logo depois de rolar a iniciativa, você pode trocar sua iniciativa com a de um aliado disposto no mesmo combate. Não dá para trocar se você ou o aliado estiver Incapacitado.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Alert",
+        "sourceIndex": "alert"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "iniciado-em-magia",
+    "name": "Iniciado em Magia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "magic-initiate",
+      "originalName": "Magic Initiate",
+      "category": "origin",
+      "repeatable": true,
+      "options": [
+        {
+          "key": "cleric",
+          "class": "clerigo",
+          "label": "Clérigo"
+        },
+        {
+          "key": "druid",
+          "class": "druida",
+          "label": "Druida"
+        },
+        {
+          "key": "wizard",
+          "class": "mago",
+          "label": "Mago"
+        }
+      ],
+      "choices": [
+        {
+          "id": "lista",
+          "label": "Lista de magias",
+          "kind": "option",
+          "choose": 1,
+          "from": [
+            "cleric",
+            "druid",
+            "wizard"
+          ]
+        },
+        {
+          "id": "atributo",
+          "label": "Atributo de conjuração",
+          "kind": "ability",
+          "choose": 1,
+          "from": [
+            "int",
+            "wis",
+            "cha"
+          ]
+        },
+        {
+          "id": "truques",
+          "label": "Dois truques",
+          "kind": "spell",
+          "choose": 2,
+          "from": {
+            "filter": {
+              "type": "spell",
+              "level": 0,
+              "classes": "$lista"
+            }
+          }
+        },
+        {
+          "id": "magia-nivel-1",
+          "label": "Magia de nível 1",
+          "kind": "spell",
+          "choose": 1,
+          "from": {
+            "filter": {
+              "type": "spell",
+              "level": 1,
+              "classes": "$lista"
+            }
+          },
+          "grantsAs": {
+            "alwaysPrepared": true,
+            "freeCasts": {
+              "uses": 1,
+              "recharge": "longRest"
+            }
+          }
+        }
+      ],
+      "summary": "Dois truques e uma magia de nível 1 (grátis 1x por descanso longo) da lista do Clérigo, Druida ou Mago.",
+      "description": "**Dois Truques.** Você aprende dois truques à sua escolha da lista de magias do Clérigo, do Druida ou do Mago. Inteligência, Sabedoria ou Carisma é o seu atributo de conjuração para as magias deste talento (escolha ao pegar o talento).\n\n**Magia de Nível 1.** Escolha uma magia de nível 1 da mesma lista dos truques. Você sempre a tem preparada. Pode conjurá-la uma vez sem espaço de magia e recupera essa capacidade ao terminar um descanso longo. Também pode conjurá-la com os espaços de magia que tiver.\n\n**Troca de Magia.** Sempre que sobe de nível, você pode trocar uma das magias escolhidas para este talento por outra do mesmo nível da lista escolhida.\n\n**Repetível.** Você pode pegar este talento mais de uma vez, mas precisa escolher uma lista diferente a cada vez.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Magic Initiate",
+        "sourceIndex": "magic-initiate"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "atacante-selvagem",
+    "name": "Atacante Selvagem",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "savage-attacker",
+      "originalName": "Savage Attacker",
+      "category": "origin",
+      "repeatable": false,
+      "rerollDamage": {
+        "per": "turn",
+        "attackKind": "weapon"
+      },
+      "summary": "1x por turno, rola o dano da arma duas vezes e escolhe.",
+      "description": "Você treinou para desferir golpes especialmente devastadores. Uma vez por turno, quando acerta um alvo com uma arma, você pode rolar os dados de dano da arma duas vezes e usar qualquer um dos resultados contra o alvo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Savage Attacker",
+        "sourceIndex": "savage-attacker"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "habilidoso",
+    "name": "Habilidoso",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "skilled",
+      "originalName": "Skilled",
+      "category": "origin",
+      "repeatable": true,
+      "choices": [
+        {
+          "id": "proficiencias",
+          "label": "Três perícias ou ferramentas",
+          "kind": "option",
+          "choose": 3,
+          "from": {
+            "filter": {
+              "type": [
+                "skill",
+                "tool"
+              ]
+            }
+          }
+        }
+      ],
+      "summary": "Proficiência em 3 perícias ou ferramentas à escolha.",
+      "description": "Você ganha proficiência em qualquer combinação de três perícias ou ferramentas à sua escolha.\n\n**Repetível.** Você pode pegar este talento mais de uma vez.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Skilled",
+        "sourceIndex": "skilled"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "aumento-no-valor-de-atributo",
+    "name": "Aumento no Valor de Atributo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "ability-score-improvement",
+      "originalName": "Ability Score Improvement",
+      "category": "general",
+      "prerequisites": {
+        "level": 4
+      },
+      "repeatable": true,
+      "abilityIncrease": {
+        "mode": "plus2OrPlus1x2",
+        "from": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "max": 20
+      },
+      "summary": "+2 num atributo ou +1 em dois (máx. 20).",
+      "description": "Aumente um valor de atributo à sua escolha em 2, ou dois valores de atributo à sua escolha em 1. Este talento não pode aumentar um valor de atributo acima de 20.\n\n**Repetível.** Você pode pegar este talento mais de uma vez.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Ability Score Improvement",
+        "sourceIndex": "ability-score-improvement"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "agarrador",
+    "name": "Agarrador",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "grappler",
+      "originalName": "Grappler",
+      "category": "general",
+      "prerequisites": {
+        "level": 4,
+        "abilities": {
+          "str": 13,
+          "dex": 13
+        },
+        "anyAbility": true
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "str",
+          "dex"
+        ],
+        "amount": 1,
+        "max": 20
+      },
+      "effects": [
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "self",
+          "when": "Contra uma criatura Agarrada por você"
+        }
+      ],
+      "summary": "+1 FOR ou DES; dano e agarrão no mesmo ataque desarmado; vantagem contra quem você agarra.",
+      "description": "**Aumento no Valor de Atributo.** Aumente sua Força ou Destreza em 1, até o máximo de 20.\n\n**Soco e Agarrão.** Quando acerta uma criatura com um ataque desarmado como parte da ação Atacar no seu turno, você pode usar tanto a opção Dano quanto a opção Agarrar. Só pode usar este benefício uma vez por turno.\n\n**Vantagem no Ataque.** Você tem vantagem em jogadas de ataque contra uma criatura Agarrada por você.\n\n**Lutador Rápido.** Você não gasta movimento extra para mover uma criatura Agarrada por você se ela for do seu tamanho ou menor.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Grappler",
+        "sourceIndex": "grappler"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "arquearia",
+    "name": "Arquearia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "archery",
+      "originalName": "Archery",
+      "category": "fightingStyle",
+      "prerequisites": {
+        "featureKey": "fightingStyle"
+      },
+      "repeatable": false,
+      "effects": [
+        {
+          "target": "attackRoll",
+          "mode": "bonus",
+          "value": 2,
+          "attackKind": "ranged",
+          "requires": {
+            "equipped": true
+          }
+        }
+      ],
+      "summary": "+2 em ataques com armas à distância.",
+      "description": "Você recebe +2 nas jogadas de ataque com armas à distância.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Archery",
+        "sourceIndex": "archery"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "defesa",
+    "name": "Defesa",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "defense",
+      "originalName": "Defense",
+      "category": "fightingStyle",
+      "prerequisites": {
+        "featureKey": "fightingStyle"
+      },
+      "repeatable": false,
+      "effects": [
+        {
+          "target": "ac",
+          "mode": "bonus",
+          "value": 1,
+          "requires": {
+            "wearingArmor": true
+          }
+        }
+      ],
+      "summary": "+1 na CA usando armadura.",
+      "description": "Enquanto veste armadura Leve, Média ou Pesada, você recebe +1 na Classe de Armadura.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Defense",
+        "sourceIndex": "defense"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "combate-com-armas-grandes",
+    "name": "Combate com Armas Grandes",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "great-weapon-fighting",
+      "originalName": "Great Weapon Fighting",
+      "category": "fightingStyle",
+      "prerequisites": {
+        "featureKey": "fightingStyle"
+      },
+      "repeatable": false,
+      "minDieResult": {
+        "value": 3,
+        "requires": "meleeTwoHanded"
+      },
+      "summary": "1 e 2 nos dados de dano viram 3 com arma de duas mãos.",
+      "description": "Quando rola dano de um ataque com uma arma corpo a corpo que segura com as duas mãos, você pode tratar qualquer 1 ou 2 num dado de dano como 3. A arma precisa ter a propriedade Duas Mãos ou Versátil.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Great Weapon Fighting",
+        "sourceIndex": "great-weapon-fighting"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "combate-com-duas-armas",
+    "name": "Combate com Duas Armas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "two-weapon-fighting",
+      "originalName": "Two-Weapon Fighting",
+      "category": "fightingStyle",
+      "prerequisites": {
+        "featureKey": "fightingStyle"
+      },
+      "repeatable": false,
+      "addModToLightExtraAttack": true,
+      "summary": "Soma o modificador ao dano do ataque extra da arma Leve.",
+      "description": "Quando faz um ataque extra por usar uma arma com a propriedade Leve, você pode somar seu modificador de atributo ao dano desse ataque, se ainda não estiver somando.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Two-Weapon Fighting",
+        "sourceIndex": "two-weapon-fighting"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "dadiva-da-proeza-em-combate",
+    "name": "Dádiva da Proeza em Combate",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "boon-of-combat-prowess",
+      "originalName": "Boon of Combat Prowess",
+      "category": "epicBoon",
+      "prerequisites": {
+        "level": 19
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "amount": 1,
+        "max": 30
+      },
+      "resources": [
+        {
+          "id": "mira-inigualavel",
+          "name": "Mira Inigualável",
+          "max": 1,
+          "recharge": "turn"
+        }
+      ],
+      "summary": "+1 num atributo (máx. 30); 1x por rodada, transforma um erro em acerto.",
+      "description": "**Aumento no Valor de Atributo.** Aumente um valor de atributo à sua escolha em 1, até o máximo de 30.\n\n**Mira Inigualável.** Quando erra uma jogada de ataque, você pode acertar em vez disso. Depois de usar este benefício, só pode usá-lo de novo no início do seu próximo turno.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Boon of Combat Prowess",
+        "sourceIndex": "boon-of-combat-prowess"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "dadiva-da-viagem-dimensional",
+    "name": "Dádiva da Viagem Dimensional",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "boon-of-dimensional-travel",
+      "originalName": "Boon of Dimensional Travel",
+      "category": "epicBoon",
+      "prerequisites": {
+        "level": 19
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "amount": 1,
+        "max": 30
+      },
+      "summary": "+1 num atributo (máx. 30); teletransporte de 9 m após Atacar ou Magia.",
+      "description": "**Aumento no Valor de Atributo.** Aumente um valor de atributo à sua escolha em 1, até o máximo de 30.\n\n**Passos Cintilantes.** Logo depois de realizar a ação Atacar ou a ação Magia, você pode se teletransportar até 9 m para um espaço desocupado que consiga ver.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Boon of Dimensional Travel",
+        "sourceIndex": "boon-of-dimensional-travel"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "dadiva-do-destino",
+    "name": "Dádiva do Destino",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "boon-of-fate",
+      "originalName": "Boon of Fate",
+      "category": "epicBoon",
+      "prerequisites": {
+        "level": 19
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "amount": 1,
+        "max": 30
+      },
+      "resources": [
+        {
+          "id": "melhorar-o-destino",
+          "name": "Melhorar o Destino",
+          "max": 1,
+          "recharge": "shortRest",
+          "alsoOn": "initiative"
+        }
+      ],
+      "summary": "+1 num atributo (máx. 30); ±2d4 num teste de d20 a até 18 m.",
+      "description": "**Aumento no Valor de Atributo.** Aumente um valor de atributo à sua escolha em 1, até o máximo de 30.\n\n**Melhorar o Destino.** Quando você ou outra criatura a até 18 m passa ou falha num teste de d20, você pode rolar 2d4 e aplicar o total como bônus ou penalidade ao d20. Depois de usar este benefício, só pode usá-lo de novo quando rolar iniciativa ou terminar um descanso curto ou longo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Boon of Fate",
+        "sourceIndex": "boon-of-fate"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "dadiva-da-ofensiva-irresistivel",
+    "name": "Dádiva da Ofensiva Irresistível",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "boon-of-irresistible-offense",
+      "originalName": "Boon of Irresistible Offense",
+      "category": "epicBoon",
+      "prerequisites": {
+        "level": 19
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "str",
+          "dex"
+        ],
+        "amount": 1,
+        "max": 30
+      },
+      "summary": "+1 FOR ou DES (máx. 30); seu dano físico ignora resistência; dano extra no 20 natural.",
+      "description": "**Aumento no Valor de Atributo.** Aumente sua Força ou Destreza em 1, até o máximo de 30.\n\n**Superar Defesas.** O dano de concussão, perfurante e cortante que você causa sempre ignora resistência.\n\n**Golpe Avassalador.** Quando tira 20 no d20 de uma jogada de ataque, você pode causar ao alvo dano extra igual ao valor do atributo aumentado por este talento. O dano extra é do mesmo tipo do ataque.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Boon of Irresistible Offense",
+        "sourceIndex": "boon-of-irresistible-offense"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "dadiva-da-recuperacao-de-magia",
+    "name": "Dádiva da Recuperação de Magia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "boon-of-spell-recall",
+      "originalName": "Boon of Spell Recall",
+      "category": "epicBoon",
+      "prerequisites": {
+        "level": 19,
+        "spellcasting": true
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ],
+        "amount": 1,
+        "max": 30
+      },
+      "summary": "+1 INT, SAB ou CAR (máx. 30); chance de não gastar espaços de nível 1 a 4.",
+      "description": "**Aumento no Valor de Atributo.** Aumente sua Inteligência, Sabedoria ou Carisma em 1, até o máximo de 30.\n\n**Conjuração Grátis.** Sempre que conjurar uma magia com um espaço de nível 1 a 4, role 1d4. Se o resultado for igual ao nível do espaço, o espaço não é gasto.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Boon of Spell Recall",
+        "sourceIndex": "boon-of-spell-recall"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "dadiva-do-espirito-noturno",
+    "name": "Dádiva do Espírito Noturno",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "boon-of-the-night-spirit",
+      "originalName": "Boon of the Night Spirit",
+      "category": "epicBoon",
+      "prerequisites": {
+        "level": 19
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "amount": 1,
+        "max": 30
+      },
+      "effects": [
+        {
+          "target": "damageTaken",
+          "mode": "resistance",
+          "damageTypes": [
+            "acid",
+            "bludgeoning",
+            "cold",
+            "fire",
+            "force",
+            "lightning",
+            "necrotic",
+            "piercing",
+            "poison",
+            "slashing",
+            "thunder"
+          ],
+          "when": "Na Penumbra ou na Escuridão"
+        }
+      ],
+      "summary": "+1 num atributo (máx. 30); invisível e resistente na penumbra/escuridão.",
+      "description": "**Aumento no Valor de Atributo.** Aumente um valor de atributo à sua escolha em 1, até o máximo de 30.\n\n**Fundir-se às Sombras.** Na Penumbra ou na Escuridão, você pode ficar com a condição Invisível com uma ação bônus. A condição termina logo depois que você realiza uma ação, uma ação bônus ou uma reação.\n\n**Forma Sombria.** Na Penumbra ou na Escuridão, você tem resistência a todo dano, exceto psíquico e radiante.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Boon of the Night Spirit",
+        "sourceIndex": "boon-of-the-night-spirit"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "feat",
+    "slug": "dadiva-da-visao-verdadeira",
+    "name": "Dádiva da Visão Verdadeira",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "boon-of-truesight",
+      "originalName": "Boon of Truesight",
+      "category": "epicBoon",
+      "prerequisites": {
+        "level": 19
+      },
+      "repeatable": false,
+      "abilityIncrease": {
+        "choose": 1,
+        "from": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "amount": 1,
+        "max": 30
+      },
+      "grants": {
+        "senses": [
+          {
+            "kind": "truesight",
+            "meters": 18
+          }
+        ]
+      },
+      "summary": "+1 num atributo (máx. 30); Visão Verdadeira 18 m.",
+      "description": "**Aumento no Valor de Atributo.** Aumente um valor de atributo à sua escolha em 1, até o máximo de 30.\n\n**Visão Verdadeira.** Você tem Visão Verdadeira com alcance de 18 m.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Feats › Boon of Truesight",
+        "sourceIndex": "boon-of-truesight"
+      }
+    }
+  }
+]
