@@ -67,6 +67,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        // Busca sem acento no catálogo do Conteúdo D&D.
+        builder.HasPostgresExtension("unaccent");
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
 }
