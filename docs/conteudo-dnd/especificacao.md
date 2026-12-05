@@ -8,7 +8,7 @@ Anexo obrigatório: `glossario.csv` (inglês → PT-BR; colunas `categoria;en;pt
 
 Status do glossário: **completo** (2.446 termos em 6 lotes + revisão de 04/12 + 16 propostos nos lotes de seed 7 e 8, e 1 no lote 9, e 6 no lote 10): regras e referência, classes, subclasses, espécies, antecedentes, talentos, categorias de equipamento (lote 1); 341 magias (lote 2); 318 itens de equipamento, venenos, montarias, veículos, serviços e estilos de vida (lote 3); 474 características de classe e traços de espécie (lote 4); 400 itens mágicos, incluindo os 15 do SRD 5.2.1 (lote 5); 382 monstros (lote 6). A busca no glossário ignora maiúsculas/minúsculas e trata `’` como `'`. Nomes compostos (dragões por idade e cor, "Giant X", "Swarm of X", formas de licantropos, poções e anéis de resistência, pedras Ioun, estatuetas) foram montados por partes; o gerador usa os nomes inteiros do CSV.
 
-Versão do documento: 05/12/2026 (regras do validador ajustadas no prompt 2).
+Versão do documento: 05/12/2026 (regras do validador ajustadas no prompt 2; ficha v2 aprovada, com o bloco `manual`, na seção 12.16).
 
 ---
 
@@ -730,3 +730,70 @@ Lista `{ target, value, source, note }` na ficha. `target` usa os mesmos valores
 8. Moedas: o rótulo `pp` na tela tem de ser "PL" (platina).
 9. Opções da campanha (D&D): `allowRolledAbilities`, `allowRolledHp`, `optionalRules: string[]` (ex.: `encumbrance`). Onde ficam (campanha no back) é decisão do chat do projeto.
 10. `textos.ts`: corrigir descrições das condições para o 2024 (ex.: Petrificado no 2024 dá imunidade à **condição** Envenenado, não a veneno) e as `SUGESTOES` fora do SRD.
+
+### 12.16 Ficha v2 — decisões e formato do `data` (05/12/2026)
+
+**Decisões do Matheus:**
+1. A ficha guarda as **escolhas**; o motor calcula os números (salvaguardas, perícias, CA, PV máximo, ataques de arma, CD).
+2. As fichas v1 existentes são de teste e **são apagadas**; não há migração v1 → v2.
+3. Atributos = valor base + lista de aumentos com origem.
+4. Referência ao catálogo só por `{ type, slug, origin }`; a ficha sempre lê o conteúdo atual.
+5. Itens, magias, características, ataques e companheiros: mesma lista, com `ref` opcional (com `ref` = catálogo; sem `ref` = customizado, como na v1). Ataques de arma equipada saem do motor.
+6. PV: guarda o resultado de cada nível (fixo ou rolado); o máximo é recalculado.
+7. O que a regra não cobre vai em ajustes manuais (12.13), sem "valor fixo" por campo.
+8. Leitura e escrita no front (`lerDados`), como hoje; a API continua sem validar o `data`.
+9. O que o motor só consegue tirar do catálogo (deslocamento, tamanho, sentidos, defesas, atributo de conjuração, espaços máximos) tem um bloco `manual` para a ficha sem `ref`. Com `ref`, sentidos e defesas manuais **somam** aos do catálogo; deslocamento, tamanho, atributo de conjuração e espaços passam a vir do conteúdo e os campos manuais ficam ocultos.
+
+**Formato (`version: 2`)** — campos em inglês camelCase. Aprovado em 05/12/2026; o prompt 4 parte daqui.
+
+```ts
+type Ref = { type: string; slug: string; origin: '2024' | 'legacy' }
+{
+  version: 2, system: 'dnd2024',
+  identity: {
+    speciesRef?: Ref; subspeciesRef?: Ref; backgroundRef?: Ref
+    speciesText: string; backgroundText: string        // só para ficha sem ref (customizada)
+    classes: { ref?: Ref; name: string; subclassRef?: Ref; level: number; hitDie: 'd6'|'d8'|'d10'|'d12';
+               hpByLevel: number[] }[]                  // classes[0] = classe inicial; hpByLevel[0] = PV do 1º nível dessa classe (sem CON)
+    xp?: number; alignment?: string
+  }
+  abilities: { method: 'standard' | 'pointBuy' | 'rolled' | 'manual'; base: Record<Atributo, number> }
+  abilityIncreases: { id: string; ability: Atributo; amount: number;
+                      source: { kind: 'background' | 'species' | 'feat' | 'item' | 'adjustment'; ref?: Ref; note?: string } }[]
+  choices: Record<string, string[]>                     // "class:guerreiro:pericias" → ["athletics","perception"]; "background:soldado:jogo" → [...]
+  feats: { id: string; ref: Ref; source: string; atLevel?: number }[]   // talento de origem, Aumento no Valor de Atributo, Dádiva Épica
+  extraProficiencies: { type: 'armor'|'weapon'|'tool'|'language'|'skill'|'save'|'expertise'|'other'; key?: string; name: string; note?: string }[]
+  hp: { current: number; temp: number }
+  hitDice: { used: Partial<Record<'d6'|'d8'|'d10'|'d12', number>> }  // multiclasse = dados diferentes
+  deathSaves, conditions, exhaustion, inspiration       // como na v1
+  inventory: { equipment: Item[]; backpack: Item[] }
+  // Item = { id; ref?: Ref; name; qty; weight; notes; equipped: boolean; attuned: boolean }  (máx. 3 attuned)
+  coins                                                 // como na v1 (rótulo de `pp` na tela = "PL")
+  spellcasting: {
+    spells: { id; ref?: Ref; name; level; prepared: boolean; alwaysPrepared: boolean;
+              source: string /* slug da classe, "species", "feat:<slug>", "item:<id>" */; concentration; damage; notes }[]
+    spellbook: Ref[]                                    // Mago
+    slotsUsed: Record<'1'..'9', number>; pactSlotsUsed: number
+  }
+  resources: Record<string, { used: number }>           // id do Resource do conteúdo (ex.: "usos-de-furia")
+  activations: { id: string; active: boolean; concentration?: boolean }[]   // Fúria, Marca do Caçador…
+  concentration?: { kind: 'spell' | 'activation'; id: string }            // só uma ativa (12.4)
+  attacks: Ataque[]                                     // só customizados; os de arma saem do motor
+  features: { id; ref?: Ref; name; source; text }[]     // só customizadas; as do conteúdo saem das refs
+  companions: { id; ref?: Ref /* monster */; name; type; hp; ac; speed; notes }[]
+  adjustments: { id: string; target: string; key?: string; value: number; source: string; note?: string }[]
+  manual: {                                             // decisão 9: usado quando não há ref que forneça o dado
+    speedMeters: { walk: number; swim?: number; climb?: number; fly?: number; burrow?: number }
+    size: string                                        // key do tamanho ("medium")
+    senses: { darkvision: string; other: string }       // texto, como na v1
+    defenses: { type: 'resistance'|'immunity'|'vulnerability'|'advantage'; text: string }[]   // como na v1
+    spellcastingAbility: Atributo
+    slotsMax: Record<'1'..'9', number>
+  }
+  personality                                           // como na v1
+}
+```
+
+- O que sai do motor e **não** é gravado: modificadores, proficiência, salvaguardas, perícias, iniciativa, CA, PV máximo, deslocamentos, sentidos, defesas, espaços de magia máximos, CD e ataque de magia, ataques de arma, lista de características.
+- Ficha sem `ref` nenhum (customizada) continua funcionando com os campos de texto, o bloco `manual` e os ajustes/proficiências extras.
+- Opções da campanha (`allowRolledAbilities`, `allowRolledHp`, `optionalRules`) ficam na campanha, não na ficha (decisão no prompt 10).
