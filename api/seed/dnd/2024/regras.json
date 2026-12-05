@@ -1,0 +1,2704 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "teste-de-atributo",
+    "name": "Teste de Atributo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "abilityCheck",
+      "originalName": "Ability Check",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Um teste de atributo é um teste de d20 que representa usar um dos seis atributos (ou uma perícia ligada a um atributo) para superar um desafio. *Veja também* \"Jogando o Jogo\" (\"Testes de d20\" e \"Proficiência\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Ability Check"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "valor-e-modificador-de-atributo",
+    "name": "Valor e Modificador de Atributo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "abilityScoreAndModifier",
+      "originalName": "Ability Score and Modifier",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Toda criatura tem seis valores de atributo (Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma), cada um com seu modificador. Some o modificador quando fizer um teste de d20 com o atributo correspondente ou quando uma regra mandar. *Veja também* \"Jogando o Jogo\" (\"Os Seis Atributos\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Ability Score and Modifier"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "acao",
+    "name": "Ação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "action",
+      "originalName": "Action",
+      "tags": [
+        "Combate"
+      ],
+      "description": "No seu turno, você pode realizar uma ação. Escolha entre as ações abaixo ou as ações especiais dadas pelas suas características. *Veja também* \"Jogando o Jogo\" (\"Ações\"). Estas ações estão definidas neste glossário: Atacar, Disparada, Desengajar, Esquivar, Ajudar, Esconder-se, Influenciar, Magia, Preparar, Procurar, Estudar e Usar.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Action"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "vantagem",
+    "name": "Vantagem",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "advantage",
+      "originalName": "Advantage",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Se você tem vantagem num teste de d20, role dois d20 e use o maior resultado. Uma rolagem não é afetada por mais de uma vantagem, e vantagem e desvantagem na mesma rolagem se anulam. *Veja também* \"Jogando o Jogo\" (\"Testes de d20\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Advantage"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "aventura",
+    "name": "Aventura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "adventure",
+      "originalName": "Adventure",
+      "tags": [
+        "Exploração"
+      ],
+      "description": "Uma aventura é uma série de encontros. Uma história surge ao jogá-los. *Veja também* \"Encontro\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Adventure"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "tendencia",
+    "name": "Tendência",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "alignment",
+      "originalName": "Alignment",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "A tendência de uma criatura descreve de forma ampla suas atitudes éticas e seus ideais. Ela combina dois fatores: um indica a moral (bom, mau ou neutro) e o outro, a atitude diante da ordem (leal, caótico ou neutro). Esses fatores permitem nove combinações, como Leal e Bom ou Neutro e Mau. *Veja também* \"Criação de Personagem\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Alignment"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "aliado",
+    "name": "Aliado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "ally",
+      "originalName": "Ally",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma criatura é sua aliada se for do seu grupo de aventura, sua amiga, estiver do seu lado no combate ou se as regras ou o mestre a definirem como aliada.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Ally"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "area-de-efeito",
+    "name": "Área de Efeito",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "areaOfEffect",
+      "originalName": "Area of Effect",
+      "tags": [
+        "Magia"
+      ],
+      "description": "A descrição de muitas magias e outras características diz que elas têm uma área de efeito, que normalmente tem uma de seis formas, definidas neste glossário: Cone, Cubo, Cilindro, Emanação, Linha e Esfera.\n\nUma área de efeito tem um ponto de origem, o local de onde a energia do efeito irrompe. As regras de cada forma dizem como posicionar o ponto de origem. Se todas as linhas retas que vão do ponto de origem até um local da área estiverem bloqueadas, esse local não faz parte da área de efeito. Para bloquear uma linha, o obstáculo precisa dar Cobertura Total. *Veja também* \"Cobertura\".\n\nSe quem cria a área de efeito a coloca num ponto que não consegue ver e há um obstáculo (como uma parede) entre ele e esse ponto, o ponto de origem surge do lado mais próximo do obstáculo.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Area of Effect"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "classe-de-armadura",
+    "name": "Classe de Armadura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "armorClass",
+      "originalName": "Armor Class",
+      "tags": [
+        "Defesa"
+      ],
+      "description": "A Classe de Armadura (CA) é o número-alvo de uma jogada de ataque. Ela representa o quanto é difícil acertar um alvo.\n\nO cálculo básico da sua CA é 10 + seu modificador de Destreza. Se uma regra der outro cálculo básico de CA, você escolhe qual usar; não dá para usar mais de um. *Veja também* \"Jogada de Ataque\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Armor Class"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "treino-com-armadura",
+    "name": "Treino com Armadura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "armorTraining",
+      "originalName": "Armor Training",
+      "tags": [
+        "Defesa"
+      ],
+      "description": "O treino com armadura permite usar armaduras de certa categoria sem as desvantagens a seguir. Se você vestir armadura Leve, Média ou Pesada sem treino com ela, tem desvantagem em qualquer teste de d20 que envolva Força ou Destreza e não pode conjurar magias. Se usar um Escudo sem treino com ele, não recebe o bônus de CA. *Veja também* \"Desvantagem\" e \"Equipamento\" (\"Armaduras\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Armor Training"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "jogada-de-ataque",
+    "name": "Jogada de Ataque",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "attackRoll",
+      "originalName": "Attack Roll",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma jogada de ataque é um teste de d20 que representa fazer um ataque com uma arma, um ataque desarmado ou uma magia. *Veja também* \"Jogando o Jogo\" (\"Testes de d20\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Attack Roll"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "atitude",
+    "name": "Atitude",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "attitude",
+      "originalName": "Attitude",
+      "tags": [
+        "Interação"
+      ],
+      "description": "Um monstro começa com uma atitude em relação a um personagem de jogador: Amistoso, Hostil ou Indiferente. *Veja também* \"Amistoso\", \"Hostil\", \"Indiferente\" e \"Influenciar\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Attitude"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "sintonizacao",
+    "name": "Sintonização",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "attunement",
+      "originalName": "Attunement",
+      "tags": [
+        "Equipamento"
+      ],
+      "description": "Alguns itens mágicos exigem que a criatura forme um vínculo com eles, chamado sintonização, antes de poder usar suas propriedades mágicas. Uma criatura pode estar sintonizada com no máximo três itens mágicos ao mesmo tempo. *Veja também* \"Equipamento\" (\"Itens Mágicos\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Attunement"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "percepcao-as-cegas",
+    "name": "Percepção às Cegas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "blindsight",
+      "originalName": "Blindsight",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Se você tem Percepção às Cegas, consegue ver dentro de um alcance específico sem depender da visão física. Nesse alcance, você vê tudo que não estiver atrás de Cobertura Total, mesmo que esteja Cego ou na Escuridão. Além disso, nesse alcance você vê o que tiver a condição Invisível.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Blindsight"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "sangrando",
+    "name": "Sangrando",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "bloodied",
+      "originalName": "Bloodied",
+      "tags": [
+        "Morte e cura"
+      ],
+      "description": "Uma criatura está Sangrando enquanto tiver metade dos seus Pontos de Vida ou menos.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Bloodied"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "acao-bonus",
+    "name": "Ação Bônus",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "bonusAction",
+      "originalName": "Bonus Action",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma ação bônus é uma ação especial que você pode realizar no mesmo turno em que realiza uma ação. Você não pode realizar mais de uma ação bônus por turno e só tem uma ação bônus para usar se uma regra disser explicitamente. *Veja também* \"Jogando o Jogo\" (\"Ações\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Bonus Action"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "quebrar-objetos",
+    "name": "Quebrar Objetos",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "breakingObjects",
+      "originalName": "Breaking Objects",
+      "tags": [
+        "Exploração"
+      ],
+      "description": "Objetos podem ser danificados por ataques e por algumas magias, usando as regras abaixo. Se um objeto for muito frágil, o mestre pode permitir que uma criatura o quebre automaticamente com a ação Atacar ou Usar.\n\n**Classe de Armadura.** CA sugerida por material: 11 tecido, papel, corda; 13 cristal, vidro, gelo; 15 madeira; 17 pedra; 19 ferro, aço; 21 mitral; 23 adamante.\n\n**Pontos de Vida.** Um objeto é destruído quando chega a 0 Pontos de Vida. PV sugeridos (frágil / resistente) para objetos Grandes ou menores: Minúsculo (garrafa, cadeado) 2 (1d4) / 5 (2d4); Pequeno (baú, alaúde) 3 (1d6) / 10 (3d6); Médio (barril, lustre) 4 (1d8) / 18 (4d8); Grande (carroça, mesa de jantar) 5 (1d10) / 27 (5d10). Para objetos Enormes ou Imensos, divida-os em partes Grandes ou menores e controle os PV de cada parte separadamente. O mestre decide se destruir parte de um objeto derruba o resto.\n\n**Tipos de Dano e Objetos.** Objetos têm imunidade a dano de veneno e psíquico. O mestre pode decidir que alguns tipos de dano funcionam melhor ou pior contra um objeto. Por exemplo, dano de concussão é ótimo para esmagar, mas não para cortar. Objetos de papel ou tecido podem ter vulnerabilidade a dano de fogo.\n\n**Limiar de Dano.** Objetos grandes, como muralhas de castelo, costumam ter resistência extra, representada por um limiar de dano. *Veja também* \"Limiar de Dano\".\n\n**Sem Valores de Atributo.** Um objeto não tem valores de atributo, a menos que uma regra os defina. Sem eles, o objeto não pode fazer testes de atributo e falha em todas as salvaguardas.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Breaking Objects"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "luz-plena",
+    "name": "Luz Plena",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "brightLight",
+      "originalName": "Bright Light",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Luz Plena é a iluminação normal. *Veja também* \"Jogando o Jogo\" (\"Exploração\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Bright Light"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "queimando",
+    "name": "Queimando",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "burning",
+      "originalName": "Burning [Hazard]",
+      "tags": [
+        "Exploração",
+        "Perigo"
+      ],
+      "description": "Uma criatura ou objeto queimando sofre 1d4 de dano de fogo no início de cada um dos seus turnos. Com uma ação, você pode apagar o fogo em si mesmo ficando com a condição Caído e rolando no chão. O fogo também se apaga se for encharcado, submerso ou abafado.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Burning [Hazard]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "deslocamento-de-escavacao",
+    "name": "Deslocamento de Escavação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "burrowSpeed",
+      "originalName": "Burrow Speed",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Uma criatura com deslocamento de escavação pode usá-lo para se mover por areia, terra, lama ou gelo. Ela não consegue escavar rocha sólida, a menos que tenha um traço que permita. *Veja também* \"Deslocamento\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Burrow Speed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "campanha",
+    "name": "Campanha",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "campaign",
+      "originalName": "Campaign",
+      "tags": [
+        "Exploração"
+      ],
+      "description": "Uma campanha é uma série de aventuras. *Veja também* \"Aventura\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Campaign"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "truque",
+    "name": "Truque",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cantrip",
+      "originalName": "Cantrip",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Um truque é uma magia de nível 0, conjurada sem gastar espaço de magia. *Veja também* \"Magias\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Cantrip"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "capacidade-de-carga",
+    "name": "Capacidade de Carga",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "carryingCapacity",
+      "originalName": "Carrying Capacity",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Seu tamanho e seu valor de Força definem o peso máximo, em quilos, que você consegue carregar, como mostra a tabela. Ela também mostra o peso máximo que você consegue arrastar, levantar ou empurrar.\n\nEnquanto arrasta, levanta ou empurra mais peso do que consegue carregar, seu deslocamento é no máximo 1,5 m.\n\n**Capacidade de Carga (carregar / arrastar, levantar, empurrar):** Minúsculo: FOR × 3,75 kg / FOR × 7,5 kg. Pequeno ou Médio: FOR × 7,5 kg / FOR × 15 kg. Grande: FOR × 15 kg / FOR × 30 kg. Enorme: FOR × 30 kg / FOR × 60 kg. Imenso: FOR × 60 kg / FOR × 120 kg.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Carrying Capacity"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "nivel-de-desafio",
+    "name": "Nível de Desafio",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "challengeRating",
+      "originalName": "Challenge Rating",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "O Nível de Desafio (ND) resume a ameaça que um monstro representa para um grupo de quatro personagens de jogador. Compare o ND do monstro com o nível dos personagens. Se o ND for maior, o monstro provavelmente é perigoso. Se for menor, provavelmente é pouca ameaça. Mas as circunstâncias e o número de personagens podem mudar bastante o quanto um monstro é ameaçador na prática. \"Caixa de Ferramentas\" (\"Encontros de Combate\") orienta o mestre a usar o ND ao planejar encontros. *Veja também* \"Bloco de Estatísticas\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Challenge Rating"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "ficha-de-personagem",
+    "name": "Ficha de Personagem",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "characterSheet",
+      "originalName": "Character Sheet",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "A ficha de personagem é um registro em papel ou digital que você usa para acompanhar as informações do seu personagem. *Veja também* \"Criação de Personagem\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Character Sheet"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "escalar",
+    "name": "Escalar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "climbing",
+      "originalName": "Climbing",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Enquanto você escala, cada 30 cm de movimento custam 30 cm extras (60 cm extras em terreno difícil). Você ignora esse custo extra se tiver deslocamento de escalada e usá-lo para escalar.\n\nA critério do mestre, escalar uma superfície escorregadia ou com poucos apoios pode exigir um teste de Força (Atletismo) CD 15.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Climbing"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "deslocamento-de-escalada",
+    "name": "Deslocamento de Escalada",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "climbSpeed",
+      "originalName": "Climb Speed",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "O deslocamento de escalada pode ser usado no lugar do deslocamento normal para atravessar uma superfície vertical sem gastar o movimento extra da escalada. *Veja também* \"Escalar\" e \"Deslocamento\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Climb Speed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "concentracao",
+    "name": "Concentração",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "concentration",
+      "originalName": "Concentration",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Algumas magias e outros efeitos exigem concentração para continuar ativos, como diz a descrição deles. Se quem criou o efeito perder a concentração, o efeito termina. Se o efeito tiver duração máxima, a descrição diz por quanto tempo é possível se concentrar nele: até 1 minuto, 1 hora ou outra duração. Quem cria o efeito pode encerrar a concentração quando quiser (sem gastar ação). Os fatores a seguir interrompem a concentração.\n\n**Outro Efeito de Concentração.** Você perde a concentração num efeito no momento em que começa a conjurar uma magia que exige concentração ou ativa outro efeito que exige concentração.\n\n**Dano.** Se sofrer dano, você precisa passar numa salvaguarda de Constituição para manter a concentração. A CD é 10 ou metade do dano sofrido (arredondado para baixo), o que for maior, até o máximo de CD 30.\n\n**Incapacitado ou Morto.** Sua concentração termina se você ficar com a condição Incapacitado ou morrer.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Concentration"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "condicao",
+    "name": "Condição",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "condition",
+      "originalName": "Condition",
+      "tags": [
+        "Condições"
+      ],
+      "description": "Uma condição é um estado temporário de jogo. A definição de cada condição diz como ela afeta quem a recebe, e várias regras dizem como encerrá-la. Este glossário define estas condições: Cego, Enfeitiçado, Surdo, Exaustão, Amedrontado, Agarrado, Incapacitado, Invisível, Paralisado, Petrificado, Envenenado, Caído, Impedido, Atordoado e Inconsciente.\n\nUma condição não se acumula com ela mesma: quem a recebe tem ou não tem a condição. A Exaustão é a exceção a essa regra.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Condition"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "cone",
+    "name": "Cone",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cone",
+      "originalName": "Cone [Area of Effect]",
+      "tags": [
+        "Magia",
+        "Área de Efeito"
+      ],
+      "description": "Um Cone é uma área de efeito que se estende em linhas retas a partir de um ponto de origem, na direção que quem o cria escolher. A largura do Cone em qualquer ponto do seu comprimento é igual à distância desse ponto até o ponto de origem. Por exemplo, um Cone tem 4,5 m de largura num ponto a 4,5 m do ponto de origem. O efeito que cria o Cone diz o comprimento máximo.\n\nO ponto de origem do Cone não faz parte da área de efeito, a menos que quem o cria decida o contrário.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Cone [Area of Effect]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "cobertura",
+    "name": "Cobertura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cover",
+      "originalName": "Cover",
+      "tags": [
+        "Defesa"
+      ],
+      "description": "A cobertura dá certa proteção a um alvo atrás dela. Há três graus de cobertura, cada um com um benefício diferente: Meia Cobertura (+2 na CA e em salvaguardas de Destreza), Cobertura de Três Quartos (+5 na CA e em salvaguardas de Destreza) e Cobertura Total (não pode ser alvo direto). Se estiver atrás de mais de um grau de cobertura, o alvo só recebe o benefício do grau mais protetor. *Veja também* \"Jogando o Jogo\" (\"Combate\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Cover"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "rastejar",
+    "name": "Rastejar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "crawling",
+      "originalName": "Crawling",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Enquanto você rasteja, cada 30 cm de movimento custam 30 cm extras (60 cm extras em terreno difícil). *Veja também* \"Deslocamento\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Crawling"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "criatura",
+    "name": "Criatura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "creature",
+      "originalName": "Creature",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Todo ser do jogo, inclusive o personagem de um jogador, é uma criatura. *Veja também* \"Tipo de Criatura\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "tipo-de-criatura",
+    "name": "Tipo de Criatura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "creatureType",
+      "originalName": "Creature Type",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos de criatura do jogo são: Aberração, Fera, Celestial, Constructo, Dragão, Elemental, Fada, Ínfero, Gigante, Humanoide, Monstruosidade, Limo, Planta e Morto-Vivo.\n\nOs tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "acerto-critico",
+    "name": "Acerto Crítico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "criticalHit",
+      "originalName": "Critical Hit",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Se você tirar 20 no d20 de uma jogada de ataque, faz um acerto crítico, e o ataque acerta não importa os modificadores ou a CA do alvo. O acerto crítico permite rolar dados de dano extras contra o alvo: role todos os dados de dano do ataque duas vezes e some. Depois some os modificadores que se aplicarem. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Critical Hit"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "cubo",
+    "name": "Cubo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cube",
+      "originalName": "Cube [Area of Effect]",
+      "tags": [
+        "Magia",
+        "Área de Efeito"
+      ],
+      "description": "Um Cubo é uma área de efeito que se estende em linhas retas a partir de um ponto de origem localizado em qualquer lugar de uma face do Cubo. O efeito que cria o Cubo diz o tamanho dele, que é o comprimento de cada lado.\n\nO ponto de origem do Cubo não faz parte da área de efeito, a menos que quem o cria decida o contrário.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Cube [Area of Effect]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "maldicao",
+    "name": "Maldição",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "curses",
+      "originalName": "Curses",
+      "tags": [
+        "Exploração"
+      ],
+      "description": "Alguns efeitos de jogo amaldiçoam uma criatura ou um objeto. O efeito que dá a maldição define o que ela faz. Maldições podem ser removidas pelas magias *Remover Maldição* e *Restauração Maior* ou por outra magia que diga explicitamente que encerra maldições.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Curses"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "cilindro",
+    "name": "Cilindro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cylinder",
+      "originalName": "Cylinder [Area of Effect]",
+      "tags": [
+        "Magia",
+        "Área de Efeito"
+      ],
+      "description": "Um Cilindro é uma área de efeito que se estende em linhas retas a partir de um ponto de origem no centro do topo ou da base circular do Cilindro. O efeito que cria o Cilindro diz o raio da base e a altura.\n\nO ponto de origem do Cilindro faz parte da área de efeito.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Cylinder [Area of Effect]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "teste-de-d20",
+    "name": "Teste de d20",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "d20Test",
+      "originalName": "D20 Test",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Testes de d20 reúnem as três principais rolagens de d20 do jogo: testes de atributo, jogadas de ataque e salvaguardas. Se algo no jogo afeta testes de d20, afeta essas três rolagens. O mestre decide se um teste de d20 é necessário numa situação. *Veja também* \"Jogando o Jogo\" (\"Testes de d20\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › D20 Test"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "dano",
+    "name": "Dano",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "damage",
+      "originalName": "Damage",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Dano representa um mal que faz uma criatura ou um objeto perder Pontos de Vida.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "jogada-de-dano",
+    "name": "Jogada de Dano",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "damageRoll",
+      "originalName": "Damage Roll",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma jogada de dano é uma rolagem de dados, ajustada pelos modificadores aplicáveis, que causa dano a um alvo. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Roll"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "limiar-de-dano",
+    "name": "Limiar de Dano",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "damageThreshold",
+      "originalName": "Damage Threshold",
+      "tags": [
+        "Defesa"
+      ],
+      "description": "Uma criatura ou objeto com limiar de dano tem imunidade a todo dano, a menos que sofra, de um único ataque ou efeito, uma quantidade de dano igual ou maior que o limiar; nesse caso, sofre todo esse dano. Dano que não alcança o limiar é superficial e não reduz os Pontos de Vida. Por exemplo, se um objeto tem limiar de dano 10, ele não sofre nada se receber 9 de dano, porque não alcançou o limiar. Se receber 11, sofre todo esse dano.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Threshold"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "tipos-de-dano",
+    "name": "Tipos de Dano",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "damageTypes",
+      "originalName": "Damage Types",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Ataques e outros efeitos nocivos causam tipos diferentes de dano. Os tipos de dano não têm regras próprias, mas outras regras, como a Resistência, dependem deles. Exemplos para ajudar o mestre a definir o tipo de um efeito novo: Ácido (líquidos corrosivos, enzimas digestivas); Concussão (objetos contundentes, constrição, queda); Frio (água congelante, rajadas de gelo); Fogo (chamas, calor insuportável); Energético (energia mágica pura); Elétrico (eletricidade); Necrótico (energia que drena a vida); Perfurante (presas, objetos que perfuram); Veneno (gás tóxico, peçonha); Psíquico (energia que dilacera a mente); Radiante (energia sagrada, radiação abrasadora); Cortante (garras, objetos cortantes); Trovejante (som de impacto).",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "escuridao",
+    "name": "Escuridão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "darkness",
+      "originalName": "Darkness",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Uma área de Escuridão é Totalmente Obscurecida. *Veja também* \"Totalmente Obscurecido\" e \"Jogando o Jogo\" (\"Exploração\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Darkness"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "visao-no-escuro",
+    "name": "Visão no Escuro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "darkvision",
+      "originalName": "Darkvision",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Se você tem Visão no Escuro, consegue ver na Penumbra, dentro de um alcance específico, como se fosse Luz Plena, e na Escuridão, dentro desse alcance, como se fosse Penumbra. Na Escuridão você só distingue as cores como tons de cinza. *Veja também* \"Jogando o Jogo\" (\"Exploração\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Darkvision"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "morto",
+    "name": "Morto",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dead",
+      "originalName": "Dead",
+      "tags": [
+        "Morte e cura"
+      ],
+      "description": "Uma criatura morta não tem Pontos de Vida e não pode recuperá-los, a menos que antes seja revivida por magia, como as magias *Reviver os Mortos* ou *Revivificar*. Quando uma magia dessas é conjurada, o espírito sabe quem a conjura e pode recusar. O espírito de uma criatura morta deixou o corpo e partiu para os Planos Exteriores, e revivê-la exige chamar o espírito de volta.\n\nSe a criatura voltar à vida, o efeito que a reviveu define seus Pontos de Vida atuais. Salvo indicação em contrário, ela volta com as condições, contágios mágicos ou maldições que a afetavam ao morrer, se a duração desses efeitos ainda não acabou. Se morreu com níveis de Exaustão, volta com 1 nível a menos. Se estava sintonizada com itens mágicos, deixa de estar.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Dead"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "salvaguarda-contra-a-morte",
+    "name": "Salvaguarda contra a Morte",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "deathSavingThrow",
+      "originalName": "Death Saving Throw",
+      "tags": [
+        "Morte e cura"
+      ],
+      "description": "Um personagem de jogador precisa fazer uma salvaguarda contra a morte se começar o turno com 0 Pontos de Vida. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Death Saving Throw"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "desidratacao",
+    "name": "Desidratação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dehydration",
+      "originalName": "Dehydration [Hazard]",
+      "tags": [
+        "Exploração",
+        "Perigo"
+      ],
+      "description": "Uma criatura precisa de uma quantidade de água por dia de acordo com o tamanho: Minúsculo 1 L; Pequeno 4 L; Médio 4 L; Grande 16 L; Enorme 64 L; Imenso 256 L. Uma criatura que bebe menos da metade da água necessária num dia ganha 1 nível de Exaustão no fim do dia. Exaustão causada por desidratação só pode ser removida depois que a criatura beber toda a água necessária para um dia. *Veja também* \"Exaustão\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Dehydration [Hazard]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "terreno-dificil",
+    "name": "Terreno Difícil",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "difficultTerrain",
+      "originalName": "Difficult Terrain",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Se um espaço é terreno difícil, cada 30 cm de movimento nele custam 30 cm extras. Por exemplo, mover 1,5 m por terreno difícil custa 3 m de movimento. Terreno difícil não se acumula: ou o espaço é terreno difícil ou não é.\n\nUm espaço é terreno difícil se tiver algo como:\n\n- Uma criatura que não seja Minúscula nem sua aliada\n- Móveis feitos para criaturas do seu tamanho ou maiores\n- Neve pesada, gelo, entulho ou mato denso\n- Líquido entre a canela e a cintura\n- Uma passagem estreita feita para uma criatura um tamanho menor que você\n- Uma inclinação de 20 graus ou mais",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Difficult Terrain"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "classe-de-dificuldade",
+    "name": "Classe de Dificuldade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "difficultyClass",
+      "originalName": "Difficulty Class",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "A Classe de Dificuldade (CD) é o número-alvo de um teste de atributo ou de uma salvaguarda. *Veja também* \"Jogando o Jogo\" (\"Testes de d20\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Difficulty Class"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "penumbra",
+    "name": "Penumbra",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dimLight",
+      "originalName": "Dim Light",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Uma área de Penumbra é Levemente Obscurecida. *Veja também* \"Levemente Obscurecido\" e \"Jogando o Jogo\" (\"Exploração\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Dim Light"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "desvantagem",
+    "name": "Desvantagem",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "disadvantage",
+      "originalName": "Disadvantage",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Se você tem desvantagem num teste de d20, role dois d20 e use o menor resultado. Uma rolagem não é afetada por mais de uma desvantagem, e vantagem e desvantagem na mesma rolagem se anulam. *Veja também* \"Jogando o Jogo\" (\"Testes de d20\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Disadvantage"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "emanacao",
+    "name": "Emanação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "emanation",
+      "originalName": "Emanation [Area of Effect]",
+      "tags": [
+        "Magia",
+        "Área de Efeito"
+      ],
+      "description": "Uma Emanação é uma área de efeito que se estende em linhas retas a partir de uma criatura ou objeto em todas as direções. O efeito que cria a Emanação diz até onde ela vai.\n\nA Emanação se move com a criatura ou objeto que é sua origem, a menos que seja um efeito instantâneo ou fixo.\n\nA origem da Emanação (criatura ou objeto) não faz parte da área de efeito, a menos que quem a cria decida o contrário.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Emanation [Area of Effect]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "encontro",
+    "name": "Encontro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "encounter",
+      "originalName": "Encounter",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Um encontro é uma cena de uma aventura que faz parte de pelo menos um dos três pilares do jogo: interação social, exploração ou combate. *Veja também* \"Jogando o Jogo\" (\"Interação Social\", \"Exploração\" e \"Combate\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Encounter"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "inimigo",
+    "name": "Inimigo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "enemy",
+      "originalName": "Enemy",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma criatura é sua inimiga se luta contra você em combate, age ativamente para prejudicá-lo ou se as regras ou o mestre a definirem como inimiga.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Enemy"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "pontos-de-experiencia",
+    "name": "Pontos de Experiência",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "experiencePoints",
+      "originalName": "Experience Points",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Ao superar desafios e completar aventuras, os personagens ganham Pontos de Experiência (XP), dados pelo mestre. Quando o total de XP de um personagem passa de certos limites, o nível dele aumenta. *Veja também* \"Subindo de Nível\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Experience Points"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "especializacao",
+    "name": "Especialização",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "expertise",
+      "originalName": "Expertise",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Especialização é uma característica que melhora o uso de uma proficiência em perícia. Quando você faz um teste de atributo com uma perícia em que tem Especialização, seu bônus de proficiência é dobrado nesse teste, a menos que já esteja dobrado por outra característica.\n\nAo ganhar Especialização, você a ganha numa perícia em que já tem proficiência. Não dá para ter Especialização na mesma perícia mais de uma vez.\n\n*Veja também* \"Jogando o Jogo\" (\"Proficiência\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Expertise"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "queda",
+    "name": "Queda",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "falling",
+      "originalName": "Falling [Hazard]",
+      "tags": [
+        "Exploração",
+        "Perigo"
+      ],
+      "description": "Uma criatura que cai sofre 1d6 de dano de concussão no fim da queda a cada 3 m que caiu, até o máximo de 20d6. Ao aterrissar, ela fica com a condição Caído, a menos que não sofra nenhum dano da queda.\n\nUma criatura que cai em água ou outro líquido pode usar a reação para fazer um teste de Força (Atletismo) ou Destreza (Acrobacia) CD 15 para entrar de cabeça ou de pé. Se passar, o dano da queda é reduzido à metade.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Falling [Hazard]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "voar",
+    "name": "Voar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "flying",
+      "originalName": "Flying",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Vários efeitos permitem que uma criatura voe. Enquanto voa, você cai se ficar com a condição Incapacitado ou Caído ou se seu deslocamento de voo for reduzido a 0. Você consegue continuar no ar nessas situações se puder pairar. *Veja também* \"Queda\" e \"Deslocamento de Voo\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Flying"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "deslocamento-de-voo",
+    "name": "Deslocamento de Voo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "flySpeed",
+      "originalName": "Fly Speed",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "O deslocamento de voo pode ser usado para viajar pelo ar. Enquanto tiver deslocamento de voo, você pode ficar no ar até pousar, cair ou morrer. *Veja também* \"Voar\" e \"Deslocamento\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Fly Speed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "amistoso",
+    "name": "Amistoso",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "friendly",
+      "originalName": "Friendly [Attitude]",
+      "tags": [
+        "Interação",
+        "Atitude"
+      ],
+      "description": "Uma criatura Amistosa vê você com bons olhos. Você tem vantagem em testes de atributo para influenciar uma criatura Amistosa. *Veja também* \"Influenciar\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Friendly [Attitude]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "agarrar",
+    "name": "Agarrar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "grappling",
+      "originalName": "Grappling",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma criatura pode agarrar outra. Personagens normalmente agarram com um ataque desarmado. Muitos monstros têm ataques especiais que permitem agarrar a presa rapidamente. Não importa como o agarrão começa, ele segue estas regras. *Veja também* \"Ataque Desarmado\" e \"Agarrado\".\n\n**Condição Agarrado.** Agarrar uma criatura com sucesso dá a ela a condição Agarrado.\n\n**Um Agarrão por Mão.** Uma criatura precisa de uma mão livre para agarrar outra. Alguns blocos de estatísticas e efeitos permitem agarrar com um tentáculo, uma bocarra ou outra parte do corpo. Seja qual for a parte usada, ela só agarra uma criatura por vez, e quem agarra não pode usar essa parte para mirar outra criatura sem encerrar o agarrão.\n\n**Encerrando o Agarrão.** Uma criatura Agarrada pode usar a ação para fazer um teste de Força (Atletismo) ou Destreza (Acrobacia) contra a CD de fuga do agarrão; se passar, encerra a condição. A condição também termina se quem agarra ficar Incapacitado ou se a distância entre os dois passar do alcance do agarrão. Além disso, quem agarra pode soltar o alvo quando quiser (sem gastar ação).",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Grappling"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "perigo",
+    "name": "Perigo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hazard",
+      "originalName": "Hazard",
+      "tags": [
+        "Exploração"
+      ],
+      "description": "Um perigo é uma ameaça do ambiente. *Veja também* \"Queimando\", \"Desidratação\", \"Queda\", \"Desnutrição\" e \"Sufocamento\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Hazard"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "cura",
+    "name": "Cura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "healing",
+      "originalName": "Healing",
+      "tags": [
+        "Morte e cura"
+      ],
+      "description": "Cura é como você recupera Pontos de Vida. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Healing"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "totalmente-obscurecido",
+    "name": "Totalmente Obscurecido",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "heavilyObscured",
+      "originalName": "Heavily Obscured",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Você tem a condição Cego enquanto tenta ver algo num espaço Totalmente Obscurecido. *Veja também* \"Cego\", \"Escuridão\" e \"Jogando o Jogo\" (\"Exploração\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Heavily Obscured"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "inspiracao-heroica",
+    "name": "Inspiração Heroica",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "heroicInspiration",
+      "originalName": "Heroic Inspiration",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Se você (um personagem de jogador) tem Inspiração Heroica, pode gastá-la para rolar de novo qualquer dado logo depois de rolá-lo, e precisa usar o novo resultado.\n\nSe ganhar Inspiração Heroica quando já tiver uma, ela se perde, a menos que você a dê a um personagem de jogador que não tenha.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Heroic Inspiration"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "salto-em-altura",
+    "name": "Salto em Altura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "highJump",
+      "originalName": "High Jump",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Num Salto em Altura, você salta no ar um número de pés igual a 3 + seu modificador de Força (mínimo 0) se tiver se movido pelo menos 3 m a pé logo antes do salto; em metros, isso é (3 + mod. FOR) × 0,3 m. Num salto em altura parado, você só alcança metade disso. De qualquer jeito, cada 30 cm de salto custam 30 cm de movimento.\n\nVocê pode esticar os braços metade da sua altura acima de si durante o salto. Assim, alcança uma distância igual à altura do salto mais 1,5 vez a sua altura.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › High Jump"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "dados-de-vida",
+    "name": "Dados de Vida",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hitPointDice",
+      "originalName": "Hit Point Dice",
+      "tags": [
+        "Descanso"
+      ],
+      "description": "Dados de Vida ajudam a definir os Pontos de Vida máximos de um personagem de jogador, como explica \"Criação de Personagem\". A maioria dos monstros também tem Dados de Vida. Uma criatura pode gastar Dados de Vida durante um descanso curto para recuperar Pontos de Vida. *Veja também* \"Descanso Curto\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Hit Point Dice"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "pontos-de-vida",
+    "name": "Pontos de Vida",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hitPoints",
+      "originalName": "Hit Points",
+      "tags": [
+        "Morte e cura"
+      ],
+      "description": "Pontos de Vida (PV) medem o quanto é difícil matar ou destruir uma criatura ou um objeto. Dano reduz os Pontos de Vida, e cura os restaura. Você não pode ter mais Pontos de Vida que seus Pontos de Vida máximos nem menos de 0. *Veja também* \"Quebrar Objetos\" e \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Hit Points"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "hostil",
+    "name": "Hostil",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hostile",
+      "originalName": "Hostile [Attitude]",
+      "tags": [
+        "Interação",
+        "Atitude"
+      ],
+      "description": "Uma criatura Hostil vê você com maus olhos. Você tem desvantagem em testes de atributo para influenciar uma criatura Hostil. *Veja também* \"Influenciar\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Hostile [Attitude]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "pairar",
+    "name": "Pairar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hover",
+      "originalName": "Hover",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Algumas criaturas conseguem pairar, como indica o bloco de estatísticas delas, e algumas magias e outros efeitos dão essa capacidade. Pairar enquanto voa impede que você caia em certas situações. *Veja também* \"Voar\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Hover"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "ilusao",
+    "name": "Ilusão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "illusions",
+      "originalName": "Illusions",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Magias e outros efeitos às vezes criam ilusões mágicas. O efeito define o que a ilusão faz e quais sentidos ou faculdades mentais ela engana.\n\nSe uma ilusão se manifesta no espaço, ela é intangível e sem peso, mas parece ser afetada pelo ambiente como se fosse real, a menos que o efeito que a criou diga o contrário. Por exemplo, a ilusão visual de uma criatura projeta sombras e reflexos, e o vento parece afetá-la. Da mesma forma, uma ilusão sonora ecoa num lugar com eco.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Illusions"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "imunidade",
+    "name": "Imunidade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "immunity",
+      "originalName": "Immunity",
+      "tags": [
+        "Defesa"
+      ],
+      "description": "Se você tem imunidade a um tipo de dano ou a uma condição, ele não o afeta de forma nenhuma.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Immunity"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "arma-improvisada",
+    "name": "Arma Improvisada",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "improvisedWeapons",
+      "originalName": "Improvised Weapons",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma arma improvisada é um objeto usado como arma de ocasião, como um caco de vidro, a perna de uma mesa ou uma frigideira. Uma arma Simples ou Marcial também conta como improvisada se for usada de um jeito contrário ao que foi feita; se você usar uma arma à distância num ataque corpo a corpo ou arremessar uma arma corpo a corpo sem a propriedade Arremesso, ela conta como arma improvisada. Armas improvisadas seguem estas regras.\n\n**Proficiência.** Não some seu bônus de proficiência em jogadas de ataque com arma improvisada.\n\n**Dano.** Se acertar, a arma causa 1d4 de dano, do tipo que o mestre achar adequado ao objeto.\n\n**Distância.** Se você arremessar a arma, ela tem alcance normal de 6 m e longo de 18 m.\n\n**Armas Equivalentes.** Se uma arma improvisada lembrar uma arma Simples ou Marcial, o mestre pode decidir que ela funciona como essa arma e usa as regras dela. Por exemplo, a perna de uma mesa pode contar como uma Clava.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Improvised Weapons"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "indiferente",
+    "name": "Indiferente",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "indifferent",
+      "originalName": "Indifferent [Attitude]",
+      "tags": [
+        "Interação",
+        "Atitude"
+      ],
+      "description": "Uma criatura Indiferente não quer nem ajudar nem atrapalhar você. Indiferente é a atitude padrão de um monstro. *Veja também* \"Influenciar\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Indifferent [Attitude]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "iniciativa",
+    "name": "Iniciativa",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "initiative",
+      "originalName": "Initiative",
+      "tags": [
+        "Combate"
+      ],
+      "description": "A iniciativa define a ordem dos turnos no combate. As regras de combate em \"Jogando o Jogo\" explicam como rolá-la.\n\nÀs vezes o mestre pode usar os valores de iniciativa dos combatentes em vez de rolar. Seu valor de iniciativa é 10 + seu modificador de Destreza. Se tiver vantagem nas rolagens de iniciativa, some 5 a esse valor. Se tiver desvantagem, subtraia 5. *Veja também* \"Jogando o Jogo\" (\"Combate\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Initiative"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "saltar",
+    "name": "Saltar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "jumping",
+      "originalName": "Jumping",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Quando salta, você faz um Salto em Distância (horizontal) ou um Salto em Altura (vertical). *Veja também* \"Salto em Distância\" e \"Salto em Altura\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Jumping"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "nocautear-uma-criatura",
+    "name": "Nocautear uma Criatura",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "knockingOutACreature",
+      "originalName": "Knocking Out a Creature",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Quando você reduziria uma criatura a 0 Pontos de Vida com um ataque corpo a corpo, pode, em vez disso, deixá-la com 1 Ponto de Vida. A criatura fica com a condição Inconsciente e começa um descanso curto.\n\nEla continua Inconsciente até recuperar Pontos de Vida ou até alguém usar uma ação para prestar primeiros socorros, o que exige um teste de Sabedoria (Medicina) CD 10.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Knocking Out a Creature"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "levemente-obscurecido",
+    "name": "Levemente Obscurecido",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "lightlyObscured",
+      "originalName": "Lightly Obscured",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Você tem desvantagem em testes de Sabedoria (Percepção) para ver algo num espaço Levemente Obscurecido. *Veja também* \"Penumbra\" e \"Jogando o Jogo\" (\"Exploração\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Lightly Obscured"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "linha",
+    "name": "Linha",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "line",
+      "originalName": "Line [Area of Effect]",
+      "tags": [
+        "Magia",
+        "Área de Efeito"
+      ],
+      "description": "Uma Linha é uma área de efeito que se estende a partir de um ponto de origem num caminho reto ao longo do seu comprimento e cobre uma área definida pela sua largura. O efeito que cria a Linha diz o comprimento e a largura.\n\nO ponto de origem da Linha não faz parte da área de efeito, a menos que quem a cria decida o contrário.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Line [Area of Effect]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "salto-em-distancia",
+    "name": "Salto em Distância",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "longJump",
+      "originalName": "Long Jump",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Num Salto em Distância, você salta na horizontal até um número de pés igual ao seu valor de Força (em metros, FOR × 0,3 m) se tiver se movido pelo menos 3 m logo antes do salto. Num salto em distância parado, você só alcança metade disso. De qualquer jeito, cada 30 cm de salto custam 30 cm de movimento.\n\nSe aterrissar em terreno difícil, você precisa passar num teste de Destreza (Acrobacia) CD 10 ou fica com a condição Caído.\n\nEsta regra supõe que a altura do salto não importa, como ao pular um riacho ou um abismo. A critério do mestre, você precisa passar num teste de Força (Atletismo) CD 10 para superar um obstáculo baixo (de altura até um quarto da distância do salto), como uma cerca viva ou um muro baixo. Se falhar, bate no obstáculo.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Long Jump"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "descanso-longo",
+    "name": "Descanso Longo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "longRest",
+      "originalName": "Long Rest",
+      "tags": [
+        "Descanso"
+      ],
+      "description": "Um descanso longo é um período prolongado de pausa, de pelo menos 8 horas, disponível para qualquer criatura. Durante o descanso longo, você dorme pelo menos 6 horas e faz no máximo 2 horas de atividade leve, como ler, conversar, comer ou ficar de vigia.\n\nEnquanto dorme, você tem a condição Inconsciente. Depois de terminar um descanso longo, precisa esperar pelo menos 16 horas antes de começar outro.\n\n**Benefícios do Descanso.** Para começar um descanso longo, você precisa ter pelo menos 1 Ponto de Vida. Ao terminar, recebe estes benefícios:\n\n**Recupera Todos os PV.** Você recupera todos os Pontos de Vida perdidos e todos os Dados de Vida gastos. Se seus Pontos de Vida máximos foram reduzidos, voltam ao normal.\n\n**Atributos Restaurados.** Se algum valor de atributo foi reduzido, volta ao normal.\n\n**Exaustão Reduzida.** Se você tem a condição Exaustão, o nível diminui em 1.\n\n**Característica Especial.** Algumas características se recarregam num descanso longo. Se você tem uma delas, ela se recarrega como diz a descrição.\n\n**Interrompendo o Descanso.** Um descanso longo é interrompido por:\n\n- Rolar iniciativa\n- Conjurar uma magia que não seja truque\n- Sofrer qualquer dano\n- 1 hora de caminhada ou outro esforço físico\n\nSe você descansou pelo menos 1 hora antes da interrupção, recebe os benefícios de um descanso curto. *Veja também* \"Descanso Curto\".\n\nVocê pode retomar o descanso longo logo depois de uma interrupção. Se fizer isso, o descanso precisa de 1 hora a mais por interrupção para terminar.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Long Rest"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "efeito-magico",
+    "name": "Efeito Mágico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "magicalEffect",
+      "originalName": "Magical Effect",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Um efeito é mágico se for criado por uma magia, um item mágico ou um fenômeno que uma regra chame de mágico.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Magical Effect"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "desnutricao",
+    "name": "Desnutrição",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "malnutrition",
+      "originalName": "Malnutrition [Hazard]",
+      "tags": [
+        "Exploração",
+        "Perigo"
+      ],
+      "description": "Uma criatura precisa de uma quantidade de comida por dia de acordo com o tamanho: Minúsculo 125 g; Pequeno 0,5 kg; Médio 0,5 kg; Grande 2 kg; Enorme 8 kg; Imenso 32 kg. Uma criatura que come, mas consome menos da metade da comida necessária num dia, precisa passar numa salvaguarda de Constituição CD 10 ou ganha 1 nível de Exaustão no fim do dia. Uma criatura que não come nada por 5 dias ganha automaticamente 1 nível de Exaustão no fim do quinto dia e mais um no fim de cada dia seguinte sem comida.\n\nExaustão causada por desnutrição só pode ser removida depois que a criatura comer toda a comida necessária para um dia. *Veja também* \"Exaustão\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Malnutrition [Hazard]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "monstro",
+    "name": "Monstro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "monster",
+      "originalName": "Monster",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Um monstro é uma criatura controlada pelo mestre, mesmo que seja benevolente. *Veja também* \"Criatura\" e \"PdM\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Monster"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "personagem-do-mestre",
+    "name": "Personagem do Mestre",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "nonplayerCharacter",
+      "originalName": "Nonplayer Character",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Um personagem do mestre (PdM) é um monstro que tem nome próprio e personalidade marcante. *Veja também* \"Monstro\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Nonplayer Character"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "objeto",
+    "name": "Objeto",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "object",
+      "originalName": "Object",
+      "tags": [
+        "Exploração"
+      ],
+      "description": "Um objeto é uma coisa sem vida e distinta. Coisas compostas, como prédios, são formadas por mais de um objeto. *Veja também* \"Quebrar Objetos\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Object"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "espaco-ocupado",
+    "name": "Espaço Ocupado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "occupiedSpace",
+      "originalName": "Occupied Space",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Um espaço está ocupado se houver uma criatura nele ou se estiver completamente cheio de objetos.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Occupied Space"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "ataque-de-oportunidade",
+    "name": "Ataque de Oportunidade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "opportunityAttacks",
+      "originalName": "Opportunity Attacks",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Você pode fazer um ataque de oportunidade quando uma criatura que você vê sai do seu alcance usando a ação, a ação bônus, a reação ou um dos seus deslocamentos. Para isso, use a reação para fazer um ataque corpo a corpo com uma arma ou um ataque desarmado contra a criatura que provocou. O ataque acontece logo antes de ela sair do seu alcance. *Veja também* \"Jogando o Jogo\" (\"Combate\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Opportunity Attacks"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "percepcao-passiva",
+    "name": "Percepção Passiva",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "passivePerception",
+      "originalName": "Passive Perception",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "A Percepção Passiva é um valor que reflete a atenção geral de uma criatura ao seu redor. O mestre usa esse valor para decidir se a criatura nota algo sem fazer conscientemente um teste de Sabedoria (Percepção).\n\nA Percepção Passiva de uma criatura é 10 + o bônus dela em testes de Sabedoria (Percepção). Se tiver vantagem nesses testes, some 5. Se tiver desvantagem, subtraia 5. Por exemplo, um personagem de nível 1 com Sabedoria 15 e proficiência em Percepção tem Percepção Passiva 14 (10 + 2 + 2). Se tiver vantagem em testes de Sabedoria (Percepção), o valor passa a 19.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Passive Perception"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "por-dia",
+    "name": "Por Dia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "perDay",
+      "originalName": "Per Day",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Se uma regra diz que você pode usar algo um certo número de vezes por dia, significa que precisa terminar um descanso longo para usar de novo depois de gastar os usos.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Per Day"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "personagem-de-jogador",
+    "name": "Personagem de Jogador",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "playerCharacter",
+      "originalName": "Player Character",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Um personagem de jogador é um personagem controlado por um jogador. *Veja também* \"Criação de Personagem\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Player Character"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "possessao",
+    "name": "Possessão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "possession",
+      "originalName": "Possession",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Alguns efeitos fazem uma criatura ser possuída por outra criatura ou entidade. O efeito de possessão define como ela funciona. A possessão pode ser evitada pela magia *Proteção contra o Bem e o Mal* e encerrada pela magia *Dissipar o Bem e o Mal*.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Possession"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "proficiencia",
+    "name": "Proficiência",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "proficiency",
+      "originalName": "Proficiency",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Se você tem proficiência com algo, pode somar seu bônus de proficiência a qualquer teste de d20 que fizer usando isso. Uma criatura pode ter proficiência numa perícia, numa salvaguarda, numa arma ou numa ferramenta. *Veja também* \"Jogando o Jogo\" (\"Proficiência\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Proficiency"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "alcance",
+    "name": "Alcance",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "reach",
+      "originalName": "Reach",
+      "tags": [
+        "Equipamento"
+      ],
+      "description": "Uma criatura tem alcance de 1,5 m, a menos que uma regra diga o contrário.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Reach"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "reacao",
+    "name": "Reação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "reaction",
+      "originalName": "Reaction",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Uma reação é uma ação especial realizada em resposta a um gatilho definido na descrição da reação. Você pode realizar uma reação no turno de outra criatura e, se realizá-la no seu turno, pode fazer isso mesmo que também realize uma ação, uma ação bônus ou as duas. Depois de realizar uma reação, você não pode realizar outra até o início do seu próximo turno. O ataque de oportunidade é uma reação disponível para todas as criaturas. *Veja também* \"Ataque de Oportunidade\" e \"Jogando o Jogo\" (\"Ações\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Reaction"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "resistencia",
+    "name": "Resistência",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "resistance",
+      "originalName": "Resistance",
+      "tags": [
+        "Defesa"
+      ],
+      "description": "Se você tem resistência a um tipo de dano, o dano desse tipo contra você é reduzido à metade (arredondado para baixo). A resistência só é aplicada uma vez a cada ocorrência de dano. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Resistance"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "ritual",
+    "name": "Ritual",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "ritual",
+      "originalName": "Ritual",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Se você tem preparada uma magia com a marcação Ritual, pode conjurá-la como ritual. A versão ritual leva 10 minutos a mais para conjurar que o normal. Ela também não gasta espaço de magia, por isso não pode ser conjurada num nível superior. *Veja também* \"Magias\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Ritual"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "arredondar-para-baixo",
+    "name": "Arredondar para Baixo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "roundDown",
+      "originalName": "Round Down",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Sempre que dividir ou multiplicar um número no jogo, arredonde para baixo se sobrar uma fração, mesmo que seja meio ou mais. Algumas regras abrem exceção e mandam arredondar para cima.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Round Down"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "salvaguarda",
+    "name": "Salvaguarda",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "savingThrow",
+      "originalName": "Saving Throw",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Uma salvaguarda representa uma tentativa de evitar ou resistir a uma ameaça. Normalmente você só faz uma salvaguarda quando uma regra exige, mas pode decidir falhar sem rolar. O resultado da salvaguarda é detalhado no efeito que a pediu. Se um alvo for obrigado a fazer uma salvaguarda e não tiver o valor de atributo usado nela, falha automaticamente. *Veja também* \"Jogando o Jogo\" (\"Testes de d20\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Saving Throw"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "mudar-de-forma",
+    "name": "Mudar de Forma",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "shapeShifting",
+      "originalName": "Shape-Shifting",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Se um efeito, como a Forma Selvagem ou a magia *Metamorfose*, permite que você mude de forma, a descrição diz o que acontece com você. Salvo indicação em contrário, os efeitos em andamento sobre você (condições, magias, maldições e afins) passam de uma forma para a outra. Você volta à forma verdadeira se morrer.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Shape-Shifting"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "descanso-curto",
+    "name": "Descanso Curto",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "shortRest",
+      "originalName": "Short Rest",
+      "tags": [
+        "Descanso"
+      ],
+      "description": "Um descanso curto é um período de pausa de 1 hora, durante o qual a criatura não faz nada mais cansativo que ler, conversar, comer ou ficar de vigia. Para começar um descanso curto, você precisa ter pelo menos 1 Ponto de Vida.\n\n**Benefícios do Descanso.** Ao terminar o descanso, você recebe estes benefícios:\n\n**Gastar Dados de Vida.** Você pode gastar um ou mais Dados de Vida para recuperar Pontos de Vida. Para cada Dado de Vida gasto, role o dado e some seu modificador de Constituição. Você recupera Pontos de Vida iguais ao total (mínimo 1). Pode decidir gastar mais um Dado de Vida depois de cada rolagem.\n\n**Característica Especial.** Algumas características se recarregam num descanso curto. Se você tem uma delas, ela se recarrega como diz a descrição.\n\n**Interrompendo o Descanso.** Um descanso curto é interrompido por:\n\n- Rolar iniciativa\n- Conjurar uma magia que não seja truque\n- Sofrer qualquer dano\n\nUm descanso curto interrompido não dá nenhum benefício.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Short Rest"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "efeitos-simultaneos",
+    "name": "Efeitos Simultâneos",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "simultaneousEffects",
+      "originalName": "Simultaneous Effects",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Se duas ou mais coisas acontecem ao mesmo tempo num turno, a pessoa à mesa (jogador ou mestre) de quem é o turno decide a ordem. Por exemplo, se dois efeitos acontecem no início do turno de um personagem de jogador, o jogador decide qual vem primeiro.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Simultaneous Effects"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "tamanho",
+    "name": "Tamanho",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "size",
+      "originalName": "Size",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Uma criatura ou objeto pertence a uma categoria de tamanho: Minúsculo, Pequeno, Médio, Grande, Enorme ou Imenso. O tamanho de uma criatura define quanto espaço ela ocupa em combate. O tamanho de um objeto afeta seus Pontos de Vida. *Veja também* \"Quebrar Objetos\" e \"Jogando o Jogo\" (\"Combate\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Size"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "pericia",
+    "name": "Perícia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "skill",
+      "originalName": "Skill",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Uma perícia é uma área de especialização ligada a um teste de atributo. Se você tem proficiência numa perícia, pode somar seu bônus de proficiência quando fizer um teste de atributo ligado a ela. *Veja também* \"Jogando o Jogo\" (\"Proficiência\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Skill"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "deslocamento",
+    "name": "Deslocamento",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "speed",
+      "originalName": "Speed",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Toda criatura tem um deslocamento, que é a distância, em metros, que ela consegue percorrer quando se move no seu turno. *Veja também* \"Escalar\", \"Rastejar\", \"Voar\", \"Saltar\", \"Nadar\" e \"Jogando o Jogo\" (\"Combate\").\n\n**Deslocamentos Especiais.** Algumas criaturas têm deslocamentos especiais, como de escavação, escalada, voo ou natação, cada um definido neste glossário. Se tiver mais de um deslocamento, escolha qual usar ao se mover; você pode trocar entre eles durante o movimento. Sempre que trocar, subtraia do novo deslocamento a distância já percorrida. O resultado diz quanto mais você ainda pode se mover. Se der 0 ou menos, não dá para usar o novo deslocamento neste movimento. Por exemplo, com deslocamento de 9 m e de voo de 12 m, você poderia voar 3 m, andar 3 m e saltar no ar para voar mais 6 m.\n\n**Mudanças nos Deslocamentos.** Se um efeito aumenta ou diminui seu deslocamento por um tempo, todos os seus deslocamentos especiais aumentam ou diminuem na mesma medida pelo mesmo tempo. Por exemplo, se seu deslocamento for reduzido a 0 e você tiver deslocamento de escalada, ele também cai para 0. Da mesma forma, se seu deslocamento for reduzido à metade e você tiver deslocamento de voo, ele também cai à metade.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Speed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "magia",
+    "name": "Magia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "spell",
+      "originalName": "Spell",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Uma magia é um efeito mágico com as características descritas em \"Magias\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Spell"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "ataque-de-magia",
+    "name": "Ataque de Magia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "spellAttack",
+      "originalName": "Spell Attack",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Um ataque de magia é uma jogada de ataque feita como parte de uma magia ou de outro efeito mágico. *Veja também* \"Magias\" (\"Conjurando Magias\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Spell Attack"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "foco-de-conjuracao",
+    "name": "Foco de Conjuração",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "spellcastingFocus",
+      "originalName": "Spellcasting Focus",
+      "tags": [
+        "Magia"
+      ],
+      "description": "Um foco de conjuração é um objeto que certas criaturas podem usar no lugar dos componentes materiais de uma magia, se esses materiais não forem consumidos pela magia e não tiverem custo indicado. Algumas classes permitem que seus membros usem certos tipos de foco de conjuração. *Veja também* \"Magias\" (\"Conjurando Magias\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Spellcasting Focus"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "esfera",
+    "name": "Esfera",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "sphere",
+      "originalName": "Sphere [Area of Effect]",
+      "tags": [
+        "Magia",
+        "Área de Efeito"
+      ],
+      "description": "Uma Esfera é uma área de efeito que se estende em linhas retas a partir de um ponto de origem para fora, em todas as direções. O efeito que cria a Esfera diz até onde ela vai, como o raio da Esfera.\n\nO ponto de origem da Esfera faz parte da área de efeito.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Sphere [Area of Effect]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "estavel",
+    "name": "Estável",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "stable",
+      "originalName": "Stable",
+      "tags": [
+        "Morte e cura"
+      ],
+      "description": "Uma criatura está Estável se tem 0 Pontos de Vida, mas não precisa fazer salvaguardas contra a morte. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Stable"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "bloco-de-estatisticas",
+    "name": "Bloco de Estatísticas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "statBlock",
+      "originalName": "Stat Block",
+      "tags": [
+        "Criaturas"
+      ],
+      "description": "Um bloco de estatísticas reúne os dados de jogo de um monstro. Cada bloco traz, depois do nome do monstro:\n\n**Tamanho.** Minúsculo, Pequeno, Médio, Grande, Enorme ou Imenso. *Veja também* \"Tamanho\".\n\n**Tipo de Criatura.** A família de seres a que o monstro pertence, com marcações descritivas. *Veja também* \"Tipo de Criatura\".\n\n**Tendência.** Uma tendência sugerida; o mestre define a real. *Veja também* \"Tendência\".\n\n**CA, Iniciativa e PV.** Classe de Armadura, iniciativa e Pontos de Vida do monstro. Entre parênteses, depois dos PV, vêm os Dados de Vida e a contribuição da Constituição, se houver. Depois do modificador de iniciativa vem o valor de iniciativa. Algumas criaturas criadas por magia não têm Dados de Vida nem iniciativa.\n\n**Deslocamento.** O deslocamento do monstro e os deslocamentos especiais. *Veja também* \"Deslocamento de Escavação\", \"Deslocamento de Escalada\", \"Deslocamento de Voo\" e \"Deslocamento de Natação\".\n\n**Valores de Atributo.** Uma tabela com os valores de atributo, os modificadores e os modificadores de salvaguarda.\n\n**Perícias.** As proficiências em perícia do monstro, se houver.\n\n**Resistências e Vulnerabilidades.** As resistências e vulnerabilidades do monstro, se houver.\n\n**Imunidades.** As imunidades a dano e a condições, se houver.\n\n**Equipamento.** Os itens que o monstro tem e que podem ser dados ou recuperados.\n\n**Sentidos.** Os sentidos especiais do monstro, como Visão no Escuro, e a Percepção Passiva.\n\n**Idiomas.** Os idiomas que o monstro conhece.\n\n**ND.** O Nível de Desafio resume a ameaça do monstro. Em seguida vêm os Pontos de Experiência que os personagens ganham por derrotá-lo e o bônus de proficiência dele. Algumas criaturas criadas por magia não têm ND.\n\n**Traços.** Características do monstro que ficam sempre ativas ou ativas em certas situações.\n\n**Ações.** Ações que o monstro pode realizar além das definidas neste glossário.\n\n**Ações Bônus.** As opções de ação bônus do monstro, se houver.\n\n**Reações.** As reações especiais do monstro, se houver.\n\n**Notação de Ataque.** O ataque começa dizendo se é corpo a corpo ou à distância e depois traz o bônus da jogada de ataque, o alcance ou a distância e o que acontece se acertar. Um ataque é contra um alvo só, a menos que diga o contrário.\n\n**Notação de Salvaguarda.** Se um efeito exige salvaguarda, ele começa dizendo qual salvaguarda e depois traz a CD, quais criaturas fazem a salvaguarda e o que acontece em caso de falha ou de sucesso.\n\n**Notação de Dano.** O bloco costuma trazer um número fixo e uma expressão de dados para cada dano. Por exemplo, um ataque pode causar 4 (1d4 + 2) de dano ao acertar. O mestre decide se usa o número fixo ou a rolagem entre parênteses; não os dois.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Stat Block"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "areas-de-conhecimento",
+    "name": "Áreas de Conhecimento",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "areasOfKnowledge",
+      "originalName": "Areas of Knowledge",
+      "tags": [
+        "Personagem"
+      ],
+      "description": "Perícias sugeridas para a ação Estudar, por área de conhecimento:\n\n- **Arcanismo:** magias, itens mágicos, símbolos místicos, tradições mágicas, planos de existência e certas criaturas (Aberrações, Constructos, Elementais, Fadas e Monstruosidades).\n- **História:** eventos e pessoas históricas, civilizações antigas, guerras e certas criaturas (Gigantes e Humanoides).\n- **Investigação:** armadilhas, códigos, enigmas e engenhocas.\n- **Natureza:** terreno, flora, clima e certas criaturas (Feras, Dragões, Limos e Plantas).\n- **Religião:** divindades, hierarquias e ritos religiosos, símbolos sagrados, cultos e certas criaturas (Celestiais, Ínferos e Mortos-Vivos).",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Areas of Knowledge"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "sufocamento",
+    "name": "Sufocamento",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "suffocation",
+      "originalName": "Suffocation [Hazard]",
+      "tags": [
+        "Exploração",
+        "Perigo"
+      ],
+      "description": "Uma criatura consegue prender a respiração por um número de minutos igual a 1 + seu modificador de Constituição (mínimo 30 segundos) antes de começar a sufocar. Quando fica sem ar ou está engasgada, ganha 1 nível de Exaustão no fim de cada um dos seus turnos. Quando volta a respirar, remove todos os níveis de Exaustão ganhos pelo sufocamento.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Suffocation [Hazard]"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "surpresa",
+    "name": "Surpresa",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "surprise",
+      "originalName": "Surprise",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Se uma criatura é pega desprevenida no início do combate, ela está surpresa e tem desvantagem na rolagem de iniciativa. *Veja também* \"Jogando o Jogo\" (\"Combate\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Surprise"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "nadar",
+    "name": "Nadar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "swimming",
+      "originalName": "Swimming",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Enquanto você nada, cada 30 cm de movimento custam 30 cm extras (60 cm extras em terreno difícil). Você ignora esse custo extra se tiver deslocamento de natação e usá-lo para nadar. A critério do mestre, mover-se em água agitada pode exigir um teste de Força (Atletismo) CD 15.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Swimming"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "deslocamento-de-natacao",
+    "name": "Deslocamento de Natação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "swimSpeed",
+      "originalName": "Swim Speed",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "O deslocamento de natação pode ser usado para nadar sem gastar o movimento extra da natação. *Veja também* \"Nadar\" e \"Deslocamento\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Swim Speed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "alvo",
+    "name": "Alvo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "target",
+      "originalName": "Target",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Um alvo é a criatura ou o objeto mirado por uma jogada de ataque, obrigado por um efeito a fazer uma salvaguarda ou escolhido para receber os efeitos de uma magia ou outro fenômeno.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Target"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "telepatia",
+    "name": "Telepatia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "telepathy",
+      "originalName": "Telepathy",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Telepatia é uma capacidade mágica que permite a uma criatura se comunicar mentalmente com outra dentro de um alcance específico. Salvo indicação em contrário, a criatura contatada não precisa falar o mesmo idioma para entender, mas precisa entender pelo menos um idioma ou ser telepata.\n\nO telepata não precisa ver a criatura contatada e pode começar ou encerrar o contato quando quiser (sem gastar ação). O contato não pode começar e se rompe na hora se o telepata ou a outra criatura ficar com a condição Incapacitado. Ele também se rompe se a criatura contatada sair do alcance da telepatia ou se o telepata contatar outra criatura dentro do alcance.\n\nUma criatura sem telepatia pode receber mensagens telepáticas, mas não pode começar uma conversa telepática. Depois que a conversa começa, ela pode responder mentalmente ao telepata até a conexão acabar.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Telepathy"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "teletransporte",
+    "name": "Teletransporte",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "teleportation",
+      "originalName": "Teleportation",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Teletransporte é um tipo especial de transporte mágico. Se você se teletransporta, desaparece e reaparece em outro lugar na hora, sem atravessar o espaço entre os dois pontos. Esse transporte não gasta movimento, a menos que uma regra diga o contrário, e nunca provoca ataques de oportunidade.\n\nQuando você se teletransporta, todo o equipamento que veste e carrega vai junto. Se estiver tocando outra criatura, ela não vai junto, a menos que o efeito diga o contrário.\n\nSe o espaço de destino estiver ocupado por outra criatura ou bloqueado por um obstáculo sólido, você aparece no espaço desocupado mais próximo à sua escolha.\n\nA descrição do efeito diz se você precisa ver o destino.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Teleportation"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "pontos-de-vida-temporarios",
+    "name": "Pontos de Vida Temporários",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "temporaryHitPoints",
+      "originalName": "Temporary Hit Points",
+      "tags": [
+        "Morte e cura"
+      ],
+      "description": "Pontos de Vida temporários são dados por certos efeitos e funcionam como uma proteção antes de você perder Pontos de Vida reais. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Temporary Hit Points"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "sentido-sismico",
+    "name": "Sentido Sísmico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "tremorsense",
+      "originalName": "Tremorsense",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Uma criatura com Sentido Sísmico consegue localizar com precisão criaturas e objetos em movimento dentro de um alcance específico, desde que ela e o que está detectando estejam em contato com a mesma superfície (como o chão, uma parede ou um teto) ou com o mesmo líquido.\n\nO Sentido Sísmico não detecta criaturas ou objetos no ar e não conta como um tipo de visão.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Tremorsense"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "visao-verdadeira",
+    "name": "Visão Verdadeira",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "truesight",
+      "originalName": "Truesight",
+      "tags": [
+        "Sentidos"
+      ],
+      "description": "Se você tem Visão Verdadeira, sua visão é ampliada dentro de um alcance específico. Nesse alcance, sua visão atravessa:\n\n**Escuridão.** Você enxerga na Escuridão normal e mágica.\n\n**Invisibilidade.** Você vê criaturas e objetos com a condição Invisível.\n\n**Ilusões Visuais.** Ilusões visuais parecem transparentes para você, e você passa automaticamente nas salvaguardas contra elas.\n\n**Transformações.** Você distingue a forma verdadeira de qualquer criatura ou objeto que vê e que tenha sido transformado por magia.\n\n**Plano Etéreo.** Você enxerga o Plano Etéreo.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Truesight"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "ataque-desarmado",
+    "name": "Ataque Desarmado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "unarmedStrike",
+      "originalName": "Unarmed Strike",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Em vez de usar uma arma para atacar corpo a corpo, você pode usar um soco, um chute, uma cabeçada ou um golpe parecido. Nas regras, isso é um ataque desarmado: um ataque corpo a corpo em que você usa o corpo para causar dano, agarrar ou empurrar um alvo a até 1,5 m de você.\n\nSempre que usar o ataque desarmado, escolha um destes efeitos.\n\n**Dano.** Você faz uma jogada de ataque contra o alvo. Seu bônus é o modificador de Força + bônus de proficiência. Se acertar, o alvo sofre dano de concussão igual a 1 + seu modificador de Força.\n\n**Agarrar.** O alvo precisa passar numa salvaguarda de Força ou Destreza (ele escolhe) ou fica com a condição Agarrado. A CD da salvaguarda e de qualquer tentativa de fuga é 8 + seu modificador de Força + bônus de proficiência. Só dá para agarrar se o alvo for no máximo um tamanho maior que você e se você tiver uma mão livre. *Veja também* \"Agarrar\".\n\n**Empurrar.** O alvo precisa passar numa salvaguarda de Força ou Destreza (ele escolhe) ou você o empurra 1,5 m para longe ou o deixa com a condição Caído. A CD da salvaguarda é 8 + seu modificador de Força + bônus de proficiência. Só dá para empurrar se o alvo for no máximo um tamanho maior que você.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Unarmed Strike"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "espaco-desocupado",
+    "name": "Espaço Desocupado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "unoccupiedSpace",
+      "originalName": "Unoccupied Space",
+      "tags": [
+        "Movimento"
+      ],
+      "description": "Um espaço está desocupado se não houver criaturas nele e não estiver completamente cheio de objetos.",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Unoccupied Space"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "vulnerabilidade",
+    "name": "Vulnerabilidade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "vulnerability",
+      "originalName": "Vulnerability",
+      "tags": [
+        "Defesa"
+      ],
+      "description": "Se você tem vulnerabilidade a um tipo de dano, o dano desse tipo contra você é dobrado. A vulnerabilidade só é aplicada uma vez a cada ocorrência de dano. *Veja também* \"Jogando o Jogo\" (\"Dano e Cura\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Vulnerability"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "arma",
+    "name": "Arma",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "weapon",
+      "originalName": "Weapon",
+      "tags": [
+        "Equipamento"
+      ],
+      "description": "Uma arma é um objeto da categoria de armas Simples ou Marciais. *Veja também* \"Equipamento\" (\"Armas\").",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Weapon"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rule",
+    "slug": "ataque-com-arma",
+    "name": "Ataque com Arma",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "weaponAttack",
+      "originalName": "Weapon Attack",
+      "tags": [
+        "Combate"
+      ],
+      "description": "Um ataque com arma é uma jogada de ataque feita com uma arma. *Veja também* \"Arma\".",
+      "seeAlso": [],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Weapon Attack"
+      }
+    }
+  }
+]
