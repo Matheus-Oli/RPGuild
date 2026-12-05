@@ -866,7 +866,7 @@ Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que imple
 
 ## Conteúdo D&D (seed)
 
-O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Ainda não há endpoint de leitura: o catálogo entra nos próximos prompts do módulo.
+O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. Ainda não há endpoint de leitura: o catálogo entra nos próximos prompts do módulo.
 
 **Arquivos**
 
@@ -875,6 +875,26 @@ O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquiv
 | `seed/dnd/2024/*.json` | Registros do SRD 5.2.1 (`origin: "2024"`), um array por arquivo (ex.: `condicoes.json`) |
 | `seed/dnd/legacy/*.json` | Registros do SRD 5.1 (`origin: "legacy"`) |
 | `seed/dnd/_schemas/<tipo>.schema.json` | JSON Schema de cada tipo (seção 5 da especificação) e `common.schema.json` (envelope, `effects`, `grants`…). **Só documentação**: a carga não usa |
+
+**Seed completo** (opção B, 11 lotes): 1.825 registros 2024 e 42 Legacy. O Legacy só traz o que não tem equivalente no 2024 e é jogado com as regras e o equipamento do 2024.
+
+| Origem | Arquivo | Tipo | Registros |
+| --- | --- | --- | --- |
+| 2024 | `atributos`, `pericias`, `condicoes`, `tipos-de-dano`, `idiomas`, `propriedades-de-armas`, `maestrias`, `escolas-de-magia`, `tendencias`, `tipos-de-criatura`, `tamanhos`, `raridades`, `acoes` | referência (13 tipos) | 145 |
+| 2024 | `regras` | `rule` | 128 |
+| 2024 | `tabelas` | `table` | 19 |
+| 2024 | `equipamento` | `equipment` | 239 |
+| 2024 | `especies` / `subespecies` | `species` / `subspecies` | 9 / 24 |
+| 2024 | `antecedentes` | `background` | 4 |
+| 2024 | `talentos` | `feat` | 17 |
+| 2024 | `classes` / `subclasses` / `caracteristicas` | `class` / `subclass` / `feature` | 12 / 12 / 270 |
+| 2024 | `magias` | `spell` | 339 |
+| 2024 | `itens-magicos` | `magicItem` | 277 |
+| 2024 | `monstros` | `monster` | 330 |
+| legacy | `racas` / `subracas` | `species` / `subspecies` | 4 / 2 |
+| legacy | `equipamento` | `equipment` | 26 |
+| legacy | `itens-magicos` | `magicItem` | 1 |
+| legacy | `monstros` | `monster` | 9 |
 
 O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e do publish (`<app>/seed/dnd`), e o `Dockerfile` copia a pasta para a imagem (`/app/seed/dnd`).
 
@@ -905,10 +925,11 @@ O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e d
 
 - Envelope completo (`system`, `type`, `slug`, `name`, `origin`, `version` ≥ 1, `data` objeto); `system` existe em `game_systems`; `type` é um dos tipos da seção 5; `slug` só com `a-z`, `0-9` e hífens entre as palavras; `origin` igual à pasta do arquivo.
 - `data.originalName`, `data.description` e `data.source` presentes.
-- `slug` e `data.key` únicos por (tipo, origem).
-- Referências: todo slug referenciado existe na mesma origem (ou na indicada no `origin` da referência, como em `grants.spells`). Os campos de referência de cada tipo estão no `ValidadorDoSeed` (ex.: `includes` da condição, `classes` da magia, `progression[].features` da classe, `grants.languages`).
+- `slug` e `data.key` únicos por (tipo, origem). Na característica (`feature`), a `key` é a do conceito (`ExtraAttack`, `Spellcasting`…) e se repete entre classes: ela é única por dono (`owner.class`, `owner.subclass`, `owner.level`).
+- Referências: todo slug referenciado existe na mesma origem (ou na indicada no `origin` da referência, como em `grants.spells`). Os campos de referência de cada tipo estão no `ValidadorDoSeed` (ex.: `includes` da condição, `classes` da magia, `progression[].features` da classe, `grants.languages`). Em `grants.weapons`, valem também as categorias `simple`, `martial`, `martialLight` (Monge) e `martialFinesseOrLight` (Ladino).
+- **Referências do Legacy** (opção B): com `origin` na referência, vale a origem indicada; sem `origin`, o slug é procurado no Legacy e, se não existir lá, no 2024 (ex.: armas e ferramentas das raças legacy). Só é erro se não existir em nenhuma das duas.
 - Todo `effects[].target` e `effects[].mode`, em qualquer nível de `data`, dentro do vocabulário da seção 4.1.
-- Contagens da tabela da seção 8, só para os tipos presentes nos arquivos (no 2024, também magias por nível e talentos por categoria). Contagem diferente é erro.
+- Contagens da tabela da seção 8, para os tipos presentes nos arquivos (no 2024, também magias por nível e talentos por categoria). No Legacy vale a coluna da opção B (espécies 4, subespécies 2, monstros 9, itens mágicos 1, equipamento 26); tipo fora dela conta como 0. Contagem diferente é erro.
 
 **Log** (categoria `RPGuild.Application.Conteudo.CargaDoSeed`, sempre com o prefixo "Conteúdo D&D:")
 
