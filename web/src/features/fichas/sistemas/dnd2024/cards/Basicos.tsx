@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { SeletorDeProficiencia } from '../../../componentes/SeletorDeProficiencia'
@@ -45,6 +46,64 @@ import { useDnd } from '../useDnd'
 
 /** Metros com vírgula ("9 m", "4,5 m"). */
 const metros = (m: number) => `${String(m).replace('.', ',')} m`
+
+/**
+ * Deslocamento opcional, em metros: como o `CampoNumerico` (rascunho enquanto digita, salva ao sair
+ * ou com Enter), mas vazio vale "sem esse deslocamento" (null tira a chave do `data`).
+ */
+function CampoDeMetros({
+  valor,
+  aoMudar,
+  rotulo,
+}: {
+  valor: number | undefined
+  aoMudar: (v: number | null) => void
+  rotulo: string
+}) {
+  const editavel = useEdicao()
+  const [rascunho, setRascunho] = useState<string | null>(null)
+  const mostrado = valor === undefined ? '' : metros(valor)
+  if (!editavel)
+    return (
+      <span className="ed ed-ro" aria-label={rotulo}>
+        {mostrado || '—'}
+      </span>
+    )
+
+  const confirmar = () => {
+    if (rascunho === null) return
+    setRascunho(null)
+    const texto = rascunho.replace(/m/i, '').trim().replace(',', '.')
+    if (!texto) {
+      if (valor !== undefined) aoMudar(null)
+      return
+    }
+    const lido = Number(texto)
+    if (!Number.isFinite(lido) || lido < 0) return
+    const novo = Math.min(999, lido)
+    if (novo !== valor) aoMudar(novo)
+  }
+
+  return (
+    <input
+      className="ed"
+      inputMode="decimal"
+      aria-label={rotulo}
+      placeholder="—"
+      value={rascunho ?? mostrado}
+      onChange={(e) => setRascunho(e.target.value)}
+      onFocus={(e) => e.target.select()}
+      onBlur={confirmar}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur()
+        if (e.key === 'Escape') {
+          setRascunho(null)
+          e.currentTarget.blur()
+        }
+      }}
+    />
+  )
+}
 
 /** Troca as entradas de `extraProficiencies` daqueles tipos e chave pelas novas (vazio = tira). */
 function trocarProficiencias(
@@ -223,15 +282,10 @@ export function Sentidos() {
     return (
       <div className="ft fx-linha">
         <span>{rotulo}</span>
-        <CampoDeTexto
+        <CampoDeMetros
           rotulo={`${aria}, em metros`}
-          placeholder="—"
-          valor={valor === undefined ? '' : metros(valor)}
-          aoMudar={(v) => {
-            const lido = Number(v.replace(/m/i, '').trim().replace(',', '.'))
-            const vazio = !v.trim() || !Number.isFinite(lido) || lido < 0
-            mudarDados({ manual: { speedMeters: { [chave]: vazio ? null : Math.min(999, lido) } } })
-          }}
+          valor={valor}
+          aoMudar={(v) => mudarDados({ manual: { speedMeters: { [chave]: v } } })}
         />
       </div>
     )
