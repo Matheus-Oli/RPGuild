@@ -1,0 +1,1147 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-preto",
+    "name": "Ancestral Dracônico: Preto",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "black",
+      "originalName": "Draconic Ancestor: Black",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de ácido."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de ácido.",
+          "grants": {
+            "resistances": [
+              "acid"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão preto. Tipo de dano: ácido.",
+      "damageType": "acid",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "black"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-azul",
+    "name": "Ancestral Dracônico: Azul",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "blue",
+      "originalName": "Draconic Ancestor: Blue",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano elétrico."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano elétrico.",
+          "grants": {
+            "resistances": [
+              "lightning"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão azul. Tipo de dano: elétrico.",
+      "damageType": "lightning",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "blue"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-latao",
+    "name": "Ancestral Dracônico: Latão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "brass",
+      "originalName": "Draconic Ancestor: Brass",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de fogo."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de fogo.",
+          "grants": {
+            "resistances": [
+              "fire"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão latão. Tipo de dano: fogo.",
+      "damageType": "fire",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "brass"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-bronze",
+    "name": "Ancestral Dracônico: Bronze",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "bronze",
+      "originalName": "Draconic Ancestor: Bronze",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano elétrico."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano elétrico.",
+          "grants": {
+            "resistances": [
+              "lightning"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão bronze. Tipo de dano: elétrico.",
+      "damageType": "lightning",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "bronze"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-cobre",
+    "name": "Ancestral Dracônico: Cobre",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "copper",
+      "originalName": "Draconic Ancestor: Copper",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de ácido."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de ácido.",
+          "grants": {
+            "resistances": [
+              "acid"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão cobre. Tipo de dano: ácido.",
+      "damageType": "acid",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "copper"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-ouro",
+    "name": "Ancestral Dracônico: Ouro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "gold",
+      "originalName": "Draconic Ancestor: Gold",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de fogo."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de fogo.",
+          "grants": {
+            "resistances": [
+              "fire"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão ouro. Tipo de dano: fogo.",
+      "damageType": "fire",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "gold"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-verde",
+    "name": "Ancestral Dracônico: Verde",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "green",
+      "originalName": "Draconic Ancestor: Green",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de veneno."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de veneno.",
+          "grants": {
+            "resistances": [
+              "poison"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão verde. Tipo de dano: veneno.",
+      "damageType": "poison",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "green"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-vermelho",
+    "name": "Ancestral Dracônico: Vermelho",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "red",
+      "originalName": "Draconic Ancestor: Red",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de fogo."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de fogo.",
+          "grants": {
+            "resistances": [
+              "fire"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão vermelho. Tipo de dano: fogo.",
+      "damageType": "fire",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "red"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-prata",
+    "name": "Ancestral Dracônico: Prata",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "silver",
+      "originalName": "Draconic Ancestor: Silver",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de frio."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de frio.",
+          "grants": {
+            "resistances": [
+              "cold"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão prata. Tipo de dano: frio.",
+      "damageType": "cold",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "silver"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestral-draconico-branco",
+    "name": "Ancestral Dracônico: Branco",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "white",
+      "originalName": "Draconic Ancestor: White",
+      "species": "draconato",
+      "traits": [
+        {
+          "name": "Arma de Sopro",
+          "description": "Sua Arma de Sopro causa dano de frio."
+        },
+        {
+          "name": "Resistência a Dano",
+          "description": "Você tem resistência a dano de frio.",
+          "grants": {
+            "resistances": [
+              "cold"
+            ]
+          }
+        }
+      ],
+      "description": "Seu ancestral é um dragão branco. Tipo de dano: frio.",
+      "damageType": "cold",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Dragonborn",
+        "sourceIndex": "white"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "linhagem-elfica-drow",
+    "name": "Linhagem Élfica: Drow",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "drow",
+      "originalName": "Elven Lineage: Drow",
+      "species": "elfo",
+      "traits": [
+        {
+          "name": "Benefício de Nível 1",
+          "description": "O alcance da sua Visão no Escuro aumenta para 36 m. Você também conhece o truque *Luzes Dançantes*.",
+          "grants": {
+            "spells": [
+              {
+                "slug": "luzes-dancantes",
+                "origin": "2024",
+                "atLevel": 1,
+                "ability": "choice"
+              },
+              {
+                "slug": "fogo-das-fadas",
+                "origin": "2024",
+                "atLevel": 3,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              },
+              {
+                "slug": "escuridao",
+                "origin": "2024",
+                "atLevel": 5,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              }
+            ],
+            "senses": [
+              {
+                "kind": "darkvision",
+                "meters": 36
+              }
+            ]
+          }
+        },
+        {
+          "name": "Magias de Nível 3 e 5",
+          "description": "Nível 3: *Fogo das Fadas*. Nível 5: *Escuridão*. Nos níveis de personagem 3 e 5, você aprende uma magia de nível maior, como mostra a tabela. Você sempre tem essa magia preparada. Pode conjurá-la uma vez sem espaço de magia e recupera essa capacidade ao terminar um descanso longo. Também pode conjurá-la com os espaços de magia que tiver do nível adequado."
+        }
+      ],
+      "description": "O alcance da sua Visão no Escuro aumenta para 36 m. Você também conhece o truque *Luzes Dançantes*.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Elf",
+        "sourceIndex": "drow"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "linhagem-elfica-alto-elfo",
+    "name": "Linhagem Élfica: Alto Elfo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "high-elf",
+      "originalName": "Elven Lineage: High Elf",
+      "species": "elfo",
+      "traits": [
+        {
+          "name": "Benefício de Nível 1",
+          "description": "Você conhece o truque *Prestidigitação*. Sempre que terminar um descanso longo, pode trocar esse truque por outro da lista de magias do Mago.",
+          "grants": {
+            "spells": [
+              {
+                "slug": "prestidigitacao",
+                "origin": "2024",
+                "atLevel": 1,
+                "ability": "choice"
+              },
+              {
+                "slug": "detectar-magia",
+                "origin": "2024",
+                "atLevel": 3,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              },
+              {
+                "slug": "passo-nebuloso",
+                "origin": "2024",
+                "atLevel": 5,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              }
+            ]
+          },
+          "choices": [
+            {
+              "id": "troca-de-truque",
+              "label": "Trocar o truque (após descanso longo)",
+              "kind": "spell",
+              "choose": 1,
+              "from": {
+                "filter": {
+                  "type": "spell",
+                  "classes": "mago",
+                  "level": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Magias de Nível 3 e 5",
+          "description": "Nível 3: *Detectar Magia*. Nível 5: *Passo Nebuloso*. Nos níveis de personagem 3 e 5, você aprende uma magia de nível maior, como mostra a tabela. Você sempre tem essa magia preparada. Pode conjurá-la uma vez sem espaço de magia e recupera essa capacidade ao terminar um descanso longo. Também pode conjurá-la com os espaços de magia que tiver do nível adequado."
+        }
+      ],
+      "description": "Você conhece o truque *Prestidigitação*. Sempre que terminar um descanso longo, pode trocar esse truque por outro da lista de magias do Mago.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Elf",
+        "sourceIndex": "high-elf"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "linhagem-elfica-elfo-da-floresta",
+    "name": "Linhagem Élfica: Elfo da Floresta",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "wood-elf",
+      "originalName": "Elven Lineage: Wood Elf",
+      "species": "elfo",
+      "traits": [
+        {
+          "name": "Benefício de Nível 1",
+          "description": "Seu deslocamento aumenta para 10,5 m. Você também conhece o truque *Arte Druídica*.",
+          "grants": {
+            "spells": [
+              {
+                "slug": "arte-druidica",
+                "origin": "2024",
+                "atLevel": 1,
+                "ability": "choice"
+              },
+              {
+                "slug": "passos-largos",
+                "origin": "2024",
+                "atLevel": 3,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              },
+              {
+                "slug": "passos-sem-rastro",
+                "origin": "2024",
+                "atLevel": 5,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "target": "speed",
+              "mode": "set",
+              "value": 10.5
+            }
+          ]
+        },
+        {
+          "name": "Magias de Nível 3 e 5",
+          "description": "Nível 3: *Passos Largos*. Nível 5: *Passos sem Rastro*. Nos níveis de personagem 3 e 5, você aprende uma magia de nível maior, como mostra a tabela. Você sempre tem essa magia preparada. Pode conjurá-la uma vez sem espaço de magia e recupera essa capacidade ao terminar um descanso longo. Também pode conjurá-la com os espaços de magia que tiver do nível adequado."
+        }
+      ],
+      "description": "Seu deslocamento aumenta para 10,5 m. Você também conhece o truque *Arte Druídica*.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Elf",
+        "sourceIndex": "wood-elf"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "linhagem-gnomica-gnomo-da-floresta",
+    "name": "Linhagem Gnômica: Gnomo da Floresta",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "forest-gnome",
+      "originalName": "Gnomish Lineage: Forest Gnome",
+      "species": "gnomo",
+      "traits": [
+        {
+          "name": "Gnomo da Floresta",
+          "description": "Você conhece o truque *Ilusão Menor*. Também tem sempre preparada a magia *Falar com Animais*. Pode conjurá-la sem espaço de magia um número de vezes igual ao seu bônus de proficiência e recupera todos os usos ao terminar um descanso longo. Também pode usar os espaços de magia que tiver para conjurá-la.",
+          "grants": {
+            "spells": [
+              {
+                "slug": "ilusao-menor",
+                "origin": "2024",
+                "ability": "choice"
+              },
+              {
+                "slug": "falar-com-animais",
+                "origin": "2024",
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": "profBonus",
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Truque Ilusão Menor e Falar com Animais sempre preparada.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Gnome",
+        "sourceIndex": "forest-gnome"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "linhagem-gnomica-gnomo-das-rochas",
+    "name": "Linhagem Gnômica: Gnomo das Rochas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "rock-gnome",
+      "originalName": "Gnomish Lineage: Rock Gnome",
+      "species": "gnomo",
+      "traits": [
+        {
+          "name": "Gnomo das Rochas",
+          "description": "Você conhece os truques *Consertar* e *Prestidigitação*. Além disso, pode gastar 10 minutos conjurando *Prestidigitação* para criar um dispositivo mecânico Minúsculo (CA 5, 1 PV), como um brinquedo, um acendedor ou uma caixinha de música. Ao criar o dispositivo, você define a função dele escolhendo um efeito de *Prestidigitação*; o dispositivo produz esse efeito sempre que você ou outra criatura usa uma ação bônus para ativá-lo com um toque. Se o efeito tiver opções, você escolhe uma ao criar o dispositivo. Por exemplo, se escolher acender ou apagar, decide se ele acende ou apaga fogo; não faz os dois. Você pode ter três dispositivos ao mesmo tempo, e cada um se desmonta 8 horas depois de criado ou quando você o desmonta com um toque, usando a ação Usar.",
+          "grants": {
+            "spells": [
+              {
+                "slug": "consertar",
+                "origin": "2024",
+                "ability": "choice"
+              },
+              {
+                "slug": "prestidigitacao",
+                "origin": "2024",
+                "ability": "choice"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Truques Consertar e Prestidigitação; cria dispositivos mecânicos.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Gnome",
+        "sourceIndex": "rock-gnome"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestralidade-gigante-salto-das-nuvens",
+    "name": "Ancestralidade Gigante: Salto das Nuvens",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cloud-s-jaunt",
+      "originalName": "Giant Ancestry: Cloud's Jaunt",
+      "species": "golias",
+      "traits": [
+        {
+          "name": "Salto das Nuvens (Gigante das Nuvens)",
+          "description": "Com uma ação bônus, você se teletransporta magicamente até 9 m para um espaço desocupado que consiga ver.",
+          "activation": {
+            "id": "ancestralidade-gigante",
+            "name": "Salto das Nuvens",
+            "action": "bonusAction",
+            "cost": [
+              {
+                "resource": "ancestralidade-gigante",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Com uma ação bônus, você se teletransporta magicamente até 9 m para um espaço desocupado que consiga ver.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Goliath",
+        "sourceIndex": "cloud-s-jaunt"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestralidade-gigante-queimadura-do-fogo",
+    "name": "Ancestralidade Gigante: Queimadura do Fogo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "fire-s-burn",
+      "originalName": "Giant Ancestry: Fire's Burn",
+      "species": "golias",
+      "traits": [
+        {
+          "name": "Queimadura do Fogo (Gigante do Fogo)",
+          "description": "Quando acerta um alvo com uma jogada de ataque e causa dano, você também pode causar 1d10 de dano de fogo a ele.",
+          "activation": {
+            "id": "ancestralidade-gigante",
+            "name": "Queimadura do Fogo",
+            "action": "special",
+            "cost": [
+              {
+                "resource": "ancestralidade-gigante",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Quando acerta um alvo com uma jogada de ataque e causa dano, você também pode causar 1d10 de dano de fogo a ele.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Goliath",
+        "sourceIndex": "fire-s-burn"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestralidade-gigante-calafrio-do-gelo",
+    "name": "Ancestralidade Gigante: Calafrio do Gelo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "frost-s-chill",
+      "originalName": "Giant Ancestry: Frost's Chill",
+      "species": "golias",
+      "traits": [
+        {
+          "name": "Calafrio do Gelo (Gigante do Gelo)",
+          "description": "Quando acerta um alvo com uma jogada de ataque e causa dano, você também pode causar 1d6 de dano de frio a ele e reduzir o deslocamento dele em 3 m até o início do seu próximo turno.",
+          "activation": {
+            "id": "ancestralidade-gigante",
+            "name": "Calafrio do Gelo",
+            "action": "special",
+            "cost": [
+              {
+                "resource": "ancestralidade-gigante",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Quando acerta um alvo com uma jogada de ataque e causa dano, você também pode causar 1d6 de dano de frio a ele e reduzir o deslocamento dele em 3 m até o início do seu próximo turno.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Goliath",
+        "sourceIndex": "frost-s-chill"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestralidade-gigante-tombo-da-colina",
+    "name": "Ancestralidade Gigante: Tombo da Colina",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hill-s-tumble",
+      "originalName": "Giant Ancestry: Hill's Tumble",
+      "species": "golias",
+      "traits": [
+        {
+          "name": "Tombo da Colina (Gigante da Colina)",
+          "description": "Quando acerta uma criatura Grande ou menor com uma jogada de ataque e causa dano, você pode deixá-la com a condição Caído.",
+          "activation": {
+            "id": "ancestralidade-gigante",
+            "name": "Tombo da Colina",
+            "action": "special",
+            "cost": [
+              {
+                "resource": "ancestralidade-gigante",
+                "amount": 1
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Quando acerta uma criatura Grande ou menor com uma jogada de ataque e causa dano, você pode deixá-la com a condição Caído.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Goliath",
+        "sourceIndex": "hill-s-tumble"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestralidade-gigante-resistencia-da-pedra",
+    "name": "Ancestralidade Gigante: Resistência da Pedra",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "stone-s-endurance",
+      "originalName": "Giant Ancestry: Stone's Endurance",
+      "species": "golias",
+      "traits": [
+        {
+          "name": "Resistência da Pedra (Gigante da Pedra)",
+          "description": "Quando sofre dano, você pode usar a reação para rolar 1d12. Some seu modificador de Constituição e reduza o dano por esse total.",
+          "activation": {
+            "id": "ancestralidade-gigante",
+            "name": "Resistência da Pedra",
+            "action": "reaction",
+            "cost": [
+              {
+                "resource": "ancestralidade-gigante",
+                "amount": 1
+              }
+            ],
+            "reactionTrigger": "Quando sofre dano"
+          }
+        }
+      ],
+      "description": "Quando sofre dano, você pode usar a reação para rolar 1d12. Some seu modificador de Constituição e reduza o dano por esse total.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Goliath",
+        "sourceIndex": "stone-s-endurance"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "ancestralidade-gigante-trovao-da-tempestade",
+    "name": "Ancestralidade Gigante: Trovão da Tempestade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "storm-s-thunder",
+      "originalName": "Giant Ancestry: Storm's Thunder",
+      "species": "golias",
+      "traits": [
+        {
+          "name": "Trovão da Tempestade (Gigante da Tempestade)",
+          "description": "Quando sofre dano de uma criatura a até 18 m de você, pode usar a reação para causar 1d8 de dano trovejante a ela.",
+          "activation": {
+            "id": "ancestralidade-gigante",
+            "name": "Trovão da Tempestade",
+            "action": "reaction",
+            "cost": [
+              {
+                "resource": "ancestralidade-gigante",
+                "amount": 1
+              }
+            ],
+            "reactionTrigger": "Quando sofre dano de uma criatura a até 18 m"
+          }
+        }
+      ],
+      "description": "Quando sofre dano de uma criatura a até 18 m de você, pode usar a reação para causar 1d8 de dano trovejante a ela.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Goliath",
+        "sourceIndex": "storm-s-thunder"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "legado-infero-abissal",
+    "name": "Legado Ínfero: Abissal",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "abyssal",
+      "originalName": "Fiendish Legacy: Abyssal",
+      "species": "tiferino",
+      "traits": [
+        {
+          "name": "Benefício de Nível 1",
+          "description": "Você tem resistência a dano de veneno. Também conhece o truque *Spray Venenoso*.",
+          "grants": {
+            "resistances": [
+              "poison"
+            ],
+            "spells": [
+              {
+                "slug": "spray-venenoso",
+                "origin": "2024",
+                "atLevel": 1,
+                "ability": "choice"
+              },
+              {
+                "slug": "raio-nauseante",
+                "origin": "2024",
+                "atLevel": 3,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              },
+              {
+                "slug": "imobilizar-pessoa",
+                "origin": "2024",
+                "atLevel": 5,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Magias de Nível 3 e 5",
+          "description": "Nível 3: *Raio Nauseante*. Nível 5: *Imobilizar Pessoa*."
+        }
+      ],
+      "description": "Você tem resistência a dano de veneno. Também conhece o truque *Spray Venenoso*.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "damageType": "poison",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Tiefling",
+        "sourceIndex": "abyssal"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "legado-infero-ctonico",
+    "name": "Legado Ínfero: Ctônico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "chthonic",
+      "originalName": "Fiendish Legacy: Chthonic",
+      "species": "tiferino",
+      "traits": [
+        {
+          "name": "Benefício de Nível 1",
+          "description": "Você tem resistência a dano necrótico. Também conhece o truque *Toque Gélido*.",
+          "grants": {
+            "resistances": [
+              "necrotic"
+            ],
+            "spells": [
+              {
+                "slug": "toque-gelido",
+                "origin": "2024",
+                "atLevel": 1,
+                "ability": "choice"
+              },
+              {
+                "slug": "vida-falsa",
+                "origin": "2024",
+                "atLevel": 3,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              },
+              {
+                "slug": "raio-de-enfraquecimento",
+                "origin": "2024",
+                "atLevel": 5,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Magias de Nível 3 e 5",
+          "description": "Nível 3: *Vida Falsa*. Nível 5: *Raio de Enfraquecimento*."
+        }
+      ],
+      "description": "Você tem resistência a dano necrótico. Também conhece o truque *Toque Gélido*.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "damageType": "necrotic",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Tiefling",
+        "sourceIndex": "chthonic"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "legado-infero-infernal",
+    "name": "Legado Ínfero: Infernal",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "infernal",
+      "originalName": "Fiendish Legacy: Infernal",
+      "species": "tiferino",
+      "traits": [
+        {
+          "name": "Benefício de Nível 1",
+          "description": "Você tem resistência a dano de fogo. Também conhece o truque *Raio de Fogo*.",
+          "grants": {
+            "resistances": [
+              "fire"
+            ],
+            "spells": [
+              {
+                "slug": "raio-de-fogo",
+                "origin": "2024",
+                "atLevel": 1,
+                "ability": "choice"
+              },
+              {
+                "slug": "repreensao-infernal",
+                "origin": "2024",
+                "atLevel": 3,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              },
+              {
+                "slug": "escuridao",
+                "origin": "2024",
+                "atLevel": 5,
+                "alwaysPrepared": true,
+                "freeCasts": {
+                  "uses": 1,
+                  "recharge": "longRest"
+                },
+                "ability": "choice"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Magias de Nível 3 e 5",
+          "description": "Nível 3: *Repreensão Infernal*. Nível 5: *Escuridão*."
+        }
+      ],
+      "description": "Você tem resistência a dano de fogo. Também conhece o truque *Raio de Fogo*.",
+      "spellcastingChoice": {
+        "id": "atributo-de-conjuracao",
+        "label": "Atributo de conjuração",
+        "kind": "ability",
+        "choose": 1,
+        "from": [
+          "int",
+          "wis",
+          "cha"
+        ]
+      },
+      "damageType": "fire",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Species Descriptions › Tiefling",
+        "sourceIndex": "infernal"
+      }
+    }
+  }
+]
