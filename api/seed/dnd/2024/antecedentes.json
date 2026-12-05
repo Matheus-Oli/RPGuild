@@ -1,0 +1,336 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "background",
+    "slug": "acolito",
+    "name": "Acólito",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "acolyte",
+      "originalName": "Acolyte",
+      "abilityOptions": [
+        "int",
+        "wis",
+        "cha"
+      ],
+      "feat": {
+        "slug": "iniciado-em-magia",
+        "option": [
+          "cleric",
+          "Clérigo"
+        ]
+      },
+      "grants": {
+        "skills": [
+          "insight",
+          "religion"
+        ],
+        "tools": [
+          "suprimentos-de-caligrafo"
+        ]
+      },
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "suprimentos-de-caligrafo",
+              "qty": 1
+            },
+            {
+              "slug": "livro",
+              "qty": 1,
+              "note": "orações"
+            },
+            {
+              "choiceOf": [
+                "amuleto",
+                "emblema",
+                "relicario"
+              ],
+              "qty": 1
+            },
+            {
+              "slug": "pergaminho-em-branco",
+              "qty": 10
+            },
+            {
+              "slug": "manto",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 8,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 50,
+            "coin": "gp"
+          }
+        }
+      ],
+      "summary": "Inteligência, Sabedoria, Carisma; talento Iniciado em Magia (Clérigo); Intuição e Religião; Suprimentos de Calígrafo.",
+      "description": "**Valores de Atributo:** Inteligência, Sabedoria, Carisma\n\n**Talento:** Iniciado em Magia (Clérigo) (veja \"Talentos\")\n\n**Proficiências em Perícia:** Intuição e Religião\n\n**Proficiência em Ferramenta:** Suprimentos de Calígrafo\n\n**Equipamento:** escolha A ou B: (A) Suprimentos de Calígrafo, Livro (orações), Símbolo Sagrado, Pergaminho em Branco (10 folhas), Manto, 8 PO; ou (B) 50 PO\n\nUm antecedente lista três valores de atributo: aumente um em 2 e outro em 1, ou os três em 1 (nenhum acima de 20). Ele também dá um talento de Origem, proficiência em duas perícias e em uma ferramenta, e a escolha entre um pacote de equipamento e 50 PO.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Background Descriptions › Acolyte",
+        "sourceIndex": "acolyte"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "background",
+    "slug": "criminoso",
+    "name": "Criminoso",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "criminal",
+      "originalName": "Criminal",
+      "abilityOptions": [
+        "dex",
+        "con",
+        "int"
+      ],
+      "feat": {
+        "slug": "alerta"
+      },
+      "grants": {
+        "skills": [
+          "sleightOfHand",
+          "stealth"
+        ],
+        "tools": [
+          "ferramentas-de-ladrao"
+        ]
+      },
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "adaga",
+              "qty": 2
+            },
+            {
+              "slug": "ferramentas-de-ladrao",
+              "qty": 1
+            },
+            {
+              "slug": "pe-de-cabra",
+              "qty": 1
+            },
+            {
+              "slug": "bolsa",
+              "qty": 2
+            },
+            {
+              "slug": "roupas-de-viajante",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 16,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 50,
+            "coin": "gp"
+          }
+        }
+      ],
+      "summary": "Destreza, Constituição, Inteligência; talento Alerta; Prestidigitação e Furtividade; Ferramentas de Ladrão.",
+      "description": "**Valores de Atributo:** Destreza, Constituição, Inteligência\n\n**Talento:** Alerta (veja \"Talentos\")\n\n**Proficiências em Perícia:** Prestidigitação e Furtividade\n\n**Proficiência em Ferramenta:** Ferramentas de Ladrão\n\n**Equipamento:** escolha A ou B: (A) 2 Adagas, Ferramentas de Ladrão, Pé de Cabra, 2 Bolsas, Roupas de Viajante, 16 PO; ou (B) 50 PO\n\nUm antecedente lista três valores de atributo: aumente um em 2 e outro em 1, ou os três em 1 (nenhum acima de 20). Ele também dá um talento de Origem, proficiência em duas perícias e em uma ferramenta, e a escolha entre um pacote de equipamento e 50 PO.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Background Descriptions › Criminal",
+        "sourceIndex": "criminal"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "background",
+    "slug": "sabio",
+    "name": "Sábio",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "sage",
+      "originalName": "Sage",
+      "abilityOptions": [
+        "con",
+        "int",
+        "wis"
+      ],
+      "feat": {
+        "slug": "iniciado-em-magia",
+        "option": [
+          "wizard",
+          "Mago"
+        ]
+      },
+      "grants": {
+        "skills": [
+          "arcana",
+          "history"
+        ],
+        "tools": [
+          "suprimentos-de-caligrafo"
+        ]
+      },
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "bordao",
+              "qty": 1
+            },
+            {
+              "slug": "suprimentos-de-caligrafo",
+              "qty": 1
+            },
+            {
+              "slug": "livro",
+              "qty": 1,
+              "note": "história"
+            },
+            {
+              "slug": "pergaminho-em-branco",
+              "qty": 8
+            },
+            {
+              "slug": "manto",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 8,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 50,
+            "coin": "gp"
+          }
+        }
+      ],
+      "summary": "Constituição, Inteligência, Sabedoria; talento Iniciado em Magia (Mago); Arcanismo e História; Suprimentos de Calígrafo.",
+      "description": "**Valores de Atributo:** Constituição, Inteligência, Sabedoria\n\n**Talento:** Iniciado em Magia (Mago) (veja \"Talentos\")\n\n**Proficiências em Perícia:** Arcanismo e História\n\n**Proficiência em Ferramenta:** Suprimentos de Calígrafo\n\n**Equipamento:** escolha A ou B: (A) Bordão, Suprimentos de Calígrafo, Livro (história), Pergaminho em Branco (8 folhas), Manto, 8 PO; ou (B) 50 PO\n\nUm antecedente lista três valores de atributo: aumente um em 2 e outro em 1, ou os três em 1 (nenhum acima de 20). Ele também dá um talento de Origem, proficiência em duas perícias e em uma ferramenta, e a escolha entre um pacote de equipamento e 50 PO.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Background Descriptions › Sage",
+        "sourceIndex": "sage"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "background",
+    "slug": "soldado",
+    "name": "Soldado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "soldier",
+      "originalName": "Soldier",
+      "abilityOptions": [
+        "str",
+        "dex",
+        "con"
+      ],
+      "feat": {
+        "slug": "atacante-selvagem"
+      },
+      "grants": {
+        "skills": [
+          "athletics",
+          "intimidation"
+        ]
+      },
+      "choices": [
+        {
+          "id": "jogo",
+          "label": "Tipo de jogo",
+          "kind": "tool",
+          "choose": 1,
+          "from": [
+            "dados",
+            "xadrez-de-dragao",
+            "baralho",
+            "aposta-dos-tres-dragoes"
+          ]
+        }
+      ],
+      "startingEquipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "slug": "lanca",
+              "qty": 1
+            },
+            {
+              "slug": "arco-curto",
+              "qty": 1
+            },
+            {
+              "slug": "flechas",
+              "qty": 1,
+              "note": "20 flechas"
+            },
+            {
+              "choiceRef": "jogo",
+              "qty": 1
+            },
+            {
+              "slug": "kit-de-curandeiro",
+              "qty": 1
+            },
+            {
+              "slug": "aljava",
+              "qty": 1
+            },
+            {
+              "slug": "roupas-de-viajante",
+              "qty": 1
+            }
+          ],
+          "coins": {
+            "amount": 14,
+            "coin": "gp"
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "amount": 50,
+            "coin": "gp"
+          }
+        }
+      ],
+      "summary": "Força, Destreza, Constituição; talento Atacante Selvagem; Atletismo e Intimidação; um tipo de Jogo à escolha.",
+      "description": "**Valores de Atributo:** Força, Destreza, Constituição\n\n**Talento:** Atacante Selvagem (veja \"Talentos\")\n\n**Proficiências em Perícia:** Atletismo e Intimidação\n\n**Proficiência em Ferramenta:** um tipo de Jogo à escolha\n\n**Equipamento:** escolha A ou B: (A) Lança, Arco Curto, 20 Flechas, Jogo (o mesmo escolhido acima), Kit de Curandeiro, Aljava, Roupas de Viajante, 14 PO; ou (B) 50 PO\n\nUm antecedente lista três valores de atributo: aumente um em 2 e outro em 1, ou os três em 1 (nenhum acima de 20). Ele também dá um talento de Origem, proficiência em duas perícias e em uma ferramenta, e a escolha entre um pacote de equipamento e 50 PO.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Origins › Background Descriptions › Soldier",
+        "sourceIndex": "soldier"
+      }
+    }
+  }
+]
