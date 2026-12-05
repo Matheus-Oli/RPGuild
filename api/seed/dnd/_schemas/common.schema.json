@@ -1,0 +1,1086 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/common.schema.json",
+  "title": "Conteúdo D&D: definições comuns (seções 3 e 4 da especificação)",
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "origin": {
+      "enum": [
+        "2024",
+        "legacy"
+      ]
+    },
+    "ability": {
+      "enum": [
+        "str",
+        "dex",
+        "con",
+        "int",
+        "wis",
+        "cha"
+      ]
+    },
+    "skill": {
+      "enum": [
+        "acrobatics",
+        "animalHandling",
+        "arcana",
+        "athletics",
+        "deception",
+        "history",
+        "insight",
+        "intimidation",
+        "investigation",
+        "medicine",
+        "nature",
+        "perception",
+        "performance",
+        "persuasion",
+        "religion",
+        "sleightOfHand",
+        "stealth",
+        "survival"
+      ]
+    },
+    "damageType": {
+      "enum": [
+        "acid",
+        "bludgeoning",
+        "cold",
+        "fire",
+        "force",
+        "lightning",
+        "necrotic",
+        "piercing",
+        "poison",
+        "psychic",
+        "radiant",
+        "slashing",
+        "thunder"
+      ]
+    },
+    "recharge": {
+      "enum": [
+        "shortRest",
+        "longRest",
+        "dawn",
+        "turn",
+        "none"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "sourceIndex": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "document",
+        "section",
+        "sourceIndex"
+      ]
+    },
+    "dataComum": {
+      "type": "object",
+      "properties": {
+        "originalName": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "description": "Texto completo em PT-BR; markdown simples."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Opcional: 1 frase para o \"?\" e para listas."
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/source"
+        }
+      },
+      "required": [
+        "originalName",
+        "description",
+        "source"
+      ]
+    },
+    "envelope": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "description": "system.slug da campanha (Legacy também é dnd2024)."
+        },
+        "type": {
+          "type": "string"
+        },
+        "slug": {
+          "$ref": "common.schema.json#/$defs/slug"
+        },
+        "name": {
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "common.schema.json#/$defs/origin"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "system",
+        "type",
+        "slug",
+        "name",
+        "origin",
+        "version",
+        "data"
+      ]
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "enum": [
+            "ac",
+            "attackRoll",
+            "damageRoll",
+            "abilityCheck",
+            "savingThrow",
+            "d20Test",
+            "initiative",
+            "speed",
+            "hpMax",
+            "abilityScore",
+            "spellAttack",
+            "spellSaveDc",
+            "passive",
+            "sense",
+            "damageTaken",
+            "conditionImmunity",
+            "concentration",
+            "actions",
+            "speech",
+            "critical",
+            "carryingCapacity",
+            "hitPointDice"
+          ]
+        },
+        "side": {
+          "enum": [
+            "self",
+            "against"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "bonus",
+            "penalty",
+            "set",
+            "setMin",
+            "reduce",
+            "multiply",
+            "advantage",
+            "disadvantage",
+            "autoFail",
+            "autoCrit",
+            "resistance",
+            "immunity",
+            "vulnerability",
+            "ends",
+            "blocked"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "perLevel": {
+          "type": "number"
+        },
+        "abilities": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ability"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/skill"
+          }
+        },
+        "damageTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/damageType"
+          }
+        },
+        "attackKind": {
+          "enum": [
+            "melee",
+            "ranged",
+            "weapon",
+            "spell",
+            "unarmed"
+          ]
+        },
+        "movement": {
+          "enum": [
+            "walk",
+            "swim",
+            "climb",
+            "fly",
+            "burrow"
+          ]
+        },
+        "senseKind": {
+          "enum": [
+            "darkvision",
+            "blindsight",
+            "tremorsense",
+            "truesight"
+          ]
+        },
+        "rangeMeters": {
+          "type": "number"
+        },
+        "requires": {
+          "type": "object",
+          "properties": {
+            "attuned": {
+              "const": true
+            },
+            "equipped": {
+              "const": true
+            },
+            "wielded": {
+              "const": true
+            },
+            "active": {
+              "$ref": "common.schema.json#/$defs/slug"
+            },
+            "noArmor": {
+              "const": true
+            },
+            "noHeavyArmor": {
+              "const": true
+            }
+          }
+        },
+        "when": {
+          "type": "string",
+          "description": "Condição em PT-BR; efeito com when é só lembrete."
+        }
+      },
+      "required": [
+        "target",
+        "mode"
+      ]
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/effect"
+      }
+    },
+    "grants": {
+      "type": "object",
+      "properties": {
+        "savingThrows": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ability"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/skill"
+          }
+        },
+        "expertise": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/skill"
+          }
+        },
+        "armor": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "light",
+              "medium",
+              "heavy",
+              "shield"
+            ]
+          }
+        },
+        "weapons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "simple, martial ou slug de arma."
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/slug"
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/slug"
+          }
+        },
+        "senses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "darkvision",
+                  "blindsight",
+                  "tremorsense",
+                  "truesight"
+                ]
+              },
+              "meters": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "meters"
+            ]
+          }
+        },
+        "speeds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "walk",
+                  "swim",
+                  "climb",
+                  "fly",
+                  "burrow"
+                ]
+              },
+              "meters": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "enum": [
+                      "equalWalk"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "meters"
+            ]
+          }
+        },
+        "spells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "$ref": "common.schema.json#/$defs/slug"
+              },
+              "origin": {
+                "$ref": "common.schema.json#/$defs/origin"
+              },
+              "atLevel": {
+                "type": "integer"
+              },
+              "alwaysPrepared": {
+                "type": "boolean"
+              },
+              "freeCasts": {
+                "type": "object",
+                "properties": {
+                  "uses": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "enum": [
+                          "profBonus"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "ability": {
+                            "$ref": "common.schema.json#/$defs/ability"
+                          },
+                          "min": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "ability",
+                          "min"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "byLevel": {
+                            "type": "object",
+                            "additionalProperties": {},
+                            "propertyNames": {
+                              "pattern": "^[0-9]+$"
+                            }
+                          }
+                        },
+                        "required": [
+                          "byLevel"
+                        ]
+                      }
+                    ]
+                  },
+                  "recharge": {
+                    "$ref": "common.schema.json#/$defs/recharge"
+                  }
+                },
+                "required": [
+                  "uses",
+                  "recharge"
+                ]
+              },
+              "ability": {
+                "oneOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/ability"
+                  },
+                  {
+                    "enum": [
+                      "choice"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        },
+        "feats": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/slug"
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/slug"
+          }
+        },
+        "resistances": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/damageType"
+          }
+        }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "skill",
+            "tool",
+            "language",
+            "ability",
+            "abilityIncrease",
+            "feat",
+            "spell",
+            "equipment",
+            "weaponMastery",
+            "expertise",
+            "subspecies",
+            "option"
+          ]
+        },
+        "choose": {
+          "type": "integer"
+        },
+        "from": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "filter"
+              ]
+            }
+          ]
+        },
+        "atLevel": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "choose",
+        "from"
+      ]
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/choice"
+      }
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "enum": [
+                "profBonus"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ability": {
+                  "$ref": "common.schema.json#/$defs/ability"
+                },
+                "min": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "ability",
+                "min"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "byLevel": {
+                  "type": "object",
+                  "additionalProperties": {},
+                  "propertyNames": {
+                    "pattern": "^[0-9]+$"
+                  }
+                }
+              },
+              "required": [
+                "byLevel"
+              ]
+            }
+          ]
+        },
+        "recharge": {
+          "$ref": "common.schema.json#/$defs/recharge"
+        },
+        "partialRecharge": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "$ref": "common.schema.json#/$defs/recharge"
+            },
+            "amount": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "on",
+            "amount"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "max",
+        "recharge"
+      ]
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/resource"
+      }
+    },
+    "activation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "action",
+            "bonusAction",
+            "reaction",
+            "free",
+            "special"
+          ]
+        },
+        "reactionTrigger": {
+          "type": "string"
+        },
+        "cost": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "resource": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "resource",
+                  "amount"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "spellSlot": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "enum": [
+                          "any"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "spellSlot"
+                ]
+              }
+            ]
+          }
+        },
+        "concentration": {
+          "type": "boolean"
+        },
+        "duration": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "unit": {
+                  "enum": [
+                    "round",
+                    "minute",
+                    "hour"
+                  ]
+                }
+              },
+              "required": [
+                "amount",
+                "unit"
+              ]
+            },
+            {
+              "enum": [
+                "untilEnded"
+              ]
+            }
+          ]
+        },
+        "effects": {
+          "$ref": "common.schema.json#/$defs/effects"
+        },
+        "endsWhen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "action"
+      ]
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "self",
+            "touch",
+            "distance",
+            "sight",
+            "unlimited",
+            "special"
+          ]
+        },
+        "meters": {
+          "type": "number"
+        },
+        "longMeters": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "area": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "enum": [
+            "cone",
+            "cube",
+            "cylinder",
+            "emanation",
+            "line",
+            "sphere"
+          ]
+        },
+        "sizeMeters": {
+          "type": "number"
+        },
+        "heightMeters": {
+          "type": "number"
+        },
+        "widthMeters": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "shape",
+        "sizeMeters"
+      ]
+    },
+    "duration": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "instant",
+            "timed",
+            "untilDispelled",
+            "special"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "round",
+            "minute",
+            "hour",
+            "day"
+          ]
+        },
+        "upTo": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "cost": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number"
+        },
+        "coin": {
+          "enum": [
+            "cp",
+            "sp",
+            "ep",
+            "gp",
+            "pp"
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "coin"
+      ]
+    },
+    "damage": {
+      "type": "object",
+      "properties": {
+        "dice": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "common.schema.json#/$defs/damageType"
+        },
+        "bonus": {
+          "oneOf": [
+            {
+              "enum": [
+                "abilityMod"
+              ]
+            },
+            {
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dice",
+        "type"
+      ]
+    },
+    "startingEquipment": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "option": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "$ref": "common.schema.json#/$defs/slug"
+                },
+                "qty": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "slug",
+                "qty"
+              ]
+            }
+          },
+          "coins": {
+            "$ref": "common.schema.json#/$defs/cost"
+          }
+        },
+        "required": [
+          "option",
+          "items"
+        ]
+      }
+    },
+    "trait": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "atLevel": {
+          "type": "integer"
+        },
+        "effects": {
+          "$ref": "common.schema.json#/$defs/effects"
+        },
+        "grants": {
+          "$ref": "common.schema.json#/$defs/grants"
+        },
+        "choices": {
+          "$ref": "common.schema.json#/$defs/choices"
+        },
+        "resources": {
+          "$ref": "common.schema.json#/$defs/resources"
+        },
+        "activation": {
+          "$ref": "common.schema.json#/$defs/activation"
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "attack": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "melee",
+                "ranged",
+                "meleeOrRanged"
+              ]
+            },
+            "bonus": {
+              "type": "integer"
+            },
+            "reachMeters": {
+              "type": "number"
+            },
+            "range": {
+              "$ref": "common.schema.json#/$defs/range"
+            },
+            "damage": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/damage"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "bonus",
+            "damage"
+          ]
+        },
+        "save": {
+          "type": "object",
+          "properties": {
+            "ability": {
+              "$ref": "common.schema.json#/$defs/ability"
+            },
+            "dc": {
+              "type": "integer"
+            },
+            "onSuccess": {
+              "enum": [
+                "half",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "ability",
+            "dc"
+          ]
+        },
+        "recharge": {
+          "type": "string"
+        },
+        "usesPerDay": {
+          "type": "integer"
+        },
+        "spellcasting": {
+          "type": "object",
+          "properties": {
+            "ability": {
+              "$ref": "common.schema.json#/$defs/ability"
+            },
+            "dc": {
+              "type": "integer"
+            },
+            "attackBonus": {
+              "type": "integer"
+            },
+            "atWill": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/slug"
+              }
+            },
+            "perDay": {
+              "type": "object",
+              "additionalProperties": {},
+              "propertyNames": {
+                "pattern": "^[0-9]+$"
+              }
+            }
+          },
+          "required": [
+            "ability"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ]
+    }
+  }
+}

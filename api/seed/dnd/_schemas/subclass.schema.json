@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/subclass.schema.json",
+  "title": "Conteúdo D&D: subclass",
+  "description": "Arquivo: subclasses.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "subclass"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "class": {
+                    "$ref": "common.schema.json#/$defs/slug"
+                  },
+                  "progression": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "integer"
+                        },
+                        "features": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "common.schema.json#/$defs/slug"
+                          }
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "features"
+                      ]
+                    }
+                  },
+                  "alwaysPreparedSpells": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "integer"
+                        },
+                        "spells": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "common.schema.json#/$defs/slug"
+                          }
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "spells"
+                      ]
+                    }
+                  },
+                  "resources": {
+                    "$ref": "common.schema.json#/$defs/resources"
+                  }
+                },
+                "required": [
+                  "key",
+                  "class",
+                  "summary",
+                  "progression"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

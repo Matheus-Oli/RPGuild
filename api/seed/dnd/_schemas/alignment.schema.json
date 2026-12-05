@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/alignment.schema.json",
+  "title": "Conteúdo D&D: alignment",
+  "description": "Arquivo: tendencias.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "alignment"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "abbreviation": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "abbreviation"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

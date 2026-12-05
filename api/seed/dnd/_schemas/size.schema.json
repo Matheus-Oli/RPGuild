@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/size.schema.json",
+  "title": "Conteúdo D&D: size",
+  "description": "Arquivo: tamanhos.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "size"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "tiny",
+                      "small",
+                      "medium",
+                      "large",
+                      "huge",
+                      "gargantuan"
+                    ]
+                  },
+                  "spaceMeters": {
+                    "type": "number"
+                  },
+                  "carryMultiplier": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "key",
+                  "spaceMeters",
+                  "carryMultiplier"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

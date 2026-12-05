@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/condition.schema.json",
+  "title": "Conteúdo D&D: condition",
+  "description": "Arquivo: condicoes.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "condition"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "includes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/slug"
+                    }
+                  },
+                  "effects": {
+                    "$ref": "common.schema.json#/$defs/effects"
+                  },
+                  "stacking": {
+                    "type": "object",
+                    "properties": {
+                      "maxLevel": {
+                        "type": "integer"
+                      },
+                      "fatalAt": {
+                        "type": "integer"
+                      },
+                      "removedPerLongRest": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "includes",
+                  "effects"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

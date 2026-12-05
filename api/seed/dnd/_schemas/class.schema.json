@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/class.schema.json",
+  "title": "Conteúdo D&D: class",
+  "description": "Arquivo: classes.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "class"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "hitDie": {
+                    "enum": [
+                      "d6",
+                      "d8",
+                      "d10",
+                      "d12"
+                    ]
+                  },
+                  "primaryAbilities": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/ability"
+                    }
+                  },
+                  "savingThrows": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/ability"
+                    }
+                  },
+                  "grants": {
+                    "$ref": "common.schema.json#/$defs/grants"
+                  },
+                  "choices": {
+                    "$ref": "common.schema.json#/$defs/choices"
+                  },
+                  "startingEquipment": {
+                    "$ref": "common.schema.json#/$defs/startingEquipment"
+                  },
+                  "multiclass": {
+                    "type": "object",
+                    "properties": {
+                      "prerequisites": {
+                        "type": "object",
+                        "properties": {
+                          "abilities": {
+                            "type": "object",
+                            "propertyNames": {
+                              "$ref": "common.schema.json#/$defs/ability"
+                            },
+                            "additionalProperties": {
+                              "type": "integer"
+                            }
+                          },
+                          "any": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "abilities"
+                        ]
+                      },
+                      "grants": {
+                        "$ref": "common.schema.json#/$defs/grants"
+                      }
+                    },
+                    "required": [
+                      "prerequisites",
+                      "grants"
+                    ]
+                  },
+                  "spellcasting": {
+                    "type": "object",
+                    "properties": {
+                      "ability": {
+                        "$ref": "common.schema.json#/$defs/ability"
+                      },
+                      "progression": {
+                        "enum": [
+                          "full",
+                          "half",
+                          "third",
+                          "pact"
+                        ]
+                      },
+                      "preparation": {
+                        "enum": [
+                          "prepared",
+                          "spellbook"
+                        ]
+                      },
+                      "focus": {
+                        "$ref": "common.schema.json#/$defs/slug"
+                      },
+                      "ritualCasting": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "ability",
+                      "progression",
+                      "preparation"
+                    ]
+                  },
+                  "subclassLevel": {
+                    "type": "integer"
+                  },
+                  "subclasses": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/slug"
+                    }
+                  },
+                  "resources": {
+                    "$ref": "common.schema.json#/$defs/resources"
+                  },
+                  "progression": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "integer"
+                        },
+                        "profBonus": {
+                          "type": "integer"
+                        },
+                        "features": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "common.schema.json#/$defs/slug"
+                          }
+                        },
+                        "cantrips": {
+                          "type": "integer"
+                        },
+                        "preparedSpells": {
+                          "type": "integer"
+                        },
+                        "spellbookAdds": {
+                          "type": "integer"
+                        },
+                        "slots": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "pactSlots": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            },
+                            "level": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "count",
+                            "level"
+                          ]
+                        },
+                        "counters": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": [
+                              "number",
+                              "string"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "profBonus",
+                        "features"
+                      ]
+                    },
+                    "minItems": 20,
+                    "maxItems": 20
+                  },
+                  "spellList": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/slug"
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "hitDie",
+                  "primaryAbilities",
+                  "savingThrows",
+                  "grants",
+                  "choices",
+                  "startingEquipment",
+                  "multiclass",
+                  "subclassLevel",
+                  "subclasses",
+                  "resources",
+                  "progression"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
