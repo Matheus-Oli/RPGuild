@@ -1,4 +1,4 @@
-/* Página do documento: cabeçalho, barra do editor, folha pautada, papel que amassa e lixeira. */
+/* Página do documento: cabeçalho, barra do editor, folha pautada. */
 
 .dv-voltar {
   align-self: flex-start;
@@ -192,8 +192,7 @@
 }
 
 .dv-pagina input:focus-visible,
-.dv-pagina select:focus-visible,
-.dv-pagina .ProseMirror:focus-visible {
+.dv-pagina select:focus-visible {
   outline: 2px solid var(--azul-escuro);
   outline-offset: 1px;
 }
@@ -316,10 +315,6 @@
     0 2px 4px rgb(42 26 12 / 0.12);
 }
 
-.dv-papel.amassando {
-  visibility: hidden;
-}
-
 .dv-folha {
   --dv-margem: 55px;
   --dv-linha: 30px;
@@ -361,33 +356,29 @@
 .dv-folha .ProseMirror {
   min-height: 100%;
   box-sizing: border-box;
-  padding: 32px 40px 32px calc(var(--dv-margem) + 21px);
+  padding: var(--dv-linha) 40px var(--dv-linha) calc(var(--dv-margem) + 21px);
   outline: none;
   overflow-wrap: anywhere;
 }
 
+/* Cada bloco ocupa linhas inteiras da pauta: sem margem entre eles, o texto fica sempre em cima
+   de uma linha (a imagem completa a altura até a próxima linha pelo nó do editor). */
 .dv-folha .ProseMirror > * {
-  margin: 0 0 14px;
-}
-
-.dv-folha .ProseMirror > :last-child {
-  margin-bottom: 0;
+  margin: 0;
 }
 
 .dv-folha .ProseMirror h1 {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 26px;
-  line-height: 36px;
-  margin-bottom: 12px;
+  line-height: var(--dv-linha);
 }
 
 .dv-folha .ProseMirror h2 {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 21px;
-  line-height: 28px;
-  margin-bottom: 12px;
+  line-height: var(--dv-linha);
 }
 
 .dv-folha .ProseMirror ul,
@@ -408,7 +399,7 @@
 }
 
 .dv-folha .ProseMirror blockquote {
-  padding: 4px 16px;
+  padding: 0 16px;
   border-left: 2px solid var(--vinho);
   color: var(--muted-foreground);
 }
@@ -422,14 +413,51 @@
 .dv-folha .ProseMirror img {
   display: block;
   max-width: 100%;
-  height: auto;
+  height: auto !important;
   border-radius: 6px;
   box-shadow: 0 4px 12px rgb(42 26 12 / 0.18);
 }
 
-.dv-folha .ProseMirror img.ProseMirror-selectednode {
+.dv-folha .ProseMirror img.ProseMirror-selectednode,
+.dv-folha .ProseMirror .ProseMirror-selectednode img {
   outline: 2px solid var(--azul-escuro);
   outline-offset: 2px;
+}
+
+/* Imagem redimensionável: alças nos cantos de baixo, só para quem edita e com a imagem escolhida. */
+.dv-folha .ProseMirror [data-resize-wrapper] {
+  max-width: 100%;
+}
+
+.dv-folha .ProseMirror [data-resize-handle] {
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--azul-escuro);
+  border-radius: 50%;
+  background: var(--papiro);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.dv-folha .ProseMirror [data-resize-handle='bottom-right'] {
+  translate: 50% 50%;
+  cursor: nwse-resize;
+}
+
+.dv-folha .ProseMirror [data-resize-handle='bottom-left'] {
+  translate: -50% 50%;
+  cursor: nesw-resize;
+}
+
+.dv-folha .ProseMirror [data-resize-container]:hover [data-resize-handle],
+.dv-folha .ProseMirror .ProseMirror-selectednode [data-resize-handle],
+.dv-folha .ProseMirror [data-resize-state='true'] [data-resize-handle] {
+  opacity: 1;
+}
+
+.dv-folha .ProseMirror[contenteditable='false'] [data-resize-handle] {
+  display: none;
 }
 
 .dv-folha .ProseMirror p.is-editor-empty:first-child::before {
@@ -441,77 +469,6 @@
   pointer-events: none;
 }
 
-/* Orelha, lixeira e o PaperCrumple por cima da tela */
-
-.dv-orelha {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 0 6px 0 0;
-  background: linear-gradient(
-    225deg,
-    var(--papiro) 0 49%,
-    rgb(42 26 12 / 0.18) 50%,
-    #d8c7a2 52%,
-    #e9dcc0 100%
-  );
-  box-shadow: -3px 3px 6px rgb(42 26 12 / 0.18);
-  cursor: grab;
-  touch-action: none;
-  transition:
-    width 0.3s var(--ease-mola),
-    height 0.3s var(--ease-mola);
-}
-
-.dv-orelha:hover,
-.dv-orelha:focus-visible {
-  width: 58px;
-  height: 58px;
-}
-
-.dv-orelha:focus-visible {
-  outline: 2px solid var(--azul-escuro);
-  outline-offset: 2px;
-}
-
-.dv-orelha .wt-tip {
-  left: auto;
-  right: 0;
-  transform: translate(0, 6px) scale(0.94);
-  transform-origin: 100% 100%;
-}
-
-.dv-orelha:hover .wt-tip {
-  opacity: 1;
-  transform: translate(0, 0) scale(1);
-  transition-delay: 0.4s;
-}
-
-.dv-orelha .wt-tip::after {
-  left: auto;
-  right: 18px;
-  transform: translate(0, -50%) rotate(45deg);
-}
-
-.dv-cena {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  touch-action: none;
-  transition:
-    scale 0.35s var(--ease-saida),
-    opacity 0.35s ease;
-}
-
-.dv-cena.sumindo {
-  scale: 0.05;
-  opacity: 0;
-}
-
 .dv-rodape {
   display: flex;
   flex-wrap: wrap;
@@ -521,12 +478,6 @@
   font-size: 15px;
   line-height: 20px;
   color: var(--muted-foreground);
-}
-
-.dv-rodape-acoes {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .dv-status {
@@ -557,58 +508,6 @@
   50% {
     transform: scale(1.5);
     opacity: 0.5;
-  }
-}
-
-.dv-lixo {
-  position: relative;
-  flex: none;
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  border: 1px dashed rgb(18 18 18 / 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgb(18 18 18 / 0.6);
-  transition:
-    transform 0.35s var(--ease-mola),
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease;
-}
-
-.dv-lixo .dv-tampa {
-  transform-origin: 31px 9px;
-  transition: transform 0.35s var(--ease-mola);
-}
-
-.dv-lixo.ativa {
-  border-color: var(--vinho);
-  color: var(--vinho);
-  animation: dvLixo 1.2s ease-in-out infinite;
-}
-
-.dv-lixo.pronta {
-  transform: scale(1.15);
-  background: rgb(122 18 18 / 0.1);
-  border-style: solid;
-  color: var(--vinho);
-}
-
-.dv-lixo.engolindo {
-  transform: scale(1.1);
-  color: var(--vinho);
-}
-
-.dv-lixo.pronta .dv-tampa,
-.dv-lixo.engolindo .dv-tampa {
-  transform: rotate(28deg) translate(2px, -3px);
-}
-
-@keyframes dvLixo {
-  50% {
-    transform: scale(1.06);
   }
 }
 
@@ -708,7 +607,7 @@
   }
 
   .dv-folha .ProseMirror {
-    padding: 20px 20px 20px calc(var(--dv-margem) + 15px);
+    padding: var(--dv-linha) 20px var(--dv-linha) calc(var(--dv-margem) + 15px);
   }
 }
 
@@ -717,16 +616,11 @@
     transition: opacity 0.1s ease;
   }
 
-  .dv-status.sujo .dv-ponto,
-  .dv-lixo.ativa {
+  .dv-status.sujo .dv-ponto {
     animation: none;
   }
 
-  .dv-lixo,
-  .dv-lixo .dv-tampa,
-  .dv-orelha,
-  .dv-voltar,
-  .dv-cena {
+  .dv-voltar {
     transition: none;
   }
 }
