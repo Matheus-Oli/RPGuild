@@ -11,6 +11,7 @@ import { EsqueciSenhaPage } from '@/features/contas/EsqueciSenhaPage'
 import { LoginPage } from '@/features/contas/LoginPage'
 import { PerfilPage } from '@/features/contas/perfil/PerfilPage'
 import { RedefinirSenhaPage } from '@/features/contas/RedefinirSenhaPage'
+import { CreditosPage } from '@/features/creditos/CreditosPage'
 import { DocumentoSobDemanda } from '@/features/documentos/DocumentoSobDemanda'
 import { FichaSobDemanda } from '@/features/fichas/FichaSobDemanda'
 import { InicioPage } from '@/features/inicio/InicioPage'
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
       { path: '/redefinir-senha', element: <RedefinirSenhaPage /> },
       { path: '/confirmar-email', element: <ConfirmarEmailPage /> },
       { path: '/perfil', element: <PerfilPage /> },
+      { path: '/creditos', element: <CreditosPage /> },
       {
         path: '/campanhas',
         element: (
