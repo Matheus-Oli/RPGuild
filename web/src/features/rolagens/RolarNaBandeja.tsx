@@ -1,6 +1,7 @@
 import { EyeOff, Lock, Minus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { resolverTeste } from '@/features/fichas/rolagens/modo'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import {
   checkDoTeste,
@@ -123,11 +124,12 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         setErro(aviso)
         return
       }
+      const resolvido = resolverTeste(teste, modo)
       corpo = {
         characterId: fichaEscolhida,
-        description: teste.label,
+        description: resolvido.descricao,
         formula: teste.formula,
-        mode: teste.usaD20 ? modo : 'normal',
+        mode: resolvido.mode,
         visibility,
         ...(check ? { check } : {}),
         ...(rollRequestId ? { rollRequestId } : {}),
@@ -135,10 +137,11 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
     } else if (aba === 'ficha' && teste && escolhida) {
       // O mestre com a ficha de um jogador: a API não aceita o `characterId` dela, então vai como
       // rolagem sem ficha, com o bônus e o nome do personagem na descrição.
+      const resolvido = resolverTeste(teste, modo)
       corpo = {
-        description: `${teste.label} · ${escolhida.name}`,
+        description: `${resolvido.descricao} · ${escolhida.name}`,
         formula: teste.formula,
-        mode: teste.usaD20 ? modo : 'normal',
+        mode: resolvido.mode,
         visibility,
       }
     } else {

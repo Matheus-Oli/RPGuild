@@ -131,6 +131,17 @@ export function naturalDaRolagem(r: Rolagem): 20 | 1 | null {
   return null
 }
 
+/**
+ * O que o 20 e o 1 naturais valem na rolagem: num ataque, "Crítico!" (acerto automático) e "Erro
+ * automático"; nos outros d20, só o número ("20 natural!").
+ */
+export function rotuloDoNatural(r: Rolagem, natural: 20 | 1 | null) {
+  if (!natural) return ''
+  const ataque = /^Ataque ·/.test(r.description ?? '')
+  if (natural === 20) return ataque ? ' · Crítico!' : ' · 20 natural!'
+  return ataque ? ' · Erro automático' : ' · 1 natural'
+}
+
 /** A fórmula como foi rolada, com a vantagem ou a desvantagem escrita ("2d20kh1+5 · vantagem"). */
 export function formulaDaRolagem(r: Rolagem): string {
   if (r.mode === 'advantage') return `${r.finalFormula} · vantagem`

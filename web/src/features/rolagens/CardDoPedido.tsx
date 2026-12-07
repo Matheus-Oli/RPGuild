@@ -3,6 +3,7 @@ import { BellRing } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Avatar } from '@/components/comum/Avatar'
 import { Button } from '@/components/ui/button'
+import { resolverTeste } from '@/features/fichas/rolagens/modo'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFicha, useFichas } from '@/lib/api/fichas'
@@ -62,11 +63,12 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
 
   const responder = () => {
     if (!teste || !minha) return
+    const resolvido = resolverTeste(teste, 'normal')
     void enviar({
       characterId: minha.id,
-      description: teste.label,
+      description: resolvido.descricao,
       formula: teste.formula,
-      mode: 'normal',
+      mode: resolvido.mode,
       visibility: 'public',
       check: { type: pedido.check.type, key: pedido.check.key },
       rollRequestId: pedido.id,

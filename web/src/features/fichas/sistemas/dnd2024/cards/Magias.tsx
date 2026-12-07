@@ -15,7 +15,8 @@ import { atributoDaMagia, danoDaMagia, fontesDaFicha, lerRef, magiaNaFicha } fro
 import { buscar } from '../motor/catalogo'
 import { ModalDeConjurar } from '../uso/Conjurar'
 import { daLista, recursoGratisDe, type MagiaParaConjurar } from '../uso/magias'
-import { testeDeMagia } from '../testes'
+import { testeDeAtaqueDeMagia, testeDeMagia } from '../testes'
+import { useCriticos } from '../uso/criticos'
 import { NOME_DO_ATRIBUTO, nomeDoNivelDeMagia } from '../textos'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
@@ -26,6 +27,7 @@ export function Magias() {
   const numeros = n
   const cat = useCatalogo()
   const editavel = useEdicao()
+  const criticos = useCriticos((s) => s.criticos)
   const [nova, setNova] = useState<{ name: string; level: number } | null>(null)
   const [doCatalogo, setDoCatalogo] = useState(false)
   const [conjurando, setConjurando] = useState<MagiaParaConjurar | null>(null)
@@ -302,6 +304,18 @@ export function Magias() {
                     Conjurar
                   </button>
                   {concentrandoNela(m.id) && <span className="fx-tag">concentrando</span>}
+                  {/* Magia com jogada de ataque: rola o ataque (20 natural é crítico e dobra o dano). */}
+                  {lerRef(cat, m.ref, 'spell').registro?.data.attack && (
+                    <>
+                      <span className="fx-pq">Ataque</span>
+                      <BotaoDeRolar
+                        teste={testeDeAtaqueDeMagia(m, n, atributoDaMagia(m, dados, cat, atributo))}
+                      />
+                      {criticos[m.id] && (
+                        <span className="fx-tag">crítico: o dano rola em dobro</span>
+                      )}
+                    </>
+                  )}
                 </span>
               )}
               {(m.ref ? !!m.damage : editavel || m.damage) && (

@@ -18,6 +18,7 @@ import {
 import { avisar } from '@/lib/avisos'
 import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { checkDoTeste, type TesteDaFicha } from '../sistemas/tipos'
+import { resolverTeste } from './modo'
 import type { RolarNaFicha } from './contexto'
 
 /**
@@ -82,13 +83,15 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
       return null
     }
 
+    // O seletor, as condições, as ativações e os itens juntos: vantagem e desvantagem se anulam.
+    const resolvido = resolverTeste(teste, modo)
     pendentes.current++
     try {
       const r = await rolarPelaFicha(campanha.id, {
         characterId: ficha.id,
-        description: teste.label,
+        description: resolvido.descricao,
         formula: teste.formula,
-        mode: teste.usaD20 ? modo : 'normal',
+        mode: resolvido.mode,
         ...(check ? { check } : {}),
         ...(rollRequestId ? { rollRequestId } : {}),
       })
@@ -100,6 +103,7 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
         entrarNaFila(r, pote ?? destino.current, (rolada) => {
           if (!pote) setAlerta(rolada)
           noHistorico(rolada)
+          teste.aoRolar?.(rolada)
           resolver(rolada)
         })
       })
@@ -121,8 +125,8 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
     rolarRef.current = rolar
   })
   const contexto = useMemo<RolarNaFicha>(
-    () => ({ podeRolar: ficha.canEdit, rolar: (t) => rolarRef.current(t) }),
-    [ficha.canEdit],
+    () => ({ podeRolar: ficha.canEdit, modo, rolar: (t) => rolarRef.current(t) }),
+    [ficha.canEdit, modo],
   )
 
   return {

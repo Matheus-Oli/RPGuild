@@ -2,6 +2,7 @@ import { Dices } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useRolarNaFicha } from '../rolagens/contexto'
+import { tituloDoTeste } from '../rolagens/modo'
 import type { TesteDaFicha } from '../sistemas/tipos'
 
 interface RolavelProps {
@@ -18,14 +19,14 @@ interface RolavelProps {
  * estilo "rolável" do protótipo. Para quem não é dono, fica um texto comum.
  */
 export function Rolavel({ teste, className, como: Como = 'span', children }: RolavelProps) {
-  const { podeRolar, rolar } = useRolarNaFicha()
+  const { podeRolar, rolar, modo } = useRolarNaFicha()
   if (!teste || !podeRolar) return <Como className={className}>{children}</Como>
   return (
     <button
       type="button"
       className={cn('rolavel', className)}
       aria-label={`Rolar ${teste.label}`}
-      title={`Rolar ${teste.formula}`}
+      title={tituloDoTeste(teste, modo)}
       onClick={() => void rolar(teste)}
     >
       {children}
@@ -47,7 +48,7 @@ export function BotaoDeRolar({
   /** O `data-tour` do dadinho, quando um passo do tour o destaca. */
   tour?: string
 }) {
-  const { podeRolar, rolar } = useRolarNaFicha()
+  const { podeRolar, rolar, modo } = useRolarNaFicha()
   if (!teste || !podeRolar) return null
   return (
     <button
@@ -55,7 +56,7 @@ export function BotaoDeRolar({
       className={cn('rolavel fx-rolar', className)}
       data-tour={tour}
       aria-label={`Rolar ${teste.label}`}
-      title={`Rolar ${teste.formula}`}
+      title={tituloDoTeste(teste, modo)}
       onClick={() => void rolar(teste)}
     >
       <Dices aria-hidden="true" size={15} strokeWidth={1.8} />

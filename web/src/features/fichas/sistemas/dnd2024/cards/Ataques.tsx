@@ -3,7 +3,10 @@ import { BotaoAdicionar, CampoDeTexto, CampoNumerico, Pilulas } from '../../../c
 import { novoId } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
-import type { Ataque } from '../dados'
+import { useEdicao } from '../../../componentes/edicao'
+import { ATRIBUTOS, TIPOS_DE_ATAQUE, type Ataque, type Atributo, type TipoDeAtaque } from '../dados'
+import { NOME_DO_ATRIBUTO } from '../textos'
+import { useCriticos } from '../uso/criticos'
 import { testeDeAcerto, testeDeDano } from '../testes'
 import { AtivacaoLinha } from '../uso/Ativacoes'
 import type { AtivacaoDaFicha } from '../motor'
@@ -76,6 +79,13 @@ const SECAO_DA_ACAO: Record<string, Exclude<Filtro, 'todas' | 'ataque'>> = {
   special: 'outras',
 }
 
+const NOME_DO_TIPO_DE_ATAQUE: Record<TipoDeAtaque, string> = {
+  melee: 'Corpo a corpo',
+  ranged: 'À distância',
+  spell: 'Magia',
+  unarmed: 'Desarmado',
+}
+
 const novoAtaque = (): Ataque => ({
   id: novoId(),
   name: '',
@@ -90,6 +100,9 @@ export function Ataques() {
   const { dados, mudarDados } = useDnd()
   const [filtro, setFiltro] = useState<Filtro>('todas')
   const n = useNumeros()
+  const editavel = useEdicao()
+  const criticos = useCriticos((s) => s.criticos)
+  const marcarCritico = useCriticos((s) => s.marcar)
   // As ativações das magias só ligam conjurando: aparecem em "Ligadas agora" enquanto valem.
   const ligadas = n.ativacoes.filter((a) => a.ligada)
   const daSecao = (id: string) =>
@@ -141,6 +154,41 @@ export function Ataques() {
                     valor={a.notes}
                     aoMudar={(notes) => mudar({ notes })}
                   />
+                  {/* O tipo e o atributo dizem a quais bônus de ativação o ataque dá direito (Fúria: FOR, corpo a corpo). */}
+                  <span className="at-meta">
+                    <select
+                      className="ed fx-sel"
+                      aria-label={`Tipo de ${a.name || 'ataque'}`}
+                      disabled={!editavel}
+                      value={a.kind ?? ''}
+                      onChange={(e) =>
+                        mudar({ kind: (e.target.value || undefined) as TipoDeAtaque | undefined })
+                      }
+                    >
+                      <option value="">Tipo…</option>
+                      {TIPOS_DE_ATAQUE.map((k) => (
+                        <option key={k} value={k}>
+                          {NOME_DO_TIPO_DE_ATAQUE[k]}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      className="ed fx-sel"
+                      aria-label={`Atributo de ${a.name || 'ataque'}`}
+                      disabled={!editavel}
+                      value={a.ability ?? ''}
+                      onChange={(e) =>
+                        mudar({ ability: (e.target.value || undefined) as Atributo | undefined })
+                      }
+                    >
+                      <option value="">Atributo…</option>
+                      {ATRIBUTOS.map((k) => (
+                        <option key={k} value={k}>
+                          {NOME_DO_ATRIBUTO[k].sigla}
+                        </option>
+                      ))}
+                    </select>
+                  </span>
                 </div>
                 <CampoDeTexto
                   rotulo={`Alcance de ${a.name || 'ataque'}`}
@@ -157,7 +205,7 @@ export function Ataques() {
                     max={99}
                     aoMudar={(toHit) => mudar({ toHit })}
                   />
-                  <BotaoDeRolar teste={testeDeAcerto(a)} tour="ficha-dadinho" />
+                  <BotaoDeRolar teste={testeDeAcerto(a, n)} tour="ficha-dadinho" />
                 </span>
                 <div className="fx-tab-nome">
                   <span className="fx-com-dado">
@@ -168,7 +216,7 @@ export function Ataques() {
                       valor={a.damage}
                       aoMudar={(damage) => mudar({ damage })}
                     />
-                    <BotaoDeRolar teste={testeDeDano(a)} />
+                    <BotaoDeRolar teste={testeDeDano(a, n)} />
                   </span>
                   <CampoDeTexto
                     className="fx-pq"
@@ -177,6 +225,31 @@ export function Ataques() {
                     valor={a.damageType}
                     aoMudar={(damageType) => mudar({ damageType })}
                   />
+                  {criticos[a.id] ? (
+                    <span className="at-crit">
+                      <b>Crítico!</b> O próximo dano rola os dados em dobro.
+                      {editavel && (
+                        <button
+                          type="button"
+                          className="bj-link"
+                          onClick={() => marcarCritico(a.id, null)}
+                        >
+                          Tirar
+                        </button>
+                      )}
+                    </span>
+                  ) : (
+                    editavel && (
+                      <button
+                        type="button"
+                        className="bj-link at-crit-bt"
+                        title="Contra alvo Paralisado ou Inconsciente a até 1,5 m, o acerto é crítico. A ficha não sabe o alvo: ligue à mão."
+                        onClick={() => marcarCritico(a.id, 'manual')}
+                      >
+                        Tratar como crítico
+                      </button>
+                    )
+                  )}
                 </div>
                 <BotaoRemover nome={a.name || 'ataque'} onClick={remover} />
               </div>

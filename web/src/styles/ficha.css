@@ -2462,4 +2462,54 @@
     padding: 0;
     font-size: 14px;
   }
+
+  /* ---------- tipo do ataque, crítico e ajustes (D&D 2024) ---------- */
+  .at-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+  .at-meta .fx-sel {
+    width: auto;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .at-crit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: #7a1212;
+    font-size: 14px;
+  }
+  .bj-link.at-crit-bt,
+  .at-crit .bj-link {
+    height: auto;
+    padding: 0;
+    font-size: 13px;
+  }
+  .aj-lin {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgb(18 18 18 / 0.1);
+  }
+  .aj-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  .aj-linha > input {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .aj-valor {
+    display: inline-flex;
+    align-items: center;
+  }
+  .aj-valor .ed {
+    width: 56px;
+  }
 }

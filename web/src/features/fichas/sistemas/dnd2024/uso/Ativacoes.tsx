@@ -83,12 +83,37 @@ const MODOS_DE_DEFESA: Efeito['mode'][] = ['resistance', 'immunity', 'vulnerabil
 const numerico = (v: Efeito['value']) =>
   typeof v === 'number' || (typeof v === 'object' && v !== null) || /^\d+(\.\d+)?$/.test(String(v))
 
-/** O motor aplica o efeito (senão é só lembrete: tem `when`, é dado, é jogada de d20 ou de dano). */
+const ALVOS_DE_D20: Efeito['target'][] = [
+  'abilityCheck',
+  'savingThrow',
+  'd20Test',
+  'initiative',
+  'attackRoll',
+  'spellAttack',
+]
+const ehDado = (v: Efeito['value']) => typeof v === 'string' && /^\d*d\d+$/i.test(v)
+
+/**
+ * O efeito entra na ficha ou na rolagem (senão é só lembrete): números e defesas no motor;
+ * vantagem, desvantagem, falha automática e dados nos d20; bônus de ataque e de dano nas rolagens
+ * dos ataques (o dano com `when` entra com a condição como dica).
+ */
 function aplicaNoMotor(e: Efeito) {
-  if (e.when || e.side === 'against') return false
+  if (e.side === 'against') return false
+  const bonus = e.mode === 'bonus' || e.mode === 'penalty'
+  if (e.target === 'damageRoll') return bonus && (numerico(e.value) || ehDado(e.value))
+  if (e.when) return false
   if (e.target === 'damageTaken' || e.target === 'conditionImmunity')
     return MODOS_DE_DEFESA.includes(e.mode)
-  return ALVOS_DO_MOTOR.includes(e.target) && MODOS_NUMERICOS.includes(e.mode) && numerico(e.value)
+  if (ALVOS_DE_D20.includes(e.target)) {
+    if (e.mode === 'advantage' || e.mode === 'disadvantage' || e.mode === 'autoFail') return true
+    if (bonus && ehDado(e.value)) return true
+  }
+  return (
+    (ALVOS_DO_MOTOR.includes(e.target) || e.target === 'attackRoll') &&
+    MODOS_NUMERICOS.includes(e.mode) &&
+    numerico(e.value)
+  )
 }
 
 function textoDoValor(v: Efeito['value']) {

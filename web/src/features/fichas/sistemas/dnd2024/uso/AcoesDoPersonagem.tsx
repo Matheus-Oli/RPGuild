@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { avisar } from '@/lib/avisos'
 import { BotoesDeNivel } from '../nivel/BotoesDeNivel'
 import { useDnd } from '../useDnd'
+import { BotaoDeAjustes } from './Ajustes'
 import { BotoesDeDescanso } from './Descansos'
 import { estaIncapacitado } from './regras'
 import { semConcentracao, useUso } from './useUso'
@@ -79,6 +80,7 @@ export function AcoesDoPersonagem() {
       <span className="nv-acoes">
         <BotoesDeDescanso />
         <BotoesDeNivel />
+        <BotaoDeAjustes />
       </span>
       <Concentracao />
     </>

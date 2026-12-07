@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import type { Rolagem } from '@/lib/api/rolagens'
 import type { Remendo } from '../remendo'
 
 /** Posição de um card na grade de 12 colunas do PC (formato do react-grid-layout). */
@@ -88,6 +89,15 @@ export interface TesteDaFicha {
   formula: string
   /** Tem exatamente um 1d20 sem modificadores: aceita vantagem e desvantagem. */
   usaD20: boolean
+  /** De onde vem cada vantagem e desvantagem (condição, ativação, item): `modo.ts` as combina. */
+  vantagens?: string[]
+  desvantagens?: string[]
+  /** Falha automática (Paralisado em salvaguarda de FOR): a rolagem não é bloqueada, só avisa. */
+  falhaAutomatica?: string[]
+  /** Detalhes do bônus para a dica ("+2 · Fúria") e lembretes ("• Vantagem: … (Amedrontado)"). */
+  detalhes?: string[]
+  /** Chamado quando os dados terminam de cair (o crítico guarda o 20 natural aqui). */
+  aoRolar?: (rolagem: Rolagem) => void
 }
 
 /**
