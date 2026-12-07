@@ -8,9 +8,10 @@ import {
 import { ATRIBUTO_DA_PERICIA } from './textos'
 
 /**
- * As contas da ficha de D&D 2024 a partir das escolhas (`data` v2), ainda sem o catálogo: o motor
- * do prompt 5 estende estas funções com o conteúdo das `ref`. Funções puras: recebem o `data`
- * lido e devolvem o número. Os ajustes manuais (`adjustments`) somam por último.
+ * As contas provisórias da ficha de D&D 2024 a partir das escolhas (`data` v2), sem o catálogo:
+ * valem para a ficha sem `ref` e enquanto o catálogo carrega (o motor com o catálogo fica em
+ * `motor/`). Funções puras: recebem o `data` lido e devolvem o número. Os ajustes manuais
+ * (`adjustments`) somam por último.
  */
 
 /** Modificador de um valor de atributo: (valor − 10) / 2, para baixo. */

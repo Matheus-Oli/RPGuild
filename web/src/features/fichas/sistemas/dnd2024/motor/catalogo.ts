@@ -1,0 +1,312 @@
+import {
+  textoDaRef,
+  type Concessoes,
+  type Efeito,
+  type Escolha,
+  type FormulaDeCa,
+  type Ref,
+  type RegistroDoConteudo,
+  type TipoDoConteudo,
+} from '@/lib/api/conteudo'
+import type { DadosDnd2024, ItemDoInventario } from '../dados'
+
+/**
+ * O catálogo que o motor recebe (já carregado) e as "fontes" da ficha: cada registro que concede
+ * algo (classe, característica, espécie e traços, subespécie, antecedente, talento, item). Sem
+ * React: o motor e a carga em lote (`useCatalogoDaFicha`) usam as mesmas funções.
+ */
+
+/** `textoDaRef` → registro (null: a API respondeu que não existe). */
+export type Catalogo = ReadonlyMap<string, RegistroDoConteudo | null>
+
+export const CATALOGO_VAZIO: Catalogo = new Map()
+
+/** O registro de uma ref; Legacy que não existe no Legacy cai no 2024 (como no seed). */
+export function buscar<T extends TipoDoConteudo>(
+  cat: Catalogo,
+  tipo: T,
+  slug: string,
+  origem: Ref['origin'] = '2024',
+): RegistroDoConteudo<T> | null {
+  const achado =
+    cat.get(textoDaRef({ type: tipo, slug, origin: origem })) ??
+    (origem === 'legacy' ? cat.get(textoDaRef({ type: tipo, slug, origin: '2024' })) : null)
+  return (achado ?? null) as RegistroDoConteudo<T> | null
+}
+
+/** O registro de uma ref da ficha, se ela for daquele tipo. */
+export const daRef = <T extends TipoDoConteudo>(cat: Catalogo, ref: Ref | undefined, tipo: T) =>
+  ref && ref.type === tipo ? buscar(cat, tipo, ref.slug, ref.origin) : null
+
+/** A ficha aponta para o catálogo em algum lugar (sem nenhuma `ref`, é customizada). */
+export function temRef(d: DadosDnd2024) {
+  const { identity: id, inventory } = d
+  return (
+    !!(id.speciesRef || id.subspeciesRef || id.backgroundRef) ||
+    id.classes.some((c) => c.ref || c.subclassRef) ||
+    d.feats.length > 0 ||
+    [...inventory.equipment, ...inventory.backpack].some((i) => i.ref)
+  )
+}
+
+/** As refs da identidade (classes, subclasses, espécie, subespécie, antecedente). */
+const refsDaIdentidade = (d: DadosDnd2024): Ref[] => {
+  const { identity: id } = d
+  return [
+    ...id.classes.flatMap((c) => [c.ref, c.subclassRef]),
+    id.speciesRef,
+    id.subspeciesRef,
+    id.backgroundRef,
+  ].filter((r): r is Ref => !!r)
+}
+
+/**
+ * A identidade já veio do catálogo (todas as refs dela respondidas, mesmo as que não existem).
+ * Antes disso a ficha mostra os números provisórios.
+ */
+export const identidadeCarregada = (d: DadosDnd2024, cat: Catalogo) =>
+  refsDaIdentidade(d).every((r) => cat.has(textoDaRef(r)))
+
+export type TipoDaFonte =
+  | 'class'
+  | 'multiclass'
+  | 'subclass'
+  | 'feature'
+  | 'species'
+  | 'subspecies'
+  | 'background'
+  | 'feat'
+  | 'item'
+
+/** Um registro (ou traço) que concede algo à ficha. */
+export interface Fonte {
+  /** O nome que aparece nas dicas ("Guerreiro", "Alerta", "Robustez Anã", "Anel de Proteção"). */
+  nome: string
+  tipo: TipoDaFonte
+  /** O começo da chave das escolhas em `choices` ("class:guerreiro"). */
+  prefixo: string
+  grants?: Concessoes
+  effects?: Efeito[]
+  choices?: Escolha[]
+  acFormula?: FormulaDeCa
+  hpBonus?: { atLevel3?: number; perClassLevelAfter?: number }
+  /** Nível na classe dona (característica de classe e de subclasse). */
+  nivelDaClasse?: number
+  /** O item do inventário (efeitos com `requires` olham equipado e sintonizado). */
+  item?: ItemDoInventario
+  /** O item exige sintonização: nada dele vale sem `attuned` (12.9). */
+  exigeSintonia?: boolean
+  /** Origem do registro (as refs que ele cita usam a mesma). */
+  origem: Ref['origin']
+}
+
+export const itensDaFicha = (d: DadosDnd2024) => [...d.inventory.equipment, ...d.inventory.backpack]
+
+export const nivelTotal = (d: DadosDnd2024) => d.identity.classes.reduce((t, c) => t + c.level, 0)
+
+/** As fontes da ficha com o que já está no catálogo (o que falta fica de fora). */
+export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
+  const fontes: Fonte[] = []
+  const nivel = nivelTotal(d)
+
+  d.identity.classes.forEach((c, i) => {
+    const classe = daRef(cat, c.ref, 'class')
+    if (classe) {
+      const inicial = i === 0
+      fontes.push({
+        nome: classe.name,
+        tipo: inicial ? 'class' : 'multiclass',
+        prefixo: `class:${classe.slug}`,
+        grants: inicial ? classe.data.grants : classe.data.multiclass?.grants,
+        choices: inicial ? classe.data.choices : classe.data.multiclass?.choices,
+        origem: classe.origin,
+      })
+      for (const p of classe.data.progression)
+        if (p.level <= c.level)
+          for (const slug of p.features) {
+            const f = buscar(cat, 'feature', slug, classe.origin)
+            if (f) fontes.push(daCaracteristica(f, c.level))
+          }
+    }
+    const sub = daRef(cat, c.subclassRef, 'subclass')
+    if (sub) {
+      for (const p of sub.data.progression)
+        if (p.level <= c.level)
+          for (const slug of p.features) {
+            const f = buscar(cat, 'feature', slug, sub.origin)
+            if (f) fontes.push(daCaracteristica(f, c.level))
+          }
+    }
+  })
+
+  const especie = daRef(cat, d.identity.speciesRef, 'species')
+  if (especie)
+    for (const t of especie.data.traits)
+      if (!t.atLevel || t.atLevel <= nivel)
+        fontes.push({
+          nome: t.name,
+          tipo: 'species',
+          prefixo: `species:${especie.slug}`,
+          grants: t.grants,
+          effects: t.effects,
+          choices: t.choices,
+          origem: especie.origin,
+        })
+  // Escolhas da raça Legacy fora dos traços (Meio-Elfo: idioma).
+  if (especie?.data.choices?.length)
+    fontes.push({
+      nome: especie.name,
+      tipo: 'species',
+      prefixo: `species:${especie.slug}`,
+      choices: especie.data.choices,
+      origem: especie.origin,
+    })
+
+  const subespecie = daRef(cat, d.identity.subspeciesRef, 'subspecies')
+  if (subespecie)
+    for (const t of subespecie.data.traits)
+      if (!t.atLevel || t.atLevel <= nivel)
+        fontes.push({
+          nome: subespecie.name,
+          tipo: 'subspecies',
+          prefixo: `subspecies:${subespecie.slug}`,
+          grants: t.grants,
+          effects: t.effects,
+          choices: t.choices,
+          origem: subespecie.origin,
+        })
+
+  const antecedente = daRef(cat, d.identity.backgroundRef, 'background')
+  if (antecedente)
+    fontes.push({
+      nome: antecedente.name,
+      tipo: 'background',
+      prefixo: `background:${antecedente.slug}`,
+      grants: antecedente.data.grants,
+      choices: antecedente.data.choices,
+      origem: antecedente.origin,
+    })
+
+  for (const f of d.feats) {
+    const talento = daRef(cat, f.ref, 'feat')
+    if (talento)
+      fontes.push({
+        nome: talento.name,
+        tipo: 'feat',
+        prefixo: `feat:${talento.slug}`,
+        grants: talento.data.grants,
+        effects: talento.data.effects,
+        choices: talento.data.choices,
+        origem: talento.origin,
+      })
+  }
+
+  for (const item of itensDaFicha(d)) {
+    const magico = daRef(cat, item.ref, 'magicItem')
+    if (magico)
+      fontes.push({
+        nome: magico.name,
+        tipo: 'item',
+        prefixo: `item:${item.id}`,
+        grants: magico.data.grants,
+        effects: magico.data.effects,
+        item,
+        exigeSintonia: magico.data.attunement?.required,
+        origem: magico.origin,
+      })
+  }
+  return fontes
+}
+
+function daCaracteristica(f: RegistroDoConteudo<'feature'>, nivelDaClasse: number): Fonte {
+  return {
+    nome: f.name,
+    tipo: 'feature',
+    prefixo: `feature:${f.slug}`,
+    grants: f.data.grants,
+    effects: f.data.effects,
+    choices: f.data.choices,
+    acFormula: f.data.acFormula,
+    hpBonus: f.data.hpBonus,
+    nivelDaClasse,
+    origem: f.origin,
+  }
+}
+
+/** O que o jogador escolheu numa escolha da fonte (`choices["class:guerreiro:pericias"]`). */
+export const escolhido = (d: DadosDnd2024, fonte: Fonte, escolha: Escolha) =>
+  d.choices[`${fonte.prefixo}:${escolha.id}`] ?? []
+
+/** Armas que são categoria (o resto é slug de uma arma). */
+export const CATEGORIAS_DE_ARMA = ['simple', 'martial', 'martialLight', 'martialFinesseOrLight']
+
+/** A armadura ou o escudo de um item do inventário: o próprio equipamento ou a base do item mágico. */
+export function equipamentoDoItem(
+  cat: Catalogo,
+  item: ItemDoInventario,
+): RegistroDoConteudo<'equipment'> | null {
+  const comum = daRef(cat, item.ref, 'equipment')
+  if (comum) return comum
+  const magico = daRef(cat, item.ref, 'magicItem')
+  if (!magico) return null
+  const base = daRef(cat, item.baseRef, 'equipment')
+  if (base) return base
+  const slugs = magico.data.baseItem?.slugs
+  return slugs?.length === 1 ? buscar(cat, 'equipment', slugs[0], magico.origin) : null
+}
+
+/**
+ * Todas as refs que a ficha precisa com o catálogo que já tem: as da própria ficha e as que os
+ * registros carregados citam (características até o nível, base dos itens mágicos, nomes de
+ * ferramentas, idiomas e armas). A carga repete até não faltar nada.
+ */
+export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
+  const refs: Ref[] = []
+  const pedir = (ref: Ref) => {
+    refs.push(ref)
+    // Legacy que não existe no Legacy: pede o do 2024.
+    if (ref.origin === 'legacy' && cat.get(textoDaRef(ref)) === null)
+      refs.push({ ...ref, origin: '2024' })
+  }
+
+  refsDaIdentidade(d).forEach(pedir)
+  d.feats.forEach((f) => pedir(f.ref))
+  for (const item of itensDaFicha(d)) {
+    if (item.ref) pedir(item.ref)
+    if (item.baseRef) pedir(item.baseRef)
+    const magico = daRef(cat, item.ref, 'magicItem')
+    const slugs = magico?.data.baseItem?.slugs
+    if (magico && !item.baseRef && slugs?.length === 1)
+      pedir({ type: 'equipment', slug: slugs[0], origin: magico.origin })
+  }
+
+  d.identity.classes.forEach((c) => {
+    const classe = daRef(cat, c.ref, 'class')
+    classe?.data.progression
+      .filter((p) => p.level <= c.level)
+      .forEach((p) =>
+        p.features.forEach((slug) => pedir({ type: 'feature', slug, origin: classe.origin })),
+      )
+    const sub = daRef(cat, c.subclassRef, 'subclass')
+    sub?.data.progression
+      .filter((p) => p.level <= c.level)
+      .forEach((p) =>
+        p.features.forEach((slug) => pedir({ type: 'feature', slug, origin: sub.origin })),
+      )
+  })
+
+  // Os nomes do que as fontes concedem (ferramentas, idiomas e armas específicas).
+  for (const f of fontesDaFicha(d, cat)) {
+    const g = f.grants
+    g?.tools?.forEach((slug) => pedir({ type: 'equipment', slug, origin: f.origem }))
+    g?.languages?.forEach((slug) => pedir({ type: 'language', slug, origin: f.origem }))
+    g?.weapons
+      ?.filter((w) => !CATEGORIAS_DE_ARMA.includes(w))
+      .forEach((slug) => pedir({ type: 'equipment', slug, origin: f.origem }))
+    for (const e of f.choices ?? []) {
+      const tipo = e.kind === 'tool' ? 'equipment' : e.kind === 'language' ? 'language' : null
+      if (tipo) escolhido(d, f, e).forEach((slug) => pedir({ type: tipo, slug, origin: f.origem }))
+    }
+  }
+  return refs
+}

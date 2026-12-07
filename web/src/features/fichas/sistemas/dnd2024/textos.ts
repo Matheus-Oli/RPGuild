@@ -131,6 +131,31 @@ export const TIPOS_DE_DANO = [
   'Veneno',
 ]
 
+/** O nome de cada sentido do conteúdo. */
+export const NOME_DO_SENTIDO = {
+  darkvision: 'Visão no escuro',
+  blindsight: 'Percepção às cegas',
+  tremorsense: 'Sentido sísmico',
+  truesight: 'Visão verdadeira',
+} as const
+
+/** O nome de cada tipo de dano pela chave do conteúdo (`damageType.key`). */
+export const NOME_DO_TIPO_DE_DANO: Record<string, string> = {
+  acid: 'Ácido',
+  bludgeoning: 'Concussão',
+  cold: 'Frio',
+  fire: 'Fogo',
+  force: 'Energético',
+  lightning: 'Elétrico',
+  necrotic: 'Necrótico',
+  piercing: 'Perfurante',
+  poison: 'Veneno',
+  psychic: 'Psíquico',
+  radiant: 'Radiante',
+  slashing: 'Cortante',
+  thunder: 'Trovejante',
+}
+
 export const GRUPO_DE_PROFICIENCIA = {
   armor: { nome: 'Armaduras', um: 'Armadura' },
   weapon: { nome: 'Armas', um: 'Arma' },

@@ -137,6 +137,8 @@ const ref = opcional(esquemaDaRef)
 
 const itemDoInventario = item({
   ref,
+  /** A armadura ou o escudo comum de um item mágico que serve em várias bases (Armadura +1). */
+  baseRef: ref,
   name: texto(),
   qty: inteiro(0, 99999, 1),
   weight: z.number().min(0).max(99999).catch(0),
