@@ -799,3 +799,10 @@ type Ref = { type: string; slug: string; origin: '2024' | 'legacy' }
 - O que sai do motor e **não** é gravado: modificadores, proficiência, salvaguardas, perícias, iniciativa, CA, PV máximo, deslocamentos, sentidos, defesas, espaços de magia máximos, CD e ataque de magia, ataques de arma, lista de características.
 - Ficha sem `ref` nenhum (customizada) continua funcionando com os campos de texto, o bloco `manual` e os ajustes/proficiências extras.
 - Opções da campanha (`allowRolledAbilities`, `allowRolledHp`, `optionalRules`) ficam na campanha, não na ficha (decisão no prompt 10).
+
+**Criação passo a passo (prompt 6, 07/12/2026):** o formato acima não mudou; o assistente segue estas convenções.
+- `choices` guarda as escolhas da classe, das características de nível 1, do antecedente, da espécie/subespécie e dos talentos; as de magia (`kind: "spell"`) ficam só em `spellcasting` (spells e spellbook).
+- Talento escolhido por uma escolha (Estilo de Luta, Versátil) entra também em `feats`, com `source` = dono da escolha (`feature:<slug>`, `species:<slug>`); o de origem do antecedente com `source: "background:<slug>"`. O motor não lê o `feat` do antecedente.
+- Idiomas da criação (Comum + 2): `extraProficiencies` com `type: "language"` e `key` = slug (nenhuma espécie 2024 declara essa escolha).
+- O motor aplica `grants`/`effects` da opção escolhida numa característica (`options[]`, ex.: Ordem Divina → Protetor), lê escolhas `option` de perícias/ferramentas (Habilidoso) e o valor `{ ability, min }` (mod. do atributo com mínimo).
+- `Choice.choose` aceita `{ counter }` (contador da tabela da classe no nível) e `{ start, perLevel }` (grimório); `from` aceita `{ choice: id }` (opções = o escolhido em outra escolha do mesmo registro).
