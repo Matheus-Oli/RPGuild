@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { useCriarFicha } from '../../../useCriarFicha'
 import type { PropsDoAssistente } from '../../tipos'
 import { numerosDaFicha } from '../motor'
+import { slugsDaLinha } from '../motor/catalogo'
 import { useCatalogoDaFicha } from '../useCatalogoDaFicha'
 import { doMapa, useObter, useRegistros, useRegistrosDoTipo } from './catalogo'
 import { escolhasAtivas, type RegistrosDasEscolhas } from './escolhas'
@@ -91,7 +92,7 @@ export function AssistenteDeCriacao({
       classe
         ? refs(
             'feature',
-            classe.data.progression.find((p) => p.level === 1)?.features ?? [],
+            slugsDaLinha(classe.data.progression.find((p) => p.level === 1) ?? { features: [] }),
             classe.origin,
           )
         : [],

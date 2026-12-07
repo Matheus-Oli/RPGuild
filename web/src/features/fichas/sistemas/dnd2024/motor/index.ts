@@ -1,5 +1,5 @@
 import * as c from '../calculos'
-import { ATRIBUTOS, PERICIAS, TAMANHOS, type DadosDnd2024 } from '../dados'
+import { ATRIBUTOS, NIVEIS_DE_MAGIA, PERICIAS, TAMANHOS, type DadosDnd2024 } from '../dados'
 import { calcular } from './calcular'
 import { identidadeCarregada, temRef, type Catalogo } from './catalogo'
 import { simples, type Numeros } from './numeros'
@@ -21,16 +21,26 @@ export {
   type Fonte,
 } from './catalogo'
 export {
+  atributoDaMagia,
   cargaDaFicha,
   danoDaMagia,
   lerRef,
   magiaNaFicha,
+  peloNivel,
   nomeDoItem,
   pesoDoItem,
   preRequisitoNaoCumprido,
   type Leitura,
 } from './leitura'
-export { comSinal, explicar, type Numero, type Numeros, type Parte } from './numeros'
+export {
+  comSinal,
+  explicar,
+  type ConjuracaoDaClasse,
+  type Numero,
+  type Numeros,
+  type Parte,
+  type RecursoDaFicha,
+} from './numeros'
 
 /** Os números do `calculos.ts` (sem catálogo), no mesmo formato do motor e sem partes. */
 export function provisorios(d: DadosDnd2024): Numeros {
@@ -80,7 +90,23 @@ export function provisorios(d: DadosDnd2024): Numeros {
       doCatalogo: false,
       cd: simples(c.cdDeMagia(d)),
       ataque: simples(c.ataqueDeMagia(d)),
+      porAtributo: mapa(ATRIBUTOS, (a) => {
+        const base = c.bonusDeProficiencia(d) + c.modDoAtributo(d, a)
+        return {
+          cd: simples(8 + base + c.ajuste(d, 'spellSaveDc')),
+          ataque: simples(base + c.ajuste(d, 'spellAttack')),
+        }
+      }),
+      porClasse: [],
     },
+    espacos: {
+      doCatalogo: false,
+      magia: NIVEIS_DE_MAGIA.map((n) => d.manual.slotsMax[n]),
+      pacto: null,
+      origem: '',
+    },
+    recursos: [],
+    ataquesPorAcao: 1,
     carga: { capacidade: simples(c.valorDoAtributo(d, 'str') * 7.5) },
     avisos: [],
   }

@@ -1,4 +1,5 @@
 import type { Escolha, RegistroDoConteudo } from '@/lib/api/conteudo'
+import { peloNivel } from '../motor/leitura'
 import type { OpcaoDeCaracteristica } from '../motor/catalogo'
 import type { EstadoDaCriacao } from './estado'
 
@@ -8,7 +9,9 @@ import type { EstadoDaCriacao } from './estado'
  * aparece num passo; o "Próximo" só libera com todas completas.
  */
 
-export type PassoDaEscolha = 'classe' | 'antecedente' | 'especie' | 'magias'
+/** Os passos da criação e, no "Subir de nível", os de características e talentos. */
+export type PassoDaEscolha =
+  'classe' | 'antecedente' | 'especie' | 'magias' | 'caracteristicas' | 'talentos'
 
 export interface OpcaoInterna {
   key: string
@@ -45,21 +48,37 @@ export interface RegistrosDasEscolhas {
   talentos: ReadonlyMap<string, RegistroDoConteudo<'feat'>>
 }
 
-/** O valor de um contador da tabela da classe no nível 1 (`cantrips`, `weaponMastery`…). */
-export function contadorDoNivel1(classe: RegistroDoConteudo<'class'> | null, nome: string) {
-  const p = classe?.data.progression.find((x) => x.level === 1)
+/** O valor de um contador da tabela da classe num nível (`cantrips`, `weaponMastery`…). */
+export function contadorNoNivel(
+  classe: RegistroDoConteudo<'class'> | null,
+  nome: string,
+  nivel: number,
+) {
+  const p = classe?.data.progression.find((x) => x.level === nivel)
   if (!p) return 0
   const direto = (p as unknown as Record<string, unknown>)[nome]
   const v = typeof direto === 'number' ? direto : p.counters?.[nome]
   return typeof v === 'number' ? v : Number.parseInt(String(v ?? 0), 10) || 0
 }
 
-function quantidadeDe(escolha: Escolha, classe: RegistroDoConteudo<'class'> | null) {
+export const contadorDoNivel1 = (classe: RegistroDoConteudo<'class'> | null, nome: string) =>
+  contadorNoNivel(classe, nome, 1)
+
+/** Quantas opções a escolha pede com a classe naquele nível (0 antes de existir). */
+export function quantidadeNoNivel(
+  escolha: Escolha,
+  classe: RegistroDoConteudo<'class'> | null,
+  nivel: number,
+) {
   const c = escolha.choose
   if (typeof c === 'number') return c
-  if ('counter' in c) return contadorDoNivel1(classe, c.counter)
-  return c.start
+  if ('counter' in c) return contadorNoNivel(classe, c.counter, nivel)
+  if ('byClassLevel' in c) return peloNivel(c.byClassLevel, nivel) ?? 0
+  return nivel < 1 ? 0 : c.start + c.perLevel * (nivel - 1)
 }
+
+const quantidadeDe = (escolha: Escolha, classe: RegistroDoConteudo<'class'> | null) =>
+  quantidadeNoNivel(escolha, classe, 1)
 
 const filtroDe = (e: Escolha) =>
   !Array.isArray(e.from) && 'filter' in e.from ? e.from.filter : undefined
@@ -67,7 +86,7 @@ const filtroDe = (e: Escolha) =>
 /** Especialização: escolhe entre as perícias em que já é proficiente (depende da origem). */
 export const dePericiasProficientes = (e: Escolha) => !!filtroDe(e)?.proficientSkills
 
-const opcoesDoRegistro = (data: Record<string, unknown>): OpcaoInterna[] | undefined =>
+export const opcoesDoRegistro = (data: Record<string, unknown>): OpcaoInterna[] | undefined =>
   Array.isArray(data.options) ? (data.options as OpcaoInterna[]) : undefined
 
 export function escolhasAtivas(e: EstadoDaCriacao, r: RegistrosDasEscolhas): EscolhaAtiva[] {
@@ -164,12 +183,14 @@ export function escolhasAtivas(e: EstadoDaCriacao, r: RegistrosDasEscolhas): Esc
   return ativas
 }
 
+/** O que as escolhas leem do estado (o da criação e o do "Subir de nível"). */
+export type ComEscolhas = Pick<EstadoDaCriacao, 'escolhas'>
+
 /** Os valores de uma escolha: os do jogador, ou o fixo. */
-export const valoresDa = (e: EstadoDaCriacao, a: EscolhaAtiva) =>
-  a.fixo ?? e.escolhas[a.chave] ?? []
+export const valoresDa = (e: ComEscolhas, a: EscolhaAtiva) => a.fixo ?? e.escolhas[a.chave] ?? []
 
 /** A escolha está completa (a subespécie é conferida pelo passo da espécie). */
-export const completa = (e: EstadoDaCriacao, a: EscolhaAtiva) =>
+export const completa = (e: ComEscolhas, a: EscolhaAtiva) =>
   a.escolha.kind === 'subspecies' || valoresDa(e, a).length === a.quantidade
 
 /** A sugestão do livro (`recommended`) como lista. */

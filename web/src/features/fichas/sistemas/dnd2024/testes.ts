@@ -82,6 +82,6 @@ export function testes(d: DadosDnd2024, catalogo?: unknown): TesteDaFicha[] {
     ...ATRIBUTOS.map((a) => testeDeSalvaguarda(n, a)),
     testeDeIniciativa(n),
     ...d.attacks.flatMap((a) => [testeDeAcerto(a), testeDeDano(a)]),
-    ...d.spellcasting.spells.map((m) => testeDeMagia(magiaNaFicha(m, cat))),
+    ...d.spellcasting.spells.map((m) => testeDeMagia(magiaNaFicha(m, cat, n.nivel))),
   ].filter((t): t is TesteDaFicha => t !== null)
 }

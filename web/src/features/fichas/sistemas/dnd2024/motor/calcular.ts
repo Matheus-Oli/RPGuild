@@ -1,4 +1,4 @@
-import type { Efeito, RegistroDoConteudo, ValorVariavel } from '@/lib/api/conteudo'
+import type { Efeito, RegistroDoConteudo, Usos, ValorVariavel } from '@/lib/api/conteudo'
 import {
   ATRIBUTOS,
   PERICIAS,
@@ -28,12 +28,17 @@ import {
   fontesDaFicha,
   itensDaFicha,
   nivelTotal,
+  REF_DOS_ESPACOS_DA_MULTICLASSE,
   type Catalogo,
   type Fonte,
 } from './catalogo'
+import { peloNivel } from './leitura'
 import {
   comSinal,
   decimal,
+  type CdEAtaque,
+  type ConjuracaoDaClasse,
+  type RecursoDaFicha,
   type DefesaDoCatalogo,
   type ItemDeProficiencia,
   type NivelDeTreino,
@@ -673,31 +678,101 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       defesa('immunity', CONDICAO[e.value as Condicao]?.nome ?? e.value, x.fonte.nome)
   }
 
-  // ---- Conjuração (12.11): o atributo da 1ª classe que conjura ----
-  const conjuradora = d.identity.classes
-    .map((c) => daRef(cat, c.ref, 'class'))
-    .find((c) => c?.data.spellcasting)
-  const atributoDeConjuracao =
-    conjuradora?.data.spellcasting?.ability ?? d.manual.spellcastingAbility
+  // ---- Conjuração (12.11): CD e ataque por atributo; o padrão é o da 1ª classe que conjura ----
+  const queConjuram = d.identity.classes.flatMap((c) => {
+    const classe = daRef(cat, c.ref, 'class')
+    const conj = classe?.data.spellcasting
+    return classe && conj ? [{ nivel: c.level, classe, conj }] : []
+  })
+  const conjuradora = queConjuram[0]?.classe
+  const atributoDeConjuracao = queConjuram[0]?.conj.ability ?? d.manual.spellcastingAbility
   const parteDaProf: Parte = { rotulo: 'proficiência', valor: prof, formato: 'sinal' }
-  const cd = (() => {
-    const partes: Parte[] = [
-      { rotulo: '8', valor: 8, formato: 'oculto' },
-      parteDaProf,
-      parteDoMod(atributoDeConjuracao),
-    ]
-    const lembretes: string[] = []
-    somar(doAlvo('spellSaveDc'), partes, lembretes)
-    partes.push(...ajustes('spellSaveDc'))
-    return numero(partes, lembretes)
-  })()
-  const ataqueDeMagia = (() => {
-    const partes: Parte[] = [parteDaProf, parteDoMod(atributoDeConjuracao)]
-    const lembretes: string[] = []
-    somar(doAlvo('spellAttack'), partes, lembretes)
-    partes.push(...ajustes('spellAttack'))
-    return numero(partes, lembretes)
-  })()
+  const cdEAtaque = (a: Atributo): CdEAtaque => {
+    const cd = (() => {
+      const partes: Parte[] = [
+        { rotulo: '8', valor: 8, formato: 'oculto' },
+        parteDaProf,
+        parteDoMod(a),
+      ]
+      const lembretes: string[] = []
+      somar(doAlvo('spellSaveDc'), partes, lembretes)
+      partes.push(...ajustes('spellSaveDc'))
+      return numero(partes, lembretes)
+    })()
+    const ataque = (() => {
+      const partes: Parte[] = [parteDaProf, parteDoMod(a)]
+      const lembretes: string[] = []
+      somar(doAlvo('spellAttack'), partes, lembretes)
+      partes.push(...ajustes('spellAttack'))
+      return numero(partes, lembretes)
+    })()
+    return { cd, ataque }
+  }
+  const porAtributo = Object.fromEntries(
+    ATRIBUTOS.map((a) => [a, cdEAtaque(a)]),
+  ) as Numeros['conjuracao']['porAtributo']
+  const { cd, ataque: ataqueDeMagia } = porAtributo[atributoDeConjuracao]
+  const linhaDa = (classe: RegistroDoConteudo<'class'>, n: number) =>
+    classe.data.progression.find((p) => p.level === n)
+  const porClasse: ConjuracaoDaClasse[] = queConjuram.map(({ nivel: n, classe, conj }) => ({
+    classe: classe.slug,
+    nome: classe.name,
+    atributo: conj.ability,
+    ...porAtributo[conj.ability],
+    preparadas: linhaDa(classe, n)?.preparedSpells ?? 0,
+  }))
+
+  // ---- Espaços de magia (12.2): a tabela da classe; com duas ou mais, a da multiclasse ----
+  const nove = (v: unknown) =>
+    Array.from({ length: 9 }, (_, i) => (Array.isArray(v) ? Number(v[i]) || 0 : 0))
+  const comuns = queConjuram.filter((x) => x.conj.progression !== 'pact')
+  let espacosDeMagia = nove(null)
+  let origemDosEspacos = ''
+  if (comuns.length === 1) {
+    const { nivel: n, classe } = comuns[0]
+    espacosDeMagia = nove(linhaDa(classe, n)?.slots)
+    origemDosEspacos = `${classe.name} ${n}`
+  } else if (comuns.length > 1) {
+    // Bardo, Clérigo, Druida, Feiticeiro e Mago inteiros; Paladino e Patrulheiro pela metade
+    // (para cima); um terço para baixo nas subclasses que conjuram.
+    const nivelDeConjurador = comuns.reduce(
+      (t, { nivel: n, conj }) =>
+        t +
+        (conj.progression === 'full'
+          ? n
+          : conj.progression === 'half'
+            ? Math.ceil(n / 2)
+            : Math.floor(n / 3)),
+      0,
+    )
+    const tabela = daRef(cat, REF_DOS_ESPACOS_DA_MULTICLASSE, 'table')
+    const linha = tabela?.data.rows.find((r) => Number(r.level) === nivelDeConjurador)
+    espacosDeMagia = nove(linha?.slots)
+    origemDosEspacos = `Multiclasse: nível de conjurador ${nivelDeConjurador}`
+  }
+  const bruxo = queConjuram.find((x) => x.conj.progression === 'pact')
+  const pacto = bruxo ? linhaDa(bruxo.classe, bruxo.nivel)?.pactSlots : undefined
+
+  // ---- Recursos (máximo pelo nível da classe dona) e Ataque Extra ----
+  const maximoDe = (max: Usos, nivelDaFonte: number): number => {
+    if (typeof max === 'number') return max
+    if (max === 'profBonus') return prof
+    if ('byLevel' in max) return peloNivel(max.byLevel, nivelDaFonte) ?? 0
+    if ('counter' in max) return contador(max.counter)
+    return Math.max(max.min, mod(max.ability))
+  }
+  const recursos = new Map<string, RecursoDaFicha>()
+  for (const f of validas)
+    for (const r of f.resources ?? [])
+      if (!recursos.has(r.id))
+        recursos.set(r.id, {
+          id: r.id,
+          nome: r.name,
+          maximo: maximoDe(r.max, f.nivelDaClasse ?? nivel),
+          recarga: r.recharge,
+          origem: f.nome,
+        })
+  const ataquesPorAcao = Math.max(1, ...validas.map((f) => f.attacksPerAction ?? 1))
 
   // ---- Carga (12.10) ----
   const forca = atributos.str.valor.valor
@@ -748,7 +823,18 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       doCatalogo: !!conjuradora,
       cd,
       ataque: ataqueDeMagia,
+      porAtributo,
+      porClasse,
     },
+    espacos: {
+      doCatalogo: d.identity.classes.some((c) => !!daRef(cat, c.ref, 'class')),
+      magia: espacosDeMagia,
+      pacto: pacto ? { quantidade: pacto.count, nivel: pacto.level } : null,
+      origem: origemDosEspacos,
+    },
+    // Recurso com máximo 0 ainda não chegou (Surto de Ação antes do nível 2).
+    recursos: [...recursos.values()].filter((r) => r.maximo > 0),
+    ataquesPorAcao,
     carga: { capacidade },
     avisos,
   }

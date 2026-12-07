@@ -1,3 +1,4 @@
+import type { Recarga } from '@/lib/api/conteudo'
 import type { Atributo, Pericia, Tamanho } from '../dados'
 
 /**
@@ -41,6 +42,31 @@ export interface DefesaDoCatalogo {
 
 export type Movimento = 'walk' | 'swim' | 'climb' | 'fly' | 'burrow'
 
+/** CD e ataque de magia com um atributo de conjuração. */
+export interface CdEAtaque {
+  cd: Numero
+  ataque: Numero
+}
+
+/** A conjuração de uma classe da ficha (cada classe tem o seu atributo e o seu limite). */
+export interface ConjuracaoDaClasse extends CdEAtaque {
+  /** Slug da classe (o `source` das magias dela). */
+  classe: string
+  nome: string
+  atributo: Atributo
+  /** Limite de magias preparadas pela tabela da classe no nível dela. */
+  preparadas: number
+}
+
+/** Um contador do conteúdo com o máximo calculado (usos de Fúria, Inspiração de Bardo). */
+export interface RecursoDaFicha {
+  id: string
+  nome: string
+  maximo: number
+  recarga: Recarga
+  origem: string
+}
+
 export interface Numeros {
   /** Os números saíram do catálogo (false: os provisórios do `calculos.ts`, sem dica de origem). */
   doCatalogo: boolean
@@ -64,7 +90,30 @@ export interface Numeros {
   /** As defesas do catálogo (as manuais somam na tela). */
   defesas: DefesaDoCatalogo[]
   proficiencias: Record<'armor' | 'weapon' | 'tool' | 'language', ItemDeProficiencia[]>
-  conjuracao: { atributo: Atributo; doCatalogo: boolean; cd: Numero; ataque: Numero }
+  /** `cd`/`ataque`: os do atributo padrão (o da 1ª classe que conjura, ou o manual). */
+  conjuracao: {
+    atributo: Atributo
+    doCatalogo: boolean
+    cd: Numero
+    ataque: Numero
+    /** Os de cada atributo (a CD de cada magia sai do atributo da classe dela). */
+    porAtributo: Record<Atributo, CdEAtaque>
+    porClasse: ConjuracaoDaClasse[]
+  }
+  /**
+   * Espaços de magia máximos (índice 0 = nível 1): da tabela da classe, ou da multiclasse com
+   * duas ou mais classes que conjuram; sem catálogo, os manuais. O Pacto do Bruxo fica separado.
+   */
+  espacos: {
+    doCatalogo: boolean
+    magia: number[]
+    pacto: { quantidade: number; nivel: number } | null
+    /** De onde vem ("Clérigo 3", "Multiclasse: nível de conjurador 5"). */
+    origem: string
+  }
+  recursos: RecursoDaFicha[]
+  /** Ataques por ação (Ataque Extra): o maior das características, sem somar entre classes. */
+  ataquesPorAcao: number
   carga: { capacidade: Numero }
   /** Avisos visíveis na ficha (armadura sem treino). */
   avisos: string[]

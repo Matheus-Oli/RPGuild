@@ -11,7 +11,7 @@ import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
 import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
 import { ATRIBUTOS, NIVEIS_DE_MAGIA, type Atributo, type Magia } from '../dados'
 import { DICAS } from '../dicas'
-import { danoDaMagia, lerRef, magiaNaFicha } from '../motor'
+import { atributoDaMagia, danoDaMagia, lerRef, magiaNaFicha } from '../motor'
 import { testeDeMagia } from '../testes'
 import { NOME_DO_ATRIBUTO, nomeDoNivelDeMagia } from '../textos'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
@@ -20,19 +20,30 @@ import { DicaDoNumero } from './DicaDoNumero'
 export function Magias() {
   const { dados, mudarDados } = useDnd()
   const n = useNumeros()
+  const numeros = n
   const cat = useCatalogo()
   const editavel = useEdicao()
   const [nova, setNova] = useState<{ name: string; level: number } | null>(null)
   const [doCatalogo, setDoCatalogo] = useState(false)
   const sc = dados.spellcasting
   // Com `ref`, nome, nível, concentração e dano vêm do catálogo (o gravado é a reserva).
-  const naFicha = sc.spells.map((m) => magiaNaFicha(m, cat))
+  const naFicha = sc.spells.map((m) => magiaNaFicha(m, cat, n.nivel))
   const magias = [...naFicha].sort((a, b) => a.level - b.level)
   const preparada = (m: Magia) => m.level === 0 || m.prepared || m.alwaysPrepared
   const preparadas = naFicha.filter((m) => m.level > 0 && (m.prepared || m.alwaysPrepared)).length
   const naLista = (slug: string, origem: string) =>
     sc.spells.some((m) => m.ref?.slug === slug && m.ref.origin === origem)
-  const { atributo, cd, ataque } = n.conjuracao
+  const { atributo, cd, ataque, porAtributo, porClasse } = n.conjuracao
+  // CD e ataque de cada magia pelo atributo da classe dela (12.11); só aparece quando difere.
+  const daMagia = (m: Magia) => {
+    const a = atributoDaMagia(m, dados, cat, atributo)
+    return a === atributo && porClasse.length < 2 ? null : { a, ...porAtributo[a] }
+  }
+  const preparadasDa = (classe: string) =>
+    naFicha.filter((m) => m.source === classe && m.level > 0 && m.prepared && !m.alwaysPrepared)
+      .length
+  const espacosDoCatalogo = n.espacos.doCatalogo
+  const pacto = n.espacos.pacto
 
   const mudarLista = (f: (l: Magia[]) => Magia[]) =>
     mudarDados((d) => ({ spellcasting: { spells: f(d.spellcasting.spells) } }))
@@ -65,7 +76,7 @@ export function Magias() {
       alwaysPrepared: false,
       source: '',
       concentration: m.data.concentration,
-      damage: danoDaMagia(m),
+      damage: danoDaMagia(m, n.nivel),
       notes: '',
     }
     mudarLista((l) =>
@@ -125,16 +136,19 @@ export function Magias() {
           <DicaInfo texto={DICAS.nivelDeMagia} />
         </span>
       </div>
-      {NIVEIS_DE_MAGIA.map((n) => {
-        const slot = {
-          max: dados.manual.slotsMax[n],
-          used: Math.min(sc.slotsUsed[n], dados.manual.slotsMax[n]),
-        }
-        if (!editavel && slot.max === 0) return null
+      {NIVEIS_DE_MAGIA.map((n, i) => {
+        // Com a classe do catálogo, o máximo vem da tabela dela (ou da multiclasse).
+        const max = espacosDoCatalogo ? (numeros.espacos.magia[i] ?? 0) : dados.manual.slotsMax[n]
+        const slot = { max, used: Math.min(sc.slotsUsed[n], max) }
+        if ((!editavel || espacosDoCatalogo) && slot.max === 0) return null
         return (
-          <div key={n} className="fx-esp">
+          <div
+            key={n}
+            className="fx-esp"
+            title={espacosDoCatalogo ? numeros.espacos.origem : undefined}
+          >
             <span className="lb">Nível {n}</span>
-            {editavel && (
+            {editavel && !espacosDoCatalogo && (
               <span className="mg-max">
                 <CampoNumerico
                   className="num"
@@ -160,10 +174,29 @@ export function Magias() {
           </div>
         )
       })}
+      {pacto && (
+        <div className="fx-esp" title="Magia de Pacto: recupera no descanso curto ou longo">
+          <span className="lb">Pacto · nível {pacto.nivel}</span>
+          <Contador
+            total={pacto.quantidade}
+            usados={Math.min(sc.pactSlotsUsed, pacto.quantidade)}
+            rotulo={(i, u) => `Espaço de Pacto ${i + 1}${u ? ', usado' : ''}`}
+            aoMudar={(used) => mudarDados({ spellcasting: { pactSlotsUsed: used } })}
+          />
+        </div>
+      )}
+      {espacosDoCatalogo && !pacto && numeros.espacos.magia.every((q) => q === 0) && (
+        <p className="fx-pq">Sem espaços de magia na classe.</p>
+      )}
       <div className="mg-cab">
         <span className="lb">Magias</span>
         <span className="cd-cont">
-          {preparadas} {preparadas === 1 ? 'preparada' : 'preparadas'}
+          {porClasse.some((c) => c.preparadas > 0)
+            ? porClasse
+                .filter((c) => c.preparadas > 0)
+                .map((c) => `${c.nome} ${preparadasDa(c.classe)}/${c.preparadas}`)
+                .join(' · ')
+            : `${preparadas} ${preparadas === 1 ? 'preparada' : 'preparadas'}`}
         </span>
       </div>
       <ListaEditavel
@@ -210,6 +243,12 @@ export function Magias() {
                   valor={m.name}
                   aoMudar={(name) => mudar({ name })}
                 />
+              )}
+              {daMagia(m) && (
+                <span className="fx-pq">
+                  CD {daMagia(m)!.cd.valor} · ataque {comSinal(daMagia(m)!.ataque.valor)} (
+                  {NOME_DO_ATRIBUTO[daMagia(m)!.a].sigla})
+                </span>
               )}
               <CampoDeTexto
                 className="fx-pq"

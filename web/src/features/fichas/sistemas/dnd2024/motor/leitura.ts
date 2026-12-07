@@ -4,9 +4,22 @@ import {
   type RegistroDoConteudo,
   type TipoDoConteudo,
 } from '@/lib/api/conteudo'
-import { ATRIBUTOS, type DadosDnd2024, type ItemDoInventario, type Magia } from '../dados'
+import {
+  ATRIBUTOS,
+  type Atributo,
+  type DadosDnd2024,
+  type ItemDoInventario,
+  type Magia,
+} from '../dados'
 import { NOME_DO_ATRIBUTO } from '../textos'
-import { buscar, daRef, equipamentoDoItem, itensDaFicha, type Catalogo } from './catalogo'
+import {
+  buscar,
+  daRef,
+  equipamentoDoItem,
+  itensDaFicha,
+  slugsDaLinha,
+  type Catalogo,
+} from './catalogo'
 import type { Numeros } from './numeros'
 
 /**
@@ -38,17 +51,64 @@ export function lerRef<T extends TipoDoConteudo>(
   }
 }
 
-/** O dano (ou a cura) que a magia rola no nível dela, se houver ("1d10", "3d6"). */
-export function danoDaMagia(m: RegistroDoConteudo<'spell'>) {
+/** O valor da maior chave numérica que não passa do nível (tabelas "por nível": 1, 5, 11, 17). */
+export function peloNivel<T>(tabela: Record<string, T> | undefined, nivel: number): T | undefined {
+  if (!tabela) return undefined
+  const chave = Object.keys(tabela)
+    .map(Number)
+    .filter((k) => Number.isFinite(k) && k <= nivel)
+    .sort((a, b) => b - a)[0]
+  return chave === undefined ? undefined : tabela[String(chave)]
+}
+
+/**
+ * O dano (ou a cura) que a magia rola no nível dela, se houver ("1d10", "3d6"). Truque escala
+ * pelo nível do personagem (12.11: 5, 11, 17).
+ */
+export function danoDaMagia(m: RegistroDoConteudo<'spell'>, nivelDoPersonagem = 1) {
   const nivel = String(Math.max(1, m.data.level))
   const d = m.data.damage?.[0] as
     { bySlotLevel?: Record<string, string>; byCharacterLevel?: Record<string, string> } | undefined
   const h = m.data.healing as { bySlotLevel?: Record<string, string> } | undefined
-  return d?.byCharacterLevel?.['1'] ?? d?.bySlotLevel?.[nivel] ?? h?.bySlotLevel?.[nivel] ?? ''
+  return (
+    peloNivel(d?.byCharacterLevel, nivelDoPersonagem) ??
+    d?.bySlotLevel?.[nivel] ??
+    h?.bySlotLevel?.[nivel] ??
+    ''
+  )
 }
 
-/** A magia como a ficha mostra: com `ref`, nome, nível, concentração e dano do catálogo. */
-export function magiaNaFicha(m: Magia, cat: Catalogo | undefined): Magia {
+/**
+ * O atributo de conjuração de uma magia da ficha: o da classe de origem (`source` = slug da
+ * classe), o escolhido no talento ("feat:<slug>", escolha `atributo`) ou, nos outros casos e na
+ * ficha sem `source`, o `padrao` (o da 1ª classe que conjura).
+ */
+export function atributoDaMagia(
+  m: Magia,
+  d: DadosDnd2024,
+  cat: Catalogo | undefined,
+  padrao: Atributo,
+): Atributo {
+  if (!m.source || !cat) return padrao
+  if (m.source.startsWith('feat:')) {
+    const escolhido = d.choices[`${m.source}:atributo`]?.[0]
+    return (ATRIBUTOS as readonly string[]).includes(escolhido ?? '')
+      ? (escolhido as Atributo)
+      : padrao
+  }
+  for (const c of d.identity.classes) {
+    const classe = daRef(cat, c.ref, 'class')
+    if (classe?.slug === m.source && classe.data.spellcasting)
+      return classe.data.spellcasting.ability
+  }
+  return padrao
+}
+
+/**
+ * A magia como a ficha mostra: com `ref`, nome, nível, concentração e dano do catálogo (o truque
+ * escala pelo nível do personagem).
+ */
+export function magiaNaFicha(m: Magia, cat: Catalogo | undefined, nivelDoPersonagem = 1): Magia {
   const { registro } = lerRef(cat, m.ref, 'spell')
   if (!registro) return m
   return {
@@ -56,7 +116,7 @@ export function magiaNaFicha(m: Magia, cat: Catalogo | undefined): Magia {
     name: registro.name,
     level: registro.data.level,
     concentration: registro.data.concentration,
-    damage: danoDaMagia(registro),
+    damage: danoDaMagia(registro, nivelDoPersonagem),
   }
 }
 
@@ -74,13 +134,17 @@ export function pesoDoItem(item: ItemDoInventario, cat: Catalogo | undefined): n
   return item.weight
 }
 
-/** O nome do item como a ficha mostra (do catálogo, quando há `ref`). */
+/**
+ * O nome do item como a ficha mostra (do catálogo, quando há `ref`); o item mágico com a base
+ * escolhida leva o nome dela ("Armadura +1 (Cota de Malha)").
+ */
 export function nomeDoItem(item: ItemDoInventario, cat: Catalogo | undefined) {
-  return (
-    lerRef(cat, item.ref, 'equipment').registro?.name ??
-    lerRef(cat, item.ref, 'magicItem').registro?.name ??
-    item.name
-  )
+  const comum = lerRef(cat, item.ref, 'equipment').registro
+  if (comum) return comum.name
+  const magico = lerRef(cat, item.ref, 'magicItem').registro
+  if (!magico) return item.name
+  const base = lerRef(cat, item.baseRef, 'equipment').registro
+  return base ? `${magico.name} (${base.name})` : magico.name
 }
 
 /** Carga: soma de quantidade × peso de tudo no inventário, com o peso do catálogo. */
@@ -107,7 +171,7 @@ function temCaracteristica(d: DadosDnd2024, cat: Catalogo, chave: string) {
       dono?.data.progression
         .filter((p) => p.level <= c.level)
         .some((p) =>
-          p.features.some(
+          slugsDaLinha(p).some(
             (slug) => buscar(cat, 'feature', slug, dono.origin)?.data.featureKey === chave,
           ),
         ),

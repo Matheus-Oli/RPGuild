@@ -4,6 +4,7 @@ import {
   type Efeito,
   type Escolha,
   type FormulaDeCa,
+  type Recurso,
   type Ref,
   type RegistroDoConteudo,
   type TipoDoConteudo,
@@ -93,7 +94,11 @@ export interface Fonte {
   choices?: Escolha[]
   acFormula?: FormulaDeCa
   hpBonus?: { atLevel3?: number; perClassLevelAfter?: number }
-  /** Nível na classe dona (característica de classe e de subclasse). */
+  /** Contadores (usos de Fúria, Inspiração de Bardo); `byLevel` pelo nível da classe dona. */
+  resources?: Recurso[]
+  /** Ataques por ação (Ataque Extra): vale o maior, não soma entre classes. */
+  attacksPerAction?: number
+  /** Nível na classe dona (classe, característica de classe e de subclasse). */
   nivelDaClasse?: number
   /** O item do inventário (efeitos com `requires` olham equipado e sintonizado). */
   item?: ItemDoInventario
@@ -106,6 +111,17 @@ export interface Fonte {
 export const itensDaFicha = (d: DadosDnd2024) => [...d.inventory.equipment, ...d.inventory.backpack]
 
 export const nivelTotal = (d: DadosDnd2024) => d.identity.classes.reduce((t, c) => t + c.level, 0)
+
+/** Os slugs de características de uma linha da progressão (sem a marca `{ subclassFeature }`). */
+export const slugsDaLinha = (p: { features: unknown[] }) =>
+  p.features.filter((f): f is string => typeof f === 'string')
+
+/** A tabela de espaços da multiclasse (12.2). */
+export const REF_DOS_ESPACOS_DA_MULTICLASSE: Ref = {
+  type: 'table',
+  slug: 'multiclasse-espacos-de-magia-por-nivel-de-magia',
+  origin: '2024',
+}
 
 /** As fontes da ficha com o que já está no catálogo (o que falta fica de fora). */
 export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
@@ -122,17 +138,28 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
         prefixo: `class:${classe.slug}`,
         grants: inicial ? classe.data.grants : classe.data.multiclass?.grants,
         choices: inicial ? classe.data.choices : classe.data.multiclass?.choices,
+        resources: classe.data.resources,
+        nivelDaClasse: c.level,
         origem: classe.origin,
       })
       for (const p of classe.data.progression)
         if (p.level <= c.level)
-          for (const slug of p.features) {
+          for (const slug of slugsDaLinha(p)) {
             const f = buscar(cat, 'feature', slug, classe.origin)
             if (f) fontes.push(...daCaracteristica(d, f, c.level))
           }
     }
     const sub = daRef(cat, c.subclassRef, 'subclass')
     if (sub) {
+      if (sub.data.resources?.length)
+        fontes.push({
+          nome: sub.name,
+          tipo: 'subclass',
+          prefixo: `subclass:${sub.slug}`,
+          resources: sub.data.resources,
+          nivelDaClasse: c.level,
+          origem: sub.origin,
+        })
       for (const p of sub.data.progression)
         if (p.level <= c.level)
           for (const slug of p.features) {
@@ -153,6 +180,7 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
           grants: t.grants,
           effects: t.effects,
           choices: t.choices,
+          resources: t.resources,
           origem: especie.origin,
         })
   // Escolhas da raça Legacy fora dos traços (Meio-Elfo: idioma).
@@ -211,6 +239,7 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
         grants: talento.data.grants,
         effects: talento.data.effects,
         choices: talento.data.choices,
+        resources: talento.data.resources,
         origem: talento.origin,
       })
   }
@@ -247,6 +276,9 @@ function daCaracteristica(
     choices: f.data.choices,
     acFormula: f.data.acFormula,
     hpBonus: f.data.hpBonus,
+    resources: f.data.resources,
+    attacksPerAction:
+      typeof f.data.attacksPerAction === 'number' ? f.data.attacksPerAction : undefined,
     nivelDaClasse,
     origem: f.origin,
   }
@@ -266,6 +298,8 @@ function daCaracteristica(
         choices: undefined,
         acFormula: undefined,
         hpBonus: undefined,
+        resources: undefined,
+        attacksPerAction: undefined,
       })),
   ]
 }
@@ -344,7 +378,7 @@ export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
     classe?.data.progression
       .filter((p) => p.level <= c.level)
       .forEach((p) =>
-        p.features.forEach((slug) => pedir({ type: 'feature', slug, origin: classe.origin })),
+        slugsDaLinha(p).forEach((slug) => pedir({ type: 'feature', slug, origin: classe.origin })),
       )
     const sub = daRef(cat, c.subclassRef, 'subclass')
     sub?.data.progression
@@ -353,6 +387,12 @@ export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
         p.features.forEach((slug) => pedir({ type: 'feature', slug, origin: sub.origin })),
       )
   })
+  // Multiclasse com duas ou mais classes que conjuram (sem o Pacto): a tabela de espaços.
+  const conjuradoras = d.identity.classes.filter((c) => {
+    const s = daRef(cat, c.ref, 'class')?.data.spellcasting
+    return s && s.progression !== 'pact'
+  })
+  if (conjuradoras.length > 1) pedir(REF_DOS_ESPACOS_DA_MULTICLASSE)
 
   // Os nomes do que as fontes concedem (ferramentas, idiomas e armas específicas).
   for (const f of fontesDaFicha(d, cat)) {

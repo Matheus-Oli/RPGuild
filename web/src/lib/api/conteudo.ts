@@ -144,11 +144,20 @@ export interface Escolha {
     | 'expertise'
     | 'subspecies'
     | 'option'
-  /** Número, contador da tabela da classe ou, no grimório do Mago, o começo e quantas por nível. */
-  choose: number | { counter: string } | { start: number; perLevel: number }
+  /**
+   * Número, contador da tabela da classe, a quantidade por nível da classe (Metamagia) ou, no
+   * grimório do Mago, o começo e quantas por nível.
+   */
+  choose:
+    | number
+    | { counter: string }
+    | { start: number; perLevel: number }
+    | { byClassLevel: Record<string, number> }
   /** Lista fechada, filtro do catálogo ou as opções de outra escolha do mesmo registro. */
   from: string[] | { filter: Record<string, unknown> } | { choice: string }
   atLevel?: number
+  /** Nível da classe em que a escolha aparece (Arcana Mística: 11, 13, 15, 17). */
+  atClassLevel?: number
   recommended?: string | string[]
   /** Como a magia escolhida é concedida (Iniciado em Magia: sempre preparada, 1 uso grátis). */
   grantsAs?: { alwaysPrepared?: boolean }
@@ -260,7 +269,8 @@ export interface DadosDeClasse extends DadosComuns {
   progression: {
     level: number
     profBonus: number
-    features: string[]
+    /** Slugs de `feature`; `{ subclassFeature: true }` marca o nível em que a subclasse dá algo. */
+    features: (string | { subclassFeature: true })[]
     cantrips?: number
     preparedSpells?: number
     spellbookAdds?: number
