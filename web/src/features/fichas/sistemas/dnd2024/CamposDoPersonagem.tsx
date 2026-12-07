@@ -1,6 +1,7 @@
 import type { Remendo } from '../../remendo'
 import type { PropsDoEditarPersonagem } from '../tipos'
 import { pvMaximo } from './calculos'
+import { SeletoresDoPersonagem } from './catalogo/SeletoresDoPersonagem'
 import {
   DADOS_DE_VIDA,
   LADOS,
@@ -30,7 +31,9 @@ function pvNoNivel(classe: Classe, nivel: number) {
 
 /**
  * Espécie, antecedente e a classe inicial (nome, nível e dado de vida) do "Editar personagem" e
- * do "Nova ficha" (o nome fica com a página). Multiclasse na tela vem depois.
+ * do "Nova ficha" (o nome fica com a página). No "Editar personagem", os seletores do catálogo;
+ * com a `ref`, o texto livre correspondente some (o nome vem do catálogo). Multiclasse na tela
+ * vem depois.
  */
 export function CamposDoPersonagem({
   dados,
@@ -70,26 +73,33 @@ export function CamposDoPersonagem({
     </label>
   )
 
+  const livres = !id.speciesRef || !classe.ref || !id.backgroundRef
+
   return (
     <>
-      <div className="ed-grade">
-        {campo('speciesText', 'Espécie', SUGESTOES.especies)}
-        <label className="ed-campo">
-          <span className="lb">Classe</span>
-          <input
-            list="dnd-classe"
-            value={classe.name}
-            autoComplete="off"
-            onChange={(e) => mudarClasse({ name: e.target.value })}
-          />
-          <datalist id="dnd-classe">
-            {SUGESTOES.classes.map((x) => (
-              <option key={x} value={x} />
-            ))}
-          </datalist>
-        </label>
-        {campo('backgroundText', 'Antecedente', SUGESTOES.antecedentes)}
-      </div>
+      {!criando && <SeletoresDoPersonagem dados={dados} aoMudar={aoMudar} />}
+      {livres && (
+        <div className="ed-grade">
+          {!id.speciesRef && campo('speciesText', 'Espécie', SUGESTOES.especies)}
+          {!classe.ref && (
+            <label className="ed-campo">
+              <span className="lb">Classe</span>
+              <input
+                list="dnd-classe"
+                value={classe.name}
+                autoComplete="off"
+                onChange={(e) => mudarClasse({ name: e.target.value })}
+              />
+              <datalist id="dnd-classe">
+                {SUGESTOES.classes.map((x) => (
+                  <option key={x} value={x} />
+                ))}
+              </datalist>
+            </label>
+          )}
+          {!id.backgroundRef && campo('backgroundText', 'Antecedente', SUGESTOES.antecedentes)}
+        </div>
+      )}
       <div className="ed-nivel">
         <div>
           <span className="lb">Nível</span>
@@ -134,11 +144,16 @@ export function CamposDoPersonagem({
       <div className="ed-nivel">
         <div>
           <span className="lb">Dado de vida</span>
-          <small>Os PV de cada nível usam o valor fixo do dado.</small>
+          <small>
+            {classe.ref
+              ? 'Vem da classe do catálogo.'
+              : 'Os PV de cada nível usam o valor fixo do dado.'}
+          </small>
         </div>
         <select
           className="ed hp-die"
           aria-label="Dado de vida"
+          disabled={!!classe.ref}
           value={classe.hitDie}
           onChange={(e) => {
             // Ainda não há PV por nível na tela: trocar o dado refaz todos com o fixo do novo dado.
