@@ -24,8 +24,12 @@ type Movimento = 'walk' | 'swim' | 'climb' | 'fly' | 'burrow'
 type TipoDeSentido = 'darkvision' | 'blindsight' | 'tremorsense' | 'truesight'
 export type Recarga = 'shortRest' | 'longRest' | 'dawn' | 'turn' | 'none'
 
-/** Valor que depende da ficha: o bônus de proficiência ou um contador da tabela da classe. */
-export type ValorVariavel = number | string | { counter: string }
+/**
+ * Valor que depende da ficha: o bônus de proficiência, um contador da tabela da classe ou o
+ * modificador de um atributo com mínimo (Taumaturgo: mod. de SAB, mínimo +1).
+ */
+export type ValorVariavel =
+  number | string | { counter: string } | { ability: AtributoDoConteudo; min: number }
 
 export interface Efeito {
   target:

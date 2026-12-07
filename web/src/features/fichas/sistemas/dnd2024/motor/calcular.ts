@@ -22,6 +22,7 @@ import {
   buscar,
   CATEGORIAS_DE_ARMA,
   daRef,
+  deProficiencias,
   equipamentoDoItem,
   escolhido,
   fontesDaFicha,
@@ -171,11 +172,19 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     return 0
   }
 
+  /** O modificador dos atributos, depois que eles saem (valor "mod. de SAB, mínimo 1"). */
+  let modPronto: ((a: Atributo) => number) | null = null
+
   /** O valor numérico de um efeito (null: dado, como "1d4", que o motor não soma). */
   const valorDe = (v: ValorVariavel | undefined): number | null => {
     if (v === undefined) return null
     if (typeof v === 'number') return v
-    if (typeof v === 'object') return contador(v.counter)
+    if (typeof v === 'object')
+      return 'counter' in v
+        ? contador(v.counter)
+        : modPronto
+          ? Math.max(v.min, modPronto(v.ability))
+          : null
     if (v === 'profBonus') return prof
     const n = Number(v)
     return Number.isFinite(n) ? n : null
@@ -271,6 +280,7 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     }),
   ) as Numeros['atributos']
   const mod = (a: Atributo) => atributos[a].mod
+  modPronto = mod
   const parteDoMod = (a: Atributo): Parte => ({
     rotulo: `mod. ${NOME_DO_ATRIBUTO[a].sigla}`,
     valor: mod(a),
@@ -340,6 +350,12 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       if (e.kind === 'language')
         valores.forEach((l) =>
           listar('language', l, nomeDoRegistro('language', l, f.origem), f.nome),
+        )
+      if (deProficiencias(e))
+        valores.forEach((v) =>
+          (PERICIAS as readonly string[]).includes(v)
+            ? pericia(v, 'proficient', f.nome)
+            : listar('tool', v, nomeDoRegistro('equipment', v, f.origem), f.nome),
         )
     }
   }

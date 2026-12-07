@@ -8,7 +8,7 @@ import {
   type RegistroDoConteudo,
   type TipoDoConteudo,
 } from '@/lib/api/conteudo'
-import type { DadosDnd2024, ItemDoInventario } from '../dados'
+import { PERICIAS, type DadosDnd2024, type ItemDoInventario } from '../dados'
 
 /**
  * O catálogo que o motor recebe (já carregado) e as "fontes" da ficha: cada registro que concede
@@ -125,7 +125,7 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
         if (p.level <= c.level)
           for (const slug of p.features) {
             const f = buscar(cat, 'feature', slug, classe.origin)
-            if (f) fontes.push(daCaracteristica(f, c.level))
+            if (f) fontes.push(...daCaracteristica(d, f, c.level))
           }
     }
     const sub = daRef(cat, c.subclassRef, 'subclass')
@@ -134,7 +134,7 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
         if (p.level <= c.level)
           for (const slug of p.features) {
             const f = buscar(cat, 'feature', slug, sub.origin)
-            if (f) fontes.push(daCaracteristica(f, c.level))
+            if (f) fontes.push(...daCaracteristica(d, f, c.level))
           }
     }
   })
@@ -218,8 +218,13 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
   return fontes
 }
 
-function daCaracteristica(f: RegistroDoConteudo<'feature'>, nivelDaClasse: number): Fonte {
-  return {
+/** A característica e as opções escolhidas dela (Ordem Divina: Protetor dá armadura pesada). */
+function daCaracteristica(
+  d: DadosDnd2024,
+  f: RegistroDoConteudo<'feature'>,
+  nivelDaClasse: number,
+): Fonte[] {
+  const fonte: Fonte = {
     nome: f.name,
     tipo: 'feature',
     prefixo: `feature:${f.slug}`,
@@ -231,6 +236,43 @@ function daCaracteristica(f: RegistroDoConteudo<'feature'>, nivelDaClasse: numbe
     nivelDaClasse,
     origem: f.origin,
   }
+  const opcoes = Array.isArray(f.data.options) ? (f.data.options as OpcaoDeCaracteristica[]) : []
+  const escolhidas = (f.data.choices ?? [])
+    .filter((e) => e.kind === 'option')
+    .flatMap((e) => escolhido(d, fonte, e))
+  return [
+    fonte,
+    ...opcoes
+      .filter((o) => escolhidas.includes(o.key) && (o.grants || o.effects))
+      .map((o) => ({
+        ...fonte,
+        nome: `${f.name}: ${o.label}`,
+        grants: o.grants,
+        effects: o.effects,
+        choices: undefined,
+        acFormula: undefined,
+        hpBonus: undefined,
+      })),
+  ]
+}
+
+/** Uma opção interna de característica (`options` do lote 7). */
+export interface OpcaoDeCaracteristica {
+  key: string
+  label: string
+  grants?: Concessoes
+  effects?: Efeito[]
+  extraCantrips?: number
+}
+
+/**
+ * Escolha "option" que é de perícias e ferramentas (Habilidoso: "Três perícias ou ferramentas"):
+ * cada valor é a chave de uma perícia ou o slug de uma ferramenta.
+ */
+export function deProficiencias(e: Escolha) {
+  if (e.kind !== 'option' || Array.isArray(e.from)) return false
+  const tipos = ([] as unknown[]).concat(e.from.filter.type)
+  return tipos.includes('skill') || tipos.includes('tool')
 }
 
 /** O que o jogador escolheu numa escolha da fonte (`choices["class:guerreiro:pericias"]`). */
@@ -306,6 +348,10 @@ export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
     for (const e of f.choices ?? []) {
       const tipo = e.kind === 'tool' ? 'equipment' : e.kind === 'language' ? 'language' : null
       if (tipo) escolhido(d, f, e).forEach((slug) => pedir({ type: tipo, slug, origin: f.origem }))
+      if (deProficiencias(e))
+        escolhido(d, f, e)
+          .filter((v) => !(PERICIAS as readonly string[]).includes(v))
+          .forEach((slug) => pedir({ type: 'equipment', slug, origin: f.origem }))
     }
   }
   return refs
