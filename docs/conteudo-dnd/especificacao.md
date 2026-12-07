@@ -777,6 +777,9 @@ type Ref = { type: string; slug: string; origin: '2024' | 'legacy' }
     spellbook: Ref[]                                    // Mago
     slotsUsed: Record<'1'..'9', number>; pactSlotsUsed: number
   }
+  levelUps: { level: number /* total depois */; classRef: Ref; newClass: boolean; subclassSet: boolean
+              choicesBefore: Record<string, string[] | null>; featIds: string[]; abilityIncreaseIds: string[]
+              spellIds: string[]; spellbook: Ref[] }[]   // prompt 8: o que cada "Subir de nível" acrescentou
   resources: Record<string, { used: number }>           // id do Resource do conteúdo (ex.: "usos-de-furia")
   activations: { id: string; active: boolean; concentration?: boolean }[]   // Fúria, Marca do Caçador…
   concentration?: { kind: 'spell' | 'activation'; id: string }            // só uma ativa (12.4)
@@ -814,3 +817,10 @@ type Ref = { type: string; slug: string; origin: '2024' | 'legacy' }
 - Companheiro do catálogo: `companions[]` com `ref` do `monster`, `hp` = `hp.average`, `ac` = `ac[0].value`, `speed` = `speedText` (editáveis).
 - Trocar classe, espécie (com a subespécie que sai junto) ou antecedente no "Editar personagem" apaga, depois da confirmação, só as `choices` com a chave `<type>:<slug>:` do dono trocado.
 - A listagem de `feature` aceita o filtro `class` (`owner.class`) e devolve `ownerClass`.
+
+**Subir de nível e multiclasse (prompt 8, 07/12/2026):** campo novo `levelUps` (aprovado pelo Matheus); o resto do formato não mudou.
+- Cada "Subir de nível" empilha um registro com o que acrescentou: a classe (`classRef`, `newClass`), a subclasse escolhida nele (`subclassSet`), o valor anterior de cada chave de `choices` que mudou (`null` = não existia), os ids dos `feats`, `abilityIncreases` e magias criados e as refs que entraram no grimório. "Desfazer último nível" desempilha e reverte exatamente isso. Os níveis da criação não têm registro.
+- As escolhas que crescem (Invocações, Metamagia, Maestria em Arma, truques) somam valores no fim da mesma chave; a característica repetida (Aumento no Valor de Atributo nos níveis 4, 6, 8…) usa a mesma chave, e o talento vai para `feats` com `atLevel` = nível total e `source` = `feature:<slug>`.
+- Classe nova: `level: 1` e `hpByLevel` com o fixo ou o rolado (sem o máximo do dado); escolhas de `multiclass.choices` com a chave `class:<slug>:<id>`.
+- Com a `ref` da classe, o nível só muda pelo "Subir de nível" e pelo "Desfazer"; o "Editar personagem" mostra o nível como texto.
+- `Choice.choose` aceita `{ byClassLevel }` (Metamagia) e `Choice.atClassLevel` (Arcana Mística).
