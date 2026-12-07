@@ -824,3 +824,9 @@ type Ref = { type: string; slug: string; origin: '2024' | 'legacy' }
 - Classe nova: `level: 1` e `hpByLevel` com o fixo ou o rolado (sem o máximo do dado); escolhas de `multiclass.choices` com a chave `class:<slug>:<id>`.
 - Com a `ref` da classe, o nível só muda pelo "Subir de nível" e pelo "Desfazer"; o "Editar personagem" mostra o nível como texto.
 - `Choice.choose` aceita `{ byClassLevel }` (Metamagia) e `Choice.atClassLevel` (Arcana Mística).
+
+**Descansos, recursos, ativações e concentração (prompt 9a, 07/12/2026):** o formato da ficha não mudou (`resources`, `activations`, `concentration`, `hitDice`, `slotsUsed` e `pactSlotsUsed` já existiam); as convenções:
+- `resources[id].used` guarda só os usos gastos; o máximo (e a recarga, que pode mudar por nível: `rechargeFromLevel`) vem do motor e `used` acima dele é mostrado limitado. Id do recurso: o do conteúdo; `livre:<slug da magia>` para conjuração grátis sem recurso da classe; `carga:<id do item>` para as cargas de item mágico.
+- `activations: [{ id, active, concentration? }]`, com o `id` da ativação do conteúdo; `concentration` marca a que depende da concentração (encerrar desliga as marcadas). `concentration: { kind: 'spell', id }` usa o `Magia.id` (ou `concedida:<slug>` para a magia que uma característica concede e não está na lista); `kind: 'activation'` usa o id da ativação.
+- Descanso longo: `dawn` conta como longo; recupera todos os Dados de Vida gastos (12.3), não metade.
+- Efeitos de ativação ligada: o motor aplica `bonus`, `penalty`, `set`, `setMin`, `multiply` (deslocamento), resistência, imunidade e vulnerabilidade; os de d20 (vantagem, desvantagem, falha e crítico automáticos) e os de dado ficam como lembrete até o 9b.
