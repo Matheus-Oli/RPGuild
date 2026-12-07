@@ -1,4 +1,4 @@
-import type { Ativacao, Recarga } from '@/lib/api/conteudo'
+import type { Ativacao, Efeito, Recarga } from '@/lib/api/conteudo'
 import type { Atributo, Pericia, Tamanho } from '../dados'
 
 /**
@@ -13,11 +13,41 @@ export interface Parte {
   formato?: 'sinal' | 'simples' | 'oculto'
 }
 
+/** De onde vem cada vantagem, desvantagem e falha automática de um d20 (condição, ativação, item). */
+export interface ModosDoD20 {
+  vantagens: string[]
+  desvantagens: string[]
+  falha: string[]
+}
+
 export interface Numero {
   valor: number
   partes: Parte[]
-  /** Efeitos com `when` (e vantagens que o motor ainda não aplica): só aparecem na dica. */
+  /** Efeitos com `when` (e o que o motor não aplica): só aparecem na dica. */
   lembretes: string[]
+  /** Dados que entram na rolagem junto com o bônus ("+1d4", "-1d4"): Bênção, Perdição. */
+  dados?: string
+  /** Vantagens, desvantagens e falhas automáticas deste d20 (sem o seletor da bandeja). */
+  d20?: ModosDoD20
+}
+
+/**
+ * Um efeito de ataque ou de dano de uma ativação, item, condição ou ajuste, já resolvido: o motor
+ * não sabe qual ataque da ficha é (arma, atributo), então `ataques.ts` filtra por tipo e atributo.
+ */
+export interface EfeitoDaRolagem {
+  alvo: 'attackRoll' | 'damageRoll'
+  modo: Efeito['mode']
+  /** Valor numérico (já com contador e modificador resolvidos). */
+  valor?: number
+  /** Valor em dados ("1d6"). */
+  dado?: string
+  origem: string
+  quando?: string
+  attackKind?: Efeito['attackKind']
+  abilities?: Atributo[]
+  damageTypes?: string[]
+  lado: 'self' | 'against'
 }
 
 export type NivelDeTreino = 'none' | 'proficient' | 'expert'
@@ -134,6 +164,12 @@ export interface Numeros {
   ativacoes: AtivacaoDaFicha[]
   /** Há armadura pesada equipada (encerra a Fúria). */
   armaduraPesada: boolean
+  /** A exaustão (12.6): −2 × nível em todo d20, −1,5 m × nível no deslocamento; nível 6 é morte. */
+  exaustao: { nivel: number; penalidadeD20: number; morte: boolean }
+  /** Armadura sem treino (desvantagem em d20 de FOR e DES); null se treinado. */
+  semTreinoEmArmadura: string | null
+  /** Efeitos de ataque e de dano para `ataques.ts` casar com cada ataque da ficha. */
+  efeitosDeRolagem: EfeitoDaRolagem[]
   /** Ataques por ação (Ataque Extra): o maior das características, sem somar entre classes. */
   ataquesPorAcao: number
   carga: { capacidade: Numero }

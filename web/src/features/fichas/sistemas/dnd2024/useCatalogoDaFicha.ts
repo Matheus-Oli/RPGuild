@@ -44,6 +44,7 @@ const assinatura = (d: DadosDnd2024) =>
     [...d.inventory.equipment, ...d.inventory.backpack].map((i) => [i.ref, i.baseRef]),
     [...d.spellcasting.spells, ...d.features, ...d.companions].map((x) => x.ref),
     d.choices,
+    d.conditions,
   ])
 
 /**

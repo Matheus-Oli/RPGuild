@@ -33,6 +33,7 @@ import {
   type Catalogo,
   type Fonte,
 } from './catalogo'
+import { efeitosDosAjustes } from './ataques'
 import { peloNivel } from './leitura'
 import {
   comSinal,
@@ -40,6 +41,7 @@ import {
   type AtivacaoDaFicha,
   type CdEAtaque,
   type ConjuracaoDaClasse,
+  type EfeitoDaRolagem,
   type RecursoDaFicha,
   type DefesaDoCatalogo,
   type ItemDeProficiencia,
@@ -118,6 +120,14 @@ interface EfeitoDaFonte {
   fonte: Fonte
 }
 
+/** O que um d20 junta: dados extras, vantagens, desvantagens e falhas automáticas, com a origem. */
+interface D20Coletor {
+  dados: string[]
+  vantagens: string[]
+  desvantagens: string[]
+  falha: string[]
+}
+
 export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
   const nivel = nivelTotal(d)
   const prof = proficienciaDoNivel(nivel)
@@ -128,6 +138,12 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     d.adjustments
       .filter((a) => a.target === alvo && (!a.key || a.key === chave))
       .map((a) => ({ rotulo: `Ajuste: ${a.source.trim() || 'manual'}`, valor: a.value }))
+
+  // Exaustão (12.6): −2 × nível em todo d20 e −1,5 m × nível no deslocamento.
+  const exaustao = d.exhaustion
+  const penalExaustao = 2 * exaustao
+  const parteDeExaustao = (): Parte[] =>
+    exaustao > 0 ? [{ rotulo: `Exaustão ${exaustao}`, valor: -penalExaustao }] : []
 
   // Armadura e escudo equipados (o primeiro de cada).
   const equipados: Equipado[] = itensDaFicha(d)
@@ -209,9 +225,42 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     return `${modo}${e.when ? `: ${e.when}` : ''} (${fonte.nome})`
   }
 
-  /** Efeitos que somam: bônus/penalidade numéricos sem `when`. Os outros viram lembrete. */
-  function somar(lista: EfeitoDaFonte[], partes: Parte[], lembretes: string[]) {
+  /**
+   * Efeitos que somam: bônus/penalidade numéricos sem `when`. Num d20 (`c`), vantagem, desvantagem
+   * e falha automática sem `when` e os bônus em dados (Bênção: +1d4) também entram; os outros
+   * viram lembrete.
+   */
+  function somar(lista: EfeitoDaFonte[], partes: Parte[], lembretes: string[], c?: D20Coletor) {
     for (const x of lista) {
+      const e = x.efeito
+      if (
+        c &&
+        !e.when &&
+        (e.mode === 'advantage' || e.mode === 'disadvantage' || e.mode === 'autoFail')
+      ) {
+        ;(e.mode === 'advantage'
+          ? c.vantagens
+          : e.mode === 'disadvantage'
+            ? c.desvantagens
+            : c.falha
+        ).push(x.fonte.nome)
+        continue
+      }
+      if (
+        c &&
+        !e.when &&
+        (e.mode === 'bonus' || e.mode === 'penalty') &&
+        typeof e.value === 'string' &&
+        /^\d*d\d+$/i.test(e.value)
+      ) {
+        c.dados.push(`${e.mode === 'penalty' ? '-' : '+'}${e.value}`)
+        partes.push({
+          rotulo: `${e.mode === 'penalty' ? '−' : ''}${e.value} (${x.fonte.nome})`,
+          valor: 0,
+          formato: 'oculto',
+        })
+        continue
+      }
       // Só "por nível" (Robustez Anã: +1 PV por nível) não tem `value`.
       const v =
         x.efeito.value === undefined && x.efeito.perLevel !== undefined
@@ -227,11 +276,38 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     }
   }
 
-  const numero = (partes: Parte[], lembretes: string[] = []): Numero => ({
-    valor: partes.reduce((t, p) => t + p.valor, 0),
-    partes,
-    lembretes,
-  })
+  const numero = (partes: Parte[], lembretes: string[] = [], c?: D20Coletor): Numero => {
+    const unico = (l: string[]) => [...new Set(l)]
+    const modos = c
+      ? {
+          vantagens: unico(c.vantagens),
+          desvantagens: unico(c.desvantagens),
+          falha: unico(c.falha),
+        }
+      : undefined
+    // Os modos também aparecem como lembrete na dica do número.
+    const linhas = modos
+      ? [
+          modos.vantagens.length ? `Vantagem: ${modos.vantagens.join(', ')}` : '',
+          modos.desvantagens.length ? `Desvantagem: ${modos.desvantagens.join(', ')}` : '',
+          modos.falha.length ? `Falha automática: ${modos.falha.join(', ')}` : '',
+        ].filter(Boolean)
+      : []
+    return {
+      valor: partes.reduce((t, p) => t + p.valor, 0),
+      partes,
+      lembretes: [...linhas.map((l) => `• ${l}`), ...lembretes],
+      ...(c ? { dados: c.dados.join(''), d20: modos } : {}),
+    }
+  }
+
+  /** Um coletor de d20 já com a desvantagem da armadura sem treino (FOR e DES). */
+  const coletor = (a?: Atributo): D20Coletor => {
+    const c: D20Coletor = { dados: [], vantagens: [], desvantagens: [], falha: [] }
+    const sem = semTreinoEmArmadura()
+    if (sem && (a === 'str' || a === 'dex')) c.desvantagens.push(sem)
+    return c
+  }
 
   // ---- Atributos (base + aumentos, teto 20; 30 com Dádiva Épica) ----
   const temDadiva = d.feats.some((f) => daRef(cat, f.ref, 'feat')?.data.category === 'epicBoon')
@@ -259,6 +335,9 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       const lembretes: string[] = []
       for (const x of d.abilityIncreases.filter((x) => x.ability === a))
         partes.push({ rotulo: nomeDaOrigemDoAumento(x), valor: x.amount })
+      // O ajuste manual entra como aumento (origem "ajuste"): vale o mesmo teto.
+      for (const aj of d.adjustments.filter((x) => x.target === 'abilityScore' && x.key === a))
+        partes.push({ rotulo: `Ajuste: ${aj.source.trim() || 'manual'}`, valor: aj.value })
       let valor = partes.reduce((t, p) => t + p.valor, 0)
       const limite = Math.max(teto, base)
       if (valor > limite) {
@@ -281,7 +360,6 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
           valor = v
         }
       }
-      partes.push(...ajustes('abilityScore', a))
       const n = numero(partes, lembretes)
       return [a, { valor: n, mod: modificador(n.valor) }]
     }),
@@ -374,6 +452,12 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     if (p.type === 'armor' && p.key) treinoEmArmadura.add(p.key)
   }
 
+  /** A armadura equipada sem treino ("armadura sem treino (Cota de Malha)"): desvantagem em FOR e DES. */
+  const semTreinoEmArmadura = (): string | null =>
+    armadura && categoriaDaArmadura && !treinoEmArmadura.has(categoriaDaArmadura)
+      ? `armadura sem treino (${armadura.equipamento.name})`
+      : null
+
   // ---- Salvaguardas, testes e perícias ----
   /** Efeitos de d20 que valem para este teste (pela lista de atributos e de perícias). */
   const efeitosDoTeste = (alvo: 'savingThrow' | 'abilityCheck', a: Atributo, p?: Pericia) =>
@@ -394,9 +478,11 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
           valor: prof,
           formato: 'sinal',
         })
-      somar(efeitosDoTeste('savingThrow', a), partes, lembretes)
+      const c = coletor(a)
+      somar(efeitosDoTeste('savingThrow', a), partes, lembretes, c)
+      partes.push(...parteDeExaustao())
       partes.push(...ajustes('savingThrow', a))
-      return [a, { treino: origens ? 'proficient' : 'none', bonus: numero(partes, lembretes) }]
+      return [a, { treino: origens ? 'proficient' : 'none', bonus: numero(partes, lembretes, c) }]
     }),
   ) as Numeros['salvaguardas']
 
@@ -404,9 +490,11 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     ATRIBUTOS.map((a) => {
       const partes: Parte[] = [parteDoMod(a)]
       const lembretes: string[] = []
-      somar(efeitosDoTeste('abilityCheck', a), partes, lembretes)
+      const c = coletor(a)
+      somar(efeitosDoTeste('abilityCheck', a), partes, lembretes, c)
+      partes.push(...parteDeExaustao())
       partes.push(...ajustes('abilityCheck', a))
-      return [a, numero(partes, lembretes)]
+      return [a, numero(partes, lembretes, c)]
     }),
   ) as Numeros['testesDeAtributo']
 
@@ -428,16 +516,23 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
           valor: treino.treino === 'expert' ? 2 * prof : prof,
           formato: 'sinal',
         })
-      somar(efeitosDoTeste('abilityCheck', a, p), partes, lembretes)
+      const c = coletor(a)
+      somar(efeitosDoTeste('abilityCheck', a, p), partes, lembretes, c)
+      partes.push(...parteDeExaustao())
       partes.push(...ajustes('abilityCheck', p))
-      return [p, { treino: treino?.treino ?? 'none', bonus: numero(partes, lembretes) }]
+      return [p, { treino: treino?.treino ?? 'none', bonus: numero(partes, lembretes, c) }]
     }),
   ) as Numeros['pericias']
 
   const passiva = (p: 'perception' | 'investigation' | 'insight') => {
     const partes: Parte[] = [
       { rotulo: '10', valor: 10, formato: 'oculto' },
-      { rotulo: NOME_DA_PERICIA[p], valor: pericias[p].bonus.valor, formato: 'sinal' },
+      // A passiva não é um teste de d20: sem a penalidade da exaustão.
+      {
+        rotulo: NOME_DA_PERICIA[p],
+        valor: pericias[p].bonus.valor + penalExaustao,
+        formato: 'sinal',
+      },
     ]
     const lembretes: string[] = []
     const { vantagem, desvantagem } = vantagens(
@@ -463,9 +558,11 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
   const iniciativa = (() => {
     const partes: Parte[] = [parteDoMod('dex')]
     const lembretes: string[] = []
-    somar(doAlvo('initiative'), partes, lembretes)
+    const c = coletor('dex')
+    somar(doAlvo('initiative', 'd20Test'), partes, lembretes, c)
+    partes.push(...parteDeExaustao())
     partes.push(...ajustes('initiative'))
-    return numero(partes, lembretes)
+    return numero(partes, lembretes, c)
   })()
 
   // ---- PV máximo ----
@@ -578,6 +675,23 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
         })
       else if (x.efeito.mode !== 'setMin') lembretes.push(lembrete(x))
     }
+    // O que vale contra você (Paralisado: ataques com vantagem): só lembrete, a CA não muda.
+    for (const x of efeitos.filter(
+      (x) =>
+        x.efeito.side === 'against' &&
+        (x.efeito.target === 'attackRoll' || x.efeito.target === 'critical'),
+    ))
+      lembretes.push(
+        `Ataques contra você: ${
+          x.efeito.mode === 'autoCrit'
+            ? 'crítico automático'
+            : x.efeito.mode === 'advantage'
+              ? 'vantagem'
+              : x.efeito.mode === 'disadvantage'
+                ? 'desvantagem'
+                : x.efeito.mode
+        }${x.efeito.when ? ` · ${x.efeito.when}` : ''} (${x.fonte.nome})`,
+      )
     partes.push(...ajustes('ac'))
     return numero(partes, lembretes)
   })()
@@ -596,6 +710,13 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     : { valor: d.manual.size, opcoes: [...TAMANHOS], doCatalogo: false }
 
   // ---- Deslocamento ----
+  const zeraDeslocamento = doAlvo('speed').find(
+    (x) =>
+      !x.efeito.when &&
+      x.efeito.mode === 'set' &&
+      valorDe(x.efeito.value) === 0 &&
+      (!x.efeito.movement || x.efeito.movement === 'walk'),
+  )
   const deslocamento = (() => {
     const partes: Parte[] = especie
       ? [{ rotulo: especie.name, valor: especie.data.speedMeters, formato: 'simples' }]
@@ -634,13 +755,23 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       if (v !== null)
         partes.push({ rotulo: `${x.fonte.nome} (×${decimal(v)})`, valor: atual * (v - 1) })
     }
+    partes.push(
+      ...(parteDeExaustao().length
+        ? [{ rotulo: `Exaustão ${exaustao}`, valor: -1.5 * exaustao }]
+        : []),
+    )
     partes.push(...ajustes('speed'))
+    // Agarrado, Impedido, Paralisado, Petrificado e Inconsciente: deslocamento 0, sem exceção.
+    if (zeraDeslocamento) {
+      const atual = partes.reduce((t, p) => t + p.valor, 0)
+      partes.push({ rotulo: `${zeraDeslocamento.fonte.nome} (deslocamento 0)`, valor: -atual })
+    }
     const n = numero(partes, lembretes)
     return { ...n, valor: Math.max(0, n.valor) }
   })()
 
   const outros: Numeros['deslocamento'] = { walk: deslocamento }
-  for (const kind of ['swim', 'climb', 'fly', 'burrow'] as const) {
+  for (const kind of zeraDeslocamento ? [] : (['swim', 'climb', 'fly', 'burrow'] as const)) {
     const candidatos: Parte[] = []
     if (!especie && d.manual.speedMeters[kind] !== undefined)
       candidatos.push({ rotulo: 'Ficha', valor: d.manual.speedMeters[kind]!, formato: 'simples' })
@@ -716,9 +847,11 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     const ataque = (() => {
       const partes: Parte[] = [parteDaProf, parteDoMod(a)]
       const lembretes: string[] = []
-      somar(doAlvo('spellAttack'), partes, lembretes)
+      const c = coletor(a)
+      somar(doAlvo('spellAttack'), partes, lembretes, c)
+      partes.push(...parteDeExaustao())
       partes.push(...ajustes('spellAttack'))
-      return numero(partes, lembretes)
+      return numero(partes, lembretes, c)
     })()
     return { cd, ataque }
   }
@@ -848,6 +981,29 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     lembretes: [],
   }
 
+  // Efeitos de ataque e de dano (ativações, itens, condições) e os ajustes, para `ataques.ts`.
+  const efeitosDeRolagem: EfeitoDaRolagem[] = [
+    ...efeitos
+      .filter((x) => x.efeito.target === 'attackRoll' || x.efeito.target === 'damageRoll')
+      .map(({ efeito: e, fonte }): EfeitoDaRolagem => {
+        const v = valorDe(e.value)
+        return {
+          alvo: e.target as 'attackRoll' | 'damageRoll',
+          modo: e.mode,
+          valor: v ?? undefined,
+          dado: typeof e.value === 'string' && /^\d*d\d+$/i.test(e.value) ? e.value : undefined,
+          origem: fonte.nome,
+          quando: e.when,
+          attackKind: e.attackKind,
+          abilities: e.abilities,
+          damageTypes: e.damageTypes,
+          lado: e.side === 'against' ? 'against' : 'self',
+        }
+      }),
+    ...efeitosDosAjustes(d),
+  ]
+  if (exaustao >= 6) avisos.push('Exaustão nível 6: o personagem morre.')
+
   const listaDe = (m: Map<string, ItemDeProficiencia>) => [...m.values()]
 
   return {
@@ -898,6 +1054,9 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     recursos: [...recursos.values()].filter((r) => r.maximo > 0),
     ativacoes,
     armaduraPesada: categoriaDaArmadura === 'heavy',
+    exaustao: { nivel: exaustao, penalidadeD20: penalExaustao, morte: exaustao >= 6 },
+    semTreinoEmArmadura: semTreinoEmArmadura(),
+    efeitosDeRolagem,
     ataquesPorAcao,
     carga: { capacidade },
     avisos,

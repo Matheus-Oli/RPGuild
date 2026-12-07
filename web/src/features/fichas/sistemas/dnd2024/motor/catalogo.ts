@@ -84,6 +84,25 @@ export type TipoDaFonte =
   | 'item'
   | 'spell'
   | 'activation'
+  | 'condition'
+
+/** A chave da condição na ficha (`conditions`) e o slug do registro dela no catálogo. */
+export const SLUG_DA_CONDICAO: Record<string, string> = {
+  blinded: 'cego',
+  charmed: 'enfeiticado',
+  deafened: 'surdo',
+  frightened: 'amedrontado',
+  grappled: 'agarrado',
+  incapacitated: 'incapacitado',
+  invisible: 'invisivel',
+  paralyzed: 'paralisado',
+  petrified: 'petrificado',
+  poisoned: 'envenenado',
+  prone: 'caido',
+  restrained: 'impedido',
+  stunned: 'atordoado',
+  unconscious: 'inconsciente',
+}
 
 /** Uma ação com ativação de um registro da ficha e de onde ela vem. */
 export interface AtivacaoDaFonte {
@@ -292,6 +311,24 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
       })
   }
 
+  // Condições marcadas e as que elas incluem (Paralisado inclui Incapacitado): os `effects` delas.
+  const vistas = new Set<string>()
+  const fila = d.conditions.flatMap((c) => SLUG_DA_CONDICAO[c] ?? [])
+  for (let slug = fila.shift(); slug !== undefined; slug = fila.shift()) {
+    if (vistas.has(slug)) continue
+    vistas.add(slug)
+    const condicao = buscar(cat, 'condition', slug)
+    if (!condicao) continue
+    fontes.push({
+      nome: condicao.name,
+      tipo: 'condition',
+      prefixo: `condition:${slug}`,
+      effects: condicao.data.effects,
+      origem: condicao.origin,
+    })
+    fila.push(...(condicao.data.includes ?? []))
+  }
+
   // Magias com ativação: as da ficha e as concedidas (Marca do Caçador pelo Inimigo Favorito).
   const jaTem = new Set(d.spellcasting.spells.flatMap((m) => (m.ref ? [m.ref.slug] : [])))
   for (const m of d.spellcasting.spells) {
@@ -445,6 +482,16 @@ export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
 
   refsDaIdentidade(d).forEach(pedir)
   d.feats.forEach((f) => pedir(f.ref))
+  // As condições marcadas e as que elas incluem.
+  for (const c of d.conditions) {
+    const slug = SLUG_DA_CONDICAO[c]
+    if (!slug) continue
+    pedir({ type: 'condition', slug, origin: '2024' })
+  }
+  for (const r of cat.values())
+    if (r?.type === 'condition')
+      for (const inc of (r as RegistroDoConteudo<'condition'>).data.includes ?? [])
+        pedir({ type: 'condition', slug: inc, origin: '2024' })
   // Magias, características e companheiros do catálogo (o nome e o texto vêm dele).
   for (const x of [...d.spellcasting.spells, ...d.features, ...d.companions])
     if (x.ref) pedir(x.ref)

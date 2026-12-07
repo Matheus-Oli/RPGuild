@@ -114,6 +114,9 @@ export const TIPOS_DE_PROFICIENCIA_EXTRA = [
   'save',
   'expertise',
 ] as const
+/** Corpo a corpo, à distância, magia ou desarmado: o `attackKind` dos efeitos. */
+export const TIPOS_DE_ATAQUE = ['melee', 'ranged', 'spell', 'unarmed'] as const
+export type TipoDeAtaque = (typeof TIPOS_DE_ATAQUE)[number]
 export const TIPOS_DE_COMPANHEIRO = ['companion', 'mount', 'familiar', 'other'] as const
 export const DADOS_DE_VIDA = ['d6', 'd8', 'd10', 'd12'] as const
 export type DadoDeVida = (typeof DADOS_DE_VIDA)[number]
@@ -262,6 +265,9 @@ export const esquema = z.object({
       damage: texto(),
       damageType: texto(),
       notes: texto(),
+      /** O tipo e o atributo do ataque (opcionais): os bônus das ativações casam por eles. */
+      kind: opcional(z.enum(TIPOS_DE_ATAQUE)),
+      ability: opcional(z.enum(ATRIBUTOS)),
     }),
   ),
   /** Só as customizadas; as do conteúdo saem das refs. */

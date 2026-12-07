@@ -29,13 +29,19 @@ export const ajuste = (d: DadosDnd2024, alvo: string, chave?: string) =>
     .filter((a) => a.target === alvo && (!a.key || a.key === chave))
     .reduce((t, a) => t + a.value, 0)
 
-/** Valor do atributo: base + aumentos daquele atributo (teto 30) + ajustes. */
+/** Valor do atributo: base + aumentos daquele atributo + ajustes dele (teto 30). */
 export const valorDoAtributo = (d: DadosDnd2024, a: Atributo) =>
   Math.min(
     30,
     d.abilities.base[a] +
-      d.abilityIncreases.filter((x) => x.ability === a).reduce((t, x) => t + x.amount, 0),
-  ) + ajuste(d, 'abilityScore', a)
+      d.abilityIncreases.filter((x) => x.ability === a).reduce((t, x) => t + x.amount, 0) +
+      d.adjustments
+        .filter((x) => x.target === 'abilityScore' && x.key === a)
+        .reduce((t, x) => t + x.value, 0),
+  )
+
+/** Penalidade da exaustão em todo teste de d20: −2 por nível (12.6). */
+export const penalidadeDeExaustao = (d: DadosDnd2024) => 2 * d.exhaustion
 
 export const modDoAtributo = (d: DadosDnd2024, a: Atributo) => modificador(valorDoAtributo(d, a))
 
@@ -61,12 +67,13 @@ export const nivelNaPericia = (d: DadosDnd2024, p: Pericia) =>
 /** Salvaguarda: modificador do atributo + proficiência (se proficiente) + ajustes. */
 export const salvaguarda = (d: DadosDnd2024, a: Atributo) =>
   modDoAtributo(d, a) +
-  (proficienteNaSalvaguarda(d, a) ? bonusDeProficiencia(d) : 0) +
+  (proficienteNaSalvaguarda(d, a) ? bonusDeProficiencia(d) : 0) -
+  penalidadeDeExaustao(d) +
   ajuste(d, 'savingThrow', a)
 
-/** Teste de atributo: modificador + ajustes. */
+/** Teste de atributo: modificador − exaustão + ajustes. */
 export const testeDoAtributo = (d: DadosDnd2024, a: Atributo) =>
-  modDoAtributo(d, a) + ajuste(d, 'abilityCheck', a)
+  modDoAtributo(d, a) - penalidadeDeExaustao(d) + ajuste(d, 'abilityCheck', a)
 
 /** Perícia: modificador + proficiência (proficiente) ou o dobro (especialista) + ajustes. */
 export function pericia(d: DadosDnd2024, p: Pericia) {
@@ -74,16 +81,19 @@ export function pericia(d: DadosDnd2024, p: Pericia) {
   const vezes = nivel === 'expert' ? 2 : nivel === 'proficient' ? 1 : 0
   return (
     modDoAtributo(d, ATRIBUTO_DA_PERICIA[p]) +
-    vezes * bonusDeProficiencia(d) +
+    vezes * bonusDeProficiencia(d) -
+    penalidadeDeExaustao(d) +
     ajuste(d, 'abilityCheck', p)
   )
 }
 
 /** Iniciativa: modificador de Destreza + ajustes. */
-export const iniciativa = (d: DadosDnd2024) => modDoAtributo(d, 'dex') + ajuste(d, 'initiative')
+export const iniciativa = (d: DadosDnd2024) =>
+  modDoAtributo(d, 'dex') - penalidadeDeExaustao(d) + ajuste(d, 'initiative')
 
 /** Passiva (Percepção, Investigação, Intuição): 10 + o valor da perícia + ajustes. */
-export const passiva = (d: DadosDnd2024, p: Pericia) => 10 + pericia(d, p) + ajuste(d, 'passive', p)
+export const passiva = (d: DadosDnd2024, p: Pericia) =>
+  10 + pericia(d, p) + penalidadeDeExaustao(d) + ajuste(d, 'passive', p)
 
 /** CA sem armadura: 10 + modificador de Destreza + ajustes (a armadura vem com o motor). */
 export const classeDeArmadura = (d: DadosDnd2024) => 10 + modDoAtributo(d, 'dex') + ajuste(d, 'ac')
@@ -98,7 +108,8 @@ export const pvMaximo = (d: DadosDnd2024) =>
   )
 
 /** Deslocamento a pé, em metros: o manual + ajustes. */
-export const deslocamento = (d: DadosDnd2024) => d.manual.speedMeters.walk + ajuste(d, 'speed')
+export const deslocamento = (d: DadosDnd2024) =>
+  Math.max(0, d.manual.speedMeters.walk - 1.5 * d.exhaustion + ajuste(d, 'speed'))
 
 /** Dados de vida por dado: total = níveis das classes com aquele dado; gastos em `hitDice.used`. */
 export const dadosDeVida = (d: DadosDnd2024) =>
@@ -128,7 +139,10 @@ export const cdDeMagia = (d: DadosDnd2024) =>
 
 /** Ataque de magia: proficiência + modificador do atributo de conjuração + ajustes. */
 export const ataqueDeMagia = (d: DadosDnd2024) =>
-  bonusDeProficiencia(d) + modDoAtributo(d, d.manual.spellcastingAbility) + ajuste(d, 'spellAttack')
+  bonusDeProficiencia(d) +
+  modDoAtributo(d, d.manual.spellcastingAbility) -
+  penalidadeDeExaustao(d) +
+  ajuste(d, 'spellAttack')
 
 /** "+3", "−1", "+0" (com o sinal de menos tipográfico). */
 export const comSinal = (n: number) => (n < 0 ? `−${Math.abs(n)}` : `+${n}`)

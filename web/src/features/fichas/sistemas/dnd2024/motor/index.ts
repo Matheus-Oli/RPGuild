@@ -1,5 +1,6 @@
 import * as c from '../calculos'
 import { ATRIBUTOS, NIVEIS_DE_MAGIA, PERICIAS, TAMANHOS, type DadosDnd2024 } from '../dados'
+import { efeitosDosAjustes } from './ataques'
 import { calcular } from './calcular'
 import { identidadeCarregada, temRef, type Catalogo } from './catalogo'
 import { simples, type Numeros } from './numeros'
@@ -11,6 +12,13 @@ import { simples, type Numeros } from './numeros'
  */
 
 export { calcular, proficienciaDoNivel } from './calcular'
+export {
+  bonusDoAtaque,
+  danoDoAtaque,
+  dobrarDados,
+  type DanoDoAtaque,
+  type BonusDoAtaque,
+} from './ataques'
 export {
   CATALOGO_VAZIO,
   fontesDaFicha,
@@ -37,6 +45,8 @@ export {
   explicar,
   type AtivacaoDaFicha,
   type ConjuracaoDaClasse,
+  type EfeitoDaRolagem,
+  type ModosDoD20,
   type Numero,
   type Numeros,
   type Parte,
@@ -95,7 +105,7 @@ export function provisorios(d: DadosDnd2024): Numeros {
         const base = c.bonusDeProficiencia(d) + c.modDoAtributo(d, a)
         return {
           cd: simples(8 + base + c.ajuste(d, 'spellSaveDc')),
-          ataque: simples(base + c.ajuste(d, 'spellAttack')),
+          ataque: simples(base - c.penalidadeDeExaustao(d) + c.ajuste(d, 'spellAttack')),
         }
       }),
       porClasse: [],
@@ -109,6 +119,13 @@ export function provisorios(d: DadosDnd2024): Numeros {
     recursos: [],
     ativacoes: [],
     armaduraPesada: false,
+    exaustao: {
+      nivel: d.exhaustion,
+      penalidadeD20: 2 * d.exhaustion,
+      morte: d.exhaustion >= 6,
+    },
+    semTreinoEmArmadura: null,
+    efeitosDeRolagem: efeitosDosAjustes(d),
     ataquesPorAcao: 1,
     carga: { capacidade: simples(c.valorDoAtributo(d, 'str') * 7.5) },
     avisos: [],
