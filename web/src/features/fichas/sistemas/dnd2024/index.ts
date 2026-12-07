@@ -26,6 +26,7 @@ import { Magias } from './cards/Magias'
 import { Caracteristicas, Companheiros, PersonagemEAnotacoes } from './cards/Personagem'
 import { PontosDeVida, TopoDoCelular } from './cards/PontosDeVida'
 import { Proficiencias } from './cards/Proficiencias'
+import { AssistenteDeCriacao } from './criacao/Assistente'
 import { dadosIniciais, lerDados, VERSAO, type DadosDnd2024 } from './dados'
 import { DICAS } from './dicas'
 import { testes } from './testes'
@@ -217,6 +218,7 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
   },
 
   CamposDoPersonagem,
+  AssistenteDeCriacao,
   testes,
   useCatalogo: useCatalogoDaFicha,
   calculos,

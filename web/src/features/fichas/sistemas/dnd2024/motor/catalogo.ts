@@ -270,7 +270,7 @@ export interface OpcaoDeCaracteristica {
  * cada valor é a chave de uma perícia ou o slug de uma ferramenta.
  */
 export function deProficiencias(e: Escolha) {
-  if (e.kind !== 'option' || Array.isArray(e.from)) return false
+  if (e.kind !== 'option' || Array.isArray(e.from) || !('filter' in e.from)) return false
   const tipos = ([] as unknown[]).concat(e.from.filter.type)
   return tipos.includes('skill') || tipos.includes('tool')
 }

@@ -144,10 +144,14 @@ export interface Escolha {
     | 'expertise'
     | 'subspecies'
     | 'option'
-  choose: number
-  from: string[] | { filter: Record<string, unknown> }
+  /** Número, contador da tabela da classe ou, no grimório do Mago, o começo e quantas por nível. */
+  choose: number | { counter: string } | { start: number; perLevel: number }
+  /** Lista fechada, filtro do catálogo ou as opções de outra escolha do mesmo registro. */
+  from: string[] | { filter: Record<string, unknown> } | { choice: string }
   atLevel?: number
-  recommended?: string
+  recommended?: string | string[]
+  /** Como a magia escolhida é concedida (Iniciado em Magia: sempre preparada, 1 uso grátis). */
+  grantsAs?: { alwaysPrepared?: boolean }
 }
 
 export interface Recurso {
