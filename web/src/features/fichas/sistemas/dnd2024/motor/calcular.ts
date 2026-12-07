@@ -1,6 +1,7 @@
 import type { Efeito, RegistroDoConteudo, Usos, ValorVariavel } from '@/lib/api/conteudo'
 import {
   ATRIBUTOS,
+  NIVEIS_DE_MAGIA,
   PERICIAS,
   TAMANHOS,
   type Atributo,
@@ -36,6 +37,7 @@ import { peloNivel } from './leitura'
 import {
   comSinal,
   decimal,
+  type AtivacaoDaFicha,
   type CdEAtaque,
   type ConjuracaoDaClasse,
   type RecursoDaFicha,
@@ -566,6 +568,8 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       if (x.efeito.when || v === null) lembretes.push(lembrete(x))
       else if (x.efeito.mode === 'bonus')
         partes.push({ rotulo: x.fonte.nome, valor: v, formato: 'sinal' })
+      else if (x.efeito.mode === 'penalty')
+        partes.push({ rotulo: x.fonte.nome, valor: -v, formato: 'sinal' })
       else if (x.efeito.mode === 'setMin' && soma(partes) < v)
         partes.push({
           rotulo: `${x.fonte.nome} (mín. ${v})`,
@@ -606,7 +610,10 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       if (v !== null) partes.splice(0, 1, { rotulo: x.fonte.nome, valor: v, formato: 'simples' })
     }
     somar(
-      efeitosDeDesl.filter((x) => x.efeito.mode !== 'set' && x.efeito.mode !== 'setMin'),
+      efeitosDeDesl.filter(
+        (x) =>
+          x.efeito.mode !== 'set' && x.efeito.mode !== 'setMin' && x.efeito.mode !== 'multiply',
+      ),
       partes,
       lembretes,
     )
@@ -619,6 +626,13 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
       const atual = partes.reduce((t, p) => t + p.valor, 0)
       if (v !== null && atual < v)
         partes.push({ rotulo: `${x.fonte.nome} (mín. ${decimal(v)} m)`, valor: v - atual })
+    }
+    // "Multiplica" (Velocidade: ×2) vale sobre o deslocamento já somado.
+    for (const x of efeitosDeDesl.filter((x) => !x.efeito.when && x.efeito.mode === 'multiply')) {
+      const v = valorDe(x.efeito.value)
+      const atual = partes.reduce((t, p) => t + p.valor, 0)
+      if (v !== null)
+        partes.push({ rotulo: `${x.fonte.nome} (×${decimal(v)})`, valor: atual * (v - 1) })
     }
     partes.push(...ajustes('speed'))
     const n = numero(partes, lembretes)
@@ -759,19 +773,64 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     if (max === 'profBonus') return prof
     if ('byLevel' in max) return peloNivel(max.byLevel, nivelDaFonte) ?? 0
     if ('counter' in max) return contador(max.counter)
+    if ('perClassLevel' in max) return max.perClassLevel * nivelDaFonte
     return Math.max(max.min, mod(max.ability))
   }
   const recursos = new Map<string, RecursoDaFicha>()
-  for (const f of validas)
+  for (const f of validas) {
     for (const r of f.resources ?? [])
       if (!recursos.has(r.id))
         recursos.set(r.id, {
           id: r.id,
           nome: r.name,
           maximo: maximoDe(r.max, f.nivelDaClasse ?? nivel),
-          recarga: r.recharge,
+          recarga: peloNivel(r.rechargeFromLevel, f.nivelDaClasse ?? nivel) ?? r.recharge,
+          parcial: r.partialRecharge
+            ? { em: r.partialRecharge.on, quantidade: r.partialRecharge.amount }
+            : undefined,
           origem: f.nome,
         })
+    // Conjuração grátis sem recurso da classe (talento, espécie): um contador só dela.
+    for (const g of f.grants?.spells ?? []) {
+      const livre = g.freeCasts
+      if (!livre || livre.resource || recursos.has(`livre:${g.slug}`)) continue
+      const nomeDaMagia = buscar(cat, 'spell', g.slug, g.origin ?? f.origem)?.name ?? g.slug
+      recursos.set(`livre:${g.slug}`, {
+        id: `livre:${g.slug}`,
+        nome: `${nomeDaMagia} (grátis)`,
+        maximo: maximoDe(livre.uses, f.nivelDaClasse ?? nivel),
+        recarga: livre.recharge,
+        origem: f.nome,
+      })
+    }
+  }
+  // Itens com cargas: o contador vale mesmo guardado na mochila.
+  for (const f of fontes)
+    if (f.item && f.charges && typeof f.charges.max === 'number')
+      recursos.set(`carga:${f.item.id}`, {
+        id: `carga:${f.item.id}`,
+        nome: f.nome,
+        maximo: f.charges.max,
+        recarga: f.charges.recharge ?? 'none',
+        carga: { recupera: f.charges.regain },
+        origem: 'Item mágico',
+      })
+
+  const ligadasAgora = new Set(d.activations.filter((a) => a.active).map((a) => a.id))
+  const ativacoes: AtivacaoDaFicha[] = validas
+    .filter((f) => f.tipo !== 'activation')
+    .flatMap((f) =>
+      (f.activations ?? []).map(({ ativacao, via, magiaId }) => ({
+        id: ativacao.id,
+        nome: ativacao.name,
+        origem: f.nome,
+        via,
+        magiaId,
+        ativacao,
+        nivelDaClasse: f.nivelDaClasse,
+        ligada: ligadasAgora.has(ativacao.id),
+      })),
+    )
   const ataquesPorAcao = Math.max(1, ...validas.map((f) => f.attacksPerAction ?? 1))
 
   // ---- Carga (12.10) ----
@@ -828,12 +887,17 @@ export function calcular(d: DadosDnd2024, cat: Catalogo): Numeros {
     },
     espacos: {
       doCatalogo: d.identity.classes.some((c) => !!daRef(cat, c.ref, 'class')),
-      magia: espacosDeMagia,
+      // Sem classe do catálogo, valem os espaços digitados na ficha.
+      magia: d.identity.classes.some((c) => !!daRef(cat, c.ref, 'class'))
+        ? espacosDeMagia
+        : NIVEIS_DE_MAGIA.map((n) => d.manual.slotsMax[n]),
       pacto: pacto ? { quantidade: pacto.count, nivel: pacto.level } : null,
       origem: origemDosEspacos,
     },
     // Recurso com máximo 0 ainda não chegou (Surto de Ação antes do nível 2).
     recursos: [...recursos.values()].filter((r) => r.maximo > 0),
+    ativacoes,
+    armaduraPesada: categoriaDaArmadura === 'heavy',
     ataquesPorAcao,
     carga: { capacidade },
     avisos,

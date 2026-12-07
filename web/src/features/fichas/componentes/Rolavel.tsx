@@ -26,7 +26,7 @@ export function Rolavel({ teste, className, como: Como = 'span', children }: Rol
       className={cn('rolavel', className)}
       aria-label={`Rolar ${teste.label}`}
       title={`Rolar ${teste.formula}`}
-      onClick={() => rolar(teste)}
+      onClick={() => void rolar(teste)}
     >
       {children}
     </button>
@@ -56,7 +56,7 @@ export function BotaoDeRolar({
       data-tour={tour}
       aria-label={`Rolar ${teste.label}`}
       title={`Rolar ${teste.formula}`}
-      onClick={() => rolar(teste)}
+      onClick={() => void rolar(teste)}
     >
       <Dices aria-hidden="true" size={15} strokeWidth={1.8} />
     </button>

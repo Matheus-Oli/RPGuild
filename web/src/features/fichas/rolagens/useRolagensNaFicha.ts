@@ -73,13 +73,13 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
   })
 
   const bandeja = campanha.tray ?? BANDEJA_LIVRE
-  const rolar = async (teste: TesteDaFicha) => {
+  const rolar = async (teste: TesteDaFicha): Promise<Rolagem | null> => {
     const check = checkDoTeste(teste)
     // Chamado num pedido aberto, rolando o teste pedido: vale em qualquer modo.
     const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
     if (aviso) {
       avisar(aviso, 'erro')
-      return
+      return null
     }
 
     pendentes.current++
@@ -96,15 +96,19 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
       if (teste.usaD20) setModo('normal')
       // Bandeja aberta: os dados caem no pote, e o resultado aparece lá (sem o alerta).
       const pote = useBandeja.getState().pote
-      entrarNaFila(r, pote ?? destino.current, (rolada) => {
-        if (!pote) setAlerta(rolada)
-        noHistorico(rolada)
+      return await new Promise<Rolagem>((resolver) => {
+        entrarNaFila(r, pote ?? destino.current, (rolada) => {
+          if (!pote) setAlerta(rolada)
+          noHistorico(rolada)
+          resolver(rolada)
+        })
       })
     } catch (erro) {
       avisar(erroAoRolar(erro, teste.formula), 'erro')
       // O modo ou o pedido mudou sem o evento chegar: busca a campanha de novo.
       if (isApiError(erro) && erro.status === 409)
         void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(campanha.id), exact: true })
+      return null
     } finally {
       pendentes.current--
       soltarAdiados()
@@ -117,7 +121,7 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
     rolarRef.current = rolar
   })
   const contexto = useMemo<RolarNaFicha>(
-    () => ({ podeRolar: ficha.canEdit, rolar: (t) => void rolarRef.current(t) }),
+    () => ({ podeRolar: ficha.canEdit, rolar: (t) => rolarRef.current(t) }),
     [ficha.canEdit],
   )
 

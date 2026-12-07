@@ -35,6 +35,7 @@ export {
 export {
   comSinal,
   explicar,
+  type AtivacaoDaFicha,
   type ConjuracaoDaClasse,
   type Numero,
   type Numeros,
@@ -106,6 +107,8 @@ export function provisorios(d: DadosDnd2024): Numeros {
       origem: '',
     },
     recursos: [],
+    ativacoes: [],
+    armaduraPesada: false,
     ataquesPorAcao: 1,
     carga: { capacidade: simples(c.valorDoAtributo(d, 'str') * 7.5) },
     avisos: [],

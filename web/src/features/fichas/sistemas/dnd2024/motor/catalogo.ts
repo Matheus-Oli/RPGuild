@@ -1,5 +1,6 @@
 import {
   textoDaRef,
+  type Ativacao,
   type Concessoes,
   type Efeito,
   type Escolha,
@@ -81,6 +82,20 @@ export type TipoDaFonte =
   | 'background'
   | 'feat'
   | 'item'
+  | 'spell'
+  | 'activation'
+
+/** Uma ação com ativação de um registro da ficha e de onde ela vem. */
+export interface AtivacaoDaFonte {
+  ativacao: Ativacao
+  via: 'caracteristica' | 'magia' | 'item' | 'talento' | 'especie'
+  /** Magia da ficha (`Magia.id`) ou concedida (`concedida:<slug>`) que dá a ativação. */
+  magiaId?: string
+}
+
+/** A lista de ativações de um registro (uma só ou várias). */
+export const listaDeAtivacoes = (a: Ativacao | Ativacao[] | undefined): Ativacao[] =>
+  a === undefined ? [] : Array.isArray(a) ? a : [a]
 
 /** Um registro (ou traço) que concede algo à ficha. */
 export interface Fonte {
@@ -98,6 +113,10 @@ export interface Fonte {
   resources?: Recurso[]
   /** Ataques por ação (Ataque Extra): vale o maior, não soma entre classes. */
   attacksPerAction?: number
+  /** As ações com ativação do registro (Fúria, Marca do Caçador, o item). */
+  activations?: AtivacaoDaFonte[]
+  /** Item com cargas (varinha, cajado): conta no card Recursos. */
+  charges?: { max: number | string; recharge?: 'dawn'; regain?: string }
   /** Nível na classe dona (classe, característica de classe e de subclasse). */
   nivelDaClasse?: number
   /** O item do inventário (efeitos com `requires` olham equipado e sintonizado). */
@@ -181,6 +200,10 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
           effects: t.effects,
           choices: t.choices,
           resources: t.resources,
+          activations: listaDeAtivacoes(t.activation).map((ativacao) => ({
+            ativacao,
+            via: 'especie' as const,
+          })),
           origem: especie.origin,
         })
   // Escolhas da raça Legacy fora dos traços (Meio-Elfo: idioma).
@@ -240,6 +263,10 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
         effects: talento.data.effects,
         choices: talento.data.choices,
         resources: talento.data.resources,
+        activations: listaDeAtivacoes(talento.data.activation).map((ativacao) => ({
+          ativacao,
+          via: 'talento' as const,
+        })),
         origem: talento.origin,
       })
   }
@@ -253,11 +280,63 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
         prefixo: `item:${item.id}`,
         grants: magico.data.grants,
         effects: magico.data.effects,
+        resources: magico.data.resources,
+        activations: listaDeAtivacoes(magico.data.activation).map((ativacao) => ({
+          ativacao,
+          via: 'item' as const,
+        })),
+        charges: magico.data.charges,
         item,
         exigeSintonia: magico.data.attunement?.required,
         origem: magico.origin,
       })
   }
+
+  // Magias com ativação: as da ficha e as concedidas (Marca do Caçador pelo Inimigo Favorito).
+  const jaTem = new Set(d.spellcasting.spells.flatMap((m) => (m.ref ? [m.ref.slug] : [])))
+  for (const m of d.spellcasting.spells) {
+    const magia = daRef(cat, m.ref, 'spell')
+    if (magia?.data.activation)
+      fontes.push({
+        nome: magia.name,
+        tipo: 'spell',
+        prefixo: `spell:${m.id}`,
+        activations: [{ ativacao: magia.data.activation, via: 'magia', magiaId: m.id }],
+        origem: magia.origin,
+      })
+  }
+  for (const g of fontes.flatMap((f) => f.grants?.spells ?? [])) {
+    if (jaTem.has(g.slug)) continue
+    jaTem.add(g.slug)
+    const magia = buscar(cat, 'spell', g.slug, g.origin ?? '2024')
+    if (magia?.data.activation)
+      fontes.push({
+        nome: magia.name,
+        tipo: 'spell',
+        prefixo: `spell:concedida:${g.slug}`,
+        activations: [
+          { ativacao: magia.data.activation, via: 'magia', magiaId: `concedida:${g.slug}` },
+        ],
+        origem: magia.origin,
+      })
+  }
+
+  // Ativação ligada: os `effects` e `grants` dela passam a valer (o item só se ele vale).
+  const ligadas = new Set(d.activations.filter((a) => a.active).map((a) => a.id))
+  for (const f of [...fontes])
+    for (const { ativacao } of f.activations ?? [])
+      if (ligadas.has(ativacao.id) && (ativacao.effects?.length || ativacao.grants))
+        fontes.push({
+          nome: ativacao.name,
+          tipo: 'activation',
+          prefixo: `activation:${ativacao.id}`,
+          effects: ativacao.effects,
+          grants: ativacao.grants,
+          item: f.item,
+          exigeSintonia: f.exigeSintonia,
+          nivelDaClasse: f.nivelDaClasse,
+          origem: f.origem,
+        })
   return fontes
 }
 
@@ -277,6 +356,10 @@ function daCaracteristica(
     acFormula: f.data.acFormula,
     hpBonus: f.data.hpBonus,
     resources: f.data.resources,
+    activations: listaDeAtivacoes(f.data.activation).map((ativacao) => ({
+      ativacao,
+      via: 'caracteristica' as const,
+    })),
     attacksPerAction:
       typeof f.data.attacksPerAction === 'number' ? f.data.attacksPerAction : undefined,
     nivelDaClasse,
@@ -299,6 +382,7 @@ function daCaracteristica(
         acFormula: undefined,
         hpBonus: undefined,
         resources: undefined,
+        activations: undefined,
         attacksPerAction: undefined,
       })),
   ]
@@ -397,6 +481,7 @@ export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
   // Os nomes do que as fontes concedem (ferramentas, idiomas e armas específicas).
   for (const f of fontesDaFicha(d, cat)) {
     const g = f.grants
+    g?.spells?.forEach((m) => pedir({ type: 'spell', slug: m.slug, origin: m.origin ?? f.origem }))
     g?.tools?.forEach((slug) => pedir({ type: 'equipment', slug, origin: f.origem }))
     g?.languages?.forEach((slug) => pedir({ type: 'language', slug, origin: f.origem }))
     g?.weapons

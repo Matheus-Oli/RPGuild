@@ -103,6 +103,7 @@ export type Usos =
   | { ability: AtributoDoConteudo; min: number }
   | { byLevel: Record<string, number> }
   | { counter: string }
+  | { perClassLevel: number }
 
 export interface Concessoes {
   savingThrows?: AtributoDoConteudo[]
@@ -119,7 +120,8 @@ export interface Concessoes {
     origin?: OrigemDoConteudo
     atLevel?: number
     alwaysPrepared?: boolean
-    freeCasts?: { uses: Usos; recharge: Recarga }
+    /** `resource`: o id do recurso da classe que conta os usos (Marca do Caçador grátis). */
+    freeCasts?: { uses: Usos; recharge: Recarga; resource?: string }
     ability?: AtributoDoConteudo | 'choice'
   }[]
   feats?: string[]
@@ -169,6 +171,9 @@ export interface Recurso {
   max: Usos
   recharge: Recarga
   partialRecharge?: { on: Recarga; amount: number }
+  /** A recarga muda a partir de um nível da classe (Inspiração de Bardo: descanso curto no 5). */
+  rechargeFromLevel?: Record<string, Recarga>
+  pool?: boolean
 }
 
 export interface Distancia {
@@ -220,8 +225,13 @@ export interface Ativacao {
     onSuccess: 'half' | 'none' | 'special'
   }
   damage?: { type: string; dice?: string; byCharacterLevel?: Record<string, string> }
-  tempHp?: number | 'profBonus'
+  tempHp?: number | 'profBonus' | { perClassLevel: number }
   size?: string
+  /** A ativação impede conjurar ou concentrar enquanto ligada (Fúria). */
+  blocksSpellcasting?: boolean
+  blocksConcentration?: boolean
+  healing?: unknown
+  [campo: string]: unknown
 }
 
 /** Fórmula de CA de uma característica (Defesa sem Armadura etc.). */
@@ -300,7 +310,8 @@ export interface DadosDeCaracteristica extends DadosComuns {
   grants?: Concessoes
   choices?: Escolha[]
   resources?: Recurso[]
-  activation?: Ativacao
+  /** Uma ativação, ou uma lista (Canalizar Divindade tem duas). */
+  activation?: Ativacao | Ativacao[]
   acFormula?: FormulaDeCa
   /** Resiliência Dracônica: PV a mais no nível 3 da classe e +N por nível da classe depois dele. */
   hpBonus?: { atLevel3?: number; perClassLevelAfter?: number }

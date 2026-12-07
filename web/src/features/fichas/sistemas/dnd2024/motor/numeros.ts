@@ -1,4 +1,4 @@
-import type { Recarga } from '@/lib/api/conteudo'
+import type { Ativacao, Recarga } from '@/lib/api/conteudo'
 import type { Atributo, Pericia, Tamanho } from '../dados'
 
 /**
@@ -64,7 +64,26 @@ export interface RecursoDaFicha {
   nome: string
   maximo: number
   recarga: Recarga
+  /** Recupera uma parte num descanso (Fúria: 1 no descanso curto). */
+  parcial?: { em: Recarga; quantidade: number }
+  /** Item com cargas: `dawn` recupera no amanhecer; `recupera` é o texto do item. */
+  carga?: { recupera?: string }
   origem: string
+}
+
+/** Uma ação com ativação da ficha (Fúria, Escudo Arcano, Casca de Metal). */
+export interface AtivacaoDaFicha {
+  id: string
+  nome: string
+  /** De quem vem ("Bárbaro", "Marca do Caçador", "Anel de Proteção"). */
+  origem: string
+  via: 'caracteristica' | 'magia' | 'item' | 'talento' | 'especie'
+  /** A magia que dá a ativação (só se liga conjurando). */
+  magiaId?: string
+  ativacao: Ativacao
+  /** Nível na classe que dá a ativação (PV temporário da Forma Selvagem). */
+  nivelDaClasse?: number
+  ligada: boolean
 }
 
 export interface Numeros {
@@ -112,6 +131,9 @@ export interface Numeros {
     origem: string
   }
   recursos: RecursoDaFicha[]
+  ativacoes: AtivacaoDaFicha[]
+  /** Há armadura pesada equipada (encerra a Fúria). */
+  armaduraPesada: boolean
   /** Ataques por ação (Ataque Extra): o maior das características, sem somar entre classes. */
   ataquesPorAcao: number
   carga: { capacidade: Numero }
