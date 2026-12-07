@@ -41,7 +41,7 @@ public sealed record LoteDeConteudoRequest(IReadOnlyList<ReferenciaDeConteudo>? 
 
 /// <summary>
 /// Registro leve da listagem. Os campos de filtro só vêm no tipo deles (spell: level, school, classes; equipment: kind;
-/// magicItem: rarity; monster: cr, creatureType; feat: category).
+/// magicItem: rarity; monster: cr, creatureType; feat: category; feature: ownerClass).
 /// </summary>
 /// <param name="Resumo"><c>data.summary</c>, ou null.</param>
 /// <param name="Raridade">Como no seed: texto (<c>rare</c>, <c>varies</c>…) ou <c>{byVariant}</c>.</param>
@@ -60,7 +60,8 @@ public sealed record ItemDoCatalogoResponse(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] JsonElement? Raridade = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Cr = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TipoDeCriatura = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Categoria = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Categoria = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ClasseDona = null);
 
 /// <summary>
 /// Registro completo: <see cref="Dados"/> é o <c>data</c> do seed, inteiro.
@@ -102,6 +103,7 @@ public static class FiltrosDoCatalogo
         ["magicItem"] = [Rarity],
         ["monster"] = [Cr, CreatureType],
         ["feat"] = [Category],
+        ["feature"] = [Class],
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>

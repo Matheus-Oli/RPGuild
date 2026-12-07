@@ -28,6 +28,12 @@ public sealed class CatalogoRepository(AppDbContext db) : ICatalogoRepository
         [FiltrosDoCatalogo.Category] = "dados->>'category' = @f",
     };
 
+    // Filtro com outra condição num tipo: em feature, "class" é a classe dona (owner.class, inclusive das subclasses).
+    private static readonly Dictionary<(string Tipo, string Filtro), string> CondicoesPorTipo = new()
+    {
+        [("feature", FiltrosDoCatalogo.Class)] = "dados->'owner'->>'class' = @f",
+    };
+
     // Campos de filtro que a listagem devolve, por tipo (coluna → expressão). Os outros saem null.
     private static readonly Dictionary<string, (string Coluna, string Expressao)[]> CamposDosTipos = new(StringComparer.Ordinal)
     {
@@ -36,12 +42,13 @@ public sealed class CatalogoRepository(AppDbContext db) : ICatalogoRepository
         ["magicItem"] = [("raridade", "(dados->'rarity')::text")],
         ["monster"] = [("cr", "dados->>'cr'"), ("tipo_de_criatura", "dados->>'creatureType'")],
         ["feat"] = [("categoria", "dados->>'category'")],
+        ["feature"] = [("classe_dona", "dados->'owner'->>'class'")],
     };
 
     private static readonly (string Coluna, string Tipo)[] ColunasDosCampos =
     [
         ("nivel", "int"), ("escola", "text"), ("classes", "text"), ("kind", "text"), ("raridade", "text"), ("cr", "text"),
-        ("tipo_de_criatura", "text"), ("categoria", "text"),
+        ("tipo_de_criatura", "text"), ("categoria", "text"), ("classe_dona", "text"),
     ];
 
     public async Task<IReadOnlyList<ItemDoCatalogoResponse>> ListarAsync(ConsultaDoCatalogo consulta, CancellationToken cancellationToken)
@@ -74,7 +81,8 @@ public sealed class CatalogoRepository(AppDbContext db) : ICatalogoRepository
         foreach (var (nome, valor) in consulta.Filtros)
         {
             var parametro = $"f{i++}";
-            sql.Append(" AND ").Append(CondicoesDosFiltros[nome].Replace("@f", "@" + parametro, StringComparison.Ordinal));
+            var condicao = CondicoesPorTipo.GetValueOrDefault((consulta.Tipo, nome), CondicoesDosFiltros[nome]);
+            sql.Append(" AND ").Append(condicao.Replace("@f", "@" + parametro, StringComparison.Ordinal));
             parametros.Add(new(parametro, valor));
         }
 
@@ -93,7 +101,8 @@ public sealed class CatalogoRepository(AppDbContext db) : ICatalogoRepository
             l.Raridade is null ? null : Json(l.Raridade),
             l.Cr,
             l.TipoDeCriatura,
-            l.Categoria))];
+            l.Categoria,
+            l.ClasseDona))];
     }
 
     public Task<ConteudoDoCatalogo?> BuscarAsync(int systemId, string tipo, string origem, string slug, CancellationToken cancellationToken) =>
@@ -152,7 +161,8 @@ public sealed class CatalogoRepository(AppDbContext db) : ICatalogoRepository
         string? Raridade,
         string? Cr,
         string? TipoDeCriatura,
-        string? Categoria);
+        string? Categoria,
+        string? ClasseDona);
 
     private sealed record HashDoGrupo(string Tipo, string Origem, string Hash);
 }

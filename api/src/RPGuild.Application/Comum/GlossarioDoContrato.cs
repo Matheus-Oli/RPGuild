@@ -193,6 +193,7 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Raridade"] = "rarity",
         ["TipoDeCriatura"] = "creatureType",
         ["Categoria"] = "category",
+        ["ClasseDona"] = "ownerClass",
         ["NaoEncontrados"] = "notFound",
     }.ToFrozenDictionary();
 

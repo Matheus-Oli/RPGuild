@@ -19,7 +19,7 @@ public sealed class SystemContentController(CatalogoService catalogo) : Controll
     [EndpointDescription(
         "type obrigatório; origin (2024 | legacy) opcional, sem ele vêm as duas. q (mín. 2 caracteres) busca no nome e no originalName, " +
         "sem acento e sem diferenciar maiúsculas. Filtros por tipo: spell (level, school, class), equipment (kind), " +
-        "magicItem (rarity, inclusive byVariant; varies acha os de raridade variável), monster (cr, creatureType), feat (category). " +
+        "magicItem (rarity, inclusive byVariant; varies acha os de raridade variável), monster (cr, creatureType), feat (category), feature (class: a classe dona). " +
         "Filtro de outro tipo é 400. Sem paginação, ordenado pelo nome sem acento. ETag; If-None-Match igual → 304.")]
     [ProducesResponseType<IReadOnlyList<ItemDoCatalogoResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status304NotModified)]

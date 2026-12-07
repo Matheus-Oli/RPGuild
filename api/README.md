@@ -999,6 +999,7 @@ Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar camp
 | `magicItem` | `rarity` | `rarity`: o texto, ou uma das variantes de `byVariant`; `rarity=varies` acha os `"varies"` e todos os `byVariant` | `rarity` (texto ou `{byVariant}`) |
 | `monster` | `cr`, `creatureType` | `cr` (texto: `"1/4"`, `"17"`), `creatureType` | `cr`, `creatureType` |
 | `feat` | `category` | `category` | `category` |
+| `feature` | `class` | `owner.class` (a classe dona; as características de subclasse também) | `ownerClass` |
 
 **Lote:** referências repetidas contam uma vez; `items` vêm na ordem das refs e `notFound` traz as que não existem. É só leitura: POST só por causa do corpo.
 
