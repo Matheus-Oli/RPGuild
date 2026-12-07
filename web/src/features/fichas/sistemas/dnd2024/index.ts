@@ -29,6 +29,7 @@ import { Proficiencias } from './cards/Proficiencias'
 import { AssistenteDeCriacao } from './criacao/Assistente'
 import { dadosIniciais, lerDados, VERSAO, type DadosDnd2024 } from './dados'
 import { DICAS } from './dicas'
+import { BotoesDeNivel } from './nivel/BotoesDeNivel'
 import { testes } from './testes'
 import { useCatalogoDaFicha } from './useCatalogoDaFicha'
 
@@ -217,6 +218,7 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
     )
   },
 
+  AcoesDoCabecalho: BotoesDeNivel,
   CamposDoPersonagem,
   AssistenteDeCriacao,
   testes,

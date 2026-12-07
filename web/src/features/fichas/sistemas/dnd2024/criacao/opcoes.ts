@@ -3,8 +3,12 @@ import { ATRIBUTOS, PERICIAS, type Atributo } from '../dados'
 import type { Numeros } from '../motor'
 import { NOME_DA_PERICIA, NOME_DO_ATRIBUTO } from '../textos'
 import { doMapa, useRegistros, useRegistrosDoTipo } from './catalogo'
-import { valoresDa, type EscolhaAtiva, type RegistrosDasEscolhas } from './escolhas'
-import type { EstadoDaCriacao } from './estado'
+import {
+  valoresDa,
+  type ComEscolhas,
+  type EscolhaAtiva,
+  type RegistrosDasEscolhas,
+} from './escolhas'
 
 /** As opções de uma escolha, do jeito que a tela mostra. */
 export interface OpcaoNaTela {
@@ -14,6 +18,17 @@ export interface OpcaoNaTela {
   resumo?: string
   /** Texto completo, para o "ver mais". */
   descricao?: string
+  /** Pré-requisito não cumprido: só avisa (o "Subir de nível" não bloqueia). */
+  aviso?: string
+}
+
+/** O que muda nas opções fora do nível 1 (o "Subir de nível"). */
+export interface ExtrasDasOpcoes {
+  /** O maior nível de magia que a classe conjura no nível novo (sem ele: só nível 1). */
+  nivelMaximoDeMagia?: number
+  /** O nível da classe: opções de característica com pré-requisito só avisam, não somem. */
+  nivelDaClasse?: number
+  aviso?: (r: RegistroDoConteudo) => string | null
 }
 
 const TIPO_DO_KIND: Partial<Record<string, TipoDoConteudo>> = {
@@ -49,17 +64,35 @@ function bateComFiltro(
   r: RegistroDoConteudo,
   filtro: Record<string, unknown>,
   armasDaClasse: string[],
+  nivelDaClasse?: number,
 ) {
   const data = r.data as unknown as Record<string, unknown>
   for (const [k, v] of Object.entries(filtro)) {
-    if (['type', 'kind', 'category', 'classes', 'level', 'minLevel', 'maxLevel'].includes(k))
+    if (
+      ['type', 'kind', 'classes', 'level', 'minLevel', 'maxLevel', 'maxSlotLevel'].includes(k) ||
+      (k === 'category' && !Array.isArray(v))
+    )
       continue
+    if (k === 'exclude') {
+      if (lista(v).includes(String(data.key)) || lista(v).includes(r.slug)) return false
+      continue
+    }
+    if (k === 'category' && Array.isArray(v)) {
+      if (!lista(v).includes(String(data.category))) return false
+      continue
+    }
+    if (k === 'castingTime') {
+      if ((data.castingTime as { action?: string } | undefined)?.action !== v) return false
+      continue
+    }
     if (k === 'proficient') {
       if (v && !temTreinoNaArma(r as RegistroDoConteudo<'equipment'>, armasDaClasse)) return false
       continue
     }
     if (k === 'optionOf') {
       if (data.optionOf !== v) return false
+      // Subindo de nível, o pré-requisito só avisa (aviso da opção).
+      if (nivelDaClasse) continue
       // Nível 1: só as opções sem pré-requisito de nível maior nem de outra característica.
       const pre = data.prerequisites as
         { classLevel?: { level: number }; feature?: string; cantrip?: unknown } | undefined
@@ -85,11 +118,12 @@ const opcaoDoRegistro = (r: RegistroDoConteudo): OpcaoNaTela => ({
  */
 export function useOpcoesDaEscolha(
   a: EscolhaAtiva,
-  e: EstadoDaCriacao,
+  e: ComEscolhas,
   regs: RegistrosDasEscolhas,
   numeros: Numeros | undefined,
-  /** Talentos que não podem ser escolhidos de novo (o de origem do antecedente). */
+  /** Valores que não podem ser escolhidos de novo (o talento de origem, a magia que já tem). */
   excluir: string[] = [],
+  extras: ExtrasDasOpcoes = {},
 ): OpcaoNaTela[] | undefined {
   const { kind, from } = a.escolha
   const fechada = Array.isArray(from) ? from : null
@@ -116,7 +150,9 @@ export function useOpcoesDaEscolha(
     if (!tipo || tipo === 'skill') return null
     const filtros: FiltrosDaListagem = {}
     if (tipo === 'equipment' && filtro.kind) filtros.kind = String(filtro.kind)
-    if (tipo === 'feat' && filtro.category) filtros.category = String(filtro.category)
+    // Várias categorias (Aumento no Valor de Atributo: geral ou de origem): confere abaixo.
+    if (tipo === 'feat' && filtro.category && !Array.isArray(filtro.category))
+      filtros.category = String(filtro.category)
     if (tipo === 'spell') {
       let classe = filtro.classes ? String(filtro.classes) : undefined
       // "$lista": a classe vem da opção escolhida em outra escolha (Iniciado em Magia).
@@ -127,8 +163,10 @@ export function useOpcoesDaEscolha(
         if (!classe) return { tipo, filtros, esperar: true }
       }
       filtros.class = classe
-      // Nível 1 de personagem: só magias de nível 1 (os espaços não passam disso).
-      filtros.level = filtro.level !== undefined ? Number(filtro.level) : 1
+      // Nível 1 de personagem: só magias de nível 1 (os espaços não passam disso). Subindo de
+      // nível, a faixa (minLevel até o maior espaço da classe) é conferida abaixo.
+      if (filtro.level !== undefined) filtros.level = Number(filtro.level)
+      else if (!extras.nivelMaximoDeMagia) filtros.level = 1
     }
     return { tipo, filtros }
   })()
@@ -139,10 +177,22 @@ export function useOpcoesDaEscolha(
   })
 
   const armas = regs.classe?.data.grants?.weapons ?? []
+  /** Magia entre o minLevel do filtro e o maior espaço da classe (só no "Subir de nível"). */
+  const naFaixa = (m: RegistroDoConteudo<'spell'>) => {
+    if (!extras.nivelMaximoDeMagia || filtro?.level !== undefined) return true
+    const min = typeof filtro?.minLevel === 'number' ? filtro.minLevel : 0
+    const max = Math.min(
+      extras.nivelMaximoDeMagia,
+      typeof filtro?.maxLevel === 'number' ? filtro.maxLevel : 9,
+    )
+    return m.data.level >= min && m.data.level <= max
+  }
   return (() => {
     if (filtro?.proficientSkills) {
       if (!numeros) return undefined
-      return PERICIAS.filter((p) => numeros.pericias[p].treino !== 'none').map((p) => ({
+      return PERICIAS.filter(
+        (p) => numeros.pericias[p].treino !== 'none' && !excluir.includes(p),
+      ).map((p) => ({
         valor: p,
         rotulo: NOME_DA_PERICIA[p],
       }))
@@ -154,12 +204,13 @@ export function useOpcoesDaEscolha(
       if (!lista$ || 'esperar' in lista$) return lista$ ? [] : pericias
       if (!filtrados.registros) return undefined
       const registros = filtrados.registros
-        .filter((r) => bateComFiltro(r, filtro, armas))
+        .filter((r) => bateComFiltro(r, filtro, armas, extras.nivelDaClasse))
         .filter((r) => !excluir.includes(r.slug))
-        .map(opcaoDoRegistro)
+        .filter((r) => r.type !== 'spell' || naFaixa(r as RegistroDoConteudo<'spell'>))
+        .map((r) => ({ ...opcaoDoRegistro(r), aviso: extras.aviso?.(r) ?? undefined }))
       return tipos.includes('skill') ? [...pericias, ...registros] : registros
     }
-    const slugs = slugsFechados ?? []
+    const slugs = (slugsFechados ?? []).filter((slug) => !excluir.includes(slug))
     if (kind === 'skill' || kind === 'expertise')
       return slugs.map((p) => ({ valor: p, rotulo: NOME_DA_PERICIA[p as never] ?? p }))
     if (kind === 'ability')

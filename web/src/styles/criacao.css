@@ -444,6 +444,31 @@
     font-size: 14px;
   }
 
+  /* ---------- subir de nível: antes e depois ---------- */
+  .nv-tabela {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .nv-tabela th,
+  .nv-tabela td {
+    padding: 6px 8px;
+    border-bottom: 1px solid rgb(18 18 18 / 0.1);
+    text-align: left;
+    vertical-align: top;
+  }
+  .nv-tabela th {
+    font-weight: 600;
+  }
+  .nv-tabela td:nth-child(3) {
+    color: rgb(18 18 18 / 0.45);
+  }
+  .nv-tabela tr:not(.nv-mudou) b {
+    font-weight: 400;
+  }
+  .nv-mudou td:last-child b {
+    color: var(--azul-escuro);
+  }
+
   /* ---------- sair sem criar ---------- */
   .cr-sair {
     position: absolute;

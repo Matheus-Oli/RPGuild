@@ -114,6 +114,8 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   TopoDoCelular: ComponentType
   /** A linha abaixo do nome no cabeçalho (ex.: "Elfo · Patrulheiro 5"). */
   resumo: (dados: D) => string
+  /** Ações do sistema no cabeçalho, perto do nível e da classe (ex.: "Subir de nível"). */
+  AcoesDoCabecalho?: ComponentType
   CamposDoPersonagem?: ComponentType<PropsDoEditarPersonagem<D>>
   /** O passo a passo do "Nova ficha" (sem ele, só o formulário simples). */
   AssistenteDeCriacao?: ComponentType<PropsDoAssistente>

@@ -76,6 +76,20 @@
   .fx-resumo {
     color: rgb(18 18 18 / 0.72);
   }
+  /* "Subir de nível" e "Desfazer último nível" (D&D 2024), logo abaixo da classe e do nível. */
+  .nv-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .bj-link.nv-bt {
+    display: inline-flex;
+    align-items: center;
+    height: auto;
+    padding: 2px 0;
+    gap: 6px;
+    font-size: 14px;
+  }
   .fx-editar {
     flex: none;
     width: 36px;

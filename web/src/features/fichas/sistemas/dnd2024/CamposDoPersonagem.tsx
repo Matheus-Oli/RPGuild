@@ -100,47 +100,78 @@ export function CamposDoPersonagem({
           {!id.backgroundRef && campo('backgroundText', 'Antecedente', SUGESTOES.antecedentes)}
         </div>
       )}
-      <div className="ed-nivel">
-        <div>
-          <span className="lb">Nível</span>
-          <small>
-            {criando
-              ? 'O nível com que o personagem começa.'
-              : DICA_DO_NIVEL(classe.level, nivelAntes)}
-          </small>
-        </div>
-        <div className="hp-step">
-          <button
-            type="button"
-            aria-label="Descer um nível"
-            disabled={classe.level <= 1}
-            onClick={() =>
-              mudarClasse({
-                level: classe.level - 1,
-                hpByLevel: pvNoNivel(classe, classe.level - 1),
-              })
-            }
-          >
-            −
-          </button>
-          <span className="ed-nv num" aria-live="polite">
-            {classe.level}
+      {/* Com a classe do catálogo, o nível só muda pelo "Subir de nível" e pelo "Desfazer". */}
+      {classe.ref && !criando ? (
+        <div className="ed-nivel">
+          <div>
+            <span className="lb">Nível</span>
+            <small>Muda pelo "Subir de nível" no cabeçalho da ficha.</small>
+          </div>
+          <span className="ed-nv num">
+            {id.classes.map((c) => `${c.name || 'Classe'} ${c.level}`).join(' / ')}
           </span>
-          <button
-            type="button"
-            aria-label="Subir um nível"
-            disabled={classe.level >= 20}
-            onClick={() =>
-              mudarClasse({
-                level: classe.level + 1,
-                hpByLevel: pvNoNivel(classe, classe.level + 1),
-              })
-            }
-          >
-            +
-          </button>
         </div>
-      </div>
+      ) : (
+        <div className="ed-nivel">
+          <div>
+            <span className="lb">Nível</span>
+            <small>
+              {criando
+                ? 'O nível com que o personagem começa.'
+                : DICA_DO_NIVEL(classe.level, nivelAntes)}
+            </small>
+          </div>
+          <div className="hp-step">
+            <button
+              type="button"
+              aria-label="Descer um nível"
+              disabled={classe.level <= 1}
+              onClick={() =>
+                mudarClasse({
+                  level: classe.level - 1,
+                  hpByLevel: pvNoNivel(classe, classe.level - 1),
+                })
+              }
+            >
+              −
+            </button>
+            <span className="ed-nv num" aria-live="polite">
+              {classe.level}
+            </span>
+            <button
+              type="button"
+              aria-label="Subir um nível"
+              disabled={classe.level >= 20}
+              onClick={() =>
+                mudarClasse({
+                  level: classe.level + 1,
+                  hpByLevel: pvNoNivel(classe, classe.level + 1),
+                })
+              }
+            >
+              +
+            </button>
+          </div>
+        </div>
+      )}
+      {!criando && (
+        <div className="ed-nivel">
+          <div>
+            <span className="lb">XP</span>
+            <small>Pontos de experiência (o "Subir de nível" mostra quanto o próximo pede).</small>
+          </div>
+          <input
+            className="ed hp-die num"
+            inputMode="numeric"
+            aria-label="Pontos de experiência"
+            value={id.xp ?? 0}
+            onChange={(e) => {
+              const v = Number.parseInt(e.target.value.replace(/\D/g, ''), 10)
+              aoMudar({ identity: { xp: Number.isFinite(v) ? Math.min(v, 9999999) : 0 } })
+            }}
+          />
+        </div>
+      )}
       <div className="ed-nivel">
         <div>
           <span className="lb">Dado de vida</span>

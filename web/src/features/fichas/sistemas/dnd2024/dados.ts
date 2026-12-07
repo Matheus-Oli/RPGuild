@@ -287,6 +287,28 @@ export const esquema = z.object({
       note: opcional(z.string()),
     }),
   ),
+  /**
+   * O que cada "Subir de nível" acrescentou (prompt 8), em ordem: o "Desfazer último nível"
+   * desempilha o último e reverte exatamente aquilo. Os níveis da criação não têm registro.
+   */
+  levelUps: lista(
+    z.object({
+      /** O nível total depois de subir. */
+      level: inteiro(2, 20, 2),
+      classRef: esquemaDaRef,
+      /** Entrou na classe neste nível (multiclasse): desfazer tira a classe. */
+      newClass: simNao(),
+      /** A subclasse foi escolhida neste nível. */
+      subclassSet: simNao(),
+      /** O valor de cada chave de `choices` antes do nível (null: a chave não existia). */
+      choicesBefore: mapa(z.array(z.string()).nullable()),
+      featIds: lista(z.string()),
+      abilityIncreaseIds: lista(z.string()),
+      spellIds: lista(z.string()),
+      /** As magias que entraram no grimório. */
+      spellbook: lista(esquemaDaRef),
+    }),
+  ),
   /** O que só o catálogo daria (deslocamento, tamanho, sentidos, defesas, conjuração), para a ficha sem `ref`. */
   manual: objeto({
     speedMeters: objeto({
@@ -321,6 +343,7 @@ export type Companheiro = DadosDnd2024['companions'][number]
 export type Defesa = DadosDnd2024['manual']['defenses'][number]
 export type Proficiencia = DadosDnd2024['extraProficiencies'][number]
 export type Ajuste = DadosDnd2024['adjustments'][number]
+export type RegistroDeNivel = DadosDnd2024['levelUps'][number]
 
 /** O máximo do dado: o PV do 1º nível da classe inicial. */
 export const LADOS: Record<DadoDeVida, number> = { d6: 6, d8: 8, d10: 10, d12: 12 }

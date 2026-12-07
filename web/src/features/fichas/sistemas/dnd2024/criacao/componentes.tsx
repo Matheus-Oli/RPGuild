@@ -5,12 +5,12 @@ import type { Numeros } from '../motor'
 import {
   sugestaoDa,
   valoresDa,
+  type ComEscolhas,
   type EscolhaAtiva,
   type PassoDaEscolha,
   type RegistrosDasEscolhas,
 } from './escolhas'
-import type { EstadoDaCriacao } from './estado'
-import { useOpcoesDaEscolha, type OpcaoNaTela } from './opcoes'
+import { useOpcoesDaEscolha, type ExtrasDasOpcoes, type OpcaoNaTela } from './opcoes'
 import type { PropsDoPasso } from './passos'
 
 /** Peças de tela do assistente de criação (visual papiro da ficha). */
@@ -171,7 +171,7 @@ export function PilulasMultiplas({
             type="button"
             className="bj-chip"
             aria-pressed={marcada}
-            title={o.resumo}
+            title={[o.resumo, o.aviso].filter(Boolean).join(' · ') || undefined}
             disabled={!marcada && cheio && maximo > 1}
             onClick={() =>
               aoMudar(
@@ -233,6 +233,7 @@ function ListaDeOpcoes({
               <span className="cr-linha-txt">
                 <b>{o.rotulo}</b>
                 {o.resumo && <span className="fx-pq">{o.resumo}</span>}
+                {o.aviso && <span className="fx-pq text-vinho">{o.aviso}</span>}
               </span>
             </button>
           </li>
@@ -262,15 +263,17 @@ export function EscolhaNaTela({
   numeros,
   aoMudar,
   excluir,
+  extras,
 }: {
   ativa: EscolhaAtiva
-  estado: EstadoDaCriacao
+  estado: ComEscolhas
   regs: RegistrosDasEscolhas
   numeros: Numeros | undefined
   aoMudar: (chave: string, valores: string[]) => void
   excluir?: string[]
+  extras?: ExtrasDasOpcoes
 }) {
-  const opcoes = useOpcoesDaEscolha(ativa, estado, regs, numeros, excluir)
+  const opcoes = useOpcoesDaEscolha(ativa, estado, regs, numeros, excluir, extras)
   const valores = valoresDa(estado, ativa)
   const { chave, quantidade } = ativa
 
@@ -283,7 +286,7 @@ export function EscolhaNaTela({
   const sugestao = sugestaoDa(ativa).filter((s) => opcoes?.some((o) => o.valor === s))
   const detalhada =
     ['spell', 'feat'].includes(ativa.escolha.kind) ||
-    (opcoes ?? []).some((o) => o.resumo && ativa.escolha.kind === 'option')
+    (opcoes ?? []).some((o) => (o.resumo || o.aviso) && ativa.escolha.kind === 'option')
 
   if (ativa.fixo) {
     const nomes = ativa.fixo.map((v) => opcoes?.find((o) => o.valor === v)?.rotulo ?? v)

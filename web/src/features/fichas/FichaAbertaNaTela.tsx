@@ -199,6 +199,11 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             )}
           </div>
           {def && dados !== undefined && <span className="fx-resumo">{def.resumo(dados)}</span>}
+          {def?.AcoesDoCabecalho && contexto && (
+            <ContextoDaFicha.Provider value={contexto}>
+              <def.AcoesDoCabecalho />
+            </ContextoDaFicha.Provider>
+          )}
           {!ficha.canEdit && (
             <span className="fx-pq">Ficha de {ficha.owner.name}. Só o dono edita.</span>
           )}
