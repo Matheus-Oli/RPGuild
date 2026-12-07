@@ -8,7 +8,7 @@ Anexo obrigatório: `glossario.csv` (inglês → PT-BR; colunas `categoria;en;pt
 
 Status do glossário: **completo** (2.446 termos em 6 lotes + revisão de 04/12 + 16 propostos nos lotes de seed 7 e 8, e 1 no lote 9, e 6 no lote 10): regras e referência, classes, subclasses, espécies, antecedentes, talentos, categorias de equipamento (lote 1); 341 magias (lote 2); 318 itens de equipamento, venenos, montarias, veículos, serviços e estilos de vida (lote 3); 474 características de classe e traços de espécie (lote 4); 400 itens mágicos, incluindo os 15 do SRD 5.2.1 (lote 5); 382 monstros (lote 6). A busca no glossário ignora maiúsculas/minúsculas e trata `’` como `'`. Nomes compostos (dragões por idade e cor, "Giant X", "Swarm of X", formas de licantropos, poções e anéis de resistência, pedras Ioun, estatuetas) foram montados por partes; o gerador usa os nomes inteiros do CSV.
 
-Versão do documento: 05/12/2026 (regras do validador ajustadas no prompt 2; ficha v2 aprovada, com o bloco `manual`, na seção 12.16).
+Versão do documento: 07/12/2026 (regras do validador ajustadas no prompt 2; ficha v2 aprovada, com o bloco `manual`, na seção 12.16; `baseRef` no item do inventário no prompt 5).
 
 ---
 
@@ -761,13 +761,15 @@ type Ref = { type: string; slug: string; origin: '2024' | 'legacy' }
   abilityIncreases: { id: string; ability: Atributo; amount: number;
                       source: { kind: 'background' | 'species' | 'feat' | 'item' | 'adjustment'; ref?: Ref; note?: string } }[]
   choices: Record<string, string[]>                     // "class:guerreiro:pericias" → ["athletics","perception"]; "background:soldado:jogo" → [...]
+                                                        // chave = "<type>:<slug>:<choice.id>" do registro dono (class, background, species, subspecies, feat, feature)
   feats: { id: string; ref: Ref; source: string; atLevel?: number }[]   // talento de origem, Aumento no Valor de Atributo, Dádiva Épica
   extraProficiencies: { type: 'armor'|'weapon'|'tool'|'language'|'skill'|'save'|'expertise'|'other'; key?: string; name: string; note?: string }[]
   hp: { current: number; temp: number }
   hitDice: { used: Partial<Record<'d6'|'d8'|'d10'|'d12', number>> }  // multiclasse = dados diferentes
   deathSaves, conditions, exhaustion, inspiration       // como na v1
   inventory: { equipment: Item[]; backpack: Item[] }
-  // Item = { id; ref?: Ref; name; qty; weight; notes; equipped: boolean; attuned: boolean }  (máx. 3 attuned)
+  // Item = { id; ref?: Ref; baseRef?: Ref; name; qty; weight; notes; equipped: boolean; attuned: boolean }  (máx. 3 attuned)
+  // baseRef (prompt 5): a armadura/escudo comum de um item mágico com várias bases (Armadura +1); sem ele, só o bônus do item soma na CA
   coins                                                 // como na v1 (rótulo de `pp` na tela = "PL")
   spellcasting: {
     spells: { id; ref?: Ref; name; level; prepared: boolean; alwaysPrepared: boolean;
