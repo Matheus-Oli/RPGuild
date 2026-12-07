@@ -43,6 +43,12 @@ public interface IIdentityService
         Guid userId, string nome, Nick nick, string? avatarPath, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Troca as duas preferências de cor (null = o padrão). Erro: usuário que não existe mais.
+    /// </summary>
+    Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
+        Guid userId, string? corDoDado, string? corDaBandeja, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Confere a senha, grava o e-mail pendente e gera o token de troca. O e-mail atual não muda.
     /// Erros: senha incorreta, mesmo e-mail, e-mail em uso por outra conta.
     /// </summary>

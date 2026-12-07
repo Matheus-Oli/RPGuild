@@ -173,8 +173,9 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 
 | Endpoint | Entrada | Saída |
 | --- | --- | --- |
-| `GET /api/me` | — | 200 `{id, name, nick, email, avatarPath, avatarUrl}` |
+| `GET /api/me` | — | 200 `{id, name, nick, email, avatarPath, avatarUrl, preferences: {diceColor, trayColor}}` |
 | `PUT /api/me` | `{name, nick, avatarPath?}` | 200 com o perfil · 400 avatar fora da pasta do usuário · 409 nick em uso |
+| `PUT /api/me/preferences` | `{diceColor, trayColor}` | 200 `{diceColor, trayColor}` · 400 formato inválido |
 | `PUT /api/me/email` | `{newEmail, password}` | 202 e manda a confirmação para o novo endereço · 400 senha incorreta ou mesmo e-mail · 409 e-mail em uso · 423 conta bloqueada |
 | `POST /api/me/email/confirm` | `{token}` (anônimo; Bearer opcional) | 204 · 400 token inválido, usado ou vencido · 409 e-mail tomado depois do pedido |
 | `PUT /api/me/password` | `{currentPassword, newPassword}` | 204 · 400 senha atual incorreta ou nova fora da política · 423 conta bloqueada |
@@ -186,6 +187,15 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 2. `avatarPath` é o `path` devolvido pelo [`POST /api/uploads/sign`](#uploads). Só vale um path dentro da pasta do próprio usuário (`avatars/{userId}/...`, sem `..`, `.`, `\` ou segmentos vazios); senão, 400. `null` remove o avatar.
 3. **Ao trocar ou remover o avatar, o arquivo antigo é apagado do bucket**, depois de salvar o perfil. Se a exclusão falhar, a falha vai para o log (`Warning`, com o path) e a requisição segue com 200; o arquivo fica órfão no bucket.
 4. `avatarUrl` é a URL pública do avatar (bucket público), montada a partir do `avatarPath`; `null` sem avatar.
+
+**Preferências de cor (`PUT /api/me/preferences`)**
+
+1. Guardadas em `users.cor_do_dado` e `users.cor_da_bandeja` (texto, nulas). Quem já existia fica com `null`, que significa "o padrão do front". O `PUT /api/me` não mexe nelas.
+2. O `PUT` **substitui as duas**: os dois campos vêm sempre no corpo e cada um aceita `null` (volta ao padrão). A resposta é `{diceColor, trayColor}` como ficou gravado; o `GET /api/me` devolve o mesmo par em `preferences`.
+3. `diceColor` é um texto único: o id de uma cor pronta (slug: minúsculas, dígitos, `-` e `_`, de 1 a 32 caracteres) **ou** uma cor personalizada em hexadecimal `#RRGGBB`. O back só valida o formato (não conhece a lista de prontas) e grava o hexadecimal em minúsculas.
+4. `trayColor` é um destes valores: `blue`, `white`, `black`, `pink`, `purple`, `red`; `null` é a bandeja original.
+5. Formato inválido dá 400 (ProblemDetails com o erro em `errors.diceColor` ou `errors.trayColor`).
+6. Excluir a conta não tem tratamento extra: as colunas ficam no próprio usuário. A migration é `AddPreferenciasDeCor`.
 
 **Troca de e-mail**
 
@@ -791,7 +801,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 | Endpoint | Quem | Entrada | Saída |
 | --- | --- | --- | --- |
-| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key}, rollRequestId?}` | 201 rolagem (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key}, rollRequestId?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
 | `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
@@ -806,6 +816,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
   - `character` é null na rolagem livre. O `name` é o de quando rolou; se a ficha foi excluída depois, `id` vem null.
   - `formula` é como foi enviada; `finalFormula`, como foi rolada: sem espaços, em minúsculas e com a vantagem ou a desvantagem aplicada.
   - `results`, na ordem da fórmula: `{notation, sides, dice: [{value, dropped, exploded, rerolled, previousValue?}], subtotal}` em cada termo de dado e `{constant}` em cada número. Os dados vêm na ordem em que foram lançados (cada explosão logo depois do dado que explodiu), para o dado 3D (dice-box-threejs com resultado predeterminado) cair nos mesmos números.
+- **Cor do dado (`diceColor`):** o `POST` e o `RollCreated` trazem também `diceColor`, a cor **atual** de quem rolou (a de `preferences.diceColor`, lida na hora), ou `null`. Ela **não é gravada** em `dice_rolls` e **não aparece** no feed nem nas listas (elas não animam). Vale para todos os destinatários do `RollCreated`, inclusive a rolagem oculta que sai sem os valores para os jogadores.
 - **Rolagem oculta, para quem não é o mestre:** os mesmos campos, mas `results` é só `[{sides, count}]` de cada termo de dado (a quantidade da fórmula: as explosões não contam, porque revelariam o resultado) e `total` é null. Vale para **toda** resposta e **todo** evento que um jogador recebe: os valores nunca saem do servidor.
 - **Pedido:** `{id, check: {type, key, label}, status: "open" | "closed", targets: [{userId, name, nick, avatarUrl, roll: {id, total} | null, success?}], dc?, createdAt, closedAt}`. Os chamados vêm em ordem de nome. **`dc` e `success` (total ≥ CD) só existem na versão do mestre**: os jogadores nunca recebem essas chaves.
 - **Detalhe da campanha:** o campo `tray: {mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest: pedido aberto | null}` (veja [Campanhas](#campanhas)), com a mesma regra da CD.
@@ -864,7 +875,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 | Evento | Quando | Para quem | Payload |
 | --- | --- | --- | --- |
-| `RollCreated` | rolagem gravada | quem rolou (`Clients.User`), o mestre (`campaign:{id}:mestre`, e as conexões dele com a bandeja aberta fora desse grupo) e `campaign:{id}:bandeja` | a rolagem; completa para quem rolou e para o mestre, mascarada na oculta para os jogadores da bandeja |
+| `RollCreated` | rolagem gravada | quem rolou (`Clients.User`), o mestre (`campaign:{id}:mestre`, e as conexões dele com a bandeja aberta fora desse grupo) e `campaign:{id}:bandeja` | a rolagem, com `diceColor` (a cor atual do dado de quem rolou, ou `null`); completa para quem rolou e para o mestre, mascarada na oculta para os jogadores da bandeja |
 | `TrayPresenceChanged` | a lista de quem está com a bandeja aberta mudou (abrir, fechar, desconectar, remoção) | `campaign:{id}` | `{campaignId, users: [{userId, name, nick, avatarUrl}]}` |
 | `TrayModeChanged` | `PUT /tray` que mudou o modo | `campaign:{id}` | `{campaignId, mode}` |
 | `RollRequestChanged` | pedido criado, respondido ou encerrado (pelo mestre, sozinho ou na remoção) | completo para `campaign:{id}:mestre`; sem `dc`/`success` para as outras conexões de `campaign:{id}` | `{rollRequest}` |

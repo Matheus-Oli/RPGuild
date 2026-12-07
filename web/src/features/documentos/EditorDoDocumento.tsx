@@ -32,7 +32,6 @@ import { BarraDoEditor } from './BarraDoEditor'
 import { Dica } from './Dica'
 import { DocumentoIndisponivel } from './DocumentoIndisponivel'
 import { ModalExcluirDocumento, ModalLink, ModalSalvarAlteracoes } from './ModaisDoDocumento'
-import { CenaDoPapel, Lixeira, Orelha } from './PecasDoPapel'
 import {
   linkDosDocumentos,
   pastasDaArvore,
@@ -41,7 +40,6 @@ import {
   TEXTO_DO_PUBLICO,
   textoDoSalvo,
 } from './regras'
-import { useAmassar } from './useAmassar'
 import { useEditorDoDocumento } from './useEditorDoDocumento'
 import { useSaidaProtegida } from './useSaidaProtegida'
 
@@ -86,8 +84,6 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
   const [enviandoImagem, setEnviandoImagem] = useState(false)
   const versao = useRef(0)
   const liberado = useRef(false)
-  const papel = useRef<HTMLDivElement>(null)
-  const lixeira = useRef<HTMLDivElement>(null)
   const arquivo = useRef<HTMLInputElement>(null)
 
   const sujo =
@@ -310,13 +306,6 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
     editor?.chain().focus().extendMarkRange('link').unsetLink().run()
   }
 
-  const amassar = useAmassar({
-    papel,
-    lixeira,
-    conteudo: () => ({ titulo, texto: editor?.getText({ blockSeparator: '\n' }) ?? '' }),
-    onExcluir: () => setExcluirAberto(true),
-  })
-
   if (perdido) return <DocumentoIndisponivel campanhaId={campanhaId} />
 
   const tituloNaTela = (editavel ? titulo.trim() : base.title) || 'Sem título'
@@ -456,11 +445,10 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
               enviandoImagem={enviandoImagem}
             />
           )}
-          <div ref={papel} className={cn('dv-papel', amassar.amassando && 'amassando')}>
+          <div className="dv-papel">
             <div className="dv-texto dv-folha">
               <EditorContent editor={editor} />
             </div>
-            {editavel && !amassar.semPapel && <Orelha {...amassar.orelha} />}
           </div>
         </div>
 
@@ -474,12 +462,9 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
             <span>{textoDoAtualizado(base.updatedAt)}</span>
           )}
           {editavel && (
-            <span className="dv-rodape-acoes">
-              {!amassar.semPapel && <Lixeira estado={amassar.estadoDaLixeira} ref={lixeira} />}
-              <Button type="button" variant="perigo" onClick={() => setExcluirAberto(true)}>
-                <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} /> EXCLUIR DOCUMENTO
-              </Button>
-            </span>
+            <Button type="button" variant="perigo" onClick={() => setExcluirAberto(true)}>
+              <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} /> EXCLUIR DOCUMENTO
+            </Button>
           )}
         </div>
       </div>
@@ -518,7 +503,6 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
               else blocker.reset?.()
             }}
           />
-          {amassar.cena && <CenaDoPapel {...amassar.cena} />}
         </>
       )}
     </Pagina>

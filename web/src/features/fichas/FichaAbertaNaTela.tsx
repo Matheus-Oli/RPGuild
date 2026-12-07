@@ -1,6 +1,8 @@
 import {
   Check,
   ChevronLeft,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Cloud,
   Crown,
   Ellipsis,
@@ -31,6 +33,7 @@ import { useTextoQueCabe } from './componentes/useTextoQueCabe'
 import { ContextoDaFicha, type FichaAberta } from './contexto'
 import { FichaMovel } from './FichaMovel'
 import { GradeDaFicha } from './GradeDaFicha'
+import { recolherTudoNoCelular, recolherTudoNoPC, temCardAberto } from './layout'
 import { MenuSuspenso } from './MenuSuspenso'
 import { ModalEditarPersonagem } from './ModalEditarPersonagem'
 import { ModalExcluirFicha } from './ModalExcluirFicha'
@@ -92,10 +95,21 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
   const excluiuAqui = useRef(false)
   const navigate = useNavigate()
   const organizarRef = useTextoQueCabe<HTMLButtonElement>()
+  const minimizarRef = useTextoQueCabe<HTMLButtonElement>()
   const restaurarRef = useTextoQueCabe<HTMLButtonElement>()
   const concluirRef = useTextoQueCabe<HTMLButtonElement>()
 
   const { mudar } = salvamento
+
+  // "Minimizar tudo" usa o mesmo caminho do recolher de cada card: a lista `collapsed` do layout (PC
+  // ou celular), salva por pessoa e por ficha.
+  const recolhidosAgora = (celular ? layout.salvo.mobile : layout.salvo.desktop)?.collapsed
+  const minimizar = def ? temCardAberto(def, recolhidosAgora) : false
+  const alternarTudo = () => {
+    if (!def) return
+    if (celular) layout.mudarCelular(recolherTudoNoCelular(def, minimizar, layout.salvo.mobile))
+    else layout.mudarPC(recolherTudoNoPC(def, minimizar, layout.salvo.desktop))
+  }
   const dados = useMemo(() => def?.lerDados(ficha.data), [def, ficha.data])
   const contexto = useMemo<FichaAberta | null>(() => {
     if (!def || dados === undefined) return null
@@ -194,6 +208,22 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             estado={salvamento.estado}
             tentarDeNovo={salvamento.tentarDeNovo}
           />
+          {def && layout.carregado && (
+            <Button
+              ref={minimizarRef}
+              type="button"
+              size="linha"
+              className="fx-bt-org"
+              onClick={alternarTudo}
+            >
+              {minimizar ? (
+                <ChevronsDownUp aria-hidden="true" size={16} strokeWidth={1.8} />
+              ) : (
+                <ChevronsUpDown aria-hidden="true" size={16} strokeWidth={1.8} />
+              )}
+              {minimizar ? 'MINIMIZAR TUDO' : 'EXPANDIR TUDO'}
+            </Button>
+          )}
           {def && !organizando && (
             <Button
               ref={organizarRef}

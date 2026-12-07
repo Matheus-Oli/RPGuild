@@ -16,7 +16,7 @@ export interface Dados3DHandle {
    */
   rolar: (
     notacao: string,
-    opcoes?: { forca?: number; escala?: number },
+    opcoes?: { forca?: number; escala?: number; cores?: CoresDoDado },
   ) => Promise<ResultadoDosDados>
   /**
    * Mostra os dados (ex.: `2d20`) parados no centro, girando cada vez mais rápido,
@@ -199,7 +199,7 @@ export function Dados3D({
   ref,
   className,
   sons = true,
-  volume = 70,
+  volume = 90,
   forca = 1,
   limite,
   folga = 0.07,
@@ -228,21 +228,25 @@ export function Dados3D({
       .catch(() => {})
   }, [sons, volume, forca, limite, folga, escala])
 
-  // A cor escolhida pela pessoa (Perfil ou bandeja): troca na hora, sem recriar a caixa.
-  const escolhaDaCor = useCorDosDados((s) => s.escolha)
-  const cores = useMemo(() => coresDaEscolha(escolhaDaCor), [escolhaDaCor])
-  const coresRef = useRef(cores)
-  useEffect(() => {
-    if (coresRef.current === cores) return
+  // A cor escolhida pela pessoa (Perfil ou bandeja) é a padrão: vale para o que não traz cor própria
+  // (a Início e os dados segurados). Cada rolagem pode trazer a cor de quem rolou (`rolar`). A cor
+  // troca na hora, sem recriar a caixa nem baixar a biblioteca de novo.
+  const { escolha } = useCorDosDados()
+  const padrao = useMemo(() => coresDaEscolha(escolha), [escolha])
+  const padraoRef = useRef(padrao)
+  /** As cores que a caixa está usando agora. */
+  const coresRef = useRef(padrao)
+  const aplicarCores = async (caixa: DiceBox, cores: CoresDoDado) => {
+    if (conjuntoDeCores(cores).name === conjuntoDeCores(coresRef.current).name) return
     coresRef.current = cores
-    void caixaRef.current
-      ?.then((caixa) =>
-        (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
-          theme_customColorset: conjuntoDeCores(cores),
-        }),
-      )
-      .catch(() => {})
-  }, [cores])
+    await (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
+      theme_customColorset: conjuntoDeCores(cores),
+    })
+  }
+  useEffect(() => {
+    padraoRef.current = padrao
+    void caixaRef.current?.then((caixa) => aplicarCores(caixa, padrao)).catch(() => {})
+  }, [padrao])
 
   /**
    * Troca o tamanho dos dados: a biblioteca cria a geometria (e o corpo físico) de cada tipo com o
@@ -336,10 +340,11 @@ export function Dados3D({
       limparRef.current = () => {
         ouvintes.forEach((o) => window.removeEventListener('resize', o))
         const r = caixa.renderer
+        // Sem forceContextLoss: forçar a perda do contexto deste renderer derruba o de outra caixa
+        // aberta na página (o pote fechando quebrava os dados da tela).
         if (r) {
           r.domElement.remove()
           r.dispose()
-          r.forceContextLoss()
         }
       }
       await inicio
@@ -369,6 +374,7 @@ export function Dados3D({
   useImperativeHandle(ref, () => ({
     rolar: async (notacao, opcoes) => {
       const caixa = await carregar()
+      await aplicarCores(caixa, opcoes?.cores ?? padraoRef.current)
       const onde = largar()
       if (onde?.length) lancamentoRef.current = onde
       const interna = caixa as unknown as CaixaInterna

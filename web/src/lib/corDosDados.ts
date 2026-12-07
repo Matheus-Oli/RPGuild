@@ -1,5 +1,7 @@
-import { create } from 'zustand'
-import { gravarJson, lerJson } from './armazenamento'
+import { useCallback, useEffect, useMemo } from 'react'
+import { useUsuario } from './api/me'
+import { usePreferencias, useSalvarPreferencias } from './api/preferencias'
+import { lerJson } from './armazenamento'
 
 /** As cores de um dado na dice-box-threejs. */
 export interface CoresDoDado {
@@ -132,22 +134,72 @@ export function coresDaEscolha(escolha: EscolhaDaCor): CoresDoDado {
   return pronta ?? CORES_PRONTAS[0]
 }
 
-const CHAVE = 'rpguild-cor-dados'
-const PADRAO: EscolhaDaCor = { tipo: 'pronta', id: CORES_PRONTAS[0].id }
-
-interface CorDosDados {
-  escolha: EscolhaDaCor
-  escolher: (escolha: EscolhaDaCor) => void
+/** O texto que a API guarda (`diceColor`) → a escolha. Null, id desconhecido ou hexadecimal inválido: o padrão. */
+export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
+  if (texto && HEX.test(texto)) return { tipo: 'livre', cor: texto.toLowerCase() }
+  if (texto && CORES_PRONTAS.some((c) => c.id === texto)) return { tipo: 'pronta', id: texto }
+  return PADRAO
 }
 
+/** A escolha → o texto da API: o id da pronta ou o hexadecimal em minúsculas. */
+export const textoDaEscolha = (escolha: EscolhaDaCor) =>
+  escolha.tipo === 'pronta' ? escolha.id : escolha.cor.toLowerCase()
+
+/** As cores do dado para o `diceColor` de uma rolagem ou das preferências. */
+export const coresDoTexto = (texto: string | null | undefined) =>
+  coresDaEscolha(escolhaDoTexto(texto))
+
+const PADRAO: EscolhaDaCor = { tipo: 'pronta', id: CORES_PRONTAS[0].id }
+
+/** A chave onde a escolha ficava, quando era só do navegador (migrada para o back). */
+const CHAVE_ANTIGA = 'rpguild-cor-dados'
+
 /**
- * A cor dos dados 3D de cada pessoa (a Início, a tela da ficha e o pote da bandeja). Só ela vê:
- * fica no navegador.
+ * A cor dos dados 3D de cada pessoa (a Início, a tela da ficha e o pote da bandeja), guardada na
+ * conta (`PUT /api/me/preferences`). Sem sessão ou enquanto carrega, vale o padrão.
  */
-export const useCorDosDados = create<CorDosDados>()((set) => ({
-  escolha: lerJson<EscolhaDaCor>(CHAVE, PADRAO),
-  escolher: (escolha) => {
-    gravarJson(CHAVE, escolha)
-    set({ escolha })
-  },
-}))
+export function useCorDosDados() {
+  const { diceColor, trayColor } = usePreferencias()
+  const { mutate } = useSalvarPreferencias()
+  const escolha = useMemo(() => escolhaDoTexto(diceColor), [diceColor])
+  const escolher = useCallback(
+    (nova: EscolhaDaCor) => mutate({ diceColor: textoDaEscolha(nova), trayColor }),
+    [mutate, trayColor],
+  )
+  return { escolha, escolher }
+}
+
+/** Já tentou migrar nesta aba (a migração é uma vez só). */
+let migracaoTentada = false
+
+/**
+ * Migração silenciosa: se o servidor não tem cor do dado e o navegador guarda uma escolha antiga,
+ * manda para a conta e limpa a chave local. Quem não tinha escolha não vê nada. Montado uma vez, no
+ * layout do site.
+ */
+export function useMigrarCorDoNavegador() {
+  const { usuario } = useUsuario()
+  const { mutate } = useSalvarPreferencias()
+  useEffect(() => {
+    if (!usuario || migracaoTentada) return
+    migracaoTentada = true
+    const antiga = lerJson<EscolhaDaCor | null>(CHAVE_ANTIGA, null)
+    if (!antiga) return
+    const { diceColor, trayColor } = usuario.preferences
+    const texto = textoDaEscolha(escolhaDoTexto(antiga.tipo === 'livre' ? antiga.cor : antiga.id))
+    // Já tem cor no servidor, ou a antiga era o padrão: só limpa a chave local.
+    if (diceColor !== null || texto === CORES_PRONTAS[0].id) {
+      removerChaveAntiga()
+      return
+    }
+    mutate({ diceColor: texto, trayColor }, { onSuccess: removerChaveAntiga })
+  }, [usuario, mutate])
+}
+
+function removerChaveAntiga() {
+  try {
+    window.localStorage.removeItem(CHAVE_ANTIGA)
+  } catch {
+    // sem armazenamento: nada a limpar
+  }
+}

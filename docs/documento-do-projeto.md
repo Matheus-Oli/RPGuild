@@ -320,7 +320,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 
 | Tabela                  | Campos principais                                                                                                                                            | Observações                    |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------|
-| users                   | id, nome, nick (único), email (único), senha_hash, avatar_path, created_at, updated_at                                                                       | ASP.NET Identity               |
+| users                   | id, nome, nick (único), email (único), senha_hash, avatar_path, cor_do_dado, cor_da_bandeja, created_at, updated_at                                                                       | ASP.NET Identity               |
 | refresh_tokens          | id, user_id, token_hash, expires_at, revoked_at                                                                                                              | Refresh em cookie HttpOnly     |
 | user_tours              | user_id, tour (character, campaign_gm, campaign_player, schedule), versao, visto_em                                                                           | PK composta; versão nunca diminui |
 | friendships             | id, requester_id, addressee_id, status (pending, accepted, declined), created_at, responded_at                                                                | Remover amigo apaga a linha    |
@@ -402,6 +402,7 @@ POST /auth/reset-password {token, newPassword}
 ```
 GET /me
 PUT /me {name, nick, avatarPath}
+PUT /me/preferences {diceColor, trayColor} → {diceColor, trayColor}   (GET /me traz preferences)
 PUT /me/email {newEmail, password}
 POST /me/email/confirm {token}
 PUT /me/password {currentPassword, newPassword}

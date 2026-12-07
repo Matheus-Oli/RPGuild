@@ -100,3 +100,33 @@ export function ordemDasAbas(def: Definicao, salvo?: LayoutDoCelular): Record<st
 export function recolhidosValidos(def: Definicao, ids: string[] = []): string[] {
   return ids.filter((id) => def.cards.some((c) => c.id === id && c.recolhivel))
 }
+
+/** Os cards que podem ser recolhidos (o "Minimizar tudo" mexe só neles). */
+const idsRecolhiveis = (def: Definicao) => def.cards.filter((c) => c.recolhivel).map((c) => c.id)
+
+/** Tem card recolhível aberto: o botão é "Minimizar tudo"; senão, "Expandir tudo". */
+export function temCardAberto(def: Definicao, recolhidos: string[] = []): boolean {
+  const fechados = recolhidosValidos(def, recolhidos)
+  return idsRecolhiveis(def).some((id) => !fechados.includes(id))
+}
+
+/**
+ * O layout do PC com todos os cards recolhidos (ou todos abertos). As posições ficam como estão: o
+ * recolhido guarda a altura de aberto, então expandir devolve cada card ao tamanho que tinha.
+ */
+export function recolherTudoNoPC(
+  def: Definicao,
+  recolher: boolean,
+  salvo?: LayoutDoPC,
+): LayoutDoPC {
+  return { items: posicoesDoPC(def, salvo), collapsed: recolher ? idsRecolhiveis(def) : [] }
+}
+
+/** O layout do celular com todos os cards (de todas as abas) recolhidos ou abertos. */
+export function recolherTudoNoCelular(
+  def: Definicao,
+  recolher: boolean,
+  salvo?: LayoutDoCelular,
+): LayoutDoCelular {
+  return { tabs: ordemDasAbas(def, salvo), collapsed: recolher ? idsRecolhiveis(def) : [] }
+}

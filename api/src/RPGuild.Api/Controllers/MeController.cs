@@ -28,6 +28,15 @@ public sealed class MeController(IPerfilService perfil, ExclusaoDeContaService e
         return this.ParaResposta(resultado, Ok);
     }
 
+    [HttpPut("preferences")]
+    [ProducesResponseType<PreferenciasResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> PutPreferences(AtualizarPreferenciasRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await perfil.AtualizarPreferenciasAsync(User.Id(), request, cancellationToken);
+        return this.ParaResposta(resultado, Ok);
+    }
+
     [HttpPut("email")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

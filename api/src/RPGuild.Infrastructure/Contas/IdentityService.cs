@@ -136,8 +136,29 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
         }
 
-        var perfil = new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath);
+        var perfil = new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath, usuario.CorDoDado, usuario.CorDaBandeja);
         return new PerfilAtualizado(perfil, anterior);
+    }
+
+    public async Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
+        Guid userId, string? corDoDado, string? corDaBandeja, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString());
+        if (usuario is null)
+        {
+            return ErrosDeConta.SessaoInvalida;
+        }
+
+        usuario.CorDoDado = corDoDado;
+        usuario.CorDaBandeja = corDaBandeja;
+
+        var resultado = await userManager.UpdateAsync(usuario);
+        if (!resultado.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        }
+
+        return new PreferenciasResponse(usuario.CorDoDado, usuario.CorDaBandeja);
     }
 
     public async Task<Resultado<DadosDeTrocaDeEmail>> PedirTrocaDeEmailAsync(
@@ -243,7 +264,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             return erro;
         }
 
-        return new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath);
+        return new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath, usuario.CorDoDado, usuario.CorDaBandeja);
     }
 
     public async Task ExcluirAsync(Guid userId, CancellationToken cancellationToken)
@@ -295,6 +316,6 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
     private Task<DadosDoPerfil?> BuscarAsync(Expression<Func<ApplicationUser, bool>> filtro, CancellationToken cancellationToken) =>
         userManager.Users
             .Where(filtro)
-            .Select(u => new DadosDoPerfil(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath))
+            .Select(u => new DadosDoPerfil(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja))
             .SingleOrDefaultAsync(cancellationToken);
 }
