@@ -6,15 +6,16 @@ import { Contador } from '../../../componentes/Contador'
 import { useEdicao } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
-import { classeDeArmadura, comSinal, dadosDeVida, iniciativa, pvMaximo } from '../calculos'
+import { comSinal, dadosDeVida } from '../calculos'
 import type { DadosDnd2024 } from '../dados'
 import type { Remendo } from '../../../remendo'
 import { testeDeIniciativa } from '../testes'
-import { useDnd } from '../useDnd'
+import { useDnd, useNumeros } from '../useDnd'
+import { DicaDoNumero } from './DicaDoNumero'
 
 /** Cura: soma no atual, sem passar do máximo; sair do 0 zera os testes contra a morte. */
-function curar(d: DadosDnd2024, qtd: number): Remendo<DadosDnd2024> {
-  const atual = Math.min(pvMaximo(d), d.hp.current + qtd)
+function curar(d: DadosDnd2024, qtd: number, maximo: number): Remendo<DadosDnd2024> {
+  const atual = Math.min(maximo, d.hp.current + qtd)
   return {
     hp: { current: atual },
     ...(d.hp.current === 0 && atual > 0 ? { deathSaves: { successes: 0, failures: 0 } } : {}),
@@ -50,6 +51,7 @@ const estadoDoPV = (atual: number, max: number) =>
 /** Quantidade com − e +, e os botões CURAR e DANO. */
 export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
   const { dados, mudarDados } = useDnd()
+  const maximo = useNumeros().pvMaximo.valor
   const [qtd, setQtd] = useState(5)
   const [efeito, setEfeito] = useState<{ tipo: 'cura' | 'dano'; texto: string; n: number } | null>(
     null,
@@ -59,7 +61,7 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
   if (!useEdicao()) return null
 
   const aplicar = (tipo: 'cura' | 'dano') => {
-    const remendo = tipo === 'cura' ? curar(dados, qtd) : sofrerDano(dados, qtd)
+    const remendo = tipo === 'cura' ? curar(dados, qtd, maximo) : sofrerDano(dados, qtd)
     mudarDados(remendo)
     setEfeito((e) => ({ tipo, texto: `${tipo === 'cura' ? '+' : '−'}${qtd}`, n: (e?.n ?? 0) + 1 }))
   }
@@ -119,8 +121,9 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
 
 export function PontosDeVida() {
   const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
   const { current, temp } = dados.hp
-  const max = pvMaximo(dados)
+  const max = n.pvMaximo.valor
   const r = 54
   const volta = 2 * Math.PI * r
   const fracao = Math.min(1, current / max)
@@ -176,7 +179,10 @@ export function PontosDeVida() {
             />
           </label>
           <label>
-            Máximo
+            <span>
+              Máximo
+              <DicaDoNumero numeros={n} nome="PV máximo" numero={n.pvMaximo} />
+            </span>
             <span className="ed ed-ro" aria-label="PV máximo" title="PV dos níveis + CON × nível">
               {max}
             </span>
@@ -242,8 +248,9 @@ export function PontosDeVida() {
 /** O topo fixo do celular: PV com CURAR/DANO, CA e Iniciativa. */
 export function TopoDoCelular() {
   const { dados } = useDnd()
+  const n = useNumeros()
   const { current, temp } = dados.hp
-  const max = pvMaximo(dados)
+  const max = n.pvMaximo.valor
   return (
     <div className="fm-topo-d">
       <div className="fm-pv num">
@@ -254,11 +261,11 @@ export function TopoDoCelular() {
       </div>
       <div className="fm-mini num">
         <span className="lb">CA</span>
-        <b>{classeDeArmadura(dados)}</b>
+        <b>{n.ca.valor}</b>
       </div>
-      <Rolavel teste={testeDeIniciativa(dados)} className="fm-mini num" como="div">
+      <Rolavel teste={testeDeIniciativa(n)} className="fm-mini num" como="div">
         <span className="lb">Inic.</span>
-        <b>{comSinal(iniciativa(dados))}</b>
+        <b>{comSinal(n.iniciativa.valor)}</b>
       </Rolavel>
       <ControlesDePV compacto />
     </div>

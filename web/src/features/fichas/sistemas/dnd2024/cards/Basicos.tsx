@@ -5,26 +5,12 @@ import { SeletorDeProficiencia } from '../../../componentes/SeletorDeProficienci
 import { useEdicao } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
 import { useRolarNaFicha } from '../../../rolagens/contexto'
-import {
-  bonusDeProficiencia,
-  classeDeArmadura,
-  comSinal,
-  deslocamento,
-  iniciativa,
-  modDoAtributo,
-  nivelNaPericia,
-  passiva,
-  pericia,
-  proficienteNaSalvaguarda,
-  salvaguarda,
-  valorDoAtributo,
-} from '../calculos'
+import { comSinal } from '../calculos'
 import {
   ATRIBUTOS,
   NIVEIS_DE_PERICIA,
   NIVEIS_DE_SALVAGUARDA,
   PERICIAS,
-  TAMANHOS,
   type Atributo,
   type DadosDnd2024,
   type Pericia,
@@ -39,10 +25,12 @@ import {
   NIVEL_DE_SALVAGUARDA,
   NOME_DA_PERICIA,
   NOME_DO_ATRIBUTO,
+  NOME_DO_SENTIDO,
   NOME_DO_TAMANHO,
 } from '../textos'
 import { testeDeAtributo, testeDeIniciativa, testeDePericia, testeDeSalvaguarda } from '../testes'
-import { useDnd } from '../useDnd'
+import { useDnd, useNumeros } from '../useDnd'
+import { DicaDoNumero } from './DicaDoNumero'
 
 /** Metros com vírgula ("9 m", "4,5 m"). */
 const metros = (m: number) => `${String(m).replace('.', ',')} m`
@@ -138,21 +126,23 @@ const proficienciasDaPericia = (
 
 export function Atributos() {
   const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
   const { podeRolar } = useRolarNaFicha()
   return (
     <div className="fx-attrs" data-tour={podeRolar ? 'ficha-rolar' : undefined}>
       {ATRIBUTOS.map((a) => {
         const { sigla, nome } = NOME_DO_ATRIBUTO[a]
         const base = dados.abilities.base[a]
-        const total = valorDoAtributo(dados, a)
+        const total = n.atributos[a].valor.valor
         return (
           <div key={a} className="ft fx-attr">
             <span className="lb" title={nome}>
               {sigla}
+              <DicaDoNumero numeros={n} nome={sigla} numero={n.atributos[a].valor} />
             </span>
-            <Rolavel teste={testeDeAtributo(dados, a)} className="fx-mod num">
+            <Rolavel teste={testeDeAtributo(n, a)} className="fx-mod num">
               <span className="sr-only">Modificador de {nome}: </span>
-              {comSinal(modDoAtributo(dados, a))}
+              {comSinal(n.atributos[a].mod)}
             </Rolavel>
             {/* O número é a base; com aumentos ou ajustes, o total aparece embaixo. */}
             <CampoNumerico
@@ -198,15 +188,19 @@ export function ResumoDasCondicoes() {
 export function Combate() {
   const { dados, mudarDados } = useDnd()
   const editavel = useEdicao()
+  const n = useNumeros()
   const insp = dados.inspiration
   const walk = dados.manual.speedMeters.walk
-  const total = deslocamento(dados)
+  const total = n.deslocamento.walk.valor
   return (
     <>
       <div className="fx-tiles num">
-        <Rolavel teste={testeDeIniciativa(dados)} className="ft" como="div">
-          <span className="lb">Iniciativa</span>
-          <span className="fx-val">{comSinal(iniciativa(dados))}</span>
+        <Rolavel teste={testeDeIniciativa(n)} className="ft" como="div">
+          <span className="lb">
+            Iniciativa
+            <DicaDoNumero numeros={n} nome="Iniciativa" numero={n.iniciativa} sinal />
+          </span>
+          <span className="fx-val">{comSinal(n.iniciativa.valor)}</span>
         </Rolavel>
         <div className="ft fx-ca">
           <svg
@@ -219,34 +213,53 @@ export function Combate() {
           </svg>
           <span className="lb">
             CA
-            <DicaInfo texto={DICAS.ca} />
+            <DicaDoNumero numeros={n} nome="CA" numero={n.ca} texto={DICAS.ca} />
           </span>
           <span className="fx-val" aria-label="Classe de armadura">
-            {classeDeArmadura(dados)}
+            {n.ca.valor}
           </span>
         </div>
         <div className="ft">
           <span className="lb">
             Proficiência
-            <DicaInfo texto={DICAS.proficiencia} />
+            <DicaDoNumero
+              numeros={n}
+              nome="Proficiência"
+              numero={n.proficiencia}
+              sinal
+              texto={DICAS.proficiencia}
+            />
           </span>
-          <span className="fx-val">{comSinal(bonusDeProficiencia(dados))}</span>
+          <span className="fx-val">{comSinal(n.proficiencia.valor)}</span>
         </div>
         <div className="ft">
           <span className="lb">
             Desloc.
-            <DicaInfo texto={DICAS.deslocamento} />
+            <DicaDoNumero
+              numeros={n}
+              nome="Deslocamento"
+              numero={n.deslocamento.walk}
+              unidade=" m"
+              texto={DICAS.deslocamento}
+            />
           </span>
-          <CampoNumerico
-            className="fx-val"
-            decimal
-            rotulo="Deslocamento, em metros"
-            title={total === walk ? undefined : `Com os ajustes: ${metros(total)}`}
-            valor={walk}
-            min={0}
-            max={999}
-            aoMudar={(v) => mudarDados({ manual: { speedMeters: { walk: v } } })}
-          />
+          {/* Com a espécie do catálogo, o deslocamento vem dela: o campo manual fica oculto. */}
+          {n.deslocamentoDoCatalogo ? (
+            <span className="fx-val" aria-label="Deslocamento, em metros">
+              {String(total).replace('.', ',')}
+            </span>
+          ) : (
+            <CampoNumerico
+              className="fx-val"
+              decimal
+              rotulo="Deslocamento, em metros"
+              title={total === walk ? undefined : `Com os ajustes: ${metros(total)}`}
+              valor={walk}
+              min={0}
+              max={999}
+              aoMudar={(v) => mudarDados({ manual: { speedMeters: { walk: v } } })}
+            />
+          )}
         </div>
         <button
           type="button"
@@ -262,6 +275,11 @@ export function Combate() {
           <span className="fx-insp" />
         </button>
       </div>
+      {n.avisos.map((a) => (
+        <p key={a} className="cr-nota text-vinho" role="note">
+          {a}
+        </p>
+      ))}
       <ResumoDasCondicoes />
     </>
   )
@@ -269,33 +287,55 @@ export function Combate() {
 
 export function Sentidos() {
   const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
   const editavel = useEdicao()
-  const linha = (rotulo: string, valor: number) => (
+  const linha = (rotulo: string, p: keyof typeof n.passivas) => (
     <div className="ft fx-linha">
-      <span>{rotulo}</span>
-      <b>{valor}</b>
+      <span>
+        {rotulo}
+        <DicaDoNumero numeros={n} nome={rotulo} numero={n.passivas[p]} />
+      </span>
+      <b>{n.passivas[p].valor}</b>
     </div>
   )
-  // Vazio = sem esse deslocamento (a chave sai do `data`).
+  // Vazio = sem esse deslocamento (a chave sai do `data`). Com a espécie do catálogo, os
+  // deslocamentos vêm do conteúdo e os campos manuais ficam ocultos.
   const mov = (chave: 'swim' | 'climb' | 'fly', rotulo: string, aria: string) => {
-    const valor = dados.manual.speedMeters[chave]
+    const doCatalogo = n.deslocamento[chave]
     return (
       <div className="ft fx-linha">
-        <span>{rotulo}</span>
-        <CampoDeMetros
-          rotulo={`${aria}, em metros`}
-          valor={valor}
-          aoMudar={(v) => mudarDados({ manual: { speedMeters: { [chave]: v } } })}
-        />
+        <span>
+          {rotulo}
+          {doCatalogo && (
+            <DicaDoNumero numeros={n} nome={rotulo} numero={doCatalogo} unidade=" m" />
+          )}
+        </span>
+        {n.deslocamentoDoCatalogo ? (
+          <b aria-label={`${aria}, em metros`}>{doCatalogo ? metros(doCatalogo.valor) : '—'}</b>
+        ) : (
+          <CampoDeMetros
+            rotulo={`${aria}, em metros`}
+            valor={dados.manual.speedMeters[chave]}
+            aoMudar={(v) => mudarDados({ manual: { speedMeters: { [chave]: v } } })}
+          />
+        )}
       </div>
     )
   }
+  const { tamanho } = n
   return (
     <>
       <div className="fx-sent num">
-        {linha('Percepção passiva', passiva(dados, 'perception'))}
-        {linha('Investigação passiva', passiva(dados, 'investigation'))}
-        {linha('Intuição passiva', passiva(dados, 'insight'))}
+        {linha('Percepção passiva', 'perception')}
+        {linha('Investigação passiva', 'investigation')}
+        {linha('Intuição passiva', 'insight')}
+        {/* Os sentidos do catálogo; os manuais (abaixo) somam a eles. */}
+        {n.sentidos.map((s) => (
+          <div key={s.kind} className="ft fx-linha" title={`De: ${s.origem}`}>
+            <span>{NOME_DO_SENTIDO[s.kind]}</span>
+            <b>{metros(s.metros)}</b>
+          </div>
+        ))}
         <div className="ft fx-linha">
           <span>Visão no escuro</span>
           <CampoDeTexto
@@ -322,21 +362,22 @@ export function Sentidos() {
         {mov('fly', 'Voo', 'Deslocamento de voo')}
         <div className="ft fx-linha fx-linha-l">
           <span>Tamanho</span>
-          {editavel ? (
+          {/* Da espécie do catálogo: só escolhe entre as opções dela (Humano: Médio ou Pequeno). */}
+          {editavel && tamanho.opcoes.length > 1 ? (
             <select
               className="ed fx-tam"
               aria-label="Tamanho"
-              value={dados.manual.size}
+              value={tamanho.valor}
               onChange={(e) => mudarDados({ manual: { size: e.target.value as Tamanho } })}
             >
-              {TAMANHOS.map((t) => (
+              {tamanho.opcoes.map((t) => (
                 <option key={t} value={t}>
                   {NOME_DO_TAMANHO[t]}
                 </option>
               ))}
             </select>
           ) : (
-            <b className="fx-tam">{NOME_DO_TAMANHO[dados.manual.size]}</b>
+            <b className="fx-tam">{NOME_DO_TAMANHO[tamanho.valor]}</b>
           )}
         </div>
       </div>
@@ -348,13 +389,14 @@ export function Sentidos() {
 }
 
 export function Salvaguardas() {
-  const { dados, mudarDados } = useDnd()
+  const { mudarDados } = useDnd()
+  const n = useNumeros()
   return (
     <>
       {ATRIBUTOS.map((a) => (
         <div key={a} className="fx-row num">
           <SeletorDeProficiencia
-            valor={proficienteNaSalvaguarda(dados, a) ? 'proficient' : 'none'}
+            valor={n.salvaguardas[a].treino}
             niveis={NIVEIS_DE_SALVAGUARDA}
             rotulos={NIVEL_DE_SALVAGUARDA}
             nome={NOME_DO_ATRIBUTO[a].nome}
@@ -365,14 +407,20 @@ export function Salvaguardas() {
             }
           />
           <span className="fx-nome">{NOME_DO_ATRIBUTO[a].nome}</span>
-          <Rolavel teste={testeDeSalvaguarda(dados, a)} className="fx-bonus">
-            {comSinal(salvaguarda(dados, a))}
+          <DicaDoNumero
+            numeros={n}
+            nome={`Salvaguarda de ${NOME_DO_ATRIBUTO[a].sigla}`}
+            numero={n.salvaguardas[a].bonus}
+            sinal
+          />
+          <Rolavel teste={testeDeSalvaguarda(n, a)} className="fx-bonus">
+            {comSinal(n.salvaguardas[a].bonus.valor)}
           </Rolavel>
         </div>
       ))}
       <p className="cr-nota pr-exp">
-        <i className="pr-d1" /> Proficiente: soma +{bonusDeProficiencia(dados)} na salvaguarda.
-        Clique no losango para marcar.
+        <i className="pr-d1" /> Proficiente: soma +{n.proficiencia.valor} na salvaguarda. Clique no
+        losango para marcar.
         <DicaInfo texto={DICAS.salvaguarda} />
       </p>
     </>
@@ -380,8 +428,9 @@ export function Salvaguardas() {
 }
 
 export function Pericias() {
-  const { dados, mudarDados } = useDnd()
-  const prof = bonusDeProficiencia(dados)
+  const { mudarDados } = useDnd()
+  const n = useNumeros()
+  const prof = n.proficiencia.valor
   return (
     <>
       <div className="pr-leg">
@@ -407,7 +456,7 @@ export function Pericias() {
       {PERICIAS.map((p) => (
         <div key={p} className="fx-row num">
           <SeletorDeProficiencia
-            valor={nivelNaPericia(dados, p)}
+            valor={n.pericias[p].treino}
             niveis={NIVEIS_DE_PERICIA}
             rotulos={NIVEL_DE_PERICIA}
             nome={NOME_DA_PERICIA[p]}
@@ -419,8 +468,9 @@ export function Pericias() {
           />
           <span className="fx-atr">{NOME_DO_ATRIBUTO[ATRIBUTO_DA_PERICIA[p]].sigla}</span>
           <span className="fx-nome">{NOME_DA_PERICIA[p]}</span>
-          <Rolavel teste={testeDePericia(dados, p)} className="fx-bonus">
-            {comSinal(pericia(dados, p))}
+          <DicaDoNumero numeros={n} nome={NOME_DA_PERICIA[p]} numero={n.pericias[p].bonus} sinal />
+          <Rolavel teste={testeDePericia(n, p)} className="fx-bonus">
+            {comSinal(n.pericias[p].bonus.valor)}
           </Rolavel>
         </div>
       ))}

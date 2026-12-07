@@ -5,22 +5,24 @@ import { DicaInfo } from '../../../componentes/DicaInfo'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
-import { ataqueDeMagia, cdDeMagia, comSinal } from '../calculos'
+import { comSinal } from '../calculos'
 import { ATRIBUTOS, NIVEIS_DE_MAGIA, type Atributo, type Magia } from '../dados'
 import { DICAS } from '../dicas'
 import { testeDeMagia } from '../testes'
 import { NOME_DO_ATRIBUTO, nomeDoNivelDeMagia } from '../textos'
-import { useDnd } from '../useDnd'
+import { useDnd, useNumeros } from '../useDnd'
+import { DicaDoNumero } from './DicaDoNumero'
 
 export function Magias() {
   const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
   const editavel = useEdicao()
   const [nova, setNova] = useState<{ name: string; level: number } | null>(null)
   const sc = dados.spellcasting
   const magias = [...sc.spells].sort((a, b) => a.level - b.level)
   const preparada = (m: Magia) => m.level === 0 || m.prepared || m.alwaysPrepared
   const preparadas = sc.spells.filter((m) => m.level > 0 && (m.prepared || m.alwaysPrepared)).length
-  const atributo = dados.manual.spellcastingAbility
+  const { atributo, cd, ataque } = n.conjuracao
 
   const mudarLista = (f: (l: Magia[]) => Magia[]) =>
     mudarDados((d) => ({ spellcasting: { spells: f(d.spellcasting.spells) } }))
@@ -48,20 +50,27 @@ export function Magias() {
         <div className="ft">
           <span className="lb">
             CD
-            <DicaInfo texto={DICAS.cdDeMagia} />
+            <DicaDoNumero numeros={n} nome="CD" numero={cd} texto={DICAS.cdDeMagia} />
           </span>
-          <span className="fx-val">{cdDeMagia(dados)}</span>
+          <span className="fx-val">{cd.valor}</span>
         </div>
         <div className="ft">
           <span className="lb">
             Ataque
-            <DicaInfo texto={DICAS.ataqueDeMagia} />
+            <DicaDoNumero
+              numeros={n}
+              nome="Ataque de magia"
+              numero={ataque}
+              sinal
+              texto={DICAS.ataqueDeMagia}
+            />
           </span>
-          <span className="fx-val">{comSinal(ataqueDeMagia(dados))}</span>
+          <span className="fx-val">{comSinal(ataque.valor)}</span>
         </div>
         <div className="ft">
           <span className="lb">Atributo</span>
-          {editavel ? (
+          {/* Com a classe do catálogo, o atributo vem dela: o campo manual fica oculto. */}
+          {editavel && !n.conjuracao.doCatalogo ? (
             <select
               className="ed fx-val fx-sel"
               aria-label="Atributo de conjuração"

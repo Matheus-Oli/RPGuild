@@ -12,16 +12,22 @@ import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
 import { carga, MAXIMO_DE_SINTONIZADOS, pesoEmKg, sintonizados } from '../calculos'
 import type { ItemDoInventario } from '../dados'
-import { useDnd } from '../useDnd'
+import { useDnd, useNumeros } from '../useDnd'
+import { DicaDoNumero } from './DicaDoNumero'
 
 type Onde = 'equipment' | 'backpack'
 
-/** "Carga 12,5 kg", no cabeçalho do card. */
+/** "Carga 12,5 kg", no cabeçalho do card; com o catálogo, "de 112,5 kg" (a capacidade, 12.10). */
 export function CargaNoCabecalho() {
   const { dados } = useDnd()
+  const n = useNumeros()
+  const { capacidade } = n.carga
+  const acima = n.doCatalogo && carga(dados) > capacidade.valor
   return (
-    <span className="fb-dica num">
-      Carga <b>{pesoEmKg(carga(dados))}</b> kg
+    <span className={acima ? 'fb-dica text-vinho num' : 'fb-dica num'}>
+      Carga <b>{pesoEmKg(carga(dados))}</b>
+      {n.doCatalogo && <> de {pesoEmKg(capacidade.valor)}</>} kg
+      <DicaDoNumero numeros={n} nome="Capacidade" numero={capacidade} unidade=" kg" />
     </span>
   )
 }

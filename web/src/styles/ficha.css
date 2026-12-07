@@ -245,6 +245,8 @@
     line-height: 20px;
     letter-spacing: 0;
     text-transform: none;
+    /* As dicas do motor têm a conta e os lembretes em linhas. */
+    white-space: pre-line;
     box-shadow: 0 12px 30px rgb(18 18 18 / 0.35);
     pointer-events: none;
     animation: dicaIn 0.15s ease both;

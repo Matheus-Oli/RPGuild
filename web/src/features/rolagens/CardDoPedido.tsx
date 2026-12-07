@@ -20,6 +20,9 @@ interface CardDoPedidoProps {
   fichaId?: string
 }
 
+/** Sistema sem catálogo: os testes saem só do `data`. */
+const semCatalogo = () => undefined
+
 /**
  * "O mestre pediu: <teste>", no topo da bandeja, para todos: os chamados com "aguardando" ou o
  * resultado. O chamado que ainda não rolou tem o botão com o próprio bônus (vale em qualquer modo
@@ -38,14 +41,20 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const minha = minhas.find((f) => f.id === fichaId) ?? minhas[0] ?? null
   const ficha = useFicha(pendente && minha ? minha.id : '')
   const def = definicaoDoSistema(campanha.system.slug)
+  const lidos = useMemo(
+    () => (def && ficha.data ? def.lerDados(ficha.data.data) : undefined),
+    [def, ficha.data],
+  )
+  // O conteúdo do sistema (catálogo) que os bônus usam; o sistema da campanha não muda.
+  const catalogo = (def?.useCatalogo ?? semCatalogo)(lidos)
   const teste = useMemo(() => {
-    if (!def || !ficha.data || !pedido) return null
+    if (!def || lidos === undefined || !pedido) return null
     return (
       def
-        .testes(def.lerDados(ficha.data.data))
+        .testes(lidos, catalogo)
         .find((t) => t.categoria === pedido.check.type && t.key === pedido.check.key) ?? null
     )
-  }, [def, ficha.data, pedido])
+  }, [def, lidos, catalogo, pedido])
   const { enviar, rolando, erro, segundos, aguardando } = useEnviarPelaBandeja(campanha.id)
   const [encerrando, setEncerrando] = useState(false)
 

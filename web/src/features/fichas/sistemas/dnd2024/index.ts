@@ -29,6 +29,7 @@ import { Proficiencias } from './cards/Proficiencias'
 import { dadosIniciais, lerDados, VERSAO, type DadosDnd2024 } from './dados'
 import { DICAS } from './dicas'
 import { testes } from './testes'
+import { useCatalogoDaFicha } from './useCatalogoDaFicha'
 
 /** D&D 2024: a definição que a página da ficha usa quando a campanha é `dnd2024`. */
 export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
@@ -217,6 +218,7 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
 
   CamposDoPersonagem,
   testes,
+  useCatalogo: useCatalogoDaFicha,
   calculos,
   dicas: DICAS,
 }

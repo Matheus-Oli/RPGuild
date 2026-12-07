@@ -6,7 +6,7 @@ import { useEdicao } from '../../../componentes/edicao'
 import { CONDICOES, TIPOS_DE_DEFESA, type Defesa } from '../dados'
 import { DICAS } from '../dicas'
 import { CONDICAO, GRUPO_DE_DEFESA, TIPOS_DE_DANO } from '../textos'
-import { useDnd } from '../useDnd'
+import { useDnd, useNumeros } from '../useDnd'
 
 const TEXTO_DA_EXAUSTAO = (n: number) =>
   n === 0
@@ -19,6 +19,7 @@ const OPCOES_DE_DEFESA = TIPOS_DE_DEFESA.map((t) => ({ id: t, rotulo: GRUPO_DE_D
 
 export function CondicoesEDefesas() {
   const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
   const editavel = useEdicao()
   const [nova, setNova] = useState<Defesa | null>(null)
   const ativas = dados.conditions
@@ -107,10 +108,18 @@ export function CondicoesEDefesas() {
           const doGrupo = dados.manual.defenses
             .map((d, i) => ({ ...d, i }))
             .filter((d) => d.type === tipo)
+          // As do catálogo (espécie, itens, características) vêm antes e não se removem; as
+          // manuais somam a elas.
+          const doCatalogo = n.defesas.filter((d) => d.type === tipo)
           return (
             <div key={tipo} className="fx-def">
               <span className="lb">{GRUPO_DE_DEFESA[tipo].nome}</span>
               <div className="pfc-chips">
+                {doCatalogo.map((d) => (
+                  <span key={d.texto} className="pfc-chip" title={`De: ${d.origem}`}>
+                    {d.texto}
+                  </span>
+                ))}
                 {doGrupo.map((d) => (
                   <span key={d.i} className="pfc-chip">
                     {d.text}
@@ -129,7 +138,7 @@ export function CondicoesEDefesas() {
                     )}
                   </span>
                 ))}
-                {!doGrupo.length && <span className="fx-pq">Nenhuma</span>}
+                {!doGrupo.length && !doCatalogo.length && <span className="fx-pq">Nenhuma</span>}
               </div>
             </div>
           )

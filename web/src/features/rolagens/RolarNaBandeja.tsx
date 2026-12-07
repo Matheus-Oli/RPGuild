@@ -51,6 +51,9 @@ interface RolarNaBandejaProps {
   meuId: string | undefined
 }
 
+/** Sistema sem catálogo: os testes saem só do `data`. */
+const semCatalogo = () => undefined
+
 /**
  * Rolar pela bandeja: "Da ficha" com os `testes` do sistema (o jogador, as fichas dele; o mestre,
  * todas da campanha), "Dados livres" (até 12 dados e modificador) e, para o mestre, "Pedir teste".
@@ -75,9 +78,15 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   /** A API só deixa rolar com as fichas da própria pessoa (o mestre: os NPCs). */
   const fichaPropria = escolhida?.owner.userId === meuId
   const ficha = useFicha(fichaEscolhida)
-  const testes = useMemo(
-    () => (def && ficha.data ? def.testes(def.lerDados(ficha.data.data)) : []),
+  const lidos = useMemo(
+    () => (def && ficha.data ? def.lerDados(ficha.data.data) : undefined),
     [def, ficha.data],
+  )
+  // O conteúdo do sistema (catálogo) que os bônus usam; o sistema da campanha não muda.
+  const catalogo = (def?.useCatalogo ?? semCatalogo)(lidos)
+  const testes = useMemo(
+    () => (def && lidos !== undefined ? def.testes(lidos, catalogo) : []),
+    [def, lidos, catalogo],
   )
   const [grupo, setGrupo] = useState(GRUPOS[0].id)
   const doGrupo = testes.filter((t) =>

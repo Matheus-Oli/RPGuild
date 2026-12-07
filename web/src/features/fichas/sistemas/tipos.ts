@@ -103,7 +103,12 @@ export interface DefinicaoDeSistema<D, C = unknown> {
    * Tudo o que a ficha rola, com a fórmula já calculada. Só entra o que dá para rolar (ex.: dano
    * com fórmula válida no campo).
    */
-  testes: (dados: D) => TesteDaFicha[]
+  testes: (dados: D, catalogo?: unknown) => TesteDaFicha[]
+  /**
+   * O conteúdo que o `testes` precisa além do `data` (o catálogo do D&D), carregado sob demanda.
+   * É um hook: quem rola fora da ficha (bandeja, pedido do mestre) chama e passa o resultado.
+   */
+  useCatalogo?: (dados: D | undefined) => unknown
   /** As contas do sistema (funções puras). */
   calculos: C
   /** Os textos dos "i", por termo. */

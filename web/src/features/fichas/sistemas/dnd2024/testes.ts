@@ -1,6 +1,5 @@
 import { formulaDoD20, formulaValida } from '@/features/rolagens/formula'
 import type { TesteDaFicha } from '../tipos'
-import { iniciativa, pericia, salvaguarda, testeDoAtributo } from './calculos'
 import {
   ATRIBUTOS,
   PERICIAS,
@@ -10,10 +9,11 @@ import {
   type Magia,
   type Pericia,
 } from './dados'
+import { numerosDaFicha, type Catalogo, type Numeros } from './motor'
 import { NOME_DA_PERICIA, NOME_DO_ATRIBUTO } from './textos'
 
 /**
- * O que a ficha de D&D 2024 rola, com os números de `calculos.ts` (v2). As chaves de perícia, atributo e salvaguarda são as do `data`
+ * O que a ficha de D&D 2024 rola, com os números do motor (`motor/`; provisórios sem catálogo). As chaves de perícia, atributo e salvaguarda são as do `data`
  * (o pedido de teste do mestre compara `type` e `key`); nos ataques e magias, o id do item.
  */
 
@@ -24,17 +24,22 @@ const d20 = (
   bonus: number,
 ): TesteDaFicha => ({ categoria, key, label, formula: formulaDoD20(bonus), usaD20: true })
 
-export const testeDePericia = (d: DadosDnd2024, p: Pericia) =>
-  d20('skill', p, NOME_DA_PERICIA[p], pericia(d, p))
+export const testeDePericia = (n: Numeros, p: Pericia) =>
+  d20('skill', p, NOME_DA_PERICIA[p], n.pericias[p].bonus.valor)
 
-export const testeDeAtributo = (d: DadosDnd2024, a: Atributo) =>
-  d20('ability', a, `Teste de ${NOME_DO_ATRIBUTO[a].nome}`, testeDoAtributo(d, a))
+export const testeDeAtributo = (n: Numeros, a: Atributo) =>
+  d20('ability', a, `Teste de ${NOME_DO_ATRIBUTO[a].nome}`, n.testesDeAtributo[a].valor)
 
-export const testeDeSalvaguarda = (d: DadosDnd2024, a: Atributo) =>
-  d20('saving_throw', a, `Salvaguarda de ${NOME_DO_ATRIBUTO[a].nome}`, salvaguarda(d, a))
+export const testeDeSalvaguarda = (n: Numeros, a: Atributo) =>
+  d20(
+    'saving_throw',
+    a,
+    `Salvaguarda de ${NOME_DO_ATRIBUTO[a].nome}`,
+    n.salvaguardas[a].bonus.valor,
+  )
 
-export const testeDeIniciativa = (d: DadosDnd2024) =>
-  d20('initiative', 'initiative', 'Iniciativa', iniciativa(d))
+export const testeDeIniciativa = (n: Numeros) =>
+  d20('initiative', 'initiative', 'Iniciativa', n.iniciativa.valor)
 
 const nomeDoAtaque = (a: Ataque) => a.name.trim() || 'ataque'
 
@@ -67,12 +72,14 @@ export function testeDeMagia(m: Magia): TesteDaFicha | null {
   }
 }
 
-export function testes(d: DadosDnd2024): TesteDaFicha[] {
+/** Tudo o que a ficha rola; com o catálogo, os bônus são os do motor. */
+export function testes(d: DadosDnd2024, catalogo?: unknown): TesteDaFicha[] {
+  const n = numerosDaFicha(d, catalogo as Catalogo | undefined)
   return [
-    ...PERICIAS.map((p) => testeDePericia(d, p)),
-    ...ATRIBUTOS.map((a) => testeDeAtributo(d, a)),
-    ...ATRIBUTOS.map((a) => testeDeSalvaguarda(d, a)),
-    testeDeIniciativa(d),
+    ...PERICIAS.map((p) => testeDePericia(n, p)),
+    ...ATRIBUTOS.map((a) => testeDeAtributo(n, a)),
+    ...ATRIBUTOS.map((a) => testeDeSalvaguarda(n, a)),
+    testeDeIniciativa(n),
     ...d.attacks.flatMap((a) => [testeDeAcerto(a), testeDeDano(a)]),
     ...d.spellcasting.spells.map(testeDeMagia),
   ].filter((t): t is TesteDaFicha => t !== null)

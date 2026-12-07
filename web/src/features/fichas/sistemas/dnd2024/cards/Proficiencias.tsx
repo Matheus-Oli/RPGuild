@@ -6,12 +6,13 @@ import { TIPOS_DE_PROFICIENCIA, type Proficiencia } from '../dados'
 
 type TipoDoCard = (typeof TIPOS_DE_PROFICIENCIA)[number]
 import { GRUPO_DE_PROFICIENCIA } from '../textos'
-import { useDnd } from '../useDnd'
+import { useDnd, useNumeros } from '../useDnd'
 
 const OPCOES = TIPOS_DE_PROFICIENCIA.map((t) => ({ id: t, rotulo: GRUPO_DE_PROFICIENCIA[t].um }))
 
 export function Proficiencias() {
   const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
   const editavel = useEdicao()
   const [nova, setNova] = useState<{ type: TipoDoCard; name: string } | null>(null)
 
@@ -30,11 +31,18 @@ export function Proficiencias() {
         const doGrupo = dados.extraProficiencies
           .map((p, i) => ({ ...p, i }))
           .filter((p) => p.type === tipo)
+        // As do catálogo (classe, antecedente, espécie, talentos) vêm antes e não se removem.
+        const doCatalogo = tipo === 'other' ? [] : n.proficiencias[tipo]
         if (tipo === 'other' && !doGrupo.length) return null
         return (
           <div key={tipo} className="fx-def">
             <span className="lb">{GRUPO_DE_PROFICIENCIA[tipo].nome}</span>
             <div className="pfc-chips">
+              {doCatalogo.map((p) => (
+                <span key={p.nome} className="pfc-chip" title={`De: ${p.origem}`}>
+                  {p.nome}
+                </span>
+              ))}
               {doGrupo.map((p) => (
                 <span key={p.i} className="pfc-chip">
                   {p.name}
@@ -53,7 +61,7 @@ export function Proficiencias() {
                   )}
                 </span>
               ))}
-              {!doGrupo.length && <span className="fx-pq">Nenhuma</span>}
+              {!doGrupo.length && !doCatalogo.length && <span className="fx-pq">Nenhuma</span>}
             </div>
           </div>
         )
