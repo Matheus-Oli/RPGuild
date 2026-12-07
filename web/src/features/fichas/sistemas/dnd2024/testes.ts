@@ -9,7 +9,7 @@ import {
   type Magia,
   type Pericia,
 } from './dados'
-import { numerosDaFicha, type Catalogo, type Numeros } from './motor'
+import { magiaNaFicha, numerosDaFicha, type Catalogo, type Numeros } from './motor'
 import { NOME_DA_PERICIA, NOME_DO_ATRIBUTO } from './textos'
 
 /**
@@ -74,13 +74,14 @@ export function testeDeMagia(m: Magia): TesteDaFicha | null {
 
 /** Tudo o que a ficha rola; com o catálogo, os bônus são os do motor. */
 export function testes(d: DadosDnd2024, catalogo?: unknown): TesteDaFicha[] {
-  const n = numerosDaFicha(d, catalogo as Catalogo | undefined)
+  const cat = catalogo as Catalogo | undefined
+  const n = numerosDaFicha(d, cat)
   return [
     ...PERICIAS.map((p) => testeDePericia(n, p)),
     ...ATRIBUTOS.map((a) => testeDeAtributo(n, a)),
     ...ATRIBUTOS.map((a) => testeDeSalvaguarda(n, a)),
     testeDeIniciativa(n),
     ...d.attacks.flatMap((a) => [testeDeAcerto(a), testeDeDano(a)]),
-    ...d.spellcasting.spells.map(testeDeMagia),
+    ...d.spellcasting.spells.map((m) => testeDeMagia(magiaNaFicha(m, cat))),
   ].filter((t): t is TesteDaFicha => t !== null)
 }

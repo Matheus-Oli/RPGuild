@@ -9,6 +9,7 @@ import {
   type Magia,
   type Tamanho,
 } from '../dados'
+import { danoDaMagia } from '../motor'
 import type { Obter } from './catalogo'
 import { valoresDa, type EscolhaAtiva, type RegistrosDasEscolhas } from './escolhas'
 import { aumentosDoAntecedente, baseDosAtributos, type EstadoDaCriacao } from './estado'
@@ -121,15 +122,6 @@ export function somarMoedas(custos: (Custo | undefined)[]) {
   const total = { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 }
   for (const c of custos) if (c) total[c.coin] += c.amount
   return total
-}
-
-/** O dano (ou a cura) que a magia rola no nível dela, se houver ("1d10", "3d6"). */
-function danoDaMagia(m: RegistroDoConteudo<'spell'>) {
-  const nivel = String(Math.max(1, m.data.level))
-  const d = m.data.damage?.[0] as
-    { bySlotLevel?: Record<string, string>; byCharacterLevel?: Record<string, string> } | undefined
-  const h = m.data.healing as { bySlotLevel?: Record<string, string> } | undefined
-  return d?.byCharacterLevel?.['1'] ?? d?.bySlotLevel?.[nivel] ?? h?.bySlotLevel?.[nivel] ?? ''
 }
 
 /** As magias escolhidas (classe e talentos) e o grimório do Mago. */

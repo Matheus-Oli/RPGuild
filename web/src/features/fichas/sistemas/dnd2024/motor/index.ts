@@ -20,6 +20,16 @@ export {
   type Catalogo,
   type Fonte,
 } from './catalogo'
+export {
+  cargaDaFicha,
+  danoDaMagia,
+  lerRef,
+  magiaNaFicha,
+  nomeDoItem,
+  pesoDoItem,
+  preRequisitoNaoCumprido,
+  type Leitura,
+} from './leitura'
 export { comSinal, explicar, type Numero, type Numeros, type Parte } from './numeros'
 
 /** Os números do `calculos.ts` (sem catálogo), no mesmo formato do motor e sem partes. */

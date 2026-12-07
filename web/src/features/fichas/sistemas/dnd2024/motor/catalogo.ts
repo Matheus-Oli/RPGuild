@@ -45,7 +45,10 @@ export function temRef(d: DadosDnd2024) {
     !!(id.speciesRef || id.subspeciesRef || id.backgroundRef) ||
     id.classes.some((c) => c.ref || c.subclassRef) ||
     d.feats.length > 0 ||
-    [...inventory.equipment, ...inventory.backpack].some((i) => i.ref)
+    [...inventory.equipment, ...inventory.backpack].some((i) => i.ref) ||
+    d.spellcasting.spells.some((m) => m.ref) ||
+    d.features.some((f) => f.ref) ||
+    d.companions.some((c) => c.ref)
   )
 }
 
@@ -187,6 +190,17 @@ export function fontesDaFicha(d: DadosDnd2024, cat: Catalogo): Fonte[] {
       origem: antecedente.origin,
     })
 
+  // Características adicionadas do catálogo (a que a classe já dá não conta duas vezes).
+  const daClasse = new Set(fontes.filter((f) => f.tipo === 'feature').map((f) => f.prefixo))
+  for (const c of d.features) {
+    const f = daRef(cat, c.ref, 'feature')
+    if (!f || daClasse.has(`feature:${f.slug}`)) continue
+    const dona = d.identity.classes.find(
+      (x) => daRef(cat, x.ref, 'class')?.slug === f.data.owner.class,
+    )
+    fontes.push(...daCaracteristica(d, f, dona?.level ?? nivel))
+  }
+
   for (const f of d.feats) {
     const talento = daRef(cat, f.ref, 'feat')
     if (talento)
@@ -313,6 +327,9 @@ export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
 
   refsDaIdentidade(d).forEach(pedir)
   d.feats.forEach((f) => pedir(f.ref))
+  // Magias, características e companheiros do catálogo (o nome e o texto vêm dele).
+  for (const x of [...d.spellcasting.spells, ...d.features, ...d.companions])
+    if (x.ref) pedir(x.ref)
   for (const item of itensDaFicha(d)) {
     if (item.ref) pedir(item.ref)
     if (item.baseRef) pedir(item.baseRef)

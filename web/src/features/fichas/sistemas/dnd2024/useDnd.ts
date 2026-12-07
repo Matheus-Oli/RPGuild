@@ -14,3 +14,8 @@ export function useNumeros() {
   const { dados } = useDnd()
   return numerosDaFicha(dados, useCatalogoDaFicha(dados))
 }
+
+/** O catálogo da ficha aberta (undefined: ficha sem `ref` ou ainda carregando). */
+export function useCatalogo() {
+  return useCatalogoDaFicha(useDnd().dados)
+}
