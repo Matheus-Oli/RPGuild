@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
+import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import {
   AbasDoCard,
   BotaoAdicionar,
@@ -10,9 +11,12 @@ import {
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
-import { carga, MAXIMO_DE_SINTONIZADOS, pesoEmKg, sintonizados } from '../calculos'
-import type { ItemDoInventario } from '../dados'
-import { useDnd, useNumeros } from '../useDnd'
+import { MAXIMO_DE_SINTONIZADOS, pesoEmKg, sintonizados } from '../calculos'
+import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
+import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
+import type { DadosDnd2024, ItemDoInventario } from '../dados'
+import { cargaDaFicha, lerRef, nomeDoItem, pesoDoItem } from '../motor'
+import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
 
 type Onde = 'equipment' | 'backpack'
@@ -21,19 +25,25 @@ type Onde = 'equipment' | 'backpack'
 export function CargaNoCabecalho() {
   const { dados } = useDnd()
   const n = useNumeros()
+  const total = cargaDaFicha(dados, useCatalogo())
   const { capacidade } = n.carga
-  const acima = n.doCatalogo && carga(dados) > capacidade.valor
+  const acima = n.doCatalogo && total > capacidade.valor
   return (
     <span className={acima ? 'fb-dica text-vinho num' : 'fb-dica num'}>
-      Carga <b>{pesoEmKg(carga(dados))}</b>
+      Carga <b>{pesoEmKg(total)}</b>
       {n.doCatalogo && <> de {pesoEmKg(capacidade.valor)}</>} kg
       <DicaDoNumero numeros={n} nome="Capacidade" numero={capacidade} unidade=" kg" />
     </span>
   )
 }
 
+/** Peso de uma unidade: até duas casas abaixo de 1 kg (uma flecha pesa 0,03 kg). */
+const pesoCurto = (kg: number) =>
+  kg > 0 && kg < 1 ? String(Math.round(kg * 100) / 100).replace('.', ',') : pesoEmKg(kg)
+
 function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
   const { dados, mudarDados } = useDnd()
+  const cat = useCatalogo()
   const editavel = useEdicao()
   const [aviso, setAviso] = useState(false)
   const itens = dados.inventory[onde]
@@ -49,73 +59,96 @@ function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
       <ListaEditavel
         itens={itens}
         aoMudar={(f) => mudarDados((d) => ({ inventory: { [onde]: f(d.inventory[onde]) } }))}
-        nome={(i) => i.name}
+        nome={(i) => nomeDoItem(i, cat)}
         vazio={<p className="fx-pq">Vazio.</p>}
       >
-        {(it, { mudar, remover }) => (
-          <div className="fx-item num">
-            <span className="fx-item-nome">
-              <CampoDeTexto
-                rotulo="Item"
-                placeholder="Item"
-                title={it.notes || undefined}
-                valor={it.name}
-                aoMudar={(name) => mudar({ name })}
-              />
-              <span className="fx-tag pers" title="Criado por você">
-                pers.
+        {(it, { mudar, remover }) => {
+          // Com `ref`, nome e peso vêm do catálogo; quantidade, equipado e sintonizado, da ficha.
+          const nome = nomeDoItem(it, cat)
+          return (
+            <div className="fx-item num">
+              <span className="fx-item-nome">
+                {it.ref ? (
+                  <NomeDoCatalogo
+                    refDoCatalogo={it.ref}
+                    nome={nome}
+                    naoEncontrado={
+                      lerRef(cat, it.ref, it.ref.type === 'magicItem' ? 'magicItem' : 'equipment')
+                        .naoEncontrado
+                    }
+                  />
+                ) : (
+                  <>
+                    <CampoDeTexto
+                      rotulo="Item"
+                      placeholder="Item"
+                      title={it.notes || undefined}
+                      valor={it.name}
+                      aoMudar={(name) => mudar({ name })}
+                    />
+                    <span className="fx-tag pers" title="Criado por você">
+                      pers.
+                    </span>
+                  </>
+                )}
+                <button
+                  type="button"
+                  className="mg-conc"
+                  aria-pressed={it.equipped}
+                  title={it.equipped ? 'Equipado' : 'Não equipado'}
+                  aria-label={it.equipped ? `Desequipar ${nome}` : `Equipar ${nome}`}
+                  disabled={!editavel}
+                  onClick={() => mudar({ equipped: !it.equipped })}
+                >
+                  E
+                </button>
+                <button
+                  type="button"
+                  className="mg-conc"
+                  aria-pressed={it.attuned}
+                  title={it.attuned ? 'Sintonizado' : 'Não sintonizado'}
+                  aria-label={it.attuned ? `Dessintonizar ${nome}` : `Sintonizar ${nome}`}
+                  disabled={!editavel}
+                  onClick={() => {
+                    // No máximo 3 sintonizados: o 4º é bloqueado com o aviso.
+                    if (!it.attuned && lotado) {
+                      setAviso(true)
+                      return
+                    }
+                    setAviso(false)
+                    mudar({ attuned: !it.attuned })
+                  }}
+                >
+                  S
+                </button>
               </span>
-              <button
-                type="button"
-                className="mg-conc"
-                aria-pressed={it.equipped}
-                title={it.equipped ? 'Equipado' : 'Não equipado'}
-                aria-label={it.equipped ? `Desequipar ${it.name}` : `Equipar ${it.name}`}
-                disabled={!editavel}
-                onClick={() => mudar({ equipped: !it.equipped })}
-              >
-                E
-              </button>
-              <button
-                type="button"
-                className="mg-conc"
-                aria-pressed={it.attuned}
-                title={it.attuned ? 'Sintonizado' : 'Não sintonizado'}
-                aria-label={it.attuned ? `Dessintonizar ${it.name}` : `Sintonizar ${it.name}`}
-                disabled={!editavel}
-                onClick={() => {
-                  // No máximo 3 sintonizados: o 4º é bloqueado com o aviso.
-                  if (!it.attuned && lotado) {
-                    setAviso(true)
-                    return
-                  }
-                  setAviso(false)
-                  mudar({ attuned: !it.attuned })
-                }}
-              >
-                S
-              </button>
-            </span>
-            <CampoNumerico
-              className="fx-q"
-              rotulo={`Quantidade de ${it.name}`}
-              valor={it.qty}
-              min={0}
-              max={99999}
-              aoMudar={(qty) => mudar({ qty })}
-            />
-            <CampoNumerico
-              className="fx-p"
-              decimal
-              rotulo={`Peso de ${it.name}, em kg`}
-              valor={it.weight}
-              min={0}
-              max={99999}
-              aoMudar={(weight) => mudar({ weight })}
-            />
-            <BotaoRemover nome={it.name} onClick={remover} />
-          </div>
-        )}
+              <CampoNumerico
+                className="fx-q"
+                rotulo={`Quantidade de ${nome}`}
+                valor={it.qty}
+                min={0}
+                max={99999}
+                aoMudar={(qty) => mudar({ qty })}
+              />
+              {it.ref ? (
+                <span className="fx-p ct-peso" title="Peso de uma unidade, do catálogo">
+                  {pesoCurto(pesoDoItem(it, cat))}
+                </span>
+              ) : (
+                <CampoNumerico
+                  className="fx-p"
+                  decimal
+                  rotulo={`Peso de ${nome}, em kg`}
+                  valor={it.weight}
+                  min={0}
+                  max={99999}
+                  aoMudar={(weight) => mudar({ weight })}
+                />
+              )}
+              <BotaoRemover nome={nome} onClick={remover} />
+            </div>
+          )
+        }}
       </ListaEditavel>
       {aviso && lotado && (
         <p className="fx-pq text-vinho" role="alert">
@@ -126,15 +159,15 @@ function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
   )
 }
 
+// Os itens do livro entram pelo "Do catálogo" (ModalDoCatalogo).
 const ABAS = [
-  { id: 'livro', rotulo: 'Do livro' },
   { id: 'pers', rotulo: 'Personalizado' },
   { id: 'mestre', rotulo: 'Do mestre' },
 ] as const
 
 const vazio = { name: '', qty: '1', weight: '', notes: '' }
 
-/** "Adicionar item": por enquanto só o Personalizado (Do livro e Do mestre vêm depois). */
+/** "Adicionar item": o Personalizado (Do mestre vem depois; os do livro, pelo "Do catálogo"). */
 function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: () => void }) {
   const { mudarDados } = useDnd()
   const [aba, setAba] = useState<(typeof ABAS)[number]['id']>('pers')
@@ -216,31 +249,12 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
             </label>
             <div className="iv-onde">
               <span className="lb">Guardar em</span>
-              <div className="bj-chips">
-                <button
-                  type="button"
-                  className="bj-chip"
-                  aria-pressed={onde === 'equipment'}
-                  onClick={() => setOnde('equipment')}
-                >
-                  Equipamento
-                </button>
-                <button
-                  type="button"
-                  className="bj-chip"
-                  aria-pressed={onde === 'backpack'}
-                  onClick={() => setOnde('backpack')}
-                >
-                  Mochila
-                </button>
-              </div>
+              <EscolhaDeOnde onde={onde} aoMudar={setOnde} />
             </div>
           </>
         ) : (
           <p className="iv-vazio">
-            {aba === 'livro'
-              ? 'Em breve: os itens do livro (SRD 5.2), com busca e categorias.'
-              : 'Em breve: os itens que o mestre criar para a campanha e entregar a você.'}
+            Em breve: os itens que o mestre criar para a campanha e entregar a você.
           </p>
         )}
       </div>
@@ -264,14 +278,119 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
   )
 }
 
+function EscolhaDeOnde({ onde, aoMudar }: { onde: Onde; aoMudar: (o: Onde) => void }) {
+  return (
+    <div className="bj-chips" role="group" aria-label="Guardar em">
+      <button
+        type="button"
+        className="bj-chip"
+        aria-pressed={onde === 'equipment'}
+        onClick={() => aoMudar('equipment')}
+      >
+        Equipamento
+      </button>
+      <button
+        type="button"
+        className="bj-chip"
+        aria-pressed={onde === 'backpack'}
+        onClick={() => aoMudar('backpack')}
+      >
+        Mochila
+      </button>
+    </div>
+  )
+}
+
+/** Item mágico que exige sintonização: cada um é uma linha (cada um tem o seu E e o seu S). */
+const separado = (r: RegistroDoConteudo) =>
+  r.type === 'magicItem' && !!(r as RegistroDoConteudo<'magicItem'>).data.attunement?.required
+
+/** Quantas unidades vêm num item do catálogo (Flechas: 20). */
+const unidadesDoPacote = (r: RegistroDoConteudo) =>
+  r.type === 'equipment'
+    ? Math.max(1, (r as RegistroDoConteudo<'equipment'>).data.quantity ?? 1)
+    : 1
+
+/**
+ * Põe o item do catálogo no inventário: o que já tem a mesma `ref` soma na quantidade (onde ele
+ * estiver); senão, uma linha nova. Equipamento vendido em pacote entra por unidade.
+ */
+function comItemDoCatalogo(d: DadosDnd2024, r: RegistroDoConteudo, pacotes: number, onde: Onde) {
+  const ref = { type: r.type, slug: r.slug, origin: r.origin }
+  const pacote = unidadesDoPacote(r)
+  const qty = pacotes * pacote
+  if (!separado(r))
+    for (const lugar of ['equipment', 'backpack'] as const) {
+      const igual = d.inventory[lugar].find(
+        (i) => i.ref?.type === ref.type && i.ref.slug === ref.slug && i.ref.origin === ref.origin,
+      )
+      if (igual)
+        return {
+          inventory: {
+            [lugar]: d.inventory[lugar].map((i) =>
+              i.id === igual.id ? { ...i, qty: Math.min(99999, i.qty + qty) } : i,
+            ),
+          },
+        }
+    }
+  const peso = r.type === 'equipment' ? (r as RegistroDoConteudo<'equipment'>).data.weightKg : 0
+  const item: ItemDoInventario = {
+    id: novoId(),
+    ref,
+    name: r.name,
+    qty,
+    weight: (peso ?? 0) / pacote,
+    notes: '',
+    equipped: false,
+    attuned: false,
+  }
+  return { inventory: { [onde]: [...d.inventory[onde], item] } }
+}
+
 export function Inventario() {
+  const { mudarDados } = useDnd()
   const [aberto, setAberto] = useState(false)
+  const [doCatalogo, setDoCatalogo] = useState(false)
+  const [qtd, setQtd] = useState('1')
+  const [onde, setOnde] = useState<Onde>('backpack')
   return (
     <>
       <Lista onde="equipment" titulo="Equipamento" />
       <Lista onde="backpack" titulo="Mochila" />
-      <BotaoAdicionar onClick={() => setAberto(true)}>Adicionar item</BotaoAdicionar>
+      <div className="ct-adicionar">
+        <BotaoAdicionar onClick={() => setAberto(true)}>Adicionar item</BotaoAdicionar>
+        <BotaoAdicionar onClick={() => setDoCatalogo(true)}>Do catálogo</BotaoAdicionar>
+      </div>
       <ModalAdicionarItem aberto={aberto} onFechar={() => setAberto(false)} />
+      <ModalDoCatalogo
+        aberto={doCatalogo}
+        onFechar={() => setDoCatalogo(false)}
+        titulo="Item do catálogo"
+        tipos={['equipment', 'magicItem']}
+        extras={(r) => (
+          <div className="ct-extras">
+            {!separado(r) && (
+              <label className="ct-filtro">
+                <span className="lb">
+                  {unidadesDoPacote(r) > 1 ? `Pacotes de ${unidadesDoPacote(r)}` : 'Quantidade'}
+                </span>
+                <input
+                  className="ed-in ct-qtd"
+                  inputMode="numeric"
+                  value={qtd}
+                  onChange={(e) => setQtd(e.target.value)}
+                />
+              </label>
+            )}
+            <EscolhaDeOnde onde={onde} aoMudar={setOnde} />
+          </div>
+        )}
+        aoAdicionar={(r) => {
+          const n = Number.parseInt(qtd, 10)
+          const pacotes = separado(r) ? 1 : Number.isFinite(n) && n > 0 ? n : 1
+          mudarDados((d) => comItemDoCatalogo(d, r, pacotes, onde))
+        }}
+      />
     </>
   )
 }

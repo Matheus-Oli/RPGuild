@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { BotaoAdicionar, CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { Contador } from '../../../componentes/Contador'
 import { DicaInfo } from '../../../componentes/DicaInfo'
@@ -6,22 +7,31 @@ import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import { comSinal } from '../calculos'
+import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
+import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
 import { ATRIBUTOS, NIVEIS_DE_MAGIA, type Atributo, type Magia } from '../dados'
 import { DICAS } from '../dicas'
+import { danoDaMagia, lerRef, magiaNaFicha } from '../motor'
 import { testeDeMagia } from '../testes'
 import { NOME_DO_ATRIBUTO, nomeDoNivelDeMagia } from '../textos'
-import { useDnd, useNumeros } from '../useDnd'
+import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
 
 export function Magias() {
   const { dados, mudarDados } = useDnd()
   const n = useNumeros()
+  const cat = useCatalogo()
   const editavel = useEdicao()
   const [nova, setNova] = useState<{ name: string; level: number } | null>(null)
+  const [doCatalogo, setDoCatalogo] = useState(false)
   const sc = dados.spellcasting
-  const magias = [...sc.spells].sort((a, b) => a.level - b.level)
+  // Com `ref`, nome, nível, concentração e dano vêm do catálogo (o gravado é a reserva).
+  const naFicha = sc.spells.map((m) => magiaNaFicha(m, cat))
+  const magias = [...naFicha].sort((a, b) => a.level - b.level)
   const preparada = (m: Magia) => m.level === 0 || m.prepared || m.alwaysPrepared
-  const preparadas = sc.spells.filter((m) => m.level > 0 && (m.prepared || m.alwaysPrepared)).length
+  const preparadas = naFicha.filter((m) => m.level > 0 && (m.prepared || m.alwaysPrepared)).length
+  const naLista = (slug: string, origem: string) =>
+    sc.spells.some((m) => m.ref?.slug === slug && m.ref.origin === origem)
   const { atributo, cd, ataque } = n.conjuracao
 
   const mudarLista = (f: (l: Magia[]) => Magia[]) =>
@@ -42,6 +52,25 @@ export function Magias() {
     }
     mudarLista((l) => [...l, magia])
     setNova({ name: '', level: nova.level })
+  }
+
+  const adicionarDoCatalogo = (r: RegistroDoConteudo) => {
+    const m = r as RegistroDoConteudo<'spell'>
+    const magia: Magia = {
+      id: novoId(),
+      ref: { type: 'spell', slug: m.slug, origin: m.origin },
+      name: m.name,
+      level: m.data.level,
+      prepared: true,
+      alwaysPrepared: false,
+      source: '',
+      concentration: m.data.concentration,
+      damage: danoDaMagia(m),
+      notes: '',
+    }
+    mudarLista((l) =>
+      l.some((x) => x.ref?.slug === m.slug && x.ref.origin === m.origin) ? l : [...l, magia],
+    )
   }
 
   return (
@@ -167,12 +196,21 @@ export function Magias() {
               {m.level === 0 ? 'T' : m.level}
             </span>
             <div className="mg-n">
-              <CampoDeTexto
-                className="mg-nome"
-                rotulo="Nome da magia"
-                valor={m.name}
-                aoMudar={(name) => mudar({ name })}
-              />
+              {m.ref ? (
+                <NomeDoCatalogo
+                  className="mg-nome"
+                  refDoCatalogo={m.ref}
+                  nome={m.name}
+                  naoEncontrado={lerRef(cat, m.ref, 'spell').naoEncontrado}
+                />
+              ) : (
+                <CampoDeTexto
+                  className="mg-nome"
+                  rotulo="Nome da magia"
+                  valor={m.name}
+                  aoMudar={(name) => mudar({ name })}
+                />
+              )}
               <CampoDeTexto
                 className="fx-pq"
                 rotulo={`Observações de ${m.name}`}
@@ -180,16 +218,20 @@ export function Magias() {
                 valor={m.notes}
                 aoMudar={(notes) => mudar({ notes })}
               />
-              {(editavel || m.damage) && (
+              {(m.ref ? !!m.damage : editavel || m.damage) && (
                 <span className="fx-com-dado mg-dano">
                   <span className="fx-pq">Dano/cura</span>
-                  <CampoDeTexto
-                    className="fx-dano num"
-                    rotulo={`Dano ou cura de ${m.name}`}
-                    placeholder="8d6"
-                    valor={m.damage}
-                    aoMudar={(damage) => mudar({ damage })}
-                  />
+                  {m.ref ? (
+                    <span className="fx-dano num">{m.damage}</span>
+                  ) : (
+                    <CampoDeTexto
+                      className="fx-dano num"
+                      rotulo={`Dano ou cura de ${m.name}`}
+                      placeholder="8d6"
+                      valor={m.damage}
+                      aoMudar={(damage) => mudar({ damage })}
+                    />
+                  )}
                   <BotaoDeRolar teste={testeDeMagia(m)} tour="ficha-dadinho" />
                 </span>
               )}
@@ -198,13 +240,13 @@ export function Magias() {
               type="button"
               className="mg-conc"
               aria-pressed={m.concentration}
-              title={DICAS.concentracao}
+              title={m.ref ? `${DICAS.concentracao} (do catálogo)` : DICAS.concentracao}
               aria-label={
                 m.concentration
                   ? `Tirar a concentração de ${m.name}`
                   : `Marcar concentração em ${m.name}`
               }
-              disabled={!editavel}
+              disabled={!editavel || !!m.ref}
               onClick={() => mudar({ concentration: !m.concentration })}
             >
               C
@@ -252,10 +294,21 @@ export function Magias() {
           </div>
         </div>
       ) : (
-        <BotaoAdicionar onClick={() => setNova({ name: '', level: 1 })}>
-          Adicionar magia
-        </BotaoAdicionar>
+        <div className="ct-adicionar">
+          <BotaoAdicionar onClick={() => setNova({ name: '', level: 1 })}>
+            Adicionar magia
+          </BotaoAdicionar>
+          <BotaoAdicionar onClick={() => setDoCatalogo(true)}>Do catálogo</BotaoAdicionar>
+        </div>
       )}
+      <ModalDoCatalogo
+        aberto={doCatalogo}
+        onFechar={() => setDoCatalogo(false)}
+        titulo="Magia do catálogo"
+        tipos={['spell']}
+        bloqueio={(i) => (naLista(i.slug, i.origin) ? 'já está na ficha' : null)}
+        aoAdicionar={adicionarDoCatalogo}
+      />
     </>
   )
 }
