@@ -806,3 +806,11 @@ type Ref = { type: string; slug: string; origin: '2024' | 'legacy' }
 - Idiomas da criação (Comum + 2): `extraProficiencies` com `type: "language"` e `key` = slug (nenhuma espécie 2024 declara essa escolha).
 - O motor aplica `grants`/`effects` da opção escolhida numa característica (`options[]`, ex.: Ordem Divina → Protetor), lê escolhas `option` de perícias/ferramentas (Habilidoso) e o valor `{ ability, min }` (mod. do atributo com mínimo).
 - `Choice.choose` aceita `{ counter }` (contador da tabela da classe no nível) e `{ start, perLevel }` (grimório); `from` aceita `{ choice: id }` (opções = o escolhido em outra escolha do mesmo registro).
+
+**Catálogo na ficha (prompt 7, 07/12/2026):** o formato acima não mudou; as convenções:
+- Registro com `ref` (item, magia, característica, talento, companheiro): nome, peso, nível, concentração, dano e descrição são lidos do catálogo; `name`, `weight`, `level`, `concentration`, `damage` e `text` gravados são só reserva. Sem `ref`, tudo como antes.
+- Item do catálogo cuja `ref` já está no inventário soma em `qty`; item mágico que exige sintonização é sempre uma linha nova. Equipamento com `quantity` (Flechas, 20) entra por unidade (`qty` = pacotes × `quantity`; `weight` = `weightKg` / `quantity`).
+- Característica do catálogo: `features[]` com `ref`, `source: ''` e `text` = `summary` (reserva); o motor aplica os `grants`/`effects` dela (e da opção escolhida), sem repetir a que a classe já dá. Talento do catálogo: `feats[]` com `source: 'manual'`.
+- Companheiro do catálogo: `companions[]` com `ref` do `monster`, `hp` = `hp.average`, `ac` = `ac[0].value`, `speed` = `speedText` (editáveis).
+- Trocar classe, espécie (com a subespécie que sai junto) ou antecedente no "Editar personagem" apaga, depois da confirmação, só as `choices` com a chave `<type>:<slug>:` do dono trocado.
+- A listagem de `feature` aceita o filtro `class` (`owner.class`) e devolve `ownerClass`.
