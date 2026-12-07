@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
-import type { RegistroDoConteudo } from '@/lib/api/conteudo'
+import type { Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
 import {
   AbasDoCard,
   BotaoAdicionar,
@@ -14,6 +14,7 @@ import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
 import { MAXIMO_DE_SINTONIZADOS, pesoEmKg, sintonizados } from '../calculos'
 import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
 import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
+import { useRegistros, useRegistrosDoTipo } from '../criacao/catalogo'
 import type { DadosDnd2024, ItemDoInventario } from '../dados'
 import { cargaDaFicha, lerRef, nomeDoItem, pesoDoItem } from '../motor'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
@@ -311,18 +312,95 @@ const unidadesDoPacote = (r: RegistroDoConteudo) =>
     ? Math.max(1, (r as RegistroDoConteudo<'equipment'>).data.quantity ?? 1)
     : 1
 
+const SEM_FILTRO = {}
+
+/**
+ * As bases possíveis de um item mágico (Armadura +1: qualquer armadura): a lista de slugs ou o
+ * filtro de `baseItem` (categoria, alcance, `exclude`), lidas do catálogo de equipamento.
+ */
+function useBasesDoItem(r: RegistroDoConteudo) {
+  const base = r.type === 'magicItem' ? (r as RegistroDoConteudo<'magicItem'>).data.baseItem : null
+  const slugs = base?.slugs ?? []
+  const filtro = base?.filter ?? null
+  const porSlug = useRegistros(
+    slugs.map((slug): Ref => ({ type: 'equipment', slug, origin: r.origin })),
+  )
+  const kind = base?.kind === 'ammunition' ? 'ammunition' : base?.kind
+  const doFiltro = useRegistrosDoTipo('equipment', kind ? { kind } : SEM_FILTRO, {
+    habilitado: !!filtro,
+  })
+  if (!base) return []
+  if (!filtro)
+    return slugs.flatMap((slug) => {
+      const e =
+        porSlug.mapa?.get(`equipment/${r.origin}/${slug}`) ??
+        porSlug.mapa?.get(`equipment/2024/${slug}`)
+      return e ? [e as RegistroDoConteudo<'equipment'>] : []
+    })
+  return (doFiltro.registros ?? []).filter((e) =>
+    Object.entries(filtro).every(([k, v]) => {
+      const lista = ([] as unknown[]).concat(v).map(String)
+      if (k === 'exclude') return !lista.includes(e.slug)
+      return lista.includes(String((e.data as unknown as Record<string, unknown>)[k]))
+    }),
+  )
+}
+
+/** A escolha da base do item mágico que serve em várias (só aparece com mais de uma). */
+function EscolhaDaBase({
+  registro,
+  valor,
+  aoMudar,
+}: {
+  registro: RegistroDoConteudo
+  valor: string | null
+  aoMudar: (slug: string | null) => void
+}) {
+  const bases = useBasesDoItem(registro)
+  const varias = bases.length > 1
+  const valida = bases.some((b) => b.slug === valor)
+  // Começa na primeira base (troca de item: volta para a primeira da nova lista).
+  useEffect(() => {
+    if (varias && !valida) aoMudar(bases[0].slug)
+    if (!varias && valor !== null) aoMudar(null)
+  }, [varias, valida, bases, valor, aoMudar])
+  if (!varias) return null
+  return (
+    <label className="ct-filtro">
+      <span className="lb">Base</span>
+      <select className="ed-in" value={valor ?? ''} onChange={(e) => aoMudar(e.target.value)}>
+        {bases.map((b) => (
+          <option key={b.slug} value={b.slug}>
+            {b.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 /**
  * Põe o item do catálogo no inventário: o que já tem a mesma `ref` soma na quantidade (onde ele
  * estiver); senão, uma linha nova. Equipamento vendido em pacote entra por unidade.
  */
-function comItemDoCatalogo(d: DadosDnd2024, r: RegistroDoConteudo, pacotes: number, onde: Onde) {
+function comItemDoCatalogo(
+  d: DadosDnd2024,
+  r: RegistroDoConteudo,
+  pacotes: number,
+  onde: Onde,
+  base: Ref | undefined,
+) {
   const ref = { type: r.type, slug: r.slug, origin: r.origin }
   const pacote = unidadesDoPacote(r)
   const qty = pacotes * pacote
   if (!separado(r))
     for (const lugar of ['equipment', 'backpack'] as const) {
       const igual = d.inventory[lugar].find(
-        (i) => i.ref?.type === ref.type && i.ref.slug === ref.slug && i.ref.origin === ref.origin,
+        (i) =>
+          i.ref?.type === ref.type &&
+          i.ref.slug === ref.slug &&
+          i.ref.origin === ref.origin &&
+          i.baseRef?.slug === base?.slug,
       )
       if (igual)
         return {
@@ -337,6 +415,7 @@ function comItemDoCatalogo(d: DadosDnd2024, r: RegistroDoConteudo, pacotes: numb
   const item: ItemDoInventario = {
     id: novoId(),
     ref,
+    baseRef: base,
     name: r.name,
     qty,
     weight: (peso ?? 0) / pacote,
@@ -353,6 +432,7 @@ export function Inventario() {
   const [doCatalogo, setDoCatalogo] = useState(false)
   const [qtd, setQtd] = useState('1')
   const [onde, setOnde] = useState<Onde>('backpack')
+  const [base, setBase] = useState<string | null>(null)
   return (
     <>
       <Lista onde="equipment" titulo="Equipamento" />
@@ -382,13 +462,18 @@ export function Inventario() {
                 />
               </label>
             )}
+            <EscolhaDaBase registro={r} valor={base} aoMudar={setBase} />
             <EscolhaDeOnde onde={onde} aoMudar={setOnde} />
           </div>
         )}
         aoAdicionar={(r) => {
           const n = Number.parseInt(qtd, 10)
           const pacotes = separado(r) ? 1 : Number.isFinite(n) && n > 0 ? n : 1
-          mudarDados((d) => comItemDoCatalogo(d, r, pacotes, onde))
+          const baseRef: Ref | undefined =
+            r.type === 'magicItem' && base
+              ? { type: 'equipment', slug: base, origin: r.origin }
+              : undefined
+          mudarDados((d) => comItemDoCatalogo(d, r, pacotes, onde, baseRef))
         }}
       />
     </>

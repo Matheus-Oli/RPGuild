@@ -463,26 +463,26 @@ export function Companheiros() {
       <ListaEditavel
         itens={dados.companions}
         aoMudar={(f) => mudarDados((d) => ({ companions: f(d.companions) }))}
-        nome={(c) => lerRef(cat, c.ref, 'monster').registro?.name ?? c.name}
+        nome={(c) => c.name.trim() || lerRef(cat, c.ref, 'monster').registro?.name || 'Companheiro'}
         vazio={<p className="fx-pq">Nenhum companheiro, montaria ou familiar.</p>}
       >
         {(c, { mudar, remover }) => (
           <div className="fx-comp cp-c">
             <div className="cp-t">
               <div>
-                {c.ref ? (
+                {/* O nome é do jogador; com `ref`, o bloco do catálogo segue dando as estatísticas. */}
+                <CampoDeTexto
+                  className="cp-nome"
+                  rotulo="Nome do companheiro"
+                  valor={c.name}
+                  aoMudar={(name) => mudar({ name })}
+                />
+                {c.ref && (
                   <NomeDoCatalogo
-                    className="cp-nome"
+                    className="fx-pq"
                     refDoCatalogo={c.ref}
                     nome={lerRef(cat, c.ref, 'monster').registro?.name ?? c.name}
                     naoEncontrado={lerRef(cat, c.ref, 'monster').naoEncontrado}
-                  />
-                ) : (
-                  <CampoDeTexto
-                    className="cp-nome"
-                    rotulo="Nome do companheiro"
-                    valor={c.name}
-                    aoMudar={(name) => mudar({ name })}
                   />
                 )}
                 <span className="fx-pq">{TIPO_DE_COMPANHEIRO[c.type]}</span>
