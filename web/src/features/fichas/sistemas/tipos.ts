@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
+import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import type { Remendo } from '../remendo'
 
 /** Posição de um card na grade de 12 colunas do PC (formato do react-grid-layout). */
@@ -44,6 +45,21 @@ export interface PropsDoEditarPersonagem<D> {
   /** Está criando a ficha (o "Nova ficha"), não editando. */
   criando?: boolean
   aoMudar: (remendo: Remendo<D>) => void
+}
+
+/** O assistente de criação de ficha do sistema (passo a passo com as escolhas do livro). */
+export interface PropsDoAssistente {
+  campanha: DetalheDaCampanha
+  /** Quem cria é o mestre (a ficha é um NPC). */
+  mestre: boolean
+  /** Pede para fechar (com o aviso, se já houver algo escolhido). */
+  aoFechar: () => void
+  /** A ficha foi criada: fecha sem aviso. */
+  aoCriar: () => void
+  /** Já há algo escolhido (para avisar antes de sair: o assistente fica só na memória). */
+  aoMudarAndamento: (emAndamento: boolean) => void
+  /** Troca para o formulário simples ("ficha livre", sem o livro). */
+  aoFichaLivre: () => void
 }
 
 /** O que um teste é, na API (`check.type` dos quatro primeiros) e na bandeja ("Da ficha"). */
@@ -99,6 +115,8 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   /** A linha abaixo do nome no cabeçalho (ex.: "Elfo · Patrulheiro 5"). */
   resumo: (dados: D) => string
   CamposDoPersonagem?: ComponentType<PropsDoEditarPersonagem<D>>
+  /** O passo a passo do "Nova ficha" (sem ele, só o formulário simples). */
+  AssistenteDeCriacao?: ComponentType<PropsDoAssistente>
   /**
    * Tudo o que a ficha rola, com a fórmula já calculada. Só entra o que dá para rolar (ex.: dano
    * com fórmula válida no campo).
