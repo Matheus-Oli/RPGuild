@@ -11,7 +11,10 @@ import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
 import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
 import { ATRIBUTOS, NIVEIS_DE_MAGIA, type Atributo, type Magia } from '../dados'
 import { DICAS } from '../dicas'
-import { atributoDaMagia, danoDaMagia, lerRef, magiaNaFicha } from '../motor'
+import { atributoDaMagia, danoDaMagia, fontesDaFicha, lerRef, magiaNaFicha } from '../motor'
+import { buscar } from '../motor/catalogo'
+import { ModalDeConjurar } from '../uso/Conjurar'
+import { daLista, recursoGratisDe, type MagiaParaConjurar } from '../uso/magias'
 import { testeDeMagia } from '../testes'
 import { NOME_DO_ATRIBUTO, nomeDoNivelDeMagia } from '../textos'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
@@ -25,6 +28,7 @@ export function Magias() {
   const editavel = useEdicao()
   const [nova, setNova] = useState<{ name: string; level: number } | null>(null)
   const [doCatalogo, setDoCatalogo] = useState(false)
+  const [conjurando, setConjurando] = useState<MagiaParaConjurar | null>(null)
   const sc = dados.spellcasting
   // Com `ref`, nome, nível, concentração e dano vêm do catálogo (o gravado é a reserva).
   const naFicha = sc.spells.map((m) => magiaNaFicha(m, cat, n.nivel))
@@ -44,6 +48,36 @@ export function Magias() {
       .length
   const espacosDoCatalogo = n.espacos.doCatalogo
   const pacto = n.espacos.pacto
+
+  // Magias que uma característica, espécie ou talento concede e que não estão na lista (Marca do Caçador).
+  const jaNaLista = new Set(sc.spells.flatMap((m) => (m.ref ? [m.ref.slug] : [])))
+  const concedidas: MagiaParaConjurar[] = cat
+    ? [
+        ...new Map(
+          fontesDaFicha(dados, cat)
+            .flatMap((f) => (f.grants?.spells ?? []).map((g) => ({ g, f })))
+            .filter(({ g }) => !jaNaLista.has(g.slug))
+            .map(({ g, f }) => [g.slug, { g, f }] as const),
+        ).values(),
+      ].flatMap(({ g, f }) => {
+        const r = buscar(cat, 'spell', g.slug, g.origin ?? f.origem)
+        return r
+          ? [
+              {
+                id: `concedida:${g.slug}`,
+                nome: r.name,
+                nivel: r.data.level,
+                concentracao: r.data.concentration,
+                ritual: r.data.ritual,
+                ativacao: r.data.activation,
+                gratis: recursoGratisDe(dados, cat, g.slug),
+              },
+            ]
+          : []
+      })
+    : []
+  const concentrandoNela = (id: string) =>
+    dados.concentration?.kind === 'spell' && dados.concentration.id === id
 
   const mudarLista = (f: (l: Magia[]) => Magia[]) =>
     mudarDados((d) => ({ spellcasting: { spells: f(d.spellcasting.spells) } }))
@@ -257,6 +291,19 @@ export function Magias() {
                 valor={m.notes}
                 aoMudar={(notes) => mudar({ notes })}
               />
+              {editavel && (
+                <span className="mg-conj">
+                  <button
+                    type="button"
+                    className="bj-link"
+                    aria-label={`Conjurar ${m.name}`}
+                    onClick={() => setConjurando(daLista(m, dados, n, cat))}
+                  >
+                    Conjurar
+                  </button>
+                  {concentrandoNela(m.id) && <span className="fx-tag">concentrando</span>}
+                </span>
+              )}
               {(m.ref ? !!m.damage : editavel || m.damage) && (
                 <span className="fx-com-dado mg-dano">
                   <span className="fx-pq">Dano/cura</span>
@@ -294,6 +341,33 @@ export function Magias() {
           </div>
         )}
       </ListaEditavel>
+      {concedidas.length > 0 && (
+        <>
+          <div className="mg-cab">
+            <span className="lb">Concedidas por características</span>
+          </div>
+          {concedidas.map((c) => (
+            <div key={c.id} className="fx-mag mg-l">
+              <span className="fx-circ num">{c.nivel === 0 ? 'T' : c.nivel}</span>
+              <div className="mg-n">
+                <span className="mg-nome">{c.nome}</span>
+                <span className="fx-pq">Sempre preparada</span>
+                {editavel && (
+                  <span className="mg-conj">
+                    <button type="button" className="bj-link" onClick={() => setConjurando(c)}>
+                      Conjurar
+                    </button>
+                    {concentrandoNela(c.id) && <span className="fx-tag">concentrando</span>}
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+      {conjurando && (
+        <ModalDeConjurar magia={conjurando} aberto onFechar={() => setConjurando(null)} />
+      )}
       {nova ? (
         <div className="ca-form">
           <input

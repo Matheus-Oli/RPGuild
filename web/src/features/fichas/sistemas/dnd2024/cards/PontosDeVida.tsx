@@ -9,7 +9,10 @@ import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
 import { comSinal, dadosDeVida } from '../calculos'
 import type { DadosDnd2024 } from '../dados'
 import type { Remendo } from '../../../remendo'
-import { testeDeIniciativa } from '../testes'
+import { testeDeIniciativa, testeDeSalvaguarda } from '../testes'
+import { cdDaConcentracao } from '../uso/regras'
+import { semConcentracao, useUso } from '../uso/useUso'
+import { useRolarNaFicha } from '../../../rolagens/contexto'
 import { useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
 
@@ -48,10 +51,22 @@ const estadoDoPV = (atual: number, max: number) =>
           ? 'Ferido'
           : 'Arranhado'
 
-/** Quantidade com − e +, e os botões CURAR e DANO. */
+/** Um aviso de concentração: um por dano sofrido. */
+interface AvisoDeConcentracao {
+  id: number
+  cd: number
+  estado: 'aberto' | 'rolando' | 'mantida' | 'perdida'
+  total?: number
+}
+
+/** Quantidade com − e +, e os botões CURAR e DANO (com o aviso de concentração ao sofrer dano). */
 export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
   const { dados, mudarDados } = useDnd()
-  const maximo = useNumeros().pvMaximo.valor
+  const numeros = useNumeros()
+  const maximo = numeros.pvMaximo.valor
+  const { nomeDaConcentracao } = useUso()
+  const { rolar } = useRolarNaFicha()
+  const [avisos, setAvisos] = useState<AvisoDeConcentracao[]>([])
   const [qtd, setQtd] = useState(5)
   const [efeito, setEfeito] = useState<{ tipo: 'cura' | 'dano'; texto: string; n: number } | null>(
     null,
@@ -64,6 +79,28 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
     const remendo = tipo === 'cura' ? curar(dados, qtd, maximo) : sofrerDano(dados, qtd)
     mudarDados(remendo)
     setEfeito((e) => ({ tipo, texto: `${tipo === 'cura' ? '+' : '−'}${qtd}`, n: (e?.n ?? 0) + 1 }))
+    // Concentrando: cada dano pede a sua salvaguarda (a 0 PV a concentração acaba sozinha).
+    const caiu = dados.hp.current - Math.max(0, qtd - dados.hp.temp) <= 0
+    if (tipo === 'dano' && dados.concentration && !caiu)
+      setAvisos((l) => [
+        ...l,
+        { id: (l.at(-1)?.id ?? 0) + 1, cd: cdDaConcentracao(qtd), estado: 'aberto' },
+      ])
+  }
+
+  const mudarAviso = (id: number, mudanca: Partial<AvisoDeConcentracao>) =>
+    setAvisos((l) => l.map((a) => (a.id === id ? { ...a, ...mudanca } : a)))
+
+  const rolarSalvaguarda = async (a: AvisoDeConcentracao) => {
+    mudarAviso(a.id, { estado: 'rolando' })
+    const r = await rolar(testeDeSalvaguarda(numeros, 'con'))
+    if (r?.total === null || r?.total === undefined) {
+      mudarAviso(a.id, { estado: 'aberto' })
+      return
+    }
+    const manteve = r.total >= a.cd
+    mudarAviso(a.id, { estado: manteve ? 'mantida' : 'perdida', total: r.total })
+    if (!manteve) mudarDados((agora) => (agora.concentration ? semConcentracao(agora) : {}))
   }
 
   return (
@@ -105,6 +142,42 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
           DANO
         </button>
       </div>
+      {avisos
+        .filter((a) => a.estado !== 'aberto' || !!dados.concentration)
+        .map((a) => (
+          <div key={a.id} className="cn-aviso" role="alert">
+            {a.estado === 'mantida' || a.estado === 'perdida' ? (
+              <span>
+                Salvaguarda de CON: <b>{a.total}</b> contra CD {a.cd}.{' '}
+                {a.estado === 'mantida' ? 'Manteve a concentração.' : 'Concentração encerrada.'}
+              </span>
+            ) : (
+              <span>
+                Concentrando em <b>{nomeDaConcentracao ?? 'uma magia'}</b>: salvaguarda de CON, CD{' '}
+                <b>{a.cd}</b>.
+              </span>
+            )}
+            <span className="cn-aviso-bt">
+              {(a.estado === 'aberto' || a.estado === 'rolando') && (
+                <button
+                  type="button"
+                  className="bj-link"
+                  disabled={a.estado === 'rolando'}
+                  onClick={() => void rolarSalvaguarda(a)}
+                >
+                  {a.estado === 'rolando' ? 'Rolando…' : 'Rolar salvaguarda de CON'}
+                </button>
+              )}
+              <button
+                type="button"
+                className="bj-link"
+                onClick={() => setAvisos((l) => l.filter((x) => x.id !== a.id))}
+              >
+                {a.estado === 'aberto' ? 'Dispensar' : 'Fechar'}
+              </button>
+            </span>
+          </div>
+        ))}
       {efeito && (
         <span
           key={efeito.n}

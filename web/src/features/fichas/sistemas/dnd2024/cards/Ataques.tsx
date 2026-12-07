@@ -5,7 +5,9 @@ import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import type { Ataque } from '../dados'
 import { testeDeAcerto, testeDeDano } from '../testes'
-import { useDnd } from '../useDnd'
+import { AtivacaoLinha } from '../uso/Ativacoes'
+import type { AtivacaoDaFicha } from '../motor'
+import { useDnd, useNumeros } from '../useDnd'
 
 const FILTROS = [
   { id: 'todas', rotulo: 'Todas' },
@@ -65,6 +67,15 @@ const SECOES: {
   },
 ]
 
+/** Em que seção a ação com ativação aparece (sem ação ou especial: Outras). */
+const SECAO_DA_ACAO: Record<string, Exclude<Filtro, 'todas' | 'ataque'>> = {
+  action: 'acao',
+  bonusAction: 'bonus',
+  reaction: 'reacao',
+  free: 'outras',
+  special: 'outras',
+}
+
 const novoAtaque = (): Ataque => ({
   id: novoId(),
   name: '',
@@ -78,12 +89,25 @@ const novoAtaque = (): Ataque => ({
 export function Ataques() {
   const { dados, mudarDados } = useDnd()
   const [filtro, setFiltro] = useState<Filtro>('todas')
+  const n = useNumeros()
+  // As ativações das magias só ligam conjurando: aparecem em "Ligadas agora" enquanto valem.
+  const ligadas = n.ativacoes.filter((a) => a.ligada)
+  const daSecao = (id: string) =>
+    n.ativacoes.filter((a) => a.via !== 'magia' && SECAO_DA_ACAO[a.ativacao.action] === id)
   const mudarLista = (f: (l: Ataque[]) => Ataque[]) =>
     mudarDados((d) => ({ attacks: f(d.attacks) }))
 
   return (
     <>
       <Pilulas rotulo="Filtrar ações" opcoes={FILTROS} valor={filtro} aoMudar={setFiltro} />
+      {ligadas.length > 0 && (
+        <div className="ac-sec">
+          <div className="lb fx-sub">Ligadas agora</div>
+          {ligadas.map((a: AtivacaoDaFicha) => (
+            <AtivacaoLinha key={a.id} a={a} />
+          ))}
+        </div>
+      )}
       {(filtro === 'todas' || filtro === 'ataque') && (
         <>
           <div className="lb fx-sub">Ataques</div>
@@ -166,6 +190,11 @@ export function Ataques() {
       {SECOES.filter((s) => filtro === 'todas' || filtro === s.id).map((s) => (
         <div key={s.id} className="ac-sec">
           <div className="lb fx-sub">{s.nome}</div>
+          {daSecao(s.id)
+            .filter((a) => !a.ligada)
+            .map((a) => (
+              <AtivacaoLinha key={a.id} a={a} />
+            ))}
           {s.itens.map(([nome, texto]) => (
             <p key={nome} className="ac-it">
               <b>{nome}.</b> {texto}

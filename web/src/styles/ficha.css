@@ -2310,4 +2310,156 @@
   .fx-enviando {
     opacity: 0.55;
   }
+
+  /* ---------- descansos, recursos, ativações e concentração (D&D 2024) ---------- */
+  .ds-lista {
+    margin: 0 0 8px;
+    padding-left: 18px;
+  }
+  .ds-gastar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+  .ds-gastos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ds-gastos li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px;
+    border: 1px solid rgb(18 18 18 / 0.14);
+    border-radius: 10px;
+    background: rgb(231 220 208 / 0.6);
+  }
+  .rc-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rc-lin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgb(18 18 18 / 0.1);
+  }
+  .rc-t {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .rc-cont {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .rc-cont .ed {
+    width: 52px;
+  }
+  .rc-n {
+    margin-left: 4px;
+    color: rgb(18 18 18 / 0.6);
+    font-size: 13px;
+  }
+  .at-lin {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 6px 0;
+    padding: 8px 10px;
+    border: 1px solid rgb(18 18 18 / 0.14);
+    border-radius: 12px;
+    background: rgb(231 220 208 / 0.5);
+  }
+  .at-lin.ligada {
+    border-color: var(--azul-escuro);
+    background: rgb(49 91 133 / 0.1);
+  }
+  .at-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .at-ef {
+    margin: 2px 0 0;
+    padding-left: 18px;
+    font-size: 14px;
+  }
+  .at-pend {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed rgb(18 18 18 / 0.25);
+  }
+  .at-pend p {
+    margin: 0 0 6px;
+  }
+  .at-pend-bt {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .cn-chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 3px 12px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 999px;
+    background: rgb(49 91 133 / 0.12);
+    font-size: 14px;
+  }
+  .cn-chip .bj-link {
+    height: auto;
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .cn-aviso {
+    flex: 1 1 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid #b04a2d;
+    border-radius: 12px;
+    background: rgb(176 74 45 / 0.1);
+    font-size: 14px;
+  }
+  .cn-aviso-bt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .cn-aviso-bt .bj-link {
+    height: auto;
+    padding: 0;
+    font-size: 14px;
+  }
+  .mg-conj {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mg-conj .bj-link {
+    height: auto;
+    padding: 0;
+    font-size: 14px;
+  }
 }

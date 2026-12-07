@@ -73,7 +73,7 @@ export function BotoesDeNivel() {
   }
 
   return (
-    <span className="nv-acoes">
+    <>
       <button
         type="button"
         className="bj-link nv-bt"
@@ -153,6 +153,6 @@ export function BotoesDeNivel() {
           </div>
         </Modal>
       )}
-    </span>
+    </>
   )
 }
