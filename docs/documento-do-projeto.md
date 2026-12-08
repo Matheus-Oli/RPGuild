@@ -227,7 +227,7 @@ A ficha segue o layout do D&D Beyond, com dois acréscimos: o painel de rolagens
 
 3.  Espécie
 
-4.  Atributos (arranjo padrão, compra de pontos ou rolagem)
+4.  Atributos (arranjo padrão, compra de pontos ou rolagem 4d6, esta só se o mestre ligar a opção na campanha)
 
 5.  Equipamento
 
@@ -235,7 +235,7 @@ A ficha segue o layout do D&D Beyond, com dois acréscimos: o painel de rolagens
 
 7.  Detalhes
 
-Subir de nível segue o mesmo modelo: PV, características novas, subclasse no nível 3, talentos.
+Subir de nível segue o mesmo modelo, um nível por vez (classe atual ou nova, multiclasse): PV (fixo, ou rolado se o mestre ligar a opção), características novas, subclasse no nível 3, talentos.
 
 **Estrutura:**
 
@@ -326,7 +326,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | friendships             | id, requester_id, addressee_id, status (pending, accepted, declined), created_at, responded_at                                                                | Remover amigo apaga a linha    |
 | game_systems            | id, slug (dnd2024, ordem2, t20, coc, deadlands), nome, ativo                                                                                                 | Só dnd2024 ativo na v1         |
 | system_content          | id, system_id, tipo (type do seed: spell, condition, magicItem, monster…), slug, nome, origem (2024, legacy), dados JSONB (o `data` do seed), versao | Único (system_id, tipo, slug, origem); preenchida pelo seed na subida da API |
-| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), created_at, updated_at                   | owner = mestre                 |
+| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), rule_options (JSONB: allowRolledAbilities, allowRolledHp, optionalRules), created_at, updated_at                   | owner = mestre                 |
 | campaign_members        | campaign_id, user_id, joined_at                                                                                                                              | Só jogadores; PK composta      |
 | campaign_user_order     | user_id, campaign_id, posicao                                                                                                                                | Grade de cada usuário; PK composta |
 | campaign_invites        | id, campaign_id, invited_by, user_id, status (pending, accepted, declined, canceled), created_at, responded_at                                               | Só amigos                      |
@@ -437,6 +437,7 @@ POST /campaigns {name, description, coverPath, bannerPath, system, invitees\[\]?
 PUT /campaigns/order {campaignIds\[\]} (todas as minhas, na ordem da grade)
 GET /campaigns/{id} → detalhe
 PUT /campaigns/{id} {name, description, coverPath, bannerPath} (só o mestre; o sistema não muda) → detalhe
+PUT /campaigns/{id}/rule-options {allowRolledAbilities, allowRolledHp, optionalRules} (só o mestre) → detalhe, com `ruleOptions`
 DELETE /campaigns/{id} {confirmName, confirmPhrase} (só o mestre)
 GET /campaigns/{id}/members → [member]
 POST /campaigns/{id}/invites {userIds\[\]} (só amigos; só o mestre) → [{id, invitee, createdAt}]
@@ -549,7 +550,7 @@ DELETE /notifications/{id}
 **Tempo real (SignalR)**
 
 ```
-/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · OpenTray(id) · CloseTray(id) · CharacterUpdated · CharacterDeleted · RollCreated · TrayPresenceChanged · TrayModeChanged · RollRequestChanged · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
+/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · OpenTray(id) · CloseTray(id) · CharacterUpdated · CharacterDeleted · RollCreated · TrayPresenceChanged · TrayModeChanged · RollRequestChanged · MemberChanged · CampaignUpdated · RuleOptionsChanged · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
 /hubs/notifications NotificationCreated · UnreadCount · NotificationRead · NotificationsReadAll · NotificationDeleted
 ```
 
