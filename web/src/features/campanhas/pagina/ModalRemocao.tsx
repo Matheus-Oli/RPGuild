@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
@@ -216,46 +217,45 @@ export function ModalRemocao({ campanhaId, jogador, aberto, onFechar }: ModalRem
   }
 
   return (
-    <Modal
-      aberto={aberto}
-      onFechar={fechar}
-      rotuloId="rm-titulo"
-      className="max-w-[560px] overflow-y-auto overscroll-contain p-7 max-lg:p-5"
-    >
-      <div className="flex flex-col gap-3.5">
-        <h2 id="rm-titulo" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          Remover {jogador?.name}
-        </h2>
-        {previa.data ? (
-          <Decisoes
-            key={previa.dataUpdatedAt}
-            previa={previa.data}
-            enviando={enviando}
-            erro={erro}
-            onCancelar={fechar}
-            onConcluir={(f, d) => void concluir(f, d)}
-          />
-        ) : (
-          <>
-            <p className="m-0 text-muted-foreground" role="status">
-              {previa.isError
-                ? 'Não foi possível carregar o que o jogador tem na campanha. Tente de novo.'
-                : 'Carregando o que o jogador tem na campanha…'}
-            </p>
-            {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
-            <div className="flex justify-end gap-3">
-              {previa.isError && (
-                <Button type="button" onClick={() => void previa.refetch()}>
-                  TENTAR DE NOVO
-                </Button>
-              )}
-              <Button type="button" onClick={fechar}>
-                CANCELAR
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
+    <Modal aberto={aberto} onFechar={fechar} rotuloId="rm-titulo" className="max-w-[560px]">
+      <AreaDeRolagem>
+        <div className="relative flex flex-col p-7 max-lg:p-5">
+          <div className="flex flex-col gap-3.5">
+            <h2 id="rm-titulo" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+              Remover {jogador?.name}
+            </h2>
+            {previa.data ? (
+              <Decisoes
+                key={previa.dataUpdatedAt}
+                previa={previa.data}
+                enviando={enviando}
+                erro={erro}
+                onCancelar={fechar}
+                onConcluir={(f, d) => void concluir(f, d)}
+              />
+            ) : (
+              <>
+                <p className="m-0 text-muted-foreground" role="status">
+                  {previa.isError
+                    ? 'Não foi possível carregar o que o jogador tem na campanha. Tente de novo.'
+                    : 'Carregando o que o jogador tem na campanha…'}
+                </p>
+                {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
+                <div className="flex justify-end gap-3">
+                  {previa.isError && (
+                    <Button type="button" onClick={() => void previa.refetch()}>
+                      TENTAR DE NOVO
+                    </Button>
+                  )}
+                  <Button type="button" onClick={fechar}>
+                    CANCELAR
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </AreaDeRolagem>
     </Modal>
   )
 }

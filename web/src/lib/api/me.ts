@@ -12,6 +12,9 @@ export interface Perfil {
   avatarPath: string | null
   avatarUrl: string | null
   preferences: Preferencias
+  /** false na conta criada pelo Google que ainda não definiu senha. */
+  hasPassword: boolean
+  hasGoogle: boolean
 }
 
 export const chaveDoPerfil = ['me'] as const

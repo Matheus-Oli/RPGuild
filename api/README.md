@@ -123,6 +123,8 @@ ASP.NET Identity (sem roles) para usuários e senhas, JWT para o access token e 
 | --- | --- | --- |
 | `POST /api/auth/register` | `{name, nick, email, password}` | 201 `{id, name, nick, email}` |
 | `POST /api/auth/login` | `{email, password}` | 200 `{accessToken, expiresAt}` + cookie `rpguild_refresh` |
+| `POST /api/auth/google` | `{idToken}` | 200 `{accessToken, expiresAt}` + cookie (conta ligada ou com o mesmo e-mail) · 200 `{needsNick: true, signupToken, name, email}` (sem conta) · 401 token inválido ou e-mail não verificado · 409 e-mail ligado a outra conta Google · 503 sem `Google:ClientId` |
+| `POST /api/auth/google/complete` | `{signupToken, nick, name}` | 200 `{accessToken, expiresAt}` + cookie · 400 nick ou nome fora da regra · 401 token de cadastro inválido ou vencido ("Tempo esgotado") · 409 nick em uso, e-mail em uso ou Google já cadastrado · 503 |
 | `POST /api/auth/refresh` | cookie | 200 `{accessToken, expiresAt}` + cookie novo |
 | `POST /api/auth/logout` | cookie | 204, revoga o refresh e apaga o cookie |
 | `GET /api/auth/nick-available?nick=` | — | 200 `{available}` · 400 nick fora da regra (erro em `nick`) |
@@ -144,6 +146,22 @@ Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase, incl
 6. **Regras de conta:** nick com 3 a 20 caracteres (`A-Z`, `a-z`, `0-9`, `_`), único sem diferenciar caixa (`nick_normalizado`); e-mail único; senha com 8+ caracteres, uma letra e um número.
 7. **Consulta de nick** (`nick-available`, anônimo): para o cadastro e o perfil avisarem enquanto a pessoa digita. Nick fora da regra dá 400 com o erro em `nick`; a comparação é a mesma do cadastro, sem diferenciar caixa. O próprio nick de quem está logado também sai `available: false` (o front trata o nick atual). O 409 do cadastro e do `PUT /api/me` continua valendo.
 
+**Login com Google**
+
+O front usa o Google Identity Services (botão oficial, que devolve um **ID token**); a API valida o token com o `Google.Apis.Auth` (`GoogleJsonWebSignature.ValidateAsync`: assinatura, emissor, validade e `Audience = Google:ClientId`). Não há redirect nem client secret.
+
+1. `POST /api/auth/google` (`GoogleAuthService.EntrarAsync`):
+   - Token inválido, de outro Client ID ou com `email_verified` false: 401.
+   - Usuário com esse `google_subject`: entra (mesma sessão do login: access token no corpo, refresh no cookie).
+   - Senão, usuário com o mesmo e-mail (sem diferenciar caixa): grava o `google_subject`, marca o e-mail como confirmado e entra. Se esse usuário já está ligado a **outra** conta Google, 409.
+   - Senão, **não cria a conta**: responde 200 com `{needsNick: true, signupToken, name, email}`.
+2. O `signupToken` é um JWT HS256 assinado com a `Jwt:Key`, mas com o público `rpguild-google-signup` (`TokenDeCadastroDoGoogle`): vale **15 minutos**, leva `sub`, `email` e `name` do Google e não serve como Bearer (nem o access token serve como token de cadastro). A validade é conferida pelo `TimeProvider` da API.
+3. `POST /api/auth/google/complete` valida o token, o nick (mesmas regras e disponibilidade do cadastro) e o nome, e cria a conta **sem senha** (`password_hash` null), com o e-mail confirmado, sem avatar e com o `google_subject`. Manda o aviso de boas-vindas e entra.
+4. **Conta sem senha:** o login por senha dá o mesmo 401 de credenciais inválidas (não revela que a conta é do Google). O "Esqueci a senha" funciona e cria a senha. `POST /api/me/password/set` define a primeira senha (veja [Perfil](#perfil)). Trocar e-mail e trocar senha respondem 400 "Conta sem senha". Trocar o e-mail não mexe no vínculo com o Google.
+5. **Sem `Google:ClientId`** os dois endpoints respondem 503 (`TipoErro.Indisponivel`) e o resto da API funciona.
+6. **Banco:** `users.google_subject` (`varchar(255)`, nulo, índice único `ix_users_google_subject`; vários null não conflitam). O `password_hash` do Identity já era nulo. Migration `AddLoginComGoogle`.
+7. **Nos testes**, a `RPGuildApiFactory` troca o validador por um `FakeValidadorDoGoogle` (`factory.Google.Emitir(identidade)` devolve um "ID token" aceito; `Habilitado = false` simula a API sem Client ID). O `ValidadorDoGoogle` de verdade não tem teste automatizado contra o Google.
+
 **Recuperação de senha**
 
 1. `forgot-password` responde **sempre 204**, para não revelar quais e-mails têm conta. Sem conta, não manda nada: só registra no log (`Information`), com o e-mail mascarado. Com conta, manda o e-mail com o link `{Front:BaseUrl}/redefinir-senha?token=<token>`. O e-mail não vai na URL.
@@ -164,6 +182,7 @@ No front, as chamadas a `/api/auth/*` precisam de `credentials: "include"` para 
 | `Cors:Origins` | Origens do front (com `AllowCredentials`). **Só em Development**: em produção o Pages repassa `/api` e o front fica no mesmo endereço, sem CORS | `http://localhost:5173` | não se usa |
 | `Database:MigrateOnStartup` | Aplica as migrations do EF ao subir a API | `false` | `Database__MigrateOnStartup=true` |
 | `Front:BaseUrl` | Base dos links nos e-mails (obrigatória; sem ela a API não sobe) | `http://localhost:5173` | `Front__BaseUrl` |
+| `Google:ClientId` | Client ID OAuth ("Aplicativo da Web") do Google, o mesmo do `VITE_GOOGLE_CLIENT_ID` do front. **Opcional:** sem ele, `/api/auth/google*` responde 503 | `.env` (`Google__ClientId`) | `Google__ClientId` |
 
 Nos testes, a `RPGuildApiFactory` define uma chave própria e aceita um `TimeProvider` (por exemplo `FakeTimeProvider`) para controlar o relógio. O helper `CriarUsuarioELogarAsync()` devolve o access token e o cookie de refresh; `LogarAsync(usuario)` abre outra sessão do mesmo usuário e `SessaoContinuaAsync(cookie)` diz se uma sessão ainda renova. O `PedirRedefinicaoAsync()` devolve o token de redefinição que veio no e-mail, e o `PedirTrocaDeEmailAsync(logado)`, o token de troca de e-mail.
 
@@ -173,13 +192,14 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 
 | Endpoint | Entrada | Saída |
 | --- | --- | --- |
-| `GET /api/me` | — | 200 `{id, name, nick, email, avatarPath, avatarUrl, preferences: {diceColor, trayColor}}` |
+| `GET /api/me` | — | 200 `{id, name, nick, email, avatarPath, avatarUrl, preferences: {diceColor, trayColor}, hasPassword, hasGoogle}` |
 | `PUT /api/me` | `{name, nick, avatarPath?}` | 200 com o perfil · 400 avatar fora da pasta do usuário · 409 nick em uso |
 | `PUT /api/me/preferences` | `{diceColor, trayColor}` | 200 `{diceColor, trayColor}` · 400 formato inválido |
 | `PUT /api/me/email` | `{newEmail, password}` | 202 e manda a confirmação para o novo endereço · 400 senha incorreta ou mesmo e-mail · 409 e-mail em uso · 423 conta bloqueada |
 | `POST /api/me/email/confirm` | `{token}` (anônimo; Bearer opcional) | 204 · 400 token inválido, usado ou vencido · 409 e-mail tomado depois do pedido |
-| `PUT /api/me/password` | `{currentPassword, newPassword}` | 204 · 400 senha atual incorreta ou nova fora da política · 423 conta bloqueada |
-| `DELETE /api/me` | `{password}` | 204 e apaga o cookie de refresh · 400 senha incorreta · 409 mestre de campanha (extensão `campaigns: [{id, name}]`) · 423 conta bloqueada |
+| `PUT /api/me/password` | `{currentPassword, newPassword}` | 204 · 400 senha atual incorreta, nova fora da política ou conta sem senha · 423 conta bloqueada |
+| `POST /api/me/password/set` | `{newPassword}` | 204 · 400 fora da política · 409 a conta já tem senha |
+| `DELETE /api/me` | `{password}` ou, na conta sem senha, `{idToken}` | 204 e apaga o cookie de refresh · 400 senha incorreta ou confirmação do Google inválida · 409 mestre de campanha (extensão `campaigns: [{id, name}]`) · 423 conta bloqueada · 503 conta sem senha e sem `Google:ClientId` |
 
 **Nome, nick e avatar (`PUT /api/me`)**
 
@@ -203,6 +223,13 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 2. O token tem o mesmo formato do de redefinição (`Base64Url("{userId}:{token do Identity}")`, mesmo codec), gerado por `GenerateChangeEmailTokenAsync` para o e-mail pendente. Vale **1 hora** (o mesmo provider do reset). Um pedido novo troca o pendente, e o token do pedido anterior deixa de valer.
 3. `POST /api/me/email/confirm` aplica a troca com `ChangeEmailAsync` (o `UserName` acompanha o e-mail, como no cadastro), limpa o `email_pendente` e troca o security stamp: o token é de uso único.
 4. Depois da troca, o **e-mail antigo** recebe o aviso "e-mail alterado" e as **outras sessões caem**. Se a confirmação vier com Bearer, a sessão do `sid` dele continua; sem Bearer, todas caem.
+
+**Conta sem senha (entrou pelo Google)**
+
+- `hasPassword` e `hasGoogle` no `GET /api/me` dizem ao Perfil o que mostrar.
+- `POST /api/me/password/set` cria a primeira senha sem pedir a atual (não há), com a política do cadastro; só funciona se a conta não tem senha (senão, 409). Como na troca: aviso "senha alterada" e as outras sessões caem.
+- `PUT /api/me/email` e `PUT /api/me/password` respondem 400 "Conta sem senha": a pessoa define uma senha antes.
+- `DELETE /api/me`: a conta com senha continua confirmando com a senha (só `idToken` dá 400 "Senha incorreta"). A conta sem senha confirma com o Google: o front pede a conta de novo e manda o `idToken` novo; a API exclui só se ele for válido, emitido há **menos de 5 minutos** e do mesmo `google_subject` da conta (`ConfirmacaoDoGoogle`). Senão, 400 "Confirmação inválida".
 
 **Troca de senha**
 

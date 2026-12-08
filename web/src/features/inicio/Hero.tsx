@@ -358,7 +358,7 @@ export function Hero() {
               A SUA MESA DE RPG
             </p>
             <h2
-              aria-label="Toda campanha num só lugar"
+              aria-label="Toda campanha em um só lugar"
               className={cn(
                 'hero-frase relative m-0 font-display text-[32px] leading-10 font-bold text-white lg:text-[56px] lg:leading-[64px]',
                 fraseVisivel && 'on',
@@ -368,7 +368,8 @@ export function Hero() {
                 trechos={[
                   { texto: 'Toda', cor: '#ffffff' },
                   { texto: 'campanha', cor: '#ffffff' },
-                  { texto: 'num', cor: '#ffffff' },
+                  { texto: 'em', cor: '#ffffff' },
+                  { texto: 'um', cor: '#e7dcd0', quebra: true },
                   { texto: 'só', cor: '#e7dcd0' },
                   { texto: 'lugar', cor: '#e7dcd0' },
                 ]}

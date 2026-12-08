@@ -103,9 +103,9 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
         <div className="flex min-w-0 flex-col gap-7">
           <SecaoPerfilPublico usuario={usuario} />
           <SecaoEmail usuario={usuario} />
-          <SecaoSenha />
+          <SecaoSenha key={String(usuario.hasPassword)} usuario={usuario} />
           <SecaoDosDados />
-          <SecaoZonaDePerigo />
+          <SecaoZonaDePerigo key={String(usuario.hasPassword)} usuario={usuario} />
         </div>
       </div>
     </Pagina>

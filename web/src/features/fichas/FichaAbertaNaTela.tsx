@@ -365,11 +365,9 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                       aoMudar={layout.mudarPC}
                     />
                   </div>
-                  {/* Uma coluna só à direita: a bandeja aberta fica no lugar do ROLAGENS. */}
-                  {bandejaAberta ? (
-                    <PainelDaBandeja campanha={campanha} como="coluna" fichaId={ficha.id} />
-                  ) : (
-                    <PainelDeRolagens {...conteudoDasRolagens} />
+                  <PainelDeRolagens {...conteudoDasRolagens} />
+                  {bandejaAberta && (
+                    <PainelDaBandeja campanha={campanha} como="flutuante" fichaId={ficha.id} />
                   )}
                 </div>
               ))}

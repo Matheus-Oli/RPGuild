@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
+import { AvisoDoFormulario, Campo, EntradaDeSenha } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import { redefinirSenha } from '@/lib/api/contas'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
@@ -86,9 +86,8 @@ export function RedefinirSenhaPage() {
             <AvisoDoFormulario tipo="erro">{errors.root.message}</AvisoDoFormulario>
           )}
           <Campo id="r-senha" rotulo="Nova senha" erro={errors.newPassword?.message}>
-            <Entrada
+            <EntradaDeSenha
               id="r-senha"
-              type="password"
               autoComplete="new-password"
               invalido={!!errors.newPassword}
               {...register('newPassword')}
@@ -96,9 +95,8 @@ export function RedefinirSenhaPage() {
           </Campo>
           <RegrasDaSenha senha={senha} className="-mt-1" />
           <Campo id="r-senha2" rotulo="Confirmar nova senha" erro={errors.confirmPassword?.message}>
-            <Entrada
+            <EntradaDeSenha
               id="r-senha2"
-              type="password"
               autoComplete="new-password"
               invalido={!!errors.confirmPassword}
               {...register('confirmPassword')}

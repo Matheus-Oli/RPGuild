@@ -13,6 +13,11 @@ public enum TipoErro
     /// 429: espere antes de tentar de novo. A extensão "aguardeSegundos" vira o header Retry-After.
     /// </summary>
     MuitasRequisicoes,
+
+    /// <summary>
+    /// 503: o recurso depende de uma configuração que este ambiente não tem (ex.: o Client ID do Google).
+    /// </summary>
+    Indisponivel,
 }
 
 /// <summary>

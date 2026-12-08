@@ -2,7 +2,7 @@ import { driver, type Driver, type DriveStep, type PopoverDOM } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import '@/styles/tour.css'
 import { reduzMovimento } from '@/lib/movimento'
-import { acharAlvo, esperar, esperarAlvo, estaVisivel, seletorDoAlvo } from './dom'
+import { acharAlvo, esperar, esperarAlvo, estaVisivel } from './dom'
 import type { Tour } from './tipos'
 
 /** Como o tour terminou: `concluido` e `pulado` contam como visto; os outros não. */
@@ -98,14 +98,22 @@ export async function executarTour(tour: Tour, sinal: AbortSignal): Promise<Resu
     topo.append(popover.progress, popover.closeButton)
   }
 
-  /** No celular, o balão fica na base da tela, na largura toda. */
-  const posicionar = (popover: PopoverDOM) => {
-    if (window.innerWidth >= LARGURA_DO_PC) return
+  const noCelular = () => window.innerWidth < LARGURA_DO_PC
+  const textoDo = (passo: Tour['steps'][number]) =>
+    noCelular() && passo.textoNoCelular ? passo.textoNoCelular : passo.texto
+
+  /**
+   * No celular, o balão fica na base da tela, na largura toda; no topo quando o elemento está na
+   * metade de baixo (a barra fixa no rodapé), para não cobri-lo.
+   */
+  const posicionar = (popover: PopoverDOM, elemento: Element | undefined) => {
+    if (!noCelular()) return
+    const embaixo = (elemento?.getBoundingClientRect().top ?? 0) > window.innerHeight / 2
     Object.assign(popover.wrapper.style, {
       left: '12px',
       right: '12px',
-      top: 'auto',
-      bottom: 'calc(12px + env(safe-area-inset-bottom))',
+      top: embaixo ? 'calc(12px + env(safe-area-inset-top))' : 'auto',
+      bottom: embaixo ? 'auto' : 'calc(12px + env(safe-area-inset-bottom))',
       width: 'auto',
       maxWidth: 'none',
       transform: 'none',
@@ -118,9 +126,10 @@ export async function executarTour(tour: Tour, sinal: AbortSignal): Promise<Resu
     let ocupado = false
 
     const passos: DriveStep[] = tour.steps.map((p) => ({
-      element: seletorDoAlvo(p.alvo),
+      // O alvo pode ter um elemento para o PC e outro para o celular: vale o que aparece.
+      element: () => acharAlvo(p.alvo) ?? document.body,
       scrollIntoView: { block: p.alto ? 'start' : 'center' },
-      popover: { title: p.titulo, description: p.texto, align: 'center' },
+      popover: { title: p.titulo, description: textoDo(p), align: 'center' },
     }))
 
     const aoAbortar = () => terminar('interrompido')
@@ -152,7 +161,7 @@ export async function executarTour(tour: Tour, sinal: AbortSignal): Promise<Resu
       onNextClick: () => void andar(1),
       onPrevClick: () => void andar(-1),
       onPopoverRender: (popover, { index }) => ajustar(popover, index),
-      onPopoverPositioned: (popover) => posicionar(popover),
+      onPopoverPositioned: (popover, { state }) => posicionar(popover, state.activeElement),
       onDestroyed: (_el, _passo, { reason }) => {
         limpar()
         ativo = false
@@ -202,7 +211,7 @@ export async function executarTour(tour: Tour, sinal: AbortSignal): Promise<Resu
         else if (tour.steps[atual]) {
           // Nenhum passo anterior apareceu: fica onde estava, com o texto de volta.
           const passo = tour.steps[atual]
-          d.updatePopover({ title: passo.titulo, description: passo.texto })
+          d.updatePopover({ title: passo.titulo, description: textoDo(passo) })
           ajustar(d.getState('popover'), d.getActiveIndex())
         }
       } finally {

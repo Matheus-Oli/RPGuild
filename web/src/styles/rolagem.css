@@ -1,0 +1,140 @@
+/* Barras de rolagem do tema: finas, discretas, polegar de tinta translúcida sobre trilho
+   transparente. Só nas áreas que já mostram a barra; as que escondem de propósito (o html,
+   .sem-barra, .jg-faixa, .dv-barra, .fb-corpo, .fm-abas, .rl-tabela) continuam sem ela. */
+
+@layer components {
+  /* ---------- AreaDeRolagem (ScrollArea do Radix) ---------- */
+  /* O Root ocupa o lugar do antigo elemento com overflow: herda a altura num flex em coluna. */
+  .ar {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ar-viewport {
+    width: 100%;
+    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  /* O Radix embrulha o conteúdo num `display: table` (inline): em bloco, os filhos com flex e
+     largura cheia se comportam como antes. */
+  .ar-viewport > div {
+    display: block !important;
+  }
+  .ar-viewport:focus-visible {
+    outline: 2px solid var(--azul-escuro);
+    outline-offset: -2px;
+  }
+  .ar-barra {
+    display: flex;
+    padding: 2px;
+    touch-action: none;
+    user-select: none;
+    transition:
+      width 0.15s ease,
+      height 0.15s ease;
+  }
+  .ar-barra[data-orientation='vertical'] {
+    width: 10px;
+  }
+  .ar-barra[data-orientation='horizontal'] {
+    height: 10px;
+    flex-direction: column;
+  }
+  .ar-barra[data-orientation='vertical']:hover {
+    width: 12px;
+  }
+  .ar-barra[data-orientation='horizontal']:hover {
+    height: 12px;
+  }
+  .ar-barra[data-state='visible'] {
+    animation: arAparece 0.15s ease;
+  }
+  @keyframes arAparece {
+    from {
+      opacity: 0;
+    }
+  }
+  .ar-polegar {
+    position: relative;
+    flex: 1;
+    border-radius: 999px;
+    background: rgb(18 18 18 / 0.28);
+    transition: background-color 0.15s ease;
+  }
+  /* Área de toque maior que o polegar visível (o Radix recomenda). */
+  .ar-polegar::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 24px;
+    min-height: 24px;
+    translate: -50% -50%;
+  }
+  .ar-barra:hover .ar-polegar,
+  .ar-polegar[data-state='dragging'],
+  .ar-polegar:active {
+    background: rgb(18 18 18 / 0.45);
+  }
+
+  /* ---------- barra nativa fina, só nestas áreas ---------- */
+  .bj-testes,
+  .bj-cor,
+  .rf-folha .rf-hist,
+  .ed-corpo,
+  .ct-lado,
+  .cr-lista,
+  .dv-folha,
+  .dv-confirmar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(18 18 18 / 0.28) transparent;
+  }
+  .bj-testes::-webkit-scrollbar,
+  .bj-cor::-webkit-scrollbar,
+  .rf-folha .rf-hist::-webkit-scrollbar,
+  .ed-corpo::-webkit-scrollbar,
+  .ct-lado::-webkit-scrollbar,
+  .cr-lista::-webkit-scrollbar,
+  .dv-folha::-webkit-scrollbar,
+  .dv-confirmar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .bj-testes::-webkit-scrollbar-track,
+  .bj-cor::-webkit-scrollbar-track,
+  .rf-folha .rf-hist::-webkit-scrollbar-track,
+  .ed-corpo::-webkit-scrollbar-track,
+  .ct-lado::-webkit-scrollbar-track,
+  .cr-lista::-webkit-scrollbar-track,
+  .dv-folha::-webkit-scrollbar-track,
+  .dv-confirmar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .bj-testes::-webkit-scrollbar-thumb,
+  .bj-cor::-webkit-scrollbar-thumb,
+  .rf-folha .rf-hist::-webkit-scrollbar-thumb,
+  .ed-corpo::-webkit-scrollbar-thumb,
+  .ct-lado::-webkit-scrollbar-thumb,
+  .cr-lista::-webkit-scrollbar-thumb,
+  .dv-folha::-webkit-scrollbar-thumb,
+  .dv-confirmar::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgb(18 18 18 / 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-barra,
+  .ar-polegar {
+    transition: none;
+    animation: none;
+  }
+}

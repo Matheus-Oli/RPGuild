@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using RPGuild.Application.Contas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
@@ -86,6 +87,9 @@ public sealed class RPGuildApiFactory(
             services.RemoveAll<IStorageService>();
             services.AddSingleton<IStorageService>(Storage);
 
+            services.RemoveAll<IValidadorDoGoogle>();
+            services.AddSingleton<IValidadorDoGoogle>(Google);
+
             if (!usarHangfire)
             {
                 services.RemoveAll<IFilaDeEmail>();
@@ -128,6 +132,11 @@ public sealed class RPGuildApiFactory(
     /// Arquivos "criados" e "apagados" no storage pela API desta factory.
     /// </summary>
     public FakeStorageService Storage { get; } = new();
+
+    /// <summary>
+    /// O "Google" desta factory: emite os ID tokens que a API aceita.
+    /// </summary>
+    public FakeValidadorDoGoogle Google { get; } = new();
 
     /// <summary>
     /// Cliente em https, sem cookie automático: os testes mandam o cookie de refresh explicitamente.

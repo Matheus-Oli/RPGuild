@@ -43,6 +43,7 @@ public static class ResultadoHttp
         TipoErro.NaoEncontrado => StatusCodes.Status404NotFound,
         TipoErro.Proibido => StatusCodes.Status403Forbidden,
         TipoErro.MuitasRequisicoes => StatusCodes.Status429TooManyRequests,
+        TipoErro.Indisponivel => StatusCodes.Status503ServiceUnavailable,
         _ => StatusCodes.Status500InternalServerError,
     };
 }

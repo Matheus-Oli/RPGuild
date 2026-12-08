@@ -70,6 +70,11 @@ Aparecem em vários módulos: cada um está listado só aqui.
 | `GET /me`, `PUT /me`, register (resposta) | `email` | igual |
 | `GET /me` (resposta) | — (novo) | `preferences` (`{diceColor, trayColor}`) |
 | `PUT /me/preferences` | — (novo) | `diceColor`, `trayColor` |
+| `GET /me` (resposta) | — (novo) | `hasPassword`, `hasGoogle` |
+| `POST /auth/google`, `DELETE /me` | — (novo) | `idToken` |
+| `POST /auth/google` (resposta sem conta) | — (novo) | `needsNick`, `signupToken`, `name`, `email` |
+| `POST /auth/google/complete` | — (novo) | `signupToken`, `nick`, `name` |
+| `POST /me/password/set` | — (novo) | `newPassword` |
 
 ## Uploads
 

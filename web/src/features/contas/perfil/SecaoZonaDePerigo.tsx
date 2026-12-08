@@ -1,28 +1,38 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { BotaoDeSegurar } from '@/components/comum/BotaoDeSegurar'
+import { BotaoDoGoogle } from '@/components/comum/BotaoDoGoogle'
 import { AvisoDoFormulario, Campo, EntradaDeSenha } from '@/components/comum/Campos'
 import { excluirConta, type CampanhaDoMestre } from '@/lib/api/contas'
+import type { Perfil } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
 import { useSessao } from '@/lib/api/session'
 import { avisar } from '@/lib/avisos'
+import { googleHabilitado } from '@/lib/google'
 import { aplicarErroComSenha } from './erros'
 import { SecaoDoPerfil } from './SecaoDoPerfil'
 
-const esquema = z.object({ password: z.string().min(1, 'Informe a senha atual.') })
+/** Na conta sem senha a senha não é pedida: quem confirma é o Google. */
+function esquemaDaSecao(semSenha: boolean) {
+  return z.object({ password: semSenha ? z.string() : z.string().min(1, 'Informe a senha atual.') })
+}
 
-type Dados = z.infer<typeof esquema>
+type Dados = z.infer<ReturnType<typeof esquemaDaSecao>>
 
-export function SecaoZonaDePerigo() {
+export function SecaoZonaDePerigo({ usuario }: { usuario: Perfil }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const semSenha = !usuario.hasPassword
   const [campanhas, setCampanhas] = useState<CampanhaDoMestre[]>([])
   // Trocar a key devolve o botão de segurar ao começo depois de um erro.
   const [tentativa, setTentativa] = useState(0)
+  // ID token da conta Google escolhida agora; a API só aceita um emitido há menos de 5 minutos.
+  const [idToken, setIdToken] = useState<string | null>(null)
 
   const {
     register,
@@ -31,7 +41,10 @@ export function SecaoZonaDePerigo() {
     clearErrors,
     control,
     formState: { errors },
-  } = useForm<Dados>({ resolver: zodResolver(esquema), defaultValues: { password: '' } })
+  } = useForm<Dados>({
+    resolver: zodResolver(esquemaDaSecao(semSenha)),
+    defaultValues: { password: '' },
+  })
   const senha = useWatch({ control, name: 'password' })
 
   const excluir = handleSubmit(
@@ -39,11 +52,21 @@ export function SecaoZonaDePerigo() {
       clearErrors()
       setCampanhas([])
       try {
-        await excluirConta(password)
+        await excluirConta(semSenha ? { idToken: idToken ?? '' } : { password })
       } catch (erro) {
         setTentativa((t) => t + 1)
         if (isApiError(erro) && erro.status === 409) {
           setCampanhas((erro.problem.campaigns as CampanhaDoMestre[] | undefined) ?? [])
+          return
+        }
+        if (semSenha) {
+          // Token vencido ou de outra conta: a pessoa escolhe a conta de novo.
+          setIdToken(null)
+          const mensagem =
+            isApiError(erro) && erro.status === 400
+              ? 'Confirme com a mesma conta Google ligada a esta conta, de novo.'
+              : 'Não foi possível excluir a conta. Tente de novo.'
+          setError('root', { message: mensagem })
           return
         }
         const mensagem = aplicarErroComSenha(erro, setError, 'password', ['password'])
@@ -59,6 +82,8 @@ export function SecaoZonaDePerigo() {
     },
     () => setTentativa((t) => t + 1),
   )
+
+  const pronta = semSenha ? !!idToken : !!senha
 
   return (
     <SecaoDoPerfil
@@ -97,21 +122,48 @@ export function SecaoZonaDePerigo() {
         )}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="w-full max-w-[320px]">
-            <Campo id="pf-xsenha" rotulo="Senha atual" erro={errors.password?.message}>
-              <EntradaDeSenha
-                id="pf-xsenha"
-                autoComplete="current-password"
-                invalido={!!errors.password}
-                {...register('password')}
-              />
-            </Campo>
+            {!semSenha ? (
+              <Campo id="pf-xsenha" rotulo="Senha atual" erro={errors.password?.message}>
+                <EntradaDeSenha
+                  id="pf-xsenha"
+                  autoComplete="current-password"
+                  invalido={!!errors.password}
+                  {...register('password')}
+                />
+              </Campo>
+            ) : !googleHabilitado ? (
+              <span className="text-[15px] leading-5 text-muted-foreground">
+                Para excluir a conta, defina uma senha em{' '}
+                <a href="#senha" className="font-semibold text-azul-escuro">
+                  Senha e segurança
+                </a>
+                .
+              </span>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <span className="font-semibold">Confirmar com Google</span>
+                {idToken ? (
+                  <span className="flex items-center gap-1.5 text-[15px] leading-5 text-azul-escuro">
+                    <Check aria-hidden="true" size={15} strokeWidth={2.4} className="flex-none" />
+                    Conta Google confirmada. Segure o botão para excluir.
+                  </span>
+                ) : (
+                  <>
+                    <BotaoDoGoogle onCredencial={setIdToken} />
+                    <span className="text-[15px] leading-5 text-muted-foreground">
+                      Escolha de novo a conta Google ligada a esta conta.
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
           </div>
           <BotaoDeSegurar
             key={tentativa}
             rotulo="SEGURE PARA EXCLUIR"
             rotuloFeito="EXCLUÍDA"
             descricao="Segure para excluir a conta"
-            disabled={!senha}
+            disabled={!pronta}
             onConcluir={() => void excluir()}
           />
         </div>

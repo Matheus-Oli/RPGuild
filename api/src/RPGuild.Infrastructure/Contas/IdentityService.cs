@@ -12,6 +12,7 @@ namespace RPGuild.Infrastructure.Contas;
 public sealed class IdentityService(UserManager<ApplicationUser> userManager, TimeProvider relogio) : IIdentityService
 {
     private const string IndiceNick = "ix_users_nick_normalizado";
+    private const string IndiceGoogle = "ix_users_google_subject";
 
     public async Task<Resultado<UsuarioResponse>> CriarUsuarioAsync(
         string nome, Nick nick, string email, string senha, CancellationToken cancellationToken)
@@ -55,6 +56,100 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         }
 
         return new UsuarioResponse(usuario.Id, usuario.Nome, usuario.Nick, email);
+    }
+
+    public async Task<Resultado<UsuarioResponse>> CriarUsuarioDoGoogleAsync(
+        string nome, Nick nick, string email, string googleSubject, CancellationToken cancellationToken)
+    {
+        if (await userManager.Users.AnyAsync(u => u.NickNormalizado == nick.Normalizado, cancellationToken))
+        {
+            return ErrosDeConta.NickEmUso;
+        }
+
+        if (await userManager.Users.AnyAsync(u => u.GoogleSubject == googleSubject, cancellationToken))
+        {
+            return ErrosDeConta.GoogleJaCadastrado;
+        }
+
+        var agora = relogio.GetUtcNow();
+        var usuario = new ApplicationUser
+        {
+            Id = Guid.CreateVersion7(agora),
+            Nome = nome,
+            Nick = nick.Valor,
+            NickNormalizado = nick.Normalizado,
+            Email = email,
+            UserName = email,
+            // O Google já verificou o endereço.
+            EmailConfirmed = true,
+            GoogleSubject = googleSubject,
+            CreatedAt = agora,
+        };
+
+        IdentityResult resultado;
+        try
+        {
+            // Sem senha: o password_hash fica null até a pessoa definir uma (no Perfil ou pelo "Esqueci a senha").
+            resultado = await userManager.CreateAsync(usuario);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } violacao)
+        {
+            // Dois cadastros simultâneos: o índice único decide.
+            return violacao.ConstraintName == IndiceGoogle ? ErrosDeConta.GoogleJaCadastrado : ErrosDeConta.NickEmUso;
+        }
+
+        if (resultado.Errors.Any(e => e.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)))
+        {
+            return ErrosDeConta.EmailEmUso;
+        }
+
+        if (!resultado.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        }
+
+        return new UsuarioResponse(usuario.Id, usuario.Nome, usuario.Nick, email);
+    }
+
+    public Task<DadosDoPerfil?> BuscarPorGoogleAsync(string googleSubject, CancellationToken cancellationToken) =>
+        BuscarAsync(u => u.GoogleSubject == googleSubject, cancellationToken);
+
+    public async Task VincularGoogleAsync(Guid userId, string googleSubject, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException($"O usuário {userId} sumiu antes de ligar o Google.");
+
+        usuario.GoogleSubject = googleSubject;
+        usuario.EmailConfirmed = true;
+
+        var resultado = await userManager.UpdateAsync(usuario);
+        if (!resultado.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        }
+    }
+
+    public async Task<Resultado<UsuarioResponse>> DefinirSenhaAsync(Guid userId, string senha, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString());
+        if (usuario is null)
+        {
+            return ErrosDeConta.SessaoInvalida;
+        }
+
+        if (usuario.PasswordHash is not null)
+        {
+            return ErrosDeConta.ContaJaTemSenha;
+        }
+
+        var resultado = await userManager.AddPasswordAsync(usuario, senha);
+        if (!resultado.Succeeded)
+        {
+            // A política de senha já foi conferida no request; outro erro aqui é inesperado.
+            throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        }
+
+        return new UsuarioResponse(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!);
     }
 
     public async Task<Resultado<UsuarioResponse>> VerificarCredenciaisAsync(
@@ -136,7 +231,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
         }
 
-        var perfil = new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath, usuario.CorDoDado, usuario.CorDaBandeja);
+        var perfil = Dados(usuario);
         return new PerfilAtualizado(perfil, anterior);
     }
 
@@ -168,6 +263,12 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         if (usuario is null)
         {
             return ErrosDeConta.SessaoInvalida;
+        }
+
+        if (usuario.PasswordHash is null)
+        {
+            // A troca de e-mail é confirmada com a senha: quem entrou pelo Google define uma antes.
+            return ErrosDeConta.ContaSemSenha;
         }
 
         if (await ConferirSenhaAsync(usuario, senha, ErrosDeConta.SenhaIncorreta) is { } erro)
@@ -236,6 +337,11 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             return ErrosDeConta.SessaoInvalida;
         }
 
+        if (usuario.PasswordHash is null)
+        {
+            return ErrosDeConta.ContaSemSenha;
+        }
+
         if (await ConferirSenhaAsync(usuario, atual, ErrosDeConta.SenhaIncorreta) is { } erro)
         {
             return erro;
@@ -264,7 +370,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             return erro;
         }
 
-        return new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath, usuario.CorDoDado, usuario.CorDaBandeja);
+        return Dados(usuario);
     }
 
     public async Task ExcluirAsync(Guid userId, CancellationToken cancellationToken)
@@ -316,6 +422,10 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
     private Task<DadosDoPerfil?> BuscarAsync(Expression<Func<ApplicationUser, bool>> filtro, CancellationToken cancellationToken) =>
         userManager.Users
             .Where(filtro)
-            .Select(u => new DadosDoPerfil(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja))
+            .Select(u => new DadosDoPerfil(
+                u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash != null, u.GoogleSubject))
             .SingleOrDefaultAsync(cancellationToken);
+
+    private static DadosDoPerfil Dados(ApplicationUser u) =>
+        new(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash is not null, u.GoogleSubject);
 }

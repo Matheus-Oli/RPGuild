@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { AvisoDoFormulario, Entrada } from '@/components/comum/Campos'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
@@ -68,61 +69,65 @@ export function ModalExcluir({ campanhaId, nome, aberto, onFechar }: ModalExclui
       aberto={aberto}
       onFechar={fechar}
       rotuloId="ex-titulo"
-      className="max-w-[520px] gap-3.5 overflow-y-auto overscroll-contain border-vinho p-7 max-lg:p-5"
+      className="max-w-[520px] border-vinho"
     >
-      <form
-        className="flex flex-col gap-3.5"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void avancar()
-        }}
-      >
-        <span className="text-[13px] font-semibold tracking-[0.16em] text-vinho tabular-nums">
-          PASSO {passo} DE 2
-        </span>
-        <h2 id="ex-titulo" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          Excluir campanha
-        </h2>
-        {passo === 1 ? (
-          <div className="flex flex-col gap-1.5" key="nome">
-            <label htmlFor="ex-1" className="text-muted-foreground">
-              Digite o nome da campanha: <b className="text-tinta">{nome}</b>
-            </label>
-            <Entrada
-              id="ex-1"
-              autoComplete="off"
-              value={nomeDigitado}
-              onChange={(e) => setNomeDigitado(e.target.value)}
-            />
-          </div>
-        ) : (
-          <div className="flex flex-col gap-1.5" key="frase">
-            <label htmlFor="ex-2" className="text-muted-foreground">
-              Para confirmar, digite: <b className="text-tinta">{FRASE}</b>
-            </label>
-            <Entrada
-              id="ex-2"
-              autoComplete="off"
-              autoFocus
-              value={frase}
-              onChange={(e) => setFrase(e.target.value)}
-            />
-          </div>
-        )}
-        {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
-        <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
-          <Button type="button" onClick={fechar} disabled={excluindo}>
-            CANCELAR
-          </Button>
-          <Button
-            type="submit"
-            variant="perigo"
-            disabled={excluindo || (passo === 1 ? !nomeBate : !fraseBate)}
+      <AreaDeRolagem>
+        <div className="relative flex flex-col gap-3.5 p-7 max-lg:p-5">
+          <form
+            className="flex flex-col gap-3.5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void avancar()
+            }}
           >
-            {passo === 1 ? 'CONTINUAR' : excluindo ? 'EXCLUINDO…' : 'EXCLUIR CAMPANHA'}
-          </Button>
+            <span className="text-[13px] font-semibold tracking-[0.16em] text-vinho tabular-nums">
+              PASSO {passo} DE 2
+            </span>
+            <h2 id="ex-titulo" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+              Excluir campanha
+            </h2>
+            {passo === 1 ? (
+              <div className="flex flex-col gap-1.5" key="nome">
+                <label htmlFor="ex-1" className="text-muted-foreground">
+                  Digite o nome da campanha: <b className="text-tinta">{nome}</b>
+                </label>
+                <Entrada
+                  id="ex-1"
+                  autoComplete="off"
+                  value={nomeDigitado}
+                  onChange={(e) => setNomeDigitado(e.target.value)}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5" key="frase">
+                <label htmlFor="ex-2" className="text-muted-foreground">
+                  Para confirmar, digite: <b className="text-tinta">{FRASE}</b>
+                </label>
+                <Entrada
+                  id="ex-2"
+                  autoComplete="off"
+                  autoFocus
+                  value={frase}
+                  onChange={(e) => setFrase(e.target.value)}
+                />
+              </div>
+            )}
+            {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
+            <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+              <Button type="button" onClick={fechar} disabled={excluindo}>
+                CANCELAR
+              </Button>
+              <Button
+                type="submit"
+                variant="perigo"
+                disabled={excluindo || (passo === 1 ? !nomeBate : !fraseBate)}
+              >
+                {passo === 1 ? 'CONTINUAR' : excluindo ? 'EXCLUINDO…' : 'EXCLUIR CAMPANHA'}
+              </Button>
+            </div>
+          </form>
         </div>
-      </form>
+      </AreaDeRolagem>
     </Modal>
   )
 }

@@ -1,7 +1,14 @@
 /** O seletor do elemento marcado com `data-tour="..."`. */
 export const seletorDoAlvo = (alvo: string) => `[data-tour="${alvo}"]`
 
-export const acharAlvo = (alvo: string) => document.querySelector<HTMLElement>(seletorDoAlvo(alvo))
+/**
+ * O elemento do alvo. Se houver mais de um (um para o PC e outro para o celular), vale o que aparece
+ * na tela.
+ */
+export function acharAlvo(alvo: string): HTMLElement | null {
+  const todos = [...document.querySelectorAll<HTMLElement>(seletorDoAlvo(alvo))]
+  return todos.find(estaVisivel) ?? todos[0] ?? null
+}
 
 /** O elemento existe e aparece na tela (fora de `display: none`, `visibility: hidden` e sem tamanho). */
 export function estaVisivel(el: Element | null): el is HTMLElement {

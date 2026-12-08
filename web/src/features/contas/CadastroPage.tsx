@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
+import { AvisoDoFormulario, Campo, Entrada, EntradaDeSenha } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import { iniciarSessao } from '@/lib/api/auth'
 import { cadastrar, entrar } from '@/lib/api/contas'
@@ -11,6 +11,8 @@ import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
 import { destinoSeguro, linkDeLogin } from '@/lib/rotas'
 import { CartaoDeConta } from './CartaoDeConta'
+import { EntrarComGoogle } from './EntrarComGoogle'
+import { LinksLegais } from './LinksLegais'
 import { RegrasDaSenha } from './RegrasDaSenha'
 import {
   MENSAGEM_DAS_SENHAS_DIFERENTES,
@@ -100,6 +102,7 @@ export function CadastroPage() {
 
   return (
     <CartaoDeConta titulo="Criar conta" subtitulo="Puxe uma cadeira. Leva menos de um minuto.">
+      <EntrarComGoogle destino={destino} />
       <form noValidate onSubmit={enviar} className="flex flex-col gap-[18px]">
         {errors.root?.message && (
           <AvisoDoFormulario tipo="erro">{errors.root.message}</AvisoDoFormulario>
@@ -143,18 +146,16 @@ export function CadastroPage() {
         </Campo>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Campo id="c-senha" rotulo="Senha" erro={errors.password?.message}>
-            <Entrada
+            <EntradaDeSenha
               id="c-senha"
-              type="password"
               autoComplete="new-password"
               invalido={!!errors.password}
               {...register('password')}
             />
           </Campo>
           <Campo id="c-senha2" rotulo="Confirmar" erro={errors.confirmPassword?.message}>
-            <Entrada
+            <EntradaDeSenha
               id="c-senha2"
-              type="password"
               autoComplete="new-password"
               invalido={!!errors.confirmPassword}
               {...register('confirmPassword')}
@@ -172,6 +173,7 @@ export function CadastroPage() {
           </Link>
         </p>
       </form>
+      <LinksLegais concordancia className="mt-5" />
     </CartaoDeConta>
   )
 }

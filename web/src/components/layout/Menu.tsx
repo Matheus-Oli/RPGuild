@@ -75,10 +75,10 @@ export function Menu() {
     ? {
         fg: '#121212',
         sub: '#7a1212',
-        fundo: 'rgba(231, 220, 208, 0.78)',
-        borda: 'rgba(18, 18, 18, 0.14)',
-        blur: 'blur(14px) saturate(1.2)',
-        indicador: 'rgba(18, 18, 18, 0.08)',
+        fundo: 'var(--pilula-fundo)',
+        borda: 'var(--pilula-borda)',
+        blur: 'var(--pilula-blur)',
+        indicador: 'var(--pilula-indicador)',
         som: '#121212',
       }
     : {

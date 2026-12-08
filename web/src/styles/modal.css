@@ -103,6 +103,83 @@
   display: none;
 }
 
+/* EditorDeImagem: a área de recorte (fixa ou livre) e a barra de zoom. */
+.ei {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ei-area {
+  position: relative;
+  flex: none;
+  height: min(360px, 48dvh);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tinta);
+}
+
+.ei-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted-foreground);
+}
+
+.ei-zoom input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--tinta);
+  cursor: pointer;
+}
+
+.ei-livre {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--tinta);
+}
+
+.ei-livre img {
+  display: block;
+  max-width: 100%;
+  max-height: min(420px, 55dvh);
+}
+
+/* <Modal folha>: no celular e no tablet, o modal sobe de baixo (bottom sheet). */
+@media (max-width: 1023.98px) {
+  .cv-fundo:has(> .cv-folha) {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .cv.cv-folha {
+    max-width: none;
+    width: 100%;
+    max-height: 92dvh;
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    scale: 1;
+    translate: 0 100%;
+  }
+
+  .cv-fundo.aberta .cv.cv-folha {
+    translate: none;
+  }
+
+  .cv.cv-folha::before {
+    content: '';
+    flex: none;
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: rgb(18 18 18 / 0.25);
+  }
+}
+
 @media (max-width: 767px) {
   .cv-fundo {
     padding: 12px;

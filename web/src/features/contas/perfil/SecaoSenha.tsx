@@ -1,27 +1,32 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { AvisoDoFormulario, Campo, EntradaDeSenha } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
-import { trocarSenha } from '@/lib/api/contas'
+import { definirSenha, trocarSenha } from '@/lib/api/contas'
+import { chaveDoPerfil, type Perfil } from '@/lib/api/me'
 import { avisar } from '@/lib/avisos'
 import { RegrasDaSenha } from '../RegrasDaSenha'
 import { MENSAGEM_DAS_SENHAS_DIFERENTES, REGRAS_DA_SENHA, esquemaDaSenhaNova } from '../regras'
 import { aplicarErroComSenha } from './erros'
 import { SecaoDoPerfil } from './SecaoDoPerfil'
 
-const esquema = z
-  .object({
-    currentPassword: z.string().min(1, 'Informe a senha atual.'),
-    newPassword: esquemaDaSenhaNova,
-    confirmPassword: z.string().min(1, 'Confirme a senha nova.'),
-  })
-  .refine((d) => d.newPassword === d.confirmPassword, {
-    path: ['confirmPassword'],
-    message: MENSAGEM_DAS_SENHAS_DIFERENTES,
-  })
+/** `semSenha`: a conta que entrou pelo Google e ainda não tem senha não informa a atual. */
+function esquemaDaSecao(semSenha: boolean) {
+  return z
+    .object({
+      currentPassword: semSenha ? z.string() : z.string().min(1, 'Informe a senha atual.'),
+      newPassword: esquemaDaSenhaNova,
+      confirmPassword: z.string().min(1, 'Confirme a senha nova.'),
+    })
+    .refine((d) => d.newPassword === d.confirmPassword, {
+      path: ['confirmPassword'],
+      message: MENSAGEM_DAS_SENHAS_DIFERENTES,
+    })
+}
 
-type Dados = z.infer<typeof esquema>
+type Dados = z.infer<ReturnType<typeof esquemaDaSecao>>
 
 const VAZIO: Dados = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
@@ -39,7 +44,9 @@ function nivelDaSenha(senha: string): number {
   return Math.max(1, cumpridas)
 }
 
-export function SecaoSenha() {
+export function SecaoSenha({ usuario }: { usuario: Perfil }) {
+  const queryClient = useQueryClient()
+  const semSenha = !usuario.hasPassword
   const {
     register,
     handleSubmit,
@@ -47,7 +54,7 @@ export function SecaoSenha() {
     reset,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<Dados>({ resolver: zodResolver(esquema), defaultValues: VAZIO })
+  } = useForm<Dados>({ resolver: zodResolver(esquemaDaSecao(semSenha)), defaultValues: VAZIO })
   const [atual, nova, confirmacao] = useWatch({
     control,
     name: ['currentPassword', 'newPassword', 'confirmPassword'],
@@ -55,10 +62,18 @@ export function SecaoSenha() {
 
   const nivel = nivelDaSenha(nova)
   const confere = !!confirmacao && confirmacao === nova
-  const pronta = !!atual && REGRAS_DA_SENHA.every((r) => r.ok(nova)) && confere
+  const pronta = (semSenha || !!atual) && REGRAS_DA_SENHA.every((r) => r.ok(nova)) && confere
 
   const enviar = handleSubmit(async ({ currentPassword, newPassword }) => {
     try {
+      if (semSenha) {
+        await definirSenha(newPassword)
+        reset(VAZIO)
+        // O Perfil troca para "Atualizar senha" e libera a troca de e-mail.
+        await queryClient.invalidateQueries({ queryKey: chaveDoPerfil })
+        avisar('Senha definida. Agora você também entra com e-mail e senha.')
+        return
+      }
       await trocarSenha(currentPassword, newPassword)
       reset(VAZIO)
       avisar('Senha atualizada. Enviamos um aviso para o seu e-mail.')
@@ -75,22 +90,30 @@ export function SecaoSenha() {
     <SecaoDoPerfil
       id="senha"
       titulo="Senha e segurança"
-      subtitulo="Você recebe um e-mail sempre que a senha mudar."
+      subtitulo={
+        semSenha
+          ? 'Você entra pelo Google. Defina uma senha para entrar também com e-mail e senha.'
+          : 'Você recebe um e-mail sempre que a senha mudar.'
+      }
     >
       <form noValidate onSubmit={enviar} className="flex flex-col gap-5">
         {errors.root?.message && (
           <AvisoDoFormulario tipo="erro">{errors.root.message}</AvisoDoFormulario>
         )}
         <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 sm:grid-cols-2">
-          <Campo id="pf-atual" rotulo="Senha atual" erro={errors.currentPassword?.message}>
-            <EntradaDeSenha
-              id="pf-atual"
-              autoComplete="current-password"
-              invalido={!!errors.currentPassword}
-              {...register('currentPassword')}
-            />
-          </Campo>
-          <div className="hidden sm:block" />
+          {!semSenha && (
+            <>
+              <Campo id="pf-atual" rotulo="Senha atual" erro={errors.currentPassword?.message}>
+                <EntradaDeSenha
+                  id="pf-atual"
+                  autoComplete="current-password"
+                  invalido={!!errors.currentPassword}
+                  {...register('currentPassword')}
+                />
+              </Campo>
+              <div className="hidden sm:block" />
+            </>
+          )}
           <div className="flex min-w-0 flex-col gap-1.5">
             <Campo id="pf-nova" rotulo="Nova senha" erro={errors.newPassword?.message}>
               <EntradaDeSenha
@@ -141,7 +164,13 @@ export function SecaoSenha() {
         <RegrasDaSenha senha={nova} />
         <div>
           <Button type="submit" disabled={isSubmitting || !pronta}>
-            {isSubmitting ? 'ATUALIZANDO...' : 'ATUALIZAR SENHA'}
+            {semSenha
+              ? isSubmitting
+                ? 'DEFININDO...'
+                : 'DEFINIR SENHA'
+              : isSubmitting
+                ? 'ATUALIZANDO...'
+                : 'ATUALIZAR SENHA'}
           </Button>
         </div>
       </form>

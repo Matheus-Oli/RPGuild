@@ -1,5 +1,5 @@
 namespace RPGuild.Application.Uploads;
 
-/// <param name="Tipo">Para que é a imagem. "avatar", "cover", "banner", "portrait" ou "document".</param>
-/// <param name="ContentType">Tipo do arquivo que o front vai subir (image/png...).</param>
+/// <param name="Tipo">Para que é a imagem. "avatar", "cover", "banner", "portrait", "document" ou "map".</param>
+/// <param name="ContentType">Tipo do arquivo que o front vai subir (image/png...). O mapa não aceita GIF.</param>
 public sealed record AssinarUploadRequest(string Tipo, string ContentType);

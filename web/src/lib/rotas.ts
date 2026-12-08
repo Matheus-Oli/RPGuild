@@ -5,6 +5,7 @@ const TELAS_DE_CONTA = [
   '/esqueci-senha',
   '/redefinir-senha',
   '/confirmar-email',
+  '/entrar/google/nick',
 ]
 
 /** Link do login que volta para `destino` (caminho + query) depois de entrar. */

@@ -7,6 +7,7 @@ import { CampanhasPage } from '@/features/campanhas/grade/CampanhasPage'
 import { CampanhaPage } from '@/features/campanhas/pagina/CampanhaPage'
 import { CadastroPage } from '@/features/contas/CadastroPage'
 import { ConfirmarEmailPage } from '@/features/contas/ConfirmarEmailPage'
+import { EscolherNickPage } from '@/features/contas/EscolherNickPage'
 import { EsqueciSenhaPage } from '@/features/contas/EsqueciSenhaPage'
 import { LoginPage } from '@/features/contas/LoginPage'
 import { PerfilPage } from '@/features/contas/perfil/PerfilPage'
@@ -15,6 +16,8 @@ import { CreditosPage } from '@/features/creditos/CreditosPage'
 import { DocumentoSobDemanda } from '@/features/documentos/DocumentoSobDemanda'
 import { FichaSobDemanda } from '@/features/fichas/FichaSobDemanda'
 import { InicioPage } from '@/features/inicio/InicioPage'
+import { PrivacidadePage } from '@/features/legal/PrivacidadePage'
+import { TermosPage } from '@/features/legal/TermosPage'
 import { TabernaPage } from '@/features/taberna/TabernaPage'
 import { NaoEncontrada } from '@/features/em-construcao/NaoEncontrada'
 
@@ -27,11 +30,14 @@ export const router = createBrowserRouter([
       { path: '/', element: <InicioPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/cadastro', element: <CadastroPage /> },
+      { path: '/entrar/google/nick', element: <EscolherNickPage /> },
       { path: '/esqueci-senha', element: <EsqueciSenhaPage /> },
       { path: '/redefinir-senha', element: <RedefinirSenhaPage /> },
       { path: '/confirmar-email', element: <ConfirmarEmailPage /> },
       { path: '/perfil', element: <PerfilPage /> },
       { path: '/creditos', element: <CreditosPage /> },
+      { path: '/privacidade', element: <PrivacidadePage /> },
+      { path: '/termos', element: <TermosPage /> },
       {
         path: '/campanhas',
         element: (

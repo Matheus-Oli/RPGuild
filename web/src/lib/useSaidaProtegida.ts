@@ -3,7 +3,7 @@ import { useBlocker } from 'react-router'
 
 /**
  * Segura a saída da página enquanto há mudança não salva: link interno e voltar viram o modal
- * "Salvar as alterações?" (pelo `blocker` devolvido); fechar ou recarregar a aba mostra só o aviso
+ * "Salvar as alterações?" (pelo `blocker` devolvido; os Documentos e o Perfil usam); fechar ou recarregar a aba mostra só o aviso
  * nativo do navegador. Com `liberado` true (ex.: o documento foi excluído), sai sem perguntar.
  */
 export function useSaidaProtegida(ativo: boolean, liberado: RefObject<boolean>) {

@@ -2,6 +2,7 @@ import { ArrowRight, CalendarPlus } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha, ProximaSessao } from '@/lib/api/campanhas'
+import { useDocumento, type ConteudoDoDocumento } from '@/lib/api/documentos'
 import { diaDoMes, diasAte, horarioDaSessao, quandoFoi } from '@/lib/datas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,72 @@ import {
   RESPOSTA_CURTA,
   resumoDasRespostas,
 } from './textos'
+
+/** Acima disso, o diário aparece cortado (no fim de uma palavra) com "Continuar lendo". */
+const TAMANHO_DO_TRECHO = 600
+
+type No = NonNullable<ConteudoDoDocumento['content']>[number]
+
+/** O texto de um nó do TipTap (as quebras de linha viram `\n`). */
+const textoDoNo = (no: No): string =>
+  no.type === 'text'
+    ? (no.text ?? '')
+    : no.type === 'hardBreak'
+      ? '\n'
+      : (no.content ?? []).map(textoDoNo).join('')
+
+/** O texto do documento, um bloco (parágrafo, título, item de lista) por linha. */
+function textoDoDocumento(conteudo: ConteudoDoDocumento): string {
+  const linhas: string[] = []
+  const percorrer = (nos: No[]) => {
+    for (const no of nos) {
+      if (no.content?.some((f) => f.type !== 'text' && f.type !== 'hardBreak'))
+        percorrer(no.content)
+      else linhas.push(textoDoNo(no).trim())
+    }
+  }
+  percorrer(conteudo.content ?? [])
+  return linhas.filter(Boolean).join('\n')
+}
+
+/** O começo do texto, cortado no fim de uma palavra, ou null se ele cabe inteiro. */
+function trecho(texto: string): string | null {
+  if (texto.length <= TAMANHO_DO_TRECHO) return null
+  const corte = texto.slice(0, TAMANHO_DO_TRECHO)
+  const espaco = corte.search(/\s\S*$/)
+  return `${(espaco > TAMANHO_DO_TRECHO / 2 ? corte.slice(0, espaco) : corte).trimEnd()}…`
+}
+
+/** O texto do diário da campanha (ou o começo dele, com o link para o resto). */
+function TextoDoDiario({ campanhaId, diarioId }: { campanhaId: string; diarioId: string }) {
+  const documento = useDocumento(diarioId)
+  const link = `/campanhas/${campanhaId}/documentos/${diarioId}`
+  if (documento.isPending) return <p className="m-0 text-muted-foreground">Carregando o diário…</p>
+  const texto = documento.data ? textoDoDocumento(documento.data.content) : ''
+  const cortado = trecho(texto)
+  // Sem conseguir ler o texto, fica o link para o diário.
+  if (documento.isError)
+    return (
+      <Link to={link} className="mt-auto self-start font-semibold text-azul-escuro no-underline">
+        Abrir o diário da campanha
+      </Link>
+    )
+  if (!texto) return <p className="m-0 text-muted-foreground">O diário ainda está em branco.</p>
+  return (
+    <>
+      <p className="m-0 leading-[27px] break-words whitespace-pre-line">{cortado ?? texto}</p>
+      {cortado && (
+        <Link
+          to={link}
+          className="mt-auto inline-flex items-center gap-1.5 self-start font-semibold text-azul-escuro no-underline"
+        >
+          Continuar lendo
+          <ArrowRight aria-hidden="true" size={16} strokeWidth={1.8} />
+        </Link>
+      )}
+    </>
+  )
+}
 
 function CartaoDaProxima({ proxima }: { proxima: ProximaSessao }) {
   const dias = Math.max(0, diasAte(proxima.start))
@@ -67,7 +134,8 @@ interface SecaoVisaoGeralProps {
   meuId: string | undefined
   aberta: boolean
   onAlternar: (id: IdDaSecao) => void
-  irPara: (id: IdDaSecao) => void
+  /** Abre o modal de Configurações (o EDITAR do mestre). */
+  onEditar: () => void
   /** Abre o modal de marcar sessão (o mestre, quando não há próxima). */
   onMarcarSessao: () => void
 }
@@ -77,7 +145,7 @@ export function SecaoVisaoGeral({
   meuId,
   aberta,
   onAlternar,
-  irPara,
+  onEditar,
   onMarcarSessao,
 }: SecaoVisaoGeralProps) {
   const mestre = detalhe.role === 'gm'
@@ -91,7 +159,7 @@ export function SecaoVisaoGeral({
       onAlternar={onAlternar}
       acoes={
         mestre && (
-          <Button type="button" size="linha" onClick={() => irPara('configuracoes')}>
+          <Button type="button" size="linha" onClick={onEditar}>
             EDITAR
           </Button>
         )
@@ -130,15 +198,7 @@ export function SecaoVisaoGeral({
                   {lastSession.summary}
                 </p>
               )}
-              {journal && (
-                <Link
-                  to={`/campanhas/${detalhe.id}/documentos/${journal.id}`}
-                  className="mt-auto inline-flex items-center gap-1.5 self-start font-semibold text-azul-escuro no-underline"
-                >
-                  Ler o diário da campanha
-                  <ArrowRight aria-hidden="true" size={16} strokeWidth={1.8} />
-                </Link>
-              )}
+              {journal && <TextoDoDiario campanhaId={detalhe.id} diarioId={journal.id} />}
             </div>
           )}
         </div>

@@ -6,7 +6,7 @@ import { Contador } from '../../../componentes/Contador'
 import { useEdicao } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
-import { comSinal, dadosDeVida } from '../calculos'
+import { comSinal, corDoPV, dadosDeVida } from '../calculos'
 import type { DadosDnd2024 } from '../dados'
 import type { Remendo } from '../../../remendo'
 import { testeDeIniciativa, testeDeSalvaguarda } from '../testes'
@@ -30,15 +30,6 @@ function sofrerDano(d: DadosDnd2024, qtd: number): Remendo<DadosDnd2024> {
   const doTemp = Math.min(d.hp.temp, qtd)
   return { hp: { temp: d.hp.temp - doTemp, current: Math.max(0, d.hp.current - (qtd - doTemp)) } }
 }
-
-const corDoPV = (atual: number, max: number) =>
-  atual === 0
-    ? '#7a1212'
-    : atual / max <= 0.25
-      ? '#b04a2d'
-      : atual / max <= 0.5
-        ? '#b07a1a'
-        : '#315b85'
 
 const estadoDoPV = (atual: number, max: number) =>
   atual === 0

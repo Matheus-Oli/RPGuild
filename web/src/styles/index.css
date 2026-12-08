@@ -16,6 +16,12 @@
   --terracota: #b04a2d;
   --tinta: #121212;
 
+  /* A pílula do menu do site (sobre o papiro), reaproveitada nas abas grudadas da campanha. */
+  --pilula-fundo: rgba(231, 220, 208, 0.78);
+  --pilula-borda: rgba(18, 18, 18, 0.14);
+  --pilula-blur: blur(14px) saturate(1.2);
+  --pilula-indicador: rgba(18, 18, 18, 0.08);
+
   /* Variáveis do shadcn/ui */
   --radius: 14px;
   --background: var(--papiro);
@@ -146,6 +152,7 @@
 @import './modal.css';
 @import './campanhas.css';
 @import './campanha.css';
+@import './mapa.css';
 @import './sessoes.css';
 @import './mesa.css';
 @import './documento.css';
@@ -153,5 +160,7 @@
 @import './ficha.css';
 @import './criacao.css';
 @import './catalogo.css';
+@import './legal.css';
 @import './rolagens.css';
 @import './bandeja.css';
+@import './rolagem.css';

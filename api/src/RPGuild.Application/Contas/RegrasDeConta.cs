@@ -9,6 +9,21 @@ public static class RegrasDeConta
     public const int SenhaTamanhoMinimo = 8;
     public const int AvatarPathTamanhoMaximo = 500;
 
+    /// <summary>
+    /// O "sub" do Google tem até 255 caracteres (na prática, 21 dígitos).
+    /// </summary>
+    public const int GoogleSubjectTamanhoMaximo = 255;
+
+    /// <summary>
+    /// Tempo para escolher o nick depois do "Continuar com Google".
+    /// </summary>
+    public static readonly TimeSpan ValidadeDoTokenDeCadastroDoGoogle = TimeSpan.FromMinutes(15);
+
+    /// <summary>
+    /// Idade máxima do ID token do Google que confirma a exclusão de uma conta sem senha.
+    /// </summary>
+    public static readonly TimeSpan IdadeMaximaDaConfirmacaoDoGoogle = TimeSpan.FromMinutes(5);
+
     public static readonly TimeSpan ValidadeDoTokenDeRedefinicao = TimeSpan.FromHours(1);
 
     /// <summary>

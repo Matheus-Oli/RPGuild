@@ -6,6 +6,8 @@ public sealed class ExcluirContaRequestValidator : AbstractValidator<ExcluirCont
 {
     public ExcluirContaRequestValidator()
     {
-        RuleFor(r => r.Senha).NotEmpty().WithMessage("Informe a senha atual.");
+        // Qual dos dois vale depende da conta (com ou sem senha), e quem decide é o caso de uso.
+        RuleFor(r => r.Senha)
+            .NotEmpty().When(r => string.IsNullOrEmpty(r.IdToken)).WithMessage("Informe a senha atual.");
     }
 }
