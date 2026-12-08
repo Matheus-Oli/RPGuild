@@ -29,12 +29,12 @@ public sealed class AmizadeDesfeitaTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("cancelado");
-        var aviso = (await _factory.NotificacoesNoBancoAsync(convidado.Id)).Where(n => n.Tipo == "convite_cancelado").ShouldHaveSingleItem();
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("canceled");
+        var aviso = (await _factory.NotificacoesNoBancoAsync(convidado.Id)).Where(n => n.Tipo == "invite_canceled").ShouldHaveSingleItem();
         var dados = JsonDocument.Parse(aviso.Dados).RootElement;
-        dados.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-        dados.GetProperty("campanhaNome").GetString().ShouldBe("A Mina Perdida");
-        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "convite_cancelado");
+        dados.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+        dados.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
+        (await _factory.NotificacoesNoBancoAsync(mestre.Id)).ShouldNotContain(n => n.Tipo == "invite_canceled");
     }
 
     [Fact]
@@ -52,10 +52,10 @@ public sealed class AmizadeDesfeitaTests(PostgresFixture postgres) : IDisposable
         (await _factory.DeleteAsync(a, ClienteDaTaberna.Amigo(b.Id))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        (await _factory.StatusNoBancoAsync(paraB.Id)).ShouldBe("cancelado");
-        (await _factory.StatusNoBancoAsync(paraA.Id)).ShouldBe("cancelado");
-        (await _factory.NotificacoesNoBancoAsync(a.Id)).Count(n => n.Tipo == "convite_cancelado").ShouldBe(1);
-        (await _factory.NotificacoesNoBancoAsync(b.Id)).Count(n => n.Tipo == "convite_cancelado").ShouldBe(1);
+        (await _factory.StatusNoBancoAsync(paraB.Id)).ShouldBe("canceled");
+        (await _factory.StatusNoBancoAsync(paraA.Id)).ShouldBe("canceled");
+        (await _factory.NotificacoesNoBancoAsync(a.Id)).Count(n => n.Tipo == "invite_canceled").ShouldBe(1);
+        (await _factory.NotificacoesNoBancoAsync(b.Id)).Count(n => n.Tipo == "invite_canceled").ShouldBe(1);
     }
 
     [Fact]
@@ -71,9 +71,9 @@ public sealed class AmizadeDesfeitaTests(PostgresFixture postgres) : IDisposable
         (await _factory.DeleteAsync(mestre, ClienteDaTaberna.Amigo(amigos[0].Id))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("aceito");
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("accepted");
         (await _factory.CampanhasDeAsync(amigos[0])).ShouldHaveSingleItem().Id.ShouldBe(campanha.Id);
-        (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "convite_cancelado");
+        (await _factory.NotificacoesNoBancoAsync(amigos[0].Id)).ShouldNotContain(n => n.Tipo == "invite_canceled");
     }
 
     [Fact]
@@ -90,6 +90,6 @@ public sealed class AmizadeDesfeitaTests(PostgresFixture postgres) : IDisposable
         (await _factory.DeleteAsync(mestre, ClienteDaTaberna.Amigo(amigos[0].Id))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pendente");
+        (await _factory.StatusNoBancoAsync(convite.Id)).ShouldBe("pending");
     }
 }

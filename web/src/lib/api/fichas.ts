@@ -1,0 +1,111 @@
+import { useQuery } from '@tanstack/react-query'
+import { api } from './client'
+import { chaveDaCampanha } from './campanhas'
+
+/** Um item de `GET /api/campaigns/{id}/characters` (a lista nunca traz o conteúdo da ficha). */
+export interface FichaDaLista {
+  id: string
+  name: string
+  portraitUrl: string | null
+  owner: { userId: string; name: string; nick: string }
+  /** A ficha é do mestre (NPC). */
+  isNpc: boolean
+  updatedAt: string
+}
+
+/** `GET /api/characters/{id}`. `data` e `notes` são JSON livre: quem lê é o sistema da campanha. */
+export interface Ficha {
+  id: string
+  campaignId: string
+  name: string
+  portraitUrl: string | null
+  owner: { userId: string; name: string; nick: string; avatarUrl: string | null }
+  isNpc: boolean
+  /** Só o dono edita (o mestre só vê as fichas dos jogadores). */
+  canEdit: boolean
+  data: Record<string, unknown>
+  notes: Record<string, unknown>
+  createdAt: string
+  updatedAt: string
+}
+
+/** Corpo do `PATCH` (JSON Merge Patch): só o que mudou. */
+export interface RemendoDaFicha {
+  name?: string
+  /** Path do retrato (de `POST /api/uploads/sign` com `portrait`); `null` remove. */
+  portraitPath?: string | null
+  data?: Record<string, unknown>
+  notes?: Record<string, unknown>
+}
+
+export const chaveDasFichas = (campanhaId: string) =>
+  [...chaveDaCampanha(campanhaId), 'fichas'] as const
+
+export const chaveDaFicha = (id: string) => ['ficha', id] as const
+export const chaveDoLayoutDaFicha = (id: string) => [...chaveDaFicha(id), 'layout'] as const
+
+/** Mestre: todas as fichas da campanha; jogador: só as dele. */
+export function useFichas(campanhaId: string) {
+  return useQuery({
+    queryKey: chaveDasFichas(campanhaId),
+    queryFn: ({ signal }) =>
+      api<FichaDaLista[]>(`/api/campaigns/${campanhaId}/characters`, { signal }),
+    refetchOnWindowFocus: true,
+  })
+}
+
+/**
+ * A ficha inteira (id vazio: não busca). Sem busca ao voltar o foco: o salvamento automático cuida
+ * do cache.
+ */
+export function useFicha(id: string) {
+  return useQuery({
+    queryKey: chaveDaFicha(id),
+    queryFn: ({ signal }) => api<Ficha>(`/api/characters/${id}`, { signal }),
+    enabled: !!id,
+    refetchOnWindowFocus: false,
+  })
+}
+
+/** `PATCH /api/characters/{id}` com `application/merge-patch+json`. */
+export function remendarFicha(id: string, remendo: RemendoDaFicha): Promise<Ficha> {
+  return api<Ficha>(`/api/characters/${id}`, {
+    method: 'PATCH',
+    body: remendo,
+    contentType: 'application/merge-patch+json',
+  })
+}
+
+/** O layout de quem está vendo (JSON livre; `null` se nunca salvou). */
+export function useLayoutDaFicha(id: string) {
+  return useQuery({
+    queryKey: chaveDoLayoutDaFicha(id),
+    queryFn: ({ signal }) =>
+      api<{ layout: unknown }>(`/api/characters/${id}/layout`, { signal }).then((r) => r.layout),
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function salvarLayoutDaFicha(id: string, layout: unknown): Promise<void> {
+  return api<void>(`/api/characters/${id}/layout`, { method: 'PUT', body: { layout } })
+}
+
+export function apagarLayoutDaFicha(id: string): Promise<void> {
+  return api<void>(`/api/characters/${id}/layout`, { method: 'DELETE' })
+}
+
+/** `POST /api/campaigns/{id}/characters`: quem cria é o dono (a do mestre é NPC). */
+export function criarFicha(
+  campanhaId: string,
+  dados: { name: string; portraitPath?: string; data: Record<string, unknown> },
+): Promise<Ficha> {
+  return api<Ficha>(`/api/campaigns/${campanhaId}/characters`, { method: 'POST', body: dados })
+}
+
+/** `DELETE /api/characters/{id}` com o nome exato e a frase "desejo excluir a ficha". */
+export function excluirFicha(id: string, confirmName: string, confirmPhrase: string) {
+  return api<void>(`/api/characters/${id}`, {
+    method: 'DELETE',
+    body: { confirmName, confirmPhrase },
+  })
+}

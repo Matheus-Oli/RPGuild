@@ -150,7 +150,7 @@ public static class CampanhasDeTeste
         using var cliente = factory.CriarClienteAutenticado(logado.AccessToken);
         using var requisicao = new HttpRequestMessage(HttpMethod.Delete, Campanha(campanhaId))
         {
-            Content = JsonContent.Create(new { confirmacaoNome, confirmacaoFrase }),
+            Content = JsonContent.Create(new { confirmacaoNome, confirmacaoFrase }, options: JsonDoContrato.Opcoes),
         };
         return await cliente.SendAsync(requisicao);
     }

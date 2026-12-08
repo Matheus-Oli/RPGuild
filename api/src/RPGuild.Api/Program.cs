@@ -1,4 +1,6 @@
 using Hangfire;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.OpenApi;
@@ -8,6 +10,7 @@ using RPGuild.Api.TempoReal;
 using RPGuild.Application;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
@@ -15,7 +18,9 @@ using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Infrastructure;
+using RPGuild.Infrastructure.Conteudo;
 using RPGuild.Infrastructure.Notificacoes;
+using RPGuild.Infrastructure.Persistence;
 
 const string FrontCorsPolicy = "Front";
 
@@ -63,6 +68,7 @@ builder.Services.AddSingleton<IPresencaNaBandeja>(sp => sp.GetRequiredService<Co
 builder.Services.AddSingleton<ISaidaTempoReal, HubSaidaTempoReal>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddConteudoDnd(builder.Configuration, builder.Environment.IsEnvironment("Testing"));
 
 // Fila de e-mail e jobs. Desligado no ambiente Testing (os testes usam uma fila falsa), salvo "Hangfire:Habilitado".
 var hangfireHabilitado = FilaHangfire.EstaHabilitado(builder.Configuration, builder.Environment.IsEnvironment("Testing"));
@@ -71,11 +77,25 @@ if (hangfireHabilitado)
     builder.Services.AddFilaHangfire(builder.Configuration);
 }
 
-builder.Services.AddCors(options => options.AddPolicy(FrontCorsPolicy, policy => policy
-    .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
-    .AllowAnyHeader()
-    .AllowAnyMethod()
-    .AllowCredentials()));
+// Em produção o front (Cloudflare Pages) repassa /api e /hubs para cá e fica no mesmo endereço: não há CORS.
+// Só em desenvolvimento o front (localhost:5173) chama a API direto, em outra origem.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddCors(options => options.AddPolicy(FrontCorsPolicy, policy => policy
+        .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials()));
+}
+
+// Atrás do Caddy (e do proxy do Pages): o IP e o esquema reais chegam em X-Forwarded-For e X-Forwarded-Proto.
+// A API não expõe porta ao host (só o Caddy fala com ela, pela rede do Compose), então esse proxy é confiável.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -95,6 +115,21 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+// Migrations na subida (Database__MigrateOnStartup=true em produção). Antes do Hangfire server, que sobe no Run.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var escopo = app.Services.CreateScope();
+    await escopo.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
+// Seed do Conteúdo D&D (api/seed/dnd), depois das migrations. Não derruba a API: erro de validação ou de banco fica no log.
+if (app.Services.GetRequiredService<ConteudoDndOptions>().Carregar)
+{
+    using var escopo = app.Services.CreateScope();
+    await escopo.ServiceProvider.GetRequiredService<CargaDoSeed>().ExecutarAsync(CancellationToken.None);
+}
+
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -104,9 +139,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-
-app.UseCors(FrontCorsPolicy);
+// Em produção o HTTPS termina no Caddy; a API só fala HTTP dentro da rede do Compose.
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+    app.UseCors(FrontCorsPolicy);
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

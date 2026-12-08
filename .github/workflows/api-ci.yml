@@ -1,0 +1,37 @@
+name: API CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: api/global.json
+
+      - name: Restore
+        run: dotnet restore RPGuild.sln
+
+      - name: Build
+        run: dotnet build RPGuild.sln -c Release --no-restore
+
+      # Informativo por enquanto: o código atual já tem divergências do .editorconfig (encoding e espaços em
+      # migrations e alguns usings), então o passo avisa mas não bloqueia. Quando a base for formatada, tire o continue-on-error.
+      - name: Format
+        continue-on-error: true
+        run: dotnet format RPGuild.sln --verify-no-changes --no-restore

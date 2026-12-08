@@ -1,0 +1,362 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "acrobacia",
+    "name": "Acrobacia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "acrobatics",
+      "originalName": "Acrobatics",
+      "ability": "dex",
+      "summary": "Manter-se de pé numa situação complicada ou fazer uma acrobacia.",
+      "description": "Manter-se de pé numa situação complicada ou fazer uma acrobacia.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "acrobatics"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "adestrar-animais",
+    "name": "Adestrar Animais",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "animalHandling",
+      "originalName": "Animal Handling",
+      "ability": "wis",
+      "summary": "Acalmar ou treinar um animal, ou fazê-lo se comportar de certo jeito.",
+      "description": "Acalmar ou treinar um animal, ou fazê-lo se comportar de certo jeito.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "animal-handling"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "arcanismo",
+    "name": "Arcanismo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "arcana",
+      "originalName": "Arcana",
+      "ability": "int",
+      "summary": "Lembrar conhecimentos sobre magias, itens mágicos e os planos de existência.",
+      "description": "Lembrar conhecimentos sobre magias, itens mágicos e os planos de existência.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "arcana"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "atletismo",
+    "name": "Atletismo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "athletics",
+      "originalName": "Athletics",
+      "ability": "str",
+      "summary": "Saltar mais longe que o normal, manter-se à tona em água agitada ou quebrar algo.",
+      "description": "Saltar mais longe que o normal, manter-se à tona em água agitada ou quebrar algo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "athletics"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "enganacao",
+    "name": "Enganação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "deception",
+      "originalName": "Deception",
+      "ability": "cha",
+      "summary": "Contar uma mentira convincente ou usar um disfarce de forma convincente.",
+      "description": "Contar uma mentira convincente ou usar um disfarce de forma convincente.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "deception"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "historia",
+    "name": "História",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "history",
+      "originalName": "History",
+      "ability": "int",
+      "summary": "Lembrar conhecimentos sobre eventos históricos, pessoas, nações e culturas.",
+      "description": "Lembrar conhecimentos sobre eventos históricos, pessoas, nações e culturas.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "history"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "intuicao",
+    "name": "Intuição",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "insight",
+      "originalName": "Insight",
+      "ability": "wis",
+      "summary": "Perceber o humor e as intenções de uma pessoa.",
+      "description": "Perceber o humor e as intenções de uma pessoa.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "insight"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "intimidacao",
+    "name": "Intimidação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "intimidation",
+      "originalName": "Intimidation",
+      "ability": "cha",
+      "summary": "Impressionar ou ameaçar alguém para que faça o que você quer.",
+      "description": "Impressionar ou ameaçar alguém para que faça o que você quer.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "intimidation"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "investigacao",
+    "name": "Investigação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "investigation",
+      "originalName": "Investigation",
+      "ability": "int",
+      "summary": "Achar informações obscuras em livros ou deduzir como algo funciona.",
+      "description": "Achar informações obscuras em livros ou deduzir como algo funciona.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "investigation"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "medicina",
+    "name": "Medicina",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "medicine",
+      "originalName": "Medicine",
+      "ability": "wis",
+      "summary": "Diagnosticar uma doença ou descobrir o que matou alguém que morreu há pouco.",
+      "description": "Diagnosticar uma doença ou descobrir o que matou alguém que morreu há pouco.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "medicine"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "natureza",
+    "name": "Natureza",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "nature",
+      "originalName": "Nature",
+      "ability": "int",
+      "summary": "Lembrar conhecimentos sobre terrenos, plantas, animais e clima.",
+      "description": "Lembrar conhecimentos sobre terrenos, plantas, animais e clima.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "nature"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "percepcao",
+    "name": "Percepção",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "perception",
+      "originalName": "Perception",
+      "ability": "wis",
+      "summary": "Usando os sentidos, notar algo fácil de passar despercebido.",
+      "description": "Usando os sentidos, notar algo fácil de passar despercebido.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "perception"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "atuacao",
+    "name": "Atuação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "performance",
+      "originalName": "Performance",
+      "ability": "cha",
+      "summary": "Atuar, contar uma história, tocar música ou dançar.",
+      "description": "Atuar, contar uma história, tocar música ou dançar.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "performance"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "persuasao",
+    "name": "Persuasão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "persuasion",
+      "originalName": "Persuasion",
+      "ability": "cha",
+      "summary": "Convencer alguém de algo com honestidade e gentileza.",
+      "description": "Convencer alguém de algo com honestidade e gentileza.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "persuasion"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "religiao",
+    "name": "Religião",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "religion",
+      "originalName": "Religion",
+      "ability": "int",
+      "summary": "Lembrar conhecimentos sobre deuses, rituais religiosos e símbolos sagrados.",
+      "description": "Lembrar conhecimentos sobre deuses, rituais religiosos e símbolos sagrados.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "religion"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "prestidigitacao",
+    "name": "Prestidigitação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "sleightOfHand",
+      "originalName": "Sleight of Hand",
+      "ability": "dex",
+      "summary": "Bater uma carteira, esconder um objeto na mão ou fazer um truque de mãos.",
+      "description": "Bater uma carteira, esconder um objeto na mão ou fazer um truque de mãos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "sleight-of-hand"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "furtividade",
+    "name": "Furtividade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "stealth",
+      "originalName": "Stealth",
+      "ability": "dex",
+      "summary": "Passar despercebido movendo-se em silêncio e escondendo-se atrás de coisas.",
+      "description": "Passar despercebido movendo-se em silêncio e escondendo-se atrás de coisas.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "stealth"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "skill",
+    "slug": "sobrevivencia",
+    "name": "Sobrevivência",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "survival",
+      "originalName": "Survival",
+      "ability": "wis",
+      "summary": "Seguir rastros, procurar comida, achar uma trilha ou evitar perigos naturais.",
+      "description": "Seguir rastros, procurar comida, achar uma trilha ou evitar perigos naturais.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Skills",
+        "sourceIndex": "survival"
+      }
+    }
+  }
+]

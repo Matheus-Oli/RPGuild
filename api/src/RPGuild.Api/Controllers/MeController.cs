@@ -8,7 +8,7 @@ namespace RPGuild.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/me")]
-public sealed class MeController(IPerfilService perfil) : ControllerBase
+public sealed class MeController(IPerfilService perfil, ExclusaoDeContaService exclusao) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<PerfilResponse>(StatusCodes.Status200OK)]
@@ -25,6 +25,15 @@ public sealed class MeController(IPerfilService perfil) : ControllerBase
     public async Task<IActionResult> Put(AtualizarPerfilRequest request, CancellationToken cancellationToken)
     {
         var resultado = await perfil.AtualizarAsync(User.Id(), request, cancellationToken);
+        return this.ParaResposta(resultado, Ok);
+    }
+
+    [HttpPut("preferences")]
+    [ProducesResponseType<PreferenciasResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> PutPreferences(AtualizarPreferenciasRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await perfil.AtualizarPreferenciasAsync(User.Id(), request, cancellationToken);
         return this.ParaResposta(resultado, Ok);
     }
 
@@ -45,6 +54,22 @@ public sealed class MeController(IPerfilService perfil) : ControllerBase
     {
         var resultado = await perfil.TrocarSenhaAsync(User.Id(), request, User.SessaoId(), cancellationToken);
         return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
+    public async Task<IActionResult> Delete(ExcluirContaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await exclusao.ExcluirAsync(User.Id(), request, cancellationToken);
+        return this.ParaResposta(resultado, _ =>
+        {
+            // A conta não existe mais: a sessão deste navegador acaba junto (os refresh tokens já foram no cascade).
+            RefreshCookie.Apagar(Response);
+            return NoContent();
+        });
     }
 
     // Anônimo: o link chega por e-mail e pode ser aberto sem estar logado. Se vier Bearer, a sessão dele continua.

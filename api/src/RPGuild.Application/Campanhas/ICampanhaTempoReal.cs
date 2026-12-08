@@ -22,6 +22,11 @@ public interface ICampanhaTempoReal
     Task CampanhaExcluidaAsync(CampanhaExcluidaEvento evento, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Para o grupo da campanha.
+    /// </summary>
+    Task OpcoesDeRegrasMudaramAsync(OpcoesDeRegrasMudaramEvento evento, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Só para o grupo do mestre: os jogadores não veem os convites.
     /// </summary>
     Task ConvitesMudaramAsync(ConvitesMudaramEvento evento, CancellationToken cancellationToken);
@@ -36,6 +41,8 @@ public sealed record MembroMudouEvento(Guid CampanhaId, string Tipo, MembroDaCam
 /// </summary>
 public sealed record CampanhaAtualizadaEvento(
     Guid Id, string Nome, string? Descricao, SistemaDaCampanhaResponse Sistema, string? CapaUrl, string? BannerUrl);
+
+public sealed record OpcoesDeRegrasMudaramEvento(Guid CampanhaId, OpcoesDeRegrasResponse OpcoesDeRegras);
 
 public sealed record CampanhaExcluidaEvento(Guid CampanhaId, string CampanhaNome);
 

@@ -136,8 +136,29 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
         }
 
-        var perfil = new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath);
+        var perfil = new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath, usuario.CorDoDado, usuario.CorDaBandeja);
         return new PerfilAtualizado(perfil, anterior);
+    }
+
+    public async Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
+        Guid userId, string? corDoDado, string? corDaBandeja, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString());
+        if (usuario is null)
+        {
+            return ErrosDeConta.SessaoInvalida;
+        }
+
+        usuario.CorDoDado = corDoDado;
+        usuario.CorDaBandeja = corDaBandeja;
+
+        var resultado = await userManager.UpdateAsync(usuario);
+        if (!resultado.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        }
+
+        return new PreferenciasResponse(usuario.CorDoDado, usuario.CorDaBandeja);
     }
 
     public async Task<Resultado<DadosDeTrocaDeEmail>> PedirTrocaDeEmailAsync(
@@ -230,6 +251,34 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         return new UsuarioResponse(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!);
     }
 
+    public async Task<Resultado<DadosDoPerfil>> ConferirSenhaAsync(Guid userId, string senha, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString());
+        if (usuario is null)
+        {
+            return ErrosDeConta.SessaoInvalida;
+        }
+
+        if (await ConferirSenhaAsync(usuario, senha, ErrosDeConta.SenhaIncorreta) is { } erro)
+        {
+            return erro;
+        }
+
+        return new DadosDoPerfil(usuario.Id, usuario.Nome, usuario.Nick, usuario.Email!, usuario.AvatarPath, usuario.CorDoDado, usuario.CorDaBandeja);
+    }
+
+    public async Task ExcluirAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var usuario = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException($"O usuário {userId} sumiu no meio da exclusão da conta.");
+
+        var resultado = await userManager.DeleteAsync(usuario);
+        if (!resultado.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
+        }
+    }
+
     /// <summary>
     /// Confere a senha com o bloqueio do login: o contador é o mesmo para login, troca de e-mail e troca de senha.
     /// Conta bloqueada dá <see cref="ErrosDeConta.ContaBloqueada"/> mesmo com a senha certa; senha errada soma um erro
@@ -267,6 +316,6 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
     private Task<DadosDoPerfil?> BuscarAsync(Expression<Func<ApplicationUser, bool>> filtro, CancellationToken cancellationToken) =>
         userManager.Users
             .Where(filtro)
-            .Select(u => new DadosDoPerfil(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath))
+            .Select(u => new DadosDoPerfil(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja))
             .SingleOrDefaultAsync(cancellationToken);
 }

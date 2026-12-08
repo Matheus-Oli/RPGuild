@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/subspecies.schema.json",
+  "title": "Conteúdo D&D: subspecies",
+  "description": "Arquivo: subespecies.json (2024) / subracas.json (legacy), um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "subspecies"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "species": {
+                    "$ref": "common.schema.json#/$defs/slug"
+                  },
+                  "traits": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/trait"
+                    }
+                  },
+                  "damageType": {
+                    "$ref": "common.schema.json#/$defs/damageType"
+                  },
+                  "abilityBonuses": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "common.schema.json#/$defs/ability"
+                    },
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "species",
+                  "traits"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

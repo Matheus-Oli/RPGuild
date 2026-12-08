@@ -43,7 +43,7 @@ public sealed class RegisterTests(PostgresFixture postgres) : IDisposable
         // Assert
         var mensagem = _factory.Emails.UltimaPara(usuario.Email);
         mensagem.ShouldNotBeNull();
-        mensagem.Assunto.ShouldBe("Boas-vindas à RPGuild");
+        mensagem.Assunto.ShouldBe("Boas-vindas ao RPGuild");
         mensagem.Texto.ShouldContain(usuario.Nome);
     }
 
@@ -108,7 +108,7 @@ public sealed class RegisterTests(PostgresFixture postgres) : IDisposable
         resposta.DeveSerProblema(HttpStatusCode.BadRequest);
         using var corpo = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync());
         var campos = corpo.RootElement.GetProperty("errors").EnumerateObject().Select(p => p.Name);
-        campos.ShouldBe(["nome", "nick", "email", "senha"], ignoreOrder: true);
+        campos.ShouldBe(["name", "nick", "email", "password"], ignoreOrder: true);
     }
 
     [Fact]

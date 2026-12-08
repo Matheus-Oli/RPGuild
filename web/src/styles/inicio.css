@@ -1,0 +1,479 @@
+/* Início (Main.dc.html e MainMobile.dc.html) */
+
+/* Hero: a "janela" em arco que se abre na intro */
+.janela {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78%;
+  height: 60%;
+  margin-left: -39%;
+  translate: 0 -50%;
+  border-radius: 50% 50% 0 0 / 39vw 39vw 0 0;
+  transform-origin: 50% 55%;
+  box-shadow: 0 0 0 300vmax #121212;
+  border: 2px solid rgb(231 220 208 / 0.55);
+  outline: 1px solid rgb(231 220 208 / 0.22);
+  outline-offset: 8px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (min-width: 1024px) {
+  .janela {
+    width: 30%;
+    height: 74%;
+    margin-left: -15%;
+    border-radius: 50% 50% 0 0 / 15vw 15vw 0 0;
+  }
+}
+
+/* Título "RPGuild" do hero: o contorno se desenha e ganha cor perto do cursor */
+.th-desenho {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: thDesenhar 4s ease-in-out forwards;
+  filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.45));
+}
+
+@keyframes thDesenhar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.th-contorno {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.th-wrap.ativo .th-contorno {
+  opacity: 0.7;
+}
+
+.th-cor {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  -webkit-mask-image: radial-gradient(
+    circle var(--th-r, 170px) at var(--th-x, 50%) var(--th-y, 50%),
+    #000 0%,
+    rgb(0 0 0 / 0.6) 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--th-r, 170px) at var(--th-x, 50%) var(--th-y, 50%),
+    #000 0%,
+    rgb(0 0 0 / 0.6) 45%,
+    transparent 100%
+  );
+}
+
+.th-wrap.ativo .th-cor {
+  opacity: 1;
+}
+
+/* Frase do hero: só fade */
+.hero-frase {
+  opacity: 0;
+  transition: opacity 1.25s var(--ease-saida);
+}
+
+.hero-frase.on {
+  opacity: 1;
+}
+
+/* Seções */
+.secao-sep::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 0;
+  height: 1px;
+  background: rgb(18 18 18 / 0.16);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition:
+    transform 0.9s var(--ease-saida),
+    opacity 0.6s ease;
+}
+
+@media (min-width: 768px) {
+  .secao-sep::before {
+    left: 32px;
+    right: 32px;
+  }
+}
+
+.secao-sep.is-in::before {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.num-deco {
+  position: absolute;
+  top: 40px;
+  z-index: -1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 280px;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgb(122 18 18 / 0.16);
+  pointer-events: none;
+  user-select: none;
+  letter-spacing: -0.02em;
+}
+
+.lista-ico {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lista-ico li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+}
+
+.lista-ico .li-ico {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vinho);
+  background: rgb(122 18 18 / 0.08);
+  border: 1px solid rgb(122 18 18 / 0.22);
+}
+
+.vis-wrap {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  will-change: translate;
+}
+
+.vis-wrap > .vis-in {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Agenda: o celular balança ao aparecer, com o ticket da sessão */
+.ag-cel {
+  transform-origin: 85% 100%;
+}
+
+.is-in .ag-cel {
+  animation: ag-balanca 2.6s cubic-bezier(0.45, 0.05, 0.4, 1) 0.45s both;
+}
+
+@keyframes ag-balanca {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  18% {
+    transform: translate(-16px, 12px) rotate(-3.2deg);
+  }
+  38% {
+    transform: translate(5px, -7px) rotate(1.3deg);
+  }
+  58% {
+    transform: translate(-9px, 6px) rotate(-1.7deg);
+  }
+  78% {
+    transform: translate(2px, -2px) rotate(0.5deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+}
+
+.ac-ticket {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  background: var(--papiro);
+  border: 1px solid rgb(18 18 18 / 0.16);
+  border-radius: 14px;
+  box-shadow: 0 16px 34px rgb(18 18 18 / 0.22);
+  rotate: -5deg;
+  scale: var(--s);
+  transform-origin: left bottom;
+  animation: ac-flutua 7s ease-in-out infinite;
+}
+
+.ac-t-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-right: 2px dashed rgb(122 18 18 / 0.35);
+  color: var(--vinho);
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+}
+
+.ac-t-data b {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 30px;
+  letter-spacing: 0;
+  color: var(--tinta);
+}
+
+.ac-t-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 16px 8px 14px;
+  white-space: nowrap;
+}
+
+.ac-t-info b {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.ac-t-info span {
+  font-size: 14px;
+  color: rgb(18 18 18 / 0.66);
+}
+
+/* Taberna: o selo de amigos flutua */
+.ac-amigos {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  background: var(--papiro);
+  border: 1px solid rgb(18 18 18 / 0.16);
+  border-radius: 999px;
+  box-shadow: 0 16px 34px rgb(18 18 18 / 0.22);
+  scale: var(--s);
+  transform-origin: right bottom;
+  animation: ac-flutua 6.5s ease-in-out infinite;
+}
+
+.ac-avs {
+  display: flex;
+}
+
+.ac-av {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--papiro);
+  margin-left: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ac-av:first-child {
+  margin-left: 0;
+}
+
+.ac-selo {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--papiro);
+  background: var(--vinho);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+@keyframes ac-flutua {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+/* Carrossel de campanhas */
+.cr-vista {
+  position: relative;
+  width: 100%;
+  contain: inline-size;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 0 4px;
+  outline: none;
+}
+
+.cr-palco {
+  position: relative;
+  width: 100%;
+  height: var(--cr-h, 330px);
+  perspective: 1100px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.cr-palco.arrastando {
+  cursor: grabbing;
+}
+
+.cr-slide {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: var(--cr-w, 74%);
+  margin-left: calc(var(--cr-w, 74%) / -2);
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+}
+
+.cr-card {
+  box-sizing: border-box;
+  padding: 16px;
+  background: var(--papiro);
+  border: 1px solid rgb(18 18 18 / 0.16);
+  border-radius: 18px;
+  box-shadow: 0 14px 30px rgb(18 18 18 / 0.16);
+  pointer-events: none;
+}
+
+.cr-capa {
+  border-radius: 14px;
+  border: 1px solid rgb(18 18 18 / 0.16);
+  background-size: cover;
+}
+
+.cr-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.cr-sis {
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: rgb(18 18 18 / 0.72);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.cr-tit {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.cr-avs {
+  display: flex;
+  flex: none;
+}
+
+.cr-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--papiro-escuro);
+  border: 2px solid var(--papiro);
+  margin-left: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cr-av:first-child {
+  margin-left: 0;
+}
+
+.cr-dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cr-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(18 18 18 / 0.22);
+  cursor: pointer;
+  transition:
+    width 0.35s var(--ease-saida),
+    background-color 0.35s ease;
+}
+
+.cr-dot.on {
+  width: 28px;
+  background: var(--azul-escuro);
+}
+
+/* Bandeja de dados e diário */
+.rol-area {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* O foco segue o contorno do hexágono (a imagem tem alfa), sem caixa retangular. */
+.rol-area:focus-visible .bandeja-img {
+  filter: drop-shadow(0 0 1.5px var(--azul-escuro)) drop-shadow(0 0 1.5px var(--azul-escuro))
+    drop-shadow(0 0 1.5px var(--azul-escuro));
+}
+
+/* Área dos dados: a caixa do feltro. O recorte e as paredes no hexágono vêm do componente (FELTRO). */
+.bandeja-dados {
+  inset: 7.1% 6% 7% 6%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secao-sep::before {
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+  .th-desenho {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .hero-frase {
+    transition: none;
+  }
+  .is-in .ag-cel,
+  .ac-ticket,
+  .ac-amigos {
+    animation: none;
+  }
+}

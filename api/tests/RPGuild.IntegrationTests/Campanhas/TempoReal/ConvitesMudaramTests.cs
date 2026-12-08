@@ -29,11 +29,11 @@ public sealed class ConvitesMudaramTests(PostgresFixture postgres) : IDisposable
 
         // Assert
         var evento = await doMestre.EsperarAsync("InvitesChanged");
-        evento.GetProperty("campanhaId").GetGuid().ShouldBe(campanhaId);
-        evento.GetProperty("acao").GetString().ShouldBe("criado");
-        evento.GetProperty("convite").Deserialize<ConviteDoEventoResponse>(JsonSerializerOptions.Web)
-            .ShouldBe(new ConviteDoEventoResponse(criado.Id, "pendente", convidado.ComoPessoa(), criado.CriadoEm));
-        evento.GetProperty("convite").GetProperty("convidado").TryGetProperty("email", out _).ShouldBeFalse();
+        evento.GetProperty("campaignId").GetGuid().ShouldBe(campanhaId);
+        evento.GetProperty("action").GetString().ShouldBe("created");
+        evento.GetProperty("invite").Deserialize<ConviteDoEventoResponse>(JsonDoContrato.Opcoes)
+            .ShouldBe(new ConviteDoEventoResponse(criado.Id, "pending", convidado.ComoPessoa(), criado.CriadoEm));
+        evento.GetProperty("invite").GetProperty("invitee").TryGetProperty("email", out _).ShouldBeFalse();
         await doJogador.NaoRecebeAsync("InvitesChanged");
     }
 
@@ -54,7 +54,7 @@ public sealed class ConvitesMudaramTests(PostgresFixture postgres) : IDisposable
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.Created);
         var evento = gravado.ConvitesMudaram.ShouldHaveSingleItem();
-        evento.Acao.ShouldBe("criado");
+        evento.Acao.ShouldBe("created");
         evento.Convite.Convidado.UserId.ShouldBe(amigos[0].Id);
     }
 
@@ -71,7 +71,7 @@ public sealed class ConvitesMudaramTests(PostgresFixture postgres) : IDisposable
         (await _factory.AceitarAsync(convidado, conviteId)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        await DeveTerChegadoAsync(doMestre, conviteId, "aceito", "aceito", convidado);
+        await DeveTerChegadoAsync(doMestre, conviteId, "accepted", "accepted", convidado);
         await doJogador.NaoRecebeAsync("InvitesChanged");
     }
 
@@ -88,7 +88,7 @@ public sealed class ConvitesMudaramTests(PostgresFixture postgres) : IDisposable
         (await _factory.RecusarAsync(convidado, conviteId)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        await DeveTerChegadoAsync(doMestre, conviteId, "recusado", "recusado", convidado);
+        await DeveTerChegadoAsync(doMestre, conviteId, "declined", "declined", convidado);
         await doJogador.NaoRecebeAsync("InvitesChanged");
     }
 
@@ -105,7 +105,7 @@ public sealed class ConvitesMudaramTests(PostgresFixture postgres) : IDisposable
         (await _factory.CancelarAsync(mestre, conviteId)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        await DeveTerChegadoAsync(doMestre, conviteId, "cancelado", "cancelado", convidado);
+        await DeveTerChegadoAsync(doMestre, conviteId, "canceled", "canceled", convidado);
         await doJogador.NaoRecebeAsync("InvitesChanged");
     }
 
@@ -121,7 +121,7 @@ public sealed class ConvitesMudaramTests(PostgresFixture postgres) : IDisposable
         (await _factory.DeleteAsync(convidado, ClienteDaTaberna.Amigo(mestre.Id))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         // Assert
-        await DeveTerChegadoAsync(doMestre, conviteId, "cancelado", "cancelado", convidado);
+        await DeveTerChegadoAsync(doMestre, conviteId, "canceled", "canceled", convidado);
     }
 
     // Um mestre, um jogador já na mesa e um amigo do mestre para convidar.
@@ -137,8 +137,8 @@ public sealed class ConvitesMudaramTests(PostgresFixture postgres) : IDisposable
         ConexaoNoHub conexao, Guid conviteId, string acao, string status, UsuarioLogado convidado)
     {
         var evento = await conexao.EsperarAsync("InvitesChanged");
-        evento.GetProperty("acao").GetString().ShouldBe(acao);
-        var convite = evento.GetProperty("convite").Deserialize<ConviteDoEventoResponse>(JsonSerializerOptions.Web)!;
+        evento.GetProperty("action").GetString().ShouldBe(acao);
+        var convite = evento.GetProperty("invite").Deserialize<ConviteDoEventoResponse>(JsonDoContrato.Opcoes)!;
         convite.Id.ShouldBe(conviteId);
         convite.Status.ShouldBe(status);
         convite.Convidado.ShouldBe(convidado.ComoPessoa());

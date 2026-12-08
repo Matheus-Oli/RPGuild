@@ -32,7 +32,7 @@ public class CardDoConviteTests
 
         // Assert
         card.Id.ShouldBe(convite.Id);
-        card.Status.ShouldBe("pendente");
+        card.Status.ShouldBe("pending");
         card.PodeResponder.ShouldBeTrue();
         card.Campanha.ShouldBe(new CampanhaDoCardResponse(
             Campanha.Id, "A Mina Perdida", "Phandelver.", new SistemaDaCampanhaResponse("dnd2024", "D&D 5e (regras de 2024)"),
@@ -49,9 +49,9 @@ public class CardDoConviteTests
     }
 
     [Theory]
-    [InlineData("aceito")]
-    [InlineData("recusado")]
-    [InlineData("cancelado")]
+    [InlineData("accepted")]
+    [InlineData("declined")]
+    [InlineData("canceled")]
     public void Montar_ConvidadoComConviteRespondido_VeOStatusENaoPodeResponder(string status)
     {
         // Arrange
@@ -66,9 +66,9 @@ public class CardDoConviteTests
     }
 
     [Theory]
-    [InlineData("pendente")]
-    [InlineData("aceito")]
-    [InlineData("cancelado")]
+    [InlineData("pending")]
+    [InlineData("accepted")]
+    [InlineData("canceled")]
     public void Montar_Mestre_VeTudoENuncaPodeResponder(string status)
     {
         // Arrange
@@ -109,13 +109,13 @@ public class CardDoConviteTests
         var convite = ConviteDeCampanha.Criar(Campanha.Id, Mestre.Id, Convidado.Id, Agora);
         switch (status)
         {
-            case "aceito":
+            case "accepted":
                 convite.Aceitar(Agora);
                 break;
-            case "recusado":
+            case "declined":
                 convite.Recusar(Agora);
                 break;
-            case "cancelado":
+            case "canceled":
                 convite.Cancelar(Agora);
                 break;
         }

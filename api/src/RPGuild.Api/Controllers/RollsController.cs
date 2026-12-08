@@ -11,7 +11,7 @@ namespace RPGuild.Api.Controllers;
 public sealed class RollsController(RolagemService rolagens, BandejaService bandejas, PedidoDeTesteService pedidos) : ControllerBase
 {
     [HttpPost("campaigns/{campaignId:guid}/rolls")]
-    [ProducesResponseType<RolagemResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<RolagemCriadaResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

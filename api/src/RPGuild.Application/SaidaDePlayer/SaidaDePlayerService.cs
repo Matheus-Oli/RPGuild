@@ -217,17 +217,11 @@ public sealed class SaidaDePlayerService(
         }
 
         var (guardada, jogador) = para.Valor!;
-        var campanha = guardada.Campanha;
         var decisoes = request.Fichas!.ToDictionary(f => f.Id, f => f.Acao);
-        var presenca = (await sessoesDaCampanha.PresencasAsync(campanhaId, relogio.GetUtcNow(), cancellationToken))
-            .GetValueOrDefault(jogadorId) ?? new PresencaResponse(Foi: 0, Total: 0);
+        var presenca = await PresencaAsync(campanhaId, jogadorId, cancellationToken);
 
         Erro? erro = null;
-        PedidoDeSaida? pedido = null;
-        List<Ficha> excluidas = [];
-        DocumentosNaSaida docs = new(null, [], new HashSet<string>());
-        Func<CancellationToken, Task> depoisDasSessoes = _ => Task.CompletedTask;
-        Func<CancellationToken, Task> depoisDoPedidoDeTeste = _ => Task.CompletedTask;
+        SaidaFeita? feita = null;
         await transacao.ExecutarAsync(
             async () =>
             {
@@ -245,29 +239,7 @@ public sealed class SaidaDePlayerService(
                     return;
                 }
 
-                var agora = relogio.GetUtcNow();
-                foreach (var ficha in atuais)
-                {
-                    if (decisoes[ficha.Id] == AcoesDaFicha.Npc)
-                    {
-                        ficha.PassarParaOMestre(campanha.OwnerId, agora);
-                    }
-                    else
-                    {
-                        fichas.Remover(ficha);
-                        excluidas.Add(ficha);
-                    }
-                }
-
-                docs = await TirarDocumentosAsync(campanhaId, campanha.OwnerId, jogador.Pessoa, request.Docs!, agora, cancellationToken);
-                await layouts.RemoverDoUsuarioNaCampanhaAsync(jogadorId, campanhaId, cancellationToken);
-                depoisDasSessoes = await sessoes.TirarDasFuturasAsync(campanhaId, jogadorId, cancellationToken);
-                depoisDoPedidoDeTeste = await pedidosDeTeste.TirarJogadorAsync(campanhaId, campanha.OwnerId, jogadorId, cancellationToken);
-                await saidas.TirarJogadorAsync(campanhaId, jogadorId, cancellationToken);
-
-                pedido = await saidas.PendenteAsync(campanhaId, jogadorId, cancellationToken);
-                pedido?.Aprovar(agora);
-                await saidas.SalvarAlteracoesAsync(cancellationToken);
+                feita = await TirarDaCampanhaAsync(guardada, jogador, atuais, decisoes, request.Docs!, cancellationToken);
             },
             cancellationToken);
 
@@ -276,44 +248,131 @@ public sealed class SaidaDePlayerService(
             return erro;
         }
 
-        foreach (var retrato in excluidas.Select(f => f.RetratoPath).OfType<string>())
+        await DepoisDaSaidaAsync(guardada, jogador, presenca, feita!, avisarOJogador: true, cancellationToken);
+        return Vazio.Valor;
+    }
+
+    /// <summary>
+    /// Na exclusão da conta, dentro da transação dela: o jogador sai da campanha como numa remoção em que o mestre
+    /// exclui todas as fichas e todos os documentos. Devolve o que fazer depois de confirmar (o storage e os eventos,
+    /// sem aviso para o jogador, que não existe mais). Se ele já não é jogador da campanha, não há o que fazer.
+    /// </summary>
+    public async Task<Func<CancellationToken, Task>> TirarNaExclusaoDaContaAsync(
+        CampanhaGuardada guardada, Guid jogadorId, CancellationToken cancellationToken)
+    {
+        var campanhaId = guardada.Campanha.Id;
+        if (guardada.Jogadores.SingleOrDefault(j => j.Pessoa.Id == jogadorId) is not { } jogador
+            || !await saidas.TravarJogadorAsync(campanhaId, jogadorId, cancellationToken))
+        {
+            return _ => Task.CompletedTask;
+        }
+
+        var presenca = await PresencaAsync(campanhaId, jogadorId, cancellationToken);
+        var atuais = await fichas.DoDonoNaCampanhaAsync(campanhaId, jogadorId, cancellationToken);
+        var decisoes = atuais.ToDictionary(f => f.Id, _ => AcoesDaFicha.Excluir);
+        var feita = await TirarDaCampanhaAsync(guardada, jogador, atuais, decisoes, DestinosDosDocumentos.Excluir, cancellationToken);
+        return depoisCancellationToken => DepoisDaSaidaAsync(guardada, jogador, presenca, feita, avisarOJogador: false, depoisCancellationToken);
+    }
+
+    // Dentro da transação, com a linha do jogador já travada e as decisões conferidas: as fichas viram NPC ou são
+    // excluídas, os documentos são integrados ou excluídos, as pastas e os layouts dele somem, ele sai dos convites das
+    // sessões futuras, dos chamados do pedido de teste aberto, da grade e da campanha, e o pedido pendente fica aprovado.
+    private async Task<SaidaFeita> TirarDaCampanhaAsync(
+        CampanhaGuardada guardada,
+        JogadorGuardado jogador,
+        IReadOnlyList<Ficha> atuais,
+        IReadOnlyDictionary<Guid, string> decisoes,
+        string destinoDosDocumentos,
+        CancellationToken cancellationToken)
+    {
+        var campanha = guardada.Campanha;
+        var jogadorId = jogador.Pessoa.Id;
+        var agora = relogio.GetUtcNow();
+        List<Ficha> excluidas = [];
+        foreach (var ficha in atuais)
+        {
+            if (decisoes[ficha.Id] == AcoesDaFicha.Npc)
+            {
+                ficha.PassarParaOMestre(campanha.OwnerId, agora);
+            }
+            else
+            {
+                fichas.Remover(ficha);
+                excluidas.Add(ficha);
+            }
+        }
+
+        var docs = await TirarDocumentosAsync(campanha.Id, campanha.OwnerId, jogador.Pessoa, destinoDosDocumentos, agora, cancellationToken);
+        await layouts.RemoverDoUsuarioNaCampanhaAsync(jogadorId, campanha.Id, cancellationToken);
+        var depoisDasSessoes = await sessoes.TirarDasFuturasAsync(campanha.Id, jogadorId, cancellationToken);
+        var depoisDoPedidoDeTeste = await pedidosDeTeste.TirarJogadorAsync(campanha.Id, campanha.OwnerId, jogadorId, cancellationToken);
+        await saidas.TirarJogadorAsync(campanha.Id, jogadorId, cancellationToken);
+
+        var pedido = await saidas.PendenteAsync(campanha.Id, jogadorId, cancellationToken);
+        pedido?.Aprovar(agora);
+        await saidas.SalvarAlteracoesAsync(cancellationToken);
+
+        return new SaidaFeita(pedido, excluidas, destinoDosDocumentos, docs, depoisDasSessoes, depoisDoPedidoDeTeste);
+    }
+
+    // Depois de confirmar: os retratos das fichas excluídas e as imagens dos documentos excluídos (que nenhum outro
+    // documento usa) saem do storage, o jogador recebe o aviso nº 15 (aprovada) ou, sem pedido, o nº 16 (quando ele
+    // ainda tem conta), e saem os eventos.
+    private async Task DepoisDaSaidaAsync(
+        CampanhaGuardada guardada,
+        JogadorGuardado jogador,
+        PresencaResponse presenca,
+        SaidaFeita feita,
+        bool avisarOJogador,
+        CancellationToken cancellationToken)
+    {
+        var campanha = guardada.Campanha;
+        var jogadorId = jogador.Pessoa.Id;
+        foreach (var retrato in feita.Excluidas.Select(f => f.RetratoPath).OfType<string>())
         {
             await ApagarRetratoAsync(retrato, cancellationToken);
         }
 
-        await imagensDosDocumentos.ApagarSemUsoAsync(docs.Imagens, cancellationToken);
+        await imagensDosDocumentos.ApagarSemUsoAsync(feita.Docs.Imagens, cancellationToken);
 
-        Aviso aviso = pedido is null
-            ? new RemovidoDaCampanha(campanha.Id, campanha.Nome, guardada.Mestre.Nome)
-            : new SaidaRespondida(pedido.Id, campanha.Id, campanha.Nome, ResultadosDoPedido.Aprovada, Motivo: null);
-        await notificador.NotificarAsync(jogadorId, aviso, cancellationToken);
+        if (avisarOJogador)
+        {
+            Aviso aviso = feita.Pedido is null
+                ? new RemovidoDaCampanha(campanha.Id, campanha.Nome, guardada.Mestre.Nome)
+                : new SaidaRespondida(feita.Pedido.Id, campanha.Id, campanha.Nome, ResultadosDoPedido.Aprovada, Motivo: null);
+            await notificador.NotificarAsync(jogadorId, aviso, cancellationToken);
+        }
 
         // O MemberChanged sai antes de tirar as conexões dele dos grupos: ele também recebe e fecha a campanha.
         await eventosDaCampanha.JogadorSaiuAsync(
-            campanhaId, MembroDaCampanhaResponse.De(jogador.Pessoa, PapeisNaCampanha.Jogador, jogador.EntrouEm, presenca, Url), cancellationToken);
-        if (pedido is not null)
+            campanha.Id, MembroDaCampanhaResponse.De(jogador.Pessoa, PapeisNaCampanha.Jogador, jogador.EntrouEm, presenca, ultimaRolagem: null, Url), cancellationToken);
+        if (feita.Pedido is not null)
         {
-            await eventos.PedidoMudouAsync(pedido, TiposDeMudancaDoPedido.Aprovado, cancellationToken);
+            await eventos.PedidoMudouAsync(feita.Pedido, TiposDeMudancaDoPedido.Aprovado, cancellationToken);
         }
 
         // As conexões dele saem também do grupo da bandeja; se ele estava com ela aberta, a lista muda.
-        var estavaNaBandeja = presencaNaBandeja.EstaNaBandeja(campanhaId, jogadorId);
-        await eventos.TirarDosGruposAsync(campanhaId, jogadorId, cancellationToken);
+        var estavaNaBandeja = presencaNaBandeja.EstaNaBandeja(campanha.Id, jogadorId);
+        await eventos.TirarDosGruposAsync(campanha.Id, jogadorId, cancellationToken);
         if (estavaNaBandeja)
         {
-            await eventosDaBandeja.PresencaMudouAsync(campanhaId, cancellationToken);
+            await eventosDaBandeja.PresencaMudouAsync(campanha.Id, cancellationToken);
         }
 
-        await depoisDasSessoes(cancellationToken);
-        await depoisDoPedidoDeTeste(cancellationToken);
-        foreach (var ficha in excluidas)
+        await feita.DepoisDasSessoes(cancellationToken);
+        await feita.DepoisDoPedidoDeTeste(cancellationToken);
+        foreach (var ficha in feita.Excluidas)
         {
             await eventosDaFicha.FichaExcluidaNaSaidaAsync(ficha, campanha.OwnerId, cancellationToken);
         }
 
-        await EmpurrarDocumentosAsync(campanhaId, campanha.OwnerId, jogadorId, request.Docs!, docs, cancellationToken);
-        return Vazio.Valor;
+        await EmpurrarDocumentosAsync(campanha.Id, campanha.OwnerId, jogadorId, feita.DestinoDosDocumentos, feita.Docs, cancellationToken);
     }
+
+    // A presença do jogador nas sessões que já passaram, para o membro do MemberChanged "left".
+    private async Task<PresencaResponse> PresencaAsync(Guid campanhaId, Guid jogadorId, CancellationToken cancellationToken) =>
+        (await sessoesDaCampanha.PresencasAsync(campanhaId, relogio.GetUtcNow(), cancellationToken)).GetValueOrDefault(jogadorId)
+            ?? new PresencaResponse(Foi: 0, Total: 0);
 
     // Dentro da transação da remoção. Integrar: se ele tem documentos, nasce uma pasta do mestre na raiz (no fim do nível)
     // e todos vão direto para ela, na ordem da árvore dele, privados e fora do diário; as imagens ficam onde estão. Excluir:
@@ -449,6 +508,19 @@ public sealed class SaidaDePlayerService(
 
     private string? Url(string? path) => path is null ? null : storage.ObterUrlPublica(path);
 }
+
+/// <summary>
+/// O que a saída gravou e o que falta fazer depois de confirmar a transação.
+/// </summary>
+/// <param name="Pedido">O pedido pendente que ficou aprovado, se havia.</param>
+/// <param name="Excluidas">As fichas excluídas (as outras viraram NPC).</param>
+internal sealed record SaidaFeita(
+    PedidoDeSaida? Pedido,
+    IReadOnlyList<Ficha> Excluidas,
+    string DestinoDosDocumentos,
+    DocumentosNaSaida Docs,
+    Func<CancellationToken, Task> DepoisDasSessoes,
+    Func<CancellationToken, Task> DepoisDoPedidoDeTeste);
 
 /// <param name="PastaDoMestre">A pasta "Documentos - ex player {nick}", se foi criada.</param>
 /// <param name="Afetados">Os documentos do jogador e se cada um era público antes da remoção.</param>

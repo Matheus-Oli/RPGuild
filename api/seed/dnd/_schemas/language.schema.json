@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/language.schema.json",
+  "title": "Conteúdo D&D: language",
+  "description": "Arquivo: idiomas.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "language"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "rare": {
+                    "type": "boolean"
+                  },
+                  "roll": {
+                    "type": "object",
+                    "properties": {
+                      "die": {
+                        "type": "string"
+                      },
+                      "range": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "die",
+                      "range"
+                    ]
+                  },
+                  "script": {
+                    "type": "string"
+                  },
+                  "typicalSpeakers": {}
+                },
+                "required": [
+                  "key",
+                  "rare"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

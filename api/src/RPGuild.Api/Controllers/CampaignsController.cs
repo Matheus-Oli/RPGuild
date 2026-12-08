@@ -75,6 +75,18 @@ public sealed class CampaignsController(CampanhaService campanhas, ConviteServic
         return this.ParaResposta(resultado, detalhe => Ok(detalhe));
     }
 
+    [HttpPut("{id:guid}/rule-options")]
+    [ProducesResponseType<CampanhaDetalheResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> MudarOpcoesDeRegras(
+        Guid id, MudarOpcoesDeRegrasRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await campanhas.MudarOpcoesDeRegrasAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, detalhe => Ok(detalhe));
+    }
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

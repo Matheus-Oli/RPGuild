@@ -174,7 +174,7 @@ public sealed record PersonagemDaRolagemResponse(Guid? Id, string Nome);
 /// <param name="Teste">O teste rolado ({type, key}), ou null.</param>
 /// <param name="Resultados">Na ordem da fórmula: <c>{notation, sides, dice: [{value, dropped, exploded, rerolled,
 /// valorAntes?}], subtotal}</c> nos termos de dado e <c>{constante}</c> nos números.</param>
-public sealed record RolagemResponse(
+public record RolagemResponse(
     Guid Id,
     Guid CampanhaId,
     PessoaDaCampanhaResponse Autor,
@@ -189,6 +189,23 @@ public sealed record RolagemResponse(
     JsonElement Resultados,
     int? Total,
     DateTimeOffset CriadaEm);
+
+/// <summary>
+/// A rolagem como sai do POST e do RollCreated: traz também a cor atual do dado de quem rolou, lida na hora (não é
+/// gravada em dice_rolls). As listas e o feed usam a <see cref="RolagemResponse"/> pura, porque não animam.
+/// </summary>
+public sealed record RolagemCriadaResponse : RolagemResponse
+{
+    public RolagemCriadaResponse(RolagemResponse rolagem, string? corDoDado) : base(rolagem)
+    {
+        CorDoDado = corDoDado;
+    }
+
+    /// <summary>
+    /// Id de cor pronta ou hexadecimal #RRGGBB, ou null (o padrão do front).
+    /// </summary>
+    public string? CorDoDado { get; init; }
+}
 
 /// <param name="ProximoCursor">Null na última página.</param>
 public sealed record PaginaDeRolagensResponse(IReadOnlyList<RolagemResponse> Itens, string? ProximoCursor);

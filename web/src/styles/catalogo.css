@@ -1,0 +1,261 @@
+/* Catálogo na ficha (src/features/fichas/sistemas/dnd2024/catalogo) e a página de Créditos, no visual papiro dos modais da ficha. */
+
+@layer components {
+  /* ---------- modal "Do catálogo" ---------- */
+  .cv.ct-card {
+    max-width: 960px;
+    height: min(780px, calc(100dvh - 48px));
+    max-height: none;
+  }
+  .ct-corpo {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 18px;
+    padding: 6px 22px 14px;
+  }
+  .ct-lado {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .ct-lado .cr-lista {
+    max-height: none;
+    flex: 1;
+  }
+  .ct-detalhe {
+    padding: 12px 14px;
+    border: 1px solid rgb(18 18 18 / 0.14);
+    border-radius: 12px;
+    background: rgb(231 220 208 / 0.5);
+  }
+  .ct-voltar {
+    display: none;
+    align-self: flex-start;
+    align-items: center;
+    gap: 4px;
+  }
+  .ct-det-tit {
+    margin: 0;
+    font-family: var(--font-cinzel);
+    font-size: 20px;
+  }
+  .ct-resumo {
+    margin: 0;
+    font-style: italic;
+  }
+  .ct-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+  }
+  .ct-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ct-filtro select.ed,
+  .ed-campo select.ed {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid rgb(18 18 18 / 0.45);
+    border-radius: 10px;
+    background: #efe6da;
+    text-align-last: left;
+  }
+  .ed-campo select.ed {
+    height: 42px;
+    min-width: 0;
+  }
+  .ed-campo select.ed:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .ct-legacy-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .cr-selo.ct-legacy {
+    background: rgb(122 18 18 / 0.12);
+    color: var(--vinho);
+  }
+  .ct-pe {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+  }
+  .ct-creditos {
+    margin: 0;
+    font-size: 14px;
+    color: rgb(18 18 18 / 0.72);
+  }
+  .ct-creditos .bj-link {
+    height: auto;
+    padding: 0;
+    font-size: inherit;
+  }
+  .ct-ok {
+    margin: 0;
+    color: var(--azul-escuro);
+  }
+  .ct-extras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+  }
+  .ct-qtd {
+    width: 72px;
+  }
+  .ct-botoes {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  /* ---------- descrição em markdown ---------- */
+  .ct-md {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .ct-md p,
+  .ct-md ul,
+  .ct-md ol,
+  .ct-md table {
+    margin: 0 0 10px;
+  }
+  .ct-md ul,
+  .ct-md ol {
+    padding-left: 20px;
+  }
+  .ct-md h1,
+  .ct-md h2,
+  .ct-md h3,
+  .ct-md h4 {
+    margin: 14px 0 6px;
+    font-family: var(--font-cinzel);
+    font-size: 16px;
+  }
+  .ct-md table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .ct-md th,
+  .ct-md td {
+    padding: 3px 8px;
+    border: 1px solid rgb(18 18 18 / 0.18);
+    text-align: left;
+  }
+  .ct-md th {
+    background: rgb(200 184 155 / 0.35);
+  }
+
+  /* ---------- registros com ref na ficha ---------- */
+  .ct-na-ficha {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    min-width: 0;
+  }
+  .ct-nome {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: underline dotted rgb(18 18 18 / 0.35);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .ct-nome:hover {
+    color: var(--azul-escuro);
+  }
+  .fx-tag.ct-tag-legacy {
+    background: rgb(122 18 18 / 0.12);
+    color: var(--vinho);
+  }
+  .ct-sumiu {
+    color: var(--vinho);
+  }
+  .ct-peso {
+    text-align: center;
+  }
+  .ct-adicionar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* ---------- "Editar personagem" ---------- */
+  .ct-personagem {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid rgb(18 18 18 / 0.14);
+    border-radius: 12px;
+    background: rgb(231 220 208 / 0.7);
+  }
+  .ct-confirmar {
+    padding: 8px 12px;
+    border: 1px solid rgb(122 18 18 / 0.35);
+    border-radius: 10px;
+    background: rgb(122 18 18 / 0.06);
+  }
+  .ct-confirmar p {
+    margin: 0 0 4px;
+  }
+
+  /* ---------- página de Créditos ---------- */
+  .creditos {
+    max-width: 760px;
+    margin: 0 auto;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .creditos h1 {
+    margin: 0 0 20px;
+    font-family: var(--font-cinzel);
+    font-size: 36px;
+  }
+  .creditos p {
+    margin: 0 0 16px;
+  }
+  .creditos-link {
+    color: var(--azul-escuro);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 760px) {
+    .ct-corpo {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 6px 16px 12px;
+    }
+    .ct-corpo:not([data-detalhe]) .ct-detalhe,
+    .ct-corpo[data-detalhe] > .ct-lado:first-child {
+      display: none;
+    }
+    .ct-voltar {
+      display: inline-flex;
+    }
+    .ct-personagem .ed-grade {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

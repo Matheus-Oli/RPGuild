@@ -43,11 +43,29 @@ public interface IIdentityService
         Guid userId, string nome, Nick nick, string? avatarPath, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Troca as duas preferências de cor (null = o padrão). Erro: usuário que não existe mais.
+    /// </summary>
+    Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
+        Guid userId, string? corDoDado, string? corDaBandeja, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Confere a senha, grava o e-mail pendente e gera o token de troca. O e-mail atual não muda.
     /// Erros: senha incorreta, mesmo e-mail, e-mail em uso por outra conta.
     /// </summary>
     Task<Resultado<DadosDeTrocaDeEmail>> PedirTrocaDeEmailAsync(
         Guid userId, string senha, string novoEmail, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Confere a senha atual com o bloqueio do login (o mesmo contador). Erros: senha incorreta, conta bloqueada, ou
+    /// usuário que não existe mais.
+    /// </summary>
+    Task<Resultado<DadosDoPerfil>> ConferirSenhaAsync(Guid userId, string senha, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga o usuário. O que tem cascade no banco vai junto; quem chama tira antes o que é restrict (fichas,
+    /// documentos, pastas e convites de sessão).
+    /// </summary>
+    Task ExcluirAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Gera o token de redefinição de senha do usuário com este e-mail, ou null se não houver conta.

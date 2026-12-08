@@ -60,7 +60,7 @@ public class NotificadorTests
         // Assert
         var mensagem = _fila.Mensagens.ShouldHaveSingleItem();
         mensagem.Para.ShouldBe(Usuario.Email);
-        mensagem.Assunto.ShouldBe("Boas-vindas à RPGuild");
+        mensagem.Assunto.ShouldBe("Boas-vindas ao RPGuild");
         await _envioDireto.DidNotReceiveWithAnyArgs().EnviarAsync(default!, default);
     }
 
@@ -92,7 +92,7 @@ public class NotificadorTests
         // Assert
         var mensagem = _fila.Mensagens.ShouldHaveSingleItem();
         mensagem.Para.ShouldBe("antigo@rpguild.app");
-        mensagem.Assunto.ShouldBe("O e-mail da sua conta na RPGuild foi alterado");
+        mensagem.Assunto.ShouldBe("O e-mail da sua conta no RPGuild foi alterado");
         _repositorio.Notificacoes.ShouldBeEmpty();
     }
 
@@ -103,7 +103,7 @@ public class NotificadorTests
         await _notificador.NotificarAsync(Usuario.Id, new SenhaAlterada(), CancellationToken.None);
 
         // Assert
-        _fila.Mensagens.ShouldHaveSingleItem().Assunto.ShouldBe("A senha da sua conta na RPGuild foi alterada");
+        _fila.Mensagens.ShouldHaveSingleItem().Assunto.ShouldBe("A senha da sua conta no RPGuild foi alterada");
         _repositorio.Notificacoes.ShouldBeEmpty();
     }
 
@@ -121,10 +121,10 @@ public class NotificadorTests
         var notificacao = _repositorio.Notificacoes.ShouldHaveSingleItem();
         notificacao.Tipo.ShouldBe(TiposDeNotificacao.AmizadeRecebida);
         var dados = JsonDocument.Parse(notificacao.Dados).RootElement;
-        dados.GetProperty("pedidoId").GetGuid().ShouldBe(pedidoId);
-        dados.GetProperty("deUserId").GetGuid().ShouldBe(deUserId);
-        dados.GetProperty("deNome").GetString().ShouldBe("Thorin Escudo");
-        dados.GetProperty("deNick").GetString().ShouldBe("thorin");
+        dados.GetProperty("friendRequestId").GetGuid().ShouldBe(pedidoId);
+        dados.GetProperty("fromUserId").GetGuid().ShouldBe(deUserId);
+        dados.GetProperty("fromName").GetString().ShouldBe("Thorin Escudo");
+        dados.GetProperty("fromNick").GetString().ShouldBe("thorin");
         dados.EnumerateObject().Count().ShouldBe(4);
 
         var mensagem = _fila.Mensagens.ShouldHaveSingleItem();
@@ -150,7 +150,7 @@ public class NotificadorTests
         // Assert
         var notificacao = _repositorio.Notificacoes.ShouldHaveSingleItem();
         notificacao.Tipo.ShouldBe(tipo);
-        notificacao.Dados.ShouldBe($$"""{"userId":"{{quem}}","nome":"Bilbo","nick":"bilbo"}""");
+        notificacao.Dados.ShouldBe($$"""{"userId":"{{quem}}","name":"Bilbo","nick":"bilbo"}""");
         _fila.Mensagens.ShouldBeEmpty();
         await _envioDireto.DidNotReceiveWithAnyArgs().EnviarAsync(default!, default);
     }

@@ -33,9 +33,16 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
         return this.ParaResposta(resultado, Sessao);
     }
 
+    // Anônimo, para o cadastro consultar enquanto a pessoa digita. Nick fora da regra dá 400 pela validação.
+    [HttpGet("nick-available")]
+    [ProducesResponseType<NickDisponivelResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> NickAvailable([FromQuery] NickDisponivelRequest request, CancellationToken cancellationToken) =>
+        Ok(await auth.NickDisponivelAsync(request, cancellationToken));
+
+    // Sempre 204, com ou sem conta para o e-mail: a resposta não revela quais e-mails estão cadastrados.
     [HttpPost("forgot-password")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ForgotPassword(EsqueciSenhaRequest request, CancellationToken cancellationToken)
     {
         var resultado = await auth.EsqueciSenhaAsync(request, cancellationToken);

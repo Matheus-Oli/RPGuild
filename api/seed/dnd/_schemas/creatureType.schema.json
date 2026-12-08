@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/creatureType.schema.json",
+  "title": "Conteúdo D&D: creatureType",
+  "description": "Arquivo: tipos-de-criatura.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "creatureType"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "enum": [
+                      "aberration",
+                      "beast",
+                      "celestial",
+                      "construct",
+                      "dragon",
+                      "elemental",
+                      "fey",
+                      "fiend",
+                      "giant",
+                      "humanoid",
+                      "monstrosity",
+                      "ooze",
+                      "plant",
+                      "undead"
+                    ]
+                  }
+                },
+                "required": [
+                  "key"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

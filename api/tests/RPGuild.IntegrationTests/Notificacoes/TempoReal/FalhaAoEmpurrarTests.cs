@@ -24,7 +24,7 @@ public sealed class FalhaAoEmpurrarTests(PostgresFixture postgres)
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.Created);
-        (await factory.PaginaAsync(b)).Itens.ShouldContain(n => n.Tipo == "amizade_recebida");
+        (await factory.PaginaAsync(b)).Itens.ShouldContain(n => n.Tipo == "friend_request_received");
         (await factory.NaoLidasAsync(b)).ShouldBe(2);
     }
 

@@ -30,9 +30,9 @@ public sealed class CampanhaExcluidaTests(PostgresFixture postgres) : IDisposabl
         foreach (var conexao in new[] { doMestre, doJogador })
         {
             var evento = await conexao.EsperarAsync("CampaignDeleted");
-            evento.EnumerateObject().Select(p => p.Name).ShouldBe(["campanhaId", "campanhaNome"]);
-            evento.GetProperty("campanhaId").GetGuid().ShouldBe(campanha.Id);
-            evento.GetProperty("campanhaNome").GetString().ShouldBe(campanha.Nome);
+            evento.EnumerateObject().Select(p => p.Name).ShouldBe(["campaignId", "campaignName"]);
+            evento.GetProperty("campaignId").GetGuid().ShouldBe(campanha.Id);
+            evento.GetProperty("campaignName").GetString().ShouldBe(campanha.Nome);
         }
     }
 

@@ -1,0 +1,443 @@
+/* Agenda: o mês do FullCalendar na paleta papiro (PC e celular), a lista do dia e o painel da sessão. */
+
+/* O mês do PC: a moldura arredondada rola na horizontal abaixo de 720 px. */
+.ag-cal {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgb(231 220 208 / 0.88);
+}
+
+.ag-cal-dentro {
+  min-width: 720px;
+}
+
+.ag-cal .fc,
+.ag-m .fc {
+  --fc-border-color: var(--border);
+  --fc-today-bg-color: transparent;
+  --fc-page-bg-color: var(--papiro);
+  --fc-neutral-bg-color: rgb(200 184 155 / 0.45);
+  --fc-small-font-size: 13px;
+  font: inherit;
+  color: var(--tinta);
+}
+
+.ag-cal .fc-theme-standard .fc-scrollgrid,
+.ag-cal .fc-theme-standard .fc-scrollgrid-section > *,
+.ag-cal .fc-theme-standard th {
+  border: 0;
+}
+
+/* Os dias da semana em cima de cada coluna, como na primeira linha do protótipo. */
+.ag-cal .fc-col-header-cell-cushion {
+  padding: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgb(18 18 18 / 0.72);
+  text-decoration: none;
+}
+
+.ag-cal .fc-daygrid-body tr:first-child .fc-daygrid-day {
+  border-top: 0;
+}
+
+.ag-cal .fc-daygrid-day-frame {
+  min-height: 132px;
+  padding: 6px 4px 8px;
+  box-sizing: border-box;
+}
+
+.ag-cal .fc-daygrid-day-top,
+.ag-m .fc-daygrid-day-top {
+  flex-direction: row;
+  justify-content: center;
+}
+
+.ag-cal .fc .fc-day-other .fc-daygrid-day-top,
+.ag-m .fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
+
+.ag-cal .fc-daygrid-day-number,
+.ag-m .fc-daygrid-day-number {
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ag-num {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ag-cal .fc-day-other .ag-num {
+  color: rgb(18 18 18 / 0.42);
+}
+
+.ag-cal .fc-day-today .ag-num {
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  font-weight: 700;
+}
+
+/* Dia vazio em que o mestre pode marcar sessão. */
+.ag-cal .ag-livre {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ag-cal .ag-livre:hover {
+  background: rgb(200 184 155 / 0.3);
+}
+
+/* Cada sessão: a cor da mesa vem do evento (fundo, borda e texto). */
+.ag-cal .fc-daygrid-day-events {
+  margin: 3px 0 0;
+}
+
+.ag-cal .fc-daygrid-event-harness + .fc-daygrid-event-harness {
+  margin-top: 3px;
+}
+
+.ag-cal .fc-daygrid-block-event {
+  height: 22px;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.ag-cal .fc-daygrid-block-event:hover {
+  filter: brightness(1.08);
+}
+
+.ag-cal .fc-daygrid-block-event:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 1px;
+}
+
+.ag-cal .fc-daygrid-block-event .fc-event-main {
+  min-width: 0;
+}
+
+.ag-ev {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 20px;
+  overflow: hidden;
+}
+
+.ag-ev-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ag-riscada .ag-ev-titulo,
+.ag-riscada .ag-ev .num {
+  text-decoration: line-through;
+}
+
+/* "+N" e a lista do dia que ele abre. */
+.ag-cal .fc-daygrid-day-bottom {
+  margin-top: 2px;
+  padding: 0;
+}
+
+.ag-cal .fc-daygrid-more-link {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--azul-escuro);
+  text-decoration: none;
+}
+
+.ag-cal .fc-daygrid-more-link:hover {
+  background: rgb(28 58 105 / 0.1);
+}
+
+.ag-cal .fc-theme-standard .fc-popover {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--papiro);
+  box-shadow: var(--shadow-popover);
+}
+
+.ag-cal .fc-theme-standard .fc-popover-header {
+  padding: 8px 12px;
+  background: rgb(200 184 155 / 0.45);
+  font-weight: 600;
+}
+
+.ag-cal .fc-popover-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+}
+
+/* O mês do celular: só a grade, com um ponto por sessão. */
+.ag-m .fc {
+  --fc-border-color: transparent;
+}
+
+.ag-m .fc-theme-standard .fc-scrollgrid,
+.ag-m .fc-theme-standard .fc-scrollgrid-section > *,
+.ag-m .fc-theme-standard td,
+.ag-m .fc-theme-standard th {
+  border: 0;
+}
+
+.ag-m .fc-col-header-cell-cushion {
+  padding: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(18 18 18 / 0.6);
+  text-decoration: none;
+}
+
+.ag-m .fc-daygrid-day-frame {
+  min-height: 46px;
+  margin: 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.ag-m .fc-daygrid-day-frame:hover {
+  background: rgb(200 184 155 / 0.4);
+}
+
+.ag-m .fc-daygrid-day-events,
+.ag-m .fc-daygrid-day-bottom,
+.ag-m .fc-daygrid-day-bg {
+  display: none;
+}
+
+.ag-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ag-n {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.ag-m .fc-day-other .ag-n {
+  color: rgb(18 18 18 / 0.38);
+}
+
+.ag-m .fc-day-today .ag-n {
+  color: var(--azul-escuro);
+  box-shadow: inset 0 0 0 1.5px var(--azul-escuro);
+}
+
+.ag-m .marcado .ag-n {
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  box-shadow: none;
+}
+
+.ag-pontos {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+.ag-pontos span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.ag-seta {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(49 91 133 / 0.92);
+  color: var(--papiro);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.ag-seta:hover {
+  background: var(--azul);
+}
+
+.ag-hoje {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* A lista do dia escolhido. */
+.ag-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 14px;
+  border: 1.5px solid;
+  border-radius: 14px;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease;
+}
+
+.ag-item:active {
+  transform: scale(0.98);
+}
+
+.ag-li {
+  animation: agEntra 0.4s var(--ease-saida) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes agEntra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.ag-leg {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: rgb(231 220 208 / 0.6);
+}
+
+.ag-leg summary {
+  cursor: pointer;
+  font-weight: 700;
+  list-style-position: inside;
+}
+
+/* O painel da sessão. */
+.ag-selo {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--vinho);
+  color: var(--papiro);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.ag-opcao {
+  flex: 1 1 0;
+  height: 44px;
+  border: 1px solid rgb(18 18 18 / 0.55);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ag-opcao:hover:not([aria-pressed='true']) {
+  background: rgb(200 184 155 / 0.4);
+}
+
+/* No celular, o painel sobe de baixo (bottom sheet). */
+.cv-fundo:has(> .ag-folha) {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.cv.ag-folha {
+  max-width: none;
+  width: 100%;
+  max-height: 86dvh;
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  scale: 1;
+  translate: 0 100%;
+}
+
+.cv-fundo.aberta .cv.ag-folha {
+  translate: none;
+}
+
+.cv.ag-folha::before {
+  content: '';
+  flex: none;
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: -12px auto 2px;
+  border-radius: 999px;
+  background: rgb(18 18 18 / 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-li {
+    animation: none;
+  }
+
+  .cv.ag-folha,
+  .ag-item {
+    transition: none;
+  }
+}

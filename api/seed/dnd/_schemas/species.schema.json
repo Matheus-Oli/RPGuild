@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/species.schema.json",
+  "title": "Conteúdo D&D: species",
+  "description": "Arquivo: especies.json (2024) / racas.json (legacy), um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "species"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "creatureType": {
+                    "type": "string"
+                  },
+                  "sizeOptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "speedMeters": {
+                    "type": "number"
+                  },
+                  "traits": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/trait"
+                    }
+                  },
+                  "subspecies": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/slug"
+                    }
+                  },
+                  "subspeciesLabel": {
+                    "type": "string"
+                  },
+                  "abilityBonuses": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "common.schema.json#/$defs/ability"
+                    },
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "ageText": {
+                    "type": "string"
+                  },
+                  "alignmentText": {
+                    "type": "string"
+                  },
+                  "sizeText": {
+                    "type": "string"
+                  },
+                  "languages": {}
+                },
+                "required": [
+                  "key",
+                  "creatureType",
+                  "sizeOptions",
+                  "speedMeters",
+                  "traits"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

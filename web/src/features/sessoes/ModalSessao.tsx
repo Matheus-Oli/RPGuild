@@ -1,0 +1,417 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
+import { AlertTriangle, Plus, X } from 'lucide-react'
+import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
+import { Avatar } from '@/components/comum/Avatar'
+import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada, Seletor } from '@/components/comum/Campos'
+import { FecharModal, Modal } from '@/components/comum/Modal'
+import { Button } from '@/components/ui/button'
+import { useMembros, type Pessoa } from '@/lib/api/campanhas'
+import { aplicarErrosDaApi } from '@/lib/api/formulario'
+import {
+  criarSessao,
+  editarSessao,
+  invalidarSessoes,
+  mudarConvidados,
+  type Sessao,
+} from '@/lib/api/sessoes'
+import { avisar } from '@/lib/avisos'
+import { diaEHora } from '@/lib/datas'
+import {
+  DURACAO_PADRAO_EM_MIN,
+  DURACOES_EM_MIN,
+  comNomesDoFormulario,
+  dataEHoraLocais,
+  esquemaDaSessao,
+  inicioComOffset,
+  recusadosDaSessao,
+  rotuloDaDuracao,
+  textoDoMotivoDaSessao,
+  textoOuNulo,
+  type DadosDoFormulario,
+} from './regras'
+
+export interface CampanhaDoMestre {
+  id: string
+  name: string
+}
+
+export interface ModalSessaoProps {
+  aberto: boolean
+  onFechar: () => void
+  /** Campanha fixa (a da página): sem o seletor de campanha. */
+  campanhaId?: string
+  /** Sem `campanhaId`, as campanhas em que a pessoa é mestre, para escolher (a Agenda usa). */
+  campanhas?: CampanhaDoMestre[]
+  /** A sessão a editar; sem ela, o modal marca uma nova. */
+  sessao?: Sessao | null
+  /** Ao marcar, a data que já vem preenchida ("2026-12-06"), como no clique num dia da Agenda. */
+  dataInicial?: string
+  /** Depois de gravar (a sessão como a API devolveu). */
+  onSalva?: (sessao: Sessao) => void
+}
+
+const mesmosConvidados = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id))
+
+function Formulario({
+  aberto,
+  onFechar,
+  campanhaId: campanhaFixa,
+  campanhas = [],
+  sessao,
+  dataInicial = '',
+  onSalva,
+}: ModalSessaoProps) {
+  const queryClient = useQueryClient()
+  const editando = !!sessao
+  const escolhendoCampanha = !campanhaFixa && !sessao
+
+  const inicial = sessao ? dataEHoraLocais(sessao.start) : { date: dataInicial, time: '' }
+  const {
+    register,
+    handleSubmit,
+    setError,
+    control,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<DadosDoFormulario>({
+    resolver: zodResolver(esquemaDaSessao),
+    defaultValues: {
+      campaignId: sessao?.campaign.id ?? campanhaFixa ?? campanhas[0]?.id ?? '',
+      title: sessao?.title ?? '',
+      date: inicial.date,
+      time: inicial.time,
+      durationMin: String(sessao?.durationMin ?? DURACAO_PADRAO_EM_MIN),
+      description: sessao?.description ?? '',
+      summary: sessao?.summary ?? '',
+    },
+  })
+
+  const campanhaId = useWatch({ control, name: 'campaignId' })
+  const duracaoAtual = sessao?.durationMin
+  const duracoes =
+    duracaoAtual && !DURACOES_EM_MIN.includes(duracaoAtual)
+      ? [...DURACOES_EM_MIN, duracaoAtual].sort((a, b) => a - b)
+      : DURACOES_EM_MIN
+
+  const membros = useMembros(campanhaId, aberto && !!campanhaId)
+  const jogadores = (membros.data ?? []).filter((m) => m.role === 'player')
+
+  const idsIniciais = (sessao?.invitees ?? []).map((c) => c.userId)
+  const [convidados, setConvidados] = useState<string[]>(idsIniciais)
+  const [escolha, setEscolha] = useState('')
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
+  const [salva, setSalva] = useState<Sessao | null>(null)
+
+  // Quem já está na sessão e saiu da campanha ainda aparece (pelo nome que a API mandou).
+  const conhecidos = new Map<string, Pessoa>([
+    ...(sessao?.invitees ?? []).map((c) => [c.userId, c] as const),
+    ...jogadores.map((j) => [j.userId, j] as const),
+  ])
+  const livres = jogadores.filter((j) => !convidados.includes(j.userId))
+
+  const adicionar = () => {
+    if (!escolha) return
+    setConvidados((c) => (c.includes(escolha) ? c : [...c, escolha]))
+    setEscolha('')
+  }
+
+  const trocarCampanha = (id: string) => {
+    setValue('campaignId', id)
+    setConvidados([])
+    setEscolha('')
+  }
+
+  const textoDaEscolha = membros.isPending
+    ? 'Carregando jogadores…'
+    : jogadores.length === 0
+      ? 'Sem jogadores na campanha'
+      : livres.length === 0
+        ? 'Todos já foram convidados'
+        : 'Escolher jogador'
+
+  const gravar = async (dados: DadosDoFormulario) => {
+    setErroGeral(null)
+    const start = inicioComOffset(dados.date, dados.time)
+    if (!start) {
+      setError('date', { type: 'manual', message: 'Escolha uma data e um horário válidos.' })
+      return
+    }
+    const comum = {
+      title: dados.title.trim(),
+      description: textoOuNulo(dados.description),
+      start,
+      durationMin: Number(dados.durationMin),
+    }
+    let resultado: Sessao
+    try {
+      if (sessao) {
+        resultado = await editarSessao(sessao.id, { ...comum, summary: textoOuNulo(dados.summary) })
+        if (!mesmosConvidados(convidados, idsIniciais)) {
+          resultado = await mudarConvidados(sessao.id, convidados)
+        }
+      } else {
+        resultado = await criarSessao(dados.campaignId, { ...comum, invitees: convidados })
+      }
+    } catch (erro) {
+      const recusados = recusadosDaSessao(erro)
+      if (recusados.length > 0) {
+        setErroGeral(
+          recusados
+            .map(
+              (r) =>
+                `${conhecidos.get(r.userId)?.name ?? 'Esse jogador'} ${textoDoMotivoDaSessao(r.reason)}.`,
+            )
+            .join(' '),
+        )
+      } else {
+        setErroGeral(
+          aplicarErrosDaApi(comNomesDoFormulario(erro), setError, [
+            'title',
+            'date',
+            'durationMin',
+            'description',
+            'summary',
+          ]),
+        )
+      }
+      // A edição pode ter gravado os dados e falhado nos convidados: a tela busca o que ficou.
+      invalidarSessoes(queryClient, dados.campaignId)
+      return
+    }
+    invalidarSessoes(queryClient, resultado.campaign.id)
+    onSalva?.(resultado)
+    if (resultado.conflictsWith.length > 0) {
+      setSalva(resultado)
+      return
+    }
+    avisar(editando ? 'Sessão atualizada.' : 'Sessão marcada.')
+    onFechar()
+  }
+
+  if (salva) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h2 id="ms-titulo" className="m-0 pr-9 font-cinzel text-[21px] leading-7 font-bold">
+          {editando ? 'Sessão atualizada' : 'Sessão marcada'}
+        </h2>
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-[10px] border border-terracota bg-papiro px-4 py-3 text-tinta"
+        >
+          <span className="mt-[3px] flex text-terracota">
+            <AlertTriangle aria-hidden="true" size={18} strokeWidth={1.6} className="flex-none" />
+          </span>
+          <span className="min-w-0 leading-6">
+            <b>Atenção: a sessão conflita com outro compromisso seu.</b>
+            <ul className="m-0 mt-1.5 list-none p-0">
+              {salva.conflictsWith.map((c) => (
+                <li key={c.id} className="break-words">
+                  {c.title} <span className="text-muted-foreground">({c.campaignName})</span>
+                  <br />
+                  <span className="text-[15px] text-muted-foreground tabular-nums">
+                    {diaEHora(c.start)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </span>
+        </div>
+        <div className="flex justify-end">
+          <Button type="button" onClick={onFechar} data-autofoco>
+            ENTENDI
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <form noValidate onSubmit={handleSubmit(gravar)} className="flex flex-col gap-4">
+      <h2 id="ms-titulo" className="m-0 pr-9 font-cinzel text-[21px] leading-7 font-bold">
+        {editando ? 'Editar sessão' : 'Marcar sessão'}
+      </h2>
+
+      {escolhendoCampanha && (
+        <Campo
+          id="ms-camp"
+          rotulo="Campanha"
+          mensagem="Só aparecem as campanhas em que você é o mestre."
+        >
+          <Seletor id="ms-camp" value={campanhaId} onChange={(e) => trocarCampanha(e.target.value)}>
+            {campanhas.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </Seletor>
+        </Campo>
+      )}
+
+      <Campo id="ms-tit" rotulo="Título" erro={errors.title?.message}>
+        <Entrada
+          id="ms-tit"
+          autoComplete="off"
+          placeholder="Sessão 3 · O vau"
+          invalido={!!errors.title}
+          {...register('title')}
+        />
+      </Campo>
+
+      <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">
+        <Campo id="ms-data" rotulo="Data" erro={errors.date?.message}>
+          <Entrada id="ms-data" type="date" invalido={!!errors.date} {...register('date')} />
+        </Campo>
+        <Campo id="ms-hora" rotulo="Início" erro={errors.time?.message}>
+          <Entrada id="ms-hora" type="time" invalido={!!errors.time} {...register('time')} />
+        </Campo>
+        <Campo id="ms-dur" rotulo="Duração" erro={errors.durationMin?.message}>
+          <Seletor id="ms-dur" {...register('durationMin')}>
+            {duracoes.map((min) => (
+              <option key={min} value={min}>
+                {rotuloDaDuracao(min)}
+              </option>
+            ))}
+          </Seletor>
+        </Campo>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label htmlFor="ms-conv" className="font-semibold">
+          Convidados
+        </label>
+        <div className="flex gap-2">
+          <Seletor
+            id="ms-conv"
+            value={escolha}
+            onChange={(e) => setEscolha(e.target.value)}
+            disabled={livres.length === 0}
+            className="min-w-0 flex-auto"
+          >
+            <option value="">{textoDaEscolha}</option>
+            {livres.map((j) => (
+              <option key={j.userId} value={j.userId}>
+                {j.name}
+              </option>
+            ))}
+          </Seletor>
+          <Button type="button" className="flex-none" disabled={!escolha} onClick={adicionar}>
+            <Plus aria-hidden="true" size={15} strokeWidth={2} /> ADICIONAR
+          </Button>
+        </div>
+        <span className="text-[15px] leading-5 text-muted-foreground">
+          {escolhendoCampanha
+            ? 'Só os jogadores da campanha selecionada.'
+            : 'Só os jogadores da campanha.'}
+        </span>
+        {convidados.length > 0 ? (
+          <ul className="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">
+            {convidados.map((id) => {
+              const pessoa = conhecidos.get(id)
+              const nome = pessoa?.name ?? 'Jogador'
+              return (
+                <li key={id} className="ms-chip">
+                  <Avatar
+                    nome={nome}
+                    url={pessoa?.avatarUrl ?? null}
+                    className="size-7 border-0 bg-[#c8b89b] text-xs"
+                  />
+                  <span className="max-w-[160px] truncate">{nome}</span>
+                  <button
+                    type="button"
+                    aria-label={`Tirar ${nome} dos convidados`}
+                    onClick={() => setConvidados((c) => c.filter((x) => x !== id))}
+                    className="ms-chip-x"
+                  >
+                    <X aria-hidden="true" size={14} strokeWidth={1.8} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <span className="text-[15px] leading-5 text-muted-foreground">
+            Ninguém convidado ainda.
+          </span>
+        )}
+      </div>
+
+      <Campo
+        id="ms-desc"
+        rotulo="Descrição (opcional)"
+        mensagem="É o recado do mestre: aparece para os convidados."
+        erro={errors.description?.message}
+      >
+        <AreaDeTexto
+          id="ms-desc"
+          className="min-h-24"
+          placeholder="O que o grupo precisa saber antes da sessão"
+          invalido={!!errors.description}
+          {...register('description')}
+        />
+      </Campo>
+
+      {editando && (
+        <Campo
+          id="ms-resumo"
+          rotulo="Resumo da sessão (opcional)"
+          mensagem="É o que aparece em “Onde paramos”, depois que a sessão acontece."
+          erro={errors.summary?.message}
+        >
+          <AreaDeTexto
+            id="ms-resumo"
+            className="min-h-24"
+            placeholder="O que aconteceu, onde o grupo parou"
+            invalido={!!errors.summary}
+            {...register('summary')}
+          />
+        </Campo>
+      )}
+
+      {erroGeral && <AvisoDoFormulario tipo="erro">{erroGeral}</AvisoDoFormulario>}
+
+      <div className="flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+        <Button type="button" onClick={onFechar} disabled={isSubmitting}>
+          CANCELAR
+        </Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'SALVANDO…' : editando ? 'SALVAR SESSÃO' : 'MARCAR SESSÃO'}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+/**
+ * Modal de marcar ou editar uma sessão (o "Marcar sessão" do protótipo da Agenda). Serve para a
+ * página da campanha (com `campanhaId`) e para a Agenda (com `campanhas`, para escolher a
+ * campanha). Com `sessao`, edita: os mesmos campos mais o resumo, e os convidados mudam pelo
+ * `PUT /api/sessions/{id}/invitees`.
+ */
+export function ModalSessao(props: ModalSessaoProps) {
+  const { aberto, onFechar } = props
+  // Cada abertura começa com um formulário novo (os campos não guardam o que ficou da anterior).
+  const [versao, setVersao] = useState(0)
+  const [estavaAberto, setEstavaAberto] = useState(false)
+  if (aberto !== estavaAberto) {
+    setEstavaAberto(aberto)
+    if (aberto) setVersao((v) => v + 1)
+  }
+
+  return (
+    <Modal
+      aberto={aberto}
+      onFechar={onFechar}
+      rotuloId="ms-titulo"
+      className="max-w-[560px] overflow-y-auto overscroll-contain p-7 max-lg:p-5"
+    >
+      <FecharModal onClick={onFechar} className="top-4 right-4 bg-[rgb(200_184_155/0.45)]" />
+      <Formulario
+        key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
+        {...props}
+      />
+    </Modal>
+  )
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "aberracao",
+    "name": "Aberração",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "aberration",
+      "originalName": "Aberration",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "aberration"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "fera",
+    "name": "Fera",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "beast",
+      "originalName": "Beast",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "beast"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "celestial",
+    "name": "Celestial",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "celestial",
+      "originalName": "Celestial",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "celestial"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "constructo",
+    "name": "Constructo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "construct",
+      "originalName": "Construct",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "construct"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "dragao",
+    "name": "Dragão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dragon",
+      "originalName": "Dragon",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "dragon"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "elemental",
+    "name": "Elemental",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "elemental",
+      "originalName": "Elemental",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "elemental"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "fada",
+    "name": "Fada",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "fey",
+      "originalName": "Fey",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "fey"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "infero",
+    "name": "Ínfero",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "fiend",
+      "originalName": "Fiend",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "fiend"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "gigante",
+    "name": "Gigante",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "giant",
+      "originalName": "Giant",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "giant"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "humanoide",
+    "name": "Humanoide",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "humanoid",
+      "originalName": "Humanoid",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "humanoid"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "monstruosidade",
+    "name": "Monstruosidade",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "monstrosity",
+      "originalName": "Monstrosity",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "monstrosity"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "limo",
+    "name": "Limo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "ooze",
+      "originalName": "Ooze",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "ooze"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "planta",
+    "name": "Planta",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "plant",
+      "originalName": "Plant",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "plant"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "creatureType",
+    "slug": "morto-vivo",
+    "name": "Morto-Vivo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "undead",
+      "originalName": "Undead",
+      "description": "Toda criatura, inclusive todo personagem de jogador, tem uma marcação nas regras que identifica seu tipo. A maioria dos personagens de jogador é do tipo Humanoide. Os tipos não têm regras próprias, mas algumas regras do jogo afetam criaturas de certos tipos de maneiras diferentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Creature Type",
+        "sourceIndex": "undead"
+      }
+    }
+  }
+]

@@ -1,0 +1,222 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Check, Search, UserPlus, X } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Avatar } from '@/components/comum/Avatar'
+import { AvisoDoFormulario, Entrada } from '@/components/comum/Campos'
+import { FecharModal, Modal } from '@/components/comum/Modal'
+import { Button } from '@/components/ui/button'
+import {
+  cancelarConvite,
+  chaveDosConvitesDaCampanha,
+  convidar,
+  recusadosDoErro,
+  textoDoMotivo,
+  useConvitesDaCampanha,
+  type ConviteEnviado,
+  type Membro,
+} from '@/lib/api/campanhas'
+import { isApiError } from '@/lib/api/problem'
+import { useAmigos } from '@/lib/api/taberna'
+import { bateComABusca } from '../regras'
+
+interface ModalConvidarProps {
+  campanhaId: string
+  membros: Membro[]
+  aberto: boolean
+  onFechar: () => void
+}
+
+function contagem(n: number): string {
+  if (n === 0) return 'Nenhum convite enviado'
+  return n === 1 ? '1 convite enviado' : `${n} convites enviados`
+}
+
+/** "Convidar para a mesa": os amigos da Taberna, com "Já na mesa" e "Convite enviado". */
+export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalConvidarProps) {
+  const queryClient = useQueryClient()
+  const amigos = useAmigos()
+  const convites = useConvitesDaCampanha(campanhaId, aberto)
+  const [busca, setBusca] = useState('')
+  const [ocupados, setOcupados] = useState<Set<string>>(() => new Set())
+  const [erro, setErro] = useState<string | null>(null)
+
+  const chave = chaveDosConvitesDaCampanha(campanhaId)
+  const naMesa = new Set(membros.map((m) => m.userId))
+  const enviados = new Map((convites.data ?? []).map((c) => [c.invitee.userId, c]))
+  const lista = (amigos.data ?? []).filter((a) => bateComABusca(a, busca))
+
+  const fechar = () => {
+    onFechar()
+    setBusca('')
+    setErro(null)
+  }
+
+  const ocupar = (userId: string, sim: boolean) =>
+    setOcupados((o) => {
+      const novo = new Set(o)
+      if (sim) novo.add(userId)
+      else novo.delete(userId)
+      return novo
+    })
+
+  const enviar = async (userId: string, nome: string) => {
+    setErro(null)
+    ocupar(userId, true)
+    try {
+      const criados = await convidar(campanhaId, [userId])
+      queryClient.setQueryData<ConviteEnviado[]>(chave, (l) => [...criados, ...(l ?? [])])
+    } catch (e) {
+      const recusado = recusadosDoErro(e)[0]
+      setErro(
+        recusado
+          ? `${nome} não foi convidado: ${textoDoMotivo(recusado.reason)}.`
+          : isApiError(e) && e.problem.detail
+            ? e.problem.detail
+            : 'Não foi possível enviar o convite. Tente de novo.',
+      )
+    } finally {
+      ocupar(userId, false)
+      void queryClient.invalidateQueries({ queryKey: chave })
+    }
+  }
+
+  const cancelar = async (convite: ConviteEnviado) => {
+    setErro(null)
+    ocupar(convite.invitee.userId, true)
+    try {
+      await cancelarConvite(convite.id)
+      queryClient.setQueryData<ConviteEnviado[]>(chave, (l) =>
+        (l ?? []).filter((c) => c.id !== convite.id),
+      )
+    } catch (e) {
+      // 409: o convite já foi respondido; a lista nova mostra como ficou.
+      if (!(isApiError(e) && e.status === 409)) {
+        setErro('Não foi possível cancelar o convite. Tente de novo.')
+      }
+    } finally {
+      ocupar(convite.invitee.userId, false)
+      void queryClient.invalidateQueries({ queryKey: chave })
+    }
+  }
+
+  return (
+    <Modal
+      aberto={aberto}
+      onFechar={fechar}
+      rotuloId="cx-titulo"
+      className="max-w-[520px] lg:max-h-[min(640px,calc(100dvh-48px))]"
+    >
+      <div className="flex flex-none items-start justify-between gap-4 px-6 pt-[22px] max-lg:px-[18px]">
+        <div className="flex flex-col gap-1">
+          <h2 id="cx-titulo" className="m-0 font-cinzel text-2xl leading-[30px] font-bold">
+            Convidar para a mesa
+          </h2>
+          <span className="text-[15px] leading-5 text-muted-foreground">
+            Suas conexões da Taberna. O convite chega no sininho e por e-mail.
+          </span>
+        </div>
+        <FecharModal onClick={fechar} className="static flex-none bg-[rgb(200_184_155/0.45)]" />
+      </div>
+      <div className="flex-none px-6 pt-4 pb-3 max-lg:px-[18px]">
+        <label htmlFor="cx-busca" className="sr-only">
+          Buscar conexão
+        </label>
+        <div className="relative">
+          <span className="absolute top-1/2 left-3.5 flex -translate-y-1/2 text-muted-foreground">
+            <Search aria-hidden="true" size={18} strokeWidth={1.6} />
+          </span>
+          <Entrada
+            id="cx-busca"
+            type="search"
+            autoComplete="off"
+            placeholder="Buscar por nome ou nick"
+            className="pl-[42px]"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
+        {erro && (
+          <AvisoDoFormulario tipo="erro" className="mt-3">
+            {erro}
+          </AvisoDoFormulario>
+        )}
+      </div>
+      <ul className="sem-barra m-0 min-h-0 flex-auto list-none overflow-y-auto overscroll-contain px-3 pb-3">
+        {lista.map((a) => {
+          const convite = enviados.get(a.userId)
+          const ocupado = ocupados.has(a.userId)
+          return (
+            <li key={a.userId} className="cx-item">
+              <Avatar
+                nome={a.name}
+                url={a.avatarUrl}
+                className="border-2 border-papiro font-bold shadow-[0_0_0_1px_rgb(18_18_18/0.2)]"
+              />
+              <span className="min-w-0 flex-auto leading-[21px] break-words">
+                <b>{a.name}</b>
+                <br />
+                <span className="text-[15px] text-muted-foreground">@{a.nick}</span>
+              </span>
+              {naMesa.has(a.userId) ? (
+                <span className="inline-flex h-8 flex-none items-center rounded-full border border-[rgb(18_18_18/0.3)] px-3 text-sm text-muted-foreground">
+                  Já na mesa
+                </span>
+              ) : convite ? (
+                <span className="cx-ok inline-flex flex-none items-center gap-2">
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[rgb(28_58_105/0.12)] px-3 text-sm font-semibold text-azul-escuro">
+                    <Check aria-hidden="true" size={15} strokeWidth={2} />
+                    Convite enviado
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Cancelar convite de ${a.name}`}
+                    disabled={ocupado}
+                    onClick={() => void cancelar(convite)}
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(18_18_18/0.08)] hover:text-vinho disabled:opacity-50"
+                  >
+                    <X aria-hidden="true" size={16} strokeWidth={1.8} />
+                  </button>
+                </span>
+              ) : (
+                <Button
+                  type="button"
+                  size="linha"
+                  aria-label={`Convidar ${a.name}`}
+                  disabled={ocupado || !convites.data}
+                  onClick={() => void enviar(a.userId, a.name)}
+                  className="flex-none"
+                >
+                  <UserPlus aria-hidden="true" size={15} strokeWidth={1.8} />
+                  CONVIDAR
+                </Button>
+              )}
+            </li>
+          )
+        })}
+        {amigos.data && lista.length === 0 && (
+          <li className="flex flex-col items-center gap-2.5 px-4 py-8 text-center text-muted-foreground">
+            <span className="font-semibold text-tinta">Ninguém encontrado</span>
+            <span className="text-[15px]">Só dá para convidar quem já é sua conexão.</span>
+            <Link to="/taberna" className="font-semibold text-azul-escuro">
+              Adicionar conexões na Taberna
+            </Link>
+          </li>
+        )}
+        {amigos.isError && !amigos.data && (
+          <li className="px-4 py-8 text-center text-muted-foreground">
+            Não foi possível carregar as suas conexões. Tente de novo.
+          </li>
+        )}
+      </ul>
+      <div className="flex flex-none items-center justify-between gap-3 border-t border-[rgb(18_18_18/0.12)] px-6 py-3.5 max-lg:px-[18px]">
+        <span className="text-[15px] text-muted-foreground tabular-nums">
+          {convites.data ? contagem(convites.data.length) : ''}
+        </span>
+        <Button type="button" onClick={fechar}>
+          CONCLUIR
+        </Button>
+      </div>
+    </Modal>
+  )
+}

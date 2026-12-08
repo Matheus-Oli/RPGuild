@@ -32,7 +32,7 @@ public sealed class FalhaAoEmpurrarTests(PostgresFixture postgres)
 
         // Assert
         resposta.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        (await factory.StatusNoBancoAsync(conviteId)).ShouldBe("aceito");
+        (await factory.StatusNoBancoAsync(conviteId)).ShouldBe("accepted");
         (await factory.LinhasDaCampanhaAsync(campanha.Id)).Membros.ShouldBe(1);
 
         var avisos = logs.Linhas.Where(l => l.StartsWith($"Warning {typeof(EventosDaCampanha).FullName}:")).ToList();
@@ -45,6 +45,8 @@ public sealed class FalhaAoEmpurrarTests(PostgresFixture postgres)
         public Task MembroMudouAsync(MembroMudouEvento evento, CancellationToken cancellationToken) => Falhar();
 
         public Task CampanhaAtualizadaAsync(CampanhaAtualizadaEvento evento, CancellationToken cancellationToken) => Falhar();
+
+        public Task OpcoesDeRegrasMudaramAsync(OpcoesDeRegrasMudaramEvento evento, CancellationToken cancellationToken) => Falhar();
 
         public Task CampanhaExcluidaAsync(CampanhaExcluidaEvento evento, CancellationToken cancellationToken) => Falhar();
 

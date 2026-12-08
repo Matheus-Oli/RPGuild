@@ -8,7 +8,7 @@ using RPGuild.Infrastructure.Persistence.Configurations;
 
 namespace RPGuild.Infrastructure.Rolagens;
 
-public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository
+public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRolagensDaCampanha
 {
     private const string EscapeDoLike = "\\";
 
@@ -24,7 +24,7 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository
     public Task<PessoaGuardada> PessoaAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users
             .Where(u => u.Id == userId)
-            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath))
+            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath, u.CorDoDado))
             .SingleAsync(cancellationToken);
 
     public async Task<IReadOnlyList<RolagemGuardada>> ListarAsync(
@@ -100,6 +100,22 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository
         db.Rolagens
             .Where(r => r.CampaignId == campanhaId && r.UserId == userId && r.Origem == OrigemDaRolagem.Bandeja)
             .MaxAsync(r => (DateTimeOffset?)r.CreatedAt, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<Guid, UltimaRolagemResponse>> UltimasPublicasAsync(
+        Guid campanhaId, DateTimeOffset desde, CancellationToken cancellationToken)
+    {
+        var ultimas = await db.Rolagens.AsNoTracking()
+            .Where(r => r.CampaignId == campanhaId && r.Visibilidade == VisibilidadeDaRolagem.Publica && r.CreatedAt >= desde)
+            .GroupBy(r => r.UserId)
+            .Select(g => g
+                .OrderByDescending(r => r.CreatedAt)
+                .ThenBy(r => r.Id)
+                .Select(r => new { r.UserId, r.Descricao, r.Formula, r.Total, r.CreatedAt })
+                .First())
+            .ToListAsync(cancellationToken);
+
+        return ultimas.ToDictionary(u => u.UserId, u => new UltimaRolagemResponse(u.Descricao ?? u.Formula, u.Total, u.CreatedAt));
+    }
 
     public async Task<IReadOnlyList<PessoaGuardada>> PessoasAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
         await db.Users

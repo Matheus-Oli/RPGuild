@@ -46,7 +46,7 @@ public sealed class TrocarSenhaTests(PostgresFixture postgres) : IDisposable
         // Assert
         var aviso = _factory.Emails.UltimaPara(logado.Dados.Email);
         aviso.ShouldNotBeNull();
-        aviso.Assunto.ShouldBe("A senha da sua conta na RPGuild foi alterada");
+        aviso.Assunto.ShouldBe("A senha da sua conta no RPGuild foi alterada");
     }
 
     [Fact]

@@ -37,8 +37,8 @@ public sealed class CampanhaAtualizadaTests(PostgresFixture postgres) : IDisposa
         foreach (var conexao in new[] { doMestre, doJogador })
         {
             var evento = await conexao.EsperarAsync("CampaignUpdated");
-            evento.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "nome", "descricao", "sistema", "capaUrl", "bannerUrl"]);
-            evento.Deserialize<CampanhaAtualizadaResponse>(JsonSerializerOptions.Web).ShouldBe(
+            evento.EnumerateObject().Select(p => p.Name).ShouldBe(["id", "name", "description", "system", "coverUrl", "bannerUrl"]);
+            evento.Deserialize<CampanhaAtualizadaResponse>(JsonDoContrato.Opcoes).ShouldBe(
                 new CampanhaAtualizadaResponse(editada.Id, "Novo nome", "Nova descrição.", editada.Sistema, editada.CapaUrl, editada.BannerUrl));
             editada.CapaUrl.ShouldNotBeNull();
         }

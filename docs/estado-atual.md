@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 01/12/2026. Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 08/12/2026 (Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -19,7 +19,7 @@ O backlog antigo (S0 a S10, fatiado por camada) foi descartado. A nova ordem é:
 
 1. **Protótipo**: todas as telas no Claude Design, usando o design system da RPGuild. Uma tela (ou grupo) por vez, seguindo o mapa de telas do documento.
 2. **Back-end e banco**: um módulo por vez, nesta ordem (atualizada em 30/11/2026): setup; contas; taberna; notificações; campanhas e convites; **fichas (base)**; sessões e lembretes; **saída de player**; documentos; **rolagens**; **contrato da API em inglês**; **conteúdo D&D (regras do livro)**. A saída de player vem antes de documentos: a parte de documentos dela (integrar ou excluir os documentos do jogador) entra validada, sem efeito, com `TODO(documentos)`, e passou a valer no módulo de Documentos. Cada módulo com entidades, migration, endpoints, regras e testes. Antes de cada módulo, revisar os endpoints contra o protótipo.
-3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API, **na mesma ordem do back** (fichas base antes; rolagens e regras do livro por último).
+3. **Front-end + integração**: uma tela do protótipo por vez, já ligada na API. Ordem (01/12/2026): Início, Contas, Taberna, Notificações, Campanhas, Fichas (base, com a estrutura dos dados da ficha definida antes da tela), Sessões, Documentos, Saída de player, Rolagens (concluído). Depois, o **Conteúdo D&D** (back e front juntos). Andamento em "Andamento da Fase 3".
 4. **Deploy e polimento**: VM Oracle, DuckDNS + Caddy, CI/CD, mobile, backup.
 
 ### Regras do livro por último (27/11/2026)
@@ -38,6 +38,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - **Imagens:** a cota grátis do Supabase Storage é de 1 GB.
 - **Rate limit** por usuário e por IP na API.
 - **Termos de uso e política de privacidade** publicados no site.
+- **Imagens da Início com possíveis direitos de terceiros:** trocar a arte de Cyberpunk (capa "Noite em Neon"), as fichas do D&D Beyond e de Ordem Paranormal (imagem da seção Fichas) e, talvez, o GIF do hero (paisagem com ruínas, que também vira a capa "As Ruínas de Valdrak").
 
 ## Andamento da Fase 2 (back-end) — 01/12/2026
 
@@ -54,8 +55,8 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 | Saída de player (pedido, cancelamento e recusa, prévia, remoção numa transação só, avisos 14 a 16, `meuPedidoDeSaida` no detalhe, tempo real com as conexões tiradas dos grupos) | Mergeado | #11 |
 | Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
 | Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | Mergeado | #13 |
-| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | PR aberto | #16 |
-| Conteúdo D&D | A fazer (é o que falta) | — |
+| Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | Mergeado | #16 |
+| Conteúdo D&D | Mergeado: ver "Andamento do Conteúdo D&D" | #35 |
 
 **Como o back está sendo feito**
 
@@ -65,6 +66,74 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - Antes de cada módulo, as telas do protótipo daquele módulo são conferidas contra os endpoints.
 - **Campos que dependem de outros módulos** (ex.: campanhas em comum, próxima sessão, classe/nível/PV dos jogadores): entram já no módulo atual, vazios (null, 0 ou lista vazia) e com `TODO`, e passam a ser calculados no módulo dono do dado.
 - Os detalhes de cada módulo (regras, endpoints, eventos, configuração) ficam no `api/README.md` do repositório.
+
+## Andamento da Fase 3 (front-end) — 04/12/2026
+
+A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/README.md`).
+
+| Etapa | Status | PR |
+| --- | --- | --- |
+| Setup (Vite + React + TS, Tailwind v4 + shadcn/ui, React Bits, design system papiro, menu, rodapé, música de fundo, rotas em português, base da sessão) + Início | Mergeado | #18, #19 |
+| Contas (login, cadastro, esqueci/redefinir senha, confirmar e-mail, perfil, excluir conta; na API: nick-available, forgot-password sempre 204 e `DELETE /api/me`) | Mergeado | #20 |
+| Taberna (pedidos e amigos) + conexão de tempo real com o `NotificationHub` (base do sininho) | Mergeado | #21 |
+| Notificações (sininho com contador, painel das não lidas, textos de cada tipo e tempo real) | Mergeado | #22 |
+| Campanhas e convites: CA1 feito (grade com ordem, nova campanha, card do convite, página da campanha com Jogadores, Visão geral e Configurações, tempo real pelo `CampaignHub`; na API, `lastRoll` no membro). CA2 feito (modal de marcar e editar sessão, seção Próximas sessões com editar e cancelar, saída de player: sair da campanha, solicitações de saída, remover jogador e o fluxo de remoção; na API, "ao RPGuild" nos e-mails). CA3 feito (seções Fichas, Documentos com árvore e arrastar e soltar, e Rolagens com filtros e rolagem livre; na API, o painel de rolagens também para o jogador, só com as dele). | Mergeado | #23 |
+| Fichas (base): registro de sistemas (a ficha segue o sistema da campanha), estrutura do `data` do D&D 2024 com padrões, contas simples sem SRD, página com todos os cards, edição no próprio lugar com salvamento automático (merge patch), Organizar ficha (react-grid-layout no PC; ordem e recolher por aba no celular), versão do celular (topo fixo e abas), Nova ficha (modal simples; o passo a passo vem com o Conteúdo D&D), ficha de NPC, retrato, excluir com dupla confirmação, tempo real (`CharacterUpdated`/`CharacterDeleted`) e ABRIR FICHA na seção Jogadores. | Mergeado | #27 |
+| Sessões e agenda (as sessões da campanha entraram no CA2; aqui, a Agenda: mês do FullCalendar no PC e no celular, cores das mesas, legenda, painel da sessão com resposta, editar e cancelar, marcar sessão pela Agenda e pelo clique no dia, deep link `/agenda?sessao={id}` e recarga pelos avisos de sessão do sininho) | Mergeado | #26 |
+| Documentos (página do documento: editor TipTap com negrito, itálico, sublinhado, títulos, lista, citação, link e imagem; salvar manual com Ctrl S e o modal de sair sem salvar; Privado/Público, pasta e diário da campanha; excluir pelo botão ou amassando o papel até a lixeira com o PaperCrumple; leitura para quem não é dono; tempo real pelo `DocumentChanged`) | Mergeado | #24 |
+| Tours guiados (v1): driver.js carregado só quando um tour abre; os 4 tours da API (ficha, campanha do mestre, campanha do jogador e agenda) no PC e no celular, com os textos do protótipo; abrem sozinhos na primeira visita (ou quando a versão do código passa da vista) e nunca por cima de um modal; botão fixo "Tour" para rever; passo cujo elemento não aparece é pulado e o contador só conta os que aparecem. Sem os passos de rolagem e bandeja, que entram na versão 2. | Mergeado | #28 |
+| Tours v2: passos de rolagem e bandeja nos tours de ficha (rolar clicando nos números, dadinho nos ataques e magias, histórico e vantagem/desvantagem, bandeja), campanha do mestre (bandeja, com modo da mesa, pedido de teste e rolagem oculta) e campanha do jogador (bandeja e "Pedido do mestre"); versão 2 só nesses três (a agenda segue na 1); o tour não abre sozinho com a bandeja aberta. Feito, na branch `feature/tours-v2-e-testes`; o PR sai no fim dos testes. | Feito | — |
+| Saída de player | Feito dentro de Campanhas (#23) | — |
+| Rolagens: R1 (rolar pela ficha: `testes(data)` na definição do sistema, números clicáveis com o modo da bandeja e o pedido de teste respeitados, vantagem/desvantagem para a próxima rolagem de d20, dado 3D na tela com o resultado do servidor e o alerta, painel ROLAGENS no PC e bottom sheet no celular, histórico da ficha em tempo real) feito. R2 (a bandeja da mesa: botão e painel na ficha e na campanha, presença com `OpenTray`/`CloseTray`, pote com o dado 3D e fila, rolar da ficha e dados livres, oculta do mestre, histórico curto, espera de 4 s e som) feito. R3 (modo da mesa com selo e seletor do mestre, pedido de teste com a aba "Pedir teste" e o card "O mestre pediu", o mestre rolando com qualquer ficha da campanha, reconexão refazendo modo e pedido) feito. PR `feature/front-rolagens` → `develop` aberto, à espera de revisão | Feito | #30 |
+| Testes consertados depois do contrato em inglês (04/12/2026): antes, 16 unitários e 318 de integração falhavam (370 e 368 no total); agora os 370 unitários e os 368 de integração passam. Causas: o JSON dos testes saía com os nomes antigos (agora usa o `GlossarioDoContrato`, a mesma política da API, em `Infra/JsonDoContrato.cs`); valores fixos antigos (status, papel, motivos, tipos de notificação e de upload, tours); chaves de eventos, de erro e de `data` das notificações; DTOs de teste com `[JsonPropertyName]` (`to`, `invitee`); parâmetros de query; um INSERT cru com `'aceita'` na amizade. Nenhum teste novo, apagado ou ignorado; nada no código de produção. Vai no PR de `feature/tours-v2-e-testes`. | Feito | — |
+| Ajustes (cores e minimizar na ficha): cor do dado e cor da bandeja por usuário, guardadas na conta (`PUT /api/me/preferences`, `preferences` no `GET /api/me`; a cor do dado saiu do navegador, com migração silenciosa), `diceColor` no `POST` de rolagem e no `RollCreated` (cada rolagem anima na cor de quem rolou), seis cores de bandeja (só a própria pessoa vê a sua) e o botão "Minimizar tudo" / "Expandir tudo" na ficha. Feito (back e front) na branch `feature/ajustes-cores-e-ficha`. | Feito | #32 |
+| Conteúdo D&D (back e front juntos): é o que falta antes do deploy | Mergeado (prompts 1 a 10b); ver "Andamento do Conteúdo D&D" | #35 |
+| Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
+
+## Andamento do Conteúdo D&D — 08/12/2026
+
+Especificação, glossário e decisões em `docs/conteudo-dnd/`. Os JSONs do seed são gerados prontos fora do repositório (opção B) e entregues em lotes; o Claude Code monta a infra, valida e carrega. Uma branch (`feature/conteudo-dnd`) e um PR só, no fim do módulo.
+
+| Prompt | Status |
+| --- | --- |
+| 1. Infra do seed (back): tabela `system_content`, configuração `ConteudoDnd` (Carregar, Pasta), leitor de `api/seed/dnd/{2024,legacy}`, validador da seção 8, carga idempotente na subida (advisory lock, regra de versão, nunca apaga), JSON Schemas de documentação, seed na imagem Docker. Lote 1 (referência 2024, 13 arquivos, 145 registros) carregado. | Feito |
+| 2. Carga dos lotes 2 a 11 (back): seed completo da opção B, 1.825 registros 2024 e 42 Legacy (só os exclusivos). Validador com as contagens fechadas (equipamento 239, monstros 330, Legacy pela tabela da opção B), referências do Legacy que caem no 2024 quando não existem no Legacy, `key` de característica única por dono e as categorias de arma `martialLight`/`martialFinesseOrLight`. Relatórios dos lotes em `docs/conteudo-dnd/relatorios/`. | Feito |
+| 3. API de catálogo (back): `GET /api/systems/{systemSlug}/content` (listagem leve, sem paginação, busca sem acento com `unaccent`, filtros por tipo), `GET .../content/{type}/{origin}/{slug}` (registro completo) e `POST .../content/batch` (até 500 refs), para qualquer usuário autenticado, com ETag e 304. | Feito |
+| 4. Ficha v2 (front): o `data` do D&D 2024 na versão 2 (escolhas com `ref` opcional ao catálogo, bloco `manual`, ajustes), cálculos provisórios sem o catálogo (atributo = base + aumentos, PV máximo pelos PV por nível, CA e iniciativa pela DES), cards adaptados, inventário com equipado/sintonizado (máx. 3), "Editar personagem" e "Nova ficha" com uma classe. Sem migração: fichas v1 apagadas no banco local; o SQL para produção está no `api/README.md`. | Feito |
+| 5. Motor base (front): cliente do catálogo (`lib/api/conteudo.ts`, listagem, registro e lote com cache só em memória) e o motor puro em `web/src/features/fichas/sistemas/dnd2024/motor/`, que calcula da ficha v2 com o catálogo atributos, proficiências, salvaguardas, perícias, passivas, PV máximo, CA (todas as fórmulas, vale a maior), iniciativa, deslocamento, tamanho, sentidos, defesas, CD e ataque de magia e carga, com a origem de cada número na dica (i) e os efeitos com `when` como lembrete; aviso de armadura sem treino; rolagens (ficha, bandeja e pedido do mestre) com os mesmos números; `baseRef` opcional no item do inventário. | Feito |
+| 6. Criação passo a passo (front): assistente de 7 passos no "Nova ficha" (Classe, Antecedente, Espécie, Atributos, Equipamento, Magias, Detalhes e o resumo com os números do motor), sempre nível 1, lendo o catálogo; grava a ficha v2 com `ref`, `choices` (inclusive das características de nível 1 e dos talentos), `feats`, aumentos do antecedente, idiomas, inventário com armadura/escudo/armas equipados e magias (grimório do Mago em `spellbook`). Arranjo padrão com a sugestão da classe, compra de 27 pontos ou 4d6 rolado uma vez pelo servidor. Estado só na memória, com aviso ao sair; "Criar ficha livre" mantém o formulário simples. Motor: opção escolhida de característica (Ordem Divina etc.), Habilidoso e valor `{ ability, min }`. | Feito |
+| 7. Catálogo na ficha (front): botão "Do catálogo" (um modal só, com busca, filtros da API, Legacy com selo e filtro, detalhe em markdown com `react-markdown` + `remark-gfm` sob demanda) no Inventário (equipamento e item mágico), Magias, Características (característica e talento) e Companheiros (criatura); registro com `ref` lê nome, peso, nível, concentração, dano e descrição do catálogo, com "não encontrado no catálogo" quando a ref sumiu; talento com pré-requisito não cumprido avisa sem bloquear; item repetido soma na quantidade (o que exige sintonização vira linha nova); "Editar personagem" com seletores de espécie, subespécie, antecedente, classe e subclasse, que só gravam as `ref` e pedem confirmação antes de apagar as escolhas do dono trocado; motor aplica as características adicionadas e coleta as refs de magias, características e companheiros; página `/creditos` com o texto da seção 11. Na API, filtro `class` em `feature` (classe dona). | Feito |
+| 8. Subir de nível e multiclasse (front): botão "Subir de nível" no cabeçalho (só o dono, só com a classe do catálogo, desativado no 20) com assistente de um nível (classe atual ou nova com aviso de pré-requisito, XP só como sugestão, PV fixo ou rolado pelo servidor, características e escolhas do nível, subclasse, Aumento no Valor de Atributo/talento/Dádiva Épica com aviso de pré-requisito, magias e grimório pela tabela, resumo antes/depois); "Desfazer último nível" pelo registro novo `levelUps`; motor com espaços pela tabela da classe ou da multiclasse, Pacto separado, CD/ataque por magia pela classe de origem, limite de preparadas por classe, recursos com máximo por nível, Ataque Extra sem somar e truques pelo nível total; "Editar personagem" sem o −/+ com classe do catálogo e com o XP; base do item mágico no "Do catálogo" (`baseRef`) e companheiro renomeável. | Feito |
+| 9a. Descansos, recursos, ativações e concentração (front): "Descanso curto" (gasta Dados de Vida um por vez, rolando pelo servidor ou pela média) e "Descanso longo" (com confirmação, tudo volta) no cabeçalho; card "Recursos" com contadores de classe, espécie, talento e item (máximo pelo motor, recarga em texto, cargas de item); ativações no card "Ataques e ações" com custo em ordem (recurso, depois espaço de magia ou de Pacto), efeitos no motor enquanto ligadas e desligamento automático por Incapacitado e armadura pesada; "Conjurar" nas magias (e nas concedidas, como a Marca do Caçador) com espaço, Pacto, uso grátis ou ritual; concentração única, ativa no cabeçalho, com a salvaguarda de CON ao sofrer dano e fim por Incapacitado ou 0 PV. | Feito |
+| 9b. Condições, exaustão, bônus de ativação, crítico e ajustes (front): efeitos das condições marcadas (e das que incluem) nos d20 e no deslocamento, exaustão (−2 por nível nos d20, −1,5 m por nível, nível 6 avisa a morte), vantagem/desvantagem de condições, ativações, itens e armadura sem treino combinadas com o seletor da bandeja (soma e anula, com a origem na dica e na descrição), falha automática só como aviso, bônus em dados (Bênção) e bônus de ataque e dano das ativações nas fórmulas (por tipo e atributo do ataque, campos novos opcionais `kind` e `ability`), 20 natural como crítico com dano em dobro (dados extras incluídos) e "Tratar como crítico", ataque de magia, e a lista "Ajustes" no cabeçalho. Com isso o prompt 9 fecha. | Feito |
+| 10a. Opções da campanha (back e front): coluna JSONB `rule_options` em `campaigns` (`{allowRolledAbilities, allowRolledHp, optionalRules}`, tudo desligado por padrão, migration `AddOpcoesDeRegrasDaCampanha`), `PUT /api/campaigns/{id}/rule-options` (só o mestre), `ruleOptions` no detalhe da campanha e o evento `RuleOptionsChanged`. No front, "Regras da mesa" em Configurações (dois interruptores); o passo Atributos só oferece "Rolagem 4d6" e o passo PV do subir de nível só oferece "Rolar" com a opção ligada (também nos NPCs), e uma opção desligada no meio do assistente o ajusta. O servidor não impõe a opção. | Feito |
+| 10b. Crítico na bandeja, docs finais e PR (front e docs): as rolagens "Da ficha" da bandeja passam pelo mesmo caminho da ficha (20 natural marca o crítico do ataque, 1 natural avisa o erro automático e o dano seguinte rola os dados em dobro, voltando ao normal ao rolar o dano ou outro ataque); o pedido de teste do mestre só pede teste (atributo, perícia, salvaguarda, iniciativa), então não tem dano nem crítico. `docs/conteudo-dnd/limites-do-motor.md` com o que o motor não automatiza; docs conferidos. | Feito |
+
+## Andamento do deploy (Fase 4) — 08/12/2026
+
+Decisões fixas: front no Cloudflare Pages; API numa VM Oracle (Docker Compose + Caddy + DuckDNS); banco no Supabase (RPGuild-DB, São Paulo, Session pooler); imagem no GHCR (`ghcr.io/matheus-oli/rpguild-api`). Tudo a custo zero. Passo a passo e lista de variáveis em `docs/deploy.md`.
+
+| Etapa | Status | PR |
+| --- | --- | --- |
+| 1. Repositório: Dockerfile e healthcheck da API, `deploy/` (Compose de produção, Caddyfile, `.env.example`, `setup-vm.sh`), proxy do Pages (`web/functions`), URLs relativas no front com proxy do Vite, workflows (CI da API e do front, deploy da API) e `docs/deploy.md` | Em revisão (`feature/deploy-infra` → `develop`) | — |
+| 1b. Setup da VM em Oracle Linux: a VM criada é Oracle Linux 9 (VM.Standard.E2.1.Micro, AMD x86_64, 1 OCPU, 1 GB de RAM, São Paulo, usuário `opc`, SELinux em enforcing, firewalld), não Ubuntu. O `setup-vm.sh` passou a detectar a distribuição (apt no Ubuntu/Debian; dnf, Docker CE do repositório RHEL da Docker, firewalld e cronie no Oracle Linux/RHEL/Rocky/AlmaLinux), a swap cai no `dd` quando o `fallocate` não serve (xfs) e o Caddyfile é montado com `:ro,z` | Em revisão (`feature/deploy-oracle-linux` → `develop`) | — |
+| 2. Infra: VM, Security List, DuckDNS, `.env`, secrets do GitHub, pacote GHCR público, Cloudflare Pages, primeiro deploy | A fazer (Matheus) | — |
+
+**O que mudou na API por causa do deploy**
+
+- O Pages repassa `/api` e `/hubs` para a VM, então site e API ficam no mesmo endereço: o cookie do refresh token passou a `SameSite=Lax` (era `None`) e o CORS só existe em Development.
+- `UseForwardedHeaders` (X-Forwarded-For e X-Forwarded-Proto) confiando no proxy; `UseHttpsRedirection` só em Development (o HTTPS termina no Caddy).
+- Migrations na subida com `Database__MigrateOnStartup=true`.
+- Hangfire com 2 workers (pool de 10 conexões do Npgsql); memória enxuta para a VM de 1 GB (Server GC desligado, teto do heap em 70% do limite do contêiner).
+- Se o WebSocket não passar pela Pages Function, o SignalR cai para SSE e long polling sozinho.
+
+## Nova feature v1: exclusão de conta (02/12/2026)
+
+- A pessoa exclui a própria conta no Perfil (Zona de perigo), com a senha atual e o botão de segurar.
+- **Bloqueada para quem é mestre de alguma campanha:** a API responde 409 com as campanhas, e elas precisam ser excluídas antes (não há transferência de campanha).
+- **Apaga tudo da pessoa:** ela sai de cada campanha em que joga como numa remoção com fichas e documentos excluídos; somem também convites de sessão, amizades e pedidos, notificações, tours, rolagens, sessões abertas e o avatar. Chega um e-mail "sua conta foi excluída".
+- **As atividades das campanhas ficam**, com o nome gravado no snapshot; o autor sai sem `userId`.
+- Detalhes no `api/README.md` (Perfil, "Exclusão da conta").
 
 ## Nova feature v1: visão geral da campanha — "Onde paramos" e "Atividade recente" (26/11/2026)
 
@@ -94,7 +163,7 @@ Não está no protótipo; entra na v1 por decisão do Matheus.
 
 - **Paleta papiro/papel antigo** (substitui o tema escuro "taverna" e o "carvão neutro"): ver "Identidade visual" abaixo.
 - **Home:** o hero usa um GIF de paisagem de fantasia (campina com ruínas).
-- **Música de fundo em todo o site** (não só na Home): trilha medieval "A Quiet Night – Medieval Village", tocada por um botão de som no menu. O arquivo de áudio fica **no front** (`/web/public`), servido pelo Cloudflare Pages junto com o site (não vai para o Supabase).
+- **Música de fundo em todo o site** (não só na Home): trilha medieval "A Quiet Night – Medieval Village", tocada por um botão de som no menu. O arquivo de áudio fica **no front** (`/web/public`), servido pelo Cloudflare Pages junto com o site (não vai para o Supabase). No site entram 10 minutos da trilha (Opus, com MP3 de reserva, cerca de 7 MB cada), com fade no fim para o loop; o original tem 2h27.
 - **Agenda:** só a visualização **mensal**, no estilo do mês do Google Calendar.
 - **Regras para todas as telas:**
   - Bordas arredondadas (nada de canto reto).
@@ -109,7 +178,7 @@ Não está no protótipo; entra na v1 por decisão do Matheus.
 
 ## Ficha do protótipo: o que entrou (26–27/11/2026)
 
-Tudo abaixo está no protótipo (Ficha, Ficha de NPC e Nova ficha). A ficha **não tem versão mobile**. Cada item indica onde entra: **(base)** no módulo Fichas (base); **(regras)** na automação, com o Conteúdo D&D.
+Tudo abaixo está no protótipo (Ficha, Ficha de NPC e Nova ficha). O protótipo não tem versão mobile da ficha; no front, ela ganhou uma (topo fixo e abas, no F1 de Fichas). Cada item indica onde entra: **(base)** no módulo Fichas (base); **(regras)** na automação, com o Conteúdo D&D.
 
 **Estrutura e uso**
 

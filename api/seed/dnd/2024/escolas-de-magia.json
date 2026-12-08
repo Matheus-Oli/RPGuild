@@ -1,0 +1,154 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "abjuracao",
+    "name": "Abjuração",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "abjuration",
+      "originalName": "Abjuration",
+      "summary": "Impede ou desfaz efeitos nocivos.",
+      "description": "Impede ou desfaz efeitos nocivos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "abjuration"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "conjuracao",
+    "name": "Conjuração",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "conjuration",
+      "originalName": "Conjuration",
+      "summary": "Transporta criaturas ou objetos.",
+      "description": "Transporta criaturas ou objetos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "conjuration"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "adivinhacao",
+    "name": "Adivinhação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "divination",
+      "originalName": "Divination",
+      "summary": "Revela informações.",
+      "description": "Revela informações.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "divination"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "encantamento",
+    "name": "Encantamento",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "enchantment",
+      "originalName": "Enchantment",
+      "summary": "Influencia mentes.",
+      "description": "Influencia mentes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "enchantment"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "evocacao",
+    "name": "Evocação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "evocation",
+      "originalName": "Evocation",
+      "summary": "Canaliza energia para criar efeitos, muitas vezes destrutivos.",
+      "description": "Canaliza energia para criar efeitos, muitas vezes destrutivos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "evocation"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "ilusao",
+    "name": "Ilusão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "illusion",
+      "originalName": "Illusion",
+      "summary": "Engana a mente ou os sentidos.",
+      "description": "Engana a mente ou os sentidos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "illusion"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "necromancia",
+    "name": "Necromancia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "necromancy",
+      "originalName": "Necromancy",
+      "summary": "Manipula a vida e a morte.",
+      "description": "Manipula a vida e a morte.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "necromancy"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "magicSchool",
+    "slug": "transmutacao",
+    "name": "Transmutação",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "transmutation",
+      "originalName": "Transmutation",
+      "summary": "Transforma criaturas ou objetos.",
+      "description": "Transforma criaturas ou objetos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Schools of Magic",
+        "sourceIndex": "transmutation"
+      }
+    }
+  }
+]

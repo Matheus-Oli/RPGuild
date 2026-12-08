@@ -1,0 +1,26 @@
+import type { NomeDoTour } from '@/lib/api/tours'
+
+/** Um passo do tour: o elemento é achado pelo atributo `data-tour="..."` (nunca por classe CSS). */
+export interface PassoDoTour {
+  /** O valor do `data-tour` do elemento destacado. */
+  alvo: string
+  titulo: string
+  texto: string
+  /** O elemento é mais alto que a tela (uma seção): a página rola até o topo dele, não ao meio. */
+  alto?: boolean
+  /**
+   * Deixa o elemento na tela antes de destacá-lo (trocar de aba, abrir uma seção). Roda quando a
+   * pessoa chega ao passo; se o elemento não aparecer depois dele, o passo é pulado.
+   */
+  preparar?: () => Promise<void>
+}
+
+/**
+ * Um tour guiado. O `id` é o nome da API; suba a `version` quando o conteúdo mudar a ponto de
+ * valer mostrar de novo para quem já viu.
+ */
+export interface Tour {
+  id: NomeDoTour
+  version: number
+  steps: PassoDoTour[]
+}

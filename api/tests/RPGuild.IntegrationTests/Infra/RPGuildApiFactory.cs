@@ -71,6 +71,8 @@ public sealed class RPGuildApiFactory(
         builder.UseSetting("Supabase:ServiceKey", "nao-usada");
         builder.UseSetting("Supabase:Bucket", "imagens");
         builder.UseSetting("Hangfire:Habilitado", usarHangfire ? "true" : "false");
+        // O seed do Conteúdo D&D não roda nos testes (o ambiente Testing já desliga; aqui fica explícito).
+        builder.UseSetting("ConteudoDnd:Carregar", "false");
         foreach (var (chave, valor) in configuracao ?? new Dictionary<string, string?>())
         {
             builder.UseSetting(chave, valor);

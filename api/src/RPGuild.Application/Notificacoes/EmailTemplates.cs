@@ -4,7 +4,7 @@ using RPGuild.Application.Sessoes;
 namespace RPGuild.Application.Notificacoes;
 
 /// <summary>
-/// Todos os textos de e-mail da RPGuild, em texto simples.
+/// Todos os textos de e-mail do RPGuild, em texto simples.
 /// </summary>
 public static class EmailTemplates
 {
@@ -12,18 +12,18 @@ public static class EmailTemplates
 
     public static EmailMessage BoasVindas(string nome, string email) => new(
         email,
-        "Boas-vindas à RPGuild",
+        "Boas-vindas ao RPGuild",
         $"""
         Olá, {nome}!
 
-        Sua conta na RPGuild foi criada. Agora é só entrar, chamar os amigos para a Taberna e montar a próxima campanha.
+        Sua conta no RPGuild foi criada. Agora é só entrar, chamar os amigos para a Taberna e montar a próxima campanha.
 
         {Assinatura}
         """);
 
     public static EmailMessage RedefinicaoDeSenha(string nome, string email, string link) => new(
         email,
-        "Redefinição de senha da RPGuild",
+        "Redefinição de senha do RPGuild",
         $"""
         Olá, {nome}!
 
@@ -39,11 +39,11 @@ public static class EmailTemplates
 
     public static EmailMessage ConfirmacaoDeNovoEmail(string nome, string novoEmail, string link) => new(
         novoEmail,
-        "Confirme seu novo e-mail na RPGuild",
+        "Confirme seu novo e-mail no RPGuild",
         $"""
         Olá, {nome}!
 
-        Recebemos um pedido para trocar o e-mail da sua conta na RPGuild para este endereço. Para confirmar, abra o link abaixo:
+        Recebemos um pedido para trocar o e-mail da sua conta no RPGuild para este endereço. Para confirmar, abra o link abaixo:
 
         {link}
 
@@ -56,24 +56,38 @@ public static class EmailTemplates
     // Vai para o endereço antigo: se a troca foi de um invasor, é o único jeito de o dono saber.
     public static EmailMessage EmailAlterado(string nome, string emailAntigo, string emailNovo) => new(
         emailAntigo,
-        "O e-mail da sua conta na RPGuild foi alterado",
+        "O e-mail da sua conta no RPGuild foi alterado",
         $"""
         Olá, {nome}!
 
-        O e-mail da sua conta na RPGuild foi alterado para {MascaraDeEmail.Mascarar(emailNovo)}. A partir de agora, o login e os avisos usam o endereço novo, e as outras sessões abertas foram encerradas.
+        O e-mail da sua conta no RPGuild foi alterado para {MascaraDeEmail.Mascarar(emailNovo)}. A partir de agora, o login e os avisos usam o endereço novo, e as outras sessões abertas foram encerradas.
 
         Se não foi você, alguém pode ter acessado sua conta: responda a este e-mail o quanto antes para recuperarmos o acesso.
 
         {Assinatura}
         """);
 
-    public static EmailMessage SenhaAlterada(string nome, string email, string site) => new(
+    // Vai depois de a conta sumir, para o endereço que ela tinha.
+    public static EmailMessage ContaExcluida(string nome, string email) => new(
         email,
-        "A senha da sua conta na RPGuild foi alterada",
+        "Sua conta no RPGuild foi excluída",
         $"""
         Olá, {nome}!
 
-        A senha da sua conta na RPGuild acabou de ser alterada, e as outras sessões abertas foram encerradas.
+        Sua conta no RPGuild foi excluída, junto com o seu perfil, as suas fichas, os seus documentos e as suas amizades. Você saiu de todas as campanhas em que jogava.
+
+        Se quiser voltar, é só criar uma conta nova. Se não foi você que excluiu, responda a este e-mail.
+
+        {Assinatura}
+        """);
+
+    public static EmailMessage SenhaAlterada(string nome, string email, string site) => new(
+        email,
+        "A senha da sua conta no RPGuild foi alterada",
+        $"""
+        Olá, {nome}!
+
+        A senha da sua conta no RPGuild acabou de ser alterada, e as outras sessões abertas foram encerradas.
 
         Se não foi você, redefina a senha agora pelo "Esqueci minha senha" na tela de login: {site}
 
@@ -83,11 +97,11 @@ public static class EmailTemplates
     // Aviso nº 5. Leva o @nick de quem pediu, nunca o e-mail.
     public static EmailMessage PedidoDeAmizade(string nome, string email, string nomeDeQuemPediu, string nickDeQuemPediu, string link) => new(
         email,
-        $"{nomeDeQuemPediu} te enviou um pedido de amizade na RPGuild",
+        $"{nomeDeQuemPediu} te enviou um pedido de amizade no RPGuild",
         $"""
         Olá, {nome}!
 
-        {nomeDeQuemPediu} (@{nickDeQuemPediu}) te enviou um pedido de amizade na RPGuild. Para aceitar ou recusar, abra a Taberna:
+        {nomeDeQuemPediu} (@{nickDeQuemPediu}) te enviou um pedido de amizade no RPGuild. Para aceitar ou recusar, abra a Taberna:
 
         {link}
 
@@ -102,7 +116,7 @@ public static class EmailTemplates
         $"""
         Olá, {nome}!
 
-        {nomeDoMestre} (@{nickDoMestre}) te convidou para jogar a campanha {nomeDaCampanha} na RPGuild. Para ver o convite e responder, abra o link abaixo:
+        {nomeDoMestre} (@{nickDoMestre}) te convidou para jogar a campanha {nomeDaCampanha} no RPGuild. Para ver o convite e responder, abra o link abaixo:
 
         {link}
 
@@ -131,7 +145,7 @@ public static class EmailTemplates
         $"""
         Olá, {nome}!
 
-        {nomeDoMestre} excluiu a campanha {nomeDaCampanha} na RPGuild. Ela não aparece mais na sua lista de campanhas.
+        {nomeDoMestre} excluiu a campanha {nomeDaCampanha} no RPGuild. Ela não aparece mais na sua lista de campanhas.
 
         {Assinatura}
         """);

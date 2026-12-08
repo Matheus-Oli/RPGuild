@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Paleta papiro (docs/estado-atual.md, "Identidade visual").
+ * As cores com transparência são as que o protótipo usa sobre o papiro.
+ */
+:root {
+  --papiro: #e7dcd0;
+  --papiro-escuro: #c8b89b;
+  --azul: #315b85;
+  --azul-escuro: #1c3a69;
+  --vinho: #7a1212;
+  --terracota: #b04a2d;
+  --tinta: #121212;
+
+  /* Variáveis do shadcn/ui */
+  --radius: 14px;
+  --background: var(--papiro);
+  --foreground: var(--tinta);
+  --card: var(--papiro);
+  --card-foreground: var(--tinta);
+  --popover: var(--papiro);
+  --popover-foreground: var(--tinta);
+  --primary: var(--azul-escuro);
+  --primary-foreground: var(--papiro);
+  --secondary: var(--papiro-escuro);
+  --secondary-foreground: var(--tinta);
+  --muted: rgb(200 184 155 / 0.45);
+  --muted-foreground: rgb(18 18 18 / 0.72);
+  --accent: rgb(200 184 155 / 0.45);
+  --accent-foreground: var(--tinta);
+  --destructive: var(--vinho);
+  --destructive-foreground: var(--papiro);
+  --border: rgb(18 18 18 / 0.16);
+  --input: rgb(18 18 18 / 0.3);
+  --ring: var(--azul-escuro);
+}
+
+@theme inline {
+  --color-papiro: var(--papiro);
+  --color-papiro-escuro: var(--papiro-escuro);
+  --color-azul: var(--azul);
+  --color-azul-escuro: var(--azul-escuro);
+  --color-vinho: var(--vinho);
+  --color-terracota: var(--terracota);
+  --color-tinta: var(--tinta);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-display: 'Cinzel Decorative', 'Cinzel Variable', Cinzel, serif;
+  --font-cinzel: 'Cinzel Variable', Cinzel, 'Cinzel Decorative', serif;
+  --font-serif: 'EB Garamond', Garamond, Georgia, serif;
+  --font-sans: 'EB Garamond', Garamond, Georgia, serif;
+
+  /* Tudo arredondado: o menor raio usado é o de 10px */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: var(--radius);
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+
+  --shadow-card: 0 14px 30px rgb(18 18 18 / 0.16);
+  --shadow-flutuante: 0 16px 34px rgb(18 18 18 / 0.22);
+  --shadow-popover: 0 24px 60px rgb(18 18 18 / 0.28);
+  --shadow-modal: 0 30px 80px rgb(18 18 18 / 0.35);
+
+  --ease-saida: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  html.travado,
+  html.travado body {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--tinta);
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 26px;
+    background-color: var(--papiro);
+    background-image:
+      radial-gradient(ellipse at center, rgb(231 220 208 / 0) 55%, rgb(18 18 18 / 0.06) 100%),
+      linear-gradient(170deg, var(--papiro) 0%, var(--papiro-escuro) 100%);
+    background-attachment: fixed;
+  }
+
+  a {
+    color: var(--tinta);
+  }
+
+  a:hover {
+    color: var(--azul-escuro);
+  }
+}
+
+@utility num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@import './layout.css';
+@import './inicio.css';
+@import './contas.css';
+@import './taberna.css';
+@import './notificacoes.css';
+@import './modal.css';
+@import './campanhas.css';
+@import './campanha.css';
+@import './sessoes.css';
+@import './mesa.css';
+@import './documento.css';
+@import './agenda.css';
+@import './ficha.css';
+@import './criacao.css';
+@import './catalogo.css';
+@import './rolagens.css';
+@import './bandeja.css';

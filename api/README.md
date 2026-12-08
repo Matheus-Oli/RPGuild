@@ -125,32 +125,34 @@ ASP.NET Identity (sem roles) para usuários e senhas, JWT para o access token e 
 | `POST /api/auth/login` | `{email, password}` | 200 `{accessToken, expiresAt}` + cookie `rpguild_refresh` |
 | `POST /api/auth/refresh` | cookie | 200 `{accessToken, expiresAt}` + cookie novo |
 | `POST /api/auth/logout` | cookie | 204, revoga o refresh e apaga o cookie |
-| `POST /api/auth/forgot-password` | `{email}` | 204 e manda o link por e-mail · 404 se o e-mail não tem conta |
+| `GET /api/auth/nick-available?nick=` | — | 200 `{available}` · 400 nick fora da regra (erro em `nick`) |
+| `POST /api/auth/forgot-password` | `{email}` | 204 sempre; manda o link por e-mail só se o e-mail tem conta |
 | `POST /api/auth/reset-password` | `{token, newPassword}` | 204 · 400 se o token for inválido, usado ou vencido, ou se a senha não seguir a política |
 
 Os endpoints do próprio usuário (`/api/me`) estão em [Perfil](#perfil).
 
-Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase, inclusive os parâmetros de query e os erros de model binding, pelo `ChavesDeValidacao`) ou token de redefinição inválido · 401 credencial ou sessão inválida (mensagem genérica, sem dizer se foi o e-mail ou a senha) · 404 e-mail não cadastrado (forgot-password) · 409 e-mail ou nick em uso · 423 conta bloqueada.
+Erros em ProblemDetails: 400 validação (`errors` por campo, em camelCase, inclusive os parâmetros de query e os erros de model binding, pelo `ChavesDeValidacao`) ou token de redefinição inválido · 401 credencial ou sessão inválida (mensagem genérica, sem dizer se foi o e-mail ou a senha) · 409 e-mail ou nick em uso · 423 conta bloqueada.
 
 **Fluxo**
 
 1. **Access token** (JWT HS256, 15 min, claims `sub`, `email`, `nick`, `name` e `sid`): vai no corpo do login/refresh e o front manda no header `Authorization: Bearer`. Validade conferida sem tolerância de relógio.
    - `sid` é a **sessão**: o `family_id` do refresh token. O login cria a família e o refresh mantém o mesmo `sid`. É com ele que a troca de senha e a confirmação de e-mail derrubam "as outras sessões" e mantêm a atual.
-2. **Refresh token** (64 bytes aleatórios, 14 dias): vai **só** no cookie `rpguild_refresh` (`HttpOnly`, `Secure`, `SameSite=None`, `Path=/api/auth`), nunca no corpo. No banco (`refresh_tokens`) fica só o hash SHA-256.
+2. **Refresh token** (64 bytes aleatórios, 14 dias): vai **só** no cookie `rpguild_refresh` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/auth`), nunca no corpo. No banco (`refresh_tokens`) fica só o hash SHA-256.
 3. **Rotação:** cada `refresh` revoga o token usado (`revoked_at`, `replaced_by_id`) e emite outro na mesma família (`family_id`). Cada login começa uma família nova.
 4. **Reuso:** se chegar um refresh já revogado, alguém pode ter copiado o cookie. A família inteira é revogada e a resposta é 401: os dois lados precisam entrar de novo.
 5. **Lockout:** 5 senhas erradas bloqueiam a conta por 15 minutos (423). A senha atual errada em `PUT /api/me/email` e `PUT /api/me/password` também conta, no mesmo contador do login (`AccessFailedAsync`). Com a conta bloqueada, os dois endpoints respondem 423 como o login, mesmo com a senha certa, e a senha certa zera o contador.
 6. **Regras de conta:** nick com 3 a 20 caracteres (`A-Z`, `a-z`, `0-9`, `_`), único sem diferenciar caixa (`nick_normalizado`); e-mail único; senha com 8+ caracteres, uma letra e um número.
+7. **Consulta de nick** (`nick-available`, anônimo): para o cadastro e o perfil avisarem enquanto a pessoa digita. Nick fora da regra dá 400 com o erro em `nick`; a comparação é a mesma do cadastro, sem diferenciar caixa. O próprio nick de quem está logado também sai `available: false` (o front trata o nick atual). O 409 do cadastro e do `PUT /api/me` continua valendo.
 
 **Recuperação de senha**
 
-1. `forgot-password` com um e-mail que **não** tem conta responde 404. Com conta, responde 204 e manda o e-mail com o link `{Front:BaseUrl}/redefinir-senha?token=<token>`. O e-mail não vai na URL.
+1. `forgot-password` responde **sempre 204**, para não revelar quais e-mails têm conta. Sem conta, não manda nada: só registra no log (`Information`), com o e-mail mascarado. Com conta, manda o e-mail com o link `{Front:BaseUrl}/redefinir-senha?token=<token>`. O e-mail não vai na URL.
 2. O token é opaco: `Base64Url("{userId}:{token do Identity}")`, gerado por `GeneratePasswordResetTokenAsync`. Ele vale **1 hora** (`DataProtectionTokenProviderOptions.TokenLifespan`).
 3. **Uso único:** o reset troca o security stamp do usuário, e o token usado (e qualquer outro emitido antes dele) deixa de valer.
 4. Depois do reset, **todas as sessões caem**: todos os refresh tokens do usuário são revogados e é preciso entrar de novo. O lockout não muda. A revogação é a mesma da troca de senha e de e-mail (`RefreshTokenService.RevogarOutrasSessoesAsync`), aqui sem sessão atual.
 5. As chaves do Data Protection, que assinam o token, ficam no Postgres (`data_protection_keys`, app `RPGuild`). Assim o link continua valendo depois de reiniciar a API.
 
-No front, as chamadas a `/api/auth/*` precisam de `credentials: "include"` para o navegador mandar e receber o cookie.
+No front, as chamadas a `/api/auth/*` precisam de `credentials: "include"` para o navegador mandar e receber o cookie. Em produção o site e a API ficam no mesmo endereço (o Cloudflare Pages repassa `/api` e `/hubs`), por isso `SameSite=Lax` basta.
 
 **Configuração**
 
@@ -159,7 +161,8 @@ No front, as chamadas a `/api/auth/*` precisam de `credentials: "include"` para 
 | `Jwt:Key` | Chave HS256, mínimo 32 bytes | chave fixa de dev | `Jwt__Key` (obrigatória; sem ela a API não sobe) |
 | `Jwt:Issuer` | Emissor do token | `rpguild-api` | `Jwt__Issuer` |
 | `Jwt:Audience` | Público do token | `rpguild-web` | `Jwt__Audience` |
-| `Cors:Origins` | Origens do front (com `AllowCredentials`) | `http://localhost:5173` | `Cors__Origins__0`, `Cors__Origins__1`... |
+| `Cors:Origins` | Origens do front (com `AllowCredentials`). **Só em Development**: em produção o Pages repassa `/api` e o front fica no mesmo endereço, sem CORS | `http://localhost:5173` | não se usa |
+| `Database:MigrateOnStartup` | Aplica as migrations do EF ao subir a API | `false` | `Database__MigrateOnStartup=true` |
 | `Front:BaseUrl` | Base dos links nos e-mails (obrigatória; sem ela a API não sobe) | `http://localhost:5173` | `Front__BaseUrl` |
 
 Nos testes, a `RPGuildApiFactory` define uma chave própria e aceita um `TimeProvider` (por exemplo `FakeTimeProvider`) para controlar o relógio. O helper `CriarUsuarioELogarAsync()` devolve o access token e o cookie de refresh; `LogarAsync(usuario)` abre outra sessão do mesmo usuário e `SessaoContinuaAsync(cookie)` diz se uma sessão ainda renova. O `PedirRedefinicaoAsync()` devolve o token de redefinição que veio no e-mail, e o `PedirTrocaDeEmailAsync(logado)`, o token de troca de e-mail.
@@ -170,11 +173,13 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 
 | Endpoint | Entrada | Saída |
 | --- | --- | --- |
-| `GET /api/me` | — | 200 `{id, name, nick, email, avatarPath, avatarUrl}` |
+| `GET /api/me` | — | 200 `{id, name, nick, email, avatarPath, avatarUrl, preferences: {diceColor, trayColor}}` |
 | `PUT /api/me` | `{name, nick, avatarPath?}` | 200 com o perfil · 400 avatar fora da pasta do usuário · 409 nick em uso |
+| `PUT /api/me/preferences` | `{diceColor, trayColor}` | 200 `{diceColor, trayColor}` · 400 formato inválido |
 | `PUT /api/me/email` | `{newEmail, password}` | 202 e manda a confirmação para o novo endereço · 400 senha incorreta ou mesmo e-mail · 409 e-mail em uso · 423 conta bloqueada |
 | `POST /api/me/email/confirm` | `{token}` (anônimo; Bearer opcional) | 204 · 400 token inválido, usado ou vencido · 409 e-mail tomado depois do pedido |
 | `PUT /api/me/password` | `{currentPassword, newPassword}` | 204 · 400 senha atual incorreta ou nova fora da política · 423 conta bloqueada |
+| `DELETE /api/me` | `{password}` | 204 e apaga o cookie de refresh · 400 senha incorreta · 409 mestre de campanha (extensão `campaigns: [{id, name}]`) · 423 conta bloqueada |
 
 **Nome, nick e avatar (`PUT /api/me`)**
 
@@ -182,6 +187,15 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 2. `avatarPath` é o `path` devolvido pelo [`POST /api/uploads/sign`](#uploads). Só vale um path dentro da pasta do próprio usuário (`avatars/{userId}/...`, sem `..`, `.`, `\` ou segmentos vazios); senão, 400. `null` remove o avatar.
 3. **Ao trocar ou remover o avatar, o arquivo antigo é apagado do bucket**, depois de salvar o perfil. Se a exclusão falhar, a falha vai para o log (`Warning`, com o path) e a requisição segue com 200; o arquivo fica órfão no bucket.
 4. `avatarUrl` é a URL pública do avatar (bucket público), montada a partir do `avatarPath`; `null` sem avatar.
+
+**Preferências de cor (`PUT /api/me/preferences`)**
+
+1. Guardadas em `users.cor_do_dado` e `users.cor_da_bandeja` (texto, nulas). Quem já existia fica com `null`, que significa "o padrão do front". O `PUT /api/me` não mexe nelas.
+2. O `PUT` **substitui as duas**: os dois campos vêm sempre no corpo e cada um aceita `null` (volta ao padrão). A resposta é `{diceColor, trayColor}` como ficou gravado; o `GET /api/me` devolve o mesmo par em `preferences`.
+3. `diceColor` é um texto único: o id de uma cor pronta (slug: minúsculas, dígitos, `-` e `_`, de 1 a 32 caracteres) **ou** uma cor personalizada em hexadecimal `#RRGGBB`. O back só valida o formato (não conhece a lista de prontas) e grava o hexadecimal em minúsculas.
+4. `trayColor` é um destes valores: `blue`, `white`, `black`, `pink`, `purple`, `red`; `null` é a bandeja original.
+5. Formato inválido dá 400 (ProblemDetails com o erro em `errors.diceColor` ou `errors.trayColor`).
+6. Excluir a conta não tem tratamento extra: as colunas ficam no próprio usuário. A migration é `AddPreferenciasDeCor`.
 
 **Troca de e-mail**
 
@@ -193,6 +207,18 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 **Troca de senha**
 
 `PUT /api/me/password` confere a senha atual (400 se errada) e aplica a mesma política do cadastro na nova. No sucesso, as **outras sessões caem** (a do `sid` continua) e o usuário recebe o aviso "senha alterada", que orienta a usar o "Esqueci minha senha" se não foi a própria pessoa que trocou.
+
+**Exclusão da conta (`DELETE /api/me`)**
+
+1. Confere a senha atual com o bloqueio do login, como a troca de e-mail e de senha: errada dá 400 e conta no contador; com a conta bloqueada, 423.
+2. **Mestre de alguma campanha:** 409 com a extensão `campaigns: [{id, name}]`. A pessoa precisa excluir essas campanhas antes (não há transferência de campanha).
+3. **Numa transação só** (`ExclusaoDeContaService`):
+   - Em cada campanha em que joga, ela sai como numa [remoção de jogador](#saída-de-player) em que o mestre escolhe `delete` para todas as fichas e para os documentos (`SaidaDePlayerService.TirarNaExclusaoDaContaAsync`, o mesmo núcleo da remoção): fichas, pastas, documentos, layouts, convites das sessões futuras, chamados do pedido de teste aberto (que encerra se for o caso), a linha da grade e `campaign_members`; o pedido de saída pendente fica aprovado.
+   - Todos os convites de sessão dela são apagados, inclusive os das sessões passadas e os das campanhas de que ela já tinha saído (a FK é restrict).
+   - O usuário é apagado. Vão junto, pelo cascade do banco: amizades e pedidos de amizade (enviados e recebidos), notificações, tours vistos, rolagens, refresh tokens, convites de campanha recebidos e pedidos de saída.
+   - As **atividades** das campanhas (`campaign_activities`) ficam: a FK `user_id` é `SET NULL` (migration `AtividadeSemAutorAposExcluirConta`), e o autor sai com `userId: null`, o nome e o nick do snapshot e `avatarUrl: null`.
+4. **Depois do commit:** o avatar, os retratos das fichas e as imagens dos documentos que nenhum outro documento usa saem do storage (falha só no log); saem os eventos de cada campanha, como na remoção (`MemberChanged` "left", `LeaveRequestChanged` "approved" se havia pedido, `TrayPresenceChanged`, `SessionChanged` "invitees", `RollRequestChanged` e `CharacterDeleted`, quando couber), sem os avisos nº 15 e 16; e o e-mail `account_deleted` vai para o endereço que a conta tinha (guardado antes de apagar).
+5. O cookie `rpguild_refresh` é apagado na resposta. O access token que o front ainda tiver deixa de servir: `GET /api/me` responde 401.
 
 ## Tours
 
@@ -316,17 +342,23 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `GET /api/campaigns/{id}` | — | 200 detalhe · 404 |
 | `GET /api/campaigns/{id}/members` | — | 200 `[member]` · 404 |
 | `PUT /api/campaigns/{id}` | `{name, description?, coverPath?, bannerPath?}` | 200 detalhe · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/rule-options` | `{allowRolledAbilities, allowRolledHp, optionalRules}` | 200 detalhe · 400 · 403 · 404 |
 | `DELETE /api/campaigns/{id}` | `{confirmName, confirmPhrase}` | 204 · 400 · 403 · 404 |
 
 **Formatos** (nenhum tem e-mail)
 
 - **Card:** `{id, name, system: {slug, name}, role: "gm"|"player", coverUrl, gm: {userId, name, nick, avatarUrl}, players: [{userId, name, nick, avatarUrl}], nextSession}`. `role` é o de quem pediu; os jogadores vêm na ordem em que entraram. `nextSession`: `{id, title, start, end}` ou null.
-- **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest` e `tray`.
+- **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest`, `tray` e `ruleOptions`.
 - `journal`: o documento marcado como diário da campanha, `{id, title}`, ou null. É o link "Ler o diário da campanha". Veja [Documentos](#documentos).
 - `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
-- **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
+- `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
+- **Regras da mesa** (`PUT /campaigns/{id}/rule-options`): só o mestre (jogador 403; quem não participa, 404). Os dois booleanos são obrigatórios; `optionalRules` é obrigatória (pode ser `[]`), com até 20 textos não vazios de até 50 caracteres, sem repetir (400 com a chave do campo, ex.: `optionalRules[1]`). Nenhuma regra opcional é conhecida ainda, então os valores **não são conferidos contra uma lista**: só são gravados (com `trim`). Não mexe no `updated_at`, não gera o aviso nº 17 e não passa pelo `PUT /campaigns/{id}`, que continua sem esse campo. Se algo mudou, manda `RuleOptionsChanged` ao grupo da campanha.
+- **O servidor não impõe as opções.** `POST /rolls` não sabe que uma rolagem livre é "de atributos" ou "de PV"; quem esconde o 4d6 na criação e o "Rolar" ao subir de nível é o front, a partir de `ruleOptions`. O que já foi rolado (fichas existentes, `hpByLevel`) não muda quando uma opção desliga.
+- **Migration:** a `AddOpcoesDeRegrasDaCampanha` roda sozinha na subida da API em produção (`Database__MigrateOnStartup=true`); o valor padrão do JSONB deixa as campanhas existentes com tudo desligado, sem NULL.
+- **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
+- `lastRoll`: a última rolagem **pública** do membro na campanha, dentro dos 7 dias das rolagens, `{description, total, createdAt}`, ou null. As ocultas do mestre não contam. Sem descrição, `description` traz a fórmula como foi enviada. Vem da porta `IRolagensDaCampanha`, implementada pelo `RolagemRepository`. No `MemberChanged` vem sempre null (quem acabou de entrar ou de sair).
 - `coverUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
 
 **Campos das sessões** (calculados pela porta `ISessoesDaCampanha`, implementada pelo `SessaoRepository`). Sessão **jogada** = passada (`start + duracao <= agora`) e não cancelada.
@@ -343,10 +375,10 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
 Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocumentosDaCampanha`, implementada pelo `DocumentoRepository`. Ainda com `TODO`: `character` do membro (`null`, `TODO(content-dnd)`).
 
-**Atividade recente** (`campaign_activities`: `id`, `campaign_id` FK cascade, `user_id` (quem fez) FK cascade, `tipo`, `dados` JSONB, `created_at`; índice `(campaign_id, created_at desc)`)
+**Atividade recente** (`campaign_activities`: `id`, `campaign_id` FK cascade, `user_id` (quem fez; anulável) FK set null, `tipo`, `dados` JSONB, `created_at`; índice `(campaign_id, created_at desc)`)
 
 - Só ações públicas da mesa, gravadas na mesma transação da ação.
-- Item: `{id, type, author: {userId, name, nick, avatarUrl}, data, createdAt}`. O nome e o nick do autor são os de quando aconteceu (snapshot em `data.author`, que não volta em `data`); o avatar é o de agora. O front monta a frase.
+- Item: `{id, type, author: {userId, name, nick, avatarUrl}, data, createdAt}`. O nome e o nick do autor são os de quando aconteceu (snapshot em `data.author`, que não volta em `data`); o avatar é o de agora. O front monta a frase. Se o autor excluiu a conta, a atividade fica, com `userId` e `avatarUrl` null.
 
 | Tipo | Quando | `data` |
 | --- | --- | --- |
@@ -500,6 +532,20 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 
 **Campos de outros módulos:** o `character` do `GET /campaigns/{id}/members` continua `null`, com `TODO(content-dnd)`: classe, nível e PV dependem da estrutura de `data`.
 
+**Ficha v2 (Conteúdo D&D, prompt 4):** o `data` do D&D 2024 passou para a versão 2 (estrutura no [`web/README.md`](../web/README.md#estrutura-do-data-dd-2024)). Não há migração: as fichas v1 eram de teste e são apagadas. A API continua sem validar o `data`.
+
+> **Limpeza das fichas v1 em produção: rodar UMA vez, no deploy da ficha v2. É irreversível:** apaga todas as fichas, de todas as campanhas, e os layouts delas. As rolagens ficam no histórico, sem a ficha (o nome do personagem continua na rolagem). Faça um backup antes.
+>
+> ```sql
+> BEGIN;
+> DELETE FROM character_layouts;                                           -- FK cascade, apagado explicitamente
+> UPDATE dice_rolls SET character_id = NULL WHERE character_id IS NOT NULL; -- FK set null, explicitado
+> DELETE FROM characters;
+> COMMIT;
+> ```
+>
+> Os retratos das fichas ficam no bucket (pasta `characters` de cada usuário); o SQL não os apaga.
+
 ## Sessões
 
 Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
@@ -518,7 +564,7 @@ Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorizatio
 **Formato da sessão** (o mesmo no detalhe e nas listas, calculado para quem pede; nenhum leva e-mail):
 
 ```
-{ id, campanha: {id, nome}, titulo, descricao, resumo, inicio, fim, duracaoMin, status, passada,
+{ id, campaign: {id, name}, title, description, summary, start, end, durationMin, status, isPast,
   gm: {userId, name, nick, avatarUrl}, isGm,
   myResponse: {status, reason} | null,
   canRespond,
@@ -760,10 +806,10 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 | Endpoint | Quem | Entrada | Saída |
 | --- | --- | --- | --- |
-| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key}, rollRequestId?}` | 201 rolagem (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key}, rollRequestId?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
 | `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
-| `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | mestre (painel) | — | 200 `{items: [roll], nextCursor}` · 400 · 403 · 404 |
+| `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `PUT /api/campaigns/{id}/tray` | mestre | `{mode: "free" \| "only_on_request" \| "paused"}` | 200 `{mode}` · 400 · 403 · 404 |
 | `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
 | `POST /api/campaigns/{id}/roll-requests/{rid}/close` | mestre | — | 204 · 403 · 404 · 409 já encerrado |
@@ -775,6 +821,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
   - `character` é null na rolagem livre. O `name` é o de quando rolou; se a ficha foi excluída depois, `id` vem null.
   - `formula` é como foi enviada; `finalFormula`, como foi rolada: sem espaços, em minúsculas e com a vantagem ou a desvantagem aplicada.
   - `results`, na ordem da fórmula: `{notation, sides, dice: [{value, dropped, exploded, rerolled, previousValue?}], subtotal}` em cada termo de dado e `{constant}` em cada número. Os dados vêm na ordem em que foram lançados (cada explosão logo depois do dado que explodiu), para o dado 3D (dice-box-threejs com resultado predeterminado) cair nos mesmos números.
+- **Cor do dado (`diceColor`):** o `POST` e o `RollCreated` trazem também `diceColor`, a cor **atual** de quem rolou (a de `preferences.diceColor`, lida na hora), ou `null`. Ela **não é gravada** em `dice_rolls` e **não aparece** no feed nem nas listas (elas não animam). Vale para todos os destinatários do `RollCreated`, inclusive a rolagem oculta que sai sem os valores para os jogadores.
 - **Rolagem oculta, para quem não é o mestre:** os mesmos campos, mas `results` é só `[{sides, count}]` de cada termo de dado (a quantidade da fórmula: as explosões não contam, porque revelariam o resultado) e `total` é null. Vale para **toda** resposta e **todo** evento que um jogador recebe: os valores nunca saem do servidor.
 - **Pedido:** `{id, check: {type, key, label}, status: "open" | "closed", targets: [{userId, name, nick, avatarUrl, roll: {id, total} | null, success?}], dc?, createdAt, closedAt}`. Os chamados vêm em ordem de nome. **`dc` e `success` (total ≥ CD) só existem na versão do mestre**: os jogadores nunca recebem essas chaves.
 - **Detalhe da campanha:** o campo `tray: {mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest: pedido aberto | null}` (veja [Campanhas](#campanhas)), com a mesma regra da CD.
@@ -821,7 +868,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 1. **Histórico da ficha:** dono e mestre (para os outros, 404, como a ficha). Mais recentes primeiro; `limit` padrão 50, máximo 100.
 2. **Feed** (histórico curto da bandeja): rolagens e pedidos encerrados da campanha, misturados pela data (`createdAt` da rolagem; `closedAt` do pedido). No empate, o pedido vem antes da rolagem que o encerrou. `limit` (padrão 20, máximo 50) conta os dois. Ocultas mascaradas e pedido sem CD para os jogadores.
-3. **Painel do mestre:** `characterId`, `userId`; `free=true` só as sem ficha (`false`, só as com ficha); `search` filtra por texto na `description`, sem diferenciar maiúsculas (o banco não tem a extensão `unaccent`, então os acentos contam); `date` (`yyyy-MM-dd`) no fuso de `Agenda:FusoHorario`. `limit` padrão 50, máximo 100.
+3. **Painel (mestre: todas; jogador: só as dele, o `userId` é ignorado):** `characterId`, `userId`; `free=true` só as sem ficha (`false`, só as com ficha); `search` filtra por texto na `description`, sem diferenciar maiúsculas (o banco não tem a extensão `unaccent`, então os acentos contam); `date` (`yyyy-MM-dd`) no fuso de `Agenda:FusoHorario`. `limit` padrão 50, máximo 100.
 4. As listas com cursor seguem o padrão das notificações: `created_at` decrescente com desempate pelo `id`, cursor opaco `Base64Url("{ticks}:{id}")` (`CursorDeRolagens`), `proximoCursor` null na última página, cursor ou `limit` inválido dá 400. Acima do máximo vira o máximo.
 
 **Bandeja aberta**
@@ -833,7 +880,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 | Evento | Quando | Para quem | Payload |
 | --- | --- | --- | --- |
-| `RollCreated` | rolagem gravada | quem rolou (`Clients.User`), o mestre (`campaign:{id}:mestre`, e as conexões dele com a bandeja aberta fora desse grupo) e `campaign:{id}:bandeja` | a rolagem; completa para quem rolou e para o mestre, mascarada na oculta para os jogadores da bandeja |
+| `RollCreated` | rolagem gravada | quem rolou (`Clients.User`), o mestre (`campaign:{id}:mestre`, e as conexões dele com a bandeja aberta fora desse grupo) e `campaign:{id}:bandeja` | a rolagem, com `diceColor` (a cor atual do dado de quem rolou, ou `null`); completa para quem rolou e para o mestre, mascarada na oculta para os jogadores da bandeja |
 | `TrayPresenceChanged` | a lista de quem está com a bandeja aberta mudou (abrir, fechar, desconectar, remoção) | `campaign:{id}` | `{campaignId, users: [{userId, name, nick, avatarUrl}]}` |
 | `TrayModeChanged` | `PUT /tray` que mudou o modo | `campaign:{id}` | `{campaignId, mode}` |
 | `RollRequestChanged` | pedido criado, respondido ou encerrado (pelo mestre, sozinho ou na remoção) | completo para `campaign:{id}:mestre`; sem `dc`/`success` para as outras conexões de `campaign:{id}` | `{rollRequest}` |
@@ -847,12 +894,131 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que implementa a porta `IBandejaDaCampanha` do detalhe da campanha); respostas e ocultação no `RespostasDasRolagens`; repositório `RolagemRepository`.
 
+## Conteúdo D&D (seed)
+
+O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
+
+**Arquivos**
+
+| Pasta | O quê |
+| --- | --- |
+| `seed/dnd/2024/*.json` | Registros do SRD 5.2.1 (`origin: "2024"`), um array por arquivo (ex.: `condicoes.json`) |
+| `seed/dnd/legacy/*.json` | Registros do SRD 5.1 (`origin: "legacy"`) |
+| `seed/dnd/_schemas/<tipo>.schema.json` | JSON Schema de cada tipo (seção 5 da especificação) e `common.schema.json` (envelope, `effects`, `grants`…). **Só documentação**: a carga não usa |
+
+**Seed completo** (opção B, 11 lotes): 1.825 registros 2024 e 42 Legacy. O Legacy só traz o que não tem equivalente no 2024 e é jogado com as regras e o equipamento do 2024.
+
+| Origem | Arquivo | Tipo | Registros |
+| --- | --- | --- | --- |
+| 2024 | `atributos`, `pericias`, `condicoes`, `tipos-de-dano`, `idiomas`, `propriedades-de-armas`, `maestrias`, `escolas-de-magia`, `tendencias`, `tipos-de-criatura`, `tamanhos`, `raridades`, `acoes` | referência (13 tipos) | 145 |
+| 2024 | `regras` | `rule` | 128 |
+| 2024 | `tabelas` | `table` | 19 |
+| 2024 | `equipamento` | `equipment` | 239 |
+| 2024 | `especies` / `subespecies` | `species` / `subspecies` | 9 / 24 |
+| 2024 | `antecedentes` | `background` | 4 |
+| 2024 | `talentos` | `feat` | 17 |
+| 2024 | `classes` / `subclasses` / `caracteristicas` | `class` / `subclass` / `feature` | 12 / 12 / 270 |
+| 2024 | `magias` | `spell` | 339 |
+| 2024 | `itens-magicos` | `magicItem` | 277 |
+| 2024 | `monstros` | `monster` | 330 |
+| legacy | `racas` / `subracas` | `species` / `subspecies` | 4 / 2 |
+| legacy | `equipamento` | `equipment` | 26 |
+| legacy | `itens-magicos` | `magicItem` | 1 |
+| legacy | `monstros` | `monster` | 9 |
+
+O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e do publish (`<app>/seed/dnd`), e o `Dockerfile` copia a pasta para a imagem (`/app/seed/dnd`).
+
+**Tabela** `system_content` (`id`, `system_id` FK para `game_systems`, `tipo`, `slug`, `nome`, `origem`, `dados` JSONB, `versao`), com índice único `(system_id, tipo, slug, origem)`. Migration `AddConteudoDoSistema`. Cada registro do arquivo vira uma linha: `system` → `system_id` (pelo slug do sistema; o Legacy também é `dnd2024`), `type` → `tipo`, `slug`, `name` → `nome`, `origin` → `origem`, `version` → `versao` e `data` → `dados`, inteiro e sem mudança.
+
+**Configuração**
+
+| Chave | Para quê | Padrão |
+| --- | --- | --- |
+| `ConteudoDnd:Carregar` | Carrega o seed na subida | `true`; `false` no ambiente Testing (a `RPGuildApiFactory` também desliga) |
+| `ConteudoDnd:Pasta` | Pasta com `2024/` e `legacy/`. Relativa ao diretório da aplicação, ou absoluta | `seed/dnd` (vale no `dotnet run` e no Docker) |
+
+**Carga** (`CargaDoSeed`, na subida, depois das migrations quando `Database:MigrateOnStartup` está ligado)
+
+1. Se a tabela ainda não existe (migration não aplicada), registra um aviso e segue.
+2. Lê os arquivos e roda o validador (`ValidadorDoSeed`). **Qualquer erro: nada é gravado**, e o log traz a lista com arquivo, slug e problema.
+3. Grava tudo numa transação só, sob `pg_advisory_xact_lock`: duas instâncias que subam juntas não carregam ao mesmo tempo; a segunda espera e acha tudo gravado.
+4. **Regra de versão**, por (sistema, tipo, slug, origem):
+   - não existe no banco: insere (`ON CONFLICT DO NOTHING`: se outra escrita gravou a mesma chave antes, conta como já existente, sem 23505 nem 500);
+   - `version` do arquivo maior que a do banco: atualiza `nome`, `dados` e `versao`;
+   - mesma `version` e mesmo conteúdo (nome e `data`, comparados como JSON): igual, nada muda;
+   - mesma `version` e conteúdo diferente: **não grava** e avisa. Para mudar um registro, suba a `version` dele no arquivo;
+   - `version` do arquivo menor que a do banco: não grava e avisa;
+   - **nunca apaga**: o que está no banco e sumiu dos arquivos só gera aviso.
+5. **A API sempre sobe**: erro de validação, de leitura ou de banco vai para o log, e a API continua.
+
+**Validação** (seção 8 da especificação)
+
+- Envelope completo (`system`, `type`, `slug`, `name`, `origin`, `version` ≥ 1, `data` objeto); `system` existe em `game_systems`; `type` é um dos tipos da seção 5; `slug` só com `a-z`, `0-9` e hífens entre as palavras; `origin` igual à pasta do arquivo.
+- `data.originalName`, `data.description` e `data.source` presentes.
+- `slug` e `data.key` únicos por (tipo, origem). Na característica (`feature`), a `key` é a do conceito (`ExtraAttack`, `Spellcasting`…) e se repete entre classes: ela é única por dono (`owner.class`, `owner.subclass`, `owner.level`).
+- Referências: todo slug referenciado existe na mesma origem (ou na indicada no `origin` da referência, como em `grants.spells`). Os campos de referência de cada tipo estão no `ValidadorDoSeed` (ex.: `includes` da condição, `classes` da magia, `progression[].features` da classe, `grants.languages`). Em `grants.weapons`, valem também as categorias `simple`, `martial`, `martialLight` (Monge) e `martialFinesseOrLight` (Ladino).
+- **Referências do Legacy** (opção B): com `origin` na referência, vale a origem indicada; sem `origin`, o slug é procurado no Legacy e, se não existir lá, no 2024 (ex.: armas e ferramentas das raças legacy). Só é erro se não existir em nenhuma das duas.
+- Todo `effects[].target` e `effects[].mode`, em qualquer nível de `data`, dentro do vocabulário da seção 4.1.
+- Contagens da tabela da seção 8, para os tipos presentes nos arquivos (no 2024, também magias por nível e talentos por categoria). No Legacy vale a coluna da opção B (espécies 4, subespécies 2, monstros 9, itens mágicos 1, equipamento 26); tipo fora dela conta como 0. Contagem diferente é erro.
+
+**Log** (categoria `RPGuild.Application.Conteudo.CargaDoSeed`, sempre com o prefixo "Conteúdo D&D:")
+
+| Nível | Mensagem |
+| --- | --- |
+| Information | `seed carregado de <pasta>: N inseridos, N atualizados, N iguais, N avisos.` |
+| Warning | `conteúdo mudou sem subir a version em <tipo> <slug> (<origem>); não gravado.` |
+| Warning | `version do arquivo (X) menor que a do banco (Y) em <tipo> <slug> (<origem>); não gravado.` |
+| Warning | `<tipo> <slug> (<origem>) está no banco, mas sumiu dos arquivos; mantido.` |
+| Warning | `a tabela system_content ainda não existe (migration pendente?); seed não carregado.` |
+| Error | `seed com N erro(s); nada foi gravado.` e uma linha por erro: `<arquivo> › <slug>: <problema>` |
+| Error | `a carga do seed falhou e nada foi gravado.` (exceção, ex.: banco fora) |
+
+**Testes:** a carga não roda nos testes de integração (`ConteudoDnd:Carregar=false`), e o Respawn não limpa `system_content`.
+
+**Atribuição (CC-BY 4.0).** O conteúdo do seed vem do SRD e precisa desta atribuição, em inglês e exatamente assim, na página de créditos:
+
+> This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+### Catálogo (API)
+
+Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar campanha). 401 sem token. Regras no `CatalogoService`, consultas no `CatalogoRepository`, controller `SystemContentController`.
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `GET /api/systems/{systemSlug}/content` | query: `type` (obrigatório), `origin?` (`2024` \| `legacy`; sem ele, as duas), `q?`, filtros do tipo | 200 `[item leve]` · 304 · 400 · 404 |
+| `GET /api/systems/{systemSlug}/content/{type}/{origin}/{slug}` | — | 200 `{type, slug, origin, name, version, data}` · 304 · 400 · 404 |
+| `POST /api/systems/{systemSlug}/content/batch` | `{refs: [{type, slug, origin}]}` (até **500**) | 200 `{items: [registro completo], notFound: [refs]}` · 304 · 400 · 404 |
+
+**Listagem:** sem paginação, um tipo por chamada, ordenada pelo nome sem acento (`lower(unaccent(nome))`, depois origem e slug). Item leve: `type`, `slug`, `origin`, `name`, `originalName`, `version`, `summary` (`data.summary` ou null) e os campos de filtro do tipo (abaixo). Tamanho aproximado: spell 91 KB (339), monster 73 KB (339), magicItem 60 KB (278), equipment 54 KB (265), sem compressão.
+
+**Busca** (`q`, mín. 2 caracteres): no nome em PT e em `data.originalName`, sem acento e sem diferenciar maiúsculas (extensão `unaccent` do Postgres, criada pela migration `AddExtensaoUnaccent`). `%` e `_` contam como texto.
+
+**Filtros** (lidos de `data`; filtro de outro tipo é 400):
+
+| Tipo | Filtro | Campo | Volta no item |
+| --- | --- | --- | --- |
+| `spell` | `level`, `school`, `class` | `level`, `school`, `classes` (o slug da classe está na lista) | `level`, `school`, `classes` |
+| `equipment` | `kind` | `kind` | `kind` |
+| `magicItem` | `rarity` | `rarity`: o texto, ou uma das variantes de `byVariant`; `rarity=varies` acha os `"varies"` e todos os `byVariant` | `rarity` (texto ou `{byVariant}`) |
+| `monster` | `cr`, `creatureType` | `cr` (texto: `"1/4"`, `"17"`), `creatureType` | `cr`, `creatureType` |
+| `feat` | `category` | `category` | `category` |
+| `feature` | `class` | `owner.class` (a classe dona; as características de subclasse também) | `ownerClass` |
+
+**Lote:** referências repetidas contam uma vez; `items` vêm na ordem das refs e `notFound` traz as que não existem. É só leitura: POST só por causa do corpo.
+
+**Erros** (ProblemDetails): sistema inexistente → 404; `type` ou `origin` inválidos, filtro que não é do tipo, `q` com menos de 2 caracteres, lote sem `refs` ou com mais de 500 → 400; registro inexistente no detalhe → 404.
+
+**Cache (ETag):** as três respostas têm `ETag` e `Cache-Control: private, no-cache` (o navegador guarda e revalida sempre). Com `If-None-Match` igual (também `W/` e `*`), 304 sem corpo. A ETag sai dos hashes do conteúdo de cada (tipo, origem) (`md5` de slug, versão, nome e `data`), calculados no banco na primeira consulta e guardados em memória (`VersoesDoCatalogo`); a carga do seed limpa esse cache. Listagem: hashes do tipo nas origens pedidas; detalhe: hash do grupo + slug; lote: as refs + os hashes dos grupos delas. Como o conteúdo só muda em deploy, várias instâncias calculam a mesma ETag.
+
 ## Notificações
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
 
-- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado` e `DocumentoEditado`.
+- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `ContaExcluida`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado` e `DocumentoEditado`.
 - O `emailDestino` é para quando o e-mail não vai para o endereço atual do usuário: o antigo no nº 4 e o novo na confirmação.
+- `NotificarSemContaAsync(aviso, nome, email)` é para quem não tem mais conta: manda só o e-mail (se a matriz manda), com o nome e o endereço guardados antes. Usado na exclusão da conta.
 
 **Matriz** (`MatrizDeNotificacoes`, o único lugar com os canais):
 
@@ -863,6 +1029,7 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `password_changed` | 3 | — | fila | o próprio usuário | — |
 | `email_changed` | 4 | — | fila | o e-mail **antigo** | — |
 | `email_confirmation` | — | — | **direto** | o e-mail novo | — |
+| `account_deleted` | — | — | fila | o endereço que a conta tinha, depois de excluída | — |
 | `friend_request_received` | 5 | sim | fila | destinatário do pedido | `{friendRequestId, fromUserId, fromName, fromNick}` |
 | `friend_request_accepted` | 6 | sim | — | quem enviou o pedido | `{userId, name, nick}` |
 | `friend_request_declined` | 7 | sim | — | quem enviou o pedido | `{userId, name, nick}` |
@@ -963,8 +1130,9 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 
 | Evento | Quando | Para quem | Payload |
 | --- | --- | --- | --- |
-| `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance}` |
+| `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos) |
+| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules}}` |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campaignId, campaignName}` |
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado |
 | `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campaignId}` |
@@ -1002,7 +1170,7 @@ Hangfire (`Hangfire.AspNetCore` + `Hangfire.PostgreSql`) com storage no mesmo Po
 
 ## E-mail
 
-E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Saem dezenove: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`), campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores), os quatro da saída de player (pedido de saída para o mestre e pedido recusado, com o link da campanha; pedido aprovado e removido pelo mestre, sem link) e os seis da agenda (convite para sessão, sessão alterada, sessão cancelada, removido da sessão, resposta para o mestre e o lembrete de 24h/1h), todos com o link `{Front:BaseUrl}/agenda?sessao={id}` e a data no fuso de `Agenda:FusoHorario`.
+E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSender`) pelo Gmail, em dev e em produção. Os textos ficam todos em `src/RPGuild.Application/Notificacoes/EmailTemplates.cs`. Saem vinte: boas-vindas (depois do register), redefinição de senha (no forgot-password), confirmação do novo e-mail (no `PUT /api/me/email`, para o endereço novo), e-mail alterado (no `confirm`, para o endereço **antigo**), senha alterada (no `PUT /api/me/password`), conta excluída (no `DELETE /api/me`, para o endereço que a conta tinha), pedido de amizade (no `POST /api/friends/requests`, para o destinatário), convite de campanha (com o link `{Front:BaseUrl}/convites/{conviteId}`), jogador que entrou (com o link `{Front:BaseUrl}/campanhas/{campanhaId}`), campanha excluída (no `DELETE /api/campaigns/{id}`, para os jogadores), os quatro da saída de player (pedido de saída para o mestre e pedido recusado, com o link da campanha; pedido aprovado e removido pelo mestre, sem link) e os seis da agenda (convite para sessão, sessão alterada, sessão cancelada, removido da sessão, resposta para o mestre e o lembrete de 24h/1h), todos com o link `{Front:BaseUrl}/agenda?sessao={id}` e a data no fuso de `Agenda:FusoHorario`.
 
 **Senha de app do Gmail**
 
@@ -1033,6 +1201,7 @@ Em dev, as credenciais ficam no `.env` da raiz do monorepo, que está no `.gitig
 
 - `RPGuild.UnitTests`: regras de Domain e Application, organizadas por módulo (`Contas/`, `Fichas/`, ...). `Arquitetura/` verifica a regra de dependência entre camadas (NetArchTest).
 - `RPGuild.IntegrationTests`: endpoints, banco e EF Core. `Infra/` tem a `PostgresFixture` (container `postgres:17-alpine` reaproveitado entre execuções em dev, compartilhado pela coleção `Integration`, com as migrations já aplicadas e os dados limpos pelo Respawn) e a `RPGuildApiFactory` (ambiente `Testing`, `ConnectionStrings:Default` apontando para o container).
+- O JSON dos testes de integração usa o `GlossarioDoContrato` (`Infra/JsonDoContrato.cs`): records e objetos anônimos dos testes ficam com nomes em português, e o nome do contrato em inglês sai ao enviar e ao ler. Chaves lidas como texto (`GetProperty("...")`), query, valores fixos e SQL cru usam o nome do contrato.
 - Bibliotecas: xUnit, Shouldly, NSubstitute, NetArchTest, Testcontainers.
 
 ```bash

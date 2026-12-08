@@ -10,6 +10,7 @@ public static class TiposDeNotificacao
     public const string SenhaAlterada = "password_changed";
     public const string EmailAlterado = "email_changed";
     public const string ConfirmacaoDeEmail = "email_confirmation";
+    public const string ContaExcluida = "account_deleted";
     public const string AmizadeRecebida = "friend_request_received";
     public const string AmizadeAceita = "friend_request_accepted";
     public const string AmizadeRecusada = "friend_request_declined";
@@ -65,6 +66,7 @@ public static class MatrizDeNotificacoes
         [TiposDeNotificacao.SenhaAlterada] = new(Sininho: false, EnvioPorEmail.Fila),
         [TiposDeNotificacao.EmailAlterado] = new(Sininho: false, EnvioPorEmail.Fila),
         [TiposDeNotificacao.ConfirmacaoDeEmail] = new(Sininho: false, EnvioPorEmail.Direto),
+        [TiposDeNotificacao.ContaExcluida] = new(Sininho: false, EnvioPorEmail.Fila),
         [TiposDeNotificacao.AmizadeRecebida] = new(Sininho: true, EnvioPorEmail.Fila),
         [TiposDeNotificacao.AmizadeAceita] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.AmizadeRecusada] = new(Sininho: true, EnvioPorEmail.Nenhum),

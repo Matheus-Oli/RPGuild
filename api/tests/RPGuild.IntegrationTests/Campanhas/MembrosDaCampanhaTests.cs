@@ -31,9 +31,9 @@ public sealed class MembrosDaCampanhaTests(PostgresFixture postgres) : IDisposab
         var membros = (await resposta.Content.ReadFromJsonAsync<List<MembroResponse>>())!;
         membros.ShouldBe(
         [
-            new MembroResponse(mestre.Id, mestre.Dados.Nome, mestre.Dados.Nick, null, "mestre", criada.CriadaEm, null),
-            new MembroResponse(primeiro.Id, primeiro.Dados.Nome, primeiro.Dados.Nick, null, "jogador", agora.AddMinutes(1), null),
-            new MembroResponse(segundo.Id, segundo.Dados.Nome, segundo.Dados.Nick, null, "jogador", agora.AddMinutes(5), null),
+            new MembroResponse(mestre.Id, mestre.Dados.Nome, mestre.Dados.Nick, null, "gm", criada.CriadaEm, null),
+            new MembroResponse(primeiro.Id, primeiro.Dados.Nome, primeiro.Dados.Nick, null, "player", agora.AddMinutes(1), null),
+            new MembroResponse(segundo.Id, segundo.Dados.Nome, segundo.Dados.Nick, null, "player", agora.AddMinutes(5), null),
         ]);
     }
 

@@ -45,6 +45,11 @@ public sealed class PerfilService(
         return Resposta(perfil);
     }
 
+    public Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
+        Guid userId, AtualizarPreferenciasRequest request, CancellationToken cancellationToken) =>
+        identity.AtualizarPreferenciasAsync(
+            userId, RegrasDePreferencias.NormalizarCorDoDado(request.CorDoDado), request.CorDaBandeja, cancellationToken);
+
     public async Task<Resultado<Vazio>> PedirTrocaDeEmailAsync(
         Guid userId, TrocarEmailRequest request, CancellationToken cancellationToken)
     {
@@ -107,7 +112,8 @@ public sealed class PerfilService(
         perfil.Nick,
         perfil.Email,
         perfil.AvatarPath,
-        perfil.AvatarPath is null ? null : storage.ObterUrlPublica(perfil.AvatarPath));
+        perfil.AvatarPath is null ? null : storage.ObterUrlPublica(perfil.AvatarPath),
+        new PreferenciasResponse(perfil.CorDoDado, perfil.CorDaBandeja));
 
     private async Task ApagarAvatarAntigoAsync(string path, CancellationToken cancellationToken)
     {

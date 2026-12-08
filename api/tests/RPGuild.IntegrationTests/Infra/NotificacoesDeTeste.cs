@@ -13,7 +13,7 @@ public static class NotificacoesDeTeste
         this RPGuildApiFactory factory,
         Guid userId,
         DateTimeOffset? criadaEm = null,
-        string tipo = "boas_vindas",
+        string tipo = "welcome",
         string dados = "{}",
         bool lida = false)
     {

@@ -1,0 +1,154 @@
+import { isApiError } from '@/lib/api/problem'
+import {
+  dadosDaRolagem,
+  semValores,
+  type Bandeja,
+  type Rolagem,
+  type TesteDaRolagem,
+} from '@/lib/api/rolagens'
+
+export const AVISO_PAUSADA = 'A bandeja está pausada pelo mestre.'
+export const AVISO_SO_PEDIDO = 'Agora o mestre só libera o teste que ele pedir.'
+
+/** Se o detalhe vier sem `tray`, a API decide (ela confere o modo de novo). */
+export const BANDEJA_LIVRE: Bandeja = { mode: 'free', openBy: [], rollRequest: null }
+
+/**
+ * O que o modo da bandeja e o pedido de teste dizem sobre uma rolagem (pela ficha ou pela
+ * bandeja): o `rollRequestId` quando a pessoa foi chamada e o teste é o pedido (vale em qualquer
+ * modo), ou o aviso quando o jogador não pode rolar. O mestre nunca é barrado.
+ */
+export function conferirBandeja(
+  bandeja: Bandeja,
+  meuId: string | undefined,
+  mestre: boolean,
+  check: TesteDaRolagem | null,
+): { aviso: string | null; rollRequestId?: string } {
+  const pedido = bandeja.rollRequest
+  const chamado =
+    !!check &&
+    pedido?.status === 'open' &&
+    pedido.targets.some((t) => t.userId === meuId && !t.roll) &&
+    pedido.check.type === check.type &&
+    pedido.check.key === check.key
+  if (chamado && pedido) return { aviso: null, rollRequestId: pedido.id }
+  if (mestre || bandeja.mode === 'free') return { aviso: null }
+  return { aviso: bandeja.mode === 'paused' ? AVISO_PAUSADA : AVISO_SO_PEDIDO }
+}
+
+/** O aviso no lugar do seletor da bandeja, para o jogador, quando a mesa não está livre. */
+export function textoDoBloqueio(bandeja: Bandeja, meuId: string | undefined) {
+  if (bandeja.mode === 'free') return null
+  const pedido = bandeja.rollRequest
+  const chamado =
+    pedido?.status === 'open' && pedido.targets.some((t) => t.userId === meuId && !t.roll)
+  if (bandeja.mode === 'paused')
+    return chamado
+      ? 'Bandeja pausada pelo mestre. Você só pode rolar o teste pedido, no card acima.'
+      : 'Bandeja pausada pelo mestre. Ninguém rola agora.'
+  return chamado
+    ? 'Só quando pedido: role o teste pedido no card acima.'
+    : 'Só quando pedido: aguarde o mestre pedir um teste.'
+}
+
+/** "+5" de "1d20+5" (o bônus do d20); a fórmula inteira nos outros. */
+export const bonusDoTeste = (t: { formula: string; usaD20: boolean }) =>
+  t.usaD20 ? t.formula.replace(/^1d20/, '').replace('-', '−') || '+0' : t.formula
+
+/** O texto do aviso quando a API recusa uma rolagem (`formula` entra na mensagem do 400). */
+export function erroAoRolar(erro: unknown, formula: string): string {
+  if (!isApiError(erro)) return 'Não foi possível rolar agora. Confira a conexão e tente de novo.'
+  const { status, code, position, reason, detail } = erro.problem
+  if (status === 409 && code === 'tray_paused') return AVISO_PAUSADA
+  if (status === 409 && code === 'not_requested') return AVISO_SO_PEDIDO
+  if (status === 400 && typeof position === 'number')
+    return `A fórmula ${formula} não vale${typeof reason === 'string' ? `: ${reason}` : '.'}`
+  if (status === 403) return 'Só o dono da ficha rola com ela.'
+  return detail ?? 'Não foi possível rolar agora. Tente de novo.'
+}
+
+/** Acima disso, o dado 3D não aparece (só o alerta): a tela vira uma chuva de dados. */
+const MAXIMO_DE_DADOS_NO_3D = 20
+
+/**
+ * A notação do dice-box-threejs com o resultado do servidor: `1d8+1d6@3,5`. Os dados vão na
+ * ordem em que foram lançados (descartados e explosões contam), agrupados por tipo na ordem em que
+ * aparecem (a biblioteca junta os grupos do mesmo tipo e lança grupo por grupo). Null quando não há
+ * dado para mostrar (só constantes, valores ocultos ou dados demais).
+ */
+export function notacaoDoDado3D(r: Rolagem): string | null {
+  if (semValores(r)) return notacaoSemValores(r)
+  const grupos = new Map<number, number[]>()
+  for (const termo of r.results) {
+    if (!termo.sides || !termo.dice?.length) continue
+    const valores = grupos.get(termo.sides) ?? []
+    valores.push(...termo.dice.map((d) => d.value))
+    grupos.set(termo.sides, valores)
+  }
+  const todos = [...grupos.values()].flat()
+  if (!todos.length || todos.length > MAXIMO_DE_DADOS_NO_3D) return null
+  const tipos = [...grupos].map(([lados, valores]) => `${valores.length}d${lados}`).join('+')
+  return `${tipos}@${todos.join(',')}`
+}
+
+/**
+ * A oculta do mestre vista por um jogador: só os tipos e as quantidades (`2d6+1d20`), sem `@`. Os
+ * dados caem onde a física mandar, e o pote fica borrado: nenhum número real aparece.
+ */
+function notacaoSemValores(r: Rolagem): string | null {
+  const grupos = new Map<number, number>()
+  for (const termo of r.results) {
+    if (!termo.sides || !termo.count) continue
+    grupos.set(termo.sides, (grupos.get(termo.sides) ?? 0) + termo.count)
+  }
+  const total = [...grupos.values()].reduce((s, n) => s + n, 0)
+  if (!total || total > MAXIMO_DE_DADOS_NO_3D) return null
+  return [...grupos].map(([lados, n]) => `${n}d${lados}`).join('+')
+}
+
+/**
+ * O tamanho dos dados para a quantidade que cai de uma vez: 1 ou 2 dados no tamanho cheio, e
+ * cada dado a mais encolhe um pouco, até 45% (com 12 ou mais), para caberem sem se amontoar.
+ * `base` é o tamanho cheio do destino (o pote é menor que a tela).
+ */
+export function escalaDosDados(notacao: string, base = 1) {
+  const quantos = [...notacao.split('@')[0].matchAll(/(\d*)d(\d+)/g)].reduce(
+    (s, [, n]) => s + (Number(n) || 1),
+    0,
+  )
+  return base * Math.min(1, Math.max(0.45, 1.15 - 0.065 * quantos))
+}
+
+/** Quantos dados a rolagem lançou (na oculta vista por um jogador, os da fórmula). */
+export const quantosDados = (r: Rolagem) =>
+  r.results.reduce((s, t) => s + (t.dice?.length ?? t.count ?? 0), 0)
+
+/** 20 ou 1 natural num d20 que valeu (não descartado). O 20 ganha do 1. */
+export function naturalDaRolagem(r: Rolagem): 20 | 1 | null {
+  const d20 = dadosDaRolagem(r).filter((d) => d.lados === 20 && !d.dropped)
+  if (d20.some((d) => d.value === 20)) return 20
+  if (d20.some((d) => d.value === 1)) return 1
+  return null
+}
+
+/**
+ * O que o 20 e o 1 naturais valem na rolagem: num ataque, "Crítico!" (acerto automático) e "Erro
+ * automático"; nos outros d20, só o número ("20 natural!").
+ */
+export function rotuloDoNatural(r: Rolagem, natural: 20 | 1 | null) {
+  if (!natural) return ''
+  const ataque = /^Ataque ·/.test(r.description ?? '')
+  if (natural === 20) return ataque ? ' · Crítico!' : ' · 20 natural!'
+  return ataque ? ' · Erro automático' : ' · 1 natural'
+}
+
+/** A fórmula como foi rolada, com a vantagem ou a desvantagem escrita ("2d20kh1+5 · vantagem"). */
+export function formulaDaRolagem(r: Rolagem): string {
+  if (r.mode === 'advantage') return `${r.finalFormula} · vantagem`
+  if (r.mode === 'disadvantage') return `${r.finalFormula} · desvantagem`
+  return r.finalFormula
+}
+
+/** O que foi rolado: a descrição, a chave do teste ou "Rolagem" ("Dados livres" sem ficha). */
+export const testeDaRolagem = (r: Rolagem) =>
+  r.description ?? r.check?.key ?? (r.character ? 'Rolagem' : 'Dados livres')

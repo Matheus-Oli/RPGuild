@@ -1,0 +1,95 @@
+import { useEffect, useRef } from 'react'
+import { gravarMemoriaDaMusica, lerMemoriaDaMusica, useMusica } from './musica'
+
+/** Eventos que contam como interação para o navegador liberar o áudio. */
+const EVENTOS_DE_INTERACAO = ['pointerdown', 'click', 'keydown', 'touchend'] as const
+
+/**
+ * Trilha de fundo do site inteiro. Fica no layout, então continua tocando entre as páginas.
+ * Vem ligada e tenta tocar ao abrir; se a pessoa desligar no botão de som, a escolha fica salva
+ * no navegador (junto com o ponto da música) e ela não volta sozinha nas próximas visitas.
+ */
+export function MusicaDeFundo() {
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const ligada = useMusica((s) => s.ligada)
+  const setTocando = useMusica((s) => s.setTocando)
+  const pedidoDePlay = useMusica((s) => s.pedidoDePlay)
+
+  // Volta para onde a música parou e vai guardando o ponto (no máximo 1 vez por segundo).
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    audio.volume = 0.4
+    const { t } = lerMemoriaDaMusica()
+    const irPara = () => {
+      if (!t) return
+      try {
+        audio.currentTime = audio.duration ? t % audio.duration : t
+      } catch {
+        // metadados ainda não carregados
+      }
+    }
+    if (audio.readyState >= 1) irPara()
+    else audio.addEventListener('loadedmetadata', irPara, { once: true })
+
+    let ultimo = 0
+    const aoTocar = () => {
+      const agora = Date.now()
+      if (agora - ultimo < 1000) return
+      ultimo = agora
+      gravarMemoriaDaMusica({ t: audio.currentTime })
+    }
+    const salvar = () => gravarMemoriaDaMusica({ t: audio.currentTime })
+    audio.addEventListener('timeupdate', aoTocar)
+    window.addEventListener('pagehide', salvar)
+    return () => {
+      audio.removeEventListener('loadedmetadata', irPara)
+      audio.removeEventListener('timeupdate', aoTocar)
+      window.removeEventListener('pagehide', salvar)
+    }
+  }, [])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    if (!ligada) {
+      audio.pause()
+      return
+    }
+    // Tenta tocar ao abrir; se o navegador bloquear o autoplay, toca na primeira interação
+    // em qualquer lugar da página e aí solta os ouvintes.
+    const destravar = (ev: Event) => {
+      // o clique no próprio botão de som já pede o play (pedidoDePlay)
+      if (ev.target instanceof Element && ev.target.closest('.som')) return
+      // nem todo evento libera o áudio (ex.: pointerdown no toque); se falhar, espera o próximo
+      void audio.play().catch(() => {})
+    }
+    const soltar = () => {
+      EVENTOS_DE_INTERACAO.forEach((ev) => window.removeEventListener(ev, destravar, true))
+      audio.removeEventListener('play', soltar)
+    }
+    audio.addEventListener('play', soltar)
+    audio.play().catch(() => {
+      if (audio.paused)
+        EVENTOS_DE_INTERACAO.forEach((ev) => window.addEventListener(ev, destravar, true))
+    })
+    return soltar
+  }, [ligada])
+
+  useEffect(() => {
+    if (pedidoDePlay) void audioRef.current?.play().catch(() => {})
+  }, [pedidoDePlay])
+
+  return (
+    <audio
+      ref={audioRef}
+      loop
+      preload={ligada ? 'auto' : 'none'}
+      onPlay={() => setTocando(true)}
+      onPause={() => setTocando(false)}
+    >
+      <source src="/audio/musica.ogg" type="audio/ogg; codecs=opus" />
+      <source src="/audio/musica.mp3" type="audio/mpeg" />
+    </audio>
+  )
+}

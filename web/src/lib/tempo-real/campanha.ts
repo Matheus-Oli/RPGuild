@@ -1,0 +1,300 @@
+import {
+  HubConnectionBuilder,
+  HubConnectionState,
+  LogLevel,
+  type HubConnection,
+} from '@microsoft/signalr'
+import { useEffect, useRef } from 'react'
+import type { Membro, OpcoesDeRegras, Pessoa, Sistema } from '@/lib/api/campanhas'
+import type { ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
+import { API_URL } from '@/lib/api/config'
+import { useSessao } from '@/lib/api/session'
+import { esperaDaTentativa, tokenAtual } from './comum'
+
+/**
+ * Os eventos que o `CampaignHub` empurra para quem está com a campanha aberta, com o payload de
+ * cada um. Os de fichas, rolagens, bandeja e saída de player ganham o tipo nas telas deles.
+ */
+export interface EventosDaCampanha {
+  MemberChanged: { campaignId: string; type: 'joined' | 'left'; member: Membro }
+  CampaignUpdated: {
+    id: string
+    name: string
+    description: string | null
+    system: Sistema
+    coverUrl: string | null
+    bannerUrl: string | null
+  }
+  CampaignDeleted: { campaignId: string; campaignName: string }
+  RuleOptionsChanged: { campaignId: string; ruleOptions: OpcoesDeRegras }
+  InvitesChanged: {
+    campaignId: string
+    action: 'created' | 'accepted' | 'declined' | 'canceled'
+    invite: { id: string; status: string; createdAt: string }
+  }
+  SessionChanged: {
+    sessionId: string
+    campaignId: string
+    type: 'created' | 'updated' | 'invitees' | 'canceled' | 'response'
+  }
+  DocumentChanged: {
+    campaignId: string
+    ownerId: string
+    itemType: 'folder' | 'document'
+    itemId: string
+    action: 'created' | 'updated' | 'moved' | 'deleted'
+  }
+  LeaveRequestChanged: {
+    campaignId: string
+    requestId: string
+    type: 'created' | 'canceled' | 'declined' | 'approved'
+  }
+  CharacterUpdated: { characterId: string; campaignId: string; patch: unknown; updatedAt: string }
+  CharacterDeleted: { characterId: string; campaignId: string }
+  RollCreated: Rolagem
+  TrayPresenceChanged: { campaignId: string; users: Pessoa[] }
+  TrayModeChanged: { campaignId: string; mode: ModoDaBandeja }
+  RollRequestChanged: { rollRequest: PedidoDeTeste }
+}
+
+export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
+
+const EVENTOS: NomeDoEventoDaCampanha[] = [
+  'MemberChanged',
+  'CampaignUpdated',
+  'CampaignDeleted',
+  'RuleOptionsChanged',
+  'InvitesChanged',
+  'SessionChanged',
+  'DocumentChanged',
+  'LeaveRequestChanged',
+  'CharacterUpdated',
+  'CharacterDeleted',
+  'RollCreated',
+  'TrayPresenceChanged',
+  'TrayModeChanged',
+  'RollRequestChanged',
+]
+
+type Ouvinte = (payload: never) => void
+const ouvintes = new Map<NomeDoEventoDaCampanha, Set<Ouvinte>>()
+
+/** As campanhas abertas agora (quantas telas de cada uma estão montadas). */
+const abertas = new Map<string, number>()
+
+/** As campanhas com a bandeja da mesa aberta nesta aba. */
+const bandejas = new Set<string>()
+
+let conexao: HubConnection | null = null
+let novaTentativa = 0
+
+/** Quem quer saber que a conexão voltou (eventos podem ter se perdido no meio). */
+const aoReconectar = new Set<() => void>()
+/** Já houve uma conexão nesta aba: a próxima (refresh do token, reconexão) é uma volta. */
+let jaConectou = false
+
+function avisarReconexao() {
+  aoReconectar.forEach((ouvir) => {
+    try {
+      ouvir()
+    } catch (erro) {
+      logar('ouvinte da reconexão falhou', erro)
+    }
+  })
+}
+
+/** Falha de conexão não quebra a tela: só aparece no console em desenvolvimento. */
+function logar(mensagem: string, erro?: unknown) {
+  if (import.meta.env.DEV) console.warn(`[campanha] ${mensagem}`, erro ?? '')
+}
+
+/** Entra no grupo da campanha (a conexão nova não está em grupo nenhum). */
+function entrarNoGrupo(alvo: HubConnection, campanhaId: string) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo
+    .invoke('JoinCampaign', campanhaId)
+    .catch((erro: unknown) => logar(`não entrou na campanha ${campanhaId}`, erro))
+}
+
+function sairDoGrupo(alvo: HubConnection, campanhaId: string) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo.invoke('LeaveCampaign', campanhaId).catch((erro: unknown) => logar('erro ao sair', erro))
+}
+
+/** Abre a bandeja da campanha nesta conexão (a presença conta por conexão). */
+function abrirBandejaNoHub(alvo: HubConnection, campanhaId: string) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo
+    .invoke('OpenTray', campanhaId)
+    .catch((erro: unknown) => logar(`não abriu a bandeja de ${campanhaId}`, erro))
+}
+
+function fecharBandejaNoHub(alvo: HubConnection, campanhaId: string) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo.invoke('CloseTray', campanhaId).catch((erro: unknown) => logar('erro ao fechar', erro))
+}
+
+function entrarEmTodas(alvo: HubConnection) {
+  for (const id of abertas.keys()) entrarNoGrupo(alvo, id)
+  for (const id of bandejas) abrirBandejaNoHub(alvo, id)
+}
+
+function criarConexao(): HubConnection {
+  const nova = new HubConnectionBuilder()
+    .withUrl(`${API_URL}/hubs/campaign`, { accessTokenFactory: tokenAtual })
+    .withAutomaticReconnect({
+      nextRetryDelayInMilliseconds: ({ previousRetryCount }) =>
+        esperaDaTentativa(previousRetryCount),
+    })
+    .configureLogging(import.meta.env.DEV ? LogLevel.Warning : LogLevel.None)
+    .build()
+
+  for (const nome of EVENTOS) {
+    nova.on(nome, (payload: never) => {
+      ouvintes.get(nome)?.forEach((ouvir) => {
+        try {
+          ouvir(payload)
+        } catch (erro) {
+          logar(`ouvinte de ${nome} falhou`, erro)
+        }
+      })
+    })
+  }
+  nova.onreconnected(() => {
+    entrarEmTodas(nova)
+    avisarReconexao()
+  })
+  return nova
+}
+
+async function iniciar(alvo: HubConnection, tentativa = 0): Promise<void> {
+  try {
+    await alvo.start()
+    if (conexao !== alvo) return
+    entrarEmTodas(alvo)
+    // Conexão nova depois de outra (refresh do token, volta à campanha): algo pode ter mudado.
+    if (jaConectou) avisarReconexao()
+    jaConectou = true
+  } catch (erro) {
+    // Se a conexão foi trocada ou fechada no meio (saiu da página, token novo), não tenta de novo.
+    if (conexao !== alvo) return
+    logar('não conectou; tentando de novo', erro)
+    novaTentativa = window.setTimeout(
+      () => void iniciar(alvo, tentativa + 1),
+      esperaDaTentativa(tentativa + 1),
+    )
+  }
+}
+
+function desconectar() {
+  window.clearTimeout(novaTentativa)
+  const antiga = conexao
+  conexao = null
+  if (antiga && antiga.state !== HubConnectionState.Disconnected) {
+    antiga.stop().catch((erro: unknown) => logar('erro ao fechar', erro))
+  }
+}
+
+function abrir(campanhaId: string) {
+  const telas = abertas.get(campanhaId) ?? 0
+  abertas.set(campanhaId, telas + 1)
+  if (!conexao) {
+    conexao = criarConexao()
+    void iniciar(conexao)
+  } else if (telas === 0) {
+    entrarNoGrupo(conexao, campanhaId)
+  }
+}
+
+function fechar(campanhaId: string) {
+  const telas = (abertas.get(campanhaId) ?? 1) - 1
+  if (telas > 0) {
+    abertas.set(campanhaId, telas)
+    return
+  }
+  abertas.delete(campanhaId)
+  if (abertas.size === 0) desconectar()
+  else if (conexao) sairDoGrupo(conexao, campanhaId)
+}
+
+/**
+ * Deixa a campanha aberta no `CampaignHub` enquanto o componente estiver montado: abre a conexão
+ * (uma só para o site), chama `JoinCampaign` ao conectar e de novo a cada reconexão, e sai do grupo
+ * ao desmontar (sem campanha aberta, a conexão fecha). A cada refresh do access token a conexão é
+ * trocada por outra com o token novo, como a do sininho.
+ */
+export function useCampanhaAoVivo(campanhaId: string | undefined) {
+  const accessToken = useSessao((s) => s.accessToken)
+
+  useEffect(() => {
+    if (!campanhaId || !accessToken) return
+    abrir(campanhaId)
+    return () => fechar(campanhaId)
+  }, [campanhaId, accessToken])
+}
+
+/**
+ * Deixa a bandeja da mesa aberta no `CampaignHub` (`OpenTray`) enquanto `aberta` for true e o
+ * componente estiver montado; fecha (`CloseTray`) ao mudar para false ou desmontar. Depois de
+ * reconectar (ou trocar a conexão no refresh do token), a bandeja é aberta de novo. Use junto com
+ * `useCampanhaAoVivo` da mesma campanha.
+ */
+export function useBandejaAoVivoNoHub(campanhaId: string, aberta: boolean) {
+  const accessToken = useSessao((s) => s.accessToken)
+
+  useEffect(() => {
+    if (!aberta || !accessToken) return
+    bandejas.add(campanhaId)
+    if (conexao) abrirBandejaNoHub(conexao, campanhaId)
+    return () => {
+      bandejas.delete(campanhaId)
+      if (conexao) fecharBandejaNoHub(conexao, campanhaId)
+    }
+  }, [campanhaId, aberta, accessToken])
+}
+
+/**
+ * Chama `callback` quando a conexão com o `CampaignHub` volta (reconexão ou conexão nova depois de
+ * outra): os eventos do meio podem ter se perdido, então quem ouve busca o estado de novo.
+ */
+export function useReconexaoDaCampanha(callback: () => void) {
+  const atual = useRef(callback)
+
+  useEffect(() => {
+    atual.current = callback
+  }, [callback])
+
+  useEffect(() => {
+    const ouvir = () => atual.current()
+    aoReconectar.add(ouvir)
+    return () => {
+      aoReconectar.delete(ouvir)
+    }
+  }, [])
+}
+
+/**
+ * Ouve um evento do `CampaignHub` enquanto o componente estiver montado. O `callback` pode mudar a
+ * cada render: vale sempre o mais recente. Só chegam os eventos das campanhas abertas com
+ * `useCampanhaAoVivo` (e os que a API manda direto para o usuário, como os de ficha).
+ */
+export function useEventoDaCampanha<N extends NomeDoEventoDaCampanha>(
+  nome: N,
+  callback: (payload: EventosDaCampanha[N]) => void,
+) {
+  const atual = useRef(callback)
+
+  useEffect(() => {
+    atual.current = callback
+  }, [callback])
+
+  useEffect(() => {
+    const ouvir = (payload: EventosDaCampanha[N]) => atual.current(payload)
+    const doEvento = ouvintes.get(nome) ?? new Set<Ouvinte>()
+    ouvintes.set(nome, doEvento)
+    doEvento.add(ouvir as Ouvinte)
+    return () => {
+      doEvento.delete(ouvir as Ouvinte)
+    }
+  }, [nome])
+}

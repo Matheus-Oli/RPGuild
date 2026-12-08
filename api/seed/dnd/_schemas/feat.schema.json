@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/feat.schema.json",
+  "title": "Conteúdo D&D: feat",
+  "description": "Arquivo: talentos.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "feat"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "enum": [
+                      "origin",
+                      "general",
+                      "fightingStyle",
+                      "epicBoon"
+                    ]
+                  },
+                  "prerequisites": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "integer"
+                      },
+                      "abilities": {
+                        "type": "object",
+                        "propertyNames": {
+                          "$ref": "common.schema.json#/$defs/ability"
+                        },
+                        "additionalProperties": {
+                          "type": "integer"
+                        }
+                      },
+                      "anyAbility": {
+                        "type": "boolean"
+                      },
+                      "feature": {
+                        "$ref": "common.schema.json#/$defs/slug"
+                      },
+                      "spellcasting": {
+                        "type": "boolean"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "repeatable": {
+                    "type": "boolean"
+                  },
+                  "abilityIncrease": {
+                    "type": "object",
+                    "properties": {
+                      "choose": {
+                        "type": "integer"
+                      },
+                      "from": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/ability"
+                        }
+                      },
+                      "amount": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "choose",
+                      "from",
+                      "amount",
+                      "max"
+                    ]
+                  },
+                  "effects": {
+                    "$ref": "common.schema.json#/$defs/effects"
+                  },
+                  "grants": {
+                    "$ref": "common.schema.json#/$defs/grants"
+                  },
+                  "choices": {
+                    "$ref": "common.schema.json#/$defs/choices"
+                  },
+                  "resources": {
+                    "$ref": "common.schema.json#/$defs/resources"
+                  },
+                  "activation": {
+                    "$ref": "common.schema.json#/$defs/activation"
+                  }
+                },
+                "required": [
+                  "category"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

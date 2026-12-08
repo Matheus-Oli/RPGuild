@@ -1,0 +1,709 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "abaco",
+    "name": "Ábaco",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "abacus",
+      "originalName": "Abacus",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 2,
+        "coin": "gp"
+      },
+      "weightKg": 1.0,
+      "description": "Ábaco. Custa 2 PO.",
+      "summary": "Ábaco.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "abacus"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "caixa-de-esmolas",
+    "name": "Caixa de Esmolas",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "almsBox",
+      "originalName": "Alms box",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "packOnly": true,
+      "description": "Uma caixinha para esmolas, geralmente encontrada no Pacote de Sacerdote.",
+      "summary": "Uma caixinha para esmolas, geralmente encontrada no Pacote de Sacerdote.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "alms-box"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "bloco-de-incenso",
+    "name": "Bloco de Incenso",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "blockOfIncense",
+      "originalName": "Block of incense",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "packOnly": true,
+      "description": "Um bloco de incenso, geralmente encontrado no Pacote de Sacerdote.",
+      "summary": "Um bloco de incenso, geralmente encontrado no Pacote de Sacerdote.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "block-of-incense"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "incensario",
+    "name": "Incensário",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "censer",
+      "originalName": "Censer",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "packOnly": true,
+      "description": "Um incensário, geralmente encontrado no Pacote de Sacerdote.",
+      "summary": "Um incensário, geralmente encontrado no Pacote de Sacerdote.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "censer"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "giz-1-pedaco",
+    "name": "Giz (1 pedaço)",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "chalk1Piece",
+      "originalName": "Chalk (1 piece)",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 1,
+        "coin": "cp"
+      },
+      "weightKg": 0.0,
+      "description": "Giz (1 pedaço). Custa 1 PC.",
+      "summary": "Giz (1 pedaço).",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "chalk-1-piece"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "equipamento-de-pesca",
+    "name": "Equipamento de Pesca",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "fishingTackle",
+      "originalName": "Fishing tackle",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 1,
+        "coin": "gp"
+      },
+      "weightKg": 2.0,
+      "description": "Este kit inclui uma vara de madeira, linha de seda, boias de cortiça, anzóis de aço, chumbadas, iscas de veludo e uma rede estreita.",
+      "summary": "Este kit inclui uma vara de madeira, linha de seda, boias de cortiça, anzóis de aço, chumbadas, iscas de veludo e uma rede estreita.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "fishing-tackle"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "martelo",
+    "name": "Martelo",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "hammer",
+      "originalName": "Hammer",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 1,
+        "coin": "gp"
+      },
+      "weightKg": 1.5,
+      "description": "Martelo. Custa 1 PO.",
+      "summary": "Martelo.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "hammer"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "marreta",
+    "name": "Marreta",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "hammerSledge",
+      "originalName": "Hammer, sledge",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 2,
+        "coin": "gp"
+      },
+      "weightKg": 5.0,
+      "description": "Marreta. Custa 2 PO.",
+      "summary": "Marreta.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "hammer-sledge"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "ampulheta",
+    "name": "Ampulheta",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "hourglass",
+      "originalName": "Hourglass",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 25,
+        "coin": "gp"
+      },
+      "weightKg": 0.5,
+      "description": "Ampulheta. Custa 25 PO.",
+      "summary": "Ampulheta.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "hourglass"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "saquinho-de-areia",
+    "name": "Saquinho de Areia",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "littleBagOfSand",
+      "originalName": "Little bag of sand",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "packOnly": true,
+      "description": "Um saquinho de areia, geralmente encontrado no Pacote de Estudioso.",
+      "summary": "Um saquinho de areia, geralmente encontrado no Pacote de Estudioso.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "little-bag-of-sand"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "kit-de-refeicao",
+    "name": "Kit de Refeição",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "messKit",
+      "originalName": "Mess Kit",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 2,
+        "coin": "sp"
+      },
+      "weightKg": 0.5,
+      "description": "Esta caixa de lata contém um copo e talheres simples. A caixa se fecha, e um lado pode servir de panela e o outro de prato ou tigela rasa.",
+      "summary": "Esta caixa de lata contém um copo e talheres simples.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "mess-kit"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "picareta-de-mineiro",
+    "name": "Picareta de Mineiro",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "pickMinerS",
+      "originalName": "Pick, miner's",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 2,
+        "coin": "gp"
+      },
+      "weightKg": 5.0,
+      "description": "Picareta de Mineiro. Custa 2 PO.",
+      "summary": "Picareta de Mineiro.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "pick-miner-s"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "pitao",
+    "name": "Pitão",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "piton",
+      "originalName": "Piton",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 5,
+        "coin": "cp"
+      },
+      "weightKg": 0.125,
+      "description": "Pitão. Custa 5 PC.",
+      "summary": "Pitão.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "piton"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "balanca-de-mercador",
+    "name": "Balança de Mercador",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "scaleMerchantS",
+      "originalName": "Scale, merchant's",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 5,
+        "coin": "gp"
+      },
+      "weightKg": 1.5,
+      "description": "A balança inclui um pequeno travessão, pratos e um conjunto de pesos de até 1 kg. Com ela, você mede o peso exato de objetos pequenos, como metais preciosos brutos ou mercadorias, para ajudar a definir o valor deles.",
+      "summary": "A balança inclui um pequeno travessão, pratos e um conjunto de pesos de até 1 kg.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "scale-merchant-s"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "lacre",
+    "name": "Lacre",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "sealingWax",
+      "originalName": "Sealing wax",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 5,
+        "coin": "sp"
+      },
+      "weightKg": 0.0,
+      "description": "Lacre. Custa 5 PP.",
+      "summary": "Lacre.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "sealing-wax"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "anel-de-sinete",
+    "name": "Anel de Sinete",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "signetRing",
+      "originalName": "Signet ring",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 5,
+        "coin": "gp"
+      },
+      "weightKg": 0.0,
+      "description": "Anel de Sinete. Custa 5 PO.",
+      "summary": "Anel de Sinete.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "signet-ring"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "faca-pequena",
+    "name": "Faca Pequena",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "smallKnife",
+      "originalName": "Small knife",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "packOnly": true,
+      "description": "Uma faca pequena, geralmente encontrada no Pacote de Estudioso.",
+      "summary": "Uma faca pequena, geralmente encontrada no Pacote de Estudioso.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "small-knife"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "sabao",
+    "name": "Sabão",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "soap",
+      "originalName": "Soap",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 2,
+        "coin": "cp"
+      },
+      "weightKg": 0.0,
+      "description": "Sabão. Custa 2 PC.",
+      "summary": "Sabão.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "soap"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "vestes-sacerdotais",
+    "name": "Vestes Sacerdotais",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "vestments",
+      "originalName": "Vestments",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "packOnly": true,
+      "description": "Roupas religiosas, geralmente encontradas no Pacote de Sacerdote.",
+      "summary": "Roupas religiosas, geralmente encontradas no Pacote de Sacerdote.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "vestments"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "pedra-de-amolar",
+    "name": "Pedra de Amolar",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "whetstone",
+      "originalName": "Whetstone",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 1,
+        "coin": "cp"
+      },
+      "weightKg": 0.5,
+      "description": "Pedra de Amolar. Custa 1 PC.",
+      "summary": "Pedra de Amolar.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "whetstone"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "roupas-comuns",
+    "name": "Roupas Comuns",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "clothesCommon",
+      "originalName": "Clothes, common",
+      "kind": "gear",
+      "categories": [
+        "adventuring-gear"
+      ],
+      "cost": {
+        "amount": 5,
+        "coin": "sp"
+      },
+      "weightKg": 1.5,
+      "description": "Roupas Comuns. Custa 5 PP.",
+      "summary": "Roupas Comuns.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "clothes-common"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "totem",
+    "name": "Totem",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "totem",
+      "originalName": "Totem",
+      "kind": "focus",
+      "categories": [
+        "druidic-foci",
+        "adventuring-gear"
+      ],
+      "focusType": "druidic",
+      "cost": {
+        "amount": 1,
+        "coin": "gp"
+      },
+      "weightKg": 0.0,
+      "description": "Foco druídico: um objeto totêmico com penas, pelos, ossos e dentes de animais sagrados. Um druida pode usá-lo como foco de conjuração.",
+      "summary": "Foco druídico: um objeto totêmico com penas, pelos, ossos e dentes de animais sagrados.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "totem"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "freio-e-redeas",
+    "name": "Freio e Rédeas",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "bitAndBridle",
+      "originalName": "Bit and bridle",
+      "kind": "tack",
+      "categories": [
+        "tack-harness-and-drawn-vehicles"
+      ],
+      "cost": {
+        "amount": 2,
+        "coin": "gp"
+      },
+      "weightKg": 0.5,
+      "description": "Freio e Rédeas. Custa 2 PO.",
+      "summary": "Freio e Rédeas.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "bit-and-bridle"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "alforjes",
+    "name": "Alforjes",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "saddlebags",
+      "originalName": "Saddlebags",
+      "kind": "tack",
+      "categories": [
+        "tack-harness-and-drawn-vehicles"
+      ],
+      "cost": {
+        "amount": 4,
+        "coin": "gp"
+      },
+      "weightKg": 4.0,
+      "description": "Alforjes. Custa 4 PO.",
+      "summary": "Alforjes.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "saddlebags"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "sela-de-carga",
+    "name": "Sela de Carga",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "saddlePack",
+      "originalName": "Saddle, Pack",
+      "kind": "tack",
+      "categories": [
+        "tack-harness-and-drawn-vehicles"
+      ],
+      "cost": {
+        "amount": 5,
+        "coin": "gp"
+      },
+      "weightKg": 7.5,
+      "description": "Sela de Carga. Custa 5 PO.",
+      "summary": "Sela de Carga.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "saddle-pack"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "equipment",
+    "slug": "asno",
+    "name": "Asno",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "donkey",
+      "originalName": "Donkey",
+      "kind": "mount",
+      "categories": [
+        "mounts-and-other-animals"
+      ],
+      "carryKg": 210.0,
+      "speedMeters": 12.0,
+      "cost": {
+        "amount": 8,
+        "coin": "gp"
+      },
+      "description": "Montaria ou animal (asno ou mula). Deslocamento 12 m. Capacidade de carga: 210 kg. Use o bloco de monstro da Mula.",
+      "summary": "Montaria ou animal (asno ou mula).",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Equipment",
+        "sourceIndex": "donkey"
+      }
+    }
+  }
+]

@@ -36,7 +36,7 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 
 ### Funcionais
 
-- **Conta:** cadastro (nome, nick único, e-mail, senha), login, recuperação de senha por e-mail, perfil (nome, nick, foto, e-mail, senha).
+- **Conta:** cadastro (nome, nick único, e-mail, senha), login, recuperação de senha por e-mail, perfil (nome, nick, foto, e-mail, senha) e exclusão da conta (bloqueada para quem é mestre de alguma campanha).
 
 - **Taberna:** amizades por e-mail ou nick; só amigos podem ser convidados para campanhas.
 
@@ -227,7 +227,7 @@ A ficha segue o layout do D&D Beyond, com dois acréscimos: o painel de rolagens
 
 3.  Espécie
 
-4.  Atributos (arranjo padrão, compra de pontos ou rolagem)
+4.  Atributos (arranjo padrão, compra de pontos ou rolagem 4d6, esta só se o mestre ligar a opção na campanha)
 
 5.  Equipamento
 
@@ -235,7 +235,7 @@ A ficha segue o layout do D&D Beyond, com dois acréscimos: o painel de rolagens
 
 7.  Detalhes
 
-Subir de nível segue o mesmo modelo: PV, características novas, subclasse no nível 3, talentos.
+Subir de nível segue o mesmo modelo, um nível por vez (classe atual ou nova, multiclasse): PV (fixo, ou rolado se o mestre ligar a opção), características novas, subclasse no nível 3, talentos.
 
 **Estrutura:**
 
@@ -265,6 +265,8 @@ Subir de nível segue o mesmo modelo: PV, características novas, subclasse no n
 
   8.  Extras (familiares, montarias, companheiros)
 
+**Dados da ficha (versão 2, 05/12/2026):** a ficha guarda as escolhas do jogador (valor base dos atributos e os aumentos com a origem, classes com o PV de cada nível, proficiências extras, ajustes manuais e um bloco `manual` para o que só o catálogo daria), com referência opcional ao catálogo (`{type, slug, origin}`); modificadores, proficiência, salvaguardas, perícias, CA, iniciativa e PV máximo são calculados. Inventário com equipado e sintonizado (máximo 3). Estrutura completa na seção 12.16 da especificação do Conteúdo D&D e no `web/README.md`. As fichas da v1 eram de teste e foram apagadas (sem migração).
+
 **Rolagens:**
 
 - Tudo que tem bônus é clicável: atributos, salvaguardas, perícias, iniciativa, ataque, dano, magias.
@@ -285,6 +287,7 @@ Cada ação tem um canal fixo: sininho (S), e-mail (E), os dois (SE) ou nada (N)
 | 2   | Pedido de redefinição de senha              | o próprio usuário                    | E     |
 | 3   | Senha alterada                              | o próprio usuário                    | E     |
 | 4   | E-mail alterado                             | o próprio usuário                    | E     |
+| —   | Conta excluída                              | o endereço que a conta tinha         | E     |
 | 5   | Recebeu solicitação de amizade              | destinatário                         | SE    |
 | 6   | Solicitação de amizade aceita               | quem enviou                          | S     |
 | 7   | Solicitação de amizade recusada             | quem enviou                          | S     |
@@ -317,13 +320,13 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 
 | Tabela                  | Campos principais                                                                                                                                            | Observações                    |
 |-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------|
-| users                   | id, nome, nick (único), email (único), senha_hash, avatar_path, created_at, updated_at                                                                       | ASP.NET Identity               |
+| users                   | id, nome, nick (único), email (único), senha_hash, avatar_path, cor_do_dado, cor_da_bandeja, created_at, updated_at                                                                       | ASP.NET Identity               |
 | refresh_tokens          | id, user_id, token_hash, expires_at, revoked_at                                                                                                              | Refresh em cookie HttpOnly     |
 | user_tours              | user_id, tour (character, campaign_gm, campaign_player, schedule), versao, visto_em                                                                           | PK composta; versão nunca diminui |
 | friendships             | id, requester_id, addressee_id, status (pending, accepted, declined), created_at, responded_at                                                                | Remover amigo apaga a linha    |
 | game_systems            | id, slug (dnd2024, ordem2, t20, coc, deadlands), nome, ativo                                                                                                 | Só dnd2024 ativo na v1         |
-| system_content          | id, system_id, tipo (classe, subclasse, especie, antecedente, talento, magia, item…), slug, nome, origem (2024, legacy), dados JSONB, versao                 | Preenchida pelo seed           |
-| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), created_at, updated_at                   | owner = mestre                 |
+| system_content          | id, system_id, tipo (type do seed: spell, condition, magicItem, monster…), slug, nome, origem (2024, legacy), dados JSONB (o `data` do seed), versao | Único (system_id, tipo, slug, origem); preenchida pelo seed na subida da API |
+| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), rule_options (JSONB: allowRolledAbilities, allowRolledHp, optionalRules), created_at, updated_at                   | owner = mestre                 |
 | campaign_members        | campaign_id, user_id, joined_at                                                                                                                              | Só jogadores; PK composta      |
 | campaign_user_order     | user_id, campaign_id, posicao                                                                                                                                | Grade de cada usuário; PK composta |
 | campaign_invites        | id, campaign_id, invited_by, user_id, status (pending, accepted, declined, canceled), created_at, responded_at                                               | Só amigos                      |
@@ -341,7 +344,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | documents               | id, campaign_id, owner_id, folder_id, titulo, conteudo JSONB, visibilidade (private, public), posicao, publicado_em, aviso_edicao_em, diario, created_at, updated_at | Um diário por campanha (único parcial) |
 | notifications           | id, user_id, tipo, dados JSONB, lida_em, created_at                                                                                                          | Sininho                        |
 
-**Mudanças desde a primeira versão:** entrou nick e amizades; game_sessions ganhou resumo; entraram campaign_activities (atividade recente) e o único parcial de session_reminders; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy; rolagens ganharam origem, fórmula final, visibilidade, teste e pedido, e entraram o pedido de teste (roll_requests, roll_request_targets) e o modo da bandeja na campanha.
+**Mudanças desde a primeira versão:** entrou nick e amizades; game_sessions ganhou resumo; entraram campaign_activities (atividade recente) e o único parcial de session_reminders; convite de campanha passou a ser por usuário (sem token de link); session_attendance virou session_invites com motivo; capa e banner separados; fichas sem visibilidade e com anotações; pastas, saídas e notificações adicionadas; conteúdo ganhou origem 2024/Legacy, e system_content passou a ter índice único e versão (o seed só atualiza quando a versão sobe); rolagens ganharam origem, fórmula final, visibilidade, teste e pedido, e entraram o pedido de teste (roll_requests, roll_request_targets) e o modo da bandeja na campanha.
 
 ## Arquitetura e stack
 
@@ -389,7 +392,8 @@ POST /auth/register {name, nick, email, password}
 POST /auth/login → access token + refresh (cookie HttpOnly)
 POST /auth/refresh
 POST /auth/logout
-POST /auth/forgot-password {email}
+GET /auth/nick-available?nick= → {available} (anônimo)
+POST /auth/forgot-password {email} → 204 sempre (não revela se o e-mail tem conta)
 POST /auth/reset-password {token, newPassword}
 ```
 
@@ -398,9 +402,11 @@ POST /auth/reset-password {token, newPassword}
 ```
 GET /me
 PUT /me {name, nick, avatarPath}
+PUT /me/preferences {diceColor, trayColor} → {diceColor, trayColor}   (GET /me traz preferences)
 PUT /me/email {newEmail, password}
 POST /me/email/confirm {token}
 PUT /me/password {currentPassword, newPassword}
+DELETE /me {password} → 204 · 409 mestre de campanha, com campaigns: [{id, name}]
 GET /me/tours → [{tour, version, seenAt}]
 PUT /me/tours/{tour} {version}
 POST /uploads/sign {type, contentType} → {uploadUrl, path, publicUrl}
@@ -431,6 +437,7 @@ POST /campaigns {name, description, coverPath, bannerPath, system, invitees\[\]?
 PUT /campaigns/order {campaignIds\[\]} (todas as minhas, na ordem da grade)
 GET /campaigns/{id} → detalhe
 PUT /campaigns/{id} {name, description, coverPath, bannerPath} (só o mestre; o sistema não muda) → detalhe
+PUT /campaigns/{id}/rule-options {allowRolledAbilities, allowRolledHp, optionalRules} (só o mestre) → detalhe, com `ruleOptions`
 DELETE /campaigns/{id} {confirmName, confirmPhrase} (só o mestre)
 GET /campaigns/{id}/members → [member]
 POST /campaigns/{id}/invites {userIds\[\]} (só amigos; só o mestre) → [{id, invitee, createdAt}]
@@ -474,8 +481,9 @@ DELETE /characters/{id} {confirmName, confirmPhrase} (só o dono)
 GET /characters/{id}/layout → {layout} (null se nunca salvou)
 PUT /characters/{id}/layout {layout}
 DELETE /characters/{id}/layout (restaura o layout padrão)
-GET /systems/{slug}/content?type=…
-GET /systems/{slug}/content/{type}/{slug}
+GET /systems/{systemSlug}/content?type=&origin=&q=&level=&school=&class=&kind=&rarity=&cr=&creatureType=&category= → [{type, slug, origin, name, originalName, version, summary, + campos de filtro do tipo}] (sem paginação; ETag)
+GET /systems/{systemSlug}/content/{type}/{origin}/{slug} → {type, slug, origin, name, version, data} (ETag)
+POST /systems/{systemSlug}/content/batch {refs: [{type, slug, origin}]} (máx. 500) → {items, notFound} (só leitura; ETag)
 ```
 
 **Rolagens**
@@ -542,7 +550,7 @@ DELETE /notifications/{id}
 **Tempo real (SignalR)**
 
 ```
-/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · OpenTray(id) · CloseTray(id) · CharacterUpdated · CharacterDeleted · RollCreated · TrayPresenceChanged · TrayModeChanged · RollRequestChanged · MemberChanged · CampaignUpdated · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
+/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · OpenTray(id) · CloseTray(id) · CharacterUpdated · CharacterDeleted · RollCreated · TrayPresenceChanged · TrayModeChanged · RollRequestChanged · MemberChanged · CampaignUpdated · RuleOptionsChanged · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
 /hubs/notifications NotificationCreated · UnreadCount · NotificationRead · NotificationsReadAll · NotificationDeleted
 ```
 

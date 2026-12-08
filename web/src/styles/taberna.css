@@ -1,0 +1,175 @@
+/* Taberna: painel do pedido, seções recolhíveis, linhas que arrastam e a chegada de um pedido. */
+
+.tb-painel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.5s var(--ease-saida),
+    visibility 0s linear 0.5s;
+}
+
+.tb-painel.aberta {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.5s var(--ease-saida),
+    visibility 0s;
+}
+
+.tb-painel > div {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  translate: 0 -16px;
+  scale: 0.98;
+  transition:
+    opacity 0.35s ease,
+    translate 0.5s var(--ease-saida),
+    scale 0.5s var(--ease-saida);
+}
+
+.tb-painel.aberta > div {
+  opacity: 1;
+  translate: none;
+  scale: 1;
+  transition-delay: 0.08s;
+}
+
+.tb-secao {
+  animation: tbSecao 0.8s var(--ease-saida) both;
+}
+
+@keyframes tbSecao {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tb-cab {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  margin: 0 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 12px;
+}
+
+.tb-cab:hover {
+  background: rgb(200 184 155 / 0.35);
+}
+
+.tb-seta {
+  margin-left: auto;
+  display: flex;
+  transition: transform 0.4s var(--ease-saida);
+}
+
+.tb-seta.aberta {
+  transform: rotate(180deg);
+}
+
+.tb-sanfona {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s var(--ease-saida);
+}
+
+.tb-sanfona.aberta {
+  grid-template-rows: 1fr;
+}
+
+.tb-sanfona > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Os amigos sobem um a um quando a seção abre. */
+.tb-amigo {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity 0.45s var(--ease-saida) var(--d, 0ms),
+    translate 0.45s var(--ease-saida) var(--d, 0ms),
+    background-color 0.2s ease;
+}
+
+.tb-sanfona.aberta .tb-amigo {
+  opacity: 1;
+  translate: none;
+}
+
+.arrastavel {
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.arrastavel[data-arrasta] {
+  cursor: grab;
+}
+
+.arrastavel[data-arrasta]:active {
+  cursor: grabbing;
+}
+
+.tb-amigo .arrastavel:hover {
+  background: rgb(200 184 155 / 0.45);
+}
+
+/* Pedido que acabou de ser enviado. */
+.chegou {
+  animation: tbChegada 0.9s var(--ease-saida) both;
+}
+
+.chegou .arrastavel {
+  animation: tbBrilhoNovo 1.6s ease-out both;
+}
+
+@keyframes tbChegada {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tbBrilhoNovo {
+  0%,
+  25% {
+    background-color: rgb(28 58 105 / 0.16);
+  }
+  100% {
+    background-color: var(--papiro);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-painel,
+  .tb-painel > div,
+  .tb-sanfona,
+  .tb-amigo,
+  .tb-seta {
+    transition: none;
+  }
+
+  .tb-secao,
+  .chegou,
+  .chegou .arrastavel {
+    animation: none;
+  }
+}

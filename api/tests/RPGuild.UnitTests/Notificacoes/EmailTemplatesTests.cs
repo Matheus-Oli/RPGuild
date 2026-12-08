@@ -15,7 +15,7 @@ public class EmailTemplatesTests
 
         // Assert
         mensagem.Para.ShouldBe(Email);
-        mensagem.Assunto.ShouldBe("Boas-vindas à RPGuild");
+        mensagem.Assunto.ShouldBe("Boas-vindas ao RPGuild");
         mensagem.Texto.ShouldContain(Nome);
     }
 
@@ -30,7 +30,7 @@ public class EmailTemplatesTests
 
         // Assert
         mensagem.Para.ShouldBe(Email);
-        mensagem.Assunto.ShouldBe("Redefinição de senha da RPGuild");
+        mensagem.Assunto.ShouldBe("Redefinição de senha do RPGuild");
         mensagem.Texto.ShouldContain(Nome);
         mensagem.Texto.ShouldContain(link);
         mensagem.Texto.ShouldContain("1 hora");
@@ -48,7 +48,7 @@ public class EmailTemplatesTests
 
         // Assert
         mensagem.Para.ShouldBe(novoEmail);
-        mensagem.Assunto.ShouldBe("Confirme seu novo e-mail na RPGuild");
+        mensagem.Assunto.ShouldBe("Confirme seu novo e-mail no RPGuild");
         mensagem.Texto.ShouldContain(Nome);
         mensagem.Texto.ShouldContain(link);
         mensagem.Texto.ShouldContain("1 hora");
@@ -65,7 +65,7 @@ public class EmailTemplatesTests
 
         // Assert
         mensagem.Para.ShouldBe(Email);
-        mensagem.Assunto.ShouldBe("O e-mail da sua conta na RPGuild foi alterado");
+        mensagem.Assunto.ShouldBe("O e-mail da sua conta no RPGuild foi alterado");
         mensagem.Texto.ShouldContain(Nome);
         mensagem.Texto.ShouldContain("ga***@teste.rpguild");
         mensagem.Texto.ShouldNotContain(novoEmail);
@@ -84,7 +84,7 @@ public class EmailTemplatesTests
 
         // Assert
         mensagem.Para.ShouldBe(Email);
-        mensagem.Assunto.ShouldBe("A senha da sua conta na RPGuild foi alterada");
+        mensagem.Assunto.ShouldBe("A senha da sua conta no RPGuild foi alterada");
         mensagem.Texto.ShouldContain(Nome);
         mensagem.Texto.ShouldContain("Se não foi você");
         mensagem.Texto.ShouldContain("Esqueci minha senha");
@@ -102,7 +102,7 @@ public class EmailTemplatesTests
 
         // Assert
         mensagem.Para.ShouldBe(Email);
-        mensagem.Assunto.ShouldBe("Muirenn Folha-Alta te enviou um pedido de amizade na RPGuild");
+        mensagem.Assunto.ShouldBe("Muirenn Folha-Alta te enviou um pedido de amizade no RPGuild");
         mensagem.Texto.ShouldContain(Nome);
         mensagem.Texto.ShouldContain("Muirenn Folha-Alta (@muirenn)");
         mensagem.Texto.ShouldContain(link);
@@ -134,7 +134,7 @@ public class EmailTemplatesTests
         mensagem.Para.ShouldBe(Email);
         mensagem.Assunto.ShouldBe("Muirenn Folha-Alta te convidou para a campanha A Mina Perdida");
         mensagem.Texto.ShouldContain(Nome);
-        mensagem.Texto.ShouldContain("Muirenn Folha-Alta (@muirenn) te convidou para jogar a campanha A Mina Perdida na RPGuild.");
+        mensagem.Texto.ShouldContain("Muirenn Folha-Alta (@muirenn) te convidou para jogar a campanha A Mina Perdida no RPGuild.");
         mensagem.Texto.ShouldContain(link);
     }
 

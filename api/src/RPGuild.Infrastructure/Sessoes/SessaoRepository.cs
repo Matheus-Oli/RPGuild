@@ -151,6 +151,9 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISess
             .Where(i => i.UserId == userId && sessaoIds.Contains(i.SessionId))
             .ExecuteDeleteAsync(cancellationToken);
 
+    public async Task RemoverTodosOsConvitesAsync(Guid userId, CancellationToken cancellationToken) =>
+        await db.ConvitesDeSessao.Where(i => i.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+
     public async Task SalvarAlteracoesAsync(CancellationToken cancellationToken)
     {
         try

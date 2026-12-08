@@ -53,7 +53,7 @@ public sealed class LoginTests(PostgresFixture postgres) : IDisposable
         cookie.Value.Length.ShouldBeGreaterThan(0);
         cookie.HttpOnly.ShouldBeTrue();
         cookie.Secure.ShouldBeTrue();
-        cookie.SameSite.ShouldBe(Microsoft.Net.Http.Headers.SameSiteMode.None);
+        cookie.SameSite.ShouldBe(Microsoft.Net.Http.Headers.SameSiteMode.Lax);
         cookie.Path.ToString().ShouldBe("/api/auth");
         cookie.Expires!.Value.ShouldBe(DateTimeOffset.UtcNow.AddDays(14), TimeSpan.FromMinutes(1));
 

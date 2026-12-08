@@ -1,0 +1,45 @@
+import { Pagina } from '@/components/comum/Pagina'
+
+const SRD_521 = 'https://www.dndbeyond.com/srd'
+const SRD_51 = 'https://dnd.wizards.com/resources/systems-reference-document'
+const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
+
+const Externo = ({ href }: { href: string }) => (
+  <a href={href} target="_blank" rel="noreferrer" className="creditos-link">
+    {href}
+  </a>
+)
+
+/**
+ * Créditos do conteúdo de regras (seção 11 da especificação do Conteúdo D&D): as duas atribuições
+ * em inglês, exatamente como a licença CC-BY 4.0 pede, e o parágrafo em português.
+ */
+export function CreditosPage() {
+  return (
+    <Pagina>
+      <article className="creditos">
+        <h1>Créditos</h1>
+        <section lang="en">
+          <p>
+            This work includes material from the System Reference Document 5.2.1 (&quot;SRD
+            5.2.1&quot;) by Wizards of the Coast LLC, available at <Externo href={SRD_521} />. The
+            SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License,
+            available at <Externo href={CC_BY} />.
+          </p>
+          <p>
+            This work includes material taken from the System Reference Document 5.1 (&quot;SRD
+            5.1&quot;) by Wizards of the Coast LLC and available at <Externo href={SRD_51} />. The
+            SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License
+            available at <Externo href={CC_BY} />.
+          </p>
+        </section>
+        <p>
+          Textos traduzidos e adaptados para o português pelo RPGuild (medidas convertidas para o
+          sistema métrico). O RPGuild é compatível com a quinta edição (5E) e não tem relação com a
+          Wizards of the Coast. Dados estruturados obtidos de 5e-bits/5e-database (MIT) e
+          ttrpg_srd_markdown (MIT).
+        </p>
+      </article>
+    </Pagina>
+  )
+}

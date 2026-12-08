@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/spell.schema.json",
+  "title": "Conteúdo D&D: spell",
+  "description": "Arquivo: magias.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "spell"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9
+                  },
+                  "school": {
+                    "type": "string"
+                  },
+                  "classes": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/slug"
+                    }
+                  },
+                  "subclasses": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/slug"
+                    }
+                  },
+                  "castingTime": {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "enum": [
+                          "action",
+                          "bonusAction",
+                          "reaction",
+                          "time"
+                        ]
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "unit": {
+                        "enum": [
+                          "minute",
+                          "hour"
+                        ]
+                      },
+                      "reactionTrigger": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  "ritual": {
+                    "type": "boolean"
+                  },
+                  "range": {
+                    "$ref": "common.schema.json#/$defs/range"
+                  },
+                  "area": {
+                    "$ref": "common.schema.json#/$defs/area"
+                  },
+                  "components": {
+                    "type": "object",
+                    "properties": {
+                      "verbal": {
+                        "type": "boolean"
+                      },
+                      "somatic": {
+                        "type": "boolean"
+                      },
+                      "material": {
+                        "type": "boolean"
+                      },
+                      "materialText": {
+                        "type": "string"
+                      },
+                      "materialCost": {
+                        "$ref": "common.schema.json#/$defs/cost"
+                      },
+                      "consumed": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "verbal",
+                      "somatic",
+                      "material"
+                    ]
+                  },
+                  "duration": {
+                    "$ref": "common.schema.json#/$defs/duration"
+                  },
+                  "concentration": {
+                    "type": "boolean"
+                  },
+                  "attack": {
+                    "enum": [
+                      "melee",
+                      "ranged"
+                    ]
+                  },
+                  "save": {
+                    "type": "object",
+                    "properties": {
+                      "ability": {
+                        "$ref": "common.schema.json#/$defs/ability"
+                      },
+                      "onSuccess": {
+                        "enum": [
+                          "half",
+                          "none",
+                          "special"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ability",
+                      "onSuccess"
+                    ]
+                  },
+                  "damage": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "$ref": "common.schema.json#/$defs/damageType"
+                        },
+                        "bySlotLevel": {
+                          "type": "object",
+                          "additionalProperties": {},
+                          "propertyNames": {
+                            "pattern": "^[0-9]+$"
+                          }
+                        },
+                        "byCharacterLevel": {
+                          "type": "object",
+                          "additionalProperties": {},
+                          "propertyNames": {
+                            "pattern": "^[0-9]+$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    }
+                  },
+                  "healing": {
+                    "type": "object",
+                    "properties": {
+                      "bySlotLevel": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "propertyNames": {
+                          "pattern": "^[0-9]+$"
+                        }
+                      },
+                      "addMod": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "bySlotLevel"
+                    ]
+                  },
+                  "higherLevels": {
+                    "type": "string"
+                  },
+                  "effects": {
+                    "$ref": "common.schema.json#/$defs/effects"
+                  },
+                  "activation": {
+                    "$ref": "common.schema.json#/$defs/activation"
+                  }
+                },
+                "required": [
+                  "key",
+                  "level",
+                  "school",
+                  "classes",
+                  "castingTime",
+                  "ritual",
+                  "range",
+                  "components",
+                  "duration",
+                  "concentration"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
