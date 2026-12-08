@@ -1,5 +1,5 @@
-import { Check, Sparkles } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { Check, Search, Sparkles } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import type { Numeros } from '../motor'
 import {
@@ -146,6 +146,47 @@ export function Cartoes({
   )
 }
 
+/** A partir de quantas opções a escolha ganha o campo de busca. */
+const OPCOES_PARA_BUSCAR = 8
+
+const semAcento = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+/**
+ * O filtro das opções pelo que a pessoa digitou (sem acento, no nome e no resumo). As marcadas
+ * continuam sempre visíveis, para dar para desmarcar.
+ */
+function useBuscaNasOpcoes(opcoes: OpcaoNaTela[], valores: string[], rotulo: string) {
+  const [termo, setTermo] = useState('')
+  if (opcoes.length <= OPCOES_PARA_BUSCAR) return { campo: null, visiveis: opcoes }
+  const t = semAcento(termo.trim())
+  const visiveis = t
+    ? opcoes.filter(
+        (o) => valores.includes(o.valor) || semAcento(`${o.rotulo} ${o.resumo ?? ''}`).includes(t),
+      )
+    : opcoes
+  const campo = (
+    <label className="cr-busca">
+      <span className="sr-only">Buscar em {rotulo}</span>
+      <Search aria-hidden="true" size={16} strokeWidth={1.8} />
+      <input
+        type="search"
+        autoComplete="off"
+        placeholder="Buscar…"
+        value={termo}
+        onChange={(e) => setTermo(e.target.value)}
+      />
+    </label>
+  )
+  return { campo, visiveis }
+}
+
+/** Nada bate com a busca. */
+const SemResultado = () => <p className="fx-pq">Nenhuma opção encontrada.</p>
+
 /** Pílulas de escolha múltipla com limite (perícias, idiomas). */
 export function PilulasMultiplas({
   opcoes,
@@ -161,33 +202,38 @@ export function PilulasMultiplas({
   rotulo: string
 }) {
   const cheio = valores.length >= maximo
+  const { campo, visiveis } = useBuscaNasOpcoes(opcoes, valores, rotulo)
   return (
-    <div className="bj-chips" role="group" aria-label={rotulo}>
-      {opcoes.map((o) => {
-        const marcada = valores.includes(o.valor)
-        return (
-          <button
-            key={o.valor}
-            type="button"
-            className="bj-chip"
-            aria-pressed={marcada}
-            title={[o.resumo, o.aviso].filter(Boolean).join(' · ') || undefined}
-            disabled={!marcada && cheio && maximo > 1}
-            onClick={() =>
-              aoMudar(
-                marcada
-                  ? valores.filter((v) => v !== o.valor)
-                  : maximo === 1
-                    ? [o.valor]
-                    : [...valores, o.valor],
-              )
-            }
-          >
-            {o.rotulo}
-          </button>
-        )
-      })}
-    </div>
+    <>
+      {campo}
+      {visiveis.length === 0 && <SemResultado />}
+      <div className="bj-chips" role="group" aria-label={rotulo}>
+        {visiveis.map((o) => {
+          const marcada = valores.includes(o.valor)
+          return (
+            <button
+              key={o.valor}
+              type="button"
+              className="bj-chip"
+              aria-pressed={marcada}
+              title={[o.resumo, o.aviso].filter(Boolean).join(' · ') || undefined}
+              disabled={!marcada && cheio && maximo > 1}
+              onClick={() =>
+                aoMudar(
+                  marcada
+                    ? valores.filter((v) => v !== o.valor)
+                    : maximo === 1
+                      ? [o.valor]
+                      : [...valores, o.valor],
+                )
+              }
+            >
+              {o.rotulo}
+            </button>
+          )
+        })}
+      </div>
+    </>
   )
 }
 
@@ -206,40 +252,45 @@ function ListaDeOpcoes({
   rotulo: string
 }) {
   const cheio = valores.length >= maximo
+  const { campo, visiveis } = useBuscaNasOpcoes(opcoes, valores, rotulo)
   return (
-    <ul className="cr-lista" aria-label={rotulo}>
-      {opcoes.map((o) => {
-        const marcada = valores.includes(o.valor)
-        return (
-          <li key={o.valor}>
-            <button
-              type="button"
-              className="cr-linha"
-              aria-pressed={marcada}
-              disabled={!marcada && cheio && maximo > 1}
-              onClick={() =>
-                aoMudar(
-                  marcada
-                    ? valores.filter((v) => v !== o.valor)
-                    : maximo === 1
-                      ? [o.valor]
-                      : [...valores, o.valor],
-                )
-              }
-            >
-              <span className="cr-marca" aria-hidden="true">
-                {marcada && <Check size={14} strokeWidth={2.4} />}
-              </span>
-              <span className="cr-linha-txt">
-                <b>{o.rotulo}</b>
-                {o.resumo && <span className="fx-pq">{o.resumo}</span>}
-                {o.aviso && <span className="fx-pq text-vinho">{o.aviso}</span>}
-              </span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      {campo}
+      {visiveis.length === 0 && <SemResultado />}
+      <ul className="cr-lista" aria-label={rotulo}>
+        {visiveis.map((o) => {
+          const marcada = valores.includes(o.valor)
+          return (
+            <li key={o.valor}>
+              <button
+                type="button"
+                className="cr-linha"
+                aria-pressed={marcada}
+                disabled={!marcada && cheio && maximo > 1}
+                onClick={() =>
+                  aoMudar(
+                    marcada
+                      ? valores.filter((v) => v !== o.valor)
+                      : maximo === 1
+                        ? [o.valor]
+                        : [...valores, o.valor],
+                  )
+                }
+              >
+                <span className="cr-marca" aria-hidden="true">
+                  {marcada && <Check size={14} strokeWidth={2.4} />}
+                </span>
+                <span className="cr-linha-txt">
+                  <b>{o.rotulo}</b>
+                  {o.resumo && <span className="fx-pq">{o.resumo}</span>}
+                  {o.aviso && <span className="fx-pq text-vinho">{o.aviso}</span>}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 
