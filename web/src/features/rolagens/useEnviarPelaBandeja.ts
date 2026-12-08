@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { chaveDaCampanha } from '@/lib/api/campanhas'
 import { isApiError } from '@/lib/api/problem'
-import { rolarPelaBandeja, type RolagemPelaBandeja } from '@/lib/api/rolagens'
+import { rolarPelaBandeja, type Rolagem, type RolagemPelaBandeja } from '@/lib/api/rolagens'
 import { useBandeja } from './estado'
 import { erroAoRolar } from './regras'
 
@@ -27,7 +27,8 @@ function useSegundosAte(ate: number) {
 /**
  * Manda uma rolagem pela bandeja (o rolar da bandeja e o botão do card do pedido): a espera de 4 s
  * é a mesma para os dois ("AGUARDE Xs"; no 429, o `retryAfterSeconds` da API). Deu certo: a
- * rolagem vai para o pote. Deu errado: o texto do erro (o 409 também busca a campanha de novo).
+ * rolagem vai para o pote e, quando os dados terminam de cair, `aoRolar` recebe o resultado (o 20
+ * natural e o dano em dobro do ataque da ficha, o mesmo caminho do botão da ficha). Deu errado: o texto do erro (o 409 também busca a campanha de novo).
  */
 export function useEnviarPelaBandeja(campanhaId: string) {
   const queryClient = useQueryClient()
@@ -36,14 +37,18 @@ export function useEnviarPelaBandeja(campanhaId: string) {
   const [rolando, setRolando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
-  const enviar = async (corpo: RolagemPelaBandeja): Promise<boolean> => {
+  const enviar = async (
+    corpo: RolagemPelaBandeja,
+    aoRolar?: (rolagem: Rolagem) => void,
+  ): Promise<boolean> => {
     if (rolando || segundos > 0) return false
     setRolando(true)
     setErro(null)
     try {
       const r = await rolarPelaBandeja(campanhaId, corpo)
       useBandeja.getState().esperar(ESPERA_MS)
-      void useBandeja.getState().pote?.animar(r)
+      const animacao = useBandeja.getState().pote?.animar(r)
+      if (aoRolar) void Promise.resolve(animacao).then(() => aoRolar(r))
       return true
     } catch (e) {
       if (isApiError(e) && e.status === 429) {

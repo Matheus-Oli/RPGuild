@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/feature.schema.json",
+  "title": "Conteúdo D&D: feature",
+  "description": "Arquivo: caracteristicas.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "feature"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "owner": {
+                    "type": "object",
+                    "properties": {
+                      "class": {
+                        "$ref": "common.schema.json#/$defs/slug"
+                      },
+                      "subclass": {
+                        "$ref": "common.schema.json#/$defs/slug"
+                      },
+                      "level": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "class",
+                      "level"
+                    ]
+                  },
+                  "optionOf": {
+                    "$ref": "common.schema.json#/$defs/slug"
+                  },
+                  "prerequisites": {
+                    "type": "object",
+                    "properties": {
+                      "level": {
+                        "type": "integer"
+                      },
+                      "feature": {
+                        "$ref": "common.schema.json#/$defs/slug"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "repeatable": {
+                    "type": "boolean"
+                  },
+                  "effects": {
+                    "$ref": "common.schema.json#/$defs/effects"
+                  },
+                  "grants": {
+                    "$ref": "common.schema.json#/$defs/grants"
+                  },
+                  "choices": {
+                    "$ref": "common.schema.json#/$defs/choices"
+                  },
+                  "resources": {
+                    "$ref": "common.schema.json#/$defs/resources"
+                  },
+                  "activation": {
+                    "$ref": "common.schema.json#/$defs/activation"
+                  }
+                },
+                "required": [
+                  "key",
+                  "owner"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

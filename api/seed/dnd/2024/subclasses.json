@@ -1,0 +1,692 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "caminho-do-berserker",
+    "name": "Caminho do Berserker",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "path-of-the-berserker",
+      "originalName": "Path of the Berserker",
+      "class": "barbaro",
+      "tagline": "Canalize a Fúria numa fúria violenta",
+      "summary": "Canalize a Fúria numa fúria violenta",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "caminho-do-berserker-frenesi"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "caminho-do-berserker-furia-irracional"
+          ]
+        },
+        {
+          "level": 10,
+          "features": [
+            "caminho-do-berserker-retaliacao"
+          ]
+        },
+        {
+          "level": 14,
+          "features": [
+            "caminho-do-berserker-presenca-intimidadora"
+          ]
+        }
+      ],
+      "description": "Bárbaros que seguem o Caminho do Berserker direcionam a Fúria principalmente para a violência. O caminho deles é de fúria sem freios, e eles se empolgam com o caos da batalha enquanto deixam a Fúria tomar conta e fortalecê-los.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Barbarian › Subclass: Path of the Berserker"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "colegio-do-conhecimento",
+    "name": "Colégio do Conhecimento",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "college-of-lore",
+      "originalName": "College of Lore",
+      "class": "bardo",
+      "tagline": "Mergulhe nas profundezas do conhecimento mágico",
+      "summary": "Mergulhe nas profundezas do conhecimento mágico",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "colegio-do-conhecimento-proficiencias-adicionais",
+            "colegio-do-conhecimento-palavras-cortantes"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "colegio-do-conhecimento-descobertas-magicas"
+          ]
+        },
+        {
+          "level": 14,
+          "features": [
+            "colegio-do-conhecimento-pericia-inigualavel"
+          ]
+        }
+      ],
+      "description": "Bardos do Colégio do Conhecimento colecionam magias e segredos de fontes variadas, como tomos acadêmicos, ritos místicos e histórias do povo. Os membros do colégio se reúnem em bibliotecas e universidades para trocar conhecimento. Também se encontram em festivais e assuntos de Estado, onde expõem a corrupção, desmascaram mentiras e zombam de figuras de autoridade cheias de si.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Bard › Subclass: College of Lore"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "dominio-da-vida",
+    "name": "Domínio da Vida",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "life-domain",
+      "originalName": "Life Domain",
+      "class": "clerigo",
+      "tagline": "Alivie as dores do mundo",
+      "summary": "Alivie as dores do mundo",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "dominio-da-vida-discipulo-da-vida",
+            "dominio-da-vida-magias-do-dominio-da-vida",
+            "dominio-da-vida-preservar-a-vida"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "dominio-da-vida-curandeiro-abencoado"
+          ]
+        },
+        {
+          "level": 17,
+          "features": [
+            "dominio-da-vida-cura-suprema"
+          ]
+        }
+      ],
+      "alwaysPreparedSpells": [
+        {
+          "level": 3,
+          "spells": [
+            "auxilio",
+            "bencao",
+            "curar-ferimentos",
+            "restauracao-menor"
+          ]
+        },
+        {
+          "level": 5,
+          "spells": [
+            "palavra-curativa-em-massa",
+            "revivificar"
+          ]
+        },
+        {
+          "level": 7,
+          "spells": [
+            "aura-de-vida",
+            "protecao-contra-a-morte"
+          ]
+        },
+        {
+          "level": 9,
+          "spells": [
+            "restauracao-maior",
+            "curar-ferimentos-em-massa"
+          ]
+        }
+      ],
+      "description": "O Domínio da Vida se concentra na energia positiva que ajuda a sustentar toda a vida no multiverso. Clérigos que recorrem a este domínio são mestres da cura e usam essa força vital para curar muitos males.\n\nA própria existência depende da energia positiva ligada a este domínio, então um Clérigo de quase qualquer tradição religiosa pode escolhê-lo. Ele é ligado especialmente a divindades da agricultura, deuses da cura ou da resistência e deuses do lar e da comunidade. Ordens religiosas de cura também buscam a magia deste domínio.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Cleric › Subclass: Life Domain"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "circulo-da-terra",
+    "name": "Círculo da Terra",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "circle-of-the-land",
+      "originalName": "Circle of the Land",
+      "class": "druida",
+      "tagline": "Celebre a conexão com o mundo natural",
+      "summary": "Celebre a conexão com o mundo natural",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "circulo-da-terra-magias-do-circulo-da-terra",
+            "circulo-da-terra-auxilio-da-terra"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "circulo-da-terra-recuperacao-natural"
+          ]
+        },
+        {
+          "level": 10,
+          "features": [
+            "circulo-da-terra-protecao-da-natureza"
+          ]
+        },
+        {
+          "level": 14,
+          "features": [
+            "circulo-da-terra-santuario-da-natureza"
+          ]
+        }
+      ],
+      "description": "O Círculo da Terra reúne místicos e sábios que protegem conhecimentos e ritos antigos. Esses Druidas se encontram em círculos sagrados de árvores ou de pedras erguidas para sussurrar segredos primitivos em Druídico. Os membros mais sábios do círculo atuam como sacerdotes principais das suas comunidades.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Druid › Subclass: Circle of the Land"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "campeao",
+    "name": "Campeão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "champion",
+      "originalName": "Champion",
+      "class": "guerreiro",
+      "tagline": "Busque a excelência física em combate",
+      "summary": "Busque a excelência física em combate",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "campeao-critico-aprimorado",
+            "campeao-atleta-extraordinario"
+          ]
+        },
+        {
+          "level": 7,
+          "features": [
+            "campeao-estilo-de-luta-adicional"
+          ]
+        },
+        {
+          "level": 10,
+          "features": [
+            "campeao-guerreiro-heroico"
+          ]
+        },
+        {
+          "level": 15,
+          "features": [
+            "campeao-critico-superior"
+          ]
+        },
+        {
+          "level": 18,
+          "features": [
+            "campeao-sobrevivente"
+          ]
+        }
+      ],
+      "description": "O Campeão se dedica a desenvolver a habilidade marcial numa busca incansável pela vitória. Campeões combinam treino rigoroso com excelência física para desferir golpes devastadores, resistir ao perigo e conquistar glória. Seja em competições atléticas ou em batalhas sangrentas, buscam a coroa do vencedor.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Fighter › Subclass: Champion"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "guerreiro-da-mao-aberta",
+    "name": "Guerreiro da Mão Aberta",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "warrior-of-the-open-hand",
+      "originalName": "Warrior of the Open Hand",
+      "class": "monge",
+      "tagline": "Domine técnicas de combate desarmado",
+      "summary": "Domine técnicas de combate desarmado",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "guerreiro-da-mao-aberta-tecnica-da-mao-aberta"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "guerreiro-da-mao-aberta-integridade-do-corpo"
+          ]
+        },
+        {
+          "level": 11,
+          "features": [
+            "guerreiro-da-mao-aberta-passo-ligeiro"
+          ]
+        },
+        {
+          "level": 17,
+          "features": [
+            "guerreiro-da-mao-aberta-palma-vibrante"
+          ]
+        }
+      ],
+      "description": "Guerreiros da Mão Aberta são mestres do combate desarmado. Aprendem técnicas para empurrar e derrubar oponentes e manipulam a própria energia para se proteger.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Monk › Subclass: Warrior of the Open Hand"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "juramento-de-devocao",
+    "name": "Juramento de Devoção",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "oath-of-devotion",
+      "originalName": "Oath of Devotion",
+      "class": "paladino",
+      "tagline": "Defenda os ideais de justiça e ordem",
+      "summary": "Defenda os ideais de justiça e ordem",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "juramento-de-devocao-magias-do-juramento-de-devocao",
+            "juramento-de-devocao-arma-sagrada"
+          ]
+        },
+        {
+          "level": 7,
+          "features": [
+            "juramento-de-devocao-aura-de-devocao"
+          ]
+        },
+        {
+          "level": 15,
+          "features": [
+            "juramento-de-devocao-golpe-de-protecao"
+          ]
+        },
+        {
+          "level": 20,
+          "features": [
+            "juramento-de-devocao-nimbo-sagrado"
+          ]
+        }
+      ],
+      "alwaysPreparedSpells": [
+        {
+          "level": 3,
+          "spells": [
+            "protecao-contra-o-bem-e-o-mal",
+            "escudo-da-fe"
+          ]
+        },
+        {
+          "level": 5,
+          "spells": [
+            "auxilio",
+            "zona-da-verdade"
+          ]
+        },
+        {
+          "level": 9,
+          "spells": [
+            "farol-de-esperanca",
+            "dissipar-magia"
+          ]
+        },
+        {
+          "level": 13,
+          "spells": [
+            "liberdade-de-movimento",
+            "guardiao-da-fe"
+          ]
+        },
+        {
+          "level": 17,
+          "spells": [
+            "comunhao",
+            "coluna-de-chamas"
+          ]
+        }
+      ],
+      "description": "O Juramento de Devoção liga o Paladino aos ideais de justiça e ordem. Esses Paladinos são o arquétipo do cavaleiro de armadura reluzente. Seguem os mais altos padrões de conduta, e alguns, para o bem ou para o mal, cobram o mesmo do resto do mundo.\n\nMuitos que fazem este juramento são devotos de deuses da lei e do bem e usam os preceitos deles como medida da própria devoção. Outros têm os anjos como ideal e incluem imagens de asas angelicais nos elmos ou brasões.\n\nEstes paladinos compartilham os seguintes preceitos:\n\n- Que sua palavra seja sua promessa.\n- Proteja os fracos e nunca tenha medo de agir.\n- Que seus atos honrados sirvam de exemplo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Paladin › Subclass: Oath of Devotion"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "cacador",
+    "name": "Caçador",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hunter",
+      "originalName": "Hunter",
+      "class": "patrulheiro",
+      "tagline": "Proteja a natureza e as pessoas da destruição",
+      "summary": "Proteja a natureza e as pessoas da destruição",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "cacador-saber-do-cacador",
+            "cacador-presa-do-cacador"
+          ]
+        },
+        {
+          "level": 7,
+          "features": [
+            "cacador-taticas-defensivas"
+          ]
+        },
+        {
+          "level": 11,
+          "features": [
+            "cacador-presa-superior-do-cacador"
+          ]
+        },
+        {
+          "level": 15,
+          "features": [
+            "cacador-defesa-superior-do-cacador"
+          ]
+        }
+      ],
+      "description": "Você persegue presas nas terras selvagens e em outros lugares, usando suas capacidades de Caçador para proteger a natureza e as pessoas das forças que querem destruí-las.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Ranger › Subclass: Hunter"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "ladrao",
+    "name": "Ladrão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "thief",
+      "originalName": "Thief",
+      "class": "ladino",
+      "tagline": "Caçe tesouros como um aventureiro clássico",
+      "summary": "Caçe tesouros como um aventureiro clássico",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "ladrao-maos-rapidas",
+            "ladrao-trabalho-de-segundo-andar"
+          ]
+        },
+        {
+          "level": 9,
+          "features": [
+            "ladrao-furtividade-suprema"
+          ]
+        },
+        {
+          "level": 13,
+          "features": [
+            "ladrao-usar-dispositivo-magico"
+          ]
+        },
+        {
+          "level": 17,
+          "features": [
+            "ladrao-reflexos-de-ladrao"
+          ]
+        }
+      ],
+      "description": "Mistura de arrombador, caçador de tesouros e explorador, você é o retrato do aventureiro. Além de melhorar sua agilidade e furtividade, ganha capacidades úteis para explorar ruínas e tirar o máximo dos itens mágicos que encontra lá.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Rogue › Subclass: Thief"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "feiticaria-draconica",
+    "name": "Feitiçaria Dracônica",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "draconic-sorcery",
+      "originalName": "Draconic Sorcery",
+      "class": "feiticeiro",
+      "tagline": "Respire a magia dos dragões",
+      "summary": "Respire a magia dos dragões",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "feiticaria-draconica-resiliencia-draconica",
+            "feiticaria-draconica-magias-draconicas"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "feiticaria-draconica-afinidade-elemental"
+          ]
+        },
+        {
+          "level": 14,
+          "features": [
+            "feiticaria-draconica-asas-de-dragao"
+          ]
+        },
+        {
+          "level": 18,
+          "features": [
+            "feiticaria-draconica-companheiro-dragao"
+          ]
+        }
+      ],
+      "alwaysPreparedSpells": [
+        {
+          "level": 3,
+          "spells": [
+            "alterar-a-si-mesmo",
+            "orbe-cromatico",
+            "comando",
+            "sopro-de-dragao"
+          ]
+        },
+        {
+          "level": 5,
+          "spells": [
+            "medo",
+            "voo"
+          ]
+        },
+        {
+          "level": 7,
+          "spells": [
+            "olho-arcano",
+            "enfeiticar-monstro"
+          ]
+        },
+        {
+          "level": 9,
+          "spells": [
+            "conhecimento-lendario",
+            "invocar-dragao"
+          ]
+        }
+      ],
+      "description": "Sua magia inata vem do dom de um dragão. Talvez um dragão ancião, diante da morte, tenha deixado parte do seu poder mágico para você ou um antepassado. Talvez você tenha absorvido magia de um lugar impregnado do poder dos dragões. Ou tenha manuseado um tesouro tirado do covil de um dragão, carregado de poder dracônico. Ou talvez tenha um dragão entre seus ancestrais.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Sorcerer › Subclass: Draconic Sorcery"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "patrono-infero",
+    "name": "Patrono Ínfero",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "fiend-patron",
+      "originalName": "Fiend Patron",
+      "class": "bruxo",
+      "tagline": "Faça um acordo com os Planos Inferiores",
+      "summary": "Faça um acordo com os Planos Inferiores",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "patrono-infero-bencao-do-obscuro",
+            "patrono-infero-magias-do-infero"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "patrono-infero-sorte-do-proprio-obscuro"
+          ]
+        },
+        {
+          "level": 10,
+          "features": [
+            "patrono-infero-resiliencia-infera"
+          ]
+        },
+        {
+          "level": 14,
+          "features": [
+            "patrono-infero-arremessar-pelo-inferno"
+          ]
+        }
+      ],
+      "alwaysPreparedSpells": [
+        {
+          "level": 3,
+          "spells": [
+            "maos-flamejantes",
+            "comando",
+            "raio-ardente",
+            "sugestao"
+          ]
+        },
+        {
+          "level": 5,
+          "spells": [
+            "bola-de-fogo",
+            "nuvem-fetida"
+          ]
+        },
+        {
+          "level": 7,
+          "spells": [
+            "escudo-de-fogo",
+            "muralha-de-fogo"
+          ]
+        },
+        {
+          "level": 9,
+          "spells": [
+            "missao",
+            "praga-de-insetos"
+          ]
+        }
+      ],
+      "description": "Seu pacto recorre aos Planos Inferiores, os reinos da perdição. Você pode ter fechado um acordo com um senhor demônio, um arquidiabo ou outro ínfero especialmente poderoso. Os objetivos desse patrono são malignos (a corrupção ou destruição de tudo, inclusive de você, no fim das contas) e seu caminho é definido pelo quanto você luta contra esses objetivos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Warlock › Subclass: Fiend Patron"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subclass",
+    "slug": "evocador",
+    "name": "Evocador",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "evoker",
+      "originalName": "Evoker",
+      "class": "mago",
+      "tagline": "Crie efeitos elementais explosivos",
+      "summary": "Crie efeitos elementais explosivos",
+      "progression": [
+        {
+          "level": 3,
+          "features": [
+            "evocador-sabio-da-evocacao",
+            "evocador-truque-potente"
+          ]
+        },
+        {
+          "level": 6,
+          "features": [
+            "evocador-esculpir-magias"
+          ]
+        },
+        {
+          "level": 10,
+          "features": [
+            "evocador-evocacao-potencializada"
+          ]
+        },
+        {
+          "level": 14,
+          "features": [
+            "evocador-sobrecanalizar"
+          ]
+        }
+      ],
+      "description": "Seus estudos se concentram em magias que criam efeitos elementais poderosos, como frio cortante, chamas abrasadoras, trovões, relâmpagos crepitantes e ácido corrosivo. Alguns Evocadores trabalham para forças militares, servindo como artilharia para atingir exércitos de longe. Outros usam seu poder para proteger os demais, e alguns buscam o próprio ganho.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Classes › Wizard › Subclass: Evoker"
+      }
+    }
+  }
+]

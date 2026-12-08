@@ -1,0 +1,2303 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "modificadores-de-atributo",
+    "name": "Modificadores de Atributo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "abilityModifiers",
+      "originalName": "Ability Modifiers",
+      "columns": [
+        {
+          "key": "min",
+          "label": "Valor mínimo"
+        },
+        {
+          "key": "max",
+          "label": "Valor máximo"
+        },
+        {
+          "key": "modifier",
+          "label": "Modificador"
+        }
+      ],
+      "rows": [
+        {
+          "min": 1,
+          "max": 1,
+          "modifier": -5
+        },
+        {
+          "min": 2,
+          "max": 3,
+          "modifier": -4
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "modifier": -3
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "modifier": -2
+        },
+        {
+          "min": 8,
+          "max": 9,
+          "modifier": -1
+        },
+        {
+          "min": 10,
+          "max": 11,
+          "modifier": 0
+        },
+        {
+          "min": 12,
+          "max": 13,
+          "modifier": 1
+        },
+        {
+          "min": 14,
+          "max": 15,
+          "modifier": 2
+        },
+        {
+          "min": 16,
+          "max": 17,
+          "modifier": 3
+        },
+        {
+          "min": 18,
+          "max": 19,
+          "modifier": 4
+        },
+        {
+          "min": 20,
+          "max": 21,
+          "modifier": 5
+        },
+        {
+          "min": 22,
+          "max": 23,
+          "modifier": 6
+        },
+        {
+          "min": 24,
+          "max": 25,
+          "modifier": 7
+        },
+        {
+          "min": 26,
+          "max": 27,
+          "modifier": 8
+        },
+        {
+          "min": 28,
+          "max": 29,
+          "modifier": 9
+        },
+        {
+          "min": 30,
+          "max": 30,
+          "modifier": 10
+        }
+      ],
+      "description": "Modificador = (valor − 10) ÷ 2, arredondado para baixo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Ability Scores and Modifiers"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "classes-de-dificuldade-tipicas",
+    "name": "Classes de Dificuldade Típicas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "typicalDifficultyClasses",
+      "originalName": "Typical Difficulty Classes",
+      "columns": [
+        {
+          "key": "difficulty",
+          "label": "Dificuldade"
+        },
+        {
+          "key": "dc",
+          "label": "CD"
+        }
+      ],
+      "rows": [
+        {
+          "difficulty": "Muito fácil",
+          "dc": 5
+        },
+        {
+          "difficulty": "Fácil",
+          "dc": 10
+        },
+        {
+          "difficulty": "Média",
+          "dc": 15
+        },
+        {
+          "difficulty": "Difícil",
+          "dc": 20
+        },
+        {
+          "difficulty": "Muito difícil",
+          "dc": 25
+        },
+        {
+          "difficulty": "Quase impossível",
+          "dc": 30
+        }
+      ],
+      "description": "Classes de Dificuldade Típicas",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › D20 Tests"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "bonus-de-proficiencia",
+    "name": "Bônus de Proficiência",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "proficiencyBonus",
+      "originalName": "Proficiency Bonus",
+      "columns": [
+        {
+          "key": "min",
+          "label": "Nível ou ND mínimo"
+        },
+        {
+          "key": "max",
+          "label": "Nível ou ND máximo"
+        },
+        {
+          "key": "bonus",
+          "label": "Bônus"
+        }
+      ],
+      "rows": [
+        {
+          "min": 0,
+          "max": 4,
+          "bonus": 2
+        },
+        {
+          "min": 5,
+          "max": 8,
+          "bonus": 3
+        },
+        {
+          "min": 9,
+          "max": 12,
+          "bonus": 4
+        },
+        {
+          "min": 13,
+          "max": 16,
+          "bonus": 5
+        },
+        {
+          "min": 17,
+          "max": 20,
+          "bonus": 6
+        },
+        {
+          "min": 21,
+          "max": 24,
+          "bonus": 7
+        },
+        {
+          "min": 25,
+          "max": 28,
+          "bonus": 8
+        },
+        {
+          "min": 29,
+          "max": 30,
+          "bonus": 9
+        }
+      ],
+      "description": "Bônus de Proficiência",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Proficiency"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "ritmo-de-viagem",
+    "name": "Ritmo de Viagem",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "travelPace",
+      "originalName": "Travel Pace",
+      "columns": [
+        {
+          "key": "pace",
+          "label": "Ritmo"
+        },
+        {
+          "key": "perMinuteMeters",
+          "label": "Por minuto (m)"
+        },
+        {
+          "key": "perHourKm",
+          "label": "Por hora (km)"
+        },
+        {
+          "key": "perDayKm",
+          "label": "Por dia (km)"
+        }
+      ],
+      "rows": [
+        {
+          "pace": "Rápido",
+          "perMinuteMeters": 120,
+          "perHourKm": 6,
+          "perDayKm": 45
+        },
+        {
+          "pace": "Normal",
+          "perMinuteMeters": 90,
+          "perHourKm": 4.5,
+          "perDayKm": 36
+        },
+        {
+          "pace": "Lento",
+          "perMinuteMeters": 60,
+          "perHourKm": 3,
+          "perDayKm": 27
+        }
+      ],
+      "description": "Ritmo rápido: desvantagem em testes de Sabedoria (Percepção ou Sobrevivência) e de iniciativa. Ritmo lento: vantagem nesses testes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Playing the Game › Exploration › Travel Pace"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "visao-geral-das-classes",
+    "name": "Visão Geral das Classes",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "classOverview",
+      "originalName": "Class Overview",
+      "columns": [
+        {
+          "key": "class",
+          "label": "Classe"
+        },
+        {
+          "key": "likes",
+          "label": "Gosta de"
+        },
+        {
+          "key": "primaryAbility",
+          "label": "Atributo principal"
+        },
+        {
+          "key": "complexity",
+          "label": "Complexidade"
+        }
+      ],
+      "rows": [
+        {
+          "class": "barbaro",
+          "likes": "Batalha",
+          "primaryAbilities": [
+            "str"
+          ],
+          "primaryAbility": "Força",
+          "complexity": "Média"
+        },
+        {
+          "class": "bardo",
+          "likes": "Atuar",
+          "primaryAbilities": [
+            "cha"
+          ],
+          "primaryAbility": "Carisma",
+          "complexity": "Alta"
+        },
+        {
+          "class": "clerigo",
+          "likes": "Deuses",
+          "primaryAbilities": [
+            "wis"
+          ],
+          "primaryAbility": "Sabedoria",
+          "complexity": "Média"
+        },
+        {
+          "class": "druida",
+          "likes": "Natureza",
+          "primaryAbilities": [
+            "wis"
+          ],
+          "primaryAbility": "Sabedoria",
+          "complexity": "Alta"
+        },
+        {
+          "class": "guerreiro",
+          "likes": "Armas",
+          "primaryAbilities": [
+            "str",
+            "dex"
+          ],
+          "primaryAbility": "Força ou Destreza",
+          "complexity": "Baixa"
+        },
+        {
+          "class": "monge",
+          "likes": "Combate desarmado",
+          "primaryAbilities": [
+            "dex",
+            "wis"
+          ],
+          "primaryAbility": "Destreza e Sabedoria",
+          "complexity": "Alta"
+        },
+        {
+          "class": "paladino",
+          "likes": "Defesa",
+          "primaryAbilities": [
+            "str",
+            "cha"
+          ],
+          "primaryAbility": "Força e Carisma",
+          "complexity": "Média"
+        },
+        {
+          "class": "patrulheiro",
+          "likes": "Sobrevivência",
+          "primaryAbilities": [
+            "dex",
+            "wis"
+          ],
+          "primaryAbility": "Destreza e Sabedoria",
+          "complexity": "Média"
+        },
+        {
+          "class": "ladino",
+          "likes": "Furtividade",
+          "primaryAbilities": [
+            "dex"
+          ],
+          "primaryAbility": "Destreza",
+          "complexity": "Baixa"
+        },
+        {
+          "class": "feiticeiro",
+          "likes": "Poder",
+          "primaryAbilities": [
+            "cha"
+          ],
+          "primaryAbility": "Carisma",
+          "complexity": "Alta"
+        },
+        {
+          "class": "bruxo",
+          "likes": "Saber oculto",
+          "primaryAbilities": [
+            "cha"
+          ],
+          "primaryAbility": "Carisma",
+          "complexity": "Alta"
+        },
+        {
+          "class": "mago",
+          "likes": "Grimórios",
+          "primaryAbilities": [
+            "int"
+          ],
+          "primaryAbility": "Inteligência",
+          "complexity": "Média"
+        }
+      ],
+      "description": "Visão Geral das Classes",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 1: Choose a Class"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "custo-da-compra-de-pontos",
+    "name": "Custo da Compra de Pontos",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "pointBuyCosts",
+      "originalName": "Ability Score Point Costs",
+      "columns": [
+        {
+          "key": "score",
+          "label": "Valor"
+        },
+        {
+          "key": "cost",
+          "label": "Custo"
+        }
+      ],
+      "rows": [
+        {
+          "score": 8,
+          "cost": 0
+        },
+        {
+          "score": 9,
+          "cost": 1
+        },
+        {
+          "score": 10,
+          "cost": 2
+        },
+        {
+          "score": 11,
+          "cost": 3
+        },
+        {
+          "score": 12,
+          "cost": 4
+        },
+        {
+          "score": 13,
+          "cost": 5
+        },
+        {
+          "score": 14,
+          "cost": 7
+        },
+        {
+          "score": 15,
+          "cost": 9
+        }
+      ],
+      "description": "Você tem 27 pontos para gastar. Valores entre 8 e 15, antes dos aumentos do antecedente.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 3 › Point Cost"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "arranjo-padrao",
+    "name": "Arranjo Padrão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "standardArray",
+      "originalName": "Standard Array",
+      "columns": [
+        {
+          "key": "value",
+          "label": "Valor"
+        }
+      ],
+      "rows": [
+        {
+          "value": 15
+        },
+        {
+          "value": 14
+        },
+        {
+          "value": 13
+        },
+        {
+          "value": 12
+        },
+        {
+          "value": 10
+        },
+        {
+          "value": 8
+        }
+      ],
+      "description": "Distribua 15, 14, 13, 12, 10 e 8 entre os seis atributos.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 3 › Standard Array"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "arranjo-padrao-por-classe",
+    "name": "Arranjo Padrão por Classe",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "standardArrayByClass",
+      "originalName": "Standard Array by Class",
+      "columns": [
+        {
+          "key": "class",
+          "label": "Classe"
+        },
+        {
+          "key": "str",
+          "label": "STR"
+        },
+        {
+          "key": "dex",
+          "label": "DEX"
+        },
+        {
+          "key": "con",
+          "label": "CON"
+        },
+        {
+          "key": "int",
+          "label": "INT"
+        },
+        {
+          "key": "wis",
+          "label": "WIS"
+        },
+        {
+          "key": "cha",
+          "label": "CHA"
+        }
+      ],
+      "rows": [
+        {
+          "class": "barbaro",
+          "str": 15,
+          "dex": 13,
+          "con": 14,
+          "int": 10,
+          "wis": 12,
+          "cha": 8
+        },
+        {
+          "class": "bardo",
+          "str": 8,
+          "dex": 14,
+          "con": 12,
+          "int": 13,
+          "wis": 10,
+          "cha": 15
+        },
+        {
+          "class": "clerigo",
+          "str": 14,
+          "dex": 8,
+          "con": 13,
+          "int": 10,
+          "wis": 15,
+          "cha": 12
+        },
+        {
+          "class": "druida",
+          "str": 8,
+          "dex": 12,
+          "con": 14,
+          "int": 13,
+          "wis": 15,
+          "cha": 10
+        },
+        {
+          "class": "guerreiro",
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 10,
+          "cha": 12
+        },
+        {
+          "class": "monge",
+          "str": 12,
+          "dex": 15,
+          "con": 13,
+          "int": 10,
+          "wis": 14,
+          "cha": 8
+        },
+        {
+          "class": "paladino",
+          "str": 15,
+          "dex": 10,
+          "con": 13,
+          "int": 8,
+          "wis": 12,
+          "cha": 14
+        },
+        {
+          "class": "patrulheiro",
+          "str": 12,
+          "dex": 15,
+          "con": 13,
+          "int": 8,
+          "wis": 14,
+          "cha": 10
+        },
+        {
+          "class": "ladino",
+          "str": 12,
+          "dex": 15,
+          "con": 13,
+          "int": 14,
+          "wis": 10,
+          "cha": 8
+        },
+        {
+          "class": "feiticeiro",
+          "str": 10,
+          "dex": 13,
+          "con": 14,
+          "int": 8,
+          "wis": 12,
+          "cha": 15
+        },
+        {
+          "class": "bruxo",
+          "str": 8,
+          "dex": 14,
+          "con": 13,
+          "int": 12,
+          "wis": 10,
+          "cha": 15
+        },
+        {
+          "class": "mago",
+          "str": 8,
+          "dex": 12,
+          "con": 13,
+          "int": 15,
+          "wis": 14,
+          "cha": 10
+        }
+      ],
+      "description": "Sugestão de distribuição do arranjo padrão para cada classe.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 3"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "pontos-de-vida-no-nivel-1",
+    "name": "Pontos de Vida no Nível 1",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "level1HitPoints",
+      "originalName": "Level 1 Hit Points by Class",
+      "columns": [
+        {
+          "key": "class",
+          "label": "Classe"
+        },
+        {
+          "key": "hitDie",
+          "label": "Dado de Vida"
+        },
+        {
+          "key": "hp",
+          "label": "PV máximos"
+        }
+      ],
+      "rows": [
+        {
+          "class": "barbaro",
+          "hitDie": "d12",
+          "hp": 12,
+          "addConMod": true
+        },
+        {
+          "class": "guerreiro",
+          "hitDie": "d10",
+          "hp": 10,
+          "addConMod": true
+        },
+        {
+          "class": "paladino",
+          "hitDie": "d10",
+          "hp": 10,
+          "addConMod": true
+        },
+        {
+          "class": "patrulheiro",
+          "hitDie": "d10",
+          "hp": 10,
+          "addConMod": true
+        },
+        {
+          "class": "bardo",
+          "hitDie": "d8",
+          "hp": 8,
+          "addConMod": true
+        },
+        {
+          "class": "clerigo",
+          "hitDie": "d8",
+          "hp": 8,
+          "addConMod": true
+        },
+        {
+          "class": "druida",
+          "hitDie": "d8",
+          "hp": 8,
+          "addConMod": true
+        },
+        {
+          "class": "monge",
+          "hitDie": "d8",
+          "hp": 8,
+          "addConMod": true
+        },
+        {
+          "class": "ladino",
+          "hitDie": "d8",
+          "hp": 8,
+          "addConMod": true
+        },
+        {
+          "class": "bruxo",
+          "hitDie": "d8",
+          "hp": 8,
+          "addConMod": true
+        },
+        {
+          "class": "feiticeiro",
+          "hitDie": "d6",
+          "hp": 6,
+          "addConMod": true
+        },
+        {
+          "class": "mago",
+          "hitDie": "d6",
+          "hp": 6,
+          "addConMod": true
+        }
+      ],
+      "description": "PV máximos no nível 1 = valor máximo do Dado de Vida + modificador de Constituição.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 5"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "pontos-de-vida-fixos-por-nivel",
+    "name": "Pontos de Vida Fixos por Nível",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "fixedHitPoints",
+      "originalName": "Fixed Hit Points by Class",
+      "columns": [
+        {
+          "key": "class",
+          "label": "Classe"
+        },
+        {
+          "key": "hitDie",
+          "label": "Dado de Vida"
+        },
+        {
+          "key": "hp",
+          "label": "PV por nível"
+        }
+      ],
+      "rows": [
+        {
+          "class": "barbaro",
+          "hitDie": "d12",
+          "hp": 7,
+          "addConMod": true
+        },
+        {
+          "class": "guerreiro",
+          "hitDie": "d10",
+          "hp": 6,
+          "addConMod": true
+        },
+        {
+          "class": "paladino",
+          "hitDie": "d10",
+          "hp": 6,
+          "addConMod": true
+        },
+        {
+          "class": "patrulheiro",
+          "hitDie": "d10",
+          "hp": 6,
+          "addConMod": true
+        },
+        {
+          "class": "bardo",
+          "hitDie": "d8",
+          "hp": 5,
+          "addConMod": true
+        },
+        {
+          "class": "clerigo",
+          "hitDie": "d8",
+          "hp": 5,
+          "addConMod": true
+        },
+        {
+          "class": "druida",
+          "hitDie": "d8",
+          "hp": 5,
+          "addConMod": true
+        },
+        {
+          "class": "monge",
+          "hitDie": "d8",
+          "hp": 5,
+          "addConMod": true
+        },
+        {
+          "class": "ladino",
+          "hitDie": "d8",
+          "hp": 5,
+          "addConMod": true
+        },
+        {
+          "class": "bruxo",
+          "hitDie": "d8",
+          "hp": 5,
+          "addConMod": true
+        },
+        {
+          "class": "feiticeiro",
+          "hitDie": "d6",
+          "hp": 4,
+          "addConMod": true
+        },
+        {
+          "class": "mago",
+          "hitDie": "d6",
+          "hp": 4,
+          "addConMod": true
+        }
+      ],
+      "description": "A cada nível depois do 1, role o Dado de Vida ou use o valor fixo, e some o modificador de Constituição (mínimo 1).",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Level Advancement"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "avanco-de-personagem",
+    "name": "Avanço de Personagem",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "characterAdvancement",
+      "originalName": "Character Advancement",
+      "columns": [
+        {
+          "key": "level",
+          "label": "Nível"
+        },
+        {
+          "key": "xp",
+          "label": "Pontos de Experiência"
+        },
+        {
+          "key": "profBonus",
+          "label": "Bônus de Proficiência"
+        }
+      ],
+      "rows": [
+        {
+          "level": 1,
+          "xp": 0,
+          "profBonus": 2
+        },
+        {
+          "level": 2,
+          "xp": 300,
+          "profBonus": 2
+        },
+        {
+          "level": 3,
+          "xp": 900,
+          "profBonus": 2
+        },
+        {
+          "level": 4,
+          "xp": 2700,
+          "profBonus": 2
+        },
+        {
+          "level": 5,
+          "xp": 6500,
+          "profBonus": 3
+        },
+        {
+          "level": 6,
+          "xp": 14000,
+          "profBonus": 3
+        },
+        {
+          "level": 7,
+          "xp": 23000,
+          "profBonus": 3
+        },
+        {
+          "level": 8,
+          "xp": 34000,
+          "profBonus": 3
+        },
+        {
+          "level": 9,
+          "xp": 48000,
+          "profBonus": 4
+        },
+        {
+          "level": 10,
+          "xp": 64000,
+          "profBonus": 4
+        },
+        {
+          "level": 11,
+          "xp": 85000,
+          "profBonus": 4
+        },
+        {
+          "level": 12,
+          "xp": 100000,
+          "profBonus": 4
+        },
+        {
+          "level": 13,
+          "xp": 120000,
+          "profBonus": 5
+        },
+        {
+          "level": 14,
+          "xp": 140000,
+          "profBonus": 5
+        },
+        {
+          "level": 15,
+          "xp": 165000,
+          "profBonus": 5
+        },
+        {
+          "level": 16,
+          "xp": 195000,
+          "profBonus": 5
+        },
+        {
+          "level": 17,
+          "xp": 225000,
+          "profBonus": 6
+        },
+        {
+          "level": 18,
+          "xp": 265000,
+          "profBonus": 6
+        },
+        {
+          "level": 19,
+          "xp": 305000,
+          "profBonus": 6
+        },
+        {
+          "level": 20,
+          "xp": 355000,
+          "profBonus": 6
+        }
+      ],
+      "description": "Avanço de Personagem",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Level Advancement"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "equipamento-inicial-em-niveis-superiores",
+    "name": "Equipamento Inicial em Níveis Superiores",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "startingEquipmentHigherLevels",
+      "originalName": "Starting Equipment at Higher Levels",
+      "columns": [
+        {
+          "key": "levels",
+          "label": "Nível inicial"
+        },
+        {
+          "key": "money",
+          "label": "Equipamento e dinheiro"
+        },
+        {
+          "key": "magicItems",
+          "label": "Itens mágicos"
+        }
+      ],
+      "rows": [
+        {
+          "minLevel": 2,
+          "maxLevel": 4,
+          "levels": "2–4",
+          "money": "Equipamento inicial normal",
+          "magicItems": {
+            "common": 1
+          }
+        },
+        {
+          "minLevel": 5,
+          "maxLevel": 10,
+          "levels": "5–10",
+          "money": "500 PO + 1d10 × 25 PO + equipamento inicial normal",
+          "magicItems": {
+            "common": 1,
+            "uncommon": 1
+          }
+        },
+        {
+          "minLevel": 11,
+          "maxLevel": 16,
+          "levels": "11–16",
+          "money": "5.000 PO + 1d10 × 250 PO + equipamento inicial normal",
+          "magicItems": {
+            "common": 2,
+            "uncommon": 3,
+            "rare": 1
+          }
+        },
+        {
+          "minLevel": 17,
+          "maxLevel": 20,
+          "levels": "17–20",
+          "money": "20.000 PO + 1d10 × 250 PO + equipamento inicial normal",
+          "magicItems": {
+            "common": 2,
+            "uncommon": 4,
+            "rare": 3,
+            "veryRare": 1
+          }
+        }
+      ],
+      "description": "Equipamento Inicial em Níveis Superiores",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Starting at Higher Levels"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "multiclasse-espacos-de-magia-por-nivel-de-magia",
+    "name": "Multiclasse: Espaços de Magia por Nível de Magia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "multiclassSpellSlots",
+      "originalName": "Multiclass Spellcaster: Spell Slots per Spell Level",
+      "columns": [
+        {
+          "key": "level",
+          "label": "Nível de conjurador"
+        },
+        {
+          "key": "slots",
+          "label": "Espaços (nível 1 a 9)"
+        }
+      ],
+      "rows": [
+        {
+          "level": 1,
+          "slots": [
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 2,
+          "slots": [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 3,
+          "slots": [
+            4,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 4,
+          "slots": [
+            4,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 5,
+          "slots": [
+            4,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 6,
+          "slots": [
+            4,
+            3,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 7,
+          "slots": [
+            4,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 8,
+          "slots": [
+            4,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 9,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 10,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 11,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 12,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 13,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 14,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "level": 15,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 16,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "level": 17,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 18,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 19,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "level": 20,
+          "slots": [
+            4,
+            3,
+            3,
+            3,
+            3,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      ],
+      "description": "Nível de conjurador = níveis de Bardo, Clérigo, Druida, Feiticeiro e Mago + metade (arredondada para cima) dos níveis de Paladino e Patrulheiro. A Magia de Pacto do Bruxo é separada.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Multiclassing › Spellcasting"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "valor-das-moedas",
+    "name": "Valor das Moedas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "coinValues",
+      "originalName": "Coin Values",
+      "columns": [
+        {
+          "key": "coin",
+          "label": "Moeda"
+        },
+        {
+          "key": "gp",
+          "label": "Valor em PO"
+        }
+      ],
+      "rows": [
+        {
+          "coin": "cp",
+          "label": "Peça de Cobre (PC)",
+          "gp": 0.01
+        },
+        {
+          "coin": "sp",
+          "label": "Peça de Prata (PP)",
+          "gp": 0.1
+        },
+        {
+          "coin": "ep",
+          "label": "Peça de Electro (PE)",
+          "gp": 0.5
+        },
+        {
+          "coin": "gp",
+          "label": "Peça de Ouro (PO)",
+          "gp": 1
+        },
+        {
+          "coin": "pp",
+          "label": "Peça de Platina (PL)",
+          "gp": 10
+        }
+      ],
+      "description": "Cada moeda pesa cerca de 10 g; 50 moedas pesam cerca de 0,5 kg.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Coins"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "preparacao-de-magias-por-classe",
+    "name": "Preparação de Magias por Classe",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "spellPreparationByClass",
+      "originalName": "Spell Preparation by Class",
+      "columns": [
+        {
+          "key": "class",
+          "label": "Classe"
+        },
+        {
+          "key": "changeWhen",
+          "label": "Troca quando"
+        },
+        {
+          "key": "number",
+          "label": "Quantas magias"
+        }
+      ],
+      "rows": [
+        {
+          "class": "bardo",
+          "changeWhen": "level",
+          "changeWhenLabel": "Sobe de nível",
+          "number": "one",
+          "numberLabel": "Uma"
+        },
+        {
+          "class": "clerigo",
+          "changeWhen": "longRest",
+          "changeWhenLabel": "Termina um descanso longo",
+          "number": "any",
+          "numberLabel": "Qualquer quantidade"
+        },
+        {
+          "class": "druida",
+          "changeWhen": "longRest",
+          "changeWhenLabel": "Termina um descanso longo",
+          "number": "any",
+          "numberLabel": "Qualquer quantidade"
+        },
+        {
+          "class": "paladino",
+          "changeWhen": "longRest",
+          "changeWhenLabel": "Termina um descanso longo",
+          "number": "one",
+          "numberLabel": "Uma"
+        },
+        {
+          "class": "patrulheiro",
+          "changeWhen": "longRest",
+          "changeWhenLabel": "Termina um descanso longo",
+          "number": "one",
+          "numberLabel": "Uma"
+        },
+        {
+          "class": "feiticeiro",
+          "changeWhen": "level",
+          "changeWhenLabel": "Sobe de nível",
+          "number": "one",
+          "numberLabel": "Uma"
+        },
+        {
+          "class": "bruxo",
+          "changeWhen": "level",
+          "changeWhenLabel": "Sobe de nível",
+          "number": "one",
+          "numberLabel": "Uma"
+        },
+        {
+          "class": "mago",
+          "changeWhen": "longRest",
+          "changeWhenLabel": "Termina um descanso longo",
+          "number": "any",
+          "numberLabel": "Qualquer quantidade"
+        }
+      ],
+      "description": "Preparação de Magias por Classe",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Spells › Preparing Spells"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "tempo-e-custo-de-fabricar-itens-magicos",
+    "name": "Tempo e Custo de Fabricar Itens Mágicos",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "magicItemCrafting",
+      "originalName": "Magic Item Crafting Time and Cost",
+      "columns": [
+        {
+          "key": "rarity",
+          "label": "Raridade"
+        },
+        {
+          "key": "days",
+          "label": "Tempo (dias)"
+        },
+        {
+          "key": "cost",
+          "label": "Custo (PO)"
+        }
+      ],
+      "rows": [
+        {
+          "rarity": "common",
+          "days": 5,
+          "cost": 50
+        },
+        {
+          "rarity": "uncommon",
+          "days": 10,
+          "cost": 200
+        },
+        {
+          "rarity": "rare",
+          "days": 50,
+          "cost": 2000
+        },
+        {
+          "rarity": "veryRare",
+          "days": 125,
+          "cost": 20000
+        },
+        {
+          "rarity": "legendary",
+          "days": 250,
+          "cost": 100000
+        }
+      ],
+      "description": "Tempo e custo são reduzidos à metade para um item consumível que não seja Pergaminho de Magia.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Magic Items › Crafting Magic Items"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "custo-de-escrever-pergaminhos-de-magia",
+    "name": "Custo de Escrever Pergaminhos de Magia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "spellScrollCosts",
+      "originalName": "Spell Scroll Costs",
+      "columns": [
+        {
+          "key": "spellLevel",
+          "label": "Nível de magia"
+        },
+        {
+          "key": "days",
+          "label": "Tempo (dias)"
+        },
+        {
+          "key": "cost",
+          "label": "Custo (PO)"
+        }
+      ],
+      "rows": [
+        {
+          "spellLevel": 0,
+          "days": 1,
+          "cost": 15
+        },
+        {
+          "spellLevel": 1,
+          "days": 1,
+          "cost": 25
+        },
+        {
+          "spellLevel": 2,
+          "days": 3,
+          "cost": 100
+        },
+        {
+          "spellLevel": 3,
+          "days": 5,
+          "cost": 150
+        },
+        {
+          "spellLevel": 4,
+          "days": 10,
+          "cost": 1000
+        },
+        {
+          "spellLevel": 5,
+          "days": 25,
+          "cost": 1500
+        },
+        {
+          "spellLevel": 6,
+          "days": 40,
+          "cost": 10000
+        },
+        {
+          "spellLevel": 7,
+          "days": 50,
+          "cost": 12500
+        },
+        {
+          "spellLevel": 8,
+          "days": 60,
+          "cost": 15000
+        },
+        {
+          "spellLevel": 9,
+          "days": 120,
+          "cost": 50000
+        }
+      ],
+      "description": "Custo de Escrever Pergaminhos de Magia",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Crafting › Scribing Spell Scrolls"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "orcamento-de-xp-por-personagem",
+    "name": "Orçamento de XP por Personagem",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "xpBudgetPerCharacter",
+      "originalName": "XP Budget per Character",
+      "columns": [
+        {
+          "key": "level",
+          "label": "Nível do grupo"
+        },
+        {
+          "key": "low",
+          "label": "Baixa"
+        },
+        {
+          "key": "moderate",
+          "label": "Moderada"
+        },
+        {
+          "key": "high",
+          "label": "Alta"
+        }
+      ],
+      "rows": [
+        {
+          "level": 1,
+          "low": 50,
+          "moderate": 75,
+          "high": 100
+        },
+        {
+          "level": 2,
+          "low": 100,
+          "moderate": 150,
+          "high": 200
+        },
+        {
+          "level": 3,
+          "low": 150,
+          "moderate": 225,
+          "high": 400
+        },
+        {
+          "level": 4,
+          "low": 250,
+          "moderate": 375,
+          "high": 500
+        },
+        {
+          "level": 5,
+          "low": 500,
+          "moderate": 750,
+          "high": 1100
+        },
+        {
+          "level": 6,
+          "low": 600,
+          "moderate": 1000,
+          "high": 1400
+        },
+        {
+          "level": 7,
+          "low": 750,
+          "moderate": 1300,
+          "high": 1700
+        },
+        {
+          "level": 8,
+          "low": 1000,
+          "moderate": 1700,
+          "high": 2100
+        },
+        {
+          "level": 9,
+          "low": 1300,
+          "moderate": 2000,
+          "high": 2600
+        },
+        {
+          "level": 10,
+          "low": 1600,
+          "moderate": 2300,
+          "high": 3100
+        },
+        {
+          "level": 11,
+          "low": 1900,
+          "moderate": 2900,
+          "high": 4100
+        },
+        {
+          "level": 12,
+          "low": 2200,
+          "moderate": 3700,
+          "high": 4700
+        },
+        {
+          "level": 13,
+          "low": 2600,
+          "moderate": 4200,
+          "high": 5400
+        },
+        {
+          "level": 14,
+          "low": 2900,
+          "moderate": 4900,
+          "high": 6200
+        },
+        {
+          "level": 15,
+          "low": 3300,
+          "moderate": 5400,
+          "high": 7800
+        },
+        {
+          "level": 16,
+          "low": 3800,
+          "moderate": 6100,
+          "high": 9800
+        },
+        {
+          "level": 17,
+          "low": 4500,
+          "moderate": 7200,
+          "high": 11700
+        },
+        {
+          "level": 18,
+          "low": 5000,
+          "moderate": 8700,
+          "high": 14200
+        },
+        {
+          "level": 19,
+          "low": 5500,
+          "moderate": 10700,
+          "high": 17200
+        },
+        {
+          "level": 20,
+          "low": 6400,
+          "moderate": 13200,
+          "high": 22000
+        }
+      ],
+      "description": "Dificuldade do encontro: some o orçamento de cada personagem para ter o total de XP de monstros do encontro.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Gameplay Toolbox › Combat Encounters"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "table",
+    "slug": "bugigangas",
+    "name": "Bugigangas",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "trinkets",
+      "originalName": "Trinkets",
+      "columns": [
+        {
+          "key": "roll",
+          "label": "1d100"
+        },
+        {
+          "key": "trinket",
+          "label": "Bugiganga"
+        }
+      ],
+      "rows": [
+        {
+          "roll": 1,
+          "trinket": "Uma mão de goblin mumificada"
+        },
+        {
+          "roll": 2,
+          "trinket": "Um cristal que brilha de leve ao luar"
+        },
+        {
+          "roll": 3,
+          "trinket": "Uma moeda de ouro cunhada numa terra desconhecida"
+        },
+        {
+          "roll": 4,
+          "trinket": "Um diário escrito num idioma que você não conhece"
+        },
+        {
+          "roll": 5,
+          "trinket": "Um anel de latão que nunca escurece"
+        },
+        {
+          "roll": 6,
+          "trinket": "Uma peça de xadrez antiga feita de vidro"
+        },
+        {
+          "roll": 7,
+          "trinket": "Um par de dados de osso, cada um com uma caveira no lugar do seis"
+        },
+        {
+          "roll": 8,
+          "trinket": "Um pequeno ídolo de uma criatura pesadelar que lhe dá sonhos inquietantes quando você dorme perto dele"
+        },
+        {
+          "roll": 9,
+          "trinket": "Uma mecha de cabelo de alguém"
+        },
+        {
+          "roll": 10,
+          "trinket": "A escritura de um terreno num reino que você não conhece"
+        },
+        {
+          "roll": 11,
+          "trinket": "Um bloco de 30 g feito de um material desconhecido"
+        },
+        {
+          "roll": 12,
+          "trinket": "Uma bonequinha de pano espetada com agulhas"
+        },
+        {
+          "roll": 13,
+          "trinket": "Um dente de uma fera desconhecida"
+        },
+        {
+          "roll": 14,
+          "trinket": "Uma escama enorme, talvez de dragão"
+        },
+        {
+          "roll": 15,
+          "trinket": "Uma pena verde-viva"
+        },
+        {
+          "roll": 16,
+          "trinket": "Uma carta de adivinhação antiga com o seu retrato"
+        },
+        {
+          "roll": 17,
+          "trinket": "Um orbe de vidro cheio de fumaça em movimento"
+        },
+        {
+          "roll": 18,
+          "trinket": "Um ovo de 0,5 kg com casca vermelho-viva"
+        },
+        {
+          "roll": 19,
+          "trinket": "Um cachimbo que solta bolhas de sabão"
+        },
+        {
+          "roll": 20,
+          "trinket": "Um pote de vidro com um pedaço de carne boiando em conserva"
+        },
+        {
+          "roll": 21,
+          "trinket": "Uma caixinha de música feita por gnomos que toca uma canção da qual você se lembra vagamente da infância"
+        },
+        {
+          "roll": 22,
+          "trinket": "Uma estatueta de madeira de um pequenino convencido"
+        },
+        {
+          "roll": 23,
+          "trinket": "Um orbe de latão gravado com runas estranhas"
+        },
+        {
+          "roll": 24,
+          "trinket": "Um disco de pedra multicolorido"
+        },
+        {
+          "roll": 25,
+          "trinket": "Um ícone de prata de um corvo"
+        },
+        {
+          "roll": 26,
+          "trinket": "Um saquinho com quarenta e sete dentes, um deles podre"
+        },
+        {
+          "roll": 27,
+          "trinket": "Um caco de obsidiana sempre morno ao toque"
+        },
+        {
+          "roll": 28,
+          "trinket": "Uma garra de dragão pendurada num colar de couro"
+        },
+        {
+          "roll": 29,
+          "trinket": "Um par de meias velhas"
+        },
+        {
+          "roll": 30,
+          "trinket": "Um livro em branco cujas páginas não aceitam tinta, giz, grafite nem qualquer outra marca"
+        },
+        {
+          "roll": 31,
+          "trinket": "Um distintivo de prata em forma de estrela de cinco pontas"
+        },
+        {
+          "roll": 32,
+          "trinket": "Uma faca que pertenceu a um parente"
+        },
+        {
+          "roll": 33,
+          "trinket": "Um frasco de vidro cheio de unhas cortadas"
+        },
+        {
+          "roll": 34,
+          "trinket": "Um aparelho retangular de metal com duas tacinhas numa ponta que solta faíscas quando molhado"
+        },
+        {
+          "roll": 35,
+          "trinket": "Uma luva branca de lantejoulas do tamanho de um humano"
+        },
+        {
+          "roll": 36,
+          "trinket": "Um colete com cem bolsinhos"
+        },
+        {
+          "roll": 37,
+          "trinket": "Uma pedra sem peso"
+        },
+        {
+          "roll": 38,
+          "trinket": "O esboço de um goblin"
+        },
+        {
+          "roll": 39,
+          "trinket": "Um frasco de vidro vazio com cheiro de perfume"
+        },
+        {
+          "roll": 40,
+          "trinket": "Uma gema que parece um pedaço de carvão para qualquer um que não seja você"
+        },
+        {
+          "roll": 41,
+          "trinket": "Um retalho de um estandarte antigo"
+        },
+        {
+          "roll": 42,
+          "trinket": "A insígnia de patente de um legionário desaparecido"
+        },
+        {
+          "roll": 43,
+          "trinket": "Um sino de prata sem badalo"
+        },
+        {
+          "roll": 44,
+          "trinket": "Um canário mecânico dentro de uma lamparina"
+        },
+        {
+          "roll": 45,
+          "trinket": "Um baú em miniatura entalhado como se tivesse vários pés embaixo"
+        },
+        {
+          "roll": 46,
+          "trinket": "Uma fada morta dentro de uma garrafa de vidro transparente"
+        },
+        {
+          "roll": 47,
+          "trinket": "Uma lata de metal sem abertura que parece estar cheia de líquido, areia, aranhas ou vidro quebrado (à sua escolha)"
+        },
+        {
+          "roll": 48,
+          "trinket": "Um orbe de vidro cheio de água onde nada um peixinho dourado de corda"
+        },
+        {
+          "roll": 49,
+          "trinket": "Uma colher de prata com um M gravado no cabo"
+        },
+        {
+          "roll": 50,
+          "trinket": "Um apito de madeira cor de ouro"
+        },
+        {
+          "roll": 51,
+          "trinket": "Um escaravelho morto do tamanho da sua mão"
+        },
+        {
+          "roll": 52,
+          "trinket": "Dois soldadinhos de brinquedo, um sem cabeça"
+        },
+        {
+          "roll": 53,
+          "trinket": "Uma caixinha cheia de botões de tamanhos diferentes"
+        },
+        {
+          "roll": 54,
+          "trinket": "Uma vela que não acende"
+        },
+        {
+          "roll": 55,
+          "trinket": "Uma gaiola em miniatura sem porta"
+        },
+        {
+          "roll": 56,
+          "trinket": "Uma chave antiga"
+        },
+        {
+          "roll": 57,
+          "trinket": "Um mapa do tesouro indecifrável"
+        },
+        {
+          "roll": 58,
+          "trinket": "O punho de uma espada quebrada"
+        },
+        {
+          "roll": 59,
+          "trinket": "Um pé de coelho"
+        },
+        {
+          "roll": 60,
+          "trinket": "Um olho de vidro"
+        },
+        {
+          "roll": 61,
+          "trinket": "Um camafeu de uma pessoa horrorosa"
+        },
+        {
+          "roll": 62,
+          "trinket": "Uma caveira de prata do tamanho de uma moeda"
+        },
+        {
+          "roll": 63,
+          "trinket": "Uma máscara de alabastro"
+        },
+        {
+          "roll": 64,
+          "trinket": "Um cone de incenso preto e pegajoso que fede"
+        },
+        {
+          "roll": 65,
+          "trinket": "Uma touca de dormir que dá sonhos agradáveis quando usada"
+        },
+        {
+          "roll": 66,
+          "trinket": "Um estrepe único feito de osso"
+        },
+        {
+          "roll": 67,
+          "trinket": "A armação de um monóculo de ouro sem a lente"
+        },
+        {
+          "roll": 68,
+          "trinket": "Um cubo de 2,5 cm com cada face de uma cor"
+        },
+        {
+          "roll": 69,
+          "trinket": "Uma maçaneta de cristal"
+        },
+        {
+          "roll": 70,
+          "trinket": "Um pacotinho cheio de pó cor-de-rosa"
+        },
+        {
+          "roll": 71,
+          "trinket": "Um trecho de uma bela canção, escrito em notas musicais em dois pedaços de pergaminho"
+        },
+        {
+          "roll": 72,
+          "trinket": "Um brinco de prata em forma de lágrima que contém uma lágrima de verdade"
+        },
+        {
+          "roll": 73,
+          "trinket": "Uma casca de ovo pintada com cenas de sofrimento em detalhes perturbadores"
+        },
+        {
+          "roll": 74,
+          "trinket": "Um leque que, aberto, mostra um gato sonolento"
+        },
+        {
+          "roll": 75,
+          "trinket": "Um conjunto de flautas de osso"
+        },
+        {
+          "roll": 76,
+          "trinket": "Um trevo de quatro folhas prensado num livro sobre boas maneiras e etiqueta"
+        },
+        {
+          "roll": 77,
+          "trinket": "Uma folha de pergaminho com o desenho de uma engenhoca mecânica"
+        },
+        {
+          "roll": 78,
+          "trinket": "Uma bainha ornamentada em que não cabe nenhuma lâmina que você já encontrou"
+        },
+        {
+          "roll": 79,
+          "trinket": "Um convite para uma festa onde aconteceu um assassinato"
+        },
+        {
+          "roll": 80,
+          "trinket": "Um pentáculo de bronze com a cabeça de um rato gravada no centro"
+        },
+        {
+          "roll": 81,
+          "trinket": "Um lenço roxo bordado com o nome de um arquimago"
+        },
+        {
+          "roll": 82,
+          "trinket": "Metade da planta de um templo, castelo ou outra construção"
+        },
+        {
+          "roll": 83,
+          "trinket": "Um pedaço de pano dobrado que, desdobrado, vira um chapéu elegante"
+        },
+        {
+          "roll": 84,
+          "trinket": "Um recibo de depósito num banco de uma cidade distante"
+        },
+        {
+          "roll": 85,
+          "trinket": "Um diário com sete páginas faltando"
+        },
+        {
+          "roll": 86,
+          "trinket": "Uma tabaqueira de prata vazia com a palavra \"sonhos\" gravada na tampa"
+        },
+        {
+          "roll": 87,
+          "trinket": "Um símbolo sagrado de ferro dedicado a um deus desconhecido"
+        },
+        {
+          "roll": 88,
+          "trinket": "Um livro sobre a ascensão e a queda de um herói lendário, sem o último capítulo"
+        },
+        {
+          "roll": 89,
+          "trinket": "Um frasco de sangue de dragão"
+        },
+        {
+          "roll": 90,
+          "trinket": "Uma flecha antiga de feitio élfico"
+        },
+        {
+          "roll": 91,
+          "trinket": "Uma agulha que nunca entorta"
+        },
+        {
+          "roll": 92,
+          "trinket": "Um broche ornamentado de feitio anão"
+        },
+        {
+          "roll": 93,
+          "trinket": "Uma garrafa de vinho vazia com um rótulo bonito que diz: \"Vinícola do Mago dos Vinhos, Safra Dragão Vermelho, 331422-W\""
+        },
+        {
+          "roll": 94,
+          "trinket": "Um azulejo de mosaico com superfície esmaltada multicolorida"
+        },
+        {
+          "roll": 95,
+          "trinket": "Um rato petrificado"
+        },
+        {
+          "roll": 96,
+          "trinket": "Uma bandeira pirata preta com caveira de dragão e ossos cruzados"
+        },
+        {
+          "roll": 97,
+          "trinket": "Um caranguejo ou aranha mecânica minúscula que se mexe quando ninguém está olhando"
+        },
+        {
+          "roll": 98,
+          "trinket": "Um pote de vidro com banha e um rótulo que diz: \"Graxa de Grifo\""
+        },
+        {
+          "roll": 99,
+          "trinket": "Uma caixa de madeira com fundo de cerâmica que guarda uma minhoca viva com uma cabeça em cada ponta"
+        },
+        {
+          "roll": 100,
+          "trinket": "Uma urna de metal com as cinzas de um herói"
+        }
+      ],
+      "description": "Ao criar o personagem, você pode rolar uma bugiganga: um objeto curioso, com um toque de mistério.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Trinkets"
+      }
+    }
+  }
+]

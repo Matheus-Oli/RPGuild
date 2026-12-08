@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
+import { textoDaRef, type ItemDaListagem, type RegistroDoConteudo } from '@/lib/api/conteudo'
 import {
   AbasDoCard,
   BotaoAdicionar,
@@ -11,16 +12,130 @@ import {
   TextoLongo,
 } from '../../../componentes/campos'
 import { novoId, useEdicao } from '../../../componentes/edicao'
-import { ListaEditavel } from '../../../componentes/ListaEditavel'
+import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
-import { TIPOS_DE_COMPANHEIRO, type Caracteristica, type Companheiro } from '../dados'
+import { NOME_DA_CATEGORIA_DE_TALENTO } from '../catalogo/filtros'
+import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
+import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
+import { useRegistrosDoTipo } from '../criacao/catalogo'
+import {
+  TIPOS_DE_COMPANHEIRO,
+  type Caracteristica,
+  type Companheiro,
+  type DadosDnd2024,
+} from '../dados'
+import { lerRef, preRequisitoNaoCumprido, type Catalogo, type Numeros } from '../motor'
 import { TIPO_DE_COMPANHEIRO } from '../textos'
-import { useDnd } from '../useDnd'
+import { useCatalogo, useDnd, useNumeros } from '../useDnd'
+
+type Talento = DadosDnd2024['feats'][number]
+
+const mesmaRef = (a: { slug: string; origin: string } | undefined, i: ItemDaListagem) =>
+  !!a && a.slug === i.slug && a.origin === i.origin
+
+/** Os talentos da ficha (de qualquer origem), com o aviso de pré-requisito não cumprido. */
+function Talentos({ cat, n }: { cat: Catalogo | undefined; n: Numeros }) {
+  const { dados, mudarDados } = useDnd()
+  const nome = (t: Talento) => lerRef(cat, t.ref, 'feat').registro?.name ?? t.ref.slug
+  if (!dados.feats.length) return null
+  return (
+    <>
+      <div className="mg-cab">
+        <span className="lb">Talentos</span>
+      </div>
+      <ListaEditavel
+        itens={dados.feats}
+        aoMudar={(f) => mudarDados((d) => ({ feats: f(d.feats) }))}
+        nome={nome}
+      >
+        {(t, { remover }) => {
+          const { registro, naoEncontrado } = lerRef(cat, t.ref, 'feat')
+          const aviso = registro && preRequisitoNaoCumprido(registro, dados, n, cat)
+          return (
+            <div className="ca-it">
+              <div className="ca-tit">
+                <NomeDoCatalogo
+                  className="ca-nome"
+                  refDoCatalogo={t.ref}
+                  nome={nome(t)}
+                  naoEncontrado={naoEncontrado}
+                />
+                {registro && (
+                  <span className="fx-pq">
+                    {NOME_DA_CATEGORIA_DE_TALENTO[registro.data.category] ?? registro.data.category}
+                  </span>
+                )}
+                <BotaoRemover nome={nome(t)} onClick={remover} />
+              </div>
+              {registro?.data.summary && <span className="fx-pq">{registro.data.summary}</span>}
+              {aviso && <span className="fx-pq text-vinho">{aviso}</span>}
+            </div>
+          )
+        }}
+      </ListaEditavel>
+    </>
+  )
+}
+
+/** "Do catálogo" das características: característica de classe (vai para `features`) e talento. */
+function CaracteristicaDoCatalogo({ aberto, onFechar }: { aberto: boolean; onFechar: () => void }) {
+  const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
+  const cat = useCatalogo()
+  // Os talentos completos: o pré-requisito e o "repetível" não vêm na listagem leve.
+  const { registros: talentos } = useRegistrosDoTipo('feat', undefined, { habilitado: aberto })
+  const talento = (i: ItemDaListagem) =>
+    i.type === 'feat' ? talentos?.find((t) => mesmaRef(t, i)) : undefined
+
+  const adicionar = (r: RegistroDoConteudo) => {
+    const ref = { type: r.type, slug: r.slug, origin: r.origin }
+    if (r.type === 'feat') {
+      mudarDados((d) => ({ feats: [...d.feats, { id: novoId(), ref, source: 'manual' }] }))
+      return
+    }
+    const nova: Caracteristica = {
+      id: novoId(),
+      ref,
+      name: r.name,
+      source: '',
+      text: r.data.summary ?? '',
+    }
+    mudarDados((d) =>
+      d.features.some((f) => f.ref && textoDaRef(f.ref) === textoDaRef(ref))
+        ? {}
+        : { features: [...d.features, nova] },
+    )
+  }
+
+  return (
+    <ModalDoCatalogo
+      aberto={aberto}
+      onFechar={onFechar}
+      titulo="Característica do catálogo"
+      tipos={['feature', 'feat']}
+      aviso={(i) => {
+        const t = talento(i)
+        return t ? preRequisitoNaoCumprido(t, dados, n, cat) : null
+      }}
+      bloqueio={(i) => {
+        const ja =
+          i.type === 'feat'
+            ? dados.feats.some((f) => mesmaRef(f.ref, i)) && !talento(i)?.data.repeatable
+            : dados.features.some((f) => mesmaRef(f.ref, i))
+        return ja ? 'já está na ficha' : null
+      }}
+      aoAdicionar={adicionar}
+    />
+  )
+}
 
 export function Caracteristicas() {
   const { dados, mudarDados } = useDnd()
+  const n = useNumeros()
+  const cat = useCatalogo()
   const editavel = useEdicao()
   const [nova, setNova] = useState<{ name: string; source: string; text: string } | null>(null)
+  const [doCatalogo, setDoCatalogo] = useState(false)
   const mudarLista = (f: (l: Caracteristica[]) => Caracteristica[]) =>
     mudarDados((d) => ({ features: f(d.features) }))
 
@@ -39,45 +154,70 @@ export function Caracteristicas() {
   return (
     <>
       <p className="cr-nota">
-        Vêm da classe, da espécie, do antecedente e dos talentos. Por enquanto, você anota as suas.
+        As da classe, da espécie e do antecedente já entram nos números. Aqui ficam as que você
+        adiciona do catálogo ou anota.
       </p>
       <ListaEditavel
         itens={dados.features}
         aoMudar={mudarLista}
-        nome={(c) => c.name}
-        vazio={<p className="fx-pq">Nenhuma característica ainda.</p>}
+        nome={(c) => lerRef(cat, c.ref, 'feature').registro?.name ?? c.name}
+        vazio={dados.feats.length ? null : <p className="fx-pq">Nenhuma característica ainda.</p>}
       >
-        {(c, { mudar, remover }) => (
-          <div className="ca-it">
-            <div className="ca-tit">
-              <CampoDeTexto
-                className="ca-nome"
-                rotulo="Nome da característica"
-                valor={c.name}
-                aoMudar={(name) => mudar({ name })}
+        {(c, { mudar, remover }) => {
+          // Do catálogo: nome e descrição vêm dele (o gravado é a reserva).
+          if (c.ref) {
+            const { registro, naoEncontrado } = lerRef(cat, c.ref, 'feature')
+            const nome = registro?.name ?? c.name
+            const resumo = registro?.data.summary ?? c.text
+            return (
+              <div className="ca-it">
+                <div className="ca-tit">
+                  <NomeDoCatalogo
+                    className="ca-nome"
+                    refDoCatalogo={c.ref}
+                    nome={nome}
+                    naoEncontrado={naoEncontrado}
+                  />
+                  {registro && <span className="fx-pq">Nível {registro.data.owner.level}</span>}
+                  <BotaoRemover nome={nome} onClick={remover} />
+                </div>
+                {resumo && <span className="fx-pq">{resumo}</span>}
+              </div>
+            )
+          }
+          return (
+            <div className="ca-it">
+              <div className="ca-tit">
+                <CampoDeTexto
+                  className="ca-nome"
+                  rotulo="Nome da característica"
+                  valor={c.name}
+                  aoMudar={(name) => mudar({ name })}
+                />
+                <CampoDeTexto
+                  className="ca-tag"
+                  rotulo={`Origem de ${c.name}`}
+                  placeholder="Origem"
+                  valor={c.source}
+                  aoMudar={(source) => mudar({ source })}
+                />
+              </div>
+              <TextoLongo
+                rotulo={`Descrição de ${c.name}`}
+                placeholder="O que ela faz"
+                valor={c.text}
+                aoMudar={(text) => mudar({ text })}
               />
-              <CampoDeTexto
-                className="ca-tag"
-                rotulo={`Origem de ${c.name}`}
-                placeholder="Origem"
-                valor={c.source}
-                aoMudar={(source) => mudar({ source })}
-              />
+              {editavel && (
+                <button type="button" className="bj-link ca-tirar" onClick={remover}>
+                  Remover
+                </button>
+              )}
             </div>
-            <TextoLongo
-              rotulo={`Descrição de ${c.name}`}
-              placeholder="O que ela faz"
-              valor={c.text}
-              aoMudar={(text) => mudar({ text })}
-            />
-            {editavel && (
-              <button type="button" className="bj-link ca-tirar" onClick={remover}>
-                Remover
-              </button>
-            )}
-          </div>
-        )}
+          )
+        }}
       </ListaEditavel>
+      <Talentos cat={cat} n={n} />
       {nova ? (
         <div className="ca-form">
           <input
@@ -118,10 +258,14 @@ export function Caracteristicas() {
           </div>
         </div>
       ) : (
-        <BotaoAdicionar onClick={() => setNova({ name: '', source: '', text: '' })}>
-          Característica personalizada
-        </BotaoAdicionar>
+        <div className="ct-adicionar">
+          <BotaoAdicionar onClick={() => setNova({ name: '', source: '', text: '' })}>
+            Característica personalizada
+          </BotaoAdicionar>
+          <BotaoAdicionar onClick={() => setDoCatalogo(true)}>Do catálogo</BotaoAdicionar>
+        </div>
       )}
+      <CaracteristicaDoCatalogo aberto={doCatalogo} onFechar={() => setDoCatalogo(false)} />
     </>
   )
 }
@@ -292,28 +436,55 @@ function ModalCompanheiro({ aberto, onFechar }: { aberto: boolean; onFechar: () 
   )
 }
 
+/** O companheiro de um bloco de estatísticas: PV, CA e deslocamento vêm dele (e são editáveis). */
+function doMonstro(r: RegistroDoConteudo, type: Companheiro['type']): Companheiro {
+  const m = (r as RegistroDoConteudo<'monster'>).data
+  return {
+    id: novoId(),
+    ref: { type: r.type, slug: r.slug, origin: r.origin },
+    name: r.name,
+    type,
+    hp: m.hp?.average ?? 1,
+    ac: m.ac?.[0]?.value ?? 10,
+    speed: m.speedText ?? '',
+    notes: '',
+  }
+}
+
 export function Companheiros() {
   const { dados, mudarDados } = useDnd()
+  const cat = useCatalogo()
   const editavel = useEdicao()
   const [aberto, setAberto] = useState(false)
+  const [doCatalogo, setDoCatalogo] = useState(false)
+  const [tipo, setTipo] = useState<Companheiro['type']>('companion')
   return (
     <>
       <ListaEditavel
         itens={dados.companions}
         aoMudar={(f) => mudarDados((d) => ({ companions: f(d.companions) }))}
-        nome={(c) => c.name}
+        nome={(c) => c.name.trim() || lerRef(cat, c.ref, 'monster').registro?.name || 'Companheiro'}
         vazio={<p className="fx-pq">Nenhum companheiro, montaria ou familiar.</p>}
       >
         {(c, { mudar, remover }) => (
           <div className="fx-comp cp-c">
             <div className="cp-t">
               <div>
+                {/* O nome é do jogador; com `ref`, o bloco do catálogo segue dando as estatísticas. */}
                 <CampoDeTexto
                   className="cp-nome"
                   rotulo="Nome do companheiro"
                   valor={c.name}
                   aoMudar={(name) => mudar({ name })}
                 />
+                {c.ref && (
+                  <NomeDoCatalogo
+                    className="fx-pq"
+                    refDoCatalogo={c.ref}
+                    nome={lerRef(cat, c.ref, 'monster').registro?.name ?? c.name}
+                    naoEncontrado={lerRef(cat, c.ref, 'monster').naoEncontrado}
+                  />
+                )}
                 <span className="fx-pq">{TIPO_DE_COMPANHEIRO[c.type]}</span>
               </div>
               {editavel && (
@@ -370,8 +541,25 @@ export function Companheiros() {
           </div>
         )}
       </ListaEditavel>
-      <BotaoAdicionar onClick={() => setAberto(true)}>Adicionar companheiro</BotaoAdicionar>
+      <div className="ct-adicionar">
+        <BotaoAdicionar onClick={() => setAberto(true)}>Adicionar companheiro</BotaoAdicionar>
+        <BotaoAdicionar onClick={() => setDoCatalogo(true)}>Do catálogo</BotaoAdicionar>
+      </div>
       <ModalCompanheiro aberto={aberto} onFechar={() => setAberto(false)} />
+      <ModalDoCatalogo
+        aberto={doCatalogo}
+        onFechar={() => setDoCatalogo(false)}
+        titulo="Companheiro do catálogo"
+        tipos={['monster']}
+        extras={() => (
+          <div className="ct-extras">
+            <Pilulas rotulo="Tipo" opcoes={OPCOES_DE_TIPO} valor={tipo} aoMudar={setTipo} />
+          </div>
+        )}
+        aoAdicionar={(r) =>
+          mudarDados((d) => ({ companions: [...d.companions, doMonstro(r, tipo)] }))
+        }
+      />
     </>
   )
 }

@@ -1,0 +1,592 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "cego",
+    "name": "Cego",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "blinded",
+      "originalName": "Blinded",
+      "summary": "Não enxerga. Seus ataques têm desvantagem; ataques contra você têm vantagem.",
+      "description": "Enquanto tiver a condição Cego, você sofre os seguintes efeitos.\n\n**Não Enxerga.** Você não consegue ver e falha automaticamente em qualquer teste de atributo que exija visão.\n\n**Ataques Afetados.** Jogadas de ataque contra você têm vantagem, e suas jogadas de ataque têm desvantagem.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "abilityCheck",
+          "mode": "autoFail",
+          "when": "Testes que exigem visão"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "self"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "against"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Blinded [Condition]",
+        "sourceIndex": "blinded"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "enfeiticado",
+    "name": "Enfeitiçado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "charmed",
+      "originalName": "Charmed",
+      "summary": "Não pode atacar quem o enfeitiçou; essa criatura tem vantagem em testes sociais com você.",
+      "description": "Enquanto tiver a condição Enfeitiçado, você sofre os seguintes efeitos.\n\n**Não Pode Ferir Quem o Enfeitiçou.** Você não pode atacar quem o enfeitiçou nem escolhê-lo como alvo de habilidades que causam dano ou de efeitos mágicos.\n\n**Vantagem Social.** Quem o enfeitiçou tem vantagem em qualquer teste de atributo para interagir socialmente com você.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "attackRoll",
+          "mode": "blocked",
+          "side": "self",
+          "when": "Contra quem o enfeitiçou"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Charmed [Condition]",
+        "sourceIndex": "charmed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "surdo",
+    "name": "Surdo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "deafened",
+      "originalName": "Deafened",
+      "summary": "Não ouve e falha em testes que exigem audição.",
+      "description": "Enquanto tiver a condição Surdo, você sofre o seguinte efeito.\n\n**Não Ouve.** Você não consegue ouvir e falha automaticamente em qualquer teste de atributo que exija audição.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "abilityCheck",
+          "mode": "autoFail",
+          "when": "Testes que exigem audição"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Deafened [Condition]",
+        "sourceIndex": "deafened"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "exaustao",
+    "name": "Exaustão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "exhaustion",
+      "originalName": "Exhaustion",
+      "summary": "Cumulativa: −2 por nível em todo teste de d20 e −1,5 m de deslocamento por nível. No nível 6, morte.",
+      "description": "Enquanto tiver a condição Exaustão, você sofre os seguintes efeitos.\n\n**Níveis de Exaustão.** Esta condição é cumulativa. Cada vez que você a recebe, ganha 1 nível de Exaustão. Você morre se seu nível de Exaustão chegar a 6.\n\n**Testes de d20 Afetados.** Quando você faz um teste de d20, o resultado é reduzido em 2 vezes o seu nível de Exaustão.\n\n**Deslocamento Reduzido.** Seu deslocamento é reduzido em 1,5 m vezes o seu nível de Exaustão.\n\n**Removendo Níveis de Exaustão.** Terminar um descanso longo remove 1 dos seus níveis de Exaustão. Quando seu nível de Exaustão chega a 0, a condição termina.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "d20Test",
+          "mode": "penalty",
+          "perLevel": -2
+        },
+        {
+          "target": "speed",
+          "mode": "reduce",
+          "perLevel": 1.5
+        }
+      ],
+      "stacking": {
+        "maxLevel": 6,
+        "fatalAt": 6,
+        "removedPerLongRest": 1
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Exhaustion [Condition]",
+        "sourceIndex": "exhaustion"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "amedrontado",
+    "name": "Amedrontado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "frightened",
+      "originalName": "Frightened",
+      "summary": "Desvantagem em testes e ataques enquanto vê a fonte do medo; não pode se aproximar dela.",
+      "description": "Enquanto tiver a condição Amedrontado, você sofre os seguintes efeitos.\n\n**Testes de Atributo e Ataques Afetados.** Você tem desvantagem em testes de atributo e jogadas de ataque enquanto a fonte do medo estiver na sua linha de visão.\n\n**Não Pode se Aproximar.** Você não pode se mover voluntariamente para mais perto da fonte do medo.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "abilityCheck",
+          "mode": "disadvantage",
+          "side": "self",
+          "when": "Com a fonte do medo à vista"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "self",
+          "when": "Com a fonte do medo à vista"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Frightened [Condition]",
+        "sourceIndex": "frightened"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "agarrado",
+    "name": "Agarrado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "grappled",
+      "originalName": "Grappled",
+      "summary": "Deslocamento 0; desvantagem em ataques contra quem não for quem o agarra.",
+      "description": "Enquanto tiver a condição Agarrado, você sofre os seguintes efeitos.\n\n**Deslocamento 0.** Seu deslocamento é 0 e não pode aumentar.\n\n**Ataques Afetados.** Você tem desvantagem em jogadas de ataque contra qualquer alvo que não seja quem o agarra.\n\n**Pode Ser Movido.** Quem o agarra pode arrastá-lo ou carregá-lo quando se move, mas cada 30 cm de movimento custam 30 cm extras, a menos que você seja Minúsculo ou dois ou mais tamanhos menor que ele.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "speed",
+          "mode": "set",
+          "value": 0
+        },
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "self",
+          "when": "Contra alvos que não sejam quem o agarra"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Grappled [Condition]",
+        "sourceIndex": "grappled"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "incapacitado",
+    "name": "Incapacitado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "incapacitated",
+      "originalName": "Incapacitated",
+      "summary": "Sem ação, ação bônus nem reação; perde a concentração; não fala; desvantagem na iniciativa.",
+      "description": "Enquanto tiver a condição Incapacitado, você sofre os seguintes efeitos.\n\n**Inativo.** Você não pode realizar nenhuma ação, ação bônus ou reação.\n\n**Sem Concentração.** Sua concentração é interrompida.\n\n**Sem Fala.** Você não pode falar.\n\n**Surpreso.** Se estiver Incapacitado quando rolar a iniciativa, você tem desvantagem na rolagem.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "actions",
+          "mode": "blocked"
+        },
+        {
+          "target": "concentration",
+          "mode": "ends"
+        },
+        {
+          "target": "speech",
+          "mode": "blocked"
+        },
+        {
+          "target": "initiative",
+          "mode": "disadvantage",
+          "side": "self"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Incapacitated [Condition]",
+        "sourceIndex": "incapacitated"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "invisivel",
+    "name": "Invisível",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "invisible",
+      "originalName": "Invisible",
+      "summary": "Vantagem na iniciativa e nos seus ataques; ataques contra você têm desvantagem.",
+      "description": "Enquanto tiver a condição Invisível, você sofre os seguintes efeitos.\n\n**Surpresa.** Se estiver Invisível quando rolar a iniciativa, você tem vantagem na rolagem.\n\n**Oculto.** Você não é afetado por nenhum efeito que exija que o alvo seja visto, a menos que quem criou o efeito consiga vê-lo de alguma forma. Todo o equipamento que você veste ou carrega também fica oculto.\n\n**Ataques Afetados.** Jogadas de ataque contra você têm desvantagem, e suas jogadas de ataque têm vantagem. Se uma criatura conseguir vê-lo de alguma forma, você não recebe esse benefício contra ela.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "initiative",
+          "mode": "advantage",
+          "side": "self"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "self"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "against"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Invisible [Condition]",
+        "sourceIndex": "invisible"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "paralisado",
+    "name": "Paralisado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "paralyzed",
+      "originalName": "Paralyzed",
+      "summary": "Incapacitado, deslocamento 0, falha em salvaguardas de FOR e DES; ataque que acerta a até 1,5 m é crítico.",
+      "description": "Enquanto tiver a condição Paralisado, você sofre os seguintes efeitos.\n\n**Incapacitado.** Você tem a condição Incapacitado.\n\n**Deslocamento 0.** Seu deslocamento é 0 e não pode aumentar.\n\n**Salvaguardas Afetadas.** Você falha automaticamente em salvaguardas de Força e de Destreza.\n\n**Ataques Afetados.** Jogadas de ataque contra você têm vantagem.\n\n**Acertos Críticos Automáticos.** Qualquer jogada de ataque que o acerte é um acerto crítico se o atacante estiver a até 1,5 m de você.",
+      "includes": [
+        "incapacitado"
+      ],
+      "effects": [
+        {
+          "target": "speed",
+          "mode": "set",
+          "value": 0
+        },
+        {
+          "target": "savingThrow",
+          "mode": "autoFail",
+          "abilities": [
+            "str",
+            "dex"
+          ]
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "against"
+        },
+        {
+          "target": "critical",
+          "mode": "autoCrit",
+          "side": "against",
+          "rangeMeters": 1.5,
+          "when": "Atacante a até 1,5 m"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Paralyzed [Condition]",
+        "sourceIndex": "paralyzed"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "petrificado",
+    "name": "Petrificado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "petrified",
+      "originalName": "Petrified",
+      "summary": "Vira pedra: incapacitado, deslocamento 0, falha em salvaguardas de FOR e DES, resistência a todo dano, imune a Envenenado.",
+      "description": "Enquanto tiver a condição Petrificado, você sofre os seguintes efeitos.\n\n**Transformado em Substância Inanimada.** Você é transformado, junto com todos os objetos não mágicos que veste e carrega, numa substância sólida e inanimada (geralmente pedra). Seu peso fica dez vezes maior, e você para de envelhecer.\n\n**Incapacitado.** Você tem a condição Incapacitado.\n\n**Deslocamento 0.** Seu deslocamento é 0 e não pode aumentar.\n\n**Ataques Afetados.** Jogadas de ataque contra você têm vantagem.\n\n**Salvaguardas Afetadas.** Você falha automaticamente em salvaguardas de Força e de Destreza.\n\n**Resiste a Dano.** Você tem resistência a todo dano.\n\n**Imunidade a Veneno.** Você tem imunidade à condição Envenenado.",
+      "includes": [
+        "incapacitado"
+      ],
+      "effects": [
+        {
+          "target": "speed",
+          "mode": "set",
+          "value": 0
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "against"
+        },
+        {
+          "target": "savingThrow",
+          "mode": "autoFail",
+          "abilities": [
+            "str",
+            "dex"
+          ]
+        },
+        {
+          "target": "damageTaken",
+          "mode": "resistance",
+          "damageTypes": [
+            "acid",
+            "bludgeoning",
+            "cold",
+            "fire",
+            "force",
+            "lightning",
+            "necrotic",
+            "piercing",
+            "poison",
+            "psychic",
+            "radiant",
+            "slashing",
+            "thunder"
+          ]
+        },
+        {
+          "target": "conditionImmunity",
+          "mode": "immunity",
+          "value": "poisoned"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Petrified [Condition]",
+        "sourceIndex": "petrified"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "envenenado",
+    "name": "Envenenado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "poisoned",
+      "originalName": "Poisoned",
+      "summary": "Desvantagem em jogadas de ataque e testes de atributo.",
+      "description": "Enquanto tiver a condição Envenenado, você sofre o seguinte efeito.\n\n**Testes de Atributo e Ataques Afetados.** Você tem desvantagem em jogadas de ataque e testes de atributo.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "self"
+        },
+        {
+          "target": "abilityCheck",
+          "mode": "disadvantage",
+          "side": "self"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Poisoned [Condition]",
+        "sourceIndex": "poisoned"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "caido",
+    "name": "Caído",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "prone",
+      "originalName": "Prone",
+      "summary": "Só rasteja ou gasta metade do deslocamento para levantar. Desvantagem nos seus ataques.",
+      "description": "Enquanto tiver a condição Caído, você sofre os seguintes efeitos.\n\n**Movimento Restrito.** Suas únicas opções de movimento são rastejar ou gastar metade do seu deslocamento (arredondado para baixo) para se levantar e assim encerrar a condição. Se seu deslocamento for 0, você não consegue se levantar.\n\n**Ataques Afetados.** Você tem desvantagem em jogadas de ataque. Uma jogada de ataque contra você tem vantagem se o atacante estiver a até 1,5 m de você. Caso contrário, essa jogada de ataque tem desvantagem.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "self"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "against",
+          "rangeMeters": 1.5,
+          "when": "Atacante a até 1,5 m"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "against",
+          "when": "Atacante a mais de 1,5 m"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Prone [Condition]",
+        "sourceIndex": "prone"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "impedido",
+    "name": "Impedido",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "restrained",
+      "originalName": "Restrained",
+      "summary": "Deslocamento 0; desvantagem nos seus ataques e em salvaguardas de DES; ataques contra você têm vantagem.",
+      "description": "Enquanto tiver a condição Impedido, você sofre os seguintes efeitos.\n\n**Deslocamento 0.** Seu deslocamento é 0 e não pode aumentar.\n\n**Ataques Afetados.** Jogadas de ataque contra você têm vantagem, e suas jogadas de ataque têm desvantagem.\n\n**Salvaguardas Afetadas.** Você tem desvantagem em salvaguardas de Destreza.",
+      "includes": [],
+      "effects": [
+        {
+          "target": "speed",
+          "mode": "set",
+          "value": 0
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "against"
+        },
+        {
+          "target": "attackRoll",
+          "mode": "disadvantage",
+          "side": "self"
+        },
+        {
+          "target": "savingThrow",
+          "mode": "disadvantage",
+          "abilities": [
+            "dex"
+          ]
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Restrained [Condition]",
+        "sourceIndex": "restrained"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "atordoado",
+    "name": "Atordoado",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "stunned",
+      "originalName": "Stunned",
+      "summary": "Incapacitado, falha em salvaguardas de FOR e DES; ataques contra você têm vantagem.",
+      "description": "Enquanto tiver a condição Atordoado, você sofre os seguintes efeitos.\n\n**Incapacitado.** Você tem a condição Incapacitado.\n\n**Salvaguardas Afetadas.** Você falha automaticamente em salvaguardas de Força e de Destreza.\n\n**Ataques Afetados.** Jogadas de ataque contra você têm vantagem.",
+      "includes": [
+        "incapacitado"
+      ],
+      "effects": [
+        {
+          "target": "savingThrow",
+          "mode": "autoFail",
+          "abilities": [
+            "str",
+            "dex"
+          ]
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "against"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Stunned [Condition]",
+        "sourceIndex": "stunned"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "condition",
+    "slug": "inconsciente",
+    "name": "Inconsciente",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "unconscious",
+      "originalName": "Unconscious",
+      "summary": "Incapacitado e Caído, larga o que segura; falha em salvaguardas de FOR e DES; ataque que acerta a até 1,5 m é crítico.",
+      "description": "Enquanto tiver a condição Inconsciente, você sofre os seguintes efeitos.\n\n**Inerte.** Você tem as condições Incapacitado e Caído e larga o que estiver segurando. Quando esta condição termina, você continua Caído.\n\n**Deslocamento 0.** Seu deslocamento é 0 e não pode aumentar.\n\n**Ataques Afetados.** Jogadas de ataque contra você têm vantagem.\n\n**Salvaguardas Afetadas.** Você falha automaticamente em salvaguardas de Força e de Destreza.\n\n**Acertos Críticos Automáticos.** Qualquer jogada de ataque que o acerte é um acerto crítico se o atacante estiver a até 1,5 m de você.\n\n**Alheio.** Você não percebe o que acontece ao seu redor.",
+      "includes": [
+        "incapacitado",
+        "caido"
+      ],
+      "effects": [
+        {
+          "target": "speed",
+          "mode": "set",
+          "value": 0
+        },
+        {
+          "target": "attackRoll",
+          "mode": "advantage",
+          "side": "against"
+        },
+        {
+          "target": "savingThrow",
+          "mode": "autoFail",
+          "abilities": [
+            "str",
+            "dex"
+          ]
+        },
+        {
+          "target": "critical",
+          "mode": "autoCrit",
+          "side": "against",
+          "rangeMeters": 1.5,
+          "when": "Atacante a até 1,5 m"
+        }
+      ],
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Unconscious [Condition]",
+        "sourceIndex": "unconscious"
+      }
+    }
+  }
+]

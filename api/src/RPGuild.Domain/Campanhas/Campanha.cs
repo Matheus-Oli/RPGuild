@@ -29,6 +29,26 @@ public sealed class SistemaDeJogo
 }
 
 /// <summary>
+/// As opções de regra da mesa, guardadas no JSONB rule_options da campanha. Tudo desligado é o padrão.
+/// Só o front aplica: o servidor não sabe se uma rolagem livre é "de atributos" ou "de PV".
+/// </summary>
+/// <param name="PermitirAtributosRolados">Deixa rolar 4d6 (descartando o menor) na criação do personagem.</param>
+/// <param name="PermitirPvRolado">Deixa rolar o dado de vida ao subir de nível.</param>
+/// <param name="RegrasOpcionais">Chaves das regras opcionais ligadas. Nenhuma é conhecida ainda: só são guardadas.</param>
+public sealed record OpcoesDeRegras(bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais)
+{
+    public static readonly OpcoesDeRegras Padrao = new(PermitirAtributosRolados: false, PermitirPvRolado: false, RegrasOpcionais: []);
+
+    public bool Equals(OpcoesDeRegras? outra) =>
+        outra is not null
+        && PermitirAtributosRolados == outra.PermitirAtributosRolados
+        && PermitirPvRolado == outra.PermitirPvRolado
+        && RegrasOpcionais.SequenceEqual(outra.RegrasOpcionais);
+
+    public override int GetHashCode() => HashCode.Combine(PermitirAtributosRolados, PermitirPvRolado, RegrasOpcionais.Count);
+}
+
+/// <summary>
 /// Campanha. Quem cria é o mestre (<see cref="OwnerId"/>); os jogadores ficam em <see cref="MembroDaCampanha"/>.
 /// O sistema não muda depois de criada.
 /// </summary>
@@ -61,6 +81,11 @@ public sealed class Campanha
     /// </summary>
     public ModoDaBandeja ModoBandeja { get; private set; } = ModoDaBandeja.Livre;
 
+    /// <summary>
+    /// Regras da mesa que o mestre liga ou desliga. Não é edição da campanha: o updated_at não anda.
+    /// </summary>
+    public OpcoesDeRegras OpcoesDeRegras { get; private set; } = OpcoesDeRegras.Padrao;
+
     public static Campanha Criar(
         Guid mestreId, int sistemaId, string nome, string? descricao, string? capaPath, string? bannerPath, DateTimeOffset agora) => new()
     {
@@ -90,6 +115,20 @@ public sealed class Campanha
         CapaPath = capaPath;
         BannerPath = bannerPath;
         UpdatedAt = agora;
+        return true;
+    }
+
+    /// <summary>
+    /// Devolve se as opções mudaram.
+    /// </summary>
+    public bool MudarOpcoesDeRegras(OpcoesDeRegras opcoes)
+    {
+        if (opcoes.Equals(OpcoesDeRegras))
+        {
+            return false;
+        }
+
+        OpcoesDeRegras = opcoes;
         return true;
     }
 

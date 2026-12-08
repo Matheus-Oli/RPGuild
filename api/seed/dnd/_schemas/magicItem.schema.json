@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/magicItem.schema.json",
+  "title": "Conteúdo D&D: magicItem",
+  "description": "Arquivo: itens-magicos.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "magicItem"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "itemKind": {
+                    "enum": [
+                      "armor",
+                      "weapon",
+                      "ammunition",
+                      "potion",
+                      "ring",
+                      "rod",
+                      "scroll",
+                      "staff",
+                      "wand",
+                      "wondrous",
+                      "shield"
+                    ]
+                  },
+                  "baseItem": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string"
+                      },
+                      "filter": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  },
+                  "rarity": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "byVariant": {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "byVariant"
+                        ]
+                      }
+                    ]
+                  },
+                  "attunement": {
+                    "type": "object",
+                    "properties": {
+                      "required": {
+                        "type": "boolean"
+                      },
+                      "by": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "required"
+                    ]
+                  },
+                  "charges": {
+                    "type": "object",
+                    "properties": {
+                      "max": {
+                        "type": [
+                          "number",
+                          "string"
+                        ]
+                      },
+                      "recharge": {
+                        "type": "string"
+                      },
+                      "regain": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "max"
+                    ]
+                  },
+                  "variantOf": {
+                    "$ref": "common.schema.json#/$defs/slug"
+                  },
+                  "cursed": {
+                    "type": "boolean"
+                  },
+                  "sentient": {
+                    "type": "boolean"
+                  },
+                  "effects": {
+                    "$ref": "common.schema.json#/$defs/effects"
+                  },
+                  "grants": {
+                    "$ref": "common.schema.json#/$defs/grants"
+                  },
+                  "activation": {
+                    "$ref": "common.schema.json#/$defs/activation"
+                  },
+                  "spells": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "$ref": "common.schema.json#/$defs/slug"
+                        },
+                        "charges": {
+                          "type": "integer"
+                        },
+                        "dc": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "slug"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "itemKind",
+                  "rarity",
+                  "attunement"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

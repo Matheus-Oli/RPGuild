@@ -1,21 +1,15 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { Crown, ImagePlus, RefreshCw, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Crown } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
-import { RETRATO, type ImagemNoForm } from '@/features/campanhas/imagens'
-import { usePreviaDaImagem, useSeletorDeImagem } from '@/features/campanhas/useSeletorDeImagem'
+import type { ImagemNoForm } from '@/features/campanhas/imagens'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import { chaveDasFichas, criarFicha } from '@/lib/api/fichas'
-import { mensagemDoErro } from '@/lib/api/formulario'
-import { isApiError } from '@/lib/api/problem'
-import { enviarImagem } from '@/lib/api/uploads'
-import { iniciais } from '@/lib/pessoas'
 import { useTextoQueCabe } from './componentes/useTextoQueCabe'
 import { aplicarRemendo, juntarRemendos } from './remendo'
+import { SeletorDeRetrato } from './SeletorDeRetrato'
 import { definicaoDoSistema } from './sistemas/registro'
+import { useCriarFicha } from './useCriarFicha'
 
 interface ModalNovaFichaProps {
   campanha: DetalheDaCampanha
@@ -24,68 +18,94 @@ interface ModalNovaFichaProps {
 }
 
 /**
- * "Nova ficha" (ou "Novo NPC", para o mestre): nome, retrato e a identidade que a definição do
- * sistema pedir. O passo a passo com as escolhas do livro vem com o Conteúdo D&D.
+ * "Nova ficha" (ou "Novo NPC", para o mestre). Se o sistema tem assistente de criação (D&D 2024),
+ * ele abre primeiro; o "Criar ficha livre" leva ao formulário simples (nome, retrato e a
+ * identidade que a definição do sistema pedir), para a ficha sem o livro.
  */
 export function ModalNovaFicha({ campanha, aberto, onFechar }: ModalNovaFichaProps) {
-  // Montado só aberto: o formulário começa limpo a cada vez.
+  const def = definicaoDoSistema(campanha.system.slug)
+  const Assistente = def?.AssistenteDeCriacao
+  const [livre, setLivre] = useState(false)
+  const [emAndamento, setEmAndamento] = useState(false)
+  const [confirmandoSaida, setConfirmandoSaida] = useState(false)
+  const noAssistente = !!Assistente && !livre
+
+  const fechar = () => {
+    setLivre(false)
+    setEmAndamento(false)
+    setConfirmandoSaida(false)
+    onFechar()
+  }
+  const pedirParaFechar = () => {
+    if (noAssistente && emAndamento) setConfirmandoSaida(true)
+    else fechar()
+  }
+
+  // O assistente fica só na memória: fechar a aba perde tudo, e o navegador avisa.
+  const avisarAoSair = aberto && noAssistente && emAndamento
+  useEffect(() => {
+    if (!avisarAoSair) return
+    const aviso = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', aviso)
+    return () => window.removeEventListener('beforeunload', aviso)
+  }, [avisarAoSair])
+
   return (
-    <Modal aberto={aberto} onFechar={onFechar} rotuloId="nf-tit" className="ed-card">
-      {aberto && <Formulario campanha={campanha} onFechar={onFechar} />}
+    <Modal
+      aberto={aberto}
+      onFechar={pedirParaFechar}
+      rotuloId="nf-tit"
+      className={noAssistente ? 'ed-card cr-card' : 'ed-card'}
+    >
+      {/* Montado só aberto: o formulário começa limpo a cada vez. */}
+      {aberto &&
+        (noAssistente && Assistente ? (
+          <Assistente
+            campanha={campanha}
+            mestre={campanha.role === 'gm'}
+            aoFechar={pedirParaFechar}
+            aoCriar={fechar}
+            aoMudarAndamento={setEmAndamento}
+            aoFichaLivre={() => setLivre(true)}
+          />
+        ) : (
+          <Formulario campanha={campanha} onFechar={fechar} />
+        ))}
+      {confirmandoSaida && (
+        <div className="cr-sair" role="alertdialog" aria-labelledby="cr-sair-tit">
+          <div className="cr-sair-caixa">
+            <h3 id="cr-sair-tit">Sair da criação?</h3>
+            <p>
+              A ficha ainda não foi criada. O que você escolheu fica só nesta tela e se perde ao
+              sair.
+            </p>
+            <div className="ed-pe">
+              <Button type="button" size="linha" onClick={() => setConfirmandoSaida(false)}>
+                CONTINUAR CRIANDO
+              </Button>
+              <Button type="button" size="linha" onClick={fechar}>
+                SAIR
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </Modal>
   )
 }
 
 function Formulario({ campanha, onFechar }: Omit<ModalNovaFichaProps, 'aberto'>) {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
   const def = definicaoDoSistema(campanha.system.slug)
   const mestre = campanha.role === 'gm'
   const [inicial] = useState(() => def?.dadosIniciais())
   const [rascunho, setRascunho] = useState<Record<string, unknown> | null>(null)
   const [nome, setNome] = useState('')
-  const [erroNoNome, setErroNoNome] = useState<string | null>(null)
-  const [erro, setErro] = useState<string | null>(null)
-  const [criando, setCriando] = useState(false)
   const [retrato, setRetrato] = useState<ImagemNoForm>({ tipo: 'removida' })
-  const seletor = useSeletorDeImagem(RETRATO, setRetrato)
-  const previa = usePreviaDaImagem(retrato, null)
+  const { criar, criando, erro, erroNoNome, setErroNoNome } = useCriarFicha(campanha, onFechar)
   const cancelarRef = useTextoQueCabe<HTMLButtonElement>()
   const criarRef = useTextoQueCabe<HTMLButtonElement>()
   const Campos = def?.CamposDoPersonagem
   const dados = inicial === undefined ? undefined : aplicarRemendo(inicial, rascunho ?? {})
-
-  const criar = async () => {
-    const limpo = nome.trim()
-    if (!limpo) {
-      setErroNoNome('Dê um nome ao personagem.')
-      return
-    }
-    if (limpo.length > 80) {
-      setErroNoNome('Use até 80 caracteres.')
-      return
-    }
-    setErro(null)
-    setErroNoNome(null)
-    setCriando(true)
-    try {
-      const portraitPath =
-        retrato.tipo === 'nova' ? await enviarImagem(retrato.imagem, 'portrait') : undefined
-      const data = {
-        ...((dados ?? {}) as Record<string, unknown>),
-        system: campanha.system.slug,
-      }
-      const ficha = await criarFicha(campanha.id, { name: limpo, portraitPath, data })
-      void queryClient.invalidateQueries({ queryKey: chaveDasFichas(campanha.id) })
-      onFechar()
-      await navigate(`/campanhas/${campanha.id}/fichas/${ficha.id}`)
-    } catch (e) {
-      const doNome = isApiError(e) ? e.problem.errors?.name?.[0] : undefined
-      if (doNome) setErroNoNome(doNome)
-      else setErro(mensagemDoErro(e))
-      setCriando(false)
-    }
-  }
 
   return (
     <>
@@ -104,41 +124,11 @@ function Formulario({ campanha, onFechar }: Omit<ModalNovaFichaProps, 'aberto'>)
         className="contents"
         onSubmit={(e) => {
           e.preventDefault()
-          if (!criando) void criar()
+          if (!criando) void criar(nome, retrato, dados)
         }}
       >
         <div className="ed-corpo">
-          <div className="nf-quem">
-            {seletor.elemento}
-            <span className="nf-retrato" aria-hidden="true">
-              {previa ? <img src={previa} alt="" /> : iniciais(nome.trim() || '?')}
-            </span>
-            <div className="nf-retrato-acoes">
-              <span className="lb">Retrato (opcional)</span>
-              <div className="bj-chips">
-                <button type="button" className="bj-link" onClick={seletor.abrir}>
-                  {previa ? (
-                    <RefreshCw aria-hidden="true" size={14} strokeWidth={1.8} />
-                  ) : (
-                    <ImagePlus aria-hidden="true" size={14} strokeWidth={1.8} />
-                  )}{' '}
-                  {previa ? 'Trocar' : 'Escolher imagem'}
-                </button>
-                {previa && (
-                  <button
-                    type="button"
-                    className="bj-link"
-                    onClick={() => setRetrato({ tipo: 'removida' })}
-                  >
-                    <Trash2 aria-hidden="true" size={14} strokeWidth={1.8} /> Remover
-                  </button>
-                )}
-              </div>
-              <span className={seletor.erro ? 'fx-pq text-vinho' : 'fx-pq'}>
-                {seletor.erro ?? 'Recortado em quadrado.'}
-              </span>
-            </div>
-          </div>
+          <SeletorDeRetrato retrato={retrato} aoMudar={setRetrato} nome={nome} />
           <label className="ed-campo">
             <span className="lb">Nome</span>
             <input
@@ -165,9 +155,11 @@ function Formulario({ campanha, onFechar }: Omit<ModalNovaFichaProps, 'aberto'>)
               }
             />
           )}
-          <p className="cr-nota">
-            Em breve: criar a ficha passo a passo, com as escolhas do livro.
-          </p>
+          {def?.AssistenteDeCriacao && (
+            <p className="cr-nota">
+              Ficha livre: sem o livro, você preenche os números à mão na própria ficha.
+            </p>
+          )}
           {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
         </div>
         <div className="ed-pe">

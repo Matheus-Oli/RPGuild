@@ -16,6 +16,8 @@ public sealed class TempoRealGravado : ICampanhaTempoReal
 
     public Task CampanhaAtualizadaAsync(CampanhaAtualizadaEvento evento, CancellationToken cancellationToken) => Task.CompletedTask;
 
+    public Task OpcoesDeRegrasMudaramAsync(OpcoesDeRegrasMudaramEvento evento, CancellationToken cancellationToken) => Task.CompletedTask;
+
     public Task CampanhaExcluidaAsync(CampanhaExcluidaEvento evento, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public Task ConvitesMudaramAsync(ConvitesMudaramEvento evento, CancellationToken cancellationToken)

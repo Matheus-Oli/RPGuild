@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import type { Rolagem } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
 import { Faces } from './Faces'
-import { formulaDaRolagem, naturalDaRolagem, testeDaRolagem } from './regras'
+import { formulaDaRolagem, naturalDaRolagem, rotuloDoNatural, testeDaRolagem } from './regras'
 
 /** Quanto tempo o alerta fica na tela; com o mouse em cima ele espera, e some um pouco depois. */
 const ALERTA_MS = 5000
@@ -66,7 +66,7 @@ export function AlertaDaRolagem({ rolagem, onFechar }: AlertaDaRolagemProps) {
           <span className="rf-alerta-txt">
             <b>
               {testeDaRolagem(r)}
-              {natural === 20 ? ' · 20 natural!' : natural === 1 ? ' · 1 natural' : ''}
+              {rotuloDoNatural(r, natural)}
             </b>
             <span className="rf-alerta-det">
               {r.character && <span>{r.character.name}</span>}

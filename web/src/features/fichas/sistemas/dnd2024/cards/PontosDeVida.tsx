@@ -6,15 +6,19 @@ import { Contador } from '../../../componentes/Contador'
 import { useEdicao } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
-import { comSinal, iniciativa } from '../calculos'
-import { DADOS_DE_VIDA, type DadosDnd2024 } from '../dados'
+import { comSinal, dadosDeVida } from '../calculos'
+import type { DadosDnd2024 } from '../dados'
 import type { Remendo } from '../../../remendo'
-import { testeDeIniciativa } from '../testes'
-import { useDnd } from '../useDnd'
+import { testeDeIniciativa, testeDeSalvaguarda } from '../testes'
+import { cdDaConcentracao } from '../uso/regras'
+import { semConcentracao, useUso } from '../uso/useUso'
+import { useRolarNaFicha } from '../../../rolagens/contexto'
+import { useDnd, useNumeros } from '../useDnd'
+import { DicaDoNumero } from './DicaDoNumero'
 
 /** Cura: soma no atual, sem passar do máximo; sair do 0 zera os testes contra a morte. */
-function curar(d: DadosDnd2024, qtd: number): Remendo<DadosDnd2024> {
-  const atual = Math.min(d.hp.max, d.hp.current + qtd)
+function curar(d: DadosDnd2024, qtd: number, maximo: number): Remendo<DadosDnd2024> {
+  const atual = Math.min(maximo, d.hp.current + qtd)
   return {
     hp: { current: atual },
     ...(d.hp.current === 0 && atual > 0 ? { deathSaves: { successes: 0, failures: 0 } } : {}),
@@ -47,9 +51,22 @@ const estadoDoPV = (atual: number, max: number) =>
           ? 'Ferido'
           : 'Arranhado'
 
-/** Quantidade com − e +, e os botões CURAR e DANO. */
+/** Um aviso de concentração: um por dano sofrido. */
+interface AvisoDeConcentracao {
+  id: number
+  cd: number
+  estado: 'aberto' | 'rolando' | 'mantida' | 'perdida'
+  total?: number
+}
+
+/** Quantidade com − e +, e os botões CURAR e DANO (com o aviso de concentração ao sofrer dano). */
 export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
   const { dados, mudarDados } = useDnd()
+  const numeros = useNumeros()
+  const maximo = numeros.pvMaximo.valor
+  const { nomeDaConcentracao } = useUso()
+  const { rolar } = useRolarNaFicha()
+  const [avisos, setAvisos] = useState<AvisoDeConcentracao[]>([])
   const [qtd, setQtd] = useState(5)
   const [efeito, setEfeito] = useState<{ tipo: 'cura' | 'dano'; texto: string; n: number } | null>(
     null,
@@ -59,9 +76,31 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
   if (!useEdicao()) return null
 
   const aplicar = (tipo: 'cura' | 'dano') => {
-    const remendo = tipo === 'cura' ? curar(dados, qtd) : sofrerDano(dados, qtd)
+    const remendo = tipo === 'cura' ? curar(dados, qtd, maximo) : sofrerDano(dados, qtd)
     mudarDados(remendo)
     setEfeito((e) => ({ tipo, texto: `${tipo === 'cura' ? '+' : '−'}${qtd}`, n: (e?.n ?? 0) + 1 }))
+    // Concentrando: cada dano pede a sua salvaguarda (a 0 PV a concentração acaba sozinha).
+    const caiu = dados.hp.current - Math.max(0, qtd - dados.hp.temp) <= 0
+    if (tipo === 'dano' && dados.concentration && !caiu)
+      setAvisos((l) => [
+        ...l,
+        { id: (l.at(-1)?.id ?? 0) + 1, cd: cdDaConcentracao(qtd), estado: 'aberto' },
+      ])
+  }
+
+  const mudarAviso = (id: number, mudanca: Partial<AvisoDeConcentracao>) =>
+    setAvisos((l) => l.map((a) => (a.id === id ? { ...a, ...mudanca } : a)))
+
+  const rolarSalvaguarda = async (a: AvisoDeConcentracao) => {
+    mudarAviso(a.id, { estado: 'rolando' })
+    const r = await rolar(testeDeSalvaguarda(numeros, 'con'))
+    if (r?.total === null || r?.total === undefined) {
+      mudarAviso(a.id, { estado: 'aberto' })
+      return
+    }
+    const manteve = r.total >= a.cd
+    mudarAviso(a.id, { estado: manteve ? 'mantida' : 'perdida', total: r.total })
+    if (!manteve) mudarDados((agora) => (agora.concentration ? semConcentracao(agora) : {}))
   }
 
   return (
@@ -103,6 +142,42 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
           DANO
         </button>
       </div>
+      {avisos
+        .filter((a) => a.estado !== 'aberto' || !!dados.concentration)
+        .map((a) => (
+          <div key={a.id} className="cn-aviso" role="alert">
+            {a.estado === 'mantida' || a.estado === 'perdida' ? (
+              <span>
+                Salvaguarda de CON: <b>{a.total}</b> contra CD {a.cd}.{' '}
+                {a.estado === 'mantida' ? 'Manteve a concentração.' : 'Concentração encerrada.'}
+              </span>
+            ) : (
+              <span>
+                Concentrando em <b>{nomeDaConcentracao ?? 'uma magia'}</b>: salvaguarda de CON, CD{' '}
+                <b>{a.cd}</b>.
+              </span>
+            )}
+            <span className="cn-aviso-bt">
+              {(a.estado === 'aberto' || a.estado === 'rolando') && (
+                <button
+                  type="button"
+                  className="bj-link"
+                  disabled={a.estado === 'rolando'}
+                  onClick={() => void rolarSalvaguarda(a)}
+                >
+                  {a.estado === 'rolando' ? 'Rolando…' : 'Rolar salvaguarda de CON'}
+                </button>
+              )}
+              <button
+                type="button"
+                className="bj-link"
+                onClick={() => setAvisos((l) => l.filter((x) => x.id !== a.id))}
+              >
+                {a.estado === 'aberto' ? 'Dispensar' : 'Fechar'}
+              </button>
+            </span>
+          </div>
+        ))}
       {efeito && (
         <span
           key={efeito.n}
@@ -119,8 +194,9 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
 
 export function PontosDeVida() {
   const { dados, mudarDados } = useDnd()
-  const editavel = useEdicao()
-  const { current, max, temp } = dados.hp
+  const n = useNumeros()
+  const { current, temp } = dados.hp
+  const max = n.pvMaximo.valor
   const r = 54
   const volta = 2 * Math.PI * r
   const fracao = Math.min(1, current / max)
@@ -176,14 +252,13 @@ export function PontosDeVida() {
             />
           </label>
           <label>
-            Máximo
-            <CampoNumerico
-              rotulo="PV máximo"
-              valor={max}
-              min={1}
-              max={9999}
-              aoMudar={(v) => mudarDados({ hp: { max: v, current: Math.min(current, v) } })}
-            />
+            <span>
+              Máximo
+              <DicaDoNumero numeros={n} nome="PV máximo" numero={n.pvMaximo} />
+            </span>
+            <span className="ed ed-ro" aria-label="PV máximo" title="PV dos níveis + CON × nível">
+              {max}
+            </span>
           </label>
           <label>
             Temp.
@@ -196,44 +271,22 @@ export function PontosDeVida() {
             />
           </label>
         </div>
-        <div className="hp-mini hp-dv">
-          <span title="Dados de vida disponíveis">DV</span>
-          <CampoNumerico
-            rotulo="Dados de vida disponíveis"
-            valor={dados.hitDice.total - dados.hitDice.used}
-            min={0}
-            max={dados.hitDice.total}
-            aoMudar={(v) => mudarDados({ hitDice: { used: dados.hitDice.total - v } })}
-          />
-          <span>de</span>
-          <CampoNumerico
-            rotulo="Total de dados de vida"
-            valor={dados.hitDice.total}
-            min={0}
-            max={20}
-            aoMudar={(v) =>
-              mudarDados({ hitDice: { total: v, used: Math.min(dados.hitDice.used, v) } })
-            }
-          />
-          {editavel ? (
-            <select
-              className="ed hp-die"
-              aria-label="Dado de vida"
-              value={dados.hitDice.die}
-              onChange={(e) =>
-                mudarDados({ hitDice: { die: e.target.value as DadosDnd2024['hitDice']['die'] } })
-              }
-            >
-              {DADOS_DE_VIDA.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <b>{dados.hitDice.die}</b>
-          )}
-        </div>
+        {/* Um por dado: o total sai dos níveis das classes com aquele dado. */}
+        {dadosDeVida(dados).map(({ dado, total, usados }) => (
+          <div key={dado} className="hp-mini hp-dv">
+            <span title="Dados de vida disponíveis">DV</span>
+            <CampoNumerico
+              rotulo={`Dados de vida ${dado} disponíveis`}
+              valor={total - usados}
+              min={0}
+              max={total}
+              aoMudar={(v) => mudarDados({ hitDice: { used: { [dado]: total - v } } })}
+            />
+            <span>de</span>
+            <b>{total}</b>
+            <b>{dado}</b>
+          </div>
+        ))}
         {current === 0 && (
           <div className="hp-morte">
             <div className="hp-mrow">
@@ -268,7 +321,9 @@ export function PontosDeVida() {
 /** O topo fixo do celular: PV com CURAR/DANO, CA e Iniciativa. */
 export function TopoDoCelular() {
   const { dados } = useDnd()
-  const { current, max, temp } = dados.hp
+  const n = useNumeros()
+  const { current, temp } = dados.hp
+  const max = n.pvMaximo.valor
   return (
     <div className="fm-topo-d">
       <div className="fm-pv num">
@@ -279,11 +334,11 @@ export function TopoDoCelular() {
       </div>
       <div className="fm-mini num">
         <span className="lb">CA</span>
-        <b>{dados.combat.ac}</b>
+        <b>{n.ca.valor}</b>
       </div>
-      <Rolavel teste={testeDeIniciativa(dados)} className="fm-mini num" como="div">
+      <Rolavel teste={testeDeIniciativa(n)} className="fm-mini num" como="div">
         <span className="lb">Inic.</span>
-        <b>{comSinal(iniciativa(dados))}</b>
+        <b>{comSinal(n.iniciativa.valor)}</b>
       </Rolavel>
       <ControlesDePV compacto />
     </div>

@@ -1,0 +1,1266 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "gnomo-das-profundezas-svirfneblin",
+    "name": "Gnomo das Profundezas (Svirfneblin)",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "deepGnomeSvirfneblin",
+      "originalName": "Deep Gnome (Svirfneblin)",
+      "size": "small",
+      "creatureType": "humanoid",
+      "subtypes": [
+        "Gnomo"
+      ],
+      "alignment": "neutralGood",
+      "header": "Humanoide Pequeno (Gnomo), Neutro e Bom",
+      "ac": [
+        {
+          "value": 15,
+          "from": "Camisão de Malha"
+        }
+      ],
+      "hp": {
+        "average": 16,
+        "formula": "3d6 + 6"
+      },
+      "speedMeters": {
+        "walk": 6.0
+      },
+      "speedText": "6 m",
+      "abilities": {
+        "str": 15,
+        "dex": 14,
+        "con": 14,
+        "int": 12,
+        "wis": 10,
+        "cha": 9
+      },
+      "skills": {
+        "investigation": 3,
+        "perception": 2,
+        "stealth": 4
+      },
+      "initiative": {
+        "bonus": 2,
+        "score": 12,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "darkvision",
+          "meters": 36
+        }
+      ],
+      "passivePerception": 12,
+      "sensesText": "Visão no Escuro 36 m; Percepção Passiva 12",
+      "languages": "Gnômico, Terran, Subcomum",
+      "cr": "1/2",
+      "xp": 100,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Camuflagem de Pedra",
+          "originalName": "Stone Camouflage",
+          "description": "O gnomo tem vantagem em testes de Destreza (Furtividade) para se esconder em terreno rochoso."
+        },
+        {
+          "name": "Astúcia Gnômica",
+          "originalName": "Gnome Cunning",
+          "description": "O gnomo tem vantagem nas salvaguardas de Inteligência, Sabedoria e Carisma contra magia."
+        },
+        {
+          "name": "Conjuração Inata",
+          "originalName": "Innate Spellcasting",
+          "description": "O atributo de conjuração inata do gnomo é Inteligência (CD de magia 11). Ele pode conjurar de forma inata as magias a seguir, sem precisar de componentes materiais:\n\n- **À Vontade:** *Indetectável* (só em si mesmo)\n- **1/Dia Cada:** *Cegueira/Surdez*, *Borrão*, *Disfarçar-se*",
+          "spellcasting": {
+            "ability": "int",
+            "dc": 11,
+            "atWill": [
+              {
+                "slug": "indetectavel",
+                "origin": "2024"
+              }
+            ],
+            "perDay": {
+              "1": [
+                {
+                  "slug": "cegueira-surdez",
+                  "origin": "2024"
+                },
+                {
+                  "slug": "borrao",
+                  "origin": "2024"
+                },
+                {
+                  "slug": "disfarcar-se",
+                  "origin": "2024"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "actions": [
+        {
+          "name": "Picareta de Guerra",
+          "originalName": "War Pick",
+          "description": "*Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 6 (1d8 + 2) de dano perfurante.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "damage": [
+              {
+                "dice": "1d8+2",
+                "average": 6,
+                "type": "piercing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Dardo Envenenado",
+          "originalName": "Poisoned Dart",
+          "description": "*Ataque à Distância com Arma:* +4 para acertar, distância 9/36 m, uma criatura. *Acerto:* 4 (1d4 + 2) de dano perfurante, e o alvo precisa passar numa salvaguarda de Constituição CD 12 ou fica Envenenado por 1 minuto. O alvo pode repetir a salvaguarda no fim de cada turno dele; se passar, o efeito acaba para ele.",
+          "attack": {
+            "kind": "ranged",
+            "bonus": 4,
+            "range": {
+              "kind": "distance",
+              "meters": 9.0,
+              "longMeters": 36.0
+            },
+            "damage": [
+              {
+                "dice": "1d4+2",
+                "average": 4,
+                "type": "piercing"
+              }
+            ]
+          },
+          "save": {
+            "ability": "con",
+            "dc": 12,
+            "onSuccess": "none"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slug": "camisao-de-malha",
+          "name": "Camisão de Malha",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "picareta-de-guerra",
+          "name": "Picareta de Guerra",
+          "qty": 1,
+          "origin": "2024"
+        }
+      ],
+      "summary": "Humanoide Pequeno (Gnomo), Neutro e Bom · ND 1/2 (100 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Humanoide Pequeno (Gnomo), Neutro e Bom*\n\n- **CA:** 15 (Camisão de Malha)\n- **PV:** 16 (3d6 + 6)\n- **Deslocamento:** 6 m\n- **Iniciativa:** +2 (12)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 15 | 14 | 14 | 12 | 10 | 9 |\n| Mod. | +2 | +2 | +2 | +1 | +0 | -1 |\n\n- **Perícias:** Investigação +3, Percepção +2, Furtividade +4\n- **Sentidos:** Visão no Escuro 36 m; Percepção Passiva 12\n- **Idiomas:** Gnômico, Terran, Subcomum\n- **ND** 1/2 (XP 100; BP +2)\n\n#### Traços\n\n**_Camuflagem de Pedra._** O gnomo tem vantagem em testes de Destreza (Furtividade) para se esconder em terreno rochoso.\n\n**_Astúcia Gnômica._** O gnomo tem vantagem nas salvaguardas de Inteligência, Sabedoria e Carisma contra magia.\n\n**_Conjuração Inata._** O atributo de conjuração inata do gnomo é Inteligência (CD de magia 11). Ele pode conjurar de forma inata as magias a seguir, sem precisar de componentes materiais:\n\n- **À Vontade:** *Indetectável* (só em si mesmo)\n- **1/Dia Cada:** *Cegueira/Surdez*, *Borrão*, *Disfarçar-se*\n\n\n#### Ações\n\n**_Picareta de Guerra._** *Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 6 (1d8 + 2) de dano perfurante.\n\n**_Dardo Envenenado._** *Ataque à Distância com Arma:* +4 para acertar, distância 9/36 m, uma criatura. *Acerto:* 4 (1d4 + 2) de dano perfurante, e o alvo precisa passar numa salvaguarda de Constituição CD 12 ou fica Envenenado por 1 minuto. O alvo pode repetir a salvaguarda no fim de cada turno dele; se passar, o efeito acaba para ele.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Deep Gnome (Svirfneblin)",
+        "sourceIndex": "deep-gnome-svirfneblin"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "drow",
+    "name": "Drow",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "drow",
+      "originalName": "Drow",
+      "size": "medium",
+      "creatureType": "humanoid",
+      "subtypes": [
+        "Elfo"
+      ],
+      "alignment": "neutralEvil",
+      "header": "Humanoide Médio (Elfo), Neutro e Mau",
+      "ac": [
+        {
+          "value": 15,
+          "from": "Camisão de Malha"
+        }
+      ],
+      "hp": {
+        "average": 13,
+        "formula": "3d8"
+      },
+      "speedMeters": {
+        "walk": 9.0
+      },
+      "speedText": "9 m",
+      "abilities": {
+        "str": 10,
+        "dex": 14,
+        "con": 10,
+        "int": 11,
+        "wis": 11,
+        "cha": 12
+      },
+      "skills": {
+        "perception": 2,
+        "stealth": 4
+      },
+      "initiative": {
+        "bonus": 2,
+        "score": 12,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "darkvision",
+          "meters": 36
+        }
+      ],
+      "passivePerception": 12,
+      "sensesText": "Visão no Escuro 36 m; Percepção Passiva 12",
+      "languages": "Élfico, Subcomum",
+      "cr": "1/4",
+      "xp": 50,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Ancestralidade Feérica",
+          "originalName": "Fey Ancestry",
+          "description": "O drow tem vantagem em salvaguardas contra ficar Enfeitiçado, e magias não podem fazê-lo dormir."
+        },
+        {
+          "name": "Conjuração Inata",
+          "originalName": "Innate Spellcasting",
+          "description": "O atributo de conjuração do drow é Carisma (CD de magia 11). Ele pode conjurar de forma inata as magias a seguir, sem precisar de componentes materiais:\n\n- **À Vontade:** *Luzes Dançantes*\n- **1/Dia Cada:** *Escuridão*, *Fogo das Fadas*",
+          "spellcasting": {
+            "ability": "cha",
+            "dc": 11,
+            "atWill": [
+              {
+                "slug": "luzes-dancantes",
+                "origin": "2024"
+              }
+            ],
+            "perDay": {
+              "1": [
+                {
+                  "slug": "escuridao",
+                  "origin": "2024"
+                },
+                {
+                  "slug": "fogo-das-fadas",
+                  "origin": "2024"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sensibilidade à Luz do Sol",
+          "originalName": "Sunlight Sensitivity",
+          "description": "Sob luz do sol, o drow tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que dependem da visão."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Espada Curta",
+          "originalName": "Shortsword",
+          "description": "*Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "damage": [
+              {
+                "dice": "1d6+2",
+                "average": 5,
+                "type": "piercing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Besta de Mão",
+          "originalName": "Hand Crossbow",
+          "description": "*Ataque à Distância com Arma:* +4 para acertar, distância 9/36 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante, e o alvo precisa passar numa salvaguarda de Constituição CD 13 ou fica Envenenado por 1 hora. Se falhar por 5 ou mais, também fica Inconsciente enquanto estiver Envenenado assim. O alvo acorda se sofrer dano ou se outra criatura usar uma ação para sacudi-lo.",
+          "attack": {
+            "kind": "ranged",
+            "bonus": 4,
+            "range": {
+              "kind": "distance",
+              "meters": 9.0,
+              "longMeters": 36.0
+            },
+            "damage": [
+              {
+                "dice": "1d6+2",
+                "average": 5,
+                "type": "piercing"
+              }
+            ]
+          },
+          "save": {
+            "ability": "con",
+            "dc": 13,
+            "onSuccess": "none"
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slug": "camisao-de-malha",
+          "name": "Camisão de Malha",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "espada-curta",
+          "name": "Espada Curta",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "besta-de-mao",
+          "name": "Besta de Mão",
+          "qty": 1,
+          "origin": "2024"
+        }
+      ],
+      "summary": "Humanoide Médio (Elfo), Neutro e Mau · ND 1/4 (50 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Humanoide Médio (Elfo), Neutro e Mau*\n\n- **CA:** 15 (Camisão de Malha)\n- **PV:** 13 (3d8)\n- **Deslocamento:** 9 m\n- **Iniciativa:** +2 (12)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 10 | 14 | 10 | 11 | 11 | 12 |\n| Mod. | +0 | +2 | +0 | +0 | +0 | +1 |\n\n- **Perícias:** Percepção +2, Furtividade +4\n- **Sentidos:** Visão no Escuro 36 m; Percepção Passiva 12\n- **Idiomas:** Élfico, Subcomum\n- **ND** 1/4 (XP 50; BP +2)\n\n#### Traços\n\n**_Ancestralidade Feérica._** O drow tem vantagem em salvaguardas contra ficar Enfeitiçado, e magias não podem fazê-lo dormir.\n\n**_Conjuração Inata._** O atributo de conjuração do drow é Carisma (CD de magia 11). Ele pode conjurar de forma inata as magias a seguir, sem precisar de componentes materiais:\n\n- **À Vontade:** *Luzes Dançantes*\n- **1/Dia Cada:** *Escuridão*, *Fogo das Fadas*\n\n**_Sensibilidade à Luz do Sol._** Sob luz do sol, o drow tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que dependem da visão.\n\n\n#### Ações\n\n**_Espada Curta._** *Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.\n\n**_Besta de Mão._** *Ataque à Distância com Arma:* +4 para acertar, distância 9/36 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante, e o alvo precisa passar numa salvaguarda de Constituição CD 13 ou fica Envenenado por 1 hora. Se falhar por 5 ou mais, também fica Inconsciente enquanto estiver Envenenado assim. O alvo acorda se sofrer dano ou se outra criatura usar uma ação para sacudi-lo.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Drow",
+        "sourceIndex": "drow"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "duergar",
+    "name": "Duergar",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "duergar",
+      "originalName": "Duergar",
+      "size": "medium",
+      "creatureType": "humanoid",
+      "subtypes": [
+        "Anão"
+      ],
+      "alignment": "lawfulEvil",
+      "header": "Humanoide Médio (Anão), Leal e Mau",
+      "ac": [
+        {
+          "value": 16,
+          "from": "Brunea, Escudo"
+        }
+      ],
+      "hp": {
+        "average": 26,
+        "formula": "4d8 + 8"
+      },
+      "speedMeters": {
+        "walk": 7.5
+      },
+      "speedText": "7,5 m",
+      "abilities": {
+        "str": 14,
+        "dex": 11,
+        "con": 14,
+        "int": 11,
+        "wis": 10,
+        "cha": 9
+      },
+      "initiative": {
+        "bonus": 0,
+        "score": 10,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "darkvision",
+          "meters": 36
+        }
+      ],
+      "passivePerception": 10,
+      "sensesText": "Visão no Escuro 36 m; Percepção Passiva 10",
+      "languages": "Anão, Subcomum",
+      "cr": "1",
+      "xp": 200,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Resiliência Duergar",
+          "originalName": "Duergar Resilience",
+          "description": "O duergar tem vantagem em salvaguardas contra veneno, magias e ilusões, e para resistir a ficar Enfeitiçado ou Paralisado."
+        },
+        {
+          "name": "Sensibilidade à Luz do Sol",
+          "originalName": "Sunlight Sensitivity",
+          "description": "Sob luz do sol, o duergar tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que dependem da visão."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Aumentar",
+          "originalName": "Enlarge (Recharges after a Short or Long Rest)",
+          "recharge": "shortOrLongRest",
+          "description": "Por 1 minuto, o duergar aumenta de tamanho por magia, junto com tudo o que veste ou carrega. Aumentado, o duergar fica Grande, dobra os dados de dano dos ataques com arma baseados em Força (já incluído nos ataques) e faz testes e salvaguardas de Força com vantagem. Se não houver espaço para ficar Grande, atinge o maior tamanho possível no espaço disponível."
+        },
+        {
+          "name": "Picareta de Guerra",
+          "originalName": "War Pick",
+          "description": "*Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 6 (1d8 + 2) de dano perfurante, ou 11 (2d8 + 2) de dano perfurante enquanto aumentado.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "damage": [
+              {
+                "dice": "1d8+2",
+                "average": 6,
+                "type": "piercing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Azagaia",
+          "originalName": "Javelin",
+          "description": "*Ataque Corpo a Corpo ou à Distância com Arma:* +4 para acertar, alcance 1,5 m ou distância 9/36 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante, ou 9 (2d6 + 2) de dano perfurante enquanto aumentado.",
+          "attack": {
+            "kind": "meleeOrRanged",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "range": {
+              "kind": "distance",
+              "meters": 9.0,
+              "longMeters": 36.0
+            },
+            "damage": [
+              {
+                "dice": "1d6+2",
+                "average": 5,
+                "type": "piercing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Invisibilidade",
+          "originalName": "Invisibility (Recharges after a Short or Long Rest)",
+          "recharge": "shortOrLongRest",
+          "description": "O duergar fica invisível por magia até atacar, conjurar uma magia ou usar Aumentar, ou até a concentração dele ser quebrada, por até 1 hora (como se estivesse concentrado numa magia). O equipamento que veste ou carrega fica invisível junto."
+        }
+      ],
+      "resistances": [
+        "poison"
+      ],
+      "resistancesText": "Veneno",
+      "gear": [
+        {
+          "slug": "brunea",
+          "name": "Brunea",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "escudo",
+          "name": "Escudo",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "picareta-de-guerra",
+          "name": "Picareta de Guerra",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "azagaia",
+          "name": "Azagaia",
+          "qty": 1,
+          "origin": "2024"
+        }
+      ],
+      "summary": "Humanoide Médio (Anão), Leal e Mau · ND 1 (200 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Humanoide Médio (Anão), Leal e Mau*\n\n- **CA:** 16 (Brunea, Escudo)\n- **PV:** 26 (4d8 + 8)\n- **Deslocamento:** 7,5 m\n- **Iniciativa:** +0 (10)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 14 | 11 | 14 | 11 | 10 | 9 |\n| Mod. | +2 | +0 | +2 | +0 | +0 | -1 |\n\n- **Resistências:** Veneno\n- **Sentidos:** Visão no Escuro 36 m; Percepção Passiva 10\n- **Idiomas:** Anão, Subcomum\n- **ND** 1 (XP 200; BP +2)\n\n#### Traços\n\n**_Resiliência Duergar._** O duergar tem vantagem em salvaguardas contra veneno, magias e ilusões, e para resistir a ficar Enfeitiçado ou Paralisado.\n\n**_Sensibilidade à Luz do Sol._** Sob luz do sol, o duergar tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que dependem da visão.\n\n\n#### Ações\n\n**_Aumentar._** Por 1 minuto, o duergar aumenta de tamanho por magia, junto com tudo o que veste ou carrega. Aumentado, o duergar fica Grande, dobra os dados de dano dos ataques com arma baseados em Força (já incluído nos ataques) e faz testes e salvaguardas de Força com vantagem. Se não houver espaço para ficar Grande, atinge o maior tamanho possível no espaço disponível.\n\n**_Picareta de Guerra._** *Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 6 (1d8 + 2) de dano perfurante, ou 11 (2d8 + 2) de dano perfurante enquanto aumentado.\n\n**_Azagaia._** *Ataque Corpo a Corpo ou à Distância com Arma:* +4 para acertar, alcance 1,5 m ou distância 9/36 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante, ou 9 (2d6 + 2) de dano perfurante enquanto aumentado.\n\n**_Invisibilidade._** O duergar fica invisível por magia até atacar, conjurar uma magia ou usar Aumentar, ou até a concentração dele ser quebrada, por até 1 hora (como se estivesse concentrado numa magia). O equipamento que veste ou carrega fica invisível junto.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Duergar",
+        "sourceIndex": "duergar"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "homem-lagarto",
+    "name": "Homem-Lagarto",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "lizardfolk",
+      "originalName": "Lizardfolk",
+      "size": "medium",
+      "creatureType": "humanoid",
+      "subtypes": [
+        "Homem-Lagarto"
+      ],
+      "alignment": "neutral",
+      "header": "Humanoide Médio (Homem-Lagarto), Neutro",
+      "ac": [
+        {
+          "value": 15,
+          "from": "armadura natural, escudo"
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "4d8 + 4"
+      },
+      "speedMeters": {
+        "walk": 9.0,
+        "swim": 9.0
+      },
+      "speedText": "9 m, natação 9 m",
+      "abilities": {
+        "str": 15,
+        "dex": 10,
+        "con": 13,
+        "int": 7,
+        "wis": 12,
+        "cha": 7
+      },
+      "skills": {
+        "perception": 3,
+        "stealth": 4,
+        "survival": 5
+      },
+      "initiative": {
+        "bonus": 0,
+        "score": 10,
+        "derived": true
+      },
+      "senses": [],
+      "passivePerception": 13,
+      "sensesText": "Percepção Passiva 13",
+      "languages": "Dracônico",
+      "cr": "1/2",
+      "xp": 100,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Prender a Respiração",
+          "originalName": "Hold Breath",
+          "description": "O homem-lagarto pode prender a respiração por 15 minutos."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Ataques Múltiplos",
+          "originalName": "Multiattack",
+          "description": "O homem-lagarto faz dois ataques corpo a corpo, cada um com uma arma diferente."
+        },
+        {
+          "name": "Mordida",
+          "originalName": "Bite",
+          "description": "*Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "damage": [
+              {
+                "dice": "1d6+2",
+                "average": 5,
+                "type": "piercing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Clava Pesada",
+          "originalName": "Heavy Club",
+          "description": "*Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano de concussão.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "damage": [
+              {
+                "dice": "1d6+2",
+                "average": 5,
+                "type": "bludgeoning"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Azagaia",
+          "originalName": "Javelin",
+          "description": "*Ataque Corpo a Corpo ou à Distância com Arma:* +4 para acertar, alcance 1,5 m ou distância 9/36 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.",
+          "attack": {
+            "kind": "meleeOrRanged",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "range": {
+              "kind": "distance",
+              "meters": 9.0,
+              "longMeters": 36.0
+            },
+            "damage": [
+              {
+                "dice": "1d6+2",
+                "average": 5,
+                "type": "piercing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Escudo com Cravos",
+          "originalName": "Spiked Shield",
+          "description": "*Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 4,
+            "reachMeters": 1.5,
+            "damage": [
+              {
+                "dice": "1d6+2",
+                "average": 5,
+                "type": "piercing"
+              }
+            ]
+          }
+        }
+      ],
+      "summary": "Humanoide Médio (Homem-Lagarto), Neutro · ND 1/2 (100 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Humanoide Médio (Homem-Lagarto), Neutro*\n\n- **CA:** 15 (armadura natural, escudo)\n- **PV:** 22 (4d8 + 4)\n- **Deslocamento:** 9 m, natação 9 m\n- **Iniciativa:** +0 (10)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 15 | 10 | 13 | 7 | 12 | 7 |\n| Mod. | +2 | +0 | +1 | -2 | +1 | -2 |\n\n- **Perícias:** Percepção +3, Furtividade +4, Sobrevivência +5\n- **Sentidos:** Percepção Passiva 13\n- **Idiomas:** Dracônico\n- **ND** 1/2 (XP 100; BP +2)\n\n#### Traços\n\n**_Prender a Respiração._** O homem-lagarto pode prender a respiração por 15 minutos.\n\n\n#### Ações\n\n**_Ataques Múltiplos._** O homem-lagarto faz dois ataques corpo a corpo, cada um com uma arma diferente.\n\n**_Mordida._** *Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.\n\n**_Clava Pesada._** *Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano de concussão.\n\n**_Azagaia._** *Ataque Corpo a Corpo ou à Distância com Arma:* +4 para acertar, alcance 1,5 m ou distância 9/36 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.\n\n**_Escudo com Cravos._** *Ataque Corpo a Corpo com Arma:* +4 para acertar, alcance 1,5 m, um alvo. *Acerto:* 5 (1d6 + 2) de dano perfurante.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Lizardfolk",
+        "sourceIndex": "lizardfolk"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "orc",
+    "name": "Orc",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "orc",
+      "originalName": "Orc",
+      "size": "medium",
+      "creatureType": "humanoid",
+      "subtypes": [
+        "Orc"
+      ],
+      "alignment": "chaoticEvil",
+      "header": "Humanoide Médio (Orc), Caótico e Mau",
+      "ac": [
+        {
+          "value": 13,
+          "from": "Gibão de Peles"
+        }
+      ],
+      "hp": {
+        "average": 15,
+        "formula": "2d8 + 6"
+      },
+      "speedMeters": {
+        "walk": 9.0
+      },
+      "speedText": "9 m",
+      "abilities": {
+        "str": 16,
+        "dex": 12,
+        "con": 16,
+        "int": 7,
+        "wis": 11,
+        "cha": 10
+      },
+      "skills": {
+        "intimidation": 2
+      },
+      "initiative": {
+        "bonus": 1,
+        "score": 11,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "darkvision",
+          "meters": 18
+        }
+      ],
+      "passivePerception": 10,
+      "sensesText": "Visão no Escuro 18 m; Percepção Passiva 10",
+      "languages": "Comum, Orc",
+      "cr": "1/2",
+      "xp": 100,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Agressivo",
+          "originalName": "Aggressive",
+          "description": "Com uma ação bônus, o orc pode se mover até o seu deslocamento na direção de uma criatura hostil que consiga ver."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Machado Grande",
+          "originalName": "Greataxe",
+          "description": "*Ataque Corpo a Corpo com Arma:* +5 para acertar, alcance 1,5 m, um alvo. *Acerto:* 9 (1d12 + 3) de dano cortante.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 5,
+            "reachMeters": 1.5,
+            "damage": [
+              {
+                "dice": "1d12+3",
+                "average": 9,
+                "type": "slashing"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Azagaia",
+          "originalName": "Javelin",
+          "description": "*Ataque Corpo a Corpo ou à Distância com Arma:* +5 para acertar, alcance 1,5 m ou distância 9/36 m, um alvo. *Acerto:* 6 (1d6 + 3) de dano perfurante.",
+          "attack": {
+            "kind": "meleeOrRanged",
+            "bonus": 5,
+            "reachMeters": 1.5,
+            "range": {
+              "kind": "distance",
+              "meters": 9.0,
+              "longMeters": 36.0
+            },
+            "damage": [
+              {
+                "dice": "1d6+3",
+                "average": 6,
+                "type": "piercing"
+              }
+            ]
+          }
+        }
+      ],
+      "gear": [
+        {
+          "slug": "gibao-de-peles",
+          "name": "Gibão de Peles",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "machado-grande",
+          "name": "Machado Grande",
+          "qty": 1,
+          "origin": "2024"
+        },
+        {
+          "slug": "azagaia",
+          "name": "Azagaia",
+          "qty": 1,
+          "origin": "2024"
+        }
+      ],
+      "summary": "Humanoide Médio (Orc), Caótico e Mau · ND 1/2 (100 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Humanoide Médio (Orc), Caótico e Mau*\n\n- **CA:** 13 (Gibão de Peles)\n- **PV:** 15 (2d8 + 6)\n- **Deslocamento:** 9 m\n- **Iniciativa:** +1 (11)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 16 | 12 | 16 | 7 | 11 | 10 |\n| Mod. | +3 | +1 | +3 | -2 | +0 | +0 |\n\n- **Perícias:** Intimidação +2\n- **Sentidos:** Visão no Escuro 18 m; Percepção Passiva 10\n- **Idiomas:** Comum, Orc\n- **ND** 1/2 (XP 100; BP +2)\n\n#### Traços\n\n**_Agressivo._** Com uma ação bônus, o orc pode se mover até o seu deslocamento na direção de uma criatura hostil que consiga ver.\n\n\n#### Ações\n\n**_Machado Grande._** *Ataque Corpo a Corpo com Arma:* +5 para acertar, alcance 1,5 m, um alvo. *Acerto:* 9 (1d12 + 3) de dano cortante.\n\n**_Azagaia._** *Ataque Corpo a Corpo ou à Distância com Arma:* +5 para acertar, alcance 1,5 m ou distância 9/36 m, um alvo. *Acerto:* 6 (1d6 + 3) de dano perfurante.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Orc",
+        "sourceIndex": "orc"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "enxame-de-besouros",
+    "name": "Enxame de Besouros",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "swarmOfBeetles",
+      "originalName": "Swarm of Beetles",
+      "size": "medium",
+      "creatureType": "beast",
+      "alignment": "unaligned",
+      "header": "Enxame Médio de Feras Minúsculas, Sem Tendência",
+      "ac": [
+        {
+          "value": 12,
+          "from": "armadura natural"
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "5d8"
+      },
+      "speedMeters": {
+        "walk": 6.0,
+        "climb": 6.0,
+        "burrow": 1.5
+      },
+      "speedText": "6 m, escalada 6 m, escavação 1,5 m",
+      "abilities": {
+        "str": 3,
+        "dex": 13,
+        "con": 10,
+        "int": 1,
+        "wis": 7,
+        "cha": 1
+      },
+      "initiative": {
+        "bonus": 1,
+        "score": 11,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "blindsight",
+          "meters": 3
+        }
+      ],
+      "passivePerception": 8,
+      "sensesText": "Percepção às Cegas 3 m; Percepção Passiva 8",
+      "languages": "Nenhum",
+      "cr": "1/2",
+      "xp": 100,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Enxame",
+          "originalName": "Swarm",
+          "description": "O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Mordidas",
+          "originalName": "Bites",
+          "description": "*Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 3,
+            "damage": [
+              {
+                "dice": "4d4",
+                "average": 10,
+                "type": "piercing"
+              }
+            ]
+          }
+        }
+      ],
+      "swarmOf": {
+        "size": "tiny",
+        "creatureType": "beast"
+      },
+      "resistances": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+      ],
+      "resistancesText": "Concussão, Perfurante, Cortante",
+      "conditionImmunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+      ],
+      "immunitiesText": "Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado",
+      "variantNote": "No SRD 5.1, é uma variante do Enxame de Insetos: ganha deslocamento de escavação de 1,5 m.",
+      "summary": "Enxame Médio de Feras Minúsculas, Sem Tendência · ND 1/2 (100 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Enxame Médio de Feras Minúsculas, Sem Tendência*\n\n- **CA:** 12 (armadura natural)\n- **PV:** 22 (5d8)\n- **Deslocamento:** 6 m, escalada 6 m, escavação 1,5 m\n- **Iniciativa:** +1 (11)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 3 | 13 | 10 | 1 | 7 | 1 |\n| Mod. | -4 | +1 | +0 | -5 | -2 | -5 |\n\n- **Resistências:** Concussão, Perfurante, Cortante\n- **Imunidades:** Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado\n- **Sentidos:** Percepção às Cegas 3 m; Percepção Passiva 8\n- **Idiomas:** Nenhum\n- **ND** 1/2 (XP 100; BP +2)\n\n#### Traços\n\n**_Enxame._** O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários.\n\n\n#### Ações\n\n**_Mordidas._** *Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Swarm of Beetles",
+        "sourceIndex": "swarm-of-beetles"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "enxame-de-centopeias",
+    "name": "Enxame de Centopeias",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "swarmOfCentipedes",
+      "originalName": "Swarm of Centipedes",
+      "size": "medium",
+      "creatureType": "beast",
+      "alignment": "unaligned",
+      "header": "Enxame Médio de Feras Minúsculas, Sem Tendência",
+      "ac": [
+        {
+          "value": 12,
+          "from": "armadura natural"
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "5d8"
+      },
+      "speedMeters": {
+        "walk": 6.0,
+        "climb": 6.0
+      },
+      "speedText": "6 m, escalada 6 m",
+      "abilities": {
+        "str": 3,
+        "dex": 13,
+        "con": 10,
+        "int": 1,
+        "wis": 7,
+        "cha": 1
+      },
+      "initiative": {
+        "bonus": 1,
+        "score": 11,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "blindsight",
+          "meters": 3
+        }
+      ],
+      "passivePerception": 8,
+      "sensesText": "Percepção às Cegas 3 m; Percepção Passiva 8",
+      "languages": "Nenhum",
+      "cr": "1/2",
+      "xp": 100,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Enxame",
+          "originalName": "Swarm",
+          "description": "O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários."
+        },
+        {
+          "name": "Peçonha de Centopeia",
+          "originalName": "Centipede Venom",
+          "description": "Uma criatura reduzida a 0 Pontos de Vida por um enxame de centopeias fica estável, mas Envenenada por 1 hora, mesmo depois de recuperar Pontos de Vida, e Paralisada enquanto estiver Envenenada assim."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Mordidas",
+          "originalName": "Bites",
+          "description": "*Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 3,
+            "damage": [
+              {
+                "dice": "4d4",
+                "average": 10,
+                "type": "piercing"
+              }
+            ]
+          }
+        }
+      ],
+      "swarmOf": {
+        "size": "tiny",
+        "creatureType": "beast"
+      },
+      "resistances": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+      ],
+      "resistancesText": "Concussão, Perfurante, Cortante",
+      "conditionImmunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+      ],
+      "immunitiesText": "Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado",
+      "variantNote": "No SRD 5.1, é uma variante do Enxame de Insetos: acrescenta o efeito da peçonha.",
+      "summary": "Enxame Médio de Feras Minúsculas, Sem Tendência · ND 1/2 (100 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Enxame Médio de Feras Minúsculas, Sem Tendência*\n\n- **CA:** 12 (armadura natural)\n- **PV:** 22 (5d8)\n- **Deslocamento:** 6 m, escalada 6 m\n- **Iniciativa:** +1 (11)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 3 | 13 | 10 | 1 | 7 | 1 |\n| Mod. | -4 | +1 | +0 | -5 | -2 | -5 |\n\n- **Resistências:** Concussão, Perfurante, Cortante\n- **Imunidades:** Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado\n- **Sentidos:** Percepção às Cegas 3 m; Percepção Passiva 8\n- **Idiomas:** Nenhum\n- **ND** 1/2 (XP 100; BP +2)\n\n#### Traços\n\n**_Enxame._** O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários.\n\n**_Peçonha de Centopeia._** Uma criatura reduzida a 0 Pontos de Vida por um enxame de centopeias fica estável, mas Envenenada por 1 hora, mesmo depois de recuperar Pontos de Vida, e Paralisada enquanto estiver Envenenada assim.\n\n\n#### Ações\n\n**_Mordidas._** *Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Swarm of Centipedes",
+        "sourceIndex": "swarm-of-centipedes"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "enxame-de-aranhas",
+    "name": "Enxame de Aranhas",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "swarmOfSpiders",
+      "originalName": "Swarm of Spiders",
+      "size": "medium",
+      "creatureType": "beast",
+      "alignment": "unaligned",
+      "header": "Enxame Médio de Feras Minúsculas, Sem Tendência",
+      "ac": [
+        {
+          "value": 12,
+          "from": "armadura natural"
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "5d8"
+      },
+      "speedMeters": {
+        "walk": 6.0,
+        "climb": 6.0
+      },
+      "speedText": "6 m, escalada 6 m",
+      "abilities": {
+        "str": 3,
+        "dex": 13,
+        "con": 10,
+        "int": 1,
+        "wis": 7,
+        "cha": 1
+      },
+      "initiative": {
+        "bonus": 1,
+        "score": 11,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "blindsight",
+          "meters": 3
+        }
+      ],
+      "passivePerception": 8,
+      "sensesText": "Percepção às Cegas 3 m; Percepção Passiva 8",
+      "languages": "Nenhum",
+      "cr": "1/2",
+      "xp": 100,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Enxame",
+          "originalName": "Swarm",
+          "description": "O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários."
+        },
+        {
+          "name": "Patas de Aranha",
+          "originalName": "Spider Climb",
+          "description": "O enxame pode escalar superfícies difíceis, inclusive de cabeça para baixo pelo teto, sem precisar fazer teste de atributo."
+        },
+        {
+          "name": "Sentir pela Teia",
+          "originalName": "Web Sense",
+          "description": "Enquanto estiver em contato com uma teia, o enxame sabe a localização exata de qualquer outra criatura em contato com a mesma teia."
+        },
+        {
+          "name": "Andarilho da Teia",
+          "originalName": "Web Walker",
+          "description": "O enxame ignora restrições de movimento causadas por teias."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Mordidas",
+          "originalName": "Bites",
+          "description": "*Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 3,
+            "damage": [
+              {
+                "dice": "4d4",
+                "average": 10,
+                "type": "piercing"
+              }
+            ]
+          }
+        }
+      ],
+      "swarmOf": {
+        "size": "tiny",
+        "creatureType": "beast"
+      },
+      "resistances": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+      ],
+      "resistancesText": "Concussão, Perfurante, Cortante",
+      "conditionImmunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+      ],
+      "immunitiesText": "Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado",
+      "variantNote": "No SRD 5.1, é uma variante do Enxame de Insetos: acrescenta os três traços de aranha.",
+      "summary": "Enxame Médio de Feras Minúsculas, Sem Tendência · ND 1/2 (100 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Enxame Médio de Feras Minúsculas, Sem Tendência*\n\n- **CA:** 12 (armadura natural)\n- **PV:** 22 (5d8)\n- **Deslocamento:** 6 m, escalada 6 m\n- **Iniciativa:** +1 (11)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 3 | 13 | 10 | 1 | 7 | 1 |\n| Mod. | -4 | +1 | +0 | -5 | -2 | -5 |\n\n- **Resistências:** Concussão, Perfurante, Cortante\n- **Imunidades:** Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado\n- **Sentidos:** Percepção às Cegas 3 m; Percepção Passiva 8\n- **Idiomas:** Nenhum\n- **ND** 1/2 (XP 100; BP +2)\n\n#### Traços\n\n**_Enxame._** O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários.\n\n**_Patas de Aranha._** O enxame pode escalar superfícies difíceis, inclusive de cabeça para baixo pelo teto, sem precisar fazer teste de atributo.\n\n**_Sentir pela Teia._** Enquanto estiver em contato com uma teia, o enxame sabe a localização exata de qualquer outra criatura em contato com a mesma teia.\n\n**_Andarilho da Teia._** O enxame ignora restrições de movimento causadas por teias.\n\n\n#### Ações\n\n**_Mordidas._** *Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Swarm of Spiders",
+        "sourceIndex": "swarm-of-spiders"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "monster",
+    "slug": "enxame-de-vespas",
+    "name": "Enxame de Vespas",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "swarmOfWasps",
+      "originalName": "Swarm of Wasps",
+      "size": "medium",
+      "creatureType": "beast",
+      "alignment": "unaligned",
+      "header": "Enxame Médio de Feras Minúsculas, Sem Tendência",
+      "ac": [
+        {
+          "value": 12,
+          "from": "armadura natural"
+        }
+      ],
+      "hp": {
+        "average": 22,
+        "formula": "5d8"
+      },
+      "speedMeters": {
+        "walk": 1.5,
+        "fly": 9.0
+      },
+      "speedText": "1,5 m, voo 9 m",
+      "abilities": {
+        "str": 3,
+        "dex": 13,
+        "con": 10,
+        "int": 1,
+        "wis": 7,
+        "cha": 1
+      },
+      "initiative": {
+        "bonus": 1,
+        "score": 11,
+        "derived": true
+      },
+      "senses": [
+        {
+          "kind": "blindsight",
+          "meters": 3
+        }
+      ],
+      "passivePerception": 8,
+      "sensesText": "Percepção às Cegas 3 m; Percepção Passiva 8",
+      "languages": "Nenhum",
+      "cr": "1/2",
+      "xp": 100,
+      "profBonus": 2,
+      "traits": [
+        {
+          "name": "Enxame",
+          "originalName": "Swarm",
+          "description": "O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Mordidas",
+          "originalName": "Bites",
+          "description": "*Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+          "attack": {
+            "kind": "melee",
+            "bonus": 3,
+            "damage": [
+              {
+                "dice": "4d4",
+                "average": 10,
+                "type": "piercing"
+              }
+            ]
+          }
+        }
+      ],
+      "swarmOf": {
+        "size": "tiny",
+        "creatureType": "beast"
+      },
+      "resistances": [
+        "bludgeoning",
+        "piercing",
+        "slashing"
+      ],
+      "resistancesText": "Concussão, Perfurante, Cortante",
+      "conditionImmunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+      ],
+      "immunitiesText": "Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado",
+      "variantNote": "No SRD 5.1, é uma variante do Enxame de Insetos: tem deslocamento de 1,5 m, voo de 9 m e nenhum deslocamento de escalada.",
+      "summary": "Enxame Médio de Feras Minúsculas, Sem Tendência · ND 1/2 (100 XP)",
+      "initiativeNote": "Iniciativa calculada pela regra de 2024 (modificador de Destreza); o bloco do SRD 5.1 não traz iniciativa.",
+      "description": "*Enxame Médio de Feras Minúsculas, Sem Tendência*\n\n- **CA:** 12 (armadura natural)\n- **PV:** 22 (5d8)\n- **Deslocamento:** 1,5 m, voo 9 m\n- **Iniciativa:** +1 (11)\n\n| | FOR | DES | CON | INT | SAB | CAR |\n|---|---|---|---|---|---|---|\n| Valor | 3 | 13 | 10 | 1 | 7 | 1 |\n| Mod. | -4 | +1 | +0 | -5 | -2 | -5 |\n\n- **Resistências:** Concussão, Perfurante, Cortante\n- **Imunidades:** Enfeitiçado, Amedrontado, Agarrado, Paralisado, Petrificado, Caído, Impedido, Atordoado\n- **Sentidos:** Percepção às Cegas 3 m; Percepção Passiva 8\n- **Idiomas:** Nenhum\n- **ND** 1/2 (XP 100; BP +2)\n\n#### Traços\n\n**_Enxame._** O enxame pode ocupar o espaço de outra criatura e vice-versa, e pode passar por qualquer abertura grande o bastante para um inseto Minúsculo. O enxame não pode recuperar Pontos de Vida nem ganhar Pontos de Vida temporários.\n\n\n#### Ações\n\n**_Mordidas._** *Ataque Corpo a Corpo com Arma:* +3 para acertar, alcance 0 m, um alvo no espaço do enxame. *Acerto:* 10 (4d4) de dano perfurante, ou 5 (2d4) de dano perfurante se o enxame estiver com metade dos Pontos de Vida ou menos.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Monsters › Swarm of Wasps",
+        "sourceIndex": "swarm-of-wasps"
+      }
+    }
+  }
+]

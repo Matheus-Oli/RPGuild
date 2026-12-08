@@ -1,0 +1,249 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "acido",
+    "name": "Ácido",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "acid",
+      "originalName": "Acid",
+      "summary": "Exemplos: líquidos corrosivos, enzimas digestivas.",
+      "description": "Exemplos: líquidos corrosivos, enzimas digestivas.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "acid"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "concussao",
+    "name": "Concussão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "bludgeoning",
+      "originalName": "Bludgeoning",
+      "summary": "Exemplos: objetos contundentes, constrição, queda.",
+      "description": "Exemplos: objetos contundentes, constrição, queda.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "bludgeoning"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "frio",
+    "name": "Frio",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cold",
+      "originalName": "Cold",
+      "summary": "Exemplos: água congelante, rajadas de gelo.",
+      "description": "Exemplos: água congelante, rajadas de gelo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "cold"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "fogo",
+    "name": "Fogo",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "fire",
+      "originalName": "Fire",
+      "summary": "Exemplos: chamas, calor insuportável.",
+      "description": "Exemplos: chamas, calor insuportável.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "fire"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "energetico",
+    "name": "Energético",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "force",
+      "originalName": "Force",
+      "summary": "Exemplos: energia mágica pura.",
+      "description": "Exemplos: energia mágica pura.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "force"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "eletrico",
+    "name": "Elétrico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "lightning",
+      "originalName": "Lightning",
+      "summary": "Exemplos: eletricidade.",
+      "description": "Exemplos: eletricidade.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "lightning"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "necrotico",
+    "name": "Necrótico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "necrotic",
+      "originalName": "Necrotic",
+      "summary": "Exemplos: energia que drena a vida.",
+      "description": "Exemplos: energia que drena a vida.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "necrotic"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "perfurante",
+    "name": "Perfurante",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "piercing",
+      "originalName": "Piercing",
+      "summary": "Exemplos: presas, objetos que perfuram.",
+      "description": "Exemplos: presas, objetos que perfuram.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "piercing"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "veneno",
+    "name": "Veneno",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "poison",
+      "originalName": "Poison",
+      "summary": "Exemplos: gás tóxico, peçonha.",
+      "description": "Exemplos: gás tóxico, peçonha.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "poison"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "psiquico",
+    "name": "Psíquico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "psychic",
+      "originalName": "Psychic",
+      "summary": "Exemplos: energia que dilacera a mente.",
+      "description": "Exemplos: energia que dilacera a mente.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "psychic"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "radiante",
+    "name": "Radiante",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "radiant",
+      "originalName": "Radiant",
+      "summary": "Exemplos: energia sagrada, radiação abrasadora.",
+      "description": "Exemplos: energia sagrada, radiação abrasadora.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "radiant"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "cortante",
+    "name": "Cortante",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "slashing",
+      "originalName": "Slashing",
+      "summary": "Exemplos: garras, objetos cortantes.",
+      "description": "Exemplos: garras, objetos cortantes.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "slashing"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "damageType",
+    "slug": "trovejante",
+    "name": "Trovejante",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "thunder",
+      "originalName": "Thunder",
+      "summary": "Exemplos: som de impacto.",
+      "description": "Exemplos: som de impacto.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Damage Types",
+        "sourceIndex": "thunder"
+      }
+    }
+  }
+]

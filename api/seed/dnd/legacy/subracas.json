@@ -1,0 +1,69 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "anao-da-colina",
+    "name": "Anão da Colina",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "hillDwarf",
+      "originalName": "Hill Dwarf",
+      "species": "anao",
+      "abilityBonuses": {
+        "wis": 1
+      },
+      "abilityBonusesIgnored": true,
+      "abilityBonusesNote": "Nas regras de 2024, este aumento de atributo é ignorado: os aumentos vêm do antecedente (opção B).",
+      "traits": [
+        {
+          "name": "Robustez Anã",
+          "description": "Seus Pontos de Vida máximos aumentam em 1, e aumentam em 1 de novo sempre que você sobe de nível.",
+          "effects": [
+            {
+              "target": "hpMax",
+              "mode": "bonus",
+              "perLevel": 1
+            }
+          ]
+        }
+      ],
+      "description": "Como anão da colina, você tem sentidos aguçados, intuição profunda e resistência notável.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Races › Dwarf › Hill Dwarf",
+        "sourceIndex": "hill-dwarf"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "subspecies",
+    "slug": "pequenino-pes-leves",
+    "name": "Pequenino Pés-Leves",
+    "origin": "legacy",
+    "version": 1,
+    "data": {
+      "key": "lightfootHalfling",
+      "originalName": "Lightfoot Halfling",
+      "species": "pequenino",
+      "abilityBonuses": {
+        "cha": 1
+      },
+      "abilityBonusesIgnored": true,
+      "abilityBonusesNote": "Nas regras de 2024, este aumento de atributo é ignorado: os aumentos vêm do antecedente (opção B).",
+      "traits": [
+        {
+          "name": "Furtividade Natural",
+          "description": "Você pode tentar se esconder mesmo quando estiver obscurecido apenas por uma criatura pelo menos um tamanho maior que você."
+        }
+      ],
+      "description": "Como pequenino pés-leves, você se esconde com facilidade, usando até outras pessoas como cobertura. Tende a ser simpático e a se dar bem com os outros. Os pés-leves têm mais vontade de viajar que outros pequeninos e muitas vezes vivem com outros povos ou levam vida nômade.",
+      "source": {
+        "document": "SRD 5.1",
+        "section": "Races › Halfling › Lightfoot",
+        "sourceIndex": "lightfoot-halfling"
+      }
+    }
+  }
+]

@@ -1,4 +1,4 @@
-import type { Atributo, Condicao, Pericia } from './dados'
+import type { Atributo, Condicao, Pericia, Tamanho } from './dados'
 
 /** Nomes em português do que fica em inglês no `data`. */
 
@@ -131,6 +131,31 @@ export const TIPOS_DE_DANO = [
   'Veneno',
 ]
 
+/** O nome de cada sentido do conteúdo. */
+export const NOME_DO_SENTIDO = {
+  darkvision: 'Visão no escuro',
+  blindsight: 'Percepção às cegas',
+  tremorsense: 'Sentido sísmico',
+  truesight: 'Visão verdadeira',
+} as const
+
+/** O nome de cada tipo de dano pela chave do conteúdo (`damageType.key`). */
+export const NOME_DO_TIPO_DE_DANO: Record<string, string> = {
+  acid: 'Ácido',
+  bludgeoning: 'Concussão',
+  cold: 'Frio',
+  fire: 'Fogo',
+  force: 'Energético',
+  lightning: 'Elétrico',
+  necrotic: 'Necrótico',
+  piercing: 'Perfurante',
+  poison: 'Veneno',
+  psychic: 'Psíquico',
+  radiant: 'Radiante',
+  slashing: 'Cortante',
+  thunder: 'Trovejante',
+}
+
 export const GRUPO_DE_PROFICIENCIA = {
   armor: { nome: 'Armaduras', um: 'Armadura' },
   weapon: { nome: 'Armas', um: 'Arma' },
@@ -146,7 +171,14 @@ export const TIPO_DE_COMPANHEIRO = {
   other: 'Outro',
 } as const
 
-export const TAMANHOS = ['Minúsculo', 'Pequeno', 'Médio', 'Grande', 'Enorme', 'Imenso']
+export const NOME_DO_TAMANHO: Record<Tamanho, string> = {
+  tiny: 'Minúsculo',
+  small: 'Pequeno',
+  medium: 'Médio',
+  large: 'Grande',
+  huge: 'Enorme',
+  gargantuan: 'Imenso',
+}
 
 export const NIVEL_DE_PERICIA = {
   none: 'Sem treino',

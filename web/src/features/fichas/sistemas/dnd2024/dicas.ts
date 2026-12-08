@@ -1,6 +1,8 @@
 /** Textos dos "i" da ficha de D&D 2024, para quem nunca jogou. */
 export const DICAS = {
   // cards
+  recursos:
+    'Contadores de classe, espécie, talento e item (usos de Fúria, Inspiração de Bardo, cargas de varinha). Clique numa bolinha para gastar ou recuperar um uso. O descanso curto e o longo, no cabeçalho, devolvem os que a regra manda.',
   atributos:
     'Os seis atributos medem o que o personagem consegue fazer. O número grande é o modificador, que entra nas rolagens; o pequeno é o valor (normalmente de 1 a 20).',
   pv: 'PV: quanto dano o personagem aguenta. Em 0 ele cai e faz testes contra a morte. PV temporários absorvem dano primeiro e não somam com a cura. Dados de vida (DV) são gastos no descanso curto para recuperar PV.',

@@ -110,6 +110,10 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Autor"] = "author",
         ["MeuPedidoDeSaida"] = "myLeaveRequest",
         ["Bandeja"] = "tray",
+        ["OpcoesDeRegras"] = "ruleOptions",
+        ["PermitirAtributosRolados"] = "allowRolledAbilities",
+        ["PermitirPvRolado"] = "allowRolledHp",
+        ["RegrasOpcionais"] = "optionalRules",
         ["Contagem"] = "responseCounts",
         ["EntrouEm"] = "joinedAt",
         ["Ficha"] = "character",
@@ -185,6 +189,16 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["EncerradoEm"] = "closedAt",
         ["AbertaPor"] = "openBy",
         ["Usuarios"] = "users",
+
+        // Conteúdo D&D (catálogo). "origin" usa [JsonPropertyName]: "Origem" já é "source" nas rolagens.
+        ["NomeOriginal"] = "originalName",
+        ["Nivel"] = "level",
+        ["Escola"] = "school",
+        ["Raridade"] = "rarity",
+        ["TipoDeCriatura"] = "creatureType",
+        ["Categoria"] = "category",
+        ["ClasseDona"] = "ownerClass",
+        ["NaoEncontrados"] = "notFound",
     }.ToFrozenDictionary();
 
     public override string ConvertName(string name) => Nomes.TryGetValue(name, out var novo) ? novo : CamelCase.ConvertName(name);

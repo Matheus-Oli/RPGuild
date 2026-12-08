@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
+import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import type { Rolagem } from '@/lib/api/rolagens'
 import type { Remendo } from '../remendo'
 
 /** Posição de um card na grade de 12 colunas do PC (formato do react-grid-layout). */
@@ -46,6 +48,21 @@ export interface PropsDoEditarPersonagem<D> {
   aoMudar: (remendo: Remendo<D>) => void
 }
 
+/** O assistente de criação de ficha do sistema (passo a passo com as escolhas do livro). */
+export interface PropsDoAssistente {
+  campanha: DetalheDaCampanha
+  /** Quem cria é o mestre (a ficha é um NPC). */
+  mestre: boolean
+  /** Pede para fechar (com o aviso, se já houver algo escolhido). */
+  aoFechar: () => void
+  /** A ficha foi criada: fecha sem aviso. */
+  aoCriar: () => void
+  /** Já há algo escolhido (para avisar antes de sair: o assistente fica só na memória). */
+  aoMudarAndamento: (emAndamento: boolean) => void
+  /** Troca para o formulário simples ("ficha livre", sem o livro). */
+  aoFichaLivre: () => void
+}
+
 /** O que um teste é, na API (`check.type` dos quatro primeiros) e na bandeja ("Da ficha"). */
 export type CategoriaDoTeste =
   'skill' | 'ability' | 'saving_throw' | 'initiative' | 'attack' | 'damage' | 'spell' | 'other'
@@ -72,6 +89,15 @@ export interface TesteDaFicha {
   formula: string
   /** Tem exatamente um 1d20 sem modificadores: aceita vantagem e desvantagem. */
   usaD20: boolean
+  /** De onde vem cada vantagem e desvantagem (condição, ativação, item): `modo.ts` as combina. */
+  vantagens?: string[]
+  desvantagens?: string[]
+  /** Falha automática (Paralisado em salvaguarda de FOR): a rolagem não é bloqueada, só avisa. */
+  falhaAutomatica?: string[]
+  /** Detalhes do bônus para a dica ("+2 · Fúria") e lembretes ("• Vantagem: … (Amedrontado)"). */
+  detalhes?: string[]
+  /** Chamado quando os dados terminam de cair (o crítico guarda o 20 natural aqui). */
+  aoRolar?: (rolagem: Rolagem) => void
 }
 
 /**
@@ -98,12 +124,21 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   TopoDoCelular: ComponentType
   /** A linha abaixo do nome no cabeçalho (ex.: "Elfo · Patrulheiro 5"). */
   resumo: (dados: D) => string
+  /** Ações do sistema no cabeçalho, perto do nível e da classe (ex.: "Subir de nível"). */
+  AcoesDoCabecalho?: ComponentType
   CamposDoPersonagem?: ComponentType<PropsDoEditarPersonagem<D>>
+  /** O passo a passo do "Nova ficha" (sem ele, só o formulário simples). */
+  AssistenteDeCriacao?: ComponentType<PropsDoAssistente>
   /**
    * Tudo o que a ficha rola, com a fórmula já calculada. Só entra o que dá para rolar (ex.: dano
    * com fórmula válida no campo).
    */
-  testes: (dados: D) => TesteDaFicha[]
+  testes: (dados: D, catalogo?: unknown) => TesteDaFicha[]
+  /**
+   * O conteúdo que o `testes` precisa além do `data` (o catálogo do D&D), carregado sob demanda.
+   * É um hook: quem rola fora da ficha (bandeja, pedido do mestre) chama e passa o resultado.
+   */
+  useCatalogo?: (dados: D | undefined) => unknown
   /** As contas do sistema (funções puras). */
   calculos: C
   /** Os textos dos "i", por termo. */

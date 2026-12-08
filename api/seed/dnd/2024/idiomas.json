@@ -1,0 +1,399 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "comum",
+    "name": "Comum",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "common",
+      "originalName": "Common",
+      "rare": false,
+      "description": "Todo personagem de jogador conhece o Comum.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "common"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "lingua-de-sinais-comum",
+    "name": "Língua de Sinais Comum",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "commonSignLanguage",
+      "originalName": "Common Sign Language",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "1"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "common-sign-language"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "draconico",
+    "name": "Dracônico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "draconic",
+      "originalName": "Draconic",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "2"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "draconic"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "anao",
+    "name": "Anão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dwarvish",
+      "originalName": "Dwarvish",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "3-4"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "dwarvish"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "elfico",
+    "name": "Élfico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "elvish",
+      "originalName": "Elvish",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "5-6"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "elvish"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "gigante",
+    "name": "Gigante",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "giant",
+      "originalName": "Giant",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "7"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "giant"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "gnomico",
+    "name": "Gnômico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "gnomish",
+      "originalName": "Gnomish",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "8"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "gnomish"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "goblin",
+    "name": "Goblin",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "goblin",
+      "originalName": "Goblin",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "9"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "goblin"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "pequenino",
+    "name": "Pequenino",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "halfling",
+      "originalName": "Halfling",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "10-11"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "halfling"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "orc",
+    "name": "Orc",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "orc",
+      "originalName": "Orc",
+      "rare": false,
+      "roll": {
+        "die": "d12",
+        "range": "12"
+      },
+      "description": "Idioma padrão: surgiu com os primeiros membros de uma das espécies mais conhecidas do cenário e se espalhou.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "orc"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "abissal",
+    "name": "Abissal",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "abyssal",
+      "originalName": "Abyssal",
+      "rare": true,
+      "description": "Idioma raro: secreto ou vindo de outros planos de existência, menos comum no Plano Material. Algumas características permitem aprendê-lo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "abyssal"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "celestial",
+    "name": "Celestial",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "celestial",
+      "originalName": "Celestial",
+      "rare": true,
+      "description": "Idioma raro: secreto ou vindo de outros planos de existência, menos comum no Plano Material. Algumas características permitem aprendê-lo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "celestial"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "fala-profunda",
+    "name": "Fala Profunda",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "deepSpeech",
+      "originalName": "Deep Speech",
+      "rare": true,
+      "description": "Idioma raro: secreto ou vindo de outros planos de existência, menos comum no Plano Material. Algumas características permitem aprendê-lo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "deep-speech"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "druidico",
+    "name": "Druídico",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "druidic",
+      "originalName": "Druidic",
+      "rare": true,
+      "description": "Idioma secreto dos druidas, aprendido pela característica Druídico da classe.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "druidic"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "infernal",
+    "name": "Infernal",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "infernal",
+      "originalName": "Infernal",
+      "rare": true,
+      "description": "Idioma raro: secreto ou vindo de outros planos de existência, menos comum no Plano Material. Algumas características permitem aprendê-lo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "infernal"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "primordial",
+    "name": "Primordial",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "primordial",
+      "originalName": "Primordial",
+      "rare": true,
+      "description": "O Primordial inclui os dialetos Aquan, Auran, Ignan e Terran. Criaturas que conhecem um desses dialetos conseguem se comunicar com quem conhece outro.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "primordial"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "silvestre",
+    "name": "Silvestre",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "sylvan",
+      "originalName": "Sylvan",
+      "rare": true,
+      "description": "Idioma raro: secreto ou vindo de outros planos de existência, menos comum no Plano Material. Algumas características permitem aprendê-lo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "sylvan"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "giria-de-ladrao",
+    "name": "Gíria de Ladrão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "thievesCant",
+      "originalName": "Thieves' Cant",
+      "rare": true,
+      "description": "Mistura de jargão, código e sinais dos ladinos, aprendida pela característica Gíria de Ladrão.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "thieves-cant"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "language",
+    "slug": "subcomum",
+    "name": "Subcomum",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "undercommon",
+      "originalName": "Undercommon",
+      "rare": true,
+      "description": "Idioma raro: secreto ou vindo de outros planos de existência, menos comum no Plano Material. Algumas características permitem aprendê-lo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Character Creation › Step 2 › Languages",
+        "sourceIndex": "undercommon"
+      }
+    }
+  }
+]

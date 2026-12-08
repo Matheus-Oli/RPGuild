@@ -5,7 +5,7 @@ import {
   type HubConnection,
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
-import type { Membro, Pessoa, Sistema } from '@/lib/api/campanhas'
+import type { Membro, OpcoesDeRegras, Pessoa, Sistema } from '@/lib/api/campanhas'
 import type { ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
 import { API_URL } from '@/lib/api/config'
 import { useSessao } from '@/lib/api/session'
@@ -26,6 +26,7 @@ export interface EventosDaCampanha {
     bannerUrl: string | null
   }
   CampaignDeleted: { campaignId: string; campaignName: string }
+  RuleOptionsChanged: { campaignId: string; ruleOptions: OpcoesDeRegras }
   InvitesChanged: {
     campaignId: string
     action: 'created' | 'accepted' | 'declined' | 'canceled'
@@ -62,6 +63,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'MemberChanged',
   'CampaignUpdated',
   'CampaignDeleted',
+  'RuleOptionsChanged',
   'InvitesChanged',
   'SessionChanged',
   'DocumentChanged',

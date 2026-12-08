@@ -1,0 +1,130 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "rarity",
+    "slug": "comum",
+    "name": "Comum",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "common",
+      "originalName": "Common",
+      "description": "Todo item mágico tem uma raridade, que dá uma medida aproximada do seu poder em relação a outros itens mágicos. Itens consumíveis (exceto Pergaminho de Magia) valem metade. Valor de referência: 100 PO.",
+      "value": {
+        "amount": 100,
+        "coin": "gp"
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Magic Items › Magic Item Rarity",
+        "sourceIndex": "common"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rarity",
+    "slug": "incomum",
+    "name": "Incomum",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "uncommon",
+      "originalName": "Uncommon",
+      "description": "Todo item mágico tem uma raridade, que dá uma medida aproximada do seu poder em relação a outros itens mágicos. Itens consumíveis (exceto Pergaminho de Magia) valem metade. Valor de referência: 400 PO.",
+      "value": {
+        "amount": 400,
+        "coin": "gp"
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Magic Items › Magic Item Rarity",
+        "sourceIndex": "uncommon"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rarity",
+    "slug": "raro",
+    "name": "Raro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "rare",
+      "originalName": "Rare",
+      "description": "Todo item mágico tem uma raridade, que dá uma medida aproximada do seu poder em relação a outros itens mágicos. Itens consumíveis (exceto Pergaminho de Magia) valem metade. Valor de referência: 4.000 PO.",
+      "value": {
+        "amount": 4000,
+        "coin": "gp"
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Magic Items › Magic Item Rarity",
+        "sourceIndex": "rare"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rarity",
+    "slug": "muito-raro",
+    "name": "Muito Raro",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "veryRare",
+      "originalName": "Very Rare",
+      "description": "Todo item mágico tem uma raridade, que dá uma medida aproximada do seu poder em relação a outros itens mágicos. Itens consumíveis (exceto Pergaminho de Magia) valem metade. Valor de referência: 40.000 PO.",
+      "value": {
+        "amount": 40000,
+        "coin": "gp"
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Magic Items › Magic Item Rarity",
+        "sourceIndex": "very-rare"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rarity",
+    "slug": "lendario",
+    "name": "Lendário",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "legendary",
+      "originalName": "Legendary",
+      "description": "Todo item mágico tem uma raridade, que dá uma medida aproximada do seu poder em relação a outros itens mágicos. Itens consumíveis (exceto Pergaminho de Magia) valem metade. Valor de referência: 200.000 PO.",
+      "value": {
+        "amount": 200000,
+        "coin": "gp"
+      },
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Magic Items › Magic Item Rarity",
+        "sourceIndex": "legendary"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "rarity",
+    "slug": "artefato",
+    "name": "Artefato",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "artifact",
+      "originalName": "Artifact",
+      "description": "Todo item mágico tem uma raridade, que dá uma medida aproximada do seu poder em relação a outros itens mágicos. Itens consumíveis (exceto Pergaminho de Magia) valem metade. Valor de referência: inestimável.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Magic Items › Magic Item Rarity",
+        "sourceIndex": "artifact"
+      }
+    }
+  }
+]

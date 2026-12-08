@@ -25,6 +25,7 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string MemberChanged = nameof(MemberChanged);
         public const string CampaignUpdated = nameof(CampaignUpdated);
         public const string CampaignDeleted = nameof(CampaignDeleted);
+        public const string RuleOptionsChanged = nameof(RuleOptionsChanged);
         public const string InvitesChanged = nameof(InvitesChanged);
         public const string CharacterUpdated = nameof(CharacterUpdated);
         public const string CharacterDeleted = nameof(CharacterDeleted);

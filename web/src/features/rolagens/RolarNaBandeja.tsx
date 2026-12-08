@@ -1,6 +1,8 @@
 import { EyeOff, Lock, Minus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { resolverTeste } from '@/features/fichas/rolagens/modo'
+import { useCriticos } from '@/features/fichas/sistemas/dnd2024/uso/criticos'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import {
   checkDoTeste,
@@ -51,6 +53,9 @@ interface RolarNaBandejaProps {
   meuId: string | undefined
 }
 
+/** Sistema sem catálogo: os testes saem só do `data`. */
+const semCatalogo = () => undefined
+
 /**
  * Rolar pela bandeja: "Da ficha" com os `testes` do sistema (o jogador, as fichas dele; o mestre,
  * todas da campanha), "Dados livres" (até 12 dados e modificador) e, para o mestre, "Pedir teste".
@@ -75,9 +80,20 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   /** A API só deixa rolar com as fichas da própria pessoa (o mestre: os NPCs). */
   const fichaPropria = escolhida?.owner.userId === meuId
   const ficha = useFicha(fichaEscolhida)
-  const testes = useMemo(
-    () => (def && ficha.data ? def.testes(def.lerDados(ficha.data.data)) : []),
+  const lidos = useMemo(
+    () => (def && ficha.data ? def.lerDados(ficha.data.data) : undefined),
     [def, ficha.data],
+  )
+  // O conteúdo do sistema (catálogo) que os bônus usam; o sistema da campanha não muda.
+  const catalogo = (def?.useCatalogo ?? semCatalogo)(lidos)
+  // O dano do ataque marcado como crítico (20 natural ou "Tratar como crítico") sai em dobro: a
+  // lista refaz quando o estado dos críticos muda, como os cards da ficha.
+  const criticos = useCriticos((s) => s.criticos)
+  const testes = useMemo(
+    () => (def && lidos !== undefined ? def.testes(lidos, catalogo) : []),
+    // `criticos` não entra na conta: só faz a lista refazer (o dano lê o estado ao montar o teste).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [def, lidos, catalogo, criticos],
   )
   const [grupo, setGrupo] = useState(GRUPOS[0].id)
   const doGrupo = testes.filter((t) =>
@@ -114,11 +130,12 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         setErro(aviso)
         return
       }
+      const resolvido = resolverTeste(teste, modo)
       corpo = {
         characterId: fichaEscolhida,
-        description: teste.label,
+        description: resolvido.descricao,
         formula: teste.formula,
-        mode: teste.usaD20 ? modo : 'normal',
+        mode: resolvido.mode,
         visibility,
         ...(check ? { check } : {}),
         ...(rollRequestId ? { rollRequestId } : {}),
@@ -126,10 +143,11 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
     } else if (aba === 'ficha' && teste && escolhida) {
       // O mestre com a ficha de um jogador: a API não aceita o `characterId` dela, então vai como
       // rolagem sem ficha, com o bônus e o nome do personagem na descrição.
+      const resolvido = resolverTeste(teste, modo)
       corpo = {
-        description: `${teste.label} · ${escolhida.name}`,
+        description: `${resolvido.descricao} · ${escolhida.name}`,
         formula: teste.formula,
-        mode: teste.usaD20 ? modo : 'normal',
+        mode: resolvido.mode,
         visibility,
       }
     } else {
@@ -141,7 +159,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       corpo = { formula, mode: 'normal', visibility }
     }
 
-    if (await enviar(corpo)) {
+    if (await enviar(corpo, aba === 'ficha' ? teste?.aoRolar : undefined)) {
       if (aba === 'ficha' && teste?.usaD20) setModo('normal')
       setOculta(false)
     }

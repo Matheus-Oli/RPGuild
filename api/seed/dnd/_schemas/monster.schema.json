@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/monster.schema.json",
+  "title": "Conteúdo D&D: monster",
+  "description": "Arquivo: monstros.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "monster"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  },
+                  "creatureType": {
+                    "type": "string"
+                  },
+                  "subtypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "swarmOf": {
+                    "type": "object",
+                    "properties": {
+                      "size": {
+                        "type": "string"
+                      },
+                      "creatureType": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "size",
+                      "creatureType"
+                    ]
+                  },
+                  "alignment": {
+                    "type": "string"
+                  },
+                  "ac": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "integer"
+                        },
+                        "from": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  },
+                  "hp": {
+                    "type": "object",
+                    "properties": {
+                      "average": {
+                        "type": "integer"
+                      },
+                      "formula": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "average",
+                      "formula"
+                    ]
+                  },
+                  "speedMeters": {
+                    "type": "object",
+                    "propertyNames": {
+                      "enum": [
+                        "walk",
+                        "swim",
+                        "climb",
+                        "fly",
+                        "burrow"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "number"
+                    }
+                  },
+                  "hover": {
+                    "type": "boolean"
+                  },
+                  "abilities": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "common.schema.json#/$defs/ability"
+                    },
+                    "additionalProperties": {
+                      "type": "integer"
+                    },
+                    "required": [
+                      "str",
+                      "dex",
+                      "con",
+                      "int",
+                      "wis",
+                      "cha"
+                    ]
+                  },
+                  "savingThrows": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "common.schema.json#/$defs/ability"
+                    },
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "skills": {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "common.schema.json#/$defs/skill"
+                    },
+                    "additionalProperties": {
+                      "type": "integer"
+                    }
+                  },
+                  "initiative": {
+                    "type": "object",
+                    "properties": {
+                      "bonus": {
+                        "type": "integer"
+                      },
+                      "score": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "bonus"
+                    ]
+                  },
+                  "resistances": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "immunities": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "vulnerabilities": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "conditionImmunities": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "senses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "meters": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "meters"
+                      ]
+                    }
+                  },
+                  "passivePerception": {
+                    "type": "integer"
+                  },
+                  "languages": {
+                    "type": "string"
+                  },
+                  "telepathyMeters": {
+                    "type": "number"
+                  },
+                  "cr": {
+                    "type": "string"
+                  },
+                  "xp": {
+                    "type": "integer"
+                  },
+                  "xpInLair": {
+                    "type": "integer"
+                  },
+                  "profBonus": {
+                    "type": "integer"
+                  },
+                  "gear": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "slug": {
+                          "$ref": "common.schema.json#/$defs/slug"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "qty": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "qty"
+                      ]
+                    }
+                  },
+                  "traits": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/block"
+                    }
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/block"
+                    }
+                  },
+                  "bonusActions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/block"
+                    }
+                  },
+                  "reactions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/block"
+                    }
+                  },
+                  "legendaryActions": {
+                    "type": "object",
+                    "properties": {
+                      "uses": {
+                        "type": "integer"
+                      },
+                      "usesInLair": {
+                        "type": "integer"
+                      },
+                      "actions": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/block"
+                        }
+                      }
+                    },
+                    "required": [
+                      "uses",
+                      "actions"
+                    ]
+                  },
+                  "forms": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/slug"
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "size",
+                  "creatureType",
+                  "alignment",
+                  "ac",
+                  "hp",
+                  "speedMeters",
+                  "abilities",
+                  "senses",
+                  "passivePerception",
+                  "languages",
+                  "cr",
+                  "xp",
+                  "profBonus",
+                  "traits",
+                  "actions"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

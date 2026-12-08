@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rpguild.app/schemas/dnd/background.schema.json",
+  "title": "Conteúdo D&D: background",
+  "description": "Arquivo: antecedentes.json, um array de registros. Só documentação (seção 5 da especificação); a carga valida em C# (ValidadorDoSeed).",
+  "type": "array",
+  "items": {
+    "allOf": [
+      {
+        "$ref": "common.schema.json#/$defs/envelope"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "background"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/dataComum"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "abilityOptions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/ability"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "description": "Só 2024."
+                  },
+                  "feat": {
+                    "$ref": "common.schema.json#/$defs/slug"
+                  },
+                  "grants": {
+                    "$ref": "common.schema.json#/$defs/grants"
+                  },
+                  "choices": {
+                    "$ref": "common.schema.json#/$defs/choices"
+                  },
+                  "startingEquipment": {
+                    "$ref": "common.schema.json#/$defs/startingEquipment"
+                  },
+                  "feature": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "description"
+                    ]
+                  },
+                  "personality": {
+                    "type": "object",
+                    "properties": {
+                      "traits": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "ideals": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "bonds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "flaws": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "key",
+                  "grants",
+                  "startingEquipment"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

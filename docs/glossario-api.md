@@ -116,6 +116,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `GET /systems` | `ativo` | `isActive` |
 | `POST /campaigns` | `sistema` (slug) | `system` |
 | `PUT /campaigns/order` | `campaignIds` | igual |
+| Detalhe, `PUT /campaigns/{id}/rule-options`, `RuleOptionsChanged` | — (novo) | `ruleOptions` (`{allowRolledAbilities, allowRolledHp, optionalRules}`) |
 | Card | `proximaSessao` | `nextSession` |
 | Detalhe | `estatisticas` | `stats` |
 | `estatisticas` | `sessoesJogadas` | `sessionsPlayed` |

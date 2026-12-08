@@ -1,0 +1,230 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "atacar",
+    "name": "Atacar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "attack",
+      "originalName": "Attack",
+      "summary": "Faça uma jogada de ataque com uma arma ou um ataque desarmado.",
+      "description": "Quando realiza a ação Atacar, você pode fazer uma jogada de ataque com uma arma ou um ataque desarmado.\n\n**Empunhar e Guardar Armas.** Você pode empunhar ou guardar uma arma quando faz um ataque como parte desta ação, antes ou depois do ataque. Se empunhar uma arma antes de um ataque, não precisa usá-la nesse ataque. Empunhar inclui sacá-la da bainha ou pegá-la; guardar inclui embainhá-la, guardá-la ou largá-la.\n\n**Mover-se entre Ataques.** Se você se move no seu turno e tem uma característica, como Ataque Extra, que dá mais de um ataque como parte da ação Atacar, pode usar parte ou todo o seu movimento entre esses ataques.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Attack [Action]",
+        "sourceIndex": "attack"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "disparada",
+    "name": "Disparada",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dash",
+      "originalName": "Dash",
+      "summary": "Ganhe movimento extra igual ao seu deslocamento neste turno.",
+      "description": "Quando realiza a ação Disparada, você ganha movimento extra no turno atual. O aumento é igual ao seu deslocamento depois de aplicar os modificadores. Com deslocamento de 9 m, por exemplo, você pode se mover até 18 m no turno se usar a Disparada. Se seu deslocamento de 9 m for reduzido para 4,5 m, você pode se mover até 9 m neste turno com a Disparada.\n\nSe tiver um deslocamento especial, como de voo ou de natação, pode usá-lo em vez do seu deslocamento normal ao realizar esta ação. Você escolhe qual usar cada vez.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Dash [Action]",
+        "sourceIndex": "dash"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "desengajar",
+    "name": "Desengajar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "disengage",
+      "originalName": "Disengage",
+      "summary": "Seu movimento não provoca ataques de oportunidade neste turno.",
+      "description": "Se realizar a ação Desengajar, seu movimento não provoca ataques de oportunidade pelo resto do turno atual.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Disengage [Action]",
+        "sourceIndex": "disengage"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "esquivar",
+    "name": "Esquivar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "dodge",
+      "originalName": "Dodge",
+      "summary": "Até o seu próximo turno, ataques contra você têm desvantagem e você tem vantagem em salvaguardas de DES.",
+      "description": "Se realizar a ação Esquivar, você recebe os seguintes benefícios: até o início do seu próximo turno, qualquer jogada de ataque contra você tem desvantagem se você puder ver o atacante, e você faz salvaguardas de Destreza com vantagem.\n\nVocê perde esses benefícios se ficar com a condição Incapacitado ou se seu deslocamento for 0.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Dodge [Action]",
+        "sourceIndex": "dodge"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "ajudar",
+    "name": "Ajudar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "help",
+      "originalName": "Help",
+      "summary": "Dê vantagem a um aliado num teste de atributo ou numa jogada de ataque.",
+      "description": "Quando realiza a ação Ajudar, você faz uma das opções a seguir.\n\n**Ajudar num Teste de Atributo.** Escolha uma das suas proficiências em perícia ou ferramenta e um aliado perto o bastante para você ajudar falando ou fisicamente quando ele fizer um teste de atributo. Esse aliado tem vantagem no próximo teste de atributo que fizer com a perícia ou ferramenta escolhida. O benefício acaba se o aliado não usá-lo antes do início do seu próximo turno. O mestre decide se a ajuda é possível.\n\n**Ajudar numa Jogada de Ataque.** Você distrai por um instante um inimigo a até 1,5 m de você, dando vantagem à próxima jogada de ataque de um dos seus aliados contra esse inimigo. O benefício acaba no início do seu próximo turno.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Help [Action]",
+        "sourceIndex": "help"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "esconder-se",
+    "name": "Esconder-se",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "hide",
+      "originalName": "Hide",
+      "summary": "Tente se esconder com um teste de Destreza (Furtividade) CD 15.",
+      "description": "Com a ação Esconder-se, você tenta se esconder. Para isso, precisa ser bem-sucedido num teste de Destreza (Furtividade) CD 15 enquanto estiver Totalmente Obscurecido ou atrás de Cobertura de Três Quartos ou Cobertura Total, e precisa estar fora da linha de visão de qualquer inimigo. Se você consegue ver uma criatura, consegue saber se ela o vê.\n\nSe passar no teste, você tem a condição Invisível enquanto estiver escondido. Anote o total do teste: ele é a CD para uma criatura encontrá-lo com um teste de Sabedoria (Percepção).\n\nVocê deixa de estar escondido assim que acontecer uma destas coisas: fizer um som mais alto que um sussurro, um inimigo o encontrar, fizer uma jogada de ataque ou conjurar uma magia com componente verbal.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Hide [Action]",
+        "sourceIndex": "hide"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "influenciar",
+    "name": "Influenciar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "influence",
+      "originalName": "Influence",
+      "summary": "Tente convencer um monstro a fazer algo.",
+      "description": "Com a ação Influenciar, você incentiva um monstro a fazer algo. Descreva ou interprete como está se comunicando com ele. Está tentando enganar, intimidar, divertir ou persuadir com gentileza? O mestre então decide se o monstro está disposto, indisposto ou hesitante por causa da interação; isso define se um teste de atributo é necessário.\n\n**Disposto.** Se o pedido combina com os desejos do monstro, não precisa de teste: ele atende do jeito que preferir.\n\n**Indisposto.** Se o pedido é repugnante para o monstro ou vai contra sua tendência, não precisa de teste: ele não atende.\n\n**Hesitante.** Se você pede algo que o monstro hesita em fazer, precisa fazer um teste de atributo, afetado pela atitude dele (Indiferente, Amistoso ou Hostil). O mestre escolhe o teste: Carisma (Enganação) para enganar um monstro que o entende; Carisma (Intimidação) para intimidá-lo; Carisma (Atuação) para diverti-lo; Carisma (Persuasão) para persuadir um monstro que o entende; Sabedoria (Adestrar Animais) para convencer com calma uma Fera ou Monstruosidade. A CD padrão é 15 ou o valor de Inteligência do monstro, o que for maior. Se passar, o monstro faz o que você pediu. Se falhar, você precisa esperar 24 horas (ou o tempo que o mestre definir) para pedir a mesma coisa de novo.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Influence [Action]",
+        "sourceIndex": "influence"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "magia",
+    "name": "Magia",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "magic",
+      "originalName": "Magic",
+      "summary": "Conjure uma magia ou use uma característica ou item mágico que exija a ação Magia.",
+      "description": "Quando realiza a ação Magia, você conjura uma magia com tempo de conjuração de uma ação ou usa uma característica ou item mágico que precise da ação Magia para ser ativado.\n\nSe conjurar uma magia com tempo de conjuração de 1 minuto ou mais, precisa realizar a ação Magia em cada turno da conjuração e manter a concentração enquanto isso. Se sua concentração for interrompida, a magia falha, mas você não gasta o espaço de magia.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Magic [Action]",
+        "sourceIndex": "magic"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "preparar",
+    "name": "Preparar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "ready",
+      "originalName": "Ready",
+      "summary": "Prepare uma reação para quando algo específico acontecer.",
+      "description": "Você realiza a ação Preparar para esperar uma circunstância específica antes de agir. Para isso, realiza esta ação no seu turno, o que permite agir com uma reação antes do início do seu próximo turno.\n\nPrimeiro, decida qual circunstância perceptível vai disparar sua reação. Depois, escolha a ação que vai realizar em resposta a esse gatilho, ou escolha se mover até o seu deslocamento em resposta a ele. Exemplos: \"Se o cultista pisar no alçapão, puxo a alavanca que o abre\" e \"Se o zumbi chegar perto de mim, eu me afasto\".\n\nQuando o gatilho acontece, você pode usar sua reação logo depois que ele termina ou ignorá-lo.\n\nQuando prepara uma magia, você a conjura normalmente (gastando os recursos usados para conjurá-la), mas segura sua energia, que solta com a reação quando o gatilho acontece. Para ser preparada, a magia precisa ter tempo de conjuração de uma ação, e segurá-la exige concentração, que você pode manter até o início do seu próximo turno. Se a concentração for interrompida, a magia se dissipa sem efeito.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Ready [Action]",
+        "sourceIndex": "ready"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "procurar",
+    "name": "Procurar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "search",
+      "originalName": "Search",
+      "summary": "Faça um teste de Sabedoria para perceber algo que não é óbvio.",
+      "description": "Quando realiza a ação Procurar, você faz um teste de Sabedoria para perceber algo que não é óbvio. Perícias sugeridas: Intuição (estado de espírito de uma criatura), Medicina (doença ou causa da morte de uma criatura), Percepção (criatura ou objeto escondido), Sobrevivência (rastros ou comida).",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Search [Action]",
+        "sourceIndex": "search"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "estudar",
+    "name": "Estudar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "study",
+      "originalName": "Study",
+      "summary": "Faça um teste de Inteligência para lembrar uma informação importante.",
+      "description": "Quando realiza a ação Estudar, você faz um teste de Inteligência para examinar sua memória, um livro, uma pista ou outra fonte de conhecimento e lembrar uma informação importante sobre ela. A tabela de Áreas de Conhecimento sugere as perícias aplicáveis a cada área.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Study [Action]",
+        "sourceIndex": "study"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "action",
+    "slug": "usar",
+    "name": "Usar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "utilize",
+      "originalName": "Utilize",
+      "summary": "Use um objeto que exija uma ação.",
+      "description": "Normalmente você interage com um objeto enquanto faz outra coisa, como sacar uma espada como parte da ação Atacar. Quando um objeto exige uma ação para ser usado, você realiza a ação Usar.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Rules Glossary › Utilize [Action]",
+        "sourceIndex": "utilize"
+      }
+    }
+  }
+]

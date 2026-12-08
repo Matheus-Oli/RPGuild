@@ -232,3 +232,14 @@ export function rolarLivre(campanhaId: string, formula: string, description: str
     body: { source: 'tray', formula, description },
   })
 }
+
+/**
+ * Rolagem sem ficha feita fora da bandeja (`source: "character"`, sem a espera de 4 s): os
+ * atributos do assistente de criação, antes de a ficha existir.
+ */
+export function rolarSemFicha(campanhaId: string, formula: string, description: string) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls`, {
+    method: 'POST',
+    body: { source: 'character', formula, description },
+  })
+}

@@ -342,16 +342,21 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `GET /api/campaigns/{id}` | — | 200 detalhe · 404 |
 | `GET /api/campaigns/{id}/members` | — | 200 `[member]` · 404 |
 | `PUT /api/campaigns/{id}` | `{name, description?, coverPath?, bannerPath?}` | 200 detalhe · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/rule-options` | `{allowRolledAbilities, allowRolledHp, optionalRules}` | 200 detalhe · 400 · 403 · 404 |
 | `DELETE /api/campaigns/{id}` | `{confirmName, confirmPhrase}` | 204 · 400 · 403 · 404 |
 
 **Formatos** (nenhum tem e-mail)
 
 - **Card:** `{id, name, system: {slug, name}, role: "gm"|"player", coverUrl, gm: {userId, name, nick, avatarUrl}, players: [{userId, name, nick, avatarUrl}], nextSession}`. `role` é o de quem pediu; os jogadores vêm na ordem em que entraram. `nextSession`: `{id, title, start, end}` ou null.
-- **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest` e `tray`.
+- **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest`, `tray` e `ruleOptions`.
 - `journal`: o documento marcado como diário da campanha, `{id, title}`, ou null. É o link "Ler o diário da campanha". Veja [Documentos](#documentos).
 - `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
+- `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
+- **Regras da mesa** (`PUT /campaigns/{id}/rule-options`): só o mestre (jogador 403; quem não participa, 404). Os dois booleanos são obrigatórios; `optionalRules` é obrigatória (pode ser `[]`), com até 20 textos não vazios de até 50 caracteres, sem repetir (400 com a chave do campo, ex.: `optionalRules[1]`). Nenhuma regra opcional é conhecida ainda, então os valores **não são conferidos contra uma lista**: só são gravados (com `trim`). Não mexe no `updated_at`, não gera o aviso nº 17 e não passa pelo `PUT /campaigns/{id}`, que continua sem esse campo. Se algo mudou, manda `RuleOptionsChanged` ao grupo da campanha.
+- **O servidor não impõe as opções.** `POST /rolls` não sabe que uma rolagem livre é "de atributos" ou "de PV"; quem esconde o 4d6 na criação e o "Rolar" ao subir de nível é o front, a partir de `ruleOptions`. O que já foi rolado (fichas existentes, `hpByLevel`) não muda quando uma opção desliga.
+- **Migration:** a `AddOpcoesDeRegrasDaCampanha` roda sozinha na subida da API em produção (`Database__MigrateOnStartup=true`); o valor padrão do JSONB deixa as campanhas existentes com tudo desligado, sem NULL.
 - **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
 - `lastRoll`: a última rolagem **pública** do membro na campanha, dentro dos 7 dias das rolagens, `{description, total, createdAt}`, ou null. As ocultas do mestre não contam. Sem descrição, `description` traz a fórmula como foi enviada. Vem da porta `IRolagensDaCampanha`, implementada pelo `RolagemRepository`. No `MemberChanged` vem sempre null (quem acabou de entrar ou de sair).
 - `coverUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
@@ -526,6 +531,20 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 **Tempo real:** `CharacterUpdated` (depois de um `PATCH` com sucesso) e `CharacterDeleted` (depois da exclusão), no `CampaignHub`, só para o dono e o mestre. Veja [CampaignHub](#campaignhub).
 
 **Campos de outros módulos:** o `character` do `GET /campaigns/{id}/members` continua `null`, com `TODO(content-dnd)`: classe, nível e PV dependem da estrutura de `data`.
+
+**Ficha v2 (Conteúdo D&D, prompt 4):** o `data` do D&D 2024 passou para a versão 2 (estrutura no [`web/README.md`](../web/README.md#estrutura-do-data-dd-2024)). Não há migração: as fichas v1 eram de teste e são apagadas. A API continua sem validar o `data`.
+
+> **Limpeza das fichas v1 em produção: rodar UMA vez, no deploy da ficha v2. É irreversível:** apaga todas as fichas, de todas as campanhas, e os layouts delas. As rolagens ficam no histórico, sem a ficha (o nome do personagem continua na rolagem). Faça um backup antes.
+>
+> ```sql
+> BEGIN;
+> DELETE FROM character_layouts;                                           -- FK cascade, apagado explicitamente
+> UPDATE dice_rolls SET character_id = NULL WHERE character_id IS NOT NULL; -- FK set null, explicitado
+> DELETE FROM characters;
+> COMMIT;
+> ```
+>
+> Os retratos das fichas ficam no bucket (pasta `characters` de cada usuário); o SQL não os apaga.
 
 ## Sessões
 
@@ -875,6 +894,124 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que implementa a porta `IBandejaDaCampanha` do detalhe da campanha); respostas e ocultação no `RespostasDasRolagens`; repositório `RolagemRepository`.
 
+## Conteúdo D&D (seed)
+
+O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
+
+**Arquivos**
+
+| Pasta | O quê |
+| --- | --- |
+| `seed/dnd/2024/*.json` | Registros do SRD 5.2.1 (`origin: "2024"`), um array por arquivo (ex.: `condicoes.json`) |
+| `seed/dnd/legacy/*.json` | Registros do SRD 5.1 (`origin: "legacy"`) |
+| `seed/dnd/_schemas/<tipo>.schema.json` | JSON Schema de cada tipo (seção 5 da especificação) e `common.schema.json` (envelope, `effects`, `grants`…). **Só documentação**: a carga não usa |
+
+**Seed completo** (opção B, 11 lotes): 1.825 registros 2024 e 42 Legacy. O Legacy só traz o que não tem equivalente no 2024 e é jogado com as regras e o equipamento do 2024.
+
+| Origem | Arquivo | Tipo | Registros |
+| --- | --- | --- | --- |
+| 2024 | `atributos`, `pericias`, `condicoes`, `tipos-de-dano`, `idiomas`, `propriedades-de-armas`, `maestrias`, `escolas-de-magia`, `tendencias`, `tipos-de-criatura`, `tamanhos`, `raridades`, `acoes` | referência (13 tipos) | 145 |
+| 2024 | `regras` | `rule` | 128 |
+| 2024 | `tabelas` | `table` | 19 |
+| 2024 | `equipamento` | `equipment` | 239 |
+| 2024 | `especies` / `subespecies` | `species` / `subspecies` | 9 / 24 |
+| 2024 | `antecedentes` | `background` | 4 |
+| 2024 | `talentos` | `feat` | 17 |
+| 2024 | `classes` / `subclasses` / `caracteristicas` | `class` / `subclass` / `feature` | 12 / 12 / 270 |
+| 2024 | `magias` | `spell` | 339 |
+| 2024 | `itens-magicos` | `magicItem` | 277 |
+| 2024 | `monstros` | `monster` | 330 |
+| legacy | `racas` / `subracas` | `species` / `subspecies` | 4 / 2 |
+| legacy | `equipamento` | `equipment` | 26 |
+| legacy | `itens-magicos` | `magicItem` | 1 |
+| legacy | `monstros` | `monster` | 9 |
+
+O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e do publish (`<app>/seed/dnd`), e o `Dockerfile` copia a pasta para a imagem (`/app/seed/dnd`).
+
+**Tabela** `system_content` (`id`, `system_id` FK para `game_systems`, `tipo`, `slug`, `nome`, `origem`, `dados` JSONB, `versao`), com índice único `(system_id, tipo, slug, origem)`. Migration `AddConteudoDoSistema`. Cada registro do arquivo vira uma linha: `system` → `system_id` (pelo slug do sistema; o Legacy também é `dnd2024`), `type` → `tipo`, `slug`, `name` → `nome`, `origin` → `origem`, `version` → `versao` e `data` → `dados`, inteiro e sem mudança.
+
+**Configuração**
+
+| Chave | Para quê | Padrão |
+| --- | --- | --- |
+| `ConteudoDnd:Carregar` | Carrega o seed na subida | `true`; `false` no ambiente Testing (a `RPGuildApiFactory` também desliga) |
+| `ConteudoDnd:Pasta` | Pasta com `2024/` e `legacy/`. Relativa ao diretório da aplicação, ou absoluta | `seed/dnd` (vale no `dotnet run` e no Docker) |
+
+**Carga** (`CargaDoSeed`, na subida, depois das migrations quando `Database:MigrateOnStartup` está ligado)
+
+1. Se a tabela ainda não existe (migration não aplicada), registra um aviso e segue.
+2. Lê os arquivos e roda o validador (`ValidadorDoSeed`). **Qualquer erro: nada é gravado**, e o log traz a lista com arquivo, slug e problema.
+3. Grava tudo numa transação só, sob `pg_advisory_xact_lock`: duas instâncias que subam juntas não carregam ao mesmo tempo; a segunda espera e acha tudo gravado.
+4. **Regra de versão**, por (sistema, tipo, slug, origem):
+   - não existe no banco: insere (`ON CONFLICT DO NOTHING`: se outra escrita gravou a mesma chave antes, conta como já existente, sem 23505 nem 500);
+   - `version` do arquivo maior que a do banco: atualiza `nome`, `dados` e `versao`;
+   - mesma `version` e mesmo conteúdo (nome e `data`, comparados como JSON): igual, nada muda;
+   - mesma `version` e conteúdo diferente: **não grava** e avisa. Para mudar um registro, suba a `version` dele no arquivo;
+   - `version` do arquivo menor que a do banco: não grava e avisa;
+   - **nunca apaga**: o que está no banco e sumiu dos arquivos só gera aviso.
+5. **A API sempre sobe**: erro de validação, de leitura ou de banco vai para o log, e a API continua.
+
+**Validação** (seção 8 da especificação)
+
+- Envelope completo (`system`, `type`, `slug`, `name`, `origin`, `version` ≥ 1, `data` objeto); `system` existe em `game_systems`; `type` é um dos tipos da seção 5; `slug` só com `a-z`, `0-9` e hífens entre as palavras; `origin` igual à pasta do arquivo.
+- `data.originalName`, `data.description` e `data.source` presentes.
+- `slug` e `data.key` únicos por (tipo, origem). Na característica (`feature`), a `key` é a do conceito (`ExtraAttack`, `Spellcasting`…) e se repete entre classes: ela é única por dono (`owner.class`, `owner.subclass`, `owner.level`).
+- Referências: todo slug referenciado existe na mesma origem (ou na indicada no `origin` da referência, como em `grants.spells`). Os campos de referência de cada tipo estão no `ValidadorDoSeed` (ex.: `includes` da condição, `classes` da magia, `progression[].features` da classe, `grants.languages`). Em `grants.weapons`, valem também as categorias `simple`, `martial`, `martialLight` (Monge) e `martialFinesseOrLight` (Ladino).
+- **Referências do Legacy** (opção B): com `origin` na referência, vale a origem indicada; sem `origin`, o slug é procurado no Legacy e, se não existir lá, no 2024 (ex.: armas e ferramentas das raças legacy). Só é erro se não existir em nenhuma das duas.
+- Todo `effects[].target` e `effects[].mode`, em qualquer nível de `data`, dentro do vocabulário da seção 4.1.
+- Contagens da tabela da seção 8, para os tipos presentes nos arquivos (no 2024, também magias por nível e talentos por categoria). No Legacy vale a coluna da opção B (espécies 4, subespécies 2, monstros 9, itens mágicos 1, equipamento 26); tipo fora dela conta como 0. Contagem diferente é erro.
+
+**Log** (categoria `RPGuild.Application.Conteudo.CargaDoSeed`, sempre com o prefixo "Conteúdo D&D:")
+
+| Nível | Mensagem |
+| --- | --- |
+| Information | `seed carregado de <pasta>: N inseridos, N atualizados, N iguais, N avisos.` |
+| Warning | `conteúdo mudou sem subir a version em <tipo> <slug> (<origem>); não gravado.` |
+| Warning | `version do arquivo (X) menor que a do banco (Y) em <tipo> <slug> (<origem>); não gravado.` |
+| Warning | `<tipo> <slug> (<origem>) está no banco, mas sumiu dos arquivos; mantido.` |
+| Warning | `a tabela system_content ainda não existe (migration pendente?); seed não carregado.` |
+| Error | `seed com N erro(s); nada foi gravado.` e uma linha por erro: `<arquivo> › <slug>: <problema>` |
+| Error | `a carga do seed falhou e nada foi gravado.` (exceção, ex.: banco fora) |
+
+**Testes:** a carga não roda nos testes de integração (`ConteudoDnd:Carregar=false`), e o Respawn não limpa `system_content`.
+
+**Atribuição (CC-BY 4.0).** O conteúdo do seed vem do SRD e precisa desta atribuição, em inglês e exatamente assim, na página de créditos:
+
+> This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+> This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+### Catálogo (API)
+
+Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar campanha). 401 sem token. Regras no `CatalogoService`, consultas no `CatalogoRepository`, controller `SystemContentController`.
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `GET /api/systems/{systemSlug}/content` | query: `type` (obrigatório), `origin?` (`2024` \| `legacy`; sem ele, as duas), `q?`, filtros do tipo | 200 `[item leve]` · 304 · 400 · 404 |
+| `GET /api/systems/{systemSlug}/content/{type}/{origin}/{slug}` | — | 200 `{type, slug, origin, name, version, data}` · 304 · 400 · 404 |
+| `POST /api/systems/{systemSlug}/content/batch` | `{refs: [{type, slug, origin}]}` (até **500**) | 200 `{items: [registro completo], notFound: [refs]}` · 304 · 400 · 404 |
+
+**Listagem:** sem paginação, um tipo por chamada, ordenada pelo nome sem acento (`lower(unaccent(nome))`, depois origem e slug). Item leve: `type`, `slug`, `origin`, `name`, `originalName`, `version`, `summary` (`data.summary` ou null) e os campos de filtro do tipo (abaixo). Tamanho aproximado: spell 91 KB (339), monster 73 KB (339), magicItem 60 KB (278), equipment 54 KB (265), sem compressão.
+
+**Busca** (`q`, mín. 2 caracteres): no nome em PT e em `data.originalName`, sem acento e sem diferenciar maiúsculas (extensão `unaccent` do Postgres, criada pela migration `AddExtensaoUnaccent`). `%` e `_` contam como texto.
+
+**Filtros** (lidos de `data`; filtro de outro tipo é 400):
+
+| Tipo | Filtro | Campo | Volta no item |
+| --- | --- | --- | --- |
+| `spell` | `level`, `school`, `class` | `level`, `school`, `classes` (o slug da classe está na lista) | `level`, `school`, `classes` |
+| `equipment` | `kind` | `kind` | `kind` |
+| `magicItem` | `rarity` | `rarity`: o texto, ou uma das variantes de `byVariant`; `rarity=varies` acha os `"varies"` e todos os `byVariant` | `rarity` (texto ou `{byVariant}`) |
+| `monster` | `cr`, `creatureType` | `cr` (texto: `"1/4"`, `"17"`), `creatureType` | `cr`, `creatureType` |
+| `feat` | `category` | `category` | `category` |
+| `feature` | `class` | `owner.class` (a classe dona; as características de subclasse também) | `ownerClass` |
+
+**Lote:** referências repetidas contam uma vez; `items` vêm na ordem das refs e `notFound` traz as que não existem. É só leitura: POST só por causa do corpo.
+
+**Erros** (ProblemDetails): sistema inexistente → 404; `type` ou `origin` inválidos, filtro que não é do tipo, `q` com menos de 2 caracteres, lote sem `refs` ou com mais de 500 → 400; registro inexistente no detalhe → 404.
+
+**Cache (ETag):** as três respostas têm `ETag` e `Cache-Control: private, no-cache` (o navegador guarda e revalida sempre). Com `If-None-Match` igual (também `W/` e `*`), 304 sem corpo. A ETag sai dos hashes do conteúdo de cada (tipo, origem) (`md5` de slug, versão, nome e `data`), calculados no banco na primeira consulta e guardados em memória (`VersoesDoCatalogo`); a carga do seed limpa esse cache. Listagem: hashes do tipo nas origens pedidas; detalhe: hash do grupo + slug; lote: as refs + os hashes dos grupos delas. Como o conteúdo só muda em deploy, várias instâncias calculam a mesma ETag.
+
 ## Notificações
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
@@ -995,6 +1132,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | --- | --- | --- | --- |
 | `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos) |
+| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules}}` |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campaignId, campaignName}` |
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado |
 | `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campaignId}` |

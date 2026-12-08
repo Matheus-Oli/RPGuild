@@ -1,0 +1,146 @@
+[
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "trespassar",
+    "name": "Trespassar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "cleave",
+      "originalName": "Cleave",
+      "description": "Se você acertar uma criatura com uma jogada de ataque corpo a corpo com esta arma, pode fazer outra jogada de ataque corpo a corpo com ela contra uma segunda criatura a até 1,5 m da primeira e dentro do seu alcance. Se acertar, a segunda criatura sofre o dano da arma, mas você não soma seu modificador de atributo a esse dano, a menos que ele seja negativo. Você só pode fazer esse ataque extra uma vez por turno.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "cleave"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "raspao",
+    "name": "Raspão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "graze",
+      "originalName": "Graze",
+      "description": "Se sua jogada de ataque com esta arma errar uma criatura, você pode causar a ela dano igual ao modificador de atributo usado na jogada de ataque. O dano é do mesmo tipo da arma e só aumenta se o modificador aumentar.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "graze"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "golpe-rapido",
+    "name": "Golpe Rápido",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "nick",
+      "originalName": "Nick",
+      "description": "Quando você faz o ataque extra da propriedade Leve, pode fazê-lo como parte da ação Atacar em vez de como ação bônus. Você só pode fazer esse ataque extra uma vez por turno.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "nick"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "empurrar",
+    "name": "Empurrar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "push",
+      "originalName": "Push",
+      "description": "Se você acertar uma criatura com esta arma, pode empurrá-la até 3 m em linha reta para longe de você, se ela for Grande ou menor.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "push"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "enfraquecer",
+    "name": "Enfraquecer",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "sap",
+      "originalName": "Sap",
+      "description": "Se você acertar uma criatura com esta arma, ela tem desvantagem na próxima jogada de ataque antes do início do seu próximo turno.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "sap"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "lentidao",
+    "name": "Lentidão",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "slow",
+      "originalName": "Slow",
+      "description": "Se você acertar uma criatura com esta arma e causar dano, pode reduzir o deslocamento dela em 3 m até o início do seu próximo turno. Se a criatura for atingida mais de uma vez por armas com esta propriedade, a redução não passa de 3 m.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "slow"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "derrubar",
+    "name": "Derrubar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "topple",
+      "originalName": "Topple",
+      "description": "Se você acertar uma criatura com esta arma, pode obrigá-la a fazer uma salvaguarda de Constituição (CD 8 + o modificador de atributo usado na jogada de ataque + seu bônus de proficiência). Se falhar, a criatura fica com a condição Caído.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "topple"
+      }
+    }
+  },
+  {
+    "system": "dnd2024",
+    "type": "weaponMastery",
+    "slug": "perturbar",
+    "name": "Perturbar",
+    "origin": "2024",
+    "version": 1,
+    "data": {
+      "key": "vex",
+      "originalName": "Vex",
+      "description": "Se você acertar uma criatura com esta arma e causar dano, tem vantagem na sua próxima jogada de ataque contra essa criatura antes do fim do seu próximo turno.",
+      "source": {
+        "document": "SRD 5.2.1",
+        "section": "Equipment › Weapons › Mastery Properties",
+        "sourceIndex": "vex"
+      }
+    }
+  }
+]

@@ -4,6 +4,7 @@ import {
   Coins,
   Dumbbell,
   Eye,
+  Gauge,
   Heart,
   Languages,
   PawPrint,
@@ -26,9 +27,13 @@ import { Magias } from './cards/Magias'
 import { Caracteristicas, Companheiros, PersonagemEAnotacoes } from './cards/Personagem'
 import { PontosDeVida, TopoDoCelular } from './cards/PontosDeVida'
 import { Proficiencias } from './cards/Proficiencias'
+import { Recursos } from './cards/Recursos'
+import { AssistenteDeCriacao } from './criacao/Assistente'
 import { dadosIniciais, lerDados, VERSAO, type DadosDnd2024 } from './dados'
 import { DICAS } from './dicas'
+import { AcoesDoPersonagem } from './uso/AcoesDoPersonagem'
 import { testes } from './testes'
+import { useCatalogoDaFicha } from './useCatalogoDaFicha'
 
 /** D&D 2024: a definição que a página da ficha usa quando a campanha é `dnd2024`. */
 export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
@@ -64,6 +69,15 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
       icone: Shield,
       Componente: Combate,
       minimo: { w: 6, h: 5 },
+      recolhivel: true,
+    },
+    {
+      id: 'recursos',
+      titulo: 'Recursos',
+      dica: DICAS.recursos,
+      icone: Gauge,
+      Componente: Recursos,
+      minimo: { w: 3, h: 4 },
       recolhivel: true,
     },
     {
@@ -193,23 +207,34 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
     { i: 'caract', x: 7, y: 33, w: 5, h: 10 },
     { i: 'anot', x: 0, y: 47, w: 7, h: 8 },
     { i: 'extras', x: 7, y: 43, w: 5, h: 7 },
+    { i: 'recursos', x: 7, y: 50, w: 5, h: 7 },
   ],
   abas: [
     { id: 'atributos', rotulo: 'Atributos', cards: ['atributos', 'salvas', 'sentidos'] },
     { id: 'pericias', rotulo: 'Perícias', cards: ['pericias'] },
-    { id: 'acoes', rotulo: 'Ações', cards: ['combate', 'acoes', 'estado', 'pv'] },
+    { id: 'acoes', rotulo: 'Ações', cards: ['combate', 'acoes', 'recursos', 'estado', 'pv'] },
     { id: 'magias', rotulo: 'Magias', cards: ['magias'] },
     { id: 'inventario', rotulo: 'Inventário', cards: ['inventario', 'moedas'] },
     { id: 'personagem', rotulo: 'Personagem', cards: ['caract', 'profs', 'anot', 'extras'] },
   ],
   TopoDoCelular,
+  // "Elfo · Guerreiro 3 / Mago 2 · Soldado".
   resumo: (d) => {
-    const { species, className, background, level } = d.identity
-    const classe = [className, level].filter(Boolean).join(' ')
-    return [species, classe, background].filter(Boolean).join(' · ') || `Nível ${level}`
+    const { speciesText, backgroundText, classes } = d.identity
+    const comNome = classes.filter((c) => c.name.trim())
+    const nivel = classes.reduce((t, c) => t + c.level, 0)
+    const daClasse = comNome.map((c) => `${c.name.trim()} ${c.level}`).join(' / ')
+    return (
+      [speciesText.trim(), daClasse, backgroundText.trim()].filter(Boolean).join(' · ') ||
+      `Nível ${nivel}`
+    )
   },
+
+  AcoesDoCabecalho: AcoesDoPersonagem,
   CamposDoPersonagem,
+  AssistenteDeCriacao,
   testes,
+  useCatalogo: useCatalogoDaFicha,
   calculos,
   dicas: DICAS,
 }

@@ -3,6 +3,7 @@ import { BellRing } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Avatar } from '@/components/comum/Avatar'
 import { Button } from '@/components/ui/button'
+import { resolverTeste } from '@/features/fichas/rolagens/modo'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFicha, useFichas } from '@/lib/api/fichas'
@@ -19,6 +20,9 @@ interface CardDoPedidoProps {
   /** A ficha aberta na tela, se for da pessoa: é com ela que o chamado responde. */
   fichaId?: string
 }
+
+/** Sistema sem catálogo: os testes saem só do `data`. */
+const semCatalogo = () => undefined
 
 /**
  * "O mestre pediu: <teste>", no topo da bandeja, para todos: os chamados com "aguardando" ou o
@@ -38,14 +42,20 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const minha = minhas.find((f) => f.id === fichaId) ?? minhas[0] ?? null
   const ficha = useFicha(pendente && minha ? minha.id : '')
   const def = definicaoDoSistema(campanha.system.slug)
+  const lidos = useMemo(
+    () => (def && ficha.data ? def.lerDados(ficha.data.data) : undefined),
+    [def, ficha.data],
+  )
+  // O conteúdo do sistema (catálogo) que os bônus usam; o sistema da campanha não muda.
+  const catalogo = (def?.useCatalogo ?? semCatalogo)(lidos)
   const teste = useMemo(() => {
-    if (!def || !ficha.data || !pedido) return null
+    if (!def || lidos === undefined || !pedido) return null
     return (
       def
-        .testes(def.lerDados(ficha.data.data))
+        .testes(lidos, catalogo)
         .find((t) => t.categoria === pedido.check.type && t.key === pedido.check.key) ?? null
     )
-  }, [def, ficha.data, pedido])
+  }, [def, lidos, catalogo, pedido])
   const { enviar, rolando, erro, segundos, aguardando } = useEnviarPelaBandeja(campanha.id)
   const [encerrando, setEncerrando] = useState(false)
 
@@ -53,11 +63,12 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
 
   const responder = () => {
     if (!teste || !minha) return
+    const resolvido = resolverTeste(teste, 'normal')
     void enviar({
       characterId: minha.id,
-      description: teste.label,
+      description: resolvido.descricao,
       formula: teste.formula,
-      mode: 'normal',
+      mode: resolvido.mode,
       visibility: 'public',
       check: { type: pedido.check.type, key: pedido.check.key },
       rollRequestId: pedido.id,

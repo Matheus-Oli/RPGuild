@@ -14,6 +14,12 @@ public sealed record CriarCampanhaRequest(
 /// </summary>
 public sealed record EditarCampanhaRequest(string Nome, string? Descricao, string? CapaPath, string? BannerPath);
 
+/// <param name="PermitirAtributosRolados">Obrigatório.</param>
+/// <param name="PermitirPvRolado">Obrigatório.</param>
+/// <param name="RegrasOpcionais">Obrigatória (pode ser vazia): até 20 textos de até 50 caracteres, sem repetir. Os valores não são conferidos.</param>
+public sealed record MudarOpcoesDeRegrasRequest(
+    bool? PermitirAtributosRolados, bool? PermitirPvRolado, IReadOnlyList<string>? RegrasOpcionais);
+
 /// <param name="CampaignIds">Todas as campanhas do usuário, na ordem da grade.</param>
 public sealed record OrdenarCampanhasRequest(IReadOnlyList<Guid> CampaignIds);
 
@@ -26,6 +32,8 @@ public static class RegrasDeCampanha
     public const int NomeTamanhoMaximo = 80;
     public const int DescricaoTamanhoMaximo = 2000;
     public const int ImagemPathTamanhoMaximo = 500;
+    public const int RegrasOpcionaisMaximo = 20;
+    public const int RegraOpcionalTamanhoMaximo = 50;
 
     public static IRuleBuilderOptions<T, string> NomeDaCampanha<T>(this IRuleBuilder<T, string> regra) => regra
         .Must(nome => !string.IsNullOrWhiteSpace(nome)).WithMessage("Informe o nome da campanha.")
@@ -77,6 +85,25 @@ public sealed class OrdenarCampanhasRequestValidator : AbstractValidator<Ordenar
             .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("Informe as campanhas na ordem da grade.")
             .Must(ids => ids.Distinct().Count() == ids.Count).WithMessage("A lista tem campanha repetida.");
+    }
+}
+
+public sealed class MudarOpcoesDeRegrasRequestValidator : AbstractValidator<MudarOpcoesDeRegrasRequest>
+{
+    public MudarOpcoesDeRegrasRequestValidator()
+    {
+        RuleFor(r => r.PermitirAtributosRolados).NotNull().WithMessage("Informe se os atributos podem ser rolados.");
+        RuleFor(r => r.PermitirPvRolado).NotNull().WithMessage("Informe se o PV pode ser rolado.");
+        RuleFor(r => r.RegrasOpcionais)
+            .NotNull().WithMessage("Informe as regras opcionais (pode ser uma lista vazia).")
+            .Must(regras => regras is null || regras.Count <= RegrasDeCampanha.RegrasOpcionaisMaximo)
+            .WithMessage($"Use no máximo {RegrasDeCampanha.RegrasOpcionaisMaximo} regras opcionais.")
+            .Must(regras => regras is null || regras.Select(r => r?.Trim()).Distinct().Count() == regras.Count)
+            .WithMessage("A lista tem regra opcional repetida.");
+        RuleForEach(r => r.RegrasOpcionais)
+            .Must(regra => !string.IsNullOrWhiteSpace(regra)).WithMessage("A regra opcional não pode ser vazia.")
+            .Must(regra => regra is null || regra.Trim().Length <= RegrasDeCampanha.RegraOpcionalTamanhoMaximo)
+            .WithMessage($"A regra opcional pode ter no máximo {RegrasDeCampanha.RegraOpcionalTamanhoMaximo} caracteres.");
     }
 }
 

@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
@@ -61,6 +62,9 @@ public static class DependencyInjection
         services.AddScoped<NotificacoesService>();
         services.AddScoped<LimpezaDeNotificacoes>();
         services.AddScoped<TourService>();
+        services.AddScoped<CargaDoSeed>();
+        services.AddSingleton<VersoesDoCatalogo>();
+        services.AddScoped<CatalogoService>();
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 

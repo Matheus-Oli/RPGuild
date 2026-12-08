@@ -18,6 +18,7 @@ import {
 import { avisar } from '@/lib/avisos'
 import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { checkDoTeste, type TesteDaFicha } from '../sistemas/tipos'
+import { resolverTeste } from './modo'
 import type { RolarNaFicha } from './contexto'
 
 /**
@@ -73,22 +74,24 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
   })
 
   const bandeja = campanha.tray ?? BANDEJA_LIVRE
-  const rolar = async (teste: TesteDaFicha) => {
+  const rolar = async (teste: TesteDaFicha): Promise<Rolagem | null> => {
     const check = checkDoTeste(teste)
     // Chamado num pedido aberto, rolando o teste pedido: vale em qualquer modo.
     const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
     if (aviso) {
       avisar(aviso, 'erro')
-      return
+      return null
     }
 
+    // O seletor, as condições, as ativações e os itens juntos: vantagem e desvantagem se anulam.
+    const resolvido = resolverTeste(teste, modo)
     pendentes.current++
     try {
       const r = await rolarPelaFicha(campanha.id, {
         characterId: ficha.id,
-        description: teste.label,
+        description: resolvido.descricao,
         formula: teste.formula,
-        mode: teste.usaD20 ? modo : 'normal',
+        mode: resolvido.mode,
         ...(check ? { check } : {}),
         ...(rollRequestId ? { rollRequestId } : {}),
       })
@@ -96,15 +99,20 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
       if (teste.usaD20) setModo('normal')
       // Bandeja aberta: os dados caem no pote, e o resultado aparece lá (sem o alerta).
       const pote = useBandeja.getState().pote
-      entrarNaFila(r, pote ?? destino.current, (rolada) => {
-        if (!pote) setAlerta(rolada)
-        noHistorico(rolada)
+      return await new Promise<Rolagem>((resolver) => {
+        entrarNaFila(r, pote ?? destino.current, (rolada) => {
+          if (!pote) setAlerta(rolada)
+          noHistorico(rolada)
+          teste.aoRolar?.(rolada)
+          resolver(rolada)
+        })
       })
     } catch (erro) {
       avisar(erroAoRolar(erro, teste.formula), 'erro')
       // O modo ou o pedido mudou sem o evento chegar: busca a campanha de novo.
       if (isApiError(erro) && erro.status === 409)
         void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(campanha.id), exact: true })
+      return null
     } finally {
       pendentes.current--
       soltarAdiados()
@@ -117,8 +125,8 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
     rolarRef.current = rolar
   })
   const contexto = useMemo<RolarNaFicha>(
-    () => ({ podeRolar: ficha.canEdit, rolar: (t) => void rolarRef.current(t) }),
-    [ficha.canEdit],
+    () => ({ podeRolar: ficha.canEdit, modo, rolar: (t) => rolarRef.current(t) }),
+    [ficha.canEdit, modo],
   )
 
   return {
