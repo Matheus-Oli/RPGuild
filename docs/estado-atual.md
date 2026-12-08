@@ -56,7 +56,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 | Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
 | Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | Mergeado | #13 |
 | Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | Mergeado | #16 |
-| Conteúdo D&D | Em andamento, junto com o front dele: ver "Andamento do Conteúdo D&D" | — |
+| Conteúdo D&D | Feito (PR aberto, aguardando a revisão): ver "Andamento do Conteúdo D&D" | #35 |
 
 **Como o back está sendo feito**
 
@@ -90,7 +90,7 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Conteúdo D&D (back e front juntos): é o que falta antes do deploy | Concluído (prompts 1 a 10b; PR aberto para a develop, aguardando a revisão); ver "Andamento do Conteúdo D&D" | — |
 | Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
 
-## Andamento do Conteúdo D&D — 07/12/2026
+## Andamento do Conteúdo D&D — 08/12/2026
 
 Especificação, glossário e decisões em `docs/conteudo-dnd/`. Os JSONs do seed são gerados prontos fora do repositório (opção B) e entregues em lotes; o Claude Code monta a infra, valida e carrega. Uma branch (`feature/conteudo-dnd`) e um PR só, no fim do módulo.
 
