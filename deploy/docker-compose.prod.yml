@@ -30,7 +30,8 @@ services:
     environment:
       DOMAIN: ${DOMAIN:?defina DOMAIN no .env}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # O "z" ajusta o rótulo do arquivo para o SELinux (Oracle Linux) deixar o contêiner ler; sem SELinux, não faz nada.
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
       # Certificados do Let's Encrypt: precisam sobreviver a recriações do contêiner.
       - caddy_data:/data
       - caddy_config:/config
