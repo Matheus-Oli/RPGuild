@@ -13,13 +13,16 @@ interface ModalProps extends Omit<ComponentProps<'div'>, 'role'> {
 
 /**
  * Modal do protótipo (fundo escuro, cartão de papiro que cresce ao abrir). Fecha com Esc e com
- * clique fora; trava a rolagem da página e devolve o foco para onde estava ao fechar. Vai num
+ * clique fora (só se o toque começou fora: se a tela troca o elemento tocado no meio do clique, o
+ * navegador manda o clique para o fundo e o modal não pode fechar por isso); trava a rolagem da página e devolve o foco para onde estava ao fechar. Vai num
  * portal no `body`: dentro de uma seção com `translate` ou `overflow` (as da campanha), o fundo
  * `fixed` ficaria preso nela em vez de cobrir a página.
  */
 export function Modal({ aberto, onFechar, rotuloId, children, className, ...props }: ModalProps) {
   const painel = useRef<HTMLDivElement>(null)
   const fechar = useRef(onFechar)
+  /** O toque começou no fundo: só então o clique no fundo fecha (ver `onClick` do fundo). */
+  const comecouNoFundo = useRef(false)
 
   useEffect(() => {
     fechar.current = onFechar
@@ -47,7 +50,13 @@ export function Modal({ aberto, onFechar, rotuloId, children, className, ...prop
   return createPortal(
     <div
       className={cn('cv-fundo', aberto && 'aberta')}
-      onClick={onFechar}
+      onPointerDown={(e) => {
+        comecouNoFundo.current = e.target === e.currentTarget
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && comecouNoFundo.current) onFechar()
+        comecouNoFundo.current = false
+      }}
       aria-hidden={!aberto}
       inert={!aberto}
     >
