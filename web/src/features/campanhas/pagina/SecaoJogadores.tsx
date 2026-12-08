@@ -1,19 +1,21 @@
+import { useQueries } from '@tanstack/react-query'
 import { ChevronRight, UserPlus } from 'lucide-react'
 import { useState, type PointerEvent } from 'react'
 import { Link } from 'react-router'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha, Membro, Pessoa } from '@/lib/api/campanhas'
-import { useFichas, type FichaDaLista } from '@/lib/api/fichas'
+import { consultaDaFicha, useFichas, type Ficha, type FichaDaLista } from '@/lib/api/fichas'
 import { mesEAno } from '@/lib/datas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
 import { ModalConvidar } from './ModalConvidar'
+import { useResumoDaFicha, type ResumoDaFicha } from './resumoDaFicha'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 import { COR_DA_RESPOSTA, RESPOSTA_CURTA, RESPOSTA_LONGA, respostaDe } from './textos'
 
-/** Classe, nível e PV vêm do Conteúdo D&D: por enquanto, "—". */
+/** Sem ficha, em outro sistema ou enquanto carrega: classe, nível e PV ficam "—". */
 const SEM_DADO = '—'
 
 /** Leva o brilho do card para onde o cursor está. */
@@ -24,21 +26,48 @@ function moverLuz(e: PointerEvent<HTMLElement>) {
   el.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`)
 }
 
-function AvatarDoJogador({ membro, cor }: { membro: Membro; cor: string | null }) {
+/** Quem aparece no card: o personagem (nome e retrato da ficha), ou a pessoa se não tem ficha. */
+const rostoDe = (membro: Membro, personagem: FichaDaLista | undefined) =>
+  personagem
+    ? { nome: personagem.name, foto: personagem.portraitUrl }
+    : { nome: membro.name, foto: membro.avatarUrl }
+
+function AvatarDoJogador({
+  nome,
+  foto,
+  cor,
+}: {
+  nome: string
+  foto: string | null
+  cor: string | null
+}) {
   return (
     <span className="jg-av" aria-hidden="true">
-      {membro.avatarUrl ? <img src={membro.avatarUrl} alt="" /> : iniciais(membro.name)}
+      {foto ? <img src={foto} alt="" /> : iniciais(nome)}
       {cor && <span className="jg-st" style={{ background: cor }} />}
     </span>
   )
 }
 
-const classeENivel = `${SEM_DADO} · nível ${SEM_DADO}`
+const classeENivel = (resumo: ResumoDaFicha | null) =>
+  `${resumo?.classe || SEM_DADO} · nível ${resumo?.nivel ?? SEM_DADO}`
 
-/** A ficha mais recente da pessoa (a lista já vem com as atualizadas por último primeiro). */
+/** A ficha mais recente da pessoa, sem as de NPC (a lista vem com as atualizadas por último primeiro). */
+const fichaMaisRecente = (fichas: FichaDaLista[] | undefined, userId: string) =>
+  fichas?.find((f) => f.owner.userId === userId && !f.isNpc)
+
 const linkDaFicha = (fichas: FichaDaLista[] | undefined, campanhaId: string, userId: string) => {
-  const ficha = fichas?.find((f) => f.owner.userId === userId)
+  const ficha = fichaMaisRecente(fichas, userId)
   return ficha ? `/campanhas/${campanhaId}/fichas/${ficha.id}` : null
+}
+
+/** A barra de PV, cheia na proporção atual / máximo (vazia sem resumo). */
+function BarraDePV({ resumo, className }: { resumo: ResumoDaFicha | null; className?: string }) {
+  return (
+    <span className={cn('jg-barra', className)}>
+      {resumo && <span style={{ width: `${resumo.pvPct}%`, background: resumo.pvCor }} />}
+    </span>
+  )
 }
 
 /** Painel do jogador selecionado (só o mestre): presença, última rolagem e desde quando joga. */
@@ -49,11 +78,17 @@ function PainelDoJogador({
   onFechar,
   onRemover,
   ficha,
+  fichaAberta,
+  personagem,
 }: {
   membro: Membro | null
   detalhe: DetalheDaCampanha
   /** Link da ficha do jogador, se ele tiver uma. */
   ficha: string | null
+  /** O detalhe dessa ficha (para classe, nível e PV), se já chegou. */
+  fichaAberta: Ficha | undefined
+  /** A ficha mais recente do jogador: o painel mostra o personagem, não a pessoa. */
+  personagem: FichaDaLista | undefined
   aberto: boolean
   onFechar: () => void
   onRemover: (jogador: Pessoa) => void
@@ -62,6 +97,8 @@ function PainelDoJogador({
   const cor = resposta ? COR_DA_RESPOSTA[resposta] : null
   const presenca = membro?.attendance
   const rolagem = membro?.lastRoll
+  const resumo = useResumoDaFicha(fichaAberta, detalhe.system.slug)
+  const rosto = membro ? rostoDe(membro, personagem) : null
 
   return (
     <div
@@ -84,17 +121,17 @@ function PainelDoJogador({
                   aria-hidden="true"
                   className="flex size-[72px] flex-none items-center justify-center overflow-hidden rounded-full border-[3px] border-papiro bg-papiro-escuro text-[22px] font-bold shadow-[0_0_0_2px_var(--azul-escuro)]"
                 >
-                  {membro.avatarUrl ? (
-                    <img src={membro.avatarUrl} alt="" className="size-full object-cover" />
+                  {rosto?.foto ? (
+                    <img src={rosto.foto} alt="" className="size-full object-cover" />
                   ) : (
-                    iniciais(membro.name)
+                    iniciais(rosto?.nome ?? membro.name)
                   )}
                 </span>
                 <div className="flex min-w-0 flex-col gap-1.5">
                   <h3 className="m-0 pr-9 font-cinzel text-2xl leading-[30px] font-bold break-words max-lg:text-[21px] max-lg:leading-[26px]">
-                    {membro.name}
+                    {rosto?.nome ?? membro.name}
                   </h3>
-                  <span className="text-muted-foreground">{classeENivel}</span>
+                  <span className="text-muted-foreground">{classeENivel(resumo)}</span>
                   <span className="text-[15px] leading-5 text-muted-foreground">
                     Jogado por <b className="text-tinta">@{membro.nick}</b> · na mesa desde{' '}
                     {mesEAno(membro.joinedAt)}
@@ -130,9 +167,18 @@ function PainelDoJogador({
                 <div className="flex flex-col gap-2">
                   <span className="rotulo-cartao">PONTOS DE VIDA</span>
                   <span className="text-[30px] leading-[34px] font-bold tabular-nums">
-                    {SEM_DADO}
+                    {resumo ? (
+                      <>
+                        {resumo.pvAtual}{' '}
+                        <span className="text-lg font-medium text-muted-foreground">
+                          / {resumo.pvMaximo}
+                        </span>
+                      </>
+                    ) : (
+                      SEM_DADO
+                    )}
                   </span>
-                  <span className="jg-barra h-2.5" />
+                  <BarraDePV resumo={resumo} className="h-2.5" />
                 </div>
                 <div className="flex flex-col gap-2">
                   <span className="rotulo-cartao">PRESENÇA</span>
@@ -170,6 +216,67 @@ function PainelDoJogador({
   )
 }
 
+/** O card de um jogador na visão do mestre: abre o painel dele. */
+function CardDoJogador({
+  membro,
+  detalhe,
+  ficha,
+  personagem,
+  escolhido,
+  onEscolher,
+}: {
+  membro: Membro
+  detalhe: DetalheDaCampanha
+  ficha: Ficha | undefined
+  /** A ficha mais recente do jogador (da lista): nome e retrato do personagem. */
+  personagem: FichaDaLista | undefined
+  escolhido: boolean
+  onEscolher: () => void
+}) {
+  const resposta = respostaDe(detalhe.nextSession, membro.userId)
+  const cor = resposta ? COR_DA_RESPOSTA[resposta] : null
+  const resumo = useResumoDaFicha(ficha, detalhe.system.slug)
+  const rosto = rostoDe(membro, personagem)
+  return (
+    <button
+      type="button"
+      className={cn('jg', escolhido && 'sel')}
+      onClick={onEscolher}
+      onPointerMove={moverLuz}
+      aria-expanded={escolhido}
+      aria-controls="jg-detalhe"
+    >
+      <span className="jg-topo">
+        <AvatarDoJogador nome={rosto.nome} foto={rosto.foto} cor={cor} />
+        <span className="jg-txt">
+          <b>{rosto.nome}</b>
+          <i>{classeENivel(resumo)}</i>
+        </span>
+        <span className="jg-seta">
+          <ChevronRight aria-hidden="true" size={18} strokeWidth={1.8} />
+        </span>
+      </span>
+      <span className="jg-pv">
+        <span className="jg-pv-rot">
+          <span>Pontos de vida</span>
+          <span className="tabular-nums">
+            {resumo ? `${resumo.pvAtual} / ${resumo.pvMaximo}` : SEM_DADO}
+          </span>
+        </span>
+        <BarraDePV resumo={resumo} />
+      </span>
+      <span className="jg-rodape">
+        <span className="min-w-0 truncate">@{membro.nick}</span>
+        {resposta && cor && (
+          <span className="font-semibold" style={{ color: cor }}>
+            {RESPOSTA_CURTA[resposta]}
+          </span>
+        )}
+      </span>
+    </button>
+  )
+}
+
 interface SecaoJogadoresProps {
   detalhe: DetalheDaCampanha
   membros: Membro[] | undefined
@@ -197,6 +304,18 @@ export function SecaoJogadores({
   const [convidarAberto, setConvidarAberto] = useState(false)
 
   const jogadores = (membros ?? []).filter((m) => m.role === 'player')
+  // Só o mestre busca o detalhe da ficha mais recente de cada jogador (as fichas são privadas).
+  const idsDasFichas = mestre
+    ? jogadores.flatMap((j) => fichaMaisRecente(fichas.data, j.userId)?.id ?? [])
+    : []
+  const detalhesDasFichas = useQueries({
+    queries: idsDasFichas.map(consultaDaFicha),
+    combine: (resultados) => resultados.map((r) => r.data),
+  })
+  const fichaDe = (userId: string) => {
+    const id = fichaMaisRecente(fichas.data, userId)?.id
+    return id ? detalhesDasFichas[idsDasFichas.indexOf(id)] : undefined
+  }
   const sel = jogadores.find((j) => j.userId === selecionado) ?? null
   // O painel fica com o último jogador enquanto fecha, para não sumir no meio da animação.
   const [ultimo, setUltimo] = useState<Membro | null>(null)
@@ -244,7 +363,7 @@ export function SecaoJogadores({
               return (
                 <div key={j.userId} className="jg jg-leve">
                   <span className="jg-topo">
-                    <AvatarDoJogador membro={j} cor={cor} />
+                    <AvatarDoJogador nome={j.name} foto={j.avatarUrl} cor={cor} />
                     <span className="jg-txt">
                       <b>{j.name}</b>
                       <i>@{j.nick}</i>
@@ -260,41 +379,15 @@ export function SecaoJogadores({
             }
             const escolhido = selecionado === j.userId
             return (
-              <button
+              <CardDoJogador
                 key={j.userId}
-                type="button"
-                className={cn('jg', escolhido && 'sel')}
-                onClick={() => setSelecionado(escolhido ? null : j.userId)}
-                onPointerMove={moverLuz}
-                aria-expanded={escolhido}
-                aria-controls="jg-detalhe"
-              >
-                <span className="jg-topo">
-                  <AvatarDoJogador membro={j} cor={cor} />
-                  <span className="jg-txt">
-                    <b>{j.name}</b>
-                    <i>{classeENivel}</i>
-                  </span>
-                  <span className="jg-seta">
-                    <ChevronRight aria-hidden="true" size={18} strokeWidth={1.8} />
-                  </span>
-                </span>
-                <span className="jg-pv">
-                  <span className="jg-pv-rot">
-                    <span>Pontos de vida</span>
-                    <span className="tabular-nums">{SEM_DADO}</span>
-                  </span>
-                  <span className="jg-barra" />
-                </span>
-                <span className="jg-rodape">
-                  <span className="min-w-0 truncate">@{j.nick}</span>
-                  {resposta && cor && (
-                    <span className="font-semibold" style={{ color: cor }}>
-                      {RESPOSTA_CURTA[resposta]}
-                    </span>
-                  )}
-                </span>
-              </button>
+                membro={j}
+                detalhe={detalhe}
+                ficha={fichaDe(j.userId)}
+                personagem={fichaMaisRecente(fichas.data, j.userId)}
+                escolhido={escolhido}
+                onEscolher={() => setSelecionado(escolhido ? null : j.userId)}
+              />
             )
           })}
         </div>
@@ -307,6 +400,8 @@ export function SecaoJogadores({
           onFechar={() => setSelecionado(null)}
           onRemover={onRemover}
           ficha={painel ? linkDaFicha(fichas.data, detalhe.id, painel.userId) : null}
+          fichaAberta={painel ? fichaDe(painel.userId) : undefined}
+          personagem={painel ? fichaMaisRecente(fichas.data, painel.userId) : undefined}
         />
       )}
       {mestre && (

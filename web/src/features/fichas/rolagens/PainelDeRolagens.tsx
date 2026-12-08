@@ -1,5 +1,6 @@
 import { Dices, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { useId, useState } from 'react'
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Faces } from '@/features/rolagens/Faces'
 import { formulaDaRolagem, naturalDaRolagem, testeDaRolagem } from '@/features/rolagens/regras'
@@ -147,9 +148,11 @@ export function PainelDeRolagens(props: ConteudoProps) {
         </button>
       </div>
       {aberto && (
-        <div className="rf-painel-corpo">
-          <ConteudoDasRolagens {...props} />
-        </div>
+        <AreaDeRolagem rotulo="Rolagens">
+          <div className="rf-painel-corpo">
+            <ConteudoDasRolagens {...props} />
+          </div>
+        </AreaDeRolagem>
       )}
     </aside>
   )

@@ -426,7 +426,8 @@
   display: block;
   width: 44px;
   height: 5px;
-  margin: -12px auto 2px;
+  /* O padding do painel fica dentro da AreaDeRolagem: a alça fica a 12px do topo como antes. */
+  margin: 12px auto -6px;
   border-radius: 999px;
   background: rgb(18 18 18 / 0.25);
 }

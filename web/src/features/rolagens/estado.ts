@@ -64,3 +64,30 @@ export const useSomDosDados = create<SomDosDados>()((set, get) => ({
     set({ ligado })
   },
 }))
+
+const CHAVE_DAS_MINIMIZADAS = 'rpguild-bandeja-minimizadas'
+
+/** As partes da bandeja que podem ser minimizadas. */
+export type ParteDaBandeja = 'oQueRolar' | 'historico'
+
+interface Minimizadas {
+  minimizadas: ParteDaBandeja[]
+  alternar: (parte: ParteDaBandeja) => void
+}
+
+/** O que a pessoa minimizou na bandeja: preferência de cada pessoa, salva no navegador. */
+export const useMinimizadas = create<Minimizadas>()((set, get) => ({
+  minimizadas: lerJson<ParteDaBandeja[]>(CHAVE_DAS_MINIMIZADAS, []),
+  alternar: (parte) => {
+    const atuais = get().minimizadas
+    const minimizadas = atuais.includes(parte)
+      ? atuais.filter((p) => p !== parte)
+      : [...atuais, parte]
+    gravarJson(CHAVE_DAS_MINIMIZADAS, minimizadas)
+    set({ minimizadas })
+  },
+}))
+
+/** Se uma parte da bandeja está minimizada. */
+export const useMinimizada = (parte: ParteDaBandeja) =>
+  useMinimizadas((s) => s.minimizadas.includes(parte))

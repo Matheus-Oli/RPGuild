@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Dices, Palette, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
 import { EscolhaDaCorDaBandeja } from '@/components/comum/EscolhaDaCorDaBandeja'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
@@ -10,6 +11,7 @@ import { useUsuario } from '@/lib/api/me'
 import { chaveDoFeedDaBandeja } from '@/lib/api/rolagens'
 import { useBandejaAoVivoNoHub, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { cn } from '@/lib/utils'
+import { modalAberto } from '@/features/tours/dom'
 import { useBandeja, useBandejaDaTela, useSomDosDados } from './estado'
 import { CardDoPedido } from './CardDoPedido'
 import { FeedDaBandeja } from './FeedDaBandeja'
@@ -55,10 +57,11 @@ function Presenca({ campanha }: { campanha: DetalheDaCampanha }) {
 interface PainelDaBandejaProps {
   campanha: DetalheDaCampanha
   /**
-   * `coluna`: na coluna da direita da ficha no PC (no lugar do painel ROLAGENS). `gaveta`: presa
-   * na lateral direita (PC) ou subindo de baixo (celular), sem fundo escuro: não é um popup.
+   * `flutuante`: no PC (a partir de 1024 px), um painel no canto inferior direito, saindo do botão,
+   * com o pote à esquerda e o resto à direita; a página atrás continua usável. `gaveta`: no
+   * celular, subindo de baixo. Nenhum dos dois tem fundo escuro: não é um popup.
    */
-  como: 'coluna' | 'gaveta'
+  como: 'flutuante' | 'gaveta'
   /** A ficha aberta na tela (na página da ficha): o card do pedido responde com ela, se for sua. */
   fichaId?: string
 }
@@ -66,7 +69,8 @@ interface PainelDaBandejaProps {
 /**
  * A bandeja da mesa aberta: presença (`OpenTray` enquanto estiver na tela), o pote com o dado 3D,
  * o rolar pela bandeja e as últimas rolagens da mesa. Toda rolagem da campanha (`RollCreated`)
- * passa pelo pote. Esc fecha; o foco vai para o título ao abrir.
+ * passa pelo pote. Esc fecha (com as cores abertas, fecha só elas); o foco vai para o título ao
+ * abrir. Clicar fora não fecha: a ficha atrás continua usável com a bandeja aberta.
  */
 export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProps) {
   const queryClient = useQueryClient()
@@ -77,6 +81,9 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
   const corId = useId()
   const [corAberta, setCorAberta] = useState(false)
   const tituloRef = useRef<HTMLHeadingElement>(null)
+  const paletaRef = useRef<HTMLButtonElement>(null)
+  const corRef = useRef<HTMLDivElement>(null)
+  const flutuante = como === 'flutuante'
 
   useBandejaAoVivoNoHub(campanha.id, true)
 
@@ -93,16 +100,57 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
     tituloRef.current?.focus({ preventScroll: true })
   }, [])
 
-  const tecla = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return
-    e.stopPropagation()
-    fechar()
+  const fecharCor = (devolverFoco: boolean) => {
+    setCorAberta(false)
+    if (devolverFoco) paletaRef.current?.focus({ preventScroll: true })
   }
 
+  // As cores flutuam sobre o pote: um clique fora delas (e fora da paleta) fecha.
+  useEffect(() => {
+    if (!corAberta) return
+    const clique = (e: PointerEvent) => {
+      const alvo = e.target as Node
+      if (corRef.current?.contains(alvo) || paletaRef.current?.contains(alvo)) return
+      const focoDentro = corRef.current?.contains(document.activeElement) ?? false
+      setCorAberta(false)
+      if (focoDentro) paletaRef.current?.focus({ preventScroll: true })
+    }
+    document.addEventListener('pointerdown', clique)
+    return () => document.removeEventListener('pointerdown', clique)
+  }, [corAberta])
+
+  // Esc fecha primeiro as cores; só com elas fechadas fecha a bandeja.
+  const tecla = (e: Pick<KeyboardEvent, 'key' | 'defaultPrevented' | 'stopPropagation'>) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return
+    e.stopPropagation()
+    if (corAberta) fecharCor(true)
+    else fechar()
+  }
+  const teclaRef = useRef(tecla)
+  useEffect(() => {
+    teclaRef.current = tecla
+  })
+
+  // Um clique no pote deixa o foco no `body`: o Esc dali também fecha. Com o foco na página (um
+  // campo da ficha) ou com um modal aberto por cima, o Esc é deles. (O Esc com o foco dentro da
+  // bandeja já parou no `onKeyDown` e não chega aqui.)
+  useEffect(() => {
+    if (!flutuante) return
+    const naJanela = (e: globalThis.KeyboardEvent) => {
+      if (document.activeElement !== document.body || modalAberto()) return
+      teclaRef.current(e)
+    }
+    window.addEventListener('keydown', naJanela)
+    return () => window.removeEventListener('keydown', naJanela)
+  }, [flutuante])
+
+  // No PC, uma janela não modal (`dialog` sem `aria-modal`): abre pelo botão, recebe o foco e
+  // fecha com Esc, mas a página atrás continua acessível. No celular, o `aside` de sempre.
   const painel = (
     <aside
       id="bandeja-da-mesa"
-      className={cn('bj', como === 'coluna' ? 'bj-coluna' : 'bj-gaveta')}
+      className={cn('bj', flutuante ? 'bj-flutuante' : 'bj-gaveta')}
+      role={flutuante ? 'dialog' : undefined}
       aria-labelledby={tituloId}
       onKeyDown={tecla}
     >
@@ -118,14 +166,17 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
             <SeloDoModo modo={campanha.tray?.mode ?? 'free'} /> {campanha.name}
           </small>
         </div>
+        {flutuante && <Presenca campanha={campanha} />}
+        {flutuante && campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
         <button
+          ref={paletaRef}
           type="button"
           className="bj-x"
           aria-expanded={corAberta}
           aria-controls={corId}
           aria-label="Cores dos dados e da bandeja"
           title="Cores dos dados e da bandeja"
-          onClick={() => setCorAberta((a) => !a)}
+          onClick={() => (corAberta ? fecharCor(true) : setCorAberta(true))}
         >
           <Palette aria-hidden="true" size={19} strokeWidth={1.8} />
         </button>
@@ -153,29 +204,37 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
           <X aria-hidden="true" size={19} strokeWidth={1.8} />
         </button>
         {corAberta && (
-          <div id={corId} className="bj-cor">
+          <div id={corId} ref={corRef} className="bj-cor">
             <span className="lb">Cor dos dados · todos na mesa veem</span>
             <EscolhaDaCorDosDados />
             <span className="lb">Cor da bandeja · só você vê</span>
             <EscolhaDaCorDaBandeja />
           </div>
         )}
-        {campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
+        {!flutuante && campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
       </div>
       {/* O pote fica sempre à vista: só o que vem depois dele rola. */}
-      <div className="bj-fixo">
-        <Presenca campanha={campanha} />
-        <PoteDaBandeja campanhaId={campanha.id} />
-      </div>
-      <div className="bj-corpo">
-        <CardDoPedido campanha={campanha} meuId={usuario?.id} fichaId={fichaId} />
-        <RolarNaBandeja campanha={campanha} meuId={usuario?.id} />
-        <FeedDaBandeja campanhaId={campanha.id} />
-      </div>
+      {flutuante ? (
+        <div className="bj-palco">
+          <PoteDaBandeja campanhaId={campanha.id} />
+        </div>
+      ) : (
+        <div className="bj-fixo">
+          <Presenca campanha={campanha} />
+          <PoteDaBandeja campanhaId={campanha.id} />
+        </div>
+      )}
+      <AreaDeRolagem rotulo="Rolar e últimas rolagens">
+        <div className="bj-corpo">
+          <CardDoPedido campanha={campanha} meuId={usuario?.id} fichaId={fichaId} />
+          <RolarNaBandeja campanha={campanha} meuId={usuario?.id} />
+          <FeedDaBandeja campanhaId={campanha.id} />
+        </div>
+      </AreaDeRolagem>
     </aside>
   )
-  // A gaveta vai num portal: dentro de um ancestral com `transform`, o `fixed` ficaria preso nele.
-  return como === 'gaveta' ? createPortal(painel, document.body) : painel
+  // Num portal: dentro de um ancestral com `transform`, o `fixed` ficaria preso nele.
+  return createPortal(painel, document.body)
 }
 
 /**
