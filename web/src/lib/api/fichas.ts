@@ -54,17 +54,20 @@ export function useFichas(campanhaId: string) {
   })
 }
 
+/** A consulta de `GET /api/characters/{id}` (a mesma do `useFicha`, para o `useQueries`). */
+export const consultaDaFicha = (id: string) => ({
+  queryKey: chaveDaFicha(id),
+  queryFn: ({ signal }: { signal: AbortSignal }) => api<Ficha>(`/api/characters/${id}`, { signal }),
+  enabled: !!id,
+  refetchOnWindowFocus: false,
+})
+
 /**
  * A ficha inteira (id vazio: não busca). Sem busca ao voltar o foco: o salvamento automático cuida
  * do cache.
  */
 export function useFicha(id: string) {
-  return useQuery({
-    queryKey: chaveDaFicha(id),
-    queryFn: ({ signal }) => api<Ficha>(`/api/characters/${id}`, { signal }),
-    enabled: !!id,
-    refetchOnWindowFocus: false,
-  })
+  return useQuery(consultaDaFicha(id))
 }
 
 /** `PATCH /api/characters/{id}` com `application/merge-patch+json`. */

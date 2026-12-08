@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
 import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada, Seletor } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
@@ -401,17 +402,16 @@ export function ModalSessao(props: ModalSessaoProps) {
   }
 
   return (
-    <Modal
-      aberto={aberto}
-      onFechar={onFechar}
-      rotuloId="ms-titulo"
-      className="max-w-[560px] overflow-y-auto overscroll-contain p-7 max-lg:p-5"
-    >
-      <FecharModal onClick={onFechar} className="top-4 right-4 bg-[rgb(200_184_155/0.45)]" />
-      <Formulario
-        key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
-        {...props}
-      />
+    <Modal aberto={aberto} onFechar={onFechar} rotuloId="ms-titulo" className="max-w-[560px]">
+      <AreaDeRolagem>
+        <div className="relative flex flex-col p-7 max-lg:p-5">
+          <FecharModal onClick={onFechar} className="top-4 right-4 bg-[rgb(200_184_155/0.45)]" />
+          <Formulario
+            key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
+            {...props}
+          />
+        </div>
+      </AreaDeRolagem>
     </Modal>
   )
 }

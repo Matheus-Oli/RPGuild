@@ -1,8 +1,11 @@
+import { useId } from 'react'
 import { Avatar } from '@/components/comum/Avatar'
 import { semValores, useFeedDaBandeja, type PedidoDeTeste, type Rolagem } from '@/lib/api/rolagens'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { Faces } from './Faces'
+import { useMinimizada } from './estado'
+import { TituloMinimizavel } from './TituloMinimizavel'
 import { formulaDaRolagem, naturalDaRolagem, quantosDados, testeDaRolagem } from './regras'
 
 function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
@@ -72,10 +75,14 @@ function LinhaDoPedido({ pedido }: { pedido: PedidoDeTeste }) {
 export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
   const feed = useFeedDaBandeja(campanhaId, true)
   const itens = feed.data ?? []
+  const listaId = useId()
+  const minimizado = useMinimizada('historico')
   return (
     <div className="bj-hist">
-      <span className="lb">Últimas rolagens da mesa</span>
-      <ul aria-label="Últimas rolagens da mesa">
+      <TituloMinimizavel parte="historico" controla={listaId}>
+        Últimas rolagens da mesa
+      </TituloMinimizavel>
+      <ul id={listaId} aria-label="Últimas rolagens da mesa" hidden={minimizado}>
         {itens.map((item) =>
           item.type === 'roll' ? (
             <LinhaDaRolagem key={item.roll.id} rolagem={item.roll} />

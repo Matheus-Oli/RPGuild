@@ -57,8 +57,11 @@ export function MusicaDeFundo() {
       return
     }
     // Tenta tocar ao abrir; se o navegador bloquear o autoplay, toca na primeira interação
-    // em qualquer lugar da página e aí solta os ouvintes.
+    // em qualquer lugar da página e aí solta os ouvintes. Os ouvintes já ficam prontos antes
+    // da resposta do play, para o primeiro clique nunca se perder.
+    let ativo = true
     const destravar = (ev: Event) => {
+      if (!ativo || !useMusica.getState().ligada) return soltar()
       // o clique no próprio botão de som já pede o play (pedidoDePlay)
       if (ev.target instanceof Element && ev.target.closest('.som')) return
       // nem todo evento libera o áudio (ex.: pointerdown no toque); se falhar, espera o próximo
@@ -68,12 +71,13 @@ export function MusicaDeFundo() {
       EVENTOS_DE_INTERACAO.forEach((ev) => window.removeEventListener(ev, destravar, true))
       audio.removeEventListener('play', soltar)
     }
+    EVENTOS_DE_INTERACAO.forEach((ev) => window.addEventListener(ev, destravar, true))
     audio.addEventListener('play', soltar)
-    audio.play().catch(() => {
-      if (audio.paused)
-        EVENTOS_DE_INTERACAO.forEach((ev) => window.addEventListener(ev, destravar, true))
-    })
-    return soltar
+    audio.play().catch(() => {})
+    return () => {
+      ativo = false
+      soltar()
+    }
   }, [ligada])
 
   useEffect(() => {

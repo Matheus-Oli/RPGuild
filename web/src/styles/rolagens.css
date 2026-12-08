@@ -125,12 +125,10 @@
     outline: 2px solid var(--azul-escuro);
     outline-offset: 2px;
   }
+  /* Rola dentro de uma AreaDeRolagem (a barra fina do tema). */
   .rf-painel-corpo {
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   /* ---------- conteúdo (PC e celular) ---------- */

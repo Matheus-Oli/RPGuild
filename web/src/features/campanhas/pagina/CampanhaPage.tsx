@@ -18,14 +18,15 @@ import {
 } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
-import { chaveDosDocumentos } from '@/lib/api/documentos'
-import { chaveDasFichas } from '@/lib/api/fichas'
+import { chaveDoDocumento, chaveDosDocumentos } from '@/lib/api/documentos'
+import { chaveDaFicha, chaveDasFichas } from '@/lib/api/fichas'
 import { chaveDasRolagens } from '@/lib/api/rolagens'
 import { chaveDosPedidosDeSaida } from '@/lib/api/saida'
 import { chaveDasSessoes, type Sessao } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
+import { useCelular } from '@/features/agenda/useCelular'
 import { useBandejaDaTela, useFecharBandejaAoSair } from '@/features/rolagens/estado'
 import { BotaoDaBandeja, PainelDaBandeja } from '@/features/rolagens/PainelDaBandeja'
 import { useBandejaAoVivo } from '@/features/rolagens/useBandejaAoVivo'
@@ -130,18 +131,27 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
       avisar('O mestre recusou o seu pedido de saída. Você continua na campanha.')
     }
   })
-  useEventoDaCampanha('DocumentChanged', ({ campaignId }) => {
+  useEventoDaCampanha('DocumentChanged', ({ campaignId, itemType, itemId }) => {
     if (campaignId !== id) return
     void queryClient.invalidateQueries({ queryKey: chaveDosDocumentos(id) })
+    // O texto do diário aparece na Visão geral.
+    if (itemType === 'document')
+      void queryClient.invalidateQueries({ queryKey: chaveDoDocumento(itemId) })
     recarregarDetalhe(campaignId)
   })
 
-  useEventoDaCampanha('CharacterUpdated', ({ campaignId }) => {
-    if (campaignId === id) void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
+  // A lista decide qual é a ficha mais recente de cada jogador; o detalhe dela, o resumo do mestre
+  // na seção Jogadores (classe, nível e PV).
+  useEventoDaCampanha('CharacterUpdated', ({ campaignId, characterId }) => {
+    if (campaignId !== id) return
+    void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
+    void queryClient.invalidateQueries({ queryKey: chaveDaFicha(characterId), exact: true })
   })
 
-  useEventoDaCampanha('CharacterDeleted', ({ campaignId }) => {
-    if (campaignId === id) void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
+  useEventoDaCampanha('CharacterDeleted', ({ campaignId, characterId }) => {
+    if (campaignId !== id) return
+    queryClient.removeQueries({ queryKey: chaveDaFicha(characterId), exact: true })
+    void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
   })
 
   // O mestre recebe todas as rolagens; o jogador, as dele.
@@ -197,6 +207,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     setRemoverAberto(true)
   }
   const bandejaAberta = useBandejaDaTela(detalhe.id).aberta
+  const celular = useCelular()
   useFecharBandejaAoSair(detalhe.id)
   useBandejaAoVivo(detalhe.id)
 
@@ -278,7 +289,9 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
       <BotoesFlutuantes>
         <BotaoDaBandeja campanha={detalhe} />
       </BotoesFlutuantes>
-      {bandejaAberta && <PainelDaBandeja campanha={detalhe} como="gaveta" />}
+      {bandejaAberta && (
+        <PainelDaBandeja campanha={detalhe} como={celular ? 'gaveta' : 'flutuante'} />
+      )}
       {mestre && (
         <>
           <ModalSessao

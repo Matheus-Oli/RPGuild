@@ -38,7 +38,7 @@ export function CampanhasPage() {
   const { usuario } = useUsuario()
   const grade = useGrade()
   const convites = useMeusConvites()
-  const { lista, arrastando, alca } = useOrdemDaGrade(grade.data)
+  const { itens, refDaGrade, alca } = useOrdemDaGrade(grade.data)
   const [novaAberta, setNovaAberta] = useState(false)
 
   const vazia = grade.data?.length === 0
@@ -91,18 +91,30 @@ export function CampanhasPage() {
         />
       )}
 
-      {lista && lista.length > 0 && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6 max-lg:gap-4">
-          {lista.map((card, i) => (
-            <CardDaCampanha
-              key={card.id}
-              card={card}
-              meuId={usuario?.id}
-              arrastando={arrastando === card.id}
-              atraso={80 + i * 80}
-              alca={alca(card.id)}
-            />
-          ))}
+      {itens && itens.length > 0 && (
+        <div
+          ref={refDaGrade}
+          className="relative grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6 max-lg:gap-4"
+        >
+          {itens.map((item, i) =>
+            item.tipo === 'esqueleto' ? (
+              <div
+                key="esqueleto"
+                aria-hidden="true"
+                className="camp-esqueleto"
+                style={{ minHeight: item.altura }}
+              />
+            ) : (
+              <CardDaCampanha
+                key={item.card.id}
+                card={item.card}
+                meuId={usuario?.id}
+                arrastando={item.arrastando}
+                atraso={80 + i * 80}
+                alca={alca(item.card.id)}
+              />
+            ),
+          )}
         </div>
       )}
 

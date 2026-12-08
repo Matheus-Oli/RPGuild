@@ -58,6 +58,9 @@ function Cta({ texto, aba }: { texto: string; aba: string }) {
   )
 }
 
+/** Numerais cuja ponta subiria até a linha que separa as seções. */
+const NUMERAIS_ALTOS = ['IV', 'V', 'VI']
+
 const REVELAR = { distance: 100, duration: 0.8, ease: 'power2.out', threshold: 0.1 } as const
 
 export function Secao({
@@ -87,6 +90,7 @@ export function Secao({
       >
         <span
           className={cn('num-deco right-2', invertida ? 'md:right-0' : 'md:right-auto md:left-0')}
+          style={NUMERAIS_ALTOS.includes(numero) ? { top: 72 } : undefined}
           aria-hidden="true"
         >
           {numero}

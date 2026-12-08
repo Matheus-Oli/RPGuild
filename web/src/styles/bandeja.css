@@ -42,21 +42,15 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  /* Nada vaza da bandeja (a sombra da gaveta e a alça ficam de fora do corte). */
+  overflow: hidden;
   border: 1px solid rgb(18 18 18 / 0.16);
   background: var(--papiro);
   color: var(--tinta);
   font-size: 17px;
   font-weight: 500;
 }
-/* Na ficha (PC): a coluna da direita, no lugar do ROLAGENS. */
-.bj-coluna {
-  flex: 0 0 380px;
-  position: sticky;
-  top: 100px;
-  max-height: calc(100vh - 120px);
-  border-radius: 10px;
-}
-/* Na página da campanha (PC): presa na lateral, sem fundo escuro (não é popup). */
+/* No celular (ver o fim do arquivo): sobe de baixo, sem fundo escuro (não é popup). */
 .bj-gaveta {
   position: fixed;
   top: 84px;
@@ -79,6 +73,7 @@
 }
 
 .bj-cab {
+  position: relative;
   flex: none;
   display: flex;
   align-items: center;
@@ -153,11 +148,8 @@
 .bj-fixo .bj-mesa {
   max-width: min(400px, calc(32dvh * 1.198));
 }
+/* Rola dentro de uma AreaDeRolagem (a barra fina do tema). */
 .bj-corpo {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding: 12px 14px 16px;
   display: flex;
   flex-direction: column;
@@ -292,6 +284,41 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* O que foi minimizado ("O que rolar", "Últimas rolagens da mesa") some de vez. */
+.bj-bloco[hidden],
+.bj-hist ul[hidden] {
+  display: none;
+}
+/* O rótulo que minimiza: o mesmo .lb, como botão, com a seta à direita. */
+.bj-min {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bj-min svg {
+  flex: none;
+  transition: rotate 0.25s ease;
+}
+.bj-min.fechada svg {
+  rotate: -90deg;
+}
+.bj-min:hover {
+  color: var(--tinta);
+}
+.bj-min:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .bj-vazio,
 .bj-pq {
@@ -628,12 +655,26 @@
 }
 
 /* ---------- cor dos dados (bandeja e Perfil) ---------- */
+/* Flutua logo abaixo do cabeçalho, por cima do pote e dos dados 3D, sem empurrar nada. */
 .bj-cor {
-  flex: 1 0 100%;
+  position: absolute;
+  top: 100%;
+  left: 10px;
+  right: 10px;
+  z-index: 5;
+  max-height: min(60dvh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 6px;
+  margin-top: 6px;
+  padding: 12px 14px 14px;
+  border: 1px solid rgb(18 18 18 / 0.16);
+  border-radius: 14px;
+  background: var(--papiro);
+  box-shadow: 0 18px 40px rgb(18 18 18 / 0.24);
 }
 .cd-escolha {
   margin: 0;
@@ -946,6 +987,106 @@
   height: 30px;
 }
 
+/* ---------- PC: painel flutuante no canto, saindo do botão da bandeja ---------- */
+/* Sem fundo escuro: a ficha atrás continua usável. Acima da página e do botão do tour, abaixo dos
+   modais (.cv-fundo, 70) e dos dados na tela. */
+.bj-flutuante {
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(760px, calc(100vw - 48px));
+  height: min(520px, calc(100dvh - 120px));
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgb(18 18 18 / 0.3);
+  font-size: 16px;
+  transform-origin: bottom right;
+  /* Só scale e translate: o Dados3D mede o pote pelo clientWidth, que o scale não muda. */
+  animation: bjSaiDoBotao 0.32s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+@keyframes bjSaiDoBotao {
+  from {
+    opacity: 0;
+    scale: 0.2;
+    translate: 0 12px;
+  }
+}
+.bj-flutuante .bj-cab {
+  grid-column: 1 / -1;
+  gap: 6px 10px;
+  padding: 8px 8px 8px 14px;
+}
+.bj-flutuante .bj-cab h2 {
+  font-size: 17px;
+  line-height: 22px;
+}
+.bj-flutuante .bj-cab small {
+  font-size: 13px;
+}
+.bj-flutuante .bj-x {
+  width: 34px;
+  height: 34px;
+}
+/* Os rótulos da barra ficam só para leitores de tela: não cabem nos 760 px. */
+.bj-flutuante .bj-quem > .lb,
+.bj-flutuante .bj-modos-w > .lb {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.bj-flutuante .bj-quem {
+  flex: none;
+}
+.bj-flutuante .bj-avi {
+  width: 30px;
+  height: 30px;
+}
+.bj-flutuante .bj-modos-w {
+  flex: none;
+  padding-top: 0;
+}
+.bj-flutuante .bj-modos {
+  padding: 3px;
+}
+.bj-flutuante .bj-modos button {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* As cores abrem embaixo da paleta, à direita, por cima do pote e da coluna. */
+.bj-flutuante .bj-cor {
+  left: auto;
+  right: 8px;
+  width: min(400px, calc(100% - 16px));
+  max-height: min(60dvh, 400px);
+}
+/* O pote ocupa a coluna sem passar da altura nem da largura (a imagem é 1059×884). */
+.bj-palco {
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-right: 1px solid rgb(18 18 18 / 0.12);
+}
+.bj-palco .bj-mesa {
+  width: min(100cqw, 100cqh * 1.198);
+  max-width: none;
+  margin: 0;
+}
+.bj-flutuante .bj-corpo {
+  padding: 12px 14px 14px;
+  gap: 12px;
+}
+
 /* ---------- celular: sobe de baixo ---------- */
 @media (max-width: 1023px) {
   .bj-gaveta {
@@ -996,6 +1137,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bj-gaveta,
+  .bj-flutuante,
   .bj-h,
   .bj-ped,
   .bj-ped-l li.espera .bj-ped-r::after {

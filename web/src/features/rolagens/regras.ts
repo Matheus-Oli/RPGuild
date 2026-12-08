@@ -71,19 +71,33 @@ export function erroAoRolar(erro: unknown, formula: string): string {
 const MAXIMO_DE_DADOS_NO_3D = 20
 
 /**
+ * O d100 do dice-box-threejs é só o dado das dezenas (faces 10, 20 ... 90 e "00", que vale 100):
+ * com `1d100@51` ele não acha a face e cai onde a física mandar, diferente em cada tela. Por isso
+ * cada d100 vira o par percentual, as dezenas num d100 e as unidades num d10 (a face "0" vale 10).
+ * 51 vira 50 + 1, 5 vira 00 + 5, 10 vira 10 + 0 e 100 vira 00 + 0.
+ */
+export const dezenasDoD100 = (v: number) => Math.floor((v % 100) / 10) * 10 || 100
+export const unidadesDoD100 = (v: number) => v % 10 || 10
+
+/**
  * A notação do dice-box-threejs com o resultado do servidor: `1d8+1d6@3,5`. Os dados vão na
  * ordem em que foram lançados (descartados e explosões contam), agrupados por tipo na ordem em que
- * aparecem (a biblioteca junta os grupos do mesmo tipo e lança grupo por grupo). Null quando não há
- * dado para mostrar (só constantes, valores ocultos ou dados demais).
+ * aparecem (a biblioteca junta os grupos do mesmo tipo e lança grupo por grupo). As unidades de
+ * cada d100 entram no grupo do d10, junto com os d10 da rolagem. Null quando não há dado para
+ * mostrar (só constantes, valores ocultos ou dados demais).
  */
 export function notacaoDoDado3D(r: Rolagem): string | null {
   if (semValores(r)) return notacaoSemValores(r)
   const grupos = new Map<number, number[]>()
+  const juntar = (lados: number, valores: number[]) =>
+    grupos.set(lados, [...(grupos.get(lados) ?? []), ...valores])
   for (const termo of r.results) {
     if (!termo.sides || !termo.dice?.length) continue
-    const valores = grupos.get(termo.sides) ?? []
-    valores.push(...termo.dice.map((d) => d.value))
-    grupos.set(termo.sides, valores)
+    const valores = termo.dice.map((d) => d.value)
+    if (termo.sides === 100) {
+      juntar(100, valores.map(dezenasDoD100))
+      juntar(10, valores.map(unidadesDoD100))
+    } else juntar(termo.sides, valores)
   }
   const todos = [...grupos.values()].flat()
   if (!todos.length || todos.length > MAXIMO_DE_DADOS_NO_3D) return null
@@ -93,13 +107,16 @@ export function notacaoDoDado3D(r: Rolagem): string | null {
 
 /**
  * A oculta do mestre vista por um jogador: só os tipos e as quantidades (`2d6+1d20`), sem `@`. Os
- * dados caem onde a física mandar, e o pote fica borrado: nenhum número real aparece.
+ * dados caem onde a física mandar, e o pote fica borrado: nenhum número real aparece. Cada d100
+ * leva o seu d10 das unidades, como na rolagem aberta.
  */
 function notacaoSemValores(r: Rolagem): string | null {
   const grupos = new Map<number, number>()
+  const somar = (lados: number, n: number) => grupos.set(lados, (grupos.get(lados) ?? 0) + n)
   for (const termo of r.results) {
     if (!termo.sides || !termo.count) continue
-    grupos.set(termo.sides, (grupos.get(termo.sides) ?? 0) + termo.count)
+    somar(termo.sides, termo.count)
+    if (termo.sides === 100) somar(10, termo.count)
   }
   const total = [...grupos.values()].reduce((s, n) => s + n, 0)
   if (!total || total > MAXIMO_DE_DADOS_NO_3D) return null

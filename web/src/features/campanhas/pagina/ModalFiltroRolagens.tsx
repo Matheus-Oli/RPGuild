@@ -1,3 +1,4 @@
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
@@ -64,82 +65,84 @@ export function ModalFiltroRolagens({
 }: ModalFiltroRolagensProps) {
   const mudar = (parcial: Partial<FiltrosDeRolagens>) => onMudar({ ...filtros, ...parcial })
   return (
-    <Modal
-      aberto={aberto}
-      onFechar={onFechar}
-      rotuloId="rf-titulo"
-      className="max-w-[560px] overflow-y-auto overscroll-contain"
-    >
-      <div className="flex items-start justify-between gap-4 px-6 pt-[22px] max-lg:px-[18px]">
-        <div className="flex flex-col gap-1">
-          <h2 id="rf-titulo" className="m-0 font-cinzel text-2xl leading-[30px] font-bold">
-            Filtrar rolagens
-          </h2>
-          <span className="text-[15px] leading-5 text-muted-foreground">
-            Combine personagem, {jogadores ? 'jogador, ' : ''}dia e teste.
-          </span>
-        </div>
-        <FecharModal onClick={onFechar} className="static flex-none bg-[rgb(200_184_155/0.45)]" />
-      </div>
-      <div className="flex flex-col gap-[18px] px-6 py-5 max-lg:px-[18px]">
-        <Opcoes
-          rotulo="PERSONAGEM"
-          opcoes={personagens}
-          escolhida={filtros.characterId}
-          onEscolher={(id) => mudar({ characterId: id, free: id ? undefined : filtros.free })}
-        />
-        {jogadores && (
-          <Opcoes
-            rotulo="JOGADOR"
-            opcoes={jogadores}
-            escolhida={filtros.userId}
-            onEscolher={(id) => mudar({ userId: id })}
-          />
-        )}
-        <Opcoes
-          rotulo="DIA"
-          opcoes={dias}
-          escolhida={filtros.date}
-          onEscolher={(id) => mudar({ date: id })}
-        />
-        <div className="flex flex-col gap-2">
-          <span className="rotulo-cartao">ROLAGENS LIVRES</span>
-          <div>
-            <button
-              type="button"
-              className="rl-op"
-              aria-pressed={!!filtros.free}
-              onClick={() =>
-                mudar({ free: filtros.free ? undefined : true, characterId: undefined })
-              }
-            >
-              Só as sem ficha
+    <Modal aberto={aberto} onFechar={onFechar} rotuloId="rf-titulo" className="max-w-[560px]">
+      <AreaDeRolagem>
+        <div className="relative flex flex-col">
+          <div className="flex items-start justify-between gap-4 px-6 pt-[22px] max-lg:px-[18px]">
+            <div className="flex flex-col gap-1">
+              <h2 id="rf-titulo" className="m-0 font-cinzel text-2xl leading-[30px] font-bold">
+                Filtrar rolagens
+              </h2>
+              <span className="text-[15px] leading-5 text-muted-foreground">
+                Combine personagem, {jogadores ? 'jogador, ' : ''}dia e teste.
+              </span>
+            </div>
+            <FecharModal
+              onClick={onFechar}
+              className="static flex-none bg-[rgb(200_184_155/0.45)]"
+            />
+          </div>
+          <div className="flex flex-col gap-[18px] px-6 py-5 max-lg:px-[18px]">
+            <Opcoes
+              rotulo="PERSONAGEM"
+              opcoes={personagens}
+              escolhida={filtros.characterId}
+              onEscolher={(id) => mudar({ characterId: id, free: id ? undefined : filtros.free })}
+            />
+            {jogadores && (
+              <Opcoes
+                rotulo="JOGADOR"
+                opcoes={jogadores}
+                escolhida={filtros.userId}
+                onEscolher={(id) => mudar({ userId: id })}
+              />
+            )}
+            <Opcoes
+              rotulo="DIA"
+              opcoes={dias}
+              escolhida={filtros.date}
+              onEscolher={(id) => mudar({ date: id })}
+            />
+            <div className="flex flex-col gap-2">
+              <span className="rotulo-cartao">ROLAGENS LIVRES</span>
+              <div>
+                <button
+                  type="button"
+                  className="rl-op"
+                  aria-pressed={!!filtros.free}
+                  onClick={() =>
+                    mudar({ free: filtros.free ? undefined : true, characterId: undefined })
+                  }
+                >
+                  Só as sem ficha
+                </button>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="rf-teste" className="rotulo-cartao">
+                TESTE
+              </label>
+              <Entrada
+                id="rf-teste"
+                type="search"
+                autoComplete="off"
+                maxLength={120}
+                placeholder="Texto do teste, como “Percepção” ou “Ataque”"
+                value={filtros.search ?? ''}
+                onChange={(e) => mudar({ search: e.target.value || undefined })}
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t border-[rgb(18_18_18/0.12)] px-6 py-3.5 max-lg:px-[18px]">
+            <button type="button" className="lat-mini" onClick={() => onMudar({})}>
+              Limpar filtros
             </button>
+            <Button type="button" onClick={onFechar}>
+              VER ROLAGENS
+            </Button>
           </div>
         </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="rf-teste" className="rotulo-cartao">
-            TESTE
-          </label>
-          <Entrada
-            id="rf-teste"
-            type="search"
-            autoComplete="off"
-            maxLength={120}
-            placeholder="Texto do teste, como “Percepção” ou “Ataque”"
-            value={filtros.search ?? ''}
-            onChange={(e) => mudar({ search: e.target.value || undefined })}
-          />
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-3 border-t border-[rgb(18_18_18/0.12)] px-6 py-3.5 max-lg:px-[18px]">
-        <button type="button" className="lat-mini" onClick={() => onMudar({})}>
-          Limpar filtros
-        </button>
-        <Button type="button" onClick={onFechar}>
-          VER ROLAGENS
-        </Button>
-      </div>
+      </AreaDeRolagem>
     </Modal>
   )
 }

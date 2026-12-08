@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { AvisoDoFormulario, Entrada } from '@/components/comum/Campos'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
@@ -68,64 +69,68 @@ export function ModalExcluirFicha({ ficha, aberto, onFechar, aoExcluir }: ModalE
       aberto={aberto}
       onFechar={fechar}
       rotuloId="exf-titulo"
-      className="max-w-[520px] gap-3.5 overflow-y-auto overscroll-contain border-vinho p-7 max-lg:p-5"
+      className="max-w-[520px] border-vinho"
     >
-      <form
-        className="flex flex-col gap-3.5"
-        onSubmit={(e) => {
-          e.preventDefault()
-          void avancar()
-        }}
-      >
-        <span className="text-[13px] font-semibold tracking-[0.16em] text-vinho tabular-nums">
-          PASSO {passo} DE 2
-        </span>
-        <h2 id="exf-titulo" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          Excluir ficha
-        </h2>
-        <p className="m-0 text-muted-foreground">
-          A ficha some para sempre, com as anotações e o retrato. Não dá para desfazer.
-        </p>
-        {passo === 1 ? (
-          <div className="flex flex-col gap-1.5" key="nome">
-            <label htmlFor="exf-1" className="text-muted-foreground">
-              Digite o nome da ficha: <b className="text-tinta">{ficha.name}</b>
-            </label>
-            <Entrada
-              id="exf-1"
-              autoComplete="off"
-              value={nomeDigitado}
-              onChange={(e) => setNomeDigitado(e.target.value)}
-            />
-          </div>
-        ) : (
-          <div className="flex flex-col gap-1.5" key="frase">
-            <label htmlFor="exf-2" className="text-muted-foreground">
-              Para confirmar, digite: <b className="text-tinta">{FRASE}</b>
-            </label>
-            <Entrada
-              id="exf-2"
-              autoComplete="off"
-              autoFocus
-              value={frase}
-              onChange={(e) => setFrase(e.target.value)}
-            />
-          </div>
-        )}
-        {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
-        <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
-          <Button type="button" onClick={fechar} disabled={excluindo}>
-            CANCELAR
-          </Button>
-          <Button
-            type="submit"
-            variant="perigo"
-            disabled={excluindo || (passo === 1 ? !nomeBate : !fraseBate)}
+      <AreaDeRolagem>
+        <div className="relative flex flex-col gap-3.5 p-7 max-lg:p-5">
+          <form
+            className="flex flex-col gap-3.5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void avancar()
+            }}
           >
-            {passo === 1 ? 'CONTINUAR' : excluindo ? 'EXCLUINDO…' : 'EXCLUIR'}
-          </Button>
+            <span className="text-[13px] font-semibold tracking-[0.16em] text-vinho tabular-nums">
+              PASSO {passo} DE 2
+            </span>
+            <h2 id="exf-titulo" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+              Excluir ficha
+            </h2>
+            <p className="m-0 text-muted-foreground">
+              A ficha some para sempre, com as anotações e o retrato. Não dá para desfazer.
+            </p>
+            {passo === 1 ? (
+              <div className="flex flex-col gap-1.5" key="nome">
+                <label htmlFor="exf-1" className="text-muted-foreground">
+                  Digite o nome da ficha: <b className="text-tinta">{ficha.name}</b>
+                </label>
+                <Entrada
+                  id="exf-1"
+                  autoComplete="off"
+                  value={nomeDigitado}
+                  onChange={(e) => setNomeDigitado(e.target.value)}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5" key="frase">
+                <label htmlFor="exf-2" className="text-muted-foreground">
+                  Para confirmar, digite: <b className="text-tinta">{FRASE}</b>
+                </label>
+                <Entrada
+                  id="exf-2"
+                  autoComplete="off"
+                  autoFocus
+                  value={frase}
+                  onChange={(e) => setFrase(e.target.value)}
+                />
+              </div>
+            )}
+            {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
+            <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+              <Button type="button" onClick={fechar} disabled={excluindo}>
+                CANCELAR
+              </Button>
+              <Button
+                type="submit"
+                variant="perigo"
+                disabled={excluindo || (passo === 1 ? !nomeBate : !fraseBate)}
+              >
+                {passo === 1 ? 'CONTINUAR' : excluindo ? 'EXCLUINDO…' : 'EXCLUIR'}
+              </Button>
+            </div>
+          </form>
         </div>
-      </form>
+      </AreaDeRolagem>
     </Modal>
   )
 }

@@ -1,5 +1,5 @@
 import { EyeOff, Lock, Minus } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { resolverTeste } from '@/features/fichas/rolagens/modo'
 import { useCriticos } from '@/features/fichas/sistemas/dnd2024/uso/criticos'
@@ -15,6 +15,8 @@ import type { ModoDaRolagem, RolagemPelaBandeja } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
 import { formulaValida } from './formula'
 import { PedirTeste } from './PedirTeste'
+import { useMinimizada } from './estado'
+import { TituloMinimizavel } from './TituloMinimizavel'
 import { BANDEJA_LIVRE, bonusDoTeste, conferirBandeja, textoDoBloqueio } from './regras'
 import { useEnviarPelaBandeja } from './useEnviarPelaBandeja'
 
@@ -69,6 +71,8 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const def = definicaoDoSistema(campanha.system.slug)
   const [aba, setAba] = useState<'ficha' | 'livre' | 'pedido'>('ficha')
   const [oculta, setOculta] = useState(false)
+  const oQueRolarId = useId()
+  const oQueRolarMinimizado = useMinimizada('oQueRolar')
   const { enviar, rolando, erro, setErro, segundos, aguardando } = useEnviarPelaBandeja(campanha.id)
 
   // Da ficha: o jogador, as dele; o mestre, todas (as dos jogadores só para ler os bônus).
@@ -259,58 +263,62 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
                   ficha. Não entra no histórico da ficha nem responde a um pedido.
                 </p>
               )}
-              <span className="lb">O que rolar</span>
-              <div className="bj-chips" role="group" aria-label="Categoria">
-                {GRUPOS.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    className="bj-chip"
-                    aria-pressed={grupo === g.id}
-                    onClick={() => {
-                      setGrupo(g.id)
-                      setTesteId(null)
-                    }}
-                  >
-                    {g.nome}
-                  </button>
-                ))}
+              <TituloMinimizavel parte="oQueRolar" controla={oQueRolarId}>
+                O que rolar
+              </TituloMinimizavel>
+              <div id={oQueRolarId} className="bj-bloco" hidden={oQueRolarMinimizado}>
+                <div className="bj-chips" role="group" aria-label="Categoria">
+                  {GRUPOS.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      className="bj-chip"
+                      aria-pressed={grupo === g.id}
+                      onClick={() => {
+                        setGrupo(g.id)
+                        setTesteId(null)
+                      }}
+                    >
+                      {g.nome}
+                    </button>
+                  ))}
+                </div>
+                {ficha.isPending ? (
+                  <p className="bj-vazio">Carregando a ficha…</p>
+                ) : doGrupo.length ? (
+                  <div className="bj-testes" role="group" aria-label="Teste">
+                    {doGrupo.map((t) => (
+                      <button
+                        key={idDoTeste(t)}
+                        type="button"
+                        className="bj-teste"
+                        aria-pressed={testeId === idDoTeste(t)}
+                        onClick={() => setTesteId(idDoTeste(t))}
+                      >
+                        <span>{t.label}</span>
+                        <b className="num">{bonusDoTeste(t)}</b>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="bj-vazio">Nada para rolar aqui nesta ficha.</p>
+                )}
+                {teste?.usaD20 && (
+                  <div className="bj-modo" role="group" aria-label="Próxima rolagem de d20">
+                    {MODOS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={m.classe}
+                        aria-pressed={modo === m.id}
+                        onClick={() => setModo(m.id)}
+                      >
+                        {m.rotulo}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              {ficha.isPending ? (
-                <p className="bj-vazio">Carregando a ficha…</p>
-              ) : doGrupo.length ? (
-                <div className="bj-testes" role="group" aria-label="Teste">
-                  {doGrupo.map((t) => (
-                    <button
-                      key={idDoTeste(t)}
-                      type="button"
-                      className="bj-teste"
-                      aria-pressed={testeId === idDoTeste(t)}
-                      onClick={() => setTesteId(idDoTeste(t))}
-                    >
-                      <span>{t.label}</span>
-                      <b className="num">{bonusDoTeste(t)}</b>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="bj-vazio">Nada para rolar aqui nesta ficha.</p>
-              )}
-              {teste?.usaD20 && (
-                <div className="bj-modo" role="group" aria-label="Próxima rolagem de d20">
-                  {MODOS.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      className={m.classe}
-                      aria-pressed={modo === m.id}
-                      onClick={() => setModo(m.id)}
-                    >
-                      {m.rotulo}
-                    </button>
-                  ))}
-                </div>
-              )}
             </>
           )}
         </div>

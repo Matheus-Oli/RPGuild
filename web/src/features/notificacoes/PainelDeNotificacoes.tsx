@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import { useEffect, useRef, type CSSProperties } from 'react'
+import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { useAcoesDasNotificacoes, useNaoLidas, useNotificacoes } from '@/lib/api/notificacoes'
 import type { Notificacao } from '@/lib/tempo-real/sininho'
 import { cn } from '@/lib/utils'
@@ -27,7 +28,7 @@ export function PainelDeNotificacoes({
   const itens = lista.data?.pages.flatMap((p) => p.items) ?? []
   const vazia = lista.isSuccess && itens.length === 0 && !lista.hasNextPage
 
-  const rolagem = useRef<HTMLUListElement>(null)
+  const rolagem = useRef<HTMLDivElement>(null)
   const fim = useRef<HTMLLIElement>(null)
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = lista
 
@@ -79,56 +80,59 @@ export function PainelDeNotificacoes({
         </button>
       </div>
 
-      <ul
+      <AreaDeRolagem
         ref={rolagem}
-        className="m-0 min-h-0 flex-auto list-none overflow-y-auto overscroll-contain border-t border-[rgb(18_18_18/0.12)] p-1.5"
+        rotulo="Lista de notificações"
+        className="border-t border-[rgb(18_18_18/0.12)]"
       >
-        {itens.map((n, i) => (
-          <ItemDaNotificacao
-            key={n.id}
-            notificacao={n}
-            indice={i}
-            aoLer={abrirAviso}
-            aoApagar={apagar}
-          />
-        ))}
+        <ul className="m-0 list-none p-1.5">
+          {itens.map((n, i) => (
+            <ItemDaNotificacao
+              key={n.id}
+              notificacao={n}
+              indice={i}
+              aoLer={abrirAviso}
+              aoApagar={apagar}
+            />
+          ))}
 
-        {lista.isPending && carregar && (
-          <li className="px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">Carregando…</li>
-        )}
+          {lista.isPending && carregar && (
+            <li className="px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">Carregando…</li>
+          )}
 
-        {lista.isError && !lista.data && (
-          <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">
-            Não deu para carregar as notificações.
-            <button type="button" className="np-link" onClick={() => void lista.refetch()}>
-              Tentar de novo
-            </button>
-          </li>
-        )}
+          {lista.isError && !lista.data && (
+            <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">
+              Não deu para carregar as notificações.
+              <button type="button" className="np-link" onClick={() => void lista.refetch()}>
+                Tentar de novo
+              </button>
+            </li>
+          )}
 
-        {vazia && (
-          <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">
-            <span className="flex size-11 items-center justify-center rounded-full bg-[rgb(28_58_105/0.12)] text-azul-escuro">
-              <Check aria-hidden="true" size={22} strokeWidth={2.2} />
-            </span>
-            <span className="font-semibold text-tinta">Tudo em dia!</span>
-            <span className="text-[15px]">Nenhuma notificação nova.</span>
-          </li>
-        )}
+          {vazia && (
+            <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[rgb(28_58_105/0.12)] text-azul-escuro">
+                <Check aria-hidden="true" size={22} strokeWidth={2.2} />
+              </span>
+              <span className="font-semibold text-tinta">Tudo em dia!</span>
+              <span className="text-[15px]">Nenhuma notificação nova.</span>
+            </li>
+          )}
 
-        {hasNextPage && (
-          <li ref={fim} className="flex justify-center py-2">
-            <button
-              type="button"
-              className="np-link"
-              disabled={isFetchingNextPage}
-              onClick={() => void fetchNextPage()}
-            >
-              {isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
-            </button>
-          </li>
-        )}
-      </ul>
+          {hasNextPage && (
+            <li ref={fim} className="flex justify-center py-2">
+              <button
+                type="button"
+                className="np-link"
+                disabled={isFetchingNextPage}
+                onClick={() => void fetchNextPage()}
+              >
+                {isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
+              </button>
+            </li>
+          )}
+        </ul>
+      </AreaDeRolagem>
 
       <div className="border-t border-[rgb(18_18_18/0.12)] px-5 py-3 text-sm text-[rgb(18_18_18/0.65)]">
         Arraste uma notificação para a esquerda para removê-la.

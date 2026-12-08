@@ -126,7 +126,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
       aberto={aberto}
       onFechar={fechar}
       rotuloId="nova-campanha-titulo"
-      className="max-w-[760px] lg:max-h-[min(860px,calc(100dvh-48px))]"
+      className="nc-folha max-w-[760px] lg:max-h-[min(860px,calc(100dvh-48px))]"
     >
       <form onSubmit={handleSubmit(criar)} noValidate className="flex min-h-0 flex-col">
         <div className="flex flex-none items-start justify-between gap-4 border-b border-[rgb(18_18_18/0.12)] px-6 pt-6 pb-3.5 max-lg:px-[18px] max-lg:pt-5">

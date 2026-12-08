@@ -1,8 +1,10 @@
-import { useState, type HTMLAttributes } from 'react'
+import { Fragment, useState, type HTMLAttributes } from 'react'
 
 export interface Trecho {
   texto: string
   cor?: string
+  /** Começa numa linha nova. */
+  quebra?: boolean
 }
 
 interface LetrasQueSobemProps extends HTMLAttributes<HTMLSpanElement> {
@@ -33,32 +35,34 @@ export function LetrasQueSobem({
       }}
     >
       {trechos.map((trecho, t) => (
-        <span
-          key={t}
-          className="inline-block whitespace-nowrap"
-          style={{ margin: trechos.length > 1 ? '0 0.14em' : undefined }}
-        >
-          {Array.from(trecho.texto).map((letra) => {
-            const i = indice++
-            const lift = sob == null ? 0 : -0.2 * Math.exp(-((i - sob) ** 2) / 2)
-            return (
-              <span
-                key={i}
-                aria-hidden="true"
-                className={`inline-block ${classeDaLetra}`}
-                onMouseEnter={() => setSob(i)}
-                style={{
-                  color: trecho.cor,
-                  translate: `0 ${lift.toFixed(3)}em`,
-                  transition:
-                    'translate .45s cubic-bezier(.34,1.56,.64,1), -webkit-text-stroke-color .3s ease',
-                }}
-              >
-                {letra}
-              </span>
-            )
-          })}
-        </span>
+        <Fragment key={t}>
+          {trecho.quebra && <br />}
+          <span
+            className="inline-block whitespace-nowrap"
+            style={{ margin: trechos.length > 1 ? '0 0.14em' : undefined }}
+          >
+            {Array.from(trecho.texto).map((letra) => {
+              const i = indice++
+              const lift = sob == null ? 0 : -0.2 * Math.exp(-((i - sob) ** 2) / 2)
+              return (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className={`inline-block ${classeDaLetra}`}
+                  onMouseEnter={() => setSob(i)}
+                  style={{
+                    color: trecho.cor,
+                    translate: `0 ${lift.toFixed(3)}em`,
+                    transition:
+                      'translate .45s cubic-bezier(.34,1.56,.64,1), -webkit-text-stroke-color .3s ease',
+                  }}
+                >
+                  {letra}
+                </span>
+              )
+            })}
+          </span>
+        </Fragment>
       ))}
     </span>
   )
