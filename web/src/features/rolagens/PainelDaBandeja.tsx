@@ -19,6 +19,7 @@ import { SeletorDoModo, SeloDoModo } from './ModoDaMesa'
 import { PoteDaBandeja } from './PoteDaBandeja'
 import { BANDEJA_LIVRE } from './regras'
 import { RolarNaBandeja } from './RolarNaBandeja'
+import { BORDAS, useJanelaMovel } from './useJanelaMovel'
 
 /** Avatares de quem está com a bandeja aberta: até 5 e "+N". */
 const MAXIMO_DE_AVATARES = 5
@@ -58,7 +59,8 @@ interface PainelDaBandejaProps {
   campanha: DetalheDaCampanha
   /**
    * `flutuante`: no PC (a partir de 1024 px), um painel no canto inferior direito, saindo do botão,
-   * com o pote à esquerda e o resto à direita; a página atrás continua usável. `gaveta`: no
+   * com o pote à esquerda e o resto à direita; a página atrás continua usável. Move pelo cabeçalho
+   * e muda de tamanho pelas bordas: o pote e a coluna da direita crescem junto, o cabeçalho não. `gaveta`: no
    * celular, subindo de baixo. Nenhum dos dois tem fundo escuro: não é um popup.
    */
   como: 'flutuante' | 'gaveta'
@@ -84,6 +86,11 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
   const paletaRef = useRef<HTMLButtonElement>(null)
   const corRef = useRef<HTMLDivElement>(null)
   const flutuante = como === 'flutuante'
+  const {
+    ref: janelaRef,
+    estilo: estiloDaJanela,
+    eventos: gestosDaJanela,
+  } = useJanelaMovel(flutuante)
 
   useBandejaAoVivoNoHub(campanha.id, true)
 
@@ -148,13 +155,29 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
   // fecha com Esc, mas a página atrás continua acessível. No celular, o `aside` de sempre.
   const painel = (
     <aside
+      ref={janelaRef}
       id="bandeja-da-mesa"
       className={cn('bj', flutuante ? 'bj-flutuante' : 'bj-gaveta')}
+      style={estiloDaJanela}
       role={flutuante ? 'dialog' : undefined}
       aria-labelledby={tituloId}
       onKeyDown={tecla}
     >
-      <div className="bj-cab">
+      {flutuante &&
+        BORDAS.map((b) => (
+          <span
+            key={b}
+            aria-hidden="true"
+            data-borda={b}
+            className={`bj-borda bj-borda-${b}`}
+            {...gestosDaJanela}
+          />
+        ))}
+      <div
+        className={cn('bj-cab', flutuante && 'bj-cab-move')}
+        data-borda={flutuante ? 'mover' : undefined}
+        {...(flutuante ? gestosDaJanela : {})}
+      >
         <span className="bj-cab-ico" aria-hidden="true">
           <Dices size={20} strokeWidth={1.8} />
         </span>

@@ -10,6 +10,9 @@ public static class ErrosDaTaberna
     public static readonly Erro UsuarioNaoEncontrado = new(
         TipoErro.NaoEncontrado, "Usuário não encontrado", "Não encontramos ninguém com esse e-mail ou nick.");
 
+    public static readonly Erro PerfilNaoEncontrado = new(
+        TipoErro.NaoEncontrado, "Usuário não encontrado", "Não encontramos ninguém com esse nick.");
+
     public static readonly Erro JaSaoAmigos = new(
         TipoErro.Conflito, "Já são amigos", "Vocês já são amigos.");
 

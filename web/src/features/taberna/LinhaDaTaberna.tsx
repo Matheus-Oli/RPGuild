@@ -1,7 +1,9 @@
 import type { LucideIcon } from 'lucide-react'
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode, type Ref } from 'react'
+import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import type { Pessoa } from '@/lib/api/taberna'
+import { linkDoPerfil } from '@/lib/api/usuarios'
 import { cn } from '@/lib/utils'
 
 /** Quanto do arraste acende o fundo por inteiro, e o máximo para soltar valer a ação. */
@@ -28,7 +30,7 @@ interface LinhaDaTabernaProps {
   style?: CSSProperties
 }
 
-/** Uma linha das listas da Taberna: avatar, nome, @nick com o detalhe e os botões. */
+/** Uma linha das listas da Taberna: avatar, nome, @nick com o detalhe e os botões. Avatar e nome abrem o perfil. */
 export function LinhaDaTaberna({
   ref,
   pessoa,
@@ -118,9 +120,16 @@ export function LinhaDaTaberna({
         onPointerCancel={desistir}
         className="arrastavel relative flex items-center gap-3.5 bg-papiro px-5 py-3.5"
       >
-        <Avatar nome={pessoa.name || pessoa.nick} url={pessoa.avatarUrl} />
+        <Link to={linkDoPerfil(pessoa.nick)} tabIndex={-1} aria-hidden="true">
+          <Avatar nome={pessoa.name || pessoa.nick} url={pessoa.avatarUrl} />
+        </Link>
         <div className="min-w-0 flex-auto">
-          <div className="truncate font-semibold">{pessoa.name}</div>
+          <Link
+            to={linkDoPerfil(pessoa.nick)}
+            className="block truncate font-semibold text-tinta no-underline hover:underline"
+          >
+            {pessoa.name}
+          </Link>
           <div className="text-[15px] leading-5 text-muted-foreground">{detalhe}</div>
         </div>
         {acoes}

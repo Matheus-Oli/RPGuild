@@ -60,6 +60,8 @@ const mesma = (a: Ref | undefined | null, b: { slug: string; origin: string } | 
   !!a && !!b && a.slug === b.slug && a.origin === b.origin
 
 export interface PropsDoAssistenteDeNivel {
+  /** Na sequência depois da criação: o nível que este passo ganha e o nível alvo. */
+  progresso?: { nivel: number; alvo: number }
   aoFechar: () => void
   aoConfirmar: () => void
   aoMudarAndamento: (emAndamento: boolean) => void
@@ -70,6 +72,7 @@ export interface PropsDoAssistenteDeNivel {
  * Só grava ao confirmar o resumo; o que o nível acrescenta vai para `levelUps` (o "Desfazer").
  */
 export function AssistenteDeNivel({
+  progresso,
   aoFechar,
   aoConfirmar,
   aoMudarAndamento,
@@ -326,6 +329,11 @@ export function AssistenteDeNivel({
       <div className="ed-cab cr-cab">
         <div className="nf-tit">
           <h2 id="nv-tit">Subir de nível</h2>
+          {progresso && (
+            <span className="npc-selo" aria-live="polite">
+              Nível {progresso.nivel} de {progresso.alvo}
+            </span>
+          )}
           <span className="fx-pq">
             nível {total} → {nivelTotalNovo}
             {classe ? ` · ${classe.name} ${nivel}` : ''}

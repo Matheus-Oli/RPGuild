@@ -423,9 +423,9 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         userManager.Users
             .Where(filtro)
             .Select(u => new DadosDoPerfil(
-                u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash != null, u.GoogleSubject))
+                u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash != null, u.GoogleSubject, u.CreatedAt))
             .SingleOrDefaultAsync(cancellationToken);
 
     private static DadosDoPerfil Dados(ApplicationUser u) =>
-        new(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash is not null, u.GoogleSubject);
+        new(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash is not null, u.GoogleSubject, u.CreatedAt);
 }

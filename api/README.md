@@ -356,6 +356,17 @@ Amizades entre usuários. Todos os endpoints exigem `Authorization: Bearer` (401
 
 Nos testes, `TabernaDeTeste` cria vários usuários logados (`CriarUsuariosLogadosAsync`, `CriarDoisUsuariosLogadosAsync`) e deixa dois amigos direto no banco (`TornarAmigosAsync`, com o "amigos desde" controlável). `ClienteDaTaberna` faz as chamadas e monta as URLs.
 
+### Perfil de outro usuário
+
+| Endpoint | Entrada | Saída |
+| --- | --- | --- |
+| `GET /api/users/{nick}` | — (Bearer) | 200 `{userId, name, nick, avatarUrl, memberSince, campaignsInCommon: [{id, name}], friendship: {status, requestId, friendsSince}}` · 404 ninguém com esse nick (ou nick fora da regra) |
+
+- Qualquer usuário logado vê o perfil de qualquer outro, pelo nick (sem diferenciar caixa). Nunca leva e-mail.
+- `memberSince` é a criação da conta. `campaignsInCommon` são as campanhas em que quem vê e o dono participam (mestre ou jogador), em ordem alfabética, pela porta `ICampanhasEmComum.ListarAsync`.
+- `friendship.status`: `self` (o próprio perfil), `none` (sem amizade nem pedido pendente; pedido recusado também), `friends` (com `friendsSince`), `request_sent` ou `request_received` (com o `requestId` do pedido pendente, para aceitar ou cancelar pelos endpoints da Taberna).
+- O convite de amizade da campanha e do perfil usa o mesmo `POST /api/friends/requests` (com o nick).
+
 ## Campanhas
 
 Todos os endpoints exigem `Authorization: Bearer` (401 sem token).

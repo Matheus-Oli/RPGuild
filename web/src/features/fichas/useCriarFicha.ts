@@ -27,7 +27,13 @@ export function useCriarFicha(campanha: DetalheDaCampanha, aoCriar: () => void) 
   const [erro, setErro] = useState<string | null>(null)
   const [criando, setCriando] = useState(false)
 
-  const criar = async (nome: string, retrato: ImagemNoForm, dados: unknown) => {
+  /** `estadoDaNavegacao` vai no `state` da navegação para a ficha (ex.: o nível alvo do assistente). */
+  const criar = async (
+    nome: string,
+    retrato: ImagemNoForm,
+    dados: unknown,
+    estadoDaNavegacao?: unknown,
+  ) => {
     const doNome = erroDoNome(nome)
     setErroNoNome(doNome)
     if (doNome) return
@@ -43,7 +49,7 @@ export function useCriarFicha(campanha: DetalheDaCampanha, aoCriar: () => void) 
       const ficha = await criarFicha(campanha.id, { name: nome.trim(), portraitPath, data })
       void queryClient.invalidateQueries({ queryKey: chaveDasFichas(campanha.id) })
       aoCriar()
-      await navigate(`/campanhas/${campanha.id}/fichas/${ficha.id}`)
+      await navigate(`/campanhas/${campanha.id}/fichas/${ficha.id}`, { state: estadoDaNavegacao })
     } catch (e) {
       const daApi = isApiError(e) ? e.problem.errors?.name?.[0] : undefined
       if (daApi) setErroNoNome(daApi)
