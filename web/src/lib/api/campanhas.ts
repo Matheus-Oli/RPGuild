@@ -243,8 +243,14 @@ export function editarCampanha(id: string, dados: DadosDaCampanha): Promise<Deta
 }
 
 /** Só o mestre. Devolve o detalhe da campanha. */
-export function mudarOpcoesDeRegras(id: string, opcoes: OpcoesDeRegras): Promise<DetalheDaCampanha> {
-  return api<DetalheDaCampanha>(`/api/campaigns/${id}/rule-options`, { method: 'PUT', body: opcoes })
+export function mudarOpcoesDeRegras(
+  id: string,
+  opcoes: OpcoesDeRegras,
+): Promise<DetalheDaCampanha> {
+  return api<DetalheDaCampanha>(`/api/campaigns/${id}/rule-options`, {
+    method: 'PUT',
+    body: opcoes,
+  })
 }
 
 /**

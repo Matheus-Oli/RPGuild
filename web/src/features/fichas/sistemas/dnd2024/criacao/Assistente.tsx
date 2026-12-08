@@ -84,7 +84,6 @@ export function AssistenteDeCriacao({
   const andamento = emAndamento(estado)
   useEffect(() => aoMudarAndamento(andamento), [andamento, aoMudarAndamento])
 
-
   // ---- Catálogo ----
   const classes = useRegistrosDoTipo('class')
   const antecedentes = useRegistrosDoTipo('background')

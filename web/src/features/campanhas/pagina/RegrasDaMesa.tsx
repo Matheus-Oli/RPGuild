@@ -2,11 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { DicaInfo } from '@/features/fichas/componentes/DicaInfo'
-import {
-  chaveDaCampanha,
-  mudarOpcoesDeRegras,
-  type OpcoesDeRegras,
-} from '@/lib/api/campanhas'
+import { chaveDaCampanha, mudarOpcoesDeRegras, type OpcoesDeRegras } from '@/lib/api/campanhas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 
 interface RegrasDaMesaProps {

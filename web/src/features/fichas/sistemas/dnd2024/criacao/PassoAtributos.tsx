@@ -78,7 +78,9 @@ export function PassoAtributos(p: PropsDoPasso) {
           opcoes={[
             { id: 'standard', rotulo: 'Arranjo padrão' },
             { id: 'pointBuy', rotulo: 'Compra de pontos' },
-            ...(opcoes.allowRolledAbilities ? [{ id: 'rolled' as const, rotulo: 'Rolagem 4d6' }] : []),
+            ...(opcoes.allowRolledAbilities
+              ? [{ id: 'rolled' as const, rotulo: 'Rolagem 4d6' }]
+              : []),
           ]}
         />
         {estado.rolagemDesligada && (

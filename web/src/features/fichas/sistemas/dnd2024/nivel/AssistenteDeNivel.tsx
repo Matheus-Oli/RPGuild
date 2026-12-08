@@ -102,7 +102,6 @@ export function AssistenteDeNivel({
   const andamento = emAndamento(estado)
   useEffect(() => aoMudarAndamento(andamento), [andamento, aoMudarAndamento])
 
-
   // ---- Catálogo ----
   const classes = useRegistrosDoTipo('class')
   const classe = classes.registros?.find((c) => mesma(estado.classe, c)) ?? null
