@@ -18,6 +18,43 @@ export function entrar(email: string, password: string): Promise<TokenResponse> 
   })
 }
 
+/** `POST /api/auth/google`: conta que já existe entra; sem conta, falta escolher o nick. */
+export interface CadastroPendenteDoGoogle {
+  needsNick: true
+  signupToken: string
+  name: string
+  email: string
+}
+
+export function entrarComGoogle(
+  idToken: string,
+): Promise<TokenResponse | CadastroPendenteDoGoogle> {
+  return api<TokenResponse | CadastroPendenteDoGoogle>('/api/auth/google', {
+    method: 'POST',
+    body: { idToken },
+    auth: false,
+  })
+}
+
+export function precisaDeNick(
+  resposta: TokenResponse | CadastroPendenteDoGoogle,
+): resposta is CadastroPendenteDoGoogle {
+  return 'needsNick' in resposta && resposta.needsNick
+}
+
+/** Cria a conta sem senha com o nick escolhido e entra. 401 = o `signupToken` venceu. */
+export function completarCadastroComGoogle(dados: {
+  signupToken: string
+  nick: string
+  name: string
+}): Promise<TokenResponse> {
+  return api<TokenResponse>('/api/auth/google/complete', {
+    method: 'POST',
+    body: dados,
+    auth: false,
+  })
+}
+
 export function cadastrar(dados: DadosDoCadastro): Promise<void> {
   return api<void>('/api/auth/register', { method: 'POST', body: dados, auth: false })
 }
@@ -68,8 +105,16 @@ export function trocarSenha(currentPassword: string, newPassword: string): Promi
   })
 }
 
-export function excluirConta(password: string): Promise<void> {
-  return api<void>('/api/me', { method: 'DELETE', body: { password } })
+/** Só para a conta sem senha (entrou pelo Google): não pede a senha atual. */
+export function definirSenha(newPassword: string): Promise<void> {
+  return api<void>('/api/me/password/set', { method: 'POST', body: { newPassword } })
+}
+
+/** Com senha, confirma com `password`; sem senha, com um `idToken` novo do Google. */
+export function excluirConta(
+  confirmacao: { password: string } | { idToken: string },
+): Promise<void> {
+  return api<void>('/api/me', { method: 'DELETE', body: confirmacao })
 }
 
 /** Campanha do 409 da exclusão da conta (extensão `campaigns`). */

@@ -14,6 +14,11 @@ interface ModalConfirmarProps {
   rotulo: string
   /** Roda a ação; se falhar, o erro aparece no modal. */
   onConfirmar: () => Promise<void>
+  /**
+   * `perigo` (padrão): a ação em vermelho, como em excluir. `normal`: a ação no botão escuro e o
+   * CANCELAR em vermelho, como nos modais que não apagam nada (ex.: Trocar a imagem do mapa).
+   */
+  tom?: 'perigo' | 'normal'
 }
 
 /** Confirmação de uma ação sem volta (excluir pasta, excluir documento). */
@@ -24,6 +29,7 @@ export function ModalConfirmar({
   texto,
   rotulo,
   onConfirmar,
+  tom = 'perigo',
 }: ModalConfirmarProps) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -62,12 +68,18 @@ export function ModalConfirmar({
           <div className="leading-6 text-muted-foreground">{texto}</div>
           {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
           <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
-            <Button type="button" onClick={fechar} disabled={enviando} data-autofoco>
+            <Button
+              type="button"
+              variant={tom === 'normal' ? 'perigo' : 'default'}
+              onClick={fechar}
+              disabled={enviando}
+              data-autofoco
+            >
               CANCELAR
             </Button>
             <Button
               type="button"
-              variant="perigo"
+              variant={tom === 'normal' ? 'default' : 'perigo'}
               onClick={() => void confirmar()}
               disabled={enviando}
             >

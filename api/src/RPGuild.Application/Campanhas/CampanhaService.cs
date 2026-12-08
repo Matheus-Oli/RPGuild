@@ -19,6 +19,7 @@ public sealed class CampanhaService(
     ISessoesDaCampanha sessoes,
     IPedidosDeSaidaDaCampanha pedidosDeSaida,
     IDocumentosDaCampanha documentos,
+    IMapaDaCampanha mapa,
     IBandejaDaCampanha bandeja,
     IRolagensDaCampanha rolagens,
     ImagensDosDocumentos imagensDosDocumentos,
@@ -150,7 +151,7 @@ public sealed class CampanhaService(
 
     /// <summary>
     /// Só o mestre, com o nome da campanha e a frase de confirmação. Apaga a campanha com os jogadores e as posições
-    /// nas grades, os convites e os documentos, apaga do storage a capa, o banner e as imagens dos documentos que nenhum
+    /// nas grades, os convites e os documentos, apaga do storage a capa, o banner, a imagem do mapa e as imagens dos documentos que nenhum
     /// outro documento usa, e avisa os jogadores (nº 18), quem tinha convite pendente (nº 12) e o grupo da campanha
     /// (CampaignDeleted).
     /// </summary>
@@ -175,11 +176,12 @@ public sealed class CampanhaService(
         var imagensDosDocumentosDaCampanha = (await documentos.ConteudosAsync(campanhaId, cancellationToken))
             .SelectMany(imagensDosDocumentos.Paths)
             .ToHashSet();
+        var imagemDoMapa = await mapa.ImagemAsync(campanhaId, cancellationToken);
 
         campanhas.Remover(campanha);
         await campanhas.SalvarAlteracoesAsync(cancellationToken);
 
-        await ApagarImagensAsync([campanha.CapaPath, campanha.BannerPath], cancellationToken);
+        await ApagarImagensAsync([campanha.CapaPath, campanha.BannerPath, imagemDoMapa], cancellationToken);
         await imagensDosDocumentos.ApagarSemUsoAsync(imagensDosDocumentosDaCampanha, cancellationToken);
         foreach (var jogador in guardada.Jogadores)
         {

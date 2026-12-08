@@ -1,4 +1,4 @@
-/* Página da campanha: hero, menu "NESTA CAMPANHA", seções recolhíveis, jogadores e configurações. */
+/* Página da campanha: hero, abas das seções (PC) e barra de baixo (celular), seções recolhíveis, jogadores e configurações. */
 
 @layer components {
   .rotulo-cartao {
@@ -77,122 +77,271 @@
   translate: -3px 0;
 }
 
-/* Menu "NESTA CAMPANHA" */
-.lat {
+/* Engrenagem do banner (Configurações do mestre ou Sair da campanha do jogador) */
+.engrenagem-camp {
+  position: absolute;
+  top: 24px;
+  right: max(32px, calc((100% - 1400px) / 2 + 32px));
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(18 18 18 / 0.35);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    rotate 0.5s var(--ease-mola);
+}
+
+.engrenagem-camp:hover {
+  background: rgb(18 18 18 / 0.55);
+  rotate: 45deg;
+}
+
+/*
+ * Abas das seções (PC): logo abaixo do banner e, ao rolar, uma pílula centralizada 12px abaixo do
+ * menu do site, no estilo dele. Só a pílula recebe cliques: o conteúdo passa por trás e aparece dos
+ * lados. A faixa e a pílula têm a mesma altura (52px), para a página não pular na troca.
+ */
+.camp-abas {
   position: sticky;
-  top: 104px;
-  align-self: start;
-  opacity: 0.6;
-  transition: opacity 0.3s ease;
+  top: 96px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 
-.lat:hover,
-.lat:focus-within {
-  opacity: 1;
+.camp-abas-in {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 1400px;
+  height: 52px;
+  padding: 0 32px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  animation: campFaixa 0.2s ease both;
 }
 
-.lat > div {
-  animation: latIn 0.7s var(--ease-saida) 0.25s both;
+.camp-abas.grudada .camp-abas-in {
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  padding: 0 6px;
+  border-color: var(--pilula-borda);
+  background: var(--pilula-fundo);
+  backdrop-filter: var(--pilula-blur);
+  -webkit-backdrop-filter: var(--pilula-blur);
+  box-shadow: 0 8px 24px rgb(18 18 18 / 0.12);
+  animation-name: campPilula;
 }
 
-.lat li {
-  animation: latItem 0.55s var(--ease-saida) both;
-  animation-delay: calc(var(--i, 0) * 60ms + 380ms);
+.camp-abas.grudada .camp-abas-acoes {
+  display: none;
 }
 
-@keyframes latIn {
+@keyframes campFaixa {
   from {
     opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
-@keyframes latItem {
+@keyframes campPilula {
   from {
     opacity: 0;
-    translate: -10px 0;
-  }
-  to {
-    opacity: 1;
-    translate: none;
+    transform: scale(0.96);
   }
 }
 
-.lat-item {
+.camp-abas-lista {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.camp-aba {
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 10px;
-  color: rgb(18 18 18 / 0.78);
+  height: 52px;
+  padding: 0 12px;
+  color: rgb(18 18 18 / 0.72);
   text-decoration: none;
+  white-space: nowrap;
   font-size: 15px;
   font-weight: 500;
-  transition:
-    color 0.25s ease,
-    background-color 0.25s ease,
-    translate 0.35s var(--ease-mola);
+  transition: color 0.25s ease;
 }
 
-.lat-item:hover {
-  color: var(--tinta);
-  background: rgb(200 184 155 / 0.35);
-  translate: 2px 0;
-}
-
-.lat-item::before {
+.camp-aba::after {
   content: '';
   position: absolute;
-  left: -2px;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
   background: var(--azul-escuro);
-  transform: translateY(-50%) scale(0);
+  transform: scaleX(0);
   transition: transform 0.35s var(--ease-mola);
 }
 
-.lat-item.ativo {
+.camp-aba:hover {
+  color: var(--tinta);
+}
+
+.camp-aba.ativa {
   color: var(--azul-escuro);
   font-weight: 600;
 }
 
-.lat-item.ativo::before {
-  transform: translateY(-50%) scale(1);
+.camp-aba.ativa::after {
+  transform: scaleX(1);
 }
 
-.lat-ico {
-  display: flex;
-  opacity: 0.7;
+/* Na pílula, as abas são pílulas internas: a ativa com fundo, como a aba atual do menu do site. */
+.camp-abas.grudada .camp-aba {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  transition:
+    color 0.25s ease,
+    background-color 0.25s ease;
 }
 
-.lat-mini {
+.camp-abas.grudada .camp-aba::after {
+  display: none;
+}
+
+.camp-abas.grudada .camp-aba.ativa {
+  background: var(--pilula-indicador);
+}
+
+.camp-aba:focus-visible,
+.camp-barra-item:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+.camp-abas-mini {
   padding: 0;
   border: 0;
   background: transparent;
   color: rgb(18 18 18 / 0.6);
   font: inherit;
   font-size: 13px;
+  white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
   transition: color 0.2s ease;
 }
 
-.lat-mini:hover {
+.camp-abas-mini:hover {
   color: var(--azul-escuro);
 }
 
-/* Seções recolhíveis */
+/* Barra de baixo (só no celular): ícone e nome das seções, acima do conteúdo e abaixo da bandeja e dos modais. */
+:root {
+  --altura-barra-camp: 62px;
+}
+
+.camp-barra {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 28;
+  display: none;
+  justify-content: space-around;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--papiro);
+  box-shadow: 0 -6px 16px -12px rgb(18 18 18 / 0.35);
+  transition:
+    transform 0.25s ease,
+    visibility 0s linear 0s;
+}
+
+.camp-barra.escondida {
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+
+.camp-barra-item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 96px;
+  height: 50px;
+  border-radius: 12px;
+  color: rgb(18 18 18 / 0.62);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.camp-barra-item.ativa {
+  color: var(--azul-escuro);
+  background: rgb(200 184 155 / 0.45);
+  font-weight: 800;
+}
+
+@media (max-width: 1023.98px) {
+  .camp-barra {
+    display: flex;
+  }
+
+  /* O fim da página (e o rodapé) não fica escondido atrás da barra. */
+  body:has(.camp-barra) {
+    padding-bottom: calc(var(--altura-barra-camp) + env(safe-area-inset-bottom));
+  }
+
+  /* Bandeja (direita) e Tour (esquerda) sobem para logo acima da barra. */
+  body:has(.camp-barra:not(.escondida)) .botoes-flutuantes,
+  body:has(.camp-barra:not(.escondida)) .botao-do-tour {
+    bottom: calc(var(--altura-barra-camp) + 12px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Seções recolhíveis. No PC, a rolagem para abaixo do menu do site (84px), da folga (12px), da
+   pílula das abas (52px) e de mais 12px; `section.sec` vence o `[data-tour]` do tour.css. */
+section.sec {
+  scroll-margin-top: 160px;
+}
+
 .sec {
-  scroll-margin-top: 100px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -759,8 +908,18 @@
     font-size: 15px;
   }
 
+  .engrenagem-camp {
+    top: 14px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+  }
+
   .sec {
     padding: 24px 0;
+  }
+
+  section.sec {
     scroll-margin-top: 84px;
   }
 
@@ -839,12 +998,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lat > div,
-  .lat li,
-  .cf-ok {
+  .cf-ok,
+  .camp-abas-in {
     animation: none;
   }
 
+  .engrenagem-camp,
+  .camp-aba,
+  .camp-aba::after,
+  .camp-barra,
+  .camp-barra.escondida,
+  .camp-barra-item,
   .sec-corpo,
   .sec-corpo-in,
   .jg-painel,

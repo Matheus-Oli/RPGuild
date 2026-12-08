@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Settings } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
@@ -20,6 +20,7 @@ import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
 import { chaveDoDocumento, chaveDosDocumentos } from '@/lib/api/documentos'
 import { chaveDaFicha, chaveDasFichas } from '@/lib/api/fichas'
+import { chaveDoMapa, useMapa } from '@/lib/api/mapa'
 import { chaveDasRolagens } from '@/lib/api/rolagens'
 import { chaveDosPedidosDeSaida } from '@/lib/api/saida'
 import { chaveDasSessoes, type Sessao } from '@/lib/api/sessoes'
@@ -38,14 +39,14 @@ import {
 } from '@/features/tours/definicoes/campanha'
 import { Etiqueta, FundoDaCampanha } from '../comum'
 import { siglaDoSistema } from '../textos'
-import { MenuDaCampanha } from './MenuDaCampanha'
+import { ModalConfiguracoes, ModalSaida } from './ModaisDoBanner'
 import { ModalRemocao } from './ModalRemocao'
-import { SecaoConfiguracoes } from './SecaoConfiguracoes'
+import { AbasDaCampanha, BarraDaCampanha } from './NavegacaoDaCampanha'
 import { SecaoDocumentos } from './SecaoDocumentos'
 import { SecaoFichas } from './SecaoFichas'
 import { SecaoJogadores } from './SecaoJogadores'
+import { SecaoMapa } from './mapa/SecaoMapa'
 import { SecaoRolagens } from './SecaoRolagens'
-import { SecaoSair } from './SecaoSair'
 import { SecaoSessoes } from './SecaoSessoes'
 import { SecaoVisaoGeral } from './SecaoVisaoGeral'
 import { SECOES, useSecoes } from './secoes'
@@ -148,10 +149,12 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
     void queryClient.invalidateQueries({ queryKey: chaveDaFicha(characterId), exact: true })
   })
 
+  // A API apaga o alfinete da ficha junto: o mapa busca de novo.
   useEventoDaCampanha('CharacterDeleted', ({ campaignId, characterId }) => {
     if (campaignId !== id) return
     queryClient.removeQueries({ queryKey: chaveDaFicha(characterId), exact: true })
     void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
+    void queryClient.invalidateQueries({ queryKey: chaveDoMapa(id) })
   })
 
   // O mestre recebe todas as rolagens; o jogador, as dele.
@@ -160,7 +163,7 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
   })
 }
 
-function Hero({ detalhe }: { detalhe: DetalheDaCampanha }) {
+function Hero({ detalhe, onEngrenagem }: { detalhe: DetalheDaCampanha; onEngrenagem: () => void }) {
   const mestre = detalhe.role === 'gm'
   return (
     <FundoDaCampanha url={detalhe.bannerUrl} className="camp-hero">
@@ -168,16 +171,27 @@ function Hero({ detalhe }: { detalhe: DetalheDaCampanha }) {
       <Link to="/campanhas" className="voltar-camp">
         <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.8} /> Campanhas
       </Link>
+      {/* Mestre: Configurações; jogador: Sair da campanha. */}
+      <button
+        type="button"
+        className="engrenagem-camp"
+        aria-label={mestre ? 'Configurações da campanha' : 'Sair da campanha'}
+        title={mestre ? 'Configurações' : 'Sair da campanha'}
+        data-tour="campanha-engrenagem"
+        onClick={onEngrenagem}
+      >
+        <Settings aria-hidden="true" size={18} strokeWidth={1.8} />
+      </button>
       <div className="relative mx-auto box-border flex w-full max-w-[1400px] flex-col gap-2.5 px-8 pb-10 max-lg:px-4 max-lg:pb-5">
-        <div className="flex flex-wrap gap-2">
-          <Etiqueta tom="hero">{siglaDoSistema(detalhe.system)}</Etiqueta>
-          <Etiqueta tom="hero-forte">{mestre ? 'VOCÊ É O MESTRE' : 'JOGADOR'}</Etiqueta>
-        </div>
         <FadeContent trigger="mount" duration={0.9}>
           <h1 className="m-0 font-cinzel text-5xl leading-[56px] font-bold break-words text-white max-lg:text-[28px] max-lg:leading-[34px]">
             {detalhe.name}
           </h1>
         </FadeContent>
+        <div className="flex flex-wrap gap-2">
+          <Etiqueta tom="hero">{siglaDoSistema(detalhe.system)}</Etiqueta>
+          <Etiqueta tom="hero-forte">{mestre ? 'VOCÊ É O MESTRE' : 'JOGADOR'}</Etiqueta>
+        </div>
       </div>
     </FundoDaCampanha>
   )
@@ -187,8 +201,10 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const { usuario } = useUsuario()
   const membros = useMembros(detalhe.id)
   const mestre = detalhe.role === 'gm'
-  const visiveis = SECOES.filter((s) => !s.so || s.so === detalhe.role)
-  const secoes = useSecoes(visiveis)
+  const secoes = useSecoes()
+  const mapa = useMapa(detalhe.id).data
+  const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
+  const [engrenagemAberta, setEngrenagemAberta] = useState(false)
   const [sessaoAberta, setSessaoAberta] = useState(false)
   const [sessaoEmEdicao, setSessaoEmEdicao] = useState<Sessao | null>(null)
   const [removendo, setRemovendo] = useState<Pessoa | null>(null)
@@ -213,84 +229,92 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
 
   return (
     <>
-      <Hero detalhe={detalhe} />
-      <div className="mx-auto box-border grid w-full max-w-[1400px] flex-auto grid-cols-[176px_minmax(0,1fr)] items-start gap-9 px-8 pt-8 pb-24 max-lg:block max-lg:px-4 max-lg:pt-1 max-lg:pb-14">
-        <MenuDaCampanha
-          secoes={visiveis}
-          atual={secoes.atual}
-          irPara={secoes.irPara}
-          abrirTudo={secoes.abrirTudo}
-          recolherTudo={secoes.recolherTudo}
+      <Hero detalhe={detalhe} onEngrenagem={() => setEngrenagemAberta(true)} />
+      <AbasDaCampanha
+        secoes={mapaNaTela ? SECOES : SECOES.filter((s) => s.id !== 'mapa')}
+        atual={secoes.atual}
+        irPara={secoes.irPara}
+        abrirTudo={secoes.abrirTudo}
+        recolherTudo={secoes.recolherTudo}
+      />
+      <div className="mx-auto box-border w-full max-w-[1400px] flex-auto px-8 pt-8 pb-24 max-lg:px-4 max-lg:pt-1 max-lg:pb-14">
+        <SecaoJogadores
+          detalhe={detalhe}
+          membros={membros.data}
+          erroNosMembros={membros.isError}
+          aberta={secoes.aberta('jogadores')}
+          onAlternar={secoes.alternar}
+          onRemover={removerJogador}
+          meuId={usuario?.id}
         />
-        <div className="min-w-0">
-          <SecaoJogadores
+        <SecaoVisaoGeral
+          detalhe={detalhe}
+          meuId={usuario?.id}
+          aberta={secoes.aberta('visao')}
+          onAlternar={secoes.alternar}
+          onEditar={() => setEngrenagemAberta(true)}
+          onMarcarSessao={marcarSessao}
+        />
+        <SecaoSessoes
+          detalhe={detalhe}
+          aberta={secoes.aberta('sessoes')}
+          onAlternar={secoes.alternar}
+          onMarcar={marcarSessao}
+          onEditar={editarSessao}
+        />
+        <SecaoFichas
+          detalhe={detalhe}
+          meuId={usuario?.id}
+          aberta={secoes.aberta('fichas')}
+          onAlternar={secoes.alternar}
+        />
+        <SecaoDocumentos
+          detalhe={detalhe}
+          aberta={secoes.aberta('documentos')}
+          onAlternar={secoes.alternar}
+        />
+        {mapaNaTela && (
+          <SecaoMapa
             detalhe={detalhe}
-            membros={membros.data}
-            erroNosMembros={membros.isError}
-            aberta={secoes.aberta('jogadores')}
-            onAlternar={secoes.alternar}
-            onRemover={removerJogador}
+            mapa={mapaNaTela}
             meuId={usuario?.id}
-          />
-          <SecaoVisaoGeral
-            detalhe={detalhe}
-            meuId={usuario?.id}
-            aberta={secoes.aberta('visao')}
-            onAlternar={secoes.alternar}
-            irPara={secoes.irPara}
-            onMarcarSessao={marcarSessao}
-          />
-          <SecaoSessoes
-            detalhe={detalhe}
-            aberta={secoes.aberta('sessoes')}
-            onAlternar={secoes.alternar}
-            onMarcar={marcarSessao}
-            onEditar={editarSessao}
-          />
-          <SecaoFichas
-            detalhe={detalhe}
-            meuId={usuario?.id}
-            aberta={secoes.aberta('fichas')}
+            aberta={secoes.aberta('mapa')}
             onAlternar={secoes.alternar}
           />
-          <SecaoDocumentos
-            detalhe={detalhe}
-            aberta={secoes.aberta('documentos')}
-            onAlternar={secoes.alternar}
-          />
-          <SecaoRolagens
-            detalhe={detalhe}
-            meuId={usuario?.id}
-            aberta={secoes.aberta('rolagens')}
-            onAlternar={secoes.alternar}
-          />
-          {mestre && (
-            <SecaoConfiguracoes
-              detalhe={detalhe}
-              membros={membros.data}
-              aberta={secoes.aberta('configuracoes')}
-              onAlternar={secoes.alternar}
-              onRemover={removerJogador}
-            />
-          )}
-          {!mestre && (
-            <SecaoSair
-              detalhe={detalhe}
-              aberta={secoes.aberta('sair')}
-              onAlternar={secoes.alternar}
-            />
-          )}
-        </div>
+        )}
+        <SecaoRolagens
+          detalhe={detalhe}
+          meuId={usuario?.id}
+          aberta={secoes.aberta('rolagens')}
+          onAlternar={secoes.alternar}
+        />
       </div>
       <TourDaTela
         tour={mestre ? tourDaCampanhaDoMestre : tourDaCampanhaDoJogador}
         pronto={!membros.isPending}
       />
+      <BarraDaCampanha atual={secoes.atual} irPara={secoes.irPara} />
       <BotoesFlutuantes>
         <BotaoDaBandeja campanha={detalhe} />
       </BotoesFlutuantes>
       {bandejaAberta && (
         <PainelDaBandeja campanha={detalhe} como={celular ? 'gaveta' : 'flutuante'} />
+      )}
+      {/* Antes do Remover jogador: o modal dele abre por cima das Configurações. */}
+      {mestre ? (
+        <ModalConfiguracoes
+          aberto={engrenagemAberta}
+          onFechar={() => setEngrenagemAberta(false)}
+          detalhe={detalhe}
+          membros={membros.data}
+          onRemover={removerJogador}
+        />
+      ) : (
+        <ModalSaida
+          aberto={engrenagemAberta}
+          onFechar={() => setEngrenagemAberta(false)}
+          detalhe={detalhe}
+        />
       )}
       {mestre && (
         <>

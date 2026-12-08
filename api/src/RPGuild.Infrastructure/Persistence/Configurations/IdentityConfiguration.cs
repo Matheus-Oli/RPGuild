@@ -20,8 +20,11 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
         builder.Property(u => u.CorDoDado).HasMaxLength(RegrasDePreferencias.CorDoDadoTamanhoMaximo);
         builder.Property(u => u.CorDaBandeja).HasMaxLength(RegrasDePreferencias.CorDaBandejaTamanhoMaximo);
         builder.Property(u => u.EmailPendente).HasMaxLength(RegrasDeConta.EmailTamanhoMaximo);
+        builder.Property(u => u.GoogleSubject).HasMaxLength(RegrasDeConta.GoogleSubjectTamanhoMaximo);
 
         builder.HasIndex(u => u.NickNormalizado).IsUnique();
+        // Vários null não conflitam no Postgres: só as contas ligadas ao Google entram na unicidade.
+        builder.HasIndex(u => u.GoogleSubject).IsUnique();
 
         // O Identity nomeia esses índices em PascalCase; aqui ficam no mesmo padrão dos outros.
         builder.HasIndex(u => u.NormalizedEmail).HasDatabaseName("ix_users_normalized_email");

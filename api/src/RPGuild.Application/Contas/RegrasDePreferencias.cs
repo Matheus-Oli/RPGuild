@@ -6,7 +6,7 @@ public static partial class RegrasDePreferencias
 {
     public const int CorDoDadoTamanhoMaximo = 32;
 
-    public static readonly IReadOnlyList<string> CoresDaBandeja = ["blue", "white", "black", "pink", "purple", "red"];
+    public static readonly IReadOnlyList<string> CoresDaBandeja = ["blue", "white", "gold", "black", "pink", "purple", "green", "red"];
 
     public const int CorDaBandejaTamanhoMaximo = 16;
 

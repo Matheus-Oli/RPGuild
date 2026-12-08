@@ -42,6 +42,30 @@ public static class ErrosDeConta
         "Exclua estas campanhas antes de excluir a conta.",
         new Dictionary<string, object> { [ExtensaoCampanhas] = campanhas });
 
+    public static readonly Erro GoogleIndisponivel = new(
+        TipoErro.Indisponivel, "Google indisponível", "Entrar com o Google não está disponível no momento.");
+
+    public static readonly Erro TokenDoGoogleInvalido = new(
+        TipoErro.NaoAutorizado, "Token do Google inválido", "Não foi possível confirmar sua conta Google. Tente de novo.");
+
+    public static readonly Erro GoogleDeOutraConta = new(
+        TipoErro.Conflito, "Google de outra conta", "Este e-mail já está ligado a outra conta Google.");
+
+    public static readonly Erro TokenDeCadastroInvalido = new(
+        TipoErro.NaoAutorizado, "Tempo esgotado", "Tempo esgotado. Entre com o Google de novo.");
+
+    public static readonly Erro GoogleJaCadastrado = new(
+        TipoErro.Conflito, "Google em uso", "Já existe uma conta ligada a esta conta Google.");
+
+    public static readonly Erro ContaSemSenha = new(
+        TipoErro.Validacao, "Conta sem senha", "Defina uma senha antes.");
+
+    public static readonly Erro ContaJaTemSenha = new(
+        TipoErro.Conflito, "Conta já tem senha", "Esta conta já tem senha. Use a troca de senha.");
+
+    public static readonly Erro ConfirmacaoDoGoogleInvalida = new(
+        TipoErro.Validacao, "Confirmação inválida", "Confirme com a mesma conta Google ligada a esta conta.");
+
     public static readonly Erro SessaoInvalida = new(
         TipoErro.NaoAutorizado, "Sessão inválida", "Sua sessão expirou ou não é válida. Entre novamente.");
 }

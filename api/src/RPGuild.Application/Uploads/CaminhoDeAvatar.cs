@@ -70,6 +70,18 @@ public static class CaminhoDeImagemDeDocumento
 }
 
 /// <summary>
+/// Onde fica a imagem do mapa da campanha no bucket: maps/{userId}/{guid}.{ext}. A pasta é de quem sobe (o mestre).
+/// </summary>
+public static class CaminhoDeMapa
+{
+    private static readonly PastaDoUsuario Pasta = new("maps");
+
+    public static string Gerar(Guid userId, string contentType) => Pasta.Gerar(userId, contentType);
+
+    public static bool PertenceAo(Guid userId, string? path) => Pasta.PertenceAo(userId, path);
+}
+
+/// <summary>
 /// Uma pasta por usuário dentro de uma pasta do bucket ({pasta}/{userId}/{guid}.{ext}).
 /// </summary>
 internal sealed class PastaDoUsuario(string pasta)

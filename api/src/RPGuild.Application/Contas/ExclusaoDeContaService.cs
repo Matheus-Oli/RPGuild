@@ -20,10 +20,13 @@ public sealed class ExclusaoDeContaService(
     ITransacao transacao,
     IStorageService storage,
     INotificador notificador,
+    IValidadorDoGoogle google,
+    TimeProvider relogio,
     ILogger<ExclusaoDeContaService> logger)
 {
     /// <summary>
-    /// Confere a senha atual (com o bloqueio do login: errada conta no contador, e a conta bloqueada dá 423). Numa
+    /// Confere a senha atual (com o bloqueio do login: errada conta no contador, e a conta bloqueada dá 423) ou, na conta
+    /// sem senha, a confirmação pelo Google (<see cref="ConfirmacaoDoGoogle"/>). Numa
     /// transação só: a pessoa sai de cada campanha em que joga como numa remoção com fichas e documentos excluídos, os
     /// convites de sessão dela somem (todos, também os das campanhas de que já saiu) e o usuário é apagado; o resto
     /// (amizades e pedidos, notificações, tours, rolagens, refresh tokens, convites de campanha recebidos, pedidos de
@@ -32,13 +35,13 @@ public sealed class ExclusaoDeContaService(
     /// </summary>
     public async Task<Resultado<Vazio>> ExcluirAsync(Guid userId, ExcluirContaRequest request, CancellationToken cancellationToken)
     {
-        var senha = await identity.ConferirSenhaAsync(userId, request.Senha, cancellationToken);
-        if (!senha.Sucesso)
+        var confirmacao = await ConfirmarAsync(userId, request, cancellationToken);
+        if (!confirmacao.Sucesso)
         {
-            return senha.Erro!;
+            return confirmacao.Erro!;
         }
 
-        var perfil = senha.Valor!;
+        var perfil = confirmacao.Valor!;
         Erro? erro = null;
         List<Func<CancellationToken, Task>> depois = [];
         await transacao.ExecutarAsync(
@@ -82,6 +85,33 @@ public sealed class ExclusaoDeContaService(
 
         await notificador.NotificarSemContaAsync(new ContaExcluida(), perfil.Nome, perfil.Email, cancellationToken);
         return Vazio.Valor;
+    }
+
+    private async Task<Resultado<DadosDoPerfil>> ConfirmarAsync(
+        Guid userId, ExcluirContaRequest request, CancellationToken cancellationToken)
+    {
+        var perfil = await identity.BuscarPerfilAsync(userId, cancellationToken);
+        if (perfil is null)
+        {
+            return ErrosDeConta.SessaoInvalida;
+        }
+
+        if (perfil.TemSenha)
+        {
+            return string.IsNullOrEmpty(request.Senha)
+                ? ErrosDeConta.SenhaIncorreta
+                : await identity.ConferirSenhaAsync(userId, request.Senha, cancellationToken);
+        }
+
+        if (!google.Habilitado)
+        {
+            return ErrosDeConta.GoogleIndisponivel;
+        }
+
+        var identidade = string.IsNullOrEmpty(request.IdToken)
+            ? null
+            : await google.ValidarAsync(request.IdToken, cancellationToken);
+        return ConfirmacaoDoGoogle.Conferir(identidade, perfil, relogio.GetUtcNow()) is { } erro ? erro : perfil;
     }
 
     // A conta já foi excluída: um arquivo órfão no bucket não justifica falhar a requisição.

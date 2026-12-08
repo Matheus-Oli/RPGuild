@@ -106,6 +106,22 @@ public sealed class PerfilService(
         return Vazio.Valor;
     }
 
+    public async Task<Resultado<Vazio>> DefinirSenhaAsync(
+        Guid userId, DefinirSenhaRequest request, Guid? sessaoAtual, CancellationToken cancellationToken)
+    {
+        var definida = await identity.DefinirSenhaAsync(userId, request.Nova, cancellationToken);
+        if (!definida.Sucesso)
+        {
+            return definida.Erro!;
+        }
+
+        // Como na troca: o aviso por e-mail e as outras sessões caem.
+        await notificador.NotificarAsync(userId, new SenhaAlterada(), cancellationToken);
+        await refreshTokens.RevogarOutrasSessoesAsync(userId, sessaoAtual, cancellationToken);
+
+        return Vazio.Valor;
+    }
+
     private PerfilResponse Resposta(DadosDoPerfil perfil) => new(
         perfil.Id,
         perfil.Nome,
@@ -113,7 +129,9 @@ public sealed class PerfilService(
         perfil.Email,
         perfil.AvatarPath,
         perfil.AvatarPath is null ? null : storage.ObterUrlPublica(perfil.AvatarPath),
-        new PreferenciasResponse(perfil.CorDoDado, perfil.CorDaBandeja));
+        new PreferenciasResponse(perfil.CorDoDado, perfil.CorDaBandeja),
+        perfil.TemSenha,
+        perfil.GoogleSubject is not null);
 
     private async Task ApagarAvatarAntigoAsync(string path, CancellationToken cancellationToken)
     {

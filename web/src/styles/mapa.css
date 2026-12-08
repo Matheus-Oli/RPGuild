@@ -1,0 +1,388 @@
+/*
+ * Mapa da campanha: a imagem com os alfinetes 3D (CSS, sem WebGL), o zoom do celular e o bloco das
+ * Configurações. A ponta da agulha fica exatamente no ponto (x, y) do alfinete.
+ */
+
+/* Configurações: a imagem atual */
+.mp-miniatura {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.mp-instrucao {
+  padding: 10px 14px;
+  border: 1px dashed var(--azul-escuro);
+  border-radius: 12px;
+  color: var(--azul-escuro);
+  font-size: 15px;
+}
+
+/*
+ * A moldura leva o palco (a imagem e os alfinetes). Só recorta quando ampliada: no tamanho inteiro,
+ * a cabeça e a dica dos alfinetes perto da borda aparecem por cima do que está em volta.
+ */
+.mp-moldura {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgb(200 184 155 / 0.35);
+}
+
+.mp-moldura.ampliada {
+  overflow: hidden;
+}
+
+.mp-moldura.colocando .mp-palco {
+  cursor: crosshair;
+}
+
+.mp-moldura.colocando {
+  outline: 2px dashed var(--azul-escuro);
+  outline-offset: 3px;
+}
+
+.mp-palco {
+  position: relative;
+  transform-origin: 0 0;
+}
+
+.mp-imagem {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 17px;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Botões do zoom (só no celular) */
+.mp-zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mp-zoom button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(18 18 18 / 0.2);
+  border-radius: 12px;
+  background: rgb(231 220 208 / 0.92);
+  color: var(--tinta);
+  box-shadow: 0 4px 12px rgb(18 18 18 / 0.18);
+  cursor: pointer;
+}
+
+.mp-zoom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 1023.98px) {
+  /* Um dedo rola a página; a pinça fica com o mapa (o navegador não amplia a página). */
+  .mp-moldura {
+    touch-action: pan-x pan-y;
+  }
+
+  /* Ampliado, um dedo arrasta o mapa. */
+  .mp-moldura.ampliada {
+    touch-action: none;
+  }
+}
+
+/* ---------- O alfinete ---------- */
+
+/* Âncora sem tamanho no ponto; o zoom não aumenta o alfinete, só a imagem. */
+.mp-pino {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  transform: scale(calc(1 / var(--mp-escala, 1)));
+  transform-origin: 0 0;
+}
+
+.mp-pino:hover,
+.mp-pino.aberto,
+.mp-pino.arrastando {
+  z-index: 3;
+}
+
+/* A sombra da cabeça cai à direita do ponto, como num alfinete espetado. */
+.mp-sombra {
+  position: absolute;
+  left: 2px;
+  top: -5px;
+  width: 24px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.45) 0%, rgb(0 0 0 / 0) 70%);
+  pointer-events: none;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.mp-pino.arrastando .mp-sombra {
+  opacity: 0.55;
+  transform: translate(9px, 5px) scale(1.2);
+}
+
+.mp-corpo {
+  position: absolute;
+  left: -17px;
+  bottom: 0;
+  width: 34px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.mp-pino.movel .mp-corpo {
+  cursor: grab;
+}
+
+.mp-pino.arrastando .mp-corpo {
+  cursor: grabbing;
+  transform: translateY(-8px);
+}
+
+.mp-corpo:focus-visible {
+  outline: none;
+}
+
+.mp-corpo:focus-visible .mp-cabeca {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+/* Agulha curta e fina, metálica */
+.mp-agulha {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+  border-radius: 0 0 1px 1px;
+  background: linear-gradient(90deg, #8d8d8d 0%, #f4f4f4 45%, #6f6f6f 100%);
+}
+
+/* Cabeça: esfera com o retrato, a borda na cor do dono e o brilho por cima */
+.mp-cabeca {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  border: 3px solid var(--mp-cor);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ddd2c5 55%, #a59683 100%);
+  box-shadow: 0 3px 5px rgb(18 18 18 / 0.35);
+}
+
+.mp-cabeca img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.mp-cabeca::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      rgb(255 255 255 / 0.8) 0%,
+      rgb(255 255 255 / 0.15) 22%,
+      rgb(255 255 255 / 0) 42%
+    ),
+    radial-gradient(circle at 70% 80%, rgb(0 0 0 / 0.38) 0%, rgb(0 0 0 / 0) 62%);
+  box-shadow: inset -3px -4px 6px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+
+.mp-iniciais {
+  font-family: var(--font-cinzel);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+/* Ao colocar: cai e assenta */
+.mp-pino.novo .mp-corpo {
+  animation: mpEspetar 0.55s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.mp-pino.novo .mp-sombra {
+  animation: mpSombra 0.55s ease both;
+}
+
+@keyframes mpEspetar {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(2px);
+  }
+  80% {
+    transform: translateY(-2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes mpSombra {
+  0% {
+    opacity: 0;
+    transform: translate(10px, 4px) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Nome e dono: ao passar o mouse (PC) ou ao tocar (celular) */
+.mp-dica {
+  position: absolute;
+  bottom: 56px;
+  left: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--tinta);
+  color: var(--papiro);
+  font-size: 14px;
+  line-height: 18px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 8px 20px rgb(18 18 18 / 0.3);
+}
+
+/* Ponte invisível até a cabeça: o mouse chega à dica sem ela sumir. */
+.mp-dica::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 8px;
+}
+
+.mp-dica span {
+  color: rgb(231 220 208 / 0.75);
+  font-size: 13px;
+}
+
+.mp-pino.aberto:not(.arrastando) .mp-dica {
+  display: flex;
+}
+
+@media (hover: hover) {
+  .mp-pino:not(.arrastando):hover .mp-dica {
+    display: flex;
+  }
+}
+
+.mp-dica-remover {
+  margin-top: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: #ffb4a9;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Escolha do personagem ao colocar */
+.mp-escolha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.mp-escolha:hover {
+  background: rgb(200 184 155 / 0.35);
+}
+
+.mp-escolha:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.mp-escolha-retrato {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--papiro-escuro);
+  font-family: var(--font-cinzel);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mp-escolha-retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-pino.novo .mp-corpo,
+  .mp-pino.novo .mp-sombra {
+    animation: none;
+  }
+
+  .mp-sombra,
+  .mp-corpo,
+  .mp-escolha {
+    transition: none;
+  }
+}

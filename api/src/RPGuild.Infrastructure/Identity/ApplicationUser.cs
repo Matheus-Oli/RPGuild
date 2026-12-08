@@ -27,5 +27,10 @@ public class ApplicationUser : IdentityUser<Guid>
     /// </summary>
     public string? EmailPendente { get; set; }
 
+    /// <summary>
+    /// Id da conta Google ligada (claim "sub" do ID token), ou null. Único: uma conta Google entra em uma conta só.
+    /// </summary>
+    public string? GoogleSubject { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

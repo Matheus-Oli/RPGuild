@@ -81,9 +81,9 @@ function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }
   )
 }
 
-/** As rolagens do dia: as com ficha e, depois, o grupo "Rolagens livres". */
+/** As rolagens do dia (recolhidas ao entrar): as com ficha e, depois, o grupo "Rolagens livres". */
 function GrupoDoDia({ titulo, itens }: { titulo: string; itens: Rolagem[] }) {
-  const [aberto, setAberto] = useState(true)
+  const [aberto, setAberto] = useState(false)
   const [livresAbertas, setLivresAbertas] = useState(true)
   const comFicha = itens.filter((r) => r.character)
   const livres = itens.filter((r) => !r.character)

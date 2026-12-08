@@ -1,4 +1,15 @@
 namespace RPGuild.Application.Contas;
 
 /// <param name="AvatarUrl">URL pública do avatar no storage, ou null sem avatar.</param>
-public sealed record PerfilResponse(Guid Id, string Nome, string Nick, string Email, string? AvatarPath, string? AvatarUrl, PreferenciasResponse Preferencias);
+/// <param name="TemSenha">false para a conta só do Google: o Perfil mostra "Definir senha".</param>
+/// <param name="TemGoogle">Se há uma conta Google ligada.</param>
+public sealed record PerfilResponse(
+    Guid Id,
+    string Nome,
+    string Nick,
+    string Email,
+    string? AvatarPath,
+    string? AvatarUrl,
+    PreferenciasResponse Preferencias,
+    bool TemSenha,
+    bool TemGoogle);

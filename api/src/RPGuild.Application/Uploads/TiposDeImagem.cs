@@ -17,6 +17,14 @@ public static class TiposDeImagem
 
     public static bool EhPermitido(string? contentType) => contentType is not null && Extensoes.ContainsKey(contentType);
 
+    /// <summary>
+    /// Imagens aceitas para o mapa da campanha: as mesmas, menos o GIF.
+    /// </summary>
+    public static IReadOnlyCollection<string> PermitidosNoMapa { get; } = ["image/jpeg", "image/png", "image/webp"];
+
+    public static bool EhPermitidoNoMapa(string? contentType) =>
+        contentType is not null && PermitidosNoMapa.Contains(contentType, StringComparer.OrdinalIgnoreCase);
+
     public static string Extensao(string contentType) =>
         Extensoes.TryGetValue(contentType, out var extensao)
             ? extensao

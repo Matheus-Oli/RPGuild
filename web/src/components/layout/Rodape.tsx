@@ -74,7 +74,15 @@ export function Rodape() {
       <Marca />
 
       <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[rgb(231_220_208/0.18)] pt-5 text-sm leading-[22px] text-[rgb(231_220_208/0.62)] lg:flex-row lg:flex-wrap lg:justify-between lg:gap-3 lg:text-[15px]">
-        <span>© 2026 RPGuild</span>
+        <span className="flex flex-wrap gap-x-4 gap-y-1">
+          <span>© 2026 RPGuild</span>
+          <Link to="/privacidade" className="rodape-link">
+            Privacidade
+          </Link>
+          <Link to="/termos" className="rodape-link">
+            Termos
+          </Link>
+        </span>
         <span className="max-w-[640px] lg:text-right">
           Conteúdo do SRD 5.2.1 / SRD 5.1 (CC-BY 4.0).{' '}
           <Link to="/creditos" className="rodape-link underline underline-offset-2">

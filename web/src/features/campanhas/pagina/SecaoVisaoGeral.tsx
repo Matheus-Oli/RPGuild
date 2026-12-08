@@ -134,7 +134,8 @@ interface SecaoVisaoGeralProps {
   meuId: string | undefined
   aberta: boolean
   onAlternar: (id: IdDaSecao) => void
-  irPara: (id: IdDaSecao) => void
+  /** Abre o modal de Configurações (o EDITAR do mestre). */
+  onEditar: () => void
   /** Abre o modal de marcar sessão (o mestre, quando não há próxima). */
   onMarcarSessao: () => void
 }
@@ -144,7 +145,7 @@ export function SecaoVisaoGeral({
   meuId,
   aberta,
   onAlternar,
-  irPara,
+  onEditar,
   onMarcarSessao,
 }: SecaoVisaoGeralProps) {
   const mestre = detalhe.role === 'gm'
@@ -158,7 +159,7 @@ export function SecaoVisaoGeral({
       onAlternar={onAlternar}
       acoes={
         mestre && (
-          <Button type="button" size="linha" onClick={() => irPara('configuracoes')}>
+          <Button type="button" size="linha" onClick={onEditar}>
             EDITAR
           </Button>
         )

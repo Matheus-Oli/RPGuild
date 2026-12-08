@@ -6,6 +6,8 @@ export interface PassoDoTour {
   alvo: string
   titulo: string
   texto: string
+  /** O texto no celular (abaixo de 1024px), quando o elemento lá é outro (ex.: a barra de baixo). */
+  textoNoCelular?: string
   /** O elemento é mais alto que a tela (uma seção): a página rola até o topo dele, não ao meio. */
   alto?: boolean
   /**

@@ -1,16 +1,16 @@
 import { enviarImagem } from '@/lib/api/uploads'
 
 /** Capa: aparece no card da campanha (4:3). */
-export const CAPA = { tipo: 'cover', proporcao: 4 / 3, largura: 1200 } as const
+export const CAPA = { tipo: 'cover', proporcao: 4 / 3, largura: 1200, redondo: false } as const
 /** Banner: topo da página da campanha (3:1). */
-export const BANNER = { tipo: 'banner', proporcao: 3, largura: 2400 } as const
+export const BANNER = { tipo: 'banner', proporcao: 3, largura: 2400, redondo: false } as const
 
-/** Retrato da ficha: quadrado, como a foto do perfil. */
-export const RETRATO = { tipo: 'portrait', proporcao: 1, largura: 512 } as const
+/** Retrato da ficha: quadrado, como a foto do perfil (máscara redonda no editor). */
+export const RETRATO = { tipo: 'portrait', proporcao: 1, largura: 512, redondo: true } as const
 
 export type FormatoDaImagem = typeof CAPA | typeof BANNER | typeof RETRATO
 
-/** A imagem como está no formulário: a salva, uma nova (já recortada) ou removida. */
+/** A imagem como está no formulário: a salva, uma nova (já recortada, ou o GIF como veio) ou removida. */
 export type ImagemNoForm =
   { tipo: 'salva' } | { tipo: 'nova'; imagem: Blob; url: string } | { tipo: 'removida' }
 

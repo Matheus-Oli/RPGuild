@@ -36,6 +36,39 @@ public class AssinarUploadRequestValidatorTests
     }
 
     [Theory]
+    [InlineData("image/jpeg")]
+    [InlineData("image/png")]
+    [InlineData("image/webp")]
+    public void Validate_MapaComJpgPngOuWebp_NaoTemErros(string contentType)
+    {
+        // Act
+        var resultado = _validator.TestValidate(new AssinarUploadRequest("map", contentType));
+
+        // Assert
+        resultado.ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void Validate_MapaComGif_TemErroEmContentType()
+    {
+        // Act
+        var resultado = _validator.TestValidate(new AssinarUploadRequest("map", "image/gif"));
+
+        // Assert
+        resultado.ShouldHaveValidationErrorFor(r => r.ContentType).Only();
+    }
+
+    [Fact]
+    public void Validate_MapaComTipoQueNaoEImagem_TemUmErroSo()
+    {
+        // Act
+        var resultado = _validator.TestValidate(new AssinarUploadRequest("map", "application/pdf"));
+
+        // Assert
+        resultado.Errors.ShouldHaveSingleItem().PropertyName.ShouldBe(nameof(AssinarUploadRequest.ContentType));
+    }
+
+    [Theory]
     [InlineData("Retrato")]
     [InlineData("Capa")]
     [InlineData("qualquer")]

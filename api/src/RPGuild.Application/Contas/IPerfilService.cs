@@ -20,6 +20,13 @@ public interface IPerfilService
     Task<Resultado<Vazio>> ConfirmarTrocaDeEmailAsync(
         ConfirmarTrocaDeEmailRequest request, Guid? sessaoAtual, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Cria a primeira senha da conta que entrou pelo Google, sem pedir a atual (não há). Erro: a conta já tem senha.
+    /// </summary>
+    /// <param name="sessaoAtual">Claim "sid" do Bearer; essa sessão continua aberta.</param>
+    Task<Resultado<Vazio>> DefinirSenhaAsync(
+        Guid userId, DefinirSenhaRequest request, Guid? sessaoAtual, CancellationToken cancellationToken);
+
     /// <param name="sessaoAtual">Claim "sid" do Bearer; essa sessão continua aberta.</param>
     Task<Resultado<Vazio>> TrocarSenhaAsync(
         Guid userId, TrocarSenhaRequest request, Guid? sessaoAtual, CancellationToken cancellationToken);

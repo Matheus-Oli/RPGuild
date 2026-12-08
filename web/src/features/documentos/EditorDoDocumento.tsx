@@ -4,6 +4,7 @@ import { BookMarked, ChevronLeft, Eye, Lock, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
@@ -26,12 +27,13 @@ import { avisar } from '@/lib/avisos'
 import { quandoFoi } from '@/lib/datas'
 import { TIPOS_DE_IMAGEM } from '@/lib/recortarImagem'
 import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
+import { useSaidaProtegida } from '@/lib/useSaidaProtegida'
 import { cn } from '@/lib/utils'
 import { TITULO_DO_DOCUMENTO_MAXIMO } from '@/features/campanhas/pagina/regrasDeDocumentos'
 import { BarraDoEditor } from './BarraDoEditor'
 import { Dica } from './Dica'
 import { DocumentoIndisponivel } from './DocumentoIndisponivel'
-import { ModalExcluirDocumento, ModalLink, ModalSalvarAlteracoes } from './ModaisDoDocumento'
+import { ModalExcluirDocumento, ModalLink } from './ModaisDoDocumento'
 import {
   linkDosDocumentos,
   pastasDaArvore,
@@ -41,7 +43,6 @@ import {
   textoDoSalvo,
 } from './regras'
 import { useEditorDoDocumento } from './useEditorDoDocumento'
-import { useSaidaProtegida } from './useSaidaProtegida'
 
 const semAcesso = (erro: unknown) =>
   isApiError(erro) && (erro.status === 403 || erro.status === 404)
@@ -494,7 +495,13 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
           />
           <ModalSalvarAlteracoes
             aberto={blocker.state === 'blocked'}
-            titulo={tituloNaTela}
+            pergunta="Salvar as alterações?"
+            texto={
+              <>
+                Você mudou <b className="text-tinta">{tituloNaTela}</b> e ainda não salvou. Se sair
+                agora sem salvar, as mudanças se perdem.
+              </>
+            }
             salvando={salvando}
             onContinuar={() => blocker.reset?.()}
             onDescartar={() => blocker.proceed?.()}
