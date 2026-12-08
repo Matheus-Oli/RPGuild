@@ -22,16 +22,25 @@ Navegador ──► Cloudflare Pages (site + Pages Functions)
 
 ### 1. VM Oracle
 
-1. Crie a instância (Ubuntu 22.04 ou 24.04; Always Free, Ampere A1 ARM ou AMD Micro). A imagem da API é multi-arquitetura (amd64 e arm64).
+1. Crie a instância (Always Free, Ampere A1 ARM ou AMD Micro). O script funciona em **Ubuntu** (22.04 ou 24.04) e em **Oracle Linux 9**; a VM do RPGuild é Oracle Linux 9 (usuário `opc`). A imagem da API é multi-arquitetura (amd64 e arm64).
 2. No painel: **Networking → VCN → Security List** da sub-rede → **Add Ingress Rules**: origem `0.0.0.0/0`, TCP, portas `80` e `443` (e UDP `443` para HTTP/3, opcional).
-3. Do seu computador, mande os dois arquivos e rode o setup (como o usuário normal, `ubuntu`):
+3. Do seu computador, mande os dois arquivos e rode o setup (como o usuário normal: `opc` no Oracle Linux, `ubuntu` no Ubuntu):
 
    ```bash
+   # Oracle Linux
+   scp deploy/setup-vm.sh deploy/.env.example opc@<IP-DA-VM>:~/
+   ssh opc@<IP-DA-VM> 'bash setup-vm.sh'
+
+   # Ubuntu
    scp deploy/setup-vm.sh deploy/.env.example ubuntu@<IP-DA-VM>:~/
    ssh ubuntu@<IP-DA-VM> 'bash setup-vm.sh'
    ```
 
-   O script é idempotente. Ele instala Docker e Compose, cria 2 GB de swap (só se a RAM for menor que 2 GB), libera 80/443 no iptables (persistente), cria `~/rpguild` com um `.env` a preencher e instala o cron do DuckDNS (a cada 5 minutos).
+   O script é idempotente e detecta a distribuição pelo `/etc/os-release`. Ele instala Docker e Compose (apt no Ubuntu, dnf no Oracle Linux), cria 2 GB de swap (só se a RAM for menor que 2 GB), libera 80/443 no firewall da VM, cria `~/rpguild` com um `.env` a preencher e instala o cron do DuckDNS (a cada 5 minutos).
+
+   - **Swap:** a VM Always Free AMD (VM.Standard.E2.1.Micro) tem 1 GB de RAM, por isso a swap.
+   - **Firewall:** a Security List da Oracle (passo 2) e o firewall da VM são dois bloqueios diferentes, e os dois precisam liberar 80/443. O script cuida do firewall da VM: `firewalld` no Oracle Linux, `iptables` (persistente) no Ubuntu.
+   - **SELinux:** no Oracle Linux ele fica ativo (enforcing). Por isso o Caddyfile é montado com `:ro,z` no `docker-compose.prod.yml`; em Ubuntu o `z` não faz nada.
 
 ### 2. DuckDNS
 
@@ -58,8 +67,10 @@ Repositório → **Settings → Secrets and variables → Actions → New reposi
 | Secret | Valor |
 | --- | --- |
 | `VM_HOST` | IP público (ou domínio) da VM |
-| `VM_USER` | usuário SSH (ex.: `ubuntu`) |
-| `VM_SSH_KEY` | chave privada SSH inteira (a pública vai no `~/.ssh/authorized_keys` da VM; use uma chave só para o deploy) |
+| `VM_USER` | usuário SSH: `opc` (Oracle Linux) ou `ubuntu` (Ubuntu), conforme a imagem |
+| `VM_SSH_KEY` | chave privada SSH inteira de um par **só do deploy** (veja abaixo) |
+
+O `VM_SSH_KEY` **não** é a chave que a Oracle gerou na criação da instância. Gere um par novo só para o deploy (`ssh-keygen -t ed25519 -f rpguild-deploy -C rpguild-deploy`), acrescente a pública (`rpguild-deploy.pub`) ao `~/.ssh/authorized_keys` da VM e cole a privada (`rpguild-deploy`) no secret.
 
 Depois do primeiro deploy, em **Packages → rpguild-api → Package settings**, deixe a visibilidade **Public**: a VM baixa a imagem sem login.
 

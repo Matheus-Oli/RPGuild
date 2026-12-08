@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 08/12/2026 (Conteúdo D&D concluído: prompts 1 a 10b, PR aberto para a develop). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 08/12/2026 (Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -56,7 +56,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 | Documentos (pastas em 2 níveis, árvore, ordem manual, TipTap com imagens, diário da campanha, avisos 28 e 29, atividade, `DocumentChanged`, estatística e diário no detalhe da campanha, integrar/excluir na saída de player) | Mergeado | #12 |
 | Rolagens (fórmula completa sorteada no servidor, rolagem livre e pela ficha, oculta do mestre, históricos da ficha e da bandeja, painel do mestre, bandeja aberta, modo da bandeja, espera de 4 s, pedido de teste, `RollCreated`/`TrayPresenceChanged`/`TrayModeChanged`/`RollRequestChanged`, saída de player, limpeza de 7 dias; textos de site aberto) | Mergeado | #13 |
 | Contrato da API em inglês (campos do JSON, query, valores e chaves de erro em inglês; banco e C# ficam como estão) | Mergeado | #16 |
-| Conteúdo D&D | Feito (PR aberto, aguardando a revisão): ver "Andamento do Conteúdo D&D" | #35 |
+| Conteúdo D&D | Mergeado: ver "Andamento do Conteúdo D&D" | #35 |
 
 **Como o back está sendo feito**
 
@@ -83,11 +83,11 @@ A Fase 3 começou. O front fica em `/web` (como rodar e a estrutura no `web/READ
 | Documentos (página do documento: editor TipTap com negrito, itálico, sublinhado, títulos, lista, citação, link e imagem; salvar manual com Ctrl S e o modal de sair sem salvar; Privado/Público, pasta e diário da campanha; excluir pelo botão ou amassando o papel até a lixeira com o PaperCrumple; leitura para quem não é dono; tempo real pelo `DocumentChanged`) | Mergeado | #24 |
 | Tours guiados (v1): driver.js carregado só quando um tour abre; os 4 tours da API (ficha, campanha do mestre, campanha do jogador e agenda) no PC e no celular, com os textos do protótipo; abrem sozinhos na primeira visita (ou quando a versão do código passa da vista) e nunca por cima de um modal; botão fixo "Tour" para rever; passo cujo elemento não aparece é pulado e o contador só conta os que aparecem. Sem os passos de rolagem e bandeja, que entram na versão 2. | Mergeado | #28 |
 | Tours v2: passos de rolagem e bandeja nos tours de ficha (rolar clicando nos números, dadinho nos ataques e magias, histórico e vantagem/desvantagem, bandeja), campanha do mestre (bandeja, com modo da mesa, pedido de teste e rolagem oculta) e campanha do jogador (bandeja e "Pedido do mestre"); versão 2 só nesses três (a agenda segue na 1); o tour não abre sozinho com a bandeja aberta. Feito, na branch `feature/tours-v2-e-testes`; o PR sai no fim dos testes. | Feito | — |
-| Saída de player | A fazer | — |
+| Saída de player | Feito dentro de Campanhas (#23) | — |
 | Rolagens: R1 (rolar pela ficha: `testes(data)` na definição do sistema, números clicáveis com o modo da bandeja e o pedido de teste respeitados, vantagem/desvantagem para a próxima rolagem de d20, dado 3D na tela com o resultado do servidor e o alerta, painel ROLAGENS no PC e bottom sheet no celular, histórico da ficha em tempo real) feito. R2 (a bandeja da mesa: botão e painel na ficha e na campanha, presença com `OpenTray`/`CloseTray`, pote com o dado 3D e fila, rolar da ficha e dados livres, oculta do mestre, histórico curto, espera de 4 s e som) feito. R3 (modo da mesa com selo e seletor do mestre, pedido de teste com a aba "Pedir teste" e o card "O mestre pediu", o mestre rolando com qualquer ficha da campanha, reconexão refazendo modo e pedido) feito. PR `feature/front-rolagens` → `develop` aberto, à espera de revisão | Feito | #30 |
 | Testes consertados depois do contrato em inglês (04/12/2026): antes, 16 unitários e 318 de integração falhavam (370 e 368 no total); agora os 370 unitários e os 368 de integração passam. Causas: o JSON dos testes saía com os nomes antigos (agora usa o `GlossarioDoContrato`, a mesma política da API, em `Infra/JsonDoContrato.cs`); valores fixos antigos (status, papel, motivos, tipos de notificação e de upload, tours); chaves de eventos, de erro e de `data` das notificações; DTOs de teste com `[JsonPropertyName]` (`to`, `invitee`); parâmetros de query; um INSERT cru com `'aceita'` na amizade. Nenhum teste novo, apagado ou ignorado; nada no código de produção. Vai no PR de `feature/tours-v2-e-testes`. | Feito | — |
 | Ajustes (cores e minimizar na ficha): cor do dado e cor da bandeja por usuário, guardadas na conta (`PUT /api/me/preferences`, `preferences` no `GET /api/me`; a cor do dado saiu do navegador, com migração silenciosa), `diceColor` no `POST` de rolagem e no `RollCreated` (cada rolagem anima na cor de quem rolou), seis cores de bandeja (só a própria pessoa vê a sua) e o botão "Minimizar tudo" / "Expandir tudo" na ficha. Feito (back e front) na branch `feature/ajustes-cores-e-ficha`. | Feito | #32 |
-| Conteúdo D&D (back e front juntos): é o que falta antes do deploy | Concluído (prompts 1 a 10b; PR aberto para a develop, aguardando a revisão); ver "Andamento do Conteúdo D&D" | — |
+| Conteúdo D&D (back e front juntos): é o que falta antes do deploy | Mergeado (prompts 1 a 10b); ver "Andamento do Conteúdo D&D" | #35 |
 | Deploy e polimento (Fase 4) | Em andamento: etapa 1 (repositório) em revisão; ver "Andamento do deploy" | — |
 
 ## Andamento do Conteúdo D&D — 08/12/2026
@@ -109,13 +109,14 @@ Especificação, glossário e decisões em `docs/conteudo-dnd/`. Os JSONs do see
 | 10a. Opções da campanha (back e front): coluna JSONB `rule_options` em `campaigns` (`{allowRolledAbilities, allowRolledHp, optionalRules}`, tudo desligado por padrão, migration `AddOpcoesDeRegrasDaCampanha`), `PUT /api/campaigns/{id}/rule-options` (só o mestre), `ruleOptions` no detalhe da campanha e o evento `RuleOptionsChanged`. No front, "Regras da mesa" em Configurações (dois interruptores); o passo Atributos só oferece "Rolagem 4d6" e o passo PV do subir de nível só oferece "Rolar" com a opção ligada (também nos NPCs), e uma opção desligada no meio do assistente o ajusta. O servidor não impõe a opção. | Feito |
 | 10b. Crítico na bandeja, docs finais e PR (front e docs): as rolagens "Da ficha" da bandeja passam pelo mesmo caminho da ficha (20 natural marca o crítico do ataque, 1 natural avisa o erro automático e o dano seguinte rola os dados em dobro, voltando ao normal ao rolar o dano ou outro ataque); o pedido de teste do mestre só pede teste (atributo, perícia, salvaguarda, iniciativa), então não tem dano nem crítico. `docs/conteudo-dnd/limites-do-motor.md` com o que o motor não automatiza; docs conferidos. | Feito |
 
-## Andamento do deploy (Fase 4) — 03/12/2026
+## Andamento do deploy (Fase 4) — 08/12/2026
 
 Decisões fixas: front no Cloudflare Pages; API numa VM Oracle (Docker Compose + Caddy + DuckDNS); banco no Supabase (RPGuild-DB, São Paulo, Session pooler); imagem no GHCR (`ghcr.io/matheus-oli/rpguild-api`). Tudo a custo zero. Passo a passo e lista de variáveis em `docs/deploy.md`.
 
 | Etapa | Status | PR |
 | --- | --- | --- |
 | 1. Repositório: Dockerfile e healthcheck da API, `deploy/` (Compose de produção, Caddyfile, `.env.example`, `setup-vm.sh`), proxy do Pages (`web/functions`), URLs relativas no front com proxy do Vite, workflows (CI da API e do front, deploy da API) e `docs/deploy.md` | Em revisão (`feature/deploy-infra` → `develop`) | — |
+| 1b. Setup da VM em Oracle Linux: a VM criada é Oracle Linux 9 (VM.Standard.E2.1.Micro, AMD x86_64, 1 OCPU, 1 GB de RAM, São Paulo, usuário `opc`, SELinux em enforcing, firewalld), não Ubuntu. O `setup-vm.sh` passou a detectar a distribuição (apt no Ubuntu/Debian; dnf, Docker CE do repositório RHEL da Docker, firewalld e cronie no Oracle Linux/RHEL/Rocky/AlmaLinux), a swap cai no `dd` quando o `fallocate` não serve (xfs) e o Caddyfile é montado com `:ro,z` | Em revisão (`feature/deploy-oracle-linux` → `develop`) | — |
 | 2. Infra: VM, Security List, DuckDNS, `.env`, secrets do GitHub, pacote GHCR público, Cloudflare Pages, primeiro deploy | A fazer (Matheus) | — |
 
 **O que mudou na API por causa do deploy**
