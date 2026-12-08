@@ -2,6 +2,7 @@ import { EyeOff, Lock, Minus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { resolverTeste } from '@/features/fichas/rolagens/modo'
+import { useCriticos } from '@/features/fichas/sistemas/dnd2024/uso/criticos'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import {
   checkDoTeste,
@@ -85,9 +86,14 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   )
   // O conteúdo do sistema (catálogo) que os bônus usam; o sistema da campanha não muda.
   const catalogo = (def?.useCatalogo ?? semCatalogo)(lidos)
+  // O dano do ataque marcado como crítico (20 natural ou "Tratar como crítico") sai em dobro: a
+  // lista refaz quando o estado dos críticos muda, como os cards da ficha.
+  const criticos = useCriticos((s) => s.criticos)
   const testes = useMemo(
     () => (def && lidos !== undefined ? def.testes(lidos, catalogo) : []),
-    [def, lidos, catalogo],
+    // `criticos` não entra na conta: só faz a lista refazer (o dano lê o estado ao montar o teste).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [def, lidos, catalogo, criticos],
   )
   const [grupo, setGrupo] = useState(GRUPOS[0].id)
   const doGrupo = testes.filter((t) =>
@@ -153,7 +159,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       corpo = { formula, mode: 'normal', visibility }
     }
 
-    if (await enviar(corpo)) {
+    if (await enviar(corpo, aba === 'ficha' ? teste?.aoRolar : undefined)) {
       if (aba === 'ficha' && teste?.usaD20) setModo('normal')
       setOculta(false)
     }
