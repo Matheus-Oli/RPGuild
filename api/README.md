@@ -342,16 +342,21 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `GET /api/campaigns/{id}` | — | 200 detalhe · 404 |
 | `GET /api/campaigns/{id}/members` | — | 200 `[member]` · 404 |
 | `PUT /api/campaigns/{id}` | `{name, description?, coverPath?, bannerPath?}` | 200 detalhe · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/rule-options` | `{allowRolledAbilities, allowRolledHp, optionalRules}` | 200 detalhe · 400 · 403 · 404 |
 | `DELETE /api/campaigns/{id}` | `{confirmName, confirmPhrase}` | 204 · 400 · 403 · 404 |
 
 **Formatos** (nenhum tem e-mail)
 
 - **Card:** `{id, name, system: {slug, name}, role: "gm"|"player", coverUrl, gm: {userId, name, nick, avatarUrl}, players: [{userId, name, nick, avatarUrl}], nextSession}`. `role` é o de quem pediu; os jogadores vêm na ordem em que entraram. `nextSession`: `{id, title, start, end}` ou null.
-- **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest` e `tray`.
+- **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest`, `tray` e `ruleOptions`.
 - `journal`: o documento marcado como diário da campanha, `{id, title}`, ou null. É o link "Ler o diário da campanha". Veja [Documentos](#documentos).
 - `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
+- `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
+- **Regras da mesa** (`PUT /campaigns/{id}/rule-options`): só o mestre (jogador 403; quem não participa, 404). Os dois booleanos são obrigatórios; `optionalRules` é obrigatória (pode ser `[]`), com até 20 textos não vazios de até 50 caracteres, sem repetir (400 com a chave do campo, ex.: `optionalRules[1]`). Nenhuma regra opcional é conhecida ainda, então os valores **não são conferidos contra uma lista**: só são gravados (com `trim`). Não mexe no `updated_at`, não gera o aviso nº 17 e não passa pelo `PUT /campaigns/{id}`, que continua sem esse campo. Se algo mudou, manda `RuleOptionsChanged` ao grupo da campanha.
+- **O servidor não impõe as opções.** `POST /rolls` não sabe que uma rolagem livre é "de atributos" ou "de PV"; quem esconde o 4d6 na criação e o "Rolar" ao subir de nível é o front, a partir de `ruleOptions`. O que já foi rolado (fichas existentes, `hpByLevel`) não muda quando uma opção desliga.
+- **Migration:** a `AddOpcoesDeRegrasDaCampanha` roda sozinha na subida da API em produção (`Database__MigrateOnStartup=true`); o valor padrão do JSONB deixa as campanhas existentes com tudo desligado, sem NULL.
 - **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
 - `lastRoll`: a última rolagem **pública** do membro na campanha, dentro dos 7 dias das rolagens, `{description, total, createdAt}`, ou null. As ocultas do mestre não contam. Sem descrição, `description` traz a fórmula como foi enviada. Vem da porta `IRolagensDaCampanha`, implementada pelo `RolagemRepository`. No `MemberChanged` vem sempre null (quem acabou de entrar ou de sair).
 - `coverUrl`, `bannerUrl` e `avatarUrl` são as URLs públicas do storage, ou null.
@@ -1127,6 +1132,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | --- | --- | --- | --- |
 | `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos) |
+| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules}}` |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campaignId, campaignName}` |
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado |
 | `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campaignId}` |

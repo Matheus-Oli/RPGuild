@@ -715,7 +715,7 @@ Lista `{ target, value, source, note }` na ficha. `target` usa os mesmos valores
    - **Raças antigas nas regras de 2024:** o `abilityBonuses` da raça/sub-raça é **ignorado** (os aumentos vêm do antecedente, como no Livro do Jogador 2024 e no Beyond); o campo fica no registro só como informação. Sub-raças levam junto a raça base do 5.1 (Anão, Pequenino).
    - **Texto antigo** que cita regra de 2014 ("Usar um Objeto", monstro sem valor de iniciativa) fica como texto; a marca Legacy avisa.
 3. **Regras opcionais** são **opções da campanha**, desligadas por padrão. (A carga detalhada do 5.1 saiu com a opção B.)
-4. **Rolagem de atributos e de PV ao subir de nível**: o mestre ativa por campanha. Desligado, a criação usa arranjo padrão ou compra de pontos, e o PV usa o valor fixo. Os dados são sempre sorteados pelo servidor.
+4. **Rolagem de atributos e de PV ao subir de nível**: o mestre ativa por campanha. Desligado, a criação usa arranjo padrão ou compra de pontos, e o PV usa o valor fixo. Os dados são sempre sorteados pelo servidor. As opções ficam em `rule_options` (JSONB) da campanha e o front as aplica (10a).
 5. **Todos os monstros entram no seed** (382 nas duas origens), traduzidos.
 
 ### 12.15 Mudanças na ficha que o conteúdo exige (levar ao chat do projeto)
@@ -728,7 +728,7 @@ Lista `{ target, value, source, note }` na ficha. `target` usa os mesmos valores
 6. `spellcasting`: espaços de Pacto separados, truques, grimório (magias conhecidas x preparadas).
 7. Ajustes manuais (`adjustments: { target, value, source }[]`).
 8. Moedas: o rótulo `pp` na tela tem de ser "PL" (platina).
-9. Opções da campanha (D&D): `allowRolledAbilities`, `allowRolledHp`, `optionalRules: string[]` (ex.: `encumbrance`). Onde ficam (campanha no back) é decisão do chat do projeto.
+9. Opções da campanha (D&D): `allowRolledAbilities`, `allowRolledHp`, `optionalRules: string[]` (ex.: `encumbrance`). Ficam em `rule_options` (JSONB) da tabela de campanhas, no detalhe como `ruleOptions`, com `PUT /api/campaigns/{id}/rule-options` só para o mestre (prompt 10a). A API só guarda: quem aplica é o front.
 10. `textos.ts`: corrigir descrições das condições para o 2024 (ex.: Petrificado no 2024 dá imunidade à **condição** Envenenado, não a veneno) e as `SUGESTOES` fora do SRD.
 
 ### 12.16 Ficha v2 — decisões e formato do `data` (05/12/2026)
