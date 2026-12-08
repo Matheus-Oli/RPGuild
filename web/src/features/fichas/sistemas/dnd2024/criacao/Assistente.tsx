@@ -13,7 +13,13 @@ import { slugsDaLinha } from '../motor/catalogo'
 import { useCatalogoDaFicha } from '../useCatalogoDaFicha'
 import { doMapa, useObter, useRegistros, useRegistrosDoTipo } from './catalogo'
 import { escolhasAtivas, type RegistrosDasEscolhas } from './escolhas'
-import { emAndamento, estadoInicial, type EstadoDaCriacao } from './estado'
+import {
+  emAndamento,
+  estadoInicial,
+  NIVEL_MAXIMO,
+  type EstadoDaCriacao,
+  type NivelAlvoNaNavegacao,
+} from './estado'
 import { montarFicha, opcoesDeEquipamento, type RegistrosDaCriacao } from './montar'
 import { PassoAntecedente } from './PassoAntecedente'
 import { PassoAtributos } from './PassoAtributos'
@@ -44,10 +50,48 @@ const registrosDe = <T extends RegistroDoConteudo>(
   mapa: ReadonlyMap<string, RegistroDoConteudo | null> | undefined,
 ) => lista.flatMap((r) => doMapa(mapa, r) ?? []) as T[]
 
+/** "Nível inicial" no começo do assistente, no mesmo stepper da ficha livre. */
+function NivelInicial({ nivel, mudar }: { nivel: number; mudar: (n: number) => void }) {
+  return (
+    <div className="ed-nivel">
+      <div>
+        <span className="lb">Nível inicial</span>
+        <small>
+          {nivel === 1
+            ? 'O nível com que o personagem começa.'
+            : `O personagem é criado no nível 1 e, em seguida, o "Subir de nível" abre para cada nível até o ${nivel}.`}
+        </small>
+      </div>
+      <div className="hp-step">
+        <button
+          type="button"
+          aria-label="Descer um nível"
+          disabled={nivel <= 1}
+          onClick={() => mudar(nivel - 1)}
+        >
+          −
+        </button>
+        <span className="ed-nv num" aria-live="polite">
+          {nivel}
+        </span>
+        <button
+          type="button"
+          aria-label="Subir um nível"
+          disabled={nivel >= NIVEL_MAXIMO}
+          onClick={() => mudar(nivel + 1)}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /**
- * O assistente de criação de ficha do D&D 2024 (seção 12.1), sempre no nível 1: classe,
+ * O assistente de criação de ficha do D&D 2024 (seção 12.1), que monta o nível 1: classe,
  * antecedente, espécie, atributos, equipamento, magias (se conjura) e detalhes, com o resumo dos
- * números do motor no fim. Lê tudo do catálogo; o estado fica só na memória até o "Criar".
+ * números do motor no fim. Lê tudo do catálogo; o estado fica só na memória até o "Criar". Com o
+ * nível inicial acima de 1, a ficha abre já com o "Subir de nível" (`BotoesDeNivel`), nível a nível.
  */
 export function AssistenteDeCriacao({
   campanha,
@@ -219,7 +263,9 @@ export function AssistenteDeCriacao({
     const pendente = passos.findIndex((p) => pendencias(p.id, props).length > 0)
     if (pendente >= 0 && passos[pendente].id !== 'resumo') return irPara(pendente)
     const pv = numeros?.pvMaximo.valor ?? 1
-    void criar(estado.nome, estado.retrato, { ...ficha, hp: { current: pv, temp: 0 } })
+    const alvo: NivelAlvoNaNavegacao | undefined =
+      estado.nivelInicial > 1 ? { subirAteNivel: estado.nivelInicial } : undefined
+    void criar(estado.nome, estado.retrato, { ...ficha, hp: { current: pv, temp: 0 } }, alvo)
   }
 
   const Tela = TELAS[atual.id]
@@ -234,7 +280,7 @@ export function AssistenteDeCriacao({
               <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC
             </span>
           )}
-          <span className="fx-pq">D&D 2024 · nível 1</span>
+          <span className="fx-pq">D&D 2024 · nível {estado.nivelInicial}</span>
         </div>
         <FecharModal onClick={aoFechar} className="static" />
       </div>
@@ -261,6 +307,9 @@ export function AssistenteDeCriacao({
           <AvisoDoFormulario tipo="erro">
             Não foi possível carregar o catálogo do D&D. Tente de novo em instantes.
           </AvisoDoFormulario>
+        )}
+        {atual.id === 'classe' && (
+          <NivelInicial nivel={estado.nivelInicial} mudar={(n) => mudar({ nivelInicial: n })} />
         )}
         <Tela {...props} />
         {atual.id === 'classe' && (

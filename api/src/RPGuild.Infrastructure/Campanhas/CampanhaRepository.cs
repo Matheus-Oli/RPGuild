@@ -76,6 +76,22 @@ public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, I
             .ToDictionaryAsync(g => g.UserId, g => g.Total, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<CampanhaEmComumResponse>> ListarAsync(
+        Guid userId, Guid outro, CancellationToken cancellationToken)
+    {
+        var participacoes = db.Campanhas.Select(c => new { CampanhaId = c.Id, UserId = c.OwnerId })
+            .Concat(db.MembrosDeCampanha.Select(m => new { CampanhaId = m.CampaignId, m.UserId }));
+        var minhas = participacoes.Where(p => p.UserId == userId).Select(p => p.CampanhaId);
+        var dele = participacoes.Where(p => p.UserId == outro).Select(p => p.CampanhaId);
+
+        return await db.Campanhas
+            .Where(c => minhas.Contains(c.Id) && dele.Contains(c.Id))
+            .OrderBy(c => c.Nome)
+            .ThenBy(c => c.Id)
+            .Select(c => new CampanhaEmComumResponse(c.Id, c.Nome))
+            .ToListAsync(cancellationToken);
+    }
+
     public void Remover(Campanha campanha) => db.Campanhas.Remove(campanha);
 
     public Task SalvarAlteracoesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);

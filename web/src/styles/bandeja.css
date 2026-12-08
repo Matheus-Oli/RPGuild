@@ -1150,3 +1150,80 @@
     transition: none;
   }
 }
+
+/* ---------- PC: a bandeja flutuante se move pelo cabeçalho e muda de tamanho pelas bordas ---------- */
+/* O cabeçalho mantém a altura; o pote (container query do .bj-palco) e a coluna da direita
+   acompanham o tamanho. */
+.bj-cab-move {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.bj-cab-move button {
+  cursor: pointer;
+}
+body.bj-arrastando,
+body.bj-arrastando * {
+  user-select: none;
+}
+body.bj-arrastando .bj-cab-move {
+  cursor: grabbing;
+}
+.bj-borda {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+}
+.bj-borda-n,
+.bj-borda-s {
+  left: 14px;
+  right: 14px;
+  height: 8px;
+  cursor: ns-resize;
+}
+.bj-borda-n {
+  top: 0;
+}
+.bj-borda-s {
+  bottom: 0;
+}
+.bj-borda-l,
+.bj-borda-o {
+  top: 14px;
+  bottom: 14px;
+  width: 8px;
+  cursor: ew-resize;
+}
+.bj-borda-l {
+  right: 0;
+}
+.bj-borda-o {
+  left: 0;
+}
+.bj-borda-nl,
+.bj-borda-no,
+.bj-borda-sl,
+.bj-borda-so {
+  width: 16px;
+  height: 16px;
+}
+.bj-borda-nl {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.bj-borda-so {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.bj-borda-no {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.bj-borda-sl {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}

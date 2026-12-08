@@ -81,6 +81,8 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["De"] = "from",
         ["CampanhasEmComum"] = "campaignsInCommon",
         ["AmigosDesde"] = "friendsSince",
+        ["NoRpguildDesde"] = "memberSince",
+        ["Amizade"] = "friendship",
 
         // Notificações (inclusive as chaves de dados)
         ["NaoLidas"] = "unread",

@@ -62,7 +62,11 @@ export function PrivacidadePage() {
             O resto do conteúdo de uma campanha aparece para os participantes dela, conforme o que
             cada um compartilha (por exemplo, um documento público da campanha).
           </li>
-          <li>Seu nome, nick e avatar aparecem para os seus amigos e para quem joga com você.</li>
+          <li>
+            Seu perfil (nome, nick, avatar e o mês em que você entrou no RPGuild) pode ser visto por
+            qualquer pessoa com conta no RPGuild. O seu e-mail nunca aparece para outras pessoas.
+          </li>
+          <li>No seu perfil, cada pessoa vê só as campanhas que vocês dois dividem.</li>
         </ul>
 
         <h2>Onde os dados ficam</h2>

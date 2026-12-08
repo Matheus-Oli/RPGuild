@@ -1,25 +1,48 @@
 import { ArrowUpCircle, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { calculos } from '../calculos'
 import { DADOS_DE_VIDA } from '../dados'
 import { numerosDaFicha } from '../motor'
 import { useCatalogo, useDnd } from '../useDnd'
+import type { NivelAlvoNaNavegacao } from '../criacao/estado'
 import { AssistenteDeNivel } from './AssistenteDeNivel'
 import { desfazerNivel, ultimoNivel } from './montar'
+
+/** O nível alvo que o assistente de criação mandou na navegação, se houver. */
+function alvoDaNavegacao(state: unknown): number | null {
+  const n = (state as Partial<NivelAlvoNaNavegacao> | null)?.subirAteNivel
+  return typeof n === 'number' && n > 1 ? n : null
+}
 
 /**
  * "Subir de nível" e "Desfazer último nível" no cabeçalho da ficha: só para quem edita (o dono)
  * e só na ficha com a classe do catálogo. No nível total 20, o subir fica desativado.
+ *
+ * Depois do assistente de criação com nível inicial acima de 1, abre sozinho e repete o "Subir de
+ * nível" até o alvo, com "Nível X de Y". Cada nível confirmado já fica salvo na ficha: fechar no
+ * meio deixa a ficha no último nível confirmado, e dá para continuar pelo botão de sempre.
  */
 export function BotoesDeNivel() {
   const { dados: d, podeEditar, mudarDados } = useDnd()
   const cat = useCatalogo()
-  const [subindo, setSubindo] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  // O alvo sai do `state` assim que é lido: recarregar a página não reabre a sequência.
+  const [alvo, setAlvo] = useState<number | null>(() => alvoDaNavegacao(location.state))
+  const [subindo, setSubindo] = useState(() => alvoDaNavegacao(location.state) !== null)
+  // Cada nível da sequência é um assistente novo (lê a ficha já com o nível anterior).
+  const [passoDaSequencia, setPassoDaSequencia] = useState(0)
   const [desfazendo, setDesfazendo] = useState(false)
   const [emAndamento, setEmAndamento] = useState(false)
   const [confirmandoSaida, setConfirmandoSaida] = useState(false)
+
+  useEffect(() => {
+    if (alvoDaNavegacao(location.state) === null) return
+    void navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+  }, [location.state, location.pathname, location.search, navigate])
 
   // O assistente fica só na memória: fechar a aba perde tudo, e o navegador avisa.
   const avisarAoSair = subindo && emAndamento
@@ -38,6 +61,18 @@ export function BotoesDeNivel() {
     setSubindo(false)
     setEmAndamento(false)
     setConfirmandoSaida(false)
+    setAlvo(null)
+  }
+  // Na sequência, o nível que este assistente ganha; ao confirmar, segue para o próximo ou encerra.
+  const ganhando = total + 1
+  const naSequencia = alvo !== null && ganhando <= alvo
+  const confirmar = () => {
+    if (naSequencia && ganhando < alvo && ganhando < 20) {
+      setEmAndamento(false)
+      setPassoDaSequencia((p) => p + 1)
+      return
+    }
+    fechar()
   }
   const pedirParaFechar = () => (emAndamento ? setConfirmandoSaida(true) : fechar())
 
@@ -102,8 +137,10 @@ export function BotoesDeNivel() {
       >
         {subindo && (
           <AssistenteDeNivel
+            key={passoDaSequencia}
+            progresso={naSequencia ? { nivel: ganhando, alvo } : undefined}
             aoFechar={pedirParaFechar}
-            aoConfirmar={fechar}
+            aoConfirmar={confirmar}
             aoMudarAndamento={setEmAndamento}
           />
         )}
@@ -111,7 +148,11 @@ export function BotoesDeNivel() {
           <div className="cr-sair" role="alertdialog" aria-labelledby="nv-sair-tit">
             <div className="cr-sair-caixa">
               <h3 id="nv-sair-tit">Sair sem subir de nível?</h3>
-              <p>O nível ainda não foi gravado. O que você escolheu se perde ao sair.</p>
+              <p>
+                O nível ainda não foi gravado. O que você escolheu se perde ao sair.
+                {naSequencia &&
+                  ` A ficha fica salva no nível ${total}; para chegar ao ${alvo}, use o "Subir de nível" depois.`}
+              </p>
               <div className="ed-pe">
                 <Button type="button" size="linha" onClick={() => setConfirmandoSaida(false)}>
                   CONTINUAR

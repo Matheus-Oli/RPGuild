@@ -1,0 +1,163 @@
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from 'react'
+import { gravarJson, lerJson } from '@/lib/armazenamento'
+
+/** Posição (canto superior esquerdo) e tamanho da janela, em px da tela. */
+interface Caixa {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/** De onde se puxa: as bordas e os cantos. */
+export type Borda = 'n' | 's' | 'l' | 'o' | 'nl' | 'no' | 'sl' | 'so'
+
+export const BORDAS: Borda[] = ['n', 's', 'l', 'o', 'nl', 'no', 'sl', 'so']
+
+/** Menor que isso, o pote e a coluna da direita não cabem. */
+const LARGURA_MINIMA = 600
+const ALTURA_MINIMA = 400
+/** Espaço mínimo entre a janela e a borda da tela. */
+const MARGEM = 8
+
+const CHAVE = 'rpguild.bandeja.janela'
+
+function limitar(c: Caixa): Caixa {
+  const larguraMax = window.innerWidth - MARGEM * 2
+  const alturaMax = window.innerHeight - MARGEM * 2
+  const w = Math.max(Math.min(c.w, larguraMax), Math.min(LARGURA_MINIMA, larguraMax))
+  const h = Math.max(Math.min(c.h, alturaMax), Math.min(ALTURA_MINIMA, alturaMax))
+  const x = Math.min(Math.max(c.x, MARGEM), window.innerWidth - MARGEM - w)
+  const y = Math.min(Math.max(c.y, MARGEM), window.innerHeight - MARGEM - h)
+  return { x, y, w, h }
+}
+
+/**
+ * O dado 3D (a biblioteca do pote) só se ajusta no `resize` da janela do navegador: ao mudar o
+ * tamanho da bandeja, avisamos uma vez por quadro.
+ */
+function avisarODado() {
+  window.dispatchEvent(new Event('resize'))
+}
+
+/**
+ * Janela flutuante que se move pelo cabeçalho e muda de tamanho pelas bordas e cantos, sempre
+ * dentro da tela. Enquanto ninguém mexe, fica onde o CSS a põe (canto inferior direito). A última
+ * posição e o tamanho ficam no navegador.
+ */
+export function useJanelaMovel(ativa: boolean) {
+  const ref = useRef<HTMLElement>(null)
+  const [caixa, setCaixa] = useState<Caixa | null>(() => {
+    const guardada = lerJson<Caixa | null>(CHAVE, null)
+    return guardada ? limitar(guardada) : null
+  })
+  const gesto = useRef<{ borda: Borda | 'mover'; x0: number; y0: number; inicio: Caixa } | null>(
+    null,
+  )
+  const quadro = useRef(0)
+  /** A caixa do último movimento, para guardar ao soltar. */
+  const ultima = useRef<Caixa | null>(null)
+
+  const atual = useCallback((): Caixa | null => {
+    const el = ref.current
+    if (!el) return null
+    const r = el.getBoundingClientRect()
+    return { x: r.left, y: r.top, w: r.width, h: r.height }
+  }, [])
+
+  // Tela menor (ou maior): a janela continua inteira à vista.
+  useEffect(() => {
+    if (!ativa) return
+    const ajustar = () => setCaixa((c) => (c ? limitar(c) : c))
+    window.addEventListener('resize', ajustar)
+    return () => window.removeEventListener('resize', ajustar)
+  }, [ativa])
+
+  // A alça diz o que faz no `data-borda` (o cabeçalho é "mover").
+  const apertar = (e: PointerEvent<HTMLElement>) => {
+    const borda = e.currentTarget.dataset.borda as Borda | 'mover' | undefined
+    if (!ativa || !borda || e.button !== 0) return
+    if (
+      borda === 'mover' &&
+      (e.target as Element).closest('button, a, input, select, [role="radio"]')
+    )
+      return
+    const inicio = atual()
+    if (!inicio) return
+    e.preventDefault()
+    gesto.current = { borda, x0: e.clientX, y0: e.clientY, inicio }
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // sem captura, o gesto para quando o ponteiro sai do elemento
+    }
+    document.body.classList.add('bj-arrastando')
+  }
+
+  const mover = (e: PointerEvent<HTMLElement>) => {
+    const g = gesto.current
+    if (!g) return
+    const dx = e.clientX - g.x0
+    const dy = e.clientY - g.y0
+    const { x, y, w, h } = g.inicio
+    if (g.borda === 'mover') {
+      ultima.current = limitar({ x: x + dx, y: y + dy, w, h })
+      setCaixa(ultima.current)
+      return
+    }
+    let nova = { x, y, w, h }
+    if (g.borda.includes('l')) nova = { ...nova, w: w + dx }
+    if (g.borda.includes('o')) nova = { ...nova, x: x + dx, w: w - dx }
+    if (g.borda.includes('s')) nova = { ...nova, h: h + dy }
+    if (g.borda.includes('n')) nova = { ...nova, y: y + dy, h: h - dy }
+    // Puxando pela esquerda ou por cima, o outro lado fica parado mesmo no tamanho mínimo.
+    const limitada = limitar(nova)
+    if (g.borda.includes('o')) limitada.x = Math.min(limitada.x, x + w - limitada.w)
+    if (g.borda.includes('n')) limitada.y = Math.min(limitada.y, y + h - limitada.h)
+    ultima.current = limitada
+    setCaixa(limitada)
+    cancelAnimationFrame(quadro.current)
+    quadro.current = requestAnimationFrame(avisarODado)
+  }
+
+  const soltar = () => {
+    if (!gesto.current) return
+    gesto.current = null
+    document.body.classList.remove('bj-arrastando')
+    if (ultima.current) gravarJson(CHAVE, ultima.current)
+    avisarODado()
+  }
+
+  useEffect(() => () => document.body.classList.remove('bj-arrastando'), [])
+
+  const estilo: CSSProperties | undefined =
+    ativa && caixa
+      ? {
+          left: caixa.x,
+          top: caixa.y,
+          width: caixa.w,
+          height: caixa.h,
+          right: 'auto',
+          bottom: 'auto',
+        }
+      : undefined
+
+  return {
+    ref,
+    estilo,
+    /** No cabeçalho (`data-borda="mover"`) e em cada alça de borda (`data-borda` com a `Borda`). */
+    eventos: {
+      onPointerDown: apertar,
+      onPointerMove: mover,
+      onPointerUp: soltar,
+      onPointerCancel: soltar,
+    },
+  }
+}

@@ -1,14 +1,16 @@
 import { useQueries } from '@tanstack/react-query'
 import { ChevronRight, UserPlus } from 'lucide-react'
-import { useState, type PointerEvent } from 'react'
+import { useState, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha, Membro, Pessoa } from '@/lib/api/campanhas'
 import { consultaDaFicha, useFichas, type Ficha, type FichaDaLista } from '@/lib/api/fichas'
+import { linkDoPerfil, useAmizadeCom } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
+import { BotaoDeAmizade } from '@/features/taberna/BotaoDeAmizade'
 import { ModalConvidar } from './ModalConvidar'
 import { useResumoDaFicha, type ResumoDaFicha } from './resumoDaFicha'
 import { Secao } from './Secao'
@@ -49,6 +51,42 @@ function AvatarDoJogador({
   )
 }
 
+/** O convite de amizade de um membro da campanha (some para si mesmo e enquanto a Taberna carrega). */
+function AmizadeDoMembro({ membro, meuId }: { membro: Pessoa; meuId: string | undefined }) {
+  const amizade = useAmizadeCom(membro.userId, meuId)
+  return <BotaoDeAmizade nick={membro.nick} amizade={amizade} />
+}
+
+/** Card de um membro na visão do jogador: nome e avatar abrem o perfil; embaixo, a amizade. */
+function CardLeve({
+  membro,
+  cor,
+  meuId,
+  papel,
+  children,
+}: {
+  membro: Membro
+  cor: string | null
+  meuId: string | undefined
+  /** "Mestre" no card do mestre; nos jogadores, o @nick. */
+  papel?: string
+  children?: ReactNode
+}) {
+  return (
+    <div className="jg jg-leve">
+      <Link to={linkDoPerfil(membro.nick)} className="jg-topo text-tinta no-underline">
+        <AvatarDoJogador nome={membro.name} foto={membro.avatarUrl} cor={cor} />
+        <span className="jg-txt">
+          <b>{membro.name}</b>
+          <i>{papel ?? `@${membro.nick}`}</i>
+        </span>
+      </Link>
+      {children}
+      <AmizadeDoMembro membro={membro} meuId={meuId} />
+    </div>
+  )
+}
+
 const classeENivel = (resumo: ResumoDaFicha | null) =>
   `${resumo?.classe || SEM_DADO} · nível ${resumo?.nivel ?? SEM_DADO}`
 
@@ -80,7 +118,9 @@ function PainelDoJogador({
   ficha,
   fichaAberta,
   personagem,
+  meuId,
 }: {
+  meuId: string | undefined
   membro: Membro | null
   detalhe: DetalheDaCampanha
   /** Link da ficha do jogador, se ele tiver uma. */
@@ -151,6 +191,9 @@ function PainelDoJogador({
                         <Link to={ficha}>ABRIR FICHA</Link>
                       </Button>
                     )}
+                    <Button asChild size="linha">
+                      <Link to={linkDoPerfil(membro.nick)}>VER PERFIL</Link>
+                    </Button>
                     <Button
                       type="button"
                       size="linha"
@@ -160,6 +203,7 @@ function PainelDoJogador({
                     >
                       REMOVER
                     </Button>
+                    <AmizadeDoMembro membro={membro} meuId={meuId} />
                   </div>
                 </div>
               </div>
@@ -304,6 +348,8 @@ export function SecaoJogadores({
   const [convidarAberto, setConvidarAberto] = useState(false)
 
   const jogadores = (membros ?? []).filter((m) => m.role === 'player')
+  // O jogador vê o mestre também, para abrir o perfil e pedir amizade.
+  const mestreDaMesa = (membros ?? []).find((m) => m.role === 'gm')
   // Só o mestre busca o detalhe da ficha mais recente de cada jogador (as fichas são privadas).
   const idsDasFichas = mestre
     ? jogadores.flatMap((j) => fichaMaisRecente(fichas.data, j.userId)?.id ?? [])
@@ -354,27 +400,29 @@ export function SecaoJogadores({
             : 'Ninguém na mesa ainda.'}
         </p>
       )}
-      {jogadores.length > 0 && (
+      {(jogadores.length > 0 || (!mestre && mestreDaMesa)) && (
         <div className="jg-faixa">
+          {/* Na visão do jogador, o mestre vem primeiro, na mesma faixa dos jogadores. */}
+          {!mestre && mestreDaMesa && (
+            <CardLeve
+              membro={mestreDaMesa}
+              cor={null}
+              meuId={meuId}
+              papel={`Mestre · @${mestreDaMesa.nick}`}
+            />
+          )}
           {jogadores.map((j) => {
             const resposta = respostaDe(detalhe.nextSession, j.userId)
             const cor = resposta ? COR_DA_RESPOSTA[resposta] : null
             if (!mestre) {
               return (
-                <div key={j.userId} className="jg jg-leve">
-                  <span className="jg-topo">
-                    <AvatarDoJogador nome={j.name} foto={j.avatarUrl} cor={cor} />
-                    <span className="jg-txt">
-                      <b>{j.name}</b>
-                      <i>@{j.nick}</i>
-                    </span>
-                  </span>
+                <CardLeve key={j.userId} membro={j} cor={cor} meuId={meuId}>
                   {j.userId === meuId && minhaFicha && (
                     <Button asChild size="linha" className="self-start">
                       <Link to={minhaFicha}>ABRIR FICHA</Link>
                     </Button>
                   )}
-                </div>
+                </CardLeve>
               )
             }
             const escolhido = selecionado === j.userId
@@ -399,6 +447,7 @@ export function SecaoJogadores({
           aberto={!!sel}
           onFechar={() => setSelecionado(null)}
           onRemover={onRemover}
+          meuId={meuId}
           ficha={painel ? linkDaFicha(fichas.data, detalhe.id, painel.userId) : null}
           fichaAberta={painel ? fichaDe(painel.userId) : undefined}
           personagem={painel ? fichaMaisRecente(fichas.data, painel.userId) : undefined}

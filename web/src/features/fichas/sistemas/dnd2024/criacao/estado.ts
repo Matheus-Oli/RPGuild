@@ -16,6 +16,11 @@ export interface ValorRolado {
 }
 
 export interface EstadoDaCriacao {
+  /**
+   * O nível com que o personagem começa (1 a 20). A ficha é montada no nível 1; acima disso, o
+   * "Subir de nível" abre em seguida, uma vez por nível (veja `NIVEL_ALVO_NA_NAVEGACAO`).
+   */
+  nivelInicial: number
   classe: string | null
   antecedente: string | null
   especie: { slug: string; origin: OrigemDoConteudo } | null
@@ -61,6 +66,7 @@ const porAtributo = <T>(v: T) =>
   Object.fromEntries(ATRIBUTOS.map((a) => [a, v])) as Record<Atributo, T>
 
 export const estadoInicial = (): EstadoDaCriacao => ({
+  nivelInicial: 1,
   classe: null,
   antecedente: null,
   especie: null,
@@ -135,4 +141,15 @@ export function aumentosDoAntecedente(
   if (e.mais2 && opcoes.includes(e.mais2)) r[e.mais2] = 2
   if (e.mais1 && opcoes.includes(e.mais1) && e.mais1 !== e.mais2) r[e.mais1] = 1
   return r
+}
+
+/** Nível máximo do personagem. */
+export const NIVEL_MAXIMO = 20
+
+/**
+ * O `state` da navegação para a ficha recém-criada: o nível a alcançar pelo "Subir de nível"
+ * (só quando o nível inicial é maior que 1).
+ */
+export interface NivelAlvoNaNavegacao {
+  subirAteNivel: number
 }

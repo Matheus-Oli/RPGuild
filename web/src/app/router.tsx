@@ -18,6 +18,7 @@ import { FichaSobDemanda } from '@/features/fichas/FichaSobDemanda'
 import { InicioPage } from '@/features/inicio/InicioPage'
 import { PrivacidadePage } from '@/features/legal/PrivacidadePage'
 import { TermosPage } from '@/features/legal/TermosPage'
+import { PerfilDeUsuarioPage } from '@/features/taberna/PerfilDeUsuarioPage'
 import { TabernaPage } from '@/features/taberna/TabernaPage'
 import { NaoEncontrada } from '@/features/em-construcao/NaoEncontrada'
 
@@ -35,6 +36,17 @@ export const router = createBrowserRouter([
       { path: '/redefinir-senha', element: <RedefinirSenhaPage /> },
       { path: '/confirmar-email', element: <ConfirmarEmailPage /> },
       { path: '/perfil', element: <PerfilPage /> },
+      {
+        path: '/perfil/:nick',
+        element: (
+          <ExigeLogin
+            titulo="Perfil"
+            texto="Os perfis ficam visíveis para quem tem conta. Entre para ver este perfil."
+          >
+            <PerfilDeUsuarioPage />
+          </ExigeLogin>
+        ),
+      },
       { path: '/creditos', element: <CreditosPage /> },
       { path: '/privacidade', element: <PrivacidadePage /> },
       { path: '/termos', element: <TermosPage /> },

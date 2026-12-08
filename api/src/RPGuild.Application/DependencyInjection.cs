@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<ExclusaoDeContaService>();
         services.AddScoped<UploadService>();
         services.AddScoped<AmizadeService>();
+        services.AddScoped<PerfilDeUsuarioService>();
         services.AddScoped<SistemasService>();
         services.AddScoped<GradeDeCampanhas>();
         services.AddScoped<AcessoACampanha>();

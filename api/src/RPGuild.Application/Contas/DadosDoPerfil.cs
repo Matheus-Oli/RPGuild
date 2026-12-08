@@ -5,6 +5,7 @@ namespace RPGuild.Application.Contas;
 /// </summary>
 /// <param name="TemSenha">false para a conta criada pelo Google que ainda não definiu uma senha.</param>
 /// <param name="GoogleSubject">Id da conta Google ligada (claim "sub"), ou null.</param>
+/// <param name="CriadoEm">Quando a conta foi criada ("No RPGuild desde").</param>
 public sealed record DadosDoPerfil(
     Guid Id,
     string Nome,
@@ -14,4 +15,5 @@ public sealed record DadosDoPerfil(
     string? CorDoDado = null,
     string? CorDaBandeja = null,
     bool TemSenha = true,
-    string? GoogleSubject = null);
+    string? GoogleSubject = null,
+    DateTimeOffset CriadoEm = default);
