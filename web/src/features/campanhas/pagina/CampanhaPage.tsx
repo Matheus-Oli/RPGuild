@@ -104,6 +104,8 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
     void navigate('/campanhas')
   })
 
+  useEventoDaCampanha('RuleOptionsChanged', ({ campaignId }) => recarregarDetalhe(campaignId))
+
   useEventoDaCampanha('InvitesChanged', ({ campaignId }) => {
     if (campaignId === id) {
       void queryClient.invalidateQueries({ queryKey: chaveDosConvitesDaCampanha(id) })

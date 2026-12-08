@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
+import { useOpcoesDeRegras } from '@/lib/api/campanhas'
 import { useRegistroDoConteudo, type Ref, type RegistroDoConteudo } from '@/lib/api/conteudo'
 import { cn } from '@/lib/utils'
 import { doMapa, SISTEMA, useObter, useRegistros, useRegistrosDoTipo } from '../criacao/catalogo'
@@ -80,8 +81,17 @@ export function AssistenteDeNivel({
   const corpo = useRef<HTMLDivElement>(null)
   const [indice, setIndice] = useState(0)
   const [tentou, setTentou] = useState(false)
-  const [estado, setEstado] = useState<EstadoDoNivel>(() =>
+  const [escolhido, setEstado] = useState<EstadoDoNivel>(() =>
     estadoInicial(d.identity.classes.length === 1 ? (d.identity.classes[0].ref ?? null) : null),
+  )
+  // As regras da mesa: sem o PV rolado, quem escolheu rolar vale como valor fixo.
+  const opcoes = useOpcoesDeRegras(ficha.campaignId)
+  const estado = useMemo<EstadoDoNivel>(
+    () =>
+      !opcoes.allowRolledHp && escolhido.pv === 'rolado'
+        ? { ...escolhido, pv: 'fixo', rolado: null }
+        : escolhido,
+    [escolhido, opcoes.allowRolledHp],
   )
   const mudar = useCallback((m: Partial<EstadoDoNivel>) => setEstado((e) => ({ ...e, ...m })), [])
   const mudarEscolha = useCallback(
@@ -91,6 +101,7 @@ export function AssistenteDeNivel({
   )
   const andamento = emAndamento(estado)
   useEffect(() => aoMudarAndamento(andamento), [andamento, aoMudarAndamento])
+
 
   // ---- Catálogo ----
   const classes = useRegistrosDoTipo('class')
@@ -253,6 +264,7 @@ export function AssistenteDeNivel({
     excluir,
     extras,
     campanhaId: ficha.campaignId,
+    opcoes,
     xpDoNivel,
     pedeSubclasse,
   }

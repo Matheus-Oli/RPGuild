@@ -203,7 +203,7 @@ function RolagemDoPv({ p }: { p: PropsDoPassoDoNivel }) {
 
 /** Passo 2: o PV do nível, fixo (padrão) ou rolado, já somando a CON (mínimo 1). */
 export function PassoPvDoNivel(p: PropsDoPassoDoNivel) {
-  const { estado, mudar, regs, antes, depois } = p
+  const { estado, mudar, regs, antes, depois, opcoes } = p
   const classe = regs.classe!
   const dado = classe.data.hitDie
   const con = (depois ?? antes).atributos.con.mod
@@ -217,7 +217,7 @@ export function PassoPvDoNivel(p: PropsDoPassoDoNivel) {
         aoMudar={(pv) => mudar({ pv })}
         opcoes={[
           { id: 'fixo', rotulo: `Fixo (${PV_FIXO[dado]})` },
-          { id: 'rolado', rotulo: `Rolar 1${dado}` },
+          ...(opcoes.allowRolledHp ? [{ id: 'rolado' as const, rotulo: `Rolar 1${dado}` }] : []),
         ]}
       />
       <p className="fx-pq">

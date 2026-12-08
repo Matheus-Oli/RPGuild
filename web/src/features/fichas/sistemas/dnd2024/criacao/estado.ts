@@ -37,6 +37,8 @@ export interface EstadoDaCriacao {
   sugestaoAplicada: string | null
   /** Rolagem: os 6 valores (uma vez só, travados) e qual vai em cada atributo (índice). */
   rolados: ValorRolado[] | null
+  /** O mestre desligou a rolagem no meio do assistente: o passo Atributos avisa da volta ao arranjo padrão. */
+  rolagemDesligada: boolean
   distribuicao: Record<Atributo, number | null>
   /** Opção de equipamento inicial ("A", "B", "C") da classe e do antecedente. */
   equipamentoDaClasse: string
@@ -73,6 +75,7 @@ export const estadoInicial = (): EstadoDaCriacao => ({
   base: porAtributo(null),
   sugestaoAplicada: null,
   rolados: null,
+  rolagemDesligada: false,
   distribuicao: porAtributo(null),
   equipamentoDaClasse: 'A',
   equipamentoDoAntecedente: 'A',

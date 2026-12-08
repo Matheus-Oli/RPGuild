@@ -1,3 +1,4 @@
+import type { OpcoesDeRegras } from '@/lib/api/campanhas'
 import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { erroDoNome } from '../../../useCriarFicha'
 import { ATRIBUTOS, type DadosDnd2024 } from '../dados'
@@ -40,6 +41,8 @@ export interface PropsDoPasso {
   numeros: Numeros | undefined
   ficha: DadosDnd2024
   campanhaId: string
+  /** As regras da mesa da campanha (rolar atributos). */
+  opcoes: OpcoesDeRegras
   listas: {
     classes: RegistroDoConteudo<'class'>[] | undefined
     antecedentes: RegistroDoConteudo<'background'>[] | undefined

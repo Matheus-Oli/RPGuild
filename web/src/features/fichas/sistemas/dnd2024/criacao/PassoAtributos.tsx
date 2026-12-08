@@ -39,7 +39,7 @@ const porAtributo = <T,>(f: (a: Atributo) => T) =>
  * com os aumentos do antecedente.
  */
 export function PassoAtributos(p: PropsDoPasso) {
-  const { estado, mudar, regs, numeros } = p
+  const { estado, mudar, regs, numeros, opcoes } = p
   const tabela = useRegistroDoConteudo(SISTEMA, REF_DA_SUGESTAO)
   const classe = regs.classe?.slug ?? null
   const sugestao = (
@@ -56,7 +56,8 @@ export function PassoAtributos(p: PropsDoPasso) {
   }, [estado.metodo, estado.sugestaoAplicada, sugestao, classe, mudar])
 
   const trocarMetodo = (metodo: MetodoDosAtributos) => {
-    if (metodo === estado.metodo) return
+    // Com o aviso na tela, o método "padrão" ainda não é o escolhido de verdade: grava.
+    if (metodo === estado.metodo && !estado.rolagemDesligada) return
     if (metodo === 'pointBuy') mudar({ metodo, base: porAtributo(() => 8) })
     else if (metodo === 'standard')
       mudar({ metodo, sugestaoAplicada: null, base: porAtributo(() => null) })
@@ -77,9 +78,14 @@ export function PassoAtributos(p: PropsDoPasso) {
           opcoes={[
             { id: 'standard', rotulo: 'Arranjo padrão' },
             { id: 'pointBuy', rotulo: 'Compra de pontos' },
-            { id: 'rolled', rotulo: 'Rolagem' },
+            ...(opcoes.allowRolledAbilities ? [{ id: 'rolled' as const, rotulo: 'Rolagem 4d6' }] : []),
           ]}
         />
+        {estado.rolagemDesligada && (
+          <AvisoDoFormulario tipo="erro">
+            O mestre desligou a rolagem 4d6 desta campanha. Voltamos para o arranjo padrão.
+          </AvisoDoFormulario>
+        )}
         <p className="fx-pq">
           {estado.metodo === 'standard' &&
             'Distribua 15, 14, 13, 12, 10 e 8. Começa com a sugestão do livro para a classe; troque à vontade.'}

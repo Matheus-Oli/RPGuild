@@ -23,6 +23,7 @@ import { siglaDoSistema } from '../textos'
 import { usePreviaDaImagem, useSeletorDeImagem } from '../useSeletorDeImagem'
 import { JogadoresNaMesa, SolicitacoesDeSaida } from './CartoesDoMestre'
 import { ModalExcluir } from './ModalExcluir'
+import { RegrasDaMesa } from './RegrasDaMesa'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
@@ -211,6 +212,7 @@ export function SecaoConfiguracoes({
         </form>
 
         <aside className="flex flex-col gap-6 max-lg:gap-4">
+          <RegrasDaMesa campanhaId={detalhe.id} opcoes={detalhe.ruleOptions} />
           <JogadoresNaMesa membros={membros} onRemover={onRemover} />
           <SolicitacoesDeSaida campanhaId={detalhe.id} onAprovar={onRemover} />
         </aside>

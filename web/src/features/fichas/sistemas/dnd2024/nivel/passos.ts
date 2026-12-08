@@ -1,3 +1,4 @@
+import type { OpcoesDeRegras } from '@/lib/api/campanhas'
 import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { completa, type EscolhaAtiva, type PassoDaEscolha } from '../criacao/escolhas'
 import type { ExtrasDasOpcoes } from '../criacao/opcoes'
@@ -39,6 +40,8 @@ export interface PropsDoPassoDoNivel {
   excluir: (a: EscolhaAtiva) => string[]
   extras: (a: EscolhaAtiva) => ExtrasDasOpcoes
   campanhaId: string
+  /** As regras da mesa da campanha (rolar o PV). */
+  opcoes: OpcoesDeRegras
   /** O XP que a tabela `characterAdvancement` pede para o nível total novo. */
   xpDoNivel: number | undefined
   /** Falta escolher a subclasse neste nível. */

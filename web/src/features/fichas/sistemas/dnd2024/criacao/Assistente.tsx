@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
+import { useOpcoesDeRegras } from '@/lib/api/campanhas'
 import type { Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
 import { cn } from '@/lib/utils'
 import { useCriarFicha } from '../../../useCriarFicha'
@@ -56,12 +57,22 @@ export function AssistenteDeCriacao({
   aoMudarAndamento,
   aoFichaLivre,
 }: PropsDoAssistente) {
-  const [estado, setEstado] = useState<EstadoDaCriacao>(estadoInicial)
+  const [escolhido, setEstado] = useState<EstadoDaCriacao>(estadoInicial)
   const [indice, setIndice] = useState(0)
   const [tentou, setTentou] = useState(false)
   const corpo = useRef<HTMLDivElement>(null)
   const obter = useObter()
   const { criar, criando, erro, erroNoNome } = useCriarFicha(campanha, aoCriar)
+
+  // As regras da mesa: sem a rolagem 4d6, quem estava nela vale como arranjo padrão (com aviso no passo).
+  const opcoes = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
+  const estado = useMemo<EstadoDaCriacao>(
+    () =>
+      !opcoes.allowRolledAbilities && escolhido.metodo === 'rolled'
+        ? { ...escolhido, metodo: 'standard', rolagemDesligada: true }
+        : escolhido,
+    [escolhido, opcoes.allowRolledAbilities],
+  )
 
   const mudar = useCallback((m: Partial<EstadoDaCriacao>) => setEstado((e) => ({ ...e, ...m })), [])
   const mudarEscolha = useCallback(
@@ -72,6 +83,7 @@ export function AssistenteDeCriacao({
 
   const andamento = emAndamento(estado)
   useEffect(() => aoMudarAndamento(andamento), [andamento, aoMudarAndamento])
+
 
   // ---- Catálogo ----
   const classes = useRegistrosDoTipo('class')
@@ -179,6 +191,7 @@ export function AssistenteDeCriacao({
     numeros,
     ficha,
     campanhaId: campanha.id,
+    opcoes,
     listas: {
       classes: classes.registros,
       antecedentes: antecedentes.registros,

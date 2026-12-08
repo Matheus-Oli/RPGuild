@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { useEventoDoSininho, type Notificacao } from '@/lib/tempo-real/sininho'
 import { api } from './client'
 import { isApiError } from './problem'
@@ -60,6 +61,23 @@ export interface Atividade {
   createdAt: string
 }
 
+/** As regras da mesa que o mestre liga ou desliga. Quem aplica é o front: a API só guarda. */
+export interface OpcoesDeRegras {
+  /** Deixa rolar 4d6 (descarta o menor) na criação do personagem. */
+  allowRolledAbilities: boolean
+  /** Deixa rolar o dado de vida ao subir de nível. */
+  allowRolledHp: boolean
+  /** Regras opcionais ligadas (ainda sem tela: vai e volta como está). */
+  optionalRules: string[]
+}
+
+/** Tudo desligado: o padrão da campanha, e o que vale enquanto o detalhe não chegou. */
+export const SEM_OPCOES_DE_REGRAS: OpcoesDeRegras = {
+  allowRolledAbilities: false,
+  allowRolledHp: false,
+  optionalRules: [],
+}
+
 /** `GET /api/campaigns/{id}` */
 export interface DetalheDaCampanha extends Omit<CardDaCampanha, 'nextSession'> {
   nextSession: ProximaSessao | null
@@ -72,6 +90,7 @@ export interface DetalheDaCampanha extends Omit<CardDaCampanha, 'nextSession'> {
   recentActivity: Atividade[]
   myLeaveRequest: { id: string; message: string | null; createdAt: string } | null
   tray: Bandeja
+  ruleOptions: OpcoesDeRegras
 }
 
 /** `GET /api/campaigns/{id}/members`: o mestre primeiro, depois os jogadores. */
@@ -221,6 +240,29 @@ export function criarCampanha(dados: NovaCampanha): Promise<DetalheDaCampanha> {
 
 export function editarCampanha(id: string, dados: DadosDaCampanha): Promise<DetalheDaCampanha> {
   return api<DetalheDaCampanha>(`/api/campaigns/${id}`, { method: 'PUT', body: dados })
+}
+
+/** Só o mestre. Devolve o detalhe da campanha. */
+export function mudarOpcoesDeRegras(id: string, opcoes: OpcoesDeRegras): Promise<DetalheDaCampanha> {
+  return api<DetalheDaCampanha>(`/api/campaigns/${id}/rule-options`, { method: 'PUT', body: opcoes })
+}
+
+/**
+ * As regras da mesa da campanha, sempre vivas: vêm do detalhe (o TanStack Query de sempre) e
+ * `RuleOptionsChanged` o recarrega. Precisa da campanha aberta com `useCampanhaAoVivo`. Enquanto o
+ * detalhe não chega, vale `inicial` (se a tela já tem o detalhe) ou tudo desligado.
+ */
+export function useOpcoesDeRegras(id: string, inicial?: OpcoesDeRegras): OpcoesDeRegras {
+  const queryClient = useQueryClient()
+  const { data } = useCampanha(id)
+  useEventoDaCampanha('RuleOptionsChanged', ({ campaignId, ruleOptions }) => {
+    if (campaignId !== id) return
+    queryClient.setQueryData<DetalheDaCampanha>(chaveDaCampanha(id), (d) =>
+      d ? { ...d, ruleOptions } : d,
+    )
+    void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(id) })
+  })
+  return data?.ruleOptions ?? inicial ?? SEM_OPCOES_DE_REGRAS
 }
 
 export function excluirCampanha(id: string, confirmName: string, confirmPhrase: string) {
