@@ -55,7 +55,7 @@ export function ModalNovaFicha({ campanha, aberto, onFechar }: ModalNovaFichaPro
       aberto={aberto}
       onFechar={pedirParaFechar}
       rotuloId="nf-tit"
-      className={noAssistente ? 'ed-card cr-card' : 'ed-card'}
+      className={noAssistente ? 'ed-card cr-modal' : 'ed-card'}
     >
       {/* Montado só aberto: o formulário começa limpo a cada vez. */}
       {aberto &&

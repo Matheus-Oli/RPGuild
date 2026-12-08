@@ -98,7 +98,7 @@ export function BotoesDeNivel() {
         aberto={subindo}
         onFechar={pedirParaFechar}
         rotuloId="nv-tit"
-        className="ed-card cr-card"
+        className="ed-card cr-modal"
       >
         {subindo && (
           <AssistenteDeNivel
