@@ -8,17 +8,31 @@ interface ModalProps extends Omit<ComponentProps<'div'>, 'role'> {
   onFechar: () => void
   /** Id do título do modal (`aria-labelledby`). */
   rotuloId: string
+  /** No celular e no tablet, sobe de baixo (bottom sheet). */
+  folha?: boolean
   children: ReactNode
 }
+
+/** Os modais abertos, do de baixo para o de cima: o Esc fecha só o de cima. */
+const abertos: object[] = []
 
 /**
  * Modal do protótipo (fundo escuro, cartão de papiro que cresce ao abrir). Fecha com Esc e com
  * clique fora (só se o toque começou fora: se a tela troca o elemento tocado no meio do clique, o
  * navegador manda o clique para o fundo e o modal não pode fechar por isso); trava a rolagem da página e devolve o foco para onde estava ao fechar. Vai num
  * portal no `body`: dentro de uma seção com `translate` ou `overflow` (as da campanha), o fundo
- * `fixed` ficaria preso nela em vez de cobrir a página.
+ * `fixed` ficaria preso nela em vez de cobrir a página. Um modal aberto por cima de outro (ex.:
+ * Excluir campanha, dentro das Configurações) fecha sozinho com o Esc e mantém a página travada.
  */
-export function Modal({ aberto, onFechar, rotuloId, children, className, ...props }: ModalProps) {
+export function Modal({
+  aberto,
+  onFechar,
+  rotuloId,
+  folha,
+  children,
+  className,
+  ...props
+}: ModalProps) {
   const painel = useRef<HTMLDivElement>(null)
   const fechar = useRef(onFechar)
   /** O toque começou no fundo: só então o clique no fundo fecha (ver `onClick` do fundo). */
@@ -32,17 +46,24 @@ export function Modal({ aberto, onFechar, rotuloId, children, className, ...prop
     if (!aberto) return
     const antes = document.activeElement as HTMLElement | null
     const raiz = document.documentElement
+    const eu = {}
+    abertos.push(eu)
     raiz.classList.add('travado')
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && fechar.current()
+    const tecla = (e: KeyboardEvent) =>
+      e.key === 'Escape' && abertos.at(-1) === eu && fechar.current()
     window.addEventListener('keydown', tecla)
     const foco = window.setTimeout(() => {
-      const alvo = painel.current?.querySelector<HTMLElement>('[data-autofoco], input, textarea')
+      // O `data-autofoco` ganha de um campo que venha antes dele (ex.: a barra de zoom do editor).
+      const alvo =
+        painel.current?.querySelector<HTMLElement>('[data-autofoco]') ??
+        painel.current?.querySelector<HTMLElement>('input, textarea')
       ;(alvo ?? painel.current)?.focus({ preventScroll: true })
     }, 60)
     return () => {
       window.clearTimeout(foco)
       window.removeEventListener('keydown', tecla)
-      raiz.classList.remove('travado')
+      abertos.splice(abertos.indexOf(eu), 1)
+      if (abertos.length === 0) raiz.classList.remove('travado')
       antes?.focus?.({ preventScroll: true })
     }
   }, [aberto])
@@ -66,7 +87,7 @@ export function Modal({ aberto, onFechar, rotuloId, children, className, ...prop
         aria-modal="true"
         aria-labelledby={rotuloId}
         tabIndex={-1}
-        className={cn('cv', className)}
+        className={cn('cv', folha && 'cv-folha', className)}
         onClick={(e) => e.stopPropagation()}
         {...props}
       >

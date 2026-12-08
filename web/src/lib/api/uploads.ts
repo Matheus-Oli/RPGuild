@@ -1,7 +1,7 @@
 import { api } from './client'
 
 /** Tipos do `POST /api/uploads/sign`. */
-export type TipoDeUpload = 'avatar' | 'cover' | 'banner' | 'portrait' | 'document'
+export type TipoDeUpload = 'avatar' | 'cover' | 'banner' | 'portrait' | 'document' | 'map'
 
 interface UploadAssinado {
   uploadUrl: string

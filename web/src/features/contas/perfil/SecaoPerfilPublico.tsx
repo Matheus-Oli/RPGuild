@@ -1,22 +1,24 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { Camera, Upload } from 'lucide-react'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
+import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Button } from '@/components/ui/button'
+import { useSeletorDeImagem } from '@/features/campanhas/useSeletorDeImagem'
 import { atualizarPerfil, enviarAvatar } from '@/lib/api/contas'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
 import { chaveDoPerfil, type Perfil } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
 import { avisar } from '@/lib/avisos'
 import { iniciais } from '@/lib/pessoas'
+import { useSaidaProtegida } from '@/lib/useSaidaProtegida'
 import { cn } from '@/lib/utils'
 import { NICK_MAXIMO, NICK_MINIMO, NOME_MAXIMO, esquemaDoNick, esquemaDoNome } from '../regras'
 import { statusDoNick } from '../statusDoNick'
 import { useNickDisponivel } from '../useNickDisponivel'
-import { TIPOS_DE_FOTO, recortarEmQuadrado } from './recortarFoto'
 import { SecaoDoPerfil } from './SecaoDoPerfil'
 
 const NICK_EM_USO = 'Esse nick já está em uso.'
@@ -24,6 +26,9 @@ const NICK_EM_USO = 'Esse nick já está em uso.'
 const esquema = z.object({ name: esquemaDoNome, nick: esquemaDoNick })
 
 type Dados = z.infer<typeof esquema>
+
+/** Foto de perfil: quadrado de até 512 px, com máscara redonda no editor. */
+const FOTO = { proporcao: 1, largura: 512, redondo: true }
 
 /** A foto como está agora no formulário: a salva, uma nova (já recortada) ou removida. */
 type Foto = { tipo: 'salva' } | { tipo: 'nova'; imagem: Blob; url: string } | { tipo: 'removida' }
@@ -49,9 +54,9 @@ function dicaDoNick(nick: string): string {
 
 export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
   const queryClient = useQueryClient()
-  const arquivo = useRef<HTMLInputElement>(null)
   const [foto, setFoto] = useState<Foto>({ tipo: 'salva' })
-  const [erroDaFoto, setErroDaFoto] = useState<string | null>(null)
+  const seletor = useSeletorDeImagem(FOTO, setFoto)
+  const erroDaFoto = seletor.erro
 
   const {
     register,
@@ -82,34 +87,20 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
   const urlDaFoto =
     foto.tipo === 'nova' ? foto.url : foto.tipo === 'removida' ? null : usuario.avatarUrl
   const sujo = isDirty || foto.tipo !== 'salva'
-
-  const escolherFoto = async (e: ChangeEvent<HTMLInputElement>) => {
-    const escolhido = e.target.files?.[0]
-    e.target.value = ''
-    if (!escolhido) return
-    if (!TIPOS_DE_FOTO.includes(escolhido.type)) {
-      setErroDaFoto('Escolha uma imagem PNG, JPG, WebP ou GIF.')
-      return
-    }
-    try {
-      const imagem = await recortarEmQuadrado(escolhido)
-      setErroDaFoto(null)
-      setFoto({ tipo: 'nova', imagem, url: URL.createObjectURL(imagem) })
-    } catch {
-      setErroDaFoto('Não foi possível abrir essa imagem. Tente outra.')
-    }
-  }
+  // Só o perfil público segura a saída; as outras seções do Perfil não perguntam.
+  const liberado = useRef(false)
+  const blocker = useSaidaProtegida(sujo, liberado)
 
   const descartar = () => {
     reset({ name: usuario.name, nick: usuario.nick })
     setFoto({ tipo: 'salva' })
-    setErroDaFoto(null)
   }
 
-  const salvar = handleSubmit(async ({ name, nick }) => {
+  /** Salva o perfil público; true se deu certo (o erro fica no formulário). */
+  const gravar = async ({ name, nick }: Dados): Promise<boolean> => {
     if (nickStatus.bloqueia) {
       setError('nick', { message: estadoDoNick === 'em-uso' ? NICK_EM_USO : dicaDoNick(nick) })
-      return
+      return false
     }
     try {
       let avatarPath = usuario.avatarPath
@@ -121,19 +112,42 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
       reset({ name: salvo.name, nick: salvo.nick })
       setFoto({ tipo: 'salva' })
       avisar('Perfil atualizado.')
+      return true
     } catch (erro) {
       if (isApiError(erro) && erro.status === 409) {
         setError('nick', { message: NICK_EM_USO })
-        return
+        return false
       }
       if (!isApiError(erro) && foto.tipo === 'nova') {
         setError('root', { message: 'Não foi possível enviar a foto. Tente de novo.' })
-        return
+        return false
       }
       const mensagem = aplicarErrosDaApi(erro, setError, ['name', 'nick'])
       if (mensagem) setError('root', { message: mensagem })
+      return false
     }
+  }
+
+  const salvar = handleSubmit(async (dados) => {
+    await gravar(dados)
   })
+
+  /** SALVAR E SAIR do modal: com erro (ou validação falhando), fica na página mostrando o erro. */
+  const salvarESair = async () => {
+    let salvou = false
+    await handleSubmit(async (dados) => {
+      salvou = await gravar(dados)
+    })()
+    if (salvou) {
+      liberado.current = true
+      blocker.proceed?.()
+    } else blocker.reset?.()
+  }
+
+  const descartarESair = () => {
+    liberado.current = true
+    blocker.proceed?.()
+  }
 
   return (
     <SecaoDoPerfil
@@ -149,7 +163,7 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
           <div className="flex items-center gap-5">
             <button
               type="button"
-              onClick={() => arquivo.current?.click()}
+              onClick={seletor.abrir}
               aria-label="Trocar foto de perfil"
               className="pf-avatar relative size-24 flex-none cursor-pointer overflow-hidden rounded-full border bg-papiro-escuro p-0 text-[30px] font-bold text-tinta"
             >
@@ -171,7 +185,7 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
                 <Button
                   type="button"
                   className="h-9 rounded-[12px] px-3.5 text-xs"
-                  onClick={() => arquivo.current?.click()}
+                  onClick={seletor.abrir}
                 >
                   <Upload aria-hidden="true" size={15} strokeWidth={2} /> ENVIAR FOTO
                 </Button>
@@ -196,13 +210,7 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
               >
                 {erroDaFoto ?? 'PNG, JPG ou WebP. A foto é recortada em quadrado.'}
               </span>
-              <input
-                ref={arquivo}
-                type="file"
-                accept={TIPOS_DE_FOTO.join(',')}
-                hidden
-                onChange={(e) => void escolherFoto(e)}
-              />
+              {seletor.elemento}
             </div>
           </div>
           <Campo
@@ -287,6 +295,16 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
           </div>
         </div>
       </form>
+      <ModalSalvarAlteracoes
+        aberto={blocker.state === 'blocked'}
+        pergunta="Sair sem salvar?"
+        texto="Você mudou o seu perfil público e ainda não salvou. Se sair agora sem salvar, as mudanças se perdem."
+        rotuloSalvar="SALVAR E SAIR"
+        salvando={isSubmitting}
+        onContinuar={() => blocker.reset?.()}
+        onDescartar={descartarESair}
+        onSalvar={() => void salvarESair()}
+      />
     </SecaoDoPerfil>
   )
 }

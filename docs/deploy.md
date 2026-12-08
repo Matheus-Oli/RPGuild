@@ -79,7 +79,7 @@ Depois do primeiro deploy, em **Packages → rpguild-api → Package settings**,
 1. **Workers & Pages → Create → Pages → Connect to Git** e escolha o repositório.
 2. **Root directory:** `web` · **Build command:** `npm run build` · **Output directory:** `dist` · **Production branch:** `main`.
 3. **Variáveis de ambiente** (Production e Preview): `API_ORIGIN=https://rpguild.duckdns.org` (sem barra no fim). Não defina `VITE_API_URL`: o front usa URLs relativas.
-4. Variável de build: `NODE_VERSION=24`.
+4. Variável de build: `NODE_VERSION=24`. Para o login com Google, também `VITE_GOOGLE_CLIENT_ID` (veja [Login com Google](#login-com-google)).
 5. Copie o endereço do site (`https://<projeto>.pages.dev` ou um domínio próprio) para `Front__BaseUrl` no `.env` da VM.
 
 ### 7. DNS e primeiro deploy
@@ -87,6 +87,13 @@ Depois do primeiro deploy, em **Packages → rpguild-api → Package settings**,
 1. Confirme que `rpguild.duckdns.org` resolve para o IP da VM (`nslookup`).
 2. Faça o merge de `develop` em `main`: o workflow **API deploy** publica a imagem, copia `deploy/` para `~/rpguild` e sobe os contêineres. O Caddy emite o certificado no primeiro acesso (portas 80 e 443 abertas).
 3. Teste `https://rpguild.duckdns.org/health` (deve responder `Healthy`) e depois o site.
+
+### Login com Google
+
+1. No Google Cloud Console, **Google Auth Platform → Clients → Create client**, tipo **Aplicativo da Web**.
+2. **Origens JavaScript autorizadas:** o endereço do site (ex.: `https://rpguild.pages.dev`) e, para desenvolvimento, `http://localhost:5173`. Não precisa de URI de redirecionamento nem de client secret.
+3. Copie o Client ID para `Google__ClientId` no `.env` da VM e para `VITE_GOOGLE_CLIENT_ID` no Cloudflare Pages, e faça um novo deploy do site.
+4. Para publicar o app, o Google pede a página inicial, a [Política de Privacidade](https://rpguild.pages.dev/privacidade) e os [Termos de Serviço](https://rpguild.pages.dev/termos) do site.
 
 ### Operação
 
@@ -117,6 +124,7 @@ Depois do primeiro deploy, em **Packages → rpguild-api → Package settings**,
 | `Email__Usuario`, `Email__Senha` | sim | Conta e senha de app do Gmail |
 | `Email__RemetenteNome`, `Email__RemetenteEmail` | sim | Remetente dos e-mails |
 | `Supabase__Url`, `Supabase__ServiceKey`, `Supabase__Bucket` | sim | Storage de imagens |
+| `Google__ClientId` | não | Client ID OAuth do "Continuar com Google" (o mesmo do `VITE_GOOGLE_CLIENT_ID`). Sem ele, `/api/auth/google` responde 503 |
 
 As variáveis de memória do .NET (`DOTNET_gcServer=0`, `DOTNET_gcConcurrent=0`, `DOTNET_GCHeapHardLimitPercent=46` [hex, 70%], `DOTNET_TieredPGO=0`) já vêm na imagem; só mexa nelas no `.env` se precisar.
 
@@ -126,6 +134,7 @@ As variáveis de memória do .NET (`DOTNET_gcServer=0`, `DOTNET_gcConcurrent=0`,
 | --- | --- |
 | `API_ORIGIN` | Origem da API para onde o Pages repassa `/api` e `/hubs` (ex.: `https://rpguild.duckdns.org`) |
 | `NODE_VERSION` | `24` (build) |
+| `VITE_GOOGLE_CLIENT_ID` | Client ID OAuth do "Continuar com Google" (o mesmo do `Google__ClientId` da VM). Lida no build: mude e faça um novo deploy. Sem ela, o botão do Google não aparece |
 
 ### No GitHub (secrets)
 

@@ -6,6 +6,7 @@ using RPGuild.Domain.Contas;
 using RPGuild.Domain.Conteudo;
 using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
+using RPGuild.Domain.Mapas;
 using RPGuild.Domain.Notificacoes;
 using RPGuild.Domain.Rolagens;
 using RPGuild.Domain.SaidaDePlayer;
@@ -57,6 +58,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<PedidoDeTeste> PedidosDeTeste => Set<PedidoDeTeste>();
 
     public DbSet<ChamadoDoPedido> ChamadosDePedido => Set<ChamadoDoPedido>();
+
+    public DbSet<MapaDaCampanha> MapasDeCampanha => Set<MapaDaCampanha>();
+
+    public DbSet<AlfineteNoMapa> AlfinetesNoMapa => Set<AlfineteNoMapa>();
 
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 

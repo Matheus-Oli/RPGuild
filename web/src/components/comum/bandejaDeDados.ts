@@ -18,7 +18,7 @@ export interface BandejaDeDados {
 const pasta = '/img/inicio/'
 
 /**
- * As bandejas: a original (forro vermelho) e as seis cores. Para adicionar uma cor: aceite o valor no
+ * As bandejas: a original (forro vermelho) e as oito cores. Para adicionar uma cor: aceite o valor no
  * back (`RegrasDePreferencias.CoresDaBandeja`), ponha os dois WebP em `public/img/inicio/` (1059×884
  * com o mesmo feltro da original e a miniatura de 240 px de largura), acrescente a entrada aqui e o
  * valor em `CorDaBandeja` (`lib/api/preferencias.ts`).
@@ -43,6 +43,12 @@ export const BANDEJAS: BandejaDeDados[] = [
     mini: `${pasta}bandeja-de-dados-branca-mini.webp`,
   },
   {
+    valor: 'gold',
+    nome: 'Dourada',
+    src: `${pasta}bandeja-de-dados-dourada.webp`,
+    mini: `${pasta}bandeja-de-dados-dourada-mini.webp`,
+  },
+  {
     valor: 'black',
     nome: 'Preta',
     src: `${pasta}bandeja-de-dados-preta.webp`,
@@ -59,6 +65,12 @@ export const BANDEJAS: BandejaDeDados[] = [
     nome: 'Roxa',
     src: `${pasta}bandeja-de-dados-roxa.webp`,
     mini: `${pasta}bandeja-de-dados-roxa-mini.webp`,
+  },
+  {
+    valor: 'green',
+    nome: 'Verde',
+    src: `${pasta}bandeja-de-dados-verde.webp`,
+    mini: `${pasta}bandeja-de-dados-verde-mini.webp`,
   },
   {
     valor: 'red',

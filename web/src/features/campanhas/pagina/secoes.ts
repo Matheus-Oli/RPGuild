@@ -3,53 +3,44 @@ import {
   Dices,
   FileText,
   LayoutDashboard,
-  LogOut,
+  Map,
   ScrollText,
-  Settings,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
+import { reduzMovimento } from '@/lib/movimento'
 
 export type IdDaSecao =
-  | 'jogadores'
-  | 'visao'
-  | 'sessoes'
-  | 'fichas'
-  | 'documentos'
-  | 'rolagens'
-  | 'configuracoes'
-  | 'sair'
+  'jogadores' | 'visao' | 'sessoes' | 'fichas' | 'documentos' | 'mapa' | 'rolagens'
 
 export interface SecaoDoMenu {
   id: IdDaSecao
   titulo: string
   icone: LucideIcon
-  /** Só para o mestre (Configurações) ou só para o jogador (Sair da campanha). */
-  so?: 'gm' | 'player'
 }
 
-/** As seções da página, na ordem do menu "NESTA CAMPANHA". */
+/** As seções da página, na ordem das abas (PC) e da barra de baixo (celular). */
 export const SECOES: SecaoDoMenu[] = [
   { id: 'jogadores', titulo: 'Jogadores', icone: Users },
   { id: 'visao', titulo: 'Visão geral', icone: LayoutDashboard },
   { id: 'sessoes', titulo: 'Próximas sessões', icone: CalendarDays },
   { id: 'fichas', titulo: 'Fichas', icone: ScrollText },
   { id: 'documentos', titulo: 'Documentos', icone: FileText },
+  // Só aparece com o mapa ligado e com imagem.
+  { id: 'mapa', titulo: 'Mapa', icone: Map },
   { id: 'rolagens', titulo: 'Rolagens', icone: Dices },
-  { id: 'configuracoes', titulo: 'Configurações', icone: Settings, so: 'gm' },
-  { id: 'sair', titulo: 'Sair da campanha', icone: LogOut, so: 'player' },
 ]
 
 /** O id do elemento da seção na página (o mesmo do protótipo). */
-export const ancoraDaSecao = (id: IdDaSecao) => (id === 'configuracoes' ? id : `sec-${id}`)
+export const ancoraDaSecao = (id: IdDaSecao) => `sec-${id}`
 
 /**
  * Quais seções estão recolhidas (todas abertas ao entrar), "Abrir tudo" / "Recolher tudo", ir até
- * uma seção (abrindo-a) e qual está na tela agora, para o menu marcar.
+ * uma seção (abrindo-a) e qual está na tela agora, para as abas e a barra marcarem.
  */
-export function useSecoes(visiveis: SecaoDoMenu[]) {
+export function useSecoes() {
   const [fechadas, setFechadas] = useState<Set<IdDaSecao>>(() => new Set())
   const [atual, setAtual] = useState<IdDaSecao>('jogadores')
 
@@ -65,7 +56,7 @@ export function useSecoes(visiveis: SecaoDoMenu[]) {
   )
 
   const abrirTudo = () => setFechadas(new Set())
-  const recolherTudo = () => setFechadas(new Set(visiveis.map((s) => s.id)))
+  const recolherTudo = () => setFechadas(new Set(SECOES.map((s) => s.id)))
 
   const irPara = useCallback((id: IdDaSecao) => {
     setFechadas((f) => {
@@ -77,34 +68,35 @@ export function useSecoes(visiveis: SecaoDoMenu[]) {
     setAtual(id)
     document
       .getElementById(ancoraDaSecao(id))
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      ?.scrollIntoView({ behavior: reduzMovimento() ? 'auto' : 'smooth', block: 'start' })
   }, [])
 
-  // A seção atual é a última cujo topo já passou da faixa de cima da tela.
-  const chave = visiveis.map((s) => s.id).join()
+  // A seção atual é a última cujo topo já passou da faixa de cima da tela (o que fica sob o menu
+  // do site e as abas, que é o `scroll-margin-top` da seção, e uma folga).
   useEffect(() => {
-    const ids = chave.split(',') as IdDaSecao[]
     const medir = () => {
-      let achada = ids[0]
-      for (const id of ids) {
+      let achada = SECOES[0].id
+      for (const { id } of SECOES) {
         const el = document.getElementById(ancoraDaSecao(id))
-        if (el && el.getBoundingClientRect().top <= 140) achada = id
+        if (!el) continue
+        const faixa = parseFloat(getComputedStyle(el).scrollMarginTop) + 40
+        if (el.getBoundingClientRect().top <= faixa) achada = id
       }
       setAtual(achada)
     }
     medir()
     window.addEventListener('scroll', medir, { passive: true })
     return () => window.removeEventListener('scroll', medir)
-  }, [chave])
+  }, [])
 
   // Chegou com a âncora de uma seção (ex.: "#sec-documentos", na volta de um documento): vai até ela.
   const { hash } = useLocation()
   useEffect(() => {
-    const id = chave.split(',').find((s) => `#${ancoraDaSecao(s as IdDaSecao)}` === hash)
-    if (!id) return
-    const quadro = requestAnimationFrame(() => irPara(id as IdDaSecao))
+    const secao = SECOES.find((s) => `#${ancoraDaSecao(s.id)}` === hash)
+    if (!secao) return
+    const quadro = requestAnimationFrame(() => irPara(secao.id))
     return () => cancelAnimationFrame(quadro)
-  }, [hash, chave, irPara])
+  }, [hash, irPara])
 
   return {
     aberta: (id: IdDaSecao) => !fechadas.has(id),

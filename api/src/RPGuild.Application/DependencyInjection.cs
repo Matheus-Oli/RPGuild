@@ -5,6 +5,7 @@ using RPGuild.Application.Contas;
 using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
+using RPGuild.Application.Mapas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
@@ -20,6 +21,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<GoogleAuthService>();
         services.AddScoped<IPerfilService, PerfilService>();
         services.AddScoped<ExclusaoDeContaService>();
         services.AddScoped<UploadService>();
@@ -62,6 +64,7 @@ public static class DependencyInjection
         services.AddScoped<NotificacoesService>();
         services.AddScoped<LimpezaDeNotificacoes>();
         services.AddScoped<TourService>();
+        services.AddScoped<MapaService>();
         services.AddScoped<CargaDoSeed>();
         services.AddSingleton<VersoesDoCatalogo>();
         services.AddScoped<CatalogoService>();

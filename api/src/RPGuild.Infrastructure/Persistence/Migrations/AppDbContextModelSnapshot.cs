@@ -721,6 +721,77 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("character_layouts", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Mapas.AlfineteNoMapa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<double>("X")
+                        .HasColumnType("double precision")
+                        .HasColumnName("x");
+
+                    b.Property<double>("Y")
+                        .HasColumnType("double precision")
+                        .HasColumnName("y");
+
+                    b.HasKey("Id")
+                        .HasName("pk_map_pins");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_map_pins_campaign_id");
+
+                    b.HasIndex("CharacterId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_map_pins_character_id");
+
+                    b.ToTable("map_pins", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_map_pins_x", "x >= 0 AND x <= 1");
+
+                            t.HasCheckConstraint("ck_map_pins_y", "y >= 0 AND y <= 1");
+                        });
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Mapas.MapaDaCampanha", b =>
+                {
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("ImagemPath")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_path");
+
+                    b.Property<bool>("Ligado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("enabled");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("CampaignId")
+                        .HasName("pk_campaign_maps");
+
+                    b.ToTable("campaign_maps", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1243,6 +1314,11 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("email_pendente");
 
+                    b.Property<string>("GoogleSubject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("google_subject");
+
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean")
                         .HasColumnName("lockout_enabled");
@@ -1306,6 +1382,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_users");
+
+                    b.HasIndex("GoogleSubject")
+                        .IsUnique()
+                        .HasDatabaseName("ix_users_google_subject");
 
                     b.HasIndex("NickNormalizado")
                         .IsUnique()
@@ -1540,6 +1620,33 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_character_layouts_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Mapas.AlfineteNoMapa", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_map_pins_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Domain.Fichas.Ficha", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_map_pins_characters_character_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Mapas.MapaDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithOne()
+                        .HasForeignKey("RPGuild.Domain.Mapas.MapaDaCampanha", "CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_maps_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>

@@ -56,11 +56,23 @@ public sealed class MeController(IPerfilService perfil, ExclusaoDeContaService e
         return this.ParaResposta(resultado, _ => NoContent());
     }
 
+    // Só para a conta sem senha (entrou pelo Google): não pede a senha atual. Com senha, 409.
+    [HttpPost("password/set")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> SetPassword(DefinirSenhaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await perfil.DefinirSenhaAsync(User.Id(), request, User.SessaoId(), cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status423Locked)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<IActionResult> Delete(ExcluirContaRequest request, CancellationToken cancellationToken)
     {
         var resultado = await exclusao.ExcluirAsync(User.Id(), request, cancellationToken);

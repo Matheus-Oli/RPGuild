@@ -3,7 +3,7 @@ import { BANDEJAS, useCorDaBandeja } from './bandejaDeDados'
 import { cn } from '@/lib/utils'
 
 /**
- * A cor da bandeja: a original e as seis cores, cada uma com a miniatura. Rádios de verdade, então
+ * A cor da bandeja: a original e as oito cores, cada uma com a miniatura. Rádios de verdade, então
  * as setas do teclado trocam a cor. Só a própria pessoa vê a sua. Usado na bandeja da mesa e no Perfil.
  */
 export function EscolhaDaCorDaBandeja({ className }: { className?: string }) {

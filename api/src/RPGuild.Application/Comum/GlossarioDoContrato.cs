@@ -61,6 +61,10 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Nova"] = "newPassword",
         ["EmailNovo"] = "newEmail",
         ["Disponivel"] = "available",
+        ["TemSenha"] = "hasPassword",
+        ["TemGoogle"] = "hasGoogle",
+        ["PrecisaDeNick"] = "needsNick",
+        ["TokenDeCadastro"] = "signupToken",
 
         ["Preferencias"] = "preferences",
         ["CorDoDado"] = "diceColor",
@@ -130,6 +134,15 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         // Fichas
         ["Anotacoes"] = "notes",
         ["Npc"] = "isNpc",
+
+        // Mapa
+        ["Ligado"] = "enabled",
+        ["ImagemUrl"] = "imageUrl",
+        ["ImagemPath"] = "imagePath",
+        ["Alfinetes"] = "pins",
+        ["FichaId"] = "characterId",
+        ["FichaNome"] = "characterName",
+        ["PodeMover"] = "canMove",
 
         // Sessões
         ["Passada"] = "isPast",

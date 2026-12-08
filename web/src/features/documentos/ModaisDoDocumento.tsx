@@ -1,67 +1,10 @@
-import { AlertTriangle, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Campo, Entrada } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { urlValida } from './regras'
-
-interface ModalSalvarProps {
-  aberto: boolean
-  titulo: string
-  salvando: boolean
-  onContinuar: () => void
-  onDescartar: () => void
-  onSalvar: () => void
-}
-
-/** "Salvar as alterações?" ao sair com mudança não salva (link interno ou voltar). */
-export function ModalSalvarAlteracoes({
-  aberto,
-  titulo,
-  salvando,
-  onContinuar,
-  onDescartar,
-  onSalvar,
-}: ModalSalvarProps) {
-  return (
-    <Modal
-      aberto={aberto}
-      onFechar={() => !salvando && onContinuar()}
-      rotuloId="dv-sair-t"
-      aria-describedby="dv-sair-d"
-      className="dv-confirmar"
-    >
-      <span className="dv-confirmar-icone text-terracota">
-        <AlertTriangle aria-hidden="true" size={24} strokeWidth={1.8} />
-      </span>
-      <h2 id="dv-sair-t" className="dv-confirmar-titulo">
-        Salvar as alterações?
-      </h2>
-      <p id="dv-sair-d" className="m-0 text-muted-foreground">
-        Você mudou <b className="text-tinta">{titulo}</b> e ainda não salvou. Se sair agora sem
-        salvar, as mudanças se perdem.
-      </p>
-      <div className="dv-confirmar-acoes">
-        <button
-          type="button"
-          className="dv-link"
-          onClick={onContinuar}
-          disabled={salvando}
-          data-autofoco
-        >
-          Continuar editando
-        </button>
-        <Button type="button" variant="perigo" onClick={onDescartar} disabled={salvando}>
-          DESCARTAR
-        </Button>
-        <Button type="button" onClick={onSalvar} disabled={salvando}>
-          {salvando ? 'SALVANDO…' : 'SALVAR'}
-        </Button>
-      </div>
-    </Modal>
-  )
-}
 
 interface ModalExcluirProps {
   aberto: boolean

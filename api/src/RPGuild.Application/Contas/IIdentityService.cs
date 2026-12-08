@@ -11,6 +11,28 @@ public interface IIdentityService
     Task<Resultado<UsuarioResponse>> CriarUsuarioAsync(
         string nome, Nick nick, string email, string senha, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Cria a conta de quem entrou pelo Google: sem senha, com o e-mail já confirmado e o Google ligado.
+    /// Erros: nick em uso, e-mail em uso, conta Google já ligada a outra conta.
+    /// </summary>
+    Task<Resultado<UsuarioResponse>> CriarUsuarioDoGoogleAsync(
+        string nome, Nick nick, string email, string googleSubject, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Usuário ligado a esta conta Google, ou null.
+    /// </summary>
+    Task<DadosDoPerfil?> BuscarPorGoogleAsync(string googleSubject, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Liga a conta Google ao usuário e marca o e-mail como confirmado (o Google já o verificou).
+    /// </summary>
+    Task VincularGoogleAsync(Guid userId, string googleSubject, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Cria a primeira senha de uma conta sem senha. Erros: a conta já tem senha, ou usuário que não existe mais.
+    /// </summary>
+    Task<Resultado<UsuarioResponse>> DefinirSenhaAsync(Guid userId, string senha, CancellationToken cancellationToken);
+
     Task<Resultado<UsuarioResponse>> VerificarCredenciaisAsync(string email, string senha, CancellationToken cancellationToken);
 
     Task<DadosDoPerfil?> BuscarPerfilAsync(Guid userId, CancellationToken cancellationToken);
@@ -32,7 +54,7 @@ public interface IIdentityService
     Task<Resultado<EmailTrocado>> ConfirmarTrocaDeEmailAsync(TokenOpaco token, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Troca a senha conferindo a atual. Erro: senha atual incorreta.
+    /// Troca a senha conferindo a atual. Erros: conta sem senha, senha atual incorreta.
     /// </summary>
     Task<Resultado<UsuarioResponse>> TrocarSenhaAsync(Guid userId, string atual, string nova, CancellationToken cancellationToken);
 
@@ -50,7 +72,7 @@ public interface IIdentityService
 
     /// <summary>
     /// Confere a senha, grava o e-mail pendente e gera o token de troca. O e-mail atual não muda.
-    /// Erros: senha incorreta, mesmo e-mail, e-mail em uso por outra conta.
+    /// Erros: conta sem senha, senha incorreta, mesmo e-mail, e-mail em uso por outra conta.
     /// </summary>
     Task<Resultado<DadosDeTrocaDeEmail>> PedirTrocaDeEmailAsync(
         Guid userId, string senha, string novoEmail, CancellationToken cancellationToken);

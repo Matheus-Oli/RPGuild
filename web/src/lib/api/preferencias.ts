@@ -3,7 +3,7 @@ import { api } from './client'
 import { chaveDoPerfil, useUsuario, type Perfil } from './me'
 
 /** As cores da bandeja que a API aceita (`trayColor`); null é a bandeja original. */
-export type CorDaBandeja = 'blue' | 'white' | 'black' | 'pink' | 'purple' | 'red'
+export type CorDaBandeja = 'blue' | 'white' | 'gold' | 'black' | 'pink' | 'purple' | 'green' | 'red'
 
 /**
  * `preferences` do `GET /api/me` e corpo do `PUT /api/me/preferences`. `diceColor` é o id de uma cor

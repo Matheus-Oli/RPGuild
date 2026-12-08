@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
-import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
+import { AvisoDoFormulario, Campo, Entrada, EntradaDeSenha } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import { iniciarSessao } from '@/lib/api/auth'
 import { entrar } from '@/lib/api/contas'
@@ -11,6 +11,8 @@ import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
 import { destinoSeguro, linkDeCadastro } from '@/lib/rotas'
 import { CartaoDeConta } from './CartaoDeConta'
+import { EntrarComGoogle } from './EntrarComGoogle'
+import { LinksLegais } from './LinksLegais'
 import { esquemaDoEmail } from './regras'
 
 const esquema = z.object({
@@ -36,6 +38,8 @@ export function LoginPage() {
   const [params] = useSearchParams()
   const redirect = params.get('redirect')
   const destino = destinoSeguro(redirect)
+  // Aviso de quem voltou para cá (ex.: o tempo da tela do nick do Google acabou).
+  const aviso = (useLocation().state as { aviso?: string } | null)?.aviso
 
   const {
     register,
@@ -59,6 +63,12 @@ export function LoginPage() {
 
   return (
     <CartaoDeConta titulo="Entrar" subtitulo="Bem-vindo de volta à mesa.">
+      {aviso && !errors.root && (
+        <AvisoDoFormulario tipo="erro" className="mb-[18px]">
+          {aviso}
+        </AvisoDoFormulario>
+      )}
+      <EntrarComGoogle destino={destino} />
       <form noValidate onSubmit={enviar} className="flex flex-col gap-[18px]">
         {errors.root?.message && (
           <AvisoDoFormulario tipo="erro">{errors.root.message}</AvisoDoFormulario>
@@ -83,9 +93,8 @@ export function LoginPage() {
             </Link>
           }
         >
-          <Entrada
+          <EntradaDeSenha
             id="l-senha"
-            type="password"
             autoComplete="current-password"
             invalido={!!errors.password}
             {...register('password')}
@@ -101,6 +110,7 @@ export function LoginPage() {
           </Link>
         </p>
       </form>
+      <LinksLegais className="mt-5" />
     </CartaoDeConta>
   )
 }

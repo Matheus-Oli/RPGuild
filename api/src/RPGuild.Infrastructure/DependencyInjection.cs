@@ -12,6 +12,7 @@ using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
+using RPGuild.Application.Mapas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
@@ -25,6 +26,7 @@ using RPGuild.Infrastructure.Contas;
 using RPGuild.Infrastructure.Documentos;
 using RPGuild.Infrastructure.Fichas;
 using RPGuild.Infrastructure.Identity;
+using RPGuild.Infrastructure.Mapas;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
 using RPGuild.Infrastructure.Rolagens;
@@ -115,10 +117,17 @@ public static class DependencyInjection
         services.AddScoped<IRolagemRepository, RolagemRepository>();
         services.AddScoped<IRolagensDaCampanha, RolagemRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
+        services.AddScoped<IMapaRepository, MapaRepository>();
+        services.AddScoped<IMapaDaCampanha, MapaRepository>();
 
         var jwt = JwtOptions.Ler(configuration);
         services.AddSingleton(jwt);
         services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<ITokenDeCadastroDoGoogle, TokenDeCadastroDoGoogle>();
+
+        // Opcional: sem Google:ClientId, o "Continuar com Google" responde 503 (IValidadorDoGoogle.Habilitado).
+        services.AddSingleton(configuration.GetSection(GoogleOptions.Secao).Get<GoogleOptions>() ?? new GoogleOptions());
+        services.AddSingleton<IValidadorDoGoogle, ValidadorDoGoogle>();
 
         services.AddSingleton(LerFrontOptions(configuration));
         services.AddSingleton(LerAgendaOptions(configuration));

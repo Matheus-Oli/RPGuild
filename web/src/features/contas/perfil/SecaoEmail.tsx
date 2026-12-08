@@ -79,7 +79,7 @@ export function SecaoEmail({ usuario }: { usuario: Perfil }) {
             Verificado
           </span>
         </div>
-        {!aberta && (
+        {!aberta && usuario.hasPassword && (
           <Button
             type="button"
             className="h-9 rounded-[12px] px-3.5 text-xs"
@@ -91,6 +91,16 @@ export function SecaoEmail({ usuario }: { usuario: Perfil }) {
           </Button>
         )}
       </div>
+
+      {!usuario.hasPassword && (
+        <AvisoDoFormulario tipo="erro">
+          Para trocar o e-mail, defina uma senha antes, em{' '}
+          <a href="#senha" className="font-semibold text-azul-escuro">
+            Senha e segurança
+          </a>
+          . Sua conta Google continua ligada depois da troca.
+        </AvisoDoFormulario>
+      )}
 
       <div id="pf-troca-email" className={cn('pf-sanfona', aberta && 'aberta')} inert={!aberta}>
         <div>

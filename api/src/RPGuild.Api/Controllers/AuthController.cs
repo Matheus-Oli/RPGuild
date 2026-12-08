@@ -6,7 +6,7 @@ namespace RPGuild.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(IAuthService auth) : ControllerBase
+public sealed class AuthController(IAuthService auth, GoogleAuthService google) : ControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType<UsuarioResponse>(StatusCodes.Status201Created)]
@@ -22,6 +22,30 @@ public sealed class AuthController(IAuthService auth) : ControllerBase
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {
         var resultado = await auth.LoginAsync(request, cancellationToken);
+        return this.ParaResposta(resultado, Sessao);
+    }
+
+    // Conta ligada ao Google (ou com o mesmo e-mail): entra. Sem conta: 200 com needsNick e o token de cadastro.
+    [HttpPost("google")]
+    [ProducesResponseType<AccessTokenResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<CadastroPendenteDoGoogleResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> Google(EntrarComGoogleRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await google.EntrarAsync(request, cancellationToken);
+        return this.ParaResposta(resultado, entrada => entrada.Sessao is { } sessao ? Sessao(sessao) : Ok(entrada.Cadastro));
+    }
+
+    [HttpPost("google/complete")]
+    [ProducesResponseType<AccessTokenResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> GoogleComplete(CompletarCadastroDoGoogleRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await google.CompletarCadastroAsync(request, cancellationToken);
         return this.ParaResposta(resultado, Sessao);
     }
 
