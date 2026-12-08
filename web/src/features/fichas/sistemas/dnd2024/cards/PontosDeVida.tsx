@@ -192,6 +192,41 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
   )
 }
 
+/** A barra de vida: o PV atual na cor do estado e os temporários em dourado, depois dele. */
+function BarraDeVida({
+  atual,
+  temp,
+  maximo,
+  cor,
+}: {
+  atual: number
+  temp: number
+  maximo: number
+  cor: string
+}) {
+  // Com temporários, a barra cresce para caber o atual + temp (sem passar de 100%).
+  const escala = Math.max(maximo, atual + temp, 1)
+  return (
+    <div
+      className="hp-barra"
+      role="meter"
+      aria-label="Pontos de vida"
+      aria-valuemin={0}
+      aria-valuemax={maximo}
+      aria-valuenow={atual}
+      aria-valuetext={`${atual} de ${maximo}${temp > 0 ? `, mais ${temp} temporários` : ''}`}
+    >
+      <span
+        className="hp-barra-pv"
+        style={{ width: `${(atual / escala) * 100}%`, background: cor }}
+      />
+      {temp > 0 && (
+        <span className="hp-barra-temp" style={{ width: `${(temp / escala) * 100}%` }} />
+      )}
+    </div>
+  )
+}
+
 export function PontosDeVida() {
   const { dados, mudarDados } = useDnd()
   const n = useNumeros()
@@ -239,6 +274,7 @@ export function PontosDeVida() {
           <b>{estadoDoPV(current, max)}</b>
           {temp > 0 && <span className="hp-tag">+{temp} temp.</span>}
         </div>
+        <BarraDeVida atual={current} temp={temp} maximo={max} cor={cor} />
         <ControlesDePV />
         <div className="hp-mini">
           <label>
