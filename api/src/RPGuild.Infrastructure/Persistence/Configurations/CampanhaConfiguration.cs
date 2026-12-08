@@ -1,6 +1,9 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RPGuild.Application.Campanhas;
+using RPGuild.Application.Comum;
 using RPGuild.Application.Rolagens;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Rolagens;
@@ -32,6 +35,8 @@ public sealed class SistemaDeJogoConfiguration : IEntityTypeConfiguration<Sistem
 
 public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
 {
+    private static readonly JsonSerializerOptions OpcoesJson = new() { PropertyNamingPolicy = GlossarioDoContrato.Instancia };
+
     public void Configure(EntityTypeBuilder<Campanha> builder)
     {
         builder.ToTable("campaigns");
@@ -49,6 +54,20 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
             .HasMaxLength(20)
             .HasDefaultValue(ModoDaBandeja.Livre)
             .HasSentinel(ModoDaBandeja.Livre)
+            .IsRequired();
+
+        // JSONB {allowRolledAbilities, allowRolledHp, optionalRules}; tudo desligado é o padrão (campanhas antigas também).
+        builder.Property(c => c.OpcoesDeRegras)
+            .HasColumnName("rule_options")
+            .HasColumnType("jsonb")
+            .HasConversion(
+                opcoes => JsonSerializer.Serialize(opcoes, OpcoesJson),
+                json => JsonSerializer.Deserialize<OpcoesDeRegras>(json, OpcoesJson)!,
+                new ValueComparer<OpcoesDeRegras>(
+                    (a, b) => a != null && b != null && a.Equals(b),
+                    o => o.GetHashCode(),
+                    o => new OpcoesDeRegras(o.PermitirAtributosRolados, o.PermitirPvRolado, o.RegrasOpcionais.ToArray())))
+            .HasDefaultValueSql("'{\"allowRolledAbilities\":false,\"allowRolledHp\":false,\"optionalRules\":[]}'::jsonb")
             .IsRequired();
 
         builder.HasOne<ApplicationUser>()

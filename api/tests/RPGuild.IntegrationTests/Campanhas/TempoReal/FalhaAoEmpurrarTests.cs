@@ -46,6 +46,8 @@ public sealed class FalhaAoEmpurrarTests(PostgresFixture postgres)
 
         public Task CampanhaAtualizadaAsync(CampanhaAtualizadaEvento evento, CancellationToken cancellationToken) => Falhar();
 
+        public Task OpcoesDeRegrasMudaramAsync(OpcoesDeRegrasMudaramEvento evento, CancellationToken cancellationToken) => Falhar();
+
         public Task CampanhaExcluidaAsync(CampanhaExcluidaEvento evento, CancellationToken cancellationToken) => Falhar();
 
         public Task ConvitesMudaramAsync(ConvitesMudaramEvento evento, CancellationToken cancellationToken) => Falhar();

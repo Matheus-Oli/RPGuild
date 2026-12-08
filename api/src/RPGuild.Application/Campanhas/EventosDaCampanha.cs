@@ -24,6 +24,11 @@ public sealed class EventosDaCampanha(ICampanhaTempoReal tempoReal, ILogger<Even
     public Task CampanhaAtualizadaAsync(CampanhaAtualizadaEvento evento, CancellationToken cancellationToken) =>
         EmpurrarAsync("campanha atualizada", () => tempoReal.CampanhaAtualizadaAsync(evento, cancellationToken));
 
+    public Task OpcoesDeRegrasMudaramAsync(Guid campanhaId, OpcoesDeRegrasResponse opcoes, CancellationToken cancellationToken) =>
+        EmpurrarAsync(
+            "opções de regras mudaram",
+            () => tempoReal.OpcoesDeRegrasMudaramAsync(new OpcoesDeRegrasMudaramEvento(campanhaId, opcoes), cancellationToken));
+
     /// <summary>
     /// Os convites pendentes apagados junto com a campanha não geram InvitesChanged: vale este evento.
     /// </summary>

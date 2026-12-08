@@ -121,6 +121,34 @@ public sealed class CampanhaService(
     }
 
     /// <summary>
+    /// Só o mestre. Grava as regras da mesa (não mexe no updated_at) e, se algo mudou, avisa o grupo da campanha com o
+    /// RuleOptionsChanged. O servidor não impõe as opções: o front é quem esconde o 4d6 e o PV rolado.
+    /// </summary>
+    public async Task<Resultado<CampanhaDetalheResponse>> MudarOpcoesDeRegrasAsync(
+        Guid userId, Guid campanhaId, MudarOpcoesDeRegrasRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var campanha = acesso.Valor!;
+        var mudou = campanha.MudarOpcoesDeRegras(
+            new OpcoesDeRegras(
+                request.PermitirAtributosRolados!.Value,
+                request.PermitirPvRolado!.Value,
+                [.. request.RegrasOpcionais!.Select(regra => regra.Trim())]));
+        if (mudou)
+        {
+            await campanhas.SalvarAlteracoesAsync(cancellationToken);
+            await eventos.OpcoesDeRegrasMudaramAsync(campanhaId, OpcoesDeRegrasResponse.De(campanha.OpcoesDeRegras), cancellationToken);
+        }
+
+        return await DetalheAsync(await RecarregarAsync(campanhaId, cancellationToken), userId, cancellationToken);
+    }
+
+    /// <summary>
     /// Só o mestre, com o nome da campanha e a frase de confirmação. Apaga a campanha com os jogadores e as posições
     /// nas grades, os convites e os documentos, apaga do storage a capa, o banner e as imagens dos documentos que nenhum
     /// outro documento usa, e avisa os jogadores (nº 18), quem tinha convite pendente (nº 12) e o grupo da campanha
@@ -292,7 +320,8 @@ public sealed class CampanhaService(
             await documentos.DiarioAsync(campanha.Id, cancellationToken),
             await atividades.UltimasAsync(campanha.Id, cancellationToken),
             campanha.OwnerId == userId ? null : await pedidosDeSaida.PendenteDoJogadorAsync(campanha.Id, userId, cancellationToken),
-            await bandeja.BandejaAsync(campanha, userId, cancellationToken));
+            await bandeja.BandejaAsync(campanha, userId, cancellationToken),
+            OpcoesDeRegrasResponse.De(campanha.OpcoesDeRegras));
     }
 
     private async Task<ProximaSessaoDetalheResponse> ProximaSessaoAsync(ProximaSessaoGuardada proxima, CancellationToken cancellationToken)

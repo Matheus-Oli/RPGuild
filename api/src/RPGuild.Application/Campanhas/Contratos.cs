@@ -72,6 +72,7 @@ public sealed record UltimaRolagemResponse(string Descricao, int Total, DateTime
 /// <param name="Diario">O documento marcado como diário da campanha (o link "Ler o diário da campanha"), ou null.</param>
 /// <param name="MeuPedidoDeSaida">O pedido de saída pendente de quem pediu, ou null (sempre null para o mestre).</param>
 /// <param name="Bandeja">O modo da bandeja, quem está com ela aberta e o pedido de teste aberto (a CD só para o mestre).</param>
+/// <param name="OpcoesDeRegras">As regras da mesa (rolar atributos, rolar PV), para qualquer membro. O card da grade não leva.</param>
 public sealed record CampanhaDetalheResponse(
     Guid Id,
     string Nome,
@@ -89,7 +90,14 @@ public sealed record CampanhaDetalheResponse(
     [property: JsonPropertyName("journal")] DiarioDaCampanhaResponse? Diario,
     IReadOnlyList<AtividadeResponse> AtividadeRecente,
     PedidoDeSaidaResponse? MeuPedidoDeSaida,
-    BandejaDaCampanhaResponse Bandeja);
+    BandejaDaCampanhaResponse Bandeja,
+    OpcoesDeRegrasResponse OpcoesDeRegras);
+
+public sealed record OpcoesDeRegrasResponse(bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais)
+{
+    public static OpcoesDeRegrasResponse De(OpcoesDeRegras opcoes) =>
+        new(opcoes.PermitirAtributosRolados, opcoes.PermitirPvRolado, [.. opcoes.RegrasOpcionais]);
+}
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>
 /// <param name="Ficha">Sempre null por enquanto (classe, nível e PV dependem da estrutura dos dados, no módulo Conteúdo D&amp;D).</param>
