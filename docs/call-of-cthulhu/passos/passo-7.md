@@ -120,8 +120,15 @@ Pulp Cthulhu.
 - **Respostas em português**, diretas. Custo zero: nada pago. Não falar de prazo.
 - **Testes:** sem testes novos obrigatórios; os existentes precisam continuar passando antes de cada push.
   Ajustar um teste existente que mudou de sentido é permitido e vai no relatório.
-- **Conferência na tela é do Matheus:** o Claude não entra no site com senha. O relatório final traz um
-  roteiro curto do que ele deve clicar para conferir.
+- **Conferência na tela pelo Claude, local:** o site no ar sai da `main` e não tem a branch, então o Claude
+  confere na própria máquina, gastando pouco: liga o Docker (`sudo -E dockerd`), sobe o Postgres
+  (`docker compose up -d` com o `.env.example`), tira o SDK do .NET da imagem `mcr.microsoft.com/dotnet/sdk:10.0`
+  (`docker create` + `docker cp` para `/opt/dotnet`), roda a API em Development com
+  `Database__MigrateOnStartup=true` e `Email__*`/`Supabase__*` fictícios, roda o front (`npm run dev`), cria
+  contas de teste pela API (mestre e jogador amigos, campanha `coc` com convite aceito) e segue um roteiro
+  curto com Playwright pela imagem `mcr.microsoft.com/playwright` (`--network host`; o tour do site precisa
+  ser fechado). Só o fluxo principal do passo e poucos prints. O relatório traz o que foi conferido e um
+  roteiro curto para o Matheus repetir no site depois do merge.
 
 ## Ao terminar o passo
 
@@ -131,4 +138,4 @@ Pulp Cthulhu.
    a seção certa do `web/README.md`. (A revisão geral dos READMEs é do passo 7.)
 3. Último commit e push na `feature/call-of-cthulhu`.
 4. Relatório para o Matheus, curto: o que entrou, como foi verificado, a lista de **decisões tomadas sozinho**
-   (para ele poder trocar), o que ficou para depois e o **roteiro de conferência na tela**.
+   (para ele poder trocar), o que ficou para depois, o que foi **conferido na tela** (com prints) e o roteiro para o Matheus repetir.
