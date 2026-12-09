@@ -34,6 +34,7 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string DocumentChanged = nameof(DocumentChanged);
         public const string RollCreated = nameof(RollCreated);
         public const string RollRevealed = nameof(RollRevealed);
+        public const string RollUpdated = nameof(RollUpdated);
         public const string TrayPresenceChanged = nameof(TrayPresenceChanged);
         public const string TrayModeChanged = nameof(TrayModeChanged);
         public const string RollRequestChanged = nameof(RollRequestChanged);

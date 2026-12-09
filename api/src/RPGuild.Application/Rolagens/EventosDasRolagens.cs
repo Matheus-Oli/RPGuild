@@ -27,6 +27,19 @@ public interface IRolagemTempoReal
     /// receber duas vezes: o front só troca a rolagem pelo id.
     /// </summary>
     Task RolagemReveladaAsync(Guid campanhaId, Guid autorId, RolagemResponse revelada, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A rolagem mudou depois de criada (Call of Cthulhu: Sorte gasta, ou forçada por outra). Vai para as mesmas pessoas
+    /// e com as mesmas versões do RollCreated; o front troca a rolagem pelo id.
+    /// </summary>
+    Task RolagemAlteradaAsync(
+        Guid campanhaId,
+        Guid autorId,
+        Guid mestreId,
+        RolagemResponse completa,
+        RolagemResponse paraOMestre,
+        RolagemResponse paraABandeja,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -54,6 +67,25 @@ public sealed class EventosDasRolagens(IRolagemTempoReal tempoReal, ILogger<Even
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Falha ao empurrar o RollCreated em tempo real");
+        }
+    }
+
+    public async Task RolagemAlteradaAsync(
+        Guid campanhaId,
+        Guid autorId,
+        Guid mestreId,
+        RolagemResponse completa,
+        RolagemResponse paraOMestre,
+        RolagemResponse paraABandeja,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await tempoReal.RolagemAlteradaAsync(campanhaId, autorId, mestreId, completa, paraOMestre, paraABandeja, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Falha ao empurrar o RollUpdated em tempo real");
         }
     }
 

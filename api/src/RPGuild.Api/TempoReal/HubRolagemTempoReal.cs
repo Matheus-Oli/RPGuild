@@ -12,7 +12,31 @@ namespace RPGuild.Api.TempoReal;
 /// </summary>
 public sealed class HubRolagemTempoReal(IHubContext<CampaignHub> hub, ConexoesNaCampanha conexoes) : IRolagemTempoReal
 {
-    public async Task RolagemCriadaAsync(
+    public Task RolagemCriadaAsync(
+        Guid campanhaId,
+        Guid autorId,
+        Guid mestreId,
+        RolagemResponse completa,
+        RolagemResponse paraOMestre,
+        RolagemResponse paraABandeja,
+        CancellationToken cancellationToken) =>
+        EnviarAsync(CampaignHub.Eventos.RollCreated, campanhaId, autorId, mestreId, completa, paraOMestre, paraABandeja, cancellationToken);
+
+    /// <summary>
+    /// O RollUpdated (Sorte gasta, ou forçada) vai como o RollCreated: cada pessoa recebe a versão que pode ver.
+    /// </summary>
+    public Task RolagemAlteradaAsync(
+        Guid campanhaId,
+        Guid autorId,
+        Guid mestreId,
+        RolagemResponse completa,
+        RolagemResponse paraOMestre,
+        RolagemResponse paraABandeja,
+        CancellationToken cancellationToken) =>
+        EnviarAsync(CampaignHub.Eventos.RollUpdated, campanhaId, autorId, mestreId, completa, paraOMestre, paraABandeja, cancellationToken);
+
+    private async Task EnviarAsync(
+        string evento,
         Guid campanhaId,
         Guid autorId,
         Guid mestreId,
@@ -21,24 +45,24 @@ public sealed class HubRolagemTempoReal(IHubContext<CampaignHub> hub, ConexoesNa
         RolagemResponse paraABandeja,
         CancellationToken cancellationToken)
     {
-        await hub.Clients.User(autorId.ToString()).SendAsync(CampaignHub.Eventos.RollCreated, completa, cancellationToken);
+        await hub.Clients.User(autorId.ToString()).SendAsync(evento, completa, cancellationToken);
 
         // Quem rolou já recebeu em todas as conexões; o mestre recebe a dele pelo grupo dele (ou direto, na conexão
         // que abriu a bandeja sem entrar na campanha). Os dois ficam de fora do envio para a bandeja.
         var mestreNaBandeja = conexoes.ConexoesNaBandeja(campanhaId, mestreId);
         if (autorId != mestreId)
         {
-            await hub.Clients.Group(GruposDaCampanha.Mestre(campanhaId)).SendAsync(CampaignHub.Eventos.RollCreated, paraOMestre, cancellationToken);
+            await hub.Clients.Group(GruposDaCampanha.Mestre(campanhaId)).SendAsync(evento, paraOMestre, cancellationToken);
             var foraDoGrupo = mestreNaBandeja.Except(conexoes.Conexoes(campanhaId, mestreId)).ToList();
             if (foraDoGrupo.Count > 0)
             {
-                await hub.Clients.Clients(foraDoGrupo).SendAsync(CampaignHub.Eventos.RollCreated, paraOMestre, cancellationToken);
+                await hub.Clients.Clients(foraDoGrupo).SendAsync(evento, paraOMestre, cancellationToken);
             }
         }
 
         var jaReceberam = conexoes.ConexoesNaBandeja(campanhaId, autorId).Concat(mestreNaBandeja).Distinct().ToList();
         await hub.Clients.GroupExcept(GruposDaCampanha.Bandeja(campanhaId), jaReceberam)
-            .SendAsync(CampaignHub.Eventos.RollCreated, paraABandeja, cancellationToken);
+            .SendAsync(evento, paraABandeja, cancellationToken);
     }
 
     public async Task RolagemReveladaAsync(Guid campanhaId, Guid autorId, RolagemResponse revelada, CancellationToken cancellationToken)

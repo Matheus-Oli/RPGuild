@@ -15,7 +15,7 @@ public static class RegrasDaBandeja
     public const int CdMinima = 1;
     public const int CdMaxima = 99;
 
-    public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative"];
+    public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative", "luck", "sanity"];
 
     public static string Texto(this ModoDaBandeja modo) => modo switch
     {

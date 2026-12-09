@@ -20,10 +20,30 @@ public sealed class MudarModoDaBandejaRequestValidator : AbstractValidator<Mudar
 
 public sealed record ModoDaBandejaResponse(string Modo);
 
-/// <param name="Tipo">"skill", "ability", "saving_throw" ou "initiative".</param>
+/// <param name="Tipo">"skill", "ability", "saving_throw" ou "initiative"; no Call of Cthulhu também "luck" e "sanity".</param>
 /// <param name="Chave">Ex.: "percepcao". A resposta precisa vir com o mesmo tipo e chave.</param>
 /// <param name="Rotulo">O que aparece no card: "Percepção".</param>
-public sealed record TesteDoPedidoRequest(string Tipo, string Chave, string Rotulo);
+/// <param name="Dificuldade">Call of Cthulhu: "regular", "hard" ou "extreme" (todos veem). Não se junta com a CD.</param>
+/// <param name="Segundo">Call of Cthulhu, teste combinado: a segunda perícia, comparada com a mesma rolagem.</param>
+/// <param name="Oposto">Call of Cthulhu, teste oposto: o outro lado (um jogador, ou o mestre com uma ficha de NPC) e o
+/// teste dele. Com ele, <c>userIds</c> tem uma pessoa só.</param>
+public sealed record TesteDoPedidoRequest(
+    string Tipo,
+    string Chave,
+    string Rotulo,
+    [property: JsonPropertyName("difficulty")] string? Dificuldade = null,
+    [property: JsonPropertyName("second")] TesteSimplesDoPedido? Segundo = null,
+    [property: JsonPropertyName("opposed")] LadoOpostoDoPedido? Oposto = null);
+
+/// <summary>
+/// Um teste sem mais nada (a segunda perícia do combinado).
+/// </summary>
+public sealed record TesteSimplesDoPedido(string Tipo, string Chave, [property: JsonPropertyName("label")] string Rotulo);
+
+/// <summary>
+/// O outro lado do teste oposto: quem rola e o quê.
+/// </summary>
+public sealed record LadoOpostoDoPedido(Guid UserId, string Tipo, string Chave, [property: JsonPropertyName("label")] string Rotulo);
 
 /// <param name="UserIds">Os jogadores chamados (pelo menos 1).</param>
 /// <param name="Cd">A classe de dificuldade, que só o mestre vê.</param>
@@ -37,17 +57,32 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
         RuleFor(r => r.Teste).NotNull().WithMessage("Informe o teste.");
         When(r => r.Teste is not null, () =>
         {
-            RuleFor(r => r.Teste.Tipo)
-                .Must(tipo => RegrasDaBandeja.TiposDeTeste.Contains(tipo))
-                .WithMessage("O tipo do teste precisa ser \"skill\", \"ability\", \"saving_throw\" ou \"initiative\".");
-            RuleFor(r => r.Teste.Chave)
-                .Must(chave => !string.IsNullOrWhiteSpace(chave)).WithMessage("Informe a chave do teste.")
-                .Must(chave => chave is null || chave.Trim().Length <= RegrasDaBandeja.ChaveDoTesteTamanhoMaximo)
-                .WithMessage($"A chave do teste pode ter no máximo {RegrasDaBandeja.ChaveDoTesteTamanhoMaximo} caracteres.");
-            RuleFor(r => r.Teste.Rotulo)
-                .Must(rotulo => !string.IsNullOrWhiteSpace(rotulo)).WithMessage("Informe o rótulo do teste.")
-                .Must(rotulo => rotulo is null || rotulo.Trim().Length <= RegrasDaBandeja.RotuloDoTesteTamanhoMaximo)
-                .WithMessage($"O rótulo do teste pode ter no máximo {RegrasDaBandeja.RotuloDoTesteTamanhoMaximo} caracteres.");
+            RuleFor(r => r.Teste.Tipo).TipoDoTeste();
+            RuleFor(r => r.Teste.Chave).ChaveDoTeste();
+            RuleFor(r => r.Teste.Rotulo).RotuloDoTeste();
+            RuleFor(r => r.Teste.Dificuldade)
+                .Must(dificuldade => dificuldade is null || NivelDeSucesso.Dificuldades.Contains(dificuldade))
+                .WithMessage("A dificuldade precisa ser \"regular\", \"hard\" ou \"extreme\".");
+            RuleFor(r => r.Teste)
+                .Must(teste => teste.Segundo is null || teste.Oposto is null)
+                .WithMessage("O teste é combinado ou oposto, não os dois.")
+                .Must(teste => teste.Oposto is null || teste.Dificuldade is null)
+                .WithMessage("No teste oposto não há dificuldade: vence o maior nível de sucesso.");
+            When(r => r.Teste.Segundo is not null, () =>
+            {
+                RuleFor(r => r.Teste.Segundo!.Tipo).TipoDoTeste();
+                RuleFor(r => r.Teste.Segundo!.Chave).ChaveDoTeste();
+                RuleFor(r => r.Teste.Segundo!.Rotulo).RotuloDoTeste();
+            });
+            When(r => r.Teste.Oposto is not null, () =>
+            {
+                RuleFor(r => r.Teste.Oposto!.Tipo).TipoDoTeste();
+                RuleFor(r => r.Teste.Oposto!.Chave).ChaveDoTeste();
+                RuleFor(r => r.Teste.Oposto!.Rotulo).RotuloDoTeste();
+                RuleFor(r => r.UserIds)
+                    .Must((r, ids) => ids is { Count: 1 } && ids[0] != r.Teste.Oposto!.UserId)
+                    .WithMessage("No teste oposto, chame uma pessoa de cada lado (duas pessoas diferentes).");
+            });
         });
 
         RuleFor(r => r.UserIds)
@@ -55,14 +90,47 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
 
         RuleFor(r => r.Cd)
             .InclusiveBetween(RegrasDaBandeja.CdMinima, RegrasDaBandeja.CdMaxima)
-            .WithMessage($"A CD vai de {RegrasDaBandeja.CdMinima} a {RegrasDaBandeja.CdMaxima}.");
+            .WithMessage($"A CD vai de {RegrasDaBandeja.CdMinima} a {RegrasDaBandeja.CdMaxima}.")
+            .Must((r, cd) => cd is null || (r.Teste?.Dificuldade is null && r.Teste?.Oposto is null && r.Teste?.Segundo is null))
+            .WithMessage("A CD é do D&D: no Call of Cthulhu, use a dificuldade.");
     }
 }
 
-public sealed record TesteDoPedidoResponse(string Tipo, string Chave, string Rotulo);
+internal static class RegrasDoTesteDoPedido
+{
+    public static IRuleBuilderOptions<T, string> TipoDoTeste<T>(this IRuleBuilder<T, string> regra) => regra
+        .Must(tipo => RegrasDaBandeja.TiposDeTeste.Contains(tipo))
+        .WithMessage("O tipo do teste precisa ser \"skill\", \"ability\", \"saving_throw\", \"initiative\", \"luck\" ou \"sanity\".");
+
+    public static IRuleBuilderOptions<T, string> ChaveDoTeste<T>(this IRuleBuilder<T, string> regra) => regra
+        .Must(chave => !string.IsNullOrWhiteSpace(chave)).WithMessage("Informe a chave do teste.")
+        .Must(chave => chave is null || chave.Trim().Length <= RegrasDaBandeja.ChaveDoTesteTamanhoMaximo)
+        .WithMessage($"A chave do teste pode ter no máximo {RegrasDaBandeja.ChaveDoTesteTamanhoMaximo} caracteres.");
+
+    public static IRuleBuilderOptions<T, string> RotuloDoTeste<T>(this IRuleBuilder<T, string> regra) => regra
+        .Must(rotulo => !string.IsNullOrWhiteSpace(rotulo)).WithMessage("Informe o rótulo do teste.")
+        .Must(rotulo => rotulo is null || rotulo.Trim().Length <= RegrasDaBandeja.RotuloDoTesteTamanhoMaximo)
+        .WithMessage($"O rótulo do teste pode ter no máximo {RegrasDaBandeja.RotuloDoTesteTamanhoMaximo} caracteres.");
+}
+
+/// <param name="Dificuldade">Call of Cthulhu: "regular", "hard" ou "extreme".</param>
+/// <param name="Segundo">Call of Cthulhu, combinado: a segunda perícia.</param>
+/// <param name="Oposto">Call of Cthulhu, oposto: o outro lado.</param>
+public sealed record TesteDoPedidoResponse(
+    string Tipo,
+    string Chave,
+    string Rotulo,
+    [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null,
+    [property: JsonPropertyName("second"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TesteSimplesDoPedido? Segundo = null,
+    [property: JsonPropertyName("opposed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LadoOpostoDoPedido? Oposto = null);
 
 /// <param name="Total">Null quando quem recebe não pode ver o valor (resposta escondida ou cega, ainda não revelada).</param>
-public sealed record RolagemDoChamadoResponse(Guid Id, int? Total);
+/// <param name="Teste">Call of Cthulhu: o teste da rolagem com o valor e o nível, com a mesma regra do total; null sem
+/// ele.</param>
+public sealed record RolagemDoChamadoResponse(
+    Guid Id,
+    int? Total,
+    [property: JsonPropertyName("check"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TesteDaRolagemResponse? Teste = null);
 
 /// <param name="Rolagem">Null enquanto não rolou.</param>
 /// <param name="Sucesso">Só para o mestre, com CD e depois de rolar: total ≥ CD. Os jogadores nunca recebem.</param>
@@ -121,4 +189,5 @@ public sealed record PedidoGuardado(
 /// <summary>
 /// O total da rolagem de um chamado, com o que decide quem pode vê-lo.
 /// </summary>
-public sealed record TotalDoChamado(int Total, VisibilidadeDaRolagem Visibilidade, bool Revelada);
+/// <param name="Teste">O JSON do teste da rolagem, ou null.</param>
+public sealed record TotalDoChamado(int Total, VisibilidadeDaRolagem Visibilidade, bool Revelada, string? Teste = null);

@@ -202,7 +202,7 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
         var pessoas = (await PessoasAsync(userIds, cancellationToken)).ToDictionary(p => p.Id);
         var totais = await db.Rolagens
             .Where(r => rolagemIds.Contains(r.Id))
-            .ToDictionaryAsync(r => r.Id, r => new TotalDoChamado(r.Total, r.Visibilidade, r.ReveladaEm != null), cancellationToken);
+            .ToDictionaryAsync(r => r.Id, r => new TotalDoChamado(r.Total, r.Visibilidade, r.ReveladaEm != null, r.Teste), cancellationToken);
         return [.. pedidos.Select(p => new PedidoGuardado(p, pessoas, totais))];
     }
 

@@ -39,6 +39,21 @@ public sealed class RollsController(RolagemService rolagens, BandejaService band
         return this.ParaResposta(resultado, rolagem => Ok(rolagem));
     }
 
+    /// <summary>
+    /// Call of Cthulhu: quem rolou gasta pontos de Sorte para baixar o resultado 1 para 1, depois de rolar. O nível de
+    /// sucesso muda para todos (RollUpdated); a Sorte da ficha o front baixa.
+    /// </summary>
+    [HttpPost("campaigns/{campaignId:guid}/rolls/{rollId:guid}/luck")]
+    [ProducesResponseType<RolagemResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> GastarSorte(Guid campaignId, Guid rollId, GastarSorteRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await rolagens.GastarSorteAsync(User.Id(), campaignId, rollId, request, cancellationToken);
+        return this.ParaResposta(resultado, rolagem => Ok(rolagem));
+    }
+
     [HttpGet("characters/{characterId:guid}/rolls")]
     [ProducesResponseType<PaginaDeRolagensResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

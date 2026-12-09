@@ -138,6 +138,12 @@ public sealed class Rolagem
         return true;
     }
 
+    /// <summary>
+    /// Troca o JSON do teste (Call of Cthulhu: a Sorte gasta depois de rolar, ou a marca de que outra rolagem forçou
+    /// esta). O resultado dos dados nunca muda.
+    /// </summary>
+    public void TrocarTeste(string teste) => Teste = teste;
+
     public static Rolagem Criar(
         Guid campanhaId,
         Guid userId,

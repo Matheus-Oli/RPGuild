@@ -9,6 +9,12 @@ public static class RegrasDeRolagem
 {
     public const int DescricaoTamanhoMaximo = 120;
     public const int TesteCampoTamanhoMaximo = 50;
+    public const int ComoForcouTamanhoMaximo = 200;
+
+    /// <summary>
+    /// Os testes do Call of Cthulhu que não se forçam nem aceitam Sorte gasta.
+    /// </summary>
+    public static readonly string[] TestesSemForcarNemSorte = ["luck", "sanity"];
 
     /// <summary>
     /// Toda rolagem fica 7 dias: as listas só mostram esse período, e a limpeza diária apaga o resto.
@@ -99,10 +105,30 @@ public static class ErrosDeRolagem
     public static readonly Erro OcultaSoNaBandeja = new(
         TipoErro.Validacao, "Rolagem oculta só na bandeja", "A rolagem oculta só pode ser feita pela bandeja (origem \"tray\").");
 
+    public static readonly Erro AlvoSoNoD100 = ComCodigo(
+        TipoErro.Validacao,
+        "Valor do teste",
+        "O valor do teste (target) só vale numa rolagem de um 1d100 sozinho, com ou sem dados de bônus e de penalidade.",
+        "target_needs_d100");
+
+    /// <summary>
+    /// A rolagem não pode ser forçada (o motivo vai no detalhe).
+    /// </summary>
+    public static Erro NaoDaParaForcar(string motivo) => ComCodigo(TipoErro.Conflito, "Não dá para forçar", motivo, "cannot_push");
+
+    /// <summary>
+    /// Não dá para gastar Sorte nesta rolagem (o motivo vai no detalhe).
+    /// </summary>
+    public static Erro NaoDaParaGastarSorte(string motivo) =>
+        ComCodigo(TipoErro.Conflito, "Não dá para gastar Sorte", motivo, "cannot_spend_luck");
+
     /// <param name="posicao">1 = primeiro caractere da fórmula enviada; o tamanho dela + 1 = o fim.</param>
     public static Erro Formula(int posicao, string motivo) => new(
         TipoErro.Validacao,
         "Fórmula inválida",
         $"{motivo} (posição {posicao})",
         new Dictionary<string, object> { ["position"] = posicao, ["reason"] = motivo });
+
+    private static Erro ComCodigo(TipoErro tipo, string titulo, string detalhe, string codigo) =>
+        new(tipo, titulo, detalhe, new Dictionary<string, object> { ["code"] = codigo });
 }
