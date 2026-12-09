@@ -89,7 +89,7 @@ function CardLeve({
 }
 
 const classeENivel = (resumo: ResumoDaFicha | null) =>
-  `${resumo?.classe || SEM_DADO} · nível ${resumo?.nivel ?? SEM_DADO}`
+  resumo?.linha ?? `${resumo?.classe || SEM_DADO} · nível ${resumo?.nivel ?? SEM_DADO}`
 
 /** A ficha mais recente da pessoa, sem as de NPC (a lista vem com as atualizadas por último primeiro). */
 const fichaMaisRecente = (fichas: FichaDaLista[] | undefined, userId: string) =>

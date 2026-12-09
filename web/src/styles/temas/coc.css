@@ -61,3 +61,95 @@ html[data-tema-sistema='coc']
   font-family: 'Special Elite', 'Courier New', monospace;
   letter-spacing: 0.01em;
 }
+
+/* Os números e os títulos dos cards também na máquina de escrever. */
+html[data-tema-sistema='coc'] :is(.conteudo-do-site, body > :not(#root)) {
+  --font-cinzel: 'Special Elite', 'Courier New', monospace;
+  --font-display: 'Special Elite', 'Courier New', monospace;
+}
+
+/* Fundo da página: papel com manchas leves. */
+html[data-tema-sistema='coc'] .conteudo-do-site {
+  background-image:
+    radial-gradient(ellipse 60% 40% at 12% 18%, rgb(var(--terracota-rgb) / 0.07), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 88% 62%, rgb(var(--terracota-rgb) / 0.06), transparent 70%),
+    radial-gradient(ellipse 30% 25% at 40% 92%, rgb(var(--tinta-rgb) / 0.04), transparent 70%);
+}
+
+/* Cards da ficha e da campanha como fichas de arquivo: papel pautado e uma fita no topo. */
+html[data-tema-sistema='coc'] .conteudo-do-site :is(.fb, .cartao) {
+  position: relative;
+  border-radius: 6px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0 27px,
+    rgb(var(--azul-rgb) / 0.06) 27px 28px
+  );
+  box-shadow:
+    0 1px 0 rgb(var(--tinta-rgb) / 0.08),
+    3px 4px 0 -1px rgb(var(--papiro-escuro-rgb) / 0.6),
+    0 10px 24px rgb(var(--sombra-rgb) / 0.14);
+}
+html[data-tema-sistema='coc'] .conteudo-do-site .fb::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 72px;
+  height: 14px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background: rgb(var(--papiro-escuro-rgb) / 0.55);
+  box-shadow: 0 1px 2px rgb(var(--sombra-rgb) / 0.12);
+  pointer-events: none;
+  z-index: 1;
+}
+html[data-tema-sistema='coc'] .conteudo-do-site .ft {
+  border-radius: 4px;
+  background: var(--folha-clara);
+}
+
+/* Carimbo "CONFIDENCIAL" no retrato da ficha. */
+html[data-tema-sistema='coc'] .conteudo-do-site .ficha .fx-ancora::after {
+  content: 'CONFIDENCIAL';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  padding: 1px 4px;
+  transform: translateX(-50%) rotate(-8deg);
+  border: 1.5px solid rgb(var(--vinho-rgb) / 0.8);
+  border-radius: 3px;
+  color: rgb(var(--vinho-rgb) / 0.85);
+  background: rgb(var(--papiro-rgb) / 0.7);
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A barra da Sanidade racha quando cai. */
+html[data-tema-sistema='coc'] .hp-barra[data-rachada] {
+  position: relative;
+}
+html[data-tema-sistema='coc'] .hp-barra[data-rachada]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 14px,
+    rgb(var(--papiro-rgb) / 0.9) 14px 15px,
+    transparent 15px 22px,
+    rgb(var(--papiro-rgb) / 0.8) 22px 23px
+  );
+  pointer-events: none;
+}
+html[data-tema-sistema='coc'] .hp-barra[data-rachada='muito']::after {
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 6px,
+    rgb(var(--papiro-rgb) / 0.95) 6px 7px,
+    transparent 7px 11px,
+    rgb(var(--papiro-rgb) / 0.85) 11px 12px
+  );
+}

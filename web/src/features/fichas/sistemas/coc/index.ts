@@ -1,0 +1,158 @@
+import {
+  Brain,
+  Briefcase,
+  Coins,
+  Dumbbell,
+  Heart,
+  ListChecks,
+  ScrollText,
+  Sparkles,
+  Swords,
+  Wrench,
+} from 'lucide-react'
+import type { DefinicaoDeSistema } from '../tipos'
+import { CamposDoPersonagem } from './CamposDoPersonagem'
+import {
+  Caracteristicas,
+  Combate,
+  PontosDeVida,
+  Sanidade,
+  SorteEMagia,
+  TopoDoCelular,
+} from './cards/Basicos'
+import { OutrasPericias, Pericias } from './cards/Pericias'
+import { AntecedentesEAnotacoes, Financas, Pertences } from './cards/Personagem'
+import { dadosIniciais, lerDados, VERSAO, type DadosCoc } from './dados'
+import { DICAS } from './dicas'
+import * as regras from './regras'
+import { testes } from './testes'
+
+/** Call of Cthulhu (7ª edição): a definição que a página da ficha usa quando a campanha é `coc`. */
+export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
+  slug: 'coc',
+  nome: 'Call of Cthulhu',
+  versao: VERSAO,
+  lerDados,
+  dadosIniciais,
+  cards: [
+    {
+      id: 'caracteristicas',
+      titulo: 'Características',
+      dica: DICAS.caracteristicas,
+      icone: Dumbbell,
+      Componente: Caracteristicas,
+      minimo: { w: 6, h: 5 },
+      recolhivel: true,
+    },
+    {
+      id: 'pv',
+      titulo: 'Pontos de vida',
+      dica: DICAS.pv,
+      icone: Heart,
+      Componente: PontosDeVida,
+      minimo: { w: 3, h: 6 },
+      recolhivel: true,
+    },
+    {
+      id: 'sanidade',
+      titulo: 'Sanidade',
+      dica: DICAS.sanidade,
+      icone: Brain,
+      Componente: Sanidade,
+      minimo: { w: 3, h: 6 },
+      recolhivel: true,
+    },
+    {
+      id: 'sorte',
+      titulo: 'Sorte e magia',
+      dica: DICAS.sorte,
+      icone: Sparkles,
+      Componente: SorteEMagia,
+      minimo: { w: 3, h: 3 },
+      recolhivel: true,
+    },
+    {
+      id: 'combate',
+      titulo: 'Combate',
+      dica: DICAS.combate,
+      icone: Swords,
+      Componente: Combate,
+      minimo: { w: 4, h: 3 },
+      recolhivel: true,
+    },
+    {
+      id: 'pericias',
+      titulo: 'Perícias',
+      dica: DICAS.pericias,
+      icone: ListChecks,
+      Componente: Pericias,
+      minimo: { w: 4, h: 10 },
+      recolhivel: true,
+    },
+    {
+      id: 'outras',
+      titulo: 'Especializações e outras perícias',
+      dica: DICAS.outrasPericias,
+      icone: Wrench,
+      Componente: OutrasPericias,
+      minimo: { w: 4, h: 4 },
+      recolhivel: true,
+    },
+    {
+      id: 'financas',
+      titulo: 'Finanças',
+      dica: DICAS.financas,
+      icone: Coins,
+      Componente: Financas,
+      minimo: { w: 3, h: 5 },
+      recolhivel: true,
+    },
+    {
+      id: 'pertences',
+      titulo: 'Equipamento e pertences',
+      dica: DICAS.pertences,
+      icone: Briefcase,
+      Componente: Pertences,
+      minimo: { w: 3, h: 4 },
+      recolhivel: true,
+    },
+    {
+      id: 'antecedentes',
+      titulo: 'Antecedentes e anotações',
+      dica: DICAS.antecedentes,
+      icone: ScrollText,
+      Componente: AntecedentesEAnotacoes,
+      minimo: { w: 4, h: 6 },
+      recolhivel: true,
+    },
+  ],
+  layoutPadrao: [
+    { i: 'caracteristicas', x: 0, y: 0, w: 8, h: 5 },
+    { i: 'sorte', x: 8, y: 0, w: 4, h: 5 },
+    { i: 'pv', x: 0, y: 5, w: 4, h: 8 },
+    { i: 'sanidade', x: 4, y: 5, w: 4, h: 8 },
+    { i: 'combate', x: 8, y: 5, w: 4, h: 8 },
+    { i: 'pericias', x: 0, y: 13, w: 6, h: 24 },
+    { i: 'outras', x: 6, y: 13, w: 6, h: 9 },
+    { i: 'financas', x: 6, y: 22, w: 6, h: 8 },
+    { i: 'pertences', x: 6, y: 30, w: 6, h: 7 },
+    { i: 'antecedentes', x: 0, y: 37, w: 12, h: 10 },
+  ],
+  abas: [
+    { id: 'investigador', rotulo: 'Investigador', cards: ['caracteristicas', 'sorte', 'combate'] },
+    { id: 'saude', rotulo: 'Saúde', cards: ['pv', 'sanidade'] },
+    { id: 'pericias', rotulo: 'Perícias', cards: ['pericias', 'outras'] },
+    { id: 'pertences', rotulo: 'Pertences', cards: ['financas', 'pertences'] },
+    { id: 'historia', rotulo: 'História', cards: ['antecedentes'] },
+  ],
+  TopoDoCelular,
+  // "Antiquário · 42 anos".
+  resumo: (d) =>
+    [d.identity.occupation.trim(), d.identity.age ? `${d.identity.age} anos` : '']
+      .filter(Boolean)
+      .join(' · ') || 'Investigador',
+  CamposDoPersonagem,
+  testes: (dados) => testes(dados),
+  calculos: regras,
+  dicas: DICAS,
+}

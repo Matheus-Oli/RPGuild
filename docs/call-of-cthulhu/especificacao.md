@@ -45,12 +45,60 @@ são texto do livro, e nunca copiamos descrições.
   - `GET /api/campaigns/{id}/my-preferences` → `{ useSystemTheme }` (mestre ou jogador; 404 para quem não é da campanha);
   - `PUT /api/campaigns/{id}/my-preferences` com `{ useSystemTheme }` (obrigatório) → as preferências gravadas.
 
+## Ficha (passo 1)
+
+Código em `web/src/features/fichas/sistemas/coc/` (registrado em `sistemas/registro.ts`).
+
+### Formato do `data` (versão 1)
+
+| Chave                               | O que guarda                                                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `identity`                          | `occupation`, `age` (ou null), `gender`, `residence`, `birthplace`                                   |
+| `characteristics`                   | `str`, `con`, `siz`, `dex`, `app`, `int`, `pow`, `edu` (0 a 999; ficha nova: 50)                     |
+| `hp.current`, `magic.current`       | os atuais; null = cheio (o máximo calculado)                                                         |
+| `sanity.current`, `sanity.starting` | atual e inicial; null = o POD                                                                        |
+| `luck.current`                      | a Sorte (0 a 99)                                                                                     |
+| `skills`                            | perícias da ficha padrão por chave: `{ value, improve }`; `value` null = a base                      |
+| `otherSkills`                       | especializações e incomuns: `{ id, group, name, base, value, improve }`                              |
+| `status`                            | `majorWound`, `unconscious`, `dying`, `temporaryInsanity`, `indefiniteInsanity`, `permanentInsanity` |
+| `finances`                          | `cash`, `assets`, `spendingLevel` (texto livre; a tabela da época aparece como sugestão)             |
+| `possessions`                       | `{ id, name, notes }`                                                                                |
+| `backstory`                         | os dez campos dos antecedentes e `keyConnection` (o campo marcado como conexão-chave)                |
+
+As anotações ficam em `notes.text`, como no D&D.
+
+### Motor (`regras.ts`)
+
+- Metade e um quinto de tudo (testes Difícil e Extremo).
+- PV máximo = (CON + TAM) / 10; PM máximo = POD / 5; Sanidade máxima = 99 − Mythos; Sanidade inicial = POD.
+- Dano Extra e Corpo pela Tabela 1 (FOR + TAM), com +1D6 e +1 de Corpo a cada 80 acima de 524.
+- MOV 7, 8 ou 9 (FOR, DES e TAM), −1 por década a partir dos 40 anos.
+- Bases: Esquivar = metade da DES; Língua (Nativa) = EDU.
+- Usar Computadores e Eletrônica só aparecem na era moderna (ou se já têm valor).
+- Finanças pela Tabela II (dinheiro em mãos, patrimônio e nível de gastos por Nível de Crédito e época).
+- Dano de uma vez ≥ metade do PV máximo marca ferimento grave; PV 0 marca morrendo (com ferimento grave)
+  ou inconsciente (sem). O resto da saúde e da sanidade vem no passo 4.
+
+### Cards
+
+Características, Sorte e magia, Pontos de vida, Sanidade, Combate (Dano Extra, Corpo, MOV, Esquivar,
+Lutar), Perícias (com busca e marca de melhoria), Especializações e outras perícias, Finanças,
+Equipamento e pertences, Antecedentes e anotações. No celular: Investigador, Saúde, Perícias,
+Pertences e História.
+
+Tudo rola 1d100 (por enquanto sem níveis de sucesso, que entram no passo 2).
+
+### Época
+
+`ruleOptions.era` da campanha (`"1920s"` ou `"modern"`; null = anos 1920), escolhida pelo mestre nas
+Regras da mesa. Só o Call of Cthulhu mostra o seletor; o 4d6 e o PV rolado aparecem só no D&D.
+
 ## Passos
 
 | Passo | O que entra                                                                                                                     | Situação |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | 0     | Branch, sistema ativo, base do tema por sistema, preferência de tema, esta especificação                                        | Feito    |
-| 1     | Ficha e motor (características, derivados, perícias, Crédito, Mitos, antecedentes, equipamento) e o visual completo do tema     | A fazer  |
+| 1     | Ficha e motor (características, derivados, perícias, Crédito, Mitos, antecedentes, equipamento) e o visual completo do tema     | Feito    |
 | 2     | Rolagens d100 (servidor, ficha, bandeja, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido do mestre com dificuldade) | A fazer  |
 | 3     | Criação passo a passo                                                                                                           | A fazer  |
 | 4     | Sanidade e saúde                                                                                                                | A fazer  |

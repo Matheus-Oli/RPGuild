@@ -1,0 +1,294 @@
+/* Ficha de Call of Cthulhu (features/fichas/sistemas/coc). Usa as peças da ficha do D&D (ft, fx-row,
+   fx-tiles, hp-barra...) e acrescenta só o que é do sistema. */
+
+@layer components {
+  /* ---------- características ---------- */
+  .coc-carac {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .coc-carac-item {
+    gap: 4px;
+    padding: 8px 4px;
+  }
+  .coc-carac-sigla {
+    border-radius: 6px;
+    padding: 0 6px;
+  }
+  .coc-carac-valor {
+    width: 64px;
+    height: 32px;
+    font-family: var(--font-cinzel);
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* metade e um quinto, pequenos */
+  .coc-mq {
+    display: inline-flex;
+    gap: 2px;
+    flex: none;
+    font-size: 12px;
+    line-height: 16px;
+    color: rgb(var(--tinta-rgb) / 0.72);
+  }
+  .coc-mq > span {
+    min-width: 22px;
+    padding: 0 3px;
+    text-align: center;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.18);
+    border-radius: 4px;
+  }
+
+  /* ---------- marca de melhoria ---------- */
+  .coc-marca,
+  .coc-marca-vazia {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .coc-marca {
+    padding: 0;
+    border: 1.5px solid rgb(var(--tinta-rgb) / 0.45);
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .coc-marca[aria-pressed='true'] {
+    background: var(--vinho);
+    border-color: var(--vinho);
+    box-shadow: inset 0 0 0 2px var(--folha);
+  }
+  .coc-marca:disabled {
+    cursor: default;
+  }
+
+  /* ---------- perícias ---------- */
+  .coc-busca {
+    width: 100%;
+    height: 32px;
+    margin-bottom: 6px;
+    padding: 0 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+    border-radius: 8px;
+    background: var(--papiro);
+    font: inherit;
+  }
+  .coc-pericia {
+    gap: 8px;
+  }
+  .coc-base {
+    font-size: 12px;
+    color: rgb(var(--tinta-rgb) / 0.55);
+  }
+  .coc-valor {
+    flex: none;
+    width: 46px;
+    height: 26px;
+    font-family: var(--font-cinzel);
+    font-weight: 700;
+    text-align: center;
+  }
+  .coc-outra-nome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .coc-outra-nome .ed {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .coc-grupo {
+    flex: none;
+    font-size: 13px;
+    color: rgb(var(--tinta-rgb) / 0.7);
+  }
+  .coc-sugestoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    border: 1px dashed rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 10px;
+  }
+  .coc-sugestoes-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .coc-sugestoes-fim {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* ---------- PV e Sanidade ---------- */
+  .coc-medidor {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .coc-medidor-num {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+  }
+  .coc-atual {
+    width: 72px;
+    font-family: var(--font-cinzel);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 40px;
+    text-align: center;
+  }
+  .coc-de {
+    font-family: var(--font-cinzel);
+    font-size: 18px;
+    color: rgb(var(--tinta-rgb) / 0.7);
+  }
+  .coc-pm {
+    width: 56px;
+  }
+  .coc-rolar-san {
+    align-self: center;
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .coc-linhas {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+  }
+  .coc-linhas > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .coc-linhas .ed {
+    width: 48px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .coc-estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .coc-estado {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--tinta-rgb) / 0.75);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .coc-estado[aria-pressed='true'] {
+    border-color: var(--vinho);
+    background: rgb(var(--vinho-rgb) / 0.12);
+    color: var(--vinho);
+    font-weight: 600;
+  }
+  .coc-estado:disabled {
+    cursor: default;
+  }
+  .coc-dano {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .coc-dano-qtd {
+    width: 52px;
+    height: 30px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .coc-botao {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--azul-escuro);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .coc-botao-perigo {
+    border-color: var(--vinho);
+    color: var(--vinho);
+  }
+
+  /* ---------- sorte, combate ---------- */
+  .coc-tiles2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coc-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+  .coc-tiles .ft,
+  .coc-tiles2 .ft {
+    gap: 4px;
+  }
+
+  /* ---------- finanças e pertences ---------- */
+  .coc-nc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .coc-fin {
+    margin-bottom: 6px;
+  }
+  .coc-pertence-nome {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+  .coc-pertence-nota {
+    flex: 1 1 60%;
+    min-width: 0;
+  }
+
+  /* ---------- antecedentes ---------- */
+  .coc-antec-rotulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .coc-chave {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: rgb(var(--tinta-rgb) / 0.35);
+    cursor: pointer;
+  }
+  .coc-chave[aria-pressed='true'] {
+    color: var(--ouro-texto);
+  }
+  .coc-chave[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+  .coc-chave:disabled {
+    cursor: default;
+  }
+
+  @container (max-width: 460px) {
+    .coc-carac {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

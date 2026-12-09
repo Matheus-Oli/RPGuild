@@ -1,3 +1,4 @@
+import { coc } from './coc'
 import { dnd2024 } from './dnd2024'
 import type { DefinicaoDeSistema } from './tipos'
 
@@ -10,6 +11,7 @@ export type QualquerSistema = DefinicaoDeSistema<unknown>
  */
 const SISTEMAS: Record<string, QualquerSistema> = {
   [dnd2024.slug]: dnd2024 as unknown as QualquerSistema,
+  [coc.slug]: coc as unknown as QualquerSistema,
 }
 
 /** A definição do sistema da campanha, ou `null` se ele ainda não tem ficha no RPGuild. */
