@@ -1,0 +1,150 @@
+# Passo 4: Sanidade e saúde
+
+> **Como usar este documento:** abra uma conversa nova no projeto RPGuild e escreva
+> "Faça o passo 4 do Call of Cthulhu seguindo `docs/call-of-cthulhu/passos/passo-4.md`".
+> A conversa faz **só este passo**. O documento é autossuficiente: tudo o que ela precisa saber está aqui
+> ou nos arquivos que ele manda ler.
+
+## Leia antes de começar
+
+1. `docs/call-of-cthulhu/especificacao.md` (na branch): decisões, formato do `data` da ficha, tema e a
+   tabela de andamento. É a fonte mais atual; se ela contradisser este documento, vale ela e você avisa.
+2. `/mnt/project-files/call-of-cthulhu/plano-e-decisoes.md`: o plano aprovado.
+3. `web/README.md`, seções **Como adicionar um sistema**, **Ficha**, **Rolagens pela ficha** e
+   **Bandeja da mesa**; `api/README.md`, módulos que o passo toca.
+4. O código do sistema em `web/src/features/fichas/sistemas/coc/` (criado no passo 1) e, como modelo,
+   o D&D em `web/src/features/fichas/sistemas/dnd2024/`.
+
+**Confira o passo anterior:** a linha dele na tabela da especificação precisa estar "Feito" e os commits
+precisam estar na branch remota. Se não estiverem, pare e avise o Matheus antes de fazer qualquer coisa.
+
+## Decisões já tomadas (não reabrir)
+
+- 7ª edição; nome na tela "Call of Cthulhu" (sem "não oficial"); slug `coc`.
+- Escopo completo, **fora**: perseguições e Pulp Cthulhu.
+- Conteúdo sem copiar texto: perícias (nome e valor base); ocupações (nome, perícias, faixa de Crédito,
+  fórmula de pontos); armas (lista pronta com nome e todos os números); magias (nome, custos em PM,
+  Sanidade e POD, tempo de conjuração e um resumo curto com palavras próprias). Jogador e mestre podem colar
+  o texto que quiserem nas próprias fichas.
+- Motor igual ao D&D: as contas ficam no front; o servidor só sorteia os dados.
+- Dados: o sorteador da API ganha d100 com dados de bônus e de penalidade (passo 2).
+- Época (anos 1920 ou moderna) é da campanha, nas Regras da mesa (`ruleOptions.era`; null = anos 1920).
+  A ficha segue a época da campanha.
+- Tema "dossiê anos 1920" em tudo que é da campanha (página, fichas, bandeja, documentos), com modo escuro
+  próprio; menu, Início, Taberna e Agenda ficam no tema do site. Cada pessoa pode desligar o seu
+  (preferência por pessoa e por campanha, ligada por padrão). Vermelho só em Sanidade e PV.
+- Aviso da Política de Material de Fã da Chaosium só na página `/creditos` (passo 7).
+
+## Objetivo
+
+Dar à ficha do Call of Cthulhu o ciclo de horror e de ferimentos do livro: perder Sanidade com o teste "1/1d6",
+entrar em insanidade temporária ou indefinida, ver a Sanidade máxima cair com Mitos de Cthulhu, tomar dano,
+sofrer lesão grave, ficar morrendo, ser socorrido e se recuperar.
+
+## Onde está no livro
+
+- Cap. 8, Sanidade, p. 152–169: pontos e testes de SAN (p. 154), insanidade temporária, indefinida e
+  permanente (p. 155–156), surto de loucura e delírios (p. 157–163), exemplos de fobias e manias (p. 160–161,
+  **não copiar as tabelas**), tratamento e recuperação (p. 164–168), acostumando-se com o horrível (p. 169).
+- Cap. 6, Ferimentos e Cura, p. 119–125: lesão grave, morrendo, primeiros socorros, Medicina, recuperação.
+  Venenos: p. 124 (só como referência; ver perguntas).
+- Resumo das Regras, p. 407 em diante.
+
+## Resumo das regras (orientação; em dúvida, vale o livro)
+
+- **Teste de Sanidade:** d100 contra a SAN atual. A perda vem escrita como "sucesso/fracasso", ex.: "1/1d6"
+  (perde 1 se passar, 1d6 se falhar). Desastre perde o máximo do fracasso. SAN máxima = 99 − Mitos de Cthulhu.
+- **Insanidade temporária:** perder 5 ou mais de uma vez pede um teste de INT; **passar** nele (entender o que
+  viu) causa a insanidade temporária.
+- **Insanidade indefinida:** perder, ao longo de um dia de jogo, um quinto ou mais da SAN do início do dia.
+- **Insanidade permanente:** SAN chega a 0.
+- **Surto de loucura, fobias e manias:** o livro tem tabelas; aqui entram como **campos de texto livre**
+  na ficha (episódios, fobias, manias), sem as tabelas.
+- **Lesão grave:** dano igual ou maior que metade dos PV máximos de uma vez. Pede teste de CON para não cair
+  inconsciente. Com lesão grave e PV 0, o investigador está **morrendo** (teste de CON a cada rodada até ser
+  estabilizado). Dano maior que os PV máximos de uma vez mata.
+- **Primeiros Socorros** e **Medicina:** recuperam PV e estabilizam (valores e limites na p. 120–122).
+- **Recuperação natural:** sem lesão grave, por dia; com lesão grave, teste de CON semanal (p. 121–122).
+
+## O que já existe no código
+
+- Ficha e motor do CoC (passo 1): `web/src/features/fichas/sistemas/coc/` (cards de PV e Sanidade, Sorte e PM,
+  campos de antecedentes como fobias e manias, se o passo 1 os criou).
+- Rolagens d100, níveis de sucesso e pedido de teste com teste de Sanidade (passo 2):
+  `web/src/features/rolagens/`, `web/src/features/fichas/rolagens/` e `api/src/RPGuild.Application/Rolagens/`.
+- No D&D, PV, dano, cura e condições ficam em `web/src/features/fichas/sistemas/dnd2024/cards/PontosDeVida.tsx`,
+  `CondicoesEDefesas.tsx` e `uso/` (descansos, ajustes): use como modelo de interação, não de regra.
+- Fórmula de dados no front: `web/src/features/rolagens/formula.ts` (`formulaValida`).
+
+## O que entregar
+
+1. **Teste de Sanidade com perda:** um campo "perda" no formato do livro ("1/1d6", "0/1d3", "1d4/1d10") que,
+   depois do teste, rola a perda no servidor e desconta da SAN. Funciona pela ficha, pela bandeja e como resposta
+   ao pedido do mestre (que já pode pedir teste de Sanidade desde o passo 2; agora ele informa também a perda).
+2. **Avisos de insanidade:** teste de INT automático (ou sugerido) quando perde 5 ou mais; aviso de insanidade
+   temporária; controle da perda do dia para a insanidade indefinida (com "começar novo dia"); aviso de SAN 0.
+   Estado de insanidade visível na ficha (e no resumo do mestre na campanha, se fizer sentido).
+3. **Mitos de Cthulhu** baixando a SAN máxima na hora em que muda.
+4. **Dano e cura** no card de PV: tomar dano (valor ou fórmula), lesão grave automática pelo limite, teste de
+   CON para não desmaiar, estado morrendo com o teste por rodada, morte por dano acima do máximo, Primeiros
+   Socorros e Medicina, recuperação natural (diária e semanal com teste de CON).
+5. **Visual do tema:** vermelho só em Sanidade e PV; a barra de Sanidade "racha" conforme cai (se o passo 1
+   não fez), respeitando o movimento reduzido.
+
+## Perguntas para fazer ao Matheus (recomendação primeiro)
+
+1. **Teste de INT depois de perder 5+:** (a) a ficha rola na hora, sozinha, e mostra o resultado; (b) só avisa
+   e o jogador clica para rolar.
+2. **"Dia de jogo" da insanidade indefinida:** (a) contador "perda de hoje" na ficha, que o jogador ou o mestre
+   zera com "novo dia"; (b) ligar ao dia da sessão marcada na Agenda.
+3. **Quem pode mexer na SAN e no PV de um jogador:** (a) o dono e o mestre (como hoje, o mestre só lê a ficha
+   do jogador; precisaria mudar a API); (b) só o dono, e o mestre pede pelo pedido de teste.
+4. **Venenos:** (a) fora, o mestre aplica como dano comum; (b) uma lista pronta só com números.
+
+## Fora do escopo
+
+Combate, armas e dano de arma (passo 5); recuperar Sanidade na fase de desenvolvimento, terapia e ganho por
+perícia em 90 (passo 6); Sanidade de criaturas e perda por criatura no catálogo (passo 6).
+
+## Como verificar (antes de cada push)
+
+- **Front** (`web/`): `npx tsc -b`, `npx eslint .`, `npx prettier --check .` e `npm run build`.
+- **API** (`api/`), se o passo mexer no back: `dotnet build` e os testes unitários
+  (`dotnet test tests/RPGuild.UnitTests`). A suíte de integração precisa de Docker e roda no PC do Matheus
+  no fim; se você mudou algo que ela cobre, avise no relatório.
+- Migration nova (se houver): gerada com o `dotnet ef` do manifesto (`dotnet tool restore`), com nome
+  descritivo, e citada no relatório.
+
+## Regras de trabalho (valem para todos os passos)
+
+- **Um passo por conversa.** Não comece o passo seguinte, nem adiante partes dele. Se algo do passo seguinte
+  parecer necessário, pergunte.
+- **Branch:** `feature/call-of-cthulhu` no repositório `Matheus-Oli/RPGuild`. Antes de começar, traga a
+  versão mais nova da branch (`git pull`). Nunca use `git checkout -- <arquivo>`, `git restore` ou
+  `git reset --hard` com trabalho não commitado.
+- **Commits a cada avanço**, em Conventional Commits em PT-BR (ex.: `feat(fichas): ...`), enviados para a
+  branch logo depois de verificados. **Sem PR** até o fim do passo 7 (e mesmo então, só com o "pode" do Matheus).
+- **Perguntar sempre que houver dúvida ou decisão** (de regra, de tela ou técnica) ao Matheus (francis no
+  chat), em múltipla escolha e com uma opção recomendada, antes de decidir. Continue trabalhando no que não
+  depende da resposta. Detalhes pequenos que você decidir sozinho entram numa lista no relatório final,
+  para ele poder trocar.
+- **Livro como fonte:** `/mnt/project-files/chamado-de-cthulhu---livro-basico-7-edicao.pdf` (7ª edição em
+  português, 440 páginas). Use-o para regras, números, nomes e custos. A numeração das páginas citadas aqui é
+  a do PDF (bate com a do livro impresso, com no máximo uma página de diferença). **Nunca copie texto do
+  livro** para o código, o seed ou a tela: descrições são escritas com palavras próprias e curtas.
+  O PDF tem uma marca d'água com dados pessoais de quem comprou: nunca copie isso para lugar nenhum.
+- **Respostas em português**, diretas. Custo zero: nada pago. Não falar de prazo.
+- **Testes:** sem testes novos obrigatórios; os existentes precisam continuar passando antes de cada push.
+  Ajustar um teste existente que mudou de sentido é permitido e vai no relatório.
+- **Conferência na tela é do Matheus:** o Claude não entra no site com senha. O relatório final traz um
+  roteiro curto do que ele deve clicar para conferir.
+
+## Ao terminar o passo
+
+1. Atualize `docs/call-of-cthulhu/especificacao.md`: a seção do passo (o que entrou, formatos, endpoints,
+   onde fica cada coisa) e a linha dele na tabela **Passos** para "Feito".
+2. Se mudou endpoint ou evento da API, atualize `api/README.md` e `docs/glossario-api.md`; se mudou tela,
+   a seção certa do `web/README.md`. (A revisão geral dos READMEs é do passo 7.)
+3. Último commit e push na `feature/call-of-cthulhu`.
+4. Relatório para o Matheus, curto: o que entrou, como foi verificado, a lista de **decisões tomadas sozinho**
+   (para ele poder trocar), o que ficou para depois e o **roteiro de conferência na tela**.

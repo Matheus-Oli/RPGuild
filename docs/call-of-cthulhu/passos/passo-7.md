@@ -1,0 +1,134 @@
+# Passo 7: Tour, celular, /creditos e docs finais
+
+> **Como usar este documento:** abra uma conversa nova no projeto RPGuild e escreva
+> "Faça o passo 7 do Call of Cthulhu seguindo `docs/call-of-cthulhu/passos/passo-7.md`".
+> A conversa faz **só este passo**. O documento é autossuficiente: tudo o que ela precisa saber está aqui
+> ou nos arquivos que ele manda ler.
+
+## Leia antes de começar
+
+1. `docs/call-of-cthulhu/especificacao.md` (na branch): decisões, formato do `data` da ficha, tema e a
+   tabela de andamento. É a fonte mais atual; se ela contradisser este documento, vale ela e você avisa.
+2. `/mnt/project-files/call-of-cthulhu/plano-e-decisoes.md`: o plano aprovado.
+3. `web/README.md`, seções **Como adicionar um sistema**, **Ficha**, **Rolagens pela ficha** e
+   **Bandeja da mesa**; `api/README.md`, módulos que o passo toca.
+4. O código do sistema em `web/src/features/fichas/sistemas/coc/` (criado no passo 1) e, como modelo,
+   o D&D em `web/src/features/fichas/sistemas/dnd2024/`.
+
+**Confira o passo anterior:** a linha dele na tabela da especificação precisa estar "Feito" e os commits
+precisam estar na branch remota. Se não estiverem, pare e avise o Matheus antes de fazer qualquer coisa.
+
+## Decisões já tomadas (não reabrir)
+
+- 7ª edição; nome na tela "Call of Cthulhu" (sem "não oficial"); slug `coc`.
+- Escopo completo, **fora**: perseguições e Pulp Cthulhu.
+- Conteúdo sem copiar texto: perícias (nome e valor base); ocupações (nome, perícias, faixa de Crédito,
+  fórmula de pontos); armas (lista pronta com nome e todos os números); magias (nome, custos em PM,
+  Sanidade e POD, tempo de conjuração e um resumo curto com palavras próprias). Jogador e mestre podem colar
+  o texto que quiserem nas próprias fichas.
+- Motor igual ao D&D: as contas ficam no front; o servidor só sorteia os dados.
+- Dados: o sorteador da API ganha d100 com dados de bônus e de penalidade (passo 2).
+- Época (anos 1920 ou moderna) é da campanha, nas Regras da mesa (`ruleOptions.era`; null = anos 1920).
+  A ficha segue a época da campanha.
+- Tema "dossiê anos 1920" em tudo que é da campanha (página, fichas, bandeja, documentos), com modo escuro
+  próprio; menu, Início, Taberna e Agenda ficam no tema do site. Cada pessoa pode desligar o seu
+  (preferência por pessoa e por campanha, ligada por padrão). Vermelho só em Sanidade e PV.
+- Aviso da Política de Material de Fã da Chaosium só na página `/creditos` (passo 7).
+
+## Objetivo
+
+Acabamento para o Call of Cthulhu entrar na plataforma: tour da ficha do CoC, versão do celular revisada,
+aviso da Política de Material de Fã da Chaosium na página `/creditos`, documentação completa e a verificação
+final, deixando a branch pronta para o Matheus decidir o PR.
+
+## Onde está no livro
+
+Não precisa do livro, salvo para conferir um nome. A política de fã é da Chaosium:
+<https://chaosium.com/fan-material-policy> (leia a versão atual na hora, porque ela pode mudar).
+
+## O que já existe no código
+
+- Tours: `web/src/features/tours/` (`definicoes/character.ts`, `campanha.ts`, `agenda.ts`), a lista fixa de
+  tours na API (`Tour` em `RPGuild.Domain.Tours`) e `NomeDoTour` em `web/src/lib/api/tours.ts`; regras na
+  seção **Tours** do `web/README.md` (alvos `data-tour`, versão, passos pulados).
+- Celular: as `abas` e o `TopoDoCelular` da definição do sistema (`web/src/features/fichas/sistemas/tipos.ts`),
+  `FichaMovel.tsx`, bandeja que sobe de baixo, menu do rodapé.
+- Créditos: `web/src/features/creditos/CreditosPage.tsx` (hoje só os SRDs do D&D).
+- Docs: `docs/call-of-cthulhu/especificacao.md`, `docs/estado-atual.md`, `docs/documento-do-projeto.md`,
+  `docs/glossario-api.md`, `api/README.md`, `web/README.md` (inclusive **Como adicionar um sistema** e a
+  estrutura do `data`, hoje só do D&D).
+
+## O que entregar
+
+1. **Tour da ficha do CoC:** passos com os alvos do CoC (características, perícias e rolar, bônus/penalidade,
+   Sanidade, PV, armas, magias, fase de desenvolvimento, bandeja), pulando o que não existe na tela. Pergunta 1.
+2. **Celular:** abas do CoC revisadas, topo fixo com PV, SAN, PM e Sorte, alerta da rolagem com o nível de
+   sucesso legível, assistente de criação e cards novos sem rolagem horizontal. Conferir no tamanho de 375 px.
+3. **Tema:** revisão final do tema dossiê (claro e escuro) em tudo que é da campanha e do interruptor por
+   pessoa; menu, Início, Taberna e Agenda continuam no tema do site.
+4. **`/creditos`:** seção do Call of Cthulhu com o aviso que a política de fã exige, no texto da Chaosium
+   (é um aviso de licença, não texto do livro), com o link da política.
+5. **Docs:** especificação completa (todas as linhas "Feito"), seção do `data` do CoC no `web/README.md`,
+   endpoints e eventos novos no `api/README.md` e no `docs/glossario-api.md`, andamento no
+   `docs/estado-atual.md`.
+6. **Verificação final:** tudo da seção "Como verificar" e um pedido ao Matheus para rodar a suíte de
+   integração no PC dele (com Docker), com o comando pronto.
+7. **PR:** só depois do "pode" do Matheus (pergunta 2). Ao abrir, siga o modelo do repositório, se houver.
+
+## Perguntas para fazer ao Matheus (recomendação primeiro)
+
+1. **Tour:** (a) um tour próprio da ficha do CoC (id novo na API, ex.: `character_coc`); (b) o tour `character`
+   atual, com passos que mudam por sistema (sobe a versão para todos).
+2. **Destino do PR:** (a) `main`, de onde a branch saiu (a `develop` está parada); (b) `develop`.
+3. **Roteiro de conferência:** confirmar com ele o roteiro de conferência na tela do CoC inteiro (criar um
+   investigador, rolar, forçar, gastar Sorte, pedir teste com dificuldade, perder Sanidade, tomar dano,
+   atacar, conjurar, fase de desenvolvimento, NPC, celular, tema ligado e desligado, `/creditos`) e anotá-lo
+   em `docs/call-of-cthulhu/especificacao.md`, como existe o do D&D.
+
+## Fora do escopo
+
+Regras novas de jogo (tudo isso é dos passos 1 a 6; se faltar algo, anote e pergunte); perseguições e
+Pulp Cthulhu.
+
+## Como verificar (antes de cada push)
+
+- **Front** (`web/`): `npx tsc -b`, `npx eslint .`, `npx prettier --check .` e `npm run build`.
+- **API** (`api/`), se o passo mexer no back: `dotnet build` e os testes unitários
+  (`dotnet test tests/RPGuild.UnitTests`). A suíte de integração precisa de Docker e roda no PC do Matheus
+  no fim; se você mudou algo que ela cobre, avise no relatório.
+- Migration nova (se houver): gerada com o `dotnet ef` do manifesto (`dotnet tool restore`), com nome
+  descritivo, e citada no relatório.
+
+## Regras de trabalho (valem para todos os passos)
+
+- **Um passo por conversa.** Não comece o passo seguinte, nem adiante partes dele. Se algo do passo seguinte
+  parecer necessário, pergunte.
+- **Branch:** `feature/call-of-cthulhu` no repositório `Matheus-Oli/RPGuild`. Antes de começar, traga a
+  versão mais nova da branch (`git pull`). Nunca use `git checkout -- <arquivo>`, `git restore` ou
+  `git reset --hard` com trabalho não commitado.
+- **Commits a cada avanço**, em Conventional Commits em PT-BR (ex.: `feat(fichas): ...`), enviados para a
+  branch logo depois de verificados. **Sem PR** até o fim do passo 7 (e mesmo então, só com o "pode" do Matheus).
+- **Perguntar sempre que houver dúvida ou decisão** (de regra, de tela ou técnica) ao Matheus (francis no
+  chat), em múltipla escolha e com uma opção recomendada, antes de decidir. Continue trabalhando no que não
+  depende da resposta. Detalhes pequenos que você decidir sozinho entram numa lista no relatório final,
+  para ele poder trocar.
+- **Livro como fonte:** `/mnt/project-files/chamado-de-cthulhu---livro-basico-7-edicao.pdf` (7ª edição em
+  português, 440 páginas). Use-o para regras, números, nomes e custos. A numeração das páginas citadas aqui é
+  a do PDF (bate com a do livro impresso, com no máximo uma página de diferença). **Nunca copie texto do
+  livro** para o código, o seed ou a tela: descrições são escritas com palavras próprias e curtas.
+  O PDF tem uma marca d'água com dados pessoais de quem comprou: nunca copie isso para lugar nenhum.
+- **Respostas em português**, diretas. Custo zero: nada pago. Não falar de prazo.
+- **Testes:** sem testes novos obrigatórios; os existentes precisam continuar passando antes de cada push.
+  Ajustar um teste existente que mudou de sentido é permitido e vai no relatório.
+- **Conferência na tela é do Matheus:** o Claude não entra no site com senha. O relatório final traz um
+  roteiro curto do que ele deve clicar para conferir.
+
+## Ao terminar o passo
+
+1. Atualize `docs/call-of-cthulhu/especificacao.md`: a seção do passo (o que entrou, formatos, endpoints,
+   onde fica cada coisa) e a linha dele na tabela **Passos** para "Feito".
+2. Se mudou endpoint ou evento da API, atualize `api/README.md` e `docs/glossario-api.md`; se mudou tela,
+   a seção certa do `web/README.md`. (A revisão geral dos READMEs é do passo 7.)
+3. Último commit e push na `feature/call-of-cthulhu`.
+4. Relatório para o Matheus, curto: o que entrou, como foi verificado, a lista de **decisões tomadas sozinho**
+   (para ele poder trocar), o que ficou para depois e o **roteiro de conferência na tela**.
