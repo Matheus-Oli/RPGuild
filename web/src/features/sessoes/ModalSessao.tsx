@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Plus, X } from 'lucide-react'
+import { AlertTriangle, Check, Search } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, type Location } from 'react-router'
@@ -11,6 +11,7 @@ import { FecharModal, Modal } from '@/components/comum/Modal'
 import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Button } from '@/components/ui/button'
 import { useMembros, type Pessoa } from '@/lib/api/campanhas'
+import { bateComABusca } from '@/features/campanhas/regras'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
 import {
   criarSessao,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { diaEHora } from '@/lib/datas'
+import { cn } from '@/lib/utils'
 import { useSaidaProtegida } from '@/lib/useSaidaProtegida'
 import {
   DURACAO_PADRAO_EM_MIN,
@@ -118,7 +120,7 @@ function Formulario({
 
   const idsIniciais = (sessao?.invitees ?? []).map((c) => c.userId)
   const [convidados, setConvidados] = useState<string[]>(idsIniciais)
-  const [escolha, setEscolha] = useState('')
+  const [busca, setBusca] = useState('')
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [salva, setSalva] = useState<Sessao | null>(null)
   const [gravou, setGravou] = useState(false)
@@ -131,27 +133,24 @@ function Formulario({
     ...(sessao?.invitees ?? []).map((c) => [c.userId, c] as const),
     ...jogadores.map((j) => [j.userId, j] as const),
   ])
-  const livres = jogadores.filter((j) => !convidados.includes(j.userId))
+  // Os cards: os jogadores da campanha e, depois, quem está convidado mas já saiu dela.
+  const pessoas = [
+    ...jogadores,
+    ...(sessao?.invitees ?? []).filter((c) => !jogadores.some((j) => j.userId === c.userId)),
+  ]
+  const visiveis = pessoas.filter((p) => bateComABusca(p, busca))
 
-  const adicionar = () => {
-    if (!escolha) return
-    setConvidados((c) => (c.includes(escolha) ? c : [...c, escolha]))
-    setEscolha('')
-  }
+  const alternar = (id: string) =>
+    setConvidados((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+  const todosConvidados =
+    jogadores.length > 0 && jogadores.every((j) => convidados.includes(j.userId))
+  const alternarTodos = () => setConvidados(todosConvidados ? [] : jogadores.map((j) => j.userId))
 
   const trocarCampanha = (id: string) => {
     setValue('campaignId', id)
     setConvidados([])
-    setEscolha('')
+    setBusca('')
   }
-
-  const textoDaEscolha = membros.isPending
-    ? 'Carregando jogadores…'
-    : jogadores.length === 0
-      ? 'Sem jogadores na campanha'
-      : livres.length === 0
-        ? 'Todos já foram convidados'
-        : 'Escolher jogador'
 
   const gravar = async (dados: DadosDoFormulario) => {
     setErroGeral(null)
@@ -328,63 +327,91 @@ function Formulario({
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="ms-conv" className="font-semibold">
-          Convidados
-        </label>
-        <div className="flex gap-2">
-          <Seletor
-            id="ms-conv"
-            value={escolha}
-            onChange={(e) => setEscolha(e.target.value)}
-            disabled={livres.length === 0}
-            className="min-w-0 flex-auto"
-          >
-            <option value="">{textoDaEscolha}</option>
-            {livres.map((j) => (
-              <option key={j.userId} value={j.userId}>
-                {j.name}
-              </option>
-            ))}
-          </Seletor>
-          <Button type="button" className="flex-none" disabled={!escolha} onClick={adicionar}>
-            <Plus aria-hidden="true" size={15} strokeWidth={2} /> ADICIONAR
-          </Button>
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="ms-conv" className="font-semibold">
+            Convidados
+          </label>
+          <span className="flex items-baseline gap-3 text-[15px] text-muted-foreground tabular-nums">
+            {convidados.length} de {pessoas.length}
+            {jogadores.length > 1 && (
+              <button
+                type="button"
+                onClick={alternarTodos}
+                className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] font-semibold text-azul-escuro"
+              >
+                {todosConvidados ? 'Tirar todos' : 'Convidar todos'}
+              </button>
+            )}
+          </span>
         </div>
-        <span className="text-[15px] leading-5 text-muted-foreground">
-          {escolhendoCampanha
-            ? 'Só os jogadores da campanha selecionada.'
-            : 'Só os jogadores da campanha.'}
-        </span>
-        {convidados.length > 0 ? (
-          <ul className="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">
-            {convidados.map((id) => {
-              const pessoa = conhecidos.get(id)
-              const nome = pessoa?.name ?? 'Jogador'
+        {pessoas.length > 0 && (
+          <div className="relative">
+            <span className="absolute top-1/2 left-3.5 flex -translate-y-1/2 text-muted-foreground">
+              <Search aria-hidden="true" size={18} strokeWidth={1.6} />
+            </span>
+            <Entrada
+              id="ms-conv"
+              type="search"
+              autoComplete="off"
+              placeholder="Escreva o nome do jogador"
+              className="pl-[42px]"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
+          </div>
+        )}
+        {membros.isPending ? (
+          <span className="text-[15px] leading-5 text-muted-foreground">Carregando jogadores…</span>
+        ) : pessoas.length === 0 ? (
+          <span className="text-[15px] leading-5 text-muted-foreground">
+            {escolhendoCampanha
+              ? 'A campanha selecionada ainda não tem jogadores.'
+              : 'A campanha ainda não tem jogadores.'}
+          </span>
+        ) : (
+          <ul className="ms-grade sem-barra m-0 list-none p-0">
+            {visiveis.map((p) => {
+              const marcado = convidados.includes(p.userId)
               return (
-                <li key={id} className="ms-chip">
-                  <Avatar
-                    nome={nome}
-                    url={pessoa?.avatarUrl ?? null}
-                    className="size-7 border-0 bg-papiro-escuro text-xs"
-                  />
-                  <span className="max-w-[160px] truncate">{nome}</span>
+                <li key={p.userId}>
                   <button
                     type="button"
-                    aria-label={`Tirar ${nome} dos convidados`}
-                    onClick={() => setConvidados((c) => c.filter((x) => x !== id))}
-                    className="ms-chip-x"
+                    aria-pressed={marcado}
+                    onClick={() => alternar(p.userId)}
+                    className={cn('ms-pessoa', marcado && 'marcada')}
                   >
-                    <X aria-hidden="true" size={14} strokeWidth={1.8} />
+                    <span className="relative flex-none">
+                      <Avatar
+                        nome={p.name}
+                        url={p.avatarUrl}
+                        className="size-12 border-2 border-papiro text-base font-bold"
+                      />
+                      {marcado && (
+                        <span className="ms-pessoa-ok">
+                          <Check aria-hidden="true" size={12} strokeWidth={3} />
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex min-w-0 flex-col leading-5">
+                      <b className="truncate">{p.name}</b>
+                      <span className="truncate text-sm text-muted-foreground">@{p.nick}</span>
+                    </span>
                   </button>
                 </li>
               )
             })}
+            {visiveis.length === 0 && (
+              <li className="col-span-full py-3 text-center text-[15px] text-muted-foreground">
+                Nenhum jogador chamado “{busca.trim()}”.
+              </li>
+            )}
           </ul>
-        ) : (
-          <span className="text-[15px] leading-5 text-muted-foreground">
-            Ninguém convidado ainda.
-          </span>
         )}
+        <span className="text-[15px] leading-5 text-muted-foreground">
+          {escolhendoCampanha
+            ? 'Só os jogadores da campanha selecionada. Clique para convidar ou tirar.'
+            : 'Só os jogadores da campanha. Clique para convidar ou tirar.'}
+        </span>
       </div>
 
       <Campo
