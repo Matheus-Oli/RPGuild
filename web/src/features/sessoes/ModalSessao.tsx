@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Check, Search } from 'lucide-react'
+import { AlertTriangle, Check, Plus, Search } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, type Location } from 'react-router'
@@ -61,6 +61,65 @@ export interface ModalSessaoProps {
 
 const mesmosConvidados = (a: string[], b: string[]) =>
   a.length === b.length && a.every((id) => b.includes(id))
+
+/** Um bloco de convidados ("Na sessão" ou "Para convidar"): clicar num card muda ele de bloco. */
+function BlocoDeConvidados({
+  titulo,
+  vazio,
+  pessoas,
+  marcadas = false,
+  onClicar,
+}: {
+  titulo: string
+  vazio: string
+  pessoas: Pessoa[]
+  marcadas?: boolean
+  onClicar: (userId: string) => void
+}) {
+  return (
+    <section className="flex flex-col gap-2" aria-label={titulo}>
+      <span className="rotulo-cartao">
+        {titulo.toUpperCase()} · {pessoas.length}
+      </span>
+      {pessoas.length === 0 ? (
+        <span className="text-[15px] leading-5 text-muted-foreground">{vazio}</span>
+      ) : (
+        <ul className="ms-grade m-0 list-none p-0">
+          {pessoas.map((p) => (
+            <li key={p.userId}>
+              <button
+                type="button"
+                aria-label={marcadas ? `Tirar ${p.name} da sessão` : `Convidar ${p.name}`}
+                title={marcadas ? 'Tirar da sessão' : 'Convidar'}
+                onClick={() => onClicar(p.userId)}
+                className={cn('ms-pessoa', marcadas && 'marcada')}
+              >
+                <span className="relative flex-none">
+                  <Avatar
+                    nome={p.name}
+                    url={p.avatarUrl}
+                    className="size-12 border-2 border-papiro text-base font-bold"
+                  />
+                  <span className="ms-pessoa-ok">
+                    {marcadas ? (
+                      <Check aria-hidden="true" size={12} strokeWidth={3} />
+                    ) : (
+                      <Plus aria-hidden="true" size={12} strokeWidth={3} />
+                    )}
+                  </span>
+                </span>
+                <span className="flex min-w-0 flex-col leading-5">
+                  <b className="truncate">{p.name}</b>
+                  <span className="truncate text-sm text-muted-foreground">@{p.nick}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 interface FormularioProps extends ModalSessaoProps {
   /** Avisa quando o formulário passa a ter (ou deixa de ter) mudança não salva. */
@@ -139,6 +198,8 @@ function Formulario({
     ...(sessao?.invitees ?? []).filter((c) => !jogadores.some((j) => j.userId === c.userId)),
   ]
   const visiveis = pessoas.filter((p) => bateComABusca(p, busca))
+  const naSessao = visiveis.filter((p) => convidados.includes(p.userId))
+  const paraConvidar = visiveis.filter((p) => !convidados.includes(p.userId))
 
   const alternar = (id: string) =>
     setConvidados((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
@@ -369,48 +430,34 @@ function Formulario({
               : 'A campanha ainda não tem jogadores.'}
           </span>
         ) : (
-          <ul className="ms-grade sem-barra m-0 list-none p-0">
-            {visiveis.map((p) => {
-              const marcado = convidados.includes(p.userId)
-              return (
-                <li key={p.userId}>
-                  <button
-                    type="button"
-                    aria-pressed={marcado}
-                    onClick={() => alternar(p.userId)}
-                    className={cn('ms-pessoa', marcado && 'marcada')}
-                  >
-                    <span className="relative flex-none">
-                      <Avatar
-                        nome={p.name}
-                        url={p.avatarUrl}
-                        className="size-12 border-2 border-papiro text-base font-bold"
-                      />
-                      {marcado && (
-                        <span className="ms-pessoa-ok">
-                          <Check aria-hidden="true" size={12} strokeWidth={3} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="flex min-w-0 flex-col leading-5">
-                      <b className="truncate">{p.name}</b>
-                      <span className="truncate text-sm text-muted-foreground">@{p.nick}</span>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-            {visiveis.length === 0 && (
-              <li className="col-span-full py-3 text-center text-[15px] text-muted-foreground">
-                Nenhum jogador chamado “{busca.trim()}”.
-              </li>
-            )}
-          </ul>
+          <div className="ms-blocos sem-barra">
+            <BlocoDeConvidados
+              titulo="Na sessão"
+              vazio={
+                busca.trim()
+                  ? `Ninguém na sessão chamado “${busca.trim()}”.`
+                  : 'Ninguém convidado ainda.'
+              }
+              pessoas={naSessao}
+              marcadas
+              onClicar={alternar}
+            />
+            <BlocoDeConvidados
+              titulo="Para convidar"
+              vazio={
+                busca.trim()
+                  ? `Nenhum jogador fora da sessão chamado “${busca.trim()}”.`
+                  : 'Todos os jogadores já estão na sessão.'
+              }
+              pessoas={paraConvidar}
+              onClicar={alternar}
+            />
+          </div>
         )}
         <span className="text-[15px] leading-5 text-muted-foreground">
           {escolhendoCampanha
-            ? 'Só os jogadores da campanha selecionada. Clique para convidar ou tirar.'
-            : 'Só os jogadores da campanha. Clique para convidar ou tirar.'}
+            ? 'Só os jogadores da campanha selecionada. Clique num card para mudar de bloco.'
+            : 'Só os jogadores da campanha. Clique num card para mudar de bloco.'}
         </span>
       </div>
 
