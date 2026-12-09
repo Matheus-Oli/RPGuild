@@ -154,7 +154,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
               <Avatar
                 nome={a.name}
                 url={a.avatarUrl}
-                className="border-2 border-papiro font-bold shadow-[0_0_0_1px_rgb(var(--tinta-rgb)/0.2)]"
+                className="border-2 border-papiro font-bold shadow-[0_0_0_1px_rgb(var(--sombra-rgb)/0.2)]"
               />
               <span className="min-w-0 flex-auto leading-[21px] break-words">
                 <b>{a.name}</b>

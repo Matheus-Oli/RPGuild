@@ -317,7 +317,7 @@ function Formulario({
                   <Avatar
                     nome={nome}
                     url={pessoa?.avatarUrl ?? null}
-                    className="size-7 border-0 bg-[#c8b89b] text-xs"
+                    className="size-7 border-0 bg-papiro-escuro text-xs"
                   />
                   <span className="max-w-[160px] truncate">{nome}</span>
                   <button
