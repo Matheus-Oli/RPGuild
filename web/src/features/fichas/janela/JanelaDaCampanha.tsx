@@ -8,6 +8,7 @@ import { useMapaComAlfinetes } from '@/features/campanhas/pagina/mapa/useMapaCom
 import { ConteudoDosDocumentos } from '@/features/campanhas/pagina/SecaoDocumentos'
 import { AbrirDocumentoNaJanela } from '@/features/documentos/abrirNaJanela'
 import { EditorDoDocumento } from '@/features/documentos/EditorDoDocumento'
+import { BotaoMaximizar, DicaDaJanela } from '@/features/rolagens/JanelaFlutuante'
 import { BORDAS, useJanelaMovel, type OpcoesDaJanela } from '@/features/rolagens/useJanelaMovel'
 import { modalAberto } from '@/features/tours/dom'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
@@ -94,7 +95,10 @@ export function JanelaDaCampanha({ campanha, como, aberta, onFechar }: JanelaDaC
   const tituloId = useId()
   const tituloRef = useRef<HTMLHeadingElement>(null)
   const flutuante = como === 'flutuante'
-  const { ref, estilo, eventos } = useJanelaMovel(flutuante, OPCOES_DA_JANELA)
+  const { ref, estilo, eventos, maximizada, alternarMaximizada, aoDuploClique } = useJanelaMovel(
+    flutuante,
+    OPCOES_DA_JANELA,
+  )
   const abaAtual: AbaDaJanela = mapa ? aba : 'documentos'
 
   useEffect(() => {
@@ -132,7 +136,7 @@ export function JanelaDaCampanha({ campanha, como, aberta, onFechar }: JanelaDaC
       <div
         className={cn('bj-cab', flutuante && 'bj-cab-move')}
         data-borda={flutuante ? 'mover' : undefined}
-        {...(flutuante ? eventos : {})}
+        {...(flutuante ? { ...eventos, onDoubleClick: aoDuploClique } : {})}
       >
         <span className="bj-cab-ico" aria-hidden="true">
           <BookOpen size={20} strokeWidth={1.8} />
@@ -143,6 +147,7 @@ export function JanelaDaCampanha({ campanha, como, aberta, onFechar }: JanelaDaC
           </h2>
           <small>{campanha.name}</small>
         </div>
+        {flutuante && <BotaoMaximizar maximizada={maximizada} onAlternar={alternarMaximizada} />}
         <button
           type="button"
           className="bj-x"
@@ -153,6 +158,7 @@ export function JanelaDaCampanha({ campanha, como, aberta, onFechar }: JanelaDaC
           <X aria-hidden="true" size={19} strokeWidth={1.8} />
         </button>
       </div>
+      {flutuante && aberta && <DicaDaJanela />}
       {mapa && (
         <div className="jc-abas">
           <Abas
@@ -222,6 +228,7 @@ export function BotaoDaJanelaDaCampanha({
       className={cn('botao-flutuante bj-fab jc-fab', aberta && 'escondido')}
       aria-expanded={aberta}
       aria-controls="janela-da-campanha"
+      data-tour="janela-campanha"
       aria-label={`Abrir ${rotulo.toLowerCase()} da campanha`}
       tabIndex={aberta ? -1 : 0}
       onClick={onAbrir}

@@ -2,8 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import { useSessao } from './session'
 
-/** Os tours da lista fixa da API (`RPGuild.Domain.Tours.Tour`), com a caixa exata. */
-export type NomeDoTour = 'character' | 'campaign_gm' | 'campaign_player' | 'schedule'
+/**
+ * Os tours da lista fixa da API (`RPGuild.Domain.Tours.Tour`), com a caixa exata.
+ * `floating_windows` não tem passos: é a dica das janelas flutuantes (`DicaDaJanela`).
+ */
+export type NomeDoTour =
+  'character' | 'campaign_gm' | 'campaign_player' | 'schedule' | 'floating_windows'
 
 /** `GET /api/me/tours`: só os tours que a pessoa já viu, com a versão vista. */
 export interface TourVisto {

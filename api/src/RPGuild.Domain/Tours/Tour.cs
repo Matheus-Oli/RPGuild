@@ -10,7 +10,13 @@ public static class Tour
     public const string CampanhaJogador = "campaign_player";
     public const string Agenda = "schedule";
 
-    public static readonly IReadOnlyList<string> Todos = [Ficha, CampanhaMestre, CampanhaJogador, Agenda];
+    /// <summary>
+    /// Não é um tour com passos: a dica de mover, redimensionar e maximizar que aparece na primeira vez que uma janela
+    /// flutuante (bandeja, documentos e mapa) abre.
+    /// </summary>
+    public const string JanelasFlutuantes = "floating_windows";
+
+    public static readonly IReadOnlyList<string> Todos = [Ficha, CampanhaMestre, CampanhaJogador, Agenda, JanelasFlutuantes];
 
     public static bool EhValido(string? nome) => nome is not null && Todos.Contains(nome);
 
