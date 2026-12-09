@@ -56,13 +56,18 @@ function textoDoAtualizado(iso: string): string {
 interface EditorDoDocumentoProps {
   inicial: Documento
   campanha: DetalheDaCampanha
+  /**
+   * Na janela de documentos da ficha: sem página em volta, e "voltar" (ou a exclusão) volta para a
+   * lista da janela em vez de ir para a campanha.
+   */
+  naJanela?: { aoVoltar: () => void }
 }
 
 /**
  * A página do documento, igual ao protótipo. O dono edita (título, Privado/Público, pasta, texto)
  * e salva na mão (SALVAR ou Ctrl S); os outros só leem, com o autor no lugar dos controles.
  */
-export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps) {
+export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocumentoProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const id = inicial.id
@@ -83,6 +88,8 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
   const [excluirAberto, setExcluirAberto] = useState(false)
   const [linkAberto, setLinkAberto] = useState(false)
   const [enviandoImagem, setEnviandoImagem] = useState(false)
+  /** Na janela: "voltar para a lista" com mudança não salva pergunta antes. */
+  const [saindoDaJanela, setSaindoDaJanela] = useState(false)
   const versao = useRef(0)
   const liberado = useRef(false)
   const arquivo = useRef<HTMLInputElement>(null)
@@ -164,6 +171,11 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
     avisar(texto)
     invalidar()
     // Só depois de sair: com a página montada, tirar do cache buscaria o documento de novo.
+    if (naJanela) {
+      naJanela.aoVoltar()
+      window.setTimeout(() => queryClient.removeQueries({ queryKey: chaveDoDocumento(id) }), 0)
+      return
+    }
     await navigate(voltar)
     queryClient.removeQueries({ queryKey: chaveDoDocumento(id) })
   }
@@ -307,19 +319,42 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
     editor?.chain().focus().extendMarkRange('link').unsetLink().run()
   }
 
-  if (perdido) return <DocumentoIndisponivel campanhaId={campanhaId} />
+  if (perdido)
+    return naJanela ? (
+      <div className="dv-janela-vazio">
+        <b>Documento não encontrado</b>
+        <span>Ele não existe mais ou você não tem permissão para vê-lo.</span>
+        <Button type="button" size="linha" onClick={naJanela.aoVoltar}>
+          VOLTAR PARA OS DOCUMENTOS
+        </Button>
+      </div>
+    ) : (
+      <DocumentoIndisponivel campanhaId={campanhaId} />
+    )
+
+  const voltarParaALista = () => {
+    if (!naJanela) return
+    if (sujo) setSaindoDaJanela(true)
+    else naJanela.aoVoltar()
+  }
 
   const tituloNaTela = (editavel ? titulo.trim() : base.title) || 'Sem título'
   const linkAtual = linkAberto ? ((editor?.getAttributes('link').href as string) ?? null) : null
 
-  return (
-    <Pagina className="dv-pagina max-w-[1024px]">
+  const conteudo = (
+    <>
       <div className="flex flex-col gap-4">
-        <Link to={voltar} className="dv-voltar">
-          <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
-        </Link>
+        {naJanela ? (
+          <button type="button" className="dv-voltar" onClick={voltarParaALista}>
+            <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para os documentos
+          </button>
+        ) : (
+          <Link to={voltar} className="dv-voltar">
+            <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
+          </Link>
+        )}
         <nav aria-label="Caminho" className="dv-caminho">
-          <Link to={voltar}>{campanha.name}</Link> / Documentos
+          {naJanela ? campanha.name : <Link to={voltar}>{campanha.name}</Link>} / Documentos
           {base.breadcrumb?.map((pasta) => (
             <span key={pasta.id}> / {pasta.name}</span>
           ))}
@@ -494,7 +529,7 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
             onExcluir={excluir}
           />
           <ModalSalvarAlteracoes
-            aberto={blocker.state === 'blocked'}
+            aberto={blocker.state === 'blocked' || saindoDaJanela}
             pergunta="Salvar as alterações?"
             texto={
               <>
@@ -503,15 +538,35 @@ export function EditorDoDocumento({ inicial, campanha }: EditorDoDocumentoProps)
               </>
             }
             salvando={salvando}
-            onContinuar={() => blocker.reset?.()}
-            onDescartar={() => blocker.proceed?.()}
+            onContinuar={() => {
+              if (saindoDaJanela) setSaindoDaJanela(false)
+              else blocker.reset?.()
+            }}
+            onDescartar={() => {
+              if (!saindoDaJanela) {
+                blocker.proceed?.()
+                return
+              }
+              setSaindoDaJanela(false)
+              naJanela?.aoVoltar()
+            }}
             onSalvar={async () => {
-              if (await salvar()) blocker.proceed?.()
+              const salvou = await salvar()
+              if (saindoDaJanela) {
+                setSaindoDaJanela(false)
+                if (salvou) naJanela?.aoVoltar()
+              } else if (salvou) blocker.proceed?.()
               else blocker.reset?.()
             }}
           />
         </>
       )}
-    </Pagina>
+    </>
+  )
+
+  return naJanela ? (
+    <div className="dv-pagina dv-na-janela">{conteudo}</div>
+  ) : (
+    <Pagina className="dv-pagina max-w-[1024px]">{conteudo}</Pagina>
   )
 }

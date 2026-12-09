@@ -12,7 +12,7 @@ import {
   Trash2,
   TriangleAlert,
 } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button'
 import { useCelular } from '@/features/agenda/useCelular'
 import { AlertaDaRolagem } from '@/features/rolagens/AlertaDaRolagem'
 import { DadosNaTela } from '@/features/rolagens/DadosNaTela'
-import { useBandejaDaTela, useFecharBandejaAoSair } from '@/features/rolagens/estado'
+import { useBandeja, useBandejaDaTela, useFecharBandejaAoSair } from '@/features/rolagens/estado'
 import { BotaoDaBandeja, PainelDaBandeja } from '@/features/rolagens/PainelDaBandeja'
 import { tourDaFicha } from '@/features/tours/definicoes/character'
 import { TourDaTela } from '@/features/tours/TourDaTela'
@@ -33,6 +33,8 @@ import { useTextoQueCabe } from './componentes/useTextoQueCabe'
 import { ContextoDaFicha, type FichaAberta } from './contexto'
 import { FichaMovel } from './FichaMovel'
 import { GradeDaFicha } from './GradeDaFicha'
+import { BotaoDaJanelaDaCampanha, JanelaDaCampanha } from './janela/JanelaDaCampanha'
+import { useMapaNaTela } from './janela/useMapaNaTela'
 import { recolherTudoNoCelular, recolherTudoNoPC, temCardAberto } from './layout'
 import { MenuSuspenso } from './MenuSuspenso'
 import { ModalEditarPersonagem } from './ModalEditarPersonagem'
@@ -149,8 +151,27 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
     aoMudarModo: setModo,
   }
 
-  const bandejaAberta = useBandejaDaTela(campanha.id).aberta
+  const bandeja = useBandejaDaTela(campanha.id)
+  const bandejaAberta = bandeja.aberta
   useFecharBandejaAoSair(campanha.id)
+
+  // Documentos e mapa da campanha numa janela por cima da ficha. Só monta na primeira vez que abre;
+  // depois, fechar só esconde (não perde o documento aberto).
+  const [janelaAberta, setJanelaAberta] = useState(false)
+  const [janelaMontada, setJanelaMontada] = useState(false)
+  const comMapa = useMapaNaTela(campanha.id) !== null
+  const abrirJanela = () => {
+    setJanelaMontada(true)
+    setJanelaAberta(true)
+    // No celular, as duas gavetas disputam a mesma parte da tela: uma fecha a outra.
+    if (celular) bandeja.fechar()
+  }
+  useEffect(() => {
+    if (!celular) return
+    return useBandeja.subscribe((s) => {
+      if (s.abertaEm === campanha.id) setJanelaAberta(false)
+    })
+  }, [celular, campanha.id])
 
   const voltar = linkDasFichas(campanha.id)
 
@@ -375,7 +396,20 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             <BotoesFlutuantes>
               {celular && <RolagensNoCelular {...conteudoDasRolagens} />}
               <BotaoDaBandeja campanha={campanha} />
+              <BotaoDaJanelaDaCampanha
+                aberta={janelaAberta}
+                comMapa={comMapa}
+                onAbrir={abrirJanela}
+              />
             </BotoesFlutuantes>
+            {janelaMontada && (
+              <JanelaDaCampanha
+                campanha={campanha}
+                como={celular ? 'gaveta' : 'flutuante'}
+                aberta={janelaAberta}
+                onFechar={() => setJanelaAberta(false)}
+              />
+            )}
 
             <DadosNaTela ref={destino} />
             <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} />
