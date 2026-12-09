@@ -21,19 +21,31 @@ export type Borda = 'n' | 's' | 'l' | 'o' | 'nl' | 'no' | 'sl' | 'so'
 
 export const BORDAS: Borda[] = ['n', 's', 'l', 'o', 'nl', 'no', 'sl', 'so']
 
-/** Menor que isso, o pote e a coluna da direita não cabem. */
-const LARGURA_MINIMA = 600
-const ALTURA_MINIMA = 400
 /** Espaço mínimo entre a janela e a borda da tela. */
 const MARGEM = 8
 
-const CHAVE = 'rpguild.bandeja.janela'
+export interface OpcoesDaJanela {
+  /** Onde a posição e o tamanho ficam no navegador. */
+  chave: string
+  larguraMinima: number
+  alturaMinima: number
+  /** Chamado (no máximo uma vez por quadro) enquanto o tamanho muda, e ao soltar. */
+  aoRedimensionar?: () => void
+}
 
-function limitar(c: Caixa): Caixa {
+/** A bandeja: menor que isso, o pote e a coluna da direita não cabem. */
+const DA_BANDEJA: OpcoesDaJanela = {
+  chave: 'rpguild.bandeja.janela',
+  larguraMinima: 600,
+  alturaMinima: 400,
+  aoRedimensionar: avisarODado,
+}
+
+function limitar(c: Caixa, larguraMinima: number, alturaMinima: number): Caixa {
   const larguraMax = window.innerWidth - MARGEM * 2
   const alturaMax = window.innerHeight - MARGEM * 2
-  const w = Math.max(Math.min(c.w, larguraMax), Math.min(LARGURA_MINIMA, larguraMax))
-  const h = Math.max(Math.min(c.h, alturaMax), Math.min(ALTURA_MINIMA, alturaMax))
+  const w = Math.max(Math.min(c.w, larguraMax), Math.min(larguraMinima, larguraMax))
+  const h = Math.max(Math.min(c.h, alturaMax), Math.min(alturaMinima, alturaMax))
   const x = Math.min(Math.max(c.x, MARGEM), window.innerWidth - MARGEM - w)
   const y = Math.min(Math.max(c.y, MARGEM), window.innerHeight - MARGEM - h)
   return { x, y, w, h }
@@ -52,11 +64,12 @@ function avisarODado() {
  * dentro da tela. Enquanto ninguém mexe, fica onde o CSS a põe (canto inferior direito). A última
  * posição e o tamanho ficam no navegador.
  */
-export function useJanelaMovel(ativa: boolean) {
+export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDEJA) {
+  const { chave, larguraMinima, alturaMinima, aoRedimensionar } = opcoes
   const ref = useRef<HTMLElement>(null)
   const [caixa, setCaixa] = useState<Caixa | null>(() => {
-    const guardada = lerJson<Caixa | null>(CHAVE, null)
-    return guardada ? limitar(guardada) : null
+    const guardada = lerJson<Caixa | null>(chave, null)
+    return guardada ? limitar(guardada, larguraMinima, alturaMinima) : null
   })
   const gesto = useRef<{ borda: Borda | 'mover'; x0: number; y0: number; inicio: Caixa } | null>(
     null,
@@ -75,10 +88,10 @@ export function useJanelaMovel(ativa: boolean) {
   // Tela menor (ou maior): a janela continua inteira à vista.
   useEffect(() => {
     if (!ativa) return
-    const ajustar = () => setCaixa((c) => (c ? limitar(c) : c))
+    const ajustar = () => setCaixa((c) => (c ? limitar(c, larguraMinima, alturaMinima) : c))
     window.addEventListener('resize', ajustar)
     return () => window.removeEventListener('resize', ajustar)
-  }, [ativa])
+  }, [ativa, larguraMinima, alturaMinima])
 
   // A alça diz o que faz no `data-borda` (o cabeçalho é "mover").
   const apertar = (e: PointerEvent<HTMLElement>) => {
@@ -108,7 +121,7 @@ export function useJanelaMovel(ativa: boolean) {
     const dy = e.clientY - g.y0
     const { x, y, w, h } = g.inicio
     if (g.borda === 'mover') {
-      ultima.current = limitar({ x: x + dx, y: y + dy, w, h })
+      ultima.current = limitar({ x: x + dx, y: y + dy, w, h }, larguraMinima, alturaMinima)
       setCaixa(ultima.current)
       return
     }
@@ -118,24 +131,31 @@ export function useJanelaMovel(ativa: boolean) {
     if (g.borda.includes('s')) nova = { ...nova, h: h + dy }
     if (g.borda.includes('n')) nova = { ...nova, y: y + dy, h: h - dy }
     // Puxando pela esquerda ou por cima, o outro lado fica parado mesmo no tamanho mínimo.
-    const limitada = limitar(nova)
+    const limitada = limitar(nova, larguraMinima, alturaMinima)
     if (g.borda.includes('o')) limitada.x = Math.min(limitada.x, x + w - limitada.w)
     if (g.borda.includes('n')) limitada.y = Math.min(limitada.y, y + h - limitada.h)
     ultima.current = limitada
     setCaixa(limitada)
+    if (!aoRedimensionar) return
     cancelAnimationFrame(quadro.current)
-    quadro.current = requestAnimationFrame(avisarODado)
+    quadro.current = requestAnimationFrame(aoRedimensionar)
   }
 
   const soltar = () => {
     if (!gesto.current) return
     gesto.current = null
     document.body.classList.remove('bj-arrastando')
-    if (ultima.current) gravarJson(CHAVE, ultima.current)
-    avisarODado()
+    if (ultima.current) gravarJson(chave, ultima.current)
+    aoRedimensionar?.()
   }
 
-  useEffect(() => () => document.body.classList.remove('bj-arrastando'), [])
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(quadro.current)
+      document.body.classList.remove('bj-arrastando')
+    },
+    [],
+  )
 
   const estilo: CSSProperties | undefined =
     ativa && caixa

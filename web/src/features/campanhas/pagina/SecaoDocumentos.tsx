@@ -119,11 +119,21 @@ interface SecaoDocumentosProps {
   onAlternar: (id: IdDaSecao) => void
 }
 
+/** A seção Documentos da página da campanha. */
+export function SecaoDocumentos({ detalhe, aberta, onAlternar }: SecaoDocumentosProps) {
+  return (
+    <Secao id="documentos" titulo="Documentos" aberta={aberta} onAlternar={onAlternar}>
+      <ConteudoDosDocumentos detalhe={detalhe} />
+    </Secao>
+  )
+}
+
 /**
  * Documentos da campanha: a árvore própria (pastas, arrastar e soltar) e os documentos públicos
- * dos outros (o mestre vê também os privados dos jogadores). O editor chega com o módulo próprio.
+ * dos outros (o mestre vê também os privados dos jogadores). Vai na seção da página da campanha e
+ * na janela de documentos da ficha.
  */
-export function SecaoDocumentos({ detalhe, aberta, onAlternar }: SecaoDocumentosProps) {
+export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const queryClient = useQueryClient()
   const mestre = detalhe.role === 'gm'
   const arvore = useArvoreDeDocumentos(detalhe.id)
@@ -164,7 +174,7 @@ export function SecaoDocumentos({ detalhe, aberta, onAlternar }: SecaoDocumentos
   }
 
   return (
-    <Secao id="documentos" titulo="Documentos" aberta={aberta} onAlternar={onAlternar}>
+    <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Abas
           rotulo="Filtrar documentos"
@@ -277,6 +287,6 @@ export function SecaoDocumentos({ detalhe, aberta, onAlternar }: SecaoDocumentos
         }
         onConfirmar={confirmarExclusao}
       />
-    </Secao>
+    </>
   )
 }

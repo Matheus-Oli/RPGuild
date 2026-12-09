@@ -1,0 +1,117 @@
+/* Janela de documentos e mapa por cima da ficha (src/features/fichas/janela). Reaproveita a base da
+   bandeja (.bj, .bj-cab, .bj-x, .bj-borda, .bj-gaveta) do bandeja.css. */
+
+.jc[hidden] {
+  display: none;
+}
+
+/* PC: janela que se move pelo cabeçalho e muda de tamanho pelas bordas. Abaixo da bandeja. */
+.jc-flutuante {
+  position: fixed;
+  top: calc(96px + env(safe-area-inset-top));
+  right: calc(24px + env(safe-area-inset-right));
+  z-index: 59;
+  width: min(600px, calc(100vw - 48px));
+  height: calc(100dvh - 96px - 24px);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgb(18 18 18 / 0.3);
+  font-size: 16px;
+  animation: jcEntra 0.28s cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+@keyframes jcEntra {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+.jc-flutuante .bj-cab {
+  padding: 8px 8px 8px 14px;
+}
+.jc-flutuante .bj-cab h2 {
+  font-size: 17px;
+  line-height: 22px;
+}
+.jc-flutuante .bj-cab small {
+  font-size: 13px;
+}
+.jc-flutuante .bj-x {
+  width: 34px;
+  height: 34px;
+}
+
+.jc-abas {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 10px 14px 0;
+}
+.jc-abas .fx-abas {
+  min-width: 0;
+  width: 100%;
+  max-width: 360px;
+}
+
+.jc-rolagem {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.jc-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 16px 18px;
+}
+.jc-corpo[hidden] {
+  display: none;
+}
+.jc-gaveta .jc-corpo {
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+.jc-carregando {
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+/* O documento dentro da janela: a folha cresce com o texto (quem rola é a janela). */
+.dv-na-janela .dv-folha {
+  height: auto;
+  min-height: 320px;
+  overflow: visible;
+}
+.dv-na-janela .dv-titulo {
+  font-size: 24px;
+}
+.dv-na-janela button.dv-voltar {
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dv-janela-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px 4px;
+  color: var(--muted-foreground);
+}
+.dv-janela-vazio b {
+  color: var(--tinta);
+  font-family: var(--font-cinzel);
+  font-size: 18px;
+}
+
+.jc-fab {
+  background: var(--papiro);
+  color: var(--azul-escuro);
+  border: 1px solid rgb(18 18 18 / 0.2);
+}
+.jc-fab:hover {
+  background: #efe6da;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-flutuante {
+    animation: none;
+  }
+}
