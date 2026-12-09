@@ -1,33 +1,73 @@
 /* Sessões e saída de player na página da campanha: modal de sessão, cartão da próxima, "depois disso", solicitações de saída. */
 
 /* Convidado escolhido no modal de sessão. */
-.ms-chip {
+/* Convidados do modal de sessão: os jogadores em cards; clicar convida ou tira. */
+.ms-blocos {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: rgb(var(--papiro-escuro-rgb) / 0.35);
+  flex-direction: column;
+  gap: 14px;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.ms-chip-x {
+.ms-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.ms-pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.16);
+  border-radius: 14px;
+  background: rgb(var(--tinta-rgb) / 0.04);
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.ms-pessoa:hover {
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+
+.ms-pessoa.marcada {
+  border-color: var(--azul-escuro);
+  background: rgb(var(--azul-escuro-rgb) / 0.1);
+}
+
+.ms-pessoa-ok {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--papiro);
   border-radius: 50%;
-  background: transparent;
-  color: var(--tinta);
-  cursor: pointer;
+  background: var(--azul-escuro);
+  color: var(--papiro);
+}
+
+/* Fora da sessão: o "+" fica neutro e só ganha o azul ao passar o mouse. */
+.ms-pessoa:not(.marcada) .ms-pessoa-ok {
+  background: rgb(var(--tinta-rgb) / 0.55);
   transition: background-color 0.2s ease;
 }
 
-.ms-chip-x:hover {
-  background: rgb(var(--tinta-rgb) / 0.1);
+.ms-pessoa:not(.marcada):hover .ms-pessoa-ok {
+  background: var(--azul-escuro);
 }
 
 /* A próxima sessão em destaque. */

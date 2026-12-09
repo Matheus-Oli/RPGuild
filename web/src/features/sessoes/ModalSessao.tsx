@@ -1,14 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { AlertTriangle, Check, Plus, Search } from 'lucide-react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { useNavigate, type Location } from 'react-router'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
 import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada, Seletor } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
+import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Button } from '@/components/ui/button'
 import { useMembros, type Pessoa } from '@/lib/api/campanhas'
+import { bateComABusca } from '@/features/campanhas/regras'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
 import {
   criarSessao,
@@ -19,15 +22,18 @@ import {
 } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { diaEHora } from '@/lib/datas'
+import { cn } from '@/lib/utils'
+import { useSaidaProtegida } from '@/lib/useSaidaProtegida'
 import {
   DURACAO_PADRAO_EM_MIN,
-  DURACOES_EM_MIN,
+  MINUTOS_DA_DURACAO,
+  camposDaDuracao,
   comNomesDoFormulario,
   dataEHoraLocais,
   esquemaDaSessao,
   inicioComOffset,
   recusadosDaSessao,
-  rotuloDaDuracao,
+  minutosDaDuracao,
   textoDoMotivoDaSessao,
   textoOuNulo,
   type DadosDoFormulario,
@@ -56,15 +62,86 @@ export interface ModalSessaoProps {
 const mesmosConvidados = (a: string[], b: string[]) =>
   a.length === b.length && a.every((id) => b.includes(id))
 
+/** Um bloco de convidados ("Na sessão" ou "Para convidar"): clicar num card muda ele de bloco. */
+function BlocoDeConvidados({
+  titulo,
+  vazio,
+  pessoas,
+  marcadas = false,
+  onClicar,
+}: {
+  titulo: string
+  vazio: string
+  pessoas: Pessoa[]
+  marcadas?: boolean
+  onClicar: (userId: string) => void
+}) {
+  return (
+    <section className="flex flex-col gap-2" aria-label={titulo}>
+      <span className="rotulo-cartao">
+        {titulo.toUpperCase()} · {pessoas.length}
+      </span>
+      {pessoas.length === 0 ? (
+        <span className="text-[15px] leading-5 text-muted-foreground">{vazio}</span>
+      ) : (
+        <ul className="ms-grade m-0 list-none p-0">
+          {pessoas.map((p) => (
+            <li key={p.userId}>
+              <button
+                type="button"
+                aria-label={marcadas ? `Tirar ${p.name} da sessão` : `Convidar ${p.name}`}
+                title={marcadas ? 'Tirar da sessão' : 'Convidar'}
+                onClick={() => onClicar(p.userId)}
+                className={cn('ms-pessoa', marcadas && 'marcada')}
+              >
+                <span className="relative flex-none">
+                  <Avatar
+                    nome={p.name}
+                    url={p.avatarUrl}
+                    className="size-12 border-2 border-papiro text-base font-bold"
+                  />
+                  <span className="ms-pessoa-ok">
+                    {marcadas ? (
+                      <Check aria-hidden="true" size={12} strokeWidth={3} />
+                    ) : (
+                      <Plus aria-hidden="true" size={12} strokeWidth={3} />
+                    )}
+                  </span>
+                </span>
+                <span className="flex min-w-0 flex-col leading-5">
+                  <b className="truncate">{p.name}</b>
+                  <span className="truncate text-sm text-muted-foreground">@{p.nick}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+interface FormularioProps extends ModalSessaoProps {
+  /** Avisa quando o formulário passa a ter (ou deixa de ter) mudança não salva. */
+  onSujo: (sujo: boolean) => void
+  /** O Cancelar do formulário: pergunta antes, se houver mudança. */
+  onPedirFechar: () => void
+  /** Depois de gravar com sucesso (antes do aviso de conflito, se houver). */
+  onGravou: () => void
+}
+
 function Formulario({
   aberto,
   onFechar,
+  onSujo,
+  onPedirFechar,
+  onGravou,
   campanhaId: campanhaFixa,
   campanhas = [],
   sessao,
   dataInicial = '',
   onSalva,
-}: ModalSessaoProps) {
+}: FormularioProps) {
   const queryClient = useQueryClient()
   const editando = !!sessao
   const escolhendoCampanha = !campanhaFixa && !sessao
@@ -76,7 +153,7 @@ function Formulario({
     setError,
     control,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<DadosDoFormulario>({
     resolver: zodResolver(esquemaDaSessao),
     defaultValues: {
@@ -84,54 +161,57 @@ function Formulario({
       title: sessao?.title ?? '',
       date: inicial.date,
       time: inicial.time,
-      durationMin: String(sessao?.durationMin ?? DURACAO_PADRAO_EM_MIN),
+      ...camposDaDuracao(sessao?.durationMin ?? DURACAO_PADRAO_EM_MIN),
       description: sessao?.description ?? '',
       summary: sessao?.summary ?? '',
     },
   })
 
   const campanhaId = useWatch({ control, name: 'campaignId' })
-  const duracaoAtual = sessao?.durationMin
-  const duracoes =
-    duracaoAtual && !DURACOES_EM_MIN.includes(duracaoAtual)
-      ? [...DURACOES_EM_MIN, duracaoAtual].sort((a, b) => a - b)
-      : DURACOES_EM_MIN
+  // Uma sessão antiga com minutos fora dos de 15 em 15 continua com o valor dela na lista.
+  const minutoAtual = sessao ? sessao.durationMin % 60 : 0
+  const minutos = MINUTOS_DA_DURACAO.includes(minutoAtual)
+    ? MINUTOS_DA_DURACAO
+    : [...MINUTOS_DA_DURACAO, minutoAtual].sort((a, b) => a - b)
 
   const membros = useMembros(campanhaId, aberto && !!campanhaId)
   const jogadores = (membros.data ?? []).filter((m) => m.role === 'player')
 
   const idsIniciais = (sessao?.invitees ?? []).map((c) => c.userId)
   const [convidados, setConvidados] = useState<string[]>(idsIniciais)
-  const [escolha, setEscolha] = useState('')
+  const [busca, setBusca] = useState('')
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [salva, setSalva] = useState<Sessao | null>(null)
+  const [gravou, setGravou] = useState(false)
+
+  const sujo = !gravou && (isDirty || !mesmosConvidados(convidados, idsIniciais))
+  useEffect(() => onSujo(sujo), [sujo, onSujo])
 
   // Quem já está na sessão e saiu da campanha ainda aparece (pelo nome que a API mandou).
   const conhecidos = new Map<string, Pessoa>([
     ...(sessao?.invitees ?? []).map((c) => [c.userId, c] as const),
     ...jogadores.map((j) => [j.userId, j] as const),
   ])
-  const livres = jogadores.filter((j) => !convidados.includes(j.userId))
+  // Os cards: os jogadores da campanha e, depois, quem está convidado mas já saiu dela.
+  const pessoas = [
+    ...jogadores,
+    ...(sessao?.invitees ?? []).filter((c) => !jogadores.some((j) => j.userId === c.userId)),
+  ]
+  const visiveis = pessoas.filter((p) => bateComABusca(p, busca))
+  const naSessao = visiveis.filter((p) => convidados.includes(p.userId))
+  const paraConvidar = visiveis.filter((p) => !convidados.includes(p.userId))
 
-  const adicionar = () => {
-    if (!escolha) return
-    setConvidados((c) => (c.includes(escolha) ? c : [...c, escolha]))
-    setEscolha('')
-  }
+  const alternar = (id: string) =>
+    setConvidados((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+  const todosConvidados =
+    jogadores.length > 0 && jogadores.every((j) => convidados.includes(j.userId))
+  const alternarTodos = () => setConvidados(todosConvidados ? [] : jogadores.map((j) => j.userId))
 
   const trocarCampanha = (id: string) => {
     setValue('campaignId', id)
     setConvidados([])
-    setEscolha('')
+    setBusca('')
   }
-
-  const textoDaEscolha = membros.isPending
-    ? 'Carregando jogadores…'
-    : jogadores.length === 0
-      ? 'Sem jogadores na campanha'
-      : livres.length === 0
-        ? 'Todos já foram convidados'
-        : 'Escolher jogador'
 
   const gravar = async (dados: DadosDoFormulario) => {
     setErroGeral(null)
@@ -144,7 +224,7 @@ function Formulario({
       title: dados.title.trim(),
       description: textoOuNulo(dados.description),
       start,
-      durationMin: Number(dados.durationMin),
+      durationMin: minutosDaDuracao(dados.durationH, dados.durationM),
     }
     let resultado: Sessao
     try {
@@ -172,7 +252,7 @@ function Formulario({
           aplicarErrosDaApi(comNomesDoFormulario(erro), setError, [
             'title',
             'date',
-            'durationMin',
+            'durationH',
             'description',
             'summary',
           ]),
@@ -183,6 +263,8 @@ function Formulario({
       return
     }
     invalidarSessoes(queryClient, resultado.campaign.id)
+    setGravou(true)
+    onGravou()
     onSalva?.(resultado)
     if (resultado.conflictsWith.length > 0) {
       setSalva(resultado)
@@ -230,7 +312,7 @@ function Formulario({
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(gravar)} className="flex flex-col gap-4">
+    <form id="ms-form" noValidate onSubmit={handleSubmit(gravar)} className="flex flex-col gap-4">
       <h2 id="ms-titulo" className="m-0 pr-9 font-cinzel text-[21px] leading-7 font-bold">
         {editando ? 'Editar sessão' : 'Marcar sessão'}
       </h2>
@@ -261,82 +343,122 @@ function Formulario({
         />
       </Campo>
 
-      <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.8fr)_minmax(0,1.3fr)] gap-3 max-sm:grid-cols-1">
         <Campo id="ms-data" rotulo="Data" erro={errors.date?.message}>
           <Entrada id="ms-data" type="date" invalido={!!errors.date} {...register('date')} />
         </Campo>
         <Campo id="ms-hora" rotulo="Início" erro={errors.time?.message}>
           <Entrada id="ms-hora" type="time" invalido={!!errors.time} {...register('time')} />
         </Campo>
-        <Campo id="ms-dur" rotulo="Duração" erro={errors.durationMin?.message}>
-          <Seletor id="ms-dur" {...register('durationMin')}>
-            {duracoes.map((min) => (
-              <option key={min} value={min}>
-                {rotuloDaDuracao(min)}
-              </option>
-            ))}
-          </Seletor>
+        <Campo id="ms-dur" rotulo="Duração" erro={errors.durationH?.message}>
+          <div className="flex items-center gap-1.5">
+            <Entrada
+              id="ms-dur"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={12}
+              step={1}
+              aria-label="Horas"
+              invalido={!!errors.durationH}
+              className="min-w-0 flex-1 px-2.5 text-center"
+              {...register('durationH')}
+            />
+            <span aria-hidden="true" className="text-muted-foreground">
+              h
+            </span>
+            <Seletor
+              id="ms-dur-min"
+              aria-label="Minutos"
+              aria-invalid={!!errors.durationH || undefined}
+              className="min-w-0 flex-1 px-2.5"
+              {...register('durationM')}
+            >
+              {minutos.map((m) => (
+                <option key={m} value={m}>
+                  {String(m).padStart(2, '0')}
+                </option>
+              ))}
+            </Seletor>
+            <span aria-hidden="true" className="text-muted-foreground">
+              min
+            </span>
+          </div>
         </Campo>
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="ms-conv" className="font-semibold">
-          Convidados
-        </label>
-        <div className="flex gap-2">
-          <Seletor
-            id="ms-conv"
-            value={escolha}
-            onChange={(e) => setEscolha(e.target.value)}
-            disabled={livres.length === 0}
-            className="min-w-0 flex-auto"
-          >
-            <option value="">{textoDaEscolha}</option>
-            {livres.map((j) => (
-              <option key={j.userId} value={j.userId}>
-                {j.name}
-              </option>
-            ))}
-          </Seletor>
-          <Button type="button" className="flex-none" disabled={!escolha} onClick={adicionar}>
-            <Plus aria-hidden="true" size={15} strokeWidth={2} /> ADICIONAR
-          </Button>
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="ms-conv" className="font-semibold">
+            Convidados
+          </label>
+          <span className="flex items-baseline gap-3 text-[15px] text-muted-foreground tabular-nums">
+            {convidados.length} de {pessoas.length}
+            {jogadores.length > 1 && (
+              <button
+                type="button"
+                onClick={alternarTodos}
+                className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] font-semibold text-azul-escuro"
+              >
+                {todosConvidados ? 'Tirar todos' : 'Convidar todos'}
+              </button>
+            )}
+          </span>
         </div>
+        {pessoas.length > 0 && (
+          <div className="relative">
+            <span className="absolute top-1/2 left-3.5 flex -translate-y-1/2 text-muted-foreground">
+              <Search aria-hidden="true" size={18} strokeWidth={1.6} />
+            </span>
+            <Entrada
+              id="ms-conv"
+              type="search"
+              autoComplete="off"
+              placeholder="Escreva o nome do jogador"
+              className="pl-[42px]"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
+          </div>
+        )}
+        {membros.isPending ? (
+          <span className="text-[15px] leading-5 text-muted-foreground">Carregando jogadores…</span>
+        ) : pessoas.length === 0 ? (
+          <span className="text-[15px] leading-5 text-muted-foreground">
+            {escolhendoCampanha
+              ? 'A campanha selecionada ainda não tem jogadores.'
+              : 'A campanha ainda não tem jogadores.'}
+          </span>
+        ) : (
+          <div className="ms-blocos sem-barra">
+            <BlocoDeConvidados
+              titulo="Na sessão"
+              vazio={
+                busca.trim()
+                  ? `Ninguém na sessão chamado “${busca.trim()}”.`
+                  : 'Ninguém convidado ainda.'
+              }
+              pessoas={naSessao}
+              marcadas
+              onClicar={alternar}
+            />
+            <BlocoDeConvidados
+              titulo="Para convidar"
+              vazio={
+                busca.trim()
+                  ? `Nenhum jogador fora da sessão chamado “${busca.trim()}”.`
+                  : 'Todos os jogadores já estão na sessão.'
+              }
+              pessoas={paraConvidar}
+              onClicar={alternar}
+            />
+          </div>
+        )}
         <span className="text-[15px] leading-5 text-muted-foreground">
           {escolhendoCampanha
-            ? 'Só os jogadores da campanha selecionada.'
-            : 'Só os jogadores da campanha.'}
+            ? 'Só os jogadores da campanha selecionada. Clique num card para mudar de bloco.'
+            : 'Só os jogadores da campanha. Clique num card para mudar de bloco.'}
         </span>
-        {convidados.length > 0 ? (
-          <ul className="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">
-            {convidados.map((id) => {
-              const pessoa = conhecidos.get(id)
-              const nome = pessoa?.name ?? 'Jogador'
-              return (
-                <li key={id} className="ms-chip">
-                  <Avatar
-                    nome={nome}
-                    url={pessoa?.avatarUrl ?? null}
-                    className="size-7 border-0 bg-papiro-escuro text-xs"
-                  />
-                  <span className="max-w-[160px] truncate">{nome}</span>
-                  <button
-                    type="button"
-                    aria-label={`Tirar ${nome} dos convidados`}
-                    onClick={() => setConvidados((c) => c.filter((x) => x !== id))}
-                    className="ms-chip-x"
-                  >
-                    <X aria-hidden="true" size={14} strokeWidth={1.8} />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <span className="text-[15px] leading-5 text-muted-foreground">
-            Ninguém convidado ainda.
-          </span>
-        )}
       </div>
 
       <Campo
@@ -374,7 +496,7 @@ function Formulario({
       {erroGeral && <AvisoDoFormulario tipo="erro">{erroGeral}</AvisoDoFormulario>}
 
       <div className="flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
-        <Button type="button" onClick={onFechar} disabled={isSubmitting}>
+        <Button type="button" onClick={onPedirFechar} disabled={isSubmitting}>
           CANCELAR
         </Button>
         <Button type="submit" disabled={isSubmitting}>
@@ -382,6 +504,76 @@ function Formulario({
         </Button>
       </div>
     </form>
+  )
+}
+
+interface PerguntaDeSaidaProps {
+  editando: boolean
+  /** O título da sessão (o salvo; numa sessão nova, nenhum), como no aviso dos documentos. */
+  titulo: string | undefined
+  sujo: boolean
+  perguntando: boolean
+  setPerguntando: (sim: boolean) => void
+  liberado: RefObject<boolean>
+  /** "Salvar e sair": com a página para onde a pessoa ia (link ou voltar), se for o caso. */
+  onSalvar: (destino: Location | null) => void
+  /** Fecha o modal da sessão de vez, descartando o que mudou. */
+  onDescartar: () => void
+}
+
+/**
+ * O "Sair sem salvar?" do modal da sessão, montado só com ele aberto: assim cada página tem no
+ * máximo um bloqueio de navegação (a Agenda tem dois modais de sessão, e o React Router só
+ * aceita um `useBlocker` por vez).
+ */
+function PerguntaDeSaida({
+  editando,
+  titulo,
+  sujo,
+  perguntando,
+  setPerguntando,
+  liberado,
+  onSalvar,
+  onDescartar,
+}: PerguntaDeSaidaProps) {
+  // Link interno, voltar e fechar a aba com o modal mudado também perguntam.
+  const blocker = useSaidaProtegida(sujo, liberado)
+  const bloqueado = blocker.state === 'blocked'
+
+  const continuar = () => {
+    setPerguntando(false)
+    blocker.reset?.()
+  }
+
+  const descartar = () => {
+    setPerguntando(false)
+    if (bloqueado) blocker.proceed?.()
+    onDescartar()
+  }
+
+  const salvarESair = () => {
+    const para = bloqueado ? blocker.location : null
+    setPerguntando(false)
+    blocker.reset?.()
+    onSalvar(para)
+  }
+
+  return (
+    <ModalSalvarAlteracoes
+      aberto={perguntando || bloqueado}
+      pergunta="Salvar as alterações?"
+      texto={
+        <>
+          Você mudou <b className="text-tinta">{titulo || 'a sessão'}</b> e ainda não salvou. Se
+          sair agora sem salvar, as mudanças se perdem.
+        </>
+      }
+      rotuloSalvar={editando ? 'SALVAR' : 'MARCAR'}
+      salvando={false}
+      onContinuar={continuar}
+      onDescartar={descartar}
+      onSalvar={salvarESair}
+    />
   )
 }
 
@@ -393,28 +585,94 @@ function Formulario({
  */
 export function ModalSessao(props: ModalSessaoProps) {
   const { aberto, onFechar } = props
+  const navigate = useNavigate()
   // Cada abertura começa com um formulário novo (os campos não guardam o que ficou da anterior).
   const [versao, setVersao] = useState(0)
   const [estavaAberto, setEstavaAberto] = useState(false)
+  const [sujo, setSujo] = useState(false)
+  const [perguntando, setPerguntando] = useState(false)
+  /** Liberado depois de salvar pelo "Salvar e sair": a troca de página segue sem perguntar. */
+  const liberado = useRef(false)
+  /** A página para onde a pessoa ia quando escolheu "Salvar e sair" (link ou voltar). */
+  const destino = useRef<Location | null>(null)
   if (aberto !== estavaAberto) {
     setEstavaAberto(aberto)
-    if (aberto) setVersao((v) => v + 1)
+    if (aberto) {
+      setVersao((v) => v + 1)
+      setSujo(false)
+      setPerguntando(false)
+    }
+  }
+  useEffect(() => {
+    if (aberto) liberado.current = false
+  }, [aberto])
+
+  /** X, Esc, clique fora e Cancelar: com mudança não salva, pergunta antes de fechar. */
+  const pedirParaFechar = () => {
+    // Um "Salvar e sair" que não gravou (erro no formulário) não vale para o próximo salvar.
+    destino.current = null
+    if (sujo) setPerguntando(true)
+    else onFechar()
+  }
+
+  const descartar = () => {
+    setSujo(false)
+    onFechar()
+  }
+
+  const salvarESair = (para: Location | null) => {
+    destino.current = para
+    // O formulário valida e grava; se faltar algo, ele continua aberto mostrando o erro.
+    document.querySelector<HTMLFormElement>('#ms-form')?.requestSubmit()
+  }
+
+  const aoGravar = () => {
+    setSujo(false)
+    const para = destino.current
+    destino.current = null
+    if (para) {
+      liberado.current = true
+      onFechar()
+      void navigate(`${para.pathname}${para.search}${para.hash}`)
+    }
   }
 
   return (
-    <Modal aberto={aberto} onFechar={onFechar} rotuloId="ms-titulo" className="max-w-[560px]">
-      <AreaDeRolagem>
-        <div className="relative flex flex-col p-7 max-lg:p-5">
-          <FecharModal
-            onClick={onFechar}
-            className="top-4 right-4 bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
-          />
-          <Formulario
-            key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
-            {...props}
-          />
-        </div>
-      </AreaDeRolagem>
-    </Modal>
+    <>
+      <Modal
+        aberto={aberto}
+        onFechar={pedirParaFechar}
+        rotuloId="ms-titulo"
+        className="max-w-[560px]"
+      >
+        <AreaDeRolagem>
+          <div className="relative flex flex-col p-7 max-lg:p-5">
+            <FecharModal
+              onClick={pedirParaFechar}
+              className="top-4 right-4 bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
+            />
+            <Formulario
+              key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
+              {...props}
+              onSujo={setSujo}
+              onPedirFechar={pedirParaFechar}
+              onGravou={aoGravar}
+            />
+          </div>
+        </AreaDeRolagem>
+      </Modal>
+      {aberto && (
+        <PerguntaDeSaida
+          editando={!!props.sessao}
+          titulo={props.sessao?.title}
+          sujo={sujo}
+          perguntando={perguntando}
+          setPerguntando={setPerguntando}
+          liberado={liberado}
+          onSalvar={salvarESair}
+          onDescartar={descartar}
+        />
+      )}
+    </>
   )
 }

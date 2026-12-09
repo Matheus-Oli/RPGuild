@@ -156,7 +156,9 @@ function CartaoDaProxima({ sessao, mestre, onEditar, onCancelar }: CartaoDaProxi
           )}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-2 border-l border-[rgb(var(--tinta-rgb)/0.12)] pl-6 max-xl:col-span-full max-xl:border-t max-xl:border-l-0 max-xl:pt-4 max-xl:pl-0 max-sm:col-auto">
+      {/* No PC, a coluna não cresce a linha (contain: size): fica da altura da parte da esquerda e a
+          lista rola por dentro, sem barra. Empilhada (telas menores), a lista para em 360px. */}
+      <div className="flex min-w-0 flex-col gap-2 border-l border-[rgb(var(--tinta-rgb)/0.12)] pl-6 max-xl:col-span-full max-xl:border-t max-xl:border-l-0 max-xl:pt-4 max-xl:pl-0 max-sm:col-auto xl:self-stretch xl:[contain:size]">
         <div className="flex items-baseline justify-between gap-2.5">
           <span className="rotulo-cartao">QUEM VAI</span>
           {sessao.invitees.length > 0 && (
@@ -166,7 +168,7 @@ function CartaoDaProxima({ sessao, mestre, onEditar, onCancelar }: CartaoDaProxi
           )}
         </div>
         {sessao.invitees.length > 0 ? (
-          <ul className="m-0 -mx-2.5 list-none p-0">
+          <ul className="sem-barra m-0 -mx-2.5 min-h-0 list-none overflow-y-auto overscroll-contain p-0 max-xl:max-h-[360px] xl:flex-auto">
             {sessao.invitees.map((c) => (
               <QuemVai key={c.userId} convidado={c} />
             ))}

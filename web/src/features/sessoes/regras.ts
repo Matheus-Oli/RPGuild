@@ -5,9 +5,25 @@ export const TITULO_MAXIMO = 120
 export const DESCRICAO_MAXIMA = 2000
 export const RESUMO_MAXIMO = 4000
 
-/** As durações do protótipo (a API aceita de 30 min a 12 h). */
-export const DURACOES_EM_MIN = [120, 180, 240]
+/** A duração é livre, nos limites da API: de 30 min a 12 h. */
+export const DURACAO_MINIMA_EM_MIN = 30
+export const DURACAO_MAXIMA_EM_MIN = 720
 export const DURACAO_PADRAO_EM_MIN = 180
+/** Os minutos do seletor, de 15 em 15. */
+export const MINUTOS_DA_DURACAO = [0, 15, 30, 45]
+
+/** A duração da API nos dois campos do formulário ("3" e "30" para 210 min). */
+export const camposDaDuracao = (min: number) => ({
+  durationH: String(Math.floor(min / 60)),
+  durationM: String(min % 60),
+})
+
+/** Os dois campos do formulário em minutos (NaN se as horas não forem um número inteiro). */
+export function minutosDaDuracao(horas: string, minutos: string): number {
+  const h = horas.trim() === '' ? 0 : Number(horas)
+  const m = Number(minutos)
+  return Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : Number.NaN
+}
 
 /** "2 h", "1 h 30", "45 min". */
 export function rotuloDaDuracao(min: number): string {
@@ -17,19 +33,31 @@ export function rotuloDaDuracao(min: number): string {
   return resto ? `${horas} h ${String(resto).padStart(2, '0')}` : `${horas} h`
 }
 
-export const esquemaDaSessao = z.object({
-  campaignId: z.string(),
-  title: z
-    .string()
-    .trim()
-    .min(1, 'Informe o título da sessão.')
-    .max(TITULO_MAXIMO, `Use até ${TITULO_MAXIMO} caracteres.`),
-  date: z.string().min(1, 'Escolha a data.'),
-  time: z.string().min(1, 'Informe o horário de início.'),
-  durationMin: z.string(),
-  description: z.string().max(DESCRICAO_MAXIMA, `Use até ${DESCRICAO_MAXIMA} caracteres.`),
-  summary: z.string().max(RESUMO_MAXIMO, `Use até ${RESUMO_MAXIMO} caracteres.`),
-})
+export const esquemaDaSessao = z
+  .object({
+    campaignId: z.string(),
+    title: z
+      .string()
+      .trim()
+      .min(1, 'Informe o título da sessão.')
+      .max(TITULO_MAXIMO, `Use até ${TITULO_MAXIMO} caracteres.`),
+    date: z.string().min(1, 'Escolha a data.'),
+    time: z.string().min(1, 'Informe o horário de início.'),
+    durationH: z.string(),
+    durationM: z.string(),
+    description: z.string().max(DESCRICAO_MAXIMA, `Use até ${DESCRICAO_MAXIMA} caracteres.`),
+    summary: z.string().max(RESUMO_MAXIMO, `Use até ${RESUMO_MAXIMO} caracteres.`),
+  })
+  .superRefine((dados, ctx) => {
+    const total = minutosDaDuracao(dados.durationH, dados.durationM)
+    if (Number.isNaN(total) || total < DURACAO_MINIMA_EM_MIN || total > DURACAO_MAXIMA_EM_MIN) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['durationH'],
+        message: 'A duração vai de 30 min a 12 h.',
+      })
+    }
+  })
 
 export type DadosDoFormulario = z.infer<typeof esquemaDaSessao>
 
@@ -81,12 +109,12 @@ export function recusadosDaSessao(erro: unknown): ConvidadoRecusado[] {
   return Array.isArray(lista) ? (lista as ConvidadoRecusado[]) : []
 }
 
-/** Os erros por campo da API com os nomes do formulário (`start` aparece sob a data). */
+/** Os erros por campo da API com os nomes do formulário (`start` sob a data, `durationMin` sob a duração). */
 export function comNomesDoFormulario(erro: unknown): unknown {
   if (!isApiError(erro) || !erro.problem.errors) return erro
   const errors = Object.fromEntries(
     Object.entries(erro.problem.errors).map(([chave, msgs]) => [
-      chave === 'start' ? 'date' : chave,
+      chave === 'start' ? 'date' : chave === 'durationMin' ? 'durationH' : chave,
       msgs,
     ]),
   )

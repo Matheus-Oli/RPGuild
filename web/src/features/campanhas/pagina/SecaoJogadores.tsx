@@ -8,6 +8,7 @@ import type { DetalheDaCampanha, Membro, Pessoa } from '@/lib/api/campanhas'
 import { consultaDaFicha, useFichas, type Ficha, type FichaDaLista } from '@/lib/api/fichas'
 import { linkDoPerfil, useAmizadeCom } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
+import { useArrastarParaRolar } from '@/lib/useArrastarParaRolar'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
 import { BotaoDeAmizade } from '@/features/taberna/BotaoDeAmizade'
@@ -346,6 +347,8 @@ export function SecaoJogadores({
   const minhaFicha = meuId ? linkDaFicha(fichas.data, detalhe.id, meuId) : null
   const [selecionado, setSelecionado] = useState<string | null>(null)
   const [convidarAberto, setConvidarAberto] = useState(false)
+  const [faixa, setFaixa] = useState<HTMLDivElement | null>(null)
+  useArrastarParaRolar(faixa)
 
   const jogadores = (membros ?? []).filter((m) => m.role === 'player')
   // O jogador vê o mestre também, para abrir o perfil e pedir amizade.
@@ -401,7 +404,7 @@ export function SecaoJogadores({
         </p>
       )}
       {(jogadores.length > 0 || (!mestre && mestreDaMesa)) && (
-        <div className="jg-faixa">
+        <div className="jg-faixa" ref={setFaixa}>
           {/* Na visão do jogador, o mestre vem primeiro, na mesma faixa dos jogadores. */}
           {!mestre && mestreDaMesa && (
             <CardLeve
