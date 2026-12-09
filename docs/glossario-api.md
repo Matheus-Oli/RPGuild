@@ -121,7 +121,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `GET /systems` | `ativo` | `isActive` |
 | `POST /campaigns` | `sistema` (slug) | `system` |
 | `PUT /campaigns/order` | `campaignIds` | igual |
-| Detalhe, `PUT /campaigns/{id}/rule-options`, `RuleOptionsChanged` | — (novo) | `ruleOptions` (`{allowRolledAbilities, allowRolledHp, optionalRules}`) |
+| Detalhe, `PUT /campaigns/{id}/rule-options`, `RuleOptionsChanged` | — (novo) | `ruleOptions` (`{allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls}`) |
 | Card | `proximaSessao` | `nextSession` |
 | Detalhe | `estatisticas` | `stats` |
 | `estatisticas` | `sessoesJogadas` | `sessionsPlayed` |
@@ -280,7 +280,8 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `DocumentChanged.acao` | `criado`, `alterado`, `movido`, `excluido` | `created`, `updated`, `moved`, `deleted` |
 | Origem da rolagem | `ficha`, `bandeja` | `character`, `tray` |
 | Modo da rolagem | `normal`, `vantagem`, `desvantagem` | `normal`, `advantage`, `disadvantage` |
-| Visibilidade da rolagem | `publica`, `oculta_mestre`, (`secreta`, recusada) | `public`, `gm_hidden`, (`secret`) |
+| Visibilidade da rolagem | `publica`, `oculta_mestre`, `escondida`, `cega_mestre`, (`secreta`, recusada) | `public`, `gm_hidden`, `hidden`, `gm_blind` (só na resposta a um pedido cego), (`secret`) |
+| Rolagem revelada, pedido cego | `revelada_em`, `cego` | `revealedAt`, `blind`; `POST /campaigns/{id}/rolls/{rollId}/reveal`, `RollRevealed` |
 | Modo da bandeja | `livre`, `so_quando_pedido`, `pausada` | `free`, `only_on_request`, `paused` |
 | Tipo do teste do pedido | `pericia`, `atributo`, `salvaguarda`, `iniciativa` | `skill`, `ability`, `saving_throw`, `initiative` |
 | Status do pedido de teste | `aberto`, `encerrado` | `open`, `closed` |

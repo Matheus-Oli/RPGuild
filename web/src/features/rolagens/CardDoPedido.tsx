@@ -107,7 +107,7 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
           <BellRing size={18} strokeWidth={1.8} />
         </span>
         <div>
-          <small>O mestre pediu</small>
+          <small>{pedido.blind ? 'O mestre pediu um teste cego' : 'O mestre pediu'}</small>
           <b>{pedido.check.label}</b>
         </div>
         {temCd && (
@@ -128,7 +128,7 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
                 {t.userId === meuId && ' (você)'}
               </span>
               <span className="bj-ped-r num">
-                {feito ? (t.roll?.total ?? '?') : 'aguardando'}
+                {feito ? (t.roll?.total ?? (pedido.blind ? 'escondido' : '?')) : 'aguardando'}
                 {resultado && (
                   <span aria-label={resultado === 'passou' ? ', passou' : ', falhou'}>
                     {resultado === 'passou' ? ' ✓' : ' ✗'}
@@ -140,6 +140,11 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
         })}
       </ul>
 
+      {pendente && pedido.blind && (
+        <p className="bj-vazio">
+          Teste cego: só você vê o resultado. Você pode revelar depois, no histórico.
+        </p>
+      )}
       {pendente &&
         (!minha ? (
           <p className="bj-vazio">Você precisa de uma ficha nesta campanha para responder.</p>

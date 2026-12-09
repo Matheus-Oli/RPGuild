@@ -9,16 +9,21 @@ namespace RPGuild.Application.Rolagens;
 
 /// <summary>
 /// Monta as rolagens e os pedidos de teste como saem nas respostas e nos eventos, com as regras de ocultação: a
-/// rolagem oculta sem os valores para quem não é o mestre, e o pedido sem CD e sem sucesso para os jogadores. Os nomes
+/// rolagem oculta, escondida ou cega sem os valores para quem não pode vê-los (<see cref="PodeVerOsValores"/>), e o
+/// pedido sem CD e sem sucesso para os jogadores. Os nomes
 /// saem do <see cref="GlossarioDoContrato"/>.
 /// </summary>
 public sealed class RespostasDasRolagens(IStorageService storage)
 {
     /// <summary>
-    /// Só a rolagem oculta esconde os valores, e o mestre vê tudo (a oculta é sempre dele).
+    /// A pública e a revelada, todos veem. Quem rolou vê sempre. O mestre vê tudo, menos a cega (a resposta a um pedido
+    /// cego), até quem rolou revelar.
     /// </summary>
     public static bool PodeVerOsValores(Rolagem rolagem, Guid userId, Guid mestreId) =>
-        rolagem.Visibilidade == VisibilidadeDaRolagem.Publica || userId == mestreId || userId == rolagem.UserId;
+        rolagem.Visibilidade == VisibilidadeDaRolagem.Publica
+        || rolagem.Revelada
+        || userId == rolagem.UserId
+        || (userId == mestreId && rolagem.Visibilidade != VisibilidadeDaRolagem.CegaMestre);
 
     public PessoaDaCampanhaResponse Pessoa(PessoaGuardada pessoa) =>
         new(pessoa.Id, pessoa.Nome, pessoa.Nick, pessoa.AvatarPath is null ? null : storage.ObterUrlPublica(pessoa.AvatarPath));
@@ -42,7 +47,8 @@ public sealed class RespostasDasRolagens(IStorageService storage)
             rolagem.Teste is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(rolagem.Teste, RegrasDeRolagem.Json),
             resultados.RootElement.Clone(),
             completa ? rolagem.Total : null,
-            rolagem.CreatedAt);
+            rolagem.CreatedAt,
+            rolagem.ReveladaEm);
     }
 
     /// <param name="completo">A versão do mestre, com a CD e o sucesso de cada chamado.</param>
@@ -54,13 +60,19 @@ public sealed class RespostasDasRolagens(IStorageService storage)
             .Select(c =>
             {
                 var pessoa = Pessoa(guardado.Pessoas[c.UserId]);
-                int? total = c.RollId is { } rolagemId && guardado.Totais.TryGetValue(rolagemId, out var t) ? t : null;
+                var rolou = c.RollId is { } rolagemId && guardado.Totais.ContainsKey(rolagemId);
+                int? total = null;
+                if (rolou && guardado.Totais[c.RollId!.Value] is var t && VeOTotal(t, completo))
+                {
+                    total = t.Total;
+                }
+
                 return new ChamadoResponse(
                     pessoa.UserId,
                     pessoa.Nome,
                     pessoa.Nick,
                     pessoa.AvatarUrl,
-                    total is null ? null : new RolagemDoChamadoResponse(c.RollId!.Value, total.Value),
+                    rolou ? new RolagemDoChamadoResponse(c.RollId!.Value, total) : null,
                     completo && pedido.Cd is { } cd && total is { } valor ? valor >= cd : null);
             })
             .OrderBy(c => c.Nome)
@@ -73,9 +85,19 @@ public sealed class RespostasDasRolagens(IStorageService storage)
             pedido.Status.Texto(),
             chamados,
             completo ? pedido.Cd : null,
+            pedido.Cego,
             pedido.CreatedAt,
             pedido.EncerradoEm);
     }
+
+    /// <summary>
+    /// O total de um chamado no card do pedido: a mesa vê o da resposta pública ou revelada; o mestre, também o da
+    /// escondida. A cega só aparece depois de revelada. Quem rolou vê o próprio valor na rolagem, não aqui.
+    /// </summary>
+    private static bool VeOTotal(TotalDoChamado total, bool mestre) =>
+        total.Visibilidade == VisibilidadeDaRolagem.Publica
+        || total.Revelada
+        || (mestre && total.Visibilidade != VisibilidadeDaRolagem.CegaMestre);
 
     /// <summary>
     /// De cada termo de dado, só os lados e quantos dados a fórmula pediu (as explosões não contam: elas revelariam o

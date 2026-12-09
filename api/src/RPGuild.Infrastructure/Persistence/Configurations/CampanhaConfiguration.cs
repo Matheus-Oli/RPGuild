@@ -56,7 +56,8 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
             .HasSentinel(ModoDaBandeja.Livre)
             .IsRequired();
 
-        // JSONB {allowRolledAbilities, allowRolledHp, optionalRules}; tudo desligado é o padrão (campanhas antigas também).
+        // JSONB {allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls}; tudo desligado é o padrão (campanhas
+        // antigas também), menos allowHiddenRolls, que vale true quando o campo não existe.
         builder.Property(c => c.OpcoesDeRegras)
             .HasColumnName("rule_options")
             .HasColumnType("jsonb")
@@ -66,7 +67,7 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
                 new ValueComparer<OpcoesDeRegras>(
                     (a, b) => a != null && b != null && a.Equals(b),
                     o => o.GetHashCode(),
-                    o => new OpcoesDeRegras(o.PermitirAtributosRolados, o.PermitirPvRolado, o.RegrasOpcionais.ToArray())))
+                    o => new OpcoesDeRegras(o.PermitirAtributosRolados, o.PermitirPvRolado, o.RegrasOpcionais.ToArray(), o.PermitirRolagensEscondidas)))
             .HasDefaultValueSql("'{\"allowRolledAbilities\":false,\"allowRolledHp\":false,\"optionalRules\":[]}'::jsonb")
             .IsRequired();
 

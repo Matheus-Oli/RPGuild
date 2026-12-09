@@ -43,6 +43,8 @@ public static class RegrasDeRolagem
     public static string Texto(this VisibilidadeDaRolagem visibilidade) => visibilidade switch
     {
         VisibilidadeDaRolagem.OcultaMestre => "gm_hidden",
+        VisibilidadeDaRolagem.Escondida => "hidden",
+        VisibilidadeDaRolagem.CegaMestre => "gm_blind",
         _ => "public",
     };
 
@@ -68,6 +70,8 @@ public static class RegrasDeRolagem
     {
         "public" => VisibilidadeDaRolagem.Publica,
         "gm_hidden" => VisibilidadeDaRolagem.OcultaMestre,
+        "hidden" => VisibilidadeDaRolagem.Escondida,
+        "gm_blind" => VisibilidadeDaRolagem.CegaMestre,
         _ => null,
     };
 }
@@ -79,6 +83,18 @@ public static class ErrosDeRolagem
 
     public static readonly Erro OcultaSoDoMestre = new(
         TipoErro.Proibido, "Só o mestre", "Só o mestre pode fazer uma rolagem oculta.");
+
+    public static readonly Erro EscondidaDesligada = new(
+        TipoErro.Proibido, "Rolagens escondidas desligadas", "O mestre desligou as rolagens escondidas nesta campanha.");
+
+    public static readonly Erro NaoEncontrada = new(
+        TipoErro.NaoEncontrado, "Rolagem não encontrada", "A rolagem não existe nesta campanha (ou já passou dos 7 dias).");
+
+    public static readonly Erro SoQuemRolouRevela = new(
+        TipoErro.Proibido, "Só quem rolou", "Só quem rolou pode revelar o resultado.");
+
+    public static readonly Erro NadaARevelar = new(
+        TipoErro.Conflito, "Nada a revelar", "Esta rolagem é pública ou já foi revelada.");
 
     public static readonly Erro OcultaSoNaBandeja = new(
         TipoErro.Validacao, "Rolagem oculta só na bandeja", "A rolagem oculta só pode ser feita pela bandeja (origem \"tray\").");

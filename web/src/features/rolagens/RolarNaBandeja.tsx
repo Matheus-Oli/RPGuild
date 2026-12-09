@@ -61,7 +61,8 @@ const semCatalogo = () => undefined
 /**
  * Rolar pela bandeja: "Da ficha" com os `testes` do sistema (o jogador, as fichas dele; o mestre,
  * todas da campanha), "Dados livres" (até 12 dados e modificador) e, para o mestre, "Pedir teste".
- * O mestre pode deixar a próxima rolagem oculta. Depois de rolar, 4 s de espera ("AGUARDE Xs"; no
+ * O mestre pode deixar a próxima rolagem oculta; o jogador, escondida (ele e o mestre veem), se a
+ * mesa deixar. Depois de rolar, 4 s de espera ("AGUARDE Xs"; no
  * 429, o tempo da API). O que a pessoa montou continua lá quando dá erro. Fora do modo livre, o
  * jogador vê só o aviso (o teste pedido ele rola pelo card do pedido).
  */
@@ -71,6 +72,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const def = definicaoDoSistema(campanha.system.slug)
   const [aba, setAba] = useState<'ficha' | 'livre' | 'pedido'>('ficha')
   const [oculta, setOculta] = useState(false)
+  const podeEsconder = mestre || (campanha.ruleOptions?.allowHiddenRolls ?? true)
   const oQueRolarId = useId()
   const oQueRolarMinimizado = useMinimizada('oQueRolar')
   const { enviar, rolando, erro, setErro, segundos, aguardando } = useEnviarPelaBandeja(campanha.id)
@@ -125,7 +127,12 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
 
   const rolar = async () => {
     if (!pronto || aguardando || rolando) return
-    const visibility = mestre && oculta ? ('gm_hidden' as const) : ('public' as const)
+    const visibility =
+      oculta && podeEsconder
+        ? mestre
+          ? ('gm_hidden' as const)
+          : ('hidden' as const)
+        : ('public' as const)
     let corpo: RolagemPelaBandeja
     if (aba === 'ficha' && teste && fichaPropria) {
       const check = checkDoTeste(teste)
@@ -390,7 +397,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         </div>
       )}
 
-      {mestre && aba !== 'pedido' && (
+      {podeEsconder && aba !== 'pedido' && (
         <button
           type="button"
           className="bj-oc"
@@ -399,8 +406,10 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         >
           <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
           <span>
-            <b>Oculta (só o mestre vê)</b>
-            <small>A mesa vê que você rolou e quais dados, sem os números.</small>
+            <b>{mestre ? 'Oculta (só o mestre vê)' : 'Escondida (você e o mestre veem)'}</b>
+            <small>
+              A mesa vê que você rolou e quais dados, sem os números. Você pode revelar depois.
+            </small>
           </span>
           <span className="bj-sw" aria-hidden="true" />
         </button>

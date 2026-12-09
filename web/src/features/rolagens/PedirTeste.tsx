@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { EyeOff } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
@@ -32,7 +33,8 @@ function erroAoPedir(erro: unknown): string {
 /**
  * "Pedir teste" (só o mestre): o teste (perícia, atributo, salvaguarda ou iniciativa, com a
  * `key` e o `label` do sistema), quem rola (todos os jogadores, para começar) e, se quiser, a CD
- * que só ele vê. Um pedido aberto por vez: com um aberto, mostra o aviso no lugar do formulário.
+ * que só ele vê. No teste cego, nem ele vê os resultados até cada um revelar (ex.: esconderijo). Um
+ * pedido aberto por vez: com um aberto, mostra o aviso no lugar do formulário.
  */
 export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
   const queryClient = useQueryClient()
@@ -53,6 +55,7 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
   /** Começam todos marcados: guarda só quem o mestre desmarcou. */
   const [fora, setFora] = useState<Set<string>>(() => new Set())
   const [cd, setCd] = useState('')
+  const [cego, setCego] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -85,12 +88,14 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
         check: { type: teste.categoria, key: teste.key, label: teste.label },
         userIds: chamados.map((j) => j.userId),
         ...(valorDaCd !== null ? { dc: valorDaCd } : {}),
+        ...(cego ? { blind: true } : {}),
       })
       queryClient.setQueryData<DetalheDaCampanha>(chaveDaCampanha(campanha.id), (c) =>
         c?.tray ? { ...c, tray: { ...c.tray, rollRequest: pedido } } : c,
       )
       setTesteId(null)
       setCd('')
+      setCego(false)
     } catch (e) {
       setErro(erroAoPedir(e))
       if (isApiError(e) && e.status === 409)
@@ -185,6 +190,20 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
           Opcional, de 1 a 99.
         </span>
       </div>
+
+      <button
+        type="button"
+        className="bj-oc"
+        aria-pressed={cego}
+        onClick={() => setCego((c) => !c)}
+      >
+        <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
+        <span>
+          <b>Teste cego (nem você vê)</b>
+          <small>Só quem rolou vê o resultado, até revelar. Bom para esconderijo e afins.</small>
+        </span>
+        <span className="bj-sw" aria-hidden="true" />
+      </button>
 
       {erro && (
         <p className="bj-erro" role="alert">

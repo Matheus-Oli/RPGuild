@@ -4,6 +4,12 @@ import { chaveDaCampanha, type Pessoa } from './campanhas'
 
 export type ModoDaRolagem = 'normal' | 'advantage' | 'disadvantage'
 
+/**
+ * `public`: todos veem. `gm_hidden`: a oculta do mestre. `hidden`: escondida por quem rolou (ele e
+ * o mestre veem). `gm_blind`: a resposta a um pedido cego (só quem rolou vê, nem o mestre).
+ */
+export type VisibilidadeDaRolagem = 'public' | 'gm_hidden' | 'hidden' | 'gm_blind'
+
 export interface DadoRolado {
   value: number
   dropped: boolean
@@ -19,7 +25,7 @@ export interface TermoDaRolagem {
   dice?: DadoRolado[]
   subtotal?: number
   constant?: number
-  /** Só na rolagem oculta vista por um jogador: quantos dados (sem os valores). */
+  /** Só na rolagem vista sem os valores (oculta, escondida ou cega): quantos dados. */
   count?: number
 }
 
@@ -34,11 +40,13 @@ export interface Rolagem {
   formula: string
   finalFormula: string
   mode: ModoDaRolagem
-  visibility: 'public' | 'gm_hidden'
+  visibility: VisibilidadeDaRolagem
   check: { type: string; key: string } | null
   results: TermoDaRolagem[]
   total: number | null
   createdAt: string
+  /** Quando quem rolou revelou o resultado para a mesa; null (ou sem o campo) se não revelou. */
+  revealedAt?: string | null
   /**
    * A cor atual do dado de quem rolou (id de cor pronta ou `#rrggbb`), só no POST e no `RollCreated`;
    * null (ou sem o campo, no histórico) é o padrão.
@@ -95,11 +103,16 @@ export interface TesteDaRolagem {
 /** Modo da bandeja: só o mestre muda; ele nunca é barrado. */
 export type ModoDaBandeja = 'free' | 'only_on_request' | 'paused'
 
-/** Pedido de teste do mestre. `dc` e `success` só vêm na versão do mestre. */
+/**
+ * Pedido de teste do mestre. `dc` e `success` só vêm na versão do mestre. O `total` de um chamado
+ * vem null quando quem recebe não pode vê-lo (resposta escondida, ou cega, ainda não revelada).
+ */
 export interface PedidoDeTeste {
   id: string
   check: TesteDaRolagem & { label: string }
   status: 'open' | 'closed'
+  /** Teste cego: nem o mestre vê o resultado até quem rolou revelar. */
+  blind?: boolean
   targets: (Pessoa & { roll: { id: string; total: number | null } | null; success?: boolean })[]
   dc?: number | null
   createdAt: string
@@ -126,6 +139,7 @@ export interface NovoPedidoDeTeste {
   check: TesteDaRolagem & { label: string }
   userIds: string[]
   dc?: number
+  blind?: boolean
 }
 
 /** O mestre pede um teste (um aberto por vez: outro dá 409). */
@@ -149,6 +163,8 @@ export interface RolagemPelaFicha {
   description: string
   formula: string
   mode: ModoDaRolagem
+  /** `hidden`: escondida (você e o mestre veem). */
+  visibility?: 'public' | 'hidden'
   check?: TesteDaRolagem
   rollRequestId?: string
 }
@@ -184,8 +200,8 @@ export interface RolagemPelaBandeja {
   description?: string
   formula: string
   mode: ModoDaRolagem
-  /** `gm_hidden` só o mestre usa. */
-  visibility: 'public' | 'gm_hidden'
+  /** `gm_hidden` só o mestre usa; `hidden` é a escondida do jogador. */
+  visibility: 'public' | 'gm_hidden' | 'hidden'
   check?: TesteDaRolagem
   rollRequestId?: string
 }
@@ -218,8 +234,30 @@ export function useFeedDaBandeja(campanhaId: string, aberta: boolean) {
   })
 }
 
-/** Rolagem oculta do mestre vista por um jogador: sem os valores (`total` null). */
-export const semValores = (r: Rolagem) => r.visibility === 'gm_hidden' && r.total === null
+/** Rolagem vista sem os valores (oculta, escondida ou cega, ainda não revelada): `total` null. */
+export const semValores = (r: Rolagem) => r.visibility !== 'public' && r.total === null
+
+/** Ainda escondida da mesa: não é pública e quem rolou não revelou. */
+export const escondidaDaMesa = (r: Rolagem) => r.visibility !== 'public' && !r.revealedAt
+
+/** Só quem rolou revela, e só o que ainda está escondido. */
+export const podeRevelar = (r: Rolagem, meuId: string | undefined) =>
+  !!meuId && r.author.userId === meuId && escondidaDaMesa(r)
+
+/** A etiqueta da rolagem não pública ("OCULTA", "ESCONDIDA", "CEGA", "REVELADA"); null na pública. */
+export function etiquetaDaVisibilidade(r: Rolagem): { texto: string; dica: string } | null {
+  if (r.visibility === 'public') return null
+  if (r.revealedAt) return { texto: 'REVELADA', dica: 'Escondida, depois revelada por quem rolou.' }
+  if (r.visibility === 'gm_hidden') return { texto: 'OCULTA', dica: 'Só o mestre vê o resultado.' }
+  if (r.visibility === 'gm_blind')
+    return { texto: 'CEGA', dica: 'Teste cego: só quem rolou vê o resultado, nem o mestre.' }
+  return { texto: 'ESCONDIDA', dica: 'Só quem rolou e o mestre veem o resultado.' }
+}
+
+/** Quem rolou revela o resultado para todos (não tem volta): `POST .../rolls/{id}/reveal`. */
+export function revelarRolagem(campanhaId: string, rolagemId: string) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/reveal`, { method: 'POST' })
+}
 
 /** Os dados lançados de uma rolagem, na ordem, com os lados de cada um. */
 export const dadosDaRolagem = (r: Rolagem) =>

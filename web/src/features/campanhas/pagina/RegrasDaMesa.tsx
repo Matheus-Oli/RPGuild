@@ -21,6 +21,11 @@ const REGRAS = [
     rotulo: 'Permitir rolar o PV ao subir de nível',
     dica: 'O jogador pode rolar o dado de vida do nível em vez de usar o valor fixo. Desligado, o PV só pode ser o valor fixo.',
   },
+  {
+    chave: 'allowHiddenRolls',
+    rotulo: 'Permitir rolagens escondidas dos jogadores',
+    dica: 'O jogador pode esconder o resultado de uma rolagem da mesa e revelar depois. Você sempre vê. Desligado, as rolagens dos jogadores são sempre públicas.',
+  },
 ] as const
 
 /** REGRAS DA MESA (só o mestre): cada interruptor salva na hora; o que já foi rolado não muda. */
