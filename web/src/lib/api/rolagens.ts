@@ -60,6 +60,23 @@ export interface TesteRolado extends TesteDaRolagem {
   pushedBy?: string
   luckSpent?: number
   levelBeforeLuck?: NivelDeSucesso
+  /** Teste de Sanidade com a perda: o servidor rolou o lado do nível. */
+  sanityLoss?: PerdaDeSanidade
+}
+
+/** Call of Cthulhu: a perda de Sanidade rolada junto do teste. */
+export interface PerdaDeSanidade {
+  /** A perda pedida, normalizada ("1/1d6"). */
+  formula: string
+  /** O lado que valeu ("1" no sucesso, "1d6" no fracasso). */
+  applied: string
+  /** Quanto perdeu. */
+  amount: number
+  dice: number[]
+  /** Desastre: perdeu o máximo do fracasso. */
+  max?: boolean
+  /** Perdeu 5 ou mais (com a INT enviada): o teste de INT; passar causa a insanidade temporária. */
+  intCheck?: { target: number; rolled: number; level: NivelDeSucesso }
 }
 
 export interface Rolagem {
@@ -180,6 +197,8 @@ export interface TesteDoPedido extends TesteDaRolagem {
   second?: TesteDaRolagem & { label: string }
   /** Call of Cthulhu, teste oposto: o outro lado (um jogador, ou o mestre com um NPC). */
   opposed?: TesteDaRolagem & { label: string; userId: string }
+  /** Call of Cthulhu, teste de Sanidade: a perda ("1/1d6"); a resposta rola a mesma. */
+  sanityLoss?: string
 }
 
 /** O corpo de `POST /api/campaigns/{id}/roll-requests`. */
@@ -209,6 +228,10 @@ export function encerrarPedido(campanhaId: string, pedidoId: string) {
 export interface TesteEnviado extends TesteDaRolagem {
   target?: number
   second?: TesteDaRolagem & { label: string; target: number }
+  /** Call of Cthulhu, teste de Sanidade: a perda ("1/1d6"), rolada pelo servidor. */
+  sanityLoss?: string
+  /** Com a perda: a INT, para o servidor rolar o teste de INT se a perda for de 5 ou mais. */
+  intTarget?: number
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */

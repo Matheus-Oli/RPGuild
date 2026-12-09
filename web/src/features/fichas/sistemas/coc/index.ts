@@ -13,14 +13,8 @@ import {
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
-import {
-  Caracteristicas,
-  Combate,
-  PontosDeVida,
-  Sanidade,
-  SorteEMagia,
-  TopoDoCelular,
-} from './cards/Basicos'
+import { Caracteristicas, Combate, SorteEMagia, TopoDoCelular } from './cards/Basicos'
+import { PontosDeVida, Sanidade } from './cards/Saude'
 import { OutrasPericias, Pericias } from './cards/Pericias'
 import { AntecedentesEAnotacoes, Financas, Pertences } from './cards/Personagem'
 import { dadosIniciais, lerDados, VERSAO, type DadosCoc } from './dados'
@@ -51,7 +45,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       dica: DICAS.pv,
       icone: Heart,
       Componente: PontosDeVida,
-      minimo: { w: 3, h: 6 },
+      minimo: { w: 3, h: 8 },
       recolhivel: true,
     },
     {
@@ -60,7 +54,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       dica: DICAS.sanidade,
       icone: Brain,
       Componente: Sanidade,
-      minimo: { w: 3, h: 6 },
+      minimo: { w: 3, h: 9 },
       recolhivel: true,
     },
     {
@@ -130,14 +124,14 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
   layoutPadrao: [
     { i: 'caracteristicas', x: 0, y: 0, w: 8, h: 5 },
     { i: 'sorte', x: 8, y: 0, w: 4, h: 5 },
-    { i: 'pv', x: 0, y: 5, w: 4, h: 8 },
-    { i: 'sanidade', x: 4, y: 5, w: 4, h: 8 },
-    { i: 'combate', x: 8, y: 5, w: 4, h: 8 },
-    { i: 'pericias', x: 0, y: 13, w: 6, h: 24 },
-    { i: 'outras', x: 6, y: 13, w: 6, h: 9 },
-    { i: 'financas', x: 6, y: 22, w: 6, h: 8 },
-    { i: 'pertences', x: 6, y: 30, w: 6, h: 7 },
-    { i: 'antecedentes', x: 0, y: 37, w: 12, h: 10 },
+    { i: 'pv', x: 0, y: 5, w: 4, h: 12 },
+    { i: 'sanidade', x: 4, y: 5, w: 4, h: 12 },
+    { i: 'combate', x: 8, y: 5, w: 4, h: 12 },
+    { i: 'pericias', x: 0, y: 17, w: 6, h: 24 },
+    { i: 'outras', x: 6, y: 17, w: 6, h: 9 },
+    { i: 'financas', x: 6, y: 26, w: 6, h: 8 },
+    { i: 'pertences', x: 6, y: 34, w: 6, h: 7 },
+    { i: 'antecedentes', x: 0, y: 41, w: 12, h: 10 },
   ],
   abas: [
     { id: 'investigador', rotulo: 'Investigador', cards: ['caracteristicas', 'sorte', 'combate'] },

@@ -12,6 +12,7 @@ import {
   trio,
   valorDaOutraPericia,
   valorDaPericia,
+  mudarMythos,
 } from '../regras'
 import { testeDeOutraPericia, testeDePericia } from '../testes'
 import {
@@ -42,9 +43,12 @@ export function Pericias() {
   )
 
   const mudar = (p: Pericia, remendo: { value?: number; improve?: boolean }) =>
-    mudarDados({
-      skills: { [p]: { ...(dados.skills[p] ?? { value: null, improve: false }), ...remendo } },
-    })
+    // O Mythos baixa a Sanidade máxima na hora.
+    p === 'cthulhuMythos' && remendo.value != null
+      ? mudarDados((d) => mudarMythos(d, remendo.value!))
+      : mudarDados({
+          skills: { [p]: { ...(dados.skills[p] ?? { value: null, improve: false }), ...remendo } },
+        })
 
   return (
     <>

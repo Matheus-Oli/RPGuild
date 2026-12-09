@@ -1,27 +1,22 @@
-import { Brain } from 'lucide-react'
-import { useState } from 'react'
 import { CampoNumerico } from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
-import { useEdicao } from '../../../componentes/edicao'
 import { BotaoDeRolar, Rolavel } from '../../../componentes/Rolavel'
-import { CARACTERISTICAS, type Estado } from '../dados'
+import { CARACTERISTICAS } from '../dados'
 import {
   corDaBarra,
   danoExtraECorpo,
-  limiteDoFerimentoGrave,
   movimento,
   pmAtual,
   pmMaximo,
   pvAtual,
   pvMaximo,
   sanidadeAtual,
-  sanidadeInicial,
   sanidadeMaxima,
   trio,
   valorDaPericia,
 } from '../regras'
-import { testeDeCaracteristica, testeDePericia, testeDeSanidade, testeDeSorte } from '../testes'
-import { NOME_DA_CARACTERISTICA, NOME_DO_ESTADO } from '../textos'
+import { testeDeCaracteristica, testeDePericia, testeDeSorte } from '../testes'
+import { NOME_DA_CARACTERISTICA } from '../textos'
 import { useCoc } from '../useCoc'
 import { MetadeEQuinto } from './Trio'
 
@@ -49,179 +44,6 @@ export function Caracteristicas() {
           </div>
         )
       })}
-    </div>
-  )
-}
-
-/** Uma barra de atual / máximo (PV, Sanidade). */
-function Barra({
-  atual,
-  maximo,
-  rotulo,
-  rachada = false,
-}: {
-  atual: number
-  maximo: number
-  rotulo: string
-  /** A barra "racha" quando cai (a da Sanidade, no tema do sistema). */
-  rachada?: boolean
-}) {
-  const fracao = maximo > 0 ? Math.max(0, Math.min(1, atual / maximo)) : 0
-  return (
-    <div
-      className="hp-barra"
-      role="meter"
-      aria-label={rotulo}
-      aria-valuemin={0}
-      aria-valuemax={maximo}
-      aria-valuenow={atual}
-      data-rachada={rachada && fracao <= 0.5 ? (fracao <= 0.25 ? 'muito' : 'pouco') : undefined}
-    >
-      <span
-        className="hp-barra-pv"
-        style={{ width: `${fracao * 100}%`, background: corDaBarra(atual, maximo) }}
-      />
-    </div>
-  )
-}
-
-/** Os estados (marcar ou desmarcar), em pílulas. */
-function Estados({ estados }: { estados: Estado[] }) {
-  const { dados, mudarDados } = useCoc()
-  const editavel = useEdicao()
-  return (
-    <div className="coc-estados">
-      {estados.map((e) => (
-        <button
-          key={e}
-          type="button"
-          className="coc-estado"
-          aria-pressed={dados.status[e]}
-          title={NOME_DO_ESTADO[e].dica}
-          disabled={!editavel}
-          onClick={() => mudarDados({ status: { [e]: !dados.status[e] } })}
-        >
-          {NOME_DO_ESTADO[e].nome}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-/** Quantidade e os botões de dano e cura (o dano grande marca o ferimento grave). */
-function DanoECura() {
-  const { dados, mudarDados } = useCoc()
-  const [qtd, setQtd] = useState(1)
-  if (!useEdicao()) return null
-  const max = pvMaximo(dados)
-  const atual = pvAtual(dados)
-  const dano = () => {
-    const novo = Math.max(0, atual - qtd)
-    const grave = qtd >= limiteDoFerimentoGrave(dados)
-    const majorWound = dados.status.majorWound || grave
-    mudarDados({
-      hp: { current: novo },
-      status: {
-        majorWound,
-        // PV 0: com ferimento grave, morrendo; sem, só desmaia.
-        ...(novo === 0 ? (majorWound ? { dying: true } : { unconscious: true }) : {}),
-      },
-    })
-  }
-  const cura = () => {
-    const novo = Math.min(max, atual + qtd)
-    mudarDados({ hp: { current: novo }, ...(novo > 0 ? { status: { dying: false } } : {}) })
-  }
-  return (
-    <div className="coc-dano">
-      <CampoNumerico
-        className="coc-dano-qtd num"
-        rotulo="Quantidade"
-        valor={qtd}
-        min={1}
-        max={999}
-        aoMudar={setQtd}
-      />
-      <button type="button" className="coc-botao" onClick={cura}>
-        CURAR
-      </button>
-      <button type="button" className="coc-botao coc-botao-perigo" onClick={dano}>
-        DANO
-      </button>
-    </div>
-  )
-}
-
-export function PontosDeVida() {
-  const { dados, mudarDados } = useCoc()
-  const max = pvMaximo(dados)
-  const atual = pvAtual(dados)
-  return (
-    <div className="coc-medidor">
-      <div className="coc-medidor-num num">
-        <CampoNumerico
-          className="coc-atual"
-          style={{ color: corDaBarra(atual, max) }}
-          rotulo="PV atuais"
-          valor={atual}
-          min={-99}
-          max={999}
-          aoMudar={(v) => mudarDados({ hp: { current: v } })}
-        />
-        <span className="coc-de">/ {max}</span>
-      </div>
-      <Barra atual={atual} maximo={max} rotulo="Pontos de vida" />
-      <span className="fx-pq">
-        Ferimento grave: {limiteDoFerimentoGrave(dados)} ou mais de dano de uma vez.
-      </span>
-      <DanoECura />
-      <Estados estados={['majorWound', 'unconscious', 'dying']} />
-    </div>
-  )
-}
-
-export function Sanidade() {
-  const { dados, mudarDados } = useCoc()
-  const max = sanidadeMaxima(dados)
-  const atual = sanidadeAtual(dados)
-  const inicial = sanidadeInicial(dados)
-  return (
-    <div className="coc-medidor">
-      <div className="coc-medidor-num num">
-        <Rolavel teste={testeDeSanidade(dados)} className="coc-rolar-san">
-          <Brain aria-hidden="true" size={18} strokeWidth={1.8} />
-        </Rolavel>
-        <CampoNumerico
-          className="coc-atual"
-          style={{ color: corDaBarra(atual, max) }}
-          rotulo="Sanidade atual"
-          valor={atual}
-          min={0}
-          max={99}
-          aoMudar={(v) => mudarDados({ sanity: { current: v } })}
-        />
-        <span className="coc-de">/ {max}</span>
-      </div>
-      <Barra atual={atual} maximo={max} rotulo="Sanidade" rachada />
-      <div className="coc-linhas num">
-        <span>
-          <span className="lb">Inicial</span>
-          <CampoNumerico
-            rotulo="Sanidade inicial"
-            valor={inicial}
-            min={0}
-            max={99}
-            aoMudar={(v) => mudarDados({ sanity: { starting: v } })}
-          />
-        </span>
-        <span>
-          <span className="lb">Um quinto</span>
-          <b title="Perder isto ou mais num mesmo dia causa insanidade indefinida">
-            {Math.max(1, Math.floor(atual / 5))}
-          </b>
-        </span>
-      </div>
-      <Estados estados={['temporaryInsanity', 'indefiniteInsanity', 'permanentInsanity']} />
     </div>
   )
 }

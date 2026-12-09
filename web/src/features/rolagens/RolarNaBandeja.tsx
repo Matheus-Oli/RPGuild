@@ -13,7 +13,8 @@ import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { remendarFicha, useFicha, useFichas } from '@/lib/api/fichas'
 import type { ModoDaRolagem, Rolagem, RolagemPelaBandeja } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
-import { formulaValida } from './formula'
+import { CampoDaPerda } from './CampoDaPerda'
+import { formulaValida, perdaDeSanidadeValida } from './formula'
 import { PedirTeste } from './PedirTeste'
 import { PedirTesteDoD100 } from './PedirTesteDoD100'
 import { useMinimizada } from './estado'
@@ -128,6 +129,8 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const [modo, setModo] = useState<ModoDaRolagem>('normal')
   /** Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo). */
   const [extras, setExtras] = useState(0)
+  /** Call of Cthulhu: a perda do teste de Sanidade ("1/1d6"); vazio = sem perda. */
+  const [perda, setPerda] = useState('')
 
   // Dados livres.
   const [dados, setDados] = useState(SEM_DADOS)
@@ -155,7 +158,11 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         : ('public' as const)
     let corpo: RolagemPelaBandeja
     if (aba === 'ficha' && teste && fichaPropria) {
-      const check = checkDoTeste(teste)
+      if (teste.categoria === 'sanity' && perda.trim() && !perdaDeSanidadeValida(perda)) {
+        setErro('A perda de Sanidade precisa ser sucesso/fracasso, como 1/1d6.')
+        return
+      }
+      const check = checkDoTeste({ ...teste, perdaDeSanidade: perda })
       const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
       if (aviso) {
         setErro(aviso)
@@ -215,6 +222,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
     if (await enviar(corpo, depois)) {
       if (aba === 'ficha' && teste?.usaD20) setModo('normal')
       if (aba === 'ficha' && teste?.alvo != null) setExtras(0)
+      if (aba === 'ficha' && teste?.categoria === 'sanity') setPerda('')
       setOculta(false)
     }
   }
@@ -357,7 +365,10 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
                 ) : (
                   <p className="bj-vazio">Nada para rolar aqui nesta ficha.</p>
                 )}
-                {teste?.alvo != null && (
+                {teste?.categoria === 'sanity' && fichaPropria && (
+                  <CampoDaPerda valor={perda} aoMudar={setPerda} />
+                )}
+                {teste?.alvo != null && teste.categoria !== 'sanity' && (
                   <div className="bj-modo" role="group" aria-label="Dados de bônus e de penalidade">
                     {EXTRAS_DA_BANDEJA.map((m) => (
                       <button

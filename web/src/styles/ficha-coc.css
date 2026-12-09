@@ -206,7 +206,7 @@
     gap: 8px;
   }
   .coc-dano-qtd {
-    width: 52px;
+    width: 84px;
     height: 30px;
     text-align: center;
     font-weight: 700;
@@ -290,5 +290,47 @@
     .coc-carac {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+
+  /* ---------- saúde e sanidade (passo 4) ---------- */
+  .coc-dano-qtd[aria-invalid='true'],
+  .coc-perda-campo[aria-invalid='true'] {
+    border-color: var(--terracota);
+  }
+  .coc-cuidados {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .coc-cuidados .bj-link {
+    height: auto;
+    padding: 0;
+    font-size: 14px;
+  }
+  .coc-perda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .coc-perda-campo {
+    width: 96px;
+    height: 30px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .coc-limite {
+    color: var(--vinho);
+  }
+  .coc-novo-dia {
+    height: auto;
+    padding: 0;
+    font-size: 14px;
+  }
+  .coc-surtos {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 }

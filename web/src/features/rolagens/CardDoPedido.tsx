@@ -86,7 +86,11 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const responder = () => {
     if (!teste || !minha || !esperado) return
     const resolvido = resolverTeste(teste, 'normal')
-    const check = checkDoTeste(teste) ?? { type: esperado.type, key: esperado.key }
+    // Teste de Sanidade pedido com a perda: a resposta leva a mesma perda (o servidor a rola junto).
+    const check = checkDoTeste({ ...teste, perdaDeSanidade: pedido.check.sanityLoss }) ?? {
+      type: esperado.type,
+      key: esperado.key,
+    }
     const combinado =
       pedido.check.second && segundo?.alvo != null
         ? {
@@ -178,6 +182,11 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
             {NOME_DA_DIFICULDADE[dificuldade]}
           </span>
         )}
+        {pedido.check.sanityLoss && (
+          <span className="bj-ped-cd num" title="A perda de Sanidade: sucesso/fracasso">
+            SAN {pedido.check.sanityLoss}
+          </span>
+        )}
         {temCd && (
           <span className="bj-ped-cd num" title="Só você vê a CD">
             CD {pedido.dc}
@@ -226,6 +235,7 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
                     {' '}
                     {NOME_CURTO_DO_NIVEL[nivel]}
                     {c?.second && ` / ${NOME_CURTO_DO_NIVEL[c.second.level]}`}
+                    {c?.sanityLoss && ` · −${c.sanityLoss.amount} SAN`}
                   </span>
                 )}
                 {resultado && (

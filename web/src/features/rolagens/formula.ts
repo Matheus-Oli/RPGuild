@@ -74,3 +74,16 @@ export function formulaValida(texto: string): boolean {
 /** "1d20+3", "1d20−1" vira "1d20-1", "1d20" sem bônus: a fórmula de um d20 com modificador. */
 export const formulaDoD20 = (bonus: number) =>
   bonus === 0 ? '1d20' : `1d20${bonus > 0 ? '+' : '-'}${Math.abs(bonus)}`
+
+/** Tamanho máximo da perda de Sanidade (a mesma regra da API, `PerdaDeSanidade`). */
+export const TAMANHO_MAXIMO_DA_PERDA = 40
+
+/**
+ * A perda de Sanidade do Call of Cthulhu no formato do livro: "sucesso/fracasso", com um número ou
+ * uma fórmula de cada lado ("1/1d6", "0/1d3", "1d4/1d10", "1/1d4+1").
+ */
+export function perdaDeSanidadeValida(texto: string): boolean {
+  if (!texto.trim() || texto.length > TAMANHO_MAXIMO_DA_PERDA) return false
+  const partes = texto.replace(/\s+/g, '').split('/')
+  return partes.length === 2 && partes.every((p) => p !== '' && formulaValida(p))
+}

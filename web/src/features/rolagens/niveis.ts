@@ -117,7 +117,26 @@ export function textoDoNivel(r: Rolagem) {
   const combinado = r.check.second
     ? ` · ${r.check.second.label}: ${NOME_CURTO_DO_NIVEL[r.check.second.level]}`
     : ''
-  return `${NOME_DO_NIVEL[r.check.level]}${extras ? ` (${extras})` : ''}${combinado}`
+  const perda = textoDaPerda(r.check)
+  return `${NOME_DO_NIVEL[r.check.level]}${extras ? ` (${extras})` : ''}${combinado}${perda ? ` · ${perda}` : ''}`
+}
+
+/**
+ * A perda de Sanidade rolada com o teste: "perdeu 4 de SAN (1d6)", e o teste de INT quando a perda
+ * foi de 5 ou mais ("INT 30: entendeu o que viu"). Vazio sem perda.
+ */
+export function textoDaPerda(check: Rolagem['check']) {
+  const perda = check?.sanityLoss
+  if (!perda) return ''
+  const como = perda.max
+    ? `${perda.applied}, o máximo`
+    : /d/.test(perda.applied)
+      ? perda.applied
+      : ''
+  const base = `perdeu ${perda.amount} de SAN${como ? ` (${como})` : ''}`
+  const int = perda.intCheck
+  if (!int) return base
+  return `${base}; INT ${int.rolled}: ${sucesso(int.level) ? 'entendeu o que viu' : 'reprimiu a memória'}`
 }
 
 /** A classe de cor do nível (`nv-sucesso`, `nv-fracasso`, `nv-critico`, `nv-desastre`). */

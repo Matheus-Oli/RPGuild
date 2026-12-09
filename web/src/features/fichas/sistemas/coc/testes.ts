@@ -9,7 +9,14 @@ import {
   type DadosCoc,
   type Pericia,
 } from './dados'
-import { sanidadeAtual, trio, valorDaOutraPericia, valorDaPericia, type Trio } from './regras'
+import {
+  perderSanidade,
+  sanidadeAtual,
+  trio,
+  valorDaOutraPericia,
+  valorDaPericia,
+  type Trio,
+} from './regras'
 import { NOME_DA_CARACTERISTICA, NOME_DA_PERICIA, nomeDaOutraPericia } from './textos'
 
 /**
@@ -53,8 +60,11 @@ export const testeDeOutraPericia = (d: DadosCoc, id: string): TesteDaFicha | nul
 
 export const testeDeSorte = (d: DadosCoc) => d100('luck', 'luck', 'Sorte', trio(d.luck.current))
 
-export const testeDeSanidade = (d: DadosCoc) =>
-  d100('sanity', 'sanity', 'Teste de Sanidade', trio(sanidadeAtual(d)))
+/** O teste de Sanidade leva a INT: se a perda for de 5 ou mais, o servidor rola o teste de INT junto. */
+export const testeDeSanidade = (d: DadosCoc): TesteDaFicha => ({
+  ...d100('sanity', 'sanity', 'Teste de Sanidade', trio(sanidadeAtual(d))),
+  alvoDeInt: d.characteristics.int,
+})
 
 /** Perícias que nunca ganham a marca de melhoria (o livro nem dá a caixinha a elas). */
 const SEM_MARCA = new Set(['cthulhuMythos', 'creditRating'])
@@ -70,6 +80,11 @@ export function depoisDeRolar(
   { oposto }: { oposto: boolean },
 ): Remendo<DadosCoc> | null {
   const t = r.check
+  // Teste de Sanidade com a perda (rolada pelo servidor): desconta e marca as insanidades.
+  if (comNivel(t) && t.type === 'sanity' && t.sanityLoss)
+    return perderSanidade(d, t.sanityLoss.amount, {
+      entendeu: !!t.sanityLoss.intCheck && sucesso(t.sanityLoss.intCheck.level),
+    })
   if (!comNivel(t) || t.type !== 'skill' || !sucesso(t.level) || t.luckSpent) return null
   if (SEM_MARCA.has(t.key) || r.results.some((termo) => termo.bonusDice)) return null
   if (oposto) return null

@@ -42,11 +42,17 @@ public sealed record RolarRequest(
 /// <param name="Alvo">Call of Cthulhu: o valor da perícia ou característica (0 a 999). Com ele, a fórmula precisa ser um
 /// 1d100 sozinho (com ou sem bônus e penalidade), e o servidor grava o nível de sucesso junto.</param>
 /// <param name="Segundo">Call of Cthulhu, teste combinado: a segunda perícia, comparada com a mesma rolagem.</param>
+/// <param name="PerdaDeSanidade">Call of Cthulhu, só no teste de Sanidade (com valor): a perda no formato do livro
+/// ("1/1d6"). O servidor rola o lado do nível e grava em <c>sanityLoss</c>.</param>
+/// <param name="AlvoDeInt">A INT do investigador, com a perda: se ele perder 5 ou mais, o servidor rola o teste de INT
+/// junto.</param>
 public sealed record TesteDaRolagemRequest(
     string Tipo,
     string Chave,
     [property: JsonPropertyName("target")] int? Alvo = null,
-    [property: JsonPropertyName("second")] SegundoTesteRequest? Segundo = null);
+    [property: JsonPropertyName("second")] SegundoTesteRequest? Segundo = null,
+    [property: JsonPropertyName("sanityLoss")] string? PerdaDeSanidade = null,
+    [property: JsonPropertyName("intTarget")] int? AlvoDeInt = null);
 
 /// <param name="Chave">A chave da segunda perícia.</param>
 /// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
@@ -91,6 +97,16 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
             RuleFor(r => r.Teste!.Segundo)
                 .Must((r, segundo) => segundo is null || r.Teste!.Alvo is not null)
                 .WithMessage("O teste combinado precisa do valor da primeira perícia.");
+            RuleFor(r => r.Teste!.PerdaDeSanidade)
+                .Must((r, perda) => perda is null || (r.Teste!.Tipo == "sanity" && r.Teste.Alvo is not null))
+                .WithMessage("A perda de Sanidade só vale num teste de Sanidade com valor.")
+                .Must(perda => perda is null || PerdaDeSanidade.Normalizar(perda) is not null)
+                .WithMessage("A perda de Sanidade precisa ser \"sucesso/fracasso\", como 1/1d6 ou 0/1d3.");
+            RuleFor(r => r.Teste!.AlvoDeInt)
+                .InclusiveBetween(0, NivelDeSucesso.ValorMaximo)
+                .WithMessage($"A INT vai de 0 a {NivelDeSucesso.ValorMaximo}.")
+                .Must((r, inteligencia) => inteligencia is null || r.Teste!.PerdaDeSanidade is not null)
+                .WithMessage("A INT só vai junto da perda de Sanidade.");
             When(r => r.Teste!.Segundo is not null, () =>
             {
                 RuleFor(r => r.Teste!.Segundo!.Tipo).CampoDoTeste("tipo");
@@ -249,6 +265,7 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
 /// <param name="ForcadaPor">A rolagem que forçou esta (não dá para forçar de novo nem gastar Sorte).</param>
 /// <param name="SorteGasta">Pontos de Sorte gastos depois de rolar.</param>
 /// <param name="NivelAntesDaSorte">O nível antes de gastar Sorte.</param>
+/// <param name="Perda">Teste de Sanidade com a perda: quanto perdeu (e o teste de INT, se perdeu 5 ou mais).</param>
 public sealed record TesteDaRolagemResponse(
     string Tipo,
     string Chave,
@@ -260,7 +277,8 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("pushedFrom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? ForcadaDe = null,
     [property: JsonPropertyName("pushedBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? ForcadaPor = null,
     [property: JsonPropertyName("luckSpent"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SorteGasta = null,
-    [property: JsonPropertyName("levelBeforeLuck"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NivelAntesDaSorte = null)
+    [property: JsonPropertyName("levelBeforeLuck"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NivelAntesDaSorte = null,
+    [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PerdaDeSanidadeResponse? Perda = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.

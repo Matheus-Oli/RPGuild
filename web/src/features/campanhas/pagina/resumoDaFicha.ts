@@ -4,7 +4,12 @@ import { corDoPV } from '@/features/fichas/sistemas/dnd2024/calculos'
 import { lerDados, type DadosDnd2024 } from '@/features/fichas/sistemas/dnd2024/dados'
 import { numerosDaFicha, temRef } from '@/features/fichas/sistemas/dnd2024/motor'
 import { useCatalogoDaFicha } from '@/features/fichas/sistemas/dnd2024/useCatalogoDaFicha'
-import { lerDados as lerDadosCoc } from '@/features/fichas/sistemas/coc/dados'
+import {
+  lerDados as lerDadosCoc,
+  type DadosCoc,
+  type Estado,
+} from '@/features/fichas/sistemas/coc/dados'
+import { NOME_DO_ESTADO } from '@/features/fichas/sistemas/coc/textos'
 import {
   corDaBarra,
   pvAtual as pvAtualCoc,
@@ -48,7 +53,22 @@ export function useResumoDaFicha(ficha: Ficha | undefined, sistema: string): Res
   return sistema === 'coc' ? coc : dnd
 }
 
-/** Ocupação, Sanidade e PV de uma ficha de Call of Cthulhu. */
+/** O estado mais grave da ficha (morto, morrendo, insanidades...), para o mestre ver de longe. */
+const ESTADOS_POR_GRAVIDADE: Estado[] = [
+  'dead',
+  'dying',
+  'permanentInsanity',
+  'unconscious',
+  'indefiniteInsanity',
+  'temporaryInsanity',
+  'majorWound',
+]
+const estadoMaisGrave = (d: DadosCoc) => {
+  const e = ESTADOS_POR_GRAVIDADE.find((x) => d.status[x])
+  return e ? NOME_DO_ESTADO[e].nome : ''
+}
+
+/** Ocupação, Sanidade, o estado mais grave e PV de uma ficha de Call of Cthulhu. */
 function resumoCoc(ficha: Ficha): ResumoDaFicha | null {
   try {
     const d = lerDadosCoc(ficha.data)
@@ -61,9 +81,13 @@ function resumoCoc(ficha: Ficha): ResumoDaFicha | null {
       pvMaximo,
       pvPct: pvMaximo > 0 ? Math.min(100, Math.max(0, (pvAtual / pvMaximo) * 100)) : 0,
       pvCor: corDaBarra(pvAtual, pvMaximo),
-      linha: [d.identity.occupation.trim() || 'Investigador', `SAN ${sanidadeAtual(d)}`].join(
-        ' · ',
-      ),
+      linha: [
+        d.identity.occupation.trim() || 'Investigador',
+        `SAN ${sanidadeAtual(d)}`,
+        estadoMaisGrave(d),
+      ]
+        .filter(Boolean)
+        .join(' · '),
     }
   } catch {
     return null

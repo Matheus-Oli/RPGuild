@@ -52,10 +52,11 @@ export function resolverTeste(teste: TesteDaFicha, seletor: ModoDaRolagem): Test
  * Só no teste com valor (o d100 contra a perícia); nos outros, nada.
  */
 export function extrasDoD100(
-  teste: Pick<TesteDaFicha, 'alvo'>,
+  teste: Pick<TesteDaFicha, 'alvo' | 'categoria'>,
   extras: number,
 ): { bonusDice?: number; penaltyDice?: number } {
-  if (teste.alvo == null || !extras) return {}
+  // O teste de Sanidade não leva dados de bônus nem de penalidade (livro, p. 154).
+  if (teste.alvo == null || !extras || teste.categoria === 'sanity') return {}
   return extras > 0 ? { bonusDice: extras } : { penaltyDice: -extras }
 }
 

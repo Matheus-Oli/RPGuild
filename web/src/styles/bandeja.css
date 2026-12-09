@@ -1321,3 +1321,17 @@ body.bj-arrastando .bj-cab-move {
 .bj-flutuante > .bj-dica {
   grid-column: 1 / -1;
 }
+
+/* Call of Cthulhu: a perda de Sanidade do teste de Sanidade (bandeja e pedido do mestre). */
+.bj-perda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.bj-perda-campo {
+  width: 120px;
+}
+.bj-perda-campo[aria-invalid='true'] {
+  border-color: var(--terracota);
+}

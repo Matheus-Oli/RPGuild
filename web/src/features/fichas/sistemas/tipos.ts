@@ -92,13 +92,19 @@ export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
  * Call of Cthulhu vai com o valor, e o servidor grava o nível de sucesso.
  */
 export const checkDoTeste = (
-  teste: Pick<TesteDaFicha, 'categoria' | 'key' | 'alvo'>,
+  teste: Pick<TesteDaFicha, 'categoria' | 'key' | 'alvo' | 'perdaDeSanidade' | 'alvoDeInt'>,
 ): TesteEnviado | null =>
   CATEGORIAS_COM_CHECK.includes(teste.categoria)
     ? {
         type: teste.categoria,
         key: teste.key,
         ...(teste.alvo != null ? { target: teste.alvo } : {}),
+        ...(teste.alvo != null && teste.categoria === 'sanity' && teste.perdaDeSanidade?.trim()
+          ? {
+              sanityLoss: teste.perdaDeSanidade.trim(),
+              ...(teste.alvoDeInt != null ? { intTarget: teste.alvoDeInt } : {}),
+            }
+          : {}),
       }
     : null
 
@@ -126,6 +132,13 @@ export interface TesteDaFicha {
    * aceita dados de bônus e de penalidade, e o nível de sucesso vem gravado na rolagem.
    */
   alvo?: number
+  /**
+   * Call of Cthulhu, teste de Sanidade: a perda no formato do livro ("1/1d6"). O servidor rola o
+   * lado do nível junto do teste, e a ficha desconta (`depoisDeRolar`).
+   */
+  perdaDeSanidade?: string
+  /** Com a perda: a INT, para o servidor rolar o teste de INT se a perda for de 5 ou mais. */
+  alvoDeInt?: number
 }
 
 /**

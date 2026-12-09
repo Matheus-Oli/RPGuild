@@ -419,7 +419,7 @@ export function montarFicha(e: EstadoDaCriacao, ctx: ContextoDaMontagem): DadosC
       birthplace: e.nascimento.trim(),
     },
     characteristics: c,
-    sanity: { current: null, starting: c.pow },
+    sanity: { current: null, starting: c.pow, dayStart: null, lossToday: 0, episodes: '' },
     luck: { current: Math.min(99, finais?.sorte ?? d.luck.current) },
     skills,
     otherSkills,

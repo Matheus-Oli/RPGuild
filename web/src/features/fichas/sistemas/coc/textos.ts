@@ -146,9 +146,13 @@ export const NOME_DO_ESTADO: Record<Estado, { nome: string; dica: string }> = {
     nome: 'Morrendo',
     dica: 'Com ferimento grave e PV em 0. Sem Primeiros Socorros a tempo, morre.',
   },
+  dead: {
+    nome: 'Morto',
+    dica: 'Dano maior que o PV máximo de uma vez, ou falhou no teste de CON morrendo.',
+  },
   temporaryInsanity: {
     nome: 'Insanidade temporária',
-    dica: 'Perdeu 5 ou mais de Sanidade de uma vez e falhou no teste de INT. Dura algumas horas.',
+    dica: 'Perdeu 5 ou mais de Sanidade de uma vez e passou no teste de INT (entendeu o que viu). Dura 1D10 horas.',
   },
   indefiniteInsanity: {
     nome: 'Insanidade indefinida',

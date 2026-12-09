@@ -16,6 +16,8 @@ import {
 } from '@/lib/api/campanhas'
 import { isApiError } from '@/lib/api/problem'
 import { pedirTeste, type Dificuldade, type TesteDoPedido } from '@/lib/api/rolagens'
+import { CampoDaPerda } from './CampoDaPerda'
+import { perdaDeSanidadeValida } from './formula'
 import { NOME_DA_DIFICULDADE } from './niveis'
 import { BANDEJA_LIVRE } from './regras'
 
@@ -146,6 +148,8 @@ export function PedirTesteDoD100({
   const [ladoB, setLadoB] = useState<string | null>(null)
   const [dificuldade, setDificuldade] = useState<Dificuldade>('regular')
   const [cego, setCego] = useState(false)
+  /** Teste de Sanidade: a perda ("1/1d6"); vazio = sem perda. */
+  const [perda, setPerda] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
@@ -154,8 +158,11 @@ export function PedirTesteDoD100({
   const segundo = achar(segundoId)
   const oposto = achar(opostoId)
   const chamados = jogadores.filter((j) => !fora.has(j.userId))
+  const comPerda = tipo === 'simples' && teste?.categoria === 'sanity'
+  const perdaInvalida = comPerda && !!perda.trim() && !perdaDeSanidadeValida(perda)
   const pronto =
     !!teste &&
+    !perdaInvalida &&
     (tipo === 'simples'
       ? chamados.length > 0
       : tipo === 'combinado'
@@ -178,6 +185,7 @@ export function PedirTesteDoD100({
     setErro(null)
     const check: TesteDoPedido = { type: teste.categoria, key: teste.key, label: teste.label }
     if (tipo !== 'oposto' && dificuldade !== 'regular') check.difficulty = dificuldade
+    if (comPerda && perda.trim()) check.sanityLoss = perda.trim()
     if (tipo === 'combinado' && segundo)
       check.second = { type: segundo.categoria, key: segundo.key, label: segundo.label }
     if (tipo === 'oposto' && oposto && ladoB)
@@ -203,6 +211,7 @@ export function PedirTesteDoD100({
       setLadoB(null)
       setDificuldade('regular')
       setCego(false)
+      setPerda('')
     } catch (e) {
       setErro(erroAoPedir(e))
       if (isApiError(e) && e.status === 409)
@@ -341,6 +350,14 @@ export function PedirTesteDoD100({
             </div>
           ) : (
             <p className="bj-vazio">Ainda não há jogadores na mesa.</p>
+          )}
+
+          {comPerda && (
+            <CampoDaPerda
+              valor={perda}
+              aoMudar={setPerda}
+              dica="Sucesso/fracasso, como no livro. Cada um perde o que rolar, e a ficha desconta."
+            />
           )}
 
           <span className="lb">Dificuldade · todos veem</span>

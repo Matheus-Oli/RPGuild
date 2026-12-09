@@ -164,6 +164,7 @@ export const ESTADOS = [
   'majorWound',
   'unconscious',
   'dying',
+  'dead',
   'temporaryInsanity',
   'indefiniteInsanity',
   'permanentInsanity',
@@ -214,6 +215,15 @@ const esquema = z.object({
     current: inteiroOuNulo(0, 99),
     /** A Sanidade inicial (anotada na criação); null = o POD. */
     starting: inteiroOuNulo(0, 99),
+    /**
+     * A Sanidade no começo do "dia de jogo" (para a insanidade indefinida); null = o dia ainda não
+     * começou (a primeira perda marca a de antes dela). "Novo dia" volta para null.
+     */
+    dayStart: inteiroOuNulo(0, 99),
+    /** Quanto perdeu no dia de jogo. "Novo dia" zera. */
+    lossToday: inteiro(0, 999, 0),
+    /** Surtos de loucura e delírios, em texto livre (as fobias e manias ficam nos antecedentes). */
+    episodes: texto(),
   }),
   luck: objeto({ current: inteiro(0, 99, 50) }),
   skills: mapa(esquemaDaPericia),
@@ -222,6 +232,9 @@ const esquema = z.object({
     majorWound: simNao(),
     unconscious: simNao(),
     dying: simNao(),
+    /** Morrendo, estabilizado com Primeiros Socorros (1 PV temporário): teste de CON a cada hora. */
+    stabilized: simNao(),
+    dead: simNao(),
     temporaryInsanity: simNao(),
     indefiniteInsanity: simNao(),
     permanentInsanity: simNao(),

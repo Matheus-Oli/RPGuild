@@ -119,7 +119,7 @@ public sealed class RolagemService(
             return rolada.Erro!;
         }
 
-        var teste = TesteComNivel(request, rolada.Valor!);
+        var teste = TesteComNivel(request, rolada.Valor!, dados);
         if (!teste.Sucesso)
         {
             return teste.Erro!;
@@ -505,7 +505,7 @@ public sealed class RolagemService(
     /// O teste como vai ser gravado. Com valor (Call of Cthulhu), a fórmula precisa ser um 1d100 sozinho, e o nível de
     /// sucesso sai do d100 que ficou (o mesmo cálculo do front).
     /// </summary>
-    private static Resultado<TesteDaRolagemResponse?> TesteComNivel(RolarRequest request, FormulaRolada rolada)
+    private static Resultado<TesteDaRolagemResponse?> TesteComNivel(RolarRequest request, FormulaRolada rolada, IDados dados)
     {
         if (request.Teste is not { } enviado)
         {
@@ -526,7 +526,11 @@ public sealed class RolagemService(
         var segundo = enviado.Segundo is { } s
             ? new SegundoTesteResponse(s.Tipo.Trim(), s.Chave.Trim(), s.Rotulo.Trim(), s.Alvo, NivelDeSucesso.Calcular(d100.Subtotal, s.Alvo))
             : null;
-        return teste with { Alvo = alvo, Nivel = NivelDeSucesso.Calcular(d100.Subtotal, alvo), Segundo = segundo };
+        var nivel = NivelDeSucesso.Calcular(d100.Subtotal, alvo);
+
+        // Teste de Sanidade com a perda: o servidor rola o lado do nível (e o teste de INT, se perdeu 5 ou mais).
+        var perda = enviado.PerdaDeSanidade is { } texto ? PerdaDeSanidade.Rolar(texto, nivel, enviado.AlvoDeInt, dados) : null;
+        return teste with { Alvo = alvo, Nivel = nivel, Segundo = segundo, Perda = perda };
     }
 
     /// <summary>
@@ -602,6 +606,12 @@ public sealed class RolagemService(
             ? (oposto.Tipo, oposto.Chave)
             : (doPedido.Tipo, doPedido.Chave);
         if (teste is null || teste.Tipo != tipo || teste.Chave != chave)
+        {
+            return ErrosDaBandeja.TesteDiferente;
+        }
+
+        // Teste de Sanidade pedido com a perda: a resposta rola a mesma perda.
+        if (doPedido.PerdaDeSanidade is { } perda && teste.Perda?.Formula != perda)
         {
             return ErrosDaBandeja.TesteDiferente;
         }
