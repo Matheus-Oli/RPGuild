@@ -138,6 +138,50 @@ pedido do mestre com dois lados; o combinado é um pedido com duas perícias; Fo
 - Oposto: vence o maior nível; empate pelo maior valor; dois fracassos, ninguém vence. O desempate do
   combate é do passo 5.
 
+## Criação passo a passo (passo 3)
+
+Decisões do Matheus: características roladas no servidor uma vez só (distribuir pontos fica para as
+regras opcionais do passo 6); idade aplicada pelo assistente, com as rolagens no servidor; catálogo de
+ocupações estático no front; equipamento = dinheiro pela Tabela II e pertences livres; o mestre cria
+NPC com "Ocupação livre" e sem travas de pontos sobrando ou de faixa de Crédito; Jornalista e Piloto
+seguem o livro original em inglês (na tradução, as perícias delas repetem as de Investigador de polícia
+e Parapsicólogo). Sem mudança na API.
+
+### Código
+
+- `coc/ocupacoes.ts`: as 30 ocupações da p. 40–41 (nome, uma frase nossa, Lovecraftiana, época, faixa
+  de Crédito, fórmula de pontos e vagas). Vaga = lista para escolher uma, ou `qualquer`. Opção =
+  chave da ficha padrão ou `grupo:Especialização` (`grupo:` vazio = qualquer especialização do grupo).
+- `coc/criacao/estado.ts`: o estado (só na memória), a tabela de idade, as contas (EDU com melhorias,
+  características finais, pontos da ocupação, base de cada perícia, valor final) e `montarFicha`.
+- `coc/criacao/passos.ts`: os passos e as pendências. `Assistente.tsx` e um arquivo por grupo de
+  passos (`PassoCaracteristicas`, `PassoOcupacao`, `PassoPericias`, `PassoHistoria`, `Resumo`).
+- Registrado como `AssistenteDeCriacao` em `coc/index.ts`.
+
+### Regras aplicadas
+
+- Rolagem das características: `POST /rolls` sem ficha, `3d6` (FOR, CON, DES, APA, POD), `2d6` (TAM,
+  INT, EDU) e `3d6` (Sorte), na ordem; o front faz × 5 e (2d6 + 6) × 5. Uma vez só.
+- Idade 15 a 90, tabela da p. 32: 15–19 tira 5 de FOR/TAM e 5 de EDU e rola a Sorte de novo (fica a
+  maior); 20–39, 1 melhoria; 40+, 2 a 4 melhorias, tira 5/10/20/40/80 de FOR/CON/DES (o jogador
+  escolhe de onde) e 5/10/15/20/25 de APA. Melhoria: d100 maior que a EDU atual soma 1d10 (teto 99).
+  As rolagens da faixa saem de uma vez (`3d6` ou `1d100+1d10` por melhoria); depois disso a idade só
+  muda dentro da faixa. MOV pela idade vem do motor.
+- Pontos da ocupação pela fórmula; quando há "ou", usa a maior característica. Vão nas perícias das
+  vagas e no Nível de Crédito, que precisa ficar na faixa. Interesse pessoal: INT × 2 em qualquer
+  perícia, menos Mythos e Crédito. Nenhuma perícia passa de 99 na criação. Pontos sobrando travam o
+  jogador.
+- Base das especializações: a das sugestões do livro (`textos.ts`) ou a do grupo (Arte e Ofício 5,
+  Sobrevivência 10, as outras 1).
+
+### O que vai para o `data`
+
+`identity` (ocupação, idade, gênero, residência, nascimento), `characteristics` finais,
+`sanity.starting` = POD, `luck.current`, `skills` só com as que ganharam pontos (`value` = base +
+pontos), `otherSkills` com as especializações da ocupação e as que ganharam pontos (`value` null quando
+ficou na base), `finances` com os textos da Tabela II, `possessions` e os seis primeiros campos de
+`backstory` com a `keyConnection`. PV, PM e Sanidade atuais ficam null (cheios).
+
 ## Passos
 
 | Passo | O que entra                                                                                                                     | Situação |
@@ -145,7 +189,7 @@ pedido do mestre com dois lados; o combinado é um pedido com duas perícias; Fo
 | 0     | Branch, sistema ativo, base do tema por sistema, preferência de tema, esta especificação                                        | Feito    |
 | 1     | Ficha e motor (características, derivados, perícias, Crédito, Mitos, antecedentes, equipamento) e o visual completo do tema     | Feito    |
 | 2     | Rolagens d100 (servidor, ficha, bandeja, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido do mestre com dificuldade) | Feito    |
-| 3     | Criação passo a passo                                                                                                           | A fazer  |
+| 3     | Criação passo a passo                                                                                                           | Feito    |
 | 4     | Sanidade e saúde                                                                                                                | A fazer  |
 | 5     | Combate e magia                                                                                                                 | A fazer  |
 | 6     | Fase de desenvolvimento, regras da mesa e NPCs/criaturas                                                                        | A fazer  |
