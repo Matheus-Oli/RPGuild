@@ -10,6 +10,7 @@ import { Link, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
 import { BotaoDePerfil } from './BotaoDePerfil'
 import { BotaoDeSom } from './BotaoDeSom'
+import { BotaoDeTema } from './BotaoDeTema'
 import { useHero } from './hero'
 import { Logo } from './Logo'
 import { MenuCelular } from './MenuCelular'
@@ -73,13 +74,13 @@ export function Menu() {
 
   const cores = passou
     ? {
-        fg: '#121212',
-        sub: '#7a1212',
+        fg: 'var(--tinta)',
+        sub: 'var(--vinho)',
         fundo: 'var(--pilula-fundo)',
         borda: 'var(--pilula-borda)',
         blur: 'var(--pilula-blur)',
         indicador: 'var(--pilula-indicador)',
-        som: '#121212',
+        som: 'var(--tinta)',
       }
     : {
         fg: '#ffffff',
@@ -144,6 +145,7 @@ export function Menu() {
         </nav>
         <div className="flex flex-1 basis-0 items-center justify-end gap-1">
           <BotaoDeSom cor={cores.som} />
+          <BotaoDeTema cor={cores.som} />
           <Sininho />
           <BotaoDePerfil />
         </div>
@@ -179,6 +181,7 @@ export function Menu() {
           )}
         >
           <BotaoDeSom cor={cores.som} compacto />
+          <BotaoDeTema cor={cores.som} compacto />
           <Sininho celular />
         </div>
         <MenuCelular aberto={menuAberto} setAberto={setMenuAberto} ativa={ativa} />

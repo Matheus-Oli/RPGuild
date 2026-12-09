@@ -134,7 +134,7 @@ export function CalendarioMovel({
       </div>
 
       <div
-        className="rounded-[18px] border bg-[rgb(231_220_208/0.88)] px-2 pt-2.5 pb-3"
+        className="rounded-[18px] border bg-[rgb(var(--papiro-rgb)/0.88)] px-2 pt-2.5 pb-3"
         data-tour="agenda-mes"
       >
         <FullCalendar
@@ -189,7 +189,7 @@ export function CalendarioMovel({
             />
           ))}
           {doDia.length === 0 && (
-            <li className="rounded-[14px] border border-dashed border-[rgb(18_18_18/0.25)] p-[18px] text-center text-[rgb(18_18_18/0.65)]">
+            <li className="rounded-[14px] border border-dashed border-[rgb(var(--tinta-rgb)/0.25)] p-[18px] text-center text-[rgb(var(--tinta-rgb)/0.65)]">
               Nenhuma sessão neste dia.
             </li>
           )}

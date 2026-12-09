@@ -8,19 +8,56 @@
  * As cores com transparência são as que o protótipo usa sobre o papiro.
  */
 :root {
-  --papiro: #e7dcd0;
-  --papiro-escuro: #c8b89b;
-  --azul: #315b85;
-  --azul-escuro: #1c3a69;
-  --vinho: #7a1212;
-  --terracota: #b04a2d;
-  --tinta: #121212;
+  color-scheme: light;
+
+  /* Canais RGB (para usar com transparência: rgb(var(--tinta-rgb) / 0.5)) */
+  --papiro-rgb: 231 220 208;
+  --papiro-escuro-rgb: 200 184 155;
+  --azul-rgb: 49 91 133;
+  --azul-escuro-rgb: 28 58 105;
+  --vinho-rgb: 122 18 18;
+  --terracota-rgb: 176 74 45;
+  --tinta-rgb: 18 18 18;
+  --folha-clara-rgb: 240 232 220;
+  --ouro-rgb: 176 122 26;
+  --ouro-claro-rgb: 201 161 90;
+  --verde-rgb: 60 122 79;
+  /* Sombras e véus: continuam escuros nos dois temas */
+  --sombra-rgb: 18 18 18;
+  --claro-rgb: 231 220 208;
+
+  --papiro: rgb(var(--papiro-rgb));
+  --papiro-escuro: rgb(var(--papiro-escuro-rgb));
+  --azul: rgb(var(--azul-rgb));
+  --azul-escuro: rgb(var(--azul-escuro-rgb));
+  --vinho: rgb(var(--vinho-rgb));
+  --terracota: rgb(var(--terracota-rgb));
+  --tinta: rgb(var(--tinta-rgb));
+
+  /* Superfícies de papel (cartões, fichas) um pouco mais claras que o fundo */
+  --folha: #efe6da;
+  --folha-clara: rgb(var(--folha-clara-rgb));
+  --folha-funda: #e6dbcc;
+  --ouro-claro: rgb(var(--ouro-claro-rgb));
+  --ouro-texto: #7a5210;
+  --verde-texto: #2f6a40;
+
+  /* Cores fixas para o que fica sempre sobre fundo escuro (fotos, avisos, rodapé) */
+  --escuro: #121212;
+  --claro: rgb(var(--claro-rgb));
+  --branco: #fff;
+  --texto-realce: #fff;
+  --np-fundo: #d5cfc8;
+  --np-fundo-hover: #c9c6c1;
+
+  /* Quanto as cores escuras das mesas puxam para a tinta quando viram texto */
+  --clarear: 0%;
 
   /* A pílula do menu do site (sobre o papiro), reaproveitada nas abas grudadas da campanha. */
-  --pilula-fundo: rgba(231, 220, 208, 0.78);
-  --pilula-borda: rgba(18, 18, 18, 0.14);
+  --pilula-fundo: rgb(var(--papiro-rgb) / 0.78);
+  --pilula-borda: rgb(var(--tinta-rgb) / 0.14);
   --pilula-blur: blur(14px) saturate(1.2);
-  --pilula-indicador: rgba(18, 18, 18, 0.08);
+  --pilula-indicador: rgb(var(--tinta-rgb) / 0.08);
 
   /* Variáveis do shadcn/ui */
   --radius: 14px;
@@ -34,15 +71,49 @@
   --primary-foreground: var(--papiro);
   --secondary: var(--papiro-escuro);
   --secondary-foreground: var(--tinta);
-  --muted: rgb(200 184 155 / 0.45);
-  --muted-foreground: rgb(18 18 18 / 0.72);
-  --accent: rgb(200 184 155 / 0.45);
+  --muted: rgb(var(--papiro-escuro-rgb) / 0.45);
+  --muted-foreground: rgb(var(--tinta-rgb) / 0.72);
+  --accent: rgb(var(--papiro-escuro-rgb) / 0.45);
   --accent-foreground: var(--tinta);
   --destructive: var(--vinho);
   --destructive-foreground: var(--papiro);
-  --border: rgb(18 18 18 / 0.16);
-  --input: rgb(18 18 18 / 0.3);
+  --border: rgb(var(--tinta-rgb) / 0.16);
+  --input: rgb(var(--tinta-rgb) / 0.3);
   --ring: var(--azul-escuro);
+}
+
+/*
+ * Modo escuro: a mesma paleta, à luz de vela. O fundo vira couro escuro,
+ * a tinta vira papiro e os tons de destaque clareiam para manter o contraste.
+ */
+.dark {
+  color-scheme: dark;
+
+  --papiro-rgb: 24 20 16;
+  --papiro-escuro-rgb: 44 37 30;
+  --azul-rgb: 132 168 207;
+  --azul-escuro-rgb: 160 190 226;
+  --vinho-rgb: 226 122 108;
+  --terracota-rgb: 226 138 104;
+  --tinta-rgb: 233 223 210;
+  --folha-clara-rgb: 46 39 32;
+  --ouro-rgb: 214 172 92;
+  --ouro-claro-rgb: 201 161 90;
+  --verde-rgb: 120 190 140;
+  --sombra-rgb: 0 0 0;
+  --clarear: 55%;
+  --branco: #3a3129;
+  --texto-realce: #0e0b08;
+  --np-fundo: #2a241e;
+  --np-fundo-hover: #342c25;
+
+  --folha: #221d18;
+  --folha-funda: #1d1814;
+  --ouro-texto: #dcb872;
+  --verde-texto: #8fcfa1;
+
+  --muted: rgb(var(--papiro-escuro-rgb) / 0.7);
+  --accent: rgb(var(--papiro-escuro-rgb) / 0.7);
 }
 
 @theme inline {
@@ -53,6 +124,9 @@
   --color-vinho: var(--vinho);
   --color-terracota: var(--terracota);
   --color-tinta: var(--tinta);
+  --color-escuro: var(--escuro);
+  --color-claro: var(--claro);
+  --color-folha: var(--folha);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -86,10 +160,10 @@
   --radius-xl: 18px;
   --radius-2xl: 24px;
 
-  --shadow-card: 0 14px 30px rgb(18 18 18 / 0.16);
-  --shadow-flutuante: 0 16px 34px rgb(18 18 18 / 0.22);
-  --shadow-popover: 0 24px 60px rgb(18 18 18 / 0.28);
-  --shadow-modal: 0 30px 80px rgb(18 18 18 / 0.35);
+  --shadow-card: 0 14px 30px rgb(var(--tinta-rgb) / 0.16);
+  --shadow-flutuante: 0 16px 34px rgb(var(--sombra-rgb) / 0.22);
+  --shadow-popover: 0 24px 60px rgb(var(--sombra-rgb) / 0.28);
+  --shadow-modal: 0 30px 80px rgb(var(--sombra-rgb) / 0.35);
 
   --ease-saida: cubic-bezier(0.215, 0.61, 0.355, 1);
   --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -126,7 +200,11 @@
     line-height: 26px;
     background-color: var(--papiro);
     background-image:
-      radial-gradient(ellipse at center, rgb(231 220 208 / 0) 55%, rgb(18 18 18 / 0.06) 100%),
+      radial-gradient(
+        ellipse at center,
+        rgb(var(--papiro-rgb) / 0) 55%,
+        rgb(var(--sombra-rgb) / 0.06) 100%
+      ),
       linear-gradient(170deg, var(--papiro) 0%, var(--papiro-escuro) 100%);
     background-attachment: fixed;
   }

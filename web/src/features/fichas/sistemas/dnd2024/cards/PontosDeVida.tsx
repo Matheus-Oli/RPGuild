@@ -173,7 +173,7 @@ export function ControlesDePV({ compacto = false }: { compacto?: boolean }) {
         <span
           key={efeito.n}
           className="hp-pop on"
-          style={{ color: efeito.tipo === 'cura' ? '#1c3a69' : '#7a1212' }}
+          style={{ color: efeito.tipo === 'cura' ? 'var(--azul-escuro)' : 'var(--vinho)' }}
           aria-hidden="true"
         >
           {efeito.texto}
@@ -239,7 +239,7 @@ export function PontosDeVida() {
             cx="66"
             cy="66"
             r={r}
-            stroke={cor}
+            style={{ stroke: cor }}
             strokeDasharray={`${fracao * volta} ${volta}`}
           />
           {temp > 0 && (
@@ -253,7 +253,7 @@ export function PontosDeVida() {
           )}
         </svg>
         <div className="hp-num num">
-          <span className="hp-atual" style={{ color: current === 0 ? '#7a1212' : undefined }}>
+          <span className="hp-atual" style={{ color: current === 0 ? 'var(--vinho)' : undefined }}>
             {current}
           </span>
           <span className="hp-de">de {max}</span>
@@ -320,7 +320,7 @@ export function PontosDeVida() {
               <span>Sucessos</span>
               <Contador
                 forma="bola"
-                cor="#315b85"
+                cor="var(--azul)"
                 total={3}
                 usados={dados.deathSaves.successes}
                 rotulo={(i, u) => `Sucesso ${i + 1}${u ? ', marcado' : ''}`}
@@ -331,7 +331,7 @@ export function PontosDeVida() {
               <span>Falhas</span>
               <Contador
                 forma="bola"
-                cor="#7a1212"
+                cor="var(--vinho)"
                 total={3}
                 usados={dados.deathSaves.failures}
                 rotulo={(i, u) => `Falha ${i + 1}${u ? ', marcada' : ''}`}

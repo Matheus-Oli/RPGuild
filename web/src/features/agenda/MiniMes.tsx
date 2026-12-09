@@ -60,7 +60,7 @@ export function MiniMes({ mes, hoje, onAnterior, onSeguinte }: MiniMesProps) {
                   ? 'bg-azul-escuro font-bold text-papiro'
                   : mesmoMes(d, mes)
                     ? 'text-tinta'
-                    : 'text-[rgb(18_18_18/0.42)]',
+                    : 'text-[rgb(var(--tinta-rgb)/0.42)]',
               )}
             >
               {d.getDate()}

@@ -65,9 +65,9 @@ export function EntrarComGoogle({ destino }: { destino: string }) {
       {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
       <BotaoDoGoogle ocupado={ocupado} onCredencial={(token) => void entrar(token)} />
       <div className="flex items-center gap-3 text-[15px] text-muted-foreground" aria-hidden="true">
-        <span className="h-px flex-1 bg-[rgb(18_18_18/0.18)]" />
+        <span className="h-px flex-1 bg-[rgb(var(--tinta-rgb)/0.18)]" />
         ou
-        <span className="h-px flex-1 bg-[rgb(18_18_18/0.18)]" />
+        <span className="h-px flex-1 bg-[rgb(var(--tinta-rgb)/0.18)]" />
       </div>
     </div>
   )

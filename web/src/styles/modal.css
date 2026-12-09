@@ -31,7 +31,7 @@
     height: 36px;
     border: 0;
     border-radius: 50%;
-    background: rgb(231 220 208 / 0.92);
+    background: rgb(var(--papiro-rgb) / 0.92);
     color: var(--tinta);
     cursor: pointer;
     display: flex;
@@ -52,7 +52,7 @@
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  background: rgb(18 18 18 / 0.55);
+  background: rgb(var(--sombra-rgb) / 0.55);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -76,7 +76,7 @@
 }
 
 .cv-fechar:hover {
-  background: #fff;
+  background: var(--branco);
   scale: 1.06;
 }
 
@@ -115,7 +115,7 @@
   height: min(360px, 48dvh);
   overflow: hidden;
   border-radius: 14px;
-  background: var(--tinta);
+  background: rgb(var(--sombra-rgb));
 }
 
 .ei-zoom {
@@ -138,7 +138,7 @@
   justify-content: center;
   padding: 12px;
   border-radius: 14px;
-  background: var(--tinta);
+  background: rgb(var(--sombra-rgb));
 }
 
 .ei-livre img {
@@ -176,7 +176,7 @@
     height: 5px;
     margin: 8px auto 0;
     border-radius: 999px;
-    background: rgb(18 18 18 / 0.25);
+    background: rgb(var(--tinta-rgb) / 0.25);
   }
 }
 

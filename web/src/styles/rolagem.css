@@ -64,7 +64,7 @@
     position: relative;
     flex: 1;
     border-radius: 999px;
-    background: rgb(18 18 18 / 0.28);
+    background: rgb(var(--tinta-rgb) / 0.28);
     transition: background-color 0.15s ease;
   }
   /* Área de toque maior que o polegar visível (o Radix recomenda). */
@@ -82,7 +82,7 @@
   .ar-barra:hover .ar-polegar,
   .ar-polegar[data-state='dragging'],
   .ar-polegar:active {
-    background: rgb(18 18 18 / 0.45);
+    background: rgb(var(--tinta-rgb) / 0.45);
   }
 
   /* ---------- barra nativa fina, só nestas áreas ---------- */
@@ -95,7 +95,7 @@
   .dv-folha,
   .dv-confirmar {
     scrollbar-width: thin;
-    scrollbar-color: rgb(18 18 18 / 0.28) transparent;
+    scrollbar-color: rgb(var(--tinta-rgb) / 0.28) transparent;
   }
   .bj-testes::-webkit-scrollbar,
   .bj-cor::-webkit-scrollbar,
@@ -127,7 +127,7 @@
   .dv-folha::-webkit-scrollbar-thumb,
   .dv-confirmar::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: rgb(18 18 18 / 0.28);
+    background: rgb(var(--tinta-rgb) / 0.28);
   }
 }
 

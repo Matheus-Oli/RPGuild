@@ -129,7 +129,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
       className="nc-folha max-w-[760px] lg:max-h-[min(860px,calc(100dvh-48px))]"
     >
       <form onSubmit={handleSubmit(criar)} noValidate className="flex min-h-0 flex-col">
-        <div className="flex flex-none items-start justify-between gap-4 border-b border-[rgb(18_18_18/0.12)] px-6 pt-6 pb-3.5 max-lg:px-[18px] max-lg:pt-5">
+        <div className="flex flex-none items-start justify-between gap-4 border-b border-[rgb(var(--tinta-rgb)/0.12)] px-6 pt-6 pb-3.5 max-lg:px-[18px] max-lg:pt-5">
           <div className="flex flex-col gap-1">
             <h2
               id="nova-campanha-titulo"
@@ -141,7 +141,10 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
               Quem cria a campanha é o mestre.
             </span>
           </div>
-          <FecharModal onClick={fechar} className="static flex-none bg-[rgb(200_184_155/0.45)]" />
+          <FecharModal
+            onClick={fechar}
+            className="static flex-none bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
+          />
         </div>
 
         <div className="sem-barra flex min-h-0 flex-auto flex-col gap-6 overflow-y-auto overscroll-contain p-6 max-lg:p-[18px]">
@@ -191,7 +194,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
             </div>
           </section>
 
-          <section className="flex flex-col gap-3.5 border-t border-[rgb(18_18_18/0.12)] pt-5">
+          <section className="flex flex-col gap-3.5 border-t border-[rgb(var(--tinta-rgb)/0.12)] pt-5">
             <div className="flex flex-col gap-1">
               <h3 className="m-0 font-cinzel text-lg leading-6 font-bold">Convidados</h3>
               <span className="text-[15px] leading-5 text-muted-foreground">
@@ -202,14 +205,14 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
               {convidados.map((c) => (
                 <span
                   key={c.userId}
-                  className="cx-ok inline-flex h-9 items-center gap-2 rounded-[10px] border border-[rgb(18_18_18/0.55)] bg-papiro pr-1 pl-3"
+                  className="cx-ok inline-flex h-9 items-center gap-2 rounded-[10px] border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro pr-1 pl-3"
                 >
                   {c.name}
                   <button
                     type="button"
                     aria-label={`Tirar ${c.name} da lista`}
                     onClick={() => setConvidados((l) => l.filter((x) => x.userId !== c.userId))}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(18_18_18/0.08)] hover:text-tinta"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(var(--tinta-rgb)/0.08)] hover:text-tinta"
                   >
                     <X aria-hidden="true" size={16} strokeWidth={1.8} />
                   </button>
@@ -264,7 +267,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
           {erroGeral && <AvisoDoFormulario tipo="erro">{erroGeral}</AvisoDoFormulario>}
         </div>
 
-        <div className="flex flex-none justify-end gap-2.5 border-t border-[rgb(18_18_18/0.12)] p-6 max-lg:flex-col-reverse max-lg:p-[18px] max-lg:[&>*]:w-full">
+        <div className="flex flex-none justify-end gap-2.5 border-t border-[rgb(var(--tinta-rgb)/0.12)] p-6 max-lg:flex-col-reverse max-lg:p-[18px] max-lg:[&>*]:w-full">
           <Button type="button" variant="perigo" onClick={fechar} disabled={isSubmitting}>
             CANCELAR
           </Button>

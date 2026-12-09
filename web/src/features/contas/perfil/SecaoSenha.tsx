@@ -31,7 +31,13 @@ type Dados = z.infer<ReturnType<typeof esquemaDaSecao>>
 const VAZIO: Dados = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
 /** Cor de cada nível da barra de força (0 = vazio) e o texto. */
-const CORES = ['rgb(18 18 18 / 0.14)', '#7a1212', '#b04a2d', '#315b85', '#1c3a69']
+const CORES = [
+  'rgb(var(--tinta-rgb) / 0.14)',
+  'var(--vinho)',
+  'var(--terracota)',
+  'var(--azul)',
+  'var(--azul-escuro)',
+]
 const TEXTOS = ['', 'Fraca', 'Razoável', 'Boa', 'Forte']
 /** A partir daqui, uma senha que cumpre todas as regras é "Forte". */
 const TAMANHO_FORTE = 12
@@ -135,7 +141,7 @@ export function SecaoSenha({ usuario }: { usuario: Perfil }) {
             <span
               aria-live="polite"
               className="text-sm font-semibold"
-              style={{ color: nova ? CORES[nivel] : 'rgb(18 18 18 / 0.72)' }}
+              style={{ color: nova ? CORES[nivel] : 'rgb(var(--tinta-rgb) / 0.72)' }}
             >
               {nova ? `Força: ${TEXTOS[nivel]}` : 'Digite uma senha nova.'}
             </span>

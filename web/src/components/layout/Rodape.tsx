@@ -27,7 +27,7 @@ export function Rodape() {
   const { pathname, search } = useLocation()
 
   return (
-    <footer className="relative overflow-hidden bg-tinta px-5 pt-14 pb-6 text-papiro lg:px-10 lg:pt-[72px] lg:pb-7">
+    <footer className="relative overflow-hidden bg-escuro px-5 pt-14 pb-6 text-claro lg:px-10 lg:pt-[72px] lg:pb-7">
       <AnimatedContent
         stagger={0.08}
         distance={60}
@@ -37,13 +37,13 @@ export function Rodape() {
         className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-[minmax(0,1.6fr)_repeat(2,minmax(0,1fr))] lg:gap-8"
       >
         <div className="col-span-full flex max-w-[340px] flex-col gap-5 lg:col-span-1">
-          <p className="m-0 text-lg leading-7 text-papiro">
+          <p className="m-0 text-lg leading-7 text-claro">
             Todas as suas mesas em um só lugar, agora com rolagens, agenda e conexões com seus
             amigos!
           </p>
         </div>
         <div className="flex flex-col gap-2.5">
-          <span className="font-display text-base font-bold text-papiro">Mesa</span>
+          <span className="font-display text-base font-bold text-claro">Mesa</span>
           {ABAS.slice(1).map((aba) => (
             <Link key={aba.para} to={aba.para} className="rodape-link">
               {aba.rotulo}
@@ -51,7 +51,7 @@ export function Rodape() {
           ))}
         </div>
         <div className="flex flex-col gap-2.5">
-          <span className="font-display text-base font-bold text-papiro">Conta</span>
+          <span className="font-display text-base font-bold text-claro">Conta</span>
           <Link to="/perfil" className="rodape-link">
             Perfil
           </Link>
@@ -73,7 +73,7 @@ export function Rodape() {
 
       <Marca />
 
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[rgb(231_220_208/0.18)] pt-5 text-sm leading-[22px] text-[rgb(231_220_208/0.62)] lg:flex-row lg:flex-wrap lg:justify-between lg:gap-3 lg:text-[15px]">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[rgb(var(--papiro-rgb)/0.18)] pt-5 text-sm leading-[22px] text-[rgb(var(--papiro-rgb)/0.62)] lg:flex-row lg:flex-wrap lg:justify-between lg:gap-3 lg:text-[15px]">
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           <span>© 2026 RPGuild</span>
           <Link to="/privacidade" className="rodape-link">

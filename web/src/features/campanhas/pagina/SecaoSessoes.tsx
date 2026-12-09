@@ -38,7 +38,7 @@ function CartaoDeData({ inicio, compacto = false }: { inicio: string; compacto?:
   const { semana, dia, mes } = cartaoDeData(inicio)
   if (compacto) {
     return (
-      <span className="w-14 flex-none rounded-xl border border-[rgb(18_18_18/0.2)] py-1 text-center tabular-nums">
+      <span className="w-14 flex-none rounded-xl border border-[rgb(var(--tinta-rgb)/0.2)] py-1 text-center tabular-nums">
         <span className="block text-xs font-semibold tracking-[0.16em] text-muted-foreground">
           {semana}
         </span>
@@ -50,7 +50,7 @@ function CartaoDeData({ inicio, compacto = false }: { inicio: string; compacto?:
     )
   }
   return (
-    <div className="ps-data w-[104px] flex-none rounded-2xl bg-vinho pt-3 pb-3.5 text-center text-papiro tabular-nums shadow-[0_10px_22px_rgb(122_18_18/0.25)]">
+    <div className="ps-data w-[104px] flex-none rounded-2xl bg-vinho pt-3 pb-3.5 text-center text-papiro tabular-nums shadow-[0_10px_22px_rgb(var(--vinho-rgb)/0.25)]">
       <span className="block text-[13px] font-bold tracking-[0.2em]">{semana}</span>
       <span className="block text-5xl leading-[52px] font-bold">{dia}</span>
       <span className="block text-[13px] font-bold tracking-[0.2em]">{mes}</span>
@@ -129,7 +129,7 @@ function CartaoDaProxima({ sessao, mestre, onEditar, onCancelar }: CartaoDaProxi
           {horarioCompletoDaSessao(sessao.start, sessao.end)}
         </span>
         {sessao.description && (
-          <p className="m-0 mt-1 rounded-xl bg-[rgb(200_184_155/0.35)] px-3.5 py-3 leading-6 break-words whitespace-pre-line">
+          <p className="m-0 mt-1 rounded-xl bg-[rgb(var(--papiro-escuro-rgb)/0.35)] px-3.5 py-3 leading-6 break-words whitespace-pre-line">
             <span className="rotulo-cartao">RECADO DO MESTRE</span>
             <br />
             {sessao.description}
@@ -156,7 +156,7 @@ function CartaoDaProxima({ sessao, mestre, onEditar, onCancelar }: CartaoDaProxi
           )}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-2 border-l border-[rgb(18_18_18/0.12)] pl-6 max-xl:col-span-full max-xl:border-t max-xl:border-l-0 max-xl:pt-4 max-xl:pl-0 max-sm:col-auto">
+      <div className="flex min-w-0 flex-col gap-2 border-l border-[rgb(var(--tinta-rgb)/0.12)] pl-6 max-xl:col-span-full max-xl:border-t max-xl:border-l-0 max-xl:pt-4 max-xl:pl-0 max-sm:col-auto">
         <div className="flex items-baseline justify-between gap-2.5">
           <span className="rotulo-cartao">QUEM VAI</span>
           {sessao.invitees.length > 0 && (
@@ -253,10 +253,10 @@ export function SecaoSessoes({
         </p>
       )}
       {sessoes.data && !proxima && (
-        <div className="cartao flex flex-col items-center gap-3.5 border-dashed border-[rgb(18_18_18/0.35)] px-6 py-10 text-center max-lg:px-[18px] max-lg:py-8">
+        <div className="cartao flex flex-col items-center gap-3.5 border-dashed border-[rgb(var(--tinta-rgb)/0.35)] px-6 py-10 text-center max-lg:px-[18px] max-lg:py-8">
           <span
             aria-hidden="true"
-            className="flex size-[72px] items-center justify-center rounded-2xl border border-[rgb(18_18_18/0.35)] text-muted-foreground"
+            className="flex size-[72px] items-center justify-center rounded-2xl border border-[rgb(var(--tinta-rgb)/0.35)] text-muted-foreground"
           >
             <CalendarDays size={32} strokeWidth={1.4} />
           </span>

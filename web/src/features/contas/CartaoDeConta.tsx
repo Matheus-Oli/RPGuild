@@ -28,7 +28,7 @@ export function CartaoDeConta({ titulo, subtitulo, children }: CartaoDeContaProp
         <source src="/video/hero.webm" type="video/webm" />
         <source src="/video/hero.mp4" type="video/mp4" />
       </video>
-      <div aria-hidden="true" className="absolute inset-0 bg-[rgb(18_18_18/0.72)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[rgb(var(--sombra-rgb)/0.72)]" />
       <AnimatedContent
         trigger="mount"
         distance={40}
@@ -36,7 +36,7 @@ export function CartaoDeConta({ titulo, subtitulo, children }: CartaoDeContaProp
         ease="power2.out"
         className="relative w-full max-w-[440px]"
       >
-        <div className="box-border w-full overflow-hidden rounded-[18px] border bg-[rgb(231_220_208/0.97)] px-6 py-8 sm:px-9 sm:py-10">
+        <div className="box-border w-full overflow-hidden rounded-[18px] border bg-[rgb(var(--papiro-rgb)/0.97)] px-6 py-8 sm:px-9 sm:py-10">
           <div className="mb-7 flex flex-col items-center gap-2 text-center">
             <img src="/img/logo.png" alt="" className="h-[46px] w-10" />
             <FadeContent trigger="mount" duration={0.9}>

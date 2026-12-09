@@ -52,7 +52,7 @@ export function Secao({ id, titulo, aberta, onAlternar, info, acoes, children }:
 /** Conteúdo das seções que ainda não chegaram. */
 export function EmBreve({ texto }: { texto: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[18px] border border-dashed border-[rgb(18_18_18/0.35)] bg-papiro px-5 py-4 text-muted-foreground">
+    <div className="flex items-center gap-3 rounded-[18px] border border-dashed border-[rgb(var(--tinta-rgb)/0.35)] bg-papiro px-5 py-4 text-muted-foreground">
       <Hourglass aria-hidden="true" size={20} strokeWidth={1.6} className="flex-none" />
       <span>
         <b className="text-tinta">Em breve.</b> {texto}

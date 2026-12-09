@@ -28,9 +28,9 @@
   }
   .ct-detalhe {
     padding: 12px 14px;
-    border: 1px solid rgb(18 18 18 / 0.14);
+    border: 1px solid rgb(var(--tinta-rgb) / 0.14);
     border-radius: 12px;
-    background: rgb(231 220 208 / 0.5);
+    background: rgb(var(--papiro-rgb) / 0.5);
   }
   .ct-voltar {
     display: none;
@@ -62,9 +62,9 @@
   .ed-campo select.ed {
     height: 34px;
     padding: 0 10px;
-    border: 1px solid rgb(18 18 18 / 0.45);
+    border: 1px solid rgb(var(--tinta-rgb) / 0.45);
     border-radius: 10px;
-    background: #efe6da;
+    background: var(--folha);
     text-align-last: left;
   }
   .ed-campo select.ed {
@@ -84,7 +84,7 @@
     cursor: pointer;
   }
   .cr-selo.ct-legacy {
-    background: rgb(122 18 18 / 0.12);
+    background: rgb(var(--vinho-rgb) / 0.12);
     color: var(--vinho);
   }
   .ct-pe {
@@ -96,7 +96,7 @@
   .ct-creditos {
     margin: 0;
     font-size: 14px;
-    color: rgb(18 18 18 / 0.72);
+    color: rgb(var(--tinta-rgb) / 0.72);
   }
   .ct-creditos .bj-link {
     height: auto;
@@ -155,11 +155,11 @@
   .ct-md th,
   .ct-md td {
     padding: 3px 8px;
-    border: 1px solid rgb(18 18 18 / 0.18);
+    border: 1px solid rgb(var(--tinta-rgb) / 0.18);
     text-align: left;
   }
   .ct-md th {
-    background: rgb(200 184 155 / 0.35);
+    background: rgb(var(--papiro-escuro-rgb) / 0.35);
   }
 
   /* ---------- registros com ref na ficha ---------- */
@@ -179,7 +179,7 @@
     font: inherit;
     font-weight: 600;
     text-align: left;
-    text-decoration: underline dotted rgb(18 18 18 / 0.35);
+    text-decoration: underline dotted rgb(var(--tinta-rgb) / 0.35);
     text-underline-offset: 3px;
     cursor: pointer;
   }
@@ -187,7 +187,7 @@
     color: var(--azul-escuro);
   }
   .fx-tag.ct-tag-legacy {
-    background: rgb(122 18 18 / 0.12);
+    background: rgb(var(--vinho-rgb) / 0.12);
     color: var(--vinho);
   }
   .ct-sumiu {
@@ -208,15 +208,15 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px 14px;
-    border: 1px solid rgb(18 18 18 / 0.14);
+    border: 1px solid rgb(var(--tinta-rgb) / 0.14);
     border-radius: 12px;
-    background: rgb(231 220 208 / 0.7);
+    background: rgb(var(--papiro-rgb) / 0.7);
   }
   .ct-confirmar {
     padding: 8px 12px;
-    border: 1px solid rgb(122 18 18 / 0.35);
+    border: 1px solid rgb(var(--vinho-rgb) / 0.35);
     border-radius: 10px;
-    background: rgb(122 18 18 / 0.06);
+    background: rgb(var(--vinho-rgb) / 0.06);
   }
   .ct-confirmar p {
     margin: 0 0 4px;

@@ -10,6 +10,21 @@
       content="RPGuild: campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar."
     />
     <title>RPGuild</title>
+    <script>
+      // Aplica o modo escuro antes de pintar (a lógica completa fica em src/lib/tema.ts).
+      ;(function () {
+        try {
+          var e = localStorage.getItem('rpguild-tema') || 'sistema'
+          var escuro =
+            e === 'escuro' ||
+            (e === 'sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          if (escuro) {
+            document.documentElement.classList.add('dark')
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#181410')
+          }
+        } catch (_) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

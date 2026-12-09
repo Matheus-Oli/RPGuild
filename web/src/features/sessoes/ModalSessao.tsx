@@ -405,7 +405,10 @@ export function ModalSessao(props: ModalSessaoProps) {
     <Modal aberto={aberto} onFechar={onFechar} rotuloId="ms-titulo" className="max-w-[560px]">
       <AreaDeRolagem>
         <div className="relative flex flex-col p-7 max-lg:p-5">
-          <FecharModal onClick={onFechar} className="top-4 right-4 bg-[rgb(200_184_155/0.45)]" />
+          <FecharModal
+            onClick={onFechar}
+            className="top-4 right-4 bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
+          />
           <Formulario
             key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
             {...props}

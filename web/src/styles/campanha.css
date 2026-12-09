@@ -18,7 +18,7 @@
     display: block;
     height: 8px;
     border-radius: 999px;
-    background: rgb(18 18 18 / 0.1);
+    background: rgb(var(--tinta-rgb) / 0.1);
     overflow: hidden;
   }
 
@@ -47,7 +47,7 @@
 .camp-hero-sombra {
   position: absolute;
   inset: 0;
-  background: rgb(18 18 18 / 0.45);
+  background: rgb(var(--sombra-rgb) / 0.45);
 }
 
 .voltar-camp {
@@ -61,7 +61,7 @@
   height: 36px;
   padding: 0 14px 0 10px;
   border-radius: 999px;
-  background: rgb(18 18 18 / 0.35);
+  background: rgb(var(--tinta-rgb) / 0.35);
   backdrop-filter: blur(6px);
   color: #fff;
   text-decoration: none;
@@ -72,7 +72,7 @@
 }
 
 .voltar-camp:hover {
-  background: rgb(18 18 18 / 0.55);
+  background: rgb(var(--sombra-rgb) / 0.55);
   color: #fff;
   translate: -3px 0;
 }
@@ -88,7 +88,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgb(18 18 18 / 0.35);
+  background: rgb(var(--tinta-rgb) / 0.35);
   backdrop-filter: blur(6px);
   color: #fff;
   display: flex;
@@ -101,7 +101,7 @@
 }
 
 .engrenagem-camp:hover {
-  background: rgb(18 18 18 / 0.55);
+  background: rgb(var(--sombra-rgb) / 0.55);
   rotate: 45deg;
 }
 
@@ -142,7 +142,7 @@
   background: var(--pilula-fundo);
   backdrop-filter: var(--pilula-blur);
   -webkit-backdrop-filter: var(--pilula-blur);
-  box-shadow: 0 8px 24px rgb(18 18 18 / 0.12);
+  box-shadow: 0 8px 24px rgb(var(--sombra-rgb) / 0.12);
   animation-name: campPilula;
 }
 
@@ -182,7 +182,7 @@
   gap: 8px;
   height: 52px;
   padding: 0 12px;
-  color: rgb(18 18 18 / 0.72);
+  color: rgb(var(--tinta-rgb) / 0.72);
   text-decoration: none;
   white-space: nowrap;
   font-size: 15px;
@@ -245,7 +245,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: rgb(18 18 18 / 0.6);
+  color: rgb(var(--tinta-rgb) / 0.6);
   font: inherit;
   font-size: 13px;
   white-space: nowrap;
@@ -275,7 +275,7 @@
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
   background: var(--papiro);
-  box-shadow: 0 -6px 16px -12px rgb(18 18 18 / 0.35);
+  box-shadow: 0 -6px 16px -12px rgb(var(--sombra-rgb) / 0.35);
   transition:
     transform 0.25s ease,
     visibility 0s linear 0s;
@@ -300,7 +300,7 @@
   max-width: 96px;
   height: 50px;
   border-radius: 12px;
-  color: rgb(18 18 18 / 0.62);
+  color: rgb(var(--tinta-rgb) / 0.62);
   text-decoration: none;
   font-size: 11px;
   font-weight: 700;
@@ -314,7 +314,7 @@
 
 .camp-barra-item.ativa {
   color: var(--azul-escuro);
-  background: rgb(200 184 155 / 0.45);
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
   font-weight: 800;
 }
 
@@ -371,12 +371,12 @@ section.sec {
 }
 
 .sec-cab:hover {
-  background: rgb(200 184 155 / 0.45);
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
 }
 
 .sec-seta {
   display: flex;
-  color: rgb(18 18 18 / 0.6);
+  color: rgb(var(--tinta-rgb) / 0.6);
   transform: rotate(-90deg);
   transition:
     transform 0.45s var(--ease-mola),
@@ -492,8 +492,8 @@ section.sec {
   z-index: -1;
   background: radial-gradient(
     240px circle at var(--mx) var(--my),
-    rgb(49 91 133 / 0.18),
-    rgb(49 91 133 / 0) 70%
+    rgb(var(--azul-rgb) / 0.18),
+    rgb(var(--azul-rgb) / 0) 70%
   );
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -505,8 +505,8 @@ section.sec {
 
 .jg:not(.jg-leve):hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 32px rgb(18 18 18 / 0.14);
-  border-color: rgb(28 58 105 / 0.5);
+  box-shadow: 0 16px 32px rgb(var(--sombra-rgb) / 0.14);
+  border-color: rgb(var(--azul-escuro-rgb) / 0.5);
 }
 
 .jg:focus-visible {
@@ -518,7 +518,7 @@ section.sec {
   border-color: var(--azul-escuro);
   box-shadow:
     0 0 0 1px var(--azul-escuro),
-    0 16px 32px rgb(18 18 18 / 0.14);
+    0 16px 32px rgb(var(--sombra-rgb) / 0.14);
 }
 
 .jg-leve {
@@ -540,7 +540,7 @@ section.sec {
   border-radius: 50%;
   background: var(--papiro-escuro);
   border: 2px solid var(--papiro);
-  box-shadow: 0 0 0 1px rgb(18 18 18 / 0.2);
+  box-shadow: 0 0 0 1px rgb(var(--sombra-rgb) / 0.2);
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -599,7 +599,7 @@ section.sec {
 .jg-seta {
   margin-left: auto;
   display: flex;
-  color: rgb(18 18 18 / 0.5);
+  color: rgb(var(--tinta-rgb) / 0.5);
   transition:
     transform 0.4s var(--ease-mola),
     color 0.3s ease;
@@ -629,10 +629,10 @@ section.sec {
   justify-content: space-between;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px solid rgb(18 18 18 / 0.1);
+  border-top: 1px solid rgb(var(--tinta-rgb) / 0.1);
   font-size: 14px;
   line-height: 18px;
-  color: rgb(18 18 18 / 0.65);
+  color: rgb(var(--tinta-rgb) / 0.65);
 }
 
 .jg-painel {
@@ -678,7 +678,7 @@ section.sec {
   gap: 2px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: rgb(200 184 155 / 0.35);
+  background: rgb(var(--papiro-escuro-rgb) / 0.35);
   transition:
     transform 0.35s var(--ease-mola),
     background-color 0.3s ease;
@@ -686,7 +686,7 @@ section.sec {
 
 .stat:hover {
   transform: translateY(-3px);
-  background: rgb(200 184 155 / 0.6);
+  background: rgb(var(--papiro-escuro-rgb) / 0.6);
 }
 
 .stat b {
@@ -701,7 +701,7 @@ section.sec {
 }
 
 .camp-link:hover {
-  background: rgb(200 184 155 / 0.45);
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
   color: var(--tinta);
 }
 
@@ -718,7 +718,7 @@ section.sec {
   gap: 12px;
   align-items: flex-start;
   padding: 10px 16px;
-  border-left: 1px solid rgb(18 18 18 / 0.1);
+  border-left: 1px solid rgb(var(--tinta-rgb) / 0.1);
 }
 
 .ativ:nth-child(3n + 1) {
@@ -732,7 +732,7 @@ section.sec {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: rgb(18 18 18 / 0.65);
+  color: rgb(var(--tinta-rgb) / 0.65);
 }
 
 .cf-banner {
@@ -745,7 +745,11 @@ section.sec {
 .cf-banner-sombra {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(18 18 18 / 0) 30%, rgb(18 18 18 / 0.6) 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--sombra-rgb) / 0) 30%,
+    rgb(var(--sombra-rgb) / 0.6) 100%
+  );
 }
 
 .cf-banner-nome {
@@ -783,7 +787,7 @@ section.sec {
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
-  background: rgb(231 220 208 / 0.92);
+  background: rgb(var(--papiro-rgb) / 0.92);
   color: var(--tinta);
   font: inherit;
   font-size: 14px;
@@ -799,7 +803,7 @@ section.sec {
 }
 
 .cf-troca:hover {
-  background: #fff;
+  background: var(--branco);
 }
 
 .cf-troca-capa {
@@ -844,8 +848,8 @@ section.sec {
   gap: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgb(28 58 105 / 0.08);
-  border: 1px solid rgb(28 58 105 / 0.3);
+  background: rgb(var(--azul-escuro-rgb) / 0.08);
+  border: 1px solid rgb(var(--azul-escuro-rgb) / 0.3);
   opacity: 0;
   translate: 0 8px;
   transition:
@@ -873,9 +877,9 @@ section.sec {
   align-items: center;
   gap: 16px;
   padding: 20px 24px;
-  border: 1px solid rgb(122 18 18 / 0.45);
+  border: 1px solid rgb(var(--vinho-rgb) / 0.45);
   border-radius: 18px;
-  background: rgb(122 18 18 / 0.04);
+  background: rgb(var(--vinho-rgb) / 0.04);
 }
 
 .cf-perigo-ico {
@@ -883,7 +887,7 @@ section.sec {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: rgb(122 18 18 / 0.1);
+  background: rgb(var(--vinho-rgb) / 0.1);
   color: var(--vinho);
   display: flex;
   align-items: center;
@@ -960,7 +964,7 @@ section.sec {
   .ativ:nth-child(3n + 1) {
     border-left: 0;
     padding: 10px 0;
-    border-top: 1px solid rgb(18 18 18 / 0.1);
+    border-top: 1px solid rgb(var(--tinta-rgb) / 0.1);
   }
 
   .ativ:first-child {
@@ -1027,7 +1031,7 @@ section.sec {
 }
 
 .cf-regra + .cf-regra {
-  border-top: 1px solid rgb(18 18 18 / 0.15);
+  border-top: 1px solid rgb(var(--tinta-rgb) / 0.15);
 }
 
 .cf-regra-texto {
@@ -1050,7 +1054,7 @@ section.sec {
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgb(18 18 18 / 0.22);
+  background: rgb(var(--tinta-rgb) / 0.22);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
@@ -1064,7 +1068,7 @@ section.sec {
   height: 18px;
   border-radius: 50%;
   background: var(--papiro);
-  box-shadow: 0 1px 2px rgb(18 18 18 / 0.3);
+  box-shadow: 0 1px 2px rgb(var(--sombra-rgb) / 0.3);
   transition: translate 0.25s var(--ease-mola);
 }
 

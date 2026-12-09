@@ -8,7 +8,7 @@ export function RegrasDaSenha({ senha, className }: { senha: string; className?:
     <ul
       aria-label="Requisitos da senha"
       className={cn(
-        'm-0 grid list-none grid-cols-1 gap-x-4 gap-y-1.5 rounded-[12px] bg-[rgb(200_184_155/0.3)] px-4 py-3.5 text-[15px] leading-5 sm:grid-cols-2',
+        'm-0 grid list-none grid-cols-1 gap-x-4 gap-y-1.5 rounded-[12px] bg-[rgb(var(--papiro-escuro-rgb)/0.3)] px-4 py-3.5 text-[15px] leading-5 sm:grid-cols-2',
         className,
       )}
     >

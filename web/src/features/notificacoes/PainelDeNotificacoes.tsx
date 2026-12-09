@@ -83,7 +83,7 @@ export function PainelDeNotificacoes({
       <AreaDeRolagem
         ref={rolagem}
         rotulo="Lista de notificações"
-        className="border-t border-[rgb(18_18_18/0.12)]"
+        className="border-t border-[rgb(var(--tinta-rgb)/0.12)]"
       >
         <ul className="m-0 list-none p-1.5">
           {itens.map((n, i) => (
@@ -97,11 +97,11 @@ export function PainelDeNotificacoes({
           ))}
 
           {lista.isPending && carregar && (
-            <li className="px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">Carregando…</li>
+            <li className="px-5 py-9 text-center text-[rgb(var(--tinta-rgb)/0.72)]">Carregando…</li>
           )}
 
           {lista.isError && !lista.data && (
-            <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">
+            <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(var(--tinta-rgb)/0.72)]">
               Não deu para carregar as notificações.
               <button type="button" className="np-link" onClick={() => void lista.refetch()}>
                 Tentar de novo
@@ -110,8 +110,8 @@ export function PainelDeNotificacoes({
           )}
 
           {vazia && (
-            <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(18_18_18/0.72)]">
-              <span className="flex size-11 items-center justify-center rounded-full bg-[rgb(28_58_105/0.12)] text-azul-escuro">
+            <li className="flex flex-col items-center gap-2 px-5 py-9 text-center text-[rgb(var(--tinta-rgb)/0.72)]">
+              <span className="flex size-11 items-center justify-center rounded-full bg-[rgb(var(--azul-escuro-rgb)/0.12)] text-azul-escuro">
                 <Check aria-hidden="true" size={22} strokeWidth={2.2} />
               </span>
               <span className="font-semibold text-tinta">Tudo em dia!</span>
@@ -134,7 +134,7 @@ export function PainelDeNotificacoes({
         </ul>
       </AreaDeRolagem>
 
-      <div className="border-t border-[rgb(18_18_18/0.12)] px-5 py-3 text-sm text-[rgb(18_18_18/0.65)]">
+      <div className="border-t border-[rgb(var(--tinta-rgb)/0.12)] px-5 py-3 text-sm text-[rgb(var(--tinta-rgb)/0.65)]">
         Arraste uma notificação para a esquerda para removê-la.
       </div>
     </div>

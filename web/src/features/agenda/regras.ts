@@ -53,6 +53,9 @@ export interface Visual {
   ponto: string
 }
 
+/** A cor da mesa como texto sobre o fundo: no modo escuro, puxada para a tinta (clara) para dar leitura. */
+const legivel = (cor: string) => `color-mix(in srgb, ${cor}, var(--tinta) var(--clarear))`
+
 export function visualDa(estado: Estado, cor: string): Visual {
   switch (estado) {
     case 'mestre':
@@ -60,37 +63,37 @@ export function visualDa(estado: Estado, cor: string): Visual {
       return {
         fundo: cor,
         borda: cor,
-        texto: '#e7dcd0',
+        texto: 'var(--claro)',
         riscada: false,
-        alerta: '#e7dcd0',
+        alerta: 'var(--claro)',
         ponto: cor,
       }
     case 'maybe':
       return {
         fundo: comAlfa(cor, 0.28),
         borda: comAlfa(cor, 0.28),
-        texto: '#121212',
+        texto: 'var(--tinta)',
         riscada: false,
-        alerta: '#b04a2d',
+        alerta: 'var(--terracota)',
         ponto: comAlfa(cor, 0.45),
       }
     case 'pending':
       return {
-        fundo: 'rgb(231 220 208 / 0.9)',
+        fundo: 'rgb(var(--papiro-rgb) / 0.9)',
         borda: cor,
-        texto: cor,
+        texto: legivel(cor),
         riscada: false,
-        alerta: '#b04a2d',
+        alerta: 'var(--terracota)',
         ponto: cor,
       }
     case 'not_going':
       return {
         fundo: 'transparent',
-        borda: 'rgb(18 18 18 / 0.3)',
-        texto: 'rgb(18 18 18 / 0.72)',
+        borda: 'rgb(var(--tinta-rgb) / 0.3)',
+        texto: 'rgb(var(--tinta-rgb) / 0.72)',
         riscada: true,
-        alerta: '#b04a2d',
-        ponto: 'rgb(18 18 18 / 0.35)',
+        alerta: 'var(--terracota)',
+        ponto: 'rgb(var(--tinta-rgb) / 0.35)',
       }
   }
 }
@@ -109,10 +112,10 @@ export const STATUS_DO_CONVIDADO: Record<
   Exclude<Estado, 'mestre'>,
   { texto: string; cor: string }
 > = {
-  going: { texto: 'Vou', cor: '#1c3a69' },
-  maybe: { texto: 'Talvez', cor: '#315b85' },
-  not_going: { texto: 'Não vou', cor: '#7a1212' },
-  pending: { texto: 'Sem resposta', cor: 'rgb(18 18 18 / 0.55)' },
+  going: { texto: 'Vou', cor: 'var(--azul-escuro)' },
+  maybe: { texto: 'Talvez', cor: 'var(--azul)' },
+  not_going: { texto: 'Não vou', cor: 'var(--vinho)' },
+  pending: { texto: 'Sem resposta', cor: 'rgb(var(--tinta-rgb) / 0.55)' },
 }
 
 export const MOTIVO_MAXIMO = 200

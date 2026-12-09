@@ -174,7 +174,7 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
               )}
               <span
                 aria-hidden="true"
-                className="pf-avatar-capa absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-[rgb(18_18_18/0.55)] text-xs font-semibold text-papiro"
+                className="pf-avatar-capa absolute inset-0 flex flex-col items-center justify-center gap-0.5 bg-[rgb(var(--sombra-rgb)/0.55)] text-xs font-semibold text-claro"
               >
                 <Camera size={18} strokeWidth={1.8} />
                 Trocar
@@ -242,7 +242,7 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
             <div className="relative">
               <span
                 aria-hidden="true"
-                className="absolute top-1/2 left-3.5 -translate-y-1/2 text-[rgb(18_18_18/0.55)]"
+                className="absolute top-1/2 left-3.5 -translate-y-1/2 text-[rgb(var(--tinta-rgb)/0.55)]"
               >
                 @
               </span>
@@ -263,7 +263,7 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
           <span className="text-[13px] font-bold tracking-[0.06em] text-muted-foreground">
             PRÉVIA
           </span>
-          <div className="flex flex-col gap-1 overflow-hidden rounded-[18px] border bg-[rgb(200_184_155/0.35)] px-[18px] pt-[18px] pb-[18px]">
+          <div className="flex flex-col gap-1 overflow-hidden rounded-[18px] border bg-[rgb(var(--papiro-escuro-rgb)/0.35)] px-[18px] pt-[18px] pb-[18px]">
             <Avatar url={urlDaFoto} nome={nome} className="size-14" />
             <span className="mt-1.5 truncate text-lg font-bold">{nome || 'Sem nome'}</span>
             <span className="text-[15px] leading-5 text-muted-foreground">@{nick || 'nick'}</span>

@@ -16,7 +16,7 @@ export function BotaoDePerfil() {
         to="/perfil"
         aria-label={`Perfil de ${quem}`}
         title={quem}
-        className="menu-perfil flex size-10 items-center justify-center overflow-hidden rounded-full border border-[rgb(18_18_18/0.55)] bg-papiro-escuro text-sm font-semibold text-tinta no-underline"
+        className="menu-perfil flex size-10 items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro-escuro text-sm font-semibold text-tinta no-underline"
       >
         {usuario.avatarUrl ? (
           <img src={usuario.avatarUrl} alt="" className="size-full object-cover" />
