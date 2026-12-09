@@ -33,6 +33,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<PosicaoNaGrade> OrdemDasCampanhas => Set<PosicaoNaGrade>();
 
+    public DbSet<PreferenciasNaCampanha> PreferenciasNaCampanha => Set<PreferenciasNaCampanha>();
+
     public DbSet<ConviteDeCampanha> ConvitesDeCampanha => Set<ConviteDeCampanha>();
 
     public DbSet<AtividadeDaCampanha> AtividadesDeCampanha => Set<AtividadeDaCampanha>();

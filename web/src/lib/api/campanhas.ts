@@ -199,10 +199,11 @@ export function useMeusConvites() {
   })
 }
 
-export function useCampanha(id: string) {
+export function useCampanha(id: string, ativo = true) {
   return useQuery({
     queryKey: chaveDaCampanha(id),
     queryFn: ({ signal }) => api<DetalheDaCampanha>(`/api/campaigns/${id}`, { signal }),
+    enabled: ativo && !!id,
     refetchOnWindowFocus: true,
   })
 }
@@ -355,4 +356,33 @@ export function useCampanhasAoVivo() {
     [queryClient],
   )
   useEventoDoSininho('NotificationCreated', aoAvisar)
+}
+
+/** O que cada pessoa escolhe só para si na campanha (mestre ou jogador). */
+export interface MinhasPreferencias {
+  /** Usa o visual do sistema da campanha (ex.: o dossiê do Call of Cthulhu). Ligado por padrão. */
+  useSystemTheme: boolean
+}
+
+export const chaveDasMinhasPreferencias = (id: string) =>
+  [...chaveDaCampanha(id), 'minhas-preferencias'] as const
+
+export function useMinhasPreferencias(id: string, ativo = true) {
+  return useQuery({
+    queryKey: chaveDasMinhasPreferencias(id),
+    queryFn: ({ signal }) =>
+      api<MinhasPreferencias>(`/api/campaigns/${id}/my-preferences`, { signal }),
+    enabled: ativo && !!id,
+    staleTime: Infinity,
+  })
+}
+
+export function mudarMinhasPreferencias(
+  id: string,
+  preferencias: MinhasPreferencias,
+): Promise<MinhasPreferencias> {
+  return api<MinhasPreferencias>(`/api/campaigns/${id}/my-preferences`, {
+    method: 'PUT',
+    body: preferencias,
+  })
 }

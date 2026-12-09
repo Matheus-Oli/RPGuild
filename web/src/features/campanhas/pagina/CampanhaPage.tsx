@@ -1,3 +1,4 @@
+import { sistemaTemTema } from '@/lib/temaDoSistema'
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Settings } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
@@ -189,6 +190,9 @@ function useBannerSobOMenu() {
 function Hero({ detalhe, onEngrenagem }: { detalhe: DetalheDaCampanha; onEngrenagem: () => void }) {
   const mestre = detalhe.role === 'gm'
   const banner = useBannerSobOMenu()
+  // O jogador só tem a saída, menos em sistema com visual próprio (aí ganha a Aparência).
+  const rotuloDaEngrenagem =
+    mestre || sistemaTemTema(detalhe.system.slug) ? 'Configurações da campanha' : 'Sair da campanha'
   return (
     <FundoDaCampanha ref={banner} url={detalhe.bannerUrl} className="camp-hero">
       <div aria-hidden="true" className="camp-hero-sombra" />
@@ -199,8 +203,8 @@ function Hero({ detalhe, onEngrenagem }: { detalhe: DetalheDaCampanha; onEngrena
       <button
         type="button"
         className="engrenagem-camp"
-        aria-label={mestre ? 'Configurações da campanha' : 'Sair da campanha'}
-        title={mestre ? 'Configurações' : 'Sair da campanha'}
+        aria-label={rotuloDaEngrenagem}
+        title={mestre ? 'Configurações' : rotuloDaEngrenagem}
         data-tour="campanha-engrenagem"
         onClick={onEngrenagem}
       >

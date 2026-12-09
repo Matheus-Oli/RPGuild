@@ -1,0 +1,63 @@
+/*
+ * Tema do Call of Cthulhu: dossiê de investigação dos anos 1920 (papel de arquivo, tinta sépia,
+ * verde-musgo e vermelho-sangue só para Sanidade e PV). Só vale com data-tema-sistema="coc" no <html>
+ * (lib/temaDoSistema.ts) e só no conteúdo da página e nas janelas (modais, menus suspensos, avisos):
+ * o menu e o rodapé continuam no tema do site.
+ */
+html[data-tema-sistema='coc'] :is(.conteudo-do-site, body > :not(#root)) {
+  --papiro-rgb: 226 214 186;
+  --papiro-escuro-rgb: 196 178 140;
+  --azul-rgb: 62 86 60;
+  --azul-escuro-rgb: 38 56 40;
+  --vinho-rgb: 128 22 22;
+  --terracota-rgb: 120 84 48;
+  --tinta-rgb: 30 25 20;
+  --folha-clara-rgb: 236 226 204;
+  --ouro-rgb: 140 108 46;
+  --ouro-claro-rgb: 176 144 84;
+  --verde-rgb: 62 100 70;
+  --claro-rgb: 226 214 186;
+
+  --folha: #e9dec4;
+  --folha-funda: #dccfb1;
+  --ouro-texto: #6b4c14;
+  --verde-texto: #2e5636;
+  --np-fundo: #d3c8ad;
+  --np-fundo-hover: #c8bc9e;
+}
+
+html.dark[data-tema-sistema='coc'] :is(.conteudo-do-site, body > :not(#root)) {
+  --papiro-rgb: 17 21 17;
+  --papiro-escuro-rgb: 33 40 32;
+  --azul-rgb: 146 178 138;
+  --azul-escuro-rgb: 170 200 158;
+  --vinho-rgb: 214 98 88;
+  --terracota-rgb: 196 150 100;
+  --tinta-rgb: 226 216 192;
+  --folha-clara-rgb: 29 35 28;
+  --ouro-rgb: 200 168 100;
+  --ouro-claro-rgb: 190 160 100;
+  --verde-rgb: 130 186 140;
+
+  --folha: #1b2019;
+  --folha-funda: #161a15;
+  --ouro-texto: #d6b874;
+  --verde-texto: #9ccfa4;
+  --np-fundo: #262d24;
+  --np-fundo-hover: #2f372d;
+  --branco: #2c3329;
+  --texto-realce: #0b0e0b;
+}
+
+html[data-tema-sistema='coc'] .conteudo-do-site {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Títulos com cara de máquina de escrever. */
+html[data-tema-sistema='coc']
+  :is(.conteudo-do-site, body > :not(#root))
+  :is(.font-cinzel, .font-display, h1, h2, h3) {
+  font-family: 'Special Elite', 'Courier New', monospace;
+  letter-spacing: 0.01em;
+}

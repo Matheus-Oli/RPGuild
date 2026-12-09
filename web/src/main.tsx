@@ -5,6 +5,7 @@ import '@fontsource/eb-garamond/500-italic.css'
 import '@fontsource/eb-garamond/600.css'
 import '@fontsource/eb-garamond/700.css'
 import '@fontsource-variable/cinzel'
+import '@fontsource/special-elite/400.css'
 import './styles/index.css'
 
 import { StrictMode } from 'react'

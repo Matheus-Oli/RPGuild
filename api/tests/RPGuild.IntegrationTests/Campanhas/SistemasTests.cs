@@ -29,7 +29,7 @@ public sealed class SistemasTests(PostgresFixture postgres) : IDisposable
             new SistemaDisponivelResponse("dnd2024", "D&D 5e (regras de 2024)", true),
             new SistemaDisponivelResponse("ordem2", "Ordem Paranormal 2", false),
             new SistemaDisponivelResponse("t20", "Tormenta 20", false),
-            new SistemaDisponivelResponse("coc", "Call of Cthulhu", false),
+            new SistemaDisponivelResponse("coc", "Call of Cthulhu", true),
             new SistemaDisponivelResponse("deadlands", "Deadlands", false),
         ]);
     }

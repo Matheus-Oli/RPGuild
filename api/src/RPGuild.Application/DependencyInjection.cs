@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<ConviteService>();
         services.AddScoped<IConvitesEntreAmigos>(sp => sp.GetRequiredService<ConviteService>());
         services.AddScoped<CampanhaService>();
+        services.AddScoped<PreferenciasNaCampanhaService>();
         services.AddScoped<EventosDaFicha>();
         services.AddScoped<FichaService>();
         services.AddScoped<LayoutDaFichaService>();

@@ -334,6 +334,35 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("campaign_user_order", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Campanhas.PreferenciasNaCampanha", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<bool>("UsarTemaDoSistema")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("use_system_theme");
+
+                    b.HasKey("UserId", "CampaignId")
+                        .HasName("pk_campaign_preferences");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_preferences_campaign_id");
+
+                    b.ToTable("campaign_preferences", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Campanhas.SistemaDeJogo", b =>
                 {
                     b.Property<int>("Id")
@@ -390,7 +419,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 4,
-                            Ativo = false,
+                            Ativo = true,
                             Nome = "Call of Cthulhu",
                             Slug = "coc"
                         },
@@ -1528,6 +1557,23 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_user_order_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Campanhas.PreferenciasNaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_preferences_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_preferences_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Contas.RefreshToken", b =>
