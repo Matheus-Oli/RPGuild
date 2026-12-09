@@ -14,7 +14,7 @@ Branch: `feature/call-of-cthulhu` (saiu da `main` em 09/12/2026). Commits a cada
 | Fora do escopo | Perseguições, regras do Pulp Cthulhu e qualquer texto copiado do livro.                                                                             |
 | Motor          | Igual ao D&D: as contas ficam no front (`web/src/features/fichas/sistemas/coc/`); o servidor só sorteia os dados.                                   |
 | Dados          | O sorteador da API ganha o d100 com dados de bônus e de penalidade (passo 2).                                                                       |
-| Tema           | Visual próprio (dossiê dos anos 1920) em tudo que é da campanha; cada pessoa pode desligar o dela.                                                  |
+| Tema           | Nenhum: o CoC usa o visual padrão do site (decisão de 09/12/2026). O tema dossiê abaixo sai no passo 4.                                             |
 
 ## Conteúdo e licença
 
@@ -190,7 +190,7 @@ ficou na base), `finances` com os textos da Tabela II, `possessions` e os seis p
 | 1     | Ficha e motor (características, derivados, perícias, Crédito, Mitos, antecedentes, equipamento) e o visual completo do tema     | Feito    |
 | 2     | Rolagens d100 (servidor, ficha, bandeja, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido do mestre com dificuldade) | Feito    |
 | 3     | Criação passo a passo                                                                                                           | Feito    |
-| 4     | Sanidade e saúde                                                                                                                | A fazer  |
+| 4     | Tirar o tema; Sanidade e saúde                                                                                                  | A fazer  |
 | 5     | Combate e magia                                                                                                                 | A fazer  |
 | 6     | Fase de desenvolvimento, regras da mesa e NPCs/criaturas                                                                        | A fazer  |
 | 7     | Tour, celular, `/creditos` e docs finais                                                                                        | A fazer  |

@@ -7,7 +7,7 @@
 
 ## Leia antes de começar
 
-1. `docs/call-of-cthulhu/especificacao.md` (na branch): decisões, formato do `data` da ficha, tema e a
+1. `docs/call-of-cthulhu/especificacao.md` (na branch): decisões, formato do `data` da ficha e a
    tabela de andamento. É a fonte mais atual; se ela contradisser este documento, vale ela e você avisa.
 2. `/mnt/project-files/call-of-cthulhu/plano-e-decisoes.md`: o plano aprovado.
 3. `web/README.md`, seções **Como adicionar um sistema**, **Ficha**, **Rolagens pela ficha** e
@@ -30,9 +30,9 @@ precisam estar na branch remota. Se não estiverem, pare e avise o Matheus antes
 - Dados: o sorteador da API ganha d100 com dados de bônus e de penalidade (passo 2).
 - Época (anos 1920 ou moderna) é da campanha, nas Regras da mesa (`ruleOptions.era`; null = anos 1920).
   A ficha segue a época da campanha.
-- Tema "dossiê anos 1920" em tudo que é da campanha (página, fichas, bandeja, documentos), com modo escuro
-  próprio; menu, Início, Taberna e Agenda ficam no tema do site. Cada pessoa pode desligar o seu
-  (preferência por pessoa e por campanha, ligada por padrão). Vermelho só em Sanidade e PV.
+- **Visual padrão do site** (decisão de 09/12/2026, troca a anterior): o CoC não tem tema próprio. Ficha,
+  bandeja, campanha e assistente usam as mesmas cores, letras e componentes do D&D, claro e escuro. O tema
+  "dossiê anos 1920", o interruptor de aparência e a preferência por pessoa saem no passo 4.
 - Aviso da Política de Material de Fã da Chaosium só na página `/creditos` (passo 7).
 
 ## Objetivo
@@ -64,8 +64,8 @@ Não precisa do livro, salvo para conferir um nome. A política de fã é da Cha
    Sanidade, PV, armas, magias, fase de desenvolvimento, bandeja), pulando o que não existe na tela. Pergunta 1.
 2. **Celular:** abas do CoC revisadas, topo fixo com PV, SAN, PM e Sorte, alerta da rolagem com o nível de
    sucesso legível, assistente de criação e cards novos sem rolagem horizontal. Conferir no tamanho de 375 px.
-3. **Tema:** revisão final do tema dossiê (claro e escuro) em tudo que é da campanha e do interruptor por
-   pessoa; menu, Início, Taberna e Agenda continuam no tema do site.
+3. **Visual:** conferir que nada do CoC ficou fora do padrão do site (claro e escuro), já sem o tema
+   dossiê, que saiu no passo 4.
 4. **`/creditos`:** seção do Call of Cthulhu com o aviso que a política de fã exige, no texto da Chaosium
    (é um aviso de licença, não texto do livro), com o link da política.
 5. **Docs:** especificação completa (todas as linhas "Feito"), seção do `data` do CoC no `web/README.md`,
@@ -82,7 +82,7 @@ Não precisa do livro, salvo para conferir um nome. A política de fã é da Cha
 2. **Destino do PR:** (a) `main`, de onde a branch saiu (a `develop` está parada); (b) `develop`.
 3. **Roteiro de conferência:** confirmar com ele o roteiro de conferência na tela do CoC inteiro (criar um
    investigador, rolar, forçar, gastar Sorte, pedir teste com dificuldade, perder Sanidade, tomar dano,
-   atacar, conjurar, fase de desenvolvimento, NPC, celular, tema ligado e desligado, `/creditos`) e anotá-lo
+   atacar, conjurar, fase de desenvolvimento, NPC, celular, modo claro e escuro, `/creditos`) e anotá-lo
    em `docs/call-of-cthulhu/especificacao.md`, como existe o do D&D.
 
 ## Fora do escopo

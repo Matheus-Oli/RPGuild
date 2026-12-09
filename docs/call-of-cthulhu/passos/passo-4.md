@@ -7,7 +7,7 @@
 
 ## Leia antes de começar
 
-1. `docs/call-of-cthulhu/especificacao.md` (na branch): decisões, formato do `data` da ficha, tema e a
+1. `docs/call-of-cthulhu/especificacao.md` (na branch): decisões, formato do `data` da ficha e a
    tabela de andamento. É a fonte mais atual; se ela contradisser este documento, vale ela e você avisa.
 2. `/mnt/project-files/call-of-cthulhu/plano-e-decisoes.md`: o plano aprovado.
 3. `web/README.md`, seções **Como adicionar um sistema**, **Ficha**, **Rolagens pela ficha** e
@@ -30,9 +30,9 @@ precisam estar na branch remota. Se não estiverem, pare e avise o Matheus antes
 - Dados: o sorteador da API ganha d100 com dados de bônus e de penalidade (passo 2).
 - Época (anos 1920 ou moderna) é da campanha, nas Regras da mesa (`ruleOptions.era`; null = anos 1920).
   A ficha segue a época da campanha.
-- Tema "dossiê anos 1920" em tudo que é da campanha (página, fichas, bandeja, documentos), com modo escuro
-  próprio; menu, Início, Taberna e Agenda ficam no tema do site. Cada pessoa pode desligar o seu
-  (preferência por pessoa e por campanha, ligada por padrão). Vermelho só em Sanidade e PV.
+- **Visual padrão do site** (decisão de 09/12/2026, troca a anterior): o CoC não tem tema próprio. Ficha,
+  bandeja, campanha e assistente usam as mesmas cores, letras e componentes do D&D, claro e escuro. O tema
+  "dossiê anos 1920", o interruptor de aparência e a preferência por pessoa saem no passo 4.
 - Aviso da Política de Material de Fã da Chaosium só na página `/creditos` (passo 7).
 
 ## Objetivo
@@ -90,8 +90,29 @@ sofrer lesão grave, ficar morrendo, ser socorrido e se recuperar.
 4. **Dano e cura** no card de PV: tomar dano (valor ou fórmula), lesão grave automática pelo limite, teste de
    CON para não desmaiar, estado morrendo com o teste por rodada, morte por dano acima do máximo, Primeiros
    Socorros e Medicina, recuperação natural (diária e semanal com teste de CON).
-5. **Visual do tema:** vermelho só em Sanidade e PV; avisos de insanidade e de morrendo no estilo do dossiê
-   (`web/src/styles/ficha-coc.css`), respeitando o movimento reduzido.
+5. **Visual:** avisos de insanidade e de morrendo com as cores e componentes padrão do site (os mesmos
+   avisos da ficha do D&D), respeitando o movimento reduzido.
+6. **Tirar o tema do CoC (correção do que já foi feito nos passos 0 a 3).** Faça isto primeiro, num commit
+   próprio (`refactor(coc): ...`), antes das regras novas. O que existe hoje:
+   - `web/src/lib/temaDoSistema.ts` (lista de sistemas com tema e `useTemaDoSistemaNaTela`, chamado no
+     `SiteLayout`, que põe `data-tema-sistema` no `<html>`), `web/src/styles/temas/coc.css` e o import dele em
+     `web/src/styles/index.css`;
+   - o card APARÊNCIA com o interruptor "Usar o visual de Call of Cthulhu"
+     (`features/campanhas/pagina/TemaDoSistema.tsx`, usado em `ConteudoDasConfiguracoes.tsx`,
+     `ModaisDoBanner.tsx` e `CampanhaPage.tsx`; a engrenagem do jogador virou "Configurações" por causa dele:
+     volte ao que era antes do passo 0, conferindo no `git log` da branch);
+   - as cores do dado em osso e a bandeja verde quando o tema está ligado (`features/rolagens/DadosNaTela.tsx`
+     e `PoteDaBandeja.tsx`), e o que mais citar o tema em `features/campanhas/pagina/resumoDaFicha.ts`;
+   - os detalhes de dossiê na ficha e no assistente (carimbo "CONFIDENCIAL", fita, letra Special Elite,
+     vermelho só em SAN e PV) em `web/src/styles/ficha-coc.css` e `criacao.css`: a ficha do CoC fica com a
+     moldura e o visual dos cards do D&D; o que for só layout dos cards do CoC continua;
+   - na API, a preferência por pessoa e por campanha: `GET`/`PUT /api/campaigns/{id}/my-preferences`
+     (`CampaignsController`), `PreferenciasNaCampanha` (domínio, serviço, repositório, configuração) e a tabela
+     `campaign_preferences` da migration `CallOfCthulhuETemaDoSistema` (pergunta 5).
+     Depois, tire o tema da especificação (decisões e a seção **Tema do sistema**), do `web/README.md`, do
+     `api/README.md`, do `docs/glossario-api.md` e de `/mnt/project-files/call-of-cthulhu/plano-e-decisoes.md`.
+     Conferir na tela, com prints, a campanha, a ficha e o assistente do CoC no claro e no escuro, iguais aos
+     do D&D.
 
 ## Perguntas para fazer ao Matheus (recomendação primeiro)
 
@@ -102,6 +123,8 @@ sofrer lesão grave, ficar morrendo, ser socorrido e se recuperar.
 3. **Quem pode mexer na SAN e no PV de um jogador:** (a) o dono e o mestre (como hoje, o mestre só lê a ficha
    do jogador; precisaria mudar a API); (b) só o dono, e o mestre pede pelo pedido de teste.
 4. **Venenos:** (a) fora, o mestre aplica como dano comum; (b) uma lista pronta só com números.
+5. **Preferência de tema na API:** (a) apagar tudo (endpoints, código e a tabela `campaign_preferences`, com
+   uma migration nova que a remove); (b) deixar a API como está, sem uso no front, para um tema futuro.
 
 ## Fora do escopo
 
