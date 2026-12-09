@@ -505,6 +505,45 @@
     color: var(--azul-escuro);
   }
 
+  /* ---------- Call of Cthulhu (sistemas/coc/criacao) ---------- */
+  .cr-sel.cr-num {
+    width: 84px;
+    text-align: center;
+  }
+  .cr-numero .cr-num {
+    width: 72px;
+  }
+  .cr-faixa-atual {
+    font-weight: 700;
+    color: var(--azul-escuro);
+  }
+  .cr-vagas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding-left: 22px;
+  }
+  .cr-vaga {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .cr-pericias td,
+  .cr-pericias th {
+    padding: 4px 8px;
+  }
+  .cr-colunas {
+    columns: 2 220px;
+  }
+  .cr-pertence input:first-child {
+    flex: 1 1 160px;
+  }
+  .cr-pertence input:nth-child(2) {
+    flex: 2 1 200px;
+  }
+
   /* ---------- sair sem criar ---------- */
   .cr-sair {
     position: absolute;

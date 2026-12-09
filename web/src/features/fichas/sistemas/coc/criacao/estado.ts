@@ -1,0 +1,436 @@
+import type { ImagemNoForm } from '@/features/campanhas/imagens'
+import type { Epoca } from '@/lib/api/campanhas'
+import {
+  CARACTERISTICAS,
+  dadosIniciais,
+  GRUPOS_DE_PERICIA,
+  PERICIAS,
+  type CampoDosAntecedentes,
+  type Caracteristica,
+  type DadosCoc,
+  type GrupoDePericia,
+  type Pericia,
+} from '../dados'
+import { ocupacaoPorId, type Ocupacao, type OpcaoDePericia } from '../ocupacoes'
+import { baseDaPericia, definicaoDaPericia } from '../regras'
+import { NOME_DA_PERICIA, nomeDaOutraPericia, SUGESTOES_DE_PERICIA } from '../textos'
+
+/**
+ * O estado do assistente de criação do Call of Cthulhu (capítulo 3 do livro): só na memória, sem
+ * rascunho no banco, como no D&D. As contas da criação (idade, pontos, valores) são funções puras
+ * aqui; o `data` sai de `montarFicha`.
+ */
+
+/** Uma perícia concreta: a chave da ficha padrão ou `grupo:Especialização` (com nome). */
+export type IdDePericia = string
+
+/** O que o servidor rolou: os dados de cada característica, na ordem da ficha do livro. */
+export const ORDEM_DA_ROLAGEM = [
+  'str',
+  'con',
+  'dex',
+  'app',
+  'pow',
+  'siz',
+  'int',
+  'edu',
+  'luck',
+] as const
+export type ChaveRolada = (typeof ORDEM_DA_ROLAGEM)[number]
+
+/** 3d6 × 5 (FOR, CON, DES, APA, POD e Sorte) ou (2d6 + 6) × 5 (TAM, INT e EDU). */
+export const COM_2D6: readonly ChaveRolada[] = ['siz', 'int', 'edu']
+export const FORMULA_DAS_CARACTERISTICAS = ORDEM_DA_ROLAGEM.map((c) =>
+  COM_2D6.includes(c) ? '2d6' : '3d6',
+).join('+')
+
+export const valorRolado = (chave: ChaveRolada, soma: number) =>
+  COM_2D6.includes(chave) ? (soma + 6) * 5 : soma * 5
+
+export interface Rolados {
+  valores: Record<ChaveRolada, number>
+  dados: Record<ChaveRolada, number[]>
+}
+
+/** As rolagens da idade: a segunda Sorte (15 a 19 anos) e as melhorias de EDU (d100 e d10). */
+export interface RolagensDaIdade {
+  faixa: string
+  sorte: number | null
+  melhorias: { d100: number; d10: number }[]
+}
+
+/** Uma faixa de idade da tabela do livro (p. 32). */
+export interface FaixaDeIdade {
+  id: string
+  min: number
+  max: number
+  /** Pontos a tirar, à escolha do jogador, entre as características listadas. */
+  reducao: { total: number; entre: Caracteristica[] }
+  edu: number
+  app: number
+  melhorias: number
+  /** Rola a Sorte duas vezes e fica com a maior. */
+  sorteDupla: boolean
+}
+
+const FISICAS: Caracteristica[] = ['str', 'con', 'dex']
+export const FAIXAS_DE_IDADE: FaixaDeIdade[] = [
+  {
+    id: '15',
+    min: 15,
+    max: 19,
+    reducao: { total: 5, entre: ['str', 'siz'] },
+    edu: -5,
+    app: 0,
+    melhorias: 0,
+    sorteDupla: true,
+  },
+  {
+    id: '20',
+    min: 20,
+    max: 39,
+    reducao: { total: 0, entre: [] },
+    edu: 0,
+    app: 0,
+    melhorias: 1,
+    sorteDupla: false,
+  },
+  ...(
+    [
+      [40, 49, 5, 5, 2],
+      [50, 59, 10, 10, 3],
+      [60, 69, 20, 15, 4],
+      [70, 79, 40, 20, 4],
+      [80, 90, 80, 25, 4],
+    ] as const
+  ).map(([min, max, total, app, melhorias]) => ({
+    id: String(min),
+    min,
+    max,
+    reducao: { total, entre: FISICAS },
+    edu: 0,
+    app: -app,
+    melhorias,
+    sorteDupla: false,
+  })),
+]
+export const IDADE_MINIMA = 15
+export const IDADE_MAXIMA = 90
+
+export const faixaDaIdade = (idade: number | null) =>
+  idade === null ? null : (FAIXAS_DE_IDADE.find((f) => idade >= f.min && idade <= f.max) ?? null)
+
+/** A fórmula das rolagens da faixa: a segunda Sorte (3d6) ou as melhorias de EDU (1d100 + 1d10 cada). */
+export const formulaDaIdade = (f: FaixaDeIdade) =>
+  f.sorteDupla ? '3d6' : Array.from({ length: f.melhorias }, () => '1d100+1d10').join('+') || null
+
+/** Ocupação livre: só o mestre (NPC), com pontos em qualquer perícia. */
+export const OCUPACAO_LIVRE = 'livre'
+
+export const ANTECEDENTES_DA_CRIACAO = [
+  'description',
+  'ideology',
+  'people',
+  'locations',
+  'possessions',
+  'traits',
+] as const satisfies readonly CampoDosAntecedentes[]
+
+export interface PertenceNovo {
+  id: string
+  name: string
+  notes: string
+}
+
+export interface EstadoDaCriacao {
+  rolados: Rolados | null
+  idade: number | null
+  rolagensDaIdade: RolagensDaIdade | null
+  /** Os pontos tirados de cada característica pela idade (à escolha do jogador). */
+  reducoes: Partial<Record<Caracteristica, number>>
+  ocupacao: string | null
+  /** O nome da ocupação livre (mestre). */
+  nomeDaOcupacao: string
+  /** A perícia escolhida em cada vaga da ocupação (null: falta escolher). */
+  vagas: (IdDePericia | null)[]
+  pontosDaOcupacao: Record<IdDePericia, number>
+  pontosDeInteresse: Record<IdDePericia, number>
+  /** Perícias de especialização que o jogador acrescentou no interesse pessoal. */
+  extras: IdDePericia[]
+  antecedentes: Record<(typeof ANTECEDENTES_DA_CRIACAO)[number], string>
+  conexaoChave: CampoDosAntecedentes | null
+  pertences: PertenceNovo[]
+  nome: string
+  retrato: ImagemNoForm
+  genero: string
+  residencia: string
+  nascimento: string
+}
+
+export const estadoInicial = (): EstadoDaCriacao => ({
+  rolados: null,
+  idade: null,
+  rolagensDaIdade: null,
+  reducoes: {},
+  ocupacao: null,
+  nomeDaOcupacao: '',
+  vagas: [],
+  pontosDaOcupacao: {},
+  pontosDeInteresse: {},
+  extras: [],
+  antecedentes: {
+    description: '',
+    ideology: '',
+    people: '',
+    locations: '',
+    possessions: '',
+    traits: '',
+  },
+  conexaoChave: null,
+  pertences: [],
+  nome: '',
+  retrato: { tipo: 'removida' },
+  genero: '',
+  residencia: '',
+  nascimento: '',
+})
+
+/** Já tem algo escolhido (fechar pede confirmação). */
+export const emAndamento = (e: EstadoDaCriacao) =>
+  !!(e.rolados || e.idade !== null || e.ocupacao || e.nome.trim())
+
+// ---- Características e idade ----
+
+export const somaDasReducoes = (e: EstadoDaCriacao) =>
+  Object.values(e.reducoes).reduce((t, v) => t + (v ?? 0), 0)
+
+/** Quanto a idade manda tirar (limitado ao que as características têm). */
+export function reducaoDevida(e: EstadoDaCriacao, f: FaixaDeIdade) {
+  if (!e.rolados) return f.reducao.total
+  const disponivel = f.reducao.entre.reduce((t, c) => t + e.rolados!.valores[c], 0)
+  return Math.min(f.reducao.total, disponivel)
+}
+
+/** A EDU depois da idade: menos 5 (15 a 19) e as melhorias, uma a uma, até 99. */
+export function eduComMelhorias(eduRolada: number, f: FaixaDeIdade, r: RolagensDaIdade | null) {
+  let edu = Math.max(0, eduRolada + f.edu)
+  const passos: { d100: number; d10: number; antes: number; melhorou: boolean }[] = []
+  for (const m of r?.melhorias ?? []) {
+    const melhorou = m.d100 > edu
+    passos.push({ ...m, antes: edu, melhorou })
+    if (melhorou) edu = Math.min(99, edu + m.d10)
+  }
+  return { edu, passos }
+}
+
+/** As características finais (rolagem e idade) e a Sorte. Null antes de rolar. */
+export function caracteristicasFinais(
+  e: EstadoDaCriacao,
+): { valores: Record<Caracteristica, number>; sorte: number } | null {
+  if (!e.rolados) return null
+  const r = e.rolados.valores
+  const f = faixaDaIdade(e.idade)
+  const aplicada = f && e.rolagensDaIdade?.faixa === f.id ? e.rolagensDaIdade : null
+  const valores = Object.fromEntries(
+    CARACTERISTICAS.map((c) => [c, Math.max(0, r[c] - (f ? (e.reducoes[c] ?? 0) : 0))]),
+  ) as Record<Caracteristica, number>
+  let sorte = r.luck
+  if (f) {
+    valores.app = Math.max(0, valores.app + f.app)
+    valores.edu = eduComMelhorias(r.edu, f, aplicada).edu
+    if (f.sorteDupla && aplicada?.sorte != null) sorte = Math.max(sorte, aplicada.sorte)
+  }
+  return { valores, sorte }
+}
+
+// ---- Perícias ----
+
+const BASE_DO_GRUPO: Record<GrupoDePericia, number> = {
+  artCraft: 5,
+  science: 1,
+  fighting: 1,
+  firearms: 1,
+  pilot: 1,
+  language: 1,
+  survival: 10,
+  lore: 1,
+  uncommon: 1,
+  custom: 1,
+}
+
+/** Os grupos que aceitam especialização na vaga "qualquer perícia". */
+export const GRUPOS_COM_ESPECIALIZACAO = GRUPOS_DE_PERICIA.filter((g) => g !== 'custom')
+
+const ePadrao = (id: string): id is Pericia => !id.includes(':')
+
+/** Grupo e especialização de um id `grupo:Nome`. */
+export function partesDoId(id: IdDePericia): { grupo: GrupoDePericia; nome: string } {
+  const i = id.indexOf(':')
+  return { grupo: id.slice(0, i) as GrupoDePericia, nome: id.slice(i + 1) }
+}
+
+export const nomeDaPericia = (id: IdDePericia) => {
+  if (ePadrao(id)) return NOME_DA_PERICIA[id]
+  const { grupo, nome } = partesDoId(id)
+  return nomeDaOutraPericia(grupo, nome)
+}
+
+/** O nome de uma opção da ocupação ("Arte e Ofício (qualquer)" para a especialização livre). */
+export function nomeDaOpcao(o: OpcaoDePericia) {
+  if (ePadrao(o)) return NOME_DA_PERICIA[o]
+  const { grupo, nome } = partesDoId(o)
+  return nome ? nomeDaOutraPericia(grupo, nome) : nomeDaOutraPericia(grupo, 'qualquer')
+}
+
+/** A base de uma perícia com as características finais. */
+export function baseDoId(id: IdDePericia, caracteristicas: Record<Caracteristica, number>) {
+  if (ePadrao(id)) {
+    const d = { ...dadosIniciais(), characteristics: caracteristicas }
+    return baseDaPericia(d, definicaoDaPericia(id).base)
+  }
+  const { grupo, nome } = partesDoId(id)
+  const sugestao = SUGESTOES_DE_PERICIA.find(
+    (s) => s.grupo === grupo && s.nome.toLowerCase() === nome.toLowerCase(),
+  )
+  return sugestao?.base ?? BASE_DO_GRUPO[grupo]
+}
+
+/** As perícias da ficha padrão que existem na época (sem Mythos, que não recebe pontos). */
+export const periciasDaEpoca = (epoca: Epoca): Pericia[] =>
+  PERICIAS.filter(
+    (p) => p.key !== 'cthulhuMythos' && (p.epoca === 'any' || epoca === 'modern'),
+  ).map((p) => p.key)
+
+/** A opção serve para o id escolhido (a especialização livre aceita qualquer nome do grupo). */
+export function opcaoAceita(o: OpcaoDePericia, id: IdDePericia) {
+  if (o === id) return true
+  if (ePadrao(o) || ePadrao(id)) return false
+  const a = partesDoId(o)
+  const b = partesDoId(id)
+  return a.grupo === b.grupo && (a.nome === '' || a.nome.toLowerCase() === b.nome.toLowerCase())
+}
+
+/** Ids normalizados (sem espaços sobrando na especialização). */
+export function normalizarId(id: IdDePericia): IdDePericia {
+  if (ePadrao(id)) return id
+  const { grupo, nome } = partesDoId(id)
+  return `${grupo}:${nome.trim()}`
+}
+
+export const idCompleto = (id: IdDePericia | null): id is IdDePericia =>
+  !!id && (ePadrao(id) || partesDoId(id).nome.trim() !== '')
+
+/** As perícias da ocupação: as das vagas preenchidas e o Nível de Crédito. */
+export function periciasDaOcupacao(e: EstadoDaCriacao): IdDePericia[] {
+  const das = e.vagas.filter(idCompleto).map(normalizarId)
+  return [...new Set(das)].filter((id) => id !== 'creditRating').concat('creditRating')
+}
+
+/** Pontos de perícia da ocupação pela fórmula (com a maior das opções, quando há escolha). */
+export function pontosDaOcupacao(
+  o: Ocupacao | null,
+  c: Record<Caracteristica, number>,
+): { total: number; usa: Caracteristica | null } {
+  if (!o) return { total: c.edu * 4, usa: null }
+  let total = Object.entries(o.pontos.fixas).reduce(
+    (t, [k, m]) => t + c[k as Caracteristica] * (m ?? 0),
+    0,
+  )
+  let usa: Caracteristica | null = null
+  for (const k of o.pontos.umaEntre ?? []) if (usa === null || c[k] > c[usa]) usa = k
+  if (usa) total += c[usa] * 2
+  return { total, usa }
+}
+
+export const somaDosPontos = (p: Record<string, number>) =>
+  Object.values(p).reduce((t, v) => t + (v || 0), 0)
+
+/** Valor final de uma perícia: base + pontos da ocupação + interesse. */
+export const valorFinal = (
+  e: EstadoDaCriacao,
+  id: IdDePericia,
+  c: Record<Caracteristica, number>,
+) => baseDoId(id, c) + (e.pontosDaOcupacao[id] ?? 0) + (e.pontosDeInteresse[id] ?? 0)
+
+/** Teto de uma perícia na criação. */
+export const MAXIMO_DA_PERICIA = 99
+
+export const ocupacaoDoEstado = (e: EstadoDaCriacao) => ocupacaoPorId(e.ocupacao)
+
+/** Todas as perícias com pontos ou da ocupação (para o resumo e a ficha). */
+export function periciasComPontos(e: EstadoDaCriacao): IdDePericia[] {
+  const ids = new Set<IdDePericia>()
+  for (const id of periciasDaOcupacao(e)) ids.add(id)
+  for (const [id, v] of [
+    ...Object.entries(e.pontosDaOcupacao),
+    ...Object.entries(e.pontosDeInteresse),
+  ])
+    if (v > 0) ids.add(id)
+  for (const id of e.extras) ids.add(id)
+  return [...ids]
+}
+
+/** Limpa os pontos de perícias que saíram da ocupação (troca de vaga ou de ocupação). */
+export function semPontosOrfaos(e: EstadoDaCriacao): Record<IdDePericia, number> {
+  if (e.ocupacao === OCUPACAO_LIVRE) return e.pontosDaOcupacao
+  const validas = new Set(periciasDaOcupacao(e))
+  return Object.fromEntries(Object.entries(e.pontosDaOcupacao).filter(([id]) => validas.has(id)))
+}
+
+// ---- Montagem do `data` ----
+
+export interface ContextoDaMontagem {
+  epoca: Epoca
+  financas: { cash: string; assets: string; spendingLevel: string }
+}
+
+/** O `data` da ficha a partir das escolhas (versão 1 de `dados.ts`). */
+export function montarFicha(e: EstadoDaCriacao, ctx: ContextoDaMontagem): DadosCoc {
+  const d = dadosIniciais()
+  const finais = caracteristicasFinais(e)
+  const c = finais?.valores ?? d.characteristics
+  const o = ocupacaoDoEstado(e)
+  const skills: DadosCoc['skills'] = {}
+  const otherSkills: DadosCoc['otherSkills'] = []
+  for (const id of periciasComPontos(e)) {
+    const pontos = (e.pontosDaOcupacao[id] ?? 0) + (e.pontosDeInteresse[id] ?? 0)
+    const base = baseDoId(id, c)
+    if (ePadrao(id)) {
+      if (pontos > 0) skills[id] = { value: base + pontos, improve: false }
+      continue
+    }
+    const { grupo, nome } = partesDoId(id)
+    otherSkills.push({
+      id: `pericia-${otherSkills.length}`,
+      group: grupo,
+      name: nome,
+      base,
+      value: pontos > 0 ? base + pontos : null,
+      improve: false,
+    })
+  }
+  return {
+    ...d,
+    identity: {
+      occupation: o?.nome ?? e.nomeDaOcupacao.trim(),
+      age: e.idade,
+      gender: e.genero.trim(),
+      residence: e.residencia.trim(),
+      birthplace: e.nascimento.trim(),
+    },
+    characteristics: c,
+    sanity: { current: null, starting: c.pow },
+    luck: { current: Math.min(99, finais?.sorte ?? d.luck.current) },
+    skills,
+    otherSkills,
+    finances: ctx.financas,
+    possessions: e.pertences
+      .filter((p) => p.name.trim())
+      .map((p) => ({ id: p.id, name: p.name.trim(), notes: p.notes.trim() })),
+    backstory: {
+      ...d.backstory,
+      ...Object.fromEntries(ANTECEDENTES_DA_CRIACAO.map((k) => [k, e.antecedentes[k].trim()])),
+      keyConnection: e.conexaoChave,
+    },
+  }
+}

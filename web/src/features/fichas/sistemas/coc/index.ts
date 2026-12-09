@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
+import { AssistenteDeCriacao } from './criacao/Assistente'
 import {
   Caracteristicas,
   Combate,
@@ -152,6 +153,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       .filter(Boolean)
       .join(' · ') || 'Investigador',
   CamposDoPersonagem,
+  AssistenteDeCriacao,
   testes: (dados) => testes(dados),
   rolagem: 'd100',
   depoisDeRolar,
