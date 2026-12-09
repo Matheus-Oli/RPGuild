@@ -1,3 +1,17 @@
-# Fallback do React Router: toda rota que não é arquivo abre o index.html.
+# Telas do app (logadas e de conta): o React Router desenha a tela a partir da casca app.html.
+# As páginas públicas (/, /cadastro, /creditos, /termos, /privacidade) já são arquivos .html
+# gerados no build (scripts/prerender.mjs). Qualquer outro caminho cai no 404.html com status 404.
 # /api e /hubs não chegam aqui: as Pages Functions respondem antes.
-/* /index.html 200
+# Rota nova no src/app/router.tsx? Acrescente aqui também.
+/login              /app 200
+/entrar/*           /app 200
+/esqueci-senha      /app 200
+/redefinir-senha    /app 200
+/confirmar-email    /app 200
+/perfil             /app 200
+/perfil/*           /app 200
+/campanhas          /app 200
+/campanhas/*        /app 200
+/convites/*         /app 200
+/taberna            /app 200
+/agenda             /app 200

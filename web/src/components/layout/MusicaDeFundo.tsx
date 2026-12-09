@@ -88,7 +88,8 @@ export function MusicaDeFundo() {
     <audio
       ref={audioRef}
       loop
-      preload={ligada ? 'auto' : 'none'}
+      // Só baixa quando for tocar: os ~7 MB da trilha não competem com o carregamento da página.
+      preload="none"
       onPlay={() => setTocando(true)}
       onPause={() => setTocando(false)}
     >

@@ -3,16 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#e7dcd0" />
+    <!-- Título, descrição, robots, canonical e og:title/og:description/og:url mudam por página:
+         no build (scripts/prerender.mjs) e no navegador (src/app/useSeo.ts). Fonte: src/app/seo.ts -->
+    <title>RPGuild: organize sua mesa de RPG</title>
     <meta
       name="description"
-      content="RPGuild: campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar."
+      content="RPGuild: campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar. Grátis, em português, com D&amp;D 2024."
     />
-    <title>RPGuild</title>
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://rpguild.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RPGuild" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="RPGuild: organize sua mesa de RPG" />
+    <meta
+      property="og:description"
+      content="RPGuild: campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar. Grátis, em português, com D&amp;D 2024."
+    />
+    <meta property="og:url" content="https://rpguild.pages.dev/" />
+    <meta property="og:image" content="https://rpguild.pages.dev/img/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Brasão do RPGuild com um d20 e o texto: campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--prerender--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

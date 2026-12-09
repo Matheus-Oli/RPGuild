@@ -1,0 +1,7 @@
+# Áreas logadas e telas de conta não têm conteúdo público; elas também levam noindex.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /hubs/
+
+Sitemap: https://rpguild.pages.dev/sitemap.xml
