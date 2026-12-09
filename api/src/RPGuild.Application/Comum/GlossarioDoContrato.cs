@@ -121,7 +121,6 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["PermitirPvRolado"] = "allowRolledHp",
         ["RegrasOpcionais"] = "optionalRules",
         ["PermitirRolagensEscondidas"] = "allowHiddenRolls",
-        ["UsarTemaDoSistema"] = "useSystemTheme",
         ["Epoca"] = "era",
         ["Contagem"] = "responseCounts",
         ["EntrouEm"] = "joinedAt",

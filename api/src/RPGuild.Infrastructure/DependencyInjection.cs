@@ -106,7 +106,6 @@ public static class DependencyInjection
         services.AddScoped<IConviteRepository, ConviteRepository>();
         services.AddScoped<IFichaRepository, FichaRepository>();
         services.AddScoped<ILayoutDaFichaRepository, LayoutDaFichaRepository>();
-        services.AddScoped<IPreferenciasNaCampanhaRepository, PreferenciasNaCampanhaRepository>();
         services.AddScoped<ISessaoRepository, SessaoRepository>();
         services.AddScoped<ISessoesDaCampanha, SessaoRepository>();
         services.AddScoped<IAtividadeRepository, AtividadeRepository>();

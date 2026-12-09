@@ -8,7 +8,7 @@ namespace RPGuild.Api.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/campaigns")]
-public sealed class CampaignsController(CampanhaService campanhas, ConviteService convites, GradeDeCampanhas grade, PreferenciasNaCampanhaService preferencias) : ControllerBase
+public sealed class CampaignsController(CampanhaService campanhas, ConviteService convites, GradeDeCampanhas grade) : ControllerBase
 {
     [HttpGet("{id:guid}/invites")]
     [ProducesResponseType<IReadOnlyList<ConviteDaCampanhaResponse>>(StatusCodes.Status200OK)]
@@ -85,26 +85,6 @@ public sealed class CampaignsController(CampanhaService campanhas, ConviteServic
     {
         var resultado = await campanhas.MudarOpcoesDeRegrasAsync(User.Id(), id, request, cancellationToken);
         return this.ParaResposta(resultado, detalhe => Ok(detalhe));
-    }
-
-    [HttpGet("{id:guid}/my-preferences")]
-    [ProducesResponseType<PreferenciasNaCampanhaResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> MinhasPreferencias(Guid id, CancellationToken cancellationToken)
-    {
-        var resultado = await preferencias.BuscarAsync(User.Id(), id, cancellationToken);
-        return this.ParaResposta(resultado, minhas => Ok(minhas));
-    }
-
-    [HttpPut("{id:guid}/my-preferences")]
-    [ProducesResponseType<PreferenciasNaCampanhaResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> MudarMinhasPreferencias(
-        Guid id, MudarPreferenciasNaCampanhaRequest request, CancellationToken cancellationToken)
-    {
-        var resultado = await preferencias.MudarAsync(User.Id(), id, request, cancellationToken);
-        return this.ParaResposta(resultado, minhas => Ok(minhas));
     }
 
     [HttpDelete("{id:guid}")]
