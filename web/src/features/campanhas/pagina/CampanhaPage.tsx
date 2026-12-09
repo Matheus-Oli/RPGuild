@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Settings } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
+import { useHero } from '@/components/layout/hero'
 import { Pagina } from '@/components/comum/Pagina'
 import FadeContent from '@/components/reactbits/FadeContent'
 import { Button } from '@/components/ui/button'
@@ -163,10 +164,33 @@ function useCampanhaNaTela(id: string, meuId: string | undefined) {
   })
 }
 
+/**
+ * O banner sobe por baixo do menu do site, como o hero da Início: o menu fica transparente sobre
+ * ele e ganha fundo depois que o banner sai de baixo dele (pela altura avisada ao `useHero`).
+ */
+function useBannerSobOMenu() {
+  const ref = useRef<HTMLDivElement>(null)
+  const setAlturaDoHero = useHero((s) => s.setAltura)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const medir = () => setAlturaDoHero(el.offsetHeight)
+    medir()
+    const observador = new ResizeObserver(medir)
+    observador.observe(el)
+    return () => {
+      observador.disconnect()
+      setAlturaDoHero(null)
+    }
+  }, [setAlturaDoHero])
+  return ref
+}
+
 function Hero({ detalhe, onEngrenagem }: { detalhe: DetalheDaCampanha; onEngrenagem: () => void }) {
   const mestre = detalhe.role === 'gm'
+  const banner = useBannerSobOMenu()
   return (
-    <FundoDaCampanha url={detalhe.bannerUrl} className="camp-hero">
+    <FundoDaCampanha ref={banner} url={detalhe.bannerUrl} className="camp-hero">
       <div aria-hidden="true" className="camp-hero-sombra" />
       <Link to="/campanhas" className="voltar-camp">
         <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.8} /> Campanhas

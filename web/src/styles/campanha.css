@@ -37,22 +37,28 @@
 }
 
 .camp-hero {
+  /* Altura do menu do site: o banner sobe por baixo dele (o menu fica transparente por cima). */
+  --menu: 84px;
   position: relative;
-  height: 380px;
+  height: calc(380px + var(--menu));
+  margin-top: calc(-1 * var(--menu));
   display: flex;
   align-items: flex-end;
   background-position: center 65%;
 }
 
+/* Escurece o banner e um pouco mais no topo, para o menu branco se ler sobre qualquer imagem. */
 .camp-hero-sombra {
   position: absolute;
   inset: 0;
-  background: rgb(var(--sombra-rgb) / 0.45);
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.45) 0, rgb(0 0 0 / 0) calc(var(--menu) + 40px)),
+    rgb(var(--sombra-rgb) / 0.45);
 }
 
 .voltar-camp {
   position: absolute;
-  top: 24px;
+  top: calc(var(--menu) + 24px);
   left: max(32px, calc((100% - 1400px) / 2 + 32px));
   z-index: 2;
   display: inline-flex;
@@ -80,7 +86,7 @@
 /* Engrenagem do banner (Configurações do mestre ou Sair da campanha do jogador) */
 .engrenagem-camp {
   position: absolute;
-  top: 24px;
+  top: calc(var(--menu) + 24px);
   right: max(32px, calc((100% - 1400px) / 2 + 32px));
   z-index: 2;
   width: 36px;
@@ -924,18 +930,19 @@ section.sec {
 /* Celular */
 @media (max-width: 1023px) {
   .camp-hero {
-    height: 260px;
+    --menu: 72px;
+    height: calc(260px + var(--menu));
   }
 
   .voltar-camp {
-    top: 14px;
+    top: calc(var(--menu) + 14px);
     left: 16px;
     height: 34px;
     font-size: 15px;
   }
 
   .engrenagem-camp {
-    top: 14px;
+    top: calc(var(--menu) + 14px);
     right: 16px;
     width: 34px;
     height: 34px;

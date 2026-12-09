@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent, ReactNode } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode, Ref } from 'react'
 import type { Pessoa } from '@/lib/api/campanhas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
@@ -18,11 +18,13 @@ export function Etiqueta({
 
 /** A imagem da campanha como fundo; sem imagem, o papiro escuro com o brasão. */
 export function FundoDaCampanha({
+  ref,
   url,
   className,
   style,
   children,
 }: {
+  ref?: Ref<HTMLDivElement>
   url: string | null
   className?: string
   style?: CSSProperties
@@ -30,6 +32,7 @@ export function FundoDaCampanha({
 }) {
   return (
     <div
+      ref={ref}
       className={cn('camp-fundo', !url && 'camp-sem-imagem', className)}
       style={url ? { ...style, backgroundImage: `url("${url}")` } : style}
     >
