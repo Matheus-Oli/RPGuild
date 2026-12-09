@@ -80,7 +80,16 @@ export const tourDaFicha: Tour = {
       alvo: 'bandeja',
       titulo: 'Bandeja da mesa',
       texto:
+        'Abre o pote compartilhado da mesa: o que você rola aparece para todos que estiverem com a bandeja aberta. No computador, ela é uma janela: arraste pelo título para mover, pelas bordas para mudar o tamanho, ou maximize com o botão ou dois cliques no título.',
+      textoNoCelular:
         'Abre o pote compartilhado da mesa: o que você rola aparece para todos que estiverem com a bandeja aberta.',
+    },
+    {
+      alvo: 'janela-campanha',
+      titulo: 'Documentos e mapa',
+      texto:
+        'Consulte e edite os documentos e o mapa da campanha sem sair da ficha. No computador, ela é uma janela: arraste pelo título para mover, pelas bordas para mudar o tamanho, ou maximize com o botão ou dois cliques no título.',
+      textoNoCelular: 'Consulte e edite os documentos e o mapa da campanha sem sair da ficha.',
     },
   ],
 }

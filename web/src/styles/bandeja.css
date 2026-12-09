@@ -1257,3 +1257,67 @@ body.bj-arrastando .bj-cab-move {
   opacity: 0.6;
   cursor: default;
 }
+
+/* ---------- janelas flutuantes: puxador, dica e maximizar ---------- */
+/* O puxador fica no canto que tem espaço para crescer: a bandeja nasce no canto inferior direito
+   (cresce para cima e para a esquerda); a janela de documentos e mapa, no alto à direita (cresce
+   para baixo e para a esquerda). */
+.bj-flutuante > .bj-borda-no::after,
+.jc-flutuante > .bj-borda-so::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 2px;
+  background: linear-gradient(
+    var(--puxador-angulo),
+    transparent 30%,
+    rgb(var(--tinta-rgb) / 0.45) 30% 38%,
+    transparent 38% 54%,
+    rgb(var(--tinta-rgb) / 0.45) 54% 62%,
+    transparent 62%
+  );
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.bj-flutuante > .bj-borda-no::after {
+  --puxador-angulo: 45deg;
+}
+.jc-flutuante > .bj-borda-so::after {
+  --puxador-angulo: 135deg;
+}
+.bj-flutuante > .bj-borda-no:hover::after,
+.jc-flutuante > .bj-borda-so:hover::after {
+  opacity: 1;
+}
+
+.bj-dica {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 12px 0;
+  padding: 8px 12px;
+  border: 1px dashed rgb(var(--vinho-rgb) / 0.5);
+  border-radius: 12px;
+  background: rgb(var(--vinho-rgb) / 0.06);
+  font-size: 14px;
+  line-height: 19px;
+}
+.bj-dica > svg {
+  flex: none;
+  color: var(--vinho);
+}
+.bj-dica > span {
+  flex: 1 1 auto;
+}
+.bj-dica > .bj-link {
+  flex: none;
+}
+/* Na bandeja (grade de 2 colunas), a dica ocupa uma linha inteira entre o cabeçalho e o pote. */
+.bj-flutuante:has(> .bj-dica) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.bj-flutuante > .bj-dica {
+  grid-column: 1 / -1;
+}

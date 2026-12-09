@@ -69,6 +69,8 @@ export const tourDaCampanhaDoMestre: Tour = {
       alvo: 'bandeja',
       titulo: 'Bandeja da mesa',
       texto:
+        'Rolagens compartilhadas. Como mestre, você escolhe o modo da mesa, pede testes aos jogadores e pode rolar oculto. No computador, ela é uma janela: arraste pelo título para mover, pelas bordas para mudar o tamanho, ou maximize com o botão ou dois cliques no título.',
+      textoNoCelular:
         'Rolagens compartilhadas. Como mestre, você escolhe o modo da mesa, pede testes aos jogadores e pode rolar oculto.',
     },
   ],
@@ -99,7 +101,10 @@ export const tourDaCampanhaDoJogador: Tour = {
     {
       alvo: 'bandeja',
       titulo: 'Bandeja da mesa',
-      texto: 'Abra para rolar junto com a mesa. O mestre também pode pedir testes por aqui.',
+      texto:
+        'Abra para rolar junto com a mesa. O mestre também pode pedir testes por aqui. No computador, ela é uma janela: arraste pelo título para mover, pelas bordas para mudar o tamanho, ou maximize com o botão ou dois cliques no título.',
+      textoNoCelular:
+        'Abra para rolar junto com a mesa. O mestre também pode pedir testes por aqui.',
     },
     {
       alvo: 'bandeja',

@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type MouseEvent,
   type PointerEvent,
 } from 'react'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
@@ -51,6 +52,14 @@ function limitar(c: Caixa, larguraMinima: number, alturaMinima: number): Caixa {
   return { x, y, w, h }
 }
 
+/** A tela toda, menos a margem. */
+const tudo = (): Caixa => ({
+  x: MARGEM,
+  y: MARGEM,
+  w: window.innerWidth - MARGEM * 2,
+  h: window.innerHeight - MARGEM * 2,
+})
+
 /**
  * O dado 3D (a biblioteca do pote) só se ajusta no `resize` da janela do navegador: ao mudar o
  * tamanho da bandeja, avisamos uma vez por quadro.
@@ -62,7 +71,8 @@ function avisarODado() {
 /**
  * Janela flutuante que se move pelo cabeçalho e muda de tamanho pelas bordas e cantos, sempre
  * dentro da tela. Enquanto ninguém mexe, fica onde o CSS a põe (canto inferior direito). A última
- * posição e o tamanho ficam no navegador.
+ * posição e o tamanho ficam no navegador. Maximizar (o botão ou o duplo clique no cabeçalho) ocupa
+ * a tela toda; de novo, volta para onde estava. Mover ou redimensionar a maximizada sai dela.
  */
 export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDEJA) {
   const { chave, larguraMinima, alturaMinima, aoRedimensionar } = opcoes
@@ -77,6 +87,9 @@ export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDE
   const quadro = useRef(0)
   /** A caixa do último movimento, para guardar ao soltar. */
   const ultima = useRef<Caixa | null>(null)
+  /** Maximizada: a caixa de antes (null se ainda estava onde o CSS põe). */
+  const [antes, setAntes] = useState<{ caixa: Caixa | null } | null>(null)
+  const maximizada = antes !== null
 
   const atual = useCallback((): Caixa | null => {
     const el = ref.current
@@ -88,10 +101,36 @@ export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDE
   // Tela menor (ou maior): a janela continua inteira à vista.
   useEffect(() => {
     if (!ativa) return
-    const ajustar = () => setCaixa((c) => (c ? limitar(c, larguraMinima, alturaMinima) : c))
+    const ajustar = () =>
+      setCaixa((c) => (c && maximizada ? tudo() : c ? limitar(c, larguraMinima, alturaMinima) : c))
     window.addEventListener('resize', ajustar)
     return () => window.removeEventListener('resize', ajustar)
-  }, [ativa, larguraMinima, alturaMinima])
+  }, [ativa, larguraMinima, alturaMinima, maximizada])
+
+  /** Depois de trocar o tamanho de uma vez (maximizar e voltar), o dado 3D se ajusta. */
+  const avisarDepois = () => {
+    if (!aoRedimensionar) return
+    cancelAnimationFrame(quadro.current)
+    quadro.current = requestAnimationFrame(aoRedimensionar)
+  }
+
+  const alternarMaximizada = () => {
+    if (!ativa) return
+    if (antes) {
+      setCaixa(antes.caixa ? limitar(antes.caixa, larguraMinima, alturaMinima) : null)
+      setAntes(null)
+    } else {
+      setAntes({ caixa })
+      setCaixa(tudo())
+    }
+    avisarDepois()
+  }
+
+  /** Duplo clique no cabeçalho (fora dos botões) maximiza ou volta. */
+  const duploClique = (e: MouseEvent<HTMLElement>) => {
+    if ((e.target as Element).closest('button, a, input, select, [role="radio"]')) return
+    alternarMaximizada()
+  }
 
   // A alça diz o que faz no `data-borda` (o cabeçalho é "mover").
   const apertar = (e: PointerEvent<HTMLElement>) => {
@@ -105,6 +144,8 @@ export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDE
     const inicio = atual()
     if (!inicio) return
     e.preventDefault()
+    // Mexer na maximizada sai dela: o que vale agora é o novo lugar.
+    if (maximizada) setAntes(null)
     gesto.current = { borda, x0: e.clientX, y0: e.clientY, inicio }
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
@@ -172,6 +213,10 @@ export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDE
   return {
     ref,
     estilo,
+    maximizada: ativa && maximizada,
+    alternarMaximizada,
+    /** No cabeçalho, junto com os `eventos`. */
+    aoDuploClique: duploClique,
     /** No cabeçalho (`data-borda="mover"`) e em cada alça de borda (`data-borda` com a `Borda`). */
     eventos: {
       onPointerDown: apertar,

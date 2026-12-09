@@ -19,6 +19,7 @@ import { SeletorDoModo, SeloDoModo } from './ModoDaMesa'
 import { PoteDaBandeja } from './PoteDaBandeja'
 import { BANDEJA_LIVRE } from './regras'
 import { RolarNaBandeja } from './RolarNaBandeja'
+import { BotaoMaximizar, DicaDaJanela } from './JanelaFlutuante'
 import { BORDAS, useJanelaMovel } from './useJanelaMovel'
 
 /** Avatares de quem está com a bandeja aberta: até 5 e "+N". */
@@ -90,6 +91,9 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
     ref: janelaRef,
     estilo: estiloDaJanela,
     eventos: gestosDaJanela,
+    maximizada,
+    alternarMaximizada,
+    aoDuploClique,
   } = useJanelaMovel(flutuante)
 
   useBandejaAoVivoNoHub(campanha.id, true)
@@ -176,7 +180,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
       <div
         className={cn('bj-cab', flutuante && 'bj-cab-move')}
         data-borda={flutuante ? 'mover' : undefined}
-        {...(flutuante ? gestosDaJanela : {})}
+        {...(flutuante ? { ...gestosDaJanela, onDoubleClick: aoDuploClique } : {})}
       >
         <span className="bj-cab-ico" aria-hidden="true">
           <Dices size={20} strokeWidth={1.8} />
@@ -217,6 +221,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
             <VolumeX aria-hidden="true" size={19} strokeWidth={1.8} />
           )}
         </button>
+        {flutuante && <BotaoMaximizar maximizada={maximizada} onAlternar={alternarMaximizada} />}
         <button
           type="button"
           className="bj-x"
@@ -236,6 +241,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
         )}
         {!flutuante && campanha.role === 'gm' && <SeletorDoModo campanha={campanha} />}
       </div>
+      {flutuante && <DicaDaJanela />}
       {/* O pote fica sempre à vista: só o que vem depois dele rola. */}
       {flutuante ? (
         <div className="bj-palco">
