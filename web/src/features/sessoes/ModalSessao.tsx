@@ -1,12 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { useNavigate, type Location } from 'react-router'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
 import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada, Seletor } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
+import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Button } from '@/components/ui/button'
 import { useMembros, type Pessoa } from '@/lib/api/campanhas'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
@@ -19,6 +21,7 @@ import {
 } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
 import { diaEHora } from '@/lib/datas'
+import { useSaidaProtegida } from '@/lib/useSaidaProtegida'
 import {
   DURACAO_PADRAO_EM_MIN,
   MINUTOS_DA_DURACAO,
@@ -57,15 +60,27 @@ export interface ModalSessaoProps {
 const mesmosConvidados = (a: string[], b: string[]) =>
   a.length === b.length && a.every((id) => b.includes(id))
 
+interface FormularioProps extends ModalSessaoProps {
+  /** Avisa quando o formulário passa a ter (ou deixa de ter) mudança não salva. */
+  onSujo: (sujo: boolean) => void
+  /** O Cancelar do formulário: pergunta antes, se houver mudança. */
+  onPedirFechar: () => void
+  /** Depois de gravar com sucesso (antes do aviso de conflito, se houver). */
+  onGravou: () => void
+}
+
 function Formulario({
   aberto,
   onFechar,
+  onSujo,
+  onPedirFechar,
+  onGravou,
   campanhaId: campanhaFixa,
   campanhas = [],
   sessao,
   dataInicial = '',
   onSalva,
-}: ModalSessaoProps) {
+}: FormularioProps) {
   const queryClient = useQueryClient()
   const editando = !!sessao
   const escolhendoCampanha = !campanhaFixa && !sessao
@@ -77,7 +92,7 @@ function Formulario({
     setError,
     control,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm<DadosDoFormulario>({
     resolver: zodResolver(esquemaDaSessao),
     defaultValues: {
@@ -106,6 +121,10 @@ function Formulario({
   const [escolha, setEscolha] = useState('')
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [salva, setSalva] = useState<Sessao | null>(null)
+  const [gravou, setGravou] = useState(false)
+
+  const sujo = !gravou && (isDirty || !mesmosConvidados(convidados, idsIniciais))
+  useEffect(() => onSujo(sujo), [sujo, onSujo])
 
   // Quem já está na sessão e saiu da campanha ainda aparece (pelo nome que a API mandou).
   const conhecidos = new Map<string, Pessoa>([
@@ -184,6 +203,8 @@ function Formulario({
       return
     }
     invalidarSessoes(queryClient, resultado.campaign.id)
+    setGravou(true)
+    onGravou()
     onSalva?.(resultado)
     if (resultado.conflictsWith.length > 0) {
       setSalva(resultado)
@@ -231,7 +252,7 @@ function Formulario({
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(gravar)} className="flex flex-col gap-4">
+    <form id="ms-form" noValidate onSubmit={handleSubmit(gravar)} className="flex flex-col gap-4">
       <h2 id="ms-titulo" className="m-0 pr-9 font-cinzel text-[21px] leading-7 font-bold">
         {editando ? 'Editar sessão' : 'Marcar sessão'}
       </h2>
@@ -401,7 +422,7 @@ function Formulario({
       {erroGeral && <AvisoDoFormulario tipo="erro">{erroGeral}</AvisoDoFormulario>}
 
       <div className="flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
-        <Button type="button" onClick={onFechar} disabled={isSubmitting}>
+        <Button type="button" onClick={onPedirFechar} disabled={isSubmitting}>
           CANCELAR
         </Button>
         <Button type="submit" disabled={isSubmitting}>
@@ -409,6 +430,72 @@ function Formulario({
         </Button>
       </div>
     </form>
+  )
+}
+
+interface PerguntaDeSaidaProps {
+  editando: boolean
+  sujo: boolean
+  perguntando: boolean
+  setPerguntando: (sim: boolean) => void
+  liberado: RefObject<boolean>
+  /** "Salvar e sair": com a página para onde a pessoa ia (link ou voltar), se for o caso. */
+  onSalvar: (destino: Location | null) => void
+  /** Fecha o modal da sessão de vez, descartando o que mudou. */
+  onDescartar: () => void
+}
+
+/**
+ * O "Sair sem salvar?" do modal da sessão, montado só com ele aberto: assim cada página tem no
+ * máximo um bloqueio de navegação (a Agenda tem dois modais de sessão, e o React Router só
+ * aceita um `useBlocker` por vez).
+ */
+function PerguntaDeSaida({
+  editando,
+  sujo,
+  perguntando,
+  setPerguntando,
+  liberado,
+  onSalvar,
+  onDescartar,
+}: PerguntaDeSaidaProps) {
+  // Link interno, voltar e fechar a aba com o modal mudado também perguntam.
+  const blocker = useSaidaProtegida(sujo, liberado)
+  const bloqueado = blocker.state === 'blocked'
+
+  const continuar = () => {
+    setPerguntando(false)
+    blocker.reset?.()
+  }
+
+  const descartar = () => {
+    setPerguntando(false)
+    if (bloqueado) blocker.proceed?.()
+    onDescartar()
+  }
+
+  const salvarESair = () => {
+    const para = bloqueado ? blocker.location : null
+    setPerguntando(false)
+    blocker.reset?.()
+    onSalvar(para)
+  }
+
+  return (
+    <ModalSalvarAlteracoes
+      aberto={perguntando || bloqueado}
+      pergunta="Sair sem salvar?"
+      texto={
+        editando
+          ? 'Você mudou a sessão e ainda não salvou. Se sair agora sem salvar, as mudanças se perdem.'
+          : 'Você começou a marcar a sessão e ainda não salvou. Se sair agora, o que preencheu se perde.'
+      }
+      rotuloSalvar={editando ? 'SALVAR E SAIR' : 'MARCAR E SAIR'}
+      salvando={false}
+      onContinuar={continuar}
+      onDescartar={descartar}
+      onSalvar={salvarESair}
+    />
   )
 }
 
@@ -420,28 +507,93 @@ function Formulario({
  */
 export function ModalSessao(props: ModalSessaoProps) {
   const { aberto, onFechar } = props
+  const navigate = useNavigate()
   // Cada abertura começa com um formulário novo (os campos não guardam o que ficou da anterior).
   const [versao, setVersao] = useState(0)
   const [estavaAberto, setEstavaAberto] = useState(false)
+  const [sujo, setSujo] = useState(false)
+  const [perguntando, setPerguntando] = useState(false)
+  /** Liberado depois de salvar pelo "Salvar e sair": a troca de página segue sem perguntar. */
+  const liberado = useRef(false)
+  /** A página para onde a pessoa ia quando escolheu "Salvar e sair" (link ou voltar). */
+  const destino = useRef<Location | null>(null)
   if (aberto !== estavaAberto) {
     setEstavaAberto(aberto)
-    if (aberto) setVersao((v) => v + 1)
+    if (aberto) {
+      setVersao((v) => v + 1)
+      setSujo(false)
+      setPerguntando(false)
+    }
+  }
+  useEffect(() => {
+    if (aberto) liberado.current = false
+  }, [aberto])
+
+  /** X, Esc, clique fora e Cancelar: com mudança não salva, pergunta antes de fechar. */
+  const pedirParaFechar = () => {
+    // Um "Salvar e sair" que não gravou (erro no formulário) não vale para o próximo salvar.
+    destino.current = null
+    if (sujo) setPerguntando(true)
+    else onFechar()
+  }
+
+  const descartar = () => {
+    setSujo(false)
+    onFechar()
+  }
+
+  const salvarESair = (para: Location | null) => {
+    destino.current = para
+    // O formulário valida e grava; se faltar algo, ele continua aberto mostrando o erro.
+    document.querySelector<HTMLFormElement>('#ms-form')?.requestSubmit()
+  }
+
+  const aoGravar = () => {
+    setSujo(false)
+    const para = destino.current
+    destino.current = null
+    if (para) {
+      liberado.current = true
+      onFechar()
+      void navigate(`${para.pathname}${para.search}${para.hash}`)
+    }
   }
 
   return (
-    <Modal aberto={aberto} onFechar={onFechar} rotuloId="ms-titulo" className="max-w-[560px]">
-      <AreaDeRolagem>
-        <div className="relative flex flex-col p-7 max-lg:p-5">
-          <FecharModal
-            onClick={onFechar}
-            className="top-4 right-4 bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
-          />
-          <Formulario
-            key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
-            {...props}
-          />
-        </div>
-      </AreaDeRolagem>
-    </Modal>
+    <>
+      <Modal
+        aberto={aberto}
+        onFechar={pedirParaFechar}
+        rotuloId="ms-titulo"
+        className="max-w-[560px]"
+      >
+        <AreaDeRolagem>
+          <div className="relative flex flex-col p-7 max-lg:p-5">
+            <FecharModal
+              onClick={pedirParaFechar}
+              className="top-4 right-4 bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
+            />
+            <Formulario
+              key={`${versao}-${props.sessao?.id ?? 'nova'}-${props.dataInicial ?? ''}`}
+              {...props}
+              onSujo={setSujo}
+              onPedirFechar={pedirParaFechar}
+              onGravou={aoGravar}
+            />
+          </div>
+        </AreaDeRolagem>
+      </Modal>
+      {aberto && (
+        <PerguntaDeSaida
+          editando={!!props.sessao}
+          sujo={sujo}
+          perguntando={perguntando}
+          setPerguntando={setPerguntando}
+          liberado={liberado}
+          onSalvar={salvarESair}
+          onDescartar={descartar}
+        />
+      )}
+    </>
   )
 }
