@@ -466,6 +466,17 @@ section.sec {
   display: none;
 }
 
+/* Arrastando com o mouse: sem o encaixe (ele brigaria com o arrasto) e sem selecionar texto. */
+.jg-faixa.arrastando {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.jg-faixa.arrastando .jg {
+  pointer-events: none;
+}
+
 .jg {
   position: relative;
   isolation: isolate;
