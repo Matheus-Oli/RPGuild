@@ -1,13 +1,23 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
-import type { Bandeja } from '@/lib/api/rolagens'
+import {
+  chaveDasRolagens,
+  chaveDasRolagensDaFicha,
+  chaveDoFeedDaBandeja,
+  type Bandeja,
+  type ItemDoFeed,
+  type PaginaDeRolagens,
+  type Rolagem,
+} from '@/lib/api/rolagens'
 import { useEventoDaCampanha, useReconexaoDaCampanha } from '@/lib/tempo-real/campanha'
 
 /**
  * Mantém o `tray` do detalhe da campanha em dia pelo `CampaignHub`: o modo (`TrayModeChanged`), o
  * pedido de teste aberto (`RollRequestChanged`) e quem está com a bandeja aberta
  * (`TrayPresenceChanged`). Quando a conexão volta, ou quando um chamado rola o teste pedido
- * (`RollCreated`), busca o detalhe de novo. Precisa da campanha aberta com `useCampanhaAoVivo`.
+ * (`RollCreated`), busca o detalhe de novo. Uma rolagem revelada (`RollRevealed`) troca de lugar com
+ * a escondida no histórico da bandeja, no da ficha e no painel da campanha. Precisa da campanha
+ * aberta com `useCampanhaAoVivo`.
  */
 export function useBandejaAoVivo(campanhaId: string) {
   const queryClient = useQueryClient()
@@ -46,5 +56,36 @@ export function useBandejaAoVivo(campanhaId: string) {
     if (chamado && pedido?.check.type === r.check.type && pedido.check.key === r.check.key)
       buscarDeNovo()
   })
+  useEventoDaCampanha('RollRevealed', (r) => {
+    if (r.campaignId === campanhaId) trocarRolagemNosCaches(queryClient, r)
+  })
   useReconexaoDaCampanha(buscarDeNovo)
+}
+
+/**
+ * Troca a rolagem (pelo id) onde ela já estiver: o histórico curto da bandeja, o histórico da
+ * ficha e o painel de rolagens da campanha. Usado na revelação (pelo evento e pela própria
+ * resposta, para quem revelou).
+ */
+export function trocarRolagemNosCaches(queryClient: ReturnType<typeof useQueryClient>, r: Rolagem) {
+  const trocar = (i: Rolagem) => (i.id === r.id ? { ...r, diceColor: i.diceColor } : i)
+  queryClient.setQueryData<ItemDoFeed[]>(chaveDoFeedDaBandeja(r.campaignId), (velho) =>
+    velho?.map((i) =>
+      i.type === 'roll' && i.roll.id === r.id ? { ...i, roll: trocar(i.roll) } : i,
+    ),
+  )
+  const paginas = (velho: InfiniteData<PaginaDeRolagens> | undefined) =>
+    velho && {
+      ...velho,
+      pages: velho.pages.map((p) => ({ ...p, items: p.items.map(trocar) })),
+    }
+  if (r.character?.id)
+    queryClient.setQueryData<InfiniteData<PaginaDeRolagens>>(
+      chaveDasRolagensDaFicha(r.character.id),
+      paginas,
+    )
+  queryClient.setQueriesData<InfiniteData<PaginaDeRolagens>>(
+    { queryKey: chaveDasRolagens(r.campaignId) },
+    paginas,
+  )
 }

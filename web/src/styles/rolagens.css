@@ -495,3 +495,8 @@
     }
   }
 }
+
+/* A chave "Próxima rolagem escondida", embaixo do seletor do d20. */
+.rf-escondida {
+  margin-top: 10px;
+}

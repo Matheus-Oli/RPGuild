@@ -871,6 +871,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("cd");
 
+                    b.Property<bool>("Cego")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cego");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -971,6 +975,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("resultados");
+
+                    b.Property<DateTimeOffset?>("ReveladaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revelada_em");
 
                     b.Property<string>("Teste")
                         .HasColumnType("jsonb")

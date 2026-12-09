@@ -78,7 +78,7 @@ public static class ErrosDaBandeja
         TipoErro.Validacao, "Teste diferente", "A rolagem precisa ser do teste pedido (mesmo tipo e chave).", "check_mismatch");
 
     public static readonly Erro PedidoSoPublica = ComCodigo(
-        TipoErro.Validacao, "Resposta pública", "A resposta a um pedido de teste é sempre pública.", "roll_request_must_be_public");
+        TipoErro.Validacao, "Resposta ao pedido", "A resposta a um pedido de teste não pode ser a oculta do mestre.", "roll_request_must_be_public");
 
     public static Erro Espere(int segundos) => new(
         TipoErro.MuitasRequisicoes,

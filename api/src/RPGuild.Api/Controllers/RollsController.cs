@@ -25,6 +25,20 @@ public sealed class RollsController(RolagemService rolagens, BandejaService band
         return this.ParaResposta(resultado, rolagem => StatusCode(StatusCodes.Status201Created, rolagem));
     }
 
+    /// <summary>
+    /// Quem rolou revela o resultado da rolagem escondida (ou oculta, ou cega) para todos. Não tem volta.
+    /// </summary>
+    [HttpPost("campaigns/{campaignId:guid}/rolls/{rollId:guid}/reveal")]
+    [ProducesResponseType<RolagemResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Revelar(Guid campaignId, Guid rollId, CancellationToken cancellationToken)
+    {
+        var resultado = await rolagens.RevelarAsync(User.Id(), campaignId, rollId, cancellationToken);
+        return this.ParaResposta(resultado, rolagem => Ok(rolagem));
+    }
+
     [HttpGet("characters/{characterId:guid}/rolls")]
     [ProducesResponseType<PaginaDeRolagensResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

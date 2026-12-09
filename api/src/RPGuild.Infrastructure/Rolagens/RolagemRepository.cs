@@ -15,6 +15,15 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
     public async Task AdicionarAsync(Rolagem rolagem, CancellationToken cancellationToken) =>
         await db.Rolagens.AddAsync(rolagem, cancellationToken);
 
+    public async Task<Rolagem?> ParaAlterarAsync(Guid rolagemId, CancellationToken cancellationToken)
+    {
+        await db.Database.ExecuteSqlAsync($"SELECT 1 FROM dice_rolls WHERE id = {rolagemId} FOR UPDATE", cancellationToken);
+        return await db.Rolagens.SingleOrDefaultAsync(r => r.Id == rolagemId, cancellationToken);
+    }
+
+    public Task<PedidoDeTeste?> PedidoAsync(Guid pedidoId, CancellationToken cancellationToken) =>
+        db.PedidosDeTeste.AsNoTracking().Include(p => p.Chamados).SingleOrDefaultAsync(p => p.Id == pedidoId, cancellationToken);
+
     public Task<FichaParaRolar?> FichaAsync(Guid fichaId, CancellationToken cancellationToken) =>
         db.Fichas.AsNoTracking()
             .Where(f => f.Id == fichaId)
@@ -193,7 +202,7 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
         var pessoas = (await PessoasAsync(userIds, cancellationToken)).ToDictionary(p => p.Id);
         var totais = await db.Rolagens
             .Where(r => rolagemIds.Contains(r.Id))
-            .ToDictionaryAsync(r => r.Id, r => r.Total, cancellationToken);
+            .ToDictionaryAsync(r => r.Id, r => new TotalDoChamado(r.Total, r.Visibilidade, r.ReveladaEm != null), cancellationToken);
         return [.. pedidos.Select(p => new PedidoGuardado(p, pessoas, totais))];
     }
 

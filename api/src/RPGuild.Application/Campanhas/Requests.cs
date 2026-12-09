@@ -17,8 +17,9 @@ public sealed record EditarCampanhaRequest(string Nome, string? Descricao, strin
 /// <param name="PermitirAtributosRolados">Obrigatório.</param>
 /// <param name="PermitirPvRolado">Obrigatório.</param>
 /// <param name="RegrasOpcionais">Obrigatória (pode ser vazia): até 20 textos de até 50 caracteres, sem repetir. Os valores não são conferidos.</param>
+/// <param name="PermitirRolagensEscondidas">Opcional: sem ele, fica como está.</param>
 public sealed record MudarOpcoesDeRegrasRequest(
-    bool? PermitirAtributosRolados, bool? PermitirPvRolado, IReadOnlyList<string>? RegrasOpcionais);
+    bool? PermitirAtributosRolados, bool? PermitirPvRolado, IReadOnlyList<string>? RegrasOpcionais, bool? PermitirRolagensEscondidas = null);
 
 /// <param name="CampaignIds">Todas as campanhas do usuário, na ordem da grade.</param>
 public sealed record OrdenarCampanhasRequest(IReadOnlyList<Guid> CampaignIds);

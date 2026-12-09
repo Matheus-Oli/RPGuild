@@ -69,6 +69,8 @@ export interface OpcoesDeRegras {
   allowRolledHp: boolean
   /** Regras opcionais ligadas (ainda sem tela: vai e volta como está). */
   optionalRules: string[]
+  /** Deixa os jogadores esconderem as próprias rolagens (o mestre sempre vê). A API impõe. */
+  allowHiddenRolls: boolean
 }
 
 /** Tudo desligado: o padrão da campanha, e o que vale enquanto o detalhe não chegou. */
@@ -76,6 +78,7 @@ export const SEM_OPCOES_DE_REGRAS: OpcoesDeRegras = {
   allowRolledAbilities: false,
   allowRolledHp: false,
   optionalRules: [],
+  allowHiddenRolls: true,
 }
 
 /** `GET /api/campaigns/{id}` */

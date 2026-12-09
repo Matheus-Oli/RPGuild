@@ -1,11 +1,18 @@
-import { Dices, PanelRightClose, PanelRightOpen } from 'lucide-react'
+import { Dices, EyeOff, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { useId, useState } from 'react'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { FecharModal, Modal } from '@/components/comum/Modal'
+import { BotaoRevelar } from '@/features/rolagens/BotaoRevelar'
 import { Faces } from '@/features/rolagens/Faces'
 import { formulaDaRolagem, naturalDaRolagem, testeDaRolagem } from '@/features/rolagens/regras'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
-import { useRolagensDaFicha, type ModoDaRolagem, type Rolagem } from '@/lib/api/rolagens'
+import {
+  etiquetaDaVisibilidade,
+  semValores,
+  useRolagensDaFicha,
+  type ModoDaRolagem,
+  type Rolagem,
+} from '@/lib/api/rolagens'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { DicaInfo } from '../componentes/DicaInfo'
@@ -27,14 +34,27 @@ interface ConteudoProps {
   mestre: boolean
   modo: ModoDaRolagem
   aoMudarModo: (modo: ModoDaRolagem) => void
+  /** A próxima rolagem sai escondida (só o dono e o mestre veem). Sem a função, não há o botão. */
+  escondida: boolean
+  aoMudarEscondida?: (escondida: boolean) => void
 }
 
 function LinhaDoHistorico({ rolagem, mestre }: { rolagem: Rolagem; mestre: boolean }) {
-  const natural = naturalDaRolagem(rolagem)
+  const sem = semValores(rolagem)
+  const natural = sem ? null : naturalDaRolagem(rolagem)
+  const etiqueta = etiquetaDaVisibilidade(rolagem)
   return (
     <li className="rf-hist-item">
       <div className="rf-hist-topo">
-        <b>{testeDaRolagem(rolagem)}</b>
+        <b>
+          {testeDaRolagem(rolagem)}
+          {etiqueta && (
+            <span className="bj-tag" title={etiqueta.dica}>
+              {etiqueta.texto}
+            </span>
+          )}
+          <BotaoRevelar rolagem={rolagem} />
+        </b>
         <time dateTime={rolagem.createdAt}>{quandoFoi(rolagem.createdAt)}</time>
       </div>
       <div className="rf-hist-corpo">
@@ -42,11 +62,25 @@ function LinhaDoHistorico({ rolagem, mestre }: { rolagem: Rolagem; mestre: boole
           <span className={cn('rf-hist-form num', rolagem.mode !== 'normal' && rolagem.mode)}>
             {formulaDaRolagem(rolagem)}
           </span>
-          <Faces rolagem={rolagem} />
+          {sem ? (
+            <span className="bj-borra" aria-label="Valores escondidos">
+              ?
+            </span>
+          ) : (
+            <Faces rolagem={rolagem} />
+          )}
           {mestre && <span className="rf-hist-quem">por {rolagem.author.name}</span>}
         </div>
-        <span className={cn('rf-hist-total num', natural === 20 && 'vinte', natural === 1 && 'um')}>
-          {rolagem.total ?? '—'}
+        <span
+          className={cn(
+            'rf-hist-total num',
+            sem && 'bj-borra',
+            natural === 20 && 'vinte',
+            natural === 1 && 'um',
+          )}
+          aria-label={sem ? 'Total escondido' : undefined}
+        >
+          {sem ? '?' : (rolagem.total ?? '—')}
         </span>
       </div>
     </li>
@@ -54,7 +88,15 @@ function LinhaDoHistorico({ rolagem, mestre }: { rolagem: Rolagem; mestre: boole
 }
 
 /** O conteúdo do painel (igual no PC e no bottom sheet do celular). */
-function ConteudoDasRolagens({ fichaId, podeRolar, mestre, modo, aoMudarModo }: ConteudoProps) {
+function ConteudoDasRolagens({
+  fichaId,
+  podeRolar,
+  mestre,
+  modo,
+  aoMudarModo,
+  escondida,
+  aoMudarEscondida,
+}: ConteudoProps) {
   const historico = useRolagensDaFicha(fichaId)
   const itens = historico.data?.pages.flatMap((p) => p.items) ?? []
   return (
@@ -78,6 +120,21 @@ function ConteudoDasRolagens({ fichaId, podeRolar, mestre, modo, aoMudarModo }: 
               </button>
             ))}
           </div>
+          {aoMudarEscondida && (
+            <button
+              type="button"
+              className="bj-oc rf-escondida"
+              aria-pressed={escondida}
+              onClick={() => aoMudarEscondida(!escondida)}
+            >
+              <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
+              <span>
+                <b>Próxima rolagem escondida</b>
+                <small>Só você e o mestre veem o resultado. Você pode revelar depois.</small>
+              </span>
+              <span className="bj-sw" aria-hidden="true" />
+            </button>
+          )}
           <p className="rf-convite">Clique em qualquer bônus da ficha para rolar.</p>
         </div>
       )}

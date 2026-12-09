@@ -326,14 +326,14 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | friendships             | id, requester_id, addressee_id, status (pending, accepted, declined), created_at, responded_at                                                                | Remover amigo apaga a linha    |
 | game_systems            | id, slug (dnd2024, ordem2, t20, coc, deadlands), nome, ativo                                                                                                 | Só dnd2024 ativo na v1         |
 | system_content          | id, system_id, tipo (type do seed: spell, condition, magicItem, monster…), slug, nome, origem (2024, legacy), dados JSONB (o `data` do seed), versao | Único (system_id, tipo, slug, origem); preenchida pelo seed na subida da API |
-| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), rule_options (JSONB: allowRolledAbilities, allowRolledHp, optionalRules), created_at, updated_at                   | owner = mestre                 |
+| campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), rule_options (JSONB: allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls), created_at, updated_at                   | owner = mestre                 |
 | campaign_members        | campaign_id, user_id, joined_at                                                                                                                              | Só jogadores; PK composta      |
 | campaign_user_order     | user_id, campaign_id, posicao                                                                                                                                | Grade de cada usuário; PK composta |
 | campaign_invites        | id, campaign_id, invited_by, user_id, status (pending, accepted, declined, canceled), created_at, responded_at                                               | Só amigos                      |
 | campaign_leave_requests | id, campaign_id, user_id, mensagem (opcional), status (pending, approved, declined, canceled), motivo_recusa (opcional), created_at, responded_at              | Um pendente por player e campanha |
 | characters              | id, campaign_id, owner_id, nome, retrato_path, dados JSONB, anotacoes JSONB, created_at, updated_at                                                          | Sempre privada (dono + mestre) |
 | character_layouts       | user_id, character_id, layout JSONB, updated_at                                                                                                              | PK composta; layout de cada usuário |
-| dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), personagem_nome, origem (character, tray), descricao, formula, formula_final, modo (normal, advantage, disadvantage), visibilidade (public, gm_hidden), teste JSONB, pedido_id, resultados JSONB, total, created_at | Imutável; apagada depois de 7 dias |
+| dice_rolls              | id, campaign_id, user_id, character_id (null = rolagem livre), personagem_nome, origem (character, tray), descricao, formula, formula_final, modo (normal, advantage, disadvantage), visibilidade (public, gm_hidden, hidden, gm_blind), teste JSONB, pedido_id, resultados JSONB, total, created_at, revelada_em | Imutável (só a revelação muda); apagada depois de 7 dias |
 | roll_requests           | id, campaign_id, criado_por, teste JSONB (type, key, label), cd (opcional), status (open, closed), created_at, encerrado_em                            | Um aberto por campanha (único parcial); 7 dias |
 | roll_request_targets    | request_id, user_id, roll_id (null enquanto não rolou)                                                                                                       | PK composta; os chamados do pedido |
 | game_sessions           | id, campaign_id, titulo, descricao (recado do mestre), resumo (Onde paramos), inicio (timestamptz, UTC), duracao_min (30 a 720), status (scheduled, canceled), created_at, updated_at | Cancelada continua no banco    |
@@ -437,7 +437,7 @@ POST /campaigns {name, description, coverPath, bannerPath, system, invitees\[\]?
 PUT /campaigns/order {campaignIds\[\]} (todas as minhas, na ordem da grade)
 GET /campaigns/{id} → detalhe
 PUT /campaigns/{id} {name, description, coverPath, bannerPath} (só o mestre; o sistema não muda) → detalhe
-PUT /campaigns/{id}/rule-options {allowRolledAbilities, allowRolledHp, optionalRules} (só o mestre) → detalhe, com `ruleOptions`
+PUT /campaigns/{id}/rule-options {allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls?} (só o mestre) → detalhe, com `ruleOptions`
 DELETE /campaigns/{id} {confirmName, confirmPhrase} (só o mestre)
 GET /campaigns/{id}/members → [member]
 POST /campaigns/{id}/invites {userIds\[\]} (só amigos; só o mestre) → [{id, invitee, createdAt}]
@@ -550,7 +550,7 @@ DELETE /notifications/{id}
 **Tempo real (SignalR)**
 
 ```
-/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · OpenTray(id) · CloseTray(id) · CharacterUpdated · CharacterDeleted · RollCreated · TrayPresenceChanged · TrayModeChanged · RollRequestChanged · MemberChanged · CampaignUpdated · RuleOptionsChanged · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
+/hubs/campaign JoinCampaign(id) · LeaveCampaign(id) · OpenTray(id) · CloseTray(id) · CharacterUpdated · CharacterDeleted · RollCreated · RollRevealed · TrayPresenceChanged · TrayModeChanged · RollRequestChanged · MemberChanged · CampaignUpdated · RuleOptionsChanged · CampaignDeleted · InvitesChanged · SessionChanged · LeaveRequestChanged · DocumentChanged
 /hubs/notifications NotificationCreated · UnreadCount · NotificationRead · NotificationsReadAll · NotificationDeleted
 ```
 

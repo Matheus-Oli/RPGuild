@@ -52,6 +52,7 @@ export interface EventosDaCampanha {
   CharacterUpdated: { characterId: string; campaignId: string; patch: unknown; updatedAt: string }
   CharacterDeleted: { characterId: string; campaignId: string }
   RollCreated: Rolagem
+  RollRevealed: Rolagem
   TrayPresenceChanged: { campaignId: string; users: Pessoa[] }
   TrayModeChanged: { campaignId: string; mode: ModoDaBandeja }
   RollRequestChanged: { rollRequest: PedidoDeTeste }
@@ -71,6 +72,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'CharacterUpdated',
   'CharacterDeleted',
   'RollCreated',
+  'RollRevealed',
   'TrayPresenceChanged',
   'TrayModeChanged',
   'RollRequestChanged',

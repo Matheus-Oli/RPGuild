@@ -55,7 +55,7 @@ public sealed class PedidoDeTesteService(
 
         var teste = new TesteDoPedidoResponse(request.Teste.Tipo, request.Teste.Chave.Trim(), request.Teste.Rotulo.Trim());
         var pedido = PedidoDeTeste.Criar(
-            campanhaId, userId, JsonSerializer.Serialize(teste, RegrasDeRolagem.Json), request.Cd, chamados, relogio.GetUtcNow());
+            campanhaId, userId, JsonSerializer.Serialize(teste, RegrasDeRolagem.Json), request.Cd, chamados, relogio.GetUtcNow(), request.Cego ?? false);
         await rolagens.AdicionarAsync(pedido, cancellationToken);
         try
         {

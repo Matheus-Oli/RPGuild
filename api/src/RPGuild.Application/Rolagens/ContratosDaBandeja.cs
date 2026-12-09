@@ -27,7 +27,8 @@ public sealed record TesteDoPedidoRequest(string Tipo, string Chave, string Rotu
 
 /// <param name="UserIds">Os jogadores chamados (pelo menos 1).</param>
 /// <param name="Cd">A classe de dificuldade, que só o mestre vê.</param>
-public sealed record CriarPedidoDeTesteRequest(TesteDoPedidoRequest Teste, IReadOnlyList<Guid> UserIds, int? Cd);
+/// <param name="Cego">Teste cego: as respostas saem cegas, e nem o mestre vê o valor até quem rolou revelar.</param>
+public sealed record CriarPedidoDeTesteRequest(TesteDoPedidoRequest Teste, IReadOnlyList<Guid> UserIds, int? Cd, bool? Cego = null);
 
 public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<CriarPedidoDeTesteRequest>
 {
@@ -60,7 +61,8 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
 
 public sealed record TesteDoPedidoResponse(string Tipo, string Chave, string Rotulo);
 
-public sealed record RolagemDoChamadoResponse(Guid Id, int Total);
+/// <param name="Total">Null quando quem recebe não pode ver o valor (resposta escondida ou cega, ainda não revelada).</param>
+public sealed record RolagemDoChamadoResponse(Guid Id, int? Total);
 
 /// <param name="Rolagem">Null enquanto não rolou.</param>
 /// <param name="Sucesso">Só para o mestre, com CD e depois de rolar: total ≥ CD. Os jogadores nunca recebem.</param>
@@ -78,12 +80,14 @@ public sealed record ChamadoResponse(
 /// </summary>
 /// <param name="Status">"open" ou "closed".</param>
 /// <param name="Cd">Só para o mestre.</param>
+/// <param name="Cego">Teste cego: nem o mestre vê os valores das respostas até quem rolou revelar.</param>
 public sealed record PedidoDeTesteResponse(
     Guid Id,
     TesteDoPedidoResponse Teste,
     string Status,
     IReadOnlyList<ChamadoResponse> Chamados,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Cd,
+    bool Cego,
     DateTimeOffset CriadoEm,
     DateTimeOffset? EncerradoEm);
 
@@ -111,4 +115,10 @@ public sealed record ItemDoFeedResponse(
 /// <summary>
 /// Um pedido como está guardado, com as pessoas chamadas (o avatar ainda é o path) e o total de cada rolagem.
 /// </summary>
-public sealed record PedidoGuardado(PedidoDeTeste Pedido, IReadOnlyDictionary<Guid, PessoaGuardada> Pessoas, IReadOnlyDictionary<Guid, int> Totais);
+public sealed record PedidoGuardado(
+    PedidoDeTeste Pedido, IReadOnlyDictionary<Guid, PessoaGuardada> Pessoas, IReadOnlyDictionary<Guid, TotalDoChamado> Totais);
+
+/// <summary>
+/// O total da rolagem de um chamado, com o que decide quem pode vê-lo.
+/// </summary>
+public sealed record TotalDoChamado(int Total, VisibilidadeDaRolagem Visibilidade, bool Revelada);

@@ -1,25 +1,38 @@
 import { useId } from 'react'
 import { Avatar } from '@/components/comum/Avatar'
-import { semValores, useFeedDaBandeja, type PedidoDeTeste, type Rolagem } from '@/lib/api/rolagens'
+import {
+  escondidaDaMesa,
+  etiquetaDaVisibilidade,
+  semValores,
+  useFeedDaBandeja,
+  type PedidoDeTeste,
+  type Rolagem,
+} from '@/lib/api/rolagens'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
+import { BotaoRevelar } from './BotaoRevelar'
 import { Faces } from './Faces'
 import { useMinimizada } from './estado'
 import { TituloMinimizavel } from './TituloMinimizavel'
 import { formulaDaRolagem, naturalDaRolagem, quantosDados, testeDaRolagem } from './regras'
 
 function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
-  const gmHidden = rolagem.visibility === 'gm_hidden'
-  // A oculta do mestre, para os jogadores, vem sem valores: nada de número inventado.
+  const etiqueta = etiquetaDaVisibilidade(rolagem)
+  // A rolagem escondida, para quem não pode ver, vem sem valores: nada de número inventado.
   const sem = semValores(rolagem)
   const natural = sem ? null : naturalDaRolagem(rolagem)
   return (
-    <li className={cn('bj-h', gmHidden && 'oculta')}>
+    <li className={cn('bj-h', escondidaDaMesa(rolagem) && 'oculta')}>
       <Avatar nome={rolagem.author.name} url={rolagem.author.avatarUrl} className="bj-h-av" />
       <div>
         <div>
           <b>{rolagem.author.name}</b> · {testeDaRolagem(rolagem)}
-          {gmHidden && <span className="bj-tag">OCULTA</span>}
+          {etiqueta && (
+            <span className="bj-tag" title={etiqueta.dica}>
+              {etiqueta.texto}
+            </span>
+          )}
+          <BotaoRevelar rolagem={rolagem} />
         </div>
         <small>
           <span className="num">{formulaDaRolagem(rolagem)}</span>

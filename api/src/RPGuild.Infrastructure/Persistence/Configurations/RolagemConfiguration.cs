@@ -25,7 +25,9 @@ public sealed class RolagemConfiguration : IEntityTypeConfiguration<Rolagem>
         builder.Property(r => r.Teste).HasColumnType("jsonb");
         builder.Property(r => r.Resultados).HasColumnType("jsonb").IsRequired();
 
-        // Guardados como texto: character | tray, normal | advantage | disadvantage, public | gm_hidden.
+        builder.Ignore(r => r.Revelada);
+
+        // Guardados como texto: character | tray, normal | advantage | disadvantage, public | gm_hidden | hidden | gm_blind.
         builder.Property(r => r.Origem)
             .HasConversion(o => o.Texto(), texto => RegrasDeRolagem.Origem(texto)!.Value)
             .HasMaxLength(10)

@@ -8,6 +8,17 @@ public interface IRolagemRepository
     Task AdicionarAsync(Rolagem rolagem, CancellationToken cancellationToken);
 
     /// <summary>
+    /// A rolagem, rastreada e travada até o fim da transação (SELECT ... FOR UPDATE). Só dentro de uma transação. Null
+    /// se não existe.
+    /// </summary>
+    Task<Rolagem?> ParaAlterarAsync(Guid rolagemId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// O pedido (aberto ou encerrado), sem rastrear, com os chamados; ou null.
+    /// </summary>
+    Task<PedidoDeTeste?> PedidoAsync(Guid pedidoId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// A ficha (de qualquer campanha), com o mestre da campanha dela; null se não existe.
     /// </summary>
     Task<FichaParaRolar?> FichaAsync(Guid fichaId, CancellationToken cancellationToken);

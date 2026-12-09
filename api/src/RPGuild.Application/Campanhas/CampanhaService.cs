@@ -123,7 +123,7 @@ public sealed class CampanhaService(
 
     /// <summary>
     /// Só o mestre. Grava as regras da mesa (não mexe no updated_at) e, se algo mudou, avisa o grupo da campanha com o
-    /// RuleOptionsChanged. O servidor não impõe as opções: o front é quem esconde o 4d6 e o PV rolado.
+    /// RuleOptionsChanged. O servidor não impõe o 4d6 e o PV rolado (o front é quem esconde); as rolagens escondidas, sim.
     /// </summary>
     public async Task<Resultado<CampanhaDetalheResponse>> MudarOpcoesDeRegrasAsync(
         Guid userId, Guid campanhaId, MudarOpcoesDeRegrasRequest request, CancellationToken cancellationToken)
@@ -139,7 +139,8 @@ public sealed class CampanhaService(
             new OpcoesDeRegras(
                 request.PermitirAtributosRolados!.Value,
                 request.PermitirPvRolado!.Value,
-                [.. request.RegrasOpcionais!.Select(regra => regra.Trim())]));
+                [.. request.RegrasOpcionais!.Select(regra => regra.Trim())],
+                request.PermitirRolagensEscondidas ?? campanha.OpcoesDeRegras.PermitirRolagensEscondidas));
         if (mudou)
         {
             await campanhas.SalvarAlteracoesAsync(cancellationToken);

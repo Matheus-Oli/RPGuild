@@ -34,6 +34,10 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
   const meuId = usuario?.id
   const mestre = campanha.role === 'gm'
   const [modo, setModo] = useState<ModoDaRolagem>('normal')
+  /** A próxima rolagem sai escondida; volta a pública depois de rolar. */
+  const [escondida, setEscondida] = useState(false)
+  /** O mestre sempre pode; o jogador, se a mesa deixar. */
+  const podeEsconder = mestre || (campanha.ruleOptions?.allowHiddenRolls ?? true)
   const [alerta, setAlerta] = useState<Rolagem | null>(null)
   const destino = useRef<DestinoDosDados>(null)
   const entrarNaFila = useFilaDosDados()
@@ -92,11 +96,13 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
         description: resolvido.descricao,
         formula: teste.formula,
         mode: resolvido.mode,
+        visibility: escondida && podeEsconder ? 'hidden' : 'public',
         ...(check ? { check } : {}),
         ...(rollRequestId ? { rollRequestId } : {}),
       })
       daqui.current.add(r.id)
       if (teste.usaD20) setModo('normal')
+      setEscondida(false)
       // Bandeja aberta: os dados caem no pote, e o resultado aparece lá (sem o alerta).
       const pote = useBandeja.getState().pote
       return await new Promise<Rolagem>((resolver) => {
@@ -134,6 +140,8 @@ export function useRolagensNaFicha(ficha: Ficha, campanha: DetalheDaCampanha) {
     mestre,
     modo,
     setModo,
+    escondida: escondida && podeEsconder,
+    setEscondida: podeEsconder ? setEscondida : undefined,
     alerta,
     fecharAlerta: useCallback(() => setAlerta(null), []),
     destino,

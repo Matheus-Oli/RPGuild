@@ -139,16 +139,25 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
     }
   }, [def, dados, ficha, mudar])
 
-  const { rolarNaFicha, mestre, modo, setModo, alerta, fecharAlerta, destino } = useRolagensNaFicha(
-    ficha,
-    campanha,
-  )
+  const {
+    rolarNaFicha,
+    mestre,
+    modo,
+    setModo,
+    escondida,
+    setEscondida,
+    alerta,
+    fecharAlerta,
+    destino,
+  } = useRolagensNaFicha(ficha, campanha)
   const conteudoDasRolagens = {
     fichaId: ficha.id,
     podeRolar: rolarNaFicha.podeRolar,
     mestre,
     modo,
     aoMudarModo: setModo,
+    escondida,
+    aoMudarEscondida: setEscondida,
   }
 
   const bandeja = useBandejaDaTela(campanha.id)

@@ -32,6 +32,11 @@ public sealed class PedidoDeTeste
     /// </summary>
     public int? Cd { get; private set; }
 
+    /// <summary>
+    /// Teste cego: as respostas saem cegas para o mestre (só quem rolou vê o valor, até revelar).
+    /// </summary>
+    public bool Cego { get; private set; }
+
     public StatusDoPedido Status { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -43,7 +48,13 @@ public sealed class PedidoDeTeste
     public bool Aberto => Status == StatusDoPedido.Aberto;
 
     public static PedidoDeTeste Criar(
-        Guid campanhaId, Guid mestreId, string teste, int? cd, IEnumerable<Guid> chamados, DateTimeOffset agora)
+        Guid campanhaId,
+        Guid mestreId,
+        string teste,
+        int? cd,
+        IEnumerable<Guid> chamados,
+        DateTimeOffset agora,
+        bool cego = false)
     {
         var pedido = new PedidoDeTeste
         {
@@ -52,6 +63,7 @@ public sealed class PedidoDeTeste
             CriadoPor = mestreId,
             Teste = teste,
             Cd = cd,
+            Cego = cego,
             Status = StatusDoPedido.Aberto,
             CreatedAt = agora,
         };

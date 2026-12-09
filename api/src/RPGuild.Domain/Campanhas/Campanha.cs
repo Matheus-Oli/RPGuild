@@ -35,7 +35,10 @@ public sealed class SistemaDeJogo
 /// <param name="PermitirAtributosRolados">Deixa rolar 4d6 (descartando o menor) na criação do personagem.</param>
 /// <param name="PermitirPvRolado">Deixa rolar o dado de vida ao subir de nível.</param>
 /// <param name="RegrasOpcionais">Chaves das regras opcionais ligadas. Nenhuma é conhecida ainda: só são guardadas.</param>
-public sealed record OpcoesDeRegras(bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais)
+/// <param name="PermitirRolagensEscondidas">Deixa os jogadores esconderem as próprias rolagens (o mestre sempre vê).
+/// Ligada por padrão; o JSON antigo, sem o campo, também fica ligado.</param>
+public sealed record OpcoesDeRegras(
+    bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais, bool PermitirRolagensEscondidas = true)
 {
     public static readonly OpcoesDeRegras Padrao = new(PermitirAtributosRolados: false, PermitirPvRolado: false, RegrasOpcionais: []);
 
@@ -43,9 +46,10 @@ public sealed record OpcoesDeRegras(bool PermitirAtributosRolados, bool Permitir
         outra is not null
         && PermitirAtributosRolados == outra.PermitirAtributosRolados
         && PermitirPvRolado == outra.PermitirPvRolado
+        && PermitirRolagensEscondidas == outra.PermitirRolagensEscondidas
         && RegrasOpcionais.SequenceEqual(outra.RegrasOpcionais);
 
-    public override int GetHashCode() => HashCode.Combine(PermitirAtributosRolados, PermitirPvRolado, RegrasOpcionais.Count);
+    public override int GetHashCode() => HashCode.Combine(PermitirAtributosRolados, PermitirPvRolado, PermitirRolagensEscondidas, RegrasOpcionais.Count);
 }
 
 /// <summary>

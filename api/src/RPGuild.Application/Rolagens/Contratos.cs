@@ -12,7 +12,9 @@ namespace RPGuild.Application.Rolagens;
 /// <param name="Descricao">Até 120 caracteres; vazia vira null.</param>
 /// <param name="Formula">A notação de dados (veja <see cref="FormulaDeDados"/>), até 100 caracteres.</param>
 /// <param name="Modo">"normal" (padrão), "advantage" ou "disadvantage". Vale só para esta rolagem.</param>
-/// <param name="Visibilidade">"public" (padrão) ou "gm_hidden" (só o mestre, só na bandeja).</param>
+/// <param name="Visibilidade">"public" (padrão), "hidden" (escondida: quem rolou e o mestre veem; o mestre que esconde
+/// pela bandeja faz a oculta dele) ou "gm_hidden" (só o mestre, só na bandeja). A "gm_blind" não é enviada: sai sozinha
+/// na resposta a um pedido cego.</param>
 /// <param name="Teste">O teste rolado. Para responder a um pedido, o mesmo tipo e chave do pedido.</param>
 /// <param name="PedidoId">O pedido de teste que esta rolagem responde (precisa de ficha sua e do mesmo teste).</param>
 public sealed record RolarRequest(
@@ -52,8 +54,9 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
         RuleFor(r => r.Visibilidade)
             .Must(visibilidade => visibilidade != RegrasDeRolagem.Secreta)
             .WithMessage("A rolagem secreta não existe nesta versão.")
-            .Must(visibilidade => visibilidade is null or RegrasDeRolagem.Secreta || RegrasDeRolagem.Visibilidade(visibilidade) is not null)
-            .WithMessage("A visibilidade precisa ser \"public\" ou \"gm_hidden\".");
+            .Must(visibilidade => visibilidade is null or RegrasDeRolagem.Secreta
+                || (RegrasDeRolagem.Visibilidade(visibilidade) is { } lida && lida != VisibilidadeDaRolagem.CegaMestre))
+            .WithMessage("A visibilidade precisa ser \"public\", \"hidden\" ou \"gm_hidden\".");
 
         When(r => r.Teste is not null, () =>
         {
@@ -167,9 +170,12 @@ public sealed record TesteDaRolagemResponse(string Tipo, string Chave);
 public sealed record PersonagemDaRolagemResponse(Guid? Id, string Nome);
 
 /// <summary>
-/// O mesmo formato nas respostas e no RollCreated. Na rolagem oculta, para quem não é o mestre, <c>resultados</c> traz
-/// só <c>[{sides, count}]</c> de cada termo de dado e <c>total</c> vem null: os valores nunca saem do servidor.
+/// O mesmo formato nas respostas, no RollCreated e no RollRevealed. Para quem não pode ver os valores (oculta, escondida
+/// ou cega, ainda não revelada), <c>resultados</c> traz só <c>[{sides, count}]</c> de cada termo de dado e <c>total</c>
+/// vem null: os valores nunca saem do servidor.
 /// </summary>
+/// <param name="Visibilidade">"public", "gm_hidden", "hidden" ou "gm_blind".</param>
+/// <param name="ReveladaEm">Quando quem rolou revelou; null se não revelou.</param>
 /// <param name="Personagem">Null na rolagem livre.</param>
 /// <param name="Teste">O teste rolado ({type, key}), ou null.</param>
 /// <param name="Resultados">Na ordem da fórmula: <c>{notation, sides, dice: [{value, dropped, exploded, rerolled,
@@ -188,7 +194,8 @@ public record RolagemResponse(
     TesteDaRolagemResponse? Teste,
     JsonElement Resultados,
     int? Total,
-    DateTimeOffset CriadaEm);
+    DateTimeOffset CriadaEm,
+    DateTimeOffset? ReveladaEm = null);
 
 /// <summary>
 /// A rolagem como sai do POST e do RollCreated: traz também a cor atual do dado de quem rolou, lida na hora (não é

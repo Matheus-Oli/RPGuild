@@ -61,6 +61,12 @@ public sealed class RolagemService(
             }
         }
 
+        // O mestre que esconde a própria rolagem faz a oculta dele (só na bandeja), seja "hidden" ou "gm_hidden".
+        if (visibilidade == VisibilidadeDaRolagem.Escondida && userId == mestreId && origem == OrigemDaRolagem.Bandeja)
+        {
+            visibilidade = VisibilidadeDaRolagem.OcultaMestre;
+        }
+
         if (visibilidade == VisibilidadeDaRolagem.OcultaMestre)
         {
             if (userId != mestreId)
@@ -74,6 +80,11 @@ public sealed class RolagemService(
             }
         }
 
+        if (visibilidade == VisibilidadeDaRolagem.Escondida && userId != mestreId && !campanha.OpcoesDeRegras.PermitirRolagensEscondidas)
+        {
+            return ErrosDeRolagem.EscondidaDesligada;
+        }
+
         if (request.PedidoId is not null)
         {
             if (ficha is null)
@@ -81,7 +92,7 @@ public sealed class RolagemService(
                 return ErrosDaBandeja.PedidoSemFicha;
             }
 
-            if (visibilidade != VisibilidadeDaRolagem.Publica)
+            if (visibilidade == VisibilidadeDaRolagem.OcultaMestre)
             {
                 return ErrosDaBandeja.PedidoSoPublica;
             }
@@ -118,6 +129,12 @@ public sealed class RolagemService(
                     if (erro is not null)
                     {
                         return;
+                    }
+
+                    // No pedido cego, a resposta sai cega para o mestre, seja qual for a visibilidade enviada.
+                    if (pedido!.Cego)
+                    {
+                        visibilidade = VisibilidadeDaRolagem.CegaMestre;
                     }
                 }
 
@@ -168,13 +185,75 @@ public sealed class RolagemService(
         var paraABandeja = visibilidade == VisibilidadeDaRolagem.Publica
             ? completa
             : new RolagemCriadaResponse(respostas.Rolagem(guardada, completa: false), corDoDado);
-        await eventos.RolagemCriadaAsync(campanhaId, userId, mestreId, completa, paraABandeja, cancellationToken);
+        var paraOMestre = RespostasDasRolagens.PodeVerOsValores(rolagem!, mestreId, mestreId) ? completa : paraABandeja;
+        await eventos.RolagemCriadaAsync(campanhaId, userId, mestreId, completa, paraOMestre, paraABandeja, cancellationToken);
         if (pedido is not null)
         {
             await eventosDaBandeja.PedidoMudouAsync(campanhaId, mestreId, await rolagens.GuardadoAsync(pedido, cancellationToken), cancellationToken);
         }
 
         return completa;
+    }
+
+    /// <summary>
+    /// Quem rolou mostra os valores da rolagem escondida (ou oculta, ou cega) para todos. Não tem volta. Para quem não vê
+    /// a rolagem (ou fora dos 7 dias), 404; de outra pessoa, 403; pública ou já revelada, 409. Avisa a mesa com o
+    /// RollRevealed e, se a rolagem respondeu a um pedido, com o RollRequestChanged.
+    /// </summary>
+    public async Task<Resultado<RolagemResponse>> RevelarAsync(
+        Guid userId, Guid campanhaId, Guid rolagemId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        Erro? erro = null;
+        Rolagem? rolagem = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                rolagem = await rolagens.ParaAlterarAsync(rolagemId, cancellationToken);
+                if (rolagem is null || rolagem.CampaignId != campanhaId || rolagem.CreatedAt < Desde())
+                {
+                    erro = ErrosDeRolagem.NaoEncontrada;
+                    return;
+                }
+
+                if (rolagem.UserId != userId)
+                {
+                    // Quem não vê os valores nem fica sabendo que a rolagem existe por aqui.
+                    erro = RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId)
+                        ? ErrosDeRolagem.SoQuemRolouRevela
+                        : ErrosDeRolagem.NaoEncontrada;
+                    return;
+                }
+
+                if (!rolagem.Revelar(relogio.GetUtcNow()))
+                {
+                    erro = ErrosDeRolagem.NadaARevelar;
+                    return;
+                }
+
+                await rolagens.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        var revelada = respostas.Rolagem(new RolagemGuardada(rolagem!, await rolagens.PessoaAsync(userId, cancellationToken)), completa: true);
+        await eventos.RolagemReveladaAsync(campanhaId, userId, revelada, cancellationToken);
+        if (rolagem!.PedidoId is { } pedidoId && await rolagens.PedidoAsync(pedidoId, cancellationToken) is { } pedido)
+        {
+            await eventosDaBandeja.PedidoMudouAsync(campanhaId, mestreId, await rolagens.GuardadoAsync(pedido, cancellationToken), cancellationToken);
+        }
+
+        return revelada;
     }
 
     /// <summary>

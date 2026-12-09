@@ -1227,3 +1227,33 @@ body.bj-arrastando .bj-cab-move {
   right: 0;
   cursor: nwse-resize;
 }
+
+/* ---------- rolagem escondida: revelar ---------- */
+.bj-revelar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0 9px;
+  border: 1px solid var(--vinho);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--vinho);
+  font-size: 13px;
+  font-weight: 600;
+  vertical-align: 1px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.bj-revelar:hover {
+  background: rgb(var(--vinho-rgb) / 0.1);
+}
+.bj-revelar:focus-visible {
+  outline: 2px solid var(--vinho);
+  outline-offset: 2px;
+}
+.bj-revelar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

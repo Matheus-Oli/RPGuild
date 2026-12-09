@@ -93,10 +93,11 @@ public sealed record CampanhaDetalheResponse(
     BandejaDaCampanhaResponse Bandeja,
     OpcoesDeRegrasResponse OpcoesDeRegras);
 
-public sealed record OpcoesDeRegrasResponse(bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais)
+public sealed record OpcoesDeRegrasResponse(
+    bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais, bool PermitirRolagensEscondidas)
 {
     public static OpcoesDeRegrasResponse De(OpcoesDeRegras opcoes) =>
-        new(opcoes.PermitirAtributosRolados, opcoes.PermitirPvRolado, [.. opcoes.RegrasOpcionais]);
+        new(opcoes.PermitirAtributosRolados, opcoes.PermitirPvRolado, [.. opcoes.RegrasOpcionais], opcoes.PermitirRolagensEscondidas);
 }
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>

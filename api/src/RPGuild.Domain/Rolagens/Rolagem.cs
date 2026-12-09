@@ -16,7 +16,21 @@ public enum ModoDaRolagem
 public enum VisibilidadeDaRolagem
 {
     Publica,
+
+    /// <summary>
+    /// A rolagem oculta do mestre: só ele vê os valores.
+    /// </summary>
     OcultaMestre,
+
+    /// <summary>
+    /// Escondida pelo jogador que rolou: ele e o mestre veem os valores; a mesa vê só que ele rolou.
+    /// </summary>
+    Escondida,
+
+    /// <summary>
+    /// Cega para o mestre: a resposta a um pedido de teste cego. Só quem rolou vê os valores, nem o mestre.
+    /// </summary>
+    CegaMestre,
 }
 
 /// <summary>
@@ -102,6 +116,27 @@ public sealed class Rolagem
     public int Total { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
+
+    /// <summary>
+    /// Quando quem rolou revelou os valores para a mesa; null se não revelou (ou se é pública).
+    /// </summary>
+    public DateTimeOffset? ReveladaEm { get; private set; }
+
+    public bool Revelada => ReveladaEm is not null;
+
+    /// <summary>
+    /// Mostra os valores para todos. Não tem volta. Devolve false se a rolagem é pública ou já foi revelada.
+    /// </summary>
+    public bool Revelar(DateTimeOffset agora)
+    {
+        if (Visibilidade == VisibilidadeDaRolagem.Publica || Revelada)
+        {
+            return false;
+        }
+
+        ReveladaEm = agora;
+        return true;
+    }
 
     public static Rolagem Criar(
         Guid campanhaId,

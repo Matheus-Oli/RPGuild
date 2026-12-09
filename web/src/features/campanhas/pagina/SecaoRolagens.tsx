@@ -2,12 +2,14 @@ import { ChevronRight, Dices, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Campo, Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
+import { BotaoRevelar } from '@/features/rolagens/BotaoRevelar'
 import { Faces } from '@/features/rolagens/Faces'
 import { useMembros, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFichas } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
 import {
   chaveDasRolagens,
+  etiquetaDaVisibilidade,
   rolarLivre,
   useRolagens,
   type FiltrosDeRolagens,
@@ -36,7 +38,7 @@ function testeDaRolagem(r: Rolagem): string {
 
 function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }) {
   const modo = rolagem.mode === 'normal' ? null : MODOS[rolagem.mode]
-  const oculta = rolagem.visibility === 'gm_hidden'
+  const etiqueta = etiquetaDaVisibilidade(rolagem)
   return (
     <li className="rl-linha">
       <span className="rl-pers">
@@ -56,15 +58,12 @@ function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }
       </span>
       <span className="rl-txt">
         <b>{testeDaRolagem(rolagem)}</b>
-        {oculta && (
-          <span
-            className="rl-modo"
-            style={{ color: 'var(--vinho)' }}
-            title="Só o mestre vê esta rolagem"
-          >
-            oculta
+        {etiqueta && (
+          <span className="rl-modo" style={{ color: 'var(--vinho)' }} title={etiqueta.dica}>
+            {etiqueta.texto.toLowerCase()}
           </span>
         )}
+        <BotaoRevelar rolagem={rolagem} />
       </span>
       <span className="rl-dados">
         <span className="rl-form num">{rolagem.finalFormula}</span>

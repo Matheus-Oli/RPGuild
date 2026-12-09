@@ -120,6 +120,7 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["PermitirAtributosRolados"] = "allowRolledAbilities",
         ["PermitirPvRolado"] = "allowRolledHp",
         ["RegrasOpcionais"] = "optionalRules",
+        ["PermitirRolagensEscondidas"] = "allowHiddenRolls",
         ["Contagem"] = "responseCounts",
         ["EntrouEm"] = "joinedAt",
         ["Ficha"] = "character",
@@ -202,6 +203,8 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Sucesso"] = "success",
         ["Cd"] = "dc",
         ["EncerradoEm"] = "closedAt",
+        ["ReveladaEm"] = "revealedAt",
+        ["Cego"] = "blind",
         ["AbertaPor"] = "openBy",
         ["Usuarios"] = "users",
 
