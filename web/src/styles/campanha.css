@@ -323,6 +323,12 @@
     display: flex;
   }
 
+  /* No celular o menu da campanha é só a barra de baixo. Este arquivo fica fora de @layer, então o
+     `display: flex` de .camp-abas venceria o `max-lg:hidden` do Tailwind: esconde aqui. */
+  .camp-abas {
+    display: none;
+  }
+
   /* O fim da página (e o rodapé) não fica escondido atrás da barra. */
   body:has(.camp-barra) {
     padding-bottom: calc(var(--altura-barra-camp) + env(safe-area-inset-bottom));
