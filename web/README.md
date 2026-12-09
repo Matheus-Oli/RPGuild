@@ -312,6 +312,19 @@ Rolagens compartilhadas da campanha, na ficha e na página da campanha (`src/fea
 - **Responder:** o chamado que ainda não rolou tem o botão "ROLAR PERCEPÇÃO (+5)" com o bônus da ficha dele (a aberta na tela, se for dele; senão, a primeira), em qualquer modo. Vai pela bandeja com `characterId`, `check` e `rollRequestId` (a espera de 4 s vale). Também dá para responder clicando o bônus certo na ficha (R1). Depois de rolar, o botão some e aparece o resultado.
 - **Mestre:** vê a CD, ✓ ou ✗ de cada um (o `success` que só ele recebe) e "Encerrar pedido" (`POST .../roll-requests/{rid}/close`). O 404 ou 409 (já encerrado) avisa "Este pedido já foi encerrado." e busca a campanha. Encerrado (pelo mestre ou sozinho, quando todos rolam), o card some e o pedido vira uma linha nas últimas rolagens ("Pedido · Percepção — Rowan 18 · Selene 7"). Os jogadores nunca recebem a CD.
 
+### Call of Cthulhu (d100)
+
+O sistema diz como rola em `rolagem: 'd100'` (a definição em `sistemas/coc/`); as contas dos níveis ficam em `features/rolagens/niveis.ts` (as mesmas da API).
+
+- **Testes:** cada perícia e característica é um `TesteDaFicha` com `alvo` (o valor). Com ele, o `check` vai com `target`, e a rolagem volta com o `level` gravado pelo servidor. Sorte e Sanidade têm categoria própria (`luck` e `sanity`).
+- **Dados de bônus e de penalidade:** no painel ROLAGENS (−2, −1, NORMAL, +1, +2, no lugar da vantagem), na bandeja ("Da ficha") e no card do pedido. Valem uma rolagem (`extrasDoD100` em `fichas/rolagens/modo.ts`). O 3D lança uma dezena por dado e um d10 só das unidades.
+- **Nível de sucesso:** no alerta, no histórico da ficha, no pote, nas últimas rolagens e no card do pedido (`textoDoNivel`, `classeDoNivel`: verde no sucesso, ouro no crítico, tinta apagada no fracasso e terracota no desastre; o vermelho fica só em Sanidade e PV).
+- **Forçar e Gastar Sorte** (`AcoesDoD100.tsx`): depois de um fracasso, no alerta e na última rolagem do histórico, só para o dono. Forçar abre "Como você força o teste?" (opcional) e rola o mesmo teste com `pushedFrom`; Gastar Sorte sugere os pontos que faltam para passar, mostra o nível que fica, chama `POST .../luck` e baixa a Sorte da ficha (`def.sorte.gastar`).
+- **Marca de melhoria** (`def.depoisDeRolar`): sucesso numa perícia marca a caixinha, pela ficha, pela bandeja ou pelo card do pedido (fora Mythos de Cthulhu e Nível de Crédito, com dado de bônus, com Sorte gasta e no teste oposto).
+- **Pedido do mestre** (`PedirTesteDoD100`): Simples, Combinado (segunda perícia) ou Oposto (um chamado, o outro lado e o teste dele; o outro lado pode ser o próprio mestre, "Você (NPC)"), a dificuldade (Normal, Difícil, Extremo) no lugar da CD e o teste cego. O card mostra a dificuldade, o nível de cada um com ✓/✗ (no combinado, nas duas) e, no oposto, quem venceu; o mestre escolhe com que NPC rola.
+- **Cores do sistema:** com o tema ligado, quem nunca escolheu cor de dado vê os dados em osso envelhecido (`CORES_DOS_SISTEMAS`) e a bandeja verde (`useImagemDaBandeja(sistema)`); quem escolheu continua com a sua.
+- **Tempo real:** o `RollUpdated` (Sorte gasta, forçada) troca a rolagem nos históricos (`useBandejaAoVivo`).
+
 ## Como adicionar um sistema
 
 1. Crie a pasta `src/features/fichas/sistemas/<slug>/` (o mesmo `system.slug` da API).

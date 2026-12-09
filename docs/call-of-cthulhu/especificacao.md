@@ -86,12 +86,57 @@ Lutar), Perícias (com busca e marca de melhoria), Especializações e outras pe
 Equipamento e pertences, Antecedentes e anotações. No celular: Investigador, Saúde, Perícias,
 Pertences e História.
 
-Tudo rola 1d100 (por enquanto sem níveis de sucesso, que entram no passo 2).
+Tudo rola 1d100 contra o valor; os níveis de sucesso vêm do passo 2.
 
 ### Época
 
 `ruleOptions.era` da campanha (`"1920s"` ou `"modern"`; null = anos 1920), escolhida pelo mestre nas
 Regras da mesa. Só o Call of Cthulhu mostra o seletor; o 4d6 e o PV rolado aparecem só no D&D.
+
+## Rolagens d100 (passo 2)
+
+Decisões do Matheus: o nível de sucesso é gravado com a rolagem (o front manda o valor, o servidor
+grava o nível a partir do d100 que ele sorteou, com as mesmas contas do front); o teste oposto é um
+pedido do mestre com dois lados; o combinado é um pedido com duas perícias; Forçar tem o campo
+"como forçou". Nada muda no D&D.
+
+### API (sem migration: tudo no JSONB `teste`)
+
+- `POST /rolls`: `bonusDice` / `penaltyDice` (0 a 2; um anula o outro) no único `1d100`, que vira
+  `1d100bX` / `1d100pX`. Cada dado de `dice` é uma dezena somada às unidades; fica a menor (bônus) ou
+  a maior (penalidade). O termo traz `bonusDice` / `penaltyDice`.
+- `check.target` (o valor): o servidor grava `check.level` (`critical`, `extreme`, `hard`, `regular`,
+  `failure`, `fumble`). `check.second` = combinado (o nível na segunda perícia também).
+- Forçar: `pushedFrom` + `pushNote`; a original ganha `pushedBy` (`RollUpdated`). 409 `cannot_push`.
+- Gastar Sorte: `POST /campaigns/{id}/rolls/{rollId}/luck {points}` → `luckSpent`,
+  `levelBeforeLuck` e o novo `level` (nunca crítico), com o `RollUpdated`. 409 `cannot_spend_luck`.
+- Pedido: tipos `luck` e `sanity`; `difficulty` (todos veem); `second` (combinado); `opposed:
+{userId, type, key, label}` (o outro lado, jogador ou o mestre com NPC). O chamado traz
+  `roll.check` (com valor e nível) e `roll.characterName`.
+- Código: `FormulaDeDados.cs` (bX/pX), `NivelDeSucesso.cs`, `RolagemService.cs` (forçar, Sorte),
+  `PedidoDeTesteService.cs` e `ContratosDaBandeja.cs`; testes em `D100DoCocTests.cs`.
+
+### Front
+
+- `features/rolagens/niveis.ts`: níveis, nomes, dificuldade, vencedor do oposto, quem pode forçar e
+  gastar Sorte. `AcoesDoD100.tsx`: os botões e as janelas de Forçar e Gastar Sorte.
+- `PedirTesteDoD100.tsx`: o pedido do mestre no CoC. `CardDoPedido.tsx`: dificuldade, nível, ✓/✗,
+  quem venceu, NPC do mestre e dados extras.
+- Ficha: seletor −2 a +2 no painel ROLAGENS; nível no alerta e no histórico; Forçar e Gastar Sorte
+  na última rolagem; marca de melhoria automática (`depoisDeRolar` em `coc/testes.ts`).
+- Cores: dado em osso envelhecido e bandeja verde para quem nunca escolheu as suas (só com o tema
+  ligado).
+
+### Regras e limites
+
+- Forçar: só perícia e característica, só fracasso (desastre não), uma vez, sem Sorte gasta, não no
+  oposto. A consequência do fracasso forçado é do mestre (o app não faz nada).
+- Sorte: só perícia e característica, depois de um fracasso, uma vez por rolagem, não em crítico,
+  desastre ou teste forçado; o resultado não vira crítico. O interruptor da regra é do passo 6.
+- Marca de melhoria: só perícia, só sucesso, sem dado de bônus, sem Sorte gasta, fora de Mythos e
+  Crédito e fora do oposto (o vencedor marca à mão).
+- Oposto: vence o maior nível; empate pelo maior valor; dois fracassos, ninguém vence. O desempate do
+  combate é do passo 5.
 
 ## Passos
 
@@ -99,7 +144,7 @@ Regras da mesa. Só o Call of Cthulhu mostra o seletor; o 4d6 e o PV rolado apar
 | ----- | ------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | 0     | Branch, sistema ativo, base do tema por sistema, preferência de tema, esta especificação                                        | Feito    |
 | 1     | Ficha e motor (características, derivados, perícias, Crédito, Mitos, antecedentes, equipamento) e o visual completo do tema     | Feito    |
-| 2     | Rolagens d100 (servidor, ficha, bandeja, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido do mestre com dificuldade) | A fazer  |
+| 2     | Rolagens d100 (servidor, ficha, bandeja, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido do mestre com dificuldade) | Feito    |
 | 3     | Criação passo a passo                                                                                                           | A fazer  |
 | 4     | Sanidade e saúde                                                                                                                | A fazer  |
 | 5     | Combate e magia                                                                                                                 | A fazer  |
