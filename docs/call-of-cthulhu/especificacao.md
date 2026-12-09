@@ -14,7 +14,7 @@ Branch: `feature/call-of-cthulhu` (saiu da `main` em 09/12/2026). Commits a cada
 | Fora do escopo | Perseguições, regras do Pulp Cthulhu e qualquer texto copiado do livro.                                                                             |
 | Motor          | Igual ao D&D: as contas ficam no front (`web/src/features/fichas/sistemas/coc/`); o servidor só sorteia os dados.                                   |
 | Dados          | O sorteador da API ganha o d100 com dados de bônus e de penalidade (passo 2).                                                                       |
-| Tema           | Nenhum: o CoC usa o visual padrão do site (decisão de 09/12/2026). O tema dossiê abaixo sai no passo 4.                                             |
+| Tema           | Nenhum: o CoC usa o visual padrão do site (decisão de 09/12/2026). O tema dossiê saiu no passo 4.                                                   |
 
 ## Conteúdo e licença
 
@@ -29,41 +29,27 @@ são texto do livro, e nunca copiamos descrições.
 - Jogador e mestre podem colar qualquer texto nas próprias fichas: isso fica com eles, não no catálogo.
 - A página `/creditos` traz o aviso exigido pela Política de Material de Fã da Chaosium (passo 7).
 
-## Tema do sistema
-
-- `web/src/lib/temaDoSistema.ts`: a lista de sistemas com tema e o hook `useTemaDoSistemaNaTela` (no
-  `SiteLayout`). Nas rotas `/campanhas/:id/*` ele põe `data-tema-sistema="<slug>"` no `<html>` quando o
-  sistema tem tema e a pessoa não o desligou.
-- `web/src/styles/temas/coc.css`: troca as variáveis de cor e a letra dos títulos (Special Elite) só em
-  `.conteudo-do-site` (o conteúdo da página) e nas janelas presas ao `<body>` (modais, menus suspensos,
-  avisos). Menu e rodapé continuam no tema do site. Tem versão clara e escura.
-- Interruptor "Usar o visual de Call of Cthulhu", no card APARÊNCIA:
-  - mestre: nas Configurações da campanha, abaixo das Regras da mesa;
-  - jogador: a engrenagem vira "Configurações", com a Aparência em cima e a saída da campanha embaixo;
-  - não aparece em sistema sem tema (o D&D já usa o tema do site).
-- API (por pessoa e por campanha, tabela `campaign_preferences`; sem linha = ligado):
-  - `GET /api/campaigns/{id}/my-preferences` → `{ useSystemTheme }` (mestre ou jogador; 404 para quem não é da campanha);
-  - `PUT /api/campaigns/{id}/my-preferences` com `{ useSystemTheme }` (obrigatório) → as preferências gravadas.
-
 ## Ficha (passo 1)
 
 Código em `web/src/features/fichas/sistemas/coc/` (registrado em `sistemas/registro.ts`).
 
 ### Formato do `data` (versão 1)
 
-| Chave                               | O que guarda                                                                                         |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `identity`                          | `occupation`, `age` (ou null), `gender`, `residence`, `birthplace`                                   |
-| `characteristics`                   | `str`, `con`, `siz`, `dex`, `app`, `int`, `pow`, `edu` (0 a 999; ficha nova: 50)                     |
-| `hp.current`, `magic.current`       | os atuais; null = cheio (o máximo calculado)                                                         |
-| `sanity.current`, `sanity.starting` | atual e inicial; null = o POD                                                                        |
-| `luck.current`                      | a Sorte (0 a 99)                                                                                     |
-| `skills`                            | perícias da ficha padrão por chave: `{ value, improve }`; `value` null = a base                      |
-| `otherSkills`                       | especializações e incomuns: `{ id, group, name, base, value, improve }`                              |
-| `status`                            | `majorWound`, `unconscious`, `dying`, `temporaryInsanity`, `indefiniteInsanity`, `permanentInsanity` |
-| `finances`                          | `cash`, `assets`, `spendingLevel` (texto livre; a tabela da época aparece como sugestão)             |
-| `possessions`                       | `{ id, name, notes }`                                                                                |
-| `backstory`                         | os dez campos dos antecedentes e `keyConnection` (o campo marcado como conexão-chave)                |
+| Chave                                 | O que guarda                                                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `identity`                            | `occupation`, `age` (ou null), `gender`, `residence`, `birthplace`                                                         |
+| `characteristics`                     | `str`, `con`, `siz`, `dex`, `app`, `int`, `pow`, `edu` (0 a 999; ficha nova: 50)                                           |
+| `hp.current`, `magic.current`         | os atuais; null = cheio (o máximo calculado)                                                                               |
+| `sanity.current`, `sanity.starting`   | atual e inicial; null = o POD                                                                                              |
+| `sanity.dayStart`, `sanity.lossToday` | SAN no começo do dia de jogo (null = não começou) e a perda do dia (passo 4)                                               |
+| `sanity.episodes`                     | surtos e delírios, texto livre (passo 4)                                                                                   |
+| `luck.current`                        | a Sorte (0 a 99)                                                                                                           |
+| `skills`                              | perícias da ficha padrão por chave: `{ value, improve }`; `value` null = a base                                            |
+| `otherSkills`                         | especializações e incomuns: `{ id, group, name, base, value, improve }`                                                    |
+| `status`                              | `majorWound`, `unconscious`, `dying`, `stabilized`, `dead`, `temporaryInsanity`, `indefiniteInsanity`, `permanentInsanity` |
+| `finances`                            | `cash`, `assets`, `spendingLevel` (texto livre; a tabela da época aparece como sugestão)                                   |
+| `possessions`                         | `{ id, name, notes }`                                                                                                      |
+| `backstory`                           | os dez campos dos antecedentes e `keyConnection` (o campo marcado como conexão-chave)                                      |
 
 As anotações ficam em `notes.text`, como no D&D.
 
@@ -76,8 +62,7 @@ As anotações ficam em `notes.text`, como no D&D.
 - Bases: Esquivar = metade da DES; Língua (Nativa) = EDU.
 - Usar Computadores e Eletrônica só aparecem na era moderna (ou se já têm valor).
 - Finanças pela Tabela II (dinheiro em mãos, patrimônio e nível de gastos por Nível de Crédito e época).
-- Dano de uma vez ≥ metade do PV máximo marca ferimento grave; PV 0 marca morrendo (com ferimento grave)
-  ou inconsciente (sem). O resto da saúde e da sanidade vem no passo 4.
+- Saúde e Sanidade: ver o passo 4.
 
 ### Cards
 
@@ -124,8 +109,6 @@ pedido do mestre com dois lados; o combinado é um pedido com duas perícias; Fo
   quem venceu, NPC do mestre e dados extras.
 - Ficha: seletor −2 a +2 no painel ROLAGENS; nível no alerta e no histórico; Forçar e Gastar Sorte
   na última rolagem; marca de melhoria automática (`depoisDeRolar` em `coc/testes.ts`).
-- Cores: dado em osso envelhecido e bandeja verde para quem nunca escolheu as suas (só com o tema
-  ligado).
 
 ### Regras e limites
 
@@ -182,6 +165,47 @@ pontos), `otherSkills` com as especializações da ocupação e as que ganharam 
 ficou na base), `finances` com os textos da Tabela II, `possessions` e os seis primeiros campos de
 `backstory` com a `keyConnection`. PV, PM e Sanidade atuais ficam null (cheios).
 
+## Sanidade e saúde (passo 4)
+
+Decisões (opções recomendadas; ver o relatório do passo): teste de INT rolado sozinho pelo servidor
+quando a perda é de 5 ou mais; "dia de jogo" por contador na ficha com "Novo dia"; venenos fora (o
+mestre aplica como dano comum); a preferência de tema saiu da API (migration
+`RemovePreferenciasDeTemaNaCampanha`, que apaga `campaign_preferences`).
+
+### Tema removido
+
+Saíram `lib/temaDoSistema.ts`, `styles/temas/coc.css`, a letra Special Elite, o card APARÊNCIA (a
+engrenagem do jogador voltou a ser "Sair da campanha"), as cores próprias de dado e bandeja e, na API,
+`GET`/`PUT /api/campaigns/{id}/my-preferences` com `PreferenciasNaCampanha`.
+
+### API (sem migration nova para as regras: tudo no JSONB `teste`)
+
+- `POST /rolls`: `check.sanityLoss` ("1/1d6") num teste `sanity` com `target`, e `check.intTarget`.
+  O servidor (`PerdaDeSanidade.cs`) rola o lado do nível (passou: esquerda; falhou: direita;
+  desastre: o máximo da direita) e grava `check.sanityLoss: {formula, applied, amount, dice, max?,
+intCheck?}`. Perda de 5 ou mais com `intTarget`: rola o d100 da INT junto (`intCheck: {target,
+rolled, level}`).
+- Pedido: `check.sanityLoss` no teste de Sanidade simples; a resposta precisa vir com a mesma perda.
+- Testes em `PerdaDeSanidadeTests.cs`.
+
+### Front
+
+- `coc/regras.ts`: `perderSanidade` (desconta até 0, soma na perda do dia, liga temporária quando o
+  INT passou, indefinida quando a perda do dia chega a um quinto da SAN do começo do dia, permanente
+  em 0), `novoDia`, `mudarMythos` (SAN máxima e atual caem na hora), `sofrerDano`, `curar`,
+  `primeirosSocorros`, `medicina`, `falhouMorrendo`, `diaDeRecuperacao`, `semanaDeRecuperacao`.
+- `coc/testes.ts`: o teste de Sanidade leva a INT; `depoisDeRolar` aplica `check.sanityLoss` (pela
+  ficha, pela bandeja e pelo pedido).
+- `coc/cards/Saude.tsx`: PV (dano e cura por número ou fórmula, avisos de lesão grave com "Rolar CON",
+  morrendo com "Rolar CON da rodada" e "Primeiros Socorros deram certo", estabilizado com "Rolar CON
+  da hora" e "Medicina deu certo", morto; Cuidados: Primeiros Socorros +1, Medicina +1D3, "Passou um
+  dia" sem lesão grave, "Fim da semana: CON" com ela) e Sanidade (perda com "TESTE DE SAN" ou "PERDER"
+  sem teste, perda de hoje e "Novo dia", avisos de insanidade com "Passou"/"Recuperou-se", surtos e
+  delírios). Os avisos usam o `cn-aviso` da ficha do D&D.
+- Lesão grave: dano ≥ metade do PV máximo, arredondando para cima (com 15 PV, 8, como no livro).
+- Resumo do mestre na campanha: o estado mais grave depois da SAN.
+- Fora: venenos, recuperar Sanidade (passo 6), Sanidade de criaturas (passo 6).
+
 ## Passos
 
 | Passo | O que entra                                                                                                                     | Situação |
@@ -190,7 +214,7 @@ ficou na base), `finances` com os textos da Tabela II, `possessions` e os seis p
 | 1     | Ficha e motor (características, derivados, perícias, Crédito, Mitos, antecedentes, equipamento) e o visual completo do tema     | Feito    |
 | 2     | Rolagens d100 (servidor, ficha, bandeja, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido do mestre com dificuldade) | Feito    |
 | 3     | Criação passo a passo                                                                                                           | Feito    |
-| 4     | Tirar o tema; Sanidade e saúde                                                                                                  | A fazer  |
+| 4     | Tirar o tema; Sanidade e saúde                                                                                                  | Feito    |
 | 5     | Combate e magia                                                                                                                 | A fazer  |
 | 6     | Fase de desenvolvimento, regras da mesa e NPCs/criaturas                                                                        | A fazer  |
 | 7     | Tour, celular, `/creditos` e docs finais                                                                                        | A fazer  |
@@ -198,6 +222,6 @@ ficou na base), `finances` com os textos da Tabela II, `possessions` e os seis p
 ## Verificação
 
 - Front: `tsc -b`, `eslint .`, `prettier --check .` e `npm run build`.
-- API: testes unitários a cada passo; a suíte de integração (precisa do Docker) roda no PC do Matheus.
+- API: testes unitários a cada passo; a de integração (Docker) rodou no passo 4, no ambiente do Claude.
 - Teste ajustado no passo 0: `SistemasTests.ListarSistemas` agora espera o Call of Cthulhu ativo.
 - Conferência na tela: Matheus.

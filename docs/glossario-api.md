@@ -259,7 +259,9 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Teste da rolagem (Call of Cthulhu) | `Alvo`, `Nivel`, `Segundo` | `target`, `level`, `second` |
 | Teste da rolagem (Call of Cthulhu) | `Forcada`, `ForcadaPor`, `SorteGasta`, `NivelAntesDaSorte` | `pushed`, `pushedBy`, `luckSpent`, `levelBeforeLuck` |
 | `POST /rolls/{rollId}/luck` | `Pontos` | `points` |
-| Pedido (Call of Cthulhu) | `Dificuldade`, `Segundo`, `Oposto` | `difficulty`, `second`, `opposed` |
+| Pedido (Call of Cthulhu) | `Dificuldade`, `Segundo`, `Oposto`, `PerdaDeSanidade` | `difficulty`, `second`, `opposed`, `sanityLoss` |
+| `POST /rolls` (Call of Cthulhu) | `PerdaDeSanidade`, `AlvoDeInt` | `sanityLoss`, `intTarget` |
+| Teste da rolagem (Call of Cthulhu) | `Perda` (`Formula`, `Lado`, `Pontos`, `Dados`, `Maxima`, `TesteDeInt`) | `sanityLoss` (`formula`, `applied`, `amount`, `dice`, `max`, `intCheck`) |
 | Chamado | `Personagem` | `characterName` |
 | Evento (Call of Cthulhu) | — (novo) | `RollUpdated` |
 

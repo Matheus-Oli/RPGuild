@@ -269,7 +269,7 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
           ))}
         </div>
       )}
-      {pendente && teste?.alvo != null && (
+      {pendente && teste?.alvo != null && teste.categoria !== 'sanity' && (
         <div className="bj-modo" role="group" aria-label="Dados de bônus e de penalidade">
           {EXTRAS_DA_BANDEJA.map((m) => (
             <button

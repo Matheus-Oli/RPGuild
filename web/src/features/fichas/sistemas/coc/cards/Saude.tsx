@@ -555,7 +555,7 @@ export function Sanidade() {
             />
           </span>
           <b className={dados.sanity.lossToday >= limite ? 'coc-limite' : undefined}>
-            −{dados.sanity.lossToday} de {limite}
+            {dados.sanity.lossToday ? `−${dados.sanity.lossToday}` : 0} de {limite}
           </b>
         </span>
         {editavel && (

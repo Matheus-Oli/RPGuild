@@ -844,13 +844,13 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 | Endpoint | Quem | Entrada | Saída |
 | --- | --- | --- | --- |
-| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, second?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, second?, sanityLoss?, intTarget?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
 | `POST /api/campaigns/{id}/rolls/{rollId}/luck` | quem rolou | `{points}` (Call of Cthulhu) | 200 rolagem · 400 · 404 · 409 `cannot_spend_luck` |
 | `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `PUT /api/campaigns/{id}/tray` | mestre | `{mode: "free" \| "only_on_request" \| "paused"}` | 200 `{mode}` · 400 · 403 · 404 |
-| `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label, difficulty?, second?, opposed?}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
+| `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label, difficulty?, second?, opposed?, sanityLoss?}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
 | `POST /api/campaigns/{id}/roll-requests/{rid}/close` | mestre | — | 204 · 403 · 404 · 409 já encerrado |
 | `GET /api/campaigns/{id}/roll-requests/current` | membros | — | 200 pedido aberto, ou `null` · 404 |
 
@@ -911,7 +911,8 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 4. **Gastar Sorte** (`POST .../luck`): só quem rolou, num `skill`/`ability` com `target`, que não é `critical` nem `fumble`, nem forçado nem forçada, uma vez; `points` menor que o resultado. Grava `luckSpent`, `levelBeforeLuck` e o novo `level` (nunca crítico) e avisa com o `RollUpdated` (as mesmas versões do `RollCreated`). A Sorte da ficha quem baixa é o front.
 5. **Pedido:** `check.type` aceita também `luck` e `sanity`. `difficulty` (`regular`, `hard`, `extreme`; todos veem; não junta com `dc`). `second: {type, key, label}` (combinado: a resposta precisa trazer o `check.second` com a mesma chave). `opposed: {userId, type, key, label}` (oposto: `userIds` com uma pessoa só, e o outro lado pode ser um jogador ou o próprio mestre, com uma ficha de NPC; cada lado responde com o seu teste). Combinado e oposto não se juntam.
 6. **Chamado:** `roll` ganha `check` (o teste da rolagem, com `target` e `level`, com a mesma regra do `total`) e `characterName` (a ficha com que rolou). Para quem não vê os valores, o `check` da rolagem vem só com `type`, `key` e as marcas de forçar.
-7. Sem migration: tudo isso vive no JSONB `teste` das rolagens e dos pedidos.
+7. **Perda de Sanidade** (passo 4): `check.sanityLoss` ("1/1d6": sucesso/fracasso, cada lado um número ou uma fórmula; até 40) só num teste `sanity` com `target`, e `check.intTarget` (a INT, opcional). O servidor rola o lado do nível (desastre: o máximo do fracasso) e grava em `check.sanityLoss: {formula, applied, amount, dice, max?, intCheck?}`; com perda de 5 ou mais e `intTarget`, rola também o teste de INT (`intCheck: {target, rolled, level}`). Formato inválido: 400. O pedido aceita `check.sanityLoss` (só `sanity` simples); a resposta precisa trazer a mesma perda (senão 400 `check_mismatch`). A ficha quem desconta é o front.
+8. Sem migration: tudo isso vive no JSONB `teste` das rolagens e dos pedidos.
 
 **Listas**
 
