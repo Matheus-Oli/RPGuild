@@ -102,6 +102,15 @@ fi
 echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-rpguild.conf >/dev/null
 sudo sysctl -q -p /etc/sysctl.d/99-rpguild.conf
 
+# ---------- Cache automático do dnf (só Oracle Linux) ----------
+# O dnf-makecache.timer baixa os metadados dos repositórios de tempos em tempos. Numa VM de 1 GB isso disputa memória
+# com a API e pode travar a VM (CPU em 100% e sem resposta). O cache é atualizado quando alguém roda "dnf" à mão.
+if [[ "$FAMILIA" == rhel ]] && systemctl list-unit-files dnf-makecache.timer >/dev/null 2>&1; then
+  passo "Desliga o dnf-makecache.timer"
+  sudo systemctl disable --now dnf-makecache.timer >/dev/null 2>&1 || true
+  echo "dnf-makecache.timer desligado."
+fi
+
 # ---------- Portas 80/tcp, 443/tcp e 443/udp no firewall da VM ----------
 passo "Firewall da VM (80/tcp, 443/tcp e 443/udp)"
 if systemctl is-active --quiet firewalld; then

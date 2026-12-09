@@ -83,6 +83,8 @@ jobs:
           ssh -i ~/.ssh/id_deploy "$VM_USER@$VM_HOST" bash -se <<'REMOTO'
           set -euo pipefail
           cd ~/rpguild
+          # Mesmo ajuste do setup-vm.sh, para VMs já criadas: o cache automático do dnf pode travar a VM de 1 GB.
+          sudo -n systemctl disable --now dnf-makecache.timer >/dev/null 2>&1 || true
           docker compose -f docker-compose.prod.yml pull
           docker compose -f docker-compose.prod.yml up -d
           # O Caddyfile é um bind mount: mudar o arquivo não recria o contêiner, então recarrega a configuração.
