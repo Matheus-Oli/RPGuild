@@ -283,7 +283,7 @@ function Formulario({
         />
       </Campo>
 
-      <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.8fr)_minmax(0,1.3fr)] gap-3 max-sm:grid-cols-1">
         <Campo id="ms-data" rotulo="Data" erro={errors.date?.message}>
           <Entrada id="ms-data" type="date" invalido={!!errors.date} {...register('date')} />
         </Campo>
@@ -435,6 +435,8 @@ function Formulario({
 
 interface PerguntaDeSaidaProps {
   editando: boolean
+  /** O título da sessão (o salvo; numa sessão nova, nenhum), como no aviso dos documentos. */
+  titulo: string | undefined
   sujo: boolean
   perguntando: boolean
   setPerguntando: (sim: boolean) => void
@@ -452,6 +454,7 @@ interface PerguntaDeSaidaProps {
  */
 function PerguntaDeSaida({
   editando,
+  titulo,
   sujo,
   perguntando,
   setPerguntando,
@@ -484,13 +487,14 @@ function PerguntaDeSaida({
   return (
     <ModalSalvarAlteracoes
       aberto={perguntando || bloqueado}
-      pergunta="Sair sem salvar?"
+      pergunta="Salvar as alterações?"
       texto={
-        editando
-          ? 'Você mudou a sessão e ainda não salvou. Se sair agora sem salvar, as mudanças se perdem.'
-          : 'Você começou a marcar a sessão e ainda não salvou. Se sair agora, o que preencheu se perde.'
+        <>
+          Você mudou <b className="text-tinta">{titulo || 'a sessão'}</b> e ainda não salvou. Se
+          sair agora sem salvar, as mudanças se perdem.
+        </>
       }
-      rotuloSalvar={editando ? 'SALVAR E SAIR' : 'MARCAR E SAIR'}
+      rotuloSalvar={editando ? 'SALVAR' : 'MARCAR'}
       salvando={false}
       onContinuar={continuar}
       onDescartar={descartar}
@@ -586,6 +590,7 @@ export function ModalSessao(props: ModalSessaoProps) {
       {aberto && (
         <PerguntaDeSaida
           editando={!!props.sessao}
+          titulo={props.sessao?.title}
           sujo={sujo}
           perguntando={perguntando}
           setPerguntando={setPerguntando}
