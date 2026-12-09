@@ -57,7 +57,7 @@ mestre) e a **ficha simplificada de NPC e criatura** para o mestre.
 - **Sorte:** depois de cada sessão, um teste de melhoria parecido para a Sorte (regra opcional, p. 99).
 - **Sanidade:** recuperação por terapia e por cuidar da vida pessoal entre aventuras (p. 164–168), além do
   ganho de 2d6 acima.
-- **NPC e criatura:** características, PV, Movimento, Bônus de Dano, Corpo, armadura, ataques (com o número de
+- **NPC e criatura:** características, PV, Movimento, Dano Extra, Corpo, armadura, ataques (com o número de
   ataques por rodada), perícias principais, magias e a perda de Sanidade por ver a criatura.
 
 ## O que já existe no código

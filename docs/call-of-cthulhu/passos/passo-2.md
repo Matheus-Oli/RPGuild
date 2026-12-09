@@ -87,8 +87,9 @@ o mestre pede "Furtividade, difícil" para dois jogadores e vê quem passou.
   `AlertaDaRolagem.tsx`, `FeedDaBandeja.tsx`, `formula.ts`, `regras.ts`), `web/src/features/fichas/rolagens/`
   e o contrato `TesteDaFicha` em `web/src/features/fichas/sistemas/tipos.ts` (hoje pensado em d20:
   `usaD20`, vantagens, desvantagens; categorias `skill`, `ability`, `saving_throw`, `initiative`...).
-- Ficha do CoC (passo 1): `web/src/features/fichas/sistemas/coc/`; o `testes(data)` dele, se o passo 1 já
-  tiver criado.
+- Ficha do CoC (passo 1): `web/src/features/fichas/sistemas/coc/`. O `testes.ts` dele já faz tudo rolar
+  1d100 (perícias e características) pela ficha, pela bandeja e no pedido do mestre, ainda sem níveis de
+  sucesso. A marca de melhoria já existe (`skills.<chave>.improve` e `otherSkills[].improve`).
 
 ## O que entregar
 
@@ -100,7 +101,7 @@ o mestre pede "Furtividade, difícil" para dois jogadores e vê quem passou.
 3. **Ficha:** clicar numa perícia ou característica rola o teste; seletor de bônus/penalidade no painel
    ROLAGENS (vale para a próxima rolagem, como a vantagem do D&D); alerta mostra o nível de sucesso.
    Botões **Forçar** e **Gastar Sorte** depois de um fracasso, com as restrições do livro; a Sorte gasta sai
-   da ficha. Marca de melhoria automática no sucesso (se o passo 1 já tiver a caixinha).
+   da ficha. Marca de melhoria automática no sucesso.
 4. **Bandeja:** "Da ficha" com perícias e características do CoC; dados livres continuam (o d100 já existe);
    bônus/penalidade no lugar de vantagem/desvantagem quando o sistema é CoC; histórico e feed com o nível.
 5. **Pedido de teste do mestre** com **dificuldade** (normal, difícil, extremo) no lugar da CD quando o sistema

@@ -60,7 +60,7 @@ e POD).
 - **Manobras:** usam Lutar e o **Corpo**: diferença de Corpo traz dados de penalidade; limites na p. 105–107.
   Estar cercado dá dado de bônus para quem ataca.
 - **Empalar:** sucesso extremo com arma perfurante causa dano máximo mais uma rolagem extra do dano; arma sem
-  empalar causa o dano máximo (com o Bônus de Dano máximo, onde se aplica).
+  empalar causa o dano máximo (com o Dano Extra máximo, onde se aplica).
 - **Armas de fogo:** alcance base, longo e extremo mudam a dificuldade; mira e queima-roupa dão bônus;
   disparos múltiplos e rajada trazem penalidade; resultado igual ou acima do número de **defeito** emperra a arma.
   Munição é controlada por arma.
@@ -76,8 +76,8 @@ e POD).
 - Catálogo no back: `api/seed/dnd/` com JSON Schemas em `api/seed/dnd/_schemas/`, código em
   `api/src/RPGuild.Application/Conteudo/` (`CargaDoSeed.cs`, `RegistroDoSeed.cs`, `ValidadorDoSeed.cs`) e
   endpoints `GET /api/systems/{systemSlug}/content`, `GET .../content/{type}/{origin}/{slug}`,
-  `POST .../content/batch`. O passo 1 (perícias) e o 3 (ocupações) já decidiram onde fica o conteúdo do CoC:
-  siga a especificação.
+  `POST .../content/batch`. As perícias do CoC (passo 1) ficam no front, em `sistemas/coc/`; veja na
+  especificação onde o passo 3 pôs as ocupações e siga o mesmo caminho.
 - Rolagens d100, níveis, teste oposto e pedido do mestre (passo 2); dano, lesão grave e morrendo (passo 4).
 - Ficha de NPC já existe (`isNpc` quando o dono é o mestre; selo em `web/src/features/fichas/FichaAbertaNaTela.tsx`).
 
@@ -87,7 +87,7 @@ e POD).
    rodada, munição, defeito, custo nas duas épocas e em que época é comum. **Só números e nomes**, sem
    descrição.
 2. **Card de armas/combate** na ficha: armas do catálogo ou personalizadas; rolar o ataque (perícia da arma,
-   com dificuldade pelo alcance e bônus/penalidade), rolar o dano com o Bônus de Dano quando a arma usa,
+   com dificuldade pelo alcance e bônus/penalidade), rolar o dano com o Dano Extra quando a arma usa,
    empalar no extremo, munição gasta e recarregar, aviso de defeito. Esquivar e Lutar à mão no mesmo card.
    Armadura com redução de dano, ligada ao "tomar dano" do passo 4.
 3. **Combate na mesa:** o que o Matheus escolher na pergunta 1 (ordem por DES e o oposto de ataque e defesa).
@@ -106,7 +106,8 @@ e POD).
 2. **Ataque e defesa:** (a) o defensor responde com Esquivar ou Contra-atacar por um pedido rápido do mestre,
    e o card mostra quem ganhou; (b) cada um rola separado.
 3. **Onde ficam armas e feitiços:** (a) no mesmo lugar das perícias e ocupações (seguir a especificação);
-   (b) outro (só se houver motivo).
+   (b) seed na API, se a lista ficar grande demais para o front (o Grimório e a Tabela de Armas têm muitas
+   linhas; meça o tamanho no bundle antes de perguntar).
 4. **Tomos do Mythos** (cap. 11): (a) fora, o jogador anota nos antecedentes; (b) lista pronta só com números
    (tempo de estudo, ganho de Mitos, perda de SAN).
 

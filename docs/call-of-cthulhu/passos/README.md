@@ -11,7 +11,7 @@ na tabela de `docs/call-of-cthulhu/especificacao.md` e enviado para a branch `fe
 | Passo | Documento                | O que entra                                                                                    |
 | ----- | ------------------------ | ---------------------------------------------------------------------------------------------- |
 | 0     | (feito)                  | Branch, sistema ativo, base do tema por sistema, preferência de tema, especificação            |
-| 1     | (em andamento)           | Ficha e motor + visual completo do tema CoC; época nas Regras da mesa                          |
+| 1     | (feito)                  | Ficha e motor + visual completo do tema CoC; época nas Regras da mesa                          |
 | 2     | [passo-2.md](passo-2.md) | Rolagens d100: bônus e penalidade, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido |
 | 3     | [passo-3.md](passo-3.md) | Criação passo a passo (características, idade, ocupação, perícias, antecedentes, equipamento)  |
 | 4     | [passo-4.md](passo-4.md) | Sanidade (perda, insanidades, Mitos) e saúde (dano, lesão grave, morrendo, recuperação)        |

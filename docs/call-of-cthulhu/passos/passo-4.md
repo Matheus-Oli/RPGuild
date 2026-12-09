@@ -68,8 +68,10 @@ sofrer lesão grave, ficar morrendo, ser socorrido e se recuperar.
 
 ## O que já existe no código
 
-- Ficha e motor do CoC (passo 1): `web/src/features/fichas/sistemas/coc/` (cards de PV e Sanidade, Sorte e PM,
-  campos de antecedentes como fobias e manias, se o passo 1 os criou).
+- Ficha e motor do CoC (passo 1): `web/src/features/fichas/sistemas/coc/`. O `data` já tem `status`
+  (`majorWound`, `unconscious`, `dying`, `temporaryInsanity`, `indefiniteInsanity`, `permanentInsanity`),
+  `sanity.current`/`starting` e `hp.current`; o motor (`regras.ts`) já marca ferimento grave com dano ≥ metade
+  do PV máximo e morrendo ou inconsciente com PV 0; a barra da Sanidade já racha. Cards em `cards/Basicos.tsx`.
 - Rolagens d100, níveis de sucesso e pedido de teste com teste de Sanidade (passo 2):
   `web/src/features/rolagens/`, `web/src/features/fichas/rolagens/` e `api/src/RPGuild.Application/Rolagens/`.
 - No D&D, PV, dano, cura e condições ficam em `web/src/features/fichas/sistemas/dnd2024/cards/PontosDeVida.tsx`,
@@ -88,8 +90,8 @@ sofrer lesão grave, ficar morrendo, ser socorrido e se recuperar.
 4. **Dano e cura** no card de PV: tomar dano (valor ou fórmula), lesão grave automática pelo limite, teste de
    CON para não desmaiar, estado morrendo com o teste por rodada, morte por dano acima do máximo, Primeiros
    Socorros e Medicina, recuperação natural (diária e semanal com teste de CON).
-5. **Visual do tema:** vermelho só em Sanidade e PV; a barra de Sanidade "racha" conforme cai (se o passo 1
-   não fez), respeitando o movimento reduzido.
+5. **Visual do tema:** vermelho só em Sanidade e PV; avisos de insanidade e de morrendo no estilo do dossiê
+   (`web/src/styles/ficha-coc.css`), respeitando o movimento reduzido.
 
 ## Perguntas para fazer ao Matheus (recomendação primeiro)
 

@@ -58,7 +58,7 @@ um investigador pronto para jogar, com as contas feitas pelo motor do passo 1. C
    Há uma opção do livro para distribuir uma quantidade fixa de pontos em vez de rolar.
 2. **Idade:** muda EDU (testes de melhoria), tira pontos de características físicas e de APA, mexe na Sorte
    (jovens) e no Movimento (40 anos ou mais). Tabela na p. 32.
-3. **Derivados:** PV, Sanidade inicial = POD, PM, Movimento, Bônus de Dano e Corpo (motor do passo 1).
+3. **Derivados:** PV, Sanidade inicial = POD, PM, Movimento, Dano Extra e Corpo (motor do passo 1).
 4. **Ocupação:** pontos de perícia pela fórmula da ocupação (ex.: EDU × 4), gastos nas perícias da ocupação
    e no Crédito, dentro da faixa de Crédito dela.
 5. **Interesse pessoal:** INT × 2 pontos em qualquer perícia. Mitos de Cthulhu não recebe pontos na criação.
@@ -75,14 +75,15 @@ um investigador pronto para jogar, com as contas feitas pelo motor do passo 1. C
 - No D&D, a rolagem de atributos na criação é sorteada no servidor e só pode ser feita uma vez (4d6); veja
   como foi feito e use o mesmo caminho para 3d6 × 5 e (2d6 + 6) × 5.
 - Época da campanha: `ruleOptions.era` (`web/src/lib/api/campanhas.ts`, `RegrasDaMesa.tsx`).
-- Ficha e motor do CoC (passo 1): `web/src/features/fichas/sistemas/coc/`; lista de perícias no lugar que o
-  passo 1 escolheu (veja a especificação).
+- Ficha e motor do CoC (passo 1): `web/src/features/fichas/sistemas/coc/` (`dados.ts` com o formato do `data`
+  v1, `regras.ts` com o motor, `textos.ts`, `testes.ts`, cards em `cards/`). As perícias da ficha padrão, com
+  base, estão no front (não há catálogo na API para o CoC). Finanças pela Tabela II já existem.
 
 ## O que entregar
 
 1. **Catálogo de ocupações** (nome, perícias da ocupação com as escolhas "uma entre...", faixa de Crédito,
-   fórmula de pontos), tiradas da p. 40–48, **sem descrição copiada** (no máximo uma frase própria). No mesmo
-   lugar e formato do catálogo de perícias do passo 1, salvo decisão em contrário.
+   fórmula de pontos), tiradas da p. 40–48, **sem descrição copiada** (no máximo uma frase própria), no lugar
+   que o Matheus escolher (pergunta 3).
 2. **Assistente** com as etapas: características (rolar no servidor uma vez, ou distribuir pontos se a regra
    estiver ligada), idade e ajustes, ocupação, pontos de ocupação, interesse pessoal, antecedentes, equipamento
    e dinheiro, nome e retrato, resumo. Mostra as contas do motor ao vivo e não deixa passar com pontos
@@ -98,8 +99,9 @@ um investigador pronto para jogar, com as contas feitas pelo motor do passo 1. C
    para o passo 6 (Regras da mesa); (b) já oferecer as duas formas aqui, à escolha do jogador.
 2. **Idade:** (a) aplicar os ajustes da tabela com as rolagens de melhoria de EDU feitas no servidor;
    (b) só avisar e deixar o jogador ajustar à mão.
-3. **Onde fica o catálogo de ocupações** (se o passo 1 não definiu para as perícias): (a) seed na API, como o
-   catálogo do D&D (`api/seed/`, endpoint `GET /api/systems/coc/content`); (b) arquivo estático no front.
+3. **Onde fica o catálogo de ocupações:** (a) arquivo estático no front, ao lado das perícias do passo 1
+   (`sistemas/coc/dados.ts` e `textos.ts`); (b) seed na API, como o catálogo do D&D (`api/seed/`, endpoint
+   `GET /api/systems/coc/content`).
 4. **Equipamento:** (a) só dinheiro e bens pelo Crédito e campo livre de pertences; (b) lista de compras do
    apêndice de equipamento (sem as armas, que são do passo 5).
 
