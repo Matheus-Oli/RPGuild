@@ -21,13 +21,14 @@ import { avisar } from '@/lib/avisos'
 import { diaEHora } from '@/lib/datas'
 import {
   DURACAO_PADRAO_EM_MIN,
-  DURACOES_EM_MIN,
+  MINUTOS_DA_DURACAO,
+  camposDaDuracao,
   comNomesDoFormulario,
   dataEHoraLocais,
   esquemaDaSessao,
   inicioComOffset,
   recusadosDaSessao,
-  rotuloDaDuracao,
+  minutosDaDuracao,
   textoDoMotivoDaSessao,
   textoOuNulo,
   type DadosDoFormulario,
@@ -84,18 +85,18 @@ function Formulario({
       title: sessao?.title ?? '',
       date: inicial.date,
       time: inicial.time,
-      durationMin: String(sessao?.durationMin ?? DURACAO_PADRAO_EM_MIN),
+      ...camposDaDuracao(sessao?.durationMin ?? DURACAO_PADRAO_EM_MIN),
       description: sessao?.description ?? '',
       summary: sessao?.summary ?? '',
     },
   })
 
   const campanhaId = useWatch({ control, name: 'campaignId' })
-  const duracaoAtual = sessao?.durationMin
-  const duracoes =
-    duracaoAtual && !DURACOES_EM_MIN.includes(duracaoAtual)
-      ? [...DURACOES_EM_MIN, duracaoAtual].sort((a, b) => a - b)
-      : DURACOES_EM_MIN
+  // Uma sessão antiga com minutos fora dos de 15 em 15 continua com o valor dela na lista.
+  const minutoAtual = sessao ? sessao.durationMin % 60 : 0
+  const minutos = MINUTOS_DA_DURACAO.includes(minutoAtual)
+    ? MINUTOS_DA_DURACAO
+    : [...MINUTOS_DA_DURACAO, minutoAtual].sort((a, b) => a - b)
 
   const membros = useMembros(campanhaId, aberto && !!campanhaId)
   const jogadores = (membros.data ?? []).filter((m) => m.role === 'player')
@@ -144,7 +145,7 @@ function Formulario({
       title: dados.title.trim(),
       description: textoOuNulo(dados.description),
       start,
-      durationMin: Number(dados.durationMin),
+      durationMin: minutosDaDuracao(dados.durationH, dados.durationM),
     }
     let resultado: Sessao
     try {
@@ -172,7 +173,7 @@ function Formulario({
           aplicarErrosDaApi(comNomesDoFormulario(erro), setError, [
             'title',
             'date',
-            'durationMin',
+            'durationH',
             'description',
             'summary',
           ]),
@@ -268,14 +269,40 @@ function Formulario({
         <Campo id="ms-hora" rotulo="Início" erro={errors.time?.message}>
           <Entrada id="ms-hora" type="time" invalido={!!errors.time} {...register('time')} />
         </Campo>
-        <Campo id="ms-dur" rotulo="Duração" erro={errors.durationMin?.message}>
-          <Seletor id="ms-dur" {...register('durationMin')}>
-            {duracoes.map((min) => (
-              <option key={min} value={min}>
-                {rotuloDaDuracao(min)}
-              </option>
-            ))}
-          </Seletor>
+        <Campo id="ms-dur" rotulo="Duração" erro={errors.durationH?.message}>
+          <div className="flex items-center gap-1.5">
+            <Entrada
+              id="ms-dur"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={12}
+              step={1}
+              aria-label="Horas"
+              invalido={!!errors.durationH}
+              className="min-w-0 flex-1 px-2.5 text-center"
+              {...register('durationH')}
+            />
+            <span aria-hidden="true" className="text-muted-foreground">
+              h
+            </span>
+            <Seletor
+              id="ms-dur-min"
+              aria-label="Minutos"
+              aria-invalid={!!errors.durationH || undefined}
+              className="min-w-0 flex-1 px-2.5"
+              {...register('durationM')}
+            >
+              {minutos.map((m) => (
+                <option key={m} value={m}>
+                  {String(m).padStart(2, '0')}
+                </option>
+              ))}
+            </Seletor>
+            <span aria-hidden="true" className="text-muted-foreground">
+              min
+            </span>
+          </div>
         </Campo>
       </div>
 
