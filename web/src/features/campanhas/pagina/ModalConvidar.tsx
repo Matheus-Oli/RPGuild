@@ -18,6 +18,7 @@ import {
 } from '@/lib/api/campanhas'
 import { isApiError } from '@/lib/api/problem'
 import { useAmigos } from '@/lib/api/taberna'
+import { cn } from '@/lib/utils'
 import { bateComABusca } from '../regras'
 
 interface ModalConvidarProps {
@@ -105,7 +106,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
       aberto={aberto}
       onFechar={fechar}
       rotuloId="cx-titulo"
-      className="max-w-[520px] lg:max-h-[min(640px,calc(100dvh-48px))]"
+      className="max-w-[720px] lg:max-h-[min(720px,calc(100dvh-48px))]"
     >
       <div className="flex flex-none items-start justify-between gap-4 px-6 pt-[22px] max-lg:px-[18px]">
         <div className="flex flex-col gap-1">
@@ -133,8 +134,9 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
             id="cx-busca"
             type="search"
             autoComplete="off"
-            placeholder="Buscar por nome ou nick"
+            placeholder="Escreva o nome do amigo"
             className="pl-[42px]"
+            data-autofoco
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
@@ -145,35 +147,43 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
           </AvisoDoFormulario>
         )}
       </div>
-      <ul className="sem-barra m-0 min-h-0 flex-auto list-none overflow-y-auto overscroll-contain px-3 pb-3">
+      <ul className="sem-barra cx-grade m-0 min-h-0 flex-auto list-none overflow-y-auto overscroll-contain px-6 pt-1 pb-4 max-lg:px-[18px]">
         {lista.map((a) => {
           const convite = enviados.get(a.userId)
           const ocupado = ocupados.has(a.userId)
+          const jaNaMesa = naMesa.has(a.userId)
           return (
-            <li key={a.userId} className="cx-item">
+            <li
+              key={a.userId}
+              className={cn('cx-card', convite && 'enviado', jaNaMesa && 'na-mesa')}
+            >
               <Avatar
                 nome={a.name}
                 url={a.avatarUrl}
-                className="border-2 border-papiro font-bold shadow-[0_0_0_1px_rgb(var(--sombra-rgb)/0.2)]"
+                className="cx-card-av size-[72px] border-[3px] border-papiro text-xl font-bold"
               />
-              <span className="min-w-0 flex-auto leading-[21px] break-words">
-                <b>{a.name}</b>
-                <br />
-                <span className="text-[15px] text-muted-foreground">@{a.nick}</span>
+              <span className="flex min-w-0 flex-col items-center text-center leading-[21px]">
+                <b className="max-w-full truncate" title={a.name}>
+                  {a.name}
+                </b>
+                <span className="max-w-full truncate text-[15px] text-muted-foreground">
+                  @{a.nick}
+                </span>
               </span>
-              {naMesa.has(a.userId) ? (
-                <span className="inline-flex h-8 flex-none items-center rounded-full border border-[rgb(var(--tinta-rgb)/0.3)] px-3 text-sm text-muted-foreground">
+              {jaNaMesa ? (
+                <span className="inline-flex h-8 items-center rounded-full border border-[rgb(var(--tinta-rgb)/0.3)] px-3 text-sm text-muted-foreground">
                   Já na mesa
                 </span>
               ) : convite ? (
-                <span className="cx-ok inline-flex flex-none items-center gap-2">
+                <span className="cx-ok inline-flex items-center gap-1">
                   <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[rgb(var(--azul-escuro-rgb)/0.12)] px-3 text-sm font-semibold text-azul-escuro">
                     <Check aria-hidden="true" size={15} strokeWidth={2} />
-                    Convite enviado
+                    Enviado
                   </span>
                   <button
                     type="button"
                     aria-label={`Cancelar convite de ${a.name}`}
+                    title="Cancelar convite"
                     disabled={ocupado}
                     onClick={() => void cancelar(convite)}
                     className="flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(var(--tinta-rgb)/0.08)] hover:text-vinho disabled:opacity-50"
@@ -188,7 +198,6 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
                   aria-label={`Convidar ${a.name}`}
                   disabled={ocupado || !convites.data}
                   onClick={() => void enviar(a.userId, a.name)}
-                  className="flex-none"
                 >
                   <UserPlus aria-hidden="true" size={15} strokeWidth={1.8} />
                   CONVIDAR
@@ -198,8 +207,10 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
           )
         })}
         {amigos.data && lista.length === 0 && (
-          <li className="flex flex-col items-center gap-2.5 px-4 py-8 text-center text-muted-foreground">
-            <span className="font-semibold text-tinta">Ninguém encontrado</span>
+          <li className="col-span-full flex flex-col items-center gap-2.5 px-4 py-8 text-center text-muted-foreground">
+            <span className="font-semibold text-tinta">
+              {busca.trim() ? `Nenhum amigo chamado “${busca.trim()}”` : 'Ninguém encontrado'}
+            </span>
             <span className="text-[15px]">Só dá para convidar quem já é sua conexão.</span>
             <Link to="/taberna" className="font-semibold text-azul-escuro">
               Adicionar conexões na Taberna
@@ -207,7 +218,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
           </li>
         )}
         {amigos.isError && !amigos.data && (
-          <li className="px-4 py-8 text-center text-muted-foreground">
+          <li className="col-span-full px-4 py-8 text-center text-muted-foreground">
             Não foi possível carregar as suas conexões. Tente de novo.
           </li>
         )}

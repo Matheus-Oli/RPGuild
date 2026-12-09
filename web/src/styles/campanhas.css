@@ -359,17 +359,63 @@
 }
 
 /* Linha de pessoa nas listas dos modais */
-.cx-item {
-  display: flex;
-  align-items: center;
+.cx-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 12px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  transition: background-color 0.2s ease;
+  align-content: start;
 }
 
-.cx-item:hover {
-  background: rgb(var(--papiro-escuro-rgb) / 0.35);
+/* Um amigo no "Convidar para a mesa": foto grande, nome, @nick e o botão embaixo. */
+.cx-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 14px 14px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.14);
+  border-radius: 18px;
+  background: rgb(var(--tinta-rgb) / 0.04);
+  transition:
+    transform 0.35s var(--ease-mola),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.cx-card:hover {
+  transform: translateY(-3px);
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+
+.cx-card-av {
+  box-shadow: 0 0 0 2px rgb(var(--tinta-rgb) / 0.18);
+  transition: box-shadow 0.25s ease;
+}
+
+.cx-card.enviado {
+  border-color: rgb(var(--azul-escuro-rgb) / 0.55);
+  background: rgb(var(--azul-escuro-rgb) / 0.08);
+}
+
+.cx-card.enviado .cx-card-av {
+  box-shadow: 0 0 0 2px var(--azul-escuro);
+}
+
+.cx-card.na-mesa {
+  opacity: 0.6;
+}
+
+@media (max-width: 480px) {
+  .cx-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cx-card {
+    padding: 14px 10px 12px;
+  }
 }
 
 .cx-ok {
