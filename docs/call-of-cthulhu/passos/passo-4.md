@@ -113,6 +113,11 @@ sofrer lesão grave, ficar morrendo, ser socorrido e se recuperar.
      `api/README.md`, do `docs/glossario-api.md` e de `/mnt/project-files/call-of-cthulhu/plano-e-decisoes.md`.
      Conferir na tela, com prints, a campanha, a ficha e o assistente do CoC no claro e no escuro, iguais aos
      do D&D.
+7. **Conferência atrasada dos passos 1 e 2** (ainda não feita): na mesma rodada local de prints, editar a
+   ficha (características, perícias, especializações, finanças), rolar d100 pela ficha com +1 e −1, ver o nível
+   de sucesso, forçar, gastar Sorte e fazer um pedido de teste do mestre com dificuldade. Rodar também os
+   testes da API, unitários e de integração (o Docker funciona no ambiente do Claude), e citar o resultado no
+   relatório.
 
 ## Perguntas para fazer ao Matheus (recomendação primeiro)
 
