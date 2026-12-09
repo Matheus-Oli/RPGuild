@@ -683,16 +683,21 @@ section.sec {
   flex-direction: column;
   gap: 2px;
   padding: 14px 16px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.16);
   border-radius: 14px;
-  background: rgb(var(--papiro-escuro-rgb) / 0.35);
+  /* Um véu da cor do texto: destaca o card do fundo tanto no tema claro quanto no escuro. */
+  background: rgb(var(--tinta-rgb) / 0.07);
+  box-shadow: 0 1px 2px rgb(var(--sombra-rgb) / 0.12);
   transition:
     transform 0.35s var(--ease-mola),
-    background-color 0.3s ease;
+    background-color 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .stat:hover {
   transform: translateY(-3px);
-  background: rgb(var(--papiro-escuro-rgb) / 0.6);
+  background: rgb(var(--tinta-rgb) / 0.11);
+  border-color: rgb(var(--tinta-rgb) / 0.26);
 }
 
 .stat b {
