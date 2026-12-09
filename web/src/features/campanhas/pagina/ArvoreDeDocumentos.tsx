@@ -27,6 +27,7 @@ import {
   type NoDeDocumento,
 } from '@/lib/api/documentos'
 import { mensagemDoErro } from '@/lib/api/formulario'
+import { useAbrirDocumentoNaJanela } from '@/features/documentos/abrirNaJanela'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import {
@@ -49,7 +50,9 @@ export function EtiquetasDoDocumento({ doc, diario }: { doc: NoDeDocumento; diar
   )
 }
 
-/** Uma linha de documento que leva ao documento (o editor chega com o módulo de Documentos). */
+/**
+ * Uma linha de documento que leva ao documento. Na janela de documentos da ficha, abre ali mesmo.
+ */
 export function LinhaDeDocumento({
   campanhaId,
   doc,
@@ -63,12 +66,9 @@ export function LinhaDeDocumento({
   className?: string
   grip?: boolean
 }) {
-  return (
-    <Link
-      to={`/campanhas/${campanhaId}/documentos/${doc.id}`}
-      draggable={false}
-      className={cn('dc-linha dc-arq', className)}
-    >
+  const abrirNaJanela = useAbrirDocumentoNaJanela()
+  const conteudo = (
+    <>
       <span className="dc-ico">
         <FileText aria-hidden="true" size={18} strokeWidth={1.6} />
       </span>
@@ -80,6 +80,26 @@ export function LinhaDeDocumento({
           <GripVertical size={16} strokeWidth={1.6} />
         </span>
       )}
+    </>
+  )
+  if (abrirNaJanela)
+    return (
+      <button
+        type="button"
+        draggable={false}
+        className={cn('dc-linha dc-arq', className)}
+        onClick={() => abrirNaJanela(doc.id)}
+      >
+        {conteudo}
+      </button>
+    )
+  return (
+    <Link
+      to={`/campanhas/${campanhaId}/documentos/${doc.id}`}
+      draggable={false}
+      className={cn('dc-linha dc-arq', className)}
+    >
+      {conteudo}
     </Link>
   )
 }

@@ -1,26 +1,69 @@
+import { lazy } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { SiteLayout } from '@/components/layout/SiteLayout'
 import { ExigeLogin } from '@/features/acesso/ExigeLogin'
-import { AgendaSobDemanda } from '@/features/agenda/AgendaSobDemanda'
-import { ConvitePage } from '@/features/campanhas/convite/ConvitePage'
-import { CampanhasPage } from '@/features/campanhas/grade/CampanhasPage'
-import { CampanhaPage } from '@/features/campanhas/pagina/CampanhaPage'
-import { CadastroPage } from '@/features/contas/CadastroPage'
-import { ConfirmarEmailPage } from '@/features/contas/ConfirmarEmailPage'
-import { EscolherNickPage } from '@/features/contas/EscolherNickPage'
-import { EsqueciSenhaPage } from '@/features/contas/EsqueciSenhaPage'
-import { LoginPage } from '@/features/contas/LoginPage'
-import { PerfilPage } from '@/features/contas/perfil/PerfilPage'
-import { RedefinirSenhaPage } from '@/features/contas/RedefinirSenhaPage'
-import { CreditosPage } from '@/features/creditos/CreditosPage'
-import { DocumentoSobDemanda } from '@/features/documentos/DocumentoSobDemanda'
-import { FichaSobDemanda } from '@/features/fichas/FichaSobDemanda'
 import { InicioPage } from '@/features/inicio/InicioPage'
-import { PrivacidadePage } from '@/features/legal/PrivacidadePage'
-import { TermosPage } from '@/features/legal/TermosPage'
-import { PerfilDeUsuarioPage } from '@/features/taberna/PerfilDeUsuarioPage'
-import { TabernaPage } from '@/features/taberna/TabernaPage'
 import { NaoEncontrada } from '@/features/em-construcao/NaoEncontrada'
+
+// Só a Início vem no pacote principal; as outras telas são baixadas ao abrir (code splitting).
+const AgendaSobDemanda = lazy(() =>
+  import('@/features/agenda/AgendaSobDemanda').then((m) => ({ default: m.AgendaSobDemanda })),
+)
+const ConvitePage = lazy(() =>
+  import('@/features/campanhas/convite/ConvitePage').then((m) => ({ default: m.ConvitePage })),
+)
+const CampanhasPage = lazy(() =>
+  import('@/features/campanhas/grade/CampanhasPage').then((m) => ({ default: m.CampanhasPage })),
+)
+const CampanhaPage = lazy(() =>
+  import('@/features/campanhas/pagina/CampanhaPage').then((m) => ({ default: m.CampanhaPage })),
+)
+const CadastroPage = lazy(() =>
+  import('@/features/contas/CadastroPage').then((m) => ({ default: m.CadastroPage })),
+)
+const ConfirmarEmailPage = lazy(() =>
+  import('@/features/contas/ConfirmarEmailPage').then((m) => ({ default: m.ConfirmarEmailPage })),
+)
+const EscolherNickPage = lazy(() =>
+  import('@/features/contas/EscolherNickPage').then((m) => ({ default: m.EscolherNickPage })),
+)
+const EsqueciSenhaPage = lazy(() =>
+  import('@/features/contas/EsqueciSenhaPage').then((m) => ({ default: m.EsqueciSenhaPage })),
+)
+const LoginPage = lazy(() =>
+  import('@/features/contas/LoginPage').then((m) => ({ default: m.LoginPage })),
+)
+const PerfilPage = lazy(() =>
+  import('@/features/contas/perfil/PerfilPage').then((m) => ({ default: m.PerfilPage })),
+)
+const RedefinirSenhaPage = lazy(() =>
+  import('@/features/contas/RedefinirSenhaPage').then((m) => ({ default: m.RedefinirSenhaPage })),
+)
+const CreditosPage = lazy(() =>
+  import('@/features/creditos/CreditosPage').then((m) => ({ default: m.CreditosPage })),
+)
+const DocumentoSobDemanda = lazy(() =>
+  import('@/features/documentos/DocumentoSobDemanda').then((m) => ({
+    default: m.DocumentoSobDemanda,
+  })),
+)
+const FichaSobDemanda = lazy(() =>
+  import('@/features/fichas/FichaSobDemanda').then((m) => ({ default: m.FichaSobDemanda })),
+)
+const PrivacidadePage = lazy(() =>
+  import('@/features/legal/PrivacidadePage').then((m) => ({ default: m.PrivacidadePage })),
+)
+const TermosPage = lazy(() =>
+  import('@/features/legal/TermosPage').then((m) => ({ default: m.TermosPage })),
+)
+const PerfilDeUsuarioPage = lazy(() =>
+  import('@/features/taberna/PerfilDeUsuarioPage').then((m) => ({
+    default: m.PerfilDeUsuarioPage,
+  })),
+)
+const TabernaPage = lazy(() =>
+  import('@/features/taberna/TabernaPage').then((m) => ({ default: m.TabernaPage })),
+)
 
 const TEXTO_CAMPANHAS = 'As campanhas ficam guardadas na sua conta. Entre para ver as suas mesas.'
 
