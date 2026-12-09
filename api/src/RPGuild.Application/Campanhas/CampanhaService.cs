@@ -140,7 +140,8 @@ public sealed class CampanhaService(
                 request.PermitirAtributosRolados!.Value,
                 request.PermitirPvRolado!.Value,
                 [.. request.RegrasOpcionais!.Select(regra => regra.Trim())],
-                request.PermitirRolagensEscondidas ?? campanha.OpcoesDeRegras.PermitirRolagensEscondidas));
+                request.PermitirRolagensEscondidas ?? campanha.OpcoesDeRegras.PermitirRolagensEscondidas,
+                request.Epoca ?? campanha.OpcoesDeRegras.Epoca));
         if (mudou)
         {
             await campanhas.SalvarAlteracoesAsync(cancellationToken);

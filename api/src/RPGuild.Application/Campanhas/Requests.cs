@@ -18,8 +18,13 @@ public sealed record EditarCampanhaRequest(string Nome, string? Descricao, strin
 /// <param name="PermitirPvRolado">Obrigatório.</param>
 /// <param name="RegrasOpcionais">Obrigatória (pode ser vazia): até 20 textos de até 50 caracteres, sem repetir. Os valores não são conferidos.</param>
 /// <param name="PermitirRolagensEscondidas">Opcional: sem ele, fica como está.</param>
+/// <param name="Epoca">Opcional: sem ele, fica como está. Um de <see cref="RegrasDeCampanha.Epocas"/>.</param>
 public sealed record MudarOpcoesDeRegrasRequest(
-    bool? PermitirAtributosRolados, bool? PermitirPvRolado, IReadOnlyList<string>? RegrasOpcionais, bool? PermitirRolagensEscondidas = null);
+    bool? PermitirAtributosRolados,
+    bool? PermitirPvRolado,
+    IReadOnlyList<string>? RegrasOpcionais,
+    bool? PermitirRolagensEscondidas = null,
+    string? Epoca = null);
 
 /// <param name="CampaignIds">Todas as campanhas do usuário, na ordem da grade.</param>
 public sealed record OrdenarCampanhasRequest(IReadOnlyList<Guid> CampaignIds);
@@ -34,6 +39,11 @@ public static class RegrasDeCampanha
     public const int DescricaoTamanhoMaximo = 2000;
     public const int ImagemPathTamanhoMaximo = 500;
     public const int RegrasOpcionaisMaximo = 20;
+
+    /// <summary>
+    /// As épocas do Call of Cthulhu: anos 1920 (a padrão) e era moderna.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Epocas = ["1920s", "modern"];
     public const int RegraOpcionalTamanhoMaximo = 50;
 
     public static IRuleBuilderOptions<T, string> NomeDaCampanha<T>(this IRuleBuilder<T, string> regra) => regra
@@ -95,6 +105,9 @@ public sealed class MudarOpcoesDeRegrasRequestValidator : AbstractValidator<Muda
     {
         RuleFor(r => r.PermitirAtributosRolados).NotNull().WithMessage("Informe se os atributos podem ser rolados.");
         RuleFor(r => r.PermitirPvRolado).NotNull().WithMessage("Informe se o PV pode ser rolado.");
+        RuleFor(r => r.Epoca)
+            .Must(epoca => epoca is null || RegrasDeCampanha.Epocas.Contains(epoca))
+            .WithMessage($"A época precisa ser uma destas: {string.Join(", ", RegrasDeCampanha.Epocas)}.");
         RuleFor(r => r.RegrasOpcionais)
             .NotNull().WithMessage("Informe as regras opcionais (pode ser uma lista vazia).")
             .Must(regras => regras is null || regras.Count <= RegrasDeCampanha.RegrasOpcionaisMaximo)

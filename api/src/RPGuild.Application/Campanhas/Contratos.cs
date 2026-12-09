@@ -94,10 +94,14 @@ public sealed record CampanhaDetalheResponse(
     OpcoesDeRegrasResponse OpcoesDeRegras);
 
 public sealed record OpcoesDeRegrasResponse(
-    bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais, bool PermitirRolagensEscondidas)
+    bool PermitirAtributosRolados,
+    bool PermitirPvRolado,
+    IReadOnlyList<string> RegrasOpcionais,
+    bool PermitirRolagensEscondidas,
+    string? Epoca = null)
 {
     public static OpcoesDeRegrasResponse De(OpcoesDeRegras opcoes) =>
-        new(opcoes.PermitirAtributosRolados, opcoes.PermitirPvRolado, [.. opcoes.RegrasOpcionais], opcoes.PermitirRolagensEscondidas);
+        new(opcoes.PermitirAtributosRolados, opcoes.PermitirPvRolado, [.. opcoes.RegrasOpcionais], opcoes.PermitirRolagensEscondidas, opcoes.Epoca);
 }
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>

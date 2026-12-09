@@ -71,7 +71,12 @@ export interface OpcoesDeRegras {
   optionalRules: string[]
   /** Deixa os jogadores esconderem as próprias rolagens (o mestre sempre vê). A API impõe. */
   allowHiddenRolls: boolean
+  /** A época, nos sistemas que a têm (Call of Cthulhu); null ou ausente = a padrão do sistema. */
+  era?: Epoca | null
 }
+
+/** As épocas do Call of Cthulhu. */
+export type Epoca = '1920s' | 'modern'
 
 /** Tudo desligado: o padrão da campanha, e o que vale enquanto o detalhe não chegou. */
 export const SEM_OPCOES_DE_REGRAS: OpcoesDeRegras = {

@@ -122,6 +122,7 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["RegrasOpcionais"] = "optionalRules",
         ["PermitirRolagensEscondidas"] = "allowHiddenRolls",
         ["UsarTemaDoSistema"] = "useSystemTheme",
+        ["Epoca"] = "era",
         ["Contagem"] = "responseCounts",
         ["EntrouEm"] = "joinedAt",
         ["Ficha"] = "character",

@@ -37,8 +37,14 @@ public sealed class SistemaDeJogo
 /// <param name="RegrasOpcionais">Chaves das regras opcionais ligadas. Nenhuma é conhecida ainda: só são guardadas.</param>
 /// <param name="PermitirRolagensEscondidas">Deixa os jogadores esconderem as próprias rolagens (o mestre sempre vê).
 /// Ligada por padrão; o JSON antigo, sem o campo, também fica ligado.</param>
+/// <param name="Epoca">A época do jogo nos sistemas que a têm (Call of Cthulhu: "1920s" ou "modern"); null = a padrão do
+/// sistema. O front decide o que muda (perícias e dinheiro).</param>
 public sealed record OpcoesDeRegras(
-    bool PermitirAtributosRolados, bool PermitirPvRolado, IReadOnlyList<string> RegrasOpcionais, bool PermitirRolagensEscondidas = true)
+    bool PermitirAtributosRolados,
+    bool PermitirPvRolado,
+    IReadOnlyList<string> RegrasOpcionais,
+    bool PermitirRolagensEscondidas = true,
+    string? Epoca = null)
 {
     public static readonly OpcoesDeRegras Padrao = new(PermitirAtributosRolados: false, PermitirPvRolado: false, RegrasOpcionais: []);
 
@@ -47,9 +53,10 @@ public sealed record OpcoesDeRegras(
         && PermitirAtributosRolados == outra.PermitirAtributosRolados
         && PermitirPvRolado == outra.PermitirPvRolado
         && PermitirRolagensEscondidas == outra.PermitirRolagensEscondidas
+        && Epoca == outra.Epoca
         && RegrasOpcionais.SequenceEqual(outra.RegrasOpcionais);
 
-    public override int GetHashCode() => HashCode.Combine(PermitirAtributosRolados, PermitirPvRolado, PermitirRolagensEscondidas, RegrasOpcionais.Count);
+    public override int GetHashCode() => HashCode.Combine(PermitirAtributosRolados, PermitirPvRolado, PermitirRolagensEscondidas, Epoca, RegrasOpcionais.Count);
 }
 
 /// <summary>
