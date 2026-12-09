@@ -24,7 +24,6 @@ import { usePreviaDaImagem, useSeletorDeImagem } from '../useSeletorDeImagem'
 import { JogadoresNaMesa, SolicitacoesDeSaida } from './CartoesDoMestre'
 import { ConfiguracoesDoMapa } from './ConfiguracoesDoMapa'
 import { RegrasDaMesa } from './RegrasDaMesa'
-import { TemaDoSistema } from './TemaDoSistema'
 
 const esquema = z.object({ name: esquemaDoNome, description: esquemaDaDescricao })
 
@@ -217,7 +216,6 @@ export function ConteudoDasConfiguracoes({
           sistema={detalhe.system.slug}
           opcoes={detalhe.ruleOptions}
         />
-        <TemaDoSistema detalhe={detalhe} />
         <ConfiguracoesDoMapa campanhaId={detalhe.id} />
         <JogadoresNaMesa membros={membros} onRemover={onRemover} />
         <SolicitacoesDeSaida campanhaId={detalhe.id} onAprovar={onRemover} />

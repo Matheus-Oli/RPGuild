@@ -502,7 +502,7 @@
 }
 
 /* ---------- Call of Cthulhu: níveis de sucesso, dados extras, forçar e Sorte ---------- */
-/* Vermelho fica só em Sanidade e PV: o fracasso é tinta apagada; o desastre, terracota. */
+/* O fracasso é tinta apagada; o desastre, terracota. */
 .nv-sucesso {
   color: var(--verde-texto);
 }

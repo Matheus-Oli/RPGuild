@@ -84,20 +84,10 @@ export const BANDEJAS: BandejaDeDados[] = [
 export const bandejaDoValor = (valor: string | null | undefined) =>
   BANDEJAS.find((b) => b.valor === valor) ?? BANDEJAS[0]
 
-/**
- * A bandeja de quem nunca escolheu uma cor, nos sistemas com tema próprio (o pote da bandeja da
- * mesa com o tema ligado). Call of Cthulhu: a verde, que combina com o verde-musgo do dossiê.
- */
-const BANDEJA_DOS_SISTEMAS: Record<string, CorDaBandeja> = { coc: 'green' }
-
-/**
- * A imagem da bandeja hexagonal (a da Início e o pote da bandeja da mesa), na cor de quem vê. Sem
- * escolha, a do tema do `sistema` (se houver).
- */
-export function useImagemDaBandeja(sistema: string | null = null) {
+/** A imagem da bandeja hexagonal (a da Início e o pote da bandeja da mesa), na cor de quem vê. */
+export function useImagemDaBandeja() {
   const { trayColor } = usePreferencias()
-  const valor = trayColor ?? (sistema ? (BANDEJA_DOS_SISTEMAS[sistema] ?? null) : null)
-  const bandeja = useMemo(() => bandejaDoValor(valor), [valor])
+  const bandeja = useMemo(() => bandejaDoValor(trayColor), [trayColor])
   return { src: bandeja.src, largura: LARGURA, altura: ALTURA }
 }
 

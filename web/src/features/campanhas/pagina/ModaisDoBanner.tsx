@@ -6,8 +6,6 @@ import type { DetalheDaCampanha, Membro, Pessoa } from '@/lib/api/campanhas'
 import { ConteudoDaSaida } from './ConteudoDaSaida'
 import { ConteudoDasConfiguracoes } from './ConteudoDasConfiguracoes'
 import { ModalExcluir } from './ModalExcluir'
-import { TemaDoSistema } from './TemaDoSistema'
-import { sistemaTemTema } from '@/lib/temaDoSistema'
 
 interface CascaProps {
   aberto: boolean
@@ -127,10 +125,7 @@ export function ModalConfiguracoes({
   )
 }
 
-/**
- * Engrenagem do jogador: "Sair da campanha" (pedir a saída ao mestre ou cancelar o pedido). Em sistema
- * com visual próprio vira "Configurações", com a Aparência em cima.
- */
+/** "Sair da campanha" (só o jogador): pedir a saída ao mestre ou cancelar o pedido. */
 export function ModalSaida({
   aberto,
   onFechar,
@@ -145,15 +140,10 @@ export function ModalSaida({
       aberto={aberto}
       onFechar={onFechar}
       rotuloId="sd-titulo"
-      titulo={sistemaTemTema(detalhe.system.slug) ? 'Configurações' : 'Sair da campanha'}
+      titulo="Sair da campanha"
       className="max-w-[560px]"
     >
-      {aberto && (
-        <div className="flex flex-col gap-6 max-lg:gap-4">
-          <TemaDoSistema detalhe={detalhe} />
-          <ConteudoDaSaida detalhe={detalhe} />
-        </div>
-      )}
+      {aberto && <ConteudoDaSaida detalhe={detalhe} />}
     </Casca>
   )
 }
