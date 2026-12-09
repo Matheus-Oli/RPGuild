@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  background: rgb(28 58 105 / 0.92);
+  background: rgb(var(--azul-escuro-rgb) / 0.92);
   color: var(--papiro);
   text-decoration: none;
   font-family: var(--font-display);
@@ -45,8 +45,8 @@
   background: radial-gradient(
     140px circle at var(--x) var(--y),
     rgb(255 255 255 / 0.95),
-    rgb(231 220 208 / 0.35) 45%,
-    rgb(231 220 208 / 0.18)
+    rgb(var(--papiro-rgb) / 0.35) 45%,
+    rgb(var(--papiro-rgb) / 0.18)
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -75,8 +75,8 @@
 }
 
 .specular:hover {
-  color: #fff;
-  background: rgb(28 58 105 / 0.98);
+  color: var(--texto-realce);
+  background: rgb(var(--azul-escuro-rgb) / 0.98);
 }
 
 .specular:hover::after {
@@ -88,11 +88,11 @@
 }
 
 .specular.perigo {
-  background: rgb(122 18 18 / 0.92);
+  background: rgb(var(--vinho-rgb) / 0.92);
 }
 
 .specular.perigo:hover {
-  background: rgb(122 18 18 / 0.98);
+  background: rgb(var(--vinho-rgb) / 0.98);
 }
 
 .specular:focus-visible {
@@ -206,7 +206,7 @@
   scale: 1.07;
   box-shadow:
     0 0 0 3px color-mix(in srgb, currentColor 22%, transparent),
-    0 6px 16px rgb(18 18 18 / 0.18);
+    0 6px 16px rgb(var(--sombra-rgb) / 0.18);
   color: inherit;
 }
 
@@ -292,7 +292,7 @@
 
 /* Rodapé */
 .rodape-link {
-  color: rgb(231 220 208 / 0.7);
+  color: rgb(var(--claro-rgb) / 0.7);
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -304,14 +304,14 @@
 .marca .letra {
   display: inline-block;
   color: transparent;
-  -webkit-text-stroke: 1.2px rgb(231 220 208 / 0.42);
+  -webkit-text-stroke: 1.2px rgb(var(--claro-rgb) / 0.42);
   transition:
     translate 0.45s var(--ease-mola),
     -webkit-text-stroke-color 0.3s ease;
 }
 
 .marca:hover .letra {
-  -webkit-text-stroke-color: rgb(176 74 45 / 0.95);
+  -webkit-text-stroke-color: rgb(var(--terracota-rgb) / 0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {

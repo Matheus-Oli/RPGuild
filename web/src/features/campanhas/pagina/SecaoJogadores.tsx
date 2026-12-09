@@ -154,7 +154,7 @@ function PainelDoJogador({
               <FecharModal
                 onClick={onFechar}
                 rotulo="Fechar detalhes"
-                className="top-3.5 right-3.5 bg-[rgb(200_184_155/0.45)]"
+                className="top-3.5 right-3.5 bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
               />
               <div className="flex items-start gap-4">
                 <span

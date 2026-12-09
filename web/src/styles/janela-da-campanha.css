@@ -14,7 +14,7 @@
   width: min(600px, calc(100vw - 48px));
   height: calc(100dvh - 96px - 24px);
   border-radius: 18px;
-  box-shadow: 0 24px 60px rgb(18 18 18 / 0.3);
+  box-shadow: 0 24px 60px rgb(var(--sombra-rgb) / 0.3);
   font-size: 16px;
   animation: jcEntra 0.28s cubic-bezier(0.215, 0.61, 0.355, 1) both;
 }
@@ -104,10 +104,10 @@
 .jc-fab {
   background: var(--papiro);
   color: var(--azul-escuro);
-  border: 1px solid rgb(18 18 18 / 0.2);
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
 }
 .jc-fab:hover {
-  background: #efe6da;
+  background: var(--folha);
 }
 
 @media (prefers-reduced-motion: reduce) {

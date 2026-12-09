@@ -51,7 +51,7 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
         aria-expanded={aberto}
         aria-controls="menu-movel"
         onClick={() => setAberto(!aberto)}
-        style={{ color: aberto ? '#121212' : 'inherit' }}
+        style={{ color: aberto ? 'var(--tinta)' : 'inherit' }}
       >
         <span className="linha" aria-hidden="true" />
         <span className="linha" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
             <div
               aria-hidden="true"
               onClick={() => setAberto(false)}
-              className="fixed inset-0 z-30 bg-[rgb(18_18_18/0.55)] transition-opacity duration-[450ms]"
+              className="fixed inset-0 z-30 bg-[rgb(var(--sombra-rgb)/0.55)] transition-opacity duration-[450ms]"
               style={{ opacity: aberto ? 1 : 0, pointerEvents: aberto ? 'auto' : 'none' }}
             />
             <div
@@ -78,7 +78,7 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
               className="menu-movel fixed top-0 right-0 z-30 flex h-dvh w-[320px] max-w-[85vw] flex-col border-l bg-papiro text-tinta"
               style={{
                 backgroundImage:
-                  'radial-gradient(ellipse at center, rgba(231, 220, 208, 0) 55%, rgba(18, 18, 18, 0.06) 100%), linear-gradient(170deg, #e7dcd0 0%, #c8b89b 100%)',
+                  'radial-gradient(ellipse at center, rgb(var(--papiro-rgb) / 0) 55%, rgb(var(--sombra-rgb) / 0.06) 100%), linear-gradient(170deg, var(--papiro) 0%, var(--papiro-escuro) 100%)',
                 transform: `translateX(${aberto ? 0 : 100}%)`,
                 visibility: aberto ? 'visible' : 'hidden',
                 pointerEvents: aberto ? 'auto' : 'none',
@@ -107,7 +107,10 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
                     aria-current={i === ativa ? 'page' : undefined}
                     onClick={() => setAberto(false)}
                     className="mi border-b py-3.5 font-display text-[28px] leading-9 font-bold no-underline"
-                    style={{ ...atraso(aberto, i + 1), color: i === ativa ? '#7a1212' : '#121212' }}
+                    style={{
+                      ...atraso(aberto, i + 1),
+                      color: i === ativa ? 'var(--vinho)' : 'var(--tinta)',
+                    }}
                   >
                     {aba.rotulo}
                   </Link>
@@ -116,7 +119,7 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
               {logado && usuario && (
                 <div className={cn('flex items-center gap-3 border-t px-5 pt-5', classeAtivo)}>
                   <span
-                    className="mi flex size-10 flex-none items-center justify-center overflow-hidden rounded-full border border-[rgb(18_18_18/0.55)] bg-papiro-escuro text-sm font-semibold"
+                    className="mi flex size-10 flex-none items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro-escuro text-sm font-semibold"
                     style={atraso(aberto, 5)}
                   >
                     {usuario.avatarUrl ? (

@@ -79,7 +79,7 @@ export function ModalFiltroRolagens({
             </div>
             <FecharModal
               onClick={onFechar}
-              className="static flex-none bg-[rgb(200_184_155/0.45)]"
+              className="static flex-none bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
             />
           </div>
           <div className="flex flex-col gap-[18px] px-6 py-5 max-lg:px-[18px]">
@@ -133,7 +133,7 @@ export function ModalFiltroRolagens({
               />
             </div>
           </div>
-          <div className="flex items-center justify-between gap-3 border-t border-[rgb(18_18_18/0.12)] px-6 py-3.5 max-lg:px-[18px]">
+          <div className="flex items-center justify-between gap-3 border-t border-[rgb(var(--tinta-rgb)/0.12)] px-6 py-3.5 max-lg:px-[18px]">
             <button type="button" className="lat-mini" onClick={() => onMudar({})}>
               Limpar filtros
             </button>

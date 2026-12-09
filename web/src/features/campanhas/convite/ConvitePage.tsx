@@ -45,8 +45,8 @@ function Resposta({
       role="status"
       className={cn(
         'cv-resposta flex items-center gap-3 rounded-[14px] px-4 py-3.5',
-        tom === 'azul' && 'bg-[rgb(28_58_105/0.1)] text-azul-escuro',
-        tom === 'vinho' && 'bg-[rgb(122_18_18/0.08)] text-vinho',
+        tom === 'azul' && 'bg-[rgb(var(--azul-escuro-rgb)/0.1)] text-azul-escuro',
+        tom === 'vinho' && 'bg-[rgb(var(--vinho-rgb)/0.08)] text-vinho',
         tom === 'neutro' && 'border text-muted-foreground',
       )}
     >
@@ -55,7 +55,7 @@ function Resposta({
           'flex size-9 flex-none items-center justify-center rounded-full',
           tom === 'azul' && 'bg-azul-escuro text-papiro',
           tom === 'vinho' && 'bg-vinho text-papiro',
-          tom === 'neutro' && 'bg-[rgb(18_18_18/0.08)] text-tinta',
+          tom === 'neutro' && 'bg-[rgb(var(--tinta-rgb)/0.08)] text-tinta',
         )}
       >
         {icone}
@@ -84,9 +84,9 @@ function Cartao({
       <FundoDaCampanha url={imagem} className="relative h-[220px] max-lg:h-[160px]">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgb(18_18_18/0)_30%,rgb(18_18_18/0.55)_100%)]"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--tinta-rgb)/0)_30%,rgb(var(--tinta-rgb)/0.55)_100%)]"
         />
-        <span className="absolute bottom-4 left-5 inline-flex h-7 items-center gap-1.5 rounded-full bg-[rgb(231_220_208/0.92)] px-3 text-[13px] font-bold tracking-[0.04em] text-vinho">
+        <span className="absolute bottom-4 left-5 inline-flex h-7 items-center gap-1.5 rounded-full bg-[rgb(var(--papiro-rgb)/0.92)] px-3 text-[13px] font-bold tracking-[0.04em] text-vinho">
           <Mail aria-hidden="true" size={14} strokeWidth={2} />
           CONVITE PARA CAMPANHA
         </span>
@@ -144,7 +144,7 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
 
   const nomes = card.members.map((m) => m.name)
   const mesa = (
-    <div className="flex items-center gap-3 rounded-[14px] bg-[rgb(200_184_155/0.35)] px-4 py-3.5">
+    <div className="flex items-center gap-3 rounded-[14px] bg-[rgb(var(--papiro-escuro-rgb)/0.35)] px-4 py-3.5">
       <div className="flex flex-none pl-2">
         {card.members.map((m) => (
           <span
@@ -230,7 +230,7 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
             RECUSAR
           </Button>
         </Botoes>
-        <span className="text-sm text-[rgb(18_18_18/0.65)]">
+        <span className="text-sm text-[rgb(var(--tinta-rgb)/0.65)]">
           Ao aceitar, as próximas sessões aparecem na sua agenda.
         </span>
       </>
@@ -255,12 +255,12 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
       }
     >
       {campaign.description && (
-        <p className="m-0 leading-[26px] whitespace-pre-line text-[rgb(18_18_18/0.78)]">
+        <p className="m-0 leading-[26px] whitespace-pre-line text-[rgb(var(--tinta-rgb)/0.78)]">
           {campaign.description}
         </p>
       )}
       {nomes.length > 0 && mesa}
-      <span className="text-sm text-[rgb(18_18_18/0.65)] tabular-nums">
+      <span className="text-sm text-[rgb(var(--tinta-rgb)/0.65)] tabular-nums">
         Convite enviado por {card.invitedBy.name} para{' '}
         <b className="text-tinta">@{card.invitee.nick}</b> · {quandoFoi(card.createdAt)}
       </span>

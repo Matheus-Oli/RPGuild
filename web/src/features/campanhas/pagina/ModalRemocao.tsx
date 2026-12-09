@@ -65,7 +65,7 @@ function Decisoes({ previa, enviando, erro, onCancelar, onConcluir }: DecisoesPr
           {previa.characters.map((f) => (
             <fieldset
               key={f.id}
-              className="m-0 flex min-w-0 flex-wrap items-center justify-between gap-2.5 border-0 border-b border-[rgb(18_18_18/0.16)] p-0 py-3"
+              className="m-0 flex min-w-0 flex-wrap items-center justify-between gap-2.5 border-0 border-b border-[rgb(var(--tinta-rgb)/0.16)] p-0 py-3"
             >
               <legend className="sr-only">Destino da ficha {f.name}</legend>
               <span className="min-w-0 font-semibold break-words">{f.name}</span>

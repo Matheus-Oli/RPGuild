@@ -68,7 +68,7 @@
 }
 
 .tb-cab:hover {
-  background: rgb(200 184 155 / 0.35);
+  background: rgb(var(--papiro-escuro-rgb) / 0.35);
 }
 
 .tb-seta {
@@ -125,7 +125,7 @@
 }
 
 .tb-amigo .arrastavel:hover {
-  background: rgb(200 184 155 / 0.45);
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
 }
 
 /* Pedido que acabou de ser enviado. */
@@ -151,7 +151,7 @@
 @keyframes tbBrilhoNovo {
   0%,
   25% {
-    background-color: rgb(28 58 105 / 0.16);
+    background-color: rgb(var(--azul-escuro-rgb) / 0.16);
   }
   100% {
     background-color: var(--papiro);

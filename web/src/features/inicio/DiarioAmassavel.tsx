@@ -104,7 +104,7 @@ export function DiarioAmassavel() {
       </Suspense>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 -bottom-1 left-0 text-center font-display text-[13px] font-bold tracking-[0.18em] text-[rgb(18_18_18/0.55)]"
+        className="pointer-events-none absolute right-0 -bottom-1 left-0 text-center font-display text-[13px] font-bold tracking-[0.18em] text-[rgb(var(--tinta-rgb)/0.55)]"
       >
         SEGURE E ARRASTE O DIÁRIO
       </div>

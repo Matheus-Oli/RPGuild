@@ -48,7 +48,11 @@
   background-color: var(--papiro-escuro);
   background-image:
     url('/img/brasao.webp'),
-    radial-gradient(ellipse at center, rgb(231 220 208 / 0.35) 0%, rgb(18 18 18 / 0.12) 100%);
+    radial-gradient(
+      ellipse at center,
+      rgb(var(--papiro-rgb) / 0.35) 0%,
+      rgb(var(--tinta-rgb) / 0.12) 100%
+    );
   background-size:
     auto 56%,
     cover;
@@ -115,7 +119,7 @@
   color: var(--papiro);
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 10px 24px rgb(18 18 18 / 0.3);
+  box-shadow: 0 10px 24px rgb(var(--sombra-rgb) / 0.3);
   opacity: 0;
   transform: translateX(-50%) translateY(20px) scale(0.6);
   transition:
@@ -138,7 +142,7 @@
   font-style: normal;
   font-size: 13px;
   line-height: 16px;
-  color: rgb(231 220 208 / 0.72);
+  color: rgb(var(--papiro-rgb) / 0.72);
 }
 
 .at-tip::after {
@@ -196,7 +200,7 @@
 }
 
 .camp-card:hover {
-  background: rgb(200 184 155 / 0.45);
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
   color: var(--tinta);
 }
 
@@ -249,7 +253,7 @@
   height: 36px;
   border: 0;
   border-radius: 10px;
-  background: rgb(231 220 208 / 0.92);
+  background: rgb(var(--papiro-rgb) / 0.92);
   color: var(--tinta);
   display: flex;
   align-items: center;
@@ -265,7 +269,7 @@
 .camp-alca:hover,
 .camp-alca:focus-visible {
   opacity: 1;
-  background: #fff;
+  background: var(--branco);
 }
 
 .camp-card.arrastando .camp-alca {
@@ -301,13 +305,13 @@
     height: 5px;
     margin: 10px auto 0;
     border-radius: 999px;
-    background: rgb(18 18 18 / 0.25);
+    background: rgb(var(--tinta-rgb) / 0.25);
   }
 }
 
 .nc-img-vazia {
   height: 140px;
-  border: 1px dashed rgb(18 18 18 / 0.55);
+  border: 1px dashed rgb(var(--tinta-rgb) / 0.55);
   border-radius: 14px;
   background: var(--papiro);
   color: var(--muted-foreground);
@@ -324,7 +328,7 @@
 }
 
 .nc-img-vazia:hover {
-  background: rgb(200 184 155 / 0.35);
+  background: rgb(var(--papiro-escuro-rgb) / 0.35);
   border-color: var(--azul-escuro);
 }
 
@@ -336,7 +340,7 @@
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
-  background: rgb(231 220 208 / 0.92);
+  background: rgb(var(--papiro-rgb) / 0.92);
   color: var(--tinta);
   font: inherit;
   font-size: 14px;
@@ -345,7 +349,7 @@
 }
 
 .nc-img-acao:hover {
-  background: #fff;
+  background: var(--branco);
 }
 
 @media (min-width: 1024px) {
@@ -365,7 +369,7 @@
 }
 
 .cx-item:hover {
-  background: rgb(200 184 155 / 0.35);
+  background: rgb(var(--papiro-escuro-rgb) / 0.35);
 }
 
 .cx-ok {

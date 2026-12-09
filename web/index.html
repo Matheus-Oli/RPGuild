@@ -46,6 +46,18 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
       }
     </script>
+    <script>
+      // Aplica o modo escuro (só se a pessoa escolheu) antes de pintar (a lógica completa fica em src/lib/tema.ts).
+      ;(function () {
+        try {
+          var escuro = localStorage.getItem('rpguild-tema') === 'escuro'
+          if (escuro) {
+            document.documentElement.classList.add('dark')
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#181410')
+          }
+        } catch (_) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"><!--prerender--></div>

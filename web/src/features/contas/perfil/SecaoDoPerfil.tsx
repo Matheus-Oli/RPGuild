@@ -17,7 +17,7 @@ export function SecaoDoPerfil({ id, titulo, subtitulo, perigo, children }: Secao
       aria-labelledby={`${id}-titulo`}
       className={cn(
         'flex scroll-mt-[110px] flex-col gap-5 rounded-[18px] border bg-papiro p-5 lg:p-7',
-        perigo && 'border-[rgb(122_18_18/0.45)]',
+        perigo && 'border-[rgb(var(--vinho-rgb)/0.45)]',
       )}
     >
       <div className="flex flex-col gap-1">

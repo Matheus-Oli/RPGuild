@@ -64,7 +64,7 @@ export function Entrada({ className, invalido, ...props }: EntradaProps) {
       aria-invalid={invalido || undefined}
       aria-describedby={props.id ? `${props.id}-msg` : undefined}
       className={cn(
-        'entrada box-border h-11 w-full rounded-[10px] border border-[rgb(18_18_18/0.55)] bg-papiro px-3.5 font-[inherit] text-[length:inherit] text-tinta',
+        'entrada box-border h-11 w-full rounded-[10px] border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro px-3.5 font-[inherit] text-[length:inherit] text-tinta',
         invalido && 'border-vinho',
         className,
       )}
@@ -82,7 +82,7 @@ export function AreaDeTexto({ className, invalido, ...props }: AreaDeTextoProps)
       aria-invalid={invalido || undefined}
       aria-describedby={props.id ? `${props.id}-msg` : undefined}
       className={cn(
-        'entrada box-border min-h-[110px] w-full resize-y rounded-[10px] border border-[rgb(18_18_18/0.55)] bg-papiro px-3.5 py-2.5 font-[inherit] text-[length:inherit] leading-6 text-tinta',
+        'entrada box-border min-h-[110px] w-full resize-y rounded-[10px] border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro px-3.5 py-2.5 font-[inherit] text-[length:inherit] leading-6 text-tinta',
         invalido && 'border-vinho',
         className,
       )}
@@ -98,7 +98,7 @@ export function Seletor({ className, ...props }: SeletorProps) {
   return (
     <select
       className={cn(
-        'entrada box-border h-11 w-full cursor-pointer rounded-[10px] border border-[rgb(18_18_18/0.55)] bg-papiro px-3.5 font-[inherit] text-[length:inherit] text-tinta',
+        'entrada box-border h-11 w-full cursor-pointer rounded-[10px] border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro px-3.5 font-[inherit] text-[length:inherit] text-tinta',
         className,
       )}
       {...props}
@@ -122,7 +122,7 @@ export function EntradaDeSenha({ className, ...props }: Omit<EntradaProps, 'type
         onClick={() => setVisivel(!visivel)}
         aria-label={visivel ? 'Esconder senha' : 'Mostrar senha'}
         aria-pressed={visivel}
-        className="absolute top-1.5 right-1.5 flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(18_18_18/0.08)] hover:text-tinta"
+        className="absolute top-1.5 right-1.5 flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(var(--tinta-rgb)/0.08)] hover:text-tinta"
       >
         <Icone aria-hidden="true" size={18} strokeWidth={1.6} />
       </button>

@@ -3,10 +3,10 @@ import { diaDoMes } from '@/lib/datas'
 
 /** Cor de cada resposta à próxima sessão (anel do avatar e ponto do jogador). */
 export const COR_DA_RESPOSTA: Record<RespostaDaSessao, string> = {
-  going: '#1c3a69',
-  maybe: '#b04a2d',
-  not_going: '#7a1212',
-  pending: 'rgba(18, 18, 18, 0.35)',
+  going: 'var(--azul-escuro)',
+  maybe: 'var(--terracota)',
+  not_going: 'var(--vinho)',
+  pending: 'rgb(var(--tinta-rgb) / 0.35)',
 }
 
 /** Na dica do avatar e no rodapé do card do jogador. */

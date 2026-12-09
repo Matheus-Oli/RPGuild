@@ -6,7 +6,7 @@
 }
 
 .entrada::placeholder {
-  color: rgb(18 18 18 / 0.55);
+  color: rgb(var(--tinta-rgb) / 0.55);
 }
 
 .aviso-flutuante {
@@ -33,12 +33,12 @@
 }
 
 .pf-nav:not(.specular):hover {
-  background: rgb(200 184 155 / 0.45);
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
   color: inherit;
 }
 
 .specular.pf-nav {
-  background: rgb(49 91 133 / 0.92);
+  background: rgb(var(--azul-rgb) / 0.92);
   color: var(--papiro);
   font-family: inherit;
   letter-spacing: normal;
@@ -46,8 +46,8 @@
 }
 
 .specular.pf-nav:hover {
-  background: rgb(49 91 133 / 1);
-  color: #fff;
+  background: rgb(var(--azul-rgb) / 1);
+  color: var(--texto-realce);
 }
 
 .pf-avatar-capa {
@@ -98,7 +98,7 @@
 }
 
 .pf-descartar:hover {
-  background: rgb(231 220 208 / 0.12);
+  background: rgb(var(--papiro-rgb) / 0.12);
 }
 
 /* Botão de segurar da Zona de perigo: enche da esquerda para a direita enquanto segura. */
@@ -112,7 +112,7 @@
   padding: 0;
   border: 0;
   border-radius: 14px;
-  background: rgb(122 18 18 / 0.92);
+  background: rgb(var(--vinho-rgb) / 0.92);
   color: var(--papiro);
   font: inherit;
   font-family: var(--font-display);
@@ -198,8 +198,8 @@
 .hb[data-fase='holding'] {
   transform: scale(0.97);
   box-shadow:
-    0 0 0 4px rgb(122 18 18 / 0.16),
-    0 10px 30px rgb(122 18 18 / 0.45);
+    0 0 0 4px rgb(var(--vinho-rgb) / 0.16),
+    0 10px 30px rgb(var(--vinho-rgb) / 0.45);
   transition:
     transform 0.2s ease,
     box-shadow 2s linear;
@@ -207,21 +207,21 @@
 
 .hb[data-fase='done'] {
   box-shadow:
-    0 0 0 4px rgb(122 18 18 / 0.16),
-    0 10px 30px rgb(122 18 18 / 0.45);
+    0 0 0 4px rgb(var(--vinho-rgb) / 0.16),
+    0 10px 30px rgb(var(--vinho-rgb) / 0.45);
   animation: hbPulso 0.6s ease-out;
 }
 
 @keyframes hbPulso {
   from {
     box-shadow:
-      0 0 0 0 rgb(176 74 45 / 0.7),
-      0 10px 30px rgb(122 18 18 / 0.45);
+      0 0 0 0 rgb(var(--terracota-rgb) / 0.7),
+      0 10px 30px rgb(var(--vinho-rgb) / 0.45);
   }
   to {
     box-shadow:
-      0 0 0 14px rgb(176 74 45 / 0),
-      0 10px 30px rgb(122 18 18 / 0.45);
+      0 0 0 14px rgb(var(--terracota-rgb) / 0),
+      0 10px 30px rgb(var(--vinho-rgb) / 0.45);
   }
 }
 

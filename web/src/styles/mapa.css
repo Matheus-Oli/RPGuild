@@ -29,7 +29,7 @@
   position: relative;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: rgb(200 184 155 / 0.35);
+  background: rgb(var(--papiro-escuro-rgb) / 0.35);
 }
 
 .mp-moldura.ampliada {
@@ -75,11 +75,11 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgb(18 18 18 / 0.2);
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
   border-radius: 12px;
-  background: rgb(231 220 208 / 0.92);
+  background: rgb(var(--papiro-rgb) / 0.92);
   color: var(--tinta);
-  box-shadow: 0 4px 12px rgb(18 18 18 / 0.18);
+  box-shadow: 0 4px 12px rgb(var(--sombra-rgb) / 0.18);
   cursor: pointer;
 }
 
@@ -196,7 +196,7 @@
   border: 3px solid var(--mp-cor);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ddd2c5 55%, #a59683 100%);
-  box-shadow: 0 3px 5px rgb(18 18 18 / 0.35);
+  box-shadow: 0 3px 5px rgb(var(--sombra-rgb) / 0.35);
 }
 
 .mp-cabeca img {
@@ -286,7 +286,7 @@
   line-height: 18px;
   white-space: nowrap;
   transform: translateX(-50%);
-  box-shadow: 0 8px 20px rgb(18 18 18 / 0.3);
+  box-shadow: 0 8px 20px rgb(var(--sombra-rgb) / 0.3);
 }
 
 /* Ponte invisível até a cabeça: o mouse chega à dica sem ela sumir. */
@@ -300,7 +300,7 @@
 }
 
 .mp-dica span {
-  color: rgb(231 220 208 / 0.75);
+  color: rgb(var(--papiro-rgb) / 0.75);
   font-size: 13px;
 }
 
@@ -346,7 +346,7 @@
 }
 
 .mp-escolha:hover {
-  background: rgb(200 184 155 / 0.35);
+  background: rgb(var(--papiro-escuro-rgb) / 0.35);
 }
 
 .mp-escolha:focus-visible {

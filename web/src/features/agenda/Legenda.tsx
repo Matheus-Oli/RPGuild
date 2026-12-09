@@ -25,7 +25,7 @@ const RESPOSTAS: { estado: Estado; titulo: string; texto: string; estilo: CSSPro
     estado: 'maybe',
     titulo: 'Talvez',
     texto: 'Ainda não tem certeza',
-    estilo: { background: 'rgb(28 58 105 / 0.2)', color: 'var(--azul-escuro)' },
+    estilo: { background: 'rgb(var(--azul-escuro-rgb) / 0.2)', color: 'var(--azul-escuro)' },
   },
   {
     estado: 'pending',
@@ -41,7 +41,10 @@ const RESPOSTAS: { estado: Estado; titulo: string; texto: string; estilo: CSSPro
     estado: 'not_going',
     titulo: 'Não vou',
     texto: 'Você recusou o convite',
-    estilo: { border: '1.5px solid rgb(18 18 18 / 0.3)', color: 'rgb(18 18 18 / 0.6)' },
+    estilo: {
+      border: '1.5px solid rgb(var(--tinta-rgb) / 0.3)',
+      color: 'rgb(var(--tinta-rgb) / 0.6)',
+    },
   },
 ]
 
@@ -110,7 +113,7 @@ export function Legenda({ mesas }: { mesas: Mesa[] }) {
           ))}
           <Item
             icone={<IconeConflito tamanho={22} strokeWidth={1.7} />}
-            estilo={{ background: 'rgb(176 74 45 / 0.14)', color: 'var(--terracota)' }}
+            estilo={{ background: 'rgb(var(--terracota-rgb) / 0.14)', color: 'var(--terracota)' }}
             titulo="Conflito"
             texto="Bate com outra sessão sua"
           />

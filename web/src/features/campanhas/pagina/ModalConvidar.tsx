@@ -116,7 +116,10 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
             Suas conexões da Taberna. O convite chega no sininho e por e-mail.
           </span>
         </div>
-        <FecharModal onClick={fechar} className="static flex-none bg-[rgb(200_184_155/0.45)]" />
+        <FecharModal
+          onClick={fechar}
+          className="static flex-none bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
+        />
       </div>
       <div className="flex-none px-6 pt-4 pb-3 max-lg:px-[18px]">
         <label htmlFor="cx-busca" className="sr-only">
@@ -151,7 +154,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
               <Avatar
                 nome={a.name}
                 url={a.avatarUrl}
-                className="border-2 border-papiro font-bold shadow-[0_0_0_1px_rgb(18_18_18/0.2)]"
+                className="border-2 border-papiro font-bold shadow-[0_0_0_1px_rgb(var(--sombra-rgb)/0.2)]"
               />
               <span className="min-w-0 flex-auto leading-[21px] break-words">
                 <b>{a.name}</b>
@@ -159,12 +162,12 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
                 <span className="text-[15px] text-muted-foreground">@{a.nick}</span>
               </span>
               {naMesa.has(a.userId) ? (
-                <span className="inline-flex h-8 flex-none items-center rounded-full border border-[rgb(18_18_18/0.3)] px-3 text-sm text-muted-foreground">
+                <span className="inline-flex h-8 flex-none items-center rounded-full border border-[rgb(var(--tinta-rgb)/0.3)] px-3 text-sm text-muted-foreground">
                   Já na mesa
                 </span>
               ) : convite ? (
                 <span className="cx-ok inline-flex flex-none items-center gap-2">
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[rgb(28_58_105/0.12)] px-3 text-sm font-semibold text-azul-escuro">
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[rgb(var(--azul-escuro-rgb)/0.12)] px-3 text-sm font-semibold text-azul-escuro">
                     <Check aria-hidden="true" size={15} strokeWidth={2} />
                     Convite enviado
                   </span>
@@ -173,7 +176,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
                     aria-label={`Cancelar convite de ${a.name}`}
                     disabled={ocupado}
                     onClick={() => void cancelar(convite)}
-                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(18_18_18/0.08)] hover:text-vinho disabled:opacity-50"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-muted-foreground hover:bg-[rgb(var(--tinta-rgb)/0.08)] hover:text-vinho disabled:opacity-50"
                   >
                     <X aria-hidden="true" size={16} strokeWidth={1.8} />
                   </button>
@@ -209,7 +212,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
           </li>
         )}
       </ul>
-      <div className="flex flex-none items-center justify-between gap-3 border-t border-[rgb(18_18_18/0.12)] px-6 py-3.5 max-lg:px-[18px]">
+      <div className="flex flex-none items-center justify-between gap-3 border-t border-[rgb(var(--tinta-rgb)/0.12)] px-6 py-3.5 max-lg:px-[18px]">
         <span className="text-[15px] text-muted-foreground tabular-nums">
           {convites.data ? contagem(convites.data.length) : ''}
         </span>

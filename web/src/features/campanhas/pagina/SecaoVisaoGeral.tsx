@@ -109,7 +109,7 @@ function CartaoDaProxima({ proxima }: { proxima: ProximaSessao }) {
           {horarioDaSessao(proxima.start, proxima.end)}
         </span>
       </span>
-      <span className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[rgb(18_18_18/0.12)] pt-3">
+      <span className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[rgb(var(--tinta-rgb)/0.12)] pt-3">
         {proxima.invitees.length > 0 ? (
           <>
             <FilaDeAvatares
@@ -207,7 +207,7 @@ export function SecaoVisaoGeral({
           {nextSession ? (
             <CartaoDaProxima proxima={nextSession} />
           ) : (
-            <div className="cartao flex flex-auto flex-col gap-2.5 border-dashed border-[rgb(18_18_18/0.35)] p-6 max-lg:p-5">
+            <div className="cartao flex flex-auto flex-col gap-2.5 border-dashed border-[rgb(var(--tinta-rgb)/0.35)] p-6 max-lg:p-5">
               <span className="rotulo-cartao">PRÓXIMA SESSÃO</span>
               <b className="text-xl leading-[26px]">Nada marcado ainda</b>
               {lastSession && (

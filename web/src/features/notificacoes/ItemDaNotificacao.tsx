@@ -31,12 +31,12 @@ const CATEGORIAS: Record<
   Categoria,
   { fundo: string; cor: string; Icone: LucideIcon | typeof IconeDoConvite }
 > = {
-  convite: { fundo: 'rgb(122 18 18 / 0.12)', cor: '#7a1212', Icone: IconeDoConvite },
-  sessao: { fundo: 'rgb(49 91 133 / 0.14)', cor: '#315b85', Icone: Calendar },
-  conflito: { fundo: 'rgb(176 74 45 / 0.15)', cor: '#b04a2d', Icone: Swords },
-  amigo: { fundo: 'rgb(28 58 105 / 0.12)', cor: '#1c3a69', Icone: Users },
-  doc: { fundo: 'rgb(200 184 155 / 0.55)', cor: '#121212', Icone: File },
-  outra: { fundo: 'rgb(200 184 155 / 0.55)', cor: '#121212', Icone: Bell },
+  convite: { fundo: 'rgb(var(--vinho-rgb) / 0.12)', cor: 'var(--vinho)', Icone: IconeDoConvite },
+  sessao: { fundo: 'rgb(var(--azul-rgb) / 0.14)', cor: 'var(--azul)', Icone: Calendar },
+  conflito: { fundo: 'rgb(var(--terracota-rgb) / 0.15)', cor: 'var(--terracota)', Icone: Swords },
+  amigo: { fundo: 'rgb(var(--azul-escuro-rgb) / 0.12)', cor: 'var(--azul-escuro)', Icone: Users },
+  doc: { fundo: 'rgb(var(--papiro-escuro-rgb) / 0.55)', cor: 'var(--tinta)', Icone: File },
+  outra: { fundo: 'rgb(var(--papiro-escuro-rgb) / 0.55)', cor: 'var(--tinta)', Icone: Bell },
 }
 
 /** Quanto do arraste acende o fundo por inteiro, e o máximo para soltar valer a remoção. */
@@ -158,7 +158,7 @@ export function ItemDaNotificacao({
             </span>
           ))}
         </span>
-        <span className="text-sm text-[rgb(18_18_18/0.65)]">
+        <span className="text-sm text-[rgb(var(--tinta-rgb)/0.65)]">
           {quandoFoi(notificacao.createdAt)}
           {acao && (
             <>

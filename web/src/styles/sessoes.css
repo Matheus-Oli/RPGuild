@@ -9,7 +9,7 @@
   padding: 0 4px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgb(200 184 155 / 0.35);
+  background: rgb(var(--papiro-escuro-rgb) / 0.35);
 }
 
 .ms-chip-x {
@@ -27,7 +27,7 @@
 }
 
 .ms-chip-x:hover {
-  background: rgb(18 18 18 / 0.1);
+  background: rgb(var(--tinta-rgb) / 0.1);
 }
 
 /* A próxima sessão em destaque. */
@@ -47,8 +47,8 @@
   border-radius: inherit;
   background: radial-gradient(
     320px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(122 18 18 / 0.1),
-    rgb(122 18 18 / 0) 70%
+    rgb(var(--vinho-rgb) / 0.1),
+    rgb(var(--vinho-rgb) / 0) 70%
   );
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -56,7 +56,7 @@
 
 .ps:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 32px rgb(18 18 18 / 0.12);
+  box-shadow: 0 16px 32px rgb(var(--sombra-rgb) / 0.12);
 }
 
 .ps:hover::before {
@@ -90,14 +90,14 @@
 
 .ps-linha:hover {
   transform: translateX(4px);
-  border-color: rgb(28 58 105 / 0.5);
-  background: #ebe2d6;
+  border-color: rgb(var(--azul-escuro-rgb) / 0.5);
+  background: var(--folha);
 }
 
 .ps-linha .seta {
   margin-left: auto;
   display: flex;
-  color: rgb(18 18 18 / 0.5);
+  color: rgb(var(--tinta-rgb) / 0.5);
   transition:
     transform 0.4s var(--ease-mola),
     color 0.3s ease;
@@ -119,7 +119,7 @@
 }
 
 .rsvp:hover {
-  background: rgb(200 184 155 / 0.4);
+  background: rgb(var(--papiro-escuro-rgb) / 0.4);
 }
 
 /* Jogadores na mesa e solicitações de saída (Configurações do mestre). */
@@ -135,7 +135,7 @@
   border: 2px solid var(--papiro);
   border-radius: 50%;
   background: var(--papiro-escuro);
-  box-shadow: 0 0 0 1px rgb(18 18 18 / 0.2);
+  box-shadow: 0 0 0 1px rgb(var(--sombra-rgb) / 0.2);
   font-size: 13px;
   font-weight: 700;
 }
@@ -150,7 +150,7 @@
 }
 
 .cf-jog:hover {
-  background: rgb(200 184 155 / 0.4);
+  background: rgb(var(--papiro-escuro-rgb) / 0.4);
 }
 
 .cf-remover {
@@ -177,11 +177,11 @@
 .cf-jog:hover .cf-remover,
 .cf-remover:focus-visible {
   opacity: 1;
-  border-color: rgb(122 18 18 / 0.4);
+  border-color: rgb(var(--vinho-rgb) / 0.4);
 }
 
 .cf-remover:hover {
-  background: rgb(122 18 18 / 0.08);
+  background: rgb(var(--vinho-rgb) / 0.08);
 }
 
 .cf-pedido {

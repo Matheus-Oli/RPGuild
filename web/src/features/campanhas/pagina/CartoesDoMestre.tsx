@@ -123,7 +123,7 @@ function Pedido({ campanhaId, pedido, onAprovar }: PedidoProps) {
         </span>
       </div>
       {pedido.message && (
-        <p className="m-0 rounded-xl bg-[rgb(200_184_155/0.4)] px-3 py-2.5 leading-6 break-words whitespace-pre-line">
+        <p className="m-0 rounded-xl bg-[rgb(var(--papiro-escuro-rgb)/0.4)] px-3 py-2.5 leading-6 break-words whitespace-pre-line">
           “{pedido.message}”
         </p>
       )}

@@ -17,12 +17,12 @@ import { ATRIBUTO_DA_PERICIA } from './textos'
 /** A cor do PV atual: azul com folga, âmbar na metade, laranja no quarto, vinho no 0. */
 export const corDoPV = (atual: number, max: number) =>
   atual === 0
-    ? '#7a1212'
+    ? 'var(--vinho)'
     : atual / max <= 0.25
-      ? '#b04a2d'
+      ? 'var(--terracota)'
       : atual / max <= 0.5
-        ? '#b07a1a'
-        : '#315b85'
+        ? 'rgb(var(--ouro-rgb))'
+        : 'var(--azul)'
 
 /** Modificador de um valor de atributo: (valor − 10) / 2, para baixo. */
 export const modificador = (valor: number) => Math.floor((valor - 10) / 2)

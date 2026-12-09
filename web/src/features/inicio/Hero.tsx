@@ -259,7 +259,7 @@ export function Hero() {
   return (
     <section
       id="topo"
-      className="relative -mt-[72px] bg-tinta lg:-mt-[84px]"
+      className="relative -mt-[72px] bg-escuro lg:-mt-[84px]"
       style={{ height: altura }}
       aria-label="Apresentação"
     >
@@ -300,7 +300,7 @@ export function Hero() {
               followMouse
             />
           </div>
-          <div aria-hidden="true" className="absolute inset-0 bg-[rgb(18_18_18/0.18)]" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[rgb(var(--sombra-rgb)/0.18)]" />
           <div
             ref={scrimRef}
             aria-hidden="true"
@@ -331,7 +331,7 @@ export function Hero() {
         <div
           ref={dicaRef}
           aria-hidden="true"
-          className="absolute right-0 bottom-7 left-0 flex flex-col items-center gap-1.5 font-display text-[13px] font-bold tracking-[0.3em] text-papiro opacity-0 lg:bottom-9"
+          className="absolute right-0 bottom-7 left-0 flex flex-col items-center gap-1.5 font-display text-[13px] font-bold tracking-[0.3em] text-claro opacity-0 lg:bottom-9"
         >
           ROLE PARA EXPLORAR
           <svg
@@ -354,7 +354,7 @@ export function Hero() {
           style={{ pointerEvents: 'none' }}
         >
           <div className="relative flex w-full max-w-[820px] flex-col items-center text-center text-white">
-            <p className="relative m-0 mb-3.5 font-display text-[13px] font-bold tracking-[0.3em] text-papiro">
+            <p className="relative m-0 mb-3.5 font-display text-[13px] font-bold tracking-[0.3em] text-claro">
               A SUA MESA DE RPG
             </p>
             <h2
@@ -383,7 +383,7 @@ export function Hero() {
               <span className="size-2 rotate-45 border border-papiro" />
               <span className="h-px w-[72px] bg-papiro" />
             </div>
-            <p className="relative m-0 max-w-[600px] text-[17px] leading-[27px] text-papiro lg:text-xl lg:leading-8">
+            <p className="relative m-0 max-w-[600px] text-[17px] leading-[27px] text-claro lg:text-xl lg:leading-8">
               Agende sessões, crie fichas, faça rolagens com histórico e guarde a lore da campanha.
               Tudo da sua mesa, antes, durante e depois da sessão, em um só lugar.
             </p>

@@ -156,7 +156,10 @@ export function PainelDaSessao({
     >
       <AreaDeRolagem>
         <div className="relative flex flex-col gap-4 p-6">
-          <FecharModal onClick={onFechar} className="top-3 right-3 bg-[rgb(200_184_155/0.45)]" />
+          <FecharModal
+            onClick={onFechar}
+            className="top-3 right-3 bg-[rgb(var(--papiro-escuro-rgb)/0.45)]"
+          />
           {sessao && (
             <>
               <div className="flex flex-col gap-1 pr-10">
