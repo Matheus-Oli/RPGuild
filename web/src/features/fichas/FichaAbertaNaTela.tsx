@@ -46,6 +46,8 @@ import { useRolagensNaFicha } from './rolagens/useRolagensNaFicha'
 import { linkDasFichas } from './regras'
 import type { Mudanca } from './remendo'
 import { definicaoDoSistema } from './sistemas/registro'
+import type { DefinicaoDeSistema } from './sistemas/tipos'
+import type { AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
 import { useLayoutDaFicha } from './useLayoutDaFicha'
 import { useSalvamentoAutomatico, type EstadoDoSalvamento } from './useSalvamentoAutomatico'
 
@@ -139,23 +141,34 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
     }
   }, [def, dados, ficha, mudar])
 
-  const {
-    rolarNaFicha,
-    mestre,
-    modo,
-    setModo,
-    escondida,
-    setEscondida,
-    alerta,
-    fecharAlerta,
-    destino,
-  } = useRolagensNaFicha(ficha, campanha)
+  const rolagens = useRolagensNaFicha(ficha, campanha, {
+    def: (def as DefinicaoDeSistema<unknown> | null) ?? null,
+    dados,
+    mudarDados: contexto?.mudarDados ?? (() => {}),
+  })
+  const { rolarNaFicha, mestre, modo, setModo, escondida, setEscondida, alerta, fecharAlerta } =
+    rolagens
+  const { destino } = rolagens
+  const d100 = def?.rolagem === 'd100'
+  /** Call of Cthulhu: o forçar e o gastar Sorte, no histórico e no alerta. */
+  const acoesDoD100: AcoesDoD100 | undefined =
+    d100 && ficha.canEdit
+      ? {
+          sorte: def?.sorte && dados !== undefined ? def.sorte.atual(dados) : 0,
+          forcar: rolagens.forcar,
+          gastarSorte: rolagens.gastarSorte,
+        }
+      : undefined
   const conteudoDasRolagens = {
     fichaId: ficha.id,
     podeRolar: rolarNaFicha.podeRolar,
     mestre,
     modo,
     aoMudarModo: setModo,
+    d100,
+    extras: rolagens.extras,
+    aoMudarExtras: rolagens.setExtras,
+    acoes: acoesDoD100,
     escondida,
     aoMudarEscondida: setEscondida,
   }
@@ -421,7 +434,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             )}
 
             <DadosNaTela ref={destino} />
-            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} />
+            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} acoes={acoesDoD100} />
 
             {ficha.canEdit && (
               <ModalEditarPersonagem

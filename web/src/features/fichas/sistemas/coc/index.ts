@@ -25,7 +25,7 @@ import { AntecedentesEAnotacoes, Financas, Pertences } from './cards/Personagem'
 import { dadosIniciais, lerDados, VERSAO, type DadosCoc } from './dados'
 import { DICAS } from './dicas'
 import * as regras from './regras'
-import { testes } from './testes'
+import { depoisDeRolar, testes } from './testes'
 
 /** Call of Cthulhu (7ª edição): a definição que a página da ficha usa quando a campanha é `coc`. */
 export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
@@ -153,6 +153,12 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       .join(' · ') || 'Investigador',
   CamposDoPersonagem,
   testes: (dados) => testes(dados),
+  rolagem: 'd100',
+  depoisDeRolar,
+  sorte: {
+    atual: (d) => d.luck.current,
+    gastar: (d, pontos) => ({ luck: { current: Math.max(0, d.luck.current - pontos) } }),
+  },
   calculos: regras,
   dicas: DICAS,
 }

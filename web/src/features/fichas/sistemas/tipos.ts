@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import type { Rolagem } from '@/lib/api/rolagens'
+import type { Rolagem, TesteEnviado } from '@/lib/api/rolagens'
 import type { Remendo } from '../remendo'
 
 /** Posição de um card na grade de 12 colunas do PC (formato do react-grid-layout). */
@@ -65,7 +65,17 @@ export interface PropsDoAssistente {
 
 /** O que um teste é, na API (`check.type` dos quatro primeiros) e na bandeja ("Da ficha"). */
 export type CategoriaDoTeste =
-  'skill' | 'ability' | 'saving_throw' | 'initiative' | 'attack' | 'damage' | 'spell' | 'other'
+  | 'skill'
+  | 'ability'
+  | 'saving_throw'
+  | 'initiative'
+  | 'attack'
+  | 'damage'
+  | 'spell'
+  | 'other'
+  /** Call of Cthulhu: o teste de Sorte e o de Sanidade (não se forçam nem aceitam Sorte gasta). */
+  | 'luck'
+  | 'sanity'
 
 /** As categorias que a API aceita no `check` da rolagem e no pedido de teste do mestre. */
 export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
@@ -73,11 +83,24 @@ export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
   'ability',
   'saving_throw',
   'initiative',
+  'luck',
+  'sanity',
 ]
 
-/** O `check` da API (só perícia, atributo, salvaguarda e iniciativa), ou null. */
-export const checkDoTeste = (teste: Pick<TesteDaFicha, 'categoria' | 'key'>) =>
-  CATEGORIAS_COM_CHECK.includes(teste.categoria) ? { type: teste.categoria, key: teste.key } : null
+/**
+ * O `check` da API (só perícia, atributo, salvaguarda, iniciativa, Sorte e Sanidade), ou null. No
+ * Call of Cthulhu vai com o valor, e o servidor grava o nível de sucesso.
+ */
+export const checkDoTeste = (
+  teste: Pick<TesteDaFicha, 'categoria' | 'key' | 'alvo'>,
+): TesteEnviado | null =>
+  CATEGORIAS_COM_CHECK.includes(teste.categoria)
+    ? {
+        type: teste.categoria,
+        key: teste.key,
+        ...(teste.alvo != null ? { target: teste.alvo } : {}),
+      }
+    : null
 
 /** Algo que a ficha rola (um clique num número, a bandeja ou o pedido de teste do mestre). */
 export interface TesteDaFicha {
@@ -98,6 +121,11 @@ export interface TesteDaFicha {
   detalhes?: string[]
   /** Chamado quando os dados terminam de cair (o crítico guarda o 20 natural aqui). */
   aoRolar?: (rolagem: Rolagem) => void
+  /**
+   * Call of Cthulhu: o valor contra o qual o d100 é rolado. Com ele, a fórmula é um 1d100 sozinho,
+   * aceita dados de bônus e de penalidade, e o nível de sucesso vem gravado na rolagem.
+   */
+  alvo?: number
 }
 
 /**
@@ -139,6 +167,22 @@ export interface DefinicaoDeSistema<D, C = unknown> {
    * É um hook: quem rola fora da ficha (bandeja, pedido do mestre) chama e passa o resultado.
    */
   useCatalogo?: (dados: D | undefined) => unknown
+  /**
+   * Como o sistema rola: `d20` (padrão: o seletor de vantagem e desvantagem) ou `d100` (Call of
+   * Cthulhu: dados de bônus e de penalidade, níveis de sucesso, forçar e gastar Sorte).
+   */
+  rolagem?: 'd20' | 'd100'
+  /**
+   * Depois de uma rolagem com esta ficha (pela ficha, pela bandeja ou pelo pedido): o que muda no
+   * `data` (ex.: a marca de melhoria da perícia no sucesso), ou null. `oposto`: a rolagem
+   * respondeu a um teste oposto.
+   */
+  depoisDeRolar?: (dados: D, rolagem: Rolagem, contexto: { oposto: boolean }) => Remendo<D> | null
+  /** Call of Cthulhu: a Sorte que dá para gastar depois de rolar, e como ela sai da ficha. */
+  sorte?: {
+    atual: (dados: D) => number
+    gastar: (dados: D, pontos: number) => Remendo<D>
+  }
   /** As contas do sistema (funções puras). */
   calculos: C
   /** Os textos dos "i", por termo. */

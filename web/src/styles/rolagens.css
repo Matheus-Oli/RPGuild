@@ -500,3 +500,77 @@
 .rf-escondida {
   margin-top: 10px;
 }
+
+/* ---------- Call of Cthulhu: níveis de sucesso, dados extras, forçar e Sorte ---------- */
+/* Vermelho fica só em Sanidade e PV: o fracasso é tinta apagada; o desastre, terracota. */
+.nv-sucesso {
+  color: var(--verde-texto);
+}
+.nv-critico {
+  color: var(--ouro-texto);
+}
+.nv-fracasso {
+  color: rgb(var(--tinta-rgb) / 0.72);
+}
+.nv-desastre {
+  color: rgb(var(--terracota-rgb));
+}
+.rf-hist-nivel,
+.rf-alerta-nivel {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+}
+.rf-hist-nota {
+  font-size: 14px;
+  line-height: 18px;
+  font-style: italic;
+  color: rgb(var(--tinta-rgb) / 0.72);
+}
+/* No alerta (fundo escuro), as cores claras de sempre. */
+.rf-alerta .nv-sucesso {
+  color: #9fd4a9;
+}
+.rf-alerta .nv-critico {
+  color: #e0c48f;
+}
+.rf-alerta .nv-fracasso {
+  color: rgb(var(--claro-rgb) / 0.8);
+}
+.rf-alerta .nv-desastre {
+  color: #d9a066;
+}
+.rf-extras button {
+  letter-spacing: 0.02em;
+}
+.coc-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.coc-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0.9;
+}
+.coc-acao:hover {
+  opacity: 1;
+  background: rgb(var(--tinta-rgb) / 0.06);
+}
+.coc-acao:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+.rf-alerta .coc-acao:hover {
+  background: rgb(var(--claro-rgb) / 0.12);
+}

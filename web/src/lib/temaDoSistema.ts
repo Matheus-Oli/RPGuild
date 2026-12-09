@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useMatch } from 'react-router'
 import { useCampanha, useMinhasPreferencias } from '@/lib/api/campanhas'
 import { useSessao } from '@/lib/api/session'
@@ -35,3 +35,25 @@ export function useTemaDoSistemaNaTela() {
     return () => document.documentElement.removeAttribute(ATRIBUTO)
   }, [ligado, slug])
 }
+
+/**
+ * O sistema com o tema ligado agora na tela (o `data-tema-sistema` do <html>), ou null. Para o que
+ * não é CSS: a cor padrão do dado e da bandeja do sistema.
+ */
+export function useTemaLigado(): string | null {
+  return useSyncExternalStore(
+    (avisar) => {
+      const observador = new MutationObserver(avisar)
+      observador.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: [ATRIBUTO],
+      })
+      return () => observador.disconnect()
+    },
+    () => document.documentElement.getAttribute(ATRIBUTO),
+    () => null,
+  )
+}
+
+/** O sistema com o tema ligado, lido na hora (fora de componente). */
+export const temaLigadoAgora = () => document.documentElement.getAttribute(ATRIBUTO)

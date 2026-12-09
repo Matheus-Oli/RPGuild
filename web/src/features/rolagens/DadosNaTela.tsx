@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
-import { coresDoTexto } from '@/lib/corDosDados'
+import { coresDaRolagem } from '@/lib/corDosDados'
+import { temaLigadoAgora } from '@/lib/temaDoSistema'
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import type { DestinoDosDados } from './destino'
@@ -48,7 +49,7 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
           await Promise.race([
             dados.rolar(notacao, {
               escala: escalaDosDados(notacao),
-              cores: coresDoTexto(rolagem.diceColor),
+              cores: coresDaRolagem(rolagem.diceColor, temaLigadoAgora()),
             }),
             new Promise((_, falha) => {
               limite = window.setTimeout(

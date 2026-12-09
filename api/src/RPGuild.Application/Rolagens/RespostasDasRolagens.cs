@@ -80,7 +80,7 @@ public sealed class RespostasDasRolagens(IStorageService storage)
                     pessoa.Nome,
                     pessoa.Nick,
                     pessoa.AvatarUrl,
-                    rolou ? new RolagemDoChamadoResponse(c.RollId!.Value, total, teste) : null,
+                    rolou ? new RolagemDoChamadoResponse(c.RollId!.Value, total, teste, guardado.Totais[c.RollId!.Value].Personagem) : null,
                     completo && pedido.Cd is { } cd && total is { } valor ? valor >= cd : null);
             })
             .OrderBy(c => c.Nome)

@@ -48,11 +48,32 @@ export function resolverTeste(teste: TesteDaFicha, seletor: ModoDaRolagem): Test
 }
 
 /**
- * O texto do botão de rolar ao passar o mouse: a fórmula, a combinação de modos ("Vantagem:
- * seletor; Desvantagem: Envenenado → normal"), a falha automática e cada bônus com a origem.
+ * Call of Cthulhu: os dados de bônus (`extras` positivo) ou de penalidade (negativo) para a API.
+ * Só no teste com valor (o d100 contra a perícia); nos outros, nada.
  */
-export function tituloDoTeste(teste: TesteDaFicha, seletor: ModoDaRolagem) {
+export function extrasDoD100(
+  teste: Pick<TesteDaFicha, 'alvo'>,
+  extras: number,
+): { bonusDice?: number; penaltyDice?: number } {
+  if (teste.alvo == null || !extras) return {}
+  return extras > 0 ? { bonusDice: extras } : { penaltyDice: -extras }
+}
+
+/** "1 dado de bônus", "2 dados de penalidade"; vazio sem eles. */
+export function textoDosExtras(extras: number) {
+  if (!extras) return ''
+  const n = Math.abs(extras)
+  return `${n} dado${n > 1 ? 's' : ''} de ${extras > 0 ? 'bônus' : 'penalidade'}`
+}
+
+/**
+ * O texto do botão de rolar ao passar o mouse: a fórmula, a combinação de modos ("Vantagem:
+ * seletor; Desvantagem: Envenenado → normal"), a falha automática e cada bônus com a origem. No
+ * Call of Cthulhu, os dados de bônus ou de penalidade da próxima rolagem.
+ */
+export function tituloDoTeste(teste: TesteDaFicha, seletor: ModoDaRolagem, extras = 0) {
   const r = resolverTeste(teste, seletor)
-  const linha = [`Rolar ${teste.formula}`, r.resumo, r.falha].filter(Boolean).join(' · ')
+  const d100 = teste.alvo != null ? textoDosExtras(extras) : ''
+  const linha = [`Rolar ${teste.formula}`, d100, r.resumo, r.falha].filter(Boolean).join(' · ')
   return [linha, ...(teste.detalhes ?? [])].join('\n')
 }

@@ -53,6 +53,8 @@ export interface EventosDaCampanha {
   CharacterDeleted: { characterId: string; campaignId: string }
   RollCreated: Rolagem
   RollRevealed: Rolagem
+  /** Call of Cthulhu: a rolagem mudou depois de criada (Sorte gasta, ou forçada por outra). */
+  RollUpdated: Rolagem
   TrayPresenceChanged: { campaignId: string; users: Pessoa[] }
   TrayModeChanged: { campaignId: string; mode: ModoDaBandeja }
   RollRequestChanged: { rollRequest: PedidoDeTeste }
@@ -73,6 +75,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'CharacterDeleted',
   'RollCreated',
   'RollRevealed',
+  'RollUpdated',
   'TrayPresenceChanged',
   'TrayModeChanged',
   'RollRequestChanged',

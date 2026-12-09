@@ -146,6 +146,21 @@ export const textoDaEscolha = (escolha: EscolhaDaCor) =>
   escolha.tipo === 'pronta' ? escolha.id : escolha.cor.toLowerCase()
 
 /** As cores do dado para o `diceColor` de uma rolagem ou das preferências. */
+/**
+ * As cores do dado de quem nunca escolheu uma, nos sistemas com tema próprio (o tema ligado na
+ * tela). Quem escolheu continua com a sua.
+ */
+export const CORES_DOS_SISTEMAS: Record<string, CoresDoDado> = {
+  // Call of Cthulhu: osso envelhecido, números em tinta sépia.
+  coc: { background: '#d8ccae', foreground: '#2b2418', outline: '#f4ecd8', edge: '#8a7448' },
+}
+
+/** As cores de uma rolagem: as de quem rolou; sem escolha, as do tema do sistema (se houver). */
+export const coresDaRolagem = (texto: string | null | undefined, sistema: string | null) =>
+  !texto && sistema && CORES_DOS_SISTEMAS[sistema]
+    ? CORES_DOS_SISTEMAS[sistema]
+    : coresDoTexto(texto)
+
 export const coresDoTexto = (texto: string | null | undefined) =>
   coresDaEscolha(escolhaDoTexto(texto))
 

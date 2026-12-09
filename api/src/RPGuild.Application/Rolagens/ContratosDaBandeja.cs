@@ -127,10 +127,12 @@ public sealed record TesteDoPedidoResponse(
 /// <param name="Total">Null quando quem recebe não pode ver o valor (resposta escondida ou cega, ainda não revelada).</param>
 /// <param name="Teste">Call of Cthulhu: o teste da rolagem com o valor e o nível, com a mesma regra do total; null sem
 /// ele.</param>
+/// <param name="Personagem">O nome da ficha com que rolou (no teste oposto contra um NPC, o nome dele).</param>
 public sealed record RolagemDoChamadoResponse(
     Guid Id,
     int? Total,
-    [property: JsonPropertyName("check"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TesteDaRolagemResponse? Teste = null);
+    [property: JsonPropertyName("check"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TesteDaRolagemResponse? Teste = null,
+    [property: JsonPropertyName("characterName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Personagem = null);
 
 /// <param name="Rolagem">Null enquanto não rolou.</param>
 /// <param name="Sucesso">Só para o mestre, com CD e depois de rolar: total ≥ CD. Os jogadores nunca recebem.</param>
@@ -190,4 +192,6 @@ public sealed record PedidoGuardado(
 /// O total da rolagem de um chamado, com o que decide quem pode vê-lo.
 /// </summary>
 /// <param name="Teste">O JSON do teste da rolagem, ou null.</param>
-public sealed record TotalDoChamado(int Total, VisibilidadeDaRolagem Visibilidade, bool Revelada, string? Teste = null);
+/// <param name="Personagem">O nome da ficha na hora da rolagem.</param>
+public sealed record TotalDoChamado(
+    int Total, VisibilidadeDaRolagem Visibilidade, bool Revelada, string? Teste = null, string? Personagem = null);

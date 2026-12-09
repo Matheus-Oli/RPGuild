@@ -2,11 +2,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { FELTRO, useImagemDaBandeja } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
-import { coresDoTexto } from '@/lib/corDosDados'
+import { coresDaRolagem } from '@/lib/corDosDados'
+import { temaLigadoAgora, useTemaLigado } from '@/lib/temaDoSistema'
 import { chaveDoFeedDaBandeja, semValores, type ItemDoFeed, type Rolagem } from '@/lib/api/rolagens'
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import { useBandeja, useSomDosDados } from './estado'
+import { classeDoNivel, NOME_CURTO_DO_NIVEL, nivelDaRolagem } from './niveis'
 import { escalaDosDados, naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } from './regras'
 
 /** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
@@ -38,7 +40,7 @@ interface NaFila {
 export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   const queryClient = useQueryClient()
   const sons = useSomDosDados((s) => s.ligado)
-  const imagem = useImagemDaBandeja()
+  const imagem = useImagemDaBandeja(useTemaLigado())
   const dados = useRef<Dados3DHandle>(null)
   const fila = useRef<NaFila[]>([])
   const vistas = useRef(new Map<string, Promise<void>>())
@@ -73,7 +75,7 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
         await Promise.race([
           dados.current.rolar(notacao, {
             escala: escalaDosDados(notacao, ESCALA_NO_POTE),
-            cores: coresDoTexto(r.diceColor),
+            cores: coresDaRolagem(r.diceColor, temaLigadoAgora()),
           }),
           new Promise((_, falha) => {
             limite = window.setTimeout(() => falha(new Error('3D demorou')), LIMITE_DA_ANIMACAO_MS)
@@ -164,6 +166,12 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
                 <b className={cn('num', natural === 20 && 'vinte', natural === 1 && 'um')}>
                   {oculta ? '?' : (atual.total ?? '—')}
                 </b>
+                {!oculta && nivelDaRolagem(atual) && (
+                  <b className={classeDoNivel(nivelDaRolagem(atual))}>
+                    {' · '}
+                    {NOME_CURTO_DO_NIVEL[nivelDaRolagem(atual)!]}
+                  </b>
+                )}
               </>
             ) : (
               '…'
