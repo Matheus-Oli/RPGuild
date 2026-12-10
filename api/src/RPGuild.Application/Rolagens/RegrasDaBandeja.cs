@@ -17,6 +17,11 @@ public static class RegrasDaBandeja
 
     public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative", "luck", "sanity"];
 
+    /// <summary>
+    /// Call of Cthulhu: o papel do lado chamado no teste oposto de combate.
+    /// </summary>
+    public static readonly string[] PapeisNoCombate = ["attacker", "defender"];
+
     public static string Texto(this ModoDaBandeja modo) => modo switch
     {
         ModoDaBandeja.SoQuandoPedido => "only_on_request",

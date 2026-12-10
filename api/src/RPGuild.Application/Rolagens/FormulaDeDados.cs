@@ -43,7 +43,10 @@ public static class FormulaDeDados
     public const int ExplosoesPorDado = 10;
     public const int DadosDeBonusMaximos = 2;
 
-    public static readonly int[] Lados = [4, 6, 8, 10, 12, 20, 100];
+    /// <summary>
+    /// d2 e d3 são do Call of Cthulhu (1D3 de dano, 1D2 de Sanidade); na tela, caem como um d6 com o mesmo número.
+    /// </summary>
+    public static readonly int[] Lados = [2, 3, 4, 6, 8, 10, 12, 20, 100];
 
     /// <summary>
     /// Lê a fórmula e aplica o modo: vantagem e desvantagem trocam o único 1d20 (sem modificadores) por 2d20kh1 ou
@@ -251,7 +254,7 @@ public static class FormulaDeDados
 
             if (!Lados.Contains(lados))
             {
-                throw new FormulaInvalida(posicaoDosLados, $"Não existe dado de {lados} lados. Use d4, d6, d8, d10, d12, d20 ou d100.");
+                throw new FormulaInvalida(posicaoDosLados, $"Não existe dado de {lados} lados. Use d2, d3, d4, d6, d8, d10, d12, d20 ou d100.");
             }
 
             var termo = new TermoDeDados(quantidade ?? 1, lados, posicao);

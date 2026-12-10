@@ -17,6 +17,11 @@ public static class RegrasDeRolagem
     public static readonly string[] TestesSemForcarNemSorte = ["luck", "sanity"];
 
     /// <summary>
+    /// Os que não se forçam: os de cima e os ataques (testes de combate não se forçam; Sorte pode).
+    /// </summary>
+    public static readonly string[] TestesSemForcar = ["luck", "sanity", "attack"];
+
+    /// <summary>
     /// Toda rolagem fica 7 dias: as listas só mostram esse período, e a limpeza diária apaga o resto.
     /// </summary>
     public static readonly TimeSpan Retencao = TimeSpan.FromDays(7);

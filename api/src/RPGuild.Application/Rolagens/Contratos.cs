@@ -46,13 +46,16 @@ public sealed record RolarRequest(
 /// ("1/1d6"). O servidor rola o lado do nível e grava em <c>sanityLoss</c>.</param>
 /// <param name="AlvoDeInt">A INT do investigador, com a perda: se ele perder 5 ou mais, o servidor rola o teste de INT
 /// junto.</param>
+/// <param name="Dificuldade">Call of Cthulhu, com valor: a dificuldade do teste ("regular", "hard" ou "extreme"), como o
+/// alcance de uma arma de fogo ou a primeira conjuração de um feitiço. Fica gravada, e o front mostra se passou.</param>
 public sealed record TesteDaRolagemRequest(
     string Tipo,
     string Chave,
     [property: JsonPropertyName("target")] int? Alvo = null,
     [property: JsonPropertyName("second")] SegundoTesteRequest? Segundo = null,
     [property: JsonPropertyName("sanityLoss")] string? PerdaDeSanidade = null,
-    [property: JsonPropertyName("intTarget")] int? AlvoDeInt = null);
+    [property: JsonPropertyName("intTarget")] int? AlvoDeInt = null,
+    [property: JsonPropertyName("difficulty")] string? Dificuldade = null);
 
 /// <param name="Chave">A chave da segunda perícia.</param>
 /// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
@@ -102,6 +105,11 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .WithMessage("A perda de Sanidade só vale num teste de Sanidade com valor.")
                 .Must(perda => perda is null || PerdaDeSanidade.Normalizar(perda) is not null)
                 .WithMessage("A perda de Sanidade precisa ser \"sucesso/fracasso\", como 1/1d6 ou 0/1d3.");
+            RuleFor(r => r.Teste!.Dificuldade)
+                .Must(dificuldade => dificuldade is null || NivelDeSucesso.Dificuldades.Contains(dificuldade))
+                .WithMessage("A dificuldade precisa ser \"regular\", \"hard\" ou \"extreme\".")
+                .Must((r, dificuldade) => dificuldade is null || r.Teste!.Alvo is not null)
+                .WithMessage("A dificuldade só vale num teste com valor.");
             RuleFor(r => r.Teste!.AlvoDeInt)
                 .InclusiveBetween(0, NivelDeSucesso.ValorMaximo)
                 .WithMessage($"A INT vai de 0 a {NivelDeSucesso.ValorMaximo}.")
@@ -278,7 +286,8 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("pushedBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? ForcadaPor = null,
     [property: JsonPropertyName("luckSpent"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SorteGasta = null,
     [property: JsonPropertyName("levelBeforeLuck"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NivelAntesDaSorte = null,
-    [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PerdaDeSanidadeResponse? Perda = null)
+    [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PerdaDeSanidadeResponse? Perda = null,
+    [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.

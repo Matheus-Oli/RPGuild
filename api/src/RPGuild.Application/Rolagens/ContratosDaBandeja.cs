@@ -29,6 +29,9 @@ public sealed record ModoDaBandejaResponse(string Modo);
 /// teste dele. Com ele, <c>userIds</c> tem uma pessoa só.</param>
 /// <param name="PerdaDeSanidade">Call of Cthulhu, só no teste de Sanidade: a perda no formato do livro ("1/1d6"). A
 /// resposta precisa vir com a mesma perda, e o servidor a rola junto.</param>
+/// <param name="Combate">Call of Cthulhu, teste oposto de combate corpo a corpo: o papel do lado chamado ("attacker" ou
+/// "defender"; o outro lado fica com o outro papel). Cada lado responde com uma perícia ou um ataque com valor, à
+/// escolha dele.</param>
 public sealed record TesteDoPedidoRequest(
     string Tipo,
     string Chave,
@@ -36,7 +39,8 @@ public sealed record TesteDoPedidoRequest(
     [property: JsonPropertyName("difficulty")] string? Dificuldade = null,
     [property: JsonPropertyName("second")] TesteSimplesDoPedido? Segundo = null,
     [property: JsonPropertyName("opposed")] LadoOpostoDoPedido? Oposto = null,
-    [property: JsonPropertyName("sanityLoss")] string? PerdaDeSanidade = null);
+    [property: JsonPropertyName("sanityLoss")] string? PerdaDeSanidade = null,
+    [property: JsonPropertyName("combat")] string? Combate = null);
 
 /// <summary>
 /// Um teste sem mais nada (a segunda perícia do combinado).
@@ -74,7 +78,11 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
                 .Must(teste => teste.PerdaDeSanidade is null || (teste.Tipo == "sanity" && teste.Segundo is null && teste.Oposto is null))
                 .WithMessage("A perda de Sanidade só vale num teste de Sanidade simples.")
                 .Must(teste => teste.PerdaDeSanidade is null || PerdaDeSanidade.Normalizar(teste.PerdaDeSanidade) is not null)
-                .WithMessage("A perda de Sanidade precisa ser \"sucesso/fracasso\", como 1/1d6 ou 0/1d3.");
+                .WithMessage("A perda de Sanidade precisa ser \"sucesso/fracasso\", como 1/1d6 ou 0/1d3.")
+                .Must(teste => teste.Combate is null || RegrasDaBandeja.PapeisNoCombate.Contains(teste.Combate))
+                .WithMessage("O papel no combate precisa ser \"attacker\" ou \"defender\".")
+                .Must(teste => teste.Combate is null || teste.Oposto is not null)
+                .WithMessage("O combate é um teste oposto: informe o outro lado.");
             When(r => r.Teste.Segundo is not null, () =>
             {
                 RuleFor(r => r.Teste.Segundo!.Tipo).TipoDoTeste();
@@ -131,7 +139,8 @@ public sealed record TesteDoPedidoResponse(
     [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null,
     [property: JsonPropertyName("second"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TesteSimplesDoPedido? Segundo = null,
     [property: JsonPropertyName("opposed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LadoOpostoDoPedido? Oposto = null,
-    [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PerdaDeSanidade = null);
+    [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PerdaDeSanidade = null,
+    [property: JsonPropertyName("combat"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Combate = null);
 
 /// <param name="Total">Null quando quem recebe não pode ver o valor (resposta escondida ou cega, ainda não revelada).</param>
 /// <param name="Teste">Call of Cthulhu: o teste da rolagem com o valor e o nível, com a mesma regra do total; null sem

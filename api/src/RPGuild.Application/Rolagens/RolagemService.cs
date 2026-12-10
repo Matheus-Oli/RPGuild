@@ -530,7 +530,7 @@ public sealed class RolagemService(
 
         // Teste de Sanidade com a perda: o servidor rola o lado do nível (e o teste de INT, se perdeu 5 ou mais).
         var perda = enviado.PerdaDeSanidade is { } texto ? PerdaDeSanidade.Rolar(texto, nivel, enviado.AlvoDeInt, dados) : null;
-        return teste with { Alvo = alvo, Nivel = nivel, Segundo = segundo, Perda = perda };
+        return teste with { Alvo = alvo, Nivel = nivel, Segundo = segundo, Perda = perda, Dificuldade = enviado.Dificuldade };
     }
 
     /// <summary>
@@ -551,8 +551,8 @@ public sealed class RolagemService(
             ? "Só um teste com valor pode ser forçado."
             : original.CharacterId != fichaId || antes.Tipo != teste.Tipo || antes.Chave != teste.Chave
                 ? "A rolagem forçada precisa ser da mesma ficha e do mesmo teste."
-                : RegrasDeRolagem.TestesSemForcarNemSorte.Contains(antes.Tipo)
-                    ? "Testes de Sorte e de Sanidade não se forçam."
+                : RegrasDeRolagem.TestesSemForcar.Contains(antes.Tipo)
+                    ? "Testes de Sorte, de Sanidade e de combate não se forçam."
                     : antes.Forcada == true
                         ? "Um teste forçado não se força de novo."
                         : antes.ForcadaPor is not null
@@ -605,6 +605,13 @@ public sealed class RolagemService(
         var (tipo, chave) = doPedido.Oposto is { } oposto && oposto.UserId == userId
             ? (oposto.Tipo, oposto.Chave)
             : (doPedido.Tipo, doPedido.Chave);
+        // No combate, cada lado escolhe com o que rola: o atacante, uma perícia de luta ou um ataque com arma; o defensor,
+        // Esquivar ou contra-atacar. Vale qualquer perícia ou ataque com valor (o front oferece só os que cabem).
+        if (doPedido.Combate is not null)
+        {
+            return teste is { Tipo: "skill" or "attack", Alvo: not null } ? null : ErrosDaBandeja.TesteDiferente;
+        }
+
         if (teste is null || teste.Tipo != tipo || teste.Chave != chave)
         {
             return ErrosDaBandeja.TesteDiferente;
