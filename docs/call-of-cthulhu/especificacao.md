@@ -35,21 +35,24 @@ Código em `web/src/features/fichas/sistemas/coc/` (registrado em `sistemas/regi
 
 ### Formato do `data` (versão 1)
 
-| Chave                                 | O que guarda                                                                                                               |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `identity`                            | `occupation`, `age` (ou null), `gender`, `residence`, `birthplace`                                                         |
-| `characteristics`                     | `str`, `con`, `siz`, `dex`, `app`, `int`, `pow`, `edu` (0 a 999; ficha nova: 50)                                           |
-| `hp.current`, `magic.current`         | os atuais; null = cheio (o máximo calculado)                                                                               |
-| `sanity.current`, `sanity.starting`   | atual e inicial; null = o POD                                                                                              |
-| `sanity.dayStart`, `sanity.lossToday` | SAN no começo do dia de jogo (null = não começou) e a perda do dia (passo 4)                                               |
-| `sanity.episodes`                     | surtos e delírios, texto livre (passo 4)                                                                                   |
-| `luck.current`                        | a Sorte (0 a 99)                                                                                                           |
-| `skills`                              | perícias da ficha padrão por chave: `{ value, improve }`; `value` null = a base                                            |
-| `otherSkills`                         | especializações e incomuns: `{ id, group, name, base, value, improve }`                                                    |
-| `status`                              | `majorWound`, `unconscious`, `dying`, `stabilized`, `dead`, `temporaryInsanity`, `indefiniteInsanity`, `permanentInsanity` |
-| `finances`                            | `cash`, `assets`, `spendingLevel` (texto livre; a tabela da época aparece como sugestão)                                   |
-| `possessions`                         | `{ id, name, notes }`                                                                                                      |
-| `backstory`                           | os dez campos dos antecedentes e `keyConnection` (o campo marcado como conexão-chave)                                      |
+| Chave                                 | O que guarda                                                                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `identity`                            | `occupation`, `age` (ou null), `gender`, `residence`, `birthplace`                                                                |
+| `characteristics`                     | `str`, `con`, `siz`, `dex`, `app`, `int`, `pow`, `edu` (0 a 999; ficha nova: 50)                                                  |
+| `hp.current`, `magic.current`         | os atuais; null = cheio (o máximo calculado)                                                                                      |
+| `sanity.current`, `sanity.starting`   | atual e inicial; null = o POD                                                                                                     |
+| `sanity.dayStart`, `sanity.lossToday` | SAN no começo do dia de jogo (null = não começou) e a perda do dia (passo 4)                                                      |
+| `sanity.episodes`                     | surtos e delírios, texto livre (passo 4)                                                                                          |
+| `luck.current`                        | a Sorte (0 a 99)                                                                                                                  |
+| `skills`                              | perícias da ficha padrão por chave: `{ value, improve }`; `value` null = a base                                                   |
+| `otherSkills`                         | especializações e incomuns: `{ id, group, name, base, value, improve }`                                                           |
+| `status`                              | `majorWound`, `unconscious`, `dying`, `stabilized`, `dead`, `temporaryInsanity`, `indefiniteInsanity`, `permanentInsanity`        |
+| `finances`                            | `cash`, `assets`, `spendingLevel` (texto livre; a tabela da época aparece como sugestão)                                          |
+| `possessions`                         | `{ id, name, notes }`                                                                                                             |
+| `weapons`                             | armas: `{ id, catalog, name, skill, damage, db, impale, range, attacks, capacity, loaded, malfunction, jammed, notes }` (passo 5) |
+| `armor`                               | `{ points, name }` (passo 5)                                                                                                      |
+| `spells`                              | feitiços: `{ id, catalog, name, mp, san, pow, castingTime, summary, notes, cast }` (passo 5)                                      |
+| `backstory`                           | os dez campos dos antecedentes e `keyConnection` (o campo marcado como conexão-chave)                                             |
 
 As anotações ficam em `notes.text`, como no D&D.
 
@@ -114,12 +117,12 @@ pedido do mestre com dois lados; o combinado é um pedido com duas perícias; Fo
 
 - Forçar: só perícia e característica, só fracasso (desastre não), uma vez, sem Sorte gasta, não no
   oposto. A consequência do fracasso forçado é do mestre (o app não faz nada).
-- Sorte: só perícia e característica, depois de um fracasso, uma vez por rolagem, não em crítico,
+- Sorte: perícia, característica e ataque (passo 5), depois de um fracasso, uma vez por rolagem, não em crítico,
   desastre ou teste forçado; o resultado não vira crítico. O interruptor da regra é do passo 6.
 - Marca de melhoria: só perícia, só sucesso, sem dado de bônus, sem Sorte gasta, fora de Mythos e
   Crédito e fora do oposto (o vencedor marca à mão).
-- Oposto: vence o maior nível; empate pelo maior valor; dois fracassos, ninguém vence. O desempate do
-  combate é do passo 5.
+- Oposto: vence o maior nível; empate pelo maior valor; dois fracassos, ninguém vence. No combate (passo 5),
+  o empate vai para quem esquiva ou, no contra-ataque, para quem atacou.
 
 ## Criação passo a passo (passo 3)
 
@@ -206,6 +209,51 @@ rolled, level}`).
 - Resumo do mestre na campanha: o estado mais grave depois da SAN.
 - Fora: venenos, recuperar Sanidade (passo 6), Sanidade de criaturas (passo 6).
 
+## Combate e magia (passo 5)
+
+Decisões (opções recomendadas, sem resposta até o fim do passo): combate pela ficha e pela bandeja, o
+mestre conduz e a ordem sai pela DES; o mestre pede o combate e o defensor responde com Esquivar ou
+Contra-atacar; armas e feitiços no front; tomos do Mythos fora.
+
+### Formato
+
+Campos novos no `data` versão 1, com valor padrão (sem mudar a versão): `weapons`, `armor` e `spells`
+(ver a tabela do passo 1). `skill` da arma é a chave da perícia ou `grupo:Nome` de uma especialização;
+`db` é `full`, `half` ou `none`; `loaded` null = cheia. Custos dos feitiços são fórmulas (`"1d6"`,
+`"5"`) ou vazios.
+
+### API (sem migration: tudo no JSONB `teste`)
+
+- d2 e d3 viraram dados válidos (no 3D aparecem como d6). Corrige o "1d3" da Medicina e o "0/1d3" de
+  Sanidade do passo 4, que davam 400.
+- `check.difficulty` (`regular`, `hard`, `extreme`) no teste enviado pela ficha; precisa de `target`.
+  O nível sai normal e o texto diz se passou na dificuldade.
+- Pedido: `check.combat` (`attacker` ou `defender`, o papel do lado A) num oposto; a resposta aceita
+  `skill` ou `attack` com `target`.
+- Ataque não se força (`RegrasDeRolagem.TestesSemForcar`); Sorte pode.
+- Testes em `CombateDoCocTests.cs`.
+
+### Front
+
+- `coc/armas.ts`: as armas da Tabela XVII, com nome, perícia, dano, alcance, usos, munição e pane;
+  `coc/feiticos.ts`: os feitiços do livro com resumo em palavras nossas e custos.
+- `coc/combate.ts`: perícia da arma, faixas de alcance, ajustes do ataque (mirou, queima-roupa, alvo
+  cercado, penalidade), dano com metade do Dano Extra, dano extremo (empala: base + máximo; senão o
+  máximo), manobra (diferença de Corpo de 3 ou mais não dá), armadura, ordem por DES (+50 com arma de
+  fogo pronta), custos e pagamento da conjuração (falta de PM vira dano em PV), +1 PM por hora.
+- `coc/testes.ts`: ataque, dano, dano extremo e conjuração; depois do ataque, munição −1, pane quando
+  a rolagem chega ao número da arma (só arma de fogo) e marca de melhoria na perícia.
+- Cards `Armas e armadura` (`cards/Armas.tsx`) e `Magias` (`cards/Magias.tsx`); dano no card de Saúde
+  desconta a armadura. No celular, aba Combate com os dois.
+- Bandeja: pedido "Combate" (quem ataca, quem defende, ordem por DES); no card do pedido o jogador
+  escolhe a perícia de luta ou Esquivar; o feed diz quem acertou e pede o dano.
+
+### Limites
+
+- O pedido de combate é corpo a corpo; arma de fogo rola pela ficha, sem defesa.
+- Rajadas e tiro automático, conjuração forçada (×1D6) e tomos do Mythos ficam fora.
+- Sem marca de melhoria no oposto e no combate (o vencedor marca à mão).
+
 ## Passos
 
 | Passo | O que entra                                                                                                                     | Situação |
@@ -215,7 +263,7 @@ rolled, level}`).
 | 2     | Rolagens d100 (servidor, ficha, bandeja, níveis de sucesso, forçar, Sorte, oposto, combinado, pedido do mestre com dificuldade) | Feito    |
 | 3     | Criação passo a passo                                                                                                           | Feito    |
 | 4     | Tirar o tema; Sanidade e saúde                                                                                                  | Feito    |
-| 5     | Combate e magia                                                                                                                 | A fazer  |
+| 5     | Combate e magia                                                                                                                 | Feito    |
 | 6     | Fase de desenvolvimento, regras da mesa e NPCs/criaturas                                                                        | A fazer  |
 | 7     | Tour, celular, `/creditos` e docs finais                                                                                        | A fazer  |
 

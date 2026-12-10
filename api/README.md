@@ -844,13 +844,13 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 | Endpoint | Quem | Entrada | Saída |
 | --- | --- | --- | --- |
-| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, second?, sanityLoss?, intTarget?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, difficulty?, second?, sanityLoss?, intTarget?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
 | `POST /api/campaigns/{id}/rolls/{rollId}/luck` | quem rolou | `{points}` (Call of Cthulhu) | 200 rolagem · 400 · 404 · 409 `cannot_spend_luck` |
 | `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `PUT /api/campaigns/{id}/tray` | mestre | `{mode: "free" \| "only_on_request" \| "paused"}` | 200 `{mode}` · 400 · 403 · 404 |
-| `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label, difficulty?, second?, opposed?, sanityLoss?}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
+| `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label, difficulty?, second?, opposed?, combat?, sanityLoss?}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
 | `POST /api/campaigns/{id}/roll-requests/{rid}/close` | mestre | — | 204 · 403 · 404 · 409 já encerrado |
 | `GET /api/campaigns/{id}/roll-requests/current` | membros | — | 200 pedido aberto, ou `null` · 404 |
 
@@ -874,7 +874,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 **Fórmula** (`FormulaDeDados`). Sem diferença de maiúsculas e minúsculas; espaços ignorados.
 
-1. Termo de dado `NdM`: N de 1 a 50 (omitido = 1) e M em 4, 6, 8, 10, 12, 20 e 100 (os dados do 3D). `d100` é um dado de 1 a 100.
+1. Termo de dado `NdM`: N de 1 a 50 (omitido = 1) e M em 2, 3, 4, 6, 8, 10, 12, 20 e 100 (d2 e d3 aparecem como d6 no 3D). `d100` é um dado de 1 a 100.
 2. Modificadores do termo, **nesta ordem** quando houver mais de um:
    - `rX`: rerrola uma vez cada dado com resultado ≤ X e fica o novo (`rerolled: true`, `previousValue`). X vai de 1 a M−1.
    - `!`: explode: cada dado que tira o máximo rola mais um, que soma (`exploded: true`), até 10 explosões por dado. Os dados de explosão não são rerrolados.
@@ -907,11 +907,12 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 1. **Dados de bônus e de penalidade:** `bonusDice` e `penaltyDice` (0 a 2 cada; um anula o outro) trocam o único `1d100` sem modificadores da fórmula por `1d100bX` / `1d100pX` na `finalFormula` (a notação também pode ser escrita na fórmula). Rola um d10 das unidades e 1 + X d10 das dezenas; cada dado de `dice` é uma dezena já somada às unidades ("00" com "0" = 100), fica o menor no bônus e o maior na penalidade, e os outros vêm `dropped`. O termo traz `bonusDice` / `penaltyDice`, também na versão sem valores. Sem um `1d100`, ou junto com vantagem/desvantagem: 400 com `position` e `reason`.
 2. **Nível de sucesso:** com `check.target` (o valor da perícia, 0 a 999), a fórmula precisa ser um `1d100` sozinho (400 `target_needs_d100`), e o servidor grava em `check` o `level` (`critical`, `extreme`, `hard`, `regular`, `failure`, `fumble`; `NivelDeSucesso`, as mesmas contas de `web/src/features/rolagens/niveis.ts`). `check.second: {type, key, label, target}` é o teste combinado: o mesmo d100 contra a segunda perícia, com o `level` dela.
-3. **Forçar:** `pushedFrom` (a rolagem fracassada) e `pushNote` (opcional, até 200). Precisa ser de quem rola, da mesma ficha e do mesmo teste, com nível `failure` (não `fumble`), fora de `luck` e `sanity`, ainda não forçada, sem Sorte gasta e que não respondeu a um teste oposto: senão, 409 `cannot_push` com o motivo. A nova sai com `check.pushed`, `pushNote` e `pushedFrom`; a original ganha `check.pushedBy` (evento `RollUpdated`). Se a original respondia a um pedido, a forçada passa a ser a resposta do chamado. O modo da bandeja não barra a forçada de um pedido.
+3. **Forçar:** `pushedFrom` (a rolagem fracassada) e `pushNote` (opcional, até 200). Precisa ser de quem rola, da mesma ficha e do mesmo teste, com nível `failure` (não `fumble`), fora de `luck`, `sanity` e `attack`, ainda não forçada, sem Sorte gasta e que não respondeu a um teste oposto: senão, 409 `cannot_push` com o motivo. A nova sai com `check.pushed`, `pushNote` e `pushedFrom`; a original ganha `check.pushedBy` (evento `RollUpdated`). Se a original respondia a um pedido, a forçada passa a ser a resposta do chamado. O modo da bandeja não barra a forçada de um pedido.
 4. **Gastar Sorte** (`POST .../luck`): só quem rolou, num `skill`/`ability` com `target`, que não é `critical` nem `fumble`, nem forçado nem forçada, uma vez; `points` menor que o resultado. Grava `luckSpent`, `levelBeforeLuck` e o novo `level` (nunca crítico) e avisa com o `RollUpdated` (as mesmas versões do `RollCreated`). A Sorte da ficha quem baixa é o front.
 5. **Pedido:** `check.type` aceita também `luck` e `sanity`. `difficulty` (`regular`, `hard`, `extreme`; todos veem; não junta com `dc`). `second: {type, key, label}` (combinado: a resposta precisa trazer o `check.second` com a mesma chave). `opposed: {userId, type, key, label}` (oposto: `userIds` com uma pessoa só, e o outro lado pode ser um jogador ou o próprio mestre, com uma ficha de NPC; cada lado responde com o seu teste). Combinado e oposto não se juntam.
 6. **Chamado:** `roll` ganha `check` (o teste da rolagem, com `target` e `level`, com a mesma regra do `total`) e `characterName` (a ficha com que rolou). Para quem não vê os valores, o `check` da rolagem vem só com `type`, `key` e as marcas de forçar.
 7. **Perda de Sanidade** (passo 4): `check.sanityLoss` ("1/1d6": sucesso/fracasso, cada lado um número ou uma fórmula; até 40) só num teste `sanity` com `target`, e `check.intTarget` (a INT, opcional). O servidor rola o lado do nível (desastre: o máximo do fracasso) e grava em `check.sanityLoss: {formula, applied, amount, dice, max?, intCheck?}`; com perda de 5 ou mais e `intTarget`, rola também o teste de INT (`intCheck: {target, rolled, level}`). Formato inválido: 400. O pedido aceita `check.sanityLoss` (só `sanity` simples); a resposta precisa trazer a mesma perda (senão 400 `check_mismatch`). A ficha quem desconta é o front.
+8. **Combate** (passo 5): `check.difficulty` (`regular`, `hard`, `extreme`) no `POST /rolls`, só com `target`; o nível é o normal, e o front diz se passou na dificuldade. No pedido oposto, `check.combat` (`attacker` ou `defender`: o papel do lado chamado) marca o combate; cada lado responde com `skill` ou `attack`, com `target`. Ataque (`attack`) não se força (409 `cannot_push`); Sorte pode.
 8. Sem migration: tudo isso vive no JSONB `teste` das rolagens e dos pedidos.
 
 **Listas**

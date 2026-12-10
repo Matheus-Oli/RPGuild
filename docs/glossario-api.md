@@ -262,6 +262,8 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Pedido (Call of Cthulhu) | `Dificuldade`, `Segundo`, `Oposto`, `PerdaDeSanidade` | `difficulty`, `second`, `opposed`, `sanityLoss` |
 | `POST /rolls` (Call of Cthulhu) | `PerdaDeSanidade`, `AlvoDeInt` | `sanityLoss`, `intTarget` |
 | Teste da rolagem (Call of Cthulhu) | `Perda` (`Formula`, `Lado`, `Pontos`, `Dados`, `Maxima`, `TesteDeInt`) | `sanityLoss` (`formula`, `applied`, `amount`, `dice`, `max`, `intCheck`) |
+| Teste da rolagem (Call of Cthulhu) | `Dificuldade` | `difficulty` (passo 5) |
+| Teste do pedido (Call of Cthulhu) | `Combate` | `combat` (`attacker`, `defender`; passo 5) |
 | Chamado | `Personagem` | `characterName` |
 | Evento (Call of Cthulhu) | — (novo) | `RollUpdated` |
 

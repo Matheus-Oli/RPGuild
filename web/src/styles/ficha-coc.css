@@ -390,6 +390,16 @@
     align-items: center;
     gap: 8px;
   }
+  .coc-arma-topo .coc-botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .coc-arma-linha .fx-sel {
+    font-size: 13px;
+    max-width: 100%;
+  }
   .coc-arma-topo .fx-nome {
     flex: 1;
     min-width: 0;
