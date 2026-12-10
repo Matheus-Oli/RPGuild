@@ -19,6 +19,7 @@ import { pedirTeste, type Dificuldade, type TesteDoPedido } from '@/lib/api/rola
 import { CampoDaPerda } from './CampoDaPerda'
 import { perdaDeSanidadeValida } from './formula'
 import { NOME_DA_DIFICULDADE } from './niveis'
+import { OrdemDeCombate } from './OrdemDeCombate'
 import { BANDEJA_LIVRE } from './regras'
 
 const GRUPOS: { id: string; nome: string; categorias: CategoriaDoTeste[] }[] = [
@@ -27,7 +28,7 @@ const GRUPOS: { id: string; nome: string; categorias: CategoriaDoTeste[] }[] = [
   { id: 'outros', nome: 'Sorte e Sanidade', categorias: ['luck', 'sanity'] },
 ]
 
-type Tipo = 'simples' | 'combinado' | 'oposto'
+type Tipo = 'simples' | 'combinado' | 'oposto' | 'combate'
 
 const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
   { id: 'simples', nome: 'Simples', dica: 'Cada chamado rola o teste.' },
@@ -40,6 +41,11 @@ const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
     id: 'oposto',
     nome: 'Oposto',
     dica: 'Dois lados, cada um com o seu teste: vence o maior nível de sucesso (no empate, o maior valor).',
+  },
+  {
+    id: 'combate',
+    nome: 'Combate',
+    dica: 'Corpo a corpo: quem ataca rola luta ou arma; quem defende escolhe Esquivar ou contra-atacar. O card diz quem acertou.',
   },
 ]
 
@@ -146,6 +152,9 @@ export function PedirTesteDoD100({
   /** Oposto: um de cada lado. */
   const [ladoA, setLadoA] = useState<string | null>(null)
   const [ladoB, setLadoB] = useState<string | null>(null)
+  /** Combate: quem ataca e quem defende (um jogador, ou o mestre com um NPC). */
+  const [atacante, setAtacante] = useState<string | null>(null)
+  const [defensor, setDefensor] = useState<string | null>(null)
   const [dificuldade, setDificuldade] = useState<Dificuldade>('regular')
   const [cego, setCego] = useState(false)
   /** Teste de Sanidade: a perda ("1/1d6"); vazio = sem perda. */
@@ -160,14 +169,19 @@ export function PedirTesteDoD100({
   const chamados = jogadores.filter((j) => !fora.has(j.userId))
   const comPerda = tipo === 'simples' && teste?.categoria === 'sanity'
   const perdaInvalida = comPerda && !!perda.trim() && !perdaDeSanidadeValida(perda)
+  // No combate, o lado chamado é sempre um jogador; o outro pode ser o mestre.
+  const combateValido =
+    !!atacante && !!defensor && atacante !== defensor && (atacante !== meuId || defensor !== meuId)
   const pronto =
-    !!teste &&
-    !perdaInvalida &&
-    (tipo === 'simples'
-      ? chamados.length > 0
-      : tipo === 'combinado'
-        ? chamados.length > 0 && !!segundo && segundoId !== testeId
-        : !!ladoA && !!ladoB && ladoA !== ladoB && !!oposto)
+    tipo === 'combate'
+      ? combateValido
+      : !!teste &&
+        !perdaInvalida &&
+        (tipo === 'simples'
+          ? chamados.length > 0
+          : tipo === 'combinado'
+            ? chamados.length > 0 && !!segundo && segundoId !== testeId
+            : !!ladoA && !!ladoB && ladoA !== ladoB && !!oposto)
 
   if (aberto?.status === 'open')
     return (
@@ -179,8 +193,53 @@ export function PedirTesteDoD100({
       </div>
     )
 
+  /** O combate como um teste oposto: o lado chamado é o jogador (o atacante, se for jogador). */
+  const pedirCombate = async () => {
+    if (!combateValido || !atacante || !defensor) return
+    const jogadorAtaca = atacante !== meuId
+    const [ladoChamado, outro] = jogadorAtaca ? [atacante, defensor] : [defensor, atacante]
+    const ataque = { type: 'skill', key: 'fightingBrawl', label: 'Ataque' }
+    const defesa = { type: 'skill', key: 'dodge', label: 'Defesa' }
+    const [doChamado, doOutro] = jogadorAtaca ? [ataque, defesa] : [defesa, ataque]
+    const check: TesteDoPedido = {
+      ...doChamado,
+      opposed: { ...doOutro, userId: outro },
+      combat: jogadorAtaca ? 'attacker' : 'defender',
+    }
+    return pedirTeste(campanha.id, {
+      check,
+      userIds: [ladoChamado],
+      ...(cego ? { blind: true } : {}),
+    })
+  }
+
   const pedir = async () => {
-    if (!pronto || enviando || !teste) return
+    if (!pronto || enviando) return
+    if (tipo === 'combate') {
+      setEnviando(true)
+      setErro(null)
+      try {
+        const pedido = await pedirCombate()
+        if (pedido)
+          queryClient.setQueryData<DetalheDaCampanha>(chaveDaCampanha(campanha.id), (c) =>
+            c?.tray ? { ...c, tray: { ...c.tray, rollRequest: pedido } } : c,
+          )
+        setAtacante(null)
+        setDefensor(null)
+        setCego(false)
+      } catch (e) {
+        setErro(erroAoPedir(e))
+        if (isApiError(e) && e.status === 409)
+          void queryClient.invalidateQueries({
+            queryKey: chaveDaCampanha(campanha.id),
+            exact: true,
+          })
+      } finally {
+        setEnviando(false)
+      }
+      return
+    }
+    if (!teste) return
     setEnviando(true)
     setErro(null)
     const check: TesteDoPedido = { type: teste.categoria, key: teste.key, label: teste.label }
@@ -223,13 +282,24 @@ export function PedirTesteDoD100({
     }
   }
 
-  const rotuloDoBotao = !teste
-    ? 'ESCOLHA O TESTE'
-    : tipo === 'combinado' && segundo
-      ? `PEDIR ${teste.label} + ${segundo.label}`.toUpperCase()
-      : tipo === 'oposto' && oposto
-        ? `PEDIR ${teste.label} × ${oposto.label}`.toUpperCase()
-        : `PEDIR ${teste.label.toUpperCase()}`
+  // Combate: os jogadores e o próprio mestre (com um NPC), dos dois lados.
+  const lutadores = [
+    ...jogadores.map((j) => ({ id: j.userId, nome: j.name })),
+    ...(meuId ? [{ id: meuId, nome: 'Você (NPC)' }] : []),
+  ]
+  const nomeDe = (id: string | null) => lutadores.find((l) => l.id === id)?.nome ?? ''
+  const rotuloDoBotao =
+    tipo === 'combate'
+      ? combateValido
+        ? `PEDIR COMBATE: ${nomeDe(atacante)} ataca ${nomeDe(defensor)}`.toUpperCase()
+        : 'ESCOLHA QUEM ATACA E QUEM DEFENDE'
+      : !teste
+        ? 'ESCOLHA O TESTE'
+        : tipo === 'combinado' && segundo
+          ? `PEDIR ${teste.label} + ${segundo.label}`.toUpperCase()
+          : tipo === 'oposto' && oposto
+            ? `PEDIR ${teste.label} × ${oposto.label}`.toUpperCase()
+            : `PEDIR ${teste.label.toUpperCase()}`
   // O outro lado do oposto: os jogadores e o próprio mestre (com um NPC).
   const ladosB = [
     ...jogadores.filter((j) => j.userId !== ladoA).map((j) => ({ id: j.userId, nome: j.name })),
@@ -254,8 +324,58 @@ export function PedirTesteDoD100({
         ))}
       </div>
 
-      <span className="lb">{tipo === 'oposto' ? 'Teste de quem é chamado' : 'Teste'}</span>
-      <EscolhaDoTeste testes={testes} valor={testeId} aoMudar={setTesteId} rotulo="Teste pedido" />
+      {tipo === 'combate' ? (
+        <>
+          <span className="lb">Quem ataca</span>
+          <div className="bj-chips" role="group" aria-label="Quem ataca">
+            {lutadores.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                className="bj-chip"
+                aria-pressed={atacante === l.id}
+                onClick={() => {
+                  setAtacante(l.id)
+                  if (defensor === l.id) setDefensor(null)
+                }}
+              >
+                {l.nome}
+              </button>
+            ))}
+          </div>
+          <span className="lb">Quem defende</span>
+          <div className="bj-chips" role="group" aria-label="Quem defende">
+            {lutadores
+              .filter((l) => l.id !== atacante && !(atacante === meuId && l.id === meuId))
+              .map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  className="bj-chip"
+                  aria-pressed={defensor === l.id}
+                  onClick={() => setDefensor(l.id)}
+                >
+                  {l.nome}
+                </button>
+              ))}
+          </div>
+          <p className="bj-vazio">
+            Cada lado escolhe com o que rola no card do pedido. Para arma de fogo não há defesa: o
+            atirador rola pela ficha, com o alcance.
+          </p>
+          <OrdemDeCombate campanhaId={campanha.id} />
+        </>
+      ) : (
+        <>
+          <span className="lb">{tipo === 'oposto' ? 'Teste de quem é chamado' : 'Teste'}</span>
+          <EscolhaDoTeste
+            testes={testes}
+            valor={testeId}
+            aoMudar={setTesteId}
+            rotulo="Teste pedido"
+          />
+        </>
+      )}
 
       {tipo === 'combinado' && (
         <>
@@ -270,7 +390,7 @@ export function PedirTesteDoD100({
         </>
       )}
 
-      {tipo === 'oposto' ? (
+      {tipo === 'combate' ? null : tipo === 'oposto' ? (
         <>
           <span className="lb">Quem é chamado</span>
           {membros.isPending ? (

@@ -62,6 +62,8 @@ export interface TesteRolado extends TesteDaRolagem {
   levelBeforeLuck?: NivelDeSucesso
   /** Teste de Sanidade com a perda: o servidor rolou o lado do nível. */
   sanityLoss?: PerdaDeSanidade
+  /** A dificuldade do teste rolado pela ficha (alcance da arma, primeira conjuração). */
+  difficulty?: Dificuldade
 }
 
 /** Call of Cthulhu: a perda de Sanidade rolada junto do teste. */
@@ -199,7 +201,15 @@ export interface TesteDoPedido extends TesteDaRolagem {
   opposed?: TesteDaRolagem & { label: string; userId: string }
   /** Call of Cthulhu, teste de Sanidade: a perda ("1/1d6"); a resposta rola a mesma. */
   sanityLoss?: string
+  /**
+   * Call of Cthulhu, combate corpo a corpo (um teste oposto): o papel do lado chamado. Cada lado
+   * escolhe com o que rola (o atacante, luta ou arma; o defensor, Esquivar ou contra-atacar).
+   */
+  combat?: PapelNoCombate
 }
+
+/** O papel do lado chamado no combate pedido pelo mestre. */
+export type PapelNoCombate = 'attacker' | 'defender'
 
 /** O corpo de `POST /api/campaigns/{id}/roll-requests`. */
 export interface NovoPedidoDeTeste {
@@ -232,6 +242,8 @@ export interface TesteEnviado extends TesteDaRolagem {
   sanityLoss?: string
   /** Com a perda: a INT, para o servidor rolar o teste de INT se a perda for de 5 ou mais. */
   intTarget?: number
+  /** Com o valor: a dificuldade (fica gravada; o alerta mostra se passou). */
+  difficulty?: Dificuldade
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */

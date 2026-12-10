@@ -5,10 +5,29 @@ import type { TesteDaFicha } from '../tipos'
 import {
   CARACTERISTICAS,
   PERICIAS,
+  type Arma,
   type Caracteristica,
   type DadosCoc,
+  type Feitico,
   type Pericia,
 } from './dados'
+import { DESARMADO } from './armas'
+import {
+  custosDoFeitico,
+  dificuldadeDoAtaque,
+  ehArmaDeFogo,
+  extrasDoAtaque,
+  formulaDoDano,
+  formulaDosCustos,
+  municaoAtual,
+  pagarConjuracao,
+  periciaDaArma,
+  SEM_AJUSTES,
+  usaMunicao,
+  type AjustesDoAtaque,
+  type Faixa,
+  type TipoDeDano,
+} from './combate'
 import {
   perderSanidade,
   sanidadeAtual,
@@ -49,13 +68,94 @@ const d100 = (
 export const testeDeCaracteristica = (d: DadosCoc, c: Caracteristica) =>
   d100('ability', c, NOME_DA_CARACTERISTICA[c].nome, trio(d.characteristics[c]))
 
-export const testeDePericia = (d: DadosCoc, p: Pericia) =>
-  d100('skill', p, NOME_DA_PERICIA[p], trio(valorDaPericia(d, p)))
+export const testeDePericia = (d: DadosCoc, p: Pericia): TesteDaFicha => ({
+  ...d100('skill', p, NOME_DA_PERICIA[p], trio(valorDaPericia(d, p))),
+  ...(p === 'dodge'
+    ? { combate: 'esquiva' as const }
+    : p === 'fightingBrawl'
+      ? { combate: 'luta' as const }
+      : {}),
+})
 
 export const testeDeOutraPericia = (d: DadosCoc, id: string): TesteDaFicha | null => {
   const o = d.otherSkills.find((x) => x.id === id)
   if (!o) return null
-  return d100('skill', o.id, nomeDaOutraPericia(o.group, o.name), trio(valorDaOutraPericia(o)))
+  return {
+    ...d100('skill', o.id, nomeDaOutraPericia(o.group, o.name), trio(valorDaOutraPericia(o))),
+    ...(o.group === 'fighting' ? { combate: 'luta' as const } : {}),
+  }
+}
+
+/** A arma "Desarmado" (sempre na ficha) com o id fixo. */
+export const ARMA_DESARMADO: Arma = { id: 'desarmado', ...DESARMADO }
+
+/** As armas da ficha, com o Desarmado na frente. */
+export const armasDaFicha = (d: DadosCoc): Arma[] => [ARMA_DESARMADO, ...d.weapons]
+
+/**
+ * O ataque com uma arma: um d100 contra a perícia dela, com a dificuldade (alcance) e os dados
+ * extras (mirar, queima-roupa, penalidades) dos ajustes. A chave é o id da arma.
+ */
+export function testeDeAtaque(
+  d: DadosCoc,
+  a: Arma,
+  ajustes: AjustesDoAtaque = SEM_AJUSTES,
+): TesteDaFicha {
+  const pericia = periciaDaArma(d, a.skill)
+  const t = trio(pericia.valor)
+  const dificuldade = dificuldadeDoAtaque(a, ajustes)
+  const extras = extrasDoAtaque(a, ajustes)
+  return {
+    ...d100('attack', a.id, `Ataque · ${a.name || 'Arma'}`, t),
+    ...(dificuldade !== 'regular' ? { dificuldade } : {}),
+    ...(extras ? { extrasDoTeste: extras } : {}),
+    ...(!ehArmaDeFogo(a) && a.skill !== 'throw' ? { combate: 'luta' as const } : {}),
+    detalhes: [
+      `${pericia.nome}: ${t.valor}${pericia.naFicha ? '' : ' (base, sem a perícia na ficha)'}`,
+      `Normal: ${t.valor} · Difícil: ${t.metade} · Extremo: ${t.quinto}`,
+    ],
+  }
+}
+
+/** O dano da arma (normal ou extremo), ou null quando a arma não tem dano em fórmula. */
+export function testeDeDano(
+  d: DadosCoc,
+  a: Arma,
+  tipo: TipoDeDano = 'normal',
+  faixa: Faixa = 0,
+): TesteDaFicha | null {
+  const formula = formulaDoDano(d, a, tipo, faixa)
+  if (!formula) return null
+  const nome = a.name || 'Arma'
+  return {
+    categoria: 'damage',
+    key: `${a.id}:${tipo}`,
+    label: tipo === 'extremo' ? `Dano extremo · ${nome}` : `Dano · ${nome}`,
+    formula,
+    usaD20: false,
+    ...(tipo === 'extremo'
+      ? { detalhes: [a.impale ? 'Empalou: o máximo mais uma rolagem' : 'O dano máximo'] }
+      : {}),
+  }
+}
+
+/**
+ * Conjurar: rola os custos com dado (o servidor sorteia) e a ficha desconta tudo depois
+ * (`depoisDeRolar`). Null quando nenhum custo tem dado (a ficha desconta direto) ou não dá para ler.
+ */
+export function testeDeConjurar(f: Feitico): TesteDaFicha | null {
+  const custos = custosDoFeitico(f)
+  const formula = custos ? formulaDosCustos(custos) : null
+  if (!formula) return null
+  return {
+    categoria: 'spell',
+    key: f.id,
+    label: `Conjurar · ${f.name || 'Feitiço'}`,
+    formula,
+    usaD20: false,
+    enviaCheck: true,
+    detalhes: ['Os custos com dado: PM, SAN e POD, nessa ordem'],
+  }
 }
 
 export const testeDeSorte = (d: DadosCoc) => d100('luck', 'luck', 'Sorte', trio(d.luck.current))
@@ -80,6 +180,8 @@ export function depoisDeRolar(
   { oposto }: { oposto: boolean },
 ): Remendo<DadosCoc> | null {
   const t = r.check
+  if (t?.type === 'spell') return depoisDeConjurar(d, t.key, r)
+  if (comNivel(t) && t.type === 'attack') return depoisDoAtaque(d, r, oposto)
   // Teste de Sanidade com a perda (rolada pelo servidor): desconta e marca as insanidades.
   if (comNivel(t) && t.type === 'sanity' && t.sanityLoss)
     return perderSanidade(d, t.sanityLoss.amount, {
@@ -103,6 +205,54 @@ export function depoisDeRolar(
   } as Remendo<DadosCoc>
 }
 
+/** Os valores rolados dos custos (um por termo com dado, na ordem da fórmula). */
+const valoresDosDados = (r: Rolagem) =>
+  r.results.flatMap((termo) => (termo.sides ? [termo.subtotal ?? 0] : []))
+
+/** Conjurou (pela ficha, pela bandeja ou pelo pedido): paga os custos com os dados rolados. */
+function depoisDeConjurar(d: DadosCoc, id: string, r: Rolagem): Remendo<DadosCoc> | null {
+  const f = d.spells.find((s) => s.id === id)
+  if (!f) return null
+  return (
+    pagarConjuracao(d, f, valoresDosDados(r), (dd, p) => perderSanidade(dd, p))?.remendo ?? null
+  )
+}
+
+/**
+ * Atacou com uma arma: gasta 1 de munição; resultado igual ou maior que o defeito emperra (só
+ * arma de fogo); e o sucesso marca a melhoria da perícia, com as regras de sempre.
+ */
+function depoisDoAtaque(d: DadosCoc, r: Rolagem, oposto: boolean): Remendo<DadosCoc> | null {
+  const t = r.check
+  if (!comNivel(t)) return null
+  const arma = d.weapons.find((w) => w.id === t.key)
+  let remendo: Remendo<DadosCoc> | null = null
+  if (arma && (usaMunicao(arma) || (ehArmaDeFogo(arma) && arma.malfunction != null))) {
+    const emperrou =
+      ehArmaDeFogo(arma) && arma.malfunction != null && (r.total ?? 0) >= arma.malfunction
+    remendo = {
+      weapons: d.weapons.map((w) =>
+        w.id === arma.id
+          ? {
+              ...w,
+              ...(usaMunicao(w) ? { loaded: Math.max(0, municaoAtual(w) - 1) } : {}),
+              ...(emperrou ? { jammed: true } : {}),
+            }
+          : w,
+      ),
+    }
+  }
+  // A melhoria vai na perícia da arma (as mesmas regras do teste de perícia).
+  const pericia = periciaDaArma(d, (arma ?? ARMA_DESARMADO).skill)
+  if (!pericia.naFicha) return remendo
+  const comoPericia = depoisDeRolar(
+    d,
+    { ...r, check: { ...t, type: 'skill', key: pericia.chave } },
+    { oposto },
+  )
+  return comoPericia ? { ...remendo, ...comoPericia } : remendo
+}
+
 /** Tudo o que a ficha rola, para a bandeja ("Da ficha") e o pedido de teste do mestre. */
 export function testes(d: DadosCoc): TesteDaFicha[] {
   return [
@@ -114,5 +264,10 @@ export function testes(d: DadosCoc): TesteDaFicha[] {
       testeDePericia(d, p.key),
     ),
     ...d.otherSkills.flatMap((o) => testeDeOutraPericia(d, o.id) ?? []),
+    ...armasDaFicha(d).flatMap((a) => {
+      const dano = testeDeDano(d, a)
+      return dano ? [testeDeAtaque(d, a), dano] : [testeDeAtaque(d, a)]
+    }),
+    ...d.spells.flatMap((f) => testeDeConjurar(f) ?? []),
   ]
 }

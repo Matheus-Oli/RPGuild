@@ -24,19 +24,27 @@ export function conferirBandeja(
   meuId: string | undefined,
   mestre: boolean,
   check: TesteDaRolagem | null,
+  /** Call of Cthulhu: o que o teste vale no combate pedido (luta ou esquiva). */
+  combate?: 'luta' | 'esquiva',
 ): { aviso: string | null; rollRequestId?: string } {
   const pedido = bandeja.rollRequest
   // No teste oposto, o outro lado rola o teste dele.
-  const esperado =
-    pedido?.check.opposed && pedido.check.opposed.userId === meuId
-      ? pedido.check.opposed
-      : pedido?.check
+  const ladoB = !!pedido?.check.opposed && pedido.check.opposed.userId === meuId
+  const esperado = ladoB ? pedido?.check.opposed : pedido?.check
+  // No combate, cada lado escolhe: quem ataca, luta; quem defende, luta ou esquiva.
+  const papel = pedido?.check.combat
+    ? ladoB === (pedido.check.combat === 'attacker')
+      ? 'defender'
+      : 'attacker'
+    : null
+  const testeCerto = papel
+    ? combate === 'luta' || (papel === 'defender' && combate === 'esquiva')
+    : esperado?.type === check?.type && esperado?.key === check?.key
   const chamado =
     !!check &&
     pedido?.status === 'open' &&
     pedido.targets.some((t) => t.userId === meuId && !t.roll) &&
-    esperado?.type === check.type &&
-    esperado.key === check.key
+    testeCerto
   if (chamado && pedido) return { aviso: null, rollRequestId: pedido.id }
   if (mestre || bandeja.mode === 'free') return { aviso: null }
   return { aviso: bandeja.mode === 'paused' ? AVISO_PAUSADA : AVISO_SO_PEDIDO }
@@ -95,6 +103,9 @@ export function erroAoRolar(erro: unknown, formula: string): string {
   return detail ?? 'Não foi possível rolar agora. Tente de novo.'
 }
 
+/** O d2 e o d3 (Call of Cthulhu) não existem no dado 3D: caem como um d6 com o mesmo número. */
+const LADOS_NO_3D = (lados: number) => (lados < 4 ? 6 : lados)
+
 /** Acima disso, o dado 3D não aparece (só o alerta): a tela vira uma chuva de dados. */
 const MAXIMO_DE_DADOS_NO_3D = 20
 
@@ -129,7 +140,7 @@ export function notacaoDoDado3D(r: Rolagem): string | null {
     } else if (termo.sides === 100) {
       juntar(100, valores.map(dezenasDoD100))
       juntar(10, valores.map(unidadesDoD100))
-    } else juntar(termo.sides, valores)
+    } else juntar(LADOS_NO_3D(termo.sides), valores)
   }
   const todos = [...grupos.values()].flat()
   if (!todos.length || todos.length > MAXIMO_DE_DADOS_NO_3D) return null
@@ -147,7 +158,7 @@ function notacaoSemValores(r: Rolagem): string | null {
   const somar = (lados: number, n: number) => grupos.set(lados, (grupos.get(lados) ?? 0) + n)
   for (const termo of r.results) {
     if (!termo.sides || !termo.count) continue
-    somar(termo.sides, termo.count)
+    somar(LADOS_NO_3D(termo.sides), termo.count)
     if (termo.sides === 100) somar(10, termo.bonusDice || termo.penaltyDice ? 1 : termo.count)
   }
   const total = [...grupos.values()].reduce((s, n) => s + n, 0)

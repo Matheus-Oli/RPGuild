@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import type { Rolagem, TesteEnviado } from '@/lib/api/rolagens'
+import type { Dificuldade, Rolagem, TesteEnviado } from '@/lib/api/rolagens'
 import type { Remendo } from '../remendo'
 
 /** Posição de um card na grade de 12 colunas do PC (formato do react-grid-layout). */
@@ -88,17 +88,26 @@ export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
 ]
 
 /**
- * O `check` da API (só perícia, atributo, salvaguarda, iniciativa, Sorte e Sanidade), ou null. No
- * Call of Cthulhu vai com o valor, e o servidor grava o nível de sucesso.
+ * O `check` da API (perícia, atributo, salvaguarda, iniciativa, Sorte e Sanidade; no Call of
+ * Cthulhu também o ataque com valor e o que o sistema marcar com `enviaCheck`), ou null. No Call of
+ * Cthulhu vai com o valor, e o servidor grava o nível de sucesso.
  */
 export const checkDoTeste = (
-  teste: Pick<TesteDaFicha, 'categoria' | 'key' | 'alvo' | 'perdaDeSanidade' | 'alvoDeInt'>,
+  teste: Pick<
+    TesteDaFicha,
+    'categoria' | 'key' | 'alvo' | 'perdaDeSanidade' | 'alvoDeInt' | 'dificuldade' | 'enviaCheck'
+  >,
 ): TesteEnviado | null =>
-  CATEGORIAS_COM_CHECK.includes(teste.categoria)
+  CATEGORIAS_COM_CHECK.includes(teste.categoria) ||
+  (teste.categoria === 'attack' && teste.alvo != null) ||
+  teste.enviaCheck
     ? {
         type: teste.categoria,
         key: teste.key,
         ...(teste.alvo != null ? { target: teste.alvo } : {}),
+        ...(teste.alvo != null && teste.dificuldade && teste.dificuldade !== 'regular'
+          ? { difficulty: teste.dificuldade }
+          : {}),
         ...(teste.alvo != null && teste.categoria === 'sanity' && teste.perdaDeSanidade?.trim()
           ? {
               sanityLoss: teste.perdaDeSanidade.trim(),
@@ -139,6 +148,23 @@ export interface TesteDaFicha {
   perdaDeSanidade?: string
   /** Com a perda: a INT, para o servidor rolar o teste de INT se a perda for de 5 ou mais. */
   alvoDeInt?: number
+  /**
+   * Call of Cthulhu, com `alvo`: a dificuldade (alcance da arma de fogo, primeira conjuração). Vai
+   * gravada com a rolagem, e o alerta diz se passou.
+   */
+  dificuldade?: Dificuldade
+  /**
+   * Call of Cthulhu, com `alvo`: dados de bônus (positivo) ou de penalidade (negativo) do próprio
+   * teste (mirar, queima-roupa, manobra contra alguém maior). Somam com os do seletor.
+   */
+  extrasDoTeste?: number
+  /**
+   * Call of Cthulhu, no combate pedido pelo mestre: `luta` serve para atacar e para contra-atacar
+   * (perícias de Lutar e armas de corpo a corpo); `esquiva`, só para defender.
+   */
+  combate?: 'luta' | 'esquiva'
+  /** Manda o `check` mesmo fora das categorias de teste (a conjuração, para a ficha descontar). */
+  enviaCheck?: boolean
 }
 
 /**

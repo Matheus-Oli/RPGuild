@@ -16,7 +16,11 @@ export const DICAS = {
   financas:
     'O Nível de Crédito mostra quanto dinheiro o investigador tem. A tabela da época dá o dinheiro em mãos, o patrimônio e o nível de gastos do dia a dia; anote o que quiser nos campos.',
   pertences:
-    'Itens, armas e equipamentos dignos de nota. O comum do padrão de vida não precisa estar aqui.',
+    'Itens e equipamentos dignos de nota. O comum do padrão de vida não precisa estar aqui. As armas ficam no card Armas e armadura.',
+  armas:
+    'Clique na porcentagem para atacar e no dado para o dano (o Dano Extra entra sozinho). No sucesso extremo, use o dano extremo: as armas que empalam somam o máximo e mais uma rolagem. Corpo a corpo, o alvo escolhe Esquivar ou contra-atacar; arma de fogo não se esquiva. Munição baixa a cada ataque, e resultado igual ou maior que o defeito emperra a arma.',
+  magias:
+    'Feitiços aprendidos em tomos ou com outros feiticeiros. Conjurar paga os custos: PM (o que faltar sai dos PV), Sanidade e, às vezes, POD para sempre. Os custos com dado são rolados pelo servidor.',
   antecedentes:
     'Quem é o investigador. Preencha ao menos três campos; marque com a estrela a conexão-chave, o que ele mais preza (ela ajuda a recuperar Sanidade).',
   estado: 'Ferimentos e insanidades. Marque o que estiver valendo agora.',

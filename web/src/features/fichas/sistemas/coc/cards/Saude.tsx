@@ -9,6 +9,7 @@ import { useEdicao } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
 import { useRolarNaFicha } from '../../../rolagens/contexto'
 import type { TesteDaFicha } from '../../tipos'
+import { danoDepoisDaArmadura } from '../combate'
 import type { Estado } from '../dados'
 import {
   corDaBarra,
@@ -158,7 +159,10 @@ function DanoECura({ aoLesaoGrave }: { aoLesaoGrave: () => void }) {
   const { dados, mudarDados } = useCoc()
   const { rolando, total } = useRolagensDaSaude()
   const [texto, setTexto] = useState('1')
+  /** Desconta a armadura do dano (só aparece com armadura na ficha). */
+  const [comArmadura, setComArmadura] = useState(true)
   if (!useEdicao()) return null
+  const armadura = dados.armor.points
   const valido = ehNumero(texto) || formulaValida(texto)
 
   const aplicar = async (tipo: 'dano' | 'cura') => {
@@ -176,8 +180,10 @@ function DanoECura({ aoLesaoGrave }: { aoLesaoGrave: () => void }) {
       mudarDados((d) => curar(d, pontos))
       return
     }
-    const resultado = sofrerDano(dados, pontos)
-    mudarDados((d) => sofrerDano(d, pontos).remendo)
+    const dano = armadura > 0 && comArmadura ? danoDepoisDaArmadura(dados, pontos) : pontos
+    if (dano !== pontos) avisar(`Dano ${pontos}, menos ${armadura} da armadura: ${dano}.`)
+    const resultado = sofrerDano(dados, dano)
+    mudarDados((d) => sofrerDano(d, dano).remendo)
     if (resultado.grave && !resultado.morreu && !resultado.morrendo) aoLesaoGrave()
   }
 
@@ -208,6 +214,16 @@ function DanoECura({ aoLesaoGrave }: { aoLesaoGrave: () => void }) {
       >
         DANO
       </button>
+      {armadura > 0 && (
+        <label className="coc-com-armadura" title={dados.armor.name || 'Armadura'}>
+          <input
+            type="checkbox"
+            checked={comArmadura}
+            onChange={(e) => setComArmadura(e.target.checked)}
+          />
+          −{armadura} armadura
+        </label>
+      )}
     </div>
   )
 }

@@ -118,7 +118,10 @@ export function textoDoNivel(r: Rolagem) {
     ? ` · ${r.check.second.label}: ${NOME_CURTO_DO_NIVEL[r.check.second.level]}`
     : ''
   const perda = textoDaPerda(r.check)
-  return `${NOME_DO_NIVEL[r.check.level]}${extras ? ` (${extras})` : ''}${combinado}${perda ? ` · ${perda}` : ''}`
+  const dificuldade = r.check.difficulty
+    ? ` · ${NOME_DA_DIFICULDADE[r.check.difficulty]}: ${passou(r.check.level, r.check.difficulty) ? 'passou' : 'não passou'}`
+    : ''
+  return `${NOME_DO_NIVEL[r.check.level]}${extras ? ` (${extras})` : ''}${dificuldade}${combinado}${perda ? ` · ${perda}` : ''}`
 }
 
 /**
@@ -161,10 +164,50 @@ export const ladoNoOposto = (pedido: PedidoDeTeste, userId: string) =>
   pedido.check.opposed?.userId === userId ? 'b' : 'a'
 
 /**
+ * Combate corpo a corpo (livro, p. 104–106), entre quem ataca e quem defende. Esquivando: o
+ * atacante só acerta com nível maior (o empate fica com quem esquiva). Contra-atacando: vence o
+ * maior nível, e o empate fica com o atacante; se o defensor vencer, é ele quem acerta (sem dano
+ * extremo nem empalar). Dois fracassos: ninguém acerta.
+ */
+export function vencedorDoCombate(
+  ataque: NivelDeSucesso,
+  defesa: NivelDeSucesso,
+  esquivou: boolean,
+): 'atacante' | 'defensor' | 'ninguem' {
+  if (!sucesso(ataque) && !sucesso(defesa)) return 'ninguem'
+  if (esquivou) return posicao(ataque) > posicao(defesa) ? 'atacante' : 'defensor'
+  return posicao(defesa) > posicao(ataque) ? 'defensor' : 'atacante'
+}
+
+/** O texto do combate pedido: "Rowan acertou (dano extremo)", "Carla esquivou"... */
+function resultadoDoCombate(pedido: PedidoDeTeste): string | null {
+  const b = pedido.check.opposed
+  const papel = pedido.check.combat
+  if (!b || !papel) return null
+  const ladoB = pedido.targets.find((t) => t.userId === b.userId)
+  const ladoA = pedido.targets.find((t) => t.userId !== b.userId)
+  const [atk, def] = papel === 'attacker' ? [ladoA, ladoB] : [ladoB, ladoA]
+  const ca = atk?.roll?.check
+  const cd = def?.roll?.check
+  if (!atk || !def || !comNivel(ca) || !comNivel(cd)) return null
+  const nome = (l: typeof atk) => l.roll?.characterName ?? l.name
+  const esquivou = cd.type === 'skill' && cd.key === 'dodge'
+  const v = vencedorDoCombate(ca.level, cd.level, esquivou)
+  if (v === 'ninguem') return 'Ninguém acertou'
+  if (v === 'atacante') {
+    const extremo = posicao(ca.level) >= posicao('extreme')
+    return `${nome(atk)} acertou${extremo ? ' (dano extremo)' : ''}: role o dano`
+  }
+  return esquivou ? `${nome(def)} esquivou` : `${nome(def)} contra-atacou e acertou: role o dano`
+}
+
+/**
  * O resultado do teste oposto, quando os dois lados rolaram e os níveis estão visíveis: "Venceu
- * Rowan", "Empate" ou "Ninguém venceu"; null antes disso (ou sem oposto).
+ * Rowan", "Empate" ou "Ninguém venceu" (no combate, quem acertou); null antes disso (ou sem
+ * oposto).
  */
 export function resultadoDoOposto(pedido: PedidoDeTeste): string | null {
+  if (pedido.check.combat) return resultadoDoCombate(pedido)
   const b = pedido.check.opposed
   if (!b) return null
   const ladoB = pedido.targets.find((t) => t.userId === b.userId)
@@ -179,6 +222,14 @@ export function resultadoDoOposto(pedido: PedidoDeTeste): string | null {
   return `Venceu ${vencedor.roll?.characterName ?? vencedor.name}`
 }
 
+/** No combate pedido, o papel de quem está no lado (`a` ou `b`); null fora do combate. */
+export function papelNoCombate(pedido: PedidoDeTeste, lado: 'a' | 'b') {
+  const papel = pedido.check.combat
+  if (!papel) return null
+  const outro = papel === 'attacker' ? 'defender' : 'attacker'
+  return lado === 'a' ? papel : outro
+}
+
 /** Os dados de bônus (positivo) e de penalidade (negativo) no seletor da bandeja e do pedido. */
 export const EXTRAS_DA_BANDEJA: { id: number; rotulo: string; classe: string; titulo: string }[] = [
   { id: -2, rotulo: '−2', classe: 'm-d', titulo: '2 dados de penalidade' },
@@ -189,6 +240,8 @@ export const EXTRAS_DA_BANDEJA: { id: number; rotulo: string; classe: string; ti
 ]
 
 const TIPOS_QUE_FORCAM = ['skill', 'ability']
+/** Sorte vale também no ataque (combate não se força, mas aceita Sorte). */
+const TIPOS_COM_SORTE = [...TIPOS_QUE_FORCAM, 'attack']
 
 /**
  * Forçar: um fracasso (não desastre) num teste de perícia ou característica, que ainda não foi
@@ -214,7 +267,7 @@ export function podeGastarSorte(r: Rolagem, sorte: number) {
   const t = r.check
   return (
     comNivel(t) &&
-    TIPOS_QUE_FORCAM.includes(t.type) &&
+    TIPOS_COM_SORTE.includes(t.type) &&
     t.level === 'failure' &&
     !t.pushed &&
     !t.pushedBy &&

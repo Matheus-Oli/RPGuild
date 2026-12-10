@@ -5,7 +5,7 @@ import { Avatar } from '@/components/comum/Avatar'
 import { Button } from '@/components/ui/button'
 import { extrasDoD100, resolverTeste } from '@/features/fichas/rolagens/modo'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
-import { checkDoTeste } from '@/features/fichas/sistemas/tipos'
+import { checkDoTeste, type TesteDaFicha } from '@/features/fichas/sistemas/tipos'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { remendarFicha, useFicha, useFichas } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
@@ -19,6 +19,7 @@ import {
   ladoNoOposto,
   NOME_CURTO_DO_NIVEL,
   NOME_DA_DIFICULDADE,
+  papelNoCombate,
   passou,
   resultadoDoOposto,
 } from './niveis'
@@ -31,6 +32,8 @@ interface CardDoPedidoProps {
   /** A ficha aberta na tela, se for da pessoa: é com ela que o chamado responde. */
   fichaId?: string
 }
+
+const idDoTeste = (t: TesteDaFicha) => `${t.categoria}:${t.key}`
 
 /** Sistema sem catálogo: os testes saem só do `data`. */
 const semCatalogo = () => undefined
@@ -71,13 +74,27 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   // O teste que eu rolo: no oposto, o do meu lado.
   const esperado =
     pedido && meuId && ladoNoOposto(pedido, meuId) === 'b' ? pedido.check.opposed : pedido?.check
-  const { teste, segundo } = useMemo(() => {
-    if (!def || lidos === undefined || !esperado) return { teste: null, segundo: null }
+  // No combate, o meu papel (atacante ou defensor) e as opções: luta (e armas de corpo a corpo)
+  // para atacar; Esquivar ou contra-atacar para defender.
+  const meuPapel = pedido && meuId ? papelNoCombate(pedido, ladoNoOposto(pedido, meuId)) : null
+  const [escolhaId, setEscolhaId] = useState<string | null>(null)
+  // O React Compiler memoriza: a conta fica numa função simples.
+  const { teste, segundo, opcoes } = (() => {
+    if (!def || lidos === undefined || !esperado)
+      return { teste: null, segundo: null, opcoes: [] as TesteDaFicha[] }
     const todos = def.testes(lidos, catalogo)
     const achar = (c: { type: string; key: string } | undefined) =>
       c ? (todos.find((t) => t.categoria === c.type && t.key === c.key) ?? null) : null
-    return { teste: achar(esperado), segundo: achar(pedido?.check.second) }
-  }, [def, lidos, catalogo, esperado, pedido?.check.second])
+    if (meuPapel) {
+      const opcoes = todos
+        .filter((t) => t.combate === 'luta' || (meuPapel === 'defender' && t.combate === 'esquiva'))
+        // Esquivar primeiro para quem defende.
+        .sort((a, b) => Number(b.combate === 'esquiva') - Number(a.combate === 'esquiva'))
+      const escolhido = opcoes.find((t) => idDoTeste(t) === escolhaId) ?? opcoes[0] ?? null
+      return { teste: escolhido, segundo: null, opcoes }
+    }
+    return { teste: achar(esperado), segundo: achar(pedido?.check.second), opcoes: [] }
+  })()
   const { enviar, rolando, erro, segundos, aguardando } = useEnviarPelaBandeja(campanha.id)
   const [encerrando, setEncerrando] = useState(false)
 
@@ -114,7 +131,10 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
         formula: teste.formula,
         mode: resolvido.mode,
         visibility: 'public',
-        check: { ...check, type: esperado.type, key: esperado.key, ...combinado },
+        // No combate vale o teste escolhido (perícia ou ataque com arma).
+        check: meuPapel
+          ? check
+          : { ...check, type: esperado.type, key: esperado.key, ...combinado },
         rollRequestId: pedido.id,
         ...extrasDoD100(teste, extras),
       },
@@ -169,11 +189,13 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
           <small>
             {pedido.blind
               ? 'O mestre pediu um teste cego'
-              : pedido.check.opposed
-                ? 'O mestre pediu um teste oposto'
-                : pedido.check.second
-                  ? 'O mestre pediu um teste combinado'
-                  : 'O mestre pediu'}
+              : pedido.check.combat
+                ? 'Combate corpo a corpo'
+                : pedido.check.opposed
+                  ? 'O mestre pediu um teste oposto'
+                  : pedido.check.second
+                    ? 'O mestre pediu um teste combinado'
+                    : 'O mestre pediu'}
           </small>
           <b>{titulo}</b>
         </div>
@@ -268,6 +290,34 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
             </button>
           ))}
         </div>
+      )}
+      {pendente && meuPapel && opcoes.length > 0 && (
+        <>
+          <span className="lb">
+            {meuPapel === 'attacker' ? 'Você ataca com' : 'Você se defende com'}
+          </span>
+          <div className="bj-chips" role="group" aria-label="Com o que você rola">
+            {opcoes.map((t) => (
+              <button
+                key={idDoTeste(t)}
+                type="button"
+                className="bj-chip"
+                aria-pressed={teste ? idDoTeste(t) === idDoTeste(teste) : false}
+                title={
+                  t.combate === 'esquiva'
+                    ? 'Esquivar: no empate, você escapa.'
+                    : meuPapel === 'defender'
+                      ? 'Contra-atacar: no empate, o atacante vence; se você vencer, acerta (sem dano extremo).'
+                      : undefined
+                }
+                onClick={() => setEscolhaId(idDoTeste(t))}
+              >
+                {t.combate === 'luta' && meuPapel === 'defender' ? 'Contra-atacar: ' : ''}
+                {t.label.replace(/^Ataque · /, '')} ({t.alvo}%)
+              </button>
+            ))}
+          </div>
+        </>
       )}
       {pendente && teste?.alvo != null && teste.categoria !== 'sanity' && (
         <div className="bj-modo" role="group" aria-label="Dados de bônus e de penalidade">

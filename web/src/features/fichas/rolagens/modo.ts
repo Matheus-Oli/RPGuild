@@ -52,13 +52,18 @@ export function resolverTeste(teste: TesteDaFicha, seletor: ModoDaRolagem): Test
  * Só no teste com valor (o d100 contra a perícia); nos outros, nada.
  */
 export function extrasDoD100(
-  teste: Pick<TesteDaFicha, 'alvo' | 'categoria'>,
+  teste: Pick<TesteDaFicha, 'alvo' | 'categoria' | 'extrasDoTeste'>,
   extras: number,
 ): { bonusDice?: number; penaltyDice?: number } {
+  const total = totalDeExtras(teste, extras)
   // O teste de Sanidade não leva dados de bônus nem de penalidade (livro, p. 154).
-  if (teste.alvo == null || !extras || teste.categoria === 'sanity') return {}
-  return extras > 0 ? { bonusDice: extras } : { penaltyDice: -extras }
+  if (teste.alvo == null || !total || teste.categoria === 'sanity') return {}
+  return total > 0 ? { bonusDice: total } : { penaltyDice: -total }
 }
+
+/** Os do seletor somados aos do próprio teste (mirar, manobra...), de −2 a +2. */
+export const totalDeExtras = (teste: Pick<TesteDaFicha, 'extrasDoTeste'>, extras: number) =>
+  Math.max(-2, Math.min(2, extras + (teste.extrasDoTeste ?? 0)))
 
 /** "1 dado de bônus", "2 dados de penalidade"; vazio sem eles. */
 export function textoDosExtras(extras: number) {
@@ -74,7 +79,7 @@ export function textoDosExtras(extras: number) {
  */
 export function tituloDoTeste(teste: TesteDaFicha, seletor: ModoDaRolagem, extras = 0) {
   const r = resolverTeste(teste, seletor)
-  const d100 = teste.alvo != null ? textoDosExtras(extras) : ''
+  const d100 = teste.alvo != null ? textoDosExtras(totalDeExtras(teste, extras)) : ''
   const linha = [`Rolar ${teste.formula}`, d100, r.resumo, r.falha].filter(Boolean).join(' · ')
   return [linha, ...(teste.detalhes ?? [])].join('\n')
 }

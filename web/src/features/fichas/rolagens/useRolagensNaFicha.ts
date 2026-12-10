@@ -120,7 +120,7 @@ export function useRolagensNaFicha(
     // a pedido (a forçada toma o lugar da original no servidor) e quem confere o modo é a API.
     const { aviso, rollRequestId } = opcoes.forcar
       ? { aviso: null, rollRequestId: undefined }
-      : conferirBandeja(bandeja, meuId, mestre, check)
+      : conferirBandeja(bandeja, meuId, mestre, check, teste.combate)
     if (aviso) {
       avisar(aviso, 'erro')
       return null

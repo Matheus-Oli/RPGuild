@@ -188,6 +188,64 @@ export type CampoDosAntecedentes = (typeof CAMPOS_DOS_ANTECEDENTES)[number]
 const esquemaDoPertence = item({ name: texto(), notes: texto() })
 export type Pertence = z.infer<typeof esquemaDoPertence>
 
+/** Quanto do Dano Extra a arma soma: todo (`+DX`), metade (`+meio DX`) ou nenhum. */
+export const DANO_EXTRA_DA_ARMA = ['full', 'half', 'none'] as const
+export type DanoExtraDaArma = (typeof DANO_EXTRA_DA_ARMA)[number]
+
+/**
+ * Uma arma da ficha: uma cópia dos números do catálogo (`catalog` é o slug de lá, ou vazio na arma
+ * personalizada), que o jogador pode mudar.
+ */
+const esquemaDaArma = item({
+  catalog: texto(),
+  name: texto(),
+  /**
+   * A perícia: a chave da ficha padrão (`fightingBrawl`, `firearmsHandgun`, `throw`...) ou
+   * `grupo:Especialização` (`fighting:Espadas`, `firearms:Submetralhadoras`).
+   */
+  skill: texto('fightingBrawl'),
+  /** A fórmula do dano sem o Dano Extra ("1d8+1"); espingarda: um por faixa ("4d6/2d6/1d6"). */
+  damage: texto(),
+  db: z.enum(DANO_EXTRA_DA_ARMA).catch('none'),
+  /** Empala no sucesso extremo (armas perfurantes e balas). */
+  impale: simNao(),
+  /** O alcance base como no livro ("15 m", "Toque", "FOR/5 m", "10/20/50 m"). */
+  range: texto(),
+  /** Usos por rodada como no livro ("1", "1 (3)", "1/2"). */
+  attacks: texto('1'),
+  /** Munição que cabe na arma; null = não usa. */
+  capacity: inteiroOuNulo(0, 9999),
+  /** Munição carregada agora; null = cheia. */
+  loaded: inteiroOuNulo(0, 9999),
+  /** Número de defeito: resultado igual ou maior emperra; null = não tem. */
+  malfunction: inteiroOuNulo(1, 100),
+  /** Emperrou (defeito) e ainda não foi consertada. */
+  jammed: simNao(),
+  /** Efeitos e lembretes ("atordoar", "raio de 3 m", o que o jogador quiser). */
+  notes: texto(),
+})
+export type Arma = z.infer<typeof esquemaDaArma>
+
+/** Um feitiço conhecido: os custos são números ou fórmulas ("1d6"); vazio = não custa. */
+const esquemaDoFeitico = item({
+  catalog: texto(),
+  name: texto(),
+  /** Pontos de magia. */
+  mp: texto(),
+  /** Pontos de Sanidade. */
+  san: texto(),
+  /** POD (perda permanente). */
+  pow: texto(),
+  castingTime: texto(),
+  /** O resumo do efeito (o do catálogo, escrito por nós, ou o do jogador). */
+  summary: texto(),
+  /** O texto que o jogador quiser colar (do livro, do mestre, das anotações). */
+  notes: texto(),
+  /** Já conjurou uma vez (a primeira pede um teste de POD Difícil). */
+  cast: simNao(),
+})
+export type Feitico = z.infer<typeof esquemaDoFeitico>
+
 const esquema = z.object({
   version: z.literal(VERSAO).catch(VERSAO),
   system: z.literal('coc').catch('coc'),
@@ -241,6 +299,12 @@ const esquema = z.object({
   }),
   finances: objeto({ cash: texto(), assets: texto(), spendingLevel: texto() }),
   possessions: lista(esquemaDoPertence),
+  /** Armas (passo 5). */
+  weapons: lista(esquemaDaArma),
+  /** Armadura em pontos (reduz o dano recebido) e o que ela é. */
+  armor: objeto({ points: inteiro(0, 99, 0), name: texto() }),
+  /** Feitiços conhecidos (passo 5). */
+  spells: lista(esquemaDoFeitico),
   backstory: objeto({
     description: texto(),
     ideology: texto(),
@@ -272,6 +336,8 @@ export function lerDados(bruto: unknown): DadosCoc {
     ...d,
     otherSkills: comIds(d.otherSkills, 'pericia'),
     possessions: comIds(d.possessions, 'pertence'),
+    weapons: comIds(d.weapons, 'arma'),
+    spells: comIds(d.spells, 'feitico'),
   }
 }
 

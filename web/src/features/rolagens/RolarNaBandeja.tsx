@@ -163,7 +163,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         return
       }
       const check = checkDoTeste({ ...teste, perdaDeSanidade: perda })
-      const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
+      const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check, teste.combate)
       if (aviso) {
         setErro(aviso)
         return

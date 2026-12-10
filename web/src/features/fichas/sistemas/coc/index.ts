@@ -1,6 +1,8 @@
 import {
+  BookOpen,
   Brain,
   Briefcase,
+  Crosshair,
   Coins,
   Dumbbell,
   Heart,
@@ -14,6 +16,8 @@ import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
 import { Caracteristicas, Combate, SorteEMagia, TopoDoCelular } from './cards/Basicos'
+import { Armas } from './cards/Armas'
+import { Magias } from './cards/Magias'
 import { PontosDeVida, Sanidade } from './cards/Saude'
 import { OutrasPericias, Pericias } from './cards/Pericias'
 import { AntecedentesEAnotacoes, Financas, Pertences } from './cards/Personagem'
@@ -76,6 +80,24 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'armas',
+      titulo: 'Armas e armadura',
+      dica: DICAS.armas,
+      icone: Crosshair,
+      Componente: Armas,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'magias',
+      titulo: 'Magias',
+      dica: DICAS.magias,
+      icone: BookOpen,
+      Componente: Magias,
+      minimo: { w: 4, h: 5 },
+      recolhivel: true,
+    },
+    {
       id: 'pericias',
       titulo: 'Perícias',
       dica: DICAS.pericias,
@@ -127,15 +149,18 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
     { i: 'pv', x: 0, y: 5, w: 4, h: 12 },
     { i: 'sanidade', x: 4, y: 5, w: 4, h: 12 },
     { i: 'combate', x: 8, y: 5, w: 4, h: 12 },
-    { i: 'pericias', x: 0, y: 17, w: 6, h: 24 },
-    { i: 'outras', x: 6, y: 17, w: 6, h: 9 },
-    { i: 'financas', x: 6, y: 26, w: 6, h: 8 },
-    { i: 'pertences', x: 6, y: 34, w: 6, h: 7 },
-    { i: 'antecedentes', x: 0, y: 41, w: 12, h: 10 },
+    { i: 'armas', x: 0, y: 17, w: 7, h: 16 },
+    { i: 'magias', x: 7, y: 17, w: 5, h: 16 },
+    { i: 'pericias', x: 0, y: 33, w: 6, h: 24 },
+    { i: 'outras', x: 6, y: 33, w: 6, h: 9 },
+    { i: 'financas', x: 6, y: 42, w: 6, h: 8 },
+    { i: 'pertences', x: 6, y: 50, w: 6, h: 7 },
+    { i: 'antecedentes', x: 0, y: 57, w: 12, h: 10 },
   ],
   abas: [
-    { id: 'investigador', rotulo: 'Investigador', cards: ['caracteristicas', 'sorte', 'combate'] },
+    { id: 'investigador', rotulo: 'Investigador', cards: ['caracteristicas', 'sorte'] },
     { id: 'saude', rotulo: 'Saúde', cards: ['pv', 'sanidade'] },
+    { id: 'combate', rotulo: 'Combate', cards: ['combate', 'armas', 'magias'] },
     { id: 'pericias', rotulo: 'Perícias', cards: ['pericias', 'outras'] },
     { id: 'pertences', rotulo: 'Pertences', cards: ['financas', 'pertences'] },
     { id: 'historia', rotulo: 'História', cards: ['antecedentes'] },

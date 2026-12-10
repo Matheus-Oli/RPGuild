@@ -1335,3 +1335,23 @@ body.bj-arrastando .bj-cab-move {
 .bj-perda-campo[aria-invalid='true'] {
   border-color: var(--terracota);
 }
+
+/* Call of Cthulhu: a ordem de ataque no "Pedir teste" de combate (passo 5). */
+@layer components {
+  .bj-ordem {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .bj-ordem-l {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 13px;
+  }
+  .bj-ordem-l li > span:first-child {
+    margin-right: 8px;
+  }
+  .bj-ordem-l small {
+    opacity: 0.75;
+  }
+}

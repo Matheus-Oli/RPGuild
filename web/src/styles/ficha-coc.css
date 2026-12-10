@@ -333,4 +333,132 @@
     flex-direction: column;
     gap: 4px;
   }
+
+  /* ---------- armas, armadura e magias (passo 5) ---------- */
+  .coc-com-armadura {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--texto-suave, inherit);
+  }
+  .coc-armadura,
+  .coc-manobra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .coc-armadura .coc-valor {
+    width: 56px;
+  }
+  .coc-armadura .ed:not(.coc-valor) {
+    flex: 1;
+    min-width: 140px;
+  }
+  .coc-manobra {
+    padding-top: 8px;
+    border-top: 1px solid var(--linha, rgba(127, 127, 127, 0.25));
+  }
+  .coc-manobra-corpo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .coc-manobra-corpo input {
+    width: 52px;
+    text-align: center;
+  }
+  .coc-ajustes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+  .coc-arma,
+  .coc-feitico {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+    border-top: 1px solid var(--linha, rgba(127, 127, 127, 0.25));
+  }
+  .coc-arma-topo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .coc-arma-topo .fx-nome {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+  }
+  .coc-arma-valor {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+  }
+  .coc-arma-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .coc-arma-ajuste,
+  .coc-arma-tag {
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  }
+  .coc-arma-numeros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .coc-arma-campo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .coc-arma-campo .lb {
+    font-size: 10px;
+  }
+  .coc-arma-campo .ed {
+    width: 72px;
+  }
+  .coc-feitico .coc-arma-campo .ed {
+    width: 52px;
+  }
+  .coc-feitico-tempo .ed {
+    width: 120px !important;
+  }
+  .coc-arma-db {
+    opacity: 0.75;
+  }
+  .coc-arma-notas {
+    flex: 1;
+    min-width: 140px;
+  }
+  .coc-feitico-resumo {
+    margin: 0;
+  }
+  .coc-adicionar-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .coc-adicionar {
+    max-width: 100%;
+  }
 }

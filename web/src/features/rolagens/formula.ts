@@ -2,13 +2,13 @@
  * A regra de fórmula da API (`FormulaDeDados`), só para o front decidir se um campo da ficha é
  * clicável. A palavra final é sempre a da API (400 com `position` e `reason`).
  *
- * - `NdM`: N de 1 a 50 (omitido = 1), M em 4, 6, 8, 10, 12, 20 e 100.
+ * - `NdM`: N de 1 a 50 (omitido = 1), M em 2, 3, 4, 6, 8, 10, 12, 20 e 100.
  * - Modificadores do termo, nesta ordem: `rX` (X de 1 a M−1), `!`, `khX` / `klX` (X de 1 a N).
  * - Inteiros, `+ - *` só entre dois termos e parênteses. Até 100 caracteres e 50 dados.
  * - Sem diferença de maiúsculas e minúsculas; espaços ignorados.
  */
 
-const LADOS = new Set([4, 6, 8, 10, 12, 20, 100])
+const LADOS = new Set([2, 3, 4, 6, 8, 10, 12, 20, 100])
 export const TAMANHO_MAXIMO_DA_FORMULA = 100
 const MAXIMO_DE_DADOS = 50
 const MAIOR_INTEIRO = 2 ** 31 - 1
