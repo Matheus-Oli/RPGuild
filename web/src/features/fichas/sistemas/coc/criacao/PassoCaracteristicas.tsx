@@ -8,7 +8,8 @@ import { CARACTERISTICAS, type Caracteristica } from '../dados'
 import { metade, movimento, quinto } from '../regras'
 import { NOME_DA_CARACTERISTICA } from '../textos'
 import {
-  COM_2D6,
+  COMPRA_MAXIMA,
+  COMPRA_MINIMA,
   eduComMelhorias,
   faixaDaIdade,
   FAIXAS_DE_IDADE,
@@ -17,10 +18,14 @@ import {
   IDADE_MAXIMA,
   IDADE_MINIMA,
   ORDEM_DA_ROLAGEM,
+  PONTOS_PARA_COMPRAR,
   reducaoDevida,
+  roladosDaForma,
   somaDasReducoes,
+  valoresParaDistribuir,
   valorRolado,
   type ChaveRolada,
+  type EstadoDaCriacao,
   type FaixaDeIdade,
   type RolagensDaIdade,
   type Rolados,
@@ -64,7 +69,223 @@ function BotaoDeRolar({ rotulo, rolar }: { rotulo: string; rolar: () => Promise<
  * Passo 1: as oito características e a Sorte, rolados pelo servidor uma vez só (3d6 × 5, e
  * (2d6 + 6) × 5 para TAM, INT e EDU), na ordem da ficha do livro.
  */
-export function PassoCaracteristicas({ estado, mudar, campanhaId }: PropsDoPasso) {
+export function PassoCaracteristicas(p: PropsDoPasso) {
+  if (p.forma !== 'roll') return <OutraForma {...p} forma={p.forma} />
+  return <Rolar {...p} />
+}
+
+/** A tabela das características geradas (os dados, quando houve). */
+function TabelaDosGerados({ rolados }: { rolados: Rolados }) {
+  return (
+    <table className="cr-atributos">
+      <thead>
+        <tr>
+          <th>Característica</th>
+          <th>Dados</th>
+          <th>Valor</th>
+          <th>Metade</th>
+          <th>Quinto</th>
+        </tr>
+      </thead>
+      <tbody>
+        {ORDEM_DA_ROLAGEM.map((c) => {
+          const v = rolados.valores[c]
+          const dados = rolados.dados[c]
+          return (
+            <tr key={c}>
+              <th scope="row">
+                {nomeDa(c).nome} <span className="fx-pq">{nomeDa(c).sigla}</span>
+              </th>
+              <td className="fx-pq">
+                {dados.length
+                  ? `(${dados.join(' + ')}${dados.length === 2 ? ' + 6' : ''}) × 5`
+                  : '—'}
+              </td>
+              <td className="cr-final">{v}</td>
+              <td>{metade(v)}</td>
+              <td>{quinto(v)}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
+
+const TEXTO_DA_FORMA: Record<'arrange' | 'quick' | 'pointBuy', string> = {
+  arrange:
+    'Regra da mesa (rolar e distribuir): o servidor rola cinco 3D6 × 5 e três (2D6 + 6) × 5, uma vez só, e você escolhe onde vai cada valor. A Sorte (3D6 × 5) sai na mesma rolagem. O livro recomenda INT e TAM de pelo menos 40.',
+  quick:
+    'Regra da mesa (valores prontos): distribua 40, 50, 50, 50, 60, 60, 70 e 80 entre as oito. A Sorte (3D6 × 5) é rolada pelo servidor. O livro recomenda INT e TAM de pelo menos 40.',
+  pointBuy: `Regra da mesa (comprar pontos): divida ${PONTOS_PARA_COMPRAR} pontos entre as oito, de ${COMPRA_MINIMA} a ${COMPRA_MAXIMA} cada. A Sorte (3D6 × 5) é rolada pelo servidor. O livro recomenda INT e TAM de pelo menos 40.`,
+}
+
+/** As outras formas de gerar (p. 47–48), escolhidas pelo mestre nas Regras da mesa. */
+function OutraForma({
+  estado: e,
+  mudar,
+  campanhaId,
+  forma,
+}: PropsDoPasso & { forma: 'arrange' | 'quick' | 'pointBuy' }) {
+  const pool = forma === 'pointBuy' ? null : valoresParaDistribuir(e, forma)
+  const atualizar = (m: Partial<EstadoDaCriacao>) => {
+    const novo = { ...e, ...m }
+    mudar({ ...m, rolados: roladosDaForma(novo, forma) })
+  }
+
+  const rolarTudo = async () => {
+    const r = await rolarSemFicha(
+      campanhaId,
+      FORMULA_DAS_CARACTERISTICAS,
+      'Características da ficha nova, para distribuir (cinco 3d6 × 5, três (2d6 + 6) × 5 e a Sorte)',
+    )
+    const termos = r.results.filter((t) => t.dice?.length)
+    if (termos.length !== ORDEM_DA_ROLAGEM.length)
+      throw new Error('A rolagem não voltou com todos os valores.')
+    const gerados = ORDEM_DA_ROLAGEM.map((c, i) => {
+      const dados = (termos[i].dice ?? []).map((d) => d.value)
+      return {
+        valor: valorRolado(
+          c,
+          dados.reduce((t, v) => t + v, 0),
+        ),
+        dados,
+      }
+    })
+    atualizar({ geradosParaDistribuir: gerados.slice(0, -1), sorteGerada: gerados.at(-1)! })
+  }
+  const rolarSorte = async () => {
+    const r = await rolarSemFicha(campanhaId, '3d6', 'Sorte da ficha nova (3d6 × 5)')
+    const dados = (r.results.find((t) => t.dice?.length)?.dice ?? []).map((d) => d.value)
+    atualizar({
+      sorteGerada: {
+        valor: valorRolado(
+          'luck',
+          dados.reduce((t, v) => t + v, 0),
+        ),
+        dados,
+      },
+    })
+  }
+
+  const soma = CARACTERISTICAS.reduce((t, c) => t + (e.compra[c] ?? 0), 0)
+  const usados = new Set(Object.values(e.escolha))
+
+  return (
+    <Bloco titulo="Características">
+      <p className="fx-pq">{TEXTO_DA_FORMA[forma]}</p>
+      {forma === 'arrange' && !e.geradosParaDistribuir ? (
+        <BotaoDeRolar rotulo="Rolar os valores" rolar={rolarTudo} />
+      ) : (
+        <>
+          {forma === 'pointBuy' && (
+            <p
+              className={soma === PONTOS_PARA_COMPRAR ? 'fx-pq' : 'fx-pq text-vinho'}
+              role="status"
+            >
+              {soma} de {PONTOS_PARA_COMPRAR} pontos
+              {soma !== PONTOS_PARA_COMPRAR &&
+                ` (${soma < PONTOS_PARA_COMPRAR ? `faltam ${PONTOS_PARA_COMPRAR - soma}` : `sobram ${soma - PONTOS_PARA_COMPRAR}`})`}
+            </p>
+          )}
+          <table className="cr-atributos">
+            <thead>
+              <tr>
+                <th>Característica</th>
+                <th>Valor</th>
+                <th>Metade</th>
+                <th>Quinto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CARACTERISTICAS.map((c) => {
+                const v =
+                  forma === 'pointBuy'
+                    ? e.compra[c]
+                    : e.escolha[c] != null
+                      ? pool?.[e.escolha[c]]?.valor
+                      : undefined
+                return (
+                  <tr key={c}>
+                    <th scope="row">
+                      {NOME_DA_CARACTERISTICA[c].nome}{' '}
+                      <span className="fx-pq">{NOME_DA_CARACTERISTICA[c].sigla}</span>
+                    </th>
+                    <td>
+                      {forma === 'pointBuy' ? (
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          className="cr-sel cr-num"
+                          min={COMPRA_MINIMA}
+                          max={COMPRA_MAXIMA}
+                          step={5}
+                          value={e.compra[c] ?? ''}
+                          aria-label={NOME_DA_CARACTERISTICA[c].nome}
+                          aria-invalid={
+                            (v != null && (v < COMPRA_MINIMA || v > COMPRA_MAXIMA)) || undefined
+                          }
+                          onChange={(ev) => {
+                            const n = Math.trunc(Number(ev.target.value))
+                            const compra = { ...e.compra }
+                            if (ev.target.value === '' || Number.isNaN(n)) delete compra[c]
+                            else compra[c] = Math.max(0, Math.min(99, n))
+                            atualizar({ compra })
+                          }}
+                        />
+                      ) : (
+                        <select
+                          className="cr-sel"
+                          aria-label={NOME_DA_CARACTERISTICA[c].nome}
+                          value={e.escolha[c] ?? ''}
+                          onChange={(ev) => {
+                            const escolha = { ...e.escolha }
+                            if (ev.target.value === '') delete escolha[c]
+                            else escolha[c] = Number(ev.target.value)
+                            atualizar({ escolha })
+                          }}
+                        >
+                          <option value="">—</option>
+                          {(pool ?? []).map((g, i) => (
+                            <option
+                              key={i}
+                              value={i}
+                              disabled={usados.has(i) && e.escolha[c] !== i}
+                            >
+                              {g.valor}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </td>
+                    <td>{v != null ? metade(v) : '—'}</td>
+                    <td>{v != null ? quinto(v) : '—'}</td>
+                  </tr>
+                )
+              })}
+              <tr>
+                <th scope="row">
+                  Sorte <span className="fx-pq">SORTE</span>
+                </th>
+                <td className="cr-final">
+                  {e.sorteGerada ? (
+                    e.sorteGerada.valor
+                  ) : (
+                    <BotaoDeRolar rotulo="Rolar a Sorte" rolar={rolarSorte} />
+                  )}
+                </td>
+                <td>{e.sorteGerada ? metade(e.sorteGerada.valor) : '—'}</td>
+                <td>{e.sorteGerada ? quinto(e.sorteGerada.valor) : '—'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </>
+      )}
+    </Bloco>
+  )
+}
+
+function Rolar({ estado, mudar, campanhaId }: PropsDoPasso) {
   const rolar = async () => {
     const r = await rolarSemFicha(
       campanhaId,
@@ -96,37 +317,7 @@ export function PassoCaracteristicas({ estado, mudar, campanhaId }: PropsDoPasso
       {!estado.rolados ? (
         <BotaoDeRolar rotulo="Rolar as características" rolar={rolar} />
       ) : (
-        <table className="cr-atributos">
-          <thead>
-            <tr>
-              <th>Característica</th>
-              <th>Dados</th>
-              <th>Valor</th>
-              <th>Metade</th>
-              <th>Quinto</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ORDEM_DA_ROLAGEM.map((c) => {
-              const v = estado.rolados!.valores[c]
-              const dados = estado.rolados!.dados[c]
-              return (
-                <tr key={c}>
-                  <th scope="row">
-                    {nomeDa(c).nome} <span className="fx-pq">{nomeDa(c).sigla}</span>
-                  </th>
-                  <td className="fx-pq">
-                    ({dados.join(' + ')}
-                    {COM_2D6.includes(c) ? ' + 6' : ''}) × 5
-                  </td>
-                  <td className="cr-final">{v}</td>
-                  <td>{metade(v)}</td>
-                  <td>{quinto(v)}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        <TabelaDosGerados rolados={estado.rolados} />
       )}
     </Bloco>
   )

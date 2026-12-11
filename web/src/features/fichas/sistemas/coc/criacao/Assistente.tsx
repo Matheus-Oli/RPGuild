@@ -7,10 +7,13 @@ import { cn } from '@/lib/utils'
 import { useCriarFicha } from '../../../useCriarFicha'
 import type { PropsDoAssistente } from '../../tipos'
 import { epocaDa, financas, valorDaPericia } from '../regras'
+import { formaDeGerar, REGRA, temRegra } from '../regrasDaMesa'
 import {
   caracteristicasFinais,
   emAndamento,
   estadoInicial,
+  MAXIMO_COM_LIMITE,
+  MAXIMO_DA_PERICIA,
   montarFicha,
   semPontosOrfaos,
   type EstadoDaCriacao,
@@ -94,6 +97,10 @@ export function AssistenteDeCriacao({
     epoca,
     mestre,
     campanhaId: campanha.id,
+    maximoDaPericia: temRegra(opcoes, REGRA.limiteDePericia)
+      ? MAXIMO_COM_LIMITE
+      : MAXIMO_DA_PERICIA,
+    forma: formaDeGerar(opcoes),
   }
   const falta = pendencias(atual.id, props)
   const ultimo = atual.id === 'resumo'

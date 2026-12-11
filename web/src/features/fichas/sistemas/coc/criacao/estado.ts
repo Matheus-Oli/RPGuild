@@ -142,8 +142,26 @@ export interface PertenceNovo {
   notes: string
 }
 
+/** Um valor gerado (rolado ou pronto) para distribuir, com os dados que o geraram. */
+export interface ValorGerado {
+  valor: number
+  dados: number[]
+}
+
 export interface EstadoDaCriacao {
+  /** As características finais da geração (de qualquer forma); null até estarem completas. */
   rolados: Rolados | null
+  /**
+   * Rolar e distribuir (opção 3): os oito valores rolados uma vez, para o jogador escolher onde vai
+   * cada um (`escolha`, pelo índice).
+   */
+  geradosParaDistribuir: ValorGerado[] | null
+  /** Nas formas sem a rolagem padrão: a Sorte (3D6 × 5), rolada uma vez. */
+  sorteGerada: ValorGerado | null
+  /** Rolar e distribuir e valores prontos: o índice do valor escolhido para cada característica. */
+  escolha: Partial<Record<Caracteristica, number>>
+  /** Comprar pontos (opção 4): o valor de cada característica. */
+  compra: Partial<Record<Caracteristica, number>>
   idade: number | null
   rolagensDaIdade: RolagensDaIdade | null
   /** Os pontos tirados de cada característica pela idade (à escolha do jogador). */
@@ -169,6 +187,10 @@ export interface EstadoDaCriacao {
 
 export const estadoInicial = (): EstadoDaCriacao => ({
   rolados: null,
+  geradosParaDistribuir: null,
+  sorteGerada: null,
+  escolha: {},
+  compra: {},
   idade: null,
   rolagensDaIdade: null,
   reducoes: {},
@@ -197,7 +219,70 @@ export const estadoInicial = (): EstadoDaCriacao => ({
 
 /** Já tem algo escolhido (fechar pede confirmação). */
 export const emAndamento = (e: EstadoDaCriacao) =>
-  !!(e.rolados || e.idade !== null || e.ocupacao || e.nome.trim())
+  !!(
+    e.rolados ||
+    e.geradosParaDistribuir ||
+    e.sorteGerada ||
+    Object.keys(e.compra).length ||
+    Object.keys(e.escolha).length ||
+    e.idade !== null ||
+    e.ocupacao ||
+    e.nome.trim()
+  )
+
+// ---- Outras formas de gerar as características (p. 47–48) ----
+
+/** Os valores prontos do tiro rápido (opção 5). */
+export const VALORES_PRONTOS = [40, 50, 50, 50, 60, 60, 70, 80]
+/** Comprar pontos (opção 4): o total e a faixa de cada característica. */
+export const PONTOS_PARA_COMPRAR = 460
+export const COMPRA_MINIMA = 15
+export const COMPRA_MAXIMA = 90
+
+/** Os valores a distribuir na forma (rolados ou prontos), ou null antes de rolar. */
+export function valoresParaDistribuir(e: EstadoDaCriacao, forma: 'arrange' | 'quick') {
+  return forma === 'quick'
+    ? VALORES_PRONTOS.map((valor) => ({ valor, dados: [] as number[] }))
+    : e.geradosParaDistribuir
+}
+
+/**
+ * As características da forma escolhida, quando completas (com a Sorte): vira o `rolados` de
+ * sempre, e o resto do assistente (idade, perícias) segue igual.
+ */
+export function roladosDaForma(
+  e: EstadoDaCriacao,
+  forma: 'arrange' | 'quick' | 'pointBuy',
+): Rolados | null {
+  if (!e.sorteGerada) return null
+  const valores = {} as Rolados['valores']
+  const dados = {} as Rolados['dados']
+  if (forma === 'pointBuy') {
+    let soma = 0
+    for (const c of CARACTERISTICAS) {
+      const v = e.compra[c]
+      if (v == null || v < COMPRA_MINIMA || v > COMPRA_MAXIMA) return null
+      valores[c] = v
+      dados[c] = []
+      soma += v
+    }
+    if (soma !== PONTOS_PARA_COMPRAR) return null
+  } else {
+    const pool = valoresParaDistribuir(e, forma)
+    if (!pool) return null
+    const usados = new Set<number>()
+    for (const c of CARACTERISTICAS) {
+      const i = e.escolha[c]
+      if (i == null || !pool[i] || usados.has(i)) return null
+      usados.add(i)
+      valores[c] = pool[i].valor
+      dados[c] = pool[i].dados
+    }
+  }
+  valores.luck = e.sorteGerada.valor
+  dados.luck = e.sorteGerada.dados
+  return { valores, dados }
+}
 
 // ---- Características e idade ----
 
@@ -354,6 +439,12 @@ export const valorFinal = (
 
 /** Teto de uma perícia na criação. */
 export const MAXIMO_DA_PERICIA = 99
+/** O teto com a regra opcional do limite (p. 48). */
+export const MAXIMO_COM_LIMITE = 75
+
+/** O teto de uma perícia: com o limite, 75, menos no Nível de Crédito (que segue a faixa da ocupação). */
+export const tetoDaPericia = (id: IdDePericia, maximo: number) =>
+  id === 'creditRating' ? MAXIMO_DA_PERICIA : maximo
 
 export const ocupacaoDoEstado = (e: EstadoDaCriacao) => ocupacaoPorId(e.ocupacao)
 

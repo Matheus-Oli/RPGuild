@@ -8,6 +8,7 @@ import {
   baseDoId,
   GRUPOS_COM_ESPECIALIZACAO,
   MAXIMO_DA_PERICIA,
+  tetoDaPericia,
   nomeDaPericia,
   normalizarId,
   OCUPACAO_LIVRE,
@@ -36,6 +37,7 @@ function TabelaDePontos({
   mudar,
   finais,
   epoca,
+  maximoDaPericia,
 }: PropsDoPasso & { ids: IdDePericia[]; campo: Campo; finais: Record<Caracteristica, number> }) {
   const interesse = campo === 'pontosDeInteresse'
   const o = ocupacaoDoEstado(e)
@@ -85,7 +87,9 @@ function TabelaDePontos({
                   value={e[campo][id] ?? ''}
                   placeholder="0"
                   aria-label={`Pontos em ${nomeDaPericia(id)}`}
-                  aria-invalid={total > MAXIMO_DA_PERICIA || !!foraDaFaixa || undefined}
+                  aria-invalid={
+                    total > tetoDaPericia(id, maximoDaPericia) || !!foraDaFaixa || undefined
+                  }
                   onChange={(ev) => mudarPontos(id, ev.target.value)}
                 />
               </td>
@@ -189,7 +193,7 @@ export function PassoPontosDaOcupacao(p: PropsDoPasso) {
       <p className="fx-pq">
         {livre
           ? `EDU × 4 = ${total} pontos em qualquer perícia.`
-          : `${total} pontos${usa ? ` (com ${NOME_DA_CARACTERISTICA[usa].sigla})` : ''} nas perícias de ${o?.nome} e no Nível de Crédito. Nenhuma perícia passa de ${MAXIMO_DA_PERICIA}.`}
+          : `${total} pontos${usa ? ` (com ${NOME_DA_CARACTERISTICA[usa].sigla})` : ''} nas perícias de ${o?.nome} e no Nível de Crédito. Nenhuma perícia passa de ${p.maximoDaPericia}${p.maximoDaPericia < MAXIMO_DA_PERICIA ? ' (limite da mesa; o Nível de Crédito segue a faixa)' : ''}.`}
       </p>
       <Restantes total={total} gastos={somaDosPontos(e.pontosDaOcupacao)} />
       <Avisos mestre={p.mestre} avisos={avisosDaOcupacao(p)} />

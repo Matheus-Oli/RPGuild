@@ -1,4 +1,5 @@
 import type { Epoca } from '@/lib/api/campanhas'
+import type { FormaDeGerar } from '../regrasDaMesa'
 import { erroDoNome } from '../../../useCriarFicha'
 import type { Caracteristica, DadosCoc } from '../dados'
 import {
@@ -7,7 +8,7 @@ import {
   idCompleto,
   IDADE_MAXIMA,
   IDADE_MINIMA,
-  MAXIMO_DA_PERICIA,
+  tetoDaPericia,
   normalizarId,
   OCUPACAO_LIVRE,
   ocupacaoDoEstado,
@@ -55,6 +56,10 @@ export interface PropsDoPasso {
   epoca: Epoca
   mestre: boolean
   campanhaId: string
+  /** O teto das perícias na criação: 99, ou 75 com a regra opcional do limite. */
+  maximoDaPericia: number
+  /** Como gerar as características (Regras da mesa). */
+  forma: FormaDeGerar
 }
 
 /** Pendências que só avisam o mestre (NPC) e travam o jogador. */
@@ -91,7 +96,9 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
   const { estado: e, finais } = p
   switch (id) {
     case 'caracteristicas':
-      return e.rolados ? [] : ['Role as características.']
+      return e.rolados
+        ? []
+        : [p.forma === 'roll' ? 'Role as características.' : 'Defina as oito características.']
     case 'idade': {
       const f = faixaDaIdade(e.idade)
       if (!f) return [`Escolha uma idade entre ${IDADE_MINIMA} e ${IDADE_MAXIMA} anos.`]
@@ -141,9 +148,11 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
   }
 }
 
-function acimaDoTeto({ estado: e, finais }: PropsDoPasso) {
+function acimaDoTeto({ estado: e, finais, maximoDaPericia }: PropsDoPasso) {
   if (!finais) return []
-  return periciasComPontos(e).some((id) => valorFinal(e, id, finais) > MAXIMO_DA_PERICIA)
-    ? [`Nenhuma perícia pode passar de ${MAXIMO_DA_PERICIA}.`]
+  return periciasComPontos(e).some(
+    (id) => valorFinal(e, id, finais) > tetoDaPericia(id, maximoDaPericia),
+  )
+    ? [`Nenhuma perícia pode passar de ${maximoDaPericia}.`]
     : []
 }
