@@ -168,7 +168,9 @@ export function FichaDaCriatura() {
           />
         </div>
         <div className="ft">
-          <span className="lb">Ataques/rodada</span>
+          <span className="lb" title="Ataques por rodada">
+            Ataques
+          </span>
           <CampoDeTexto
             className="fx-val2"
             rotulo="Ataques por rodada"

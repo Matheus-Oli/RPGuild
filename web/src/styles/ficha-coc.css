@@ -476,6 +476,10 @@
   .coc-fase-aviso {
     margin-bottom: 8px;
   }
+  .coc-fase-aviso svg {
+    display: inline;
+    vertical-align: -2px;
+  }
   .coc-fase-registro {
     align-self: flex-start;
     margin-bottom: 6px;
@@ -541,5 +545,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+  .coc-horror .coc-botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
   }
 }

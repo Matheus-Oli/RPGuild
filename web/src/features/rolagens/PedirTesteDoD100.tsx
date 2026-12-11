@@ -77,7 +77,14 @@ function EscolhaDoTeste({
   rotulo: string
   grupos?: typeof GRUPOS
 }) {
-  const [grupo, setGrupo] = useState(grupos[0].id)
+  // O grupo segue o teste escolhido (um pedido pronto vem de fora: a Sanidade da criatura), até a
+  // pessoa trocar de grupo.
+  const [escolhido, setEscolhido] = useState<string | null>(null)
+  const doValor = testes.find((t) => idDoTeste(t) === valor)
+  const grupoDoValor = doValor && grupos.find((g) => g.categorias.includes(doValor.categoria))?.id
+  const noEscolhido =
+    !doValor || grupos.find((g) => g.id === escolhido)?.categorias.includes(doValor.categoria)
+  const grupo = (noEscolhido ? escolhido : null) ?? grupoDoValor ?? grupos[0].id
   const categorias = grupos.find((g) => g.id === grupo)?.categorias ?? []
   const doGrupo = testes.filter((t) => categorias.includes(t.categoria))
   return (
@@ -91,7 +98,7 @@ function EscolhaDoTeste({
               className="bj-chip"
               aria-pressed={grupo === g.id}
               onClick={() => {
-                setGrupo(g.id)
+                setEscolhido(g.id)
                 aoMudar(null)
               }}
             >
