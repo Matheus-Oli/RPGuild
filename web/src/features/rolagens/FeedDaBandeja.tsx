@@ -8,6 +8,8 @@ import {
   type PedidoDeTeste,
   type Rolagem,
 } from '@/lib/api/rolagens'
+import { REGRA, temRegra } from '@/features/fichas/sistemas/coc/regrasDaMesa'
+import { useOpcoesDeRegras } from '@/lib/api/campanhas'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { BotaoRevelar } from './BotaoRevelar'
@@ -82,7 +84,13 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
  * Pedido encerrado: só uma linha de texto ("Pedido · Percepção — Rowan 18 · Selene 7"). No Call of
  * Cthulhu, com o nível de cada um ("Rowan 18 Difícil") e, no oposto, quem venceu.
  */
-function LinhaDoPedido({ pedido }: { pedido: PedidoDeTeste }) {
+function LinhaDoPedido({
+  pedido,
+  lutaSemVencedor,
+}: {
+  pedido: PedidoDeTeste
+  lutaSemVencedor: boolean
+}) {
   const resultados = pedido.targets
     .map((t) => {
       const valor = t.roll ? (t.roll.total ?? '?') : '—'
@@ -92,7 +100,7 @@ function LinhaDoPedido({ pedido }: { pedido: PedidoDeTeste }) {
         : `${t.name} ${valor}`
     })
     .join(' · ')
-  const oposto = resultadoDoOposto(pedido)
+  const oposto = resultadoDoOposto(pedido, { lutaSemVencedor })
   return (
     <li className="bj-h bj-h-pedido">
       <div>
@@ -115,6 +123,7 @@ function LinhaDoPedido({ pedido }: { pedido: PedidoDeTeste }) {
 /** "Últimas rolagens da mesa": o histórico curto da bandeja, sem animação. */
 export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
   const feed = useFeedDaBandeja(campanhaId, true)
+  const lutaSemVencedor = temRegra(useOpcoesDeRegras(campanhaId), REGRA.lutaSemVencedor)
   const itens = feed.data ?? []
   const listaId = useId()
   const minimizado = useMinimizada('historico')
@@ -128,7 +137,11 @@ export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
           item.type === 'roll' ? (
             <LinhaDaRolagem key={item.roll.id} rolagem={item.roll} />
           ) : (
-            <LinhaDoPedido key={`p-${item.rollRequest.id}`} pedido={item.rollRequest} />
+            <LinhaDoPedido
+              key={`p-${item.rollRequest.id}`}
+              pedido={item.rollRequest}
+              lutaSemVencedor={lutaSemVencedor}
+            />
           ),
         )}
         {feed.isPending && <li className="bj-h-vazio">Carregando…</li>}

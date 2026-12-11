@@ -25,7 +25,7 @@ import { useBandeja, useBandejaDaTela, useFecharBandejaAoSair } from '@/features
 import { BotaoDaBandeja, PainelDaBandeja } from '@/features/rolagens/PainelDaBandeja'
 import { tourDaFicha } from '@/features/tours/definicoes/character'
 import { TourDaTela } from '@/features/tours/TourDaTela'
-import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import { useOpcoesDeRegras, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import type { Ficha } from '@/lib/api/fichas'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
@@ -88,7 +88,15 @@ interface FichaAbertaNaTelaProps {
 
 /** A ficha carregada: cabeçalho, os cards do sistema da campanha (PC ou celular) e o organizar. */
 export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
-  const def = definicaoDoSistema(campanha.system.slug)
+  const doSistema = definicaoDoSistema(campanha.system.slug)
+  const dados = useMemo(() => doSistema?.lerDados(ficha.data), [doSistema, ficha.data])
+  // A forma da ficha (Call of Cthulhu: investigador ou criatura) troca os cards e o layout padrão.
+  const variante = doSistema && dados !== undefined ? doSistema.variante?.(dados as never) : null
+  const def = useMemo(
+    () => (doSistema && variante ? { ...doSistema, ...variante } : doSistema) as typeof doSistema,
+    [doSistema, variante],
+  )
+  const opcoesDeRegras = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
   const salvamento = useSalvamentoAutomatico(ficha.id)
   const layout = useLayoutDaFicha(ficha.id)
   const celular = useCelular()
@@ -114,7 +122,6 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
     if (celular) layout.mudarCelular(recolherTudoNoCelular(def, minimizar, layout.salvo.mobile))
     else layout.mudarPC(recolherTudoNoPC(def, minimizar, layout.salvo.desktop))
   }
-  const dados = useMemo(() => def?.lerDados(ficha.data), [def, ficha.data])
   const contexto = useMemo<FichaAberta | null>(() => {
     if (!def || dados === undefined) return null
     return {
@@ -154,7 +161,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
   const acoesDoD100: AcoesDoD100 | undefined =
     d100 && ficha.canEdit
       ? {
-          sorte: def?.sorte && dados !== undefined ? def.sorte.atual(dados) : 0,
+          sorte:
+            def?.sorte && dados !== undefined && (def.sorte.mesaDeixa?.(opcoesDeRegras) ?? true)
+              ? def.sorte.atual(dados)
+              : 0,
           forcar: rolagens.forcar,
           gastarSorte: rolagens.gastarSorte,
         }

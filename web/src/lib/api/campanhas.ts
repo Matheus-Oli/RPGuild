@@ -73,6 +73,11 @@ export interface OpcoesDeRegras {
   allowHiddenRolls: boolean
   /** A época, nos sistemas que a têm (Call of Cthulhu); null ou ausente = a padrão do sistema. */
   era?: Epoca | null
+  /**
+   * Call of Cthulhu: quando o mestre abriu a fase de desenvolvimento (ISO; é o id da fase); null ou
+   * ausente = fechada. Muda só por `mudarFaseDeDesenvolvimento`.
+   */
+  developmentPhase?: string | null
 }
 
 /** As épocas do Call of Cthulhu. */
@@ -258,6 +263,14 @@ export function mudarOpcoesDeRegras(
   return api<DetalheDaCampanha>(`/api/campaigns/${id}/rule-options`, {
     method: 'PUT',
     body: opcoes,
+  })
+}
+
+/** Só o mestre (Call of Cthulhu): abre (de novo, começando outra fase) ou fecha a fase de desenvolvimento. */
+export function mudarFaseDeDesenvolvimento(id: string, aberta: boolean) {
+  return api<DetalheDaCampanha>(`/api/campaigns/${id}/development-phase`, {
+    method: 'PUT',
+    body: { open: aberta },
   })
 }
 

@@ -167,7 +167,8 @@ export const ladoNoOposto = (pedido: PedidoDeTeste, userId: string) =>
  * Combate corpo a corpo (livro, p. 104–106), entre quem ataca e quem defende. Esquivando: o
  * atacante só acerta com nível maior (o empate fica com quem esquiva). Contra-atacando: vence o
  * maior nível, e o empate fica com o atacante; se o defensor vencer, é ele quem acerta (sem dano
- * extremo nem empalar). Dois fracassos: ninguém acerta.
+ * extremo nem empalar). Dois fracassos: ninguém acerta (com a regra opcional da mesa, no
+ * contra-ataque os dois se acertam: quem mostra é `resultadoDoOposto`).
  */
 export function vencedorDoCombate(
   ataque: NivelDeSucesso,
@@ -180,7 +181,7 @@ export function vencedorDoCombate(
 }
 
 /** O texto do combate pedido: "Rowan acertou (dano extremo)", "Carla esquivou"... */
-function resultadoDoCombate(pedido: PedidoDeTeste): string | null {
+function resultadoDoCombate(pedido: PedidoDeTeste, lutaSemVencedor: boolean): string | null {
   const b = pedido.check.opposed
   const papel = pedido.check.combat
   if (!b || !papel) return null
@@ -193,7 +194,11 @@ function resultadoDoCombate(pedido: PedidoDeTeste): string | null {
   const nome = (l: typeof atk) => l.roll?.characterName ?? l.name
   const esquivou = cd.type === 'skill' && cd.key === 'dodge'
   const v = vencedorDoCombate(ca.level, cd.level, esquivou)
-  if (v === 'ninguem') return 'Ninguém acertou'
+  // Regra opcional (p. 125–126): os dois falharam no Lutar, e os dois se acertam.
+  if (v === 'ninguem')
+    return lutaSemVencedor && !esquivou
+      ? 'Os dois falharam e se acertaram: os dois rolam o dano'
+      : 'Ninguém acertou'
   if (v === 'atacante') {
     const extremo = posicao(ca.level) >= posicao('extreme')
     return `${nome(atk)} acertou${extremo ? ' (dano extremo)' : ''}: role o dano`
@@ -206,8 +211,11 @@ function resultadoDoCombate(pedido: PedidoDeTeste): string | null {
  * Rowan", "Empate" ou "Ninguém venceu" (no combate, quem acertou); null antes disso (ou sem
  * oposto).
  */
-export function resultadoDoOposto(pedido: PedidoDeTeste): string | null {
-  if (pedido.check.combat) return resultadoDoCombate(pedido)
+export function resultadoDoOposto(
+  pedido: PedidoDeTeste,
+  { lutaSemVencedor = false }: { lutaSemVencedor?: boolean } = {},
+): string | null {
+  if (pedido.check.combat) return resultadoDoCombate(pedido, lutaSemVencedor)
   const b = pedido.check.opposed
   if (!b) return null
   const ladoB = pedido.targets.find((t) => t.userId === b.userId)

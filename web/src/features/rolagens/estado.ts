@@ -3,7 +3,19 @@ import { create } from 'zustand'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
 import type { DestinoDosDados } from './destino'
 
+/** Call of Cthulhu: um pedido de teste já preenchido (a perda de Sanidade de uma criatura). */
+export interface PedidoPronto {
+  /** A perda no formato do livro ("0/1d6"). */
+  perdaDeSanidade: string
+}
+
 interface EstadoDaBandeja {
+  /** O pedido que a bandeja abre preenchido (só o mestre), até o formulário ler. */
+  pedidoPronto: PedidoPronto | null
+  /** Abre a bandeja na aba "Pedir teste" com o pedido preenchido. */
+  prepararPedido: (campanhaId: string, pedido: PedidoPronto) => void
+  /** O formulário leu o pedido pronto. */
+  limparPedido: () => void
   /** A campanha com a bandeja aberta nesta aba, ou null. */
   abertaEm: string | null
   /** O pote da bandeja aberta: enquanto existir, as rolagens da pessoa animam nele, não na tela. */
@@ -21,6 +33,9 @@ export const useBandeja = create<EstadoDaBandeja>()((set) => ({
   abertaEm: null,
   pote: null,
   esperaAte: 0,
+  pedidoPronto: null,
+  prepararPedido: (campanhaId, pedido) => set({ abertaEm: campanhaId, pedidoPronto: pedido }),
+  limparPedido: () => set({ pedidoPronto: null }),
   abrir: (campanhaId) => set({ abertaEm: campanhaId }),
   fechar: () => set({ abertaEm: null }),
   setPote: (pote) => set({ pote }),

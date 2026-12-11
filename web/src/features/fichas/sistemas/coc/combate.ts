@@ -63,6 +63,15 @@ export function periciaDaArma(d: DadosCoc, skill: string): PericiaDaArma {
   }
 }
 
+/**
+ * A perícia do ataque: a chance própria da arma (ataques de criatura, "Garra 40%") ou a perícia dela.
+ */
+export function periciaDoAtaque(d: DadosCoc, a: Pick<Arma, 'skill' | 'chance'>): PericiaDaArma {
+  if (a.chance != null)
+    return { chave: '', nome: 'Chance do ataque', valor: a.chance, naFicha: false }
+  return periciaDaArma(d, a.skill)
+}
+
 /** As opções de perícia para a arma personalizada: as de luta e de tiro da ficha. */
 export function periciasDeCombate(d: DadosCoc): { skill: string; nome: string }[] {
   const padrao = (['fightingBrawl', 'firearmsHandgun', 'firearmsRifle', 'throw'] as const).map(

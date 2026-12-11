@@ -17,7 +17,7 @@ import { CampoDaPerda } from './CampoDaPerda'
 import { formulaValida, perdaDeSanidadeValida } from './formula'
 import { PedirTeste } from './PedirTeste'
 import { PedirTesteDoD100 } from './PedirTesteDoD100'
-import { useMinimizada } from './estado'
+import { useBandeja, useMinimizada } from './estado'
 import { TituloMinimizavel } from './TituloMinimizavel'
 import { EXTRAS_DA_BANDEJA } from './niveis'
 import {
@@ -90,6 +90,9 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const def = definicaoDoSistema(campanha.system.slug)
   const GRUPOS = def?.rolagem === 'd100' ? GRUPOS_DO_D100 : GRUPOS_DO_D20
   const [aba, setAba] = useState<'ficha' | 'livre' | 'pedido'>('ficha')
+  // Um pedido pronto (perda de Sanidade da criatura) abre a aba do pedido.
+  const temPedidoPronto = useBandeja((s) => !!s.pedidoPronto)
+  if (temPedidoPronto && aba !== 'pedido' && campanha.role === 'gm') setAba('pedido')
   const [oculta, setOculta] = useState(false)
   const podeEsconder = mestre || (campanha.ruleOptions?.allowHiddenRolls ?? true)
   const oQueRolarId = useId()

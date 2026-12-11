@@ -471,4 +471,75 @@
   .coc-adicionar {
     max-width: 100%;
   }
+
+  /* ---------- fase de desenvolvimento e recuperar Sanidade (passo 6) ---------- */
+  .coc-fase-aviso {
+    margin-bottom: 8px;
+  }
+  .coc-fase-registro {
+    align-self: flex-start;
+    margin-bottom: 6px;
+  }
+  .coc-fase-lista,
+  .coc-registro {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .coc-fase-lista li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .coc-fase-lista li > span:first-child {
+    flex: 1;
+  }
+  .coc-fase-lista li.subiu b {
+    color: var(--verde-texto);
+  }
+  .coc-fase-dado {
+    color: var(--muted-foreground);
+  }
+  .coc-registro li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .coc-recuperar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    margin-top: 6px;
+  }
+
+  /* ---------- ficha simplificada de NPC e criatura (passo 6) ---------- */
+  .coc-criatura-linhas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+  }
+  .coc-criatura-linhas .ft {
+    gap: 2px;
+    padding: 8px 6px;
+  }
+  .coc-criatura-ocultar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .coc-horror {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
 }

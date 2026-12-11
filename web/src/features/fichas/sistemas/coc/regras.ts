@@ -34,12 +34,17 @@ export const epocaDa = (era: Epoca | null | undefined): Epoca => era ?? '1920s'
 
 // ---- Atributos derivados ----
 
-/** PV máximo: (CON + TAM) / 10, para baixo. */
+/** A ficha simplificada de NPC e criatura (passo 6). */
+export const ehCriatura = (d: Pick<DadosCoc, 'kind'>) => d.kind === 'creature'
+
+/** PV máximo: (CON + TAM) / 10, para baixo (na criatura, o escrito, se houver). */
 export const pvMaximo = (d: DadosCoc) =>
+  (ehCriatura(d) ? d.creature.hpMax : null) ??
   Math.floor((d.characteristics.con + d.characteristics.siz) / 10)
 
-/** PM máximo: um quinto do POD. */
-export const pmMaximo = (d: DadosCoc) => quinto(d.characteristics.pow)
+/** PM máximo: um quinto do POD (na criatura, o escrito, se houver). */
+export const pmMaximo = (d: DadosCoc) =>
+  (ehCriatura(d) ? d.creature.mpMax : null) ?? quinto(d.characteristics.pow)
 
 /** Sanidade máxima: 99 menos o Mythos de Cthulhu. */
 export const sanidadeMaxima = (d: DadosCoc) => Math.max(0, 99 - valorDaPericia(d, 'cthulhuMythos'))
@@ -60,6 +65,15 @@ export const limiteDoFerimentoGrave = (d: DadosCoc) => Math.max(1, Math.ceil(pvM
 
 /** Dano Extra e Corpo pela soma de FOR e TAM (Tabela 1 do livro). */
 export function danoExtraECorpo(d: DadosCoc): { danoExtra: string; corpo: number } {
+  const calculado = danoExtraECorpoDaTabela(d)
+  if (!ehCriatura(d)) return calculado
+  return {
+    danoExtra: d.creature.damageBonus.trim() || calculado.danoExtra,
+    corpo: d.creature.build ?? calculado.corpo,
+  }
+}
+
+function danoExtraECorpoDaTabela(d: DadosCoc): { danoExtra: string; corpo: number } {
   const soma = d.characteristics.str + d.characteristics.siz
   if (soma <= 64) return { danoExtra: '-2', corpo: -2 }
   if (soma <= 84) return { danoExtra: '-1', corpo: -1 }
@@ -73,6 +87,9 @@ export function danoExtraECorpo(d: DadosCoc): { danoExtra: string; corpo: number
 
 /** MOV: 7, 8 ou 9 por FOR, DES e TAM, menos 1 a cada década a partir dos 40 anos. */
 export function movimento(d: DadosCoc): { valor: number; base: number; pelaIdade: number } {
+  // Criatura: o primeiro número do MOV escrito ("9", "6 / 12 voando").
+  const escrito = ehCriatura(d) ? /\d+/.exec(d.creature.move)?.[0] : undefined
+  if (escrito) return { valor: Number(escrito), base: Number(escrito), pelaIdade: 0 }
   const { str, dex, siz } = d.characteristics
   const base = str < siz && dex < siz ? 7 : str > siz && dex > siz ? 9 : 8
   const idade = d.identity.age ?? 0
@@ -201,9 +218,11 @@ export const limiteDaPerdaDoDia = (d: DadosCoc) => Math.max(1, quinto(sanidadeNo
  */
 export function perderSanidade(
   d: DadosCoc,
-  pontos: number,
+  perdidos: number,
   { entendeu = false }: { entendeu?: boolean } = {},
 ): Remendo<DadosCoc> {
+  // Calejado pelo Mythos (regra opcional): a perda cai pela metade, para baixo.
+  const pontos = d.status.mythosHardened ? Math.floor(perdidos / 2) : perdidos
   const atual = sanidadeAtual(d)
   const novo = Math.max(0, atual - Math.max(0, pontos))
   const comecoDoDia = sanidadeNoComecoDoDia(d)
@@ -343,4 +362,109 @@ export function semanaDeRecuperacao(
 ): Remendo<DadosCoc> {
   const cura = curar(d, pontos)
   return extremo ? { ...cura, status: { ...cura.status, majorWound: false } } : cura
+}
+
+/** Calejado pelo Mythos (regra opcional, p. 169): o Mythos passou da Sanidade atual. */
+export const mythosPassouDaSanidade = (d: DadosCoc) =>
+  valorDaPericia(d, 'cthulhuMythos') > sanidadeAtual(d)
+
+/** Ganha Sanidade (recompensa, terapia, autoajuda): até a máxima. */
+export function ganharSanidade(d: DadosCoc, pontos: number): Remendo<DadosCoc> {
+  return {
+    sanity: { current: Math.min(sanidadeMaxima(d), sanidadeAtual(d) + Math.max(0, pontos)) },
+  }
+}
+
+// ---- Sorte para continuar consciente (regra opcional, p. 125) ----
+
+/** Quanto custa a próxima rodada consciente: 1, 2, 4, 8... */
+export const custoDaRodadaConsciente = (d: DadosCoc) => 2 ** d.status.luckRounds
+
+// ---- Fase de desenvolvimento (capítulo 5, p. 94–96 e 99) ----
+
+/** Uma perícia com a marca de melhoria: a chave (da ficha padrão ou o id da outra), nome e valor. */
+export interface PericiaMarcada {
+  chave: string
+  outra: boolean
+  valor: number
+}
+
+/** As perícias marcadas, na ordem da ficha (Mythos e Crédito nunca melhoram). */
+export function periciasMarcadas(d: DadosCoc): PericiaMarcada[] {
+  return [
+    ...PERICIAS.filter(
+      (p) => d.skills[p.key]?.improve && p.key !== 'cthulhuMythos' && p.key !== 'creditRating',
+    ).map((p) => ({ chave: p.key, outra: false, valor: valorDaPericia(d, p.key) })),
+    ...d.otherSkills
+      .filter((o) => o.improve)
+      .map((o) => ({ chave: o.id, outra: true, valor: valorDaOutraPericia(o) })),
+  ]
+}
+
+/** A verificação de melhoria: o d100 passou do valor, ou deu mais que 95. */
+export const melhorou = (valor: number, d100: number) => d100 > valor || d100 > 95
+
+/** O resultado de uma perícia na fase: o d100 e, se melhorou, o d10 somado. */
+export interface MelhoriaDaPericia extends PericiaMarcada {
+  d100: number
+  ganho: number
+}
+
+/**
+ * Aplica a fase: sobe as perícias que melhoraram (podem passar de 100), apaga todas as marcas, soma
+ * a Sorte (até 99), soma a Sanidade ganha (até a máxima) e grava a fase feita e o registro.
+ */
+export function aplicarDesenvolvimento(
+  d: DadosCoc,
+  {
+    pericias,
+    sorte,
+    sanidade,
+    fase,
+    texto,
+    agora,
+  }: {
+    pericias: MelhoriaDaPericia[]
+    sorte: number
+    sanidade: number
+    fase: string | null
+    texto: string
+    agora: string
+  },
+): Remendo<DadosCoc> {
+  const ganho = new Map(pericias.map((p) => [p.chave, p.ganho]))
+  const skills = Object.fromEntries(
+    Object.entries(d.skills).map(([k, v]) => {
+      const mais = ganho.get(k) ?? 0
+      const valor = mais ? valorDaPericia(d, k as Pericia) + mais : v.value
+      return [k, { value: valor, improve: false }]
+    }),
+  )
+  return {
+    skills,
+    otherSkills: d.otherSkills.map((o) => {
+      const mais = ganho.get(o.id) ?? 0
+      return { ...o, value: mais ? valorDaOutraPericia(o) + mais : o.value, improve: false }
+    }),
+    ...(sorte ? { luck: { current: Math.min(99, d.luck.current + sorte) } } : {}),
+    ...(sanidade
+      ? { sanity: { current: Math.min(sanidadeMaxima(d), sanidadeAtual(d) + sanidade) } }
+      : {}),
+    development: {
+      phase: fase ?? d.development.phase,
+      log: [{ id: `registro-${agora}`, at: agora, text: texto }, ...d.development.log].slice(0, 20),
+    },
+  } as Remendo<DadosCoc>
+}
+
+/**
+ * Perde Sanidade entre sessões (terapia que deu errado, autoajuda que falhou): desconta até 0, sem
+ * contar na perda do dia de jogo.
+ */
+export function perderSanidadeEntreSessoes(d: DadosCoc, pontos: number): Remendo<DadosCoc> {
+  const novo = Math.max(0, sanidadeAtual(d) - Math.max(0, pontos))
+  return {
+    sanity: { current: novo },
+    ...(novo === 0 ? { status: { permanentInsanity: true } } : {}),
+  }
 }

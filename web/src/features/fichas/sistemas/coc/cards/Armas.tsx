@@ -24,7 +24,7 @@ import {
   FAIXAS,
   municaoAtual,
   penalidadeDaManobra,
-  periciaDaArma,
+  periciaDoAtaque,
   periciasDeCombate,
   SEM_AJUSTES,
   usaMunicao,
@@ -174,7 +174,8 @@ function LinhaDaArma({
 }) {
   const { dados } = useCoc()
   const editavel = useEdicao() && !!mudar
-  const pericia = periciaDaArma(dados, a.skill)
+  const pericia = periciaDoAtaque(dados, a)
+  const criatura = dados.kind === 'creature'
   const t = trio(pericia.valor)
   const ataque = testeDeAtaque(dados, a, ajustes)
   const faixa = ehEspingarda(a) ? ajustes.faixa : 0
@@ -210,7 +211,18 @@ function LinhaDaArma({
         {remover && <BotaoRemover nome={nome} onClick={remover} />}
       </div>
       <div className="coc-arma-linha">
-        {editavel ? (
+        {criatura && editavel ? (
+          <span className="coc-arma-campo num">
+            <span className="lb">Chance</span>
+            <CampoNumerico
+              rotulo={`Chance de ${nome} (%)`}
+              valor={t.valor}
+              min={0}
+              max={999}
+              aoMudar={(chance) => mudar?.({ chance })}
+            />
+          </span>
+        ) : editavel ? (
           <select
             className="ed fx-sel"
             aria-label={`Perícia de ${nome}`}
@@ -229,7 +241,7 @@ function LinhaDaArma({
         ) : (
           <span className="coc-arma-pericia">{pericia.nome}</span>
         )}
-        {!pericia.naFicha && (
+        {!pericia.naFicha && a.chance == null && (
           <DicaInfo
             texto={`${pericia.nome} não está na ficha: vale a base (${pericia.valor}%). Adicione a especialização em "Especializações e outras perícias".`}
           />

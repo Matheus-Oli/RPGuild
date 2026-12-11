@@ -1,5 +1,5 @@
 import { Brain } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { formulaValida, perdaDeSanidadeValida } from '@/features/rolagens/formula'
 import { nivelDaRolagem, sucesso } from '@/features/rolagens/niveis'
 import { avisar } from '@/lib/avisos'
@@ -14,6 +14,8 @@ import type { Estado } from '../dados'
 import {
   corDaBarra,
   curar,
+  custoDaRodadaConsciente,
+  mythosPassouDaSanidade,
   diaDeRecuperacao,
   falhouMorrendo,
   limiteDaPerdaDoDia,
@@ -32,9 +34,11 @@ import {
   sofrerDano,
   valorDaPericia,
 } from '../regras'
+import { REGRA, useRegrasDoCoc } from '../regrasDaMesa'
 import { testeDeCaracteristica, testeDeSanidade } from '../testes'
 import { NOME_DO_ESTADO } from '../textos'
 import { useCoc } from '../useCoc'
+import { RecuperarSanidade } from './RecuperarSanidade'
 
 /** Uma barra de atual / máximo (PV, Sanidade). */
 function Barra({ atual, maximo, rotulo }: { atual: number; maximo: number; rotulo: string }) {
@@ -236,10 +240,20 @@ function AvisosDeSaude({
   lesao: AvisoDoDano | null
   setLesao: (a: AvisoDoDano | null) => void
 }) {
-  const { dados, mudarDados } = useCoc()
+  const { dados, mudarDados, ficha } = useCoc()
   const editavel = useEdicao()
   const { rolando, testeDeCon, total } = useRolagensDaSaude()
+  const { tem } = useRegrasDoCoc(ficha.campaignId)
   const { status } = dados
+  // Regra opcional (p. 125): fica de pé gastando Sorte, 1, 2, 4, 8... por rodada.
+  const sorteConsciente = tem(REGRA.sorteConsciente) && tem(REGRA.gastarSorte)
+  const custo = custoDaRodadaConsciente(dados)
+  const ficarDePe = () =>
+    mudarDados((d) => ({
+      luck: { current: Math.max(0, d.luck.current - custoDaRodadaConsciente(d)) },
+      status: { unconscious: false, luckRounds: d.status.luckRounds + 1 },
+    }))
+  const desmaiar = () => mudarDados({ status: { unconscious: true, luckRounds: 0 } })
 
   const conDaLesao = async () => {
     const nivel = await testeDeCon()
@@ -303,6 +317,25 @@ function AvisosDeSaude({
         Medicina tira o &quot;morrendo&quot;.
       </Aviso>
     )
+  if (sorteConsciente && status.luckRounds > 0 && !status.unconscious)
+    return (
+      <Aviso
+        botoes={
+          editavel && (
+            <>
+              <Link disabled={dados.luck.current < custo} onClick={ficarDePe}>
+                Gastar {custo} de Sorte
+              </Link>
+              <Link onClick={desmaiar}>Desmaiou</Link>
+              <Link onClick={() => mudarDados({ status: { luckRounds: 0 } })}>Saiu do perigo</Link>
+            </>
+          )
+        }
+      >
+        <b>De pé com Sorte</b> ({status.luckRounds}ª rodada). No começo da próxima rodada, ficar de
+        pé custa {custo} de Sorte (tem {dados.luck.current}).
+      </Aviso>
+    )
   if (!lesao) return null
   return (
     <Aviso
@@ -311,6 +344,17 @@ function AvisosDeSaude({
           {lesao.estado === 'aberto' && editavel && (
             <Link disabled={rolando} onClick={() => void conDaLesao()}>
               {rolando ? 'Rolando…' : 'Rolar CON'}
+            </Link>
+          )}
+          {lesao.estado === 'desmaiou' && editavel && sorteConsciente && status.unconscious && (
+            <Link
+              disabled={dados.luck.current < 1}
+              onClick={() => {
+                ficarDePe()
+                setLesao(null)
+              }}
+            >
+              Gastar 1 de Sorte e ficar consciente
             </Link>
           )}
           <Link onClick={() => setLesao(null)}>
@@ -525,8 +569,15 @@ function AvisosDeInsanidade() {
 }
 
 export function Sanidade() {
-  const { dados, mudarDados } = useCoc()
+  const { dados, mudarDados, ficha } = useCoc()
   const editavel = useEdicao()
+  const { tem } = useRegrasDoCoc(ficha.campaignId)
+  // Calejado pelo Mythos (regra opcional, p. 169): marca sozinho quando o Mythos passa da Sanidade.
+  const calejar =
+    editavel && tem(REGRA.calejado) && !dados.status.mythosHardened && mythosPassouDaSanidade(dados)
+  useEffect(() => {
+    if (calejar) mudarDados({ status: { mythosHardened: true } })
+  }, [calejar, mudarDados])
   const max = sanidadeMaxima(dados)
   const atual = sanidadeAtual(dados)
   const inicial = sanidadeInicial(dados)
@@ -588,6 +639,19 @@ export function Sanidade() {
         )}
       </div>
       <PerdaDeSanidade />
+      {dados.status.mythosHardened && (
+        <Aviso
+          botoes={
+            editavel && (
+              <Link onClick={() => mudarDados({ status: { mythosHardened: false } })}>
+                Desmarcar
+              </Link>
+            )
+          }
+        >
+          <b>Calejado pelo Mythos.</b> Toda perda de Sanidade cai pela metade, para sempre.
+        </Aviso>
+      )}
       <AvisosDeInsanidade />
       <Estados estados={['temporaryInsanity', 'indefiniteInsanity', 'permanentInsanity']} />
       <div className="coc-surtos">
@@ -599,6 +663,7 @@ export function Sanidade() {
           aoMudar={(v) => mudarDados({ sanity: { episodes: v } })}
         />
       </div>
+      <RecuperarSanidade />
     </div>
   )
 }

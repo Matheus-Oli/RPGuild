@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
-import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import type { DetalheDaCampanha, OpcoesDeRegras } from '@/lib/api/campanhas'
 import type { Dificuldade, Rolagem, TesteEnviado } from '@/lib/api/rolagens'
 import type { Remendo } from '../remendo'
 
@@ -221,7 +221,15 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   sorte?: {
     atual: (dados: D) => number
     gastar: (dados: D, pontos: number) => Remendo<D>
+    /** A mesa deixa gastar Sorte (Call of Cthulhu: a regra opcional nas Regras da mesa). */
+    mesaDeixa?: (opcoes: OpcoesDeRegras) => boolean
   }
+  /**
+   * Outra forma da ficha, escolhida pelo `data` (Call of Cthulhu: a ficha simplificada de NPC e
+   * criatura): troca os cards, o layout padrão e as abas do celular. Devolva sempre o mesmo objeto
+   * para a mesma forma (a página compara por identidade); null = a forma de sempre.
+   */
+  variante?: (dados: D) => Pick<DefinicaoDeSistema<D, C>, 'cards' | 'layoutPadrao' | 'abas'> | null
   /** As contas do sistema (funções puras). */
   calculos: C
   /** Os textos dos "i", por termo. */

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { EyeOff } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import {
@@ -17,6 +17,7 @@ import {
 import { isApiError } from '@/lib/api/problem'
 import { pedirTeste, type Dificuldade, type TesteDoPedido } from '@/lib/api/rolagens'
 import { CampoDaPerda } from './CampoDaPerda'
+import { useBandeja, type PedidoPronto } from './estado'
 import { perdaDeSanidadeValida } from './formula'
 import { NOME_DA_DIFICULDADE } from './niveis'
 import { OrdemDeCombate } from './OrdemDeCombate'
@@ -161,6 +162,19 @@ export function PedirTesteDoD100({
   const [perda, setPerda] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+
+  // O pedido pronto (a perda de Sanidade de uma criatura, pela ficha dela): teste de Sanidade com a perda.
+  const pedidoPronto = useBandeja((s) => s.pedidoPronto)
+  const [lido, setLido] = useState<PedidoPronto | null>(null)
+  if (pedidoPronto && pedidoPronto !== lido) {
+    setLido(pedidoPronto)
+    setTipo('simples')
+    setTesteId('sanity:sanity')
+    setPerda(pedidoPronto.perdaDeSanidade)
+  }
+  useEffect(() => {
+    if (pedidoPronto) useBandeja.getState().limparPedido()
+  }, [pedidoPronto])
 
   const achar = (id: string | null) => testes.find((t) => idDoTeste(t) === id) ?? null
   const teste = achar(testeId)

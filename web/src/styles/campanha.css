@@ -1063,6 +1063,20 @@ section.sec {
   border-top: 1px solid rgb(var(--tinta-rgb) / 0.15);
 }
 
+/* Fase de desenvolvimento (Call of Cthulhu): abaixo dos interruptores, com os botões à direita. */
+.cf-fase {
+  flex-wrap: wrap;
+  margin-top: 4px;
+  border-top: 1px solid rgb(var(--tinta-rgb) / 0.15);
+}
+
+.cf-fase-bt {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .cf-regra-texto {
   display: flex;
   min-width: 0;

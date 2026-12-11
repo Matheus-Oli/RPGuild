@@ -24,6 +24,7 @@ import { AntecedentesEAnotacoes, Financas, Pertences } from './cards/Personagem'
 import { dadosIniciais, lerDados, VERSAO, type DadosCoc } from './dados'
 import { DICAS } from './dicas'
 import * as regras from './regras'
+import { REGRA, temRegra } from './regrasDaMesa'
 import { depoisDeRolar, testes } from './testes'
 
 /** Call of Cthulhu (7ª edição): a definição que a página da ficha usa quando a campanha é `coc`. */
@@ -179,6 +180,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
   sorte: {
     atual: (d) => d.luck.current,
     gastar: (d, pontos) => ({ luck: { current: Math.max(0, d.luck.current - pontos) } }),
+    mesaDeixa: (opcoes) => temRegra(opcoes, REGRA.gastarSorte),
   },
   calculos: regras,
   dicas: DICAS,

@@ -223,6 +223,11 @@ const esquemaDaArma = item({
   jammed: simNao(),
   /** Efeitos e lembretes ("atordoar", "raio de 3 m", o que o jogador quiser). */
   notes: texto(),
+  /**
+   * A chance do ataque, quando não vem de uma perícia (ataques de criatura: "Garra 40%"); null = a
+   * perícia da arma (passo 6).
+   */
+  chance: inteiroOuNulo(0, 999),
 })
 export type Arma = z.infer<typeof esquemaDaArma>
 
@@ -246,9 +251,48 @@ const esquemaDoFeitico = item({
 })
 export type Feitico = z.infer<typeof esquemaDoFeitico>
 
+/** Uma entrada do registro da fase de desenvolvimento. */
+const esquemaDoRegistro = item({
+  /** Quando foi (ISO). */
+  at: texto(),
+  /** O que mudou, em texto ("Usar Bibliotecas 55 → 58; Sorte 15 → 21"). */
+  text: texto(),
+})
+export type RegistroDoDesenvolvimento = z.infer<typeof esquemaDoRegistro>
+
+/** O tipo da ficha: o investigador completo ou a ficha simplificada de NPC e criatura (passo 6). */
+export const TIPOS_DE_FICHA = ['investigator', 'creature'] as const
+export type TipoDeFicha = (typeof TIPOS_DE_FICHA)[number]
+
 const esquema = z.object({
   version: z.literal(VERSAO).catch(VERSAO),
   system: z.literal('coc').catch('coc'),
+  /** Ficha de investigador (o padrão) ou simplificada (NPC e criatura, só o mestre cria). */
+  kind: z.enum(TIPOS_DE_FICHA).catch('investigator'),
+  /**
+   * A ficha simplificada: os números que numa criatura não saem das contas do investigador. Null =
+   * o calculado (PV pela CON e TAM, MOV pela tabela, Dano Extra e Corpo pela FOR e TAM).
+   */
+  creature: objeto({
+    /** O que é ("Carniçal", "Cultista"): aparece no lugar da ocupação. */
+    type: texto(),
+    hpMax: inteiroOuNulo(0, 9999),
+    mpMax: inteiroOuNulo(0, 9999),
+    move: texto(),
+    damageBonus: texto(),
+    build: inteiroOuNulo(-9, 99),
+    /** Ataques por rodada, como no livro ("1", "2 (garras ou mordida)"). */
+    attacksPerRound: texto('1'),
+    /** A perda de Sanidade por ver ("0/1d6"); vazio = não causa. */
+    sanityLoss: texto(),
+    /** Características que a criatura não tem (APA e EDU na maioria): somem da ficha. */
+    hidden: lista(z.enum(CARACTERISTICAS)),
+  }),
+  /** A fase de desenvolvimento (passo 6): a última fase aberta pelo mestre que esta ficha fez e o registro. */
+  development: objeto({
+    phase: z.string().nullable().catch(null),
+    log: lista(esquemaDoRegistro),
+  }),
   identity: objeto({
     occupation: texto(),
     age: inteiroOuNulo(1, 999),
@@ -296,6 +340,13 @@ const esquema = z.object({
     temporaryInsanity: simNao(),
     indefiniteInsanity: simNao(),
     permanentInsanity: simNao(),
+    /** Calejado pelo Mythos (regra opcional): toda perda de Sanidade cai pela metade, para sempre. */
+    mythosHardened: simNao(),
+    /**
+     * Rodadas que ficou consciente gastando Sorte depois de uma lesão grave (regra opcional): a
+     * próxima custa 2 elevado a isto. Zera quando acorda ou cai.
+     */
+    luckRounds: inteiro(0, 30, 0),
   }),
   finances: objeto({ cash: texto(), assets: texto(), spendingLevel: texto() }),
   possessions: lista(esquemaDoPertence),
@@ -338,6 +389,7 @@ export function lerDados(bruto: unknown): DadosCoc {
     possessions: comIds(d.possessions, 'pertence'),
     weapons: comIds(d.weapons, 'arma'),
     spells: comIds(d.spells, 'feitico'),
+    development: { ...d.development, log: comIds(d.development.log, 'registro') },
   }
 }
 

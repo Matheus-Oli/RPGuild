@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { extrasDoD100, resolverTeste } from '@/features/fichas/rolagens/modo'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import { checkDoTeste, type TesteDaFicha } from '@/features/fichas/sistemas/tipos'
-import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
+import { REGRA, temRegra } from '@/features/fichas/sistemas/coc/regrasDaMesa'
+import { chaveDaCampanha, useOpcoesDeRegras, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { remendarFicha, useFicha, useFichas } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
 import { chaveDoFeedDaBandeja, encerrarPedido } from '@/lib/api/rolagens'
@@ -65,6 +66,7 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const [extras, setExtras] = useState(0)
   const ficha = useFicha(pendente && minha ? minha.id : '')
   const def = definicaoDoSistema(campanha.system.slug)
+  const opcoesDeRegras = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
   const lidos = useMemo(
     () => (def && ficha.data ? def.lerDados(ficha.data.data) : undefined),
     [def, ficha.data],
@@ -172,7 +174,9 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
 
   const temCd = mestre && typeof pedido.dc === 'number'
   const dificuldade = pedido.check.difficulty
-  const oposto = resultadoDoOposto(pedido)
+  const oposto = resultadoDoOposto(pedido, {
+    lutaSemVencedor: temRegra(opcoesDeRegras, REGRA.lutaSemVencedor),
+  })
   const meuNoOposto = pedido.check.opposed && meuId ? ladoNoOposto(pedido, meuId) : null
   const titulo = pedido.check.second
     ? `${pedido.check.label} + ${pedido.check.second.label}`

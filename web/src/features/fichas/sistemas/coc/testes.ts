@@ -22,6 +22,7 @@ import {
   municaoAtual,
   pagarConjuracao,
   periciaDaArma,
+  periciaDoAtaque,
   SEM_AJUSTES,
   usaMunicao,
   type AjustesDoAtaque,
@@ -101,7 +102,7 @@ export function testeDeAtaque(
   a: Arma,
   ajustes: AjustesDoAtaque = SEM_AJUSTES,
 ): TesteDaFicha {
-  const pericia = periciaDaArma(d, a.skill)
+  const pericia = periciaDoAtaque(d, a)
   const t = trio(pericia.valor)
   const dificuldade = dificuldadeDoAtaque(a, ajustes)
   const extras = extrasDoAtaque(a, ajustes)
@@ -111,7 +112,7 @@ export function testeDeAtaque(
     ...(extras ? { extrasDoTeste: extras } : {}),
     ...(!ehArmaDeFogo(a) && a.skill !== 'throw' ? { combate: 'luta' as const } : {}),
     detalhes: [
-      `${pericia.nome}: ${t.valor}${pericia.naFicha ? '' : ' (base, sem a perícia na ficha)'}`,
+      `${pericia.nome}: ${t.valor}${pericia.naFicha || a.chance != null ? '' : ' (base, sem a perícia na ficha)'}`,
       `Normal: ${t.valor} · Difícil: ${t.metade} · Extremo: ${t.quinto}`,
     ],
   }

@@ -247,6 +247,7 @@ export const DESARMADO: Omit<Arma, 'id'> = {
   malfunction: null,
   jammed: false,
   notes: '',
+  chance: null,
 }
 
 /** A arma do catálogo como vai para a ficha. */
@@ -266,5 +267,6 @@ export function armaParaAFicha(a: ArmaDoCatalogo): Omit<Arma, 'id'> {
     malfunction: a.defeito,
     jammed: false,
     notes: notas.join('; '),
+    chance: null,
   }
 }

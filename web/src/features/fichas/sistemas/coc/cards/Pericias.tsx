@@ -23,6 +23,7 @@ import {
   type SugestaoDePericia,
 } from '../textos'
 import { useCoc, useEpoca } from '../useCoc'
+import { AvisoDaFase } from './Desenvolvimento'
 import { Marca, MetadeEQuinto } from './Trio'
 
 /** As perícias da ficha padrão, em ordem alfabética do nome em português. */
@@ -52,6 +53,7 @@ export function Pericias() {
 
   return (
     <>
+      <AvisoDaFase />
       <input
         className="coc-busca"
         type="search"
