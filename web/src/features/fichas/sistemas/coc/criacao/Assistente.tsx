@@ -23,6 +23,7 @@ import { PassoAntecedentes, PassoDetalhes, PassoEquipamento } from './PassoHisto
 import { PassoOcupacao } from './PassoOcupacao'
 import { PassoInteresse, PassoPontosDaOcupacao } from './PassoPericias'
 import { PASSOS, pendencias, type IdDoPasso, type PropsDoPasso } from './passos'
+import { EscolherTipoDeNpc, NovaCriatura } from './NovoNpc'
 import { Resumo } from './Resumo'
 
 const TELAS: Record<IdDoPasso, (p: PropsDoPasso) => React.ReactNode> = {
@@ -55,6 +56,7 @@ export function AssistenteDeCriacao({
   const [estado, setEstado] = useState<EstadoDaCriacao>(estadoInicial)
   const [indice, setIndice] = useState(0)
   const [tentou, setTentou] = useState(false)
+  const [tipoDeNpc, setTipoDeNpc] = useState<'investigator' | 'creature' | null>(null)
   const corpo = useRef<HTMLDivElement>(null)
   const { criar, criando, erro, erroNoNome } = useCriarFicha(campanha, aoCriar)
   const opcoes = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
@@ -123,6 +125,19 @@ export function AssistenteDeCriacao({
   }
 
   const Tela = TELAS[atual.id]
+
+  // O mestre escolhe antes: investigador completo (este assistente) ou a ficha simplificada.
+  if (mestre && tipoDeNpc === null)
+    return <EscolherTipoDeNpc aoEscolher={setTipoDeNpc} aoFechar={aoFechar} />
+  if (mestre && tipoDeNpc === 'creature')
+    return (
+      <NovaCriatura
+        campanha={campanha}
+        aoFechar={aoFechar}
+        aoCriar={aoCriar}
+        aoVoltar={() => setTipoDeNpc(null)}
+      />
+    )
 
   return (
     <>

@@ -8,6 +8,7 @@ import {
   Heart,
   ListChecks,
   ScrollText,
+  Skull,
   Sparkles,
   Swords,
   Wrench,
@@ -17,6 +18,7 @@ import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
 import { Caracteristicas, Combate, SorteEMagia, TopoDoCelular } from './cards/Basicos'
 import { Armas } from './cards/Armas'
+import { AnotacoesDaCriatura, FichaDaCriatura, HorrorDaCriatura } from './cards/Criatura'
 import { Magias } from './cards/Magias'
 import { PontosDeVida, Sanidade } from './cards/Saude'
 import { OutrasPericias, Pericias } from './cards/Pericias'
@@ -26,6 +28,89 @@ import { DICAS } from './dicas'
 import * as regras from './regras'
 import { REGRA, temRegra } from './regrasDaMesa'
 import { depoisDeRolar, testes } from './testes'
+
+/** A ficha simplificada de NPC e criatura (passo 6): os cards dela, o layout padrão e as abas. */
+const CRIATURA = {
+  cards: [
+    {
+      id: 'criatura',
+      titulo: 'NPC ou criatura',
+      dica: DICAS.criatura,
+      icone: Skull,
+      Componente: FichaDaCriatura,
+      minimo: { w: 6, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'pv',
+      titulo: 'Pontos de vida',
+      dica: DICAS.pv,
+      icone: Heart,
+      Componente: PontosDeVida,
+      minimo: { w: 3, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'horror',
+      titulo: 'Sanidade dos investigadores',
+      dica: DICAS.horror,
+      icone: Brain,
+      Componente: HorrorDaCriatura,
+      minimo: { w: 3, h: 3 },
+      recolhivel: true,
+    },
+    {
+      id: 'armas',
+      titulo: 'Ataques e armadura',
+      dica: DICAS.armas,
+      icone: Crosshair,
+      Componente: Armas,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'outras',
+      titulo: 'Perícias',
+      dica: DICAS.outrasPericias,
+      icone: Wrench,
+      Componente: OutrasPericias,
+      minimo: { w: 4, h: 4 },
+      recolhivel: true,
+    },
+    {
+      id: 'magias',
+      titulo: 'Magias',
+      dica: DICAS.magias,
+      icone: BookOpen,
+      Componente: Magias,
+      minimo: { w: 4, h: 5 },
+      recolhivel: true,
+    },
+    {
+      id: 'anotacoes',
+      titulo: 'Anotações',
+      dica: DICAS.anotacoesDaCriatura,
+      icone: ScrollText,
+      Componente: AnotacoesDaCriatura,
+      minimo: { w: 4, h: 4 },
+      recolhivel: true,
+    },
+  ],
+  layoutPadrao: [
+    { i: 'criatura', x: 0, y: 0, w: 8, h: 11 },
+    { i: 'pv', x: 8, y: 0, w: 4, h: 11 },
+    { i: 'armas', x: 0, y: 11, w: 7, h: 14 },
+    { i: 'horror', x: 7, y: 11, w: 5, h: 4 },
+    { i: 'outras', x: 7, y: 15, w: 5, h: 10 },
+    { i: 'magias', x: 0, y: 25, w: 6, h: 10 },
+    { i: 'anotacoes', x: 6, y: 25, w: 6, h: 10 },
+  ],
+  abas: [
+    { id: 'criatura', rotulo: 'Ficha', cards: ['criatura', 'pv', 'horror'] },
+    { id: 'combate', rotulo: 'Combate', cards: ['armas', 'magias'] },
+    { id: 'pericias', rotulo: 'Perícias', cards: ['outras', 'anotacoes'] },
+  ],
+} satisfies Pick<DefinicaoDeSistema<DadosCoc, typeof regras>, 'cards' | 'layoutPadrao' | 'abas'>
 
 /** Call of Cthulhu (7ª edição): a definição que a página da ficha usa quando a campanha é `coc`. */
 export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
@@ -169,9 +254,12 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
   TopoDoCelular,
   // "Antiquário · 42 anos".
   resumo: (d) =>
-    [d.identity.occupation.trim(), d.identity.age ? `${d.identity.age} anos` : '']
-      .filter(Boolean)
-      .join(' · ') || 'Investigador',
+    d.kind === 'creature'
+      ? d.creature.type.trim() || 'NPC ou criatura'
+      : [d.identity.occupation.trim(), d.identity.age ? `${d.identity.age} anos` : '']
+          .filter(Boolean)
+          .join(' · ') || 'Investigador',
+  variante: (d) => (d.kind === 'creature' ? CRIATURA : null),
   CamposDoPersonagem,
   AssistenteDeCriacao,
   testes: (dados) => testes(dados),

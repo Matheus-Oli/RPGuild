@@ -6,7 +6,7 @@ export const DICAS = {
   sanidade:
     'Começa igual ao POD e cai ao ver horrores. O máximo é 99 menos o Mythos de Cthulhu. Perder 5 ou mais de uma vez pode causar insanidade temporária; perder um quinto num dia, indefinida.',
   sorte:
-    'Sorte: testada quando o acaso decide. Pode ser gasta para passar num teste que falhou por pouco (passo 2). Pontos de Magia: um quinto do POD, gastos para conjurar.',
+    'Sorte: testada quando o acaso decide. Pode ser gasta para passar num teste que falhou por pouco, se a mesa usar a regra. Pontos de Magia: um quinto do POD, gastos para conjurar.',
   combate:
     'Dano Extra e Corpo saem de FOR + TAM: o Dano Extra soma no dano corpo a corpo, o Corpo mede o tamanho em manobras. MOV é quantos metros o investigador anda por rodada (×5).',
   pericias:
@@ -23,5 +23,11 @@ export const DICAS = {
     'Feitiços aprendidos em tomos ou com outros feiticeiros. Conjurar paga os custos: PM (o que faltar sai dos PV), Sanidade e, às vezes, POD para sempre. Os custos com dado são rolados pelo servidor.',
   antecedentes:
     'Quem é o investigador. Preencha ao menos três campos; marque com a estrela a conexão-chave, o que ele mais preza (ela ajuda a recuperar Sanidade).',
+  criatura:
+    'A ficha simplificada do mestre, como o bloco de estatísticas do livro. Esconda as características que a criatura não tem. PV, PM, MOV, Dano Extra e Corpo saem das contas do investigador até você escrever os do bloco.',
+  horror:
+    'A perda de Sanidade de quem vê a criatura, no formato do livro (0/1d6). O botão abre a bandeja com o pedido de teste de Sanidade já preenchido: escolha quem rola e peça.',
+  anotacoesDaCriatura:
+    'Aparência, táticas, poderes especiais e o que quiser colar do cenário. Só você vê.',
   estado: 'Ferimentos e insanidades. Marque o que estiver valendo agora.',
 } as const
