@@ -11,6 +11,7 @@ import { testeDeAcerto, testeDeDano } from '../testes'
 import { AtivacaoLinha } from '../uso/Ativacoes'
 import type { AtivacaoDaFicha } from '../motor'
 import { useDnd, useNumeros } from '../useDnd'
+import { Escolha } from '@/components/comum/Escolha'
 
 const FILTROS = [
   { id: 'todas', rotulo: 'Todas' },
@@ -156,38 +157,30 @@ export function Ataques() {
                   />
                   {/* O tipo e o atributo dizem a quais bônus de ativação o ataque dá direito (Fúria: FOR, corpo a corpo). */}
                   <span className="at-meta">
-                    <select
-                      className="ed fx-sel"
-                      aria-label={`Tipo de ${a.name || 'ataque'}`}
-                      disabled={!editavel}
-                      value={a.kind ?? ''}
-                      onChange={(e) =>
-                        mudar({ kind: (e.target.value || undefined) as TipoDeAtaque | undefined })
-                      }
-                    >
-                      <option value="">Tipo…</option>
-                      {TIPOS_DE_ATAQUE.map((k) => (
-                        <option key={k} value={k}>
-                          {NOME_DO_TIPO_DE_ATAQUE[k]}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      className="ed fx-sel"
-                      aria-label={`Atributo de ${a.name || 'ataque'}`}
-                      disabled={!editavel}
-                      value={a.ability ?? ''}
-                      onChange={(e) =>
-                        mudar({ ability: (e.target.value || undefined) as Atributo | undefined })
-                      }
-                    >
-                      <option value="">Atributo…</option>
-                      {ATRIBUTOS.map((k) => (
-                        <option key={k} value={k}>
-                          {NOME_DO_ATRIBUTO[k].sigla}
-                        </option>
-                      ))}
-                    </select>
+                    <Escolha
+                      rotulo={`Tipo de ${a.name || 'ataque'}`}
+                      compacta
+                      desmarcavel
+                      desligada={!editavel}
+                      valor={a.kind ?? ''}
+                      opcoes={TIPOS_DE_ATAQUE.map((k) => ({
+                        valor: k,
+                        rotulo: NOME_DO_TIPO_DE_ATAQUE[k],
+                      }))}
+                      aoMudar={(v) => mudar({ kind: (v || undefined) as TipoDeAtaque | undefined })}
+                    />
+                    <Escolha
+                      rotulo={`Atributo de ${a.name || 'ataque'}`}
+                      compacta
+                      desmarcavel
+                      desligada={!editavel}
+                      valor={a.ability ?? ''}
+                      opcoes={ATRIBUTOS.map((k) => ({
+                        valor: k,
+                        rotulo: NOME_DO_ATRIBUTO[k].sigla,
+                      }))}
+                      aoMudar={(v) => mudar({ ability: (v || undefined) as Atributo | undefined })}
+                    />
                   </span>
                 </div>
                 <CampoDeTexto

@@ -16,6 +16,7 @@ import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
 import { SISTEMA } from '../criacao/catalogo'
 import { DescricaoDoCatalogo } from './DescricaoDoCatalogo'
 import { FILTROS, NOME_DO_TIPO } from './filtros'
+import { Escolha } from '@/components/comum/Escolha'
 
 /**
  * "Do catálogo": um modal só para itens, magias, características, talentos e criaturas. Busca
@@ -144,27 +145,23 @@ function Conteudo({
           </label>
           <div className="ct-filtros">
             {deste.map((f) => (
-              <label key={f.chave} className="ct-filtro">
+              <div key={f.chave} className="ct-filtro">
                 <span className="lb">{f.rotulo}</span>
-                <select
-                  className="ed"
-                  value={filtros[f.chave] ?? ''}
-                  onChange={(e) => {
-                    setFiltros({ ...filtros, [f.chave]: e.target.value })
+                <Escolha
+                  rotulo={f.rotulo}
+                  vazia="Todos"
+                  valor={filtros[f.chave] ?? ''}
+                  opcoes={
+                    f.opcoes === 'classes'
+                      ? (classes.data ?? []).map((c) => ({ valor: c.slug, rotulo: c.name }))
+                      : f.opcoes
+                  }
+                  aoMudar={(v) => {
+                    setFiltros({ ...filtros, [f.chave]: v })
                     setSelecionado(null)
                   }}
-                >
-                  <option value="">Todos</option>
-                  {(f.opcoes === 'classes'
-                    ? (classes.data ?? []).map((c) => ({ valor: c.slug, rotulo: c.name }))
-                    : f.opcoes
-                  ).map((o) => (
-                    <option key={o.valor} value={o.valor}>
-                      {o.rotulo}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                />
+              </div>
             ))}
             <label className="ct-legacy-filtro">
               <input

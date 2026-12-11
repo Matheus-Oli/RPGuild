@@ -31,6 +31,7 @@ import {
 import { testeDeAtributo, testeDeIniciativa, testeDePericia, testeDeSalvaguarda } from '../testes'
 import { useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
+import { Escolha } from '@/components/comum/Escolha'
 
 /** Metros com vírgula ("9 m", "4,5 m"). */
 const metros = (m: number) => `${String(m).replace('.', ',')} m`
@@ -364,18 +365,14 @@ export function Sentidos() {
           <span>Tamanho</span>
           {/* Da espécie do catálogo: só escolhe entre as opções dela (Humano: Médio ou Pequeno). */}
           {editavel && tamanho.opcoes.length > 1 ? (
-            <select
-              className="ed fx-tam"
-              aria-label="Tamanho"
-              value={tamanho.valor}
-              onChange={(e) => mudarDados({ manual: { size: e.target.value as Tamanho } })}
-            >
-              {tamanho.opcoes.map((t) => (
-                <option key={t} value={t}>
-                  {NOME_DO_TAMANHO[t]}
-                </option>
-              ))}
-            </select>
+            <Escolha
+              rotulo="Tamanho"
+              compacta
+              className="fx-tam"
+              valor={tamanho.valor}
+              opcoes={tamanho.opcoes.map((t) => ({ valor: t, rotulo: NOME_DO_TAMANHO[t] }))}
+              aoMudar={(v) => mudarDados({ manual: { size: v as Tamanho } })}
+            />
           ) : (
             <b className="fx-tam">{NOME_DO_TAMANHO[tamanho.valor]}</b>
           )}

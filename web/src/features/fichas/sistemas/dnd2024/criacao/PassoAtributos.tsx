@@ -23,6 +23,7 @@ import {
   type ValorRolado,
 } from './estado'
 import type { PropsDoPasso } from './passos'
+import { Escolha } from '@/components/comum/Escolha'
 
 const REF_DA_SUGESTAO = {
   type: 'table',
@@ -185,36 +186,37 @@ function ControleDaBase({
   if (estado.metodo === 'standard') {
     const atual = estado.base[a]
     return (
-      <select
-        className="cr-sel"
-        aria-label={rotulo}
-        value={atual ?? ''}
-        onChange={(ev) => {
-          const novo = ev.target.value === '' ? null : Number(ev.target.value)
+      <Escolha
+        rotulo={rotulo}
+        compacta
+        desmarcavel
+        valor={atual != null ? String(atual) : ''}
+        opcoes={ARRANJO_PADRAO.map((v) => ({ valor: String(v), rotulo: String(v) }))}
+        aoMudar={(v) => {
+          const novo = v === '' ? null : Number(v)
           // Valor já usado em outro atributo: os dois trocam.
           const dono = ATRIBUTOS.find((x) => x !== a && estado.base[x] === novo && novo !== null)
           mudar({ base: { ...estado.base, [a]: novo, ...(dono ? { [dono]: atual } : {}) } })
         }}
-      >
-        <option value="">—</option>
-        {ARRANJO_PADRAO.map((v) => (
-          <option key={v} value={v}>
-            {v}
-          </option>
-        ))}
-      </select>
+      />
     )
   }
 
   if (!estado.rolados) return <span className="fx-pq">—</span>
   const atual = estado.distribuicao[a]
   return (
-    <select
-      className="cr-sel"
-      aria-label={rotulo}
-      value={atual ?? ''}
-      onChange={(ev) => {
-        const novo = ev.target.value === '' ? null : Number(ev.target.value)
+    <Escolha
+      rotulo={rotulo}
+      compacta
+      desmarcavel
+      valor={atual != null ? String(atual) : ''}
+      opcoes={estado.rolados.map((r, i) => ({
+        valor: String(i),
+        rotulo: String(r.valor),
+        detalhe: `(${ordinal(i)})`,
+      }))}
+      aoMudar={(v) => {
+        const novo = v === '' ? null : Number(v)
         const dono = ATRIBUTOS.find(
           (x) => x !== a && estado.distribuicao[x] === novo && novo !== null,
         )
@@ -222,14 +224,7 @@ function ControleDaBase({
           distribuicao: { ...estado.distribuicao, [a]: novo, ...(dono ? { [dono]: atual } : {}) },
         })
       }}
-    >
-      <option value="">—</option>
-      {estado.rolados.map((r, i) => (
-        <option key={i} value={i}>
-          {r.valor} ({ordinal(i)})
-        </option>
-      ))}
-    </select>
+    />
   )
 }
 

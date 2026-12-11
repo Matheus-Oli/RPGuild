@@ -19,6 +19,7 @@ import type { DadosDnd2024, ItemDoInventario } from '../dados'
 import { cargaDaFicha, lerRef, nomeDoItem, pesoDoItem } from '../motor'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
+import { Escolha } from '@/components/comum/Escolha'
 
 type Onde = 'equipment' | 'backpack'
 
@@ -366,16 +367,15 @@ function EscolhaDaBase({
   }, [varias, valida, bases, valor, aoMudar])
   if (!varias) return null
   return (
-    <label className="ct-filtro">
+    <div className="ct-filtro">
       <span className="lb">Base</span>
-      <select className="ed-in" value={valor ?? ''} onChange={(e) => aoMudar(e.target.value)}>
-        {bases.map((b) => (
-          <option key={b.slug} value={b.slug}>
-            {b.name}
-          </option>
-        ))}
-      </select>
-    </label>
+      <Escolha
+        rotulo="Base"
+        valor={valor ?? ''}
+        opcoes={bases.map((b) => ({ valor: b.slug, rotulo: b.name }))}
+        aoMudar={aoMudar}
+      />
+    </div>
   )
 }
 

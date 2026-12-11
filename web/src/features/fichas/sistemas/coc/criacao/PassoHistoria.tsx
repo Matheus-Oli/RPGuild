@@ -5,6 +5,7 @@ import { financas, valorDaPericia } from '../regras'
 import { CAMPO_DOS_ANTECEDENTES } from '../textos'
 import { ANTECEDENTES_DA_CRIACAO } from './estado'
 import type { PropsDoPasso } from './passos'
+import { Escolha } from '@/components/comum/Escolha'
 
 /** Uma ideia curta (nossa) para cada campo dos antecedentes. */
 const DICA_DO_CAMPO: Record<(typeof ANTECEDENTES_DA_CRIACAO)[number], string> = {
@@ -53,22 +54,17 @@ export function PassoAntecedentes({ estado: e, mudar }: PropsDoPasso) {
           O antecedente mais importante para o investigador: ele ajuda a recuperar Sanidade na fase
           de desenvolvimento.
         </p>
-        <select
-          className="cr-sel"
-          aria-label="Conexão-chave"
-          value={e.conexaoChave ?? ''}
-          disabled={!preenchidos.length}
-          onChange={(ev) =>
-            mudar({ conexaoChave: (ev.target.value || null) as typeof e.conexaoChave })
-          }
-        >
-          <option value="">{preenchidos.length ? 'Nenhuma' : 'Preencha um campo acima'}</option>
-          {preenchidos.map((k) => (
-            <option key={k} value={k}>
-              {CAMPO_DOS_ANTECEDENTES[k]}
-            </option>
-          ))}
-        </select>
+        {preenchidos.length ? (
+          <Escolha
+            rotulo="Conexão-chave"
+            vazia="Nenhuma"
+            valor={e.conexaoChave ?? ''}
+            opcoes={preenchidos.map((k) => ({ valor: k, rotulo: CAMPO_DOS_ANTECEDENTES[k] }))}
+            aoMudar={(v) => mudar({ conexaoChave: (v || null) as typeof e.conexaoChave })}
+          />
+        ) : (
+          <p className="fx-pq">Preencha um campo acima para escolher.</p>
+        )}
       </Bloco>
     </>
   )

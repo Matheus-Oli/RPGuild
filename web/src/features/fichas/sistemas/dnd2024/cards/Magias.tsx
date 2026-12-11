@@ -20,6 +20,7 @@ import { useCriticos } from '../uso/criticos'
 import { NOME_DO_ATRIBUTO, nomeDoNivelDeMagia } from '../textos'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
+import { Escolha } from '@/components/comum/Escolha'
 
 export function Magias() {
   const { dados, mudarDados } = useDnd()
@@ -147,20 +148,13 @@ export function Magias() {
           <span className="lb">Atributo</span>
           {/* Com a classe do catálogo, o atributo vem dela: o campo manual fica oculto. */}
           {editavel && !n.conjuracao.doCatalogo ? (
-            <select
-              className="ed fx-val fx-sel"
-              aria-label="Atributo de conjuração"
-              value={atributo}
-              onChange={(e) =>
-                mudarDados({ manual: { spellcastingAbility: e.target.value as Atributo } })
-              }
-            >
-              {ATRIBUTOS.map((a) => (
-                <option key={a} value={a}>
-                  {NOME_DO_ATRIBUTO[a].sigla}
-                </option>
-              ))}
-            </select>
+            <Escolha
+              rotulo="Atributo de conjuração"
+              compacta
+              valor={atributo}
+              opcoes={ATRIBUTOS.map((a) => ({ valor: a, rotulo: NOME_DO_ATRIBUTO[a].sigla }))}
+              aoMudar={(v) => mudarDados({ manual: { spellcastingAbility: v as Atributo } })}
+            />
           ) : (
             <span className="fx-val">{NOME_DO_ATRIBUTO[atributo].sigla}</span>
           )}

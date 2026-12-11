@@ -23,6 +23,7 @@ import {
 } from './estado'
 import { CampoDaEspecializacao } from './PassoOcupacao'
 import { avisosDaOcupacao, avisosDoInteresse, type PropsDoPasso } from './passos'
+import { Escolha } from '@/components/comum/Escolha'
 
 type Campo = 'pontosDaOcupacao' | 'pontosDeInteresse'
 
@@ -132,18 +133,12 @@ function AdicionarEspecializacao({ estado: e, mudar }: PropsDoPasso) {
   }
   return (
     <div className="cr-item-escolha">
-      <select
-        className="cr-sel"
-        aria-label="Grupo da perícia"
-        value={grupo}
-        onChange={(ev) => setGrupo(ev.target.value as typeof grupo)}
-      >
-        {GRUPOS_COM_ESPECIALIZACAO.map((g) => (
-          <option key={g} value={g}>
-            {NOME_DO_GRUPO[g]}
-          </option>
-        ))}
-      </select>
+      <Escolha
+        rotulo="Grupo da perícia"
+        valor={grupo}
+        opcoes={GRUPOS_COM_ESPECIALIZACAO.map((g) => ({ valor: g, rotulo: NOME_DO_GRUPO[g] }))}
+        aoMudar={(v) => setGrupo(v as typeof grupo)}
+      />
       <CampoDaEspecializacao
         grupo={grupo}
         valor={nome}

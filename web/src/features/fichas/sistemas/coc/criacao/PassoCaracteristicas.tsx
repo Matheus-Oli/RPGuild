@@ -31,6 +31,7 @@ import {
   type Rolados,
 } from './estado'
 import type { PropsDoPasso } from './passos'
+import { Escolha } from '@/components/comum/Escolha'
 
 const nomeDa = (c: ChaveRolada) =>
   c === 'luck' ? { sigla: 'SORTE', nome: 'Sorte' } : NOME_DA_CARACTERISTICA[c]
@@ -234,28 +235,23 @@ function OutraForma({
                           }}
                         />
                       ) : (
-                        <select
-                          className="cr-sel"
-                          aria-label={NOME_DA_CARACTERISTICA[c].nome}
-                          value={e.escolha[c] ?? ''}
-                          onChange={(ev) => {
+                        <Escolha
+                          rotulo={NOME_DA_CARACTERISTICA[c].nome}
+                          compacta
+                          desmarcavel
+                          valor={e.escolha[c] != null ? String(e.escolha[c]) : ''}
+                          opcoes={(pool ?? []).map((g, i) => ({
+                            valor: String(i),
+                            rotulo: String(g.valor),
+                            desligada: usados.has(i) && e.escolha[c] !== i,
+                          }))}
+                          aoMudar={(v) => {
                             const escolha = { ...e.escolha }
-                            if (ev.target.value === '') delete escolha[c]
-                            else escolha[c] = Number(ev.target.value)
+                            if (v === '') delete escolha[c]
+                            else escolha[c] = Number(v)
                             atualizar({ escolha })
                           }}
-                        >
-                          <option value="">—</option>
-                          {(pool ?? []).map((g, i) => (
-                            <option
-                              key={i}
-                              value={i}
-                              disabled={usados.has(i) && e.escolha[c] !== i}
-                            >
-                              {g.valor}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       )}
                     </td>
                     <td>{v != null ? metade(v) : '—'}</td>

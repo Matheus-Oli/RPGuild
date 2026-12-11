@@ -17,6 +17,7 @@ import {
   type IdDePericia,
 } from './estado'
 import type { PropsDoPasso } from './passos'
+import { Escolha } from '@/components/comum/Escolha'
 
 const ehAberta = (o: string) => o.endsWith(':')
 
@@ -91,21 +92,13 @@ function LinhaDaVaga({
       ) : fixa ? (
         <span>{NOME_DO_GRUPO[aberta!]}</span>
       ) : (
-        <select
-          className="cr-sel"
-          aria-label={`Perícia ${indice + 1} da ocupação`}
-          value={escolhida}
-          onChange={(e) => aoMudar(e.target.value || null)}
-        >
-          <option value="">
-            {vaga.opcoes === 'qualquer' ? 'Qualquer perícia…' : 'Escolha uma…'}
-          </option>
-          {opcoes.map((o) => (
-            <option key={o} value={o}>
-              {nomeDaOpcao(o)}
-            </option>
-          ))}
-        </select>
+        <Escolha
+          rotulo={`Perícia ${indice + 1} da ocupação`}
+          placeholder={vaga.opcoes === 'qualquer' ? 'Qualquer perícia…' : 'Escolha uma…'}
+          valor={escolhida ?? ''}
+          opcoes={opcoes.map((o) => ({ valor: o, rotulo: nomeDaOpcao(o) }))}
+          aoMudar={(v) => aoMudar(v || null)}
+        />
       )}
       {aberta && (
         <CampoDaEspecializacao

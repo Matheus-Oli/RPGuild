@@ -2,6 +2,7 @@ import { SeletorDeRetrato } from '../../../SeletorDeRetrato'
 import { Bloco } from './componentes'
 import type { EstadoDaCriacao } from './estado'
 import type { PropsDoPasso } from './passos'
+import { Escolha } from '@/components/comum/Escolha'
 
 const CAMPOS_DA_PERSONALIDADE: { id: keyof EstadoDaCriacao['personalidade']; rotulo: string }[] = [
   { id: 'appearance', rotulo: 'Aparência' },
@@ -32,21 +33,16 @@ export function PassoDetalhes({ estado, mudar, listas, numeros }: PropsDoPasso) 
             onChange={(e) => mudar({ nome: e.target.value })}
           />
         </label>
-        <label className="ed-campo">
+        <div className="ed-campo">
           <span className="lb">Tendência (opcional)</span>
-          <select
-            className="cr-sel"
-            value={estado.tendencia}
-            onChange={(e) => mudar({ tendencia: e.target.value })}
-          >
-            <option value="">Sem tendência</option>
-            {(listas.tendencias ?? []).map((t) => (
-              <option key={t.slug} value={t.name}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
+          <Escolha
+            rotulo="Tendência"
+            vazia="Sem tendência"
+            valor={estado.tendencia}
+            opcoes={(listas.tendencias ?? []).map((t) => ({ valor: t.name, rotulo: t.name }))}
+            aoMudar={(tendencia) => mudar({ tendencia })}
+          />
+        </div>
         {numeros?.doCatalogo && (
           <p className="fx-pq">
             Pontos de vida no nível 1: <b>{numeros.pvMaximo.valor}</b> (máximo do dado de vida +

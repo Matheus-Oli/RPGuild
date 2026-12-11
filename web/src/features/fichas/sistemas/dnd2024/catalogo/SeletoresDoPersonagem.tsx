@@ -12,6 +12,7 @@ import {
 import type { Remendo } from '../../../remendo'
 import { SISTEMA } from '../criacao/catalogo'
 import { pvFixoPorNivel, type DadosDnd2024 } from '../dados'
+import { Escolha } from '@/components/comum/Escolha'
 
 /**
  * Espécie, subespécie, antecedente, classe e subclasse do catálogo no "Editar personagem". Só
@@ -41,29 +42,27 @@ function Seletor({
   const lista = useListagemDoConteudo(SISTEMA, tipo)
   const itens = (lista.data ?? []).filter((i) => !permitidos || permitidos.includes(i.slug))
   return (
-    <label className="ed-campo">
+    <div className="ed-campo">
       <span className="lb">{rotulo}</span>
-      <select
-        className="ed"
-        value={valorDaRef(valor)}
-        disabled={desligado || !lista.data}
-        onChange={(e) => {
-          const item = itens.find((i) => valorDaRef(i) === e.target.value)
+      <Escolha
+        rotulo={rotulo}
+        vazia={lista.data ? '— Fora do catálogo' : 'Carregando…'}
+        valor={valorDaRef(valor)}
+        desligada={desligado || !lista.data}
+        opcoes={itens.map((i) => ({
+          valor: valorDaRef(i),
+          rotulo: i.name,
+          detalhe: i.origin === 'legacy' ? '(Legacy)' : undefined,
+        }))}
+        aoMudar={(v) => {
+          const item = itens.find((i) => valorDaRef(i) === v)
           aoEscolher(
             item ? { type: tipo, slug: item.slug, origin: item.origin } : null,
             item?.name ?? '',
           )
         }}
-      >
-        <option value="">{lista.data ? '— Fora do catálogo' : 'Carregando…'}</option>
-        {itens.map((i) => (
-          <option key={valorDaRef(i)} value={valorDaRef(i)}>
-            {i.name}
-            {i.origin === 'legacy' ? ' (Legacy)' : ''}
-          </option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   )
 }
 
