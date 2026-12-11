@@ -220,7 +220,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
 
   return (
     <Pagina className="ficha max-w-[1440px]">
-      <TourDaTela tour={doSistema?.tour ?? tourDaFicha} pronto={!!contexto && layout.carregado} />
+      <TourDaTela
+        tour={(def ?? doSistema)?.tour ?? tourDaFicha}
+        pronto={!!contexto && layout.carregado}
+      />
       <Link to={voltar} className="fx-voltar">
         <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
       </Link>

@@ -232,7 +232,9 @@ export interface DefinicaoDeSistema<D, C = unknown> {
    * criatura): troca os cards, o layout padrão e as abas do celular. Devolva sempre o mesmo objeto
    * para a mesma forma (a página compara por identidade); null = a forma de sempre.
    */
-  variante?: (dados: D) => Pick<DefinicaoDeSistema<D, C>, 'cards' | 'layoutPadrao' | 'abas'> | null
+  variante?: (
+    dados: D,
+  ) => Pick<DefinicaoDeSistema<D, C>, 'cards' | 'layoutPadrao' | 'abas' | 'tour'> | null
   /** As contas do sistema (funções puras). */
   calculos: C
   /** Os textos dos "i", por termo. */

@@ -589,6 +589,13 @@
     .cr-atributos td {
       padding: 6px 4px;
     }
+    .cr-atributos thead th {
+      letter-spacing: 0.04em;
+    }
+    /* Os dados de cada característica não cabem ao lado de metade e quinto: ficam no PC. */
+    .cr-atributos .cr-dados {
+      display: none;
+    }
     .ed-pe.cr-pe {
       flex-wrap: wrap;
     }

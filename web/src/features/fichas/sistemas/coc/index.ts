@@ -13,7 +13,7 @@ import {
   Swords,
   Wrench,
 } from 'lucide-react'
-import { tourDaFichaDoCoc } from '@/features/tours/definicoes/characterCoc'
+import { tourDaCriaturaDoCoc, tourDaFichaDoCoc } from '@/features/tours/definicoes/characterCoc'
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
@@ -116,7 +116,11 @@ const CRIATURA = {
     { id: 'combate', rotulo: 'Combate', cards: ['armas', 'magias'] },
     { id: 'pericias', rotulo: 'Perícias', cards: ['outras', 'anotacoes'] },
   ],
-} satisfies Pick<DefinicaoDeSistema<DadosCoc, typeof regras>, 'cards' | 'layoutPadrao' | 'abas'>
+  tour: tourDaCriaturaDoCoc,
+} satisfies Pick<
+  DefinicaoDeSistema<DadosCoc, typeof regras>,
+  'cards' | 'layoutPadrao' | 'abas' | 'tour'
+>
 
 /** Call of Cthulhu (7ª edição): a definição que a página da ficha usa quando a campanha é `coc`. */
 export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {

@@ -81,7 +81,7 @@ function TabelaDosGerados({ rolados }: { rolados: Rolados }) {
       <thead>
         <tr>
           <th>Característica</th>
-          <th>Dados</th>
+          <th className="cr-dados">Dados</th>
           <th>Valor</th>
           <th>Metade</th>
           <th>Quinto</th>
@@ -96,7 +96,7 @@ function TabelaDosGerados({ rolados }: { rolados: Rolados }) {
               <th scope="row">
                 {nomeDa(c).nome} <span className="fx-pq">{nomeDa(c).sigla}</span>
               </th>
-              <td className="fx-pq">
+              <td className="fx-pq cr-dados">
                 {dados.length
                   ? `(${dados.join(' + ')}${dados.length === 2 ? ' + 6' : ''}) × 5`
                   : '—'}
