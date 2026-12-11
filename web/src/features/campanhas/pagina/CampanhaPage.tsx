@@ -192,8 +192,9 @@ function Hero({ detalhe, onEngrenagem }: { detalhe: DetalheDaCampanha; onEngrena
   return (
     <FundoDaCampanha ref={banner} url={detalhe.bannerUrl} className="camp-hero">
       <div aria-hidden="true" className="camp-hero-sombra" />
-      <Link to="/campanhas" className="voltar-camp">
-        <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.8} /> Campanhas
+      <Link to="/campanhas" className="voltar-camp" title="Voltar para Campanhas">
+        <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.8} />
+        <span className="voltar-camp-txt">Campanhas</span>
       </Link>
       {/* Mestre: Configurações; jogador: Sair da campanha. */}
       <button

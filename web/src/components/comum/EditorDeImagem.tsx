@@ -10,7 +10,7 @@ const RecorteLivre = lazy(() => import('./RecorteLivre'))
 
 /** Proporção fixa (perfil, capa, banner, retrato) ou livre, com um lado menor mínimo (mapa). */
 export type RecorteDoEditor =
-  { tipo: 'fixo'; proporcao: number; redondo?: boolean } | { tipo: 'livre'; ladoMinimo: number }
+  { tipo: 'fixo'; proporcao: number; redondo?: boolean } | { tipo: 'livre'; ladoMinimo?: number }
 
 interface EditorDeImagemProps {
   /**

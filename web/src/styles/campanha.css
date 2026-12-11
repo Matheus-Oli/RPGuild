@@ -112,6 +112,41 @@
 }
 
 /*
+ * PC largo: o menu do site é uma pílula centralizada (até 1120px), então os cantos do topo ficam
+ * livres. O voltar vai para o canto esquerdo e a engrenagem para o direito, na altura do menu. Em
+ * telas mais estreitas o menu ocupa a largura e os dois continuam logo abaixo dele.
+ */
+@media (min-width: 1280px) {
+  .voltar-camp {
+    top: calc((var(--menu) - 36px) / 2);
+    left: 24px;
+  }
+
+  .engrenagem-camp {
+    top: calc((var(--menu) - 36px) / 2);
+    right: 24px;
+  }
+}
+
+/* Entre 1280 e 1519px o rótulo "Campanhas" não cabe ao lado do menu: fica só a seta. */
+@media (min-width: 1280px) and (max-width: 1519px) {
+  .voltar-camp {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .voltar-camp-txt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
  * Abas das seções (PC): logo abaixo do banner e, ao rolar, uma pílula centralizada 12px abaixo do
  * menu do site, no estilo dele. Só a pílula recebe cliques: o conteúdo passa por trás e aparece dos
  * lados. A faixa e a pílula têm a mesma altura (52px), para a página não pular na troca.
