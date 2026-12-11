@@ -27,7 +27,9 @@ são texto do livro, e nunca copiamos descrições.
 - **Magias:** nome, custos (PM, Sanidade, POD), tempo de conjuração e um resumo curto do efeito, escrito com
   palavras próprias.
 - Jogador e mestre podem colar qualquer texto nas próprias fichas: isso fica com eles, não no catálogo.
-- A página `/creditos` traz o aviso exigido pela Política de Material de Fã da Chaosium (passo 7).
+- A página `/creditos` traz o aviso exigido pela Política de Material de Fã da Chaosium (passo 7). A política não cobre
+  "software, apps e virtual tabletops" baixados ou instalados; fichas e geradores pela web são permitidos (ver o relatório
+  do passo 7).
 
 ## Ficha (passo 1)
 
@@ -306,6 +308,55 @@ de Sorte.
 - Calejado corta a perda na ficha; o teste de INT do surto, no servidor, usa a perda inteira.
 - Formas de gerar 1, 2 e 6 do livro, "acostumando-se com o horrível" e locais atingidos ficam fora.
 
+## Tour, celular, créditos e docs (passo 7)
+
+Decisões do Matheus (11/12/2026): tour próprio da ficha do CoC (id novo na API, `character_coc`); PR para a `main`.
+
+### Tour
+
+- API: `character_coc` na lista fixa (`RPGuild.Domain.Tours.Tour.FichaCoc`); sem migration (a coluna já é texto).
+- Front: `features/tours/definicoes/characterCoc.ts`, com duas listas e o mesmo id e versão: `tourDaFichaDoCoc`
+  (investigador) e `tourDaCriaturaDoCoc` (ficha simplificada, ligada pela `variante`). A definição do sistema ganhou
+  `tour` (sem ele, vale o `character` do D&D).
+- Passos do investigador: características, perícias, aviso da fase de desenvolvimento (só com a fase aberta),
+  bônus/penalidade e histórico, topo fixo (só no celular), PV, Sanidade, armas, magias, editar, organizar, dica,
+  bandeja e documentos. Do NPC: ficha simplificada, PV, perda de SAN ao ver, ataques, magias, rolagens, editar,
+  organizar, dica, bandeja e documentos. Passo sem alvo é pulado; no celular, o passo troca de aba até achar o alvo.
+- Alvos: o campo `tour` dos cards (`coc-caracteristicas`, `coc-pericias`, `coc-pv`, `coc-sanidade`, `coc-armas`,
+  `coc-magias`, `coc-criatura`, `coc-horror`), agora também nas abas do celular, e `coc-fase` no aviso da fase.
+
+### Celular e visual
+
+- Conferido em 375 px: as seis abas do investigador e as três do NPC sem rolagem lateral, topo fixo com PV, SAN,
+  Sorte (rola ao tocar) e PM, alerta da rolagem com o nível de sucesso legível.
+- Assistente de criação: a coluna "Dados" da tabela das características some abaixo de 640 px (estourava a largura
+  em 375 px); os dados rolados continuam na lista acima da tabela.
+- Visual: o CoC usa só os componentes e as cores do site, em claro e escuro (o tema dossiê saiu no passo 4).
+
+### `/creditos`
+
+Seção "Call of Cthulhu" com o aviso da Política de Material de Fã da Chaosium no texto dela (versão de 13/10/2023,
+em inglês, com "website" no lugar do tipo de obra), um parágrafo em português (marca registrada da Chaosium, o que
+usamos do livro, link da política) e um título "Dungeons & Dragons" na parte do SRD. É o único lugar do site com o
+aviso.
+
+### Roteiro de conferência (CoC inteiro)
+
+Numa campanha de Call of Cthulhu, com um mestre e um jogador amigos:
+
+1. Jogador: Nova ficha → assistente (rolar características, idade, ocupação, pontos, história) → criar.
+2. Ficha: rolar uma característica e uma perícia com +1 e −1; forçar um fracasso; gastar Sorte num fracasso.
+3. Mestre: na bandeja, pedir um teste com dificuldade Difícil, um oposto contra um NPC e um teste de SAN com perda;
+   o jogador responde pelo card do pedido.
+4. Jogador: perder Sanidade pela ficha (TESTE DE SAN), tomar dano até a lesão grave, curar, Primeiros Socorros.
+5. Combate: mestre pede combate; jogador esquiva ou contra-ataca; atacar com arma de fogo pela ficha e rolar o dano;
+   conjurar um feitiço e ver PM e SAN descontados.
+6. Mestre: Regras da mesa → abrir a fase de desenvolvimento; jogador faz a fase pelo aviso no card de Perícias.
+7. Mestre: Novo NPC → Ficha simplificada; PEDIR TESTE DE SAN pelo card da criatura.
+8. Celular (375 px): abas, topo fixo, alerta da rolagem, assistente e tour.
+9. Modo claro e escuro na ficha, na campanha e na bandeja.
+10. `/creditos`: a seção do Call of Cthulhu.
+
 ## Passos
 
 | Passo | O que entra                                                                                                                     | Situação |
@@ -317,11 +368,11 @@ de Sorte.
 | 4     | Tirar o tema; Sanidade e saúde                                                                                                  | Feito    |
 | 5     | Combate e magia                                                                                                                 | Feito    |
 | 6     | Fase de desenvolvimento, regras da mesa e NPCs/criaturas                                                                        | Feito    |
-| 7     | Tour, celular, `/creditos` e docs finais                                                                                        | A fazer  |
+| 7     | Tour, celular, `/creditos` e docs finais                                                                                        | Feito    |
 
 ## Verificação
 
 - Front: `tsc -b`, `eslint .`, `prettier --check .` e `npm run build`.
-- API: testes unitários a cada passo; a de integração (Docker) rodou no passo 4, no ambiente do Claude.
+- API: testes unitários a cada passo; a de integração (Docker) rodou no passo 4 e no passo 7 (435 passando), no ambiente do Claude.
 - Teste ajustado no passo 0: `SistemasTests.ListarSistemas` agora espera o Call of Cthulhu ativo.
-- Conferência na tela: Matheus.
+- Conferência na tela: Claude (local, com Playwright) e Matheus; roteiro na seção do passo 7.

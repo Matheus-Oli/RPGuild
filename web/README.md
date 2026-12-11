@@ -332,7 +332,8 @@ O sistema diz como rola em `rolagem: 'd100'` (a definição em `sistemas/coc/`);
 ## Como adicionar um sistema
 
 1. Crie a pasta `src/features/fichas/sistemas/<slug>/` (o mesmo `system.slug` da API).
-2. Exporte uma `DefinicaoDeSistema` (`sistemas/tipos.ts`): `slug` e `nome`; `versao`, `lerDados` (schema Zod com os padrões e a migração de versão) e `dadosIniciais`; os `cards` (id, título, dica, ícone, componente, tamanho mínimo, se recolhe); o `layoutPadrao` do PC e as `abas` do celular; o `TopoDoCelular`; o `resumo` do cabeçalho; os `CamposDoPersonagem` do "Editar personagem"; os `testes` (tudo o que a ficha rola, veja [Rolagens pela ficha](#rolagens-pela-ficha)); as contas (`calculos`) e as `dicas`. Os cards leem a ficha com `useFichaAberta<SeusDados>()` (`dados`, `mudarDados`, `mudarNotas`, `podeEditar`) e podem usar os componentes de `fichas/componentes/` (inclusive `Rolavel` e `BotaoDeRolar`, com os mesmos testes da definição).
+2. Exporte uma `DefinicaoDeSistema` (`sistemas/tipos.ts`): `slug` e `nome`; `versao`, `lerDados` (schema Zod com os padrões e a migração de versão) e `dadosIniciais`; os `cards` (id, título, dica, ícone, componente, tamanho mínimo, se recolhe); o `layoutPadrao` do PC e as `abas` do celular; o `TopoDoCelular`; o `resumo` do cabeçalho; os `CamposDoPersonagem` do "Editar personagem"; o `AssistenteDeCriacao` (opcional); os `testes` (tudo o que a ficha rola, veja [Rolagens pela ficha](#rolagens-pela-ficha)); as contas (`calculos`) e as `dicas`. Os cards leem a ficha com `useFichaAberta<SeusDados>()` (`dados`, `mudarDados`, `mudarNotas`, `podeEditar`) e podem usar os componentes de `fichas/componentes/` (inclusive `Rolavel` e `BotaoDeRolar`, com os mesmos testes da definição).
+   Opcionais que o Call of Cthulhu usa: `rolagem: 'd100'` (dados de bônus e de penalidade, níveis de sucesso, forçar e gastar Sorte), `depoisDeRolar` (o que muda na ficha depois de uma rolagem, como a marca de melhoria), `sorte` (a Sorte que dá para gastar e se a mesa deixa), `variante` (outra forma da ficha, com cards, layout, abas e tour próprios, como a ficha simplificada de NPC) e `tour` (o tour da ficha, veja [Tours](#tours)). Card com `tour` ganha o `data-tour` para o tour achar.
 3. Registre a definição em `sistemas/registro.ts`.
 4. Ative o sistema no back (`game_systems.is_active`), para as campanhas poderem escolhê-lo.
 
@@ -395,6 +396,32 @@ O `notes` da ficha (campo separado da API) guarda a aba Anotações: `{text}` (t
 
 **Nos cards:** o número do atributo edita a `base` (com aumentos ou ajustes, o total aparece embaixo); o losango de salvaguardas e perícias grava e tira as entradas de `extraProficiencies`; CA, iniciativa e PV máximo são só leitura; o "Editar personagem" e o "Nova ficha" mexem em `speciesText`, `backgroundText` e na `classes[0]` (nome, nível, dado de vida); com a `ref` da classe, o nível só aparece como texto (muda pelo "Subir de nível"), e o "Editar personagem" tem o campo de XP. Mudar o nível faz `hpByLevel` crescer com o valor fixo (1º nível = máximo do dado; depois d12 → 7, d10 → 6, d8 → 5, d6 → 4) ou encolher cortando do fim; trocar o dado refaz os PV com o fixo do novo dado. Na ficha nova, o PV atual acompanha o máximo.
 
+## Estrutura do `data` (Call of Cthulhu)
+
+Versão **1** (`sistemas/coc/dados.ts`, schema Zod com os padrões); a API não valida. Os campos que entraram nos passos 4 a 6 têm valor padrão e não mudaram a versão. Detalhes e regras em [`docs/call-of-cthulhu/especificacao.md`](../docs/call-of-cthulhu/especificacao.md).
+
+| Chave                         | Formato                                                                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`                        | `investigator` (padrão) ou `creature` (ficha simplificada de NPC e criatura)                                                                               |
+| `identity`                    | `occupation`, `age` (ou null), `gender`, `residence`, `birthplace`                                                                                         |
+| `characteristics`             | `str`, `con`, `siz`, `dex`, `app`, `int`, `pow`, `edu` (0 a 999; ficha nova: 50)                                                                           |
+| `hp.current`, `magic.current` | os atuais; null = cheio (o máximo calculado)                                                                                                               |
+| `sanity`                      | `current` e `starting` (null = o POD), `dayStart` e `lossToday` (o dia de jogo), `episodes` (texto)                                                        |
+| `luck.current`                | a Sorte (0 a 99)                                                                                                                                           |
+| `skills`                      | perícias da ficha padrão por chave: `{ value, improve }`; `value` null = a base                                                                            |
+| `otherSkills`                 | especializações e incomuns: `{ id, group, name, base, value, improve }`                                                                                    |
+| `status`                      | `majorWound`, `unconscious`, `dying`, `stabilized`, `dead`, `temporaryInsanity`, `indefiniteInsanity`, `permanentInsanity`, `mythosHardened`, `luckRounds` |
+| `finances`                    | `cash`, `assets`, `spendingLevel` (texto livre)                                                                                                            |
+| `possessions`                 | `{ id, name, notes }`                                                                                                                                      |
+| `weapons`                     | `{ id, catalog, name, skill, damage, db, impale, range, attacks, capacity, loaded, malfunction, jammed, notes, chance }`                                   |
+| `armor`                       | `{ points, name }`                                                                                                                                         |
+| `spells`                      | `{ id, catalog, name, mp, san, pow, castingTime, summary, notes, cast }`                                                                                   |
+| `backstory`                   | os dez campos dos antecedentes e `keyConnection`                                                                                                           |
+| `creature`                    | `{ type, hpMax, mpMax, move, damageBonus, build, attacksPerRound, sanityLoss, hidden }`; números null = a conta do investigador                            |
+| `development`                 | `{ phase, log }`: a fase do mestre já feita e até 20 registros `{ id, at, text }`                                                                          |
+
+As anotações ficam em `notes.text`, como no D&D. As regras da mesa do CoC ficam na campanha (`ruleOptions.era` e as chaves `coc.*` de `optionalRules`), não na ficha.
+
 ## Agenda
 
 `/agenda` (`src/features/agenda/`), igual ao protótipo no PC e no celular (abaixo de 1024 px, o layout do celular). A rota é carregada sob demanda (`AgendaSobDemanda`): o FullCalendar (`@fullcalendar/react`, `core`, `daygrid` e `interaction`, versão 6, só a visão mensal, locale `pt-br`) fica fora do pacote principal.
@@ -417,12 +444,13 @@ O `notes` da ficha (campo separado da API) guarda a aba Anotações: `{text}` (t
 
 Tours guiados (driver.js) em `src/features/tours/`. A API só guarda **qual versão de cada tour a pessoa já viu** (`GET /api/me/tours`, `PUT /api/me/tours/{tour}`, em `src/lib/api/tours.ts`); o conteúdo fica aqui. O driver.js e o CSS do balão (`src/styles/tour.css`) só são baixados quando um tour abre (`executar.ts` entra por `import()`).
 
-| Tour (`id` da API) | Tela                    | Definição                 | Passos |
-| ------------------ | ----------------------- | ------------------------- | ------ |
-| `character`        | Ficha (também a de NPC) | `definicoes/character.ts` | 8      |
-| `campaign_gm`      | Campanha do mestre      | `definicoes/campanha.ts`  | 7      |
-| `campaign_player`  | Campanha do jogador     | `definicoes/campanha.ts`  | 7      |
-| `schedule`         | Agenda                  | `definicoes/agenda.ts`    | 4      |
+| Tour (`id` da API) | Tela                                          | Definição                    | Passos       |
+| ------------------ | --------------------------------------------- | ---------------------------- | ------------ |
+| `character`        | Ficha (também a de NPC)                       | `definicoes/character.ts`    | 8            |
+| `character_coc`    | Ficha do Call of Cthulhu (investigador e NPC) | `definicoes/characterCoc.ts` | 13 (NPC: 10) |
+| `campaign_gm`      | Campanha do mestre                            | `definicoes/campanha.ts`     | 7            |
+| `campaign_player`  | Campanha do jogador                           | `definicoes/campanha.ts`     | 7            |
+| `schedule`         | Agenda                                        | `definicoes/agenda.ts`       | 4            |
 
 - **Quando abre:** sozinho na primeira visita à tela, se o tour não está na lista de vistos ou se a versão vista é menor que a do código. Só depois da tela carregar (`pronto`), nunca por cima de um modal nem com a bandeja da mesa aberta (espera fechar) e nunca na visita que chegou por deep link com modal (`bloqueado`; hoje, `/agenda?sessao=`: abre na próxima). O botão fixo "Tour" (canto inferior esquerdo) abre mesmo já visto. Ao concluir ou pular, grava a versão do código (`PUT`) e atualiza o cache (`['me', 'tours']`, buscado uma vez por sessão). Sair da tela com o tour aberto fecha, sem marcar como visto.
 - **Passo pulado:** elemento que não existe ou não está visível (depois do `preparar()`), como o menu lateral no celular, o lápis da ficha só leitura ou MARCAR SESSÃO para quem não é mestre. O contador ("2 de 5") só conta os passos que vão aparecer.
@@ -454,6 +482,8 @@ export const tourDaTela: Tour = {
 ```
 
 4. Na tela, ponha `<TourDaTela tour={tourDaTela} pronto={dadosCarregados} />` (e `bloqueado` se ela abre um modal por link). Ele cuida de abrir sozinho e do botão "Tour".
+
+**Tour por sistema:** a `DefinicaoDeSistema` pode trazer o próprio `tour` (sem ele, vale o `character`, do D&D). O Call of Cthulhu usa o `character_coc` (decisão do Matheus, 11/12/2026: tour próprio, para não reabrir o do D&D para todos), com duas listas de passos e o mesmo id: a do investigador (`tourDaFichaDoCoc`: características, perícias, aviso da fase de desenvolvimento, bônus/penalidade e histórico, topo fixo no celular, PV, Sanidade, armas, magias, editar, organizar, dica, bandeja e documentos) e a da ficha simplificada de NPC (`tourDaCriaturaDoCoc`, na `variante`). Os cards marcam o alvo pelo campo `tour` da definição (`coc-caracteristicas`, `coc-pericias`, `coc-pv`, `coc-sanidade`, `coc-armas`, `coc-magias`, `coc-criatura`, `coc-horror`), na grade do PC e nas abas do celular; o aviso da fase é `coc-fase`. No celular, o `preparar()` troca de aba até o alvo aparecer.
 
 **Subir a versão:** mude `version` na definição quando o conteúdo mudar a ponto de valer rever (passo novo, texto que muda o sentido). Quem viu uma versão menor ganha o tour de novo na próxima visita; quem já viu a atual, não. Correção pequena de texto não precisa subir.
 

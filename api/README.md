@@ -256,7 +256,7 @@ Tours guiados da interface. O back só guarda **qual versão de cada tour o usu�
 | `GET /api/me/tours` | — | 200 `[{tour, version, seenAt}]` |
 | `PUT /api/me/tours/{tour}` | `{version}` | 204 · 400 tour fora da lista ou `version` menor que 1 |
 
-**Lista fixa:** `character`, `campaign_gm`, `campaign_player` e `schedule`, em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
+**Lista fixa:** `character`, `character_coc` (ficha do Call of Cthulhu), `campaign_gm`, `campaign_player`, `schedule` e `floating_windows` (a dica das janelas flutuantes), em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
 
 **Regras**
 
@@ -432,8 +432,8 @@ Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocument
 
 1. Quem cria é o mestre (`owner_id`). Os jogadores ficam em `campaign_members`; o mestre não entra lá. Não há limite de jogadores. Por enquanto ninguém entra como jogador pela API: quem cria a linha é o aceite do convite (parte 2).
 2. Nome obrigatório, até 80 caracteres (sem os espaços das pontas); descrição opcional, até 2000.
-3. `system` é o slug de um sistema **ativo** (na v1, só `dnd2024`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
-4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos).
+3. `system` é o slug de um sistema **ativo** (`dnd2024` e `coc`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
+4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos). O `coc` foi ativado na migration `CallOfCthulhuETemaDoSistema`.
 
 **Acesso** (`AcessoACampanha`, reaproveitável pelos próximos módulos)
 

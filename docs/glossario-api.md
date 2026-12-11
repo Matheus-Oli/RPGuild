@@ -274,7 +274,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | --- | --- | --- |
 | Papel (`papel`), dono na árvore | `mestre`, `jogador` | `gm`, `player` |
 | Tipo de upload | `avatar`, `capa`, `banner`, `retrato`, `documento` | `avatar`, `cover`, `banner`, `portrait`, `document` |
-| Tour (também na rota `PUT /tours/{tour}`) | `ficha`, `campanha_mestre`, `campanha_jogador`, `agenda` | `character`, `campaign_gm`, `campaign_player`, `schedule` |
+| Tour (também na rota `PUT /tours/{tour}`) | `ficha`, `campanha_mestre`, `campanha_jogador`, `agenda` | `character`, `campaign_gm`, `campaign_player`, `schedule` (depois vieram `floating_windows` e `character_coc`, já em inglês) |
 | Status do convite de campanha | `pendente`, `aceito`, `recusado`, `cancelado` | `pending`, `accepted`, `declined`, `canceled` |
 | Motivo do convidado recusado (campanha) | `nao_amigo`, `mestre`, `ja_jogador`, `ja_convidado` | `not_friend`, `gm`, `already_player`, `already_invited` |
 | Motivo do convidado recusado (sessão) | `nao_jogador` | `not_player` |
