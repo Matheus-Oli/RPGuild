@@ -122,6 +122,8 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["RegrasOpcionais"] = "optionalRules",
         ["PermitirRolagensEscondidas"] = "allowHiddenRolls",
         ["Epoca"] = "era",
+        ["FaseDeDesenvolvimento"] = "developmentPhase",
+        ["Aberta"] = "open",
         ["Contagem"] = "responseCounts",
         ["EntrouEm"] = "joinedAt",
         ["Ficha"] = "character",

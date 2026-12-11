@@ -56,7 +56,14 @@ public sealed class CampanhaService(
         }
 
         var campanha = Campanha.Criar(
-            userId, sistema.Id, request.Nome.Trim(), request.Descricao, request.CapaPath, request.BannerPath, relogio.GetUtcNow());
+            userId,
+            sistema.Id,
+            request.Nome.Trim(),
+            request.Descricao,
+            request.CapaPath,
+            request.BannerPath,
+            relogio.GetUtcNow(),
+            OpcoesDeRegras.PadraoDoSistema(sistema.Slug));
         IReadOnlyList<ConviteDeCampanha> novos = [];
         await transacao.ExecutarAsync(
             async () =>
@@ -141,8 +148,34 @@ public sealed class CampanhaService(
                 request.PermitirPvRolado!.Value,
                 [.. request.RegrasOpcionais!.Select(regra => regra.Trim())],
                 request.PermitirRolagensEscondidas ?? campanha.OpcoesDeRegras.PermitirRolagensEscondidas,
-                request.Epoca ?? campanha.OpcoesDeRegras.Epoca));
+                request.Epoca ?? campanha.OpcoesDeRegras.Epoca,
+                campanha.OpcoesDeRegras.FaseDeDesenvolvimento));
         if (mudou)
+        {
+            await campanhas.SalvarAlteracoesAsync(cancellationToken);
+            await eventos.OpcoesDeRegrasMudaramAsync(campanhaId, OpcoesDeRegrasResponse.De(campanha.OpcoesDeRegras), cancellationToken);
+        }
+
+        return await DetalheAsync(await RecarregarAsync(campanhaId, cancellationToken), userId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Só o mestre (Call of Cthulhu). Abre a fase de desenvolvimento para a mesa (com a hora de agora, que vira o id da fase:
+    /// abrir de novo começa outra) ou fecha. Fica nas regras da mesa (JSONB, sem migration) e avisa com o RuleOptionsChanged.
+    /// Quem rola e aplica é o front, na ficha de cada jogador.
+    /// </summary>
+    public async Task<Resultado<CampanhaDetalheResponse>> MudarFaseDeDesenvolvimentoAsync(
+        Guid userId, Guid campanhaId, FaseDeDesenvolvimentoRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var campanha = acesso.Valor!;
+        var fase = request.Aberta!.Value ? relogio.GetUtcNow() : (DateTimeOffset?)null;
+        if (campanha.MudarOpcoesDeRegras(campanha.OpcoesDeRegras with { FaseDeDesenvolvimento = fase }))
         {
             await campanhas.SalvarAlteracoesAsync(cancellationToken);
             await eventos.OpcoesDeRegrasMudaramAsync(campanhaId, OpcoesDeRegrasResponse.De(campanha.OpcoesDeRegras), cancellationToken);

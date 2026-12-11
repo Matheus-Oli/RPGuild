@@ -3,6 +3,7 @@ using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Sessoes;
+using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Rolagens;
 
 namespace RPGuild.Application.Rolagens;
@@ -403,7 +404,7 @@ public sealed class RolagemService(
 
     /// <summary>
     /// Call of Cthulhu, depois de rolar: quem rolou gasta pontos de Sorte para baixar o resultado 1 para 1 (regra
-    /// opcional; o interruptor nas Regras da mesa vem depois). Só num teste de perícia ou característica com valor, que
+    /// opcional <see cref="OpcoesDeRegras.GastarSorte"/>, das Regras da mesa: desligada, 409). Só num teste de perícia ou característica com valor, que
     /// não é crítico nem desastre, não foi forçado nem é a forçada, e uma vez por rolagem. O nível muda para todos (e no
     /// card do pedido); a Sorte da ficha quem baixa é o front, que é dono das contas. Avisa com o RollUpdated.
     /// </summary>
@@ -417,6 +418,7 @@ public sealed class RolagemService(
         }
 
         var mestreId = acesso.Valor!.OwnerId;
+        var mesaUsaSorte = acesso.Valor.OpcoesDeRegras.TemRegra(OpcoesDeRegras.GastarSorte);
         Erro? erro = null;
         Rolagem? rolagem = null;
         await transacao.ExecutarAsync(
@@ -438,7 +440,9 @@ public sealed class RolagemService(
                 }
 
                 var teste = LerTeste(rolagem);
-                var motivo = teste is not { Alvo: { } alvo, Nivel: { } nivel }
+                var motivo = !mesaUsaSorte
+                    ? "A mesa não usa a regra de gastar Sorte."
+                    : teste is not { Alvo: { } alvo, Nivel: { } nivel }
                     ? "Só dá para gastar Sorte num teste de perícia ou característica com valor."
                     : RegrasDeRolagem.TestesSemForcarNemSorte.Contains(teste.Tipo)
                         ? "Não se gasta Sorte em teste de Sorte nem de Sanidade."

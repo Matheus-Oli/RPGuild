@@ -98,10 +98,17 @@ public sealed record OpcoesDeRegrasResponse(
     bool PermitirPvRolado,
     IReadOnlyList<string> RegrasOpcionais,
     bool PermitirRolagensEscondidas,
-    string? Epoca = null)
+    string? Epoca = null,
+    DateTimeOffset? FaseDeDesenvolvimento = null)
 {
     public static OpcoesDeRegrasResponse De(OpcoesDeRegras opcoes) =>
-        new(opcoes.PermitirAtributosRolados, opcoes.PermitirPvRolado, [.. opcoes.RegrasOpcionais], opcoes.PermitirRolagensEscondidas, opcoes.Epoca);
+        new(
+            opcoes.PermitirAtributosRolados,
+            opcoes.PermitirPvRolado,
+            [.. opcoes.RegrasOpcionais],
+            opcoes.PermitirRolagensEscondidas,
+            opcoes.Epoca,
+            opcoes.FaseDeDesenvolvimento);
 }
 
 /// <param name="EntrouEm">Para o mestre, a criação da campanha.</param>

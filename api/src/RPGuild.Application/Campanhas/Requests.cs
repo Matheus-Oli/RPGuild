@@ -26,6 +26,10 @@ public sealed record MudarOpcoesDeRegrasRequest(
     bool? PermitirRolagensEscondidas = null,
     string? Epoca = null);
 
+/// <param name="Aberta">Obrigatório: true abre a fase de desenvolvimento para a mesa (de novo, se já estava aberta); false
+/// fecha.</param>
+public sealed record FaseDeDesenvolvimentoRequest(bool? Aberta);
+
 /// <param name="CampaignIds">Todas as campanhas do usuário, na ordem da grade.</param>
 public sealed record OrdenarCampanhasRequest(IReadOnlyList<Guid> CampaignIds);
 
@@ -118,6 +122,14 @@ public sealed class MudarOpcoesDeRegrasRequestValidator : AbstractValidator<Muda
             .Must(regra => !string.IsNullOrWhiteSpace(regra)).WithMessage("A regra opcional não pode ser vazia.")
             .Must(regra => regra is null || regra.Trim().Length <= RegrasDeCampanha.RegraOpcionalTamanhoMaximo)
             .WithMessage($"A regra opcional pode ter no máximo {RegrasDeCampanha.RegraOpcionalTamanhoMaximo} caracteres.");
+    }
+}
+
+public sealed class FaseDeDesenvolvimentoRequestValidator : AbstractValidator<FaseDeDesenvolvimentoRequest>
+{
+    public FaseDeDesenvolvimentoRequestValidator()
+    {
+        RuleFor(r => r.Aberta).NotNull().WithMessage("Informe se a fase de desenvolvimento abre ou fecha.");
     }
 }
 

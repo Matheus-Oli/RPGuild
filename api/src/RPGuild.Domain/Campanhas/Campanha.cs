@@ -39,14 +39,35 @@ public sealed class SistemaDeJogo
 /// Ligada por padrão; o JSON antigo, sem o campo, também fica ligado.</param>
 /// <param name="Epoca">A época do jogo nos sistemas que a têm (Call of Cthulhu: "1920s" ou "modern"); null = a padrão do
 /// sistema. O front decide o que muda (perícias e dinheiro).</param>
+/// <param name="FaseDeDesenvolvimento">Call of Cthulhu: quando o mestre abriu a fase de desenvolvimento para a mesa; null =
+/// fechada. Cada ficha guarda a fase que já rolou (o front confere).</param>
 public sealed record OpcoesDeRegras(
     bool PermitirAtributosRolados,
     bool PermitirPvRolado,
     IReadOnlyList<string> RegrasOpcionais,
     bool PermitirRolagensEscondidas = true,
-    string? Epoca = null)
+    string? Epoca = null,
+    DateTimeOffset? FaseDeDesenvolvimento = null)
 {
     public static readonly OpcoesDeRegras Padrao = new(PermitirAtributosRolados: false, PermitirPvRolado: false, RegrasOpcionais: []);
+
+    /// <summary>
+    /// Call of Cthulhu: gastar Sorte para mudar um teste (p. 99). Ligada nas campanhas novas; o servidor impõe.
+    /// </summary>
+    public const string GastarSorte = "coc.spendLuck";
+
+    /// <summary>
+    /// Call of Cthulhu: a verificação de melhoria da Sorte depois de cada sessão (p. 99). Ligada nas campanhas novas.
+    /// </summary>
+    public const string RecuperarSorte = "coc.recoverLuck";
+
+    /// <summary>
+    /// O padrão de uma campanha nova do sistema: no Call of Cthulhu, gastar e recuperar Sorte vêm ligadas.
+    /// </summary>
+    public static OpcoesDeRegras PadraoDoSistema(string slug) =>
+        slug == "coc" ? Padrao with { RegrasOpcionais = [GastarSorte, RecuperarSorte] } : Padrao;
+
+    public bool TemRegra(string regra) => RegrasOpcionais.Contains(regra);
 
     public bool Equals(OpcoesDeRegras? outra) =>
         outra is not null
@@ -54,6 +75,7 @@ public sealed record OpcoesDeRegras(
         && PermitirPvRolado == outra.PermitirPvRolado
         && PermitirRolagensEscondidas == outra.PermitirRolagensEscondidas
         && Epoca == outra.Epoca
+        && FaseDeDesenvolvimento == outra.FaseDeDesenvolvimento
         && RegrasOpcionais.SequenceEqual(outra.RegrasOpcionais);
 
     public override int GetHashCode() => HashCode.Combine(PermitirAtributosRolados, PermitirPvRolado, PermitirRolagensEscondidas, Epoca, RegrasOpcionais.Count);
@@ -98,8 +120,16 @@ public sealed class Campanha
     public OpcoesDeRegras OpcoesDeRegras { get; private set; } = OpcoesDeRegras.Padrao;
 
     public static Campanha Criar(
-        Guid mestreId, int sistemaId, string nome, string? descricao, string? capaPath, string? bannerPath, DateTimeOffset agora) => new()
+        Guid mestreId,
+        int sistemaId,
+        string nome,
+        string? descricao,
+        string? capaPath,
+        string? bannerPath,
+        DateTimeOffset agora,
+        OpcoesDeRegras? opcoes = null) => new()
     {
+        OpcoesDeRegras = opcoes ?? OpcoesDeRegras.Padrao,
         Id = Guid.CreateVersion7(agora),
         OwnerId = mestreId,
         SystemId = sistemaId,
