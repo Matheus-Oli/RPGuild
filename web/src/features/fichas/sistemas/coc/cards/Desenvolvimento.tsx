@@ -310,7 +310,7 @@ export function AvisoDaFase() {
   return (
     <>
       {pendente && (
-        <div className="cn-aviso coc-fase-aviso" role="status">
+        <div className="cn-aviso coc-fase-aviso" role="status" data-tour="coc-fase">
           <span>
             <GraduationCap aria-hidden="true" size={15} strokeWidth={1.8} />{' '}
             <b>O mestre abriu a fase de desenvolvimento.</b>{' '}

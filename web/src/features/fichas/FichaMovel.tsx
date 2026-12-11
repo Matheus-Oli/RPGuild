@@ -92,6 +92,7 @@ export function FichaMovel({ def, salvo, organizando, aoMudar }: FichaMovelProps
               }}
               className={cn(arrastando === id && 'arrastando')}
               card={card}
+              tour={card.tour}
               organizando={organizando}
               marcarDica={id === def.abas[0]?.cards[0]}
               aoPegarAlca={comecar(id)}

@@ -13,6 +13,7 @@ import {
   Swords,
   Wrench,
 } from 'lucide-react'
+import { tourDaFichaDoCoc } from '@/features/tours/definicoes/characterCoc'
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
@@ -40,6 +41,7 @@ const CRIATURA = {
       Componente: FichaDaCriatura,
       minimo: { w: 6, h: 8 },
       recolhivel: true,
+      tour: 'coc-criatura',
     },
     {
       id: 'pv',
@@ -49,6 +51,7 @@ const CRIATURA = {
       Componente: PontosDeVida,
       minimo: { w: 3, h: 8 },
       recolhivel: true,
+      tour: 'coc-pv',
     },
     {
       id: 'horror',
@@ -58,6 +61,7 @@ const CRIATURA = {
       Componente: HorrorDaCriatura,
       minimo: { w: 3, h: 3 },
       recolhivel: true,
+      tour: 'coc-horror',
     },
     {
       id: 'armas',
@@ -67,6 +71,7 @@ const CRIATURA = {
       Componente: Armas,
       minimo: { w: 4, h: 8 },
       recolhivel: true,
+      tour: 'coc-armas',
     },
     {
       id: 'outras',
@@ -85,6 +90,7 @@ const CRIATURA = {
       Componente: Magias,
       minimo: { w: 4, h: 5 },
       recolhivel: true,
+      tour: 'coc-magias',
     },
     {
       id: 'anotacoes',
@@ -128,6 +134,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       Componente: Caracteristicas,
       minimo: { w: 6, h: 5 },
       recolhivel: true,
+      tour: 'coc-caracteristicas',
     },
     {
       id: 'pv',
@@ -137,6 +144,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       Componente: PontosDeVida,
       minimo: { w: 3, h: 8 },
       recolhivel: true,
+      tour: 'coc-pv',
     },
     {
       id: 'sanidade',
@@ -146,6 +154,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       Componente: Sanidade,
       minimo: { w: 3, h: 9 },
       recolhivel: true,
+      tour: 'coc-sanidade',
     },
     {
       id: 'sorte',
@@ -173,6 +182,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       Componente: Armas,
       minimo: { w: 4, h: 8 },
       recolhivel: true,
+      tour: 'coc-armas',
     },
     {
       id: 'magias',
@@ -182,6 +192,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       Componente: Magias,
       minimo: { w: 4, h: 5 },
       recolhivel: true,
+      tour: 'coc-magias',
     },
     {
       id: 'pericias',
@@ -191,6 +202,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
       Componente: Pericias,
       minimo: { w: 4, h: 10 },
       recolhivel: true,
+      tour: 'coc-pericias',
     },
     {
       id: 'outras',
@@ -252,6 +264,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
     { id: 'historia', rotulo: 'História', cards: ['antecedentes'] },
   ],
   TopoDoCelular,
+  tour: tourDaFichaDoCoc,
   // "Antiquário · 42 anos".
   resumo: (d) =>
     d.kind === 'creature'

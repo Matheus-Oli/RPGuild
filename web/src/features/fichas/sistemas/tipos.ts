@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { DetalheDaCampanha, OpcoesDeRegras } from '@/lib/api/campanhas'
 import type { Dificuldade, Rolagem, TesteEnviado } from '@/lib/api/rolagens'
+import type { Tour } from '@/features/tours/tipos'
 import type { Remendo } from '../remendo'
 
 /** Posição de um card na grade de 12 colunas do PC (formato do react-grid-layout). */
@@ -26,7 +27,7 @@ export interface DefinicaoDeCard {
   /** Tamanho mínimo na grade do PC, em colunas e linhas. */
   minimo: { w: number; h: number }
   recolhivel: boolean
-  /** O `data-tour` do card, para o passo do tour que o destaca (só na grade do PC). */
+  /** O `data-tour` do card, para o passo do tour que o destaca (na grade do PC e nas abas do celular). */
   tour?: string
 }
 
@@ -189,6 +190,8 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   abas: AbaDoCelular[]
   /** O topo fixo do celular (retrato e nome ficam com a página). */
   TopoDoCelular: ComponentType
+  /** O tour da ficha deste sistema (sem ele, vale o tour `character`, do D&D). */
+  tour?: Tour
   /** A linha abaixo do nome no cabeçalho (ex.: "Elfo · Patrulheiro 5"). */
   resumo: (dados: D) => string
   /** Ações do sistema no cabeçalho, perto do nível e da classe (ex.: "Subir de nível"). */
