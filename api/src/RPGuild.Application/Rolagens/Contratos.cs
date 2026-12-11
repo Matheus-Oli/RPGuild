@@ -17,6 +17,12 @@ namespace RPGuild.Application.Rolagens;
 /// na resposta a um pedido cego.</param>
 /// <param name="Teste">O teste rolado. Para responder a um pedido, o mesmo tipo e chave do pedido.</param>
 /// <param name="PedidoId">O pedido de teste que esta rolagem responde (precisa de ficha sua e do mesmo teste).</param>
+/// <param name="DadosDeBonus">Call of Cthulhu: dados de bônus (0 a 2) no único 1d100 da fórmula. Um anula um de penalidade.
+/// Não se junta com vantagem ou desvantagem.</param>
+/// <param name="DadosDePenalidade">Call of Cthulhu: dados de penalidade (0 a 2) no único 1d100 da fórmula.</param>
+/// <param name="ForcadaDe">Call of Cthulhu: a rolagem fracassada que esta força (sua, da mesma ficha e do mesmo teste, com
+/// valor, ainda não forçada nem com Sorte gasta; não vale em Sorte, Sanidade nem teste oposto).</param>
+/// <param name="ComoForcou">O que o investigador faz para forçar (opcional, até 200 caracteres).</param>
 public sealed record RolarRequest(
     Guid? CharacterId,
     string Origem,
@@ -25,11 +31,37 @@ public sealed record RolarRequest(
     string? Modo,
     string? Visibilidade,
     TesteDaRolagemRequest? Teste,
-    [property: JsonPropertyName("rollRequestId")] Guid? PedidoId = null);
+    [property: JsonPropertyName("rollRequestId")] Guid? PedidoId = null,
+    [property: JsonPropertyName("bonusDice")] int? DadosDeBonus = null,
+    [property: JsonPropertyName("penaltyDice")] int? DadosDePenalidade = null,
+    [property: JsonPropertyName("pushedFrom")] Guid? ForcadaDe = null,
+    [property: JsonPropertyName("pushNote")] string? ComoForcou = null);
 
-/// <param name="Tipo">Ex.: "skill", "ability", "saving_throw".</param>
+/// <param name="Tipo">Ex.: "skill", "ability", "saving_throw"; no Call of Cthulhu também "luck" e "sanity".</param>
 /// <param name="Chave">Ex.: "percepcao".</param>
-public sealed record TesteDaRolagemRequest(string Tipo, string Chave);
+/// <param name="Alvo">Call of Cthulhu: o valor da perícia ou característica (0 a 999). Com ele, a fórmula precisa ser um
+/// 1d100 sozinho (com ou sem bônus e penalidade), e o servidor grava o nível de sucesso junto.</param>
+/// <param name="Segundo">Call of Cthulhu, teste combinado: a segunda perícia, comparada com a mesma rolagem.</param>
+/// <param name="PerdaDeSanidade">Call of Cthulhu, só no teste de Sanidade (com valor): a perda no formato do livro
+/// ("1/1d6"). O servidor rola o lado do nível e grava em <c>sanityLoss</c>.</param>
+/// <param name="AlvoDeInt">A INT do investigador, com a perda: se ele perder 5 ou mais, o servidor rola o teste de INT
+/// junto.</param>
+/// <param name="Dificuldade">Call of Cthulhu, com valor: a dificuldade do teste ("regular", "hard" ou "extreme"), como o
+/// alcance de uma arma de fogo ou a primeira conjuração de um feitiço. Fica gravada, e o front mostra se passou.</param>
+public sealed record TesteDaRolagemRequest(
+    string Tipo,
+    string Chave,
+    [property: JsonPropertyName("target")] int? Alvo = null,
+    [property: JsonPropertyName("second")] SegundoTesteRequest? Segundo = null,
+    [property: JsonPropertyName("sanityLoss")] string? PerdaDeSanidade = null,
+    [property: JsonPropertyName("intTarget")] int? AlvoDeInt = null,
+    [property: JsonPropertyName("difficulty")] string? Dificuldade = null);
+
+/// <param name="Chave">A chave da segunda perícia.</param>
+/// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
+/// <param name="Alvo">O valor dela (0 a 999).</param>
+public sealed record SegundoTesteRequest(
+    string Tipo, string Chave, [property: JsonPropertyName("label")] string Rotulo, [property: JsonPropertyName("target")] int Alvo);
 
 public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
 {
@@ -62,7 +94,71 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
         {
             RuleFor(r => r.Teste!.Tipo).CampoDoTeste("tipo");
             RuleFor(r => r.Teste!.Chave).CampoDoTeste("chave");
+            RuleFor(r => r.Teste!.Alvo)
+                .InclusiveBetween(0, NivelDeSucesso.ValorMaximo)
+                .WithMessage($"O valor do teste vai de 0 a {NivelDeSucesso.ValorMaximo}.");
+            RuleFor(r => r.Teste!.Segundo)
+                .Must((r, segundo) => segundo is null || r.Teste!.Alvo is not null)
+                .WithMessage("O teste combinado precisa do valor da primeira perícia.");
+            RuleFor(r => r.Teste!.PerdaDeSanidade)
+                .Must((r, perda) => perda is null || (r.Teste!.Tipo == "sanity" && r.Teste.Alvo is not null))
+                .WithMessage("A perda de Sanidade só vale num teste de Sanidade com valor.")
+                .Must(perda => perda is null || PerdaDeSanidade.Normalizar(perda) is not null)
+                .WithMessage("A perda de Sanidade precisa ser \"sucesso/fracasso\", como 1/1d6 ou 0/1d3.");
+            RuleFor(r => r.Teste!.Dificuldade)
+                .Must(dificuldade => dificuldade is null || NivelDeSucesso.Dificuldades.Contains(dificuldade))
+                .WithMessage("A dificuldade precisa ser \"regular\", \"hard\" ou \"extreme\".")
+                .Must((r, dificuldade) => dificuldade is null || r.Teste!.Alvo is not null)
+                .WithMessage("A dificuldade só vale num teste com valor.");
+            RuleFor(r => r.Teste!.AlvoDeInt)
+                .InclusiveBetween(0, NivelDeSucesso.ValorMaximo)
+                .WithMessage($"A INT vai de 0 a {NivelDeSucesso.ValorMaximo}.")
+                .Must((r, inteligencia) => inteligencia is null || r.Teste!.PerdaDeSanidade is not null)
+                .WithMessage("A INT só vai junto da perda de Sanidade.");
+            When(r => r.Teste!.Segundo is not null, () =>
+            {
+                RuleFor(r => r.Teste!.Segundo!.Tipo).CampoDoTeste("tipo");
+                RuleFor(r => r.Teste!.Segundo!.Chave).CampoDoTeste("chave");
+                RuleFor(r => r.Teste!.Segundo!.Rotulo)
+                    .Must(rotulo => !string.IsNullOrWhiteSpace(rotulo)).WithMessage("Informe o nome da segunda perícia.")
+                    .Must(rotulo => rotulo is null || rotulo.Trim().Length <= RegrasDaBandeja.RotuloDoTesteTamanhoMaximo)
+                    .WithMessage($"O nome da segunda perícia pode ter no máximo {RegrasDaBandeja.RotuloDoTesteTamanhoMaximo} caracteres.");
+                RuleFor(r => r.Teste!.Segundo!.Alvo)
+                    .InclusiveBetween(0, NivelDeSucesso.ValorMaximo)
+                    .WithMessage($"O valor da segunda perícia vai de 0 a {NivelDeSucesso.ValorMaximo}.");
+            });
         });
+
+        RuleFor(r => r.DadosDeBonus)
+            .InclusiveBetween(0, FormulaDeDados.DadosDeBonusMaximos)
+            .WithMessage($"Os dados de bônus vão de 0 a {FormulaDeDados.DadosDeBonusMaximos}.");
+
+        RuleFor(r => r.DadosDePenalidade)
+            .InclusiveBetween(0, FormulaDeDados.DadosDeBonusMaximos)
+            .WithMessage($"Os dados de penalidade vão de 0 a {FormulaDeDados.DadosDeBonusMaximos}.");
+
+        RuleFor(r => r.ComoForcou)
+            .Must(texto => texto is null || texto.Trim().Length <= RegrasDeRolagem.ComoForcouTamanhoMaximo)
+            .WithMessage($"O \"como forçou\" pode ter no máximo {RegrasDeRolagem.ComoForcouTamanhoMaximo} caracteres.")
+            .Must((r, texto) => string.IsNullOrWhiteSpace(texto) || r.ForcadaDe is not null)
+            .WithMessage("O \"como forçou\" só vale numa rolagem forçada.");
+
+        RuleFor(r => r.ForcadaDe)
+            .Must((r, forcada) => forcada is null || r.Teste?.Alvo is not null)
+            .WithMessage("Só um teste com valor pode ser forçado.");
+    }
+}
+
+/// <param name="Pontos">Quantos pontos de Sorte gastar (pelo menos 1; o resultado baixa 1 para 1, até 01).</param>
+public sealed record GastarSorteRequest([property: JsonPropertyName("points")] int Pontos);
+
+public sealed class GastarSorteRequestValidator : AbstractValidator<GastarSorteRequest>
+{
+    public GastarSorteRequestValidator()
+    {
+        RuleFor(r => r.Pontos)
+            .InclusiveBetween(1, 99)
+            .WithMessage("Gaste de 1 a 99 pontos de Sorte.");
     }
 }
 
@@ -164,7 +260,47 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
     }
 }
 
-public sealed record TesteDaRolagemResponse(string Tipo, string Chave);
+/// <summary>
+/// O teste de uma rolagem. Os campos do Call of Cthulhu só aparecem quando existem; para quem não vê os valores da
+/// rolagem, só saem o tipo, a chave e se foi forçada (<see cref="SemValores"/>).
+/// </summary>
+/// <param name="Alvo">O valor da perícia ou característica na hora.</param>
+/// <param name="Nivel">"critical", "extreme", "hard", "regular", "failure" ou "fumble" (já com a Sorte gasta).</param>
+/// <param name="Segundo">Teste combinado: a segunda perícia, com o nível dela.</param>
+/// <param name="Forcada">Esta rolagem forçou outra.</param>
+/// <param name="ComoForcou">O que o investigador fez para forçar.</param>
+/// <param name="ForcadaDe">A rolagem que esta forçou.</param>
+/// <param name="ForcadaPor">A rolagem que forçou esta (não dá para forçar de novo nem gastar Sorte).</param>
+/// <param name="SorteGasta">Pontos de Sorte gastos depois de rolar.</param>
+/// <param name="NivelAntesDaSorte">O nível antes de gastar Sorte.</param>
+/// <param name="Perda">Teste de Sanidade com a perda: quanto perdeu (e o teste de INT, se perdeu 5 ou mais).</param>
+public sealed record TesteDaRolagemResponse(
+    string Tipo,
+    string Chave,
+    [property: JsonPropertyName("target"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Alvo = null,
+    [property: JsonPropertyName("level"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Nivel = null,
+    [property: JsonPropertyName("second"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SegundoTesteResponse? Segundo = null,
+    [property: JsonPropertyName("pushed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Forcada = null,
+    [property: JsonPropertyName("pushNote"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ComoForcou = null,
+    [property: JsonPropertyName("pushedFrom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? ForcadaDe = null,
+    [property: JsonPropertyName("pushedBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? ForcadaPor = null,
+    [property: JsonPropertyName("luckSpent"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SorteGasta = null,
+    [property: JsonPropertyName("levelBeforeLuck"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NivelAntesDaSorte = null,
+    [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PerdaDeSanidadeResponse? Perda = null,
+    [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null)
+{
+    /// <summary>
+    /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.
+    /// </summary>
+    public TesteDaRolagemResponse SemValores() => new(Tipo, Chave, Forcada: Forcada, ForcadaDe: ForcadaDe, ForcadaPor: ForcadaPor);
+}
+
+public sealed record SegundoTesteResponse(
+    string Tipo,
+    string Chave,
+    [property: JsonPropertyName("label")] string Rotulo,
+    [property: JsonPropertyName("target")] int Alvo,
+    [property: JsonPropertyName("level")] string Nivel);
 
 /// <param name="Id">Null se a ficha foi excluída depois da rolagem (o nome é o de quando rolou).</param>
 public sealed record PersonagemDaRolagemResponse(Guid? Id, string Nome);

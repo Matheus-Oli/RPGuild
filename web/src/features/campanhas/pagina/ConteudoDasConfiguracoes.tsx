@@ -211,7 +211,11 @@ export function ConteudoDasConfiguracoes({
       </form>
 
       <div className="flex flex-col gap-6 max-lg:gap-4">
-        <RegrasDaMesa campanhaId={detalhe.id} opcoes={detalhe.ruleOptions} />
+        <RegrasDaMesa
+          campanhaId={detalhe.id}
+          sistema={detalhe.system.slug}
+          opcoes={detalhe.ruleOptions}
+        />
         <ConfiguracoesDoMapa campanhaId={detalhe.id} />
         <JogadoresNaMesa membros={membros} onRemover={onRemover} />
         <SolicitacoesDeSaida campanhaId={detalhe.id} onAprovar={onRemover} />

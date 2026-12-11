@@ -25,7 +25,7 @@ import { useBandeja, useBandejaDaTela, useFecharBandejaAoSair } from '@/features
 import { BotaoDaBandeja, PainelDaBandeja } from '@/features/rolagens/PainelDaBandeja'
 import { tourDaFicha } from '@/features/tours/definicoes/character'
 import { TourDaTela } from '@/features/tours/TourDaTela'
-import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import { useOpcoesDeRegras, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import type { Ficha } from '@/lib/api/fichas'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
@@ -46,6 +46,8 @@ import { useRolagensNaFicha } from './rolagens/useRolagensNaFicha'
 import { linkDasFichas } from './regras'
 import type { Mudanca } from './remendo'
 import { definicaoDoSistema } from './sistemas/registro'
+import type { DefinicaoDeSistema } from './sistemas/tipos'
+import type { AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
 import { useLayoutDaFicha } from './useLayoutDaFicha'
 import { useSalvamentoAutomatico, type EstadoDoSalvamento } from './useSalvamentoAutomatico'
 
@@ -86,7 +88,15 @@ interface FichaAbertaNaTelaProps {
 
 /** A ficha carregada: cabeçalho, os cards do sistema da campanha (PC ou celular) e o organizar. */
 export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
-  const def = definicaoDoSistema(campanha.system.slug)
+  const doSistema = definicaoDoSistema(campanha.system.slug)
+  const dados = useMemo(() => doSistema?.lerDados(ficha.data), [doSistema, ficha.data])
+  // A forma da ficha (Call of Cthulhu: investigador ou criatura) troca os cards e o layout padrão.
+  const variante = doSistema && dados !== undefined ? doSistema.variante?.(dados as never) : null
+  const def = useMemo(
+    () => (doSistema && variante ? { ...doSistema, ...variante } : doSistema) as typeof doSistema,
+    [doSistema, variante],
+  )
+  const opcoesDeRegras = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
   const salvamento = useSalvamentoAutomatico(ficha.id)
   const layout = useLayoutDaFicha(ficha.id)
   const celular = useCelular()
@@ -112,7 +122,6 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
     if (celular) layout.mudarCelular(recolherTudoNoCelular(def, minimizar, layout.salvo.mobile))
     else layout.mudarPC(recolherTudoNoPC(def, minimizar, layout.salvo.desktop))
   }
-  const dados = useMemo(() => def?.lerDados(ficha.data), [def, ficha.data])
   const contexto = useMemo<FichaAberta | null>(() => {
     if (!def || dados === undefined) return null
     return {
@@ -139,23 +148,37 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
     }
   }, [def, dados, ficha, mudar])
 
-  const {
-    rolarNaFicha,
-    mestre,
-    modo,
-    setModo,
-    escondida,
-    setEscondida,
-    alerta,
-    fecharAlerta,
-    destino,
-  } = useRolagensNaFicha(ficha, campanha)
+  const rolagens = useRolagensNaFicha(ficha, campanha, {
+    def: (def as DefinicaoDeSistema<unknown> | null) ?? null,
+    dados,
+    mudarDados: contexto?.mudarDados ?? (() => {}),
+  })
+  const { rolarNaFicha, mestre, modo, setModo, escondida, setEscondida, alerta, fecharAlerta } =
+    rolagens
+  const { destino } = rolagens
+  const d100 = def?.rolagem === 'd100'
+  /** Call of Cthulhu: o forçar e o gastar Sorte, no histórico e no alerta. */
+  const acoesDoD100: AcoesDoD100 | undefined =
+    d100 && ficha.canEdit
+      ? {
+          sorte:
+            def?.sorte && dados !== undefined && (def.sorte.mesaDeixa?.(opcoesDeRegras) ?? true)
+              ? def.sorte.atual(dados)
+              : 0,
+          forcar: rolagens.forcar,
+          gastarSorte: rolagens.gastarSorte,
+        }
+      : undefined
   const conteudoDasRolagens = {
     fichaId: ficha.id,
     podeRolar: rolarNaFicha.podeRolar,
     mestre,
     modo,
     aoMudarModo: setModo,
+    d100,
+    extras: rolagens.extras,
+    aoMudarExtras: rolagens.setExtras,
+    acoes: acoesDoD100,
     escondida,
     aoMudarEscondida: setEscondida,
   }
@@ -197,7 +220,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
 
   return (
     <Pagina className="ficha max-w-[1440px]">
-      <TourDaTela tour={tourDaFicha} pronto={!!contexto && layout.carregado} />
+      <TourDaTela
+        tour={(def ?? doSistema)?.tour ?? tourDaFicha}
+        pronto={!!contexto && layout.carregado}
+      />
       <Link to={voltar} className="fx-voltar">
         <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
       </Link>
@@ -421,7 +447,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             )}
 
             <DadosNaTela ref={destino} />
-            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} />
+            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} acoes={acoesDoD100} />
 
             {ficha.canEdit && (
               <ModalEditarPersonagem

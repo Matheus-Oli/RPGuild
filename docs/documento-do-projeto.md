@@ -25,7 +25,7 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 | D&D 2024 (+ conteúdo 2014 marcado como "Legacy") | v1     | Automação completa; referência de ficha: D&D Beyond |
 | Ordem Paranormal 2                               | Depois | Ainda em playtest; referência: ficha do ERPG        |
 | Tormenta 20                                      | Depois | Conteúdo protegido, cadastro manual                 |
-| Call of Cthulhu                                  | Depois | Conteúdo protegido, cadastro manual                 |
+| Call of Cthulhu                                  | Depois da v1 (7ª edição, dez/2026) | Sem SRD: nomes e números, sem texto do livro; Política de Fã da Chaosium |
 | Deadlands                                        | Depois | Conteúdo protegido, cadastro manual                 |
 
 **Conteúdo como dado:** classes, espécies, magias, itens etc. ficam no banco (system_content), carregados por seed a partir de JSON. A base é o SRD 5.2 (2024) e o SRD 5.1 (2014, Legacy), ambos sob CC-BY-4.0, com atribuição no site. O que estiver só no livro é adicionado ao JSON quando a mesa precisar. Não há tela de admin na v1.

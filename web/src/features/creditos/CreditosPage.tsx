@@ -3,6 +3,7 @@ import { Pagina } from '@/components/comum/Pagina'
 const SRD_521 = 'https://www.dndbeyond.com/srd'
 const SRD_51 = 'https://dnd.wizards.com/resources/systems-reference-document'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
+const POLITICA_DA_CHAOSIUM = 'https://www.chaosium.com/fan-material-policy/'
 
 const Externo = ({ href }: { href: string }) => (
   <a href={href} target="_blank" rel="noreferrer" className="creditos-link">
@@ -11,14 +12,17 @@ const Externo = ({ href }: { href: string }) => (
 )
 
 /**
- * Créditos do conteúdo de regras (seção 11 da especificação do Conteúdo D&D): as duas atribuições
- * em inglês, exatamente como a licença CC-BY 4.0 pede, e o parágrafo em português.
+ * Créditos do conteúdo de regras. D&D (seção 11 da especificação do Conteúdo D&D): as duas
+ * atribuições em inglês, exatamente como a licença CC-BY 4.0 pede, e o parágrafo em português.
+ * Call of Cthulhu: o aviso que a Política de Material de Fã da Chaosium exige, no texto dela (versão
+ * de 13/10/2023), com o link da política. É o único lugar do site com esse aviso.
  */
 export function CreditosPage() {
   return (
     <Pagina>
       <article className="creditos">
         <h1>Créditos</h1>
+        <h2>Dungeons &amp; Dragons</h2>
         <section lang="en">
           <p>
             This work includes material from the System Reference Document 5.2.1 (&quot;SRD
@@ -38,6 +42,27 @@ export function CreditosPage() {
           sistema métrico). O RPGuild é compatível com a quinta edição (5E) e não tem relação com a
           Wizards of the Coast. Dados estruturados obtidos de 5e-bits/5e-database (MIT) e
           ttrpg_srd_markdown (MIT).
+        </p>
+
+        <h2>Call of Cthulhu</h2>
+        <section lang="en">
+          <p>
+            This website uses trademarks and/or copyrights owned by Chaosium Inc/Moon Design
+            Publications LLC, which are used under Chaosium Inc&rsquo;s Fan Material Policy. We are
+            expressly prohibited from charging you to use or access this content. This website is
+            not published, endorsed, or specifically approved by Chaosium Inc. For more information
+            about Chaosium Inc&rsquo;s products, please visit{' '}
+            <Externo href="https://www.chaosium.com" />.
+          </p>
+        </section>
+        <p>
+          Call of Cthulhu é marca registrada da Chaosium Inc. A ficha, as rolagens e as listas de
+          perícias, ocupações, armas e magias do RPGuild seguem as regras da 7ª edição, com nomes e
+          números do livro e descrições escritas por nós, sem copiar o texto. Usado conforme a{' '}
+          <a href={POLITICA_DA_CHAOSIUM} target="_blank" rel="noreferrer" className="creditos-link">
+            Política de Material de Fã da Chaosium
+          </a>
+          .
         </p>
       </article>
     </Pagina>

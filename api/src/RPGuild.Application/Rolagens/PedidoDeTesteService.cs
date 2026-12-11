@@ -43,6 +43,19 @@ public sealed class PedidoDeTesteService(
             }
         }
 
+        // No teste oposto, o outro lado pode ser o próprio mestre (rolando com uma ficha de NPC).
+        if (request.Teste.Oposto is { } oposto)
+        {
+            if (oposto.UserId != userId && !await campanhas.EhJogadorAsync(campanhaId, oposto.UserId, cancellationToken))
+            {
+                recusados.Add(new ChamadoRecusado(oposto.UserId, MotivoNaoEJogador));
+            }
+            else
+            {
+                chamados.Add(oposto.UserId);
+            }
+        }
+
         if (recusados.Count > 0)
         {
             return ErrosDaBandeja.ChamadosInvalidos(recusados);
@@ -53,7 +66,16 @@ public sealed class PedidoDeTesteService(
             return ErrosDaBandeja.PedidoJaAberto;
         }
 
-        var teste = new TesteDoPedidoResponse(request.Teste.Tipo, request.Teste.Chave.Trim(), request.Teste.Rotulo.Trim());
+        var t = request.Teste;
+        var teste = new TesteDoPedidoResponse(
+            t.Tipo,
+            t.Chave.Trim(),
+            t.Rotulo.Trim(),
+            t.Dificuldade,
+            t.Segundo is { } segundo ? new TesteSimplesDoPedido(segundo.Tipo, segundo.Chave.Trim(), segundo.Rotulo.Trim()) : null,
+            t.Oposto is { } lado ? new LadoOpostoDoPedido(lado.UserId, lado.Tipo, lado.Chave.Trim(), lado.Rotulo.Trim()) : null,
+            PerdaDeSanidade.Normalizar(t.PerdaDeSanidade),
+            t.Combate);
         var pedido = PedidoDeTeste.Criar(
             campanhaId, userId, JsonSerializer.Serialize(teste, RegrasDeRolagem.Json), request.Cd, chamados, relogio.GetUtcNow(), request.Cego ?? false);
         await rolagens.AdicionarAsync(pedido, cancellationToken);

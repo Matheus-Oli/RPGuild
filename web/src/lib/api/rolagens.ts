@@ -27,6 +27,58 @@ export interface TermoDaRolagem {
   constant?: number
   /** Só na rolagem vista sem os valores (oculta, escondida ou cega): quantos dados. */
   count?: number
+  /**
+   * Call of Cthulhu: o d100 com dados de bônus ou de penalidade. Cada dado em `dice` é uma dezena
+   * já somada às unidades (as mesmas em todos); só um não sai descartado.
+   */
+  bonusDice?: number
+  penaltyDice?: number
+}
+
+/** Os níveis de sucesso do d100 do Call of Cthulhu. */
+export type NivelDeSucesso = 'critical' | 'extreme' | 'hard' | 'regular' | 'failure' | 'fumble'
+
+/** A dificuldade que o mestre pede no Call of Cthulhu. */
+export type Dificuldade = 'regular' | 'hard' | 'extreme'
+
+/**
+ * O teste de uma rolagem. Os campos do Call of Cthulhu só vêm quando existem e quando quem recebe
+ * pode ver os valores (fora isso, só `type`, `key` e as marcas de forçar).
+ */
+export interface TesteRolado extends TesteDaRolagem {
+  /** O valor da perícia ou característica na hora. */
+  target?: number
+  /** O nível de sucesso, já com a Sorte gasta (calculado e gravado pelo servidor). */
+  level?: NivelDeSucesso
+  /** Teste combinado: a segunda perícia, com o nível dela. */
+  second?: TesteDaRolagem & { label: string; target: number; level: NivelDeSucesso }
+  /** Esta rolagem forçou outra. */
+  pushed?: boolean
+  pushNote?: string
+  pushedFrom?: string
+  /** Outra rolagem forçou esta (não dá para forçar de novo nem gastar Sorte). */
+  pushedBy?: string
+  luckSpent?: number
+  levelBeforeLuck?: NivelDeSucesso
+  /** Teste de Sanidade com a perda: o servidor rolou o lado do nível. */
+  sanityLoss?: PerdaDeSanidade
+  /** A dificuldade do teste rolado pela ficha (alcance da arma, primeira conjuração). */
+  difficulty?: Dificuldade
+}
+
+/** Call of Cthulhu: a perda de Sanidade rolada junto do teste. */
+export interface PerdaDeSanidade {
+  /** A perda pedida, normalizada ("1/1d6"). */
+  formula: string
+  /** O lado que valeu ("1" no sucesso, "1d6" no fracasso). */
+  applied: string
+  /** Quanto perdeu. */
+  amount: number
+  dice: number[]
+  /** Desastre: perdeu o máximo do fracasso. */
+  max?: boolean
+  /** Perdeu 5 ou mais (com a INT enviada): o teste de INT; passar causa a insanidade temporária. */
+  intCheck?: { target: number; rolled: number; level: NivelDeSucesso }
 }
 
 export interface Rolagem {
@@ -41,7 +93,7 @@ export interface Rolagem {
   finalFormula: string
   mode: ModoDaRolagem
   visibility: VisibilidadeDaRolagem
-  check: { type: string; key: string } | null
+  check: TesteRolado | null
   results: TermoDaRolagem[]
   total: number | null
   createdAt: string
@@ -109,11 +161,15 @@ export type ModoDaBandeja = 'free' | 'only_on_request' | 'paused'
  */
 export interface PedidoDeTeste {
   id: string
-  check: TesteDaRolagem & { label: string }
+  check: TesteDoPedido
   status: 'open' | 'closed'
   /** Teste cego: nem o mestre vê o resultado até quem rolou revelar. */
   blind?: boolean
-  targets: (Pessoa & { roll: { id: string; total: number | null } | null; success?: boolean })[]
+  targets: (Pessoa & {
+    /** `characterName`: a ficha com que rolou (no oposto contra um NPC, o nome dele). */
+    roll: { id: string; total: number | null; check?: TesteRolado; characterName?: string } | null
+    success?: boolean
+  })[]
   dc?: number | null
   createdAt: string
   closedAt: string | null
@@ -134,9 +190,30 @@ export function mudarModoDaBandeja(campanhaId: string, mode: ModoDaBandeja) {
   })
 }
 
+/** O teste de um pedido do mestre, com o que é do Call of Cthulhu. */
+export interface TesteDoPedido extends TesteDaRolagem {
+  label: string
+  /** Call of Cthulhu: a dificuldade pedida (todos veem). */
+  difficulty?: Dificuldade
+  /** Call of Cthulhu, teste combinado: a segunda perícia, comparada com a mesma rolagem. */
+  second?: TesteDaRolagem & { label: string }
+  /** Call of Cthulhu, teste oposto: o outro lado (um jogador, ou o mestre com um NPC). */
+  opposed?: TesteDaRolagem & { label: string; userId: string }
+  /** Call of Cthulhu, teste de Sanidade: a perda ("1/1d6"); a resposta rola a mesma. */
+  sanityLoss?: string
+  /**
+   * Call of Cthulhu, combate corpo a corpo (um teste oposto): o papel do lado chamado. Cada lado
+   * escolhe com o que rola (o atacante, luta ou arma; o defensor, Esquivar ou contra-atacar).
+   */
+  combat?: PapelNoCombate
+}
+
+/** O papel do lado chamado no combate pedido pelo mestre. */
+export type PapelNoCombate = 'attacker' | 'defender'
+
 /** O corpo de `POST /api/campaigns/{id}/roll-requests`. */
 export interface NovoPedidoDeTeste {
-  check: TesteDaRolagem & { label: string }
+  check: TesteDoPedido
   userIds: string[]
   dc?: number
   blind?: boolean
@@ -157,15 +234,36 @@ export function encerrarPedido(campanhaId: string, pedidoId: string) {
   })
 }
 
+/** O `check` enviado: no Call of Cthulhu, com o valor (o servidor grava o nível de sucesso). */
+export interface TesteEnviado extends TesteDaRolagem {
+  target?: number
+  second?: TesteDaRolagem & { label: string; target: number }
+  /** Call of Cthulhu, teste de Sanidade: a perda ("1/1d6"), rolada pelo servidor. */
+  sanityLoss?: string
+  /** Com a perda: a INT, para o servidor rolar o teste de INT se a perda for de 5 ou mais. */
+  intTarget?: number
+  /** Com o valor: a dificuldade (fica gravada; o alerta mostra se passou). */
+  difficulty?: Dificuldade
+}
+
+/** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */
+export interface ExtrasDoD100 {
+  bonusDice?: number
+  penaltyDice?: number
+  /** A rolagem fracassada que esta força. */
+  pushedFrom?: string
+  pushNote?: string
+}
+
 /** O corpo de `POST /api/campaigns/{id}/rolls` feito pela ficha. */
-export interface RolagemPelaFicha {
+export interface RolagemPelaFicha extends ExtrasDoD100 {
   characterId: string
   description: string
   formula: string
   mode: ModoDaRolagem
   /** `hidden`: escondida (você e o mestre veem). */
   visibility?: 'public' | 'hidden'
-  check?: TesteDaRolagem
+  check?: TesteEnviado
   rollRequestId?: string
 }
 
@@ -195,14 +293,14 @@ export function useRolagensDaFicha(fichaId: string) {
 }
 
 /** O corpo de `POST /api/campaigns/{id}/rolls` feito pela bandeja (com ficha ou dados livres). */
-export interface RolagemPelaBandeja {
+export interface RolagemPelaBandeja extends ExtrasDoD100 {
   characterId?: string
   description?: string
   formula: string
   mode: ModoDaRolagem
   /** `gm_hidden` só o mestre usa; `hidden` é a escondida do jogador. */
   visibility: 'public' | 'gm_hidden' | 'hidden'
-  check?: TesteDaRolagem
+  check?: TesteEnviado
   rollRequestId?: string
 }
 
@@ -257,6 +355,17 @@ export function etiquetaDaVisibilidade(r: Rolagem): { texto: string; dica: strin
 /** Quem rolou revela o resultado para todos (não tem volta): `POST .../rolls/{id}/reveal`. */
 export function revelarRolagem(campanhaId: string, rolagemId: string) {
   return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/reveal`, { method: 'POST' })
+}
+
+/**
+ * Call of Cthulhu: quem rolou gasta pontos de Sorte para baixar o resultado (`POST
+ * .../rolls/{id}/luck`). O nível muda para todos; a Sorte da ficha quem baixa é a ficha.
+ */
+export function gastarSorte(campanhaId: string, rolagemId: string, points: number) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/luck`, {
+    method: 'POST',
+    body: { points },
+  })
 }
 
 /** Os dados lançados de uma rolagem, na ordem, com os lados de cada um. */

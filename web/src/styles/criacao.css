@@ -505,6 +505,45 @@
     color: var(--azul-escuro);
   }
 
+  /* ---------- Call of Cthulhu (sistemas/coc/criacao) ---------- */
+  .cr-sel.cr-num {
+    width: 84px;
+    text-align: center;
+  }
+  .cr-numero .cr-num {
+    width: 72px;
+  }
+  .cr-faixa-atual {
+    font-weight: 700;
+    color: var(--azul-escuro);
+  }
+  .cr-vagas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding-left: 22px;
+  }
+  .cr-vaga {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .cr-pericias td,
+  .cr-pericias th {
+    padding: 4px 8px;
+  }
+  .cr-colunas {
+    columns: 2 220px;
+  }
+  .cr-pertence input:first-child {
+    flex: 1 1 160px;
+  }
+  .cr-pertence input:nth-child(2) {
+    flex: 2 1 200px;
+  }
+
   /* ---------- sair sem criar ---------- */
   .cr-sair {
     position: absolute;
@@ -550,11 +589,46 @@
     .cr-atributos td {
       padding: 6px 4px;
     }
+    .cr-atributos thead th {
+      letter-spacing: 0.04em;
+    }
+    /* Os dados de cada característica não cabem ao lado de metade e quinto: ficam no PC. */
+    .cr-atributos .cr-dados {
+      display: none;
+    }
     .ed-pe.cr-pe {
       flex-wrap: wrap;
     }
     .cr-falta {
       flex-basis: 100%;
     }
+  }
+}
+
+/* Novo NPC do Call of Cthulhu: investigador completo ou ficha simplificada (passo 6). */
+@layer components {
+  .cr-tipos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .cr-tipo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cr-tipo:hover,
+  .cr-tipo:focus-visible {
+    border-color: rgb(var(--tinta-rgb) / 0.7);
+    background: rgb(var(--tinta-rgb) / 0.05);
   }
 }

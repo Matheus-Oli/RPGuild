@@ -81,6 +81,13 @@ public sealed class PedidoDeTeste
     }
 
     /// <summary>
+    /// Call of Cthulhu: o chamado forçou o teste com que respondeu, e a forçada passa a ser a resposta dele (também com o
+    /// pedido já encerrado). Se ele não respondeu com <paramref name="antiga"/>, nada muda.
+    /// </summary>
+    public void TrocarResposta(Guid userId, Guid antiga, Guid nova) =>
+        chamados.FirstOrDefault(c => c.UserId == userId && c.RollId == antiga)?.Responder(nova);
+
+    /// <summary>
     /// O jogador saiu da campanha: deixa de ser chamado. Se não sobrar ninguém, ou se todos os que sobraram já rolaram, o
     /// pedido encerra. Devolve se o jogador era chamado.
     /// </summary>

@@ -8,12 +8,22 @@ import {
   type PedidoDeTeste,
   type Rolagem,
 } from '@/lib/api/rolagens'
+import { REGRA, temRegra } from '@/features/fichas/sistemas/coc/regrasDaMesa'
+import { useOpcoesDeRegras } from '@/lib/api/campanhas'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { BotaoRevelar } from './BotaoRevelar'
 import { Faces } from './Faces'
 import { useMinimizada } from './estado'
 import { TituloMinimizavel } from './TituloMinimizavel'
+import {
+  classeDoNivel,
+  comNivel,
+  NOME_CURTO_DO_NIVEL,
+  nivelDaRolagem,
+  resultadoDoOposto,
+  textoDoNivel,
+} from './niveis'
 import { formulaDaRolagem, naturalDaRolagem, quantosDados, testeDaRolagem } from './regras'
 
 function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
@@ -21,6 +31,7 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
   // A rolagem escondida, para quem não pode ver, vem sem valores: nada de número inventado.
   const sem = semValores(rolagem)
   const natural = sem ? null : naturalDaRolagem(rolagem)
+  const nivel = sem ? null : nivelDaRolagem(rolagem)
   return (
     <li className={cn('bj-h', escondidaDaMesa(rolagem) && 'oculta')}>
       <Avatar nome={rolagem.author.name} url={rolagem.author.avatarUrl} className="bj-h-av" />
@@ -47,6 +58,12 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
           {' · '}
           <time dateTime={rolagem.createdAt}>{quandoFoi(rolagem.createdAt)}</time>
         </small>
+        {nivel && (
+          <small className={cn('bj-h-nivel', classeDoNivel(nivel))}>{textoDoNivel(rolagem)}</small>
+        )}
+        {!sem && rolagem.check?.pushNote && (
+          <small className="bj-h-nota">“{rolagem.check.pushNote}”</small>
+        )}
       </div>
       <span
         className={cn(
@@ -63,16 +80,35 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
   )
 }
 
-/** Pedido encerrado: só uma linha de texto ("Pedido · Percepção — Rowan 18 · Selene 7"). */
-function LinhaDoPedido({ pedido }: { pedido: PedidoDeTeste }) {
+/**
+ * Pedido encerrado: só uma linha de texto ("Pedido · Percepção — Rowan 18 · Selene 7"). No Call of
+ * Cthulhu, com o nível de cada um ("Rowan 18 Difícil") e, no oposto, quem venceu.
+ */
+function LinhaDoPedido({
+  pedido,
+  lutaSemVencedor,
+}: {
+  pedido: PedidoDeTeste
+  lutaSemVencedor: boolean
+}) {
   const resultados = pedido.targets
-    .map((t) => `${t.name} ${t.roll ? (t.roll.total ?? '?') : '—'}`)
+    .map((t) => {
+      const valor = t.roll ? (t.roll.total ?? '?') : '—'
+      const c = t.roll?.check
+      return comNivel(c)
+        ? `${t.name} ${valor} ${NOME_CURTO_DO_NIVEL[c.level]}`
+        : `${t.name} ${valor}`
+    })
     .join(' · ')
+  const oposto = resultadoDoOposto(pedido, { lutaSemVencedor })
   return (
     <li className="bj-h bj-h-pedido">
       <div>
         <div>
-          <b>Pedido</b> · {pedido.check.label} — {resultados}
+          <b>Pedido</b> · {pedido.check.label}
+          {pedido.check.second && ` + ${pedido.check.second.label}`}
+          {pedido.check.opposed && ` × ${pedido.check.opposed.label}`} — {resultados}
+          {oposto && ` · ${oposto}`}
         </div>
         {pedido.closedAt && (
           <small>
@@ -87,6 +123,7 @@ function LinhaDoPedido({ pedido }: { pedido: PedidoDeTeste }) {
 /** "Últimas rolagens da mesa": o histórico curto da bandeja, sem animação. */
 export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
   const feed = useFeedDaBandeja(campanhaId, true)
+  const lutaSemVencedor = temRegra(useOpcoesDeRegras(campanhaId), REGRA.lutaSemVencedor)
   const itens = feed.data ?? []
   const listaId = useId()
   const minimizado = useMinimizada('historico')
@@ -100,7 +137,11 @@ export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
           item.type === 'roll' ? (
             <LinhaDaRolagem key={item.roll.id} rolagem={item.roll} />
           ) : (
-            <LinhaDoPedido key={`p-${item.rollRequest.id}`} pedido={item.rollRequest} />
+            <LinhaDoPedido
+              key={`p-${item.rollRequest.id}`}
+              pedido={item.rollRequest}
+              lutaSemVencedor={lutaSemVencedor}
+            />
           ),
         )}
         {feed.isPending && <li className="bj-h-vazio">Carregando…</li>}

@@ -6,6 +6,7 @@ public class TourTests
 {
     [Theory]
     [InlineData("character")]
+    [InlineData("character_coc")]
     [InlineData("campaign_gm")]
     [InlineData("campaign_player")]
     [InlineData("schedule")]

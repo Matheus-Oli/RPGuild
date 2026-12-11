@@ -1,0 +1,555 @@
+/* Ficha de Call of Cthulhu (features/fichas/sistemas/coc). Usa as peças da ficha do D&D (ft, fx-row,
+   fx-tiles, hp-barra...) e acrescenta só o que é do sistema. */
+
+@layer components {
+  /* ---------- características ---------- */
+  .coc-carac {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .coc-carac-item {
+    gap: 4px;
+    padding: 8px 4px;
+  }
+  .coc-carac-sigla {
+    border-radius: 6px;
+    padding: 0 6px;
+  }
+  .coc-carac-valor {
+    width: 64px;
+    height: 32px;
+    font-family: var(--font-cinzel);
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* metade e um quinto, pequenos */
+  .coc-mq {
+    display: inline-flex;
+    gap: 2px;
+    flex: none;
+    font-size: 12px;
+    line-height: 16px;
+    color: rgb(var(--tinta-rgb) / 0.72);
+  }
+  .coc-mq > span {
+    min-width: 22px;
+    padding: 0 3px;
+    text-align: center;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.18);
+    border-radius: 4px;
+  }
+
+  /* ---------- marca de melhoria ---------- */
+  .coc-marca,
+  .coc-marca-vazia {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .coc-marca {
+    padding: 0;
+    border: 1.5px solid rgb(var(--tinta-rgb) / 0.45);
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .coc-marca[aria-pressed='true'] {
+    background: var(--vinho);
+    border-color: var(--vinho);
+    box-shadow: inset 0 0 0 2px var(--folha);
+  }
+  .coc-marca:disabled {
+    cursor: default;
+  }
+
+  /* ---------- perícias ---------- */
+  .coc-busca {
+    width: 100%;
+    height: 32px;
+    margin-bottom: 6px;
+    padding: 0 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+    border-radius: 8px;
+    background: var(--papiro);
+    font: inherit;
+  }
+  .coc-pericia {
+    gap: 8px;
+  }
+  .coc-base {
+    font-size: 12px;
+    color: rgb(var(--tinta-rgb) / 0.55);
+  }
+  .coc-valor {
+    flex: none;
+    width: 46px;
+    height: 26px;
+    font-family: var(--font-cinzel);
+    font-weight: 700;
+    text-align: center;
+  }
+  .coc-outra-nome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .coc-outra-nome .ed {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .coc-grupo {
+    flex: none;
+    font-size: 13px;
+    color: rgb(var(--tinta-rgb) / 0.7);
+  }
+  .coc-sugestoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    border: 1px dashed rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 10px;
+  }
+  .coc-sugestoes-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .coc-sugestoes-fim {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* ---------- PV e Sanidade ---------- */
+  .coc-medidor {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .coc-medidor-num {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+  }
+  .coc-atual {
+    width: 72px;
+    font-family: var(--font-cinzel);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 40px;
+    text-align: center;
+  }
+  .coc-de {
+    font-family: var(--font-cinzel);
+    font-size: 18px;
+    color: rgb(var(--tinta-rgb) / 0.7);
+  }
+  .coc-pm {
+    width: 56px;
+  }
+  .coc-rolar-san {
+    align-self: center;
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .coc-linhas {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+  }
+  .coc-linhas > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .coc-linhas .ed {
+    width: 48px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .coc-estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .coc-estado {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--tinta-rgb) / 0.75);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .coc-estado[aria-pressed='true'] {
+    border-color: var(--vinho);
+    background: rgb(var(--vinho-rgb) / 0.12);
+    color: var(--vinho);
+    font-weight: 600;
+  }
+  .coc-estado:disabled {
+    cursor: default;
+  }
+  .coc-dano {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .coc-dano-qtd {
+    width: 84px;
+    height: 30px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .coc-botao {
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--azul-escuro);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .coc-botao-perigo {
+    border-color: var(--vinho);
+    color: var(--vinho);
+  }
+
+  /* ---------- sorte, combate ---------- */
+  .coc-tiles2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .coc-tiles {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+  .coc-tiles .ft,
+  .coc-tiles2 .ft {
+    gap: 4px;
+  }
+
+  /* ---------- finanças e pertences ---------- */
+  .coc-nc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .coc-fin {
+    margin-bottom: 6px;
+  }
+  .coc-pertence-nome {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+  .coc-pertence-nota {
+    flex: 1 1 60%;
+    min-width: 0;
+  }
+
+  /* ---------- antecedentes ---------- */
+  .coc-antec-rotulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .coc-chave {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: rgb(var(--tinta-rgb) / 0.35);
+    cursor: pointer;
+  }
+  .coc-chave[aria-pressed='true'] {
+    color: var(--ouro-texto);
+  }
+  .coc-chave[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+  .coc-chave:disabled {
+    cursor: default;
+  }
+
+  @container (max-width: 460px) {
+    .coc-carac {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- saúde e sanidade (passo 4) ---------- */
+  .coc-dano-qtd[aria-invalid='true'],
+  .coc-perda-campo[aria-invalid='true'] {
+    border-color: var(--terracota);
+  }
+  .coc-cuidados {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .coc-cuidados .bj-link {
+    height: auto;
+    padding: 0;
+    font-size: 14px;
+  }
+  .coc-perda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .coc-perda-campo {
+    width: 96px;
+    height: 30px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .coc-limite {
+    color: var(--vinho);
+  }
+  .coc-novo-dia {
+    height: auto;
+    padding: 0;
+    font-size: 14px;
+  }
+  .coc-surtos {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* ---------- armas, armadura e magias (passo 5) ---------- */
+  .coc-com-armadura {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--texto-suave, inherit);
+  }
+  .coc-armadura,
+  .coc-manobra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .coc-armadura .coc-valor {
+    width: 56px;
+  }
+  .coc-armadura .ed:not(.coc-valor) {
+    flex: 1;
+    min-width: 140px;
+  }
+  .coc-manobra {
+    padding-top: 8px;
+    border-top: 1px solid var(--linha, rgba(127, 127, 127, 0.25));
+  }
+  .coc-manobra-corpo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .coc-manobra-corpo input {
+    width: 52px;
+    text-align: center;
+  }
+  .coc-ajustes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+  .coc-arma,
+  .coc-feitico {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+    border-top: 1px solid var(--linha, rgba(127, 127, 127, 0.25));
+  }
+  .coc-arma-topo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .coc-arma-topo .coc-botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .coc-arma-linha .fx-sel {
+    font-size: 13px;
+    max-width: 100%;
+  }
+  .coc-arma-topo .fx-nome {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+  }
+  .coc-arma-valor {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+  }
+  .coc-arma-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .coc-arma-ajuste,
+  .coc-arma-tag {
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  }
+  .coc-arma-numeros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .coc-arma-campo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .coc-arma-campo .lb {
+    font-size: 10px;
+  }
+  .coc-arma-campo .ed {
+    width: 72px;
+  }
+  .coc-feitico .coc-arma-campo .ed {
+    width: 52px;
+  }
+  .coc-feitico-tempo .ed {
+    width: 120px !important;
+  }
+  .coc-arma-db {
+    opacity: 0.75;
+  }
+  .coc-arma-notas {
+    flex: 1;
+    min-width: 140px;
+  }
+  .coc-feitico-resumo {
+    margin: 0;
+  }
+  .coc-adicionar-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .coc-adicionar {
+    max-width: 100%;
+  }
+
+  /* ---------- fase de desenvolvimento e recuperar Sanidade (passo 6) ---------- */
+  .coc-fase-aviso {
+    margin-bottom: 8px;
+  }
+  .coc-fase-aviso svg {
+    display: inline;
+    vertical-align: -2px;
+  }
+  .coc-fase-registro {
+    align-self: flex-start;
+    margin-bottom: 6px;
+  }
+  .coc-fase-lista,
+  .coc-registro {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .coc-fase-lista li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .coc-fase-lista li > span:first-child {
+    flex: 1;
+  }
+  .coc-fase-lista li.subiu b {
+    color: var(--verde-texto);
+  }
+  .coc-fase-dado {
+    color: var(--muted-foreground);
+  }
+  .coc-registro li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .coc-recuperar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    margin-top: 6px;
+  }
+
+  /* ---------- ficha simplificada de NPC e criatura (passo 6) ---------- */
+  .coc-criatura-linhas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+  }
+  .coc-criatura-linhas .ft {
+    gap: 2px;
+    padding: 8px 6px;
+  }
+  .coc-criatura-ocultar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .coc-horror {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .coc-horror .coc-botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+}

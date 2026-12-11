@@ -15,8 +15,9 @@ import { useEventoDaCampanha, useReconexaoDaCampanha } from '@/lib/tempo-real/ca
  * Mantém o `tray` do detalhe da campanha em dia pelo `CampaignHub`: o modo (`TrayModeChanged`), o
  * pedido de teste aberto (`RollRequestChanged`) e quem está com a bandeja aberta
  * (`TrayPresenceChanged`). Quando a conexão volta, ou quando um chamado rola o teste pedido
- * (`RollCreated`), busca o detalhe de novo. Uma rolagem revelada (`RollRevealed`) troca de lugar com
- * a escondida no histórico da bandeja, no da ficha e no painel da campanha. Precisa da campanha
+ * (`RollCreated`), busca o detalhe de novo. Uma rolagem revelada (`RollRevealed`) ou alterada
+ * (`RollUpdated`) troca de lugar com a antiga no histórico da bandeja, no da ficha e no painel da
+ * campanha. Precisa da campanha
  * aberta com `useCampanhaAoVivo`.
  */
 export function useBandejaAoVivo(campanhaId: string) {
@@ -47,16 +48,22 @@ export function useBandejaAoVivo(campanhaId: string) {
           : {},
     )
   })
-  // Um chamado rolou o teste pedido: o resultado (e o pedido encerrado) vem do servidor.
+  // Um chamado rolou o teste pedido (no oposto, cada lado o seu): o resultado (e o pedido
+  // encerrado) vem do servidor.
   useEventoDaCampanha('RollCreated', (r) => {
     if (r.campaignId !== campanhaId || !r.check) return
     const pedido = queryClient.getQueryData<DetalheDaCampanha>(chaveDaCampanha(campanhaId))?.tray
       ?.rollRequest
     const chamado = pedido?.targets.some((t) => t.userId === r.author.userId && !t.roll)
-    if (chamado && pedido?.check.type === r.check.type && pedido.check.key === r.check.key)
-      buscarDeNovo()
+    const esperado =
+      pedido?.check.opposed?.userId === r.author.userId ? pedido.check.opposed : pedido?.check
+    if (chamado && esperado?.type === r.check.type && esperado.key === r.check.key) buscarDeNovo()
   })
   useEventoDaCampanha('RollRevealed', (r) => {
+    if (r.campaignId === campanhaId) trocarRolagemNosCaches(queryClient, r)
+  })
+  // Call of Cthulhu: Sorte gasta, ou rolagem forçada por outra.
+  useEventoDaCampanha('RollUpdated', (r) => {
     if (r.campaignId === campanhaId) trocarRolagemNosCaches(queryClient, r)
   })
   useReconexaoDaCampanha(buscarDeNovo)

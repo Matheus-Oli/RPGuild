@@ -1,7 +1,7 @@
 import { EyeOff, Lock, Minus } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { resolverTeste } from '@/features/fichas/rolagens/modo'
+import { extrasDoD100, resolverTeste } from '@/features/fichas/rolagens/modo'
 import { useCriticos } from '@/features/fichas/sistemas/dnd2024/uso/criticos'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import {
@@ -10,24 +10,42 @@ import {
   type TesteDaFicha,
 } from '@/features/fichas/sistemas/tipos'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import { useFicha, useFichas } from '@/lib/api/fichas'
-import type { ModoDaRolagem, RolagemPelaBandeja } from '@/lib/api/rolagens'
+import { remendarFicha, useFicha, useFichas } from '@/lib/api/fichas'
+import type { ModoDaRolagem, Rolagem, RolagemPelaBandeja } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
-import { formulaValida } from './formula'
+import { CampoDaPerda } from './CampoDaPerda'
+import { formulaValida, perdaDeSanidadeValida } from './formula'
 import { PedirTeste } from './PedirTeste'
-import { useMinimizada } from './estado'
+import { PedirTesteDoD100 } from './PedirTesteDoD100'
+import { useBandeja, useMinimizada } from './estado'
 import { TituloMinimizavel } from './TituloMinimizavel'
-import { BANDEJA_LIVRE, bonusDoTeste, conferirBandeja, textoDoBloqueio } from './regras'
+import { EXTRAS_DA_BANDEJA } from './niveis'
+import {
+  BANDEJA_LIVRE,
+  bonusDoTeste,
+  conferirBandeja,
+  segundoDoPedido,
+  textoDoBloqueio,
+} from './regras'
 import { useEnviarPelaBandeja } from './useEnviarPelaBandeja'
 
 const MAXIMO_DE_DADOS_LIVRES = 12
 
-const GRUPOS: { id: string; nome: string; categorias: CategoriaDoTeste[] }[] = [
+type Grupo = { id: string; nome: string; categorias: CategoriaDoTeste[] }
+
+const GRUPOS_DO_D20: Grupo[] = [
   { id: 'pericias', nome: 'Perícias', categorias: ['skill'] },
   { id: 'atributos', nome: 'Atributos', categorias: ['ability'] },
   { id: 'salvaguardas', nome: 'Salvaguardas', categorias: ['saving_throw'] },
   { id: 'ataques', nome: 'Ataques', categorias: ['attack', 'damage'] },
   { id: 'outros', nome: 'Outros', categorias: ['initiative', 'spell', 'other'] },
+]
+
+/** Call of Cthulhu: perícias, características e os testes de Sorte e de Sanidade. */
+const GRUPOS_DO_D100: Grupo[] = [
+  { id: 'pericias', nome: 'Perícias', categorias: ['skill'] },
+  { id: 'atributos', nome: 'Características', categorias: ['ability'] },
+  { id: 'outros', nome: 'Sorte e Sanidade', categorias: ['luck', 'sanity', 'other'] },
 ]
 
 const LADOS = [4, 6, 8, 10, 12, 20, 100] as const
@@ -70,7 +88,11 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const mestre = campanha.role === 'gm'
   const bandeja = campanha.tray ?? BANDEJA_LIVRE
   const def = definicaoDoSistema(campanha.system.slug)
+  const GRUPOS = def?.rolagem === 'd100' ? GRUPOS_DO_D100 : GRUPOS_DO_D20
   const [aba, setAba] = useState<'ficha' | 'livre' | 'pedido'>('ficha')
+  // Um pedido pronto (perda de Sanidade da criatura) abre a aba do pedido.
+  const temPedidoPronto = useBandeja((s) => !!s.pedidoPronto)
+  if (temPedidoPronto && aba !== 'pedido' && campanha.role === 'gm') setAba('pedido')
   const [oculta, setOculta] = useState(false)
   const podeEsconder = mestre || (campanha.ruleOptions?.allowHiddenRolls ?? true)
   const oQueRolarId = useId()
@@ -108,6 +130,10 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const [testeId, setTesteId] = useState<string | null>(null)
   const teste = doGrupo.find((t) => idDoTeste(t) === testeId) ?? null
   const [modo, setModo] = useState<ModoDaRolagem>('normal')
+  /** Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo). */
+  const [extras, setExtras] = useState(0)
+  /** Call of Cthulhu: a perda do teste de Sanidade ("1/1d6"); vazio = sem perda. */
+  const [perda, setPerda] = useState('')
 
   // Dados livres.
   const [dados, setDados] = useState(SEM_DADOS)
@@ -135,8 +161,12 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         : ('public' as const)
     let corpo: RolagemPelaBandeja
     if (aba === 'ficha' && teste && fichaPropria) {
-      const check = checkDoTeste(teste)
-      const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
+      if (teste.categoria === 'sanity' && perda.trim() && !perdaDeSanidadeValida(perda)) {
+        setErro('A perda de Sanidade precisa ser sucesso/fracasso, como 1/1d6.')
+        return
+      }
+      const check = checkDoTeste({ ...teste, perdaDeSanidade: perda })
+      const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check, teste.combate)
       if (aviso) {
         setErro(aviso)
         return
@@ -148,18 +178,25 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         formula: teste.formula,
         mode: resolvido.mode,
         visibility,
-        ...(check ? { check } : {}),
+        ...(check
+          ? { check: { ...check, ...segundoDoPedido(bandeja, rollRequestId, testes) } }
+          : {}),
         ...(rollRequestId ? { rollRequestId } : {}),
+        ...extrasDoD100(teste, extras),
       }
     } else if (aba === 'ficha' && teste && escolhida) {
       // O mestre com a ficha de um jogador: a API não aceita o `characterId` dela, então vai como
       // rolagem sem ficha, com o bônus e o nome do personagem na descrição.
       const resolvido = resolverTeste(teste, modo)
+      // No Call of Cthulhu vai o valor da perícia, para o nível de sucesso aparecer.
+      const check = teste.alvo != null ? checkDoTeste(teste) : null
       corpo = {
         description: `${resolvido.descricao} · ${escolhida.name}`,
         formula: teste.formula,
         mode: resolvido.mode,
         visibility,
+        ...(check ? { check } : {}),
+        ...extrasDoD100(teste, extras),
       }
     } else {
       const { aviso } = conferirBandeja(bandeja, meuId, mestre, null)
@@ -170,8 +207,25 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       corpo = { formula, mode: 'normal', visibility }
     }
 
-    if (await enviar(corpo, aba === 'ficha' ? teste?.aoRolar : undefined)) {
+    // Depois de cair: o que o teste faz (o crítico do D&D) e a marca de melhoria do sistema.
+    const dados = lidos
+    const oposto = !!corpo.rollRequestId && !!bandeja.rollRequest?.check.opposed
+    const depois =
+      aba === 'ficha' && teste
+        ? (r: Rolagem) => {
+            teste.aoRolar?.(r)
+            const remendo =
+              fichaPropria && dados !== undefined
+                ? def?.depoisDeRolar?.(dados, r, { oposto })
+                : null
+            if (remendo)
+              void remendarFicha(fichaEscolhida, { data: remendo as Record<string, unknown> })
+          }
+        : undefined
+    if (await enviar(corpo, depois)) {
       if (aba === 'ficha' && teste?.usaD20) setModo('normal')
+      if (aba === 'ficha' && teste?.alvo != null) setExtras(0)
+      if (aba === 'ficha' && teste?.categoria === 'sanity') setPerda('')
       setOculta(false)
     }
   }
@@ -227,7 +281,11 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       </div>
 
       {aba === 'pedido' ? (
-        <PedirTeste campanha={campanha} />
+        def?.rolagem === 'd100' ? (
+          <PedirTesteDoD100 campanha={campanha} meuId={meuId} />
+        ) : (
+          <PedirTeste campanha={campanha} />
+        )
       ) : aba === 'ficha' ? (
         <div className="bj-bloco" role="tabpanel" aria-label="Da ficha">
           {!def ? (
@@ -309,6 +367,26 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
                   </div>
                 ) : (
                   <p className="bj-vazio">Nada para rolar aqui nesta ficha.</p>
+                )}
+                {teste?.categoria === 'sanity' && fichaPropria && (
+                  <CampoDaPerda valor={perda} aoMudar={setPerda} />
+                )}
+                {teste?.alvo != null && teste.categoria !== 'sanity' && (
+                  <div className="bj-modo" role="group" aria-label="Dados de bônus e de penalidade">
+                    {EXTRAS_DA_BANDEJA.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={m.classe}
+                        title={m.titulo}
+                        aria-label={m.titulo}
+                        aria-pressed={extras === m.id}
+                        onClick={() => setExtras(m.id)}
+                      >
+                        {m.rotulo}
+                      </button>
+                    ))}
+                  </div>
                 )}
                 {teste?.usaD20 && (
                   <div className="bj-modo" role="group" aria-label="Próxima rolagem de d20">

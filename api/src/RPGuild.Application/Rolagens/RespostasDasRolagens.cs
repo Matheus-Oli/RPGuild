@@ -44,11 +44,17 @@ public sealed class RespostasDasRolagens(IStorageService storage)
             rolagem.FormulaFinal,
             rolagem.Modo.Texto(),
             rolagem.Visibilidade.Texto(),
-            rolagem.Teste is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(rolagem.Teste, RegrasDeRolagem.Json),
+            Teste(rolagem.Teste, completa),
             resultados.RootElement.Clone(),
             completa ? rolagem.Total : null,
             rolagem.CreatedAt,
             rolagem.ReveladaEm);
+    }
+
+    private static TesteDaRolagemResponse? Teste(string? json, bool completa)
+    {
+        var teste = json is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(json, RegrasDeRolagem.Json);
+        return completa ? teste : teste?.SemValores();
     }
 
     /// <param name="completo">A versão do mestre, com a CD e o sucesso de cada chamado.</param>
@@ -62,9 +68,11 @@ public sealed class RespostasDasRolagens(IStorageService storage)
                 var pessoa = Pessoa(guardado.Pessoas[c.UserId]);
                 var rolou = c.RollId is { } rolagemId && guardado.Totais.ContainsKey(rolagemId);
                 int? total = null;
+                TesteDaRolagemResponse? teste = null;
                 if (rolou && guardado.Totais[c.RollId!.Value] is var t && VeOTotal(t, completo))
                 {
                     total = t.Total;
+                    teste = t.Teste is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(t.Teste, RegrasDeRolagem.Json);
                 }
 
                 return new ChamadoResponse(
@@ -72,7 +80,7 @@ public sealed class RespostasDasRolagens(IStorageService storage)
                     pessoa.Nome,
                     pessoa.Nick,
                     pessoa.AvatarUrl,
-                    rolou ? new RolagemDoChamadoResponse(c.RollId!.Value, total) : null,
+                    rolou ? new RolagemDoChamadoResponse(c.RollId!.Value, total, teste, guardado.Totais[c.RollId!.Value].Personagem) : null,
                     completo && pedido.Cd is { } cd && total is { } valor ? valor >= cd : null);
             })
             .OrderBy(c => c.Nome)
@@ -111,7 +119,18 @@ public sealed class RespostasDasRolagens(IStorageService storage)
             if (termo?["sides"] is { } lados)
             {
                 var quantidade = termo["dice"]!.AsArray().Count(dado => dado?["exploded"]?.GetValue<bool>() != true);
-                termos.Add(new JsonObject { ["sides"] = lados.GetValue<int>(), ["count"] = quantidade });
+                var resumo = new JsonObject { ["sides"] = lados.GetValue<int>(), ["count"] = quantidade };
+
+                // Os dados de bônus e de penalidade já estão na fórmula final: o 3D precisa deles para lançar as dezenas.
+                foreach (var extra in new[] { "bonusDice", "penaltyDice" })
+                {
+                    if (termo[extra] is { } valor)
+                    {
+                        resumo[extra] = valor.GetValue<int>();
+                    }
+                }
+
+                termos.Add(resumo);
             }
         }
 

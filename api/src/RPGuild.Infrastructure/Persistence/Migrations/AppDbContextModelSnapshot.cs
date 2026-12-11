@@ -390,7 +390,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = 4,
-                            Ativo = false,
+                            Ativo = true,
                             Nome = "Call of Cthulhu",
                             Slug = "coc"
                         },

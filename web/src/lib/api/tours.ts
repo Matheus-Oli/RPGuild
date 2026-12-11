@@ -7,7 +7,12 @@ import { useSessao } from './session'
  * `floating_windows` não tem passos: é a dica das janelas flutuantes (`DicaDaJanela`).
  */
 export type NomeDoTour =
-  'character' | 'campaign_gm' | 'campaign_player' | 'schedule' | 'floating_windows'
+  | 'character'
+  | 'character_coc'
+  | 'campaign_gm'
+  | 'campaign_player'
+  | 'schedule'
+  | 'floating_windows'
 
 /** `GET /api/me/tours`: só os tours que a pessoa já viu, com a versão vista. */
 export interface TourVisto {

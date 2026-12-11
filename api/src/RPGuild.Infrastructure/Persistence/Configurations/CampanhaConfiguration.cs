@@ -23,12 +23,12 @@ public sealed class SistemaDeJogoConfiguration : IEntityTypeConfiguration<Sistem
         builder.Property(s => s.Nome).HasMaxLength(100).IsRequired();
         builder.HasIndex(s => s.Slug).IsUnique();
 
-        // Na v1 só o D&D 2024 aceita campanha; os outros aparecem como "em breve".
+        // D&D 2024 e Call of Cthulhu (7ª edição) aceitam campanha; os outros aparecem como "em breve".
         builder.HasData(
             new SistemaDeJogo(1, "dnd2024", "D&D 5e (regras de 2024)", ativo: true),
             new SistemaDeJogo(2, "ordem2", "Ordem Paranormal 2", ativo: false),
             new SistemaDeJogo(3, "t20", "Tormenta 20", ativo: false),
-            new SistemaDeJogo(4, "coc", "Call of Cthulhu", ativo: false),
+            new SistemaDeJogo(4, "coc", "Call of Cthulhu", ativo: true),
             new SistemaDeJogo(5, "deadlands", "Deadlands", ativo: false));
     }
 }
@@ -56,7 +56,7 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
             .HasSentinel(ModoDaBandeja.Livre)
             .IsRequired();
 
-        // JSONB {allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls}; tudo desligado é o padrão (campanhas
+        // JSONB {allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls, era, developmentPhase}; tudo desligado é o padrão (campanhas
         // antigas também), menos allowHiddenRolls, que vale true quando o campo não existe.
         builder.Property(c => c.OpcoesDeRegras)
             .HasColumnName("rule_options")
@@ -67,7 +67,7 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
                 new ValueComparer<OpcoesDeRegras>(
                     (a, b) => a != null && b != null && a.Equals(b),
                     o => o.GetHashCode(),
-                    o => new OpcoesDeRegras(o.PermitirAtributosRolados, o.PermitirPvRolado, o.RegrasOpcionais.ToArray(), o.PermitirRolagensEscondidas)))
+                    o => new OpcoesDeRegras(o.PermitirAtributosRolados, o.PermitirPvRolado, o.RegrasOpcionais.ToArray(), o.PermitirRolagensEscondidas, o.Epoca, o.FaseDeDesenvolvimento)))
             .HasDefaultValueSql("'{\"allowRolledAbilities\":false,\"allowRolledHp\":false,\"optionalRules\":[]}'::jsonb")
             .IsRequired();
 

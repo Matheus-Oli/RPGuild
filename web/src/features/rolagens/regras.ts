@@ -1,4 +1,5 @@
 import { isApiError } from '@/lib/api/problem'
+import { textoDosDadosExtras } from './niveis'
 import {
   dadosDaRolagem,
   semValores,
@@ -23,17 +24,45 @@ export function conferirBandeja(
   meuId: string | undefined,
   mestre: boolean,
   check: TesteDaRolagem | null,
+  /** Call of Cthulhu: o que o teste vale no combate pedido (luta ou esquiva). */
+  combate?: 'luta' | 'esquiva',
 ): { aviso: string | null; rollRequestId?: string } {
   const pedido = bandeja.rollRequest
+  // No teste oposto, o outro lado rola o teste dele.
+  const ladoB = !!pedido?.check.opposed && pedido.check.opposed.userId === meuId
+  const esperado = ladoB ? pedido?.check.opposed : pedido?.check
+  // No combate, cada lado escolhe: quem ataca, luta; quem defende, luta ou esquiva.
+  const papel = pedido?.check.combat
+    ? ladoB === (pedido.check.combat === 'attacker')
+      ? 'defender'
+      : 'attacker'
+    : null
+  const testeCerto = papel
+    ? combate === 'luta' || (papel === 'defender' && combate === 'esquiva')
+    : esperado?.type === check?.type && esperado?.key === check?.key
   const chamado =
     !!check &&
     pedido?.status === 'open' &&
     pedido.targets.some((t) => t.userId === meuId && !t.roll) &&
-    pedido.check.type === check.type &&
-    pedido.check.key === check.key
+    testeCerto
   if (chamado && pedido) return { aviso: null, rollRequestId: pedido.id }
   if (mestre || bandeja.mode === 'free') return { aviso: null }
   return { aviso: bandeja.mode === 'paused' ? AVISO_PAUSADA : AVISO_SO_PEDIDO }
+}
+
+/**
+ * Call of Cthulhu, teste combinado: a segunda perícia pedida, com o valor dela na ficha, para ir
+ * junto da rolagem que responde ao pedido. Vazio fora do combinado (ou sem a perícia na ficha).
+ */
+export function segundoDoPedido(
+  bandeja: Bandeja,
+  rollRequestId: string | undefined,
+  testes: { categoria: string; key: string; alvo?: number }[],
+): { second?: { type: string; key: string; label: string; target: number } } {
+  const segundo = rollRequestId ? bandeja.rollRequest?.check.second : undefined
+  if (!segundo) return {}
+  const t = testes.find((x) => x.categoria === segundo.type && x.key === segundo.key)
+  return t?.alvo != null ? { second: { ...segundo, target: t.alvo } } : {}
 }
 
 /** O aviso no lugar do seletor da bandeja, para o jogador, quando a mesa não está livre. */
@@ -51,9 +80,16 @@ export function textoDoBloqueio(bandeja: Bandeja, meuId: string | undefined) {
     : 'Só quando pedido: aguarde o mestre pedir um teste.'
 }
 
-/** "+5" de "1d20+5" (o bônus do d20); a fórmula inteira nos outros. */
-export const bonusDoTeste = (t: { formula: string; usaD20: boolean }) =>
-  t.usaD20 ? t.formula.replace(/^1d20/, '').replace('-', '−') || '+0' : t.formula
+/**
+ * "+5" de "1d20+5" (o bônus do d20); no Call of Cthulhu, o valor ("45%"); a fórmula inteira nos
+ * outros.
+ */
+export const bonusDoTeste = (t: { formula: string; usaD20: boolean; alvo?: number }) =>
+  t.alvo != null
+    ? `${t.alvo}%`
+    : t.usaD20
+      ? t.formula.replace(/^1d20/, '').replace('-', '−') || '+0'
+      : t.formula
 
 /** O texto do aviso quando a API recusa uma rolagem (`formula` entra na mensagem do 400). */
 export function erroAoRolar(erro: unknown, formula: string): string {
@@ -66,6 +102,9 @@ export function erroAoRolar(erro: unknown, formula: string): string {
   if (status === 403) return 'Só o dono da ficha rola com ela.'
   return detail ?? 'Não foi possível rolar agora. Tente de novo.'
 }
+
+/** O d2 e o d3 (Call of Cthulhu) não existem no dado 3D: caem como um d6 com o mesmo número. */
+const LADOS_NO_3D = (lados: number) => (lados < 4 ? 6 : lados)
 
 /** Acima disso, o dado 3D não aparece (só o alerta): a tela vira uma chuva de dados. */
 const MAXIMO_DE_DADOS_NO_3D = 20
@@ -94,10 +133,14 @@ export function notacaoDoDado3D(r: Rolagem): string | null {
   for (const termo of r.results) {
     if (!termo.sides || !termo.dice?.length) continue
     const valores = termo.dice.map((d) => d.value)
-    if (termo.sides === 100) {
+    if (termo.sides === 100 && (termo.bonusDice || termo.penaltyDice)) {
+      // Bônus e penalidade: uma dezena por dado e um d10 só das unidades (o mesmo em todos).
+      juntar(100, valores.map(dezenasDoD100))
+      juntar(10, [unidadesDoD100(valores[0])])
+    } else if (termo.sides === 100) {
       juntar(100, valores.map(dezenasDoD100))
       juntar(10, valores.map(unidadesDoD100))
-    } else juntar(termo.sides, valores)
+    } else juntar(LADOS_NO_3D(termo.sides), valores)
   }
   const todos = [...grupos.values()].flat()
   if (!todos.length || todos.length > MAXIMO_DE_DADOS_NO_3D) return null
@@ -115,8 +158,8 @@ function notacaoSemValores(r: Rolagem): string | null {
   const somar = (lados: number, n: number) => grupos.set(lados, (grupos.get(lados) ?? 0) + n)
   for (const termo of r.results) {
     if (!termo.sides || !termo.count) continue
-    somar(termo.sides, termo.count)
-    if (termo.sides === 100) somar(10, termo.count)
+    somar(LADOS_NO_3D(termo.sides), termo.count)
+    if (termo.sides === 100) somar(10, termo.bonusDice || termo.penaltyDice ? 1 : termo.count)
   }
   const total = [...grupos.values()].reduce((s, n) => s + n, 0)
   if (!total || total > MAXIMO_DE_DADOS_NO_3D) return null
@@ -159,10 +202,15 @@ export function rotuloDoNatural(r: Rolagem, natural: 20 | 1 | null) {
   return ataque ? ' · Erro automático' : ' · 1 natural'
 }
 
-/** A fórmula como foi rolada, com a vantagem ou a desvantagem escrita ("2d20kh1+5 · vantagem"). */
+/**
+ * A fórmula como foi rolada, com a vantagem ou a desvantagem escrita ("2d20kh1+5 · vantagem"). No
+ * d100 com bônus ou penalidade, a notação curta vira texto ("1d100 · 1 dado de bônus").
+ */
 export function formulaDaRolagem(r: Rolagem): string {
   if (r.mode === 'advantage') return `${r.finalFormula} · vantagem`
   if (r.mode === 'disadvantage') return `${r.finalFormula} · desvantagem`
+  const extras = textoDosDadosExtras(r)
+  if (extras) return `${r.finalFormula.replace(/1d100[bp]\d/, '1d100')} · ${extras}`
   return r.finalFormula
 }
 

@@ -256,7 +256,7 @@ Tours guiados da interface. O back só guarda **qual versão de cada tour o usu�
 | `GET /api/me/tours` | — | 200 `[{tour, version, seenAt}]` |
 | `PUT /api/me/tours/{tour}` | `{version}` | 204 · 400 tour fora da lista ou `version` menor que 1 |
 
-**Lista fixa:** `character`, `campaign_gm`, `campaign_player` e `schedule`, em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
+**Lista fixa:** `character`, `character_coc` (ficha do Call of Cthulhu), `campaign_gm`, `campaign_player`, `schedule` e `floating_windows` (a dica das janelas flutuantes), em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
 
 **Regras**
 
@@ -381,6 +381,7 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `GET /api/campaigns/{id}/members` | — | 200 `[member]` · 404 |
 | `PUT /api/campaigns/{id}` | `{name, description?, coverPath?, bannerPath?}` | 200 detalhe · 400 · 403 · 404 |
 | `PUT /api/campaigns/{id}/rule-options` | `{allowRolledAbilities, allowRolledHp, optionalRules}` | 200 detalhe · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/development-phase` | `{open}` (Call of Cthulhu) | 200 detalhe · 400 · 403 · 404 |
 | `DELETE /api/campaigns/{id}` | `{confirmName, confirmPhrase}` | 204 · 400 · 403 · 404 |
 
 **Formatos** (nenhum tem e-mail)
@@ -391,8 +392,10 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 - `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
-- `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
+- `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
 - **Regras da mesa** (`PUT /campaigns/{id}/rule-options`): só o mestre (jogador 403; quem não participa, 404). Os dois booleanos são obrigatórios; `optionalRules` é obrigatória (pode ser `[]`), com até 20 textos não vazios de até 50 caracteres, sem repetir (400 com a chave do campo, ex.: `optionalRules[1]`). Nenhuma regra opcional é conhecida ainda, então os valores **não são conferidos contra uma lista**: só são gravados (com `trim`). Não mexe no `updated_at`, não gera o aviso nº 17 e não passa pelo `PUT /campaigns/{id}`, que continua sem esse campo. Se algo mudou, manda `RuleOptionsChanged` ao grupo da campanha.
+- **Fase de desenvolvimento** (`PUT /campaigns/{id}/development-phase`, Call of Cthulhu): só o mestre. `open: true` grava a hora atual em `ruleOptions.developmentPhase` (abrir de novo começa outra fase); `false` volta a `null`. `open` é obrigatório (400). Preserva o resto das regras (o `PUT .../rule-options` também preserva a fase) e manda `RuleOptionsChanged`. Cada ficha guarda a fase que já fez; quem rola é a ficha, pelo front.
+- **Padrão do Call of Cthulhu:** campanha nova de CoC nasce com `optionalRules: ["coc.spendLuck", "coc.recoverLuck"]`. As outras chaves do CoC (`coc.skillCap75`, `coc.mythosHardened`, `coc.luckConscious`, `coc.fightingBothHit`, `coc.chars.*`) só o front lê. A única que o servidor impõe é `coc.spendLuck`: sem ela, `POST .../luck` responde 409 `cannot_spend_luck`.
 - **O servidor não impõe as opções.** `POST /rolls` não sabe que uma rolagem livre é "de atributos" ou "de PV"; quem esconde o 4d6 na criação e o "Rolar" ao subir de nível é o front, a partir de `ruleOptions`. O que já foi rolado (fichas existentes, `hpByLevel`) não muda quando uma opção desliga.
 - **Migration:** a `AddOpcoesDeRegrasDaCampanha` roda sozinha na subida da API em produção (`Database__MigrateOnStartup=true`); o valor padrão do JSONB deixa as campanhas existentes com tudo desligado, sem NULL.
 - **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
@@ -429,8 +432,8 @@ Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocument
 
 1. Quem cria é o mestre (`owner_id`). Os jogadores ficam em `campaign_members`; o mestre não entra lá. Não há limite de jogadores. Por enquanto ninguém entra como jogador pela API: quem cria a linha é o aceite do convite (parte 2).
 2. Nome obrigatório, até 80 caracteres (sem os espaços das pontas); descrição opcional, até 2000.
-3. `system` é o slug de um sistema **ativo** (na v1, só `dnd2024`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
-4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos).
+3. `system` é o slug de um sistema **ativo** (`dnd2024` e `coc`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
+4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos). O `coc` foi ativado na migration `CallOfCthulhuETemaDoSistema`.
 
 **Acesso** (`AcessoACampanha`, reaproveitável pelos próximos módulos)
 
@@ -844,12 +847,13 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 | Endpoint | Quem | Entrada | Saída |
 | --- | --- | --- | --- |
-| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key}, rollRequestId?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, difficulty?, second?, sanityLoss?, intTarget?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `POST /api/campaigns/{id}/rolls/{rollId}/luck` | quem rolou | `{points}` (Call of Cthulhu; a mesa precisa usar `coc.spendLuck`) | 200 rolagem · 400 · 404 · 409 `cannot_spend_luck` |
 | `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `PUT /api/campaigns/{id}/tray` | mestre | `{mode: "free" \| "only_on_request" \| "paused"}` | 200 `{mode}` · 400 · 403 · 404 |
-| `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
+| `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label, difficulty?, second?, opposed?, combat?, sanityLoss?}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
 | `POST /api/campaigns/{id}/roll-requests/{rid}/close` | mestre | — | 204 · 403 · 404 · 409 já encerrado |
 | `GET /api/campaigns/{id}/roll-requests/current` | membros | — | 200 pedido aberto, ou `null` · 404 |
 
@@ -873,7 +877,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 **Fórmula** (`FormulaDeDados`). Sem diferença de maiúsculas e minúsculas; espaços ignorados.
 
-1. Termo de dado `NdM`: N de 1 a 50 (omitido = 1) e M em 4, 6, 8, 10, 12, 20 e 100 (os dados do 3D). `d100` é um dado de 1 a 100.
+1. Termo de dado `NdM`: N de 1 a 50 (omitido = 1) e M em 2, 3, 4, 6, 8, 10, 12, 20 e 100 (d2 e d3 aparecem como d6 no 3D). `d100` é um dado de 1 a 100.
 2. Modificadores do termo, **nesta ordem** quando houver mais de um:
    - `rX`: rerrola uma vez cada dado com resultado ≤ X e fica o novo (`rerolled: true`, `previousValue`). X vai de 1 a M−1.
    - `!`: explode: cada dado que tira o máximo rola mais um, que soma (`exploded: true`), até 10 explosões por dado. Os dados de explosão não são rerrolados.
@@ -901,6 +905,18 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 3. **Responder:** `POST /rolls` com `rollRequestId`, valendo em qualquer modo e por `character` ou `tray` (a espera continua valendo na bandeja). Pedido de outra campanha: 404. Senão, com `code`: encerrado, 409 `roll_request_closed`; quem rola não foi chamado (inclusive o mestre), 409 `not_targeted`; já rolou, 409 `already_rolled`; `check` diferente do pedido (tipo e chave), 400 `check_mismatch`.
 4. Ao gravar a rolagem, o `roll_id` do chamado é preenchido; quando **todos os chamados rolaram, o pedido encerra sozinho na mesma transação**.
 5. **Encerrar** (`close`): só o mestre; já encerrado, 409.
+
+**Call of Cthulhu (d100)** (passo 2; detalhes em `docs/call-of-cthulhu/especificacao.md`)
+
+1. **Dados de bônus e de penalidade:** `bonusDice` e `penaltyDice` (0 a 2 cada; um anula o outro) trocam o único `1d100` sem modificadores da fórmula por `1d100bX` / `1d100pX` na `finalFormula` (a notação também pode ser escrita na fórmula). Rola um d10 das unidades e 1 + X d10 das dezenas; cada dado de `dice` é uma dezena já somada às unidades ("00" com "0" = 100), fica o menor no bônus e o maior na penalidade, e os outros vêm `dropped`. O termo traz `bonusDice` / `penaltyDice`, também na versão sem valores. Sem um `1d100`, ou junto com vantagem/desvantagem: 400 com `position` e `reason`.
+2. **Nível de sucesso:** com `check.target` (o valor da perícia, 0 a 999), a fórmula precisa ser um `1d100` sozinho (400 `target_needs_d100`), e o servidor grava em `check` o `level` (`critical`, `extreme`, `hard`, `regular`, `failure`, `fumble`; `NivelDeSucesso`, as mesmas contas de `web/src/features/rolagens/niveis.ts`). `check.second: {type, key, label, target}` é o teste combinado: o mesmo d100 contra a segunda perícia, com o `level` dela.
+3. **Forçar:** `pushedFrom` (a rolagem fracassada) e `pushNote` (opcional, até 200). Precisa ser de quem rola, da mesma ficha e do mesmo teste, com nível `failure` (não `fumble`), fora de `luck`, `sanity` e `attack`, ainda não forçada, sem Sorte gasta e que não respondeu a um teste oposto: senão, 409 `cannot_push` com o motivo. A nova sai com `check.pushed`, `pushNote` e `pushedFrom`; a original ganha `check.pushedBy` (evento `RollUpdated`). Se a original respondia a um pedido, a forçada passa a ser a resposta do chamado. O modo da bandeja não barra a forçada de um pedido.
+4. **Gastar Sorte** (`POST .../luck`): só quem rolou, num `skill`/`ability` com `target`, que não é `critical` nem `fumble`, nem forçado nem forçada, uma vez; `points` menor que o resultado. Grava `luckSpent`, `levelBeforeLuck` e o novo `level` (nunca crítico) e avisa com o `RollUpdated` (as mesmas versões do `RollCreated`). A Sorte da ficha quem baixa é o front.
+5. **Pedido:** `check.type` aceita também `luck` e `sanity`. `difficulty` (`regular`, `hard`, `extreme`; todos veem; não junta com `dc`). `second: {type, key, label}` (combinado: a resposta precisa trazer o `check.second` com a mesma chave). `opposed: {userId, type, key, label}` (oposto: `userIds` com uma pessoa só, e o outro lado pode ser um jogador ou o próprio mestre, com uma ficha de NPC; cada lado responde com o seu teste). Combinado e oposto não se juntam.
+6. **Chamado:** `roll` ganha `check` (o teste da rolagem, com `target` e `level`, com a mesma regra do `total`) e `characterName` (a ficha com que rolou). Para quem não vê os valores, o `check` da rolagem vem só com `type`, `key` e as marcas de forçar.
+7. **Perda de Sanidade** (passo 4): `check.sanityLoss` ("1/1d6": sucesso/fracasso, cada lado um número ou uma fórmula; até 40) só num teste `sanity` com `target`, e `check.intTarget` (a INT, opcional). O servidor rola o lado do nível (desastre: o máximo do fracasso) e grava em `check.sanityLoss: {formula, applied, amount, dice, max?, intCheck?}`; com perda de 5 ou mais e `intTarget`, rola também o teste de INT (`intCheck: {target, rolled, level}`). Formato inválido: 400. O pedido aceita `check.sanityLoss` (só `sanity` simples); a resposta precisa trazer a mesma perda (senão 400 `check_mismatch`). A ficha quem desconta é o front.
+8. **Combate** (passo 5): `check.difficulty` (`regular`, `hard`, `extreme`) no `POST /rolls`, só com `target`; o nível é o normal, e o front diz se passou na dificuldade. No pedido oposto, `check.combat` (`attacker` ou `defender`: o papel do lado chamado) marca o combate; cada lado responde com `skill` ou `attack`, com `target`. Ataque (`attack`) não se força (409 `cannot_push`); Sorte pode.
+8. Sem migration: tudo isso vive no JSONB `teste` das rolagens e dos pedidos.
 
 **Listas**
 
@@ -1170,7 +1186,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | --- | --- | --- | --- |
 | `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos) |
-| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules}}` |
+| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo, ou `PUT .../development-phase` | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}}` |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campaignId, campaignName}` |
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado |
 | `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campaignId}` |

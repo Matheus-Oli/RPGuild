@@ -29,6 +29,8 @@ public sealed class DadosDoServidor : IDados
 /// <item>Termo de dado <c>NdM</c>, N de 1 a 50 (omitido = 1) e M em 4, 6, 8, 10, 12, 20 e 100.</item>
 /// <item>Modificadores do termo, nesta ordem: <c>rX</c> (rerrola uma vez cada dado ≤ X), <c>!</c> (explode, até 10 vezes
 /// por dado), <c>khX</c>/<c>klX</c> (mantém os X maiores/menores).</item>
+/// <item>Só no <c>1d100</c>, sozinhos: <c>bX</c>/<c>pX</c> (X de 1 a 2 dados de bônus/penalidade do Call of Cthulhu: um d10
+/// das unidades e 1 + X d10 das dezenas; fica a menor dezena no bônus e a maior na penalidade).</item>
 /// <item>Inteiros, <c>+ - *</c> (binários) e parênteses, com a precedência normal.</item>
 /// </list>
 /// Limites: 100 caracteres, 50 dados antes das explosões e rerrolagens, 200 dados lançados.
@@ -39,14 +41,20 @@ public static class FormulaDeDados
     public const int DadosMaximos = 50;
     public const int LancamentosMaximos = 200;
     public const int ExplosoesPorDado = 10;
+    public const int DadosDeBonusMaximos = 2;
 
-    public static readonly int[] Lados = [4, 6, 8, 10, 12, 20, 100];
+    /// <summary>
+    /// d2 e d3 são do Call of Cthulhu (1D3 de dano, 1D2 de Sanidade); na tela, caem como um d6 com o mesmo número.
+    /// </summary>
+    public static readonly int[] Lados = [2, 3, 4, 6, 8, 10, 12, 20, 100];
 
     /// <summary>
     /// Lê a fórmula e aplica o modo: vantagem e desvantagem trocam o único 1d20 (sem modificadores) por 2d20kh1 ou
-    /// 2d20kl1. Erro de validação com a posição (1 = primeiro caractere da fórmula enviada) e o motivo.
+    /// 2d20kl1; os dados de bônus e de penalidade (até 2 de cada; um anula o outro) trocam o único 1d100 (sem
+    /// modificadores) por 1d100bX ou 1d100pX. Erro de validação com a posição (1 = primeiro caractere da fórmula enviada)
+    /// e o motivo.
     /// </summary>
-    public static Resultado<FormulaInterpretada> Interpretar(string formula, ModoDaRolagem modo)
+    public static Resultado<FormulaInterpretada> Interpretar(string formula, ModoDaRolagem modo, int bonus = 0, int penalidade = 0)
     {
         if (formula.Length > TamanhoMaximo)
         {
@@ -63,7 +71,9 @@ public static class FormulaDeDados
         {
             var leitor = new Leitor(texto, posicoes, formula.Length);
             var raiz = leitor.Ler();
-            var final = AplicarModo(leitor.Termos, texto, modo);
+            var final = bonus > 0 || penalidade > 0
+                ? AplicarBonus(leitor.Termos, texto, modo, bonus, penalidade)
+                : AplicarModo(leitor.Termos, texto, modo);
 
             var total = 0;
             foreach (var termo in leitor.Termos.OfType<TermoDeDados>())
@@ -100,6 +110,29 @@ public static class FormulaDeDados
 
         var termo = d20[0];
         termo.ManterUm(modo == ModoDaRolagem.Vantagem ? TipoDeManter.Maiores : TipoDeManter.Menores);
+        return string.Concat(texto.AsSpan(0, termo.Inicio), termo.Notacao, texto.AsSpan(termo.Fim));
+    }
+
+    private static string AplicarBonus(IReadOnlyList<NoDaFormula> termos, string texto, ModoDaRolagem modo, int bonus, int penalidade)
+    {
+        if (modo != ModoDaRolagem.Normal)
+        {
+            throw new FormulaInvalida(1, "Use vantagem e desvantagem ou dados de bônus e de penalidade, não os dois.");
+        }
+
+        var d100 = termos.OfType<TermoDeDados>().Where(t => t.Quantidade == 1 && t.Lados == 100).ToList();
+        if (d100.Count != 1 || d100[0].TemModificador)
+        {
+            throw new FormulaInvalida(
+                d100.Count > 1 ? d100[1].Posicao : 1,
+                "Dados de bônus e de penalidade precisam de exatamente um 1d100, sem modificadores, na fórmula.");
+        }
+
+        // Um dado de bônus anula um de penalidade.
+        var termo = d100[0];
+        var saldo = bonus - penalidade;
+        termo.Bonus = Math.Max(saldo, 0);
+        termo.Penalidade = Math.Max(-saldo, 0);
         return string.Concat(texto.AsSpan(0, termo.Inicio), termo.Notacao, texto.AsSpan(termo.Fim));
     }
 
@@ -221,15 +254,48 @@ public static class FormulaDeDados
 
             if (!Lados.Contains(lados))
             {
-                throw new FormulaInvalida(posicaoDosLados, $"Não existe dado de {lados} lados. Use d4, d6, d8, d10, d12, d20 ou d100.");
+                throw new FormulaInvalida(posicaoDosLados, $"Não existe dado de {lados} lados. Use d2, d3, d4, d6, d8, d10, d12, d20 ou d100.");
             }
 
             var termo = new TermoDeDados(quantidade ?? 1, lados, posicao);
             var etapa = 0;
-            while (Atual is 'r' or '!' or 'k')
+            while (Atual is 'r' or '!' or 'k' or 'b' or 'p')
             {
                 var posicaoDoModificador = Posicao;
                 var modificador = Atual;
+                if (modificador is 'b' or 'p')
+                {
+                    if (lados != 100 || termo.Quantidade != 1 || etapa > 0)
+                    {
+                        throw new FormulaInvalida(
+                            posicaoDoModificador, "Dados de bônus (bX) e de penalidade (pX) só valem num 1d100, sem outros modificadores.");
+                    }
+
+                    i++;
+                    var quantosDeBonus = Parametro();
+                    if (quantosDeBonus < 1 || quantosDeBonus > FormulaDeDados.DadosDeBonusMaximos)
+                    {
+                        throw new FormulaInvalida(
+                            posicaoDoModificador, $"No bX e no pX, o X vai de 1 a {FormulaDeDados.DadosDeBonusMaximos}.");
+                    }
+
+                    if (modificador == 'b')
+                    {
+                        termo.Bonus = quantosDeBonus;
+                    }
+                    else
+                    {
+                        termo.Penalidade = quantosDeBonus;
+                    }
+
+                    if (Atual is 'r' or '!' or 'k' or 'b' or 'p')
+                    {
+                        throw new FormulaInvalida(Posicao, "Dados de bônus e de penalidade não se juntam com outros modificadores.");
+                    }
+
+                    break;
+                }
+
                 var novaEtapa = modificador switch { 'r' => 1, '!' => 2, _ => 3 };
                 if (novaEtapa <= etapa)
                 {
@@ -350,19 +416,31 @@ public sealed class TermoDeDados(int quantidade, int lados, int posicao) : NoDaF
     public ManterDados? Manter { get; set; }
 
     /// <summary>
+    /// Dados de bônus do d100 (Call of Cthulhu): dezenas a mais, fica a menor.
+    /// </summary>
+    public int Bonus { get; set; }
+
+    /// <summary>
+    /// Dados de penalidade do d100: dezenas a mais, fica a maior.
+    /// </summary>
+    public int Penalidade { get; set; }
+
+    /// <summary>
     /// Onde o termo começa e termina na fórmula normalizada.
     /// </summary>
     internal int Inicio { get; set; }
 
     internal int Fim { get; set; }
 
-    public bool TemModificador => RerrolaAte is not null || Explode || Manter is not null;
+    public bool TemModificador => RerrolaAte is not null || Explode || Manter is not null || Bonus > 0 || Penalidade > 0;
 
     public string Notacao =>
         $"{Quantidade}d{Lados}"
         + (RerrolaAte is { } ate ? $"r{ate}" : string.Empty)
         + (Explode ? "!" : string.Empty)
-        + (Manter is { } manter ? $"k{(manter.Tipo == TipoDeManter.Maiores ? 'h' : 'l')}{manter.Quantidade}" : string.Empty);
+        + (Manter is { } manter ? $"k{(manter.Tipo == TipoDeManter.Maiores ? 'h' : 'l')}{manter.Quantidade}" : string.Empty)
+        + (Bonus > 0 ? $"b{Bonus}" : string.Empty)
+        + (Penalidade > 0 ? $"p{Penalidade}" : string.Empty);
 
     /// <summary>
     /// Vantagem ou desvantagem: 1d20 vira 2d20kh1 ou 2d20kl1.
@@ -445,6 +523,11 @@ public sealed record FormulaInterpretada(NoDaFormula Raiz, IReadOnlyList<NoDaFor
 
         private TermoRolado Rolar(TermoDeDados termo)
         {
+            if (termo.Bonus > 0 || termo.Penalidade > 0)
+            {
+                return RolarComBonus(termo);
+            }
+
             var rolados = new List<DadoRolado>();
             for (var n = 0; n < termo.Quantidade; n++)
             {
@@ -478,6 +561,45 @@ public sealed record FormulaInterpretada(NoDaFormula Raiz, IReadOnlyList<NoDaFor
             return new TermoRolado(termo.Notacao, termo.Lados, rolados, rolados.Where(d => !d.Descartado).Sum(d => d.Valor));
         }
 
+        /// <summary>
+        /// O d100 com dados de bônus ou de penalidade: um d10 das unidades (0 a 9) e 1 + X d10 das dezenas (00 a 90). Cada
+        /// dado do resultado é uma dezena somada às unidades ("00" com "0" vale 100); fica o menor no bônus e o maior na
+        /// penalidade, e os outros saem descartados. As unidades são lançadas primeiro.
+        /// </summary>
+        private TermoRolado RolarComBonus(TermoDeDados termo)
+        {
+            var unidades = Lancar(termo, 10) - 1;
+            var rolados = new List<DadoRolado>();
+            for (var n = 0; n < 1 + termo.Bonus + termo.Penalidade; n++)
+            {
+                var dezena = (Lancar(termo, 10) - 1) * 10;
+                rolados.Add(new DadoRolado(dezena + unidades == 0 ? 100 : dezena + unidades));
+            }
+
+            var ordem = rolados.Select((dado, indice) => (dado.Valor, Indice: indice));
+            var fica = (termo.Bonus > 0 ? ordem.OrderBy(d => d.Valor) : ordem.OrderByDescending(d => d.Valor))
+                .ThenBy(d => d.Indice)
+                .First()
+                .Indice;
+            rolados = [.. rolados.Select((dado, indice) => indice == fica ? dado : dado with { Descartado = true })];
+
+            return new TermoRolado(termo.Notacao, termo.Lados, rolados, rolados[fica].Valor)
+            {
+                Bonus = termo.Bonus > 0 ? termo.Bonus : null,
+                Penalidade = termo.Penalidade > 0 ? termo.Penalidade : null,
+            };
+        }
+
+        private int Lancar(TermoDeDados termo, int lados)
+        {
+            if (++lancados > FormulaDeDados.LancamentosMaximos)
+            {
+                throw new FormulaInvalida(termo.Posicao, $"A rolagem passou de {FormulaDeDados.LancamentosMaximos} dados lançados.");
+            }
+
+            return dados.Rolar(lados);
+        }
+
         private int Lancar(TermoDeDados termo)
         {
             if (++lancados > FormulaDeDados.LancamentosMaximos)
@@ -495,8 +617,25 @@ public sealed record FormulaRolada(IReadOnlyList<object> Resultados, int Total);
 
 /// <param name="Dados">Na ordem em que foram lançados (as explosões logo depois do dado que explodiu), para o 3D cair nos
 /// mesmos números.</param>
+/// <param name="Dados">No d100 com bônus ou penalidade, um por dado de dezena, já somado às unidades (que são as mesmas em
+/// todos); só um não sai descartado.</param>
 public sealed record TermoRolado(
-    string Notacao, int Lados, [property: JsonPropertyName("dice")] IReadOnlyList<DadoRolado> Dados, int Subtotal);
+    string Notacao, int Lados, [property: JsonPropertyName("dice")] IReadOnlyList<DadoRolado> Dados, int Subtotal)
+{
+    /// <summary>
+    /// Dados de bônus do d100 (Call of Cthulhu); só aparece quando há.
+    /// </summary>
+    [JsonPropertyName("bonusDice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Bonus { get; init; }
+
+    /// <summary>
+    /// Dados de penalidade do d100; só aparece quando há.
+    /// </summary>
+    [JsonPropertyName("penaltyDice")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Penalidade { get; init; }
+}
 
 public sealed record ConstanteRolada(int Constante);
 

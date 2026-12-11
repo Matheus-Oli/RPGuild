@@ -2,13 +2,13 @@
  * A regra de fórmula da API (`FormulaDeDados`), só para o front decidir se um campo da ficha é
  * clicável. A palavra final é sempre a da API (400 com `position` e `reason`).
  *
- * - `NdM`: N de 1 a 50 (omitido = 1), M em 4, 6, 8, 10, 12, 20 e 100.
+ * - `NdM`: N de 1 a 50 (omitido = 1), M em 2, 3, 4, 6, 8, 10, 12, 20 e 100.
  * - Modificadores do termo, nesta ordem: `rX` (X de 1 a M−1), `!`, `khX` / `klX` (X de 1 a N).
  * - Inteiros, `+ - *` só entre dois termos e parênteses. Até 100 caracteres e 50 dados.
  * - Sem diferença de maiúsculas e minúsculas; espaços ignorados.
  */
 
-const LADOS = new Set([4, 6, 8, 10, 12, 20, 100])
+const LADOS = new Set([2, 3, 4, 6, 8, 10, 12, 20, 100])
 export const TAMANHO_MAXIMO_DA_FORMULA = 100
 const MAXIMO_DE_DADOS = 50
 const MAIOR_INTEIRO = 2 ** 31 - 1
@@ -74,3 +74,16 @@ export function formulaValida(texto: string): boolean {
 /** "1d20+3", "1d20−1" vira "1d20-1", "1d20" sem bônus: a fórmula de um d20 com modificador. */
 export const formulaDoD20 = (bonus: number) =>
   bonus === 0 ? '1d20' : `1d20${bonus > 0 ? '+' : '-'}${Math.abs(bonus)}`
+
+/** Tamanho máximo da perda de Sanidade (a mesma regra da API, `PerdaDeSanidade`). */
+export const TAMANHO_MAXIMO_DA_PERDA = 40
+
+/**
+ * A perda de Sanidade do Call of Cthulhu no formato do livro: "sucesso/fracasso", com um número ou
+ * uma fórmula de cada lado ("1/1d6", "0/1d3", "1d4/1d10", "1/1d4+1").
+ */
+export function perdaDeSanidadeValida(texto: string): boolean {
+  if (!texto.trim() || texto.length > TAMANHO_MAXIMO_DA_PERDA) return false
+  const partes = texto.replace(/\s+/g, '').split('/')
+  return partes.length === 2 && partes.every((p) => p !== '' && formulaValida(p))
+}

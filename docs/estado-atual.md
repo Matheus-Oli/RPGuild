@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 08/12/2026 (Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 11/12/2026 (Call of Cthulhu pronto na `feature/call-of-cthulhu`, PR para a `main`; antes: Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -110,6 +110,23 @@ Especificação, glossário e decisões em `docs/conteudo-dnd/`. Os JSONs do see
 | 9b. Condições, exaustão, bônus de ativação, crítico e ajustes (front): efeitos das condições marcadas (e das que incluem) nos d20 e no deslocamento, exaustão (−2 por nível nos d20, −1,5 m por nível, nível 6 avisa a morte), vantagem/desvantagem de condições, ativações, itens e armadura sem treino combinadas com o seletor da bandeja (soma e anula, com a origem na dica e na descrição), falha automática só como aviso, bônus em dados (Bênção) e bônus de ataque e dano das ativações nas fórmulas (por tipo e atributo do ataque, campos novos opcionais `kind` e `ability`), 20 natural como crítico com dano em dobro (dados extras incluídos) e "Tratar como crítico", ataque de magia, e a lista "Ajustes" no cabeçalho. Com isso o prompt 9 fecha. | Feito |
 | 10a. Opções da campanha (back e front): coluna JSONB `rule_options` em `campaigns` (`{allowRolledAbilities, allowRolledHp, optionalRules}`, tudo desligado por padrão, migration `AddOpcoesDeRegrasDaCampanha`), `PUT /api/campaigns/{id}/rule-options` (só o mestre), `ruleOptions` no detalhe da campanha e o evento `RuleOptionsChanged`. No front, "Regras da mesa" em Configurações (dois interruptores); o passo Atributos só oferece "Rolagem 4d6" e o passo PV do subir de nível só oferece "Rolar" com a opção ligada (também nos NPCs), e uma opção desligada no meio do assistente o ajusta. O servidor não impõe a opção. | Feito |
 | 10b. Crítico na bandeja, docs finais e PR (front e docs): as rolagens "Da ficha" da bandeja passam pelo mesmo caminho da ficha (20 natural marca o crítico do ataque, 1 natural avisa o erro automático e o dano seguinte rola os dados em dobro, voltando ao normal ao rolar o dano ou outro ataque); o pedido de teste do mestre só pede teste (atributo, perícia, salvaguarda, iniciativa), então não tem dano nem crítico. `docs/conteudo-dnd/limites-do-motor.md` com o que o motor não automatiza; docs conferidos. | Feito |
+
+## Andamento do Call of Cthulhu — 11/12/2026
+
+Segundo sistema da plataforma, 7ª edição. Especificação viva, formatos, decisões e roteiro de conferência em `docs/call-of-cthulhu/especificacao.md`; o planejamento dos passos fica fora do repositório. Branch `feature/call-of-cthulhu` (saiu da `main` em 09/12/2026); o PR vai para a `main` (decisão do Matheus, 11/12/2026).
+
+| Passo | Status |
+| --- | --- |
+| 0. Branch, sistema `coc` ativo, especificação | Feito |
+| 1. Ficha e motor (características, derivados, perícias, Crédito, Mythos, antecedentes, finanças, época da campanha) | Feito |
+| 2. Rolagens d100 (dados de bônus e de penalidade no sorteador, níveis de sucesso gravados pelo servidor, forçar, gastar Sorte, oposto, combinado, pedido com dificuldade) | Feito |
+| 3. Criação passo a passo (características roladas no servidor, idade, 30 ocupações, pontos, história) | Feito |
+| 4. Tema próprio removido (visual padrão do site); Sanidade e saúde | Feito |
+| 5. Combate e magia (armas da Tabela XVII, feitiços com resumo nosso, pedido de combate na bandeja) | Feito |
+| 6. Fase de desenvolvimento, regras da mesa do CoC e ficha simplificada de NPC/criatura | Feito |
+| 7. Tour próprio da ficha (`character_coc`), celular revisado, aviso da Política de Material de Fã da Chaosium em `/creditos`, docs finais | Feito |
+
+Fora: perseguições, Pulp Cthulhu, catálogo de criaturas, tomos do Mythos, rajadas.
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

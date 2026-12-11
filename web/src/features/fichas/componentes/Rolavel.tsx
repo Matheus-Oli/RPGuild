@@ -19,14 +19,14 @@ interface RolavelProps {
  * estilo "rolável" do protótipo. Para quem não é dono, fica um texto comum.
  */
 export function Rolavel({ teste, className, como: Como = 'span', children }: RolavelProps) {
-  const { podeRolar, rolar, modo } = useRolarNaFicha()
+  const { podeRolar, rolar, modo, extras } = useRolarNaFicha()
   if (!teste || !podeRolar) return <Como className={className}>{children}</Como>
   return (
     <button
       type="button"
       className={cn('rolavel', className)}
       aria-label={`Rolar ${teste.label}`}
-      title={tituloDoTeste(teste, modo)}
+      title={tituloDoTeste(teste, modo, extras)}
       onClick={() => void rolar(teste)}
     >
       {children}
@@ -48,7 +48,7 @@ export function BotaoDeRolar({
   /** O `data-tour` do dadinho, quando um passo do tour o destaca. */
   tour?: string
 }) {
-  const { podeRolar, rolar, modo } = useRolarNaFicha()
+  const { podeRolar, rolar, modo, extras } = useRolarNaFicha()
   if (!teste || !podeRolar) return null
   return (
     <button
@@ -56,7 +56,7 @@ export function BotaoDeRolar({
       className={cn('rolavel fx-rolar', className)}
       data-tour={tour}
       aria-label={`Rolar ${teste.label}`}
-      title={tituloDoTeste(teste, modo)}
+      title={tituloDoTeste(teste, modo, extras)}
       onClick={() => void rolar(teste)}
     >
       <Dices aria-hidden="true" size={15} strokeWidth={1.8} />

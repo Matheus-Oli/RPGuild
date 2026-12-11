@@ -121,7 +121,8 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `GET /systems` | `ativo` | `isActive` |
 | `POST /campaigns` | `sistema` (slug) | `system` |
 | `PUT /campaigns/order` | `campaignIds` | igual |
-| Detalhe, `PUT /campaigns/{id}/rule-options`, `RuleOptionsChanged` | — (novo) | `ruleOptions` (`{allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls}`) |
+| Detalhe, `PUT /campaigns/{id}/rule-options`, `RuleOptionsChanged` | — (novo) | `ruleOptions` (`{allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls, developmentPhase}`) |
+| `PUT /campaigns/{id}/development-phase` (Call of Cthulhu) | `FaseDeDesenvolvimento`, `Aberta` | `developmentPhase`, `open` |
 | Card | `proximaSessao` | `nextSession` |
 | Detalhe | `estatisticas` | `stats` |
 | `estatisticas` | `sessoesJogadas` | `sessionsPlayed` |
@@ -254,6 +255,18 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Extensão do 400 de fórmula | `posicao` / `motivo` | `position` / `reason` |
 | Extensão do 429 | `aguardeSegundos` | `retryAfterSeconds` |
 | Extensão do 400 do pedido | `recusados` | `rejected` |
+| `POST /rolls` (Call of Cthulhu) | `DadosDeBonus` / `DadosDePenalidade` | `bonusDice` / `penaltyDice` (também no termo do d100) |
+| `POST /rolls` (Call of Cthulhu) | `ForcadaDe` / `ComoForcou` | `pushedFrom` / `pushNote` |
+| Teste da rolagem (Call of Cthulhu) | `Alvo`, `Nivel`, `Segundo` | `target`, `level`, `second` |
+| Teste da rolagem (Call of Cthulhu) | `Forcada`, `ForcadaPor`, `SorteGasta`, `NivelAntesDaSorte` | `pushed`, `pushedBy`, `luckSpent`, `levelBeforeLuck` |
+| `POST /rolls/{rollId}/luck` | `Pontos` | `points` |
+| Pedido (Call of Cthulhu) | `Dificuldade`, `Segundo`, `Oposto`, `PerdaDeSanidade` | `difficulty`, `second`, `opposed`, `sanityLoss` |
+| `POST /rolls` (Call of Cthulhu) | `PerdaDeSanidade`, `AlvoDeInt` | `sanityLoss`, `intTarget` |
+| Teste da rolagem (Call of Cthulhu) | `Perda` (`Formula`, `Lado`, `Pontos`, `Dados`, `Maxima`, `TesteDeInt`) | `sanityLoss` (`formula`, `applied`, `amount`, `dice`, `max`, `intCheck`) |
+| Teste da rolagem (Call of Cthulhu) | `Dificuldade` | `difficulty` (passo 5) |
+| Teste do pedido (Call of Cthulhu) | `Combate` | `combat` (`attacker`, `defender`; passo 5) |
+| Chamado | `Personagem` | `characterName` |
+| Evento (Call of Cthulhu) | — (novo) | `RollUpdated` |
 
 ## Valores fixos
 
@@ -261,7 +274,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | --- | --- | --- |
 | Papel (`papel`), dono na árvore | `mestre`, `jogador` | `gm`, `player` |
 | Tipo de upload | `avatar`, `capa`, `banner`, `retrato`, `documento` | `avatar`, `cover`, `banner`, `portrait`, `document` |
-| Tour (também na rota `PUT /tours/{tour}`) | `ficha`, `campanha_mestre`, `campanha_jogador`, `agenda` | `character`, `campaign_gm`, `campaign_player`, `schedule` |
+| Tour (também na rota `PUT /tours/{tour}`) | `ficha`, `campanha_mestre`, `campanha_jogador`, `agenda` | `character`, `campaign_gm`, `campaign_player`, `schedule` (depois vieram `floating_windows` e `character_coc`, já em inglês) |
 | Status do convite de campanha | `pendente`, `aceito`, `recusado`, `cancelado` | `pending`, `accepted`, `declined`, `canceled` |
 | Motivo do convidado recusado (campanha) | `nao_amigo`, `mestre`, `ja_jogador`, `ja_convidado` | `not_friend`, `gm`, `already_player`, `already_invited` |
 | Motivo do convidado recusado (sessão) | `nao_jogador` | `not_player` |
@@ -283,7 +296,9 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Visibilidade da rolagem | `publica`, `oculta_mestre`, `escondida`, `cega_mestre`, (`secreta`, recusada) | `public`, `gm_hidden`, `hidden`, `gm_blind` (só na resposta a um pedido cego), (`secret`) |
 | Rolagem revelada, pedido cego | `revelada_em`, `cego` | `revealedAt`, `blind`; `POST /campaigns/{id}/rolls/{rollId}/reveal`, `RollRevealed` |
 | Modo da bandeja | `livre`, `so_quando_pedido`, `pausada` | `free`, `only_on_request`, `paused` |
-| Tipo do teste do pedido | `pericia`, `atributo`, `salvaguarda`, `iniciativa` | `skill`, `ability`, `saving_throw`, `initiative` |
+| Tipo do teste do pedido | `pericia`, `atributo`, `salvaguarda`, `iniciativa` | `skill`, `ability`, `saving_throw`, `initiative` (e, no Call of Cthulhu, `luck` e `sanity`) |
+| Nível de sucesso (Call of Cthulhu) | crítico, extremo, difícil, normal, fracasso, desastre | `critical`, `extreme`, `hard`, `regular`, `failure`, `fumble` |
+| Dificuldade do pedido (Call of Cthulhu) | normal, difícil, extremo | `regular`, `hard`, `extreme` |
 | Status do pedido de teste | `aberto`, `encerrado` | `open`, `closed` |
 | Tipo do item do feed | `rolagem`, `pedido` | `roll`, `roll_request` |
 | `code` da rolagem e do pedido | `bandeja_pausada` | `tray_paused` |
@@ -295,6 +310,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | idem | `teste_diferente` | `check_mismatch` |
 | idem | `pedido_publica` | `roll_request_must_be_public` |
 | idem (429) | `aguarde` | `retry_later` |
+| idem (Call of Cthulhu) | — | `target_needs_d100`, `cannot_push`, `cannot_spend_luck` |
 
 Valores que **não** mudam: os slugs dos sistemas (`dnd2024`, `ordem2`, `t20`, `coc`, `deadlands`), as frases de confirmação (o campo é `confirmPhrase`, mas o valor continua "desejo excluir a campanha" e "desejo excluir a ficha", em PT-BR) e as chaves dos testes (`percepcao`...), que ficam como o front mandar.
 

@@ -6,6 +6,10 @@ namespace RPGuild.Domain.Tours;
 public static class Tour
 {
     public const string Ficha = "character";
+
+    /// <summary>A ficha do Call of Cthulhu (investigador, NPC e criatura): um tour próprio, separado do da ficha do D&amp;D.</summary>
+    public const string FichaCoc = "character_coc";
+
     public const string CampanhaMestre = "campaign_gm";
     public const string CampanhaJogador = "campaign_player";
     public const string Agenda = "schedule";
@@ -16,7 +20,7 @@ public static class Tour
     /// </summary>
     public const string JanelasFlutuantes = "floating_windows";
 
-    public static readonly IReadOnlyList<string> Todos = [Ficha, CampanhaMestre, CampanhaJogador, Agenda, JanelasFlutuantes];
+    public static readonly IReadOnlyList<string> Todos = [Ficha, FichaCoc, CampanhaMestre, CampanhaJogador, Agenda, JanelasFlutuantes];
 
     public static bool EhValido(string? nome) => nome is not null && Todos.Contains(nome);
 

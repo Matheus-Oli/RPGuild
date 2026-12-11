@@ -3,14 +3,27 @@ import { BellRing } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Avatar } from '@/components/comum/Avatar'
 import { Button } from '@/components/ui/button'
-import { resolverTeste } from '@/features/fichas/rolagens/modo'
+import { extrasDoD100, resolverTeste } from '@/features/fichas/rolagens/modo'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
-import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
-import { useFicha, useFichas } from '@/lib/api/fichas'
+import { checkDoTeste, type TesteDaFicha } from '@/features/fichas/sistemas/tipos'
+import { REGRA, temRegra } from '@/features/fichas/sistemas/coc/regrasDaMesa'
+import { chaveDaCampanha, useOpcoesDeRegras, type DetalheDaCampanha } from '@/lib/api/campanhas'
+import { remendarFicha, useFicha, useFichas } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
 import { chaveDoFeedDaBandeja, encerrarPedido } from '@/lib/api/rolagens'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
+import {
+  classeDoNivel,
+  comNivel,
+  EXTRAS_DA_BANDEJA,
+  ladoNoOposto,
+  NOME_CURTO_DO_NIVEL,
+  NOME_DA_DIFICULDADE,
+  papelNoCombate,
+  passou,
+  resultadoDoOposto,
+} from './niveis'
 import { BANDEJA_LIVRE, bonusDoTeste } from './regras'
 import { useEnviarPelaBandeja } from './useEnviarPelaBandeja'
 
@@ -21,6 +34,8 @@ interface CardDoPedidoProps {
   fichaId?: string
 }
 
+const idDoTeste = (t: TesteDaFicha) => `${t.categoria}:${t.key}`
+
 /** Sistema sem catálogo: os testes saem só do `data`. */
 const semCatalogo = () => undefined
 
@@ -28,6 +43,11 @@ const semCatalogo = () => undefined
  * "O mestre pediu: <teste>", no topo da bandeja, para todos: os chamados com "aguardando" ou o
  * resultado. O chamado que ainda não rolou tem o botão com o próprio bônus (vale em qualquer modo
  * da mesa). O mestre vê a CD, ✓ ou ✗ de cada um e "Encerrar pedido". Some quando o pedido encerra.
+ *
+ * No Call of Cthulhu: a dificuldade (todos veem) e o nível de cada um, com ✓ ou ✗ pela
+ * dificuldade; o combinado (uma rolagem, duas perícias, com o nível em cada) e o oposto (cada lado
+ * rola o seu teste; o mestre, com um NPC; o card diz quem venceu). Quem responde pode pôr dados de
+ * bônus ou de penalidade.
  */
 export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const queryClient = useQueryClient()
@@ -39,40 +59,93 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   // A ficha com que o chamado responde: a aberta na tela, se for dele; senão, a primeira dele.
   const fichas = useFichas(campanha.id)
   const minhas = (fichas.data ?? []).filter((f) => f.owner.userId === meuId)
-  const minha = minhas.find((f) => f.id === fichaId) ?? minhas[0] ?? null
+  // O mestre no teste oposto escolhe o NPC com que rola.
+  const [npcId, setNpcId] = useState<string | null>(null)
+  const minha =
+    minhas.find((f) => f.id === npcId) ?? minhas.find((f) => f.id === fichaId) ?? minhas[0] ?? null
+  const [extras, setExtras] = useState(0)
   const ficha = useFicha(pendente && minha ? minha.id : '')
   const def = definicaoDoSistema(campanha.system.slug)
+  const opcoesDeRegras = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
   const lidos = useMemo(
     () => (def && ficha.data ? def.lerDados(ficha.data.data) : undefined),
     [def, ficha.data],
   )
   // O conteúdo do sistema (catálogo) que os bônus usam; o sistema da campanha não muda.
   const catalogo = (def?.useCatalogo ?? semCatalogo)(lidos)
-  const teste = useMemo(() => {
-    if (!def || lidos === undefined || !pedido) return null
-    return (
-      def
-        .testes(lidos, catalogo)
-        .find((t) => t.categoria === pedido.check.type && t.key === pedido.check.key) ?? null
-    )
-  }, [def, lidos, catalogo, pedido])
+  // O teste que eu rolo: no oposto, o do meu lado.
+  const esperado =
+    pedido && meuId && ladoNoOposto(pedido, meuId) === 'b' ? pedido.check.opposed : pedido?.check
+  // No combate, o meu papel (atacante ou defensor) e as opções: luta (e armas de corpo a corpo)
+  // para atacar; Esquivar ou contra-atacar para defender.
+  const meuPapel = pedido && meuId ? papelNoCombate(pedido, ladoNoOposto(pedido, meuId)) : null
+  const [escolhaId, setEscolhaId] = useState<string | null>(null)
+  // O React Compiler memoriza: a conta fica numa função simples.
+  const { teste, segundo, opcoes } = (() => {
+    if (!def || lidos === undefined || !esperado)
+      return { teste: null, segundo: null, opcoes: [] as TesteDaFicha[] }
+    const todos = def.testes(lidos, catalogo)
+    const achar = (c: { type: string; key: string } | undefined) =>
+      c ? (todos.find((t) => t.categoria === c.type && t.key === c.key) ?? null) : null
+    if (meuPapel) {
+      const opcoes = todos
+        .filter((t) => t.combate === 'luta' || (meuPapel === 'defender' && t.combate === 'esquiva'))
+        // Esquivar primeiro para quem defende.
+        .sort((a, b) => Number(b.combate === 'esquiva') - Number(a.combate === 'esquiva'))
+      const escolhido = opcoes.find((t) => idDoTeste(t) === escolhaId) ?? opcoes[0] ?? null
+      return { teste: escolhido, segundo: null, opcoes }
+    }
+    return { teste: achar(esperado), segundo: achar(pedido?.check.second), opcoes: [] }
+  })()
   const { enviar, rolando, erro, segundos, aguardando } = useEnviarPelaBandeja(campanha.id)
   const [encerrando, setEncerrando] = useState(false)
 
   if (!pedido || pedido.status !== 'open') return null
 
   const responder = () => {
-    if (!teste || !minha) return
+    if (!teste || !minha || !esperado) return
     const resolvido = resolverTeste(teste, 'normal')
-    void enviar({
-      characterId: minha.id,
-      description: resolvido.descricao,
-      formula: teste.formula,
-      mode: resolvido.mode,
-      visibility: 'public',
-      check: { type: pedido.check.type, key: pedido.check.key },
-      rollRequestId: pedido.id,
-    })
+    // Teste de Sanidade pedido com a perda: a resposta leva a mesma perda (o servidor a rola junto).
+    const check = checkDoTeste({ ...teste, perdaDeSanidade: pedido.check.sanityLoss }) ?? {
+      type: esperado.type,
+      key: esperado.key,
+    }
+    const combinado =
+      pedido.check.second && segundo?.alvo != null
+        ? {
+            second: {
+              type: pedido.check.second.type,
+              key: pedido.check.second.key,
+              label: pedido.check.second.label,
+              target: segundo.alvo,
+            },
+          }
+        : {}
+    const dados = lidos
+    const oposto = !!pedido.check.opposed
+    const fichaQueRolou = minha.id
+    void enviar(
+      {
+        characterId: minha.id,
+        description: pedido.check.second
+          ? `${resolvido.descricao} + ${pedido.check.second.label}`
+          : resolvido.descricao,
+        formula: teste.formula,
+        mode: resolvido.mode,
+        visibility: 'public',
+        // No combate vale o teste escolhido (perícia ou ataque com arma).
+        check: meuPapel
+          ? check
+          : { ...check, type: esperado.type, key: esperado.key, ...combinado },
+        rollRequestId: pedido.id,
+        ...extrasDoD100(teste, extras),
+      },
+      (r) => {
+        teste.aoRolar?.(r)
+        const remendo = dados !== undefined ? def?.depoisDeRolar?.(dados, r, { oposto }) : null
+        if (remendo) void remendarFicha(fichaQueRolou, { data: remendo as Record<string, unknown> })
+      },
+    ).then((ok) => ok && setExtras(0))
   }
 
   const encerrar = async () => {
@@ -100,6 +173,16 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   }
 
   const temCd = mestre && typeof pedido.dc === 'number'
+  const dificuldade = pedido.check.difficulty
+  const oposto = resultadoDoOposto(pedido, {
+    lutaSemVencedor: temRegra(opcoesDeRegras, REGRA.lutaSemVencedor),
+  })
+  const meuNoOposto = pedido.check.opposed && meuId ? ladoNoOposto(pedido, meuId) : null
+  const titulo = pedido.check.second
+    ? `${pedido.check.label} + ${pedido.check.second.label}`
+    : pedido.check.opposed
+      ? `${pedido.check.label} × ${pedido.check.opposed.label}`
+      : pedido.check.label
   return (
     <section className="bj-ped" aria-label={`Pedido do mestre: ${pedido.check.label}`}>
       <div className="bj-ped-cab">
@@ -107,9 +190,29 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
           <BellRing size={18} strokeWidth={1.8} />
         </span>
         <div>
-          <small>{pedido.blind ? 'O mestre pediu um teste cego' : 'O mestre pediu'}</small>
-          <b>{pedido.check.label}</b>
+          <small>
+            {pedido.blind
+              ? 'O mestre pediu um teste cego'
+              : pedido.check.combat
+                ? 'Combate corpo a corpo'
+                : pedido.check.opposed
+                  ? 'O mestre pediu um teste oposto'
+                  : pedido.check.second
+                    ? 'O mestre pediu um teste combinado'
+                    : 'O mestre pediu'}
+          </small>
+          <b>{titulo}</b>
         </div>
+        {dificuldade && (
+          <span className="bj-ped-cd" title="A dificuldade pedida pelo mestre">
+            {NOME_DA_DIFICULDADE[dificuldade]}
+          </span>
+        )}
+        {pedido.check.sanityLoss && (
+          <span className="bj-ped-cd num" title="A perda de Sanidade: sucesso/fracasso">
+            SAN {pedido.check.sanityLoss}
+          </span>
+        )}
         {temCd && (
           <span className="bj-ped-cd num" title="Só você vê a CD">
             CD {pedido.dc}
@@ -119,16 +222,48 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
       <ul className="bj-ped-l" aria-live="polite" aria-label="Quem foi chamado">
         {pedido.targets.map((t) => {
           const feito = !!t.roll
-          const resultado = temCd && feito ? (t.success ? 'passou' : 'falhou') : null
+          const c = t.roll?.check
+          const nivel = comNivel(c) ? c.level : null
+          // Call of Cthulhu: passou se chegou à dificuldade (no combinado, nas duas perícias).
+          const passouNoD100 =
+            nivel && !pedido.check.opposed
+              ? passou(nivel, dificuldade) && (!c?.second || passou(c.second.level, dificuldade))
+              : null
+          const resultado =
+            temCd && feito
+              ? t.success
+                ? 'passou'
+                : 'falhou'
+              : passouNoD100 !== null
+                ? passouNoD100
+                  ? 'passou'
+                  : 'falhou'
+                : null
+          const lado = pedido.check.opposed
+            ? t.userId === pedido.check.opposed.userId
+              ? pedido.check.opposed.label
+              : pedido.check.label
+            : null
           return (
             <li key={t.userId} className={cn(feito ? 'feito' : 'espera', resultado)}>
               <Avatar nome={t.name} url={t.avatarUrl} className="bj-ped-av" />
               <span className="bj-ped-n">
-                {t.name}
+                {t.roll?.characterName && t.userId === pedido.check.opposed?.userId
+                  ? t.roll.characterName
+                  : t.name}
                 {t.userId === meuId && ' (você)'}
+                {lado && <small className="bj-ped-lado"> · {lado}</small>}
               </span>
               <span className="bj-ped-r num">
                 {feito ? (t.roll?.total ?? (pedido.blind ? 'escondido' : '?')) : 'aguardando'}
+                {nivel && (
+                  <span className={cn('bj-ped-nv', classeDoNivel(nivel))}>
+                    {' '}
+                    {NOME_CURTO_DO_NIVEL[nivel]}
+                    {c?.second && ` / ${NOME_CURTO_DO_NIVEL[c.second.level]}`}
+                    {c?.sanityLoss && ` · −${c.sanityLoss.amount} SAN`}
+                  </span>
+                )}
                 {resultado && (
                   <span aria-label={resultado === 'passou' ? ', passou' : ', falhou'}>
                     {resultado === 'passou' ? ' ✓' : ' ✗'}
@@ -140,6 +275,71 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
         })}
       </ul>
 
+      {oposto && (
+        <p className="bj-ped-venc" role="status">
+          {oposto}
+        </p>
+      )}
+      {pendente && mestre && meuNoOposto === 'b' && minhas.length > 1 && (
+        <div className="bj-chips" role="group" aria-label="NPC que rola">
+          {minhas.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className="bj-chip"
+              aria-pressed={f.id === minha?.id}
+              onClick={() => setNpcId(f.id)}
+            >
+              {f.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {pendente && meuPapel && opcoes.length > 0 && (
+        <>
+          <span className="lb">
+            {meuPapel === 'attacker' ? 'Você ataca com' : 'Você se defende com'}
+          </span>
+          <div className="bj-chips" role="group" aria-label="Com o que você rola">
+            {opcoes.map((t) => (
+              <button
+                key={idDoTeste(t)}
+                type="button"
+                className="bj-chip"
+                aria-pressed={teste ? idDoTeste(t) === idDoTeste(teste) : false}
+                title={
+                  t.combate === 'esquiva'
+                    ? 'Esquivar: no empate, você escapa.'
+                    : meuPapel === 'defender'
+                      ? 'Contra-atacar: no empate, o atacante vence; se você vencer, acerta (sem dano extremo).'
+                      : undefined
+                }
+                onClick={() => setEscolhaId(idDoTeste(t))}
+              >
+                {t.combate === 'luta' && meuPapel === 'defender' ? 'Contra-atacar: ' : ''}
+                {t.label.replace(/^Ataque · /, '')} ({t.alvo}%)
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {pendente && teste?.alvo != null && teste.categoria !== 'sanity' && (
+        <div className="bj-modo" role="group" aria-label="Dados de bônus e de penalidade">
+          {EXTRAS_DA_BANDEJA.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={m.classe}
+              title={m.titulo}
+              aria-label={m.titulo}
+              aria-pressed={extras === m.id}
+              onClick={() => setExtras(m.id)}
+            >
+              {m.rotulo}
+            </button>
+          ))}
+        </div>
+      )}
       {pendente && pedido.blind && (
         <p className="bj-vazio">
           Teste cego: só você vê o resultado. Você pode revelar depois, no histórico.
@@ -147,7 +347,11 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
       )}
       {pendente &&
         (!minha ? (
-          <p className="bj-vazio">Você precisa de uma ficha nesta campanha para responder.</p>
+          <p className="bj-vazio">
+            {mestre
+              ? 'Crie uma ficha de NPC para rolar o seu lado do teste.'
+              : 'Você precisa de uma ficha nesta campanha para responder.'}
+          </p>
         ) : (
           <Button
             type="button"
