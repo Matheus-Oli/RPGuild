@@ -43,6 +43,7 @@ import {
   textoDoSalvo,
 } from './regras'
 import { useEditorDoDocumento } from './useEditorDoDocumento'
+import { Escolha } from '@/components/comum/Escolha'
 
 const semAcesso = (erro: unknown) =>
   isApiError(erro) && (erro.status === 403 || erro.status === 404)
@@ -423,23 +424,21 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
                     </button>
                   </Dica>
                 )}
-                <label htmlFor="d-pasta" className="sr-only">
-                  Pasta
-                </label>
-                <select
+                <Escolha
                   id="d-pasta"
+                  rotulo="Pasta"
+                  formato="lista"
                   className="dv-pasta"
-                  value={pastaId}
-                  onChange={(e) => setPastaId(e.target.value)}
-                >
-                  {pastas.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {'    '.repeat(p.nivel)}
-                      {p.nome}
-                    </option>
-                  ))}
-                  <option value="">Sem pasta</option>
-                </select>
+                  valor={pastaId}
+                  opcoes={[
+                    ...pastas.map((p) => ({
+                      valor: p.id,
+                      rotulo: `${'\u00a0\u00a0\u00a0\u00a0'.repeat(p.nivel)}${p.nome}`,
+                    })),
+                    { valor: '', rotulo: 'Sem pasta' },
+                  ]}
+                  aoMudar={setPastaId}
+                />
                 <Button
                   type="button"
                   className="h-10"

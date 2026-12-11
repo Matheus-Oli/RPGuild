@@ -30,15 +30,16 @@ function areaNaImagem(
 
 /**
  * Recorte livre do editor (o mapa): a caixa com alças nos cantos e lados, começando com a imagem
- * inteira; ela não fica menor que `ladoMinimo` px da imagem original em nenhum dos lados.
+ * inteira; ela não fica menor que `ladoMinimo` px (opcional) da imagem original em nenhum dos lados.
  */
 export default function RecorteLivre({
   url,
-  ladoMinimo,
+  ladoMinimo = 1,
   onArea,
 }: {
   url: string
-  ladoMinimo: number
+  /** O menor lado da caixa, em px da imagem original (sem mínimo: 1 px). */
+  ladoMinimo?: number
   onArea: (area: AreaDaImagem) => void
 }) {
   const imagem = useRef<HTMLImageElement>(null)

@@ -91,21 +91,6 @@ export function AreaDeTexto({ className, invalido, ...props }: AreaDeTextoProps)
   )
 }
 
-type SeletorProps = ComponentProps<'select'>
-
-/** Seletor nativo no mesmo visual da entrada. */
-export function Seletor({ className, ...props }: SeletorProps) {
-  return (
-    <select
-      className={cn(
-        'entrada box-border h-11 w-full cursor-pointer rounded-[10px] border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro px-3.5 font-[inherit] text-[length:inherit] text-tinta',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
 /** Entrada de senha com o botão de olho para mostrar e esconder. */
 export function EntradaDeSenha({ className, ...props }: Omit<EntradaProps, 'type'>) {
   const [visivel, setVisivel] = useState(false)

@@ -34,10 +34,11 @@ import type { Arma } from '../dados'
 import { danoExtraECorpo, trio, valorDaPericia } from '../regras'
 import { ARMA_DESARMADO, testeDeAtaque, testeDeDano, testeDePericia } from '../testes'
 import { useCoc, useEpoca } from '../useCoc'
+import { Escolha } from '@/components/comum/Escolha'
 
 const GRUPOS = Object.keys(NOME_DO_GRUPO_DE_ARMAS) as GrupoDeArmas[]
 
-/** O "Adicionar do livro": a Tabela de Armas em grupos, num seletor nativo. */
+/** O "Adicionar do livro": a Tabela de Armas em grupos, na lista com busca. */
 function AdicionarArma({ aoEscolher }: { aoEscolher: (a: ArmaDoCatalogo) => void }) {
   const epoca = useEpoca()
   if (!useEdicao()) return null
@@ -45,29 +46,28 @@ function AdicionarArma({ aoEscolher }: { aoEscolher: (a: ArmaDoCatalogo) => void
   const daEpoca = (a: ArmaDoCatalogo) =>
     a.epoca === 'ambas' || (epoca === 'modern' ? a.epoca === 'moderna' : a.epoca === '1920s')
   return (
-    <select
-      className="ed fx-sel coc-adicionar"
-      aria-label="Adicionar arma do livro"
-      value=""
-      onChange={(e) => {
-        const a = ARMAS.find((x) => x.slug === e.target.value)
+    <Escolha
+      rotulo="Adicionar arma do livro"
+      acao
+      compacta
+      placeholder="Adicionar arma do livro…"
+      className="coc-adicionar"
+      valor=""
+      opcoes={GRUPOS.flatMap((g) =>
+        ARMAS.filter((a) => a.grupo === g)
+          .sort((a, b) => Number(daEpoca(b)) - Number(daEpoca(a)))
+          .map((a) => ({
+            valor: a.slug,
+            rotulo: a.nome,
+            grupo: NOME_DO_GRUPO_DE_ARMAS[g],
+            detalhe: daEpoca(a) ? undefined : a.epoca === 'rara' ? '(rara)' : '(outra época)',
+          })),
+      )}
+      aoMudar={(slug) => {
+        const a = ARMAS.find((x) => x.slug === slug)
         if (a) aoEscolher(a)
       }}
-    >
-      <option value="">Adicionar arma do livro…</option>
-      {GRUPOS.map((g) => (
-        <optgroup key={g} label={NOME_DO_GRUPO_DE_ARMAS[g]}>
-          {ARMAS.filter((a) => a.grupo === g)
-            .sort((a, b) => Number(daEpoca(b)) - Number(daEpoca(a)))
-            .map((a) => (
-              <option key={a.slug} value={a.slug}>
-                {a.nome}
-                {daEpoca(a) ? '' : a.epoca === 'rara' ? ' (rara)' : ' (outra época)'}
-              </option>
-            ))}
-        </optgroup>
-      ))}
-    </select>
+    />
   )
 }
 
@@ -223,21 +223,18 @@ function LinhaDaArma({
             />
           </span>
         ) : editavel ? (
-          <select
-            className="ed fx-sel"
-            aria-label={`Perícia de ${nome}`}
-            value={a.skill}
-            onChange={(e) => mudar?.({ skill: e.target.value })}
-          >
-            {!opcoes.some((o) => o.skill === a.skill) && (
-              <option value={a.skill}>{pericia.nome}</option>
-            )}
-            {opcoes.map((o) => (
-              <option key={o.skill} value={o.skill}>
-                {o.nome}
-              </option>
-            ))}
-          </select>
+          <Escolha
+            rotulo={`Perícia de ${nome}`}
+            compacta
+            valor={a.skill}
+            opcoes={[
+              ...(opcoes.some((o) => o.skill === a.skill)
+                ? []
+                : [{ valor: a.skill, rotulo: pericia.nome }]),
+              ...opcoes.map((o) => ({ valor: o.skill, rotulo: o.nome })),
+            ]}
+            aoMudar={(skill) => mudar?.({ skill })}
+          />
         ) : (
           <span className="coc-arma-pericia">{pericia.nome}</span>
         )}

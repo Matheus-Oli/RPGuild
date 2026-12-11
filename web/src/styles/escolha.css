@@ -1,0 +1,196 @@
+/*
+ * A escolha do site (components/comum/Escolha.tsx), no lugar da caixa de seleção do navegador:
+ * botões (pílulas) para listas curtas e uma lista com busca para as longas.
+ */
+
+@layer components {
+  .esc-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .esc-botao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 999px;
+    background: rgb(var(--papiro-rgb) / 0.7);
+    color: var(--tinta);
+    font: inherit;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .esc-botao:hover:not(:disabled) {
+    background: rgb(var(--papiro-escuro-rgb) / 0.45);
+  }
+
+  .esc-botao[aria-checked='true'] {
+    border-color: var(--azul-escuro);
+    background: var(--azul-escuro);
+    /* O papiro é claro no tema claro e escuro no escuro: sempre contrasta com o azul. */
+    color: var(--papiro);
+    font-weight: 600;
+  }
+
+  .esc-botao:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .esc-botoes[aria-invalid='true'] .esc-botao {
+    border-color: var(--vinho);
+  }
+
+  .esc-compacta .esc-botao,
+  .esc-compacta.esc-botoes .esc-botao {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .esc-botoes.esc-compacta {
+    gap: 4px;
+  }
+
+  /* Lista longa: o botão parece uma entrada do site e abre o painel. */
+  .esc-gatilho {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    height: 40px;
+    padding: 0 10px 0 12px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.45);
+    border-radius: 10px;
+    background: var(--folha);
+    color: var(--tinta);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .esc-gatilho:hover:not(:disabled) {
+    border-color: var(--tinta);
+  }
+
+  .esc-gatilho:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .esc-gatilho[aria-invalid='true'] {
+    border-color: var(--vinho);
+  }
+
+  .esc-gatilho.esc-vazio .esc-gatilho-txt {
+    color: rgb(var(--tinta-rgb) / 0.65);
+  }
+
+  .esc-gatilho.esc-compacta {
+    height: 32px;
+    font-size: 15px;
+  }
+
+  .esc-gatilho-txt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .esc-painel {
+    position: fixed;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    min-height: 120px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 12px;
+    background: var(--folha);
+    color: var(--tinta);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+    overflow: hidden;
+  }
+
+  .esc-busca {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+    color: rgb(var(--tinta-rgb) / 0.6);
+  }
+
+  .esc-busca input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--tinta);
+    font: inherit;
+    outline: none;
+  }
+
+  .esc-lista {
+    flex: 1;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .esc-grupo {
+    display: block;
+    padding: 8px 10px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(var(--tinta-rgb) / 0.6);
+  }
+
+  .esc-opcao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .esc-opcao small {
+    color: rgb(var(--tinta-rgb) / 0.6);
+  }
+
+  .esc-opcao.esc-ativa {
+    background: rgb(var(--azul-escuro-rgb) / 0.12);
+  }
+
+  .esc-opcao[aria-selected='true'] {
+    font-weight: 600;
+    color: var(--azul-escuro);
+  }
+
+  .esc-opcao[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .esc-nada {
+    padding: 10px;
+    color: rgb(var(--tinta-rgb) / 0.6);
+  }
+}

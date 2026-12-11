@@ -11,6 +11,7 @@ import {
   type DadosDnd2024,
 } from './dados'
 import { SUGESTOES } from './textos'
+import { Escolha } from '@/components/comum/Escolha'
 
 const DICA_DO_NIVEL = (nivel: number, antes: number) => {
   const d = nivel - antes
@@ -181,26 +182,22 @@ export function CamposDoPersonagem({
               : 'Os PV de cada nível usam o valor fixo do dado.'}
           </small>
         </div>
-        <select
-          className="ed hp-die"
-          aria-label="Dado de vida"
-          disabled={!!classe.ref}
-          value={classe.hitDie}
-          onChange={(e) => {
+        <Escolha
+          rotulo="Dado de vida"
+          compacta
+          className="hp-die"
+          desligada={!!classe.ref}
+          valor={classe.hitDie}
+          opcoes={DADOS_DE_VIDA.map((d) => ({ valor: d, rotulo: d }))}
+          aoMudar={(v) => {
             // Ainda não há PV por nível na tela: trocar o dado refaz todos com o fixo do novo dado.
-            const hitDie = e.target.value as DadoDeVida
+            const hitDie = v as DadoDeVida
             mudarClasse({
               hitDie,
               hpByLevel: pvNoNivel({ ...classe, hitDie, hpByLevel: [] }, classe.level),
             })
           }}
-        >
-          {DADOS_DE_VIDA.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
+        />
       </div>
     </>
   )

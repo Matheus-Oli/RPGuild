@@ -8,6 +8,7 @@ import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { ATRIBUTOS, PERICIAS, type Ajuste } from '../dados'
 import { NOME_DA_PERICIA, NOME_DO_ATRIBUTO } from '../textos'
 import { useDnd } from '../useDnd'
+import { Escolha } from '@/components/comum/Escolha'
 
 /**
  * "Ajustes" (12.13): bônus que a regra não calcula (item mágico, bênção, regra da casa). O jogador
@@ -70,21 +71,16 @@ function SeletorDeChave({
         ? pericias
         : [...atributos, ...pericias]
   return (
-    <select
-      className="ed fx-sel"
-      aria-label="Qual"
-      value={ajuste.key ?? ''}
-      onChange={(e) => aoMudar(e.target.value || undefined)}
-    >
-      {!chave.obrigatoria && (
-        <option value="">{chave.tipo === 'pericia' ? 'Todas as perícias' : 'Todos'}</option>
-      )}
-      {opcoes.map((o) => (
-        <option key={o.id} value={o.id}>
-          {o.rotulo}
-        </option>
-      ))}
-    </select>
+    <Escolha
+      rotulo="Qual"
+      compacta
+      vazia={
+        chave.obrigatoria ? undefined : chave.tipo === 'pericia' ? 'Todas as perícias' : 'Todos'
+      }
+      valor={ajuste.key ?? ''}
+      opcoes={opcoes.map((o) => ({ valor: o.id, rotulo: o.rotulo }))}
+      aoMudar={(v) => aoMudar(v || undefined)}
+    />
   )
 }
 
@@ -112,24 +108,16 @@ function Conteudo({ onFechar }: { onFechar: () => void }) {
           {(a, { mudar, remover }) => (
             <div className="aj-lin">
               <div className="aj-linha">
-                <select
-                  className="ed fx-sel"
-                  aria-label="Alvo do ajuste"
-                  value={a.target}
-                  onChange={(e) => {
-                    const alvo = alvoDe(e.target.value)
-                    mudar({
-                      target: e.target.value,
-                      key: alvo?.chave?.obrigatoria ? 'str' : undefined,
-                    })
+                <Escolha
+                  rotulo="Alvo do ajuste"
+                  compacta
+                  valor={a.target}
+                  opcoes={ALVOS.map((x) => ({ valor: x.id, rotulo: x.rotulo }))}
+                  aoMudar={(target) => {
+                    const alvo = alvoDe(target)
+                    mudar({ target, key: alvo?.chave?.obrigatoria ? 'str' : undefined })
                   }}
-                >
-                  {ALVOS.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.rotulo}
-                    </option>
-                  ))}
-                </select>
+                />
                 <SeletorDeChave ajuste={a} aoMudar={(key) => mudar({ key })} />
                 <span className="aj-valor num">
                   {a.value >= 0 && <span aria-hidden="true">+</span>}

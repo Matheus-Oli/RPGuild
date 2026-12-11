@@ -10,7 +10,6 @@ import { enviarImagem } from '@/lib/api/uploads'
 import {
   conferirImagemDoMapa,
   ImagemDoMapaRecusada,
-  LADO_MENOR_MINIMO,
   prepararImagemDoMapa,
   TIPOS_DO_MAPA,
 } from '@/lib/prepararImagemDoMapa'
@@ -141,7 +140,7 @@ export function ConfiguracoesDoMapa({ campanhaId }: { campanhaId: string }) {
           {mapa?.imageUrl ? 'TROCAR IMAGEM' : 'ENVIAR IMAGEM'}
         </Button>
         <span className="text-[13px] text-muted-foreground">
-          JPG, PNG ou WebP, com pelo menos 800 px no lado menor.
+          JPG, PNG ou WebP, de qualquer tamanho.
         </span>
       </div>
       {etapa !== 'parado' && etapa !== 'salvando' && (
@@ -159,7 +158,7 @@ export function ConfiguracoesDoMapa({ campanhaId }: { campanhaId: string }) {
 
       <EditorDeImagem
         url={editando?.url ?? null}
-        recorte={{ tipo: 'livre', ladoMinimo: LADO_MENOR_MINIMO }}
+        recorte={{ tipo: 'livre' }}
         onCancelar={() => setEditando(null)}
         onAplicar={(area) => {
           if (!editando) return

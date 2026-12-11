@@ -2,11 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Check, Plus, Search } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useNavigate, type Location } from 'react-router'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
-import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada, Seletor } from '@/components/comum/Campos'
+import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Button } from '@/components/ui/button'
@@ -38,6 +38,7 @@ import {
   textoOuNulo,
   type DadosDoFormulario,
 } from './regras'
+import { Escolha } from '@/components/comum/Escolha'
 
 export interface CampanhaDoMestre {
   id: string
@@ -323,13 +324,13 @@ function Formulario({
           rotulo="Campanha"
           mensagem="Só aparecem as campanhas em que você é o mestre."
         >
-          <Seletor id="ms-camp" value={campanhaId} onChange={(e) => trocarCampanha(e.target.value)}>
-            {campanhas.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Seletor>
+          <Escolha
+            id="ms-camp"
+            rotulo="Campanha"
+            valor={campanhaId}
+            opcoes={campanhas.map((c) => ({ valor: c.id, rotulo: c.name }))}
+            aoMudar={trocarCampanha}
+          />
         </Campo>
       )}
 
@@ -367,19 +368,24 @@ function Formulario({
             <span aria-hidden="true" className="text-muted-foreground">
               h
             </span>
-            <Seletor
-              id="ms-dur-min"
-              aria-label="Minutos"
-              aria-invalid={!!errors.durationH || undefined}
-              className="min-w-0 flex-1 px-2.5"
-              {...register('durationM')}
-            >
-              {minutos.map((m) => (
-                <option key={m} value={m}>
-                  {String(m).padStart(2, '0')}
-                </option>
-              ))}
-            </Seletor>
+            <Controller
+              control={control}
+              name="durationM"
+              render={({ field }) => (
+                <Escolha
+                  id="ms-dur-min"
+                  rotulo="Minutos"
+                  compacta
+                  invalida={!!errors.durationH}
+                  valor={String(field.value)}
+                  opcoes={minutos.map((m) => ({
+                    valor: String(m),
+                    rotulo: String(m).padStart(2, '0'),
+                  }))}
+                  aoMudar={field.onChange}
+                />
+              )}
+            />
             <span aria-hidden="true" className="text-muted-foreground">
               min
             </span>

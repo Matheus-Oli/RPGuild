@@ -2,11 +2,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { Plus, UserPlus, X } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Avatar } from '@/components/comum/Avatar'
-import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada, Seletor } from '@/components/comum/Campos'
+import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,6 +24,7 @@ import { EscolherImagem } from '../EscolherImagem'
 import { BANNER, CAPA, pathParaSalvar, type ImagemNoForm } from '../imagens'
 import { bateComABusca, descricaoParaApi, esquemaDaDescricao, esquemaDoNome } from '../regras'
 import { listaDeNomes } from '../textos'
+import { Escolha } from '@/components/comum/Escolha'
 
 /** Quantas sugestões de amigos aparecem de uma vez. */
 const SUGESTOES = 6
@@ -58,6 +59,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
   const padrao = sistemas.data?.find((s) => s.isActive)?.slug ?? ''
   const {
     register,
+    control,
     handleSubmit,
     setError,
     reset,
@@ -151,13 +153,23 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
           <section className="flex flex-col gap-4">
             <h3 className="m-0 font-cinzel text-lg leading-6 font-bold">Dados da campanha</h3>
             <Campo id="nc-sistema" rotulo="Sistema" erro={errors.system?.message}>
-              <Seletor id="nc-sistema" {...register('system')}>
-                {sistemas.data?.map((s) => (
-                  <option key={s.slug} value={s.slug} disabled={!s.isActive}>
-                    {s.isActive ? s.name : `${s.name} · em breve`}
-                  </option>
-                ))}
-              </Seletor>
+              <Controller
+                control={control}
+                name="system"
+                render={({ field }) => (
+                  <Escolha
+                    id="nc-sistema"
+                    rotulo="Sistema"
+                    valor={field.value}
+                    opcoes={(sistemas.data ?? []).map((s) => ({
+                      valor: s.slug,
+                      rotulo: s.isActive ? s.name : `${s.name} · em breve`,
+                      desligada: !s.isActive,
+                    }))}
+                    aoMudar={field.onChange}
+                  />
+                )}
+              />
             </Campo>
             <Campo id="nc-nome" rotulo="Nome" erro={errors.name?.message}>
               <Entrada

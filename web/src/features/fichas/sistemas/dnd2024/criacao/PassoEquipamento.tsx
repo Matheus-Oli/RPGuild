@@ -10,6 +10,7 @@ import {
   type OpcaoDeEquipamento,
 } from './montar'
 import type { PropsDoPasso } from './passos'
+import { Escolha } from '@/components/comum/Escolha'
 
 /** "A: itens + 15 PO" / "B: 75 PO". */
 const rotuloDaOpcao = (o: OpcaoDeEquipamento) =>
@@ -188,23 +189,17 @@ function ItemAEscolha({
     : (de as string[]).flatMap((slug) => p.regs.obter('equipment', slug) ?? [])
   const atual = p.estado.itensEscolhidos[chave] ?? ''
   return (
-    <label className="cr-item-escolha">
+    <div className="cr-item-escolha">
       <span>{qty > 1 && `${qty} × `}Um à escolha:</span>
-      <select
-        className="cr-sel"
-        value={atual}
-        aria-invalid={!atual}
-        onChange={(e) =>
-          p.mudar({ itensEscolhidos: { ...p.estado.itensEscolhidos, [chave]: e.target.value } })
+      <Escolha
+        rotulo={`${qty > 1 ? `${qty} × ` : ''}Um à escolha`}
+        valor={atual}
+        invalida={!atual}
+        opcoes={opcoes.map((r) => ({ valor: r.slug, rotulo: r.name }))}
+        aoMudar={(slug) =>
+          p.mudar({ itensEscolhidos: { ...p.estado.itensEscolhidos, [chave]: slug } })
         }
-      >
-        <option value="">Escolha…</option>
-        {opcoes.map((r) => (
-          <option key={r.slug} value={r.slug}>
-            {r.name}
-          </option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   )
 }

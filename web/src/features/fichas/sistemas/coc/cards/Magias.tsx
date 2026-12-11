@@ -25,29 +25,29 @@ import {
 import { perderSanidade, pmAtual, pmMaximo } from '../regras'
 import { testeDeCaracteristica, testeDeConjurar } from '../testes'
 import { useCoc } from '../useCoc'
+import { Escolha } from '@/components/comum/Escolha'
 
 const GRUPOS = Object.keys(NOME_DO_GRUPO_DE_FEITICOS) as GrupoDeFeiticos[]
 
 function AdicionarFeitico({ aoEscolher }: { aoEscolher: (slug: string) => void }) {
   if (!useEdicao()) return null
   return (
-    <select
-      className="ed fx-sel coc-adicionar"
-      aria-label="Adicionar feitiço do livro"
-      value=""
-      onChange={(e) => e.target.value && aoEscolher(e.target.value)}
-    >
-      <option value="">Adicionar feitiço do livro…</option>
-      {GRUPOS.map((g) => (
-        <optgroup key={g} label={NOME_DO_GRUPO_DE_FEITICOS[g]}>
-          {FEITICOS_DO_CATALOGO.filter((f) => f.grupo === g).map((f) => (
-            <option key={f.slug} value={f.slug}>
-              {f.nome}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    <Escolha
+      rotulo="Adicionar feitiço do livro"
+      acao
+      compacta
+      placeholder="Adicionar feitiço do livro…"
+      className="coc-adicionar"
+      valor=""
+      opcoes={GRUPOS.flatMap((g) =>
+        FEITICOS_DO_CATALOGO.filter((f) => f.grupo === g).map((f) => ({
+          valor: f.slug,
+          rotulo: f.nome,
+          grupo: NOME_DO_GRUPO_DE_FEITICOS[g],
+        })),
+      )}
+      aoMudar={(slug) => slug && aoEscolher(slug)}
+    />
   )
 }
 
