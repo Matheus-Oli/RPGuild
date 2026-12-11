@@ -29,7 +29,8 @@ são texto do livro, e nunca copiamos descrições.
 - Jogador e mestre podem colar qualquer texto nas próprias fichas: isso fica com eles, não no catálogo.
 - A página `/creditos` traz o aviso exigido pela Política de Material de Fã da Chaosium (passo 7). A política não cobre
   "software, apps e virtual tabletops" baixados ou instalados; fichas e geradores pela web são permitidos (ver o relatório
-  do passo 7).
+  do passo 7). Decisão do Matheus (11/12/2026): o RPGuild segue como está, por ser um site gratuito em que nada é
+  baixado nem instalado.
 
 ## Ficha (passo 1)
 
