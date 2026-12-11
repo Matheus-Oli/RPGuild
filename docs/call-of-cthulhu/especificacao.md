@@ -254,6 +254,58 @@ Campos novos no `data` versão 1, com valor padrão (sem mudar a versão): `weap
 - Rajadas e tiro automático, conjuração forçada (×1D6) e tomos do Mythos ficam fora.
 - Sem marca de melhoria no oposto e no combate (o vencedor marca à mão).
 
+## Desenvolvimento, regras da mesa e NPCs (passo 6)
+
+Decisões (Matheus, 11/12/2026): o mestre abre a fase de desenvolvimento e cada jogador rola a sua; o
+NPC escolhe "ficha simplificada" ao ser criado; sem catálogo de criaturas (o mestre preenche); regras
+opcionais: limite de perícia na criação, Calejado pelo Mythos, Sorte para ficar consciente e os dois
+falham no Lutar, além de gastar Sorte, recuperar Sorte e a forma de gerar características.
+
+### Formato
+
+Campos novos no `data` versão 1, com valor padrão (sem mudar a versão):
+
+- `kind`: `investigator` (padrão) ou `creature` (ficha simplificada).
+- `creature`: `{ type, hpMax, mpMax, move, damageBonus, build, attacksPerRound, sanityLoss, hidden }`;
+  números null = a conta do investigador; `hidden` = características que a criatura não tem.
+- `development`: `{ phase, log }`; `phase` é a fase do mestre já feita, `log` guarda até 20 fases
+  `{ id, at, text }`.
+- `status.mythosHardened` (Calejado) e `status.luckRounds` (rodadas de pé com Sorte).
+- `weapons[].chance`: chance própria do ataque (criaturas); null = a perícia.
+
+Regras da mesa em `rule_options.optionalRules` (JSONB, sem migration): `coc.spendLuck`,
+`coc.recoverLuck`, `coc.skillCap75`, `coc.mythosHardened`, `coc.luckConscious`, `coc.fightingBothHit` e
+`coc.chars.<roll|arrange|pointBuy|quick>` (forma de gerar). Campanha nova de CoC já nasce com as duas
+de Sorte.
+
+### API
+
+- `PUT /campaigns/{id}/development-phase` com `{ open }` (só o mestre): grava a hora em
+  `ruleOptions.developmentPhase` (ou null) e avisa a mesa como mudança de regras.
+- Gastar Sorte responde 409 (`cannot_spend_luck`) quando a mesa não usa `coc.spendLuck`.
+
+### Front
+
+- `coc/regrasDaMesa.ts`: as chaves e `useRegrasDoCoc`. Regras da mesa (página da campanha) ganha os
+  chips da forma de gerar, as seis chaves e a linha da fase de desenvolvimento.
+- `cards/Desenvolvimento.tsx`: aviso no card de perícias, rolagem das marcadas (1D100, depois 1D10
+  das que subiram, 2D6 de Sanidade para quem chega a 90), Sorte junto se a regra estiver ligada, marcas
+  apagadas e registro das fases.
+- `cards/RecuperarSanidade.tsx`: recompensa, autoajuda (dado de bônus com a conexão-chave),
+  psicoterapia e tratamento da insanidade indefinida, sem passar da máxima.
+- Saúde: Sorte para ficar de pé (1, 2, 4, 8…); Calejado marca sozinho quando o Mythos passa da SAN e
+  corta a perda pela metade (para baixo).
+- Bandeja: "os dois falham" no contra-ataque vira os dois acertando.
+- Criação: limite de 75 (menos Crédito) e as formas rolar, rolar e distribuir, comprar com pontos e
+  valores prontos.
+- NPC: escolha do tipo ao criar; a ficha simplificada tem cards próprios (`cards/Criatura.tsx`),
+  ataques com chance própria e o botão que leva a perda de SAN para o pedido da bandeja.
+
+### Limites
+
+- Calejado corta a perda na ficha; o teste de INT do surto, no servidor, usa a perda inteira.
+- Formas de gerar 1, 2 e 6 do livro, "acostumando-se com o horrível" e locais atingidos ficam fora.
+
 ## Passos
 
 | Passo | O que entra                                                                                                                     | Situação |
@@ -264,7 +316,7 @@ Campos novos no `data` versão 1, com valor padrão (sem mudar a versão): `weap
 | 3     | Criação passo a passo                                                                                                           | Feito    |
 | 4     | Tirar o tema; Sanidade e saúde                                                                                                  | Feito    |
 | 5     | Combate e magia                                                                                                                 | Feito    |
-| 6     | Fase de desenvolvimento, regras da mesa e NPCs/criaturas                                                                        | A fazer  |
+| 6     | Fase de desenvolvimento, regras da mesa e NPCs/criaturas                                                                        | Feito    |
 | 7     | Tour, celular, `/creditos` e docs finais                                                                                        | A fazer  |
 
 ## Verificação

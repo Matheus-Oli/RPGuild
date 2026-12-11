@@ -121,7 +121,8 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `GET /systems` | `ativo` | `isActive` |
 | `POST /campaigns` | `sistema` (slug) | `system` |
 | `PUT /campaigns/order` | `campaignIds` | igual |
-| Detalhe, `PUT /campaigns/{id}/rule-options`, `RuleOptionsChanged` | — (novo) | `ruleOptions` (`{allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls}`) |
+| Detalhe, `PUT /campaigns/{id}/rule-options`, `RuleOptionsChanged` | — (novo) | `ruleOptions` (`{allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls, developmentPhase}`) |
+| `PUT /campaigns/{id}/development-phase` (Call of Cthulhu) | `FaseDeDesenvolvimento`, `Aberta` | `developmentPhase`, `open` |
 | Card | `proximaSessao` | `nextSession` |
 | Detalhe | `estatisticas` | `stats` |
 | `estatisticas` | `sessoesJogadas` | `sessionsPlayed` |

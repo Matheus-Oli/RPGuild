@@ -381,6 +381,7 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `GET /api/campaigns/{id}/members` | — | 200 `[member]` · 404 |
 | `PUT /api/campaigns/{id}` | `{name, description?, coverPath?, bannerPath?}` | 200 detalhe · 400 · 403 · 404 |
 | `PUT /api/campaigns/{id}/rule-options` | `{allowRolledAbilities, allowRolledHp, optionalRules}` | 200 detalhe · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/development-phase` | `{open}` (Call of Cthulhu) | 200 detalhe · 400 · 403 · 404 |
 | `DELETE /api/campaigns/{id}` | `{confirmName, confirmPhrase}` | 204 · 400 · 403 · 404 |
 
 **Formatos** (nenhum tem e-mail)
@@ -391,8 +392,10 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 - `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
-- `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
+- `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
 - **Regras da mesa** (`PUT /campaigns/{id}/rule-options`): só o mestre (jogador 403; quem não participa, 404). Os dois booleanos são obrigatórios; `optionalRules` é obrigatória (pode ser `[]`), com até 20 textos não vazios de até 50 caracteres, sem repetir (400 com a chave do campo, ex.: `optionalRules[1]`). Nenhuma regra opcional é conhecida ainda, então os valores **não são conferidos contra uma lista**: só são gravados (com `trim`). Não mexe no `updated_at`, não gera o aviso nº 17 e não passa pelo `PUT /campaigns/{id}`, que continua sem esse campo. Se algo mudou, manda `RuleOptionsChanged` ao grupo da campanha.
+- **Fase de desenvolvimento** (`PUT /campaigns/{id}/development-phase`, Call of Cthulhu): só o mestre. `open: true` grava a hora atual em `ruleOptions.developmentPhase` (abrir de novo começa outra fase); `false` volta a `null`. `open` é obrigatório (400). Preserva o resto das regras (o `PUT .../rule-options` também preserva a fase) e manda `RuleOptionsChanged`. Cada ficha guarda a fase que já fez; quem rola é a ficha, pelo front.
+- **Padrão do Call of Cthulhu:** campanha nova de CoC nasce com `optionalRules: ["coc.spendLuck", "coc.recoverLuck"]`. As outras chaves do CoC (`coc.skillCap75`, `coc.mythosHardened`, `coc.luckConscious`, `coc.fightingBothHit`, `coc.chars.*`) só o front lê. A única que o servidor impõe é `coc.spendLuck`: sem ela, `POST .../luck` responde 409 `cannot_spend_luck`.
 - **O servidor não impõe as opções.** `POST /rolls` não sabe que uma rolagem livre é "de atributos" ou "de PV"; quem esconde o 4d6 na criação e o "Rolar" ao subir de nível é o front, a partir de `ruleOptions`. O que já foi rolado (fichas existentes, `hpByLevel`) não muda quando uma opção desliga.
 - **Migration:** a `AddOpcoesDeRegrasDaCampanha` roda sozinha na subida da API em produção (`Database__MigrateOnStartup=true`); o valor padrão do JSONB deixa as campanhas existentes com tudo desligado, sem NULL.
 - **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
@@ -845,7 +848,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 | Endpoint | Quem | Entrada | Saída |
 | --- | --- | --- | --- |
 | `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, difficulty?, second?, sanityLoss?, intTarget?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
-| `POST /api/campaigns/{id}/rolls/{rollId}/luck` | quem rolou | `{points}` (Call of Cthulhu) | 200 rolagem · 400 · 404 · 409 `cannot_spend_luck` |
+| `POST /api/campaigns/{id}/rolls/{rollId}/luck` | quem rolou | `{points}` (Call of Cthulhu; a mesa precisa usar `coc.spendLuck`) | 200 rolagem · 400 · 404 · 409 `cannot_spend_luck` |
 | `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
 | `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
@@ -1183,7 +1186,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | --- | --- | --- | --- |
 | `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
 | `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos) |
-| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules}}` |
+| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo, ou `PUT .../development-phase` | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}}` |
 | `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campaignId, campaignName}` |
 | `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado |
 | `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campaignId}` |
