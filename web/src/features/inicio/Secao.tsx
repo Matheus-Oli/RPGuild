@@ -52,8 +52,10 @@ function useNaTela<T extends Element>() {
 function Cta({ texto, aba }: { texto: string; aba: string }) {
   const { logado } = useUsuario()
   return (
-    <Button asChild size="sm" className="mt-2 self-start">
-      <Link to={logado ? aba : linkDeLogin(aba)}>{texto} →</Link>
+    <Button asChild size="sm" className="mt-2 self-start font-cinzel!">
+      <Link to={logado ? aba : linkDeLogin(aba)}>
+        {texto} <span aria-hidden="true">→</span>
+      </Link>
     </Button>
   )
 }
@@ -100,12 +102,12 @@ export function Secao({
           stagger={0.06}
           className="flex flex-[1_1_280px] flex-col gap-4 md:flex-[1_1_420px]"
         >
-          <span className="font-display text-[26px] leading-[34px] font-bold text-vinho md:text-[30px] md:leading-[1.2]">
-            {numero} · {rotulo}
+          <span className="font-cinzel text-[13px] leading-none font-bold tracking-[0.18em] text-vinho uppercase">
+            {rotulo}
           </span>
           <h2
             id={`${id}-titulo`}
-            className="m-0 font-display text-[26px] leading-[34px] font-bold md:font-cinzel md:text-[30px] md:leading-10"
+            className="m-0 -mt-1 font-cinzel text-[26px] leading-[34px] font-bold md:text-[30px] md:leading-10"
           >
             {titulo}
           </h2>
