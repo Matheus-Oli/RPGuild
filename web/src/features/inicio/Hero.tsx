@@ -318,8 +318,8 @@ export function Hero() {
                 trechos={[
                   { texto: 'Toda', cor: '#ffffff' },
                   { texto: 'campanha', cor: '#ffffff' },
-                  { texto: 'em', cor: '#ffffff' },
-                  { texto: 'um', cor: '#e7dcd0', quebra: true },
+                  { texto: 'em', cor: '#e7dcd0', quebra: true },
+                  { texto: 'um', cor: '#e7dcd0' },
                   { texto: 'só', cor: '#e7dcd0' },
                   { texto: 'lugar', cor: '#e7dcd0' },
                 ]}

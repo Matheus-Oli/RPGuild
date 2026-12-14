@@ -193,7 +193,7 @@
   padding: 8px 14px;
   border-right: 2px dashed rgb(var(--vinho-rgb) / 0.35);
   color: var(--vinho);
-  font-family: var(--font-display);
+  font-family: var(--font-cinzel);
   font-size: 11px;
   letter-spacing: 0.18em;
   font-weight: 700;
@@ -353,7 +353,7 @@
   font-size: 12px;
   letter-spacing: 0.2em;
   color: rgb(var(--tinta-rgb) / 0.72);
-  font-family: var(--font-display);
+  font-family: var(--font-cinzel);
   font-weight: 700;
 }
 
@@ -374,11 +374,12 @@
   border-radius: 50%;
   background: var(--papiro-escuro);
   border: 2px solid var(--papiro);
-  margin-left: -8px;
+  margin-left: -5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 11px;
+  letter-spacing: -0.02em;
   font-weight: 600;
 }
 
