@@ -210,29 +210,6 @@
   color: inherit;
 }
 
-/* Marca "RPGuild" do menu: o contorno ganha cor perto do cursor */
-.mk-cor {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(
-    circle 46px at var(--mk-x, 50%) var(--mk-y, 50%),
-    #000 0%,
-    rgb(0 0 0 / 0.55) 45%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle 46px at var(--mk-x, 50%) var(--mk-y, 50%),
-    #000 0%,
-    rgb(0 0 0 / 0.55) 45%,
-    transparent 100%
-  );
-}
-
-.mk.ativo .mk-cor {
-  opacity: 1;
-}
-
 /* Links do menu (PC) */
 .nav-a {
   position: relative;
@@ -305,9 +282,7 @@
   display: inline-block;
   color: transparent;
   -webkit-text-stroke: 1.2px rgb(var(--claro-rgb) / 0.42);
-  transition:
-    translate 0.45s var(--ease-mola),
-    -webkit-text-stroke-color 0.3s ease;
+  transition: -webkit-text-stroke-color 0.3s ease;
 }
 
 .marca:hover .letra {
