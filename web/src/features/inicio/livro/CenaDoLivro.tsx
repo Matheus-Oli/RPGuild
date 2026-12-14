@@ -280,10 +280,15 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
         <meshStandardMaterial attach="material-5" color={COR_PAPEL} roughness={0.95} />
       </mesh>
 
-      {/* Lombada: em pé, da contracapa até a dobradiça das folhas */}
-      <mesh position={[-0.002, 0, (TOPO - ESPESSURA_CAPA) / 2]} rotation-y={-Math.PI / 2}>
-        <planeGeometry args={[ALTURA_DO_LIVRO, ALTURA]} />
-        <meshStandardMaterial map={lombada} roughness={0.75} />
+      {/* Lombada: um bloco em pé (couro dos dois lados), da contracapa até a dobradiça */}
+      <mesh position={[-ESPESSURA_CAPA / 2, 0, (TOPO - ESPESSURA_CAPA) / 2]}>
+        <boxGeometry args={[ESPESSURA_CAPA, ALTURA, ALTURA_DO_LIVRO]} />
+        <meshStandardMaterial attach="material-0" color={COR_COURO} roughness={0.9} />
+        <meshStandardMaterial attach="material-1" map={lombada} roughness={0.75} />
+        <meshStandardMaterial attach="material-2" color={COR_COURO} roughness={0.9} />
+        <meshStandardMaterial attach="material-3" color={COR_COURO} roughness={0.9} />
+        <meshStandardMaterial attach="material-4" color={COR_COURO} roughness={0.9} />
+        <meshStandardMaterial attach="material-5" color={COR_COURO} roughness={0.9} />
       </mesh>
 
       {folhas.map((f, i) => (
