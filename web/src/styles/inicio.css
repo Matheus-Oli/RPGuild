@@ -42,36 +42,6 @@
   }
 }
 
-.th-contorno {
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.th-wrap.ativo .th-contorno {
-  opacity: 0.7;
-}
-
-.th-cor {
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  -webkit-mask-image: radial-gradient(
-    circle var(--th-r, 170px) at var(--th-x, 50%) var(--th-y, 50%),
-    #000 0%,
-    rgb(0 0 0 / 0.6) 45%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle var(--th-r, 170px) at var(--th-x, 50%) var(--th-y, 50%),
-    #000 0%,
-    rgb(0 0 0 / 0.6) 45%,
-    transparent 100%
-  );
-}
-
-.th-wrap.ativo .th-cor {
-  opacity: 1;
-}
-
 /* Frase do hero: só fade */
 .hero-frase {
   opacity: 0;
@@ -150,9 +120,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--vinho);
-  background: rgb(var(--vinho-rgb) / 0.08);
-  border: 1px solid rgb(var(--vinho-rgb) / 0.22);
+  color: rgb(var(--tinta-rgb) / 0.72);
+  background: rgb(var(--tinta-rgb) / 0.05);
+  border: 1px solid rgb(var(--tinta-rgb) / 0.18);
 }
 
 .vis-wrap {
@@ -418,29 +388,46 @@
 
 .cr-dots {
   display: flex;
-  gap: 8px;
   align-items: center;
 }
 
+/* Alvo de 28×28 px; o ponto visível (9 px) é o ::before. */
 .cr-dot {
-  width: 9px;
-  height: 9px;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 2px;
   border: 0;
   border-radius: 999px;
-  background: rgb(var(--tinta-rgb) / 0.22);
+  background: transparent;
   cursor: pointer;
+}
+
+.cr-dot::before {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgb(var(--tinta-rgb) / 0.55);
   transition:
     width 0.35s var(--ease-saida),
     background-color 0.35s ease;
 }
 
-.cr-dot.on {
+.cr-dot.on::before {
   width: 28px;
   background: var(--azul-escuro);
 }
 
-/* Bandeja de dados e diário */
+.cr-dot:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 0;
+}
+
+/* Bandeja de dados */
 .rol-area {
   cursor: pointer;
   outline: none;
@@ -476,4 +463,55 @@
   .ac-amigos {
     animation: none;
   }
+}
+
+/* Livro 3D (Documentos) */
+.livro-palco {
+  outline: none;
+  border-radius: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.livro-palco:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 4px;
+}
+
+.livro-seta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.8);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.livro-seta svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.livro-seta:hover:not(:disabled) {
+  background: rgb(var(--tinta-rgb) / 0.06);
+  border-color: rgb(var(--tinta-rgb) / 0.45);
+}
+
+.livro-seta:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.livro-seta:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
