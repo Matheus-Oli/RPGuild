@@ -44,8 +44,10 @@ interface FolhaProps {
   corDaBorda: string
   /** Altura da folha na pilha da direita (fechada). */
   alturaNaPilha: number
-  /** Eixo do giro: o meio da pilha, para a folha virada ocupar a mesma altura à esquerda. */
-  pivo: number
+  /** Altura da dobradiça: a quina de cima da lombada, onde todas as folhas estão presas. */
+  dobradica: number
+  /** Quanto a folha virada desce além do plano (rad), para deitar na mesa à esquerda. */
+  caida: number
   virada: boolean
   reduz: boolean
 }
@@ -58,7 +60,8 @@ function Folha({
   espessura,
   corDaBorda,
   alturaNaPilha,
-  pivo,
+  dobradica,
+  caida,
   virada,
   reduz,
 }: FolhaProps) {
@@ -107,9 +110,9 @@ function Folha({
     m.updateMatrixWorld(true)
     m.bind(new Skeleton(lista))
     m.frustumCulled = false
-    m.position.z = alturaNaPilha - pivo
+    m.position.z = alturaNaPilha - dobradica
     return { malha: m, ossos: lista }
-  }, [frente, verso, espessura, corDaBorda, alturaNaPilha, pivo])
+  }, [frente, verso, espessura, corDaBorda, alturaNaPilha, dobradica])
 
   useEffect(
     () => () => {
@@ -123,10 +126,11 @@ function Folha({
 
   useEffect(() => invalidate(), [virada, invalidate])
 
-  // A folha gira em torno do meio da pilha (o grupo) e curva pelos ossos no caminho.
+  // A folha gira na quina de cima da lombada (o grupo) e curva pelos ossos no caminho.
+  // Virada, ela passa um pouco do plano e desce até a mesa, do lado esquerdo.
   const ossosRef = useRef<Bone[]>([])
   const aplicar = (t: number) => {
-    if (giro.current) giro.current.rotation.y = -Math.PI * t
+    if (giro.current) giro.current.rotation.y = -(Math.PI + caida) * t
     const curva = Math.sin(Math.PI * t) * CURVA[indice]
     const lista = ossosRef.current
     for (let i = 1; i < lista.length; i++) lista[i].rotation.y = curva / OSSOS
@@ -152,7 +156,7 @@ function Folha({
   })
 
   return (
-    <group ref={giro} position-z={pivo}>
+    <group ref={giro} position-z={dobradica}>
       <primitive object={malha} />
     </group>
   )
@@ -223,9 +227,11 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
   )
   const [versoDaCapa, p1, p2, p3, p4, ultimaPagina] = paginas.texturas
 
-  // A folha virada gira em torno do meio da pilha (contando a contracapa) e cai à esquerda
-  // na altura da mesa: a capa aberta fica deitada no mesmo nível da contracapa.
-  const pivo = (TOPO - ESPESSURA_CAPA) / 2
+  // Todas as folhas (e a capa) ficam presas na quina de cima da lombada. Viradas, descem
+  // em leque até a mesa: a capa por baixo, as páginas por cima dela.
+  const dobradica = TOPO
+  const caidaDaCapa = Math.asin(Math.min(0.9, (TOPO + ESPESSURA_CAPA) / LARGURA))
+  const caidas = [caidaDaCapa, caidaDaCapa * 0.94, caidaDaCapa * 0.9]
 
   const folhas = [
     { frente: capa, verso: versoDaCapa, espessura: ESPESSURA_CAPA, cor: COR_COURO, z: Z_CAPA },
@@ -237,20 +243,7 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
   const grupo = useRef<Group>(null)
   const deslocamento = useRef(aberta > 0 ? 0 : -LARGURA / 2)
   useEffect(() => invalidate(), [aberta, invalidate])
-  // A lombada acompanha a capa: em pé com o livro fechado, deitada por baixo da capa aberta.
-  const lombadaRef = useRef<Group>(null)
-  const dobra = useRef(aberta > 0 ? 1 : 0)
   useFrame((estado, dt) => {
-    const alvoDaDobra = aberta > 0 ? 1 : 0
-    if (dobra.current !== alvoDaDobra) {
-      dobra.current =
-        reduz || Math.abs(alvoDaDobra - dobra.current) < 0.002
-          ? alvoDaDobra
-          : MathUtils.damp(dobra.current, alvoDaDobra, 3.6, Math.min(dt, 0.05))
-      estado.invalidate()
-    }
-    if (lombadaRef.current) lombadaRef.current.rotation.y = (-Math.PI / 2) * dobra.current
-
     const alvo = aberta > 0 ? 0 : -LARGURA / 2
     const atual = deslocamento.current
     if (grupo.current) grupo.current.position.x = atual
@@ -287,13 +280,11 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
         <meshStandardMaterial attach="material-5" color={COR_PAPEL} roughness={0.95} />
       </mesh>
 
-      {/* Lombada: gira na quina de baixo, junto com a capa */}
-      <group ref={lombadaRef} position={[-0.002, 0, -ESPESSURA_CAPA]}>
-        <mesh position={[0, 0, ALTURA_DO_LIVRO / 2]} rotation-y={-Math.PI / 2}>
-          <planeGeometry args={[ALTURA_DO_LIVRO, ALTURA]} />
-          <meshStandardMaterial map={lombada} roughness={0.75} />
-        </mesh>
-      </group>
+      {/* Lombada: em pé, da contracapa até a dobradiça das folhas */}
+      <mesh position={[-0.002, 0, (TOPO - ESPESSURA_CAPA) / 2]} rotation-y={-Math.PI / 2}>
+        <planeGeometry args={[ALTURA_DO_LIVRO, ALTURA]} />
+        <meshStandardMaterial map={lombada} roughness={0.75} />
+      </mesh>
 
       {folhas.map((f, i) => (
         <Folha
@@ -304,7 +295,8 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
           espessura={f.espessura}
           corDaBorda={f.cor}
           alturaNaPilha={f.z}
-          pivo={pivo}
+          dobradica={dobradica}
+          caida={caidas[i]}
           virada={aberta > i}
           reduz={reduz}
         />
