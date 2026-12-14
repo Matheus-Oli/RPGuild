@@ -515,3 +515,13 @@
   opacity: 0.35;
   cursor: default;
 }
+
+/* Arrastar gira o livro; no toque, a rolagem vertical continua com a página. */
+.livro-palco canvas {
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.livro-palco canvas:active {
+  cursor: grabbing;
+}

@@ -57,7 +57,7 @@ function usePerto<T extends Element>() {
 /**
  * Documentos, na Início: o Diário do Mestre em 3D. A capa abre de verdade e as duas folhas
  * viram com curva. Clique na metade direita avança e na esquerda volta; setas e os botões
- * abaixo fazem o mesmo. Nada segue o cursor e nada anima sozinho.
+ * abaixo fazem o mesmo. Arrastar gira o livro (lombada, bordas e contracapa). Nada anima sozinho.
  */
 export function LivroDaMesa() {
   const [aberta, setAberta] = useState(0)
@@ -67,7 +67,14 @@ export function LivroDaMesa() {
   const avancar = () => setAberta((a) => (a >= ULTIMA ? 0 : a + 1))
   const voltar = () => setAberta((a) => Math.max(0, a - 1))
 
+  // O último gesto foi um arraste (girar o livro): o clique não vira a página.
+  const arrastouRef = useRef(false)
+
   const clicar = (e: MouseEvent<HTMLDivElement>) => {
+    if (arrastouRef.current) {
+      arrastouRef.current = false
+      return
+    }
     if (aberta === 0) return avancar()
     const r = e.currentTarget.getBoundingClientRect()
     if (e.clientX - r.left >= r.width / 2) avancar()
@@ -90,15 +97,20 @@ export function LivroDaMesa() {
         ref={ref}
         role="group"
         aria-roledescription="livro"
-        aria-label="Diário do Mestre do RPGuild. Use as setas para virar as páginas."
+        aria-label="Diário do Mestre do RPGuild. Use as setas para virar as páginas; arraste para girar o livro."
         tabIndex={0}
         onClick={clicar}
         onKeyDown={tecla}
-        className="livro-palco relative h-[380px] w-full cursor-pointer md:h-[480px]"
+        className="livro-palco relative h-[420px] w-full md:-mx-6 md:h-[600px] md:w-[calc(100%+48px)]"
       >
         {perto ? (
           <Suspense fallback={CAPA_PARADA}>
-            <CenaDoLivro aberta={aberta} reduz={reduz} fallback={CAPA_PARADA} />
+            <CenaDoLivro
+              aberta={aberta}
+              reduz={reduz}
+              arrastouRef={arrastouRef}
+              fallback={CAPA_PARADA}
+            />
           </Suspense>
         ) : (
           CAPA_PARADA
@@ -121,9 +133,11 @@ export function LivroDaMesa() {
         </button>
         <span
           aria-hidden="true"
-          className="min-w-[220px] text-center font-cinzel text-[13px] font-bold tracking-[0.18em] text-[rgb(var(--tinta-rgb)/0.72)]"
+          className="min-w-[220px] text-center font-cinzel text-[12px] font-bold tracking-[0.14em] text-[rgb(var(--tinta-rgb)/0.72)] md:text-[13px]"
         >
-          {aberta === 0 ? 'CLIQUE PARA ABRIR O LIVRO' : 'CLIQUE PARA VIRAR A PÁGINA'}
+          {aberta === 0
+            ? 'CLIQUE PARA ABRIR · ARRASTE PARA GIRAR'
+            : 'CLIQUE PARA VIRAR · ARRASTE PARA GIRAR'}
         </span>
         <button
           type="button"
