@@ -223,8 +223,9 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
   )
   const [versoDaCapa, p1, p2, p3, p4, ultimaPagina] = paginas.texturas
 
-  // A folha virada gira em torno do meio da pilha e cai à esquerda na mesma altura.
-  const pivo = TOPO / 2
+  // A folha virada gira em torno do meio da pilha (contando a contracapa) e cai à esquerda
+  // na altura da mesa: a capa aberta fica deitada no mesmo nível da contracapa.
+  const pivo = (TOPO - ESPESSURA_CAPA) / 2
 
   const folhas = [
     { frente: capa, verso: versoDaCapa, espessura: ESPESSURA_CAPA, cor: COR_COURO, z: Z_CAPA },
@@ -236,7 +237,20 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
   const grupo = useRef<Group>(null)
   const deslocamento = useRef(aberta > 0 ? 0 : -LARGURA / 2)
   useEffect(() => invalidate(), [aberta, invalidate])
+  // A lombada acompanha a capa: em pé com o livro fechado, deitada por baixo da capa aberta.
+  const lombadaRef = useRef<Group>(null)
+  const dobra = useRef(aberta > 0 ? 1 : 0)
   useFrame((estado, dt) => {
+    const alvoDaDobra = aberta > 0 ? 1 : 0
+    if (dobra.current !== alvoDaDobra) {
+      dobra.current =
+        reduz || Math.abs(alvoDaDobra - dobra.current) < 0.002
+          ? alvoDaDobra
+          : MathUtils.damp(dobra.current, alvoDaDobra, 3.6, Math.min(dt, 0.05))
+      estado.invalidate()
+    }
+    if (lombadaRef.current) lombadaRef.current.rotation.y = (-Math.PI / 2) * dobra.current
+
     const alvo = aberta > 0 ? 0 : -LARGURA / 2
     const atual = deslocamento.current
     if (grupo.current) grupo.current.position.x = atual
@@ -273,11 +287,13 @@ function Livro({ aberta, reduz }: { aberta: number; reduz: boolean }) {
         <meshStandardMaterial attach="material-5" color={COR_PAPEL} roughness={0.95} />
       </mesh>
 
-      {/* Lombada, do lado de fora da dobra */}
-      <mesh position={[-0.002, 0, (TOPO - ESPESSURA_CAPA) / 2]} rotation-y={-Math.PI / 2}>
-        <planeGeometry args={[ALTURA_DO_LIVRO, ALTURA]} />
-        <meshStandardMaterial map={lombada} roughness={0.75} />
-      </mesh>
+      {/* Lombada: gira na quina de baixo, junto com a capa */}
+      <group ref={lombadaRef} position={[-0.002, 0, -ESPESSURA_CAPA]}>
+        <mesh position={[0, 0, ALTURA_DO_LIVRO / 2]} rotation-y={-Math.PI / 2}>
+          <planeGeometry args={[ALTURA_DO_LIVRO, ALTURA]} />
+          <meshStandardMaterial map={lombada} roughness={0.75} />
+        </mesh>
+      </group>
 
       {folhas.map((f, i) => (
         <Folha
