@@ -112,7 +112,8 @@
     transform 0.5s ease;
 }
 
-.som:hover svg line {
+.som:hover svg line,
+.som:hover svg.lucide {
   stroke: var(--sub);
 }
 
