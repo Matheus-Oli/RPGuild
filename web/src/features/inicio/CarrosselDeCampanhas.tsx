@@ -58,6 +58,7 @@ export function CarrosselDeCampanhas() {
       vel: 0,
       arr: null as null | { x: number; base: number; t: number; lx: number; v: number },
       hover: false,
+      foco: false,
       raf: 0,
       ultimo: performance.now(),
     }
@@ -124,6 +125,13 @@ export function CarrosselDeCampanhas() {
       c.hover = false
       c.ultimo = performance.now()
     }
+    // Com o foco do teclado dentro do carrossel ele também para de trocar sozinho.
+    const focar = () => (c.foco = true)
+    const desfocar = (e: FocusEvent) => {
+      if (vista.contains(e.relatedTarget as Node | null)) return
+      c.foco = false
+      c.ultimo = performance.now()
+    }
     const baixo = (e: PointerEvent) => {
       c.arr = { x: e.clientX, base: c.alvo, t: performance.now(), lx: e.clientX, v: 0 }
       palco.classList.add('arrastando')
@@ -152,12 +160,14 @@ export function CarrosselDeCampanhas() {
     vista.addEventListener('keydown', tecla)
     vista.addEventListener('mouseenter', entrar)
     vista.addEventListener('mouseleave', sair)
+    vista.addEventListener('focusin', focar)
+    vista.addEventListener('focusout', desfocar)
     palco.addEventListener('pointerdown', baixo)
     palco.addEventListener('pointermove', arrastar)
     palco.addEventListener('pointerup', soltar)
     palco.addEventListener('pointercancel', soltar)
     const timer = window.setInterval(() => {
-      if (reduz || c.hover || c.arr || document.hidden) return
+      if (reduz || c.hover || c.foco || c.arr || document.hidden) return
       if (performance.now() - c.ultimo >= ATRASO) ir(Math.round(c.alvo) + 1)
     }, 250)
     desenhar()
@@ -168,6 +178,8 @@ export function CarrosselDeCampanhas() {
       vista.removeEventListener('keydown', tecla)
       vista.removeEventListener('mouseenter', entrar)
       vista.removeEventListener('mouseleave', sair)
+      vista.removeEventListener('focusin', focar)
+      vista.removeEventListener('focusout', desfocar)
       palco.removeEventListener('pointerdown', baixo)
       palco.removeEventListener('pointermove', arrastar)
       palco.removeEventListener('pointerup', soltar)

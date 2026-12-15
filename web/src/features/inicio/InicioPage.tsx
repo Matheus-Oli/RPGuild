@@ -2,8 +2,8 @@ import { useEffect, type ReactNode } from 'react'
 import { reduzMovimento } from '@/lib/movimento'
 import { BandejaDeDados } from './BandejaDeDados'
 import { CarrosselDeCampanhas } from './CarrosselDeCampanhas'
-import { DiarioAmassavel } from './DiarioAmassavel'
 import { Hero } from './Hero'
+import { LivroDaMesa } from './LivroDaMesa'
 import { Secao } from './Secao'
 
 /** Ícones das listas, desenhados no protótipo. */
@@ -65,7 +65,7 @@ export function InicioPage() {
         id="campanhas"
         numero="I"
         rotulo="Campanhas"
-        titulo="MAIS IMERSÃO"
+        titulo="Uma página para cada campanha"
         texto="Quem cria a campanha é o mestre. Convide os amigos da Taberna, escolha capa e banner, e tenha jogadores, fichas, sessões e documentos numa página só."
         itens={[
           {
@@ -105,7 +105,7 @@ export function InicioPage() {
         id="fichas"
         numero="II"
         rotulo="Fichas"
-        titulo="MAIS ORGANIZAÇÃO"
+        titulo="Fichas que fazem as contas"
         texto="Fichas no formato do sistema da sua mesa com criação passo a passo, atributos, perícias, recursos e inventário calculados na hora. O mestre acompanha tudo em tempo real."
         itens={[
           {
@@ -139,7 +139,7 @@ export function InicioPage() {
             texto: 'O mestre acompanha ao vivo',
           },
         ]}
-        cta={{ texto: 'CRIAR FICHA', aba: '/campanhas' }}
+        cta={{ texto: 'ABRIR UMA CAMPANHA', aba: '/campanhas' }}
         invertida
         separador
         visual={
@@ -158,7 +158,7 @@ export function InicioPage() {
         id="rolagens"
         numero="III"
         rotulo="Rolagens"
-        titulo="MAIS EMOÇÃO"
+        titulo="Dados que ninguém contesta"
         texto="Clique num atributo ou perícia da ficha e os dados rolam na tela, já com os modificadores. O resultado é sorteado no servidor e fica no histórico por 7 dias, sem que ninguém possa editar."
         itens={[
           {
@@ -189,7 +189,7 @@ export function InicioPage() {
             texto: 'Histórico dos últimos 7 dias',
           },
         ]}
-        cta={{ texto: 'ROLAR DADOS', aba: '/campanhas' }}
+        cta={{ texto: 'ABRIR UMA CAMPANHA', aba: '/campanhas' }}
         separador
         visual={<BandejaDeDados />}
       />
@@ -198,8 +198,8 @@ export function InicioPage() {
         id="documentos"
         numero="IV"
         rotulo="Documentos"
-        titulo="MAIS ANOTAÇÕES"
-        texto="Pastas, diários e anotações com editor de texto. Deixe privado ou público para a mesa. O mestre vê tudo; os jogadores veem o que é deles e o que foi compartilhado sendo ótimo para usar durante as sessões."
+        titulo="A lore da mesa, guardada"
+        texto="Pastas, diários e anotações com editor de texto. Deixe privado ou público para a mesa. O mestre vê tudo; os jogadores veem o que é deles e o que foi compartilhado. Ideal para consultar durante a sessão."
         itens={[
           {
             icone: (
@@ -228,17 +228,17 @@ export function InicioPage() {
             texto: 'Editor de texto completo',
           },
         ]}
-        cta={{ texto: 'VER DOCUMENTOS', aba: '/campanhas' }}
+        cta={{ texto: 'ABRIR UMA CAMPANHA', aba: '/campanhas' }}
         invertida
         separador
-        visual={<DiarioAmassavel />}
+        visual={<LivroDaMesa />}
       />
 
       <Secao
         id="agenda"
         numero="V"
         rotulo="Agenda"
-        titulo="MAIS PRATICIDADE"
+        titulo="Todo mundo sabe quando é a próxima sessão"
         texto="O mestre marca a sessão e escolhe quem vai. Cada um responde vou, não vou ou talvez. Lembrete por e-mail 24h e 1h antes, e aviso se o horário bater com outra mesa."
         itens={[
           {
@@ -303,7 +303,7 @@ export function InicioPage() {
         id="taberna"
         numero="VI"
         rotulo="Taberna"
-        titulo="MAIS CONEXÕES"
+        titulo="Seus amigos, prontos para a próxima mesa"
         texto="Adicione os amigos pelo nick ou e-mail e crie novos laços. Só quem está na sua Taberna pode ser convidado para as suas campanhas."
         itens={[
           {

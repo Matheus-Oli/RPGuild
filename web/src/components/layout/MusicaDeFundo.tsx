@@ -6,8 +6,8 @@ const EVENTOS_DE_INTERACAO = ['pointerdown', 'click', 'keydown', 'touchend'] as 
 
 /**
  * Trilha de fundo do site inteiro. Fica no layout, então continua tocando entre as páginas.
- * Vem ligada e tenta tocar ao abrir; se a pessoa desligar no botão de som, a escolha fica salva
- * no navegador (junto com o ponto da música) e ela não volta sozinha nas próximas visitas.
+ * Vem desligada; só toca quando a pessoa liga no botão de som. A escolha fica salva no navegador
+ * (junto com o ponto da música), então quem ligou continua ouvindo nas próximas visitas.
  */
 export function MusicaDeFundo() {
   const audioRef = useRef<HTMLAudioElement>(null)

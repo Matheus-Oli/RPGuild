@@ -114,7 +114,7 @@ export function BandejaDeDados() {
         {a && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-[86%] left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center overflow-hidden rounded-full font-display font-bold whitespace-nowrap"
+            className="pointer-events-none absolute top-[86%] left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center overflow-hidden rounded-full font-cinzel font-bold whitespace-nowrap"
             style={{
               fontSize: 'max(10px, 2.6cqw)',
               height: '2.3em',
