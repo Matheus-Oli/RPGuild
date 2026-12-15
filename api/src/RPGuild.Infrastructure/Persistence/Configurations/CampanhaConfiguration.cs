@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -23,13 +23,14 @@ public sealed class SistemaDeJogoConfiguration : IEntityTypeConfiguration<Sistem
         builder.Property(s => s.Nome).HasMaxLength(100).IsRequired();
         builder.HasIndex(s => s.Slug).IsUnique();
 
-        // D&D 2024 e Call of Cthulhu (7ª edição) aceitam campanha; os outros aparecem como "em breve".
+        // D&D 2024, Call of Cthulhu (7ª edição) e Fabula Ultima aceitam campanha; os outros aparecem como "em breve".
         builder.HasData(
             new SistemaDeJogo(1, "dnd2024", "D&D 5e (regras de 2024)", ativo: true),
             new SistemaDeJogo(2, "ordem2", "Ordem Paranormal 2", ativo: false),
             new SistemaDeJogo(3, "t20", "Tormenta 20", ativo: false),
             new SistemaDeJogo(4, "coc", "Call of Cthulhu", ativo: true),
-            new SistemaDeJogo(5, "deadlands", "Deadlands", ativo: false));
+            new SistemaDeJogo(5, "deadlands", "Deadlands", ativo: false),
+            new SistemaDeJogo(6, "fu", "Fabula Ultima", ativo: true));
     }
 }
 

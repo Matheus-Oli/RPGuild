@@ -432,8 +432,8 @@ Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocument
 
 1. Quem cria é o mestre (`owner_id`). Os jogadores ficam em `campaign_members`; o mestre não entra lá. Não há limite de jogadores. Por enquanto ninguém entra como jogador pela API: quem cria a linha é o aceite do convite (parte 2).
 2. Nome obrigatório, até 80 caracteres (sem os espaços das pontas); descrição opcional, até 2000.
-3. `system` é o slug de um sistema **ativo** (`dnd2024` e `coc`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
-4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos). O `coc` foi ativado na migration `CallOfCthulhuETemaDoSistema`.
+3. `system` é o slug de um sistema **ativo** (`dnd2024`, `coc` e `fu`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
+4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos). O `coc` foi ativado na migration `CallOfCthulhuETemaDoSistema`; o `fu` (Fabula Ultima, id 6) entrou ativo na migration `FabulaUltimaAtivo` (especificação em `docs/fabula-ultima/especificacao.md`).
 
 **Acesso** (`AcessoACampanha`, reaproveitável pelos próximos módulos)
 

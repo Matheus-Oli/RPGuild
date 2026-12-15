@@ -17,7 +17,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
@@ -400,6 +400,13 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                             Ativo = false,
                             Nome = "Deadlands",
                             Slug = "deadlands"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Ativo = true,
+                            Nome = "Fabula Ultima",
+                            Slug = "fu"
                         });
                 });
 
