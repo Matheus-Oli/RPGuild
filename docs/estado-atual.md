@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 11/12/2026 (Call of Cthulhu pronto na `feature/call-of-cthulhu`, PR para a `main`; antes: Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 15/12/2026 (Fabula Ultima começou: passo 0 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -113,7 +113,7 @@ Especificação, glossário e decisões em `docs/conteudo-dnd/`. Os JSONs do see
 
 ## Andamento do Call of Cthulhu — 11/12/2026
 
-Segundo sistema da plataforma, 7ª edição. Especificação viva, formatos, decisões e roteiro de conferência em `docs/call-of-cthulhu/especificacao.md`; o planejamento dos passos fica fora do repositório. Branch `feature/call-of-cthulhu` (saiu da `main` em 09/12/2026); o PR vai para a `main` (decisão do Matheus, 11/12/2026).
+Segundo sistema da plataforma, 7ª edição. Especificação viva, formatos, decisões e roteiro de conferência em `docs/call-of-cthulhu/especificacao.md`; o planejamento dos passos fica fora do repositório. Branch `feature/call-of-cthulhu` (saiu da `main` em 09/12/2026), mergeada na `main` pelo PR #51. **Concluído.**
 
 | Passo | Status |
 | --- | --- |
@@ -127,6 +127,15 @@ Segundo sistema da plataforma, 7ª edição. Especificação viva, formatos, dec
 | 7. Tour próprio da ficha (`character_coc`), celular revisado, aviso da Política de Material de Fã da Chaosium em `/creditos`, docs finais | Feito |
 
 Fora: perseguições, Pulp Cthulhu, catálogo de criaturas, tomos do Mythos, rajadas.
+
+## Andamento do Fabula Ultima — 15/12/2026
+
+Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e Natural Fantasy). Termos do jogo em inglês, interface em português; licença Fabula Ultima Third-Party Tabletop License 1.0. Especificação viva, decisões, formato proposto do `data` e roteiro de passos em `docs/fabula-ultima/especificacao.md`; relatórios em `docs/fabula-ultima/passos/`. Branch `feature/fabula-ultima` (saiu da `main` em 15/12/2026); o PR vai para a `main` só no fim do sistema.
+
+| Passo | Status |
+| --- | --- |
+| 0. Branch, sistema `fu` ativo (migration `FabulaUltimaAtivo`), ficha placeholder "em construção", especificação | Feito |
+| 1 a 15. Roteiro proposto na especificação (a confirmar pelo Matheus) | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 
