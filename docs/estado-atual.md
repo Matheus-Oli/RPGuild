@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 15/12/2026 (Fabula Ultima: passos 0, 0b e 1 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 15/12/2026 (Fabula Ultima: passos 0, 0b, 1 e 2 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -137,7 +137,8 @@ Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e N
 | 0. Branch, sistema `fu` ativo (migration `FabulaUltimaAtivo`), ficha placeholder "em construção", especificação                                                                                                         | Feito   |
 | 0b. Especificação conferida com o livro básico (Jambô), veículos, fabricação, bestiário pronto e Clocks compartilhados no roteiro, glossário PT-BR ↔ inglês em `docs/fabula-ultima/glossario.md`                        | Feito   |
 | 1. Ficha e motor base: `data` v1, Traits, nível e XP, atributos com status, HP/MP/IP, Defense e Magic Defense, Fabula Points, Bonds, anotações, topo e abas do celular; o mestre também liga status na ficha do jogador | Feito   |
-| 2 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                             | A fazer |
+| 2. Sorteador: Check no servidor (HR, Critical, Fumble, DL), card Checks, invocar Trait e Bond, −2 / +2, bandeja e históricos                                                                                            | Feito   |
+| 3 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                             | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

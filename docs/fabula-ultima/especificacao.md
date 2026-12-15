@@ -225,7 +225,20 @@ Feito em 15/12/2026. O que ficou valendo:
 - **Mestre e status (decisão do Matheus, 15/12/2026):** o dono e o mestre ligam e desligam os status. Na API, o `PATCH` do mestre só passa quando o corpo é exatamente `{"data":{"statuses":{...}}}` com booleanos (`FichaService.SoOsStatus`); qualquer outra chave continua 403 "só o dono". No front, `useFichaAberta` ganhou `mestre` e `mudarComoMestre`.
 - **XP (decisão do Matheus, 15/12/2026):** com 10 XP a ficha só avisa; o botão gasta os 10.
 - **Resumo do mestre** na página da campanha: Identity, nível, HP e "Crisis" (`resumoDaFicha.ts`).
-- **Limites:** nada rola ainda (`testes` vazio), sem classes, equipamento, feitiços, assistente e tour próprio (vale o `character`).
+- **Limites:** sem classes, equipamento, feitiços, assistente e tour próprio (vale o `character`).
+
+## Sorteador do Fabula Ultima (passo 2)
+
+Feito em 15/12/2026. O que ficou valendo:
+
+- **`check` da rolagem:** `type: "fu_check"`, `key` (os atributos na ordem do livro, ex.: `dex+ins`), `attributes` (os dois, na ordem dos dados) e `dl` (Difficulty Level, opcional, 1 a 99; `difficulty` já é um texto do CoC). O servidor grava `highRoll`, `critical`, `fumble` e, com `dl`, `passed`. A fórmula tem exatamente dois dados de d6 a d12 e, se houver, um modificador (`1d8+1d10+2`; dois dados iguais vão separados, `1d8+1d8`). Contas em `CheckDoFabulaUltima.cs` (API) e `features/rolagens/checkFu.ts` (front): mudou uma, mude a outra.
+- **Invocar Trait** (`POST .../rolls/{id}/trait`, `{trait, name?, dice}`): rolagem nova com os dados escolhidos refeitos, quantas vezes o jogador pagar. Guarda `trait`, `rerolledFrom` e, na anterior, `rerolledBy`; mantém a DL, o modificador e o Bond. Só a rolagem mais recente do Check aceita.
+- **Invocar Bond** (`POST .../rolls/{id}/bond`, `{name?, strength}`): soma a força (1 a 3) ao total, uma vez por Check, e refaz o `passed`.
+- **Bloqueios (409 `cannot_invoke`):** depois de um Fumble, rolagem de outra pessoa, sem ficha, já rolada de novo ou com mais de 7 dias.
+- **Fabula Points:** quem muda é a ficha (front): −1 por Trait ou Bond, +1 no Fumble do personagem de jogador. Ficha de NPC não invoca nem ganha.
+- **Ficha:** card "Checks" (dois atributos, DL e "Rolar"; Checks frequentes da p. 51 com palavras nossas), com os dados atuais (os status contam). Modificador situacional −2 / +2 no painel ROLAGENS e na bandeja, só para a próxima rolagem.
+- **Definição do sistema:** `rolagem: 'fu'`, `testes` (os dez pares), `depoisDeRolar` (Fumble) e `invocacoes` (Traits, Bonds e o gasto do ponto).
+- **Para os próximos passos:** Accuracy e Magic Check (6 e 8) usam o mesmo `fu_check` com `checkDoPar`, e o dano sai do `highRoll` gravado.
 
 ## Formato do `data` da ficha (versão 1)
 
@@ -254,7 +267,9 @@ Confirmado no passo 1 (código em `web/src/features/fichas/sistemas/fu/dados.ts`
 O número de ataque, dano, Defense, HP máximo e afins sai sempre do motor; o `data` só guarda escolhas e valores atuais.
 Os Clocks compartilhados não ficam na ficha: são da campanha (ver o passo deles).
 
-## O que o sorteador precisa ganhar
+## O que o sorteador precisava ganhar
+
+Feito no passo 2, menos o dano (passos 6 e 8) e o pedido do mestre (passo 3).
 
 - **Check de dois dados de tamanhos diferentes:** a fórmula `1d8+1d10` (com modificador) já é aceita; falta o
   `check` saber que é um Check do Fabula Ultima (os dois atributos e, quando houver, a Difficulty ou a Defense alvo).
@@ -288,7 +303,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 0     | Branch, sistema `fu` ativo, ficha placeholder, esta especificação                                                                                                                               | Ficha real                              | —          | Sonnet                                                              | Feito    |
 | 0b    | Especificação conferida com o livro básico, inclusões no roteiro, glossário PT-BR ↔ inglês                                                                                                      | Código                                  | 0          | Sonnet                                                              | Feito    |
 | 1     | Ficha e motor base: Traits, nível e XP, atributos com status, HP/MP/IP (atuais e máximos sem classe), Defense e Magic Defense sem equipamento, Fabula Points, Bonds, anotações; cards e celular | Classes, equipamento, rolagens novas    | 0b         | Sonnet                                                              | Feito    |
-| 2     | Sorteador: Check de dois dados no servidor (HR, Critical, Fumble, Difficulty gravados), rolar pela ficha, alerta e histórico, invocar Trait (rolar de novo) e Bond                              | Pedido do mestre                        | 1          | Sonnet                                                              | A fazer  |
+| 2     | Sorteador: Check de dois dados no servidor (HR, Critical, Fumble, Difficulty gravados), rolar pela ficha, alerta e histórico, invocar Trait (rolar de novo) e Bond                              | Pedido do mestre                        | 1          | Sonnet                                                              | Feito    |
 | 3     | Bandeja e pedido do mestre: Check com Difficulty, Opposed e Group pelo card do pedido; Initiative do conflito                                                                                   | Combate                                 | 2          | Sonnet                                                              | A fazer  |
 | 4     | Lista das 15 classes do livro básico: Free Benefits, as cinco Skills de cada uma com limite e Heroic Skills (dados em TypeScript); card de classes na ficha                                     | Efeito das Skills nos números           | 1          | Sonnet                                                              | A fazer  |
 | 5     | Motor das classes: Free Benefits e Skills que mudam números (HP, MP, IP, Defense, Initiative, Accuracy), subir de nível (XP, níveis 20 e 40, limite de três classes), Mastery e Heroic Skill    | Classes dos Atlas                       | 4          | Opus: muita regra cruzada entre classes, Skills e números derivados | A fazer  |
@@ -310,7 +325,12 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 
 ## Roteiro de conferência
 
-(Preenchido nos próximos passos.)
+**Passo 2 (Checks):**
+
+1. Rolar Checks pela ficha com e sem DL: HR no alerta e, com DL, se passou.
+2. Invocar Trait duas vezes no mesmo Check e um Bond: 1 Fabula Point por vez; o Bond só uma vez.
+3. Rolar pela bandeja "Da ficha", com DL e com +2.
+4. Conferir no histórico da campanha o HR e o resultado.
 
 ## Verificação
 

@@ -37,6 +37,7 @@ deles.
 | Lealdade / desconfiança                                       | Loyalty / Mistrust                                              | ok      |
 | Afeto / ódio                                                  | Affection / Hatred                                              | ok      |
 | Evocar (Traço, Laço)                                          | Invoke                                                          | ok      |
+| Modificador situacional                                       | Situational modifier                                            | incerto |
 | Pontos de Fabula                                              | Fabula Points                                                   | ok      |
 | Atordoado / Lento / Fraco / Abalado / Enfurecido / Envenenado | Dazed / Slow / Weak / Shaken / Enraged / Poisoned               | ok      |
 | Destreza / Intuição / Vigor / Vontade                         | Dexterity (DEX) / Insight (INS) / Might (MIG) / Willpower (WLP) | ok      |
