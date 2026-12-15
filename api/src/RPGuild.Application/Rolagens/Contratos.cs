@@ -48,6 +48,11 @@ public sealed record RolarRequest(
 /// junto.</param>
 /// <param name="Dificuldade">Call of Cthulhu, com valor: a dificuldade do teste ("regular", "hard" ou "extreme"), como o
 /// alcance de uma arma de fogo ou a primeira conjuração de um feitiço. Fica gravada, e o front mostra se passou.</param>
+/// <param name="Atributos">Fabula Ultima, só no tipo <c>fu_check</c> (e obrigatório nele): os dois atributos do Check
+/// ("dex", "ins", "mig" ou "wlp"; pode repetir). A fórmula precisa ser de dois dados de d6 a d12, com ou sem
+/// modificador.</param>
+/// <param name="DificuldadeNumerica">Fabula Ultima, opcional: a Difficulty Level (1 a 99). Com ela, o servidor grava se
+/// passou.</param>
 public sealed record TesteDaRolagemRequest(
     string Tipo,
     string Chave,
@@ -55,7 +60,9 @@ public sealed record TesteDaRolagemRequest(
     [property: JsonPropertyName("second")] SegundoTesteRequest? Segundo = null,
     [property: JsonPropertyName("sanityLoss")] string? PerdaDeSanidade = null,
     [property: JsonPropertyName("intTarget")] int? AlvoDeInt = null,
-    [property: JsonPropertyName("difficulty")] string? Dificuldade = null);
+    [property: JsonPropertyName("difficulty")] string? Dificuldade = null,
+    [property: JsonPropertyName("attributes")] IReadOnlyList<string>? Atributos = null,
+    [property: JsonPropertyName("dl")] int? DificuldadeNumerica = null);
 
 /// <param name="Chave">A chave da segunda perícia.</param>
 /// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
@@ -115,6 +122,18 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .WithMessage($"A INT vai de 0 a {NivelDeSucesso.ValorMaximo}.")
                 .Must((r, inteligencia) => inteligencia is null || r.Teste!.PerdaDeSanidade is not null)
                 .WithMessage("A INT só vai junto da perda de Sanidade.");
+            RuleFor(r => r.Teste!.Atributos)
+                .Must((r, atributos) => (atributos is not null) == (r.Teste!.Tipo?.Trim() == CheckDoFabulaUltima.Tipo))
+                .WithMessage($"Os atributos vão só (e sempre) no tipo \"{CheckDoFabulaUltima.Tipo}\".")
+                .Must(atributos => atributos is null || (atributos.Count == 2 && atributos.All(a => CheckDoFabulaUltima.Atributos.Contains(a))))
+                .WithMessage("O Check usa dois atributos: \"dex\", \"ins\", \"mig\" ou \"wlp\".")
+                .Must((r, atributos) => atributos is null || r.Teste!.Alvo is null)
+                .WithMessage("O Check do Fabula Ultima não leva o valor do d100 (target).");
+            RuleFor(r => r.Teste!.DificuldadeNumerica)
+                .InclusiveBetween(1, CheckDoFabulaUltima.DificuldadeMaxima)
+                .WithMessage($"A Difficulty Level vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
+                .Must((r, dl) => dl is null || r.Teste!.Atributos is not null)
+                .WithMessage("A Difficulty Level só vale num Check do Fabula Ultima.");
             When(r => r.Teste!.Segundo is not null, () =>
             {
                 RuleFor(r => r.Teste!.Segundo!.Tipo).CampoDoTeste("tipo");
@@ -159,6 +178,49 @@ public sealed class GastarSorteRequestValidator : AbstractValidator<GastarSorteR
         RuleFor(r => r.Pontos)
             .InclusiveBetween(1, 99)
             .WithMessage("Gaste de 1 a 99 pontos de Sorte.");
+    }
+}
+
+/// <param name="Trait">"identity", "theme" ou "origin".</param>
+/// <param name="Nome">O texto do Trait na ficha (opcional, até 80 caracteres): aparece no histórico.</param>
+/// <param name="Dados">Quais dados rolar de novo, pela posição na fórmula: [0], [1] ou [0, 1].</param>
+public sealed record InvocarTraitRequest(
+    [property: JsonPropertyName("trait")] string Trait,
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("dice")] IReadOnlyList<int> Dados);
+
+public sealed class InvocarTraitRequestValidator : AbstractValidator<InvocarTraitRequest>
+{
+    public InvocarTraitRequestValidator()
+    {
+        RuleFor(r => r.Trait)
+            .Must(trait => CheckDoFabulaUltima.Traits.Contains(trait))
+            .WithMessage("O Trait precisa ser \"identity\", \"theme\" ou \"origin\".");
+        RuleFor(r => r.Nome)
+            .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+            .WithMessage($"O texto do Trait pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+        RuleFor(r => r.Dados)
+            .Must(dados => dados is { Count: 1 or 2 } && dados.All(d => d is 0 or 1) && dados.Distinct().Count() == dados.Count)
+            .WithMessage("Escolha um ou os dois dados para rolar de novo: [0], [1] ou [0, 1].");
+    }
+}
+
+/// <param name="Nome">Com quem é o Bond (opcional, até 80 caracteres): aparece no histórico.</param>
+/// <param name="Forca">A força do Bond (1 a 3), somada ao resultado.</param>
+public sealed record InvocarBondRequest(
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("strength")] int Forca);
+
+public sealed class InvocarBondRequestValidator : AbstractValidator<InvocarBondRequest>
+{
+    public InvocarBondRequestValidator()
+    {
+        RuleFor(r => r.Nome)
+            .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+            .WithMessage($"O nome do Bond pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+        RuleFor(r => r.Forca)
+            .InclusiveBetween(1, CheckDoFabulaUltima.ForcaMaximaDoBond)
+            .WithMessage($"A força do Bond vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.");
     }
 }
 
@@ -274,6 +336,16 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
 /// <param name="SorteGasta">Pontos de Sorte gastos depois de rolar.</param>
 /// <param name="NivelAntesDaSorte">O nível antes de gastar Sorte.</param>
 /// <param name="Perda">Teste de Sanidade com a perda: quanto perdeu (e o teste de INT, se perdeu 5 ou mais).</param>
+/// <param name="Atributos">Fabula Ultima: os dois atributos do Check, na ordem dos dados.</param>
+/// <param name="DificuldadeNumerica">Fabula Ultima: a Difficulty Level, se houver.</param>
+/// <param name="HighRoll">Fabula Ultima: o maior dos dois dados.</param>
+/// <param name="Critical">Fabula Ultima: dois dados iguais, 6 ou mais.</param>
+/// <param name="Fumble">Fabula Ultima: os dois dados em 1.</param>
+/// <param name="Passou">Fabula Ultima, com Difficulty Level: se passou.</param>
+/// <param name="Trait">Fabula Ultima: o Trait invocado para fazer esta rolagem a partir de outra.</param>
+/// <param name="Bond">Fabula Ultima: o Bond invocado (a força já está no total).</param>
+/// <param name="RefeitaDe">Fabula Ultima: a rolagem que esta substitui (Trait invocado).</param>
+/// <param name="RefeitaPor">Fabula Ultima: a rolagem que substituiu esta.</param>
 public sealed record TesteDaRolagemResponse(
     string Tipo,
     string Chave,
@@ -287,13 +359,36 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("luckSpent"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SorteGasta = null,
     [property: JsonPropertyName("levelBeforeLuck"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NivelAntesDaSorte = null,
     [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PerdaDeSanidadeResponse? Perda = null,
-    [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null)
+    [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null,
+    [property: JsonPropertyName("attributes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Atributos = null,
+    [property: JsonPropertyName("dl"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? DificuldadeNumerica = null,
+    [property: JsonPropertyName("highRoll"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? HighRoll = null,
+    [property: JsonPropertyName("critical"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Critical = null,
+    [property: JsonPropertyName("fumble"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Fumble = null,
+    [property: JsonPropertyName("passed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Passou = null,
+    [property: JsonPropertyName("trait"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TraitInvocadoResponse? Trait = null,
+    [property: JsonPropertyName("bond"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BondInvocadoResponse? Bond = null,
+    [property: JsonPropertyName("rerolledFrom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaDe = null,
+    [property: JsonPropertyName("rerolledBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaPor = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.
     /// </summary>
-    public TesteDaRolagemResponse SemValores() => new(Tipo, Chave, Forcada: Forcada, ForcadaDe: ForcadaDe, ForcadaPor: ForcadaPor);
+    public TesteDaRolagemResponse SemValores() => new(
+        Tipo, Chave, Forcada: Forcada, ForcadaDe: ForcadaDe, ForcadaPor: ForcadaPor, RefeitaDe: RefeitaDe, RefeitaPor: RefeitaPor);
 }
+
+/// <param name="Trait">"identity", "theme" ou "origin".</param>
+/// <param name="Nome">O texto do Trait na hora, ou null.</param>
+/// <param name="Dados">As posições dos dados rolados de novo.</param>
+public sealed record TraitInvocadoResponse(
+    [property: JsonPropertyName("trait")] string Trait,
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("dice")] IReadOnlyList<int> Dados);
+
+public sealed record BondInvocadoResponse(
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("strength")] int Forca);
 
 public sealed record SegundoTesteResponse(
     string Tipo,

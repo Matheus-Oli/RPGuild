@@ -54,6 +54,36 @@ public sealed class RollsController(RolagemService rolagens, BandejaService band
         return this.ParaResposta(resultado, rolagem => Ok(rolagem));
     }
 
+    /// <summary>
+    /// Fabula Ultima: quem rolou invoca um Trait e rola de novo um ou os dois dados do Check. É uma rolagem nova
+    /// (RollCreated), ligada à anterior (RollUpdated); o Fabula Point a ficha desconta.
+    /// </summary>
+    [HttpPost("campaigns/{campaignId:guid}/rolls/{rollId:guid}/trait")]
+    [ProducesResponseType<RolagemCriadaResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> InvocarTrait(Guid campaignId, Guid rollId, InvocarTraitRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await rolagens.InvocarTraitAsync(User.Id(), campaignId, rollId, request, cancellationToken);
+        return this.ParaResposta(resultado, rolagem => StatusCode(StatusCodes.Status201Created, rolagem));
+    }
+
+    /// <summary>
+    /// Fabula Ultima: quem rolou invoca um Bond e soma a força dele ao total do Check, uma vez (RollUpdated); o Fabula
+    /// Point a ficha desconta.
+    /// </summary>
+    [HttpPost("campaigns/{campaignId:guid}/rolls/{rollId:guid}/bond")]
+    [ProducesResponseType<RolagemResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> InvocarBond(Guid campaignId, Guid rollId, InvocarBondRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await rolagens.InvocarBondAsync(User.Id(), campaignId, rollId, request, cancellationToken);
+        return this.ParaResposta(resultado, rolagem => Ok(rolagem));
+    }
+
     [HttpGet("characters/{characterId:guid}/rolls")]
     [ProducesResponseType<PaginaDeRolagensResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

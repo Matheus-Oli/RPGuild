@@ -144,6 +144,11 @@ public sealed class Rolagem
     /// </summary>
     public void TrocarTeste(string teste) => Teste = teste;
 
+    /// <summary>
+    /// Fabula Ultima: soma ao total a força do Bond invocado depois de rolar. Os dados ficam como saíram.
+    /// </summary>
+    public void SomarAoTotal(int pontos) => Total += pontos;
+
     public static Rolagem Criar(
         Guid campanhaId,
         Guid userId,

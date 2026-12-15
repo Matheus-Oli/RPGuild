@@ -127,6 +127,17 @@ public static class ErrosDeRolagem
     public static Erro NaoDaParaGastarSorte(string motivo) =>
         ComCodigo(TipoErro.Conflito, "Não dá para gastar Sorte", motivo, "cannot_spend_luck");
 
+    public static readonly Erro FormulaDoCheck = ComCodigo(
+        TipoErro.Validacao,
+        "Fórmula do Check",
+        "O Check do Fabula Ultima rola exatamente dois dados de atributo (d6 a d12), com ou sem modificador, como 1d8+1d10+2.",
+        "fu_check_formula");
+
+    /// <summary>
+    /// Fabula Ultima: não dá para invocar o Trait ou o Bond nesta rolagem (o motivo vai no detalhe).
+    /// </summary>
+    public static Erro NaoDaParaInvocar(string motivo) => ComCodigo(TipoErro.Conflito, "Não dá para invocar", motivo, "cannot_invoke");
+
     /// <param name="posicao">1 = primeiro caractere da fórmula enviada; o tamanho dela + 1 = o fim.</param>
     public static Erro Formula(int posicao, string motivo) => new(
         TipoErro.Validacao,

@@ -1,0 +1,89 @@
+using System.Text.RegularExpressions;
+
+namespace RPGuild.Application.Rolagens;
+
+/// <summary>
+/// O Check do Fabula Ultima (livro básico, p. 38 a 47): dois dados de atributo e modificadores. As mesmas contas estão no
+/// front (<c>web/src/features/rolagens/checkFu.ts</c>): mudou uma, mude a outra.
+/// </summary>
+public static partial class CheckDoFabulaUltima
+{
+    /// <summary>
+    /// O tipo do teste no <c>check</c> da rolagem.
+    /// </summary>
+    public const string Tipo = "fu_check";
+
+    public const int DificuldadeMaxima = 99;
+    public const int ForcaMaximaDoBond = 3;
+    public const int NomeTamanhoMaximo = 80;
+
+    public static readonly string[] Atributos = ["dex", "ins", "mig", "wlp"];
+
+    /// <summary>
+    /// O que dá para invocar para rolar de novo.
+    /// </summary>
+    public static readonly string[] Traits = ["identity", "theme", "origin"];
+
+    /// <summary>
+    /// A fórmula já normalizada é de exatamente dois dados de atributo (d6 a d12), com ou sem um modificador:
+    /// "1d8+1d10", "1d6+1d6-2".
+    /// </summary>
+    public static bool FormulaValida(string final) => Formula().IsMatch(final);
+
+    [GeneratedRegex(@"^1d(6|8|10|12)\+1d(6|8|10|12)([+-]\d{1,3})?$", RegexOptions.CultureInvariant)]
+    private static partial Regex Formula();
+
+    /// <summary>
+    /// High Roll: o maior dos dois dados.
+    /// </summary>
+    public static int HighRoll(int a, int b) => Math.Max(a, b);
+
+    /// <summary>
+    /// Critical Success: os dois dados com o mesmo número, 6 ou mais.
+    /// </summary>
+    public static bool Critical(int a, int b) => a == b && a >= 6;
+
+    /// <summary>
+    /// Fumble: os dois dados em 1.
+    /// </summary>
+    public static bool Fumble(int a, int b) => a == 1 && b == 1;
+
+    /// <summary>
+    /// Critical sempre passa, Fumble sempre falha; fora isso, o total precisa chegar à Difficulty Level. Sem Difficulty
+    /// Level, null.
+    /// </summary>
+    public static bool? Passou(int a, int b, int total, int? dificuldade) =>
+        dificuldade is not { } dl ? null : Critical(a, b) || (!Fumble(a, b) && total >= dl);
+
+    /// <summary>
+    /// O teste com o resultado dos dois dados. <paramref name="total"/> já tem a força do Bond, se houver.
+    /// </summary>
+    public static TesteDaRolagemResponse ComResultado(TesteDaRolagemResponse teste, IReadOnlyList<int> dados, int total) =>
+        teste with
+        {
+            HighRoll = HighRoll(dados[0], dados[1]),
+            Critical = Critical(dados[0], dados[1]),
+            Fumble = Fumble(dados[0], dados[1]),
+            Passou = Passou(dados[0], dados[1], total, teste.DificuldadeNumerica),
+        };
+
+    /// <summary>
+    /// Os valores dos dois dados, na ordem da fórmula.
+    /// </summary>
+    public static IReadOnlyList<int> Valores(FormulaRolada rolada) =>
+        [.. rolada.Resultados.OfType<TermoRolado>().SelectMany(t => t.Dados).Select(d => d.Valor)];
+
+    /// <summary>
+    /// Devolve os valores guardados nos dados que ficam e sorteia só os escolhidos (a ordem é a da fórmula).
+    /// </summary>
+    public sealed class DadosRefeitos(IReadOnlyList<int> antes, IReadOnlyCollection<int> refazer, IDados dados) : IDados
+    {
+        private int proximo;
+
+        public int Rolar(int lados)
+        {
+            var indice = proximo++;
+            return refazer.Contains(indice) ? dados.Rolar(lados) : antes[indice];
+        }
+    }
+}
