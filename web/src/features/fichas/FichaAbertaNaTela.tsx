@@ -136,6 +136,15 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             : mudanca) as Record<string, unknown>,
         }))
       },
+      mestre: campanha.role === 'gm',
+      mudarComoMestre: (mudanca: Mudanca<unknown>) => {
+        if (campanha.role !== 'gm') return
+        mudar((atual) => ({
+          data: (typeof mudanca === 'function'
+            ? mudanca(def.lerDados(atual.data))
+            : mudanca) as Record<string, unknown>,
+        }))
+      },
       mudarNotas: (mudanca) => {
         if (!ficha.canEdit) return
         mudar((atual) => ({
@@ -146,7 +155,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
         }))
       },
     }
-  }, [def, dados, ficha, mudar])
+  }, [def, dados, ficha, mudar, campanha.role])
 
   const rolagens = useRolagensNaFicha(ficha, campanha, {
     def: (def as DefinicaoDeSistema<unknown> | null) ?? null,

@@ -9,61 +9,63 @@ deles.
 
 ## Regras gerais
 
-| Livro (PT-BR)             | Inglês                   | Certeza |
-| ------------------------- | ------------------------ | ------- |
-| Destreza (DES)            | Dexterity (DEX)          | ok      |
-| Astúcia (AST)             | Insight (INS)            | ok      |
-| Vigor (VIG)               | Might (MIG)              | ok      |
-| Vontade (VON)             | Willpower (WLP)          | ok      |
-| dado básico / dado atual  | base die / current die   | incerto |
-| Especializado             | Specialized              | ok      |
-| Mediano                   | Average                  | ok      |
-| Pau pra toda obra         | Jack of All Trades       | ok      |
-| Pontos de Vida (PV)       | Hit Points (HP)          | ok      |
-| Pontos de Mana (PM)       | Mind Points (MP)         | ok      |
-| Pontos de Inventário (PI) | Inventory Points (IP)    | ok      |
-| Crise                     | Crisis                   | ok      |
-| Defesa (DEF)              | Defense (DEF)            | ok      |
-| Defesa Mágica (DEF.M)     | Magic Defense (M.DEF)    | ok      |
-| Modificador de Iniciativa | Initiative modifier      | ok      |
-| Zênite                    | Zenit                    | ok      |
-| Mochila                   | Backpack                 | ok      |
-| Traços                    | Traits                   | ok      |
-| Identidade                | Identity                 | ok      |
-| Tema                      | Theme                    | ok      |
-| Origem                    | Origin                   | ok      |
-| Laço                      | Bond                     | ok      |
-| Admiração / inferioridade | Admiration / Inferiority | ok      |
-| Lealdade / desconfiança   | Loyalty / Mistrust       | ok      |
-| Afeto / ódio              | Affection / Hatred       | ok      |
-| Evocar (Traço, Laço)      | Invoke                   | ok      |
-| Pontos de Fabula          | Fabula Points            | ok      |
-| Pontos de Ultima          | Ultima Points            | ok      |
-| Nível / Experiência (EXP) | Level / Experience (XP)  | ok      |
-| Teste                     | Check                    | ok      |
-| Nível de dificuldade (ND) | Difficulty Level (DL)    | ok      |
-| Rolagem alta (RA)         | High Roll (HR)           | ok      |
-| Sucesso crítico           | Critical Success         | ok      |
-| Falha crítica             | Fumble                   | ok      |
-| Oportunidade              | Opportunity              | ok      |
-| Teste de Precisão         | Accuracy Check           | ok      |
-| Teste de Magia            | Magic Check              | ok      |
-| Teste oposto              | Opposed Check            | ok      |
-| Teste aberto              | Open Check               | ok      |
-| Teste em grupo            | Group Check              | ok      |
-| Teste de Apoio            | Support Check            | ok      |
-| Sucesso custoso           | Success at a Cost        | incerto |
-| Evocando falhas           | Invoking Failure         | incerto |
-| Relógio                   | Clock                    | ok      |
-| Cena / Cena de conflito   | Scene / Conflict Scene   | ok      |
-| Cena de interlúdio        | Montage scene            | incerto |
-| Rodada / Turno            | Round / Turn             | ok      |
-| Rendição                  | Surrender                | ok      |
-| Sacrifício                | Sacrifice                | ok      |
-| Descanso                  | Rest                     | ok      |
-| Projetos                  | Projects                 | ok      |
-| Ritual                    | Ritual                   | ok      |
-| Feitiço                   | Spell                    | ok      |
+| Livro (PT-BR)                                                 | Inglês                                                          | Certeza |
+| ------------------------------------------------------------- | --------------------------------------------------------------- | ------- |
+| Destreza (DES)                                                | Dexterity (DEX)                                                 | ok      |
+| Astúcia (AST)                                                 | Insight (INS)                                                   | ok      |
+| Vigor (VIG)                                                   | Might (MIG)                                                     | ok      |
+| Vontade (VON)                                                 | Willpower (WLP)                                                 | ok      |
+| dado básico / dado atual                                      | base die / current die                                          | incerto |
+| Especializado                                                 | Specialized                                                     | ok      |
+| Mediano                                                       | Average                                                         | ok      |
+| Pau pra toda obra                                             | Jack of All Trades                                              | ok      |
+| Pontos de Vida (PV)                                           | Hit Points (HP)                                                 | ok      |
+| Pontos de Mana (PM)                                           | Mind Points (MP)                                                | ok      |
+| Pontos de Inventário (PI)                                     | Inventory Points (IP)                                           | ok      |
+| Crise                                                         | Crisis                                                          | ok      |
+| Defesa (DEF)                                                  | Defense (DEF)                                                   | ok      |
+| Defesa Mágica (DEF.M)                                         | Magic Defense (M.DEF)                                           | ok      |
+| Modificador de Iniciativa                                     | Initiative modifier                                             | ok      |
+| Zênite                                                        | Zenit                                                           | ok      |
+| Mochila                                                       | Backpack                                                        | ok      |
+| Traços                                                        | Traits                                                          | ok      |
+| Identidade                                                    | Identity                                                        | ok      |
+| Tema                                                          | Theme                                                           | ok      |
+| Origem                                                        | Origin                                                          | ok      |
+| Laço                                                          | Bond                                                            | ok      |
+| Admiração / inferioridade                                     | Admiration / Inferiority                                        | ok      |
+| Lealdade / desconfiança                                       | Loyalty / Mistrust                                              | ok      |
+| Afeto / ódio                                                  | Affection / Hatred                                              | ok      |
+| Evocar (Traço, Laço)                                          | Invoke                                                          | ok      |
+| Pontos de Fabula                                              | Fabula Points                                                   | ok      |
+| Atordoado / Lento / Fraco / Abalado / Enfurecido / Envenenado | Dazed / Slow / Weak / Shaken / Enraged / Poisoned               | ok      |
+| Destreza / Intuição / Vigor / Vontade                         | Dexterity (DEX) / Insight (INS) / Might (MIG) / Willpower (WLP) | ok      |
+| Pontos de Ultima                                              | Ultima Points                                                   | ok      |
+| Nível / Experiência (EXP)                                     | Level / Experience (XP)                                         | ok      |
+| Teste                                                         | Check                                                           | ok      |
+| Nível de dificuldade (ND)                                     | Difficulty Level (DL)                                           | ok      |
+| Rolagem alta (RA)                                             | High Roll (HR)                                                  | ok      |
+| Sucesso crítico                                               | Critical Success                                                | ok      |
+| Falha crítica                                                 | Fumble                                                          | ok      |
+| Oportunidade                                                  | Opportunity                                                     | ok      |
+| Teste de Precisão                                             | Accuracy Check                                                  | ok      |
+| Teste de Magia                                                | Magic Check                                                     | ok      |
+| Teste oposto                                                  | Opposed Check                                                   | ok      |
+| Teste aberto                                                  | Open Check                                                      | ok      |
+| Teste em grupo                                                | Group Check                                                     | ok      |
+| Teste de Apoio                                                | Support Check                                                   | ok      |
+| Sucesso custoso                                               | Success at a Cost                                               | incerto |
+| Evocando falhas                                               | Invoking Failure                                                | incerto |
+| Relógio                                                       | Clock                                                           | ok      |
+| Cena / Cena de conflito                                       | Scene / Conflict Scene                                          | ok      |
+| Cena de interlúdio                                            | Montage scene                                                   | incerto |
+| Rodada / Turno                                                | Round / Turn                                                    | ok      |
+| Rendição                                                      | Surrender                                                       | ok      |
+| Sacrifício                                                    | Sacrifice                                                       | ok      |
+| Descanso                                                      | Rest                                                            | ok      |
+| Projetos                                                      | Projects                                                        | ok      |
+| Ritual                                                        | Ritual                                                          | ok      |
+| Feitiço                                                       | Spell                                                           | ok      |
 
 ## Ações de conflito
 

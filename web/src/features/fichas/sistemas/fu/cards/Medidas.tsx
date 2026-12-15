@@ -1,0 +1,181 @@
+import { useState } from 'react'
+import { CampoNumerico } from '../../../componentes/campos'
+import { useEdicao } from '../../../componentes/edicao'
+import {
+  atualDa,
+  corDaBarra,
+  definir,
+  emCrisis,
+  limiteDaCrisis,
+  maximoDa,
+  perder,
+  recuperar,
+  type Medida,
+} from '../regras'
+import { useFu } from '../useFu'
+
+const MEDIDAS: { m: Medida; sigla: string; nome: string; menos: string; mais: string }[] = [
+  { m: 'hp', sigla: 'HP', nome: 'Hit Points', menos: 'Dano', mais: 'Cura' },
+  { m: 'mp', sigla: 'MP', nome: 'Mind Points', menos: 'Gastar', mais: 'Recuperar' },
+  { m: 'ip', sigla: 'IP', nome: 'Inventory Points', menos: 'Gastar', mais: 'Recuperar' },
+]
+
+function Barra({ atual, maximo, rotulo }: { atual: number; maximo: number; rotulo: string }) {
+  const fracao = maximo > 0 ? Math.max(0, Math.min(1, atual / maximo)) : 0
+  return (
+    <div
+      className="hp-barra"
+      role="meter"
+      aria-label={rotulo}
+      aria-valuemin={0}
+      aria-valuemax={maximo}
+      aria-valuenow={atual}
+    >
+      <span
+        className="hp-barra-pv"
+        style={{ width: `${fracao * 100}%`, background: corDaBarra(atual, maximo) }}
+      />
+    </div>
+  )
+}
+
+/** HP, MP e IP: o atual (editável), o máximo e os botões de tirar e devolver pelo número. */
+export function Medidas() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [quantia, setQuantia] = useState(1)
+  const crisis = emCrisis(dados)
+  return (
+    <div className="fu-medidas">
+      {MEDIDAS.map(({ m, sigla, nome, menos, mais }) => {
+        const atual = atualDa(dados, m)
+        const max = maximoDa(dados, m)
+        return (
+          <div key={m} className="fu-medida">
+            <span className="lb fu-medida-nome" title={nome}>
+              {sigla}
+              {m === 'hp' && crisis && <span className="fu-crisis">Crisis</span>}
+            </span>
+            <span className="fu-medida-num num">
+              <CampoNumerico
+                className="fu-atual"
+                rotulo={`${sigla} atual`}
+                valor={atual}
+                min={0}
+                max={max}
+                aoMudar={(v) => mudarDados((d) => definir(d, m, v))}
+              />
+              <span className="fu-de">/ {max}</span>
+            </span>
+            {m !== 'ip' && <Barra atual={atual} maximo={max} rotulo={`${sigla} atual`} />}
+            {editavel && (
+              <span className="fu-medida-bt">
+                <button
+                  type="button"
+                  className="fu-botao fu-botao-perigo"
+                  onClick={() => mudarDados((d) => perder(d, m, quantia))}
+                >
+                  {menos} {quantia}
+                </button>
+                <button
+                  type="button"
+                  className="fu-botao"
+                  onClick={() => mudarDados((d) => recuperar(d, m, quantia))}
+                >
+                  {mais} {quantia}
+                </button>
+              </span>
+            )}
+          </div>
+        )
+      })}
+      {editavel && (
+        <label className="fu-quantia">
+          <span className="lb">Quantos pontos</span>
+          <input
+            className="ed num"
+            inputMode="numeric"
+            aria-label="Quantos pontos os botões tiram ou devolvem"
+            value={quantia}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => {
+              const n = Number(e.target.value.replace(/\D/g, '').slice(0, 4))
+              setQuantia(Math.max(1, n || 1))
+            }}
+          />
+        </label>
+      )}
+      <span className="fx-pq">Crisis com {limiteDaCrisis(dados)} de HP ou menos.</span>
+    </div>
+  )
+}
+
+export function FabulaPoints() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const fp = dados.fabulaPoints
+  return (
+    <div className="fu-fabula">
+      {editavel && (
+        <button
+          type="button"
+          className="fu-botao"
+          aria-label="Gastar 1 Fabula Point"
+          disabled={fp <= 0}
+          onClick={() => mudarDados((d) => ({ fabulaPoints: Math.max(0, d.fabulaPoints - 1) }))}
+        >
+          −1
+        </button>
+      )}
+      <CampoNumerico
+        className="fx-val fu-fabula-num num"
+        rotulo="Fabula Points"
+        valor={fp}
+        min={0}
+        max={999}
+        aoMudar={(fabulaPoints) => mudarDados({ fabulaPoints })}
+      />
+      {editavel && (
+        <button
+          type="button"
+          className="fu-botao"
+          aria-label="Ganhar 1 Fabula Point"
+          onClick={() => mudarDados((d) => ({ fabulaPoints: Math.min(999, d.fabulaPoints + 1) }))}
+        >
+          +1
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** O topo fixo do celular: HP, MP, IP e Fabula Points. */
+export function TopoDoCelular() {
+  const { dados } = useFu()
+  const hp = atualDa(dados, 'hp')
+  const hpMax = maximoDa(dados, 'hp')
+  const mp = atualDa(dados, 'mp')
+  const mpMax = maximoDa(dados, 'mp')
+  return (
+    <div className="fm-topo-d">
+      <div className="fm-pv num">
+        <span className="lb">HP</span>
+        <b style={{ color: corDaBarra(hp, hpMax) }}>{hp}</b>
+        <span>/ {hpMax}</span>
+      </div>
+      <div className="fm-pv num">
+        <span className="lb">MP</span>
+        <b style={{ color: corDaBarra(mp, mpMax) }}>{mp}</b>
+        <span>/ {mpMax}</span>
+      </div>
+      <div className="fm-mini num">
+        <span className="lb">IP</span>
+        <b>{atualDa(dados, 'ip')}</b>
+      </div>
+      <div className="fm-mini num">
+        <span className="lb">FP</span>
+        <b>{dados.fabulaPoints}</b>
+      </div>
+    </div>
+  )
+}

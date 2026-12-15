@@ -101,7 +101,9 @@ public sealed class FichaService(
             async () =>
             {
                 guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
-                erro = guardada is null ? ErrosDeFicha.FichaNaoEncontrada : ErroDeAlteracao(guardada, userId);
+                erro = guardada is null ? ErrosDeFicha.FichaNaoEncontrada
+                    : SoOsStatus(patch) && guardada.MestreId == userId ? null
+                    : ErroDeAlteracao(guardada, userId);
                 if (erro is not null)
                 {
                     return;
@@ -183,6 +185,20 @@ public sealed class FichaService(
         guardada.Ficha.OwnerId == userId ? null
         : guardada.MestreId == userId ? ErrosDeFicha.SoODono
         : ErrosDeFicha.FichaNaoEncontrada;
+
+    /// <summary>
+    /// O mestre pode ligar e desligar os status da ficha de um jogador (Fabula Ultima, passo 1): um patch só com
+    /// <c>data.statuses</c>, e cada status um booleano. Qualquer outra chave continua sendo só do dono.
+    /// </summary>
+    private static bool SoOsStatus(JsonElement patch) =>
+        patch.EnumerateObject().Count() == 1
+        && patch.TryGetProperty("data", out var dados)
+        && dados.ValueKind == JsonValueKind.Object
+        && dados.EnumerateObject().Count() == 1
+        && dados.TryGetProperty("statuses", out var status)
+        && status.ValueKind == JsonValueKind.Object
+        && status.EnumerateObject().Any()
+        && status.EnumerateObject().All(s => s.Value.ValueKind is JsonValueKind.True or JsonValueKind.False);
 
     // A forma do patch, antes de buscar a ficha: o mesmo 400 que o FluentValidation daria num corpo comum.
     private static Erro? ValidarPatch(Guid userId, JsonElement patch)

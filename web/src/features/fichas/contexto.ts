@@ -11,6 +11,13 @@ export interface FichaAberta<D = unknown> {
   podeEditar: boolean
   /** Muda o `data` (salva sozinho, ~600 ms depois). Listas vão inteiras. */
   mudarDados: (mudanca: Mudanca<D>) => void
+  /** Quem vê é o mestre da campanha (pode ser a ficha de um jogador). */
+  mestre: boolean
+  /**
+   * O mestre vendo a ficha de um jogador: muda só o que a API deixa o mestre mudar (Fabula Ultima: os
+   * status, em `data.statuses`). O dono usa `mudarDados`.
+   */
+  mudarComoMestre: (remendo: Mudanca<D>) => void
   /** Muda o `notes` (a aba Anotações). */
   mudarNotas: (mudanca: Mudanca<Record<string, unknown>>) => void
 }

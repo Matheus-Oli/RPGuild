@@ -215,9 +215,21 @@ até um centésimo do custo. O Natural Fantasy acrescenta materiais e fabricaç�
 - **Villain** Minor, Major ou Supreme, com Ultima Points.
 - **Bestiário** (capítulo 5): Constructs, Demons, Elementals, Beasts, Humanoids, Monsters, Undead e Plants.
 
-## Formato do `data` da ficha (versão 1, proposto)
+## Ficha e motor base (passo 1)
 
-A confirmar no passo 1. Chaves em inglês, como no D&D e no CoC.
+Feito em 15/12/2026. O que ficou valendo:
+
+- **`data` v1:** lido por `lerDados` (zod com `.catch` em cada campo, nunca quebra; a ficha placeholder antiga, só com `version` e `system`, abre com os padrões). Padrões: nível 5, XP 0, atributos d8 (Jack of All Trades), 3 Fabula Points, HP/MP/IP cheios (`current` null = cheio), sem Bonds. Um Bond nunca fica com as duas emoções de um par (a leitura mantém a primeira).
+- **Motor (`fu/regras.ts`, funções puras):** dado atual = base menos um tamanho por status (diferentes somam, o mesmo status duas vezes não repete, nunca abaixo de d6); HP máx = nível + 5 × dado base de MIG; MP máx = nível + 5 × dado base de WLP; IP máx = 6; Crisis = metade do HP máx para baixo; Defense = dado atual de DEX; Magic Defense = dado atual de INS; Initiative 0; força do Bond = emoções (0 a 3). Os bônus de classe e equipamento entram pelo parâmetro `Bonus`, vazio até os passos 5 e 6. Subir de nível (`subirDeNivel`) só troca nível e XP (−10 XP); classes e os níveis 20 e 40 chegam no passo 5.
+- **Cards:** Traits, Nível e XP (aviso com o botão "Subir de nível" quando há 10 XP; não é obrigatório), Fabula Points, Atributos (dado base pela `Escolha` em botões), Status (seis botões), HP/MP/IP (atual editável, barra, Dano/Cura pelo número, aviso de Crisis), Defesas, Bonds (até 6, cada par de emoções numa `Escolha` em botões desmarcável) e Anotações. Topo fixo do celular: HP, MP, IP e FP. Abas do celular: Personagem, Atributos, HP e MP, Bonds, Anotações. `resumo` do cabeçalho: "Identity · nível N". "Editar personagem": Traits e nível.
+- **Mestre e status (decisão do Matheus, 15/12/2026):** o dono e o mestre ligam e desligam os status. Na API, o `PATCH` do mestre só passa quando o corpo é exatamente `{"data":{"statuses":{...}}}` com booleanos (`FichaService.SoOsStatus`); qualquer outra chave continua 403 "só o dono". No front, `useFichaAberta` ganhou `mestre` e `mudarComoMestre`.
+- **XP (decisão do Matheus, 15/12/2026):** com 10 XP a ficha só avisa; o botão gasta os 10.
+- **Resumo do mestre** na página da campanha: Identity, nível, HP e "Crisis" (`resumoDaFicha.ts`).
+- **Limites:** nada rola ainda (`testes` vazio), sem classes, equipamento, feitiços, assistente e tour próprio (vale o `character`).
+
+## Formato do `data` da ficha (versão 1)
+
+Confirmado no passo 1 (código em `web/src/features/fichas/sistemas/fu/dados.ts`; todas as chaves já existem, com padrão vazio, e os passos seguintes só preenchem). Chaves em inglês, como no D&D e no CoC.
 
 | Chave                | O que guarda                                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -275,7 +287,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------- | ------------------------------------------------------------------- | -------- |
 | 0     | Branch, sistema `fu` ativo, ficha placeholder, esta especificação                                                                                                                               | Ficha real                              | —          | Sonnet                                                              | Feito    |
 | 0b    | Especificação conferida com o livro básico, inclusões no roteiro, glossário PT-BR ↔ inglês                                                                                                      | Código                                  | 0          | Sonnet                                                              | Feito    |
-| 1     | Ficha e motor base: Traits, nível e XP, atributos com status, HP/MP/IP (atuais e máximos sem classe), Defense e Magic Defense sem equipamento, Fabula Points, Bonds, anotações; cards e celular | Classes, equipamento, rolagens novas    | 0b         | Sonnet                                                              | A fazer  |
+| 1     | Ficha e motor base: Traits, nível e XP, atributos com status, HP/MP/IP (atuais e máximos sem classe), Defense e Magic Defense sem equipamento, Fabula Points, Bonds, anotações; cards e celular | Classes, equipamento, rolagens novas    | 0b         | Sonnet                                                              | Feito    |
 | 2     | Sorteador: Check de dois dados no servidor (HR, Critical, Fumble, Difficulty gravados), rolar pela ficha, alerta e histórico, invocar Trait (rolar de novo) e Bond                              | Pedido do mestre                        | 1          | Sonnet                                                              | A fazer  |
 | 3     | Bandeja e pedido do mestre: Check com Difficulty, Opposed e Group pelo card do pedido; Initiative do conflito                                                                                   | Combate                                 | 2          | Sonnet                                                              | A fazer  |
 | 4     | Lista das 15 classes do livro básico: Free Benefits, as cinco Skills de cada uma com limite e Heroic Skills (dados em TypeScript); card de classes na ficha                                     | Efeito das Skills nos números           | 1          | Sonnet                                                              | A fazer  |

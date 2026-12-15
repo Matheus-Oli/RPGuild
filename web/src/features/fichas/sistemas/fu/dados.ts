@@ -1,15 +1,179 @@
 import { z } from 'zod'
 
-/** Versão atual do `data` da ficha de Fabula Ultima (o formato real chega com o motor). */
+/**
+ * Estrutura do `data` da ficha de Fabula Ultima, versão 1. O front define, a API não valida. A ficha
+ * guarda escolhas e valores atuais (dado base dos atributos, status, HP/MP/IP atuais, Bonds); os
+ * números que saem de conta (dado atual, máximos, Crisis, Defense, Magic Defense, Initiative, força
+ * dos Bonds) saem de `regras.ts`. Chaves em inglês e camelCase, como o resto do contrato.
+ * Especificação em docs/fabula-ultima/ (tabela "Formato do `data`").
+ */
+
 export const VERSAO = 1
+
+// Cada campo tem o seu padrão: chave que falta ou valor inválido vira o padrão na leitura (o que veio
+// continua gravado na API até o campo ser editado).
+const inteiro = (min: number, max: number, padrao: number) =>
+  z.number().int().min(min).max(max).catch(padrao)
+/** Inteiro ou null ("cheio": vale o máximo calculado). */
+const inteiroOuNulo = (min: number, max: number) =>
+  z.number().int().min(min).max(max).nullable().catch(null)
+const texto = (padrao = '') => z.string().catch(padrao)
+const textoOuNulo = () => z.string().nullable().catch(null)
+const simNao = (padrao = false) => z.boolean().catch(padrao)
+
+function objeto<S extends z.ZodRawShape>(forma: S) {
+  const o = z.object(forma)
+  return o.catch(() => o.parse({}))
+}
+
+/** Lista que descarta só os itens que não dá para ler (e corta no `maximo`, se houver). */
+function lista<T extends z.ZodType>(item: T, maximo = Infinity) {
+  return z
+    .unknown()
+    .transform((v): z.output<T>[] =>
+      Array.isArray(v)
+        ? v
+            .flatMap((x) => {
+              const r = item.safeParse(x)
+              return r.success ? [r.data] : []
+            })
+            .slice(0, maximo)
+        : [],
+    )
+    .catch([])
+}
+
+const item = <S extends z.ZodRawShape>(forma: S) => z.object({ id: texto(), ...forma })
+
+/** Os quatro atributos, na ordem do livro. */
+export const ATRIBUTOS = ['dex', 'ins', 'mig', 'wlp'] as const
+export type Atributo = (typeof ATRIBUTOS)[number]
+
+/** Os tamanhos de dado de um atributo. */
+export const DADOS = [6, 8, 10, 12] as const
+export type Dado = (typeof DADOS)[number]
+const dado = z.union([z.literal(6), z.literal(8), z.literal(10), z.literal(12)]).catch(8)
+
+/** Os seis status, na ordem do livro. */
+export const STATUS = ['slow', 'dazed', 'weak', 'shaken', 'enraged', 'poisoned'] as const
+export type Status = (typeof STATUS)[number]
+
+/** As emoções dos Bonds, em pares (no máximo uma de cada par). */
+export const PARES_DE_EMOCAO = [
+  ['admiration', 'inferiority'],
+  ['loyalty', 'mistrust'],
+  ['affection', 'hatred'],
+] as const
+export type Emocao = (typeof PARES_DE_EMOCAO)[number][number]
+
+/** Até quantos Bonds o personagem tem ao mesmo tempo. */
+export const MAXIMO_DE_BONDS = 6
+
+const esquemaDoBond = item({
+  name: texto(),
+  admiration: simNao(),
+  inferiority: simNao(),
+  loyalty: simNao(),
+  mistrust: simNao(),
+  affection: simNao(),
+  hatred: simNao(),
+}).transform((b) => {
+  // No máximo uma emoção de cada par: se vierem as duas, fica a primeira.
+  const corrigido = { ...b }
+  for (const [a, c] of PARES_DE_EMOCAO) if (corrigido[a] && corrigido[c]) corrigido[c] = false
+  return corrigido
+})
+export type Bond = z.output<typeof esquemaDoBond>
+
+const medida = () => objeto({ current: inteiroOuNulo(0, 99999) })
+
+const TIPOS_DE_ITEM = ['weapon', 'armor', 'shield', 'accessory', 'other'] as const
+
+const opcaoDoAtlas = item({ catalog: textoOuNulo(), name: texto(), notes: texto() })
+  .nullable()
+  .catch(null)
 
 const esquema = z.object({
   version: z.literal(VERSAO).catch(VERSAO),
   system: z.literal('fu').catch('fu'),
+  /** `npc` = ficha simplificada (passo de NPCs). */
+  kind: z.enum(['player', 'npc']).catch('player'),
+  traits: objeto({ identity: texto(), theme: texto(), origin: texto() }),
+  level: inteiro(5, 50, 5),
+  exp: inteiro(0, 99999, 0),
+  /** O dado base de cada atributo (o atual sai dos status). Padrão: Jack of All Trades (d8 em tudo). */
+  attributes: objeto({ dex: dado, ins: dado, mig: dado, wlp: dado }),
+  statuses: objeto({
+    slow: simNao(),
+    dazed: simNao(),
+    weak: simNao(),
+    shaken: simNao(),
+    enraged: simNao(),
+    poisoned: simNao(),
+  }),
+  hp: medida(),
+  mp: medida(),
+  ip: medida(),
+  fabulaPoints: inteiro(0, 999, 3),
+  bonds: lista(esquemaDoBond, MAXIMO_DE_BONDS),
+  /** `catalog` null = classe livre; nível 10 = dominada (passos 4 e 5). */
+  classes: lista(
+    item({
+      catalog: textoOuNulo(),
+      name: texto(),
+      level: inteiro(1, 10, 1),
+      skills: lista(z.object({ catalog: texto(), level: inteiro(1, 10, 1) })),
+    }),
+  ),
+  heroicSkills: lista(item({ catalog: textoOuNulo(), name: texto(), notes: texto() })),
+  /** Ids de itens do inventário (passo 6). */
+  equipment: objeto({
+    mainHand: textoOuNulo(),
+    offHand: textoOuNulo(),
+    armor: textoOuNulo(),
+    accessory: textoOuNulo(),
+  }),
+  inventory: objeto({
+    zenit: inteiro(0, 99999999, 0),
+    items: lista(
+      item({
+        catalog: textoOuNulo(),
+        kind: z.enum(TIPOS_DE_ITEM).catch('other'),
+        name: texto(),
+        cost: inteiro(0, 99999999, 0),
+        qualities: texto(),
+        notes: texto(),
+      }),
+    ),
+  }),
+  spells: lista(
+    item({
+      catalog: textoOuNulo(),
+      className: texto(),
+      name: texto(),
+      mp: inteiro(0, 999, 0),
+      target: texto(),
+      duration: texto(),
+      offensive: simNao(),
+      notes: texto(),
+    }),
+  ),
+  projects: lista(
+    item({
+      name: texto(),
+      cost: inteiro(0, 99999999, 0),
+      progress: inteiro(0, 99999999, 0),
+      flaw: simNao(),
+      notes: texto(),
+    }),
+  ),
+  /** Opções dos Atlas (null quando a mesa não usa). */
+  quirk: opcaoDoAtlas,
+  zeroPower: opcaoDoAtlas,
 })
 
-/** O `data` da ficha de Fabula Ultima. Por enquanto só o cabeçalho: a ficha está em construção. */
-export type DadosFu = z.infer<typeof esquema>
+/** O `data` da ficha de Fabula Ultima. */
+export type DadosFu = z.output<typeof esquema>
 
 /** Lê o `data` da API. Nunca quebra: o que não bate vira o padrão. */
 export function lerDados(bruto: unknown): DadosFu {

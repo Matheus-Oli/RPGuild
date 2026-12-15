@@ -1,0 +1,218 @@
+import { Escolha } from '@/components/comum/Escolha'
+import { CampoDeTexto, CampoNumerico, TextoLongo } from '../../../componentes/campos'
+import { useEdicao } from '../../../componentes/edicao'
+import { ATRIBUTOS, DADOS, STATUS, type Dado } from '../dados'
+import {
+  ATRIBUTOS_DO_STATUS,
+  dadoAtual,
+  defense,
+  initiative,
+  magicDefense,
+  NIVEL_MAXIMO,
+  podeSubirDeNivel,
+  statusQueBaixam,
+  subirDeNivel,
+  XP_POR_NIVEL,
+} from '../regras'
+import { NOME_DO_ATRIBUTO, NOME_DO_STATUS, TRAITS } from '../textos'
+import { useFu } from '../useFu'
+
+const OPCOES_DE_DADO = DADOS.map((n) => ({ valor: String(n), rotulo: `d${n}` }))
+
+export function Traits() {
+  const { dados, mudarDados } = useFu()
+  return (
+    <div className="fu-traits">
+      {TRAITS.map(([chave, rotulo, exemplo]) => (
+        <div key={chave} className="fx-def">
+          <span className="lb">{rotulo}</span>
+          <CampoDeTexto
+            rotulo={rotulo}
+            placeholder={exemplo}
+            valor={dados.traits[chave]}
+            maxLength={80}
+            aoMudar={(v) => mudarDados({ traits: { [chave]: v } })}
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function NivelEXp() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const pode = podeSubirDeNivel(dados)
+  return (
+    <div className="fu-nivel">
+      <div className="fx-tiles fu-tiles2">
+        <div className="ft">
+          <span className="lb">Nível</span>
+          <CampoNumerico
+            className="fx-val num"
+            rotulo="Nível"
+            valor={dados.level}
+            min={5}
+            max={NIVEL_MAXIMO}
+            aoMudar={(level) => mudarDados({ level })}
+          />
+        </div>
+        <div className="ft">
+          <span className="lb">XP</span>
+          <CampoNumerico
+            className="fx-val num"
+            rotulo="XP"
+            valor={dados.exp}
+            min={0}
+            max={99999}
+            aoMudar={(exp) => mudarDados({ exp })}
+          />
+        </div>
+      </div>
+      {pode ? (
+        <div className="cn-aviso" role="status">
+          <span>
+            Com {dados.exp} XP dá para subir para o nível {dados.level + 1} (no fim da sessão, um
+            nível por vez).
+          </span>
+          {editavel && (
+            <span className="cn-aviso-bt">
+              <button
+                type="button"
+                className="bj-link"
+                onClick={() => mudarDados((d) => subirDeNivel(d))}
+              >
+                Subir de nível (−{XP_POR_NIVEL} XP)
+              </button>
+            </span>
+          )}
+        </div>
+      ) : (
+        <span className="fx-pq">
+          {dados.level >= NIVEL_MAXIMO
+            ? 'Nível máximo.'
+            : `Faltam ${XP_POR_NIVEL - dados.exp} XP para o próximo nível.`}
+        </span>
+      )}
+    </div>
+  )
+}
+
+export function Atributos() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  return (
+    <div className="fu-attrs">
+      {ATRIBUTOS.map((a) => {
+        const { sigla, nome } = NOME_DO_ATRIBUTO[a]
+        const atual = dadoAtual(dados, a)
+        const base = dados.attributes[a]
+        const baixaram = statusQueBaixam(dados, a)
+        return (
+          <div key={a} className="ft fu-attr">
+            <span className="lb" title={nome}>
+              {sigla}
+            </span>
+            <b
+              className="fu-dado num"
+              data-baixo={atual < base || undefined}
+              title={
+                baixaram.length
+                  ? `Dado atual: base d${base} menos ${baixaram.map((s) => NOME_DO_STATUS[s].nome).join(' e ')}`
+                  : 'Dado atual'
+              }
+            >
+              d{atual}
+            </b>
+            {editavel ? (
+              <Escolha
+                rotulo={`Dado base de ${nome}`}
+                opcoes={OPCOES_DE_DADO}
+                valor={String(base)}
+                formato="botoes"
+                compacta
+                className="fu-base"
+                aoMudar={(v) => v && mudarDados({ attributes: { [a]: Number(v) as Dado } })}
+              />
+            ) : (
+              <span className="fx-pq">base d{base}</span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Os seis status. O dono e o mestre ligam e desligam (o mestre, também na ficha de um jogador). */
+export function Status() {
+  const { dados, mudarDados, mestre, mudarComoMestre } = useFu()
+  const editavel = useEdicao()
+  const pode = editavel || mestre
+  const mudar = editavel ? mudarDados : mudarComoMestre
+  return (
+    <div className="fu-status">
+      {STATUS.map((s) => {
+        const { nome, dica } = NOME_DO_STATUS[s]
+        const siglas = ATRIBUTOS_DO_STATUS[s].map((a) => NOME_DO_ATRIBUTO[a].sigla).join(' e ')
+        return (
+          <button
+            key={s}
+            type="button"
+            className="fu-status-bt"
+            aria-pressed={dados.statuses[s]}
+            title={dica}
+            disabled={!pode}
+            onClick={() => mudar({ statuses: { [s]: !dados.statuses[s] } })}
+          >
+            {nome}
+            <span className="fu-status-attr">−{siglas}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function Defesas() {
+  const { dados } = useFu()
+  const ini = initiative(dados)
+  return (
+    <div className="fx-tiles fx-tiles3">
+      <div className="ft">
+        <span className="lb">Defense</span>
+        <b className="fx-val num">{defense(dados)}</b>
+        <span className="fx-pq">DEX d{dadoAtual(dados, 'dex')}</span>
+      </div>
+      <div className="ft">
+        <span className="lb">M. Defense</span>
+        <b className="fx-val num" title="Magic Defense">
+          {magicDefense(dados)}
+        </b>
+        <span className="fx-pq">INS d{dadoAtual(dados, 'ins')}</span>
+      </div>
+      <div className="ft">
+        <span className="lb">Initiative</span>
+        <b className="fx-val num">{ini >= 0 ? `+${ini}` : ini}</b>
+        <span className="fx-pq">sem armadura</span>
+      </div>
+    </div>
+  )
+}
+
+export function Anotacoes() {
+  const { ficha, mudarNotas } = useFu()
+  const texto = typeof ficha.notes.text === 'string' ? ficha.notes.text : ''
+  return (
+    <div className="fx-anot">
+      <TextoLongo
+        className="fx-anot-txt"
+        rotulo="Anotações"
+        placeholder="Nomes, lugares, pistas, o que fazer na próxima sessão..."
+        valor={texto}
+        aoMudar={(text) => mudarNotas({ text })}
+      />
+      <span className="fx-pq">Só você e o mestre veem as anotações.</span>
+    </div>
+  )
+}
