@@ -11,33 +11,34 @@ Branch: `feature/fabula-ultima` (saiu da `main` em 15/12/2026). Commits a cada a
 | Nome na tela | "Fabula Ultima".                                                                                                                                                |
 | Escopo       | Livro básico + os três Atlas (High Fantasy, Techno Fantasy, Natural Fantasy).                                                                                   |
 | Idioma       | Termos do jogo em inglês (classes, Skills, armas, armaduras, feitiços, atributos, status); interface, dicas e explicações em português.                         |
+| Fontes       | Os PDFs são da edição brasileira (Jambô). Os termos em inglês saem do glossário (`glossario.md`), conferido pelo Matheus.                                       |
 | Licença      | Fabula Ultima Third-Party Tabletop License 1.0 (ver "Conteúdo e licença").                                                                                      |
 | Motor        | Igual ao D&D e ao CoC: as contas ficam no front (`web/src/features/fichas/sistemas/fu/`); o servidor só sorteia os dados.                                       |
 | Listas       | Classes, Skills, equipamento e feitiços ficam no front (TypeScript), sem catálogo no back, como no CoC.                                                         |
 | Tema         | Nenhum: visual padrão do site.                                                                                                                                  |
 | Seletores    | Nunca `<select>` nativo; seletor novo usa o componente `Escolha`.                                                                                               |
 | Avisos       | Em `/creditos`, em inglês: não afiliação com Need Games e Rooster Games, "requer o Fabula Ultima Core Rulebook" e link da licença. Sem aviso de conteúdo de IA. |
+| Inclusões    | Veículos, fabricação (Projects e materiais), bestiário pronto e Clocks compartilhados entram no escopo (pedido do Matheus, 15/12/2026).                         |
 
 ## Escopo
 
 **Entra:** tudo o que a ficha, a mesa e o mestre usam do livro básico (atributos, status, HP/MP/IP, Defense, Magic
-Defense, Initiative, Checks, níveis, as 15 classes com Skills e Heroic Skills, equipamento básico, Rare Items, feitiços,
-Fabula Points, Ultima Points, Bonds, Identity/Theme/Origin, Clocks, NPCs e Villains) e as opções de personagem dos
-Atlas:
+Defense, Initiative, Checks, níveis, as 15 classes com Skills e Heroic Skills, equipamento básico, Rare Items, feitiços e
+Rituals, Fabula Points, Ultima Points, Bonds, Identity/Theme/Origin, Clocks compartilhados, Projects, transporte, NPCs,
+Villains e o bestiário do capítulo 5) e as opções dos Atlas:
 
 - **High Fantasy:** as classes novas (Chanter, Commander, Dancer, Symbolist), Heroic Skills novas, Custom Weapons,
   Quirks, Zero Powers e Rare Items.
 - **Natural Fantasy:** as classes novas (Floralist, Gourmet, Invoker, Merchant), Heroic Skills novas, Custom Weapons,
-  Quirks, Camp Activities e Rare Items.
+  Quirks, Camp Activities, materiais e fabricação (com o gerador de materiais) e Rare Items.
 - **Techno Fantasy:** as classes novas (Esper, Mutant, Pilot), Heroic Skills novas, Custom Weapons, Quirks,
-  Technospheres e Rare Items.
+  Technospheres, batalhas em escala de veículo, Veículo de Grupo e Rare Items.
 
-Os nomes das classes dos Atlas acima são os da edição em inglês; os PDFs que temos são da tradução brasileira
-(Jambô), então cada nome em inglês é conferido no passo que trouxer o conteúdo.
+Nomes em inglês dos Atlas: ver `glossario.md` (alguns estão marcados como incertos).
 
-**Fica fora:** cenários, locais e facções dos Atlas (capítulo "O Mundo"), os vilões prontos dos Atlas e do livro,
-bestiário pronto (o mestre preenche os NPCs), batalhas de veículos e Veículo de Grupo (Techno), gerador de materiais e
-fabricação (Natural), Artefatos, regras de viagem e de mapa, e qualquer texto copiado dos Atlas.
+**Fica fora:** cenários, locais e facções dos Atlas (capítulo "O Mundo"), Artefatos, regras de jornadas, perigos,
+descobertas e masmorras, e qualquer texto copiado dos Atlas. Os vilões prontos dos Atlas (capítulo "Antagonistas") e os
+Exemplos de Chefes do livro ficam a confirmar no passo do bestiário.
 
 ## Conteúdo e licença
 
@@ -80,9 +81,10 @@ Fonte: [Fabula Ultima Third-Party Tabletop License 1.0](https://need.games/wp-co
 ### Como aplicamos
 
 - **Livro básico, itens da seção 3:** Basic Weapons, Basic Armor and Shields, itens de inventário padrão, regras e
-  Skills das classes, Heroic Skills, Rare Item Qualities e NPC Spells podem usar o texto e a terminologia exatos.
-- **O resto do livro básico** (feitiços dos jogadores fora das Skills, regras gerais): regras, números e nomes, com
-  explicações em palavras nossas.
+  Skills das classes, Heroic Skills, Rare Item Qualities e NPC Spells podem usar o texto e a terminologia exatos. Como
+  nossa fonte é a tradução brasileira, os textos de dica são resumos nossos em português; o texto exato em inglês só
+  entra se o Matheus trouxer a fonte em inglês.
+- **O resto do livro básico** (regras gerais, bestiário): regras, números e nomes, com explicações em palavras nossas.
 - **Atlas:** só nomes, números e custos, com resumos escritos com palavras próprias (como no CoC).
 - Jogador e mestre podem colar qualquer texto nas próprias fichas: isso fica com eles, não nas listas.
 - **`/creditos`** (passo final): o aviso da seção 6 em inglês, "requires the Fabula Ultima Core Rulebook" e o link
@@ -90,111 +92,155 @@ Fonte: [Fabula Ultima Third-Party Tabletop License 1.0](https://need.games/wp-co
 
 ## Regras centrais que o motor vai cobrir
 
-Resumo para orientar os passos; em dúvida, vale o livro básico. As páginas entram em cada passo.
+Conferidas no livro básico da Jambô (as páginas são as do livro). Em dúvida, vale o livro.
 
-### Atributos e status
+### Atributos e status (p. 36, 94, 162)
 
 - Quatro atributos: **Dexterity (DEX)**, **Insight (INS)**, **Might (MIG)** e **Willpower (WLP)**, cada um com um
-  dado: d6, d8, d10 ou d12. Na criação: Jack of All Trades (d8, d8, d8, d8), Average (d10, d8, d8, d6) ou
+  dado de d6 a d12. Na criação, um dos três perfis: Jack of All Trades (d8, d8, d8, d8), Average (d10, d8, d8, d6) ou
   Specialized (d10, d10, d6, d6).
-- O dado "base" fica na ficha; o "atual" é o base menos os status: **Slow** (DEX), **Dazed** (INS), **Weak** (MIG),
-  **Shaken** (WLP), **Enraged** (DEX e INS) e **Poisoned** (MIG e WLP). Cada status baixa um tamanho, nunca abaixo
-  de d6; dois status no mesmo atributo somam.
-- Alguns níveis (marcos de nível) deixam subir um atributo um tamanho (até d12).
+- O dado **base** fica na ficha; o **atual** é o base menos os status: **Slow** (DEX), **Dazed** (INS), **Weak**
+  (MIG), **Shaken** (WLP), **Enraged** (DEX e INS) e **Poisoned** (MIG e WLP). Cada status baixa um tamanho; status
+  diferentes no mesmo atributo somam; o mesmo status duas vezes não faz nada; nunca abaixo de d6.
+- Só ao chegar nos níveis 20 e 40 um atributo base sobe um tamanho (até d12). É a única forma de subir atributo.
 
-### HP, MP, IP, Defense e Initiative
+### HP, MP, IP, Defense e Initiative (p. 37, 104, 163–164)
 
-- **HP** máximo = 5 × o tamanho do dado base de MIG + nível + bônus de classe/Skills. **Crisis** com HP na metade ou
-  menos. HP 0: o personagem cai (Surrender ou Sacrifice).
-- **MP** máximo = 5 × o tamanho do dado base de WLP + nível + bônus.
-- **IP** (Inventory Points) máximo = 6 + bônus; gastos ao usar itens (Elixir, Remedy, Tonic etc.).
-- **Defense** = o tamanho do dado atual de DEX + bônus da armadura e do escudo (armaduras pesadas dão valor fixo);
-  **Magic Defense** = o tamanho do dado atual de INS + bônus.
-- **Initiative:** modificador da armadura e do escudo (e Skills); o lado que age primeiro sai de um Check de grupo.
+- **HP** máximo = nível do personagem + 5 × o dado **base** de MIG + bônus (classes, Skills, equipamento).
+  **Crisis** = metade do HP máximo, para baixo. Status nunca mudam HP e MP máximos.
+- **MP** máximo = nível do personagem + 5 × o dado **base** de WLP + bônus.
+- **IP** máximo = 6 + bônus. Itens padrão: Elixir (3 IP, 50 MP), Remedy (3 IP, 50 HP), Tonic (2 IP, cura todos os
+  status), Elemental Shard (2 IP, 10 de dano de air, bolt, earth, fire ou ice), Magic Tent (4 IP, descanso nos ermos).
+  Recuperar IP custa 10 zenit por ponto; IP não passa entre personagens.
+- **Defense** = o tamanho do dado **atual** de DEX; **Magic Defense** = o do dado **atual** de INS; os dois mudam com
+  armadura e escudo (algumas armaduras dão Defense fixa).
+- **Initiative:** modificador 0, mudado pela armadura (e escudo e Skills). No começo do conflito os PJs fazem um
+  Group Check de DEX + INS; a Difficulty do líder é a maior Initiative entre os adversários; os apoios rolam contra
+  10; todos somam o modificador de Initiative. Líder passou: o lado dos PJs começa cada rodada.
 
-### Checks
+### Checks (p. 38–51)
 
-- Um **Check** rola os dados de **dois atributos** (podem ser o mesmo, ex.: MIG + MIG) e soma modificadores; passa
-  com resultado maior ou igual à **Difficulty** (7 fácil, 10 normal, 13 difícil, 16 muito difícil).
-- **High Roll (HR):** o maior dos dois dados; soma no dano dos ataques e dos feitiços ofensivos.
+- Um **Check** rola sempre **dois dados** de atributo (podem ser o mesmo: MIG + MIG) e soma modificadores; passa com
+  resultado maior ou igual à **Difficulty Level** (7 fácil, 10 normal, 13 difícil, 16 muito difícil; na dúvida, 10).
+- **High Roll (HR):** o maior dos dois dados; usado no dano dos ataques e no efeito dos feitiços.
 - **Critical Success:** os dois dados com o mesmo número, 6 ou mais: sucesso automático e uma **Opportunity**.
-- **Fumble:** os dois dados em 1: falha automática; o mestre ganha uma Opportunity.
-- **Opposed Check:** os dois lados rolam; vence o maior; empate empata (ou repete, conforme o caso).
-- **Group Check:** um líder rola; cada apoio que passa numa Difficulty dá +1 ao líder.
-- **Open Check:** sem Difficulty; o resultado diz o quanto foi bem.
-- **Accuracy Check** (ataque) contra Defense e **Magic Check** (feitiço) contra Magic Defense; dano = HR + o dano da
-  arma ou do feitiço, com tipo (physical, air, bolt, dark, earth, fire, ice, light, poison) e afinidades
-  (vulnerável, resistente, imune, absorve).
-- **Fabula Point:** invocar um Trait (Identity, Theme, Origin) ou um Bond para rolar de novo um ou os dois dados.
+- **Fumble:** os dois dados em 1: falha automática, a oposição ganha uma Opportunity e o PJ ganha 1 Fabula Point.
+- **Opposed Check:** todos rolam o mesmo Check, sem Difficulty; vence o maior. Fumble conta como o menor resultado
+  possível e Critical como o maior; empate repete.
+- **Open Check:** sem Difficulty; o resultado (7+, 10+, 13+, 16+) diz o quão bem foi.
+- **Group Check:** um líder; cada apoio faz um Support Check igual ao do líder contra 10 (Critical e Fumble do apoio
+  não dão Opportunity); cada apoio que passa dá +1 ao líder, e soma-se a maior força de Bond entre os apoios que
+  passaram e o líder.
+- **Modificadores situacionais:** +2 ou −2, à escolha do mestre.
+- **Accuracy Check** (ataque, fórmula da arma) contra Defense e **Magic Check** (feitiço ofensivo ou Ritual) contra
+  Magic Defense; dano = HR + o dano da arma ou do feitiço.
+- **Invocar um Trait** (Identity, Theme ou Origin): 1 Fabula Point para rolar de novo um ou os dois dados; pode repetir,
+  pagando de novo a cada vez. Não depois de um Fumble.
+- **Invocar um Bond:** 1 Fabula Point para somar a força do Bond ao resultado, uma vez por Check.
+- **Opportunities:** a lista do livro (p. 41): status, descobrir Vulnerabilidade, criar ou reforçar Bond, avançar
+  Clock em duas seções, +4 no próximo Check etc.
+- Regras opcionais do livro: Success at a Cost, invocar falhas, escolha compartilhada de atributo.
 
-### Níveis, classes e Skills
+### Dano e afinidades (p. 92)
 
-- Nível do personagem de 5 a 50 (começa no 5); o nível é a soma dos níveis de classe.
-- Cada classe vai até o nível 10; cada nível de classe dá uma Skill (ou um nível a mais numa Skill que acumula).
-- Ao começar uma classe: o bônus livre (HP, MP ou IP) e, em algumas, o uso de armas e armaduras marciais ou o Ritual.
-- **Heroic Skill:** ao dominar uma classe (nível 10), ganha uma Heroic Skill que cumpra os requisitos.
-- Experiência: XP por sessão; a cada 10 XP, um nível.
+- Tipos: physical, air, bolt, dark, earth, fire, ice, light, poison.
+- Afinidades: Vulnerable (dano em dobro), Resistant (metade), Immune (zero), Absorb (cura o dano). Vulnerable e
+  Resistant juntos se anulam; Immune vence os dois; Absorb vence todas.
 
-### Fabula Points, Ultima Points e Bonds
+### Níveis, classes e Skills (p. 35–36, 160–161, 226–228)
 
-- **Fabula Points:** começam em 3 a cada sessão (ou o que sobrou, se maior); ganhos com Bonds, Fumbles do mestre,
-  Surrender; gastos para rolar de novo, invocar Traits e Bonds e algumas Skills.
-- **Ultima Points:** dos Villains (5, 10 ou 15 por escala: minor, major, supreme), para escapar, recuperar e agir.
+- O PJ começa no nível 5, com os cinco níveis divididos entre **duas ou três classes**; vai até o nível 50.
+- **XP:** com 10 ou mais ao fim da sessão, gasta 10 para subir um nível (só um nível por sessão).
+- Cada nível: +1 HP e MP máximos (já está no "nível" das fórmulas), pode trocar Identity e Theme e põe um nível numa
+  classe.
+- Cada classe tem **cinco Skills**; cada nível de classe dá uma Skill (nova ou um nível a mais numa Skill que acumula,
+  marcada com o limite, ex.: até 5 vezes). **SL** = quantas vezes a Skill foi escolhida.
+- Ao pegar uma classe nova: os **Free Benefits** (HP, MP ou IP a mais, equipar itens marciais, Rituals), que somam
+  entre classes.
+- **Mastery:** no 10º nível de uma classe ela é dominada e dá uma **Heroic Skill** à escolha (além da Skill do nível).
+  Classe dominada não recebe mais níveis; no máximo **três classes não dominadas** ao mesmo tempo.
+- Itens marciais: Darkblade e Fury (armas corpo a corpo e armaduras), Guardian (armaduras e escudos), Sharpshooter
+  (armas à distância e escudos), Weaponmaster (armas corpo a corpo e escudos).
+
+### Fabula Points, Ultima Points e Bonds (p. 35, 56, 96–101)
+
+- **Fabula Points:** 3 ao criar o personagem; quem começa a sessão com 0 ganha 1. Ganhos com Fumble, Bonds,
+  Surrender e outros momentos do livro; gastos para invocar Traits e Bonds, alterar a história e em algumas Skills.
+- **Ultima Points:** dos Villains: **Minor** 5, **Major** 10, **Supreme** 15. Gastos para escapar, recuperar e agir.
 - **Bonds:** até 6; cada um com até três emoções, uma de cada par (Admiration ou Inferiority, Loyalty ou Mistrust,
-  Affection ou Hatred). A força do Bond é o número de emoções (soma no Check ao invocar).
+  Affection ou Hatred). Força = número de emoções (até 3).
 
-### Identity, Theme e Origin
+### Identity, Theme e Origin (p. 34, 156–159)
 
-Três Traits em texto livre na ficha. São o que o jogador invoca com Fabula Points.
+Três Traits em texto livre na ficha. Identity e Theme podem mudar ao subir de nível; Origin quase nunca muda.
 
-### Clocks
+### Clocks (p. 52–55)
 
-Relógios de 4, 6, 8, 10 ou 12 seções, preenchidos pela mesa (progresso de cena, perigo, objetivos dos Villains).
+- Relógios de **4 a 12 seções**, criados e controlados pelo mestre e **visíveis para todos**.
+- Avançam por Check: uma seção por sucesso, mais uma se passou por 3 ou mais e mais duas se passou por 6 ou mais;
+  Critical pode gastar a Opportunity para mais duas. Relógios de ameaça andam com as falhas, pela mesma conta. Podem
+  voltar (apagar seções) do mesmo jeito.
+- No conflito, a ação **Objective** avança um Clock.
 
-### Inventário e equipamento
+### Inventário, equipamento e transporte (p. 104, 122–133, 164–165)
 
-- **Zenit** (dinheiro). Começa com 500 menos o equipamento escolhido.
-- Mãos (main hand e off hand), armadura e acessório; armas com categoria (arcane, bow, brawling, dagger, firearm,
-  flail, heavy, spear, sword, thrown), Accuracy (dois atributos + bônus), dano (HR + n) e tipo; armadura e escudo com
-  Defense, Magic Defense e Initiative. Itens marciais pedem a classe que libera.
-- **Rare Items:** um item base com uma Quality (a lista do livro) e o custo.
-- Itens de IP: Elixir, Remedy, Tonic, Magic Tent etc.
+- **Zenit.** Na criação: 500 zenit para equipamento básico; o que sobra soma com **2d6 × 10** de dinheiro inicial.
+  Personagem acima do nível 5: +50 zenit por nível para o equipamento.
+- Equipados: duas mãos (arma de duas mãos, ou arma e escudo, ou duas armas), armadura e acessório; o resto vai para a
+  mochila (backpack).
+- Armas por categoria (Arcane, Bow, Brawling, Dagger, Firearm, Flail, Heavy, Spear, Sword, Thrown), com Accuracy
+  (dois atributos + bônus), dano (HR + n, físico nas armas básicas) e se é de uma ou duas mãos, corpo a corpo ou à
+  distância. Armaduras e escudos com Defense, Magic Defense e Initiative. Item marcial só com a classe que libera.
+- **Rare Items:** um item base com Qualities (a lista do livro, p. 266–287) e o custo.
+- **Transporte e serviços** (p. 124–125): a tabela de custos e capacidade.
 
-### Feitiços
+### Feitiços e Rituals (p. 112–121)
 
 Das classes que conjuram (Elementalist, Entropist, Spiritist e as dos Atlas): nome, custo de MP, alvo, duração, se é
-ofensivo (Magic Check contra Magic Defense) e o efeito. Rituais (Ritualism) e Arcanos (Arcanist) com regras próprias.
+ofensivo (Magic Check contra Magic Defense) e o efeito. **Rituals** (Free Benefit de algumas classes) com Difficulty e
+custo pela área e potência. Arcanos do Arcanist com regras próprias.
 
-### NPCs e Villains
+### Projects (p. 134–139)
 
-- NPC com Rank: soldier, elite, champion (multiplica HP e ações), atributos, afinidades, ataques, feitiços (NPC
-  Spells), Skills de NPC e Study (o Check de INS + INS que revela o NPC).
-- Villain com Ultima Points.
+Invenções do Tinkerer (e de quem ajudar): custo em materiais pela área, potência e uso, ingrediente especial para
+potência média ou maior, defeito que corta 25% do custo e progresso diário (+1 por PJ, +1 a mais por PJ com Tinkerer)
+até um centésimo do custo. O Natural Fantasy acrescenta materiais e fabricação.
+
+### NPCs, Villains e bestiário (p. 100–103, 292–351)
+
+- NPC com nível, Rank **Soldier**, **Elite** (HP em dobro, um poder a mais, dois turnos, +2 de Initiative) ou
+  **Champion** (HP × soldados substituídos, MP em dobro, poderes e turnos iguais ao número de soldados, +1 de
+  Initiative por soldado), espécie, atributos, afinidades, ataques, NPC Spells, Skills de NPC e **Study** (a ação que
+  revela a ficha).
+- **Villain** Minor, Major ou Supreme, com Ultima Points.
+- **Bestiário** (capítulo 5): Constructs, Demons, Elementals, Beasts, Humanoids, Monsters, Undead e Plants.
 
 ## Formato do `data` da ficha (versão 1, proposto)
 
 A confirmar no passo 1. Chaves em inglês, como no D&D e no CoC.
 
-| Chave                | O que guarda                                                                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `version`, `system`  | `1` e `"fu"`                                                                                                                                           |
-| `kind`               | `player` (padrão) ou `npc` (ficha simplificada, passo de NPCs)                                                                                         |
-| `traits`             | `identity`, `theme`, `origin` (texto livre); `pronouns` opcional                                                                                       |
-| `level`, `exp`       | nível (5 a 50) e XP                                                                                                                                    |
-| `attributes`         | `dex`, `ins`, `mig`, `wlp`: o dado base (`6`, `8`, `10` ou `12`)                                                                                       |
-| `statuses`           | `slow`, `dazed`, `weak`, `shaken`, `enraged`, `poisoned` (booleanos)                                                                                   |
-| `hp`, `mp`, `ip`     | `{ current }`; null = cheio (o máximo calculado)                                                                                                       |
-| `fabulaPoints`       | número                                                                                                                                                 |
-| `bonds`              | `{ id, name, admiration, inferiority, loyalty, mistrust, affection, hatred }` (até 6; um de cada par)                                                  |
-| `classes`            | `{ id, catalog, name, level, skills: { catalog, level }[] }` (`catalog` null = classe livre)                                                           |
-| `heroicSkills`       | `{ id, catalog, name, notes }`                                                                                                                         |
-| `equipment`          | `{ mainHand, offHand, armor, accessory }`: ids de itens do inventário (ou null)                                                                        |
-| `inventory`          | `zenit` e `items`: `{ id, catalog, kind, name, cost, quality, notes, ... }` (`kind`: weapon, armor, shield, accessory, other; números do item no item) |
-| `spells`             | `{ id, catalog, className, name, mp, target, duration, offensive, notes }`                                                                             |
-| `quirk`, `zeroPower` | opções dos Atlas (null quando a mesa não usa)                                                                                                          |
-| `notes.text`         | anotações (como no D&D e no CoC)                                                                                                                       |
+| Chave                | O que guarda                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `version`, `system`  | `1` e `"fu"`                                                                                                                    |
+| `kind`               | `player` (padrão) ou `npc` (ficha simplificada, passo de NPCs)                                                                  |
+| `traits`             | `identity`, `theme`, `origin` (texto livre)                                                                                     |
+| `level`, `exp`       | nível (5 a 50) e XP                                                                                                             |
+| `attributes`         | `dex`, `ins`, `mig`, `wlp`: o dado base (`6`, `8`, `10` ou `12`)                                                                |
+| `statuses`           | `slow`, `dazed`, `weak`, `shaken`, `enraged`, `poisoned` (booleanos)                                                            |
+| `hp`, `mp`, `ip`     | `{ current }`; null = cheio (o máximo calculado)                                                                                |
+| `fabulaPoints`       | número                                                                                                                          |
+| `bonds`              | `{ id, name, admiration, inferiority, loyalty, mistrust, affection, hatred }` (até 6; no máximo um de cada par)                 |
+| `classes`            | `{ id, catalog, name, level, skills: { catalog, level }[] }` (`catalog` null = classe livre; nível 10 = dominada)               |
+| `heroicSkills`       | `{ id, catalog, name, notes }`                                                                                                  |
+| `equipment`          | `{ mainHand, offHand, armor, accessory }`: ids de itens do inventário (ou null)                                                 |
+| `inventory`          | `zenit` e `items`: `{ id, catalog, kind, name, cost, qualities, notes, ... }` (`kind`: weapon, armor, shield, accessory, other) |
+| `spells`             | `{ id, catalog, className, name, mp, target, duration, offensive, notes }`                                                      |
+| `projects`           | `{ id, name, cost, progress, flaw, notes }` (passo de Projects)                                                                 |
+| `quirk`, `zeroPower` | opções dos Atlas (null quando a mesa não usa)                                                                                   |
+| `notes.text`         | anotações (como no D&D e no CoC)                                                                                                |
 
 O número de ataque, dano, Defense, HP máximo e afins sai sempre do motor; o `data` só guarda escolhas e valores atuais.
+Os Clocks compartilhados não ficam na ficha: são da campanha (ver o passo deles).
 
 ## O que o sorteador precisa ganhar
 
@@ -202,10 +248,11 @@ O número de ataque, dano, Defense, HP máximo e afins sai sempre do motor; o `d
   `check` saber que é um Check do Fabula Ultima (os dois atributos e, quando houver, a Difficulty ou a Defense alvo).
 - **Gravado pelo servidor:** o HR, se foi **Critical Success** (dois dados iguais, 6 ou mais) e se foi **Fumble** (dois
   1), e, com Difficulty, se passou. Mesmas contas no front e no back (como `NivelDeSucesso.cs` do CoC).
-- **Rolar de novo com Fabula Point:** um ou os dois dados, gravado com o original (como o Forçar do CoC), com o
-  desconto do ponto feito pela ficha.
-- **Dano:** HR + n numa rolagem separada (sem dados), ou já junto do acerto.
-- Pedido do mestre: Check com Difficulty, Opposed e Group.
+- **Rolar de novo invocando um Trait:** um ou os dois dados, quantas vezes quiser, gravado com o original (como o
+  Forçar do CoC); a ficha desconta 1 Fabula Point por vez. Bloqueado depois de Fumble.
+- **Somar um Bond:** +força ao resultado, uma vez por Check, gravado na rolagem.
+- **Dano:** HR + n, calculado pelo front a partir do HR gravado (sem nova rolagem).
+- Pedido do mestre: Check com Difficulty, Opposed (empate repete) e Group (Support Checks contra 10).
 
 ## O que reaproveitar do CoC
 
@@ -224,24 +271,30 @@ O número de ataque, dano, Defense, HP máximo e afins sai sempre do motor; o `d
 Roteiro proposto, **a confirmar pelo Matheus**. Cada passo cabe numa conversa; dividir não corta escopo.
 Modelo padrão: Sonnet 5.5, esforço médio.
 
-| Passo | Objetivo                                                                                                                                                                                        | Fica fora                                   | Depende de | Modelo                                                              | Situação |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------- | ------------------------------------------------------------------- | -------- |
-| 0     | Branch, sistema `fu` ativo, ficha placeholder, esta especificação                                                                                                                               | Ficha real                                  | —          | Sonnet                                                              | Feito    |
-| 1     | Ficha e motor base: Traits, nível e XP, atributos com status, HP/MP/IP (atuais e máximos sem classe), Defense e Magic Defense sem equipamento, Fabula Points, Bonds, anotações; cards e celular | Classes, equipamento, rolagens novas        | 0          | Sonnet                                                              | A fazer  |
-| 2     | Sorteador: Check de dois dados no servidor (HR, Critical, Fumble, Difficulty gravados), rolar pela ficha, alerta e histórico, rolar de novo com Fabula Point                                    | Pedido do mestre                            | 1          | Sonnet                                                              | A fazer  |
-| 3     | Bandeja e pedido do mestre: Check com Difficulty, Opposed e Group pelo card do pedido                                                                                                           | Combate                                     | 2          | Sonnet                                                              | A fazer  |
-| 4     | Lista das 15 classes do livro básico: benefícios livres, Skills com níveis e Heroic Skills (dados em TypeScript); card de classes na ficha com escolha de Skills                                | Efeito das Skills nos números               | 1          | Sonnet                                                              | A fazer  |
-| 5     | Motor das classes: Skills que mudam números (HP, MP, IP, Defense, Initiative, Accuracy), subir de nível, Heroic Skill ao dominar a classe, marcos de atributo                                   | Classes dos Atlas                           | 4          | Opus: muita regra cruzada entre classes, Skills e números derivados | A fazer  |
-| 6     | Equipamento e inventário: Basic Weapons, Armor, Shields, acessórios, zenit, itens de IP, equipar (marcial pela classe), Accuracy e dano rolados pela ficha                                      | Rare Items                                  | 2, 5       | Sonnet                                                              | A fazer  |
-| 7     | Rare Items: item base + Quality do livro, custo, efeitos simples no motor                                                                                                                       | Custom Weapons                              | 6          | Sonnet                                                              | A fazer  |
-| 8     | Feitiços: listas do Elementalist, Entropist e Spiritist, custo de MP, Magic Check e dano, Ritualism; Arcanos do Arcanist                                                                        | Feitiços dos Atlas                          | 2, 5       | Sonnet                                                              | A fazer  |
-| 9     | Conflito na ficha: Crisis, Surrender e Sacrifice, recuperar (descanso, itens), status pela ficha, Opportunity, Clocks                                                                           | Clocks compartilhados (se o Matheus quiser) | 6, 8       | Sonnet                                                              | A fazer  |
-| 10    | Assistente de criação: Traits, atributos (três arranjos), classes e Skills até o nível 5, Bonds, equipamento com 500 zenit, resumo                                                              | Atlas                                       | 5, 6, 8    | Sonnet                                                              | A fazer  |
-| 11    | Atlas High Fantasy: Chanter, Commander, Dancer, Symbolist, Heroic Skills novas, Quirks, Zero Powers, Custom Weapons                                                                             | Outros Atlas                                | 5, 6       | Sonnet                                                              | A fazer  |
-| 12    | Atlas Natural Fantasy: Floralist, Gourmet, Invoker, Merchant, Heroic Skills novas, Quirks, Camp Activities                                                                                      | Fabricação                                  | 11         | Sonnet                                                              | A fazer  |
-| 13    | Atlas Techno Fantasy: Esper, Mutant, Pilot, Heroic Skills novas, Quirks, Technospheres                                                                                                          | Veículos                                    | 11         | Sonnet                                                              | A fazer  |
-| 14    | Regras da mesa (`fu.*`: Atlas e opções ligados por campanha), NPCs e Villains (ficha simplificada, Rank, afinidades, NPC Spells, Study, Ultima Points)                                          | Bestiário pronto                            | 9          | Sonnet                                                              | A fazer  |
-| 15    | Tour próprio da ficha, celular revisado, `/creditos` com os avisos, docs finais e PR para a `main`                                                                                              | —                                           | todos      | Sonnet                                                              | A fazer  |
+| Passo | Objetivo                                                                                                                                                                                        | Fica fora                               | Depende de | Modelo                                                              | Situação |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ---------- | ------------------------------------------------------------------- | -------- |
+| 0     | Branch, sistema `fu` ativo, ficha placeholder, esta especificação                                                                                                                               | Ficha real                              | —          | Sonnet                                                              | Feito    |
+| 0b    | Especificação conferida com o livro básico, inclusões no roteiro, glossário PT-BR ↔ inglês                                                                                                      | Código                                  | 0          | Sonnet                                                              | Feito    |
+| 1     | Ficha e motor base: Traits, nível e XP, atributos com status, HP/MP/IP (atuais e máximos sem classe), Defense e Magic Defense sem equipamento, Fabula Points, Bonds, anotações; cards e celular | Classes, equipamento, rolagens novas    | 0b         | Sonnet                                                              | A fazer  |
+| 2     | Sorteador: Check de dois dados no servidor (HR, Critical, Fumble, Difficulty gravados), rolar pela ficha, alerta e histórico, invocar Trait (rolar de novo) e Bond                              | Pedido do mestre                        | 1          | Sonnet                                                              | A fazer  |
+| 3     | Bandeja e pedido do mestre: Check com Difficulty, Opposed e Group pelo card do pedido; Initiative do conflito                                                                                   | Combate                                 | 2          | Sonnet                                                              | A fazer  |
+| 4     | Lista das 15 classes do livro básico: Free Benefits, as cinco Skills de cada uma com limite e Heroic Skills (dados em TypeScript); card de classes na ficha                                     | Efeito das Skills nos números           | 1          | Sonnet                                                              | A fazer  |
+| 5     | Motor das classes: Free Benefits e Skills que mudam números (HP, MP, IP, Defense, Initiative, Accuracy), subir de nível (XP, níveis 20 e 40, limite de três classes), Mastery e Heroic Skill    | Classes dos Atlas                       | 4          | Opus: muita regra cruzada entre classes, Skills e números derivados | A fazer  |
+| 6     | Equipamento e inventário: Basic Weapons, Armor, Shields, acessórios, zenit, itens de IP, equipar (marcial pela classe), Accuracy e dano rolados pela ficha                                      | Rare Items                              | 2, 5       | Sonnet                                                              | A fazer  |
+| 7     | Rare Items: item base + Qualities do livro, custo, efeitos simples no motor                                                                                                                     | Custom Weapons                          | 6          | Sonnet                                                              | A fazer  |
+| 8     | Feitiços: listas do Elementalist, Entropist e Spiritist, custo de MP, Magic Check e dano, Rituals; Arcanos do Arcanist                                                                          | Feitiços dos Atlas                      | 2, 5       | Sonnet                                                              | A fazer  |
+| 9     | Conflito na ficha: Crisis, Surrender e Sacrifice, descanso, itens de IP, status pela ficha, afinidades no dano, Opportunities                                                                   | Clocks                                  | 6, 8       | Sonnet                                                              | A fazer  |
+| 10    | Clocks compartilhados: Clocks da campanha (4 a 12 seções), criados e avançados pelo mestre, vistos por todos em tempo real (API, migration, SignalR e um card na campanha e na ficha)           | Clocks automáticos pelos Checks         | 2          | Sonnet                                                              | A fazer  |
+| 11    | Assistente de criação: Traits, atributos (três perfis), duas ou três classes e Skills até o nível 5, Bonds, equipamento com 500 zenit e 2d6 × 10, resumo                                        | Atlas                                   | 5, 6, 8    | Sonnet                                                              | A fazer  |
+| 12    | Projects do livro básico (custos, ingrediente, defeito, progresso diário) e transporte/serviços                                                                                                 | Fabricação do Natural Fantasy, veículos | 6          | Sonnet                                                              | A fazer  |
+| 13    | Atlas High Fantasy: Chanter, Commander, Dancer, Symbolist, Heroic Skills novas, Quirks, Zero Powers, Custom Weapons                                                                             | Outros Atlas                            | 5, 6       | Sonnet                                                              | A fazer  |
+| 14    | Atlas Natural Fantasy: Floralist, Gourmet, Invoker, Merchant, Heroic Skills novas, Quirks, Camp Activities                                                                                      | Materiais e fabricação                  | 13         | Sonnet                                                              | A fazer  |
+| 15    | Natural Fantasy: materiais e fabricação, com o gerador de materiais                                                                                                                             | —                                       | 12, 14     | Sonnet                                                              | A fazer  |
+| 16    | Atlas Techno Fantasy: Esper, Mutant, Pilot, Heroic Skills novas, Quirks, Technospheres                                                                                                          | Veículos                                | 13         | Sonnet                                                              | A fazer  |
+| 17    | Veículos do Techno Fantasy: veículos do Pilot, batalhas em escala de veículo e Veículo de Grupo                                                                                                 | —                                       | 16, 10     | Sonnet                                                              | A fazer  |
+| 18    | NPCs e Villains: ficha simplificada, Rank (Soldier, Elite, Champion), espécies, afinidades, NPC Spells e poderes de NPC, Study, Ultima Points; regras da mesa (`fu.*`)                          | Bestiário pronto                        | 9          | Sonnet                                                              | A fazer  |
+| 19    | Bestiário pronto: os NPCs do capítulo 5 como modelo para o mestre criar NPC (e, se o Matheus quiser, os vilões dos Atlas)                                                                       | —                                       | 18         | Sonnet                                                              | A fazer  |
+| 20    | Tour próprio da ficha, celular revisado, `/creditos` com os avisos, docs finais e PR para a `main`                                                                                              | —                                       | todos      | Sonnet                                                              | A fazer  |
 
 ## Roteiro de conferência
 

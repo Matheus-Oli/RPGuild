@@ -130,12 +130,13 @@ Fora: perseguições, Pulp Cthulhu, catálogo de criaturas, tomos do Mythos, raj
 
 ## Andamento do Fabula Ultima — 15/12/2026
 
-Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e Natural Fantasy). Termos do jogo em inglês, interface em português; licença Fabula Ultima Third-Party Tabletop License 1.0. Especificação viva, decisões, formato proposto do `data` e roteiro de passos em `docs/fabula-ultima/especificacao.md`; relatórios em `docs/fabula-ultima/passos/`. Branch `feature/fabula-ultima` (saiu da `main` em 15/12/2026); o PR vai para a `main` só no fim do sistema.
+Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e Natural Fantasy), com as fontes na edição brasileira (Jambô). Termos do jogo em inglês, interface em português; licença Fabula Ultima Third-Party Tabletop License 1.0. Especificação viva, decisões, formato proposto do `data` e roteiro de passos em `docs/fabula-ultima/especificacao.md`; relatórios em `docs/fabula-ultima/passos/`. Branch `feature/fabula-ultima` (saiu da `main` em 15/12/2026); o PR vai para a `main` só no fim do sistema.
 
 | Passo | Status |
 | --- | --- |
 | 0. Branch, sistema `fu` ativo (migration `FabulaUltimaAtivo`), ficha placeholder "em construção", especificação | Feito |
-| 1 a 15. Roteiro proposto na especificação (a confirmar pelo Matheus) | A fazer |
+| 0b. Especificação conferida com o livro básico (Jambô), veículos, fabricação, bestiário pronto e Clocks compartilhados no roteiro, glossário PT-BR ↔ inglês em `docs/fabula-ultima/glossario.md` | Feito |
+| 1 a 20. Roteiro proposto na especificação (a confirmar pelo Matheus) | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 
