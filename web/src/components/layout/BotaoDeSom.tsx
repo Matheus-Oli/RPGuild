@@ -1,4 +1,3 @@
-import { Volume2, VolumeX } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useMusica } from './musica'
 
@@ -32,30 +31,17 @@ export function BotaoDeSom({ cor, compacto = false }: { cor: string; compacto?: 
       onClick={alternar}
       style={{ color: cor }}
     >
-      {/* Tocando: barrinhas de equalizador. Parada: alto-falante (com X se desligada), para
-          ficar claro que ali se liga o som. A largura é a mesma para o menu não pular. */}
-      <span
+      <svg
         aria-hidden="true"
-        className="flex items-center justify-center"
-        style={{ width: compacto ? 34 : 44, height: compacto ? 16 : 20 }}
+        width={compacto ? 34 : 44}
+        height={compacto ? 16 : 20}
+        viewBox="0 0 55 25"
+        fill="none"
       >
-        {tocando ? (
-          <svg
-            width={compacto ? 34 : 44}
-            height={compacto ? 16 : 20}
-            viewBox="0 0 55 25"
-            fill="none"
-          >
-            {BARRAS.map(([x, y1, y2]) => (
-              <line key={x} x1={x} y1={y1} x2={x} y2={y2} />
-            ))}
-          </svg>
-        ) : ligada ? (
-          <Volume2 size={compacto ? 18 : 20} strokeWidth={1.6} />
-        ) : (
-          <VolumeX size={compacto ? 18 : 20} strokeWidth={1.6} />
-        )}
-      </span>
+        {BARRAS.map(([x, y1, y2]) => (
+          <line key={x} x1={x} y1={y1} x2={x} y2={y2} />
+        ))}
+      </svg>
     </button>
   )
 }
