@@ -29,11 +29,12 @@ Feito em 15/12/2026, na branch `feature/fabula-ultima` (saiu da `main` atualizad
 
 ## Como foi verificado
 
-- API: testes unitários (496) e de integração (Docker).
+- API: 496 testes unitários e 435 de integração (Docker) passando.
 - Front: `tsc -b`, `eslint .` e `prettier --check .` passando. `npm run build`: `tsc` e os dois `vite build` passam; o
   último passo (`node scripts/prerender.mjs`) quebra no Windows com `ERR_UNSUPPORTED_ESM_URL_SCHEME` (o `import()` de
   um caminho absoluto `C:\...`). É anterior a este passo (o script veio do PR de SEO) e não acontece no CI (Linux).
-- Tela: campanha de Fabula Ultima criada e ficha placeholder aberta (ver o relatório no fim da conversa).
+- Tela (local): `GET /api/systems` lista o `fu` ativo; campanha "Mesa de Fabula Ultima" criada com o sistema e um NPC
+  criado pelo "Novo NPC", que abre a ficha com o card "Em construção".
 
 ## Decisões tomadas fora da lista
 
