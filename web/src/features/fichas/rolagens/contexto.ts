@@ -12,7 +12,10 @@ export interface RolarNaFicha {
   podeRolar: boolean
   /** O seletor Normal/Vantagem/Desvantagem da bandeja (entra na dica do botão de rolar). */
   modo: ModoDaRolagem
-  /** Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo) da próxima rolagem. */
+  /**
+   * Da próxima rolagem. Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo).
+   * Fabula Ultima: o modificador situacional (−2, 0 ou +2).
+   */
   extras: number
   /** Rola e devolve a rolagem quando os dados terminam de cair (null: não rolou). */
   rolar: (teste: TesteDaFicha, opcoes?: OpcoesDeRolar) => Promise<Rolagem | null>

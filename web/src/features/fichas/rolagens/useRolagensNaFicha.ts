@@ -16,17 +16,20 @@ import { isApiError } from '@/lib/api/problem'
 import {
   chaveDasRolagensDaFicha,
   gastarSorte,
+  invocarBond,
+  invocarTrait,
   rolarPelaFicha,
   type ModoDaRolagem,
   type PaginaDeRolagens,
   type Rolagem,
+  type TraitDoCheck,
 } from '@/lib/api/rolagens'
 import { trocarRolagemNosCaches } from '@/features/rolagens/useBandejaAoVivo'
 import { avisar } from '@/lib/avisos'
 import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import type { Mudanca } from '../remendo'
 import { checkDoTeste, type DefinicaoDeSistema, type TesteDaFicha } from '../sistemas/tipos'
-import { extrasDoD100, resolverTeste } from './modo'
+import { extrasDoD100, formulaDoTeste, resolverTeste } from './modo'
 import type { OpcoesDeRolar, RolarNaFicha } from './contexto'
 
 /** O sistema da ficha aberta: para a marca de melhoria e a Sorte gasta (Call of Cthulhu). */
@@ -53,7 +56,10 @@ export function useRolagensNaFicha(
   const meuId = usuario?.id
   const mestre = campanha.role === 'gm'
   const [modo, setModo] = useState<ModoDaRolagem>('normal')
-  /** Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo) da próxima rolagem. */
+  /**
+   * Da próxima rolagem. Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo).
+   * Fabula Ultima: o modificador situacional (−2, 0 ou +2).
+   */
   const [extras, setExtras] = useState(0)
   const sistemaRef = useRef(sistema)
   useEffect(() => {
@@ -107,8 +113,25 @@ export function useRolagensNaFicha(
   const depoisDeRolar = (r: Rolagem, oposto: boolean) => {
     const { def, dados, mudarDados } = sistemaRef.current
     if (!ficha.canEdit || !def?.depoisDeRolar) return
-    const remendo = def.depoisDeRolar(dados, r, { oposto })
+    const remendo = def.depoisDeRolar(dados, r, { oposto, npc: ficha.isNpc })
     if (remendo) mudarDados(remendo)
+  }
+
+  /**
+   * Põe a rolagem feita aqui na fila do dado 3D e resolve quando os dados param. Bandeja aberta: os
+   * dados caem no pote, e o resultado aparece lá (sem o alerta).
+   */
+  const animar = (r: Rolagem, aoCair?: (rolada: Rolagem) => void) => {
+    daqui.current.add(r.id)
+    const pote = useBandeja.getState().pote
+    return new Promise<Rolagem>((resolver) => {
+      entrarNaFila(r, pote ?? destino.current, (rolada) => {
+        if (!pote) setAlerta(rolada)
+        noHistorico(rolada)
+        aoCair?.(rolada)
+        resolver(rolada)
+      })
+    })
   }
 
   const rolar = async (
@@ -129,12 +152,13 @@ export function useRolagensNaFicha(
 
     // O seletor, as condições, as ativações e os itens juntos: vantagem e desvantagem se anulam.
     const resolvido = resolverTeste(teste, modo)
+    const formula = formulaDoTeste(teste, extras)
     pendentes.current++
     try {
       const r = await rolarPelaFicha(campanha.id, {
         characterId: ficha.id,
         description: resolvido.descricao,
-        formula: teste.formula,
+        formula,
         mode: resolvido.mode,
         visibility: escondida && podeEsconder ? 'hidden' : 'public',
         ...(check
@@ -158,23 +182,15 @@ export function useRolagensNaFicha(
             }
           : {}),
       })
-      daqui.current.add(r.id)
       if (teste.usaD20) setModo('normal')
-      if (teste.alvo != null) setExtras(0)
+      if (teste.alvo != null || teste.atributos) setExtras(0)
       setEscondida(false)
-      // Bandeja aberta: os dados caem no pote, e o resultado aparece lá (sem o alerta).
-      const pote = useBandeja.getState().pote
-      return await new Promise<Rolagem>((resolver) => {
-        entrarNaFila(r, pote ?? destino.current, (rolada) => {
-          if (!pote) setAlerta(rolada)
-          noHistorico(rolada)
-          teste.aoRolar?.(rolada)
-          depoisDeRolar(rolada, oposto)
-          resolver(rolada)
-        })
+      return await animar(r, (rolada) => {
+        teste.aoRolar?.(rolada)
+        depoisDeRolar(rolada, oposto)
       })
     } catch (erro) {
-      avisar(erroAoRolar(erro, teste.formula), 'erro')
+      avisar(erroAoRolar(erro, formula), 'erro')
       // O modo ou o pedido mudou sem o evento chegar: busca a campanha de novo.
       if (isApiError(erro) && erro.status === 409)
         void queryClient.invalidateQueries({ queryKey: chaveDaCampanha(campanha.id), exact: true })
@@ -205,6 +221,66 @@ export function useRolagensNaFicha(
           : 'Não foi possível gastar a Sorte. Confira a conexão e tente de novo.',
         'erro',
       )
+      return false
+    }
+  }
+
+  const avisarErroAoInvocar = (erro: unknown) =>
+    avisar(
+      isApiError(erro)
+        ? (erro.problem.detail ?? 'Não foi possível invocar.')
+        : 'Não foi possível invocar. Confira a conexão e tente de novo.',
+      'erro',
+    )
+
+  /** Fabula Ultima: desconta 1 Fabula Point da ficha. */
+  const gastarFabulaPoint = () => {
+    const { def, mudarDados } = sistemaRef.current
+    mudarDados((d: unknown) => def?.invocacoes?.gastar(d) ?? {})
+  }
+
+  /**
+   * Fabula Ultima: invoca um Trait e rola de novo os dados escolhidos. É uma rolagem nova, com os
+   * dados 3D e o alerta; a anterior fica marcada no histórico pelo `RollUpdated`.
+   */
+  const invocarTraitNa = async (
+    r: Rolagem,
+    trait: TraitDoCheck,
+    dice: number[],
+  ): Promise<Rolagem | null> => {
+    const { def, dados } = sistemaRef.current
+    const name = def?.invocacoes?.ler(dados).traits[trait].trim()
+    pendentes.current++
+    try {
+      const nova = await invocarTrait(campanha.id, r.id, { trait, dice, ...(name ? { name } : {}) })
+      gastarFabulaPoint()
+      setAlerta(null)
+      return await animar(nova, (rolada) => depoisDeRolar(rolada, false))
+    } catch (erro) {
+      avisarErroAoInvocar(erro)
+      return null
+    } finally {
+      pendentes.current--
+      soltarAdiados()
+    }
+  }
+
+  /** Fabula Ultima: invoca um Bond; o total muda para todos, aqui e no histórico. */
+  const invocarBondNa = async (
+    r: Rolagem,
+    bond: { nome: string; forca: number },
+  ): Promise<boolean> => {
+    try {
+      const nova = await invocarBond(campanha.id, r.id, {
+        strength: bond.forca,
+        ...(bond.nome ? { name: bond.nome } : {}),
+      })
+      gastarFabulaPoint()
+      trocarRolagemNosCaches(queryClient, nova)
+      setAlerta((a) => (a?.id === nova.id ? { ...nova, diceColor: a.diceColor } : a))
+      return true
+    } catch (erro) {
+      avisarErroAoInvocar(erro)
       return false
     }
   }
@@ -246,6 +322,8 @@ export function useRolagensNaFicha(
     setExtras,
     forcar,
     gastarSorte: gastarSorteNa,
+    invocarTrait: invocarTraitNa,
+    invocarBond: invocarBondNa,
     escondida: escondida && podeEsconder,
     setEscondida: podeEsconder ? setEscondida : undefined,
     alerta,

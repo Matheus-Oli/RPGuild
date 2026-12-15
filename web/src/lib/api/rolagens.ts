@@ -64,7 +64,27 @@ export interface TesteRolado extends TesteDaRolagem {
   sanityLoss?: PerdaDeSanidade
   /** A dificuldade do teste rolado pela ficha (alcance da arma, primeira conjuração). */
   difficulty?: Dificuldade
+  /** Fabula Ultima (`type: "fu_check"`): os dois atributos, na ordem dos dados. */
+  attributes?: string[]
+  /** Fabula Ultima: a Difficulty Level, se houver. */
+  dl?: number
+  /** Fabula Ultima: o High Roll (o maior dos dois dados). */
+  highRoll?: number
+  critical?: boolean
+  fumble?: boolean
+  /** Fabula Ultima, com `dl`: se passou (já com o Bond). */
+  passed?: boolean
+  /** Fabula Ultima: o Trait invocado para fazer esta rolagem, e quais dados foram refeitos. */
+  trait?: { trait: TraitDoCheck; name: string | null; dice: number[] }
+  /** Fabula Ultima: o Bond invocado (a força já está no total). */
+  bond?: { name: string | null; strength: number }
+  rerolledFrom?: string
+  /** Outra rolagem substituiu esta (Trait invocado). */
+  rerolledBy?: string
 }
+
+/** Fabula Ultima: os Traits que dá para invocar. */
+export type TraitDoCheck = 'identity' | 'theme' | 'origin'
 
 /** Call of Cthulhu: a perda de Sanidade rolada junto do teste. */
 export interface PerdaDeSanidade {
@@ -244,6 +264,9 @@ export interface TesteEnviado extends TesteDaRolagem {
   intTarget?: number
   /** Com o valor: a dificuldade (fica gravada; o alerta mostra se passou). */
   difficulty?: Dificuldade
+  /** Fabula Ultima: os dois atributos do Check e a Difficulty Level (opcional). */
+  attributes?: string[]
+  dl?: number
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */
@@ -365,6 +388,36 @@ export function gastarSorte(campanhaId: string, rolagemId: string, points: numbe
   return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/luck`, {
     method: 'POST',
     body: { points },
+  })
+}
+
+/**
+ * Fabula Ultima: quem rolou invoca um Trait e rola de novo os dados escolhidos (`POST
+ * .../rolls/{id}/trait`). Devolve a rolagem nova; o Fabula Point quem desconta é a ficha.
+ */
+export function invocarTrait(
+  campanhaId: string,
+  rolagemId: string,
+  corpo: { trait: TraitDoCheck; name?: string; dice: number[] },
+) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/trait`, {
+    method: 'POST',
+    body: corpo,
+  })
+}
+
+/**
+ * Fabula Ultima: quem rolou soma a força de um Bond ao total (`POST .../rolls/{id}/bond`), uma vez
+ * por Check. O Fabula Point quem desconta é a ficha.
+ */
+export function invocarBond(
+  campanhaId: string,
+  rolagemId: string,
+  corpo: { name?: string; strength: number },
+) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/bond`, {
+    method: 'POST',
+    body: corpo,
   })
 }
 

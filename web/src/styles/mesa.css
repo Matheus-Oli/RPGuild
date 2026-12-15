@@ -918,6 +918,17 @@
   white-space: nowrap;
 }
 
+/* O resultado do Check do Fabula Ultima, na linha de baixo do nome. */
+.rl-txt:has(.rl-check) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.rl-check {
+  flex-basis: 100%;
+  font-size: 13px;
+  line-height: 18px;
+}
+
 .rl-modo {
   flex: none;
   display: inline-flex;

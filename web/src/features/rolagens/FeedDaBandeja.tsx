@@ -16,14 +16,8 @@ import { BotaoRevelar } from './BotaoRevelar'
 import { Faces } from './Faces'
 import { useMinimizada } from './estado'
 import { TituloMinimizavel } from './TituloMinimizavel'
-import {
-  classeDoNivel,
-  comNivel,
-  NOME_CURTO_DO_NIVEL,
-  nivelDaRolagem,
-  resultadoDoOposto,
-  textoDoNivel,
-} from './niveis'
+import { comNivel, NOME_CURTO_DO_NIVEL, resultadoDoOposto } from './niveis'
+import { resultadoDaRolagem } from './resultado'
 import { formulaDaRolagem, naturalDaRolagem, quantosDados, testeDaRolagem } from './regras'
 
 function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
@@ -31,7 +25,7 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
   // A rolagem escondida, para quem não pode ver, vem sem valores: nada de número inventado.
   const sem = semValores(rolagem)
   const natural = sem ? null : naturalDaRolagem(rolagem)
-  const nivel = sem ? null : nivelDaRolagem(rolagem)
+  const resultado = sem ? null : resultadoDaRolagem(rolagem)
   return (
     <li className={cn('bj-h', escondidaDaMesa(rolagem) && 'oculta')}>
       <Avatar nome={rolagem.author.name} url={rolagem.author.avatarUrl} className="bj-h-av" />
@@ -58,8 +52,8 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
           {' · '}
           <time dateTime={rolagem.createdAt}>{quandoFoi(rolagem.createdAt)}</time>
         </small>
-        {nivel && (
-          <small className={cn('bj-h-nivel', classeDoNivel(nivel))}>{textoDoNivel(rolagem)}</small>
+        {resultado && (
+          <small className={cn('bj-h-nivel', resultado.classe)}>{resultado.texto}</small>
         )}
         {!sem && rolagem.check?.pushNote && (
           <small className="bj-h-nota">“{rolagem.check.pushNote}”</small>

@@ -4,6 +4,7 @@ import {
   Feather,
   Heart,
   Link2,
+  Scale,
   ScrollText,
   Shield,
   Sparkles,
@@ -13,10 +14,12 @@ import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards/Basicos'
 import { Bonds } from './cards/Bonds'
+import { Checks } from './cards/Checks'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
 import { dadosIniciais, lerDados, VERSAO, type DadosFu } from './dados'
 import { DICAS } from './dicas'
 import * as regras from './regras'
+import { depoisDeRolar, invocacoes, testes } from './testes'
 
 /** Fabula Ultima: a definição que a página da ficha usa quando a campanha é `fu`. */
 export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
@@ -60,6 +63,15 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       icone: Dices,
       Componente: Atributos,
       minimo: { w: 6, h: 5 },
+      recolhivel: true,
+    },
+    {
+      id: 'checks',
+      titulo: 'Checks',
+      dica: DICAS.checks,
+      icone: Scale,
+      Componente: Checks,
+      minimo: { w: 4, h: 7 },
       recolhivel: true,
     },
     {
@@ -116,12 +128,13 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'defesas', x: 8, y: 6, w: 4, h: 6 },
     { i: 'medidas', x: 0, y: 12, w: 5, h: 13 },
     { i: 'status', x: 5, y: 12, w: 7, h: 4 },
-    { i: 'bonds', x: 5, y: 16, w: 7, h: 9 },
-    { i: 'anotacoes', x: 0, y: 25, w: 12, h: 7 },
+    { i: 'checks', x: 5, y: 16, w: 7, h: 12 },
+    { i: 'bonds', x: 0, y: 25, w: 5, h: 9 },
+    { i: 'anotacoes', x: 5, y: 28, w: 7, h: 6 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'nivel', 'fabula'] },
-    { id: 'atributos', rotulo: 'Atributos', cards: ['atributos', 'status', 'defesas'] },
+    { id: 'atributos', rotulo: 'Atributos', cards: ['checks', 'atributos', 'status', 'defesas'] },
     { id: 'vida', rotulo: 'HP e MP', cards: ['medidas'] },
     { id: 'bonds', rotulo: 'Bonds', cards: ['bonds'] },
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },
@@ -133,7 +146,10 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       ? `${d.traits.identity.trim()} · nível ${d.level}`
       : `Nível ${d.level}`,
   CamposDoPersonagem,
-  testes: () => [],
+  testes,
+  rolagem: 'fu',
+  depoisDeRolar,
+  invocacoes,
   calculos: regras,
   dicas: DICAS,
 }

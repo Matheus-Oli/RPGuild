@@ -47,7 +47,9 @@ import { linkDasFichas } from './regras'
 import type { Mudanca } from './remendo'
 import { definicaoDoSistema } from './sistemas/registro'
 import type { DefinicaoDeSistema } from './sistemas/tipos'
-import type { AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
+import { BotoesDoD100, type AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
+import { BotoesDoFu, type AcoesDoFu } from '@/features/rolagens/AcoesDoFu'
+import type { Rolagem } from '@/lib/api/rolagens'
 import { useLayoutDaFicha } from './useLayoutDaFicha'
 import { useSalvamentoAutomatico, type EstadoDoSalvamento } from './useSalvamentoAutomatico'
 
@@ -178,16 +180,30 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
           gastarSorte: rolagens.gastarSorte,
         }
       : undefined
+  /** Fabula Ultima: invocar Trait e Bond (só personagem de jogador tem Fabula Points). */
+  const acoesDoFu: AcoesDoFu | undefined =
+    def?.invocacoes && dados !== undefined && ficha.canEdit && !ficha.isNpc
+      ? {
+          ...def.invocacoes.ler(dados),
+          invocarTrait: rolagens.invocarTrait,
+          invocarBond: rolagens.invocarBond,
+        }
+      : undefined
+  const acoesDaRolagem = acoesDoD100
+    ? (r: Rolagem) => <BotoesDoD100 rolagem={r} acoes={acoesDoD100} />
+    : acoesDoFu
+      ? (r: Rolagem) => <BotoesDoFu rolagem={r} acoes={acoesDoFu} />
+      : undefined
   const conteudoDasRolagens = {
     fichaId: ficha.id,
     podeRolar: rolarNaFicha.podeRolar,
     mestre,
     modo,
     aoMudarModo: setModo,
-    d100,
+    rolagem: def?.rolagem,
     extras: rolagens.extras,
     aoMudarExtras: rolagens.setExtras,
-    acoes: acoesDoD100,
+    acoes: acoesDaRolagem,
     escondida,
     aoMudarEscondida: setEscondida,
   }
@@ -456,7 +472,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             )}
 
             <DadosNaTela ref={destino} />
-            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} acoes={acoesDoD100} />
+            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} acoes={acoesDaRolagem} />
 
             {ficha.canEdit && (
               <ModalEditarPersonagem

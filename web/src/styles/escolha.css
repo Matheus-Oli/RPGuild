@@ -32,7 +32,8 @@
     background: rgb(var(--papiro-escuro-rgb) / 0.45);
   }
 
-  .esc-botao[aria-checked='true'] {
+  .esc-botao[aria-checked='true'],
+  .esc-botao[aria-pressed='true'] {
     border-color: var(--azul-escuro);
     background: var(--azul-escuro);
     /* O papiro é claro no tema claro e escuro no escuro: sempre contrasta com o azul. */

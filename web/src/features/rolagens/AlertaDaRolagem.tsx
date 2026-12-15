@@ -1,12 +1,11 @@
 import { Dices, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Rolagem } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
-import { BotoesDoD100, type AcoesDoD100 } from './AcoesDoD100'
 import { Faces } from './Faces'
-import { classeDoNivel, nivelDaRolagem, textoDoNivel } from './niveis'
 import { formulaDaRolagem, naturalDaRolagem, rotuloDoNatural, testeDaRolagem } from './regras'
+import { resultadoDaRolagem } from './resultado'
 
 /** Quanto tempo o alerta fica na tela; com o mouse em cima ele espera, e some um pouco depois. */
 const ALERTA_MS = 5000
@@ -15,8 +14,8 @@ const DEPOIS_DO_MOUSE_MS = 2500
 interface AlertaDaRolagemProps {
   rolagem: Rolagem | null
   onFechar: () => void
-  /** Call of Cthulhu: "Forçar" e "Gastar Sorte" depois de um fracasso. */
-  acoes?: AcoesDoD100
+  /** Os botões do sistema para esta rolagem (forçar, gastar Sorte, invocar Trait ou Bond). */
+  acoes?: (rolagem: Rolagem) => ReactNode
 }
 
 /**
@@ -37,20 +36,26 @@ export function AlertaDaRolagem({ rolagem, onFechar, acoes }: AlertaDaRolagemPro
     fechar.current = onFechar
   }, [onFechar])
 
-  const contar = (ms: number) => {
+  const contar = useCallback((ms: number) => {
+    const acabar = () => {
+      // Com uma janela aberta (forçar, Sorte, Trait, Bond) o alerta espera: ela sumiria junto.
+      if (document.querySelector('.cv-fundo.aberta'))
+        relogio.current = window.setTimeout(acabar, DEPOIS_DO_MOUSE_MS)
+      else fechar.current()
+    }
     window.clearTimeout(relogio.current)
-    relogio.current = window.setTimeout(() => fechar.current(), ms)
-  }
+    relogio.current = window.setTimeout(acabar, ms)
+  }, [])
 
   useEffect(() => {
     if (!idDaRolagem) return
-    relogio.current = window.setTimeout(() => fechar.current(), ALERTA_MS)
+    contar(ALERTA_MS)
     return () => window.clearTimeout(relogio.current)
-  }, [idDaRolagem])
+  }, [idDaRolagem, contar])
 
   const r = ultima
   const natural = r ? naturalDaRolagem(r) : null
-  const nivel = r ? nivelDaRolagem(r) : null
+  const resultado = r ? resultadoDaRolagem(r) : null
   return createPortal(
     <div
       className={cn(
@@ -73,17 +78,17 @@ export function AlertaDaRolagem({ rolagem, onFechar, acoes }: AlertaDaRolagemPro
           <span className="rf-alerta-txt">
             <b>
               {testeDaRolagem(r)}
-              {nivel ? '' : rotuloDoNatural(r, natural)}
+              {resultado ? '' : rotuloDoNatural(r, natural)}
             </b>
-            {nivel && (
-              <span className={cn('rf-alerta-nivel', classeDoNivel(nivel))}>{textoDoNivel(r)}</span>
+            {resultado && (
+              <span className={cn('rf-alerta-nivel', resultado.classe)}>{resultado.texto}</span>
             )}
             <span className="rf-alerta-det">
               {r.character && <span>{r.character.name}</span>}
               <span className="num">{formulaDaRolagem(r)}</span>
             </span>
             <Faces rolagem={r} className="rf-alerta-faces" />
-            {acoes && rolagem && <BotoesDoD100 rolagem={r} acoes={acoes} />}
+            {rolagem && acoes?.(r)}
           </span>
           <span className="rf-alerta-total num" aria-label={`Total ${r.total ?? ''}`}>
             {r.total ?? '—'}

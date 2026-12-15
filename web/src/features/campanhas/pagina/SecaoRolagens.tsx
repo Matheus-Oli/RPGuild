@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Campo, Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import { BotaoRevelar } from '@/features/rolagens/BotaoRevelar'
+import { classeDoCheck, ehCheckFu, textoDoCheck } from '@/features/rolagens/checkFu'
 import { Faces } from '@/features/rolagens/Faces'
 import { useMembros, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFichas } from '@/lib/api/fichas'
@@ -64,6 +65,11 @@ function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }
           </span>
         )}
         <BotaoRevelar rolagem={rolagem} />
+        {ehCheckFu(rolagem.check) && (
+          <small className={cn('rl-check', classeDoCheck(rolagem.check))}>
+            {textoDoCheck(rolagem.check)}
+          </small>
+        )}
       </span>
       <span className="rl-dados">
         <span className="rl-form num">{rolagem.finalFormula}</span>

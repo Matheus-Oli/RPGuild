@@ -1,0 +1,106 @@
+import type { Rolagem, TesteRolado, TraitDoCheck } from '@/lib/api/rolagens'
+
+/**
+ * O Check do Fabula Ultima (livro básico, p. 38 a 47). As mesmas contas estão na API
+ * (`RPGuild.Application/Rolagens/CheckDoFabulaUltima.cs`), que grava o resultado com a rolagem:
+ * mudou uma, mude a outra.
+ */
+
+/** Critical Success: os dois dados com o mesmo número, 6 ou mais. */
+export const ehCritical = (a: number, b: number) => a === b && a >= 6
+
+/** Fumble: os dois dados em 1. */
+export const ehFumble = (a: number, b: number) => a === 1 && b === 1
+
+/** Critical sempre passa, Fumble sempre falha; fora isso, o total precisa chegar à DL. */
+export const passouNaDL = (a: number, b: number, total: number, dl: number) =>
+  ehCritical(a, b) || (!ehFumble(a, b) && total >= dl)
+
+export const DL_MAXIMA = 99
+
+/** As Difficulty Levels do livro (p. 43). */
+export const DLS_DO_LIVRO = [
+  { valor: '7', rotulo: '7 Fácil' },
+  { valor: '10', rotulo: '10 Normal' },
+  { valor: '13', rotulo: '13 Difícil' },
+  { valor: '16', rotulo: '16 Muito difícil' },
+]
+
+/** A DL digitada (1 a 99), ou undefined quando vazia ou inválida. */
+export const lerDL = (texto: string) => {
+  const n = Number.parseInt(texto, 10)
+  return n >= 1 && n <= DL_MAXIMA ? n : undefined
+}
+
+/** O modificador situacional que o mestre dá (livro, p. 49), nos seletores da ficha e da bandeja. */
+export const SITUACIONAIS = [
+  { id: -2, rotulo: '−2', titulo: 'Situação desfavorável: −2 no resultado' },
+  { id: 0, rotulo: 'NORMAL', titulo: 'Sem modificador situacional' },
+  { id: 2, rotulo: '+2', titulo: 'Situação favorável: +2 no resultado' },
+]
+
+/** A fórmula do Check com o modificador situacional somado ao que ela já tem ("1d8+1d10+2"). */
+export function comSituacional(formula: string, situacional: number) {
+  const [, dados, mod] = /^(1d\d+\+1d\d+)([+-]\d+)?$/.exec(formula) ?? []
+  if (!dados) return formula
+  const total = Number(mod ?? 0) + situacional
+  return total ? `${dados}${total > 0 ? '+' : '-'}${Math.abs(total)}` : dados
+}
+
+export const NOME_DO_TRAIT: Record<TraitDoCheck, string> = {
+  identity: 'Identity',
+  theme: 'Theme',
+  origin: 'Origin',
+}
+
+type CheckFu = TesteRolado & {
+  attributes: string[]
+  highRoll: number
+  critical: boolean
+  fumble: boolean
+}
+
+/** A rolagem é um Check do Fabula Ultima com os valores visíveis para quem recebe. */
+export const ehCheckFu = (t: TesteRolado | null | undefined): t is CheckFu =>
+  !!t?.attributes && typeof t.highRoll === 'number'
+
+/** "Critical Success", "Fumble", "Passou", "Não passou"; vazio sem DL num Check comum. */
+export function resultadoDoCheck(c: CheckFu) {
+  if (c.critical) return 'Critical Success'
+  if (c.fumble) return 'Fumble'
+  return c.passed == null ? '' : c.passed ? 'Passou' : 'Não passou'
+}
+
+/**
+ * A linha do alerta e do histórico: "Passou (DL 10) · HR 8 · Theme: Vingança · Bond com Valea +2".
+ * Critical e Fumble lembram a Opportunity (livro, p. 41).
+ */
+export function textoDoCheck(c: CheckFu) {
+  const resultado = resultadoDoCheck(c)
+  const dl = c.dl != null ? `DL ${c.dl}` : ''
+  return [
+    resultado && dl ? `${resultado} (${dl})` : resultado || dl,
+    `HR ${c.highRoll}`,
+    c.critical ? 'ganha uma Opportunity' : '',
+    c.fumble ? 'a oposição ganha uma Opportunity' : '',
+    c.trait ? `${NOME_DO_TRAIT[c.trait.trait]}${c.trait.name ? `: ${c.trait.name}` : ''}` : '',
+    c.bond ? `Bond${c.bond.name ? ` com ${c.bond.name}` : ''} +${c.bond.strength}` : '',
+    c.rerolledBy ? 'rolado de novo' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** As mesmas cores dos níveis do d100; sem DL, a cor do texto. */
+export function classeDoCheck(c: CheckFu) {
+  if (c.critical) return 'nv-critico'
+  if (c.fumble) return 'nv-desastre'
+  return c.passed == null ? undefined : c.passed ? 'nv-sucesso' : 'nv-fracasso'
+}
+
+/** Dá para invocar Trait ou Bond: um Check feito com ficha, sem Fumble e ainda não substituído. */
+export const podeInvocar = (r: Rolagem) =>
+  ehCheckFu(r.check) && !!r.character?.id && !r.check.fumble && !r.check.rerolledBy
+
+/** Só um Bond por Check. */
+export const podeInvocarBond = (r: Rolagem) => podeInvocar(r) && !r.check?.bond

@@ -142,7 +142,8 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
       },
       (r) => {
         teste.aoRolar?.(r)
-        const remendo = dados !== undefined ? def?.depoisDeRolar?.(dados, r, { oposto }) : null
+        const remendo =
+          dados !== undefined ? def?.depoisDeRolar?.(dados, r, { oposto, npc: minha.isNpc }) : null
         if (remendo) void remendarFicha(fichaQueRolou, { data: remendo as Record<string, unknown> })
       },
     ).then((ok) => ok && setExtras(0))

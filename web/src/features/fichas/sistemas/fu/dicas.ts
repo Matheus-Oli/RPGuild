@@ -6,6 +6,8 @@ export const DICAS = {
     'O personagem começa no nível 5 e vai até o 50. Com 10 XP ou mais, no fim da sessão, gasta 10 para subir um nível (um por sessão). Cada nível soma 1 no HP e no MP máximos.',
   atributos:
     'Dexterity, Insight, Might e Willpower, cada um com um dado de d6 a d12. O dado base é o da ficha; o atual é o base menos um tamanho por status, nunca abaixo de d6. Um Check rola dois dados de atributo (podem ser o mesmo).',
+  checks:
+    'Um Check rola dois dados de atributo e soma os modificadores; passa com resultado igual ou maior que a Difficulty Level (DL), que o mestre diz. High Roll (HR) é o maior dos dois dados. Dois dados iguais, de 6 para cima: Critical Success. Dois 1: Fumble, e o personagem ganha 1 Fabula Point.',
   status:
     'Cada status baixa um ou dois atributos em um tamanho de dado. Status diferentes no mesmo atributo somam; o mesmo status duas vezes não faz nada. Status não mudam HP e MP máximos.',
   medidas:

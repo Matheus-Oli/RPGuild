@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { DetalheDaCampanha, OpcoesDeRegras } from '@/lib/api/campanhas'
 import type { Dificuldade, Rolagem, TesteEnviado } from '@/lib/api/rolagens'
+import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
 import type { Tour } from '@/features/tours/tipos'
 import type { Remendo } from '../remendo'
 
@@ -77,6 +78,8 @@ export type CategoriaDoTeste =
   /** Call of Cthulhu: o teste de Sorte e o de Sanidade (não se forçam nem aceitam Sorte gasta). */
   | 'luck'
   | 'sanity'
+  /** Fabula Ultima: o Check de dois atributos. */
+  | 'fu_check'
 
 /** As categorias que a API aceita no `check` da rolagem e no pedido de teste do mestre. */
 export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
@@ -86,6 +89,7 @@ export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
   'initiative',
   'luck',
   'sanity',
+  'fu_check',
 ]
 
 /**
@@ -96,7 +100,15 @@ export const CATEGORIAS_COM_CHECK: CategoriaDoTeste[] = [
 export const checkDoTeste = (
   teste: Pick<
     TesteDaFicha,
-    'categoria' | 'key' | 'alvo' | 'perdaDeSanidade' | 'alvoDeInt' | 'dificuldade' | 'enviaCheck'
+    | 'categoria'
+    | 'key'
+    | 'alvo'
+    | 'perdaDeSanidade'
+    | 'alvoDeInt'
+    | 'dificuldade'
+    | 'enviaCheck'
+    | 'atributos'
+    | 'dl'
   >,
 ): TesteEnviado | null =>
   CATEGORIAS_COM_CHECK.includes(teste.categoria) ||
@@ -106,6 +118,8 @@ export const checkDoTeste = (
         type: teste.categoria,
         key: teste.key,
         ...(teste.alvo != null ? { target: teste.alvo } : {}),
+        ...(teste.atributos ? { attributes: teste.atributos } : {}),
+        ...(teste.atributos && teste.dl != null ? { dl: teste.dl } : {}),
         ...(teste.alvo != null && teste.dificuldade && teste.dificuldade !== 'regular'
           ? { difficulty: teste.dificuldade }
           : {}),
@@ -166,7 +180,16 @@ export interface TesteDaFicha {
   combate?: 'luta' | 'esquiva'
   /** Manda o `check` mesmo fora das categorias de teste (a conjuração, para a ficha descontar). */
   enviaCheck?: boolean
+  /**
+   * Fabula Ultima: os dois atributos do Check, na ordem dos dados. Com eles, a fórmula é de dois
+   * dados de atributo (aceita o modificador situacional), e o servidor grava HR, Critical e Fumble.
+   */
+  atributos?: string[]
+  /** Fabula Ultima, com `atributos`: a Difficulty Level; o servidor grava se passou. */
+  dl?: number
 }
+
+export type TipoDeRolagem = 'd20' | 'd100' | 'fu'
 
 /**
  * Tudo o que é de um sistema de jogo (`features/fichas/sistemas/<slug>/`). A página da ficha é
@@ -210,16 +233,26 @@ export interface DefinicaoDeSistema<D, C = unknown> {
    */
   useCatalogo?: (dados: D | undefined) => unknown
   /**
-   * Como o sistema rola: `d20` (padrão: o seletor de vantagem e desvantagem) ou `d100` (Call of
-   * Cthulhu: dados de bônus e de penalidade, níveis de sucesso, forçar e gastar Sorte).
+   * Como o sistema rola: `d20` (padrão: o seletor de vantagem e desvantagem), `d100` (Call of
+   * Cthulhu: dados de bônus e de penalidade, níveis de sucesso, forçar e gastar Sorte) ou `fu`
+   * (Fabula Ultima: dois dados de atributo, modificador situacional, Traits e Bonds).
    */
-  rolagem?: 'd20' | 'd100'
+  rolagem?: TipoDeRolagem
   /**
    * Depois de uma rolagem com esta ficha (pela ficha, pela bandeja ou pelo pedido): o que muda no
    * `data` (ex.: a marca de melhoria da perícia no sucesso), ou null. `oposto`: a rolagem
-   * respondeu a um teste oposto.
+   * respondeu a um teste oposto. `npc`: a ficha é de NPC.
    */
-  depoisDeRolar?: (dados: D, rolagem: Rolagem, contexto: { oposto: boolean }) => Remendo<D> | null
+  depoisDeRolar?: (
+    dados: D,
+    rolagem: Rolagem,
+    contexto: { oposto: boolean; npc: boolean },
+  ) => Remendo<D> | null
+  /** Fabula Ultima: os Traits e Bonds que dá para invocar, e o Fabula Point que cada vez custa. */
+  invocacoes?: {
+    ler: (dados: D) => Invocacoes
+    gastar: (dados: D) => Remendo<D>
+  }
   /** Call of Cthulhu: a Sorte que dá para gastar depois de rolar, e como ela sai da ficha. */
   sorte?: {
     atual: (dados: D) => number

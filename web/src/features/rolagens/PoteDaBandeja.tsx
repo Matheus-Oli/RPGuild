@@ -7,7 +7,7 @@ import { chaveDoFeedDaBandeja, semValores, type ItemDoFeed, type Rolagem } from 
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import { useBandeja, useSomDosDados } from './estado'
-import { classeDoNivel, NOME_CURTO_DO_NIVEL, nivelDaRolagem } from './niveis'
+import { resultadoDaRolagem } from './resultado'
 import { escalaDosDados, naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } from './regras'
 
 /** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
@@ -140,6 +140,7 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
 
   const oculta = atual ? semValores(atual) : false
   const natural = atual && !oculta ? naturalDaRolagem(atual) : null
+  const resultado = atual && !oculta ? resultadoDaRolagem(atual) : null
   return (
     <div className="bj-mesa">
       <img
@@ -165,10 +166,10 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
                 <b className={cn('num', natural === 20 && 'vinte', natural === 1 && 'um')}>
                   {oculta ? '?' : (atual.total ?? '—')}
                 </b>
-                {!oculta && nivelDaRolagem(atual) && (
-                  <b className={classeDoNivel(nivelDaRolagem(atual))}>
+                {resultado && (
+                  <b className={resultado.classe}>
                     {' · '}
-                    {NOME_CURTO_DO_NIVEL[nivelDaRolagem(atual)!]}
+                    {resultado.curto}
                   </b>
                 )}
               </>

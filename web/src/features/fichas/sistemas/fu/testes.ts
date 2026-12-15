@@ -1,0 +1,72 @@
+import type { Rolagem } from '@/lib/api/rolagens'
+import { ehCheckFu } from '@/features/rolagens/checkFu'
+import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
+import type { Remendo } from '../../remendo'
+import type { TesteDaFicha } from '../tipos'
+import { ATRIBUTOS, type Atributo, type DadosFu } from './dados'
+import { dadoAtual, forcaDoBond } from './regras'
+import { NOME_DO_ATRIBUTO } from './textos'
+
+export type Par = readonly [Atributo, Atributo]
+
+/** "DEX + INS", na ordem em que os dados são rolados. */
+export const nomeDoPar = ([a, b]: Par) =>
+  `${NOME_DO_ATRIBUTO[a].sigla} + ${NOME_DO_ATRIBUTO[b].sigla}`
+
+/**
+ * O Check de dois atributos (podem ser o mesmo), com os dados de agora: os status já contam. A chave
+ * não depende da ordem ("ins+dex" vira "dex+ins"), para casar com o pedido do mestre.
+ */
+export function checkDoPar(d: DadosFu, par: Par, label = nomeDoPar(par)): TesteDaFicha {
+  const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
+  return {
+    categoria: 'fu_check',
+    key: ordenado.join('+'),
+    label,
+    formula: par.map((a) => `1d${dadoAtual(d, a)}`).join('+'),
+    usaD20: false,
+    atributos: [...par],
+  }
+}
+
+/** Os dez pares possíveis de atributos, na ordem do livro. */
+const PARES: Par[] = ATRIBUTOS.flatMap((a, i) => ATRIBUTOS.slice(i).map((b): Par => [a, b]))
+
+export const testes = (d: DadosFu): TesteDaFicha[] => PARES.map((par) => checkDoPar(d, par))
+
+/** Situações comuns e os atributos sugeridos (livro, p. 51, com palavras nossas). */
+export const CHECKS_FREQUENTES: { nome: string; par: Par }[] = [
+  { nome: 'Agir sem ser notado', par: ['dex', 'dex'] },
+  { nome: 'Escapar de armadilha ou desabamento', par: ['dex', 'ins'] },
+  { nome: 'Pegar alguém de surpresa', par: ['dex', 'ins'] },
+  { nome: 'Fabricar ou consertar', par: ['dex', 'ins'] },
+  { nome: 'Mover-se com graça', par: ['dex', 'wlp'] },
+  { nome: 'Investigar ou lembrar', par: ['ins', 'ins'] },
+  { nome: 'Sondar ou convencer alguém', par: ['ins', 'wlp'] },
+  { nome: 'Erguer ou empurrar peso', par: ['mig', 'mig'] },
+  { nome: 'Aguentar dor ou intimidar', par: ['mig', 'wlp'] },
+]
+
+const MAXIMO_DE_PONTOS = 999
+
+/** Um Fumble do personagem de jogador dá 1 Fabula Point (livro, p. 40). */
+export function depoisDeRolar(
+  d: DadosFu,
+  r: Rolagem,
+  { npc }: { npc: boolean },
+): Remendo<DadosFu> | null {
+  if (npc || !ehCheckFu(r.check) || !r.check.fumble) return null
+  return { fabulaPoints: Math.min(MAXIMO_DE_PONTOS, d.fabulaPoints + 1) }
+}
+
+/** O que dá para invocar num Check (livro, p. 46 e 47). */
+export const invocacoes = {
+  ler: (d: DadosFu): Invocacoes => ({
+    fabulaPoints: d.fabulaPoints,
+    traits: d.traits,
+    bonds: d.bonds
+      .map((b) => ({ id: b.id, nome: b.name.trim(), forca: forcaDoBond(b) }))
+      .filter((b) => b.forca > 0),
+  }),
+  gastar: (d: DadosFu): Remendo<DadosFu> => ({ fabulaPoints: Math.max(0, d.fabulaPoints - 1) }),
+}

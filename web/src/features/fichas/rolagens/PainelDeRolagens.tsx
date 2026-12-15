@@ -1,12 +1,12 @@
 import { Dices, EyeOff, PanelRightClose, PanelRightOpen } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { FecharModal, Modal } from '@/components/comum/Modal'
-import { BotoesDoD100, type AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
 import { BotaoRevelar } from '@/features/rolagens/BotaoRevelar'
-import { classeDoNivel, nivelDaRolagem, textoDoNivel } from '@/features/rolagens/niveis'
+import { SITUACIONAIS } from '@/features/rolagens/checkFu'
 import { Faces } from '@/features/rolagens/Faces'
 import { formulaDaRolagem, naturalDaRolagem, testeDaRolagem } from '@/features/rolagens/regras'
+import { resultadoDaRolagem } from '@/features/rolagens/resultado'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
 import {
   etiquetaDaVisibilidade,
@@ -18,9 +18,13 @@ import {
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { DicaInfo } from '../componentes/DicaInfo'
+import type { TipoDeRolagem } from '../sistemas/tipos'
 
 const DICA_DA_VANTAGEM =
   'Vantagem: rola 2d20 e fica com o maior. Desvantagem: rola 2d20 e fica com o menor. Se tiver as duas, elas se anulam.'
+
+const DICA_DO_SITUACIONAL =
+  'Quando a situação ajuda ou atrapalha, o mestre pode dar +2 ou −2 no resultado do Check. Vale só para a próxima rolagem.'
 
 const DICA_DOS_DADOS_EXTRAS =
   'Dado de bônus: rola mais um dado das dezenas e fica com o menor resultado. Dado de penalidade: fica com o maior. O mestre diz quando há; um anula o outro, até 2 de cada.'
@@ -33,6 +37,30 @@ const EXTRAS: { id: number; rotulo: string; classe: string; titulo: string }[] =
   { id: 1, rotulo: '+1', classe: 'advantage', titulo: '1 dado de bônus' },
   { id: 2, rotulo: '+2', classe: 'advantage', titulo: '2 dados de bônus' },
 ]
+
+/** O modificador situacional do Fabula Ultima, no mesmo seletor. */
+const EXTRAS_DO_FU = SITUACIONAIS.map((s) => ({
+  ...s,
+  classe: s.id < 0 ? 'disadvantage' : s.id > 0 ? 'advantage' : 'normal',
+}))
+
+/** Os sistemas que trocam a vantagem do d20 por um seletor de números. */
+const SELETOR_DE_EXTRAS = {
+  d100: {
+    titulo: 'Dados de bônus e de penalidade',
+    rotulo: 'Dados de bônus e de penalidade da próxima rolagem',
+    dica: DICA_DOS_DADOS_EXTRAS,
+    opcoes: EXTRAS,
+    convite: 'Clique em qualquer perícia ou característica da ficha para rolar.',
+  },
+  fu: {
+    titulo: 'Modificador situacional',
+    rotulo: 'Modificador situacional da próxima rolagem',
+    dica: DICA_DO_SITUACIONAL,
+    opcoes: EXTRAS_DO_FU,
+    convite: 'No card Checks, clique em dois atributos (ou num Check frequente) para rolar.',
+  },
+}
 
 const MODOS: { id: ModoDaRolagem; rotulo: string }[] = [
   { id: 'normal', rotulo: 'NORMAL' },
@@ -48,12 +76,12 @@ interface ConteudoProps {
   mestre: boolean
   modo: ModoDaRolagem
   aoMudarModo: (modo: ModoDaRolagem) => void
-  /** Call of Cthulhu: o seletor de dados de bônus e de penalidade no lugar da vantagem. */
-  d100?: boolean
+  /** Como o sistema rola: no `d100` e no `fu`, o seletor de extras fica no lugar da vantagem. */
+  rolagem?: TipoDeRolagem
   extras?: number
   aoMudarExtras?: (extras: number) => void
-  /** Call of Cthulhu: "Forçar" e "Gastar Sorte" na última rolagem fracassada (só o dono). */
-  acoes?: AcoesDoD100
+  /** Os botões do sistema na última rolagem (forçar, Sorte, Trait, Bond), só para o dono. */
+  acoes?: (rolagem: Rolagem) => ReactNode
   /** A próxima rolagem sai escondida (só o dono e o mestre veem). Sem a função, não há o botão. */
   escondida: boolean
   aoMudarEscondida?: (escondida: boolean) => void
@@ -66,11 +94,11 @@ function LinhaDoHistorico({
 }: {
   rolagem: Rolagem
   mestre: boolean
-  acoes?: AcoesDoD100
+  acoes?: (rolagem: Rolagem) => ReactNode
 }) {
   const sem = semValores(rolagem)
   const natural = sem ? null : naturalDaRolagem(rolagem)
-  const nivel = sem ? null : nivelDaRolagem(rolagem)
+  const resultado = sem ? null : resultadoDaRolagem(rolagem)
   const etiqueta = etiquetaDaVisibilidade(rolagem)
   return (
     <li className="rf-hist-item">
@@ -112,13 +140,11 @@ function LinhaDoHistorico({
           {sem ? '?' : (rolagem.total ?? '—')}
         </span>
       </div>
-      {nivel && (
-        <div className={cn('rf-hist-nivel', classeDoNivel(nivel))}>{textoDoNivel(rolagem)}</div>
-      )}
+      {resultado && <div className={cn('rf-hist-nivel', resultado.classe)}>{resultado.texto}</div>}
       {!sem && rolagem.check?.pushNote && (
         <div className="rf-hist-nota">“{rolagem.check.pushNote}”</div>
       )}
-      {acoes && <BotoesDoD100 rolagem={rolagem} acoes={acoes} />}
+      {acoes?.(rolagem)}
     </li>
   )
 }
@@ -130,7 +156,7 @@ function ConteudoDasRolagens({
   mestre,
   modo,
   aoMudarModo,
-  d100,
+  rolagem,
   extras = 0,
   aoMudarExtras,
   acoes,
@@ -139,22 +165,19 @@ function ConteudoDasRolagens({
 }: ConteudoProps) {
   const historico = useRolagensDaFicha(fichaId)
   const itens = historico.data?.pages.flatMap((p) => p.items) ?? []
+  const seletor = rolagem === 'd100' || rolagem === 'fu' ? SELETOR_DE_EXTRAS[rolagem] : null
   return (
     <>
       {podeRolar && (
         <div className="rf-modo">
-          {d100 ? (
+          {seletor ? (
             <>
               <span className="rf-modo-tit">
-                Dados de bônus e de penalidade
-                <DicaInfo texto={DICA_DOS_DADOS_EXTRAS} />
+                {seletor.titulo}
+                <DicaInfo texto={seletor.dica} />
               </span>
-              <div
-                className="rf-modo-bts rf-extras"
-                role="group"
-                aria-label="Dados de bônus e de penalidade da próxima rolagem"
-              >
-                {EXTRAS.map((m) => (
+              <div className="rf-modo-bts rf-extras" role="group" aria-label={seletor.rotulo}>
+                {seletor.opcoes.map((m) => (
                   <button
                     key={m.id}
                     type="button"
@@ -206,15 +229,13 @@ function ConteudoDasRolagens({
             </button>
           )}
           <p className="rf-convite">
-            {d100
-              ? 'Clique em qualquer perícia ou característica da ficha para rolar.'
-              : 'Clique em qualquer bônus da ficha para rolar.'}
+            {seletor?.convite ?? 'Clique em qualquer bônus da ficha para rolar.'}
           </p>
         </div>
       )}
       <ul className="rf-hist" aria-label="Histórico de rolagens">
         {itens.map((r, i) => (
-          // Forçar e gastar Sorte só na última rolagem da ficha (a mais recente).
+          // As ações do sistema só na última rolagem da ficha (a mais recente).
           <LinhaDoHistorico
             key={r.id}
             rolagem={r}
