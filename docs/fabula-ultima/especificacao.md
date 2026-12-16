@@ -240,6 +240,23 @@ Feito em 15/12/2026. O que ficou valendo:
 - **Definição do sistema:** `rolagem: 'fu'`, `testes` (os dez pares), `depoisDeRolar` (Fumble) e `invocacoes` (Traits, Bonds e o gasto do ponto).
 - **Para os próximos passos:** Accuracy e Magic Check (6 e 8) usam o mesmo `fu_check` com `checkDoPar`, e o dano sai do `highRoll` gravado.
 
+## Pedido do mestre e Iniciativa (passo 3)
+
+Feito em 16/12/2026. O que ficou valendo:
+
+- **Pedido (`POST /roll-requests`):** `check.type: "fu_check"`, `key` com os dois atributos na ordem do livro (`dex+ins`, o mesmo `key` do Check da ficha) e `label`. Tipos:
+  - **Check com Difficulty Level:** `dl` (1 a 99; o formulário oferece 7, 10, 13, 16 ou outra). **Todos veem a DL** (decisão do passo, recomendada ao Matheus), diferente da CD do D&D. A `dc` não vale no Fabula Ultima (400).
+  - **Open Check:** sem `dl` e sem oposto; o card mostra a faixa de cada um (7+, 10+, 13+, 16+; abaixo de 7 ou Fumble, nenhuma).
+  - **Opposed Check:** `opposed` com o mesmo `type` e `key` (os dois lados rolam o mesmo Check, p. 48), sem `dl`. O outro lado pode ser o mestre com uma ficha de NPC. Vence o maior; Fumble é o menor e Critical o maior; dois Critical, dois Fumble ou totais iguais empatam. **Empate:** o pedido encerra com "Empate: repitam o Check" e o mestre tem "Pedir de novo" no histórico curto, que abre o mesmo pedido.
+  - **Group Check:** `group: {leaderId}`; o líder é um dos `userIds`, e é preciso pelo menos um apoio. O apoio rola contra 10 e escolhe no card o Bond dele com o líder (`leaderBond`, 1 a 3, gravado na rolagem). O líder rola **sem `dl`** e só depois de todos os apoios (409 `leader_waits`). O card soma: resultado do líder + 1 por apoio que passou + a maior `leaderBond` entre os apoios que passaram, e compara com a DL (Critical do líder sempre passa, Fumble sempre falha).
+  - **Iniciativa do conflito:** `initiative: true`, com `group` e `dl` (a maior Initiative entre os adversários, que o mestre digita) e `key` `dex+ins`. Pode ter só o líder. Todos somam o modificador de Initiative (`regras.initiative`, ainda 0 até o equipamento) na fórmula. O card diz "Os PJs começam cada rodada" quando o líder passa e "Os adversários começam cada rodada" quando falha.
+- **Resposta (`POST /rolls` com `rollRequestId`):** a `dl` da rolagem precisa ser a esperada (a do pedido; no Group Check, 10 para o apoio e nenhuma para o líder), senão 400 `check_mismatch`. Só o apoio manda `leaderBond`; fora da resposta a um Group Check, 400.
+- **Fabula Points:** o Fumble do Support Check não dá Fabula Point (não gera Opportunity, p. 50); o do líder, do Check simples, do Open e do Opposed dá, como no passo 2. Traits e Bonds continuam pelo alerta (a rolagem nova vira a resposta).
+- **Contas no front:** `web/src/features/rolagens/pedidoFu.ts` (tipo do pedido, DL da resposta, faixa do Open, vencedor do Opposed, conta do Group e da Iniciativa), usadas no card (`CardDoPedidoFu.tsx`) e no histórico curto. O servidor só confere o contrato e sorteia.
+- **Formulário:** `PedirCheckDoFu.tsx`, na aba "Pedir teste" da bandeja do mestre: tipo (Check, Open, Opposed, Group, Iniciativa), um dos dez pares, quem rola, o líder, a DL ou a Initiative dos adversários e o pedido cego.
+- **Sem migration:** tudo no JSON do pedido e da rolagem.
+- **Limites:** sem ataque e dano (passos 6 e 8) e sem Clocks (passo 10). O modificador de Initiative passa a ter valor com armadura, escudo e Skills (passos 5 e 6).
+
 ## Formato do `data` da ficha (versão 1)
 
 Confirmado no passo 1 (código em `web/src/features/fichas/sistemas/fu/dados.ts`; todas as chaves já existem, com padrão vazio, e os passos seguintes só preenchem). Chaves em inglês, como no D&D e no CoC.
@@ -269,7 +286,7 @@ Os Clocks compartilhados não ficam na ficha: são da campanha (ver o passo dele
 
 ## O que o sorteador precisava ganhar
 
-Feito no passo 2, menos o dano (passos 6 e 8) e o pedido do mestre (passo 3).
+Feito nos passos 2 e 3, menos o dano (passos 6 e 8).
 
 - **Check de dois dados de tamanhos diferentes:** a fórmula `1d8+1d10` (com modificador) já é aceita; falta o
   `check` saber que é um Check do Fabula Ultima (os dois atributos e, quando houver, a Difficulty ou a Defense alvo).
@@ -304,7 +321,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 0b    | Especificação conferida com o livro básico, inclusões no roteiro, glossário PT-BR ↔ inglês                                                                                                      | Código                                  | 0          | Sonnet                                                              | Feito    |
 | 1     | Ficha e motor base: Traits, nível e XP, atributos com status, HP/MP/IP (atuais e máximos sem classe), Defense e Magic Defense sem equipamento, Fabula Points, Bonds, anotações; cards e celular | Classes, equipamento, rolagens novas    | 0b         | Sonnet                                                              | Feito    |
 | 2     | Sorteador: Check de dois dados no servidor (HR, Critical, Fumble, Difficulty gravados), rolar pela ficha, alerta e histórico, invocar Trait (rolar de novo) e Bond                              | Pedido do mestre                        | 1          | Sonnet                                                              | Feito    |
-| 3     | Bandeja e pedido do mestre: Check com Difficulty, Opposed e Group pelo card do pedido; Initiative do conflito                                                                                   | Combate                                 | 2          | Sonnet                                                              | A fazer  |
+| 3     | Bandeja e pedido do mestre: Check com Difficulty, Opposed e Group pelo card do pedido; Initiative do conflito                                                                                   | Combate                                 | 2          | Sonnet                                                              | Feito    |
 | 4     | Lista das 15 classes do livro básico: Free Benefits, as cinco Skills de cada uma com limite e Heroic Skills (dados em TypeScript); card de classes na ficha                                     | Efeito das Skills nos números           | 1          | Sonnet                                                              | A fazer  |
 | 5     | Motor das classes: Free Benefits e Skills que mudam números (HP, MP, IP, Defense, Initiative, Accuracy), subir de nível (XP, níveis 20 e 40, limite de três classes), Mastery e Heroic Skill    | Classes dos Atlas                       | 4          | Opus: muita regra cruzada entre classes, Skills e números derivados | A fazer  |
 | 6     | Equipamento e inventário: Basic Weapons, Armor, Shields, acessórios, zenit, itens de IP, equipar (marcial pela classe), Accuracy e dano rolados pela ficha                                      | Rare Items                              | 2, 5       | Sonnet                                                              | A fazer  |
@@ -331,6 +348,13 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 2. Invocar Trait duas vezes no mesmo Check e um Bond: 1 Fabula Point por vez; o Bond só uma vez.
 3. Rolar pela bandeja "Da ficha", com DL e com +2.
 4. Conferir no histórico da campanha o HR e o resultado.
+
+**Passo 3 (pedido do mestre):**
+
+1. Mestre e dois jogadores na mesma campanha de Fabula Ultima.
+2. Pedido simples (DL 13), Open, Opposed contra um NPC do mestre e Group com dois apoios (um com Bond): o card soma certo; o líder espera os apoios.
+3. Empate no Opposed: "Empate: repitam o Check" e "Pedir de novo" no histórico.
+4. Iniciativa do conflito com um NPC de Initiative 12: o card diz que lado começa.
 
 ## Verificação
 

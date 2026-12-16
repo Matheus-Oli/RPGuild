@@ -55,6 +55,9 @@ deles.
 | Teste aberto                                                  | Open Check                                                      | ok      |
 | Teste em grupo                                                | Group Check                                                     | ok      |
 | Teste de Apoio                                                | Support Check                                                   | ok      |
+| Líder (teste em grupo)                                        | Leader                                                          | incerto |
+| Personagem apoiador                                           | Supporting character                                            | incerto |
+| Teste em grupo de Iniciativa                                  | Initiative Check (Group Check de DEX + INS)                     | incerto |
 | Sucesso custoso                                               | Success at a Cost                                               | incerto |
 | Evocando falhas                                               | Invoking Failure                                                | incerto |
 | Relógio                                                       | Clock                                                           | ok      |
