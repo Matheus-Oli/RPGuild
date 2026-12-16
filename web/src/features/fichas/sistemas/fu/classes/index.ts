@@ -1,0 +1,50 @@
+import { arcanist } from './arcanist'
+import { chimerist } from './chimerist'
+import { darkblade } from './darkblade'
+import { elementalist } from './elementalist'
+import { entropist } from './entropist'
+import { fury } from './fury'
+import { guardian } from './guardian'
+import { loremaster } from './loremaster'
+import { orator } from './orator'
+import { rogue } from './rogue'
+import { sharpshooter } from './sharpshooter'
+import { spiritist } from './spiritist'
+import { tinkerer } from './tinkerer'
+import type { ClasseFu, SkillDeClasse } from './tipos'
+import { wayfarer } from './wayfarer'
+import { weaponmaster } from './weaponmaster'
+
+export type { ClasseFu, FreeBenefits, HeroicSkill, ItemMarcial, SkillDeClasse } from './tipos'
+
+/**
+ * As 15 classes do livro básico (p. 176–219), em ordem alfabética do nome em inglês. As dos Atlas
+ * entram nos passos 13, 14 e 16. Onde o SL máximo da edição brasileira difere do original em inglês
+ * (Spellblade, Condemn), vale o livro que temos.
+ */
+export const CLASSES: ClasseFu[] = [
+  arcanist,
+  chimerist,
+  darkblade,
+  elementalist,
+  entropist,
+  fury,
+  guardian,
+  loremaster,
+  orator,
+  rogue,
+  sharpshooter,
+  spiritist,
+  tinkerer,
+  wayfarer,
+  weaponmaster,
+]
+
+const POR_ID = new Map(CLASSES.map((c) => [c.id, c]))
+
+/** A classe do catálogo pelo id gravado no `data` (ou undefined, se não existe mais). */
+export const classeDoCatalogo = (id: string | null) => (id ? POR_ID.get(id) : undefined)
+
+/** A Skill de uma classe do catálogo pelo id gravado no `data`. */
+export const skillDaClasse = (classe: ClasseFu, id: string): SkillDeClasse | undefined =>
+  classe.skills.find((s) => s.id === id)

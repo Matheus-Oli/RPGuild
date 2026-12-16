@@ -1,5 +1,6 @@
 import {
   Activity,
+  Award,
   Dices,
   Feather,
   Heart,
@@ -15,6 +16,7 @@ import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards/Basicos'
 import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
+import { Classes } from './cards/Classes'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
 import { dadosIniciais, lerDados, VERSAO, type DadosFu } from './dados'
 import { DICAS } from './dicas'
@@ -102,6 +104,15 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'classes',
+      titulo: 'Classes',
+      dica: DICAS.classes,
+      icone: Award,
+      Componente: Classes,
+      minimo: { w: 5, h: 8 },
+      recolhivel: true,
+    },
+    {
       id: 'bonds',
       titulo: 'Bonds',
       dica: DICAS.bonds,
@@ -131,9 +142,11 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'checks', x: 5, y: 16, w: 7, h: 12 },
     { i: 'bonds', x: 0, y: 25, w: 5, h: 9 },
     { i: 'anotacoes', x: 5, y: 28, w: 7, h: 6 },
+    { i: 'classes', x: 0, y: 34, w: 12, h: 14 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'nivel', 'fabula'] },
+    { id: 'classes', rotulo: 'Classes', cards: ['classes'] },
     { id: 'atributos', rotulo: 'Atributos', cards: ['checks', 'atributos', 'status', 'defesas'] },
     { id: 'vida', rotulo: 'HP e MP', cards: ['medidas'] },
     { id: 'bonds', rotulo: 'Bonds', cards: ['bonds'] },

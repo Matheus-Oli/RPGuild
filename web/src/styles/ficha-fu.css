@@ -289,7 +289,114 @@
     gap: 6px 12px;
   }
 
+  /* ---------- Classes e Heroic Skills ---------- */
+  .fu-classes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fu-classes-soma[data-aviso] {
+    color: var(--vinho);
+  }
+  .fu-classe {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .fu-classe-nova {
+    padding: 8px 10px;
+    border: 1px dashed rgb(var(--tinta-rgb) / 0.35);
+    border-radius: 10px;
+  }
+  .fu-classe-topo {
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-classe-nome {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-family: var(--font-cinzel);
+    font-size: 16px;
+  }
+  .fu-classe-livre,
+  .fu-skill-livre {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .fu-classe-nivel,
+  .fu-sl {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-cinzel);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .fu-classe-num {
+    width: 40px;
+    text-align: center;
+  }
+  .fu-skills {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-skill,
+  .fu-heroica {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-skill-nome {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .fu-sl-bt {
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .fu-sl-bt:focus-visible {
+    outline: 2px solid var(--azul-escuro);
+    outline-offset: 2px;
+  }
+  .fu-heroicas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-heroicas-titulo {
+    margin: 4px 0 0;
+    font-family: var(--font-cinzel);
+    font-size: 15px;
+  }
+  .fu-heroica-nota {
+    flex: 2 1 auto;
+    min-width: 0;
+  }
+
   @container (max-width: 460px) {
+    .fu-heroica {
+      flex-wrap: wrap;
+    }
     .fu-freq {
       grid-template-columns: minmax(0, 1fr);
     }

@@ -18,5 +18,7 @@ export const DICAS = {
     'Pontos para mudar a sorte: 1 invoca um Trait (rolar de novo) ou um Bond (somar a força dele). Começa com 3. Ganha com Fumble, com Bonds e em outros momentos do livro; quem começa a sessão com 0 ganha 1.',
   bonds:
     'Laços com pessoas, grupos ou ideais, até 6. Cada um tem até três emoções, uma de cada par. A força do Bond é o número de emoções, e é o que soma no Check quando você o invoca.',
+  classes:
+    'O personagem divide os níveis entre classes (duas ou três no começo, nunca mais de três não dominadas). Cada nível numa classe dá uma Skill: nova ou +1 SL numa que acumula, até o limite. A primeira vez numa classe dá os Free Benefits. No nível 10 a classe é dominada e dá uma Heroic Skill. Toque no "i" de cada Skill para ver o que ela faz.',
   anotacoes: 'Nomes, lugares, pistas e o que quiser lembrar na próxima sessão.',
 } as const
