@@ -53,6 +53,8 @@ public sealed record RolarRequest(
 /// modificador.</param>
 /// <param name="DificuldadeNumerica">Fabula Ultima, opcional: a Difficulty Level (1 a 99). Com ela, o servidor grava se
 /// passou.</param>
+/// <param name="BondComOLider">Fabula Ultima, só no Support Check de um Group Check pedido pelo mestre: a força (1 a 3) do
+/// Bond do apoio com o líder. O card do pedido soma a maior entre os apoios que passaram.</param>
 public sealed record TesteDaRolagemRequest(
     string Tipo,
     string Chave,
@@ -62,7 +64,8 @@ public sealed record TesteDaRolagemRequest(
     [property: JsonPropertyName("intTarget")] int? AlvoDeInt = null,
     [property: JsonPropertyName("difficulty")] string? Dificuldade = null,
     [property: JsonPropertyName("attributes")] IReadOnlyList<string>? Atributos = null,
-    [property: JsonPropertyName("dl")] int? DificuldadeNumerica = null);
+    [property: JsonPropertyName("dl")] int? DificuldadeNumerica = null,
+    [property: JsonPropertyName("leaderBond")] int? BondComOLider = null);
 
 /// <param name="Chave">A chave da segunda perícia.</param>
 /// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
@@ -134,6 +137,13 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .WithMessage($"A Difficulty Level vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
                 .Must((r, dl) => dl is null || r.Teste!.Atributos is not null)
                 .WithMessage("A Difficulty Level só vale num Check do Fabula Ultima.");
+            RuleFor(r => r.Teste!.BondComOLider)
+                .InclusiveBetween(1, CheckDoFabulaUltima.ForcaMaximaDoBond)
+                .WithMessage($"A força do Bond com o líder vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.")
+                .Must((r, bond) => bond is null || r.Teste!.Atributos is not null)
+                .WithMessage("O Bond com o líder só vale num Check do Fabula Ultima.")
+                .Must((r, bond) => bond is null || r.PedidoId is not null)
+                .WithMessage("O Bond com o líder só vale na resposta a um Group Check.");
             When(r => r.Teste!.Segundo is not null, () =>
             {
                 RuleFor(r => r.Teste!.Segundo!.Tipo).CampoDoTeste("tipo");
@@ -342,6 +352,7 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
 /// <param name="Critical">Fabula Ultima: dois dados iguais, 6 ou mais.</param>
 /// <param name="Fumble">Fabula Ultima: os dois dados em 1.</param>
 /// <param name="Passou">Fabula Ultima, com Difficulty Level: se passou.</param>
+/// <param name="BondComOLider">Fabula Ultima, Support Check de um Group Check: a força do Bond do apoio com o líder.</param>
 /// <param name="Trait">Fabula Ultima: o Trait invocado para fazer esta rolagem a partir de outra.</param>
 /// <param name="Bond">Fabula Ultima: o Bond invocado (a força já está no total).</param>
 /// <param name="RefeitaDe">Fabula Ultima: a rolagem que esta substitui (Trait invocado).</param>
@@ -366,6 +377,7 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("critical"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Critical = null,
     [property: JsonPropertyName("fumble"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Fumble = null,
     [property: JsonPropertyName("passed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Passou = null,
+    [property: JsonPropertyName("leaderBond"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? BondComOLider = null,
     [property: JsonPropertyName("trait"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TraitInvocadoResponse? Trait = null,
     [property: JsonPropertyName("bond"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BondInvocadoResponse? Bond = null,
     [property: JsonPropertyName("rerolledFrom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaDe = null,

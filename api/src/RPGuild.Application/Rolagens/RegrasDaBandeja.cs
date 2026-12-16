@@ -15,7 +15,7 @@ public static class RegrasDaBandeja
     public const int CdMinima = 1;
     public const int CdMaxima = 99;
 
-    public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative", "luck", "sanity"];
+    public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative", "luck", "sanity", CheckDoFabulaUltima.Tipo];
 
     /// <summary>
     /// Call of Cthulhu: o papel do lado chamado no teste oposto de combate.
@@ -81,6 +81,9 @@ public static class ErrosDaBandeja
 
     public static readonly Erro TesteDiferente = ComCodigo(
         TipoErro.Validacao, "Teste diferente", "A rolagem precisa ser do teste pedido (mesmo tipo e chave).", "check_mismatch");
+
+    public static readonly Erro LiderEspera = ComCodigo(
+        TipoErro.Conflito, "Espere os apoios", "No Group Check, o líder rola depois de todos os apoios.", "leader_waits");
 
     public static readonly Erro PedidoSoPublica = ComCodigo(
         TipoErro.Validacao, "Resposta ao pedido", "A resposta a um pedido de teste não pode ser a oculta do mestre.", "roll_request_must_be_public");

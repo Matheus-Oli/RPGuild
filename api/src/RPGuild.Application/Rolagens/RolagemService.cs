@@ -755,7 +755,7 @@ public sealed class RolagemService(
         if (enviado.Atributos is { } atributos)
         {
             return CheckDoFabulaUltima.ComResultado(
-                teste with { Atributos = atributos, DificuldadeNumerica = enviado.DificuldadeNumerica },
+                teste with { Atributos = atributos, DificuldadeNumerica = enviado.DificuldadeNumerica, BondComOLider = enviado.BondComOLider },
                 CheckDoFabulaUltima.Valores(rolada),
                 rolada.Total);
         }
@@ -862,6 +862,22 @@ public sealed class RolagemService(
         if (teste is null || teste.Tipo != tipo || teste.Chave != chave)
         {
             return ErrosDaBandeja.TesteDiferente;
+        }
+
+        // Fabula Ultima: a Difficulty Level da resposta é a do pedido (Open e Opposed, nenhuma). No Group Check, o apoio
+        // rola contra 10 e pode levar o Bond com o líder; o líder rola sem ela (o card soma os apoios e compara) e só
+        // depois de todos os apoios.
+        if (doPedido.Tipo == CheckDoFabulaUltima.Tipo)
+        {
+            var lider = doPedido.Grupo?.LiderId;
+            var apoio = lider is { } id && id != userId;
+            var dl = apoio ? CheckDoFabulaUltima.DificuldadeDoApoio : lider is null ? doPedido.DificuldadeNumerica : null;
+            if (teste.DificuldadeNumerica != dl || (teste.BondComOLider is not null && !apoio))
+            {
+                return ErrosDaBandeja.TesteDiferente;
+            }
+
+            return lider == userId && pedido.Chamados.Any(c => c.UserId != userId && !c.Rolou) ? ErrosDaBandeja.LiderEspera : null;
         }
 
         // Teste de Sanidade pedido com a perda: a resposta rola a mesma perda.

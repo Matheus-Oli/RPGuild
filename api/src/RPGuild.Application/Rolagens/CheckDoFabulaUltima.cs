@@ -14,6 +14,11 @@ public static partial class CheckDoFabulaUltima
     public const string Tipo = "fu_check";
 
     public const int DificuldadeMaxima = 99;
+
+    /// <summary>
+    /// A Difficulty Level do Support Check no Group Check (p. 50).
+    /// </summary>
+    public const int DificuldadeDoApoio = 10;
     public const int ForcaMaximaDoBond = 3;
     public const int NomeTamanhoMaximo = 80;
 
