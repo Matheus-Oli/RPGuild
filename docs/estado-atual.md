@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 16/12/2026 (Fabula Ultima: passos 0, 0b, 1, 2 e 3 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 16/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 4 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -128,18 +128,19 @@ Segundo sistema da plataforma, 7ª edição. Especificação viva, formatos, dec
 
 Fora: perseguições, Pulp Cthulhu, catálogo de criaturas, tomos do Mythos, rajadas.
 
-## Andamento do Fabula Ultima — 15/12/2026
+## Andamento do Fabula Ultima — 16/12/2026
 
 Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e Natural Fantasy), com as fontes na edição brasileira (Jambô). Termos do jogo em inglês, interface em português; licença Fabula Ultima Third-Party Tabletop License 1.0. Especificação viva, decisões, formato proposto do `data` e roteiro de passos em `docs/fabula-ultima/especificacao.md`; relatórios em `docs/fabula-ultima/passos/`. Branch `feature/fabula-ultima` (saiu da `main` em 15/12/2026); o PR vai para a `main` só no fim do sistema.
 
-| Passo                                                                                                                                                                                                                   | Status  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 0. Branch, sistema `fu` ativo (migration `FabulaUltimaAtivo`), ficha placeholder "em construção", especificação                                                                                                         | Feito   |
-| 0b. Especificação conferida com o livro básico (Jambô), veículos, fabricação, bestiário pronto e Clocks compartilhados no roteiro, glossário PT-BR ↔ inglês em `docs/fabula-ultima/glossario.md`                        | Feito   |
-| 1. Ficha e motor base: `data` v1, Traits, nível e XP, atributos com status, HP/MP/IP, Defense e Magic Defense, Fabula Points, Bonds, anotações, topo e abas do celular; o mestre também liga status na ficha do jogador | Feito   |
-| 2. Sorteador: Check no servidor (HR, Critical, Fumble, DL), card Checks, invocar Trait e Bond, −2 / +2, bandeja e históricos                                                                                            | Feito   |
-| 3. Pedido do mestre: Check com DL (todos veem), Open, Opposed (empate: "Pedir de novo"), Group (apoios contra 10 com o Bond com o líder) e a Iniciativa do conflito pelo card do pedido                                 | Feito   |
-| 4 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                             | A fazer |
+| Passo                                                                                                                                                                                                                              | Status  |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 0. Branch, sistema `fu` ativo (migration `FabulaUltimaAtivo`), ficha placeholder "em construção", especificação                                                                                                                    | Feito   |
+| 0b. Especificação conferida com o livro básico (Jambô), veículos, fabricação, bestiário pronto e Clocks compartilhados no roteiro, glossário PT-BR ↔ inglês em `docs/fabula-ultima/glossario.md`                                   | Feito   |
+| 1. Ficha e motor base: `data` v1, Traits, nível e XP, atributos com status, HP/MP/IP, Defense e Magic Defense, Fabula Points, Bonds, anotações, topo e abas do celular; o mestre também liga status na ficha do jogador            | Feito   |
+| 2. Sorteador: Check no servidor (HR, Critical, Fumble, DL), card Checks, invocar Trait e Bond, −2 / +2, bandeja e históricos                                                                                                       | Feito   |
+| 3. Pedido do mestre: Check com DL (todos veem), Open, Opposed (empate: "Pedir de novo"), Group (apoios contra 10 com o Bond com o líder) e a Iniciativa do conflito pelo card do pedido                                            | Feito   |
+| 4. Classes do livro básico: as 15 classes com Free Benefits e Skills (SL máximo e resumo), as Heroic Skills e o card Classes (pôr nível escolhendo a Skill, três classes não dominadas, Mastery pede a Heroic Skill, classe livre) | Feito   |
+| 5 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                        | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

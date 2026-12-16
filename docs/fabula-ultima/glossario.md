@@ -146,6 +146,134 @@ deles.
 | Mutante (Techno)     | Mutant           | ok      |
 | Piloto (Techno)      | Pilot            | ok      |
 
+## Skills das classes do livro básico (passo 4)
+
+Nomes conferidos com a lista em inglês do sistema projectfu (Foundry VTT, comunidade), que segue o Core Rulebook.
+
+| Classe            | Livro (PT-BR)                    | Inglês                | Certeza |
+| ----------------- | -------------------------------- | --------------------- | ------- |
+| Andarilho         | Caçador de Tesouros              | Treasure Hunter       | ok      |
+| Andarilho         | Companheiro Fiel                 | Faithful Companion    | ok      |
+| Andarilho         | Papo de Taverna                  | Tavern Talk           | ok      |
+| Andarilho         | Prático                          | Resourceful           | ok      |
+| Andarilho         | Viajante Experiente              | Well-Traveled         | ok      |
+| Arcanista         | Arcanismo Ritualista             | Ritual Arcanism       | ok      |
+| Arcanista         | Arcano Emergencial               | Emergency Arcanum     | ok      |
+| Arcanista         | Círculo Arcano                   | Arcane Circle         | ok      |
+| Arcanista         | Regeneração Arcana               | Arcane Regeneration   | ok      |
+| Arcanista         | Vincular e Invocar               | Bind and Summon       | ok      |
+| Atirador          | Barragem                         | Barrage               | ok      |
+| Atirador          | Fogo Cruzado                     | Crossfire             | ok      |
+| Atirador          | Maestria com Armas à Distância   | Ranged Weapon Mastery | ok      |
+| Atirador          | Olhos de Águia                   | Hawkeye               | ok      |
+| Atirador          | Tiro de Aviso                    | Warning Shot          | ok      |
+| Elementalista     | Artilharia Mágica                | Magic Artillery       | ok      |
+| Elementalista     | Cataclismo                       | Cataclysm             | ok      |
+| Elementalista     | Elementalismo Ritualista         | Ritual Elementalism   | ok      |
+| Elementalista     | Lâmina Mágica                    | Spellblade            | ok      |
+| Elementalista     | Magia Elemental                  | Elemental Magic       | ok      |
+| Entropista        | Absorver PM                      | Absorb MP             | ok      |
+| Entropista        | Entropismo Ritualista            | Ritual Entropism      | ok      |
+| Entropista        | Magia Entrópica                  | Entropic Magic        | ok      |
+| Entropista        | Sete da Sorte                    | Lucky Seven           | ok      |
+| Entropista        | Tempo Roubado                    | Stolen Time           | ok      |
+| Erudito           | Análise Rápida                   | Quick Assessment      | ok      |
+| Erudito           | Concentrado                      | Focused               | ok      |
+| Erudito           | Conhecimento é Poder             | Knowledge Is Power    | ok      |
+| Erudito           | Lampejo de Saber                 | Flash of Insight      | ok      |
+| Erudito           | Memória Treinada                 | Trained Memory        | ok      |
+| Espiritualista    | Espiritualismo Ritualista        | Ritual Spiritism      | ok      |
+| Espiritualista    | Magia de Suporte                 | Support Magic         | ok      |
+| Espiritualista    | Magia Espiritual                 | Spiritual Magic       | ok      |
+| Espiritualista    | Poder Curativo                   | Healing Power         | ok      |
+| Espiritualista    | Vismagus                         | Vismagus              | ok      |
+| Furioso           | Adrenalina                       | Adrenaline            | ok      |
+| Furioso           | Espírito Indomável               | Indomitable Spirit    | ok      |
+| Furioso           | Frenesi                          | Frenzy                | ok      |
+| Furioso           | Provocar                         | Provoke               | ok      |
+| Furioso           | Resistir                         | Withstand             | ok      |
+| Guardião          | Duplo Escudeiro                  | Dual Shieldbearer     | ok      |
+| Guardião          | Fortaleza                        | Fortress              | ok      |
+| Guardião          | Guarda-Costas                    | Bodyguard             | ok      |
+| Guardião          | Maestria Defensiva               | Defensive Mastery     | ok      |
+| Guardião          | Proteger                         | Protect               | ok      |
+| Guerreiro Sombrio | Agonia                           | Agony                 | ok      |
+| Guerreiro Sombrio | Coração da Escuridão             | Heart of Darkness     | ok      |
+| Guerreiro Sombrio | Golpe das Sombras                | Shadow Strike         | ok      |
+| Guerreiro Sombrio | Lição Dolorosa                   | Painful Lessons       | ok      |
+| Guerreiro Sombrio | Sangue das Trevas                | Dark Blood            | ok      |
+| Inventor          | Chuva de Poções                  | Potion Rain           | ok      |
+| Inventor          | Engenhocas                       | Gadgets               | ok      |
+| Inventor          | Fórmula Secreta                  | Secret Formula        | ok      |
+| Inventor          | Item Emergencial                 | Emergency Item        | ok      |
+| Inventor          | Visionário                       | Visionary             | ok      |
+| Ladino            | Alta Velocidade                  | High Speed            | ok      |
+| Ladino            | Esquiva                          | Dodge                 | ok      |
+| Ladino            | Golpe Baixo                      | Cheap Shot            | ok      |
+| Ladino            | Roubo de Alma                    | Soul Steal            | ok      |
+| Ladino            | Vejo Você Mais Tarde             | See You Later         | ok      |
+| Mestre de Armas   | Chuva de Lâminas                 | Bladestorm            | ok      |
+| Mestre de Armas   | Contra-Ataque                    | Counterattack         | ok      |
+| Mestre de Armas   | Quebra-Ossos                     | Bone Crusher          | ok      |
+| Mestre de Armas   | Maestria com Armas Corpo a Corpo | Melee Weapon Mastery  | ok      |
+| Mestre de Armas   | Trespassar                       | Breach                | ok      |
+| Orador            | Aliado Inesperado                | Unexpected Ally       | ok      |
+| Orador            | Condenar                         | Condemn               | ok      |
+| Orador            | Confio em Você                   | My Trust In You       | ok      |
+| Orador            | Encorajar                        | Encourage             | ok      |
+| Orador            | Persuasivo                       | Persuasive            | ok      |
+| Quimerista        | Consumir                         | Consume               | ok      |
+| Quimerista        | Imitação Mágica                  | Spell Mimic           | ok      |
+| Quimerista        | Língua das Feras                 | Feral Speech          | ok      |
+| Quimerista        | Patogênese                       | Pathogenesis          | ok      |
+| Quimerista        | Quimerismo Ritualista            | Ritual Chimerism      | ok      |
+
+## Heroic Skills do livro básico (passo 4)
+
+| Livro (PT-BR)        | Inglês             | Certeza |
+| -------------------- | ------------------ | ------- |
+| Ambidestria          | Ambidextrous       | ok      |
+| Feitiços Extras      | Extra Spells       | ok      |
+| PM Extras            | Extra MP           | ok      |
+| PI Extras            | Extra IP           | ok      |
+| PV Extras            | Extra HP           | ok      |
+| Adversidade          | Adversity          | ok      |
+| Ataque Poderoso      | Powerful Strike    | ok      |
+| Bolsos Fundos        | Deep Pockets       | ok      |
+| Cometa               | Comet              | ok      |
+| Companheiro Heroico  | Heroic Companion   | ok      |
+| Desalmado            | Heartbreaker       | ok      |
+| Domínio Quimérico    | Chimeric Mastery   | ok      |
+| Ecos Arcanos         | Arcane Echoes      | ok      |
+| Esperança            | Hope               | ok      |
+| Feitiço Poderoso     | Powerful Spell     | ok      |
+| Golpe Tempestuoso    | Tempest Strike     | ok      |
+| Imbatível            | Unbreakable        | ok      |
+| Imunidade à Condição | Status Immunity    | ok      |
+| Matemágica           | Mathemagic         | ok      |
+| Mão de Gorila        | Monkey Grip        | ok      |
+| Melhoria             | Upgrade            | ok      |
+| Mira Perfeita        | Perfect Aim        | ok      |
+| Muralha              | Rampart            | ok      |
+| Pilhar               | Pillage            | ok      |
+| Previsível!          | Predictable!       | ok      |
+| Repetição            | Repetition         | ok      |
+| Revelação            | Revelation         | ok      |
+| Retórica Desarmante  | Disarming Rhetoric | ok      |
+| Sumir                | Vanish             | ok      |
+| Tiro Poderoso        | Powerful Shot      | ok      |
+| Vulcão               | Volcano            | ok      |
+
+## Outros termos das classes (passo 4)
+
+| Livro (PT-BR)                                                                                | Inglês                                                                  | Certeza |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------- |
+| Disciplina ritualismo / arcanismo / elementalismo / entropismo / espiritualismo / quimerismo | Ritualism / Arcanism / Elementalism / Entropism / Spiritism / Chimerism | ok      |
+| Engenhoca (tipos: alquimia, infusões, tecnomagia)                                            | Gadget (Alchemy, Infusions, Magitech)                                   | incerto |
+| Magisfera                                                                                    | Magisphere                                                              | ok      |
+| Arcano (do Arcanista)                                                                        | Arcanum (plural Arcana)                                                 | ok      |
+| Companheiro (do Andarilho)                                                                   | Companion                                                               | ok      |
+
 ## Equipamento e inventário
 
 | Livro (PT-BR)                 | Inglês                      | Certeza |
