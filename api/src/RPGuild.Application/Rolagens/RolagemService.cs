@@ -108,6 +108,16 @@ public sealed class RolagemService(
             return campanha.ModoBandeja == ModoDaBandeja.Pausada ? ErrosDaBandeja.BandejaPausada : ErrosDaBandeja.ForaDoPedido;
         }
 
+        AlvoDoConflito? alvoDoAtaque = null;
+        if (request.Teste?.AlvoId is { } alvoId)
+        {
+            alvoDoAtaque = RegrasDosAlvos.Achar(campanha, alvoId);
+            if (alvoDoAtaque is null)
+            {
+                return ErrosDeRolagem.AlvoNaoEncontrado;
+            }
+        }
+
         var formula = FormulaDeDados.Interpretar(request.Formula, modo, request.DadosDeBonus ?? 0, request.DadosDePenalidade ?? 0);
         if (!formula.Sucesso)
         {
@@ -125,7 +135,7 @@ public sealed class RolagemService(
             return ErrosDeRolagem.FormulaDoCheck;
         }
 
-        var teste = TesteComNivel(request, rolada.Valor!, dados);
+        var teste = TesteComNivel(request, rolada.Valor!, dados, alvoDoAtaque);
         if (!teste.Sucesso)
         {
             return teste.Erro!;
@@ -545,7 +555,8 @@ public sealed class RolagemService(
                         RefeitaDe = anterior.Id,
                     },
                     CheckDoFabulaUltima.Valores(rolada),
-                    total);
+                    total,
+                    DefesaEscondida(campanha, teste));
 
                 nova = Rolagem.Criar(
                     campanhaId,
@@ -606,7 +617,8 @@ public sealed class RolagemService(
             return acesso.Erro!;
         }
 
-        var mestreId = acesso.Valor!.OwnerId;
+        var campanha = acesso.Valor!;
+        var mestreId = campanha.OwnerId;
         Erro? erro = null;
         Rolagem? rolagem = null;
         await transacao.ExecutarAsync(
@@ -630,7 +642,8 @@ public sealed class RolagemService(
                 var novo = CheckDoFabulaUltima.ComResultado(
                     teste with { Bond = new BondInvocadoResponse(TextoOuNulo(request.Nome), request.Forca) },
                     ValoresDosDados(rolagem),
-                    rolagem.Total);
+                    rolagem.Total,
+                    DefesaEscondida(campanha, teste));
                 rolagem.TrocarTeste(JsonSerializer.Serialize(novo, RegrasDeRolagem.Json));
                 await rolagens.SalvarAlteracoesAsync(cancellationToken);
             },
@@ -737,6 +750,12 @@ public sealed class RolagemService(
         return completa;
     }
 
+    /// <summary>
+    /// Ataque contra um alvo de Defense escondida: a Defense dele agora (null se ele saiu da lista ou não é o caso).
+    /// </summary>
+    private static int? DefesaEscondida(Campanha campanha, TesteDaRolagemResponse teste) =>
+        teste.AlvoDoAtaque is { Escondida: true } alvo ? RegrasDosAlvos.Achar(campanha, alvo.Id)?.Defesa : null;
+
     private static TesteDaRolagemResponse? LerTeste(Rolagem rolagem) =>
         rolagem.Teste is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(rolagem.Teste, RegrasDeRolagem.Json);
 
@@ -744,7 +763,8 @@ public sealed class RolagemService(
     /// O teste como vai ser gravado. Com valor (Call of Cthulhu), a fórmula precisa ser um 1d100 sozinho, e o nível de
     /// sucesso sai do d100 que ficou (o mesmo cálculo do front).
     /// </summary>
-    private static Resultado<TesteDaRolagemResponse?> TesteComNivel(RolarRequest request, FormulaRolada rolada, IDados dados)
+    private static Resultado<TesteDaRolagemResponse?> TesteComNivel(
+        RolarRequest request, FormulaRolada rolada, IDados dados, AlvoDoConflito? alvoDoAtaque)
     {
         if (request.Teste is not { } enviado)
         {
@@ -754,10 +774,21 @@ public sealed class RolagemService(
         var teste = new TesteDaRolagemResponse(enviado.Tipo.Trim(), enviado.Chave.Trim());
         if (enviado.Atributos is { } atributos)
         {
+            // Contra um alvo do conflito, a Defense dele é a Difficulty Level; escondida, ela não fica gravada.
             return CheckDoFabulaUltima.ComResultado(
-                teste with { Atributos = atributos, DificuldadeNumerica = enviado.DificuldadeNumerica, BondComOLider = enviado.BondComOLider },
+                teste with
+                {
+                    Atributos = atributos,
+                    DificuldadeNumerica = alvoDoAtaque is null
+                        ? enviado.DificuldadeNumerica
+                        : alvoDoAtaque.Escondida ? null : alvoDoAtaque.Defesa,
+                    BondComOLider = enviado.BondComOLider,
+                    Arma = enviado.Arma is { } arma ? new ArmaDoAtaqueResponse(arma.Nome.Trim(), arma.Dano, arma.TipoDeDano, 0) : null,
+                    AlvoDoAtaque = alvoDoAtaque is null ? null : new AlvoDoAtaqueResponse(alvoDoAtaque.Id, alvoDoAtaque.Nome, alvoDoAtaque.Escondida),
+                },
                 CheckDoFabulaUltima.Valores(rolada),
-                rolada.Total);
+                rolada.Total,
+                alvoDoAtaque?.Defesa);
         }
 
         if (enviado.Alvo is not { } alvo)

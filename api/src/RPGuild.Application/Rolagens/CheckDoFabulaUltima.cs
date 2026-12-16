@@ -21,6 +21,12 @@ public static partial class CheckDoFabulaUltima
     public const int DificuldadeDoApoio = 10;
     public const int ForcaMaximaDoBond = 3;
     public const int NomeTamanhoMaximo = 80;
+    public const int DanoMaximo = 999;
+
+    /// <summary>
+    /// Os tipos de dano (p. 92).
+    /// </summary>
+    public static readonly string[] TiposDeDano = ["physical", "air", "bolt", "dark", "earth", "fire", "ice", "light", "poison"];
 
     public static readonly string[] Atributos = ["dex", "ins", "mig", "wlp"];
 
@@ -61,16 +67,31 @@ public static partial class CheckDoFabulaUltima
         dificuldade is not { } dl ? null : Critical(a, b) || (!Fumble(a, b) && total >= dl);
 
     /// <summary>
-    /// O teste com o resultado dos dois dados. <paramref name="total"/> já tem a força do Bond, se houver.
+    /// O teste com o resultado dos dois dados. <paramref name="total"/> já tem a força do Bond, se houver. No ataque, o
+    /// dano é refeito com o HR (HR + n). Contra um alvo de Defense escondida (que a rolagem não grava),
+    /// <paramref name="defesaEscondida"/> é a Defense dele agora; sem ela (o alvo saiu da lista), o "passou" fica como
+    /// estava.
     /// </summary>
-    public static TesteDaRolagemResponse ComResultado(TesteDaRolagemResponse teste, IReadOnlyList<int> dados, int total) =>
-        teste with
+    public static TesteDaRolagemResponse ComResultado(
+        TesteDaRolagemResponse teste, IReadOnlyList<int> dados, int total, int? defesaEscondida = null)
+    {
+        var dificuldade = teste.DificuldadeNumerica ?? (teste.AlvoDoAtaque is { Escondida: true } ? defesaEscondida : null);
+        var semComoComparar = dificuldade is null && teste.AlvoDoAtaque is { Escondida: true };
+        var highRoll = HighRoll(dados[0], dados[1]);
+        return teste with
         {
-            HighRoll = HighRoll(dados[0], dados[1]),
+            HighRoll = highRoll,
             Critical = Critical(dados[0], dados[1]),
             Fumble = Fumble(dados[0], dados[1]),
-            Passou = Passou(dados[0], dados[1], total, teste.DificuldadeNumerica),
+            Passou = semComoComparar ? teste.Passou : Passou(dados[0], dados[1], total, dificuldade),
+            Arma = teste.Arma is { } arma ? arma with { Total = Dano(highRoll, arma.Dano) } : null,
         };
+    }
+
+    /// <summary>
+    /// O dano de um ataque: HR + n, nunca abaixo de 0.
+    /// </summary>
+    public static int Dano(int highRoll, int n) => Math.Max(0, highRoll + n);
 
     /// <summary>
     /// Os valores dos dois dados, na ordem da fórmula.

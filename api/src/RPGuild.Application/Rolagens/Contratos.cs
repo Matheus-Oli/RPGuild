@@ -55,6 +55,10 @@ public sealed record RolarRequest(
 /// passou.</param>
 /// <param name="BondComOLider">Fabula Ultima, só no Support Check de um Group Check pedido pelo mestre: a força (1 a 3) do
 /// Bond do apoio com o líder. O card do pedido soma a maior entre os apoios que passaram.</param>
+/// <param name="Arma">Fabula Ultima, ataque (Accuracy Check): a arma, o "n" do dano (HR + n, já com os bônus da ficha) e
+/// o tipo. O servidor grava o dano com o HR sorteado.</param>
+/// <param name="AlvoId">Fabula Ultima, ataque: um dos alvos do conflito da bandeja. O servidor usa a Defense dele como a
+/// Difficulty Level (e, se ela é escondida, não a grava: só o "passou"). Não se junta com a <c>dl</c>.</param>
 public sealed record TesteDaRolagemRequest(
     string Tipo,
     string Chave,
@@ -65,7 +69,17 @@ public sealed record TesteDaRolagemRequest(
     [property: JsonPropertyName("difficulty")] string? Dificuldade = null,
     [property: JsonPropertyName("attributes")] IReadOnlyList<string>? Atributos = null,
     [property: JsonPropertyName("dl")] int? DificuldadeNumerica = null,
-    [property: JsonPropertyName("leaderBond")] int? BondComOLider = null);
+    [property: JsonPropertyName("leaderBond")] int? BondComOLider = null,
+    [property: JsonPropertyName("weapon")] ArmaDoAtaqueRequest? Arma = null,
+    [property: JsonPropertyName("targetId")] Guid? AlvoId = null);
+
+/// <param name="Nome">O nome da arma ("Rapier").</param>
+/// <param name="Dano">O "n" do dano (HR + n), já com os bônus da ficha.</param>
+/// <param name="TipoDeDano">"physical", "air", "bolt", "dark", "earth", "fire", "ice", "light" ou "poison".</param>
+public sealed record ArmaDoAtaqueRequest(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage")] int Dano,
+    [property: JsonPropertyName("damageType")] string TipoDeDano);
 
 /// <param name="Chave">A chave da segunda perícia.</param>
 /// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
@@ -144,6 +158,28 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .WithMessage("O Bond com o líder só vale num Check do Fabula Ultima.")
                 .Must((r, bond) => bond is null || r.PedidoId is not null)
                 .WithMessage("O Bond com o líder só vale na resposta a um Group Check.");
+            When(r => r.Teste!.Arma is not null, () =>
+            {
+                RuleFor(r => r.Teste!.Atributos)
+                    .NotNull().WithMessage("A arma só vale num Check do Fabula Ultima (Accuracy Check).");
+                RuleFor(r => r.Teste!.Arma!.Nome)
+                    .Must(nome => !string.IsNullOrWhiteSpace(nome)).WithMessage("Informe o nome da arma.")
+                    .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+                    .WithMessage($"O nome da arma pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+                RuleFor(r => r.Teste!.Arma!.Dano)
+                    .InclusiveBetween(-CheckDoFabulaUltima.DanoMaximo, CheckDoFabulaUltima.DanoMaximo)
+                    .WithMessage($"O dano da arma vai de −{CheckDoFabulaUltima.DanoMaximo} a {CheckDoFabulaUltima.DanoMaximo}.");
+                RuleFor(r => r.Teste!.Arma!.TipoDeDano)
+                    .Must(tipo => CheckDoFabulaUltima.TiposDeDano.Contains(tipo))
+                    .WithMessage("O tipo de dano precisa ser \"physical\", \"air\", \"bolt\", \"dark\", \"earth\", \"fire\", \"ice\", \"light\" ou \"poison\".");
+            });
+            RuleFor(r => r.Teste!.AlvoId)
+                .Must((r, alvo) => alvo is null || r.Teste!.Arma is not null)
+                .WithMessage("O alvo do conflito só vale num ataque (com a arma).")
+                .Must((r, alvo) => alvo is null || r.Teste!.DificuldadeNumerica is null)
+                .WithMessage("Com o alvo do conflito, a Defense vem dele: não mande a dl.")
+                .Must((r, alvo) => alvo is null || r.PedidoId is null)
+                .WithMessage("O alvo do conflito não vale na resposta a um pedido de teste.");
             When(r => r.Teste!.Segundo is not null, () =>
             {
                 RuleFor(r => r.Teste!.Segundo!.Tipo).CampoDoTeste("tipo");
@@ -381,7 +417,9 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("trait"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TraitInvocadoResponse? Trait = null,
     [property: JsonPropertyName("bond"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BondInvocadoResponse? Bond = null,
     [property: JsonPropertyName("rerolledFrom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaDe = null,
-    [property: JsonPropertyName("rerolledBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaPor = null)
+    [property: JsonPropertyName("rerolledBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaPor = null,
+    [property: JsonPropertyName("weapon"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArmaDoAtaqueResponse? Arma = null,
+    [property: JsonPropertyName("attackTarget"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AlvoDoAtaqueResponse? AlvoDoAtaque = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.
@@ -389,6 +427,19 @@ public sealed record TesteDaRolagemResponse(
     public TesteDaRolagemResponse SemValores() => new(
         Tipo, Chave, Forcada: Forcada, ForcadaDe: ForcadaDe, ForcadaPor: ForcadaPor, RefeitaDe: RefeitaDe, RefeitaPor: RefeitaPor);
 }
+
+/// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0).</param>
+public sealed record ArmaDoAtaqueResponse(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage")] int Dano,
+    [property: JsonPropertyName("damageType")] string TipoDeDano,
+    [property: JsonPropertyName("total")] int Total);
+
+/// <param name="Escondida">A Defense do alvo é escondida: a rolagem não a grava, só o "passou".</param>
+public sealed record AlvoDoAtaqueResponse(
+    [property: JsonPropertyName("id")] Guid Id,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("hidden")] bool Escondida);
 
 /// <param name="Trait">"identity", "theme" ou "origin".</param>
 /// <param name="Nome">O texto do Trait na hora, ou null.</param>

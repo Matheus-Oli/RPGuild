@@ -133,6 +133,12 @@ public static class ErrosDeRolagem
         "O Check do Fabula Ultima rola exatamente dois dados de atributo (d6 a d12), com ou sem modificador, como 1d8+1d10+2.",
         "fu_check_formula");
 
+    public static readonly Erro AlvoNaoEncontrado = ComCodigo(
+        TipoErro.Validacao,
+        "Alvo não encontrado",
+        "O alvo não está entre os alvos do conflito da bandeja. Atualize a lista ou digite a Defense.",
+        "target_not_found");
+
     /// <summary>
     /// Fabula Ultima: não dá para invocar o Trait ou o Bond nesta rolagem (o motivo vai no detalhe).
     /// </summary>

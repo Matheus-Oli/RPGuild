@@ -72,6 +72,14 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
             .HasDefaultValueSql("'{\"allowRolledAbilities\":false,\"allowRolledHp\":false,\"optionalRules\":[]}'::jsonb")
             .IsRequired();
 
+        // JSONB [{id, name, defense, magicDefense, hidden}]: os alvos do conflito do Fabula Ultima (bandeja do mestre).
+        builder.Property(c => c.AlvosDoConflito)
+            .HasColumnName("conflict_targets")
+            .HasColumnType("jsonb")
+            .HasDefaultValueSql("'[]'::jsonb")
+            .HasSentinel("[]")
+            .IsRequired();
+
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(c => c.OwnerId)

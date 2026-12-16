@@ -127,6 +127,17 @@ public sealed class RollsController(RolagemService rolagens, BandejaService band
         return this.ParaResposta(resultado, modo => Ok(modo));
     }
 
+    [HttpPut("campaigns/{campaignId:guid}/tray/targets")]
+    [ProducesResponseType<AlvosDoConflitoResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> TrocarAlvos(Guid campaignId, TrocarAlvosDoConflitoRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await bandejas.TrocarAlvosAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, alvos => Ok(alvos));
+    }
+
     [HttpPost("campaigns/{campaignId:guid}/roll-requests")]
     [ProducesResponseType<PedidoDeTesteResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

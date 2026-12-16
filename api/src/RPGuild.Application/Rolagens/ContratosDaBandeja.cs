@@ -253,7 +253,12 @@ public sealed record PedidoDeTesteResponse(
 /// <param name="Modo">"free", "only_on_request" ou "paused".</param>
 /// <param name="AbertaPor">Quem está com a bandeja aberta agora.</param>
 /// <param name="Pedido">O pedido de teste aberto, ou null.</param>
-public sealed record BandejaDaCampanhaResponse(string Modo, IReadOnlyList<PessoaDaCampanhaResponse> AbertaPor, PedidoDeTesteResponse? Pedido);
+/// <param name="Alvos">Fabula Ultima: os alvos do conflito (sem as defesas escondidas, para quem não é o mestre).</param>
+public sealed record BandejaDaCampanhaResponse(
+    string Modo,
+    IReadOnlyList<PessoaDaCampanhaResponse> AbertaPor,
+    PedidoDeTesteResponse? Pedido,
+    [property: JsonPropertyName("targets")] IReadOnlyList<AlvoDoConflito> Alvos);
 
 /// <summary>
 /// Uma linha do histórico curto: uma rolagem ou um pedido encerrado.

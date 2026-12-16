@@ -35,9 +35,43 @@ public sealed class BandejaService(
         return new ModoDaBandejaResponse(campanha.ModoBandeja.Texto());
     }
 
+    /// <summary>
+    /// Fabula Ultima, só o mestre: troca a lista inteira dos alvos do conflito (lista vazia limpa). O id de um alvo que já
+    /// existe se mantém; alvo novo ganha id. O TrayTargetsChanged sai só se algo mudou (completo para o mestre, sem as
+    /// defesas escondidas para os outros). O request já chega validado.
+    /// </summary>
+    public async Task<Resultado<AlvosDoConflitoResponse>> TrocarAlvosAsync(
+        Guid userId, Guid campanhaId, TrocarAlvosDoConflitoRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var campanha = acesso.Valor!;
+        var existentes = RegrasDosAlvos.Ler(campanha).Select(a => a.Id).ToHashSet();
+        var alvos = request.Alvos!
+            .Select(a => new AlvoDoConflito(
+                a.Id is { } id && existentes.Contains(id) ? id : Guid.NewGuid(),
+                a.Nome.Trim(),
+                a.Defesa,
+                a.DefesaMagica,
+                a.Escondida))
+            .ToList();
+        if (campanha.TrocarAlvosDoConflito(RegrasDosAlvos.Gravar(alvos)))
+        {
+            await campanhas.SalvarAlteracoesAsync(cancellationToken);
+            await eventos.AlvosMudaramAsync(campanhaId, campanha.OwnerId, alvos, cancellationToken);
+        }
+
+        return new AlvosDoConflitoResponse(alvos);
+    }
+
     public async Task<BandejaDaCampanhaResponse> BandejaAsync(Campanha campanha, Guid userId, CancellationToken cancellationToken) =>
         new(
             campanha.ModoBandeja.Texto(),
             await eventos.PresentesAsync(campanha.Id, cancellationToken),
-            await pedidos.AbertoAsync(campanha.Id, completo: campanha.OwnerId == userId, cancellationToken));
+            await pedidos.AbertoAsync(campanha.Id, completo: campanha.OwnerId == userId, cancellationToken),
+            RegrasDosAlvos.ParaQuemVe(RegrasDosAlvos.Ler(campanha), completo: campanha.OwnerId == userId));
 }

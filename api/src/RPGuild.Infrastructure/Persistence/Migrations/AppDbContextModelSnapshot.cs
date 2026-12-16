@@ -175,6 +175,13 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("AlvosDoConflito")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("conflict_targets")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<string>("BannerPath")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
