@@ -188,6 +188,15 @@
     letter-spacing: 0.06em;
     line-height: 18px;
   }
+  .fu-lembretes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--terracota);
+    list-style: none;
+  }
   .fu-medida-num {
     display: flex;
     align-items: baseline;
@@ -391,6 +400,16 @@
   .fu-heroica-nota {
     flex: 2 1 auto;
     min-width: 0;
+  }
+  .fu-motor {
+    flex: none;
+    padding: 0 6px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    line-height: 16px;
+    white-space: nowrap;
   }
 
   @container (max-width: 460px) {

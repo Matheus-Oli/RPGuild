@@ -12,6 +12,7 @@ import {
   recuperar,
   type Medida,
 } from '../regras'
+import { lembretesDe, parcelasDaFicha, textoDasParcelas } from '../motor'
 import { useFu } from '../useFu'
 
 const MEDIDAS: { m: Medida; sigla: string; nome: string; menos: string; mais: string }[] = [
@@ -45,6 +46,19 @@ export function Medidas() {
   const editavel = useEdicao()
   const [quantia, setQuantia] = useState(1)
   const crisis = emCrisis(dados)
+  const parcelas = parcelasDaFicha(dados)
+  const lembretes = crisis ? lembretesDe(dados, 'crisis') : []
+  // A conta do máximo, para a dica: "nível 5 + 5 × d8 · +5 · Guardian · +3 · Fortress".
+  const conta = (m: Medida) => {
+    const base =
+      m === 'hp'
+        ? `nível ${dados.level} + 5 × d${dados.attributes.mig} (MIG)`
+        : m === 'mp'
+          ? `nível ${dados.level} + 5 × d${dados.attributes.wlp} (WLP)`
+          : '6'
+    const extra = textoDasParcelas(parcelas[m])
+    return extra ? `${base} · ${extra}` : base
+  }
   return (
     <div className="fu-medidas">
       {MEDIDAS.map(({ m, sigla, nome, menos, mais }) => {
@@ -65,7 +79,9 @@ export function Medidas() {
                 max={max}
                 aoMudar={(v) => mudarDados((d) => definir(d, m, v))}
               />
-              <span className="fu-de">/ {max}</span>
+              <span className="fu-de" title={`${sigla} máximo: ${conta(m)}`}>
+                / {max}
+              </span>
             </span>
             {m !== 'ip' && <Barra atual={atual} maximo={max} rotulo={`${sigla} atual`} />}
             {editavel && (
@@ -106,6 +122,15 @@ export function Medidas() {
         </label>
       )}
       <span className="fx-pq">Crisis com {limiteDaCrisis(dados)} de HP ou menos.</span>
+      {lembretes.length > 0 && (
+        <ul className="fu-lembretes" aria-label="Lembretes em Crisis">
+          {lembretes.map((l) => (
+            <li key={l.nome} className="fx-pq">
+              <b>{l.nome}:</b> {l.nota}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

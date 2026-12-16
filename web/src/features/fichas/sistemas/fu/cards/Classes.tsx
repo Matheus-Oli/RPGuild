@@ -5,7 +5,9 @@ import { DicaInfo } from '../../../componentes/DicaInfo'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { CLASSES, classeDoCatalogo, type ClasseFu } from '../classes'
+import { efeitoDaHeroica, efeitoDaSkill, type EfeitoDaSkill } from '../efeitos'
 import { heroicaDoCatalogo } from '../heroicas'
+import { fazProjects, fazRituals, marciaisLiberados } from '../motor'
 import {
   type ClasseDoPersonagem,
   dominada,
@@ -26,6 +28,36 @@ import {
 import { useFu } from '../useFu'
 
 const LIVRE = 'livre'
+
+const NOME_DO_MARCIAL = {
+  melee: 'armas corpo a corpo',
+  ranged: 'armas à distância',
+  armor: 'armaduras',
+  shields: 'escudos',
+} as const
+
+/** A marca das Skills que o motor soma sozinho; a dica diz o quê. */
+function NoMotor({ efeito }: { efeito: EfeitoDaSkill }) {
+  if (efeito.tipo !== 'automatica') return null
+  return (
+    <span className="fu-motor" title={`Na conta da ficha: ${efeito.nota}`}>
+      no motor
+    </span>
+  )
+}
+
+/** O que as classes liberam: itens marciais, Rituals e Projects. */
+function Liberados() {
+  const { dados } = useFu()
+  const marciais = [...marciaisLiberados(dados)].map((m) => NOME_DO_MARCIAL[m])
+  const partes = [
+    marciais.length ? `equipa ${marciais.join(', ')} marciais` : '',
+    fazRituals(dados) ? 'faz Rituals' : '',
+    fazProjects(dados) ? 'faz Projects' : '',
+  ].filter(Boolean)
+  if (!partes.length) return null
+  return <p className="fx-pq m-0">Pelas classes: {partes.join(' · ')}.</p>
+}
 
 /** As classes do personagem (até três não dominadas), com as Skills e as Heroic Skills. */
 export function Classes() {
@@ -54,6 +86,7 @@ export function Classes() {
         {soma < dados.level && ` · faltam ${dados.level - soma}`}
         {soma > dados.level && ' · passou do nível do personagem'}
       </p>
+      <Liberados />
       <ListaEditavel
         itens={dados.classes}
         aoMudar={mudarLista}
@@ -185,6 +218,7 @@ function ClasseDoCatalogo({
               <span className="fu-skill-nome">
                 {s.nome}
                 <DicaInfo texto={s.resumo} />
+                <NoMotor efeito={efeitoDaSkill(s.id)} />
               </span>
               <span className="fu-sl num" title="Skill Level">
                 {s.maximo > 1 ? `SL ${s.sl}/${s.maximo}` : 'SL 1'}
@@ -333,6 +367,7 @@ function Heroicas() {
                 <span className="fu-skill-nome">
                   <b>{doLivro.nome}</b>
                   <DicaInfo texto={doLivro.resumo} />
+                  <NoMotor efeito={efeitoDaHeroica(doLivro.id)} />
                 </span>
               ) : (
                 <>

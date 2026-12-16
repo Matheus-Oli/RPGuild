@@ -11,9 +11,10 @@ import {
   NIVEL_MAXIMO,
   podeSubirDeNivel,
   statusQueBaixam,
-  subirDeNivel,
   XP_POR_NIVEL,
 } from '../regras'
+import { parcelasDaFicha, textoDasParcelas } from '../motor'
+import { BotaoSubirDeNivel } from './SubirDeNivel'
 import { NOME_DO_ATRIBUTO, NOME_DO_STATUS, TRAITS } from '../textos'
 import { useFu } from '../useFu'
 
@@ -77,13 +78,7 @@ export function NivelEXp() {
           </span>
           {editavel && (
             <span className="cn-aviso-bt">
-              <button
-                type="button"
-                className="bj-link"
-                onClick={() => mudarDados((d) => subirDeNivel(d))}
-              >
-                Subir de nível (−{XP_POR_NIVEL} XP)
-              </button>
+              <BotaoSubirDeNivel />
             </span>
           )}
         </div>
@@ -174,27 +169,38 @@ export function Status() {
   )
 }
 
+/** "DEX d8 · +1 · Dodge": a base e as parcelas (a dica e a linha de baixo do número). */
+const comParcelas = (base: string, parcelas: string) => (parcelas ? `${base} · ${parcelas}` : base)
+
 export function Defesas() {
   const { dados } = useFu()
   const ini = initiative(dados)
+  const p = parcelasDaFicha(dados)
+  const def = comParcelas(`DEX d${dadoAtual(dados, 'dex')}`, textoDasParcelas(p.defense))
+  const mdef = comParcelas(`INS d${dadoAtual(dados, 'ins')}`, textoDasParcelas(p.magicDefense))
+  const textoIni = textoDasParcelas(p.initiative)
   return (
     <div className="fx-tiles fx-tiles3">
       <div className="ft">
         <span className="lb">Defense</span>
-        <b className="fx-val num">{defense(dados)}</b>
-        <span className="fx-pq">DEX d{dadoAtual(dados, 'dex')}</span>
+        <b className="fx-val num" title={`Defense: ${def}`}>
+          {defense(dados)}
+        </b>
+        <span className="fx-pq">{def}</span>
       </div>
       <div className="ft">
         <span className="lb">M. Defense</span>
-        <b className="fx-val num" title="Magic Defense">
+        <b className="fx-val num" title={`Magic Defense: ${mdef}`}>
           {magicDefense(dados)}
         </b>
-        <span className="fx-pq">INS d{dadoAtual(dados, 'ins')}</span>
+        <span className="fx-pq">{mdef}</span>
       </div>
       <div className="ft">
         <span className="lb">Initiative</span>
-        <b className="fx-val num">{ini >= 0 ? `+${ini}` : ini}</b>
-        <span className="fx-pq">sem armadura</span>
+        <b className="fx-val num" title={textoIni ? `Initiative: ${textoIni}` : 'Initiative'}>
+          {ini >= 0 ? `+${ini}` : ini}
+        </b>
+        <span className="fx-pq">{textoIni || 'sem armadura'}</span>
       </div>
     </div>
   )

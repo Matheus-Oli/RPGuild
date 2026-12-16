@@ -1,9 +1,10 @@
 import type { Rolagem } from '@/lib/api/rolagens'
-import { ehCheckFu } from '@/features/rolagens/checkFu'
+import { comSituacional, ehCheckFu } from '@/features/rolagens/checkFu'
 import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
 import type { Remendo } from '../../remendo'
 import type { TesteDaFicha } from '../tipos'
 import { ATRIBUTOS, type Atributo, type DadosFu } from './dados'
+import { bonusDosChecks } from './motor'
 import { dadoAtual, forcaDoBond } from './regras'
 import { NOME_DO_ATRIBUTO } from './textos'
 
@@ -15,7 +16,8 @@ export const nomeDoPar = ([a, b]: Par) =>
 
 /**
  * O Check de dois atributos (podem ser o mesmo), com os dados de agora: os status já contam. A chave
- * não depende da ordem ("ins+dex" vira "dex+ins"), para casar com o pedido do mestre.
+ * não depende da ordem ("ins+dex" vira "dex+ins"), para casar com o pedido do mestre. O que soma em
+ * todo Check (Adversity, com algum status) já vai no modificador da fórmula.
  */
 export function checkDoPar(d: DadosFu, par: Par, label = nomeDoPar(par)): TesteDaFicha {
   const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
@@ -23,7 +25,7 @@ export function checkDoPar(d: DadosFu, par: Par, label = nomeDoPar(par)): TesteD
     categoria: 'fu_check',
     key: ordenado.join('+'),
     label,
-    formula: par.map((a) => `1d${dadoAtual(d, a)}`).join('+'),
+    formula: comSituacional(par.map((a) => `1d${dadoAtual(d, a)}`).join('+'), bonusDosChecks(d)),
     usaD20: false,
     atributos: [...par],
   }

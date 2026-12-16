@@ -6,13 +6,14 @@ import {
   type HeroicSkill,
   type ItemMarcial,
 } from './classes'
-import type { DadosFu } from './dados'
-import { HEROICAS } from './heroicas'
+import type { Remendo } from '../../remendo'
+import { ATRIBUTOS, type Atributo, type DadosFu, type Dado } from './dados'
+import { heroicaDoCatalogo, HEROICAS } from './heroicas'
+import { NIVEL_MAXIMO, podeSubirDeNivel, XP_POR_NIVEL } from './regras'
 
 /**
  * Classes do personagem: níveis, Skills com SL, Mastery e Heroic Skills (livro básico, p. 35–36 e
- * 226–228). Funções puras. O efeito dos Free Benefits e das Skills nos números (HP, MP, IP, Defense,
- * Initiative) e o subir de nível com XP ficam para o passo 5.
+ * 226–228). Funções puras. O efeito dos Free Benefits e das Skills nos números fica em `motor.ts`.
  */
 
 export type ClasseDoPersonagem = DadosFu['classes'][number]
@@ -158,3 +159,108 @@ export function bloqueioDaHeroica(d: DadosFu, h: HeroicSkill): string | null {
 /** As Heroic Skills do catálogo com o motivo de bloqueio de cada uma (null = disponível). */
 export const heroicasParaEscolher = (d: DadosFu) =>
   HEROICAS.map((h) => ({ heroica: h, bloqueio: bloqueioDaHeroica(d, h) }))
+
+// ---------- subir de nível (p. 227–229) ----------
+
+/** Ao chegar nestes níveis, um atributo base sobe um tamanho (até d12). */
+export const NIVEIS_DO_ATRIBUTO = [20, 40] as const
+
+/** O novo nível pede um atributo (20 ou 40) e ainda há atributo abaixo de d12. */
+export const pedeAtributo = (d: DadosFu, novoNivel: number) =>
+  (NIVEIS_DO_ATRIBUTO as readonly number[]).includes(novoNivel) &&
+  ATRIBUTOS.some((a) => d.attributes[a] < 12)
+
+/** A classe do nível: uma que o personagem já tem (`existente`, o id do item) ou uma nova (`nova`, o id do catálogo). */
+export type ClasseDaSubida = { existente: string } | { nova: string }
+
+export interface Subida {
+  classe: ClasseDaSubida | null
+  /** A Skill do nível (id do catálogo); em classe livre não precisa (vai escrita no card). */
+  skill: string | null
+  /** O atributo que sobe nos níveis 20 e 40. */
+  atributo: Atributo | null
+  identity: string
+  theme: string
+  /** A Heroic Skill da classe dominada neste nível (id do catálogo ou `livre`). */
+  heroica: string | null
+}
+
+export const HEROICA_LIVRE = 'livre'
+
+/** As classes como ficam depois do nível (ou null, se a escolha não vale). */
+export function classesDepoisDaSubida(
+  d: DadosFu,
+  s: Subida,
+  idDaNova: string,
+): ClasseDoPersonagem[] | null {
+  if (!s.classe) return null
+  if ('existente' in s.classe) {
+    const id = s.classe.existente
+    const c = d.classes.find((x) => x.id === id)
+    if (!c || dominada(c)) return null
+    let depois: ClasseDoPersonagem | null
+    if (classeDoCatalogo(c.catalog)) depois = s.skill ? porNivel(c, s.skill) : null
+    else depois = { ...c, level: c.level + 1 } // classe livre: a Skill se escreve no card
+    return depois ? d.classes.map((x) => (x.id === id ? depois : x)) : null
+  }
+  const classe = classeDoCatalogo(s.classe.nova)
+  if (!classe || !podeAbrirClasse(d) || d.classes.some((c) => c.catalog === classe.id)) return null
+  if (!s.skill || !classe.skills.some((x) => x.id === s.skill)) return null
+  return [...d.classes, novaClasse(idDaNova, classe, s.skill)]
+}
+
+/** A classe que chegou à Mastery neste nível (ou undefined). */
+export function dominadaNaSubida(d: DadosFu, depois: ClasseDoPersonagem[]) {
+  return depois.find((c) => dominada(c) && !d.classes.some((x) => x.id === c.id && dominada(x)))
+}
+
+/** O que ainda falta escolher para subir (ou null, se está tudo certo). */
+export function faltaNaSubida(d: DadosFu, s: Subida, idDaNova: string): string | null {
+  if (!podeSubirDeNivel(d))
+    return d.level >= NIVEL_MAXIMO ? 'Nível máximo.' : `Precisa de ${XP_POR_NIVEL} XP.`
+  if (!s.classe) return 'Escolha a classe.'
+  if ('nova' in s.classe && !podeAbrirClasse(d))
+    return `Já são ${MAXIMO_DE_CLASSES_ABERTAS} classes não dominadas: domine uma antes de pegar outra.`
+  const depois = classesDepoisDaSubida(d, s, idDaNova)
+  if (!depois) return 'Escolha a Skill do nível.'
+  if (pedeAtributo(d, d.level + 1) && (!s.atributo || d.attributes[s.atributo] >= 12))
+    return 'Escolha o atributo que sobe.'
+  if (dominadaNaSubida(d, depois)) {
+    if (!s.heroica) return 'Escolha a Heroic Skill.'
+    const h = heroicaDoCatalogo(s.heroica)
+    if (s.heroica !== HEROICA_LIVRE && (!h || bloqueioDaHeroica({ ...d, classes: depois }, h)))
+      return 'Essa Heroic Skill não está liberada.'
+  }
+  return null
+}
+
+/**
+ * Sobe um nível: −10 XP, +1 nível, o nível na classe (nova ou existente), o atributo nos níveis 20 e
+ * 40, Identity e Theme (podem mudar) e a Heroic Skill da Mastery. HP e MP atuais ficam como estão
+ * (o máximo sobe pelo nível, pelos Free Benefits da classe nova e pelas Skills). Null se falta algo.
+ */
+export function subirDeNivel(
+  d: DadosFu,
+  s: Subida,
+  ids: { classe: string; heroica: string },
+): Remendo<DadosFu> | null {
+  if (faltaNaSubida(d, s, ids.classe)) return null
+  const classes = classesDepoisDaSubida(d, s, ids.classe)!
+  const novoNivel = d.level + 1
+  const remendo: Remendo<DadosFu> = {
+    level: novoNivel,
+    exp: d.exp - XP_POR_NIVEL,
+    classes,
+    traits: { identity: s.identity.trim(), theme: s.theme.trim() },
+  }
+  if (pedeAtributo(d, novoNivel) && s.atributo)
+    remendo.attributes = { [s.atributo]: Math.min(12, d.attributes[s.atributo] + 2) as Dado }
+  if (dominadaNaSubida(d, classes) && s.heroica) {
+    const h = heroicaDoCatalogo(s.heroica)
+    remendo.heroicSkills = [
+      ...d.heroicSkills,
+      { id: ids.heroica, catalog: h?.id ?? null, name: h?.nome ?? '', notes: '' },
+    ]
+  }
+  return remendo
+}
