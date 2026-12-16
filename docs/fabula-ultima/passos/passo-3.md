@@ -19,20 +19,22 @@ Feito em 16/12/2026, na branch `feature/fabula-ultima`.
 
 ## Perguntas ao Matheus (sem resposta até o fim do passo)
 
-Segui a recomendação de cada uma; dá para trocar depois.
+O Matheus aceitou as cinco recomendações (16/12/2026) e pediu dois ajustes, já feitos: seguir o livro no Fumble e deixar o mestre esconder a DL.
 
 - Os apoios respondem pelo card, cada um com a sua ficha.
 - O apoio escolhe no card o Bond dele com o líder (a outra opção era o mestre digitar).
 - O líder só rola depois de todos os apoios.
 - Todos veem a DL (como a dificuldade do CoC, não como a CD do D&D).
 - Empate no Opposed: o pedido encerra com "Empate: repitam o Check" e o mestre tem "Pedir de novo" (a outra opção era o servidor reabrir os dois lados no mesmo pedido).
-- O Fumble do Support Check não dá Fabula Point (não gera Opportunity).
+- Fumble do Support Check: segue o livro (p. 40), todo Fumble de PJ dá 1 Fabula Point.
+- **Esconder a DL** (pedido do Matheus): opção no pedido; a DL vai na `dc`, só o mestre vê a DL e quem passou.
 
 ## Como foi verificado
 
 - API: `dotnet test RPGuild.sln -p:NuGetAudit=false`: 496 unitários e 435 de integração passando. Sem testes novos (regra do projeto).
 - Endpoints, por script contra a API local (36 conferências, todas certas): pedidos inválidos (chave, DL, campos do CoC, `dc`, líder fora dos chamados, grupo sem apoio, Iniciativa sem DL ou com outro par, Opposed com DL ou com outro Check); Check ND 13 com dois jogadores (DL errada, sem DL e `leaderBond` recusados); Open; Opposed contra NPC; Group com dois apoios (líder antes dos apoios: 409; apoio com a DL do líder e líder com DL ou `leaderBond`: 400); Iniciativa só com o líder; `leaderBond` fora de pedido: 400.
 - Front: `tsc -b`, `eslint .`, `prettier --check .` e os dois `vite build` passando. O prerender falha no Windows (`ERR_UNSUPPORTED_ESM_URL_SCHEME`), como antes.
+- DL escondida, por script (10 conferências certas: validações, jogador sem `dc` nem `success`, resposta sem DL, `success` do mestre com Critical e Fumble) e na tela (jogador vê "DL escondida"; mestre vê "DL 13 · só você vê" e ✓).
 - Tela (local): mestre no PC, claro, pede Group INS + WLP DL 13 com Ana líder (histórico: "Líder 7 + 1 apoio + Bond 2 = 10 · DL 13 · não passou", conferido com os dados), Opposed DEX + MIG contra o NPC dele rolando pelo card ("Venceu Ficha ana"), um Opposed empatado com "Pedir de novo" abrindo o mesmo pedido e a Iniciativa com Initiative 12. Bia, em 375 px e escuro, respondeu a Iniciativa como apoio escolhendo o Bond com Ana; o histórico deu "Líder 8 + 1 apoio + Bond 2 = 11 · DL 12 · não passou · Os adversários começam cada rodada". As outras respostas saíram por script.
 
 ## Decisões tomadas fora da lista
