@@ -237,6 +237,8 @@ export interface TesteDoPedido extends TesteDaRolagem {
   group?: { leaderId: string }
   /** Fabula Ultima: a Iniciativa do conflito (Group Check de DEX + INS). */
   initiative?: boolean
+  /** Fabula Ultima: a DL vai na `dc`, que só o mestre vê. */
+  hiddenDl?: boolean
 }
 
 /** O papel do lado chamado no combate pedido pelo mestre. */

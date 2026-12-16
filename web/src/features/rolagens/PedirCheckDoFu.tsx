@@ -85,6 +85,8 @@ export function PedirCheckDoFu({
   const [ladoB, setLadoB] = useState<string | null>(null)
   const [lider, setLider] = useState<string | null>(null)
   const [cego, setCego] = useState(false)
+  /** A DL só o mestre vê (vai na `dc`). */
+  const [escondida, setEscondida] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const idDaIniciativa = useId()
@@ -136,10 +138,17 @@ export function PedirCheckDoFu({
         check.label = 'Iniciativa (DEX + INS)'
       }
     }
+    // DL escondida: vai na `dc`, que só o mestre recebe.
+    const dc = escondida && tipo !== 'aberto' && tipo !== 'oposto' ? check.dl : undefined
+    if (dc != null) {
+      delete check.dl
+      check.hiddenDl = true
+    }
     try {
       const pedido = await pedirTeste(campanha.id, {
         check,
         userIds,
+        ...(dc != null ? { dc } : {}),
         ...(cego ? { blind: true } : {}),
       })
       queryClient.setQueryData<DetalheDaCampanha>(chaveDaCampanha(campanha.id), (c) =>
@@ -305,7 +314,7 @@ export function PedirCheckDoFu({
             <>
               <CampoDaDL valor={dl} aoMudar={setDl} />
               <p className="bj-vazio">
-                Todos veem a DL.
+                {escondida ? 'Só você vê a DL.' : 'Todos veem a DL.'}
                 {tipo === 'grupo' &&
                   ` Ela vale para o líder; os apoios rolam contra ${DL_DO_APOIO}.`}
               </p>
@@ -330,6 +339,22 @@ export function PedirCheckDoFu({
             </div>
           )}
         </>
+      )}
+
+      {(tipo === 'simples' || tipo === 'grupo' || tipo === 'iniciativa') && (
+        <button
+          type="button"
+          className="bj-oc"
+          aria-pressed={escondida}
+          onClick={() => setEscondida((e) => !e)}
+        >
+          <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
+          <span>
+            <b>Esconder a DL</b>
+            <small>Só você vê a DL e quem passou; os jogadores veem só o resultado.</small>
+          </span>
+          <span className="bj-sw" aria-hidden="true" />
+        </button>
       )}
 
       <button

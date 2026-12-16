@@ -17,8 +17,15 @@ export function tipoDoPedidoFu(check: TesteDoPedido): TipoDoPedidoFu {
   if (check.initiative) return 'iniciativa'
   if (check.group) return 'grupo'
   if (check.opposed) return 'oposto'
-  return check.dl == null ? 'aberto' : 'simples'
+  return check.dl == null && !check.hiddenDl ? 'aberto' : 'simples'
 }
+
+/**
+ * A DL do pedido para quem a vê: a `dl` (todos) ou, com a DL escondida, a `dc` (só o mestre
+ * recebe). Undefined para quem não vê.
+ */
+export const dlDoPedido = (pedido: PedidoDeTeste) =>
+  pedido.check.dl ?? (pedido.check.hiddenDl ? (pedido.dc ?? undefined) : undefined)
 
 export const NOME_DO_TIPO_FU: Record<TipoDoPedidoFu, string> = {
   simples: 'Check',
@@ -44,6 +51,7 @@ export function dlDaResposta(pedido: PedidoDeTeste, userId: string): number | un
   const papel = papelNoPedidoFu(pedido, userId)
   if (papel === 'apoio') return DL_DO_APOIO
   if (papel === 'lider') return undefined
+  // Com a DL escondida, a resposta vai sem ela; o servidor diz ao mestre se passou.
   return pedido.check.dl
 }
 
@@ -121,7 +129,7 @@ export function contaDoGrupo(pedido: PedidoDeTeste): ContaDoGrupo | null {
   const c = lider.roll.check
   const critical = !!c?.critical
   const fumble = !!c?.fumble
-  const dl = pedido.check.dl
+  const dl = dlDoPedido(pedido)
   return {
     base,
     apoiosQuePassaram: passaram.length,
@@ -153,15 +161,21 @@ export function textoDoGrupo(conta: ContaDoGrupo) {
   return [soma, conta.dl != null ? `DL ${conta.dl}` : '', resultado].filter(Boolean).join(' · ')
 }
 
-/** Na Iniciativa: o lado que começa cada rodada (p. 61). */
+/** Na Iniciativa: o lado que começa cada rodada (p. 61). Sem ver a DL, o mestre diz. */
 export const quemComecaNaIniciativa = (conta: ContaDoGrupo) =>
-  conta.passou ? 'Os PJs começam cada rodada.' : 'Os adversários começam cada rodada.'
+  conta.passou == null
+    ? 'O mestre diz que lado começa.'
+    : conta.passou
+      ? 'Os PJs começam cada rodada.'
+      : 'Os adversários começam cada rodada.'
 
 /** O texto de uma resposta no card e no histórico: "13 · Critical", "9 ✓", "12 · 10+". */
 export function textoDaResposta(
   pedido: PedidoDeTeste,
   userId: string,
   r: { total: number | null; check?: TesteRolado },
+  /** Com a DL escondida, o `success` que só o mestre recebe. */
+  sucesso?: boolean,
 ) {
   if (r.total == null) return null
   const c = r.check
@@ -171,6 +185,7 @@ export function textoDaResposta(
   let resultado = ''
   if (tipo === 'aberto') resultado = faixaDoOpen(r.total, c)?.rotulo ?? 'abaixo de 7'
   else if (c?.passed != null && papel !== 'lider') resultado = c.passed ? '✓' : '✗'
+  else if (sucesso != null && !pedido.check.group) resultado = sucesso ? '✓' : '✗'
   const bond = papel === 'apoio' && c?.leaderBond ? `Bond ${c.leaderBond}` : ''
   return [String(r.total), marca, resultado, bond].filter(Boolean).join(' · ')
 }

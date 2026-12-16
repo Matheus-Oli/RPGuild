@@ -16,6 +16,7 @@ import { comSituacional, SITUACIONAIS } from './checkFu'
 import {
   DL_DO_APOIO,
   dlDaResposta,
+  dlDoPedido,
   FAIXAS_DO_OPEN,
   NOME_DO_TIPO_FU,
   papelNoPedidoFu,
@@ -99,8 +100,7 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
         rollRequestId: pedido.id,
       },
       (r) => {
-        // O Support Check não gera Opportunity: o Fumble do apoio não dá Fabula Point.
-        if (papel === 'apoio') return
+        // Todo Fumble de personagem de jogador dá 1 Fabula Point (p. 40), também no Support Check.
         const remendo = depoisDeRolar(dados, r, { npc })
         if (remendo) void remendarFicha(fichaQueRolou, { data: remendo as Record<string, unknown> })
       },
@@ -131,7 +131,8 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
   }
 
   const resultado = resultadoDoPedidoFu(pedido)
-  const dl = pedido.check.dl
+  const dl = dlDoPedido(pedido)
+  const escondida = !!pedido.check.hiddenDl
   const titulo = pedido.check.label
   const chamada = pedido.blind
     ? `O mestre pediu um ${NOME_DO_TIPO_FU[tipo]} cego`
@@ -160,6 +161,12 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
             }
           >
             DL {dl}
+            {escondida && ' · só você vê'}
+          </span>
+        )}
+        {escondida && dl == null && (
+          <span className="bj-ped-cd" title="O mestre escondeu a Difficulty Level">
+            DL escondida
           </span>
         )}
         {tipo === 'aberto' && (
@@ -174,10 +181,10 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
         {pedido.targets.map((t) => {
           const feito = !!t.roll
           const c = t.roll?.check
-          const texto = t.roll ? textoDaResposta(pedido, t.userId, t.roll) : null
+          const texto = t.roll ? textoDaResposta(pedido, t.userId, t.roll, t.success) : null
           const seuPapel = papelNoPedidoFu(pedido, t.userId)
-          const passou =
-            c?.passed != null && seuPapel !== 'lider' ? (c.passed ? 'passou' : 'falhou') : null
+          const ok = seuPapel !== 'lider' ? (c?.passed ?? t.success) : undefined
+          const passou = ok == null ? null : ok ? 'passou' : 'falhou'
           const lado =
             seuPapel === 'lider'
               ? 'líder'

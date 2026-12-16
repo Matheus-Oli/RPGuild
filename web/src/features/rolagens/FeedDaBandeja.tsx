@@ -93,7 +93,8 @@ function LinhaDoPedido({
     .map((t) => {
       const valor = t.roll ? (t.roll.total ?? '?') : '—'
       const c = t.roll?.check
-      if (fu && t.roll) return `${t.name} ${textoDaResposta(pedido, t.userId, t.roll) ?? '?'}`
+      if (fu && t.roll)
+        return `${t.name} ${textoDaResposta(pedido, t.userId, t.roll, t.success) ?? '?'}`
       return comNivel(c)
         ? `${t.name} ${valor} ${NOME_CURTO_DO_NIVEL[c.level]}`
         : `${t.name} ${valor}`
