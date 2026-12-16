@@ -57,10 +57,30 @@ public sealed class RespostasDasRolagens(IStorageService storage)
         return completa ? teste : teste?.SemValores();
     }
 
+    /// <summary>
+    /// Se o chamado passou na CD que só o mestre vê. No Fabula Ultima (DL escondida), Critical sempre passa e Fumble sempre
+    /// falha; no Group Check e na Iniciativa, null (o front soma os apoios do líder).
+    /// </summary>
+    private static bool? Passou(TesteDoPedidoResponse doPedido, TesteDaRolagemResponse? teste, int total, int cd)
+    {
+        if (doPedido.Tipo != CheckDoFabulaUltima.Tipo)
+        {
+            return total >= cd;
+        }
+
+        if (doPedido.Grupo is not null)
+        {
+            return null;
+        }
+
+        return teste?.Critical == true || (teste?.Fumble != true && total >= cd);
+    }
+
     /// <param name="completo">A versão do mestre, com a CD e o sucesso de cada chamado.</param>
     public PedidoDeTesteResponse Pedido(PedidoGuardado guardado, bool completo)
     {
         var pedido = guardado.Pedido;
+        var testeDoPedido = JsonSerializer.Deserialize<TesteDoPedidoResponse>(pedido.Teste, RegrasDeRolagem.Json)!;
         var chamados = pedido.Chamados
             .Where(c => guardado.Pessoas.ContainsKey(c.UserId))
             .Select(c =>
@@ -81,7 +101,7 @@ public sealed class RespostasDasRolagens(IStorageService storage)
                     pessoa.Nick,
                     pessoa.AvatarUrl,
                     rolou ? new RolagemDoChamadoResponse(c.RollId!.Value, total, teste, guardado.Totais[c.RollId!.Value].Personagem) : null,
-                    completo && pedido.Cd is { } cd && total is { } valor ? valor >= cd : null);
+                    completo && pedido.Cd is { } cd && total is { } valor ? Passou(testeDoPedido, teste, valor, cd) : null);
             })
             .OrderBy(c => c.Nome)
             .ThenBy(c => c.UserId)
@@ -89,7 +109,7 @@ public sealed class RespostasDasRolagens(IStorageService storage)
 
         return new PedidoDeTesteResponse(
             pedido.Id,
-            JsonSerializer.Deserialize<TesteDoPedidoResponse>(pedido.Teste, RegrasDeRolagem.Json)!,
+            testeDoPedido,
             pedido.Status.Texto(),
             chamados,
             completo ? pedido.Cd : null,

@@ -38,6 +38,8 @@ public sealed record ModoDaBandejaResponse(string Modo);
 /// O líder só rola depois de todos os apoios.</param>
 /// <param name="Iniciativa">Fabula Ultima: o Group Check de Iniciativa do conflito (DEX + INS, com o grupo e a Difficulty
 /// Level, que é a maior Initiative entre os adversários). Com ele, o grupo pode ter só o líder.</param>
+/// <param name="DlEscondida">Fabula Ultima: a Difficulty Level vai na <c>dc</c>, que só o mestre vê (no lugar de
+/// <c>dl</c>). Vale no Check com DL, no Group Check e na Iniciativa.</param>
 public sealed record TesteDoPedidoRequest(
     string Tipo,
     string Chave,
@@ -49,7 +51,8 @@ public sealed record TesteDoPedidoRequest(
     [property: JsonPropertyName("combat")] string? Combate = null,
     [property: JsonPropertyName("dl")] int? DificuldadeNumerica = null,
     [property: JsonPropertyName("group")] GrupoDoPedido? Grupo = null,
-    [property: JsonPropertyName("initiative")] bool? Iniciativa = null);
+    [property: JsonPropertyName("initiative")] bool? Iniciativa = null,
+    [property: JsonPropertyName("hiddenDl")] bool? DlEscondida = null);
 
 /// <summary>
 /// Fabula Ultima, Group Check: quem é o líder.
@@ -102,18 +105,20 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
                 .Must(teste => teste.Tipo != CheckDoFabulaUltima.Tipo
                     || (teste.Dificuldade is null && teste.Segundo is null && teste.PerdaDeSanidade is null && teste.Combate is null))
                 .WithMessage("O Check do Fabula Ultima não leva a dificuldade, o combinado, a perda de Sanidade nem o combate do Call of Cthulhu.")
-                .Must(teste => (teste.DificuldadeNumerica is null && teste.Grupo is null && teste.Iniciativa is null)
+                .Must(teste => (teste.DificuldadeNumerica is null && teste.Grupo is null && teste.Iniciativa is null && teste.DlEscondida is null)
                     || teste.Tipo == CheckDoFabulaUltima.Tipo)
-                .WithMessage("A Difficulty Level, o grupo e a Iniciativa são do Check do Fabula Ultima.")
+                .WithMessage("A Difficulty Level, a DL escondida, o grupo e a Iniciativa são do Check do Fabula Ultima.")
                 .Must(teste => teste.DificuldadeNumerica is null or (>= 1 and <= CheckDoFabulaUltima.DificuldadeMaxima))
                 .WithMessage($"A Difficulty Level vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
-                .Must(teste => teste.Oposto is null || (teste.DificuldadeNumerica is null && teste.Grupo is null && teste.Iniciativa is null))
+                .Must(teste => teste.Oposto is null
+                    || (teste.DificuldadeNumerica is null && teste.Grupo is null && teste.Iniciativa is null && teste.DlEscondida is null))
                 .WithMessage("No Opposed Check não há Difficulty Level nem grupo: vence o maior resultado.")
                 .Must(teste => teste.Tipo != CheckDoFabulaUltima.Tipo || teste.Oposto is null
                     || (teste.Oposto.Tipo == teste.Tipo && teste.Oposto.Chave.Trim() == teste.Chave.Trim()))
                 .WithMessage("No Opposed Check, os dois lados rolam o mesmo Check.")
                 .Must(teste => teste.Iniciativa is not true
-                    || (teste.Grupo is not null && teste.DificuldadeNumerica is not null && teste.Chave.Trim() == ChaveDaIniciativa))
+                    || (teste.Grupo is not null && (teste.DificuldadeNumerica is not null || teste.DlEscondida is true)
+                        && teste.Chave.Trim() == ChaveDaIniciativa))
                 .WithMessage($"A Iniciativa é um Group Check de \"{ChaveDaIniciativa}\", com o líder e a Difficulty Level.");
             When(r => r.Teste.Grupo is not null, () =>
             {
@@ -148,8 +153,10 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
             .WithMessage($"A CD vai de {RegrasDaBandeja.CdMinima} a {RegrasDaBandeja.CdMaxima}.")
             .Must((r, cd) => cd is null || (r.Teste?.Dificuldade is null && r.Teste?.Oposto is null && r.Teste?.Segundo is null))
             .WithMessage("A CD é do D&D: no Call of Cthulhu, use a dificuldade.")
-            .Must((r, cd) => cd is null || r.Teste?.Tipo != CheckDoFabulaUltima.Tipo)
-            .WithMessage("A CD é do D&D: no Fabula Ultima, use a Difficulty Level (dl).");
+            .Must((r, cd) => r.Teste?.Tipo != CheckDoFabulaUltima.Tipo || (cd is not null) == (r.Teste.DlEscondida is true))
+            .WithMessage("No Fabula Ultima, a CD (dc) só vai com a DL escondida (hiddenDl), e a DL escondida precisa dela.")
+            .Must((r, cd) => cd is null || r.Teste?.DlEscondida is not true || r.Teste.DificuldadeNumerica is null)
+            .WithMessage("Com a DL escondida, a DL vai só na dc.");
     }
 
     /// <summary>
@@ -188,6 +195,7 @@ internal static class RegrasDoTesteDoPedido
 /// <param name="DificuldadeNumerica">Fabula Ultima: a Difficulty Level (todos veem).</param>
 /// <param name="Grupo">Fabula Ultima: Group Check, com o líder.</param>
 /// <param name="Iniciativa">Fabula Ultima: a Iniciativa do conflito.</param>
+/// <param name="DlEscondida">Fabula Ultima: a DL está na <c>dc</c>, que só o mestre vê.</param>
 public sealed record TesteDoPedidoResponse(
     string Tipo,
     string Chave,
@@ -199,7 +207,8 @@ public sealed record TesteDoPedidoResponse(
     [property: JsonPropertyName("combat"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Combate = null,
     [property: JsonPropertyName("dl"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? DificuldadeNumerica = null,
     [property: JsonPropertyName("group"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GrupoDoPedido? Grupo = null,
-    [property: JsonPropertyName("initiative"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Iniciativa = null);
+    [property: JsonPropertyName("initiative"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Iniciativa = null,
+    [property: JsonPropertyName("hiddenDl"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? DlEscondida = null);
 
 /// <param name="Total">Null quando quem recebe não pode ver o valor (resposta escondida ou cega, ainda não revelada).</param>
 /// <param name="Teste">Call of Cthulhu: o teste da rolagem com o valor e o nível, com a mesma regra do total; null sem
