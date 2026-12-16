@@ -5,6 +5,7 @@ import { Escolha } from '@/components/comum/Escolha'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { novoId } from '../../../componentes/edicao'
+import { aplicarRemendo } from '../../../remendo'
 import { CLASSES, classeDoCatalogo } from '../classes'
 import { ATRIBUTOS, type DadosFu } from '../dados'
 import {
@@ -26,7 +27,7 @@ import {
   type Subida,
 } from '../niveis'
 import { HEROICAS } from '../heroicas'
-import { hpMaximo, ipMaximo, mpMaximo, XP_POR_NIVEL } from '../regras'
+import { defense, hpMaximo, ipMaximo, mpMaximo, XP_POR_NIVEL } from '../regras'
 import { NOME_DO_ATRIBUTO } from '../textos'
 import { useFu } from '../useFu'
 
@@ -43,13 +44,14 @@ const classeDoValor = (v: string): ClasseDaSubida | null =>
       ? { nova: v.slice(NOVA.length) }
       : null
 
-/** "+3 HP · +1 MP": o que muda nos máximos. */
+/** "+3 HP · +1 MP · +1 Defense": o que muda nos números. */
 function textoDaMudanca(antes: DadosFu, depois: DadosFu) {
   return (
     [
       ['HP', hpMaximo(depois) - hpMaximo(antes)],
       ['MP', mpMaximo(depois) - mpMaximo(antes)],
       ['IP', ipMaximo(depois) - ipMaximo(antes)],
+      ['Defense', defense(depois) - defense(antes)],
     ] as const
   )
     .filter(([, n]) => n)
@@ -117,16 +119,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
   const atributo = pedeAtributo(dados, novoNivel)
   const falta = faltaNaSubida(dados, s, ids.classe)
   const remendo = falta ? null : subirDeNivel(dados, s, ids)
-  const previa = comAsClasses
-    ? textoDaMudanca(dados, {
-        ...comAsClasses,
-        level: novoNivel,
-        heroicSkills:
-          mastery && s.heroica
-            ? [...dados.heroicSkills, { id: '', catalog: s.heroica, name: '', notes: '' }]
-            : dados.heroicSkills,
-      })
-    : ''
+  const previa = remendo ? textoDaMudanca(dados, aplicarRemendo(dados, remendo)) : ''
 
   const confirmar = () => {
     if (!remendo) return

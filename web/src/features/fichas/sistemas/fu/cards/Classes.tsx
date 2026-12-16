@@ -51,7 +51,9 @@ function Liberados() {
   const { dados } = useFu()
   const marciais = [...marciaisLiberados(dados)].map((m) => NOME_DO_MARCIAL[m])
   const partes = [
-    marciais.length ? `equipa ${marciais.join(', ')} marciais` : '',
+    marciais.length
+      ? `equipa ${marciais.slice(0, -1).join(', ')}${marciais.length > 1 ? ' e ' : ''}${marciais.at(-1)} marciais`
+      : '',
     fazRituals(dados) ? 'faz Rituals' : '',
     fazProjects(dados) ? 'faz Projects' : '',
   ].filter(Boolean)
