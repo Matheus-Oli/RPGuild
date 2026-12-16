@@ -269,6 +269,138 @@ Feito em 16/12/2026. O que ficou valendo:
 - **Sem mudança no formato do `data`** nem na API.
 - **Limites:** os Free Benefits e as Skills ainda não mudam HP, MP, IP, Defense nem Initiative, e o "Subir de nível" ainda não pede a classe (passo 5). Feitiços das classes no passo 8; classes dos Atlas nos passos 13, 14 e 16.
 
+## Motor das classes e subir de nível (passo 5)
+
+Feito em 16/12/2026. O que ficou valendo:
+
+- **Condicionais (decisão do Matheus, recomendada no passo 5):** o motor aplica sozinho quando o estado está na ficha (Crisis, status, equipamento); senão, a Skill vira lembrete. Os limites ficam em `limites-do-motor.md`.
+- **Motor (`fu/motor.ts`, funções puras):** `parcelasDaFicha` devolve as parcelas de HP, MP, IP, Defense, Magic Defense e Initiative com a origem; `bonusDaFicha` soma. Entram: os Free Benefits de HP, MP e IP de cada classe do catálogo que o personagem tem (somam entre classes), Fortress (+SL × 3 HP), Focused (+SL × 3 MP), Dodge (+SL na Defense sem escudo nem armadura marcial equipados), Extra HP e Extra MP (+10, +20 a partir do nível 40) e Extra IP (+4). Classe livre não dá Free Benefits.
+- **`regras.ts`:** o `bonus` de cada conta (HP, MP, IP, Crisis, Defense, Magic Defense, Initiative, dano e cura) agora tem como padrão `bonusDaFicha(d)`; os cards, o topo do celular, o resumo do mestre e o card do pedido passam a ver os números com as classes sem mudar nada. O equipamento entra no mesmo `Bonus` no passo 6.
+- **Dica com a origem:** o máximo de HP, MP e IP mostra a conta no `title` ("nível 5 + 5 × d6 (MIG) · +5 · Weaponmaster"); Defense, Magic Defense e Initiative mostram as parcelas na linha de baixo ("DEX d10 · +1 · Dodge") e no `title`.
+- **Checks:** Adversity (com algum status) soma +1 em todo Check, já na fórmula (`checkDoPar`, via `comSituacional`).
+- **Para os passos 6 e 8:** `bonusDoAtaque(d, {distancia, crisis})` (Melee ou Ranged Weapon Mastery no Accuracy; Powerful Strike ou Shot, Adrenaline em Crisis e Adversity no dano) e `bonusDoFeitico(d, {armaArcane, crisis})` (Magic Artillery no Magic Check; Powerful Spell, Adrenaline e Adversity no dano), as duas com parcelas. Itens marciais: `marciaisLiberados(d)` e `podeEquiparMarcial(d, tipo)`; `fazRituals` e `fazProjects`. `armaduraMarcialEquipada` devolve false até o catálogo de armaduras (passo 6).
+- **Lembretes (`lembretesDe(d, 'crisis')`):** em Crisis, o card HP, MP e IP lista as Skills do personagem que valem em Crisis (Adrenaline, Dark Blood, Emergency Arcanum, Emergency Item, Heart of Darkness).
+- **Card Classes:** a marca "no motor" nas Skills e Heroic Skills que o motor soma (a dica diz o quê) e a linha "Pelas classes: equipa armaduras e escudos marciais · faz Rituals".
+- **Subir de nível (`niveis.ts`, `subirDeNivel` e `faltaNaSubida`; janela `cards/SubirDeNivel.tsx`):** o botão do card Nível e XP abre a janela: gasta 10 XP, +1 nível; a classe do nível (uma que já tem, não dominada e com Skill que aceita mais, ou uma nova do catálogo, só com vaga entre as três não dominadas: a lista mostra a quarta desligada, "já são 3 não dominadas"); a Skill do nível (as cheias desligadas); os Free Benefits da classe nova; nos níveis 20 e 40, um atributo base sobe um tamanho (d12 desligado; se os quatro já são d12, não pede); Identity e Theme (podem mudar); se a classe chega ao nível 10, a Heroic Skill (com os requisitos da classe dominada e da Skill exigida, ou livre). A janela mostra o que falta e a prévia ("+1 HP · +6 MP · +1 Defense"). HP e MP atuais não mudam. Classe livre que já existe sobe um nível e a Skill se escreve no card.
+- **Sem mudança no formato do `data`** nem na API.
+- **Limites:** ver `limites-do-motor.md`.
+
+### Classificação das Skills (75) e das Heroic Skills (31)
+
+Automática = o motor soma o número; lembrete = texto no "i" (e, quando vale em Crisis, aparece no card HP, MP e IP).
+
+| Classe       | Skill                 | Como o motor trata                                                                                                         |
+| ------------ | --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Arcanist     | Arcane Circle         | Lembrete (texto do "i")                                                                                                    |
+| Arcanist     | Arcane Regeneration   | Lembrete (texto do "i")                                                                                                    |
+| Arcanist     | Bind and Summon       | Lembrete (texto do "i")                                                                                                    |
+| Arcanist     | Emergency Arcanum     | Lembrete em Crisis: Invocar um Arcano custa SL × 5 MP a menos.                                                             |
+| Arcanist     | Ritual Arcanism       | Lembrete (texto do "i")                                                                                                    |
+| Chimerist    | Consume               | Lembrete (texto do "i")                                                                                                    |
+| Chimerist    | Spell Mimic           | Lembrete (texto do "i")                                                                                                    |
+| Chimerist    | Feral Speech          | Lembrete (texto do "i")                                                                                                    |
+| Chimerist    | Pathogenesis          | Lembrete (texto do "i")                                                                                                    |
+| Chimerist    | Ritual Chimerism      | Lembrete (texto do "i")                                                                                                    |
+| Darkblade    | Agony                 | Lembrete (texto do "i")                                                                                                    |
+| Darkblade    | Heart of Darkness     | Lembrete em Crisis: Uma vez por cena, ao entrar em Crisis: Bond de Hatred com uma criatura que você vê.                    |
+| Darkblade    | Shadow Strike         | Lembrete (texto do "i")                                                                                                    |
+| Darkblade    | Painful Lessons       | Lembrete (texto do "i")                                                                                                    |
+| Darkblade    | Dark Blood            | Lembrete em Crisis: Resistant a dano dark e poison.                                                                        |
+| Elementalist | Cataclysm             | Lembrete (texto do "i")                                                                                                    |
+| Elementalist | Elemental Magic       | Lembrete (texto do "i")                                                                                                    |
+| Elementalist | Magic Artillery       | **Automática**: +SL × 2 no Magic Check dos feitiços ofensivos com arma Arcane. Aparece na ficha com os feitiços (passo 8). |
+| Elementalist | Ritual Elementalism   | Lembrete (texto do "i")                                                                                                    |
+| Elementalist | Spellblade            | Lembrete (texto do "i")                                                                                                    |
+| Entropist    | Absorb MP             | Lembrete (texto do "i")                                                                                                    |
+| Entropist    | Entropic Magic        | Lembrete (texto do "i")                                                                                                    |
+| Entropist    | Lucky Seven           | Lembrete (texto do "i")                                                                                                    |
+| Entropist    | Ritual Entropism      | Lembrete (texto do "i")                                                                                                    |
+| Entropist    | Stolen Time           | Lembrete (texto do "i")                                                                                                    |
+| Fury         | Adrenaline            | **Automática**: Em Crisis, +SL × 2 de dano (ataques e feitiços). Aparece na ficha com o equipamento (passo 6).             |
+| Fury         | Indomitable Spirit    | Lembrete (texto do "i")                                                                                                    |
+| Fury         | Frenzy                | Lembrete (texto do "i")                                                                                                    |
+| Fury         | Provoke               | Lembrete (texto do "i")                                                                                                    |
+| Fury         | Withstand             | Lembrete (texto do "i")                                                                                                    |
+| Guardian     | Dual Shieldbearer     | Lembrete (texto do "i")                                                                                                    |
+| Guardian     | Fortress              | **Automática**: +SL × 3 no HP máximo.                                                                                      |
+| Guardian     | Bodyguard             | Lembrete (texto do "i")                                                                                                    |
+| Guardian     | Defensive Mastery     | Lembrete (texto do "i")                                                                                                    |
+| Guardian     | Protect               | Lembrete (texto do "i")                                                                                                    |
+| Loremaster   | Flash of Insight      | Lembrete (texto do "i")                                                                                                    |
+| Loremaster   | Focused               | **Automática**: +SL × 3 no MP máximo (o +SL nos Open Checks de INS + INS fica como lembrete).                              |
+| Loremaster   | Knowledge Is Power    | Lembrete (texto do "i")                                                                                                    |
+| Loremaster   | Quick Assessment      | Lembrete (texto do "i")                                                                                                    |
+| Loremaster   | Trained Memory        | Lembrete (texto do "i")                                                                                                    |
+| Orator       | Unexpected Ally       | Lembrete (texto do "i")                                                                                                    |
+| Orator       | Condemn               | Lembrete (texto do "i")                                                                                                    |
+| Orator       | My Trust In You       | Lembrete (texto do "i")                                                                                                    |
+| Orator       | Encourage             | Lembrete (texto do "i")                                                                                                    |
+| Orator       | Persuasive            | Lembrete (texto do "i")                                                                                                    |
+| Rogue        | High Speed            | Lembrete (texto do "i")                                                                                                    |
+| Rogue        | Dodge                 | **Automática**: +SL na Defense sem escudo nem armadura marcial equipados.                                                  |
+| Rogue        | Cheap Shot            | Lembrete (texto do "i")                                                                                                    |
+| Rogue        | Soul Steal            | Lembrete (texto do "i")                                                                                                    |
+| Rogue        | See You Later         | Lembrete (texto do "i")                                                                                                    |
+| Sharpshooter | Barrage               | Lembrete (texto do "i")                                                                                                    |
+| Sharpshooter | Crossfire             | Lembrete (texto do "i")                                                                                                    |
+| Sharpshooter | Hawkeye               | Lembrete (texto do "i")                                                                                                    |
+| Sharpshooter | Ranged Weapon Mastery | **Automática**: +SL nos Accuracy Checks à distância. Aparece na ficha com o equipamento (passo 6).                         |
+| Sharpshooter | Warning Shot          | Lembrete (texto do "i")                                                                                                    |
+| Spiritist    | Healing Power         | Lembrete (texto do "i")                                                                                                    |
+| Spiritist    | Ritual Spiritism      | Lembrete (texto do "i")                                                                                                    |
+| Spiritist    | Spiritual Magic       | Lembrete (texto do "i")                                                                                                    |
+| Spiritist    | Support Magic         | Lembrete (texto do "i")                                                                                                    |
+| Spiritist    | Vismagus              | Lembrete (texto do "i")                                                                                                    |
+| Tinkerer     | Potion Rain           | Lembrete (texto do "i")                                                                                                    |
+| Tinkerer     | Gadgets               | Lembrete (texto do "i")                                                                                                    |
+| Tinkerer     | Secret Formula        | Lembrete (texto do "i")                                                                                                    |
+| Tinkerer     | Emergency Item        | Lembrete em Crisis: Uma vez por conflito, uma ação a mais no turno, só para a ação Inventory.                              |
+| Tinkerer     | Visionary             | Lembrete (texto do "i")                                                                                                    |
+| Wayfarer     | Faithful Companion    | Lembrete (texto do "i")                                                                                                    |
+| Wayfarer     | Resourceful           | Lembrete (texto do "i")                                                                                                    |
+| Wayfarer     | Tavern Talk           | Lembrete (texto do "i")                                                                                                    |
+| Wayfarer     | Treasure Hunter       | Lembrete (texto do "i")                                                                                                    |
+| Wayfarer     | Well-Traveled         | Lembrete (texto do "i")                                                                                                    |
+| Weaponmaster | Bladestorm            | Lembrete (texto do "i")                                                                                                    |
+| Weaponmaster | Counterattack         | Lembrete (texto do "i")                                                                                                    |
+| Weaponmaster | Bone Crusher          | Lembrete (texto do "i")                                                                                                    |
+| Weaponmaster | Melee Weapon Mastery  | **Automática**: +SL nos Accuracy Checks corpo a corpo. Aparece na ficha com o equipamento (passo 6).                       |
+| Weaponmaster | Breach                | Lembrete (texto do "i")                                                                                                    |
+
+| Heroic Skill       | Como o motor trata                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ambidextrous       | **Automática**: +2 na Defense e +5 de dano no segundo ataque do turno com duas armas de categorias diferentes. Aparece na ficha com o equipamento (passo 6). |
+| Extra HP           | **Automática**: +10 no HP máximo (+20 a partir do nível 40).                                                                                                 |
+| Extra IP           | **Automática**: +4 no IP máximo.                                                                                                                             |
+| Extra MP           | **Automática**: +10 no MP máximo (+20 a partir do nível 40).                                                                                                 |
+| Extra Spells       | Lembrete (texto do "i")                                                                                                                                      |
+| Adversity          | **Automática**: Com algum status: +1 em todos os Checks e +2 de dano por status.                                                                             |
+| Arcane Echoes      | Lembrete (texto do "i")                                                                                                                                      |
+| Chimeric Mastery   | Lembrete (texto do "i")                                                                                                                                      |
+| Comet              | Lembrete (texto do "i")                                                                                                                                      |
+| Deep Pockets       | Lembrete (texto do "i")                                                                                                                                      |
+| Disarming Rhetoric | Lembrete (texto do "i")                                                                                                                                      |
+| Heartbreaker       | Lembrete (texto do "i")                                                                                                                                      |
+| Heroic Companion   | Lembrete (texto do "i")                                                                                                                                      |
+| Hope               | Lembrete (texto do "i")                                                                                                                                      |
+| Mathemagic         | Lembrete (texto do "i")                                                                                                                                      |
+| Monkey Grip        | Lembrete (texto do "i")                                                                                                                                      |
+| Perfect Aim        | Lembrete (texto do "i")                                                                                                                                      |
+| Pillage            | Lembrete (texto do "i")                                                                                                                                      |
+| Powerful Shot      | **Automática**: +5 de dano nos ataques à distância (+10 a partir do nível 40). Aparece na ficha com o equipamento (passo 6).                                 |
+| Powerful Spell     | **Automática**: +5 de dano nos feitiços (+10 a partir do nível 40). Aparece na ficha com os feitiços (passo 8).                                              |
+| Powerful Strike    | **Automática**: +5 de dano nos ataques corpo a corpo (+10 a partir do nível 40). Aparece na ficha com o equipamento (passo 6).                               |
+| Predictable!       | Lembrete (texto do "i")                                                                                                                                      |
+| Rampart            | Lembrete (texto do "i")                                                                                                                                      |
+| Repetition         | Lembrete (texto do "i")                                                                                                                                      |
+| Revelation         | Lembrete (texto do "i")                                                                                                                                      |
+| Status Immunity    | Lembrete (texto do "i")                                                                                                                                      |
+| Tempest Strike     | Lembrete (texto do "i")                                                                                                                                      |
+| Unbreakable        | Lembrete (texto do "i")                                                                                                                                      |
+| Upgrade            | Lembrete (texto do "i")                                                                                                                                      |
+| Vanish             | Lembrete (texto do "i")                                                                                                                                      |
+| Volcano            | Lembrete (texto do "i")                                                                                                                                      |
+
 ## Formato do `data` da ficha (versão 1)
 
 Confirmado no passo 1 (código em `web/src/features/fichas/sistemas/fu/dados.ts`; todas as chaves já existem, com padrão vazio, e os passos seguintes só preenchem). Chaves em inglês, como no D&D e no CoC.
@@ -335,7 +467,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 2     | Sorteador: Check de dois dados no servidor (HR, Critical, Fumble, Difficulty gravados), rolar pela ficha, alerta e histórico, invocar Trait (rolar de novo) e Bond                              | Pedido do mestre                        | 1          | Sonnet                                                              | Feito    |
 | 3     | Bandeja e pedido do mestre: Check com Difficulty, Opposed e Group pelo card do pedido; Initiative do conflito                                                                                   | Combate                                 | 2          | Sonnet                                                              | Feito    |
 | 4     | Lista das 15 classes do livro básico: Free Benefits, as cinco Skills de cada uma com limite e Heroic Skills (dados em TypeScript); card de classes na ficha                                     | Efeito das Skills nos números           | 1          | Sonnet                                                              | Feito    |
-| 5     | Motor das classes: Free Benefits e Skills que mudam números (HP, MP, IP, Defense, Initiative, Accuracy), subir de nível (XP, níveis 20 e 40, limite de três classes), Mastery e Heroic Skill    | Classes dos Atlas                       | 4          | Opus: muita regra cruzada entre classes, Skills e números derivados | A fazer  |
+| 5     | Motor das classes: Free Benefits e Skills que mudam números (HP, MP, IP, Defense, Initiative, Accuracy), subir de nível (XP, níveis 20 e 40, limite de três classes), Mastery e Heroic Skill    | Classes dos Atlas                       | 4          | Opus: muita regra cruzada entre classes, Skills e números derivados | Feito    |
 | 6     | Equipamento e inventário: Basic Weapons, Armor, Shields, acessórios, zenit, itens de IP, equipar (marcial pela classe), Accuracy e dano rolados pela ficha                                      | Rare Items                              | 2, 5       | Sonnet                                                              | A fazer  |
 | 7     | Rare Items: item base + Qualities do livro, custo, efeitos simples no motor                                                                                                                     | Custom Weapons                          | 6          | Sonnet                                                              | A fazer  |
 | 8     | Feitiços: listas do Elementalist, Entropist e Spiritist, custo de MP, Magic Check e dano, Rituals; Arcanos do Arcanist                                                                          | Feitiços dos Atlas                      | 2, 5       | Sonnet                                                              | A fazer  |
@@ -367,6 +499,12 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 2. Pedido simples (DL 13), Open, Opposed contra um NPC do mestre e Group com dois apoios (um com Bond): o card soma certo; o líder espera os apoios.
 3. Empate no Opposed: "Empate: repitam o Check" e "Pedir de novo" no histórico.
 4. Iniciativa do conflito com um NPC de Initiative 12: o card diz que lado começa.
+
+**Passo 5 (classes no motor e subir de nível):**
+
+1. Recriar à mão um Personagem Clássico do livro (ex.: Apostador, p. 172: Entropist 2, Rogue 2 com Dodge, Weaponmaster 1, DEX d10, MIG d6, INS d8, WLP d8) e comparar: HP 40, MP 50, IP 8, Defense 11 (sem equipamento), Initiative 0.
+2. Subir de nível três vezes, uma delas com classe nova (a quarta classe não dominada aparece desligada).
+3. Levar uma classe ao 10 e ver a Heroic Skill; do 19 para o 20, a janela pede o atributo.
 
 ## Verificação
 
