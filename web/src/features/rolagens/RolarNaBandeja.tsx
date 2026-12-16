@@ -17,6 +17,7 @@ import { CampoDaDL } from './CampoDaDL'
 import { CampoDaPerda } from './CampoDaPerda'
 import { lerDL, SITUACIONAIS } from './checkFu'
 import { formulaValida, perdaDeSanidadeValida } from './formula'
+import { PedirCheckDoFu } from './PedirCheckDoFu'
 import { PedirTeste } from './PedirTeste'
 import { PedirTesteDoD100 } from './PedirTesteDoD100'
 import { useBandeja, useMinimizada } from './estado'
@@ -296,6 +297,8 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       {aba === 'pedido' ? (
         def?.rolagem === 'd100' ? (
           <PedirTesteDoD100 campanha={campanha} meuId={meuId} />
+        ) : def?.rolagem === 'fu' ? (
+          <PedirCheckDoFu campanha={campanha} meuId={meuId} />
         ) : (
           <PedirTeste campanha={campanha} />
         )

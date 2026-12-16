@@ -17,6 +17,7 @@ import { Faces } from './Faces'
 import { useMinimizada } from './estado'
 import { TituloMinimizavel } from './TituloMinimizavel'
 import { comNivel, NOME_CURTO_DO_NIVEL, resultadoDoOposto } from './niveis'
+import { ehPedidoFu, empatouNoOposto, resultadoDoPedidoFu, textoDaResposta } from './pedidoFu'
 import { resultadoDaRolagem } from './resultado'
 import { formulaDaRolagem, naturalDaRolagem, quantosDados, testeDaRolagem } from './regras'
 
@@ -81,20 +82,24 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
 function LinhaDoPedido({
   pedido,
   lutaSemVencedor,
+  aoRepetir,
 }: {
   pedido: PedidoDeTeste
   lutaSemVencedor: boolean
+  aoRepetir?: (pedido: PedidoDeTeste) => void
 }) {
+  const fu = ehPedidoFu(pedido)
   const resultados = pedido.targets
     .map((t) => {
       const valor = t.roll ? (t.roll.total ?? '?') : '—'
       const c = t.roll?.check
+      if (fu && t.roll) return `${t.name} ${textoDaResposta(pedido, t.userId, t.roll) ?? '?'}`
       return comNivel(c)
         ? `${t.name} ${valor} ${NOME_CURTO_DO_NIVEL[c.level]}`
         : `${t.name} ${valor}`
     })
     .join(' · ')
-  const oposto = resultadoDoOposto(pedido, { lutaSemVencedor })
+  const oposto = fu ? resultadoDoPedidoFu(pedido) : resultadoDoOposto(pedido, { lutaSemVencedor })
   return (
     <li className="bj-h bj-h-pedido">
       <div>
@@ -104,6 +109,11 @@ function LinhaDoPedido({
           {pedido.check.opposed && ` × ${pedido.check.opposed.label}`} — {resultados}
           {oposto && ` · ${oposto}`}
         </div>
+        {aoRepetir && empatouNoOposto(pedido) && (
+          <button type="button" className="bj-link" onClick={() => aoRepetir(pedido)}>
+            Pedir de novo
+          </button>
+        )}
         {pedido.closedAt && (
           <small>
             <time dateTime={pedido.closedAt}>{quandoFoi(pedido.closedAt)}</time>
@@ -115,7 +125,14 @@ function LinhaDoPedido({
 }
 
 /** "Últimas rolagens da mesa": o histórico curto da bandeja, sem animação. */
-export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
+export function FeedDaBandeja({
+  campanhaId,
+  aoRepetir,
+}: {
+  campanhaId: string
+  /** Só o mestre: pede de novo um Opposed do Fabula Ultima que empatou. */
+  aoRepetir?: (pedido: PedidoDeTeste) => void
+}) {
   const feed = useFeedDaBandeja(campanhaId, true)
   const lutaSemVencedor = temRegra(useOpcoesDeRegras(campanhaId), REGRA.lutaSemVencedor)
   const itens = feed.data ?? []
@@ -135,6 +152,7 @@ export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
               key={`p-${item.rollRequest.id}`}
               pedido={item.rollRequest}
               lutaSemVencedor={lutaSemVencedor}
+              aoRepetir={aoRepetir}
             />
           ),
         )}

@@ -74,6 +74,8 @@ export interface TesteRolado extends TesteDaRolagem {
   fumble?: boolean
   /** Fabula Ultima, com `dl`: se passou (já com o Bond). */
   passed?: boolean
+  /** Fabula Ultima, Support Check de um Group Check: a força do Bond do apoio com o líder. */
+  leaderBond?: number
   /** Fabula Ultima: o Trait invocado para fazer esta rolagem, e quais dados foram refeitos. */
   trait?: { trait: TraitDoCheck; name: string | null; dice: number[] }
   /** Fabula Ultima: o Bond invocado (a força já está no total). */
@@ -226,6 +228,15 @@ export interface TesteDoPedido extends TesteDaRolagem {
    * escolhe com o que rola (o atacante, luta ou arma; o defensor, Esquivar ou contra-atacar).
    */
   combat?: PapelNoCombate
+  /**
+   * Fabula Ultima (`type: "fu_check"`): a Difficulty Level, que todos veem. Sem ela e sem oposto, é
+   * um Open Check. No Group Check, vale para o líder (os apoios rolam contra 10).
+   */
+  dl?: number
+  /** Fabula Ultima: Group Check, com o líder; os outros chamados são os apoios. */
+  group?: { leaderId: string }
+  /** Fabula Ultima: a Iniciativa do conflito (Group Check de DEX + INS). */
+  initiative?: boolean
 }
 
 /** O papel do lado chamado no combate pedido pelo mestre. */
@@ -267,6 +278,8 @@ export interface TesteEnviado extends TesteDaRolagem {
   /** Fabula Ultima: os dois atributos do Check e a Difficulty Level (opcional). */
   attributes?: string[]
   dl?: number
+  /** Fabula Ultima, resposta de um apoio no Group Check: a força do Bond com o líder (1 a 3). */
+  leaderBond?: number
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */

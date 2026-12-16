@@ -6,9 +6,11 @@ import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
 import { EscolhaDaCorDaBandeja } from '@/components/comum/EscolhaDaCorDaBandeja'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
-import type { DetalheDaCampanha } from '@/lib/api/campanhas'
+import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
-import { chaveDoFeedDaBandeja } from '@/lib/api/rolagens'
+import { isApiError } from '@/lib/api/problem'
+import { chaveDoFeedDaBandeja, pedirTeste, type PedidoDeTeste } from '@/lib/api/rolagens'
+import { avisar } from '@/lib/avisos'
 import { useBandejaAoVivoNoHub, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { cn } from '@/lib/utils'
 import { modalAberto } from '@/features/tours/dom'
@@ -110,6 +112,30 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
   useEffect(() => {
     tituloRef.current?.focus({ preventScroll: true })
   }, [])
+
+  /** Só o mestre: o Opposed do Fabula Ultima empatou, e ele pede o mesmo Check de novo. */
+  const repetir = async (anterior: PedidoDeTeste) => {
+    const { check } = anterior
+    try {
+      const pedido = await pedirTeste(campanha.id, {
+        check,
+        userIds: anterior.targets
+          .filter((t) => t.userId !== check.opposed?.userId)
+          .map((t) => t.userId),
+        ...(anterior.blind ? { blind: true } : {}),
+      })
+      queryClient.setQueryData<DetalheDaCampanha>(chaveDaCampanha(campanha.id), (c) =>
+        c?.tray ? { ...c, tray: { ...c.tray, rollRequest: pedido } } : c,
+      )
+    } catch (e) {
+      avisar(
+        isApiError(e) && e.status === 409
+          ? 'Já existe um pedido aberto. Encerre-o para pedir de novo.'
+          : 'Não foi possível pedir de novo. Tente outra vez.',
+        'erro',
+      )
+    }
+  }
 
   const fecharCor = (devolverFoco: boolean) => {
     setCorAberta(false)
@@ -257,7 +283,10 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
         <div className="bj-corpo">
           <CardDoPedido campanha={campanha} meuId={usuario?.id} fichaId={fichaId} />
           <RolarNaBandeja campanha={campanha} meuId={usuario?.id} />
-          <FeedDaBandeja campanhaId={campanha.id} />
+          <FeedDaBandeja
+            campanhaId={campanha.id}
+            aoRepetir={campanha.role === 'gm' ? (p) => void repetir(p) : undefined}
+          />
         </div>
       </AreaDeRolagem>
     </aside>
