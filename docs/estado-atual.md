@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 16/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 5 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 16/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 6 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -141,7 +141,8 @@ Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e N
 | 3. Pedido do mestre: Check com DL (todos veem), Open, Opposed (empate: "Pedir de novo"), Group (apoios contra 10 com o Bond com o líder) e a Iniciativa do conflito pelo card do pedido                                                                                                                            | Feito   |
 | 4. Classes do livro básico: as 15 classes com Free Benefits e Skills (SL máximo e resumo), as Heroic Skills e o card Classes (pôr nível escolhendo a Skill, três classes não dominadas, Mastery pede a Heroic Skill, classe livre)                                                                                 | Feito   |
 | 5. Classes no motor: Free Benefits, Fortress, Focused, Dodge e Extra HP/MP/IP nos números (com a origem na dica), Accuracy e dano prontos para os passos 6 e 8, lembretes em Crisis, subir de nível (classe, Skill, atributo nos níveis 20 e 40, Identity e Theme, Heroic Skill da Mastery); `limites-do-motor.md` | Feito   |
-| 6 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                        | A fazer |
+| 6. Equipamento e inventário: armas, armaduras e escudos básicos, zenit, comprar/adicionar/vender, equipar (marcial pela classe), Defense/Magic Defense/Initiative pelo equipamento, itens de IP, ataque pela ficha com o dano gravado e os alvos do conflito na bandeja do mestre                                  | Feito   |
+| 7 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                        | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

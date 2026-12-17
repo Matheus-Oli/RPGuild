@@ -276,32 +276,56 @@ Nomes conferidos com a lista em inglês do sistema projectfu (Foundry VTT, comun
 
 ## Equipamento e inventário
 
-| Livro (PT-BR)                 | Inglês                      | Certeza |
-| ----------------------------- | --------------------------- | ------- |
-| Armas básicas                 | Basic Weapons               | ok      |
-| Armaduras e escudos básicos   | Basic Armor and Shields     | ok      |
-| Acessório                     | Accessory                   | ok      |
-| Itens raros                   | Rare Items                  | ok      |
-| Característica (de item raro) | Quality                     | ok      |
-| Artefatos                     | Artifacts                   | incerto |
-| Armas Arcanas                 | Arcane                      | ok      |
-| Arcos                         | Bow                         | ok      |
-| Luta                          | Brawling                    | ok      |
-| Adagas                        | Dagger                      | ok      |
-| Armas de Fogo                 | Firearm                     | ok      |
-| Malhos                        | Flail                       | ok      |
-| Armas Pesadas                 | Heavy                       | ok      |
-| Lanças                        | Spear                       | ok      |
-| Espadas                       | Sword                       | ok      |
-| Armas de Arremesso            | Thrown                      | ok      |
-| Corpo a corpo / À distância   | Melee / Ranged              | ok      |
-| Uma mão / Duas mãos           | One-handed / Two-handed     | ok      |
-| Elixir                        | Elixir                      | ok      |
-| Remédio                       | Remedy                      | ok      |
-| Tônico                        | Tonic                       | ok      |
-| Fragmento elemental           | Elemental Shard             | ok      |
-| Barraca mágica                | Magic Tent                  | ok      |
-| Serviços e Transporte         | Services and Transportation | incerto |
+| Livro (PT-BR)                     | Inglês                       | Certeza |
+| --------------------------------- | ---------------------------- | ------- |
+| Armas básicas                     | Basic Weapons                | ok      |
+| Armaduras e escudos básicos       | Basic Armor and Shields      | ok      |
+| Acessório                         | Accessory                    | ok      |
+| Itens raros                       | Rare Items                   | ok      |
+| Característica (de item raro)     | Quality                      | ok      |
+| Artefatos                         | Artifacts                    | incerto |
+| Armas Arcanas                     | Arcane                       | ok      |
+| Arcos                             | Bow                          | ok      |
+| Luta                              | Brawling                     | ok      |
+| Adagas                            | Dagger                       | ok      |
+| Armas de Fogo                     | Firearm                      | ok      |
+| Malhos                            | Flail                        | ok      |
+| Armas Pesadas                     | Heavy                        | ok      |
+| Lanças                            | Spear                        | ok      |
+| Espadas                           | Sword                        | ok      |
+| Armas de Arremesso                | Thrown                       | ok      |
+| Corpo a corpo / À distância       | Melee / Ranged               | ok      |
+| Uma mão / Duas mãos               | One-handed / Two-handed      | ok      |
+| Elixir                            | Elixir                       | ok      |
+| Remédio                           | Remedy                       | ok      |
+| Tônico                            | Tonic                        | ok      |
+| Fragmento elemental               | Elemental Shard              | ok      |
+| Barraca mágica                    | Magic Tent                   | ok      |
+| Cajado / Tomo                     | Staff / Tome                 | ok      |
+| Besta / Arco curto                | Crossbow / Shortbow          | ok      |
+| Ataque desarmado                  | Unarmed Strike               | ok      |
+| Improvisada (CaC / dist.)         | Improvised (melee / ranged)  | incerto |
+| Soqueira de ferro                 | Iron Knuckle                 | ok      |
+| Adaga de aço                      | Steel Dagger                 | ok      |
+| Pistola                           | Pistol                       | ok      |
+| Chicote de correntes              | Chain Whip                   | ok      |
+| Martelo de ferro                  | Iron Hammer                  | ok      |
+| Machado largo                     | Broadaxe                     | ok      |
+| Machado de guerra                 | Waraxe                       | ok      |
+| Lança leve / Lança pesada         | Light Spear / Heavy Spear    | ok      |
+| Espada de bronze / Montante       | Bronze Sword / Greatsword    | ok      |
+| Katana / Rapieira                 | Katana / Rapier              | ok      |
+| Shuriken                          | Shuriken                     | ok      |
+| Camisa de seda                    | Silk Shirt                   | ok      |
+| Traje de viagem                   | Travel Garb                  | ok      |
+| Túnica de combate                 | Combat Tunic                 | ok      |
+| Vestes de sábio                   | Sage Robe                    | ok      |
+| Brigantina                        | Brigandine                   | ok      |
+| Placa de bronze / rúnica / de aço | Bronze / Runic / Steel Plate | ok      |
+| Escudo de bronze / rúnico         | Bronze Shield / Runic Shield | ok      |
+| Mão dominante / não dominante     | Main hand / Off-hand         | ok      |
+| Item marcial                      | Martial item                 | ok      |
+| Serviços e Transporte             | Services and Transportation  | incerto |
 
 ## NPCs e vilões
 
