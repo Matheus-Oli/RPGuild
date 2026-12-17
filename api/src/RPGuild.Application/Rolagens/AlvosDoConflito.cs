@@ -90,4 +90,9 @@ public static class RegrasDosAlvos
         completo ? alvos : [.. alvos.Select(a => a.Escondida ? a with { Defesa = null, DefesaMagica = null } : a)];
 
     public static AlvoDoConflito? Achar(Campanha campanha, Guid id) => Ler(campanha).FirstOrDefault(a => a.Id == id);
+
+    /// <summary>
+    /// O número que o ataque precisa alcançar: a Defense, ou a Magic Defense com uma arma Magical (Rare Item, passo 7).
+    /// </summary>
+    public static int? DefesaContra(AlvoDoConflito alvo, bool magica) => magica ? alvo.DefesaMagica : alvo.Defesa;
 }

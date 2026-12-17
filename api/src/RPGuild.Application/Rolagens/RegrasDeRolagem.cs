@@ -139,6 +139,12 @@ public static class ErrosDeRolagem
         "O alvo não está entre os alvos do conflito da bandeja. Atualize a lista ou digite a Defense.",
         "target_not_found");
 
+    public static readonly Erro AlvoSemDefesaMagica = ComCodigo(
+        TipoErro.Validacao,
+        "Alvo sem Magic Defense",
+        "A arma mira a Magic Defense, e o mestre não cadastrou a Magic Defense deste alvo. Peça ao mestre ou digite a Magic Defense.",
+        "target_without_magic_defense");
+
     /// <summary>
     /// Fabula Ultima: não dá para invocar o Trait ou o Bond nesta rolagem (o motivo vai no detalhe).
     /// </summary>

@@ -116,6 +116,11 @@ public sealed class RolagemService(
             {
                 return ErrosDeRolagem.AlvoNaoEncontrado;
             }
+
+            if (request.Teste.Arma?.Magica == true && alvoDoAtaque.DefesaMagica is null)
+            {
+                return ErrosDeRolagem.AlvoSemDefesaMagica;
+            }
         }
 
         var formula = FormulaDeDados.Interpretar(request.Formula, modo, request.DadosDeBonus ?? 0, request.DadosDePenalidade ?? 0);
@@ -751,10 +756,13 @@ public sealed class RolagemService(
     }
 
     /// <summary>
-    /// Ataque contra um alvo de Defense escondida: a Defense dele agora (null se ele saiu da lista ou não é o caso).
+    /// Ataque contra um alvo de Defense escondida: a Defense dele agora (a Magic Defense, com arma Magical; null se ele
+    /// saiu da lista ou não é o caso).
     /// </summary>
     private static int? DefesaEscondida(Campanha campanha, TesteDaRolagemResponse teste) =>
-        teste.AlvoDoAtaque is { Escondida: true } alvo ? RegrasDosAlvos.Achar(campanha, alvo.Id)?.Defesa : null;
+        teste.AlvoDoAtaque is { Escondida: true } alvo && RegrasDosAlvos.Achar(campanha, alvo.Id) is { } atual
+            ? RegrasDosAlvos.DefesaContra(atual, teste.Arma?.Magica == true)
+            : null;
 
     private static TesteDaRolagemResponse? LerTeste(Rolagem rolagem) =>
         rolagem.Teste is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(rolagem.Teste, RegrasDeRolagem.Json);
@@ -774,6 +782,7 @@ public sealed class RolagemService(
         var teste = new TesteDaRolagemResponse(enviado.Tipo.Trim(), enviado.Chave.Trim());
         if (enviado.Atributos is { } atributos)
         {
+            var magica = enviado.Arma?.Magica == true;
             // Contra um alvo do conflito, a Defense dele é a Difficulty Level; escondida, ela não fica gravada.
             return CheckDoFabulaUltima.ComResultado(
                 teste with
@@ -781,14 +790,16 @@ public sealed class RolagemService(
                     Atributos = atributos,
                     DificuldadeNumerica = alvoDoAtaque is null
                         ? enviado.DificuldadeNumerica
-                        : alvoDoAtaque.Escondida ? null : alvoDoAtaque.Defesa,
+                        : alvoDoAtaque.Escondida ? null : RegrasDosAlvos.DefesaContra(alvoDoAtaque, magica),
                     BondComOLider = enviado.BondComOLider,
-                    Arma = enviado.Arma is { } arma ? new ArmaDoAtaqueResponse(arma.Nome.Trim(), arma.Dano, arma.TipoDeDano, 0) : null,
+                    Arma = enviado.Arma is { } arma
+                        ? new ArmaDoAtaqueResponse(arma.Nome.Trim(), arma.Dano, arma.TipoDeDano, 0, magica ? true : null)
+                        : null,
                     AlvoDoAtaque = alvoDoAtaque is null ? null : new AlvoDoAtaqueResponse(alvoDoAtaque.Id, alvoDoAtaque.Nome, alvoDoAtaque.Escondida),
                 },
                 CheckDoFabulaUltima.Valores(rolada),
                 rolada.Total,
-                alvoDoAtaque?.Defesa);
+                alvoDoAtaque is null ? null : RegrasDosAlvos.DefesaContra(alvoDoAtaque, magica));
         }
 
         if (enviado.Alvo is not { } alvo)

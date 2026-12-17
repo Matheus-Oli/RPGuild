@@ -102,7 +102,7 @@ public sealed class FichaService(
             {
                 guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
                 erro = guardada is null ? ErrosDeFicha.FichaNaoEncontrada
-                    : SoOsStatus(patch) && guardada.MestreId == userId ? null
+                    : (SoOsStatus(patch) || SoOsItensDoFabulaUltima(patch, guardada.Ficha.Dados)) && guardada.MestreId == userId ? null
                     : ErroDeAlteracao(guardada, userId);
                 if (erro is not null)
                 {
@@ -199,6 +199,40 @@ public sealed class FichaService(
         && status.ValueKind == JsonValueKind.Object
         && status.EnumerateObject().Any()
         && status.EnumerateObject().All(s => s.Value.ValueKind is JsonValueKind.True or JsonValueKind.False);
+
+    /// <summary>
+    /// O mestre pode pôr itens (como Rare Items) no inventário da ficha de Fabula Ultima de um jogador (passo 7): um
+    /// patch só com <c>data.inventory.items</c>, uma lista de objetos. Zenit, equipamento e o resto continuam do dono.
+    /// </summary>
+    private static bool SoOsItensDoFabulaUltima(JsonElement patch, string dadosGuardados)
+    {
+        if (patch.EnumerateObject().Count() != 1
+            || !patch.TryGetProperty("data", out var dados)
+            || dados.ValueKind != JsonValueKind.Object
+            || dados.EnumerateObject().Count() != 1
+            || !dados.TryGetProperty("inventory", out var inventario)
+            || inventario.ValueKind != JsonValueKind.Object
+            || inventario.EnumerateObject().Count() != 1
+            || !inventario.TryGetProperty("items", out var itens)
+            || itens.ValueKind != JsonValueKind.Array
+            || !itens.EnumerateArray().All(i => i.ValueKind == JsonValueKind.Object))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var guardados = JsonDocument.Parse(dadosGuardados);
+            return guardados.RootElement.ValueKind == JsonValueKind.Object
+                && guardados.RootElement.TryGetProperty("system", out var sistema)
+                && sistema.ValueKind == JsonValueKind.String
+                && sistema.GetString() == "fu";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
 
     // A forma do patch, antes de buscar a ficha: o mesmo 400 que o FluentValidation daria num corpo comum.
     private static Erro? ValidarPatch(Guid userId, JsonElement patch)
