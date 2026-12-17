@@ -13,7 +13,13 @@ import {
   statusQueBaixam,
   XP_POR_NIVEL,
 } from '../regras'
-import { defesaFixaDaArmadura, parcelasDaFicha, textoDasParcelas } from '../motor'
+import {
+  defesaFixaDaArmadura,
+  imuneAoStatus,
+  origensDaImunidade,
+  parcelasDaFicha,
+  textoDasParcelas,
+} from '../motor'
 import { BotaoSubirDeNivel } from './SubirDeNivel'
 import { NOME_DO_ATRIBUTO, NOME_DO_STATUS, TRAITS } from '../textos'
 import { useFu } from '../useFu'
@@ -150,18 +156,20 @@ export function Status() {
       {STATUS.map((s) => {
         const { nome, dica } = NOME_DO_STATUS[s]
         const siglas = ATRIBUTOS_DO_STATUS[s].map((a) => NOME_DO_ATRIBUTO[a].sigla).join(' e ')
+        // Imune: o status não pega (e o que já estava marcado não conta, p. 94).
+        const imune = imuneAoStatus(dados, s)
         return (
           <button
             key={s}
             type="button"
             className="fu-status-bt"
-            aria-pressed={dados.statuses[s]}
-            title={dica}
-            disabled={!pode}
+            aria-pressed={dados.statuses[s] && !imune}
+            title={imune ? `Imune: ${origensDaImunidade(dados)[s].join('; ')}` : dica}
+            disabled={!pode || (imune && !dados.statuses[s])}
             onClick={() => mudar({ statuses: { [s]: !dados.statuses[s] } })}
           >
             {nome}
-            <span className="fu-status-attr">−{siglas}</span>
+            <span className="fu-status-attr">{imune ? 'imune' : `−${siglas}`}</span>
           </button>
         )
       })}

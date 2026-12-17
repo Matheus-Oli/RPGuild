@@ -14,6 +14,7 @@ import type { Ficha } from '@/lib/api/fichas'
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
 import {
+  anotarOportunidade,
   chaveDasRolagensDaFicha,
   gastarSorte,
   invocarBond,
@@ -285,6 +286,31 @@ export function useRolagensNaFicha(
     }
   }
 
+  /** Fabula Ultima, Critical: anota a Opportunity escolhida na rolagem (todos veem no histórico). */
+  const anotarOportunidadeNa = async (
+    r: Rolagem,
+    escolha: { choice: string; notes: string },
+  ): Promise<boolean> => {
+    try {
+      const notes = escolha.notes.trim()
+      const nova = await anotarOportunidade(campanha.id, r.id, {
+        choice: escolha.choice,
+        ...(notes ? { notes } : {}),
+      })
+      trocarRolagemNosCaches(queryClient, nova)
+      setAlerta((a) => (a?.id === nova.id ? { ...nova, diceColor: a.diceColor } : a))
+      return true
+    } catch (erro) {
+      avisar(
+        isApiError(erro)
+          ? (erro.problem.detail ?? 'Não foi possível anotar a Opportunity.')
+          : 'Não foi possível anotar a Opportunity. Confira a conexão e tente de novo.',
+        'erro',
+      )
+      return false
+    }
+  }
+
   /** Força a rolagem fracassada: rola o mesmo teste de novo, com o valor de agora da ficha. */
   const forcar = async (r: Rolagem, nota: string): Promise<Rolagem | null> => {
     const { def, dados } = sistemaRef.current
@@ -324,6 +350,7 @@ export function useRolagensNaFicha(
     gastarSorte: gastarSorteNa,
     invocarTrait: invocarTraitNa,
     invocarBond: invocarBondNa,
+    anotarOportunidade: anotarOportunidadeNa,
     escondida: escondida && podeEsconder,
     setEscondida: podeEsconder ? setEscondida : undefined,
     alerta,

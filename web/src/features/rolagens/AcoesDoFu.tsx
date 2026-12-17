@@ -1,11 +1,18 @@
-import { Link2, RotateCw } from 'lucide-react'
+import { Link2, RotateCw, Sparkle } from 'lucide-react'
 import { useState } from 'react'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Escolha } from '@/components/comum/Escolha'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { dadosDaRolagem, type Rolagem, type TraitDoCheck } from '@/lib/api/rolagens'
-import { NOME_DO_TRAIT, passouNaDL, podeInvocar, podeInvocarBond } from './checkFu'
+import {
+  NOME_DO_TRAIT,
+  OPORTUNIDADES,
+  passouNaDL,
+  podeAnotarOportunidade,
+  podeInvocar,
+  podeInvocarBond,
+} from './checkFu'
 
 /** Fabula Ultima: o que a ficha tem para invocar num Check. */
 export interface Invocacoes {
@@ -21,16 +28,19 @@ export interface AcoesDoFu extends Invocacoes {
   invocarTrait: (r: Rolagem, trait: TraitDoCheck, dados: number[]) => Promise<Rolagem | null>
   /** Soma a força do Bond ao total (true: deu certo). */
   invocarBond: (r: Rolagem, bond: { nome: string; forca: number }) => Promise<boolean>
+  /** Critical: anota a Opportunity escolhida na rolagem (true: deu certo). */
+  anotarOportunidade: (r: Rolagem, escolha: { choice: string; notes: string }) => Promise<boolean>
 }
 
 const SEM_PONTOS = 'Sem Fabula Points para gastar'
 
 /** Os botões "Invocar Trait" e "Invocar Bond" de um Check, cada um com a sua janela. */
 export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesDoFu }) {
-  const [aberto, setAberto] = useState<'trait' | 'bond' | null>(null)
+  const [aberto, setAberto] = useState<'trait' | 'bond' | 'oportunidade' | null>(null)
   const trait = podeInvocar(rolagem)
   const bond = podeInvocarBond(rolagem) && acoes.bonds.length > 0
-  if (!trait && !bond) return null
+  const oportunidade = podeAnotarOportunidade(rolagem)
+  if (!trait && !bond && !oportunidade) return null
   const semPontos = acoes.fabulaPoints < 1
   const fechar = () => setAberto(null)
   return (
@@ -55,9 +65,23 @@ export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesD
           <Link2 aria-hidden="true" size={14} strokeWidth={2} /> Invocar Bond
         </button>
       )}
+      {oportunidade && (
+        <button
+          type="button"
+          className="coc-acao"
+          title="Escolher a Opportunity do Critical e anotar na rolagem"
+          onClick={() => setAberto('oportunidade')}
+        >
+          <Sparkle aria-hidden="true" size={14} strokeWidth={2} />{' '}
+          {rolagem.check?.opportunity ? 'Trocar Opportunity' : 'Opportunity'}
+        </button>
+      )}
       {/* Montadas só quando abrem: cada abertura começa com a sugestão desta rolagem. */}
       {aberto === 'trait' && <ModalTrait rolagem={rolagem} acoes={acoes} onFechar={fechar} />}
       {aberto === 'bond' && <ModalBond rolagem={rolagem} acoes={acoes} onFechar={fechar} />}
+      {aberto === 'oportunidade' && (
+        <ModalOportunidade rolagem={rolagem} acoes={acoes} onFechar={fechar} />
+      )}
     </span>
   )
 }
@@ -216,6 +240,79 @@ function ModalBond({
             </Button>
             <Button type="submit" disabled={!bond || enviando}>
               {enviando ? 'SOMANDO…' : `SOMAR +${bond?.forca ?? ''}`}
+            </Button>
+          </div>
+        </form>
+      </AreaDeRolagem>
+    </Modal>
+  )
+}
+
+function ModalOportunidade({
+  rolagem,
+  acoes,
+  onFechar,
+}: {
+  rolagem: Rolagem
+  acoes: AcoesDoFu
+  onFechar: () => void
+}) {
+  const atual = rolagem.check?.opportunity
+  const [escolha, setEscolha] = useState(atual?.choice ?? '')
+  const [nota, setNota] = useState(atual?.notes ?? '')
+  const [enviando, setEnviando] = useState(false)
+  const falta = !escolha || (escolha === 'other' && !nota.trim())
+  const confirmar = async () => {
+    if (falta || enviando) return
+    setEnviando(true)
+    if (await acoes.anotarOportunidade(rolagem, { choice: escolha, notes: nota })) onFechar()
+    else setEnviando(false)
+  }
+  const resumo = OPORTUNIDADES.find((o) => o.id === escolha)?.resumo
+  return (
+    <Modal aberto onFechar={onFechar} rotuloId="fu-oport-t" className="max-w-[560px]">
+      <AreaDeRolagem>
+        <form
+          className="flex flex-col gap-3.5 p-7 max-lg:p-5"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void confirmar()
+          }}
+        >
+          <h2 id="fu-oport-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+            Opportunity
+          </h2>
+          <p className="m-0 text-muted-foreground">
+            O Critical Success dá uma Opportunity: escolha uma da lista ou combine outra reviravolta
+            com o mestre. Ela fica anotada na rolagem, e todos veem no histórico. O mestre dá a
+            palavra final.
+          </p>
+          <Escolha
+            rotulo="Opportunity"
+            opcoes={OPORTUNIDADES.map((o) => ({ valor: o.id, rotulo: o.nome }))}
+            valor={escolha}
+            formato="botoes"
+            aoMudar={setEscolha}
+          />
+          {resumo && <p className="m-0">{resumo}</p>}
+          <label className="flex flex-col gap-1.5">
+            <span className="text-muted-foreground">
+              {escolha === 'other' ? 'Qual reviravolta' : 'Detalhe (opcional)'}
+            </span>
+            <input
+              className="ed"
+              maxLength={200}
+              value={nota}
+              placeholder="Ex.: o Lobo fica slow"
+              onChange={(e) => setNota(e.target.value)}
+            />
+          </label>
+          <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+            <Button type="button" onClick={onFechar} disabled={enviando}>
+              CANCELAR
+            </Button>
+            <Button type="submit" disabled={falta || enviando}>
+              {enviando ? 'ANOTANDO…' : 'ANOTAR'}
             </Button>
           </div>
         </form>

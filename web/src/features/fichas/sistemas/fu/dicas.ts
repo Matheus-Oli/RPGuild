@@ -9,9 +9,12 @@ export const DICAS = {
   checks:
     'Um Check rola dois dados de atributo e soma os modificadores; passa com resultado igual ou maior que a Difficulty Level (DL), que o mestre diz. High Roll (HR) é o maior dos dois dados. Dois dados iguais, de 6 para cima: Critical Success. Dois 1: Fumble, e o personagem ganha 1 Fabula Point.',
   status:
-    'Cada status baixa um ou dois atributos em um tamanho de dado. Status diferentes no mesmo atributo somam; o mesmo status duas vezes não faz nada. Status não mudam HP e MP máximos.',
+    'Cada status baixa um ou dois atributos em um tamanho de dado. Status diferentes no mesmo atributo somam; o mesmo status duas vezes não faz nada. Status não mudam HP e MP máximos. Quem é imune a um status não sofre o efeito dele.',
   medidas:
     'HP máximo: nível + 5 × o dado base de MIG. MP máximo: nível + 5 × o dado base de WLP. IP máximo: 6. Com o HP na metade do máximo ou menos, o personagem está em Crisis. Digite um número e use os botões para tirar ou devolver.',
+  conflito:
+    'O que acontece no conflito. "Tomar dano" aplica a afinidade do tipo de dano: Vulnerable perde o dobro, Resistant a metade, Immune nada e Absorb recupera o HP. Guard deixa Resistant a todo dano até o começo do seu próximo turno. Com 0 HP, escolha: Surrender (fica inconsciente até a próxima cena e ganha 2 Fabula Points) ou Sacrifice (dá a vida num feito heroico). Descansar recupera todo o HP, o MP e os status.',
+  acoes: 'O que dá para fazer no seu turno (uma ação, em geral). Mover-se e falar não gastam ação.',
   defesas:
     'Defense é o tamanho do dado atual de DEX e Magic Defense, o de INS: um ataque ou feitiço precisa de um resultado igual ou maior para acertar. Initiative começa em 0 e muda com armadura, escudo e Skills.',
   fabula:

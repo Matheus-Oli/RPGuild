@@ -1,6 +1,6 @@
 import type { Remendo } from '../../remendo'
 import { efeitoDoArcano } from './arcanos'
-import { bonusDaFicha, defesaFixaDaArmadura, type Bonus } from './motor'
+import { bonusDaFicha, defesaFixaDaArmadura, imuneAoStatus, type Bonus } from './motor'
 import {
   ATRIBUTOS,
   PARES_DE_EMOCAO,
@@ -32,10 +32,13 @@ export const ATRIBUTOS_DO_STATUS: Record<Status, Atributo[]> = {
   poisoned: ['mig', 'wlp'],
 }
 
-/** Os status ligados que baixam este atributo. */
+/**
+ * Os status ligados que baixam este atributo. Status a que o personagem é imune não conta (p. 94:
+ * quem fica imune a um status que já tem se recupera na hora).
+ */
 export const statusQueBaixam = (d: DadosFu, atributo: Atributo): Status[] =>
   (Object.keys(ATRIBUTOS_DO_STATUS) as Status[]).filter(
-    (s) => d.statuses[s] && ATRIBUTOS_DO_STATUS[s].includes(atributo),
+    (s) => d.statuses[s] && ATRIBUTOS_DO_STATUS[s].includes(atributo) && !imuneAoStatus(d, s),
   )
 
 /**

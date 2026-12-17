@@ -187,6 +187,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
           ...def.invocacoes.ler(dados),
           invocarTrait: rolagens.invocarTrait,
           invocarBond: rolagens.invocarBond,
+          anotarOportunidade: rolagens.anotarOportunidade,
         }
       : undefined
   const acoesDaRolagem = acoesDoD100

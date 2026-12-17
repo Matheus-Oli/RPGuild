@@ -1,6 +1,6 @@
 import { efeitoDoArcano } from './arcanos'
 import { classeDoCatalogo, type ItemMarcial } from './classes'
-import type { DadosFu, ItemDoInventario } from './dados'
+import { STATUS, type DadosFu, type ItemDoInventario, type Status } from './dados'
 import {
   ATAQUE_DESARMADO,
   equipamentoDoCatalogo,
@@ -267,6 +267,32 @@ export function tipoDeDanoTrocado(d: DadosFu): TipoDeDano | null {
   return null
 }
 
+/** As Qualities do catálogo nos itens equipados, com a escolha (passo 9: afinidades e imunidades). */
+export const qualitiesDosEquipados = (d: DadosFu) =>
+  qualitiesEquipadas(d).map((x) => ({ ...x, origem: origemDaQuality(x) }))
+
+// ---------------------------------------------------------------- imunidade a status (passo 9)
+
+/**
+ * De onde vem a imunidade a cada status: Antistatus e Perfect Health nos itens equipados, o Arcano
+ * fundido e o que está escrito na ficha (p. 94: imune a um status que já tem, recupera na hora).
+ */
+export function origensDaImunidade(d: DadosFu): Record<Status, string[]> {
+  const r = Object.fromEntries(STATUS.map((s) => [s, [] as string[]])) as Record<Status, string[]>
+  for (const x of qualitiesEquipadas(d)) {
+    if (x.q.id === 'perfect-health') for (const s of STATUS) r[s].push(origemDaQuality(x))
+    if (x.q.id === 'antistatus')
+      for (const s of valoresEscolhidos(x.q, x.option)) r[s as Status]?.push(origemDaQuality(x))
+  }
+  const arcano = efeitoDoArcano(d)
+  for (const s of arcano.imuneA ?? []) r[s].push(arcano.nome ?? 'Arcano')
+  for (const s of STATUS) if (d.statusImmunities[s]) r[s].push('escrita na ficha')
+  return r
+}
+
+/** Imune a este status agora. */
+export const imuneAoStatus = (d: DadosFu, s: Status) => origensDaImunidade(d)[s].length > 0
+
 // ---------------------------------------------------------------- HP, MP, IP, defesas
 
 /** As parcelas de cada número: Free Benefits, Skills e Heroic Skills. */
@@ -341,7 +367,8 @@ export function bonusDaFicha(d: DadosFu): Bonus {
 // ---------------------------------------------------------------- Checks, ataques e feitiços
 
 /** Quantos status o personagem sofre agora. */
-const statusAtivos = (d: DadosFu) => Object.values(d.statuses).filter(Boolean).length
+const statusAtivos = (d: DadosFu) =>
+  STATUS.filter((s) => d.statuses[s] && !imuneAoStatus(d, s)).length
 
 /** O que soma em todo Check (Adversity, com algum status). */
 export function parcelasDosChecks(d: DadosFu): Parcela[] {

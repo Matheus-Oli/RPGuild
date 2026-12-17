@@ -9,9 +9,11 @@ import {
   Gem,
   Heart,
   Link2,
+  ListChecks,
   Scale,
   ScrollText,
   Shield,
+  ShieldAlert,
   Sparkles,
   Swords,
   TrendingUp,
@@ -24,6 +26,7 @@ import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
 import { Arcanos, Feiticos, Rituais } from './cards/Feiticos'
 import { Classes } from './cards/Classes'
+import { AcoesDoConflito, Conflito } from './cards/Conflito'
 import { Ataques, Equipamento } from './cards/Equipamento'
 import { Inventario } from './cards/Inventario'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
@@ -101,6 +104,24 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       icone: Heart,
       Componente: Medidas,
       minimo: { w: 4, h: 10 },
+      recolhivel: true,
+    },
+    {
+      id: 'conflito',
+      titulo: 'Conflito',
+      dica: DICAS.conflito,
+      icone: ShieldAlert,
+      Componente: Conflito,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'acoes',
+      titulo: 'Ações de conflito',
+      dica: DICAS.acoes,
+      icone: ListChecks,
+      Componente: AcoesDoConflito,
+      minimo: { w: 4, h: 8 },
       recolhivel: true,
     },
     {
@@ -203,21 +224,23 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'medidas', x: 0, y: 12, w: 5, h: 13 },
     { i: 'status', x: 5, y: 12, w: 7, h: 4 },
     { i: 'checks', x: 5, y: 16, w: 7, h: 12 },
-    { i: 'bonds', x: 0, y: 25, w: 5, h: 9 },
-    { i: 'anotacoes', x: 5, y: 28, w: 7, h: 6 },
-    { i: 'classes', x: 0, y: 34, w: 12, h: 14 },
-    { i: 'ataques', x: 0, y: 48, w: 7, h: 8 },
-    { i: 'inventario', x: 7, y: 48, w: 5, h: 11 },
-    { i: 'equipamento', x: 0, y: 59, w: 12, h: 16 },
-    { i: 'feiticos', x: 0, y: 75, w: 12, h: 14 },
-    { i: 'rituais', x: 0, y: 89, w: 6, h: 16 },
-    { i: 'arcanos', x: 6, y: 89, w: 6, h: 16 },
+    { i: 'conflito', x: 0, y: 28, w: 6, h: 16 },
+    { i: 'acoes', x: 6, y: 28, w: 6, h: 16 },
+    { i: 'bonds', x: 0, y: 44, w: 5, h: 9 },
+    { i: 'anotacoes', x: 5, y: 44, w: 7, h: 6 },
+    { i: 'classes', x: 0, y: 53, w: 12, h: 14 },
+    { i: 'ataques', x: 0, y: 67, w: 7, h: 8 },
+    { i: 'inventario', x: 7, y: 67, w: 5, h: 11 },
+    { i: 'equipamento', x: 0, y: 78, w: 12, h: 16 },
+    { i: 'feiticos', x: 0, y: 94, w: 12, h: 14 },
+    { i: 'rituais', x: 0, y: 108, w: 6, h: 16 },
+    { i: 'arcanos', x: 6, y: 108, w: 6, h: 16 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'nivel', 'fabula'] },
     { id: 'classes', rotulo: 'Classes', cards: ['classes'] },
     { id: 'atributos', rotulo: 'Atributos', cards: ['checks', 'atributos', 'status', 'defesas'] },
-    { id: 'vida', rotulo: 'HP e MP', cards: ['medidas'] },
+    { id: 'vida', rotulo: 'HP e conflito', cards: ['medidas', 'conflito', 'acoes'] },
     { id: 'equipamento', rotulo: 'Equipamento', cards: ['ataques', 'equipamento', 'inventario'] },
     { id: 'magia', rotulo: 'Magia', cards: ['feiticos', 'rituais', 'arcanos'] },
     { id: 'bonds', rotulo: 'Bonds', cards: ['bonds'] },

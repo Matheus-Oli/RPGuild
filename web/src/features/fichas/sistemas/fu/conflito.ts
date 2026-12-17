@@ -1,0 +1,245 @@
+import type { TipoDeDano } from '@/lib/api/rolagens'
+import type { Remendo } from '../../remendo'
+import { efeitoDoArcano } from './arcanos'
+import { STATUS, type Afinidade, type DadosFu, type Status } from './dados'
+import { TIPOS_DE_DANO } from './equipamento'
+import { imuneAoStatus, qualitiesDosEquipados, slTotal } from './motor'
+import { valoresEscolhidos } from './qualidades'
+import { atualDa, emCrisis, limiteDaCrisis, perder, recuperar } from './regras'
+
+/**
+ * O conflito na ficha (passo 9; livro básico, p. 58–99): afinidades e dano recebido (p. 68 e 92),
+ * Guard (p. 70), zero HP com Surrender e Sacrifice (p. 88–89), descanso e Magic Tent (p. 90 e 104)
+ * (as Opportunities, p. 41, ficam em `features/rolagens/checkFu.ts`). Funções
+ * puras.
+ */
+
+/** Os nomes na tela (termos do livro, em inglês). */
+export const NOME_DA_AFINIDADE: Record<Afinidade, string> = {
+  vulnerable: 'Vulnerable',
+  resistant: 'Resistant',
+  immune: 'Immune',
+  absorb: 'Absorb',
+}
+
+/** Uma afinidade e de onde ela vem. */
+export interface FonteDeAfinidade {
+  afinidade: Afinidade
+  origem: string
+}
+
+const vazio = () =>
+  Object.fromEntries(TIPOS_DE_DANO.map((t) => [t, [] as FonteDeAfinidade[]])) as Record<
+    TipoDeDano,
+    FonteDeAfinidade[]
+  >
+
+/**
+ * De onde vem cada afinidade, por tipo de dano: as Qualities dos itens equipados (Resistance, Dual
+ * Resistance, Bladebreaker, Immunity), o Arcano fundido, o Dark Blood em Crisis, o Guard (Resistant
+ * a tudo) e o que está escrito na ficha.
+ */
+export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinidade[]> {
+  const r = vazio()
+  const por = (t: string, afinidade: Afinidade, origem: string) =>
+    r[t as TipoDeDano]?.push({ afinidade, origem })
+  for (const x of qualitiesDosEquipados(d)) {
+    if (x.q.id === 'resistance' || x.q.id === 'dual-resistance')
+      for (const t of valoresEscolhidos(x.q, x.option)) por(t, 'resistant', x.origem)
+    if (x.q.id === 'bladebreaker') por('physical', 'resistant', x.origem)
+    if (x.q.id === 'immunity')
+      for (const t of valoresEscolhidos(x.q, x.option)) por(t, 'immune', x.origem)
+  }
+  const arcano = efeitoDoArcano(d)
+  for (const t of arcano.resistente ?? []) por(t, 'resistant', arcano.nome ?? 'Arcano')
+  if (slTotal(d, 'dark-blood') > 0 && emCrisis(d)) {
+    por('dark', 'resistant', 'Dark Blood (Crisis)')
+    por('poison', 'resistant', 'Dark Blood (Crisis)')
+  }
+  if (d.conflict.guard) for (const t of TIPOS_DE_DANO) por(t, 'resistant', 'Guard')
+  for (const t of TIPOS_DE_DANO) {
+    const a = d.affinities[t]
+    if (a) por(t, a, 'escrita na ficha')
+  }
+  return r
+}
+
+/**
+ * A afinidade que vale (p. 92): Absorb vence todas; Immune vence Resistant e Vulnerable; Vulnerable
+ * e Resistant juntos se anulam. `ignorarResistance` (Piercing e afins) tira as Resistances da conta.
+ */
+export function afinidadeFinal(
+  fontes: FonteDeAfinidade[],
+  ignorarResistance = false,
+): Afinidade | null {
+  const tem = (a: Afinidade) => fontes.some((f) => f.afinidade === a)
+  if (tem('absorb')) return 'absorb'
+  if (tem('immune')) return 'immune'
+  const vul = tem('vulnerable')
+  const res = tem('resistant') && !ignorarResistance
+  if (vul && res) return null
+  return vul ? 'vulnerable' : res ? 'resistant' : null
+}
+
+/** A afinidade de agora em cada tipo de dano. */
+export const afinidadesDaFicha = (d: DadosFu) => {
+  const f = fontesDeAfinidade(d)
+  return Object.fromEntries(TIPOS_DE_DANO.map((t) => [t, afinidadeFinal(f[t])])) as Record<
+    TipoDeDano,
+    Afinidade | null
+  >
+}
+
+/** O dano recebido depois da afinidade: quanto HP perde (negativo = recupera) e a conta. */
+export interface DanoRecebido {
+  afinidade: Afinidade | null
+  /** HP que perde; negativo = HP que recupera (Absorb). */
+  perde: number
+  conta: string
+}
+
+/**
+ * O dano que chega (p. 68): Vulnerable perde o dobro, Resistant a metade (para baixo), Immune nada e
+ * Absorb recupera o que perderia.
+ */
+export function danoRecebido(
+  d: DadosFu,
+  valor: number,
+  tipo: TipoDeDano,
+  ignorarResistance = false,
+): DanoRecebido {
+  const v = Math.max(0, Math.floor(valor))
+  const afinidade = afinidadeFinal(fontesDeAfinidade(d)[tipo], ignorarResistance)
+  switch (afinidade) {
+    case 'vulnerable':
+      return { afinidade, perde: v * 2, conta: `Vulnerable: o dobro (${v} × 2)` }
+    case 'resistant':
+      return { afinidade, perde: Math.floor(v / 2), conta: `Resistant: a metade (${v} ÷ 2)` }
+    case 'immune':
+      return { afinidade, perde: 0, conta: 'Immune: não perde HP' }
+    case 'absorb':
+      return { afinidade, perde: -v, conta: `Absorb: recupera ${v} HP` }
+    default:
+      return { afinidade: null, perde: v, conta: `Sem afinidade: perde ${v}` }
+  }
+}
+
+/**
+ * Aplica o dano recebido e os status do efeito (os imunes ficam de fora). Absorb recupera HP. Quem se
+ * rendeu ou se sacrificou não muda.
+ */
+export function receberDano(
+  d: DadosFu,
+  valor: number,
+  tipo: TipoDeDano,
+  opcoes: { ignorarResistance?: boolean; status?: Status[] } = {},
+): Remendo<DadosFu> {
+  const r = danoRecebido(d, valor, tipo, opcoes.ignorarResistance)
+  const hp = r.perde >= 0 ? perder(d, 'hp', r.perde) : recuperar(d, 'hp', -r.perde)
+  const status = (opcoes.status ?? []).filter((s) => !imuneAoStatus(d, s))
+  return {
+    ...hp,
+    ...(status.length ? { statuses: Object.fromEntries(status.map((s) => [s, true])) } : {}),
+  }
+}
+
+/** Os status do efeito a que o personagem é imune (para avisar na janela). */
+export const statusImunes = (d: DadosFu, status: Status[]) =>
+  status.filter((s) => imuneAoStatus(d, s))
+
+// ---------------------------------------------------------------- zero HP (p. 88–89)
+
+/** Pontos de Fabula que quem se rende ganha (p. 89). */
+export const FABULA_POINTS_DA_RENDICAO = 2
+
+/** HP em 0 e ainda sem a escolha entre Surrender e Sacrifice. */
+export const precisaEscolherNoZero = (d: DadosFu) =>
+  d.kind === 'player' && atualDa(d, 'hp') === 0 && !d.conflict.surrendered && !d.conflict.sacrificed
+
+/** Surrender: fica inconsciente até a próxima cena e ganha 2 Fabula Points. */
+export const render = (d: DadosFu): Remendo<DadosFu> => ({
+  fabulaPoints: Math.min(999, d.fabulaPoints + FABULA_POINTS_DA_RENDICAO),
+  conflict: { surrendered: true, guard: false },
+})
+
+/** No começo da próxima cena: recupera a consciência e HP até ficar em Crisis. */
+export const voltarNaProximaCena = (d: DadosFu): Remendo<DadosFu> => {
+  const crisis = limiteDaCrisis(d)
+  return {
+    conflict: { surrendered: false },
+    ...(atualDa(d, 'hp') < crisis ? { hp: { current: crisis } } : {}),
+  }
+}
+
+/** Sacrifice: o personagem dá a vida (fica marcado; dá para desfazer). */
+export const sacrificar = (): Remendo<DadosFu> => ({
+  conflict: { sacrificed: true, surrendered: false, guard: false },
+})
+
+export const desfazerSacrificio = (): Remendo<DadosFu> => ({ conflict: { sacrificed: false } })
+
+// ---------------------------------------------------------------- descanso (p. 90)
+
+/** IP da Magic Tent (p. 104). */
+export const IP_DA_MAGIC_TENT = 4
+
+/** Descansar: recupera todo o HP e o MP e todos os status; o Guard acaba. */
+export const descansar = (): Remendo<DadosFu> => ({
+  hp: { current: null },
+  mp: { current: null },
+  statuses: Object.fromEntries(STATUS.map((s) => [s, false])),
+  conflict: { guard: false },
+})
+
+/** Dá para armar a Magic Tent: 4 IP. */
+export const podeArmarMagicTent = (d: DadosFu) => atualDa(d, 'ip') >= IP_DA_MAGIC_TENT
+
+// ---------------------------------------------------------------- ações de conflito (p. 66–73)
+
+export interface AcaoDeConflito {
+  id: string
+  nome: string
+  resumo: string
+}
+
+/** As ações do turno, como lembrete (resumos nossos). */
+export const ACOES_DE_CONFLITO: AcaoDeConflito[] = [
+  {
+    id: 'attack',
+    nome: 'Attack',
+    resumo: 'Um ataque com uma arma: Accuracy Check contra a Defense.',
+  },
+  { id: 'skill', nome: 'Skill', resumo: 'Usar uma Skill que pede uma ação.' },
+  { id: 'spell', nome: 'Spell', resumo: 'Lançar um feitiço que você aprendeu.' },
+  {
+    id: 'study',
+    nome: 'Study',
+    resumo: 'Descobrir algo sobre alguém: Open Check, em geral INS + INS.',
+  },
+  {
+    id: 'guard',
+    nome: 'Guard',
+    resumo:
+      'Uma vez por turno, até o começo do seu próximo turno: Resistant a todo dano, +2 nos Opposed Checks e pode cobrir uma criatura dos ataques corpo a corpo.',
+  },
+  {
+    id: 'hinder',
+    nome: 'Hinder',
+    resumo: 'Check contra DL 10: no sucesso, o alvo fica dazed, shaken, slow ou weak.',
+  },
+  {
+    id: 'objective',
+    nome: 'Objective',
+    resumo: 'Avançar um objetivo do conflito: um Check ou um Opposed Check (às vezes com Clock).',
+  },
+  {
+    id: 'inventory',
+    nome: 'Inventory',
+    resumo: 'Gastar IP para criar e usar um item consumível na hora.',
+  },
+  {
+    id: 'equipment',
+    nome: 'Equipment',
+    resumo: 'Trocar itens equipados pelos da mochila (armadura não).',
+  },
+]

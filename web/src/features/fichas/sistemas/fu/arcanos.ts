@@ -1,4 +1,5 @@
-import type { DadosFu } from './dados'
+import type { TipoDeDano } from '@/lib/api/rolagens'
+import type { DadosFu, Status } from './dados'
 
 /**
  * Os Arcanos do Arcanist (livro básico, p. 178–183). Nomes como no livro da Jambô; os textos são
@@ -15,6 +16,10 @@ export interface EfeitoDeFundir {
   insMaior?: boolean
   /** Dano a mais nos ataques. */
   danoDosAtaques?: number
+  /** Resistant a estes tipos de dano (passo 9). */
+  resistente?: TipoDeDano[]
+  /** Imune a estes status (passo 9). */
+  imuneA?: Status[]
 }
 
 export interface ArcanoDoCatalogo {
@@ -50,6 +55,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     nome: 'Arcano da Forja',
     dominios: 'calor, fogo, metal',
     fundir: 'Resistance a fire; todo o seu dano fire ignora Resistance.',
+    efeito: { resistente: ['fire'] },
     dispensar: (nivel) =>
       `Escolha um. Forja: cria uma arma, armadura ou escudo básico à escolha (o anterior some); a arma criada causa fire em vez de physical. ${danoEmTodos('Inferno', 'fire')(nivel)}`,
   },
@@ -58,6 +64,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     nome: 'Arcano da Geada',
     dominios: 'frio, gelo, silêncio',
     fundir: 'Resistance a ice e imune a enraged; todo o seu dano ice ignora Resistance.',
+    efeito: { resistente: ['ice'], imuneA: ['enraged'] },
     dispensar: danoEmTodos('Era do Gelo', 'ice'),
   },
   {
@@ -65,7 +72,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     nome: 'Arcano da Roda',
     dominios: 'destino, tempo, velocidade',
     fundir: 'Imune a slow; +1 na Defense.',
-    efeito: { defense: 1 },
+    efeito: { defense: 1, imuneA: ['slow'] },
     dispensar: () =>
       'Congelar o Tempo: quantas criaturas quiser, entre as que vê, ficam slow; quem já estava slow faz uma ação a menos no próximo turno.',
   },
@@ -83,6 +90,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     dominios: 'plantas, terra, veneno',
     fundir:
       'Resistance a earth e poison e imune a poisoned; sempre que recupera HP, recupera 5 a mais.',
+    efeito: { resistente: ['earth', 'poison'], imuneA: ['poisoned'] },
     dispensar: (nivel) =>
       `Florescer: quantas criaturas quiser, entre as que vê (você também), perdem poisoned e recuperam ${curaDoCarvalho(nivel)} HP.`,
   },
@@ -92,6 +100,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     dominios: 'chuva, névoa, tempestades',
     fundir:
       'Resistance a air e bolt; com uma ação, descobre o clima do dia seguinte num raio de dois dias de viagem (o mestre diz a verdade).',
+    efeito: { resistente: ['air', 'bolt'] },
     dispensar: danoEmTodos('Tempestade', 'bolt'),
   },
   {
@@ -109,7 +118,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     nome: 'Arcano do Portão',
     dominios: 'espaço, vazio, viagens',
     fundir: 'Resistance a dark; +1 na Magic Defense.',
-    efeito: { magicDefense: 1 },
+    efeito: { magicDefense: 1, resistente: ['dark'] },
     dispensar: (nivel) =>
       `Escolha um. ${danoEmTodos('Oblívio', 'dark')(nivel)} Translocar: você e até cinco criaturas voluntárias vão para um lugar que você já visitou, a até 1 dia de viagem.`,
   },

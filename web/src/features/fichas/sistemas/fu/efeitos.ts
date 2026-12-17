@@ -11,7 +11,13 @@
  * classes e subir de nível").
  */
 
-export type Quando = 'sempre' | 'crisis' | 'status' | 'sem-escudo-nem-armadura-marcial'
+export type Quando =
+  | 'sempre'
+  | 'crisis'
+  | 'status'
+  | 'sem-escudo-nem-armadura-marcial'
+  /** Ao fazer Guard (passo 9). */
+  | 'guard'
 
 export interface EfeitoDaSkill {
   tipo: 'automatica' | 'lembrete'
@@ -78,11 +84,17 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   'indomitable-spirit': lembrete(),
   frenzy: lembrete(),
   provoke: lembrete(),
-  withstand: lembrete(),
+  withstand: lembrete(
+    'Guard sem cobrir ninguém: recupera SL × a força do maior Bond em HP; MIG ou WLP sobe um tamanho até o fim do próximo turno.',
+    'guard',
+  ),
   // Guardian
   'dual-shieldbearer': lembrete(),
   fortress: auto('+SL × 3 no HP máximo.'),
-  bodyguard: lembrete(),
+  bodyguard: lembrete(
+    'Guard cobrindo um aliado: ele fica Resistant a todo dano até o começo do seu próximo turno.',
+    'guard',
+  ),
   'defensive-mastery': lembrete(),
   protect: lembrete(),
   // Loremaster
@@ -109,7 +121,10 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   // Sharpshooter
   barrage: lembrete(),
   crossfire: lembrete(),
-  hawkeye: lembrete(),
+  hawkeye: lembrete(
+    'Guard sem cobrir ninguém: +SL × 3 de dano no próximo ataque à distância da cena, ou um ataque livre agora (HR 0 no dano).',
+    'guard',
+  ),
   'ranged-weapon-mastery': auto('+SL nos Accuracy Checks à distância.', 'sempre', 6),
   'warning-shot': lembrete(),
   // Spiritist

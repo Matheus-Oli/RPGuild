@@ -1,5 +1,6 @@
 import type { Remendo } from '../../remendo'
 import { novoId } from '../../componentes/edicao'
+import { descansar } from './conflito'
 import {
   numerosVazios,
   type DadosFu,
@@ -238,14 +239,16 @@ export const espacoDoItem = (d: DadosFu, id: string): Espaco | null =>
 
 /**
  * Usar um item de IP (p. 104): gasta os IP e, na própria ficha, aplica o efeito (Elixir: +50 MP;
- * Remedy: +50 HP; Tonic: sem status). Em outra criatura (ou no Elemental Shard e na Magic Tent), só
- * gasta os IP: quem aplica é a ficha da outra criatura (ou o mestre).
+ * Remedy: +50 HP; Tonic: sem status; Magic Tent: descansa, passo 9). Em outra criatura (ou no
+ * Elemental Shard, ou na Magic Tent armada para os outros), só gasta os IP: quem aplica é a ficha da
+ * outra criatura (ou o mestre).
  */
 export function usarItemDeIp(d: DadosFu, item: ItemDeIp, emMim: boolean): Remendo<DadosFu> {
   const ip = perder(d, 'ip', item.ip)
   if (!emMim) return ip
   if (item.efeito === 'mp') return { ...ip, ...recuperar(d, 'mp', RECUPERACAO_DA_POCAO) }
   if (item.efeito === 'hp') return { ...ip, ...recuperar(d, 'hp', RECUPERACAO_DA_POCAO) }
+  if (item.efeito === 'descanso') return { ...descansar(), ...ip }
   if (item.efeito === 'status')
     return {
       ...ip,

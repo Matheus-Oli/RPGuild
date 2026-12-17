@@ -18,7 +18,10 @@ import { useFu } from '../useFu'
 function textoDoUso(item: ItemDeIp, emMim: boolean, tipo: string) {
   if (item.efeito === 'dano')
     return `${item.nome}: ${DANO_DO_FRAGMENTO} de dano ${tipo} na criatura escolhida.`
-  if (item.efeito === 'descanso') return `${item.nome}: o grupo pode descansar aqui.`
+  if (item.efeito === 'descanso')
+    return emMim
+      ? `${item.nome}: você descansou (HP, MP e status recuperados). Os outros descansam na ficha deles.`
+      : `${item.nome}: o grupo pode descansar aqui.`
   if (emMim)
     return item.efeito === 'status'
       ? `${item.nome}: você se livrou de todos os status.`
@@ -42,7 +45,11 @@ export function Inventario() {
 
   const usar = (item: ItemDeIp) => {
     const emMim =
-      !emOutra && (item.efeito === 'mp' || item.efeito === 'hp' || item.efeito === 'status')
+      !emOutra &&
+      (item.efeito === 'mp' ||
+        item.efeito === 'hp' ||
+        item.efeito === 'status' ||
+        item.efeito === 'descanso')
     mudarDados((d) => usarItemDeIp(d, item, emMim))
     setAviso(textoDoUso(item, emMim, tipo))
   }

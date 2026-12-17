@@ -120,7 +120,7 @@ export function textoDoCheck(c: CheckFu) {
     resultado && dl ? `${resultado} (${dl})` : resultado || dl,
     c.weapon || c.spell ? textoDoDano(c) : `HR ${c.highRoll}`,
     textoDosAlvosDoFeitico(c),
-    c.critical ? 'ganha uma Opportunity' : '',
+    c.critical ? textoDaOportunidade(c) : '',
     c.fumble ? 'a oposição ganha uma Opportunity' : '',
     c.trait ? `${NOME_DO_TRAIT[c.trait.trait]}${c.trait.name ? `: ${c.trait.name}` : ''}` : '',
     c.bond ? `Bond${c.bond.name ? ` com ${c.bond.name}` : ''} +${c.bond.strength}` : '',
@@ -162,3 +162,60 @@ export const podeInvocar = (r: Rolagem) =>
 
 /** Só um Bond por Check. */
 export const podeInvocarBond = (r: Rolagem) => podeInvocar(r) && !r.check?.bond
+
+export interface Oportunidade {
+  /** A chave gravada na rolagem (`check.opportunity.choice`). Nunca mude. */
+  id: string
+  nome: string
+  resumo: string
+}
+
+/**
+ * As Opportunities do Critical (livro básico, p. 41; resumos nossos) e "Other", combinada com o mestre.
+ * A mesma lista de ids está em `CheckDoFabulaUltima.Oportunidades` (API): mudou uma, mude a outra.
+ */
+export const OPORTUNIDADES: Oportunidade[] = [
+  { id: 'afflict', nome: 'Afflict', resumo: 'Uma criatura fica dazed, shaken, slow ou weak.' },
+  {
+    id: 'assess',
+    nome: 'Assess',
+    resumo: 'Descobre uma Vulnerability ou um Trait de quem você vê.',
+  },
+  { id: 'bond', nome: 'Bond', resumo: 'Cria um Bond ou soma uma emoção a um que já tem.' },
+  { id: 'unmask', nome: 'Unmask', resumo: 'Descobre os objetivos e motivos de uma criatura.' },
+  { id: 'favor', nome: 'Favor', resumo: 'Ganha o apoio ou a admiração de alguém ou de um grupo.' },
+  { id: 'information', nome: 'Information', resumo: 'Percebe uma pista ou um detalhe útil.' },
+  {
+    id: 'lost-item',
+    nome: 'Lost Item',
+    resumo: 'Um item é destruído, perdido, roubado ou largado.',
+  },
+  {
+    id: 'faux-pas',
+    nome: 'Faux Pas',
+    resumo: 'Uma criatura da cena solta um comentário comprometedor.',
+  },
+  { id: 'progress', nome: 'Progress', resumo: 'Marca ou apaga até duas seções de um Clock.' },
+  { id: 'plot-twist', nome: 'Plot Twist', resumo: 'Alguém ou algo à sua escolha aparece na cena.' },
+  {
+    id: 'advantage',
+    nome: 'Advantage',
+    resumo: 'O próximo Check seu ou de um aliado à sua escolha ganha +4.',
+  },
+  { id: 'other', nome: 'Other', resumo: 'Outra reviravolta, combinada com o mestre.' },
+]
+
+export const oportunidadePorId = (id: string | null | undefined) =>
+  OPORTUNIDADES.find((o) => o.id === id)
+
+/** "Opportunity: Afflict (Lobo fica slow)"; sem escolha, "ganha uma Opportunity". */
+export function textoDaOportunidade(c: TesteRolado) {
+  const o = c.opportunity
+  if (!o) return 'ganha uma Opportunity'
+  const nome = oportunidadePorId(o.choice)?.nome ?? o.choice
+  return `Opportunity: ${nome}${o.notes ? ` (${o.notes})` : ''}`
+}
+
+/** Dá para anotar a Opportunity: Critical feito com ficha e ainda não rolado de novo. */
+export const podeAnotarOportunidade = (r: Rolagem) =>
+  ehCheckFu(r.check) && !!r.character?.id && r.check.critical && !r.check.rerolledBy

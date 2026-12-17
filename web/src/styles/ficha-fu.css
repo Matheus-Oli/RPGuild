@@ -688,4 +688,81 @@
       grid-template-columns: minmax(0, 1fr) auto;
     }
   }
+  /* ---------- Conflito (passo 9) ---------- */
+  .fu-conflito,
+  .fu-afinidades,
+  .fu-descanso {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-conflito {
+    gap: 12px;
+  }
+  .fu-conflito-bt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fu-botao[aria-pressed='true'] {
+    background: rgb(var(--azul-escuro-rgb) / 0.12);
+  }
+  .fu-estado,
+  .fu-guard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--azul-escuro);
+    background: rgb(var(--tinta-rgb) / 0.04);
+  }
+  .fu-guard,
+  .fu-estado-crisis {
+    display: block;
+    border-left-color: var(--terracota);
+  }
+  .fu-estado-zero,
+  .fu-estado-fim {
+    border-left-color: var(--vinho);
+    background: rgb(var(--vinho-rgb) / 0.08);
+  }
+  .fu-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-chip {
+    padding: 0 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 24px;
+  }
+  .fu-chip-vulnerable {
+    border-color: var(--vinho);
+    color: var(--vinho);
+  }
+  .fu-chip-absorb,
+  .fu-chip-immune {
+    border-color: var(--azul-escuro);
+    color: var(--azul-escuro);
+    font-weight: 600;
+  }
+  .fu-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-acao {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
 }

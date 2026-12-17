@@ -80,6 +80,8 @@ export interface TesteRolado extends TesteDaRolagem {
   trait?: { trait: TraitDoCheck; name: string | null; dice: number[] }
   /** Fabula Ultima: o Bond invocado (a força já está no total). */
   bond?: { name: string | null; strength: number }
+  /** Fabula Ultima, Critical: a Opportunity escolhida (id da lista do livro, p. 41) e a nota. */
+  opportunity?: { choice: string; notes: string | null }
   rerolledFrom?: string
   /** Outra rolagem substituiu esta (Trait invocado). */
   rerolledBy?: string
@@ -504,6 +506,21 @@ export function invocarBond(
   corpo: { name?: string; strength: number },
 ) {
   return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/bond`, {
+    method: 'POST',
+    body: corpo,
+  })
+}
+
+/**
+ * Fabula Ultima: quem tirou o Critical anota a Opportunity escolhida (`POST .../rolls/{id}/opportunity`);
+ * dá para trocar enquanto o Check não for rolado de novo.
+ */
+export function anotarOportunidade(
+  campanhaId: string,
+  rolagemId: string,
+  corpo: { choice: string; notes?: string },
+) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/opportunity`, {
     method: 'POST',
     body: corpo,
   })

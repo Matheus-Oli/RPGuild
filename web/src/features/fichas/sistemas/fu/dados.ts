@@ -167,6 +167,11 @@ const esquemaDoRaro = z
   .nullable()
   .catch(null)
 
+/** As afinidades de dano (p. 92). */
+export const AFINIDADES = ['vulnerable', 'resistant', 'immune', 'absorb'] as const
+export type Afinidade = (typeof AFINIDADES)[number]
+const afinidade = z.enum(AFINIDADES).nullable().catch(null)
+
 const opcaoDoAtlas = item({ catalog: textoOuNulo(), name: texto(), notes: texto() })
   .nullable()
   .catch(null)
@@ -263,6 +268,36 @@ const esquema = z.object({
     ),
     summoned: textoOuNulo(),
   }),
+  /**
+   * Afinidades escritas à mão, por tipo de dano (passo 9): as que o motor não lê sozinho (item com
+   * efeito próprio, feitiço, decisão do mestre). Null = nenhuma. As dos Rare Items, dos Arcanos, do
+   * Dark Blood e do Guard o motor soma (`conflito.ts`).
+   */
+  affinities: objeto({
+    physical: afinidade,
+    air: afinidade,
+    bolt: afinidade,
+    dark: afinidade,
+    earth: afinidade,
+    fire: afinidade,
+    ice: afinidade,
+    light: afinidade,
+    poison: afinidade,
+  }),
+  /** Imunidades a status escritas à mão (passo 9); as dos itens e Arcanos o motor soma. */
+  statusImmunities: objeto({
+    slow: simNao(),
+    dazed: simNao(),
+    weak: simNao(),
+    shaken: simNao(),
+    enraged: simNao(),
+    poisoned: simNao(),
+  }),
+  /**
+   * O conflito (passo 9): `guard` = fez Guard (até o começo do próximo turno); `surrendered` = se
+   * rendeu e está inconsciente até a próxima cena; `sacrificed` = se sacrificou.
+   */
+  conflict: objeto({ guard: simNao(), surrendered: simNao(), sacrificed: simNao() }),
   projects: lista(
     item({
       name: texto(),
