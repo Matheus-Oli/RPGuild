@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Escolha } from '@/components/comum/Escolha'
+import { cn } from '@/lib/utils'
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import { useCampanha } from '@/lib/api/campanhas'
 import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
@@ -674,7 +675,7 @@ export function Arcanos() {
           const t = textosDoArcano(a, dados.level)
           const este = invocado?.id === a.id
           return (
-            <li key={a.id} className={`fu-arcano${este ? 'fu-arcano-invocado' : ''}`}>
+            <li key={a.id} className={cn('fu-arcano', este && 'fu-arcano-invocado')}>
               <div className="fx-row fu-arcano-topo">
                 <b>{t.nome}</b>
                 {este && <span className="fu-ofensivo">fundido</span>}
