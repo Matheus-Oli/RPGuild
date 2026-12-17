@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 17/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 8 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 17/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 9 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -144,7 +144,8 @@ Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e N
 | 6. Equipamento e inventário: armas, armaduras e escudos básicos, zenit, comprar/adicionar/vender, equipar (marcial pela classe), Defense/Magic Defense/Initiative pelo equipamento, itens de IP, ataque pela ficha com o dano gravado e os alvos do conflito na bandeja do mestre                                                                        | Feito   |
 | 7. Rare Items: as 24 Qualities do livro, os 176 exemplos prontos, o criador (base, tipo de dano, uma mudança e a Quality, com o custo pelo livro), a encomenda de Quality (p. 267), as Qualities nos números (Defense, Magic Defense, Initiative, Accuracy, dano, tipo de dano, Magical) e o mestre dando item na ficha do jogador                       | Feito   |
 | 8. Feitiços e Rituals: os 38 feitiços do Elementalist, Entropist e Spiritist (nomes como no livro da Jambô), aprender pela Skill, lançar descontando o MP, Magic Check contra a Magic Defense de vários alvos do conflito num Check só, Rituals (disciplina, potência, área, ingrediente) e os Arcanos do Arcanist (invocar, fundir no motor, dispensar) | Feito   |
-| 9 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                              | A fazer |
+| 9. Conflito na ficha: Tomar dano com tipo e afinidades (Rare Items, Arcanos, Dark Blood, Guard e a lista escrita), status do efeito com imunidades, Crisis em destaque, 0 HP com Surrender (+2 Fabula Points, próxima cena) e Sacrifice, Guard, descanso e Magic Tent, ações de conflito e a Opportunity do Critical gravada na rolagem                  | Feito   |
+| 10 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                             | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

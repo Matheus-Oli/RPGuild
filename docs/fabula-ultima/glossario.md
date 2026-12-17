@@ -109,6 +109,29 @@ deles.
 | Imunidade       | Immune     | ok      |
 | Absorção        | Absorb     | ok      |
 
+## Opportunities e conflito (passo 9)
+
+Nomes das Opportunities (livro, p. 41) traduzidos por nós: **incerto** até conferir com a edição em inglês.
+
+| Livro (PT-BR)               | Inglês          | Certeza |
+| --------------------------- | --------------- | ------- |
+| Oportunidade                | Opportunity     | ok      |
+| Aflição                     | Afflict         | incerto |
+| Avaliar                     | Assess          | incerto |
+| Conexão                     | Bond            | incerto |
+| Desmascarar                 | Unmask          | incerto |
+| Favor                       | Favor           | incerto |
+| Informações                 | Information     | incerto |
+| Item Perdido                | Lost Item       | incerto |
+| Mancada                     | Faux Pas        | incerto |
+| Progresso                   | Progress        | incerto |
+| Reviravolta!                | Plot Twist      | incerto |
+| Vantagem                    | Advantage       | incerto |
+| Dar cobertura (ação Guarda) | Cover           | incerto |
+| Cena de descanso            | Rest scene      | incerto |
+| Barraca mágica (descanso)   | Magic Tent      | ok      |
+| Imunidade a condições       | Status immunity | incerto |
+
 ## Classes e poderes
 
 | Livro (PT-BR)        | Inglês           | Certeza |
