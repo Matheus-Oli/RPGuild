@@ -327,6 +327,209 @@ Nomes conferidos com a lista em inglês do sistema projectfu (Foundry VTT, comun
 | Item marcial                      | Martial item                 | ok      |
 | Serviços e Transporte             | Services and Transportation  | incerto |
 
+## Rare Items (passo 7)
+
+Nomes em inglês nossos (a fonte é a edição brasileira): todos **incerto** até o Matheus conferir com a edição em inglês.
+São os nomes gravados em `fu/qualidades.ts` e `fu/raros.ts`; trocar um nome não muda os ids.
+
+### Qualities (p. 267–285)
+
+| Livro (PT-BR)                            | Inglês           | Certeza |
+| ---------------------------------------- | ---------------- | ------- |
+| Anticondição                             | Antistatus       | incerto |
+| Resistência                              | Resistance       | incerto |
+| Amuleto                                  | Amulet           | incerto |
+| Baluarte                                 | Bulwark          | incerto |
+| Dupla resistência                        | Dual Resistance  | incerto |
+| Quebra-lâminas                           | Bladebreaker     | incerto |
+| Imunidade                                | Immunity         | incerto |
+| Omniescudo                               | Omnishield       | incerto |
+| Saúde perfeita                           | Perfect Health   | incerto |
+| Mágica                                   | Magical          | incerto |
+| Caçadora                                 | Hunter           | incerto |
+| Perfuradora                              | Piercing         | incerto |
+| Dupla caçadora                           | Dual Hunter      | incerto |
+| Multi                                    | Multi            | incerto |
+| Condicional                              | Conditional      | incerto |
+| Multicondicional                         | Dual Conditional | incerto |
+| Mudar dano                               | Damage Change    | incerto |
+| Mais Iniciativa                          | Initiative Up    | incerto |
+| Mais Precisão                            | Accuracy Up      | incerto |
+| Mais Magia                               | Magic Up         | incerto |
+| Mais vitalidade                          | Vitality Up      | incerto |
+| Mais cura                                | Healing Up       | incerto |
+| Mais conjuração                          | Spellcasting Up  | incerto |
+| Mais dano                                | Damage Up        | incerto |
+| Comprar características (regra opcional) | Buying Qualities | incerto |
+| Característica própria                   | Custom Quality   | incerto |
+
+### Exemplos de Rare Items (p. 270–287)
+
+| Livro (PT-BR)                                                                      | Inglês                                                                        | Certeza |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------- |
+| Maça Abençoada                                                                     | Blessed Mace                                                                  | incerto |
+| Enciclopédia                                                                       | Encyclopedia                                                                  | incerto |
+| Ars Goetia                                                                         | Ars Goetia                                                                    | incerto |
+| Férula                                                                             | Ferula                                                                        | incerto |
+| Cetro da Tirania                                                                   | Scepter of Tyranny                                                            | incerto |
+| Cultes des Ghoules                                                                 | Cultes des Goules                                                             | incerto |
+| Caduceu                                                                            | Caduceus                                                                      | incerto |
+| Necronomicon                                                                       | Necronomicon                                                                  | incerto |
+| Livro Amarelo                                                                      | The Yellow Book                                                               | incerto |
+| Cajado-raflésia                                                                    | Rafflesia Staff                                                               | incerto |
+| Besta de Mão                                                                       | Hand Crossbow                                                                 | incerto |
+| Arco Composto                                                                      | Composite Bow                                                                 | incerto |
+| Quebra-cerco                                                                       | Siegebreaker                                                                  | incerto |
+| Yoichi                                                                             | Yoichi                                                                        | incerto |
+| Arco Trovejante                                                                    | Thunder Bow                                                                   | incerto |
+| Arco Saqueador                                                                     | Plunderer Bow                                                                 | incerto |
+| Besta Repetidora                                                                   | Repeating Crossbow                                                            | incerto |
+| Arco Dracoardil                                                                    | Drakebow                                                                      | incerto |
+| Inveja Fria                                                                        | Cold Envy                                                                     | incerto |
+| Olho de Górgona                                                                    | Gorgon Eye                                                                    | incerto |
+| Ártemis                                                                            | Artemis                                                                       | incerto |
+| Nekode                                                                             | Nekode                                                                        | incerto |
+| Punho Infernal                                                                     | Infernal Fist                                                                 | incerto |
+| Mão Gélida                                                                         | Frost Hand                                                                    | incerto |
+| Pata de Urso                                                                       | Bear Paw                                                                      | incerto |
+| Punho-combustível                                                                  | Combustion Fist                                                               | incerto |
+| Garra de Prata                                                                     | Silver Claw                                                                   | incerto |
+| Bandagens Velhas                                                                   | Old Bandages                                                                  | incerto |
+| Punho da Tormenta                                                                  | Storm Fist                                                                    | incerto |
+| Garra de Lagosta                                                                   | Lobster Claw                                                                  | incerto |
+| Luva Escavadeira                                                                   | Digger Glove                                                                  | incerto |
+| Garra Peçonhenta                                                                   | Venom Claw                                                                    | incerto |
+| Mão de Deus                                                                        | Hand of God                                                                   | incerto |
+| Latrodectus                                                                        | Latrodectus                                                                   | incerto |
+| Faca do Coração                                                                    | Heart Knife                                                                   | incerto |
+| Corta-átomo                                                                        | Atom Cutter                                                                   | incerto |
+| Fio Silencioso                                                                     | Silent Edge                                                                   | incerto |
+| Quebra-feitiço                                                                     | Spellbreaker                                                                  | incerto |
+| Lâmina do Assassino                                                                | Assassin's Blade                                                              | incerto |
+| Cortador Gourmet                                                                   | Gourmet Cutter                                                                | incerto |
+| Faca Farpada                                                                       | Barbed Knife                                                                  | incerto |
+| Dedo Frio                                                                          | Cold Finger                                                                   | incerto |
+| Vespa                                                                              | Wasp                                                                          | incerto |
+| Cravo Frenético                                                                    | Frenzy Spike                                                                  | incerto |
+| Revólver                                                                           | Revolver                                                                      | incerto |
+| Istinggar                                                                          | Istinggar                                                                     | incerto |
+| Tiro Mágico                                                                        | Magic Shot                                                                    | incerto |
+| Pistola-diamante                                                                   | Diamond Pistol                                                                | incerto |
+| Matadora                                                                           | Slayer                                                                        | incerto |
+| Arma-cometa                                                                        | Comet Gun                                                                     | incerto |
+| Canhão Casamata                                                                    | Casemate Cannon                                                               | incerto |
+| Quimiomosquete                                                                     | Chemomusket                                                                   | incerto |
+| Calamidade                                                                         | Calamity                                                                      | incerto |
+| Tiro Congelante                                                                    | Freezing Shot                                                                 | incerto |
+| Quatermain                                                                         | Quatermain                                                                    | incerto |
+| Chicote Velho                                                                      | Old Whip                                                                      | incerto |
+| Estrela Crepuscular                                                                | Twilight Star                                                                 | incerto |
+| Ruína das Bruxas                                                                   | Witchbane                                                                     | incerto |
+| Salamandra                                                                         | Salamander                                                                    | incerto |
+| Nunchaku                                                                           | Nunchaku                                                                      | incerto |
+| Dominatrix                                                                         | Dominatrix                                                                    | incerto |
+| Lâmina-chicote                                                                     | Whip Blade                                                                    | incerto |
+| Fio de Seda                                                                        | Silk Thread                                                                   | incerto |
+| Kusarigama                                                                         | Kusarigama                                                                    | incerto |
+| Jormungand                                                                         | Jormungand                                                                    | incerto |
+| Barbilhão de Carpa                                                                 | Carp Barbel                                                                   | incerto |
+| Berdiche                                                                           | Berdiche                                                                      | incerto |
+| Marreta do Artesão                                                                 | Artisan's Hammer                                                              | incerto |
+| Beowulf                                                                            | Beowulf                                                                       | incerto |
+| Barriga da Besta                                                                   | Beast's Belly                                                                 | incerto |
+| Machado Florestal                                                                  | Forest Axe                                                                    | incerto |
+| Adamantelo                                                                         | Adamantel                                                                     | incerto |
+| Martelo de Aura                                                                    | Aura Hammer                                                                   | incerto |
+| Maça Gravitacional                                                                 | Gravity Mace                                                                  | incerto |
+| Mjolnir                                                                            | Mjolnir                                                                       | incerto |
+| Asa Dracônica                                                                      | Dragon Wing                                                                   | incerto |
+| Alma Saqueadora                                                                    | Plunderer's Soul                                                              | incerto |
+| Kolosso do Inverno                                                                 | Winter Colossus                                                               | incerto |
+| Língua Dracônica                                                                   | Dragon Tongue                                                                 | incerto |
+| Rocinante                                                                          | Rocinante                                                                     | incerto |
+| Lança Serpentina                                                                   | Serpent Lance                                                                 | incerto |
+| Alabarda                                                                           | Halberd                                                                       | incerto |
+| Chifre de Narval                                                                   | Narwhal Horn                                                                  | incerto |
+| Glaive da Coragem                                                                  | Glaive of Courage                                                             | incerto |
+| Morrigan                                                                           | Morrigan                                                                      | incerto |
+| Gae Bolg                                                                           | Gae Bolg                                                                      | incerto |
+| Longinus                                                                           | Longinus                                                                      | incerto |
+| Garfo Nove-dentes                                                                  | Nine-Tooth Fork                                                               | incerto |
+| Gungnir                                                                            | Gungnir                                                                       | incerto |
+| Zweihänder                                                                         | Zweihänder                                                                    | incerto |
+| Chuva                                                                              | Rain                                                                          | incerto |
+| Flambérgia                                                                         | Flamberge                                                                     | incerto |
+| Fio Elegante                                                                       | Elegant Edge                                                                  | incerto |
+| Joiosa                                                                             | Joyeuse                                                                       | incerto |
+| Lâmina Mortal                                                                      | Deadly Blade                                                                  | incerto |
+| Espada Atiradora                                                                   | Shooting Sword                                                                | incerto |
+| Main Gauche                                                                        | Main Gauche                                                                   | incerto |
+| Rikizo                                                                             | Rikizo                                                                        | incerto |
+| Devora-carne                                                                       | Flesh Eater                                                                   | incerto |
+| Kusanagi                                                                           | Kusanagi                                                                      | incerto |
+| Excalibur                                                                          | Excalibur                                                                     | incerto |
+| Fio Crescente                                                                      | Crescent Edge                                                                 | incerto |
+| Estrela Meteórica                                                                  | Meteor Star                                                                   | incerto |
+| Machado de Arremesso                                                               | Throwing Axe                                                                  | incerto |
+| Bumerangue                                                                         | Boomerang                                                                     | incerto |
+| Dançarina do Vento                                                                 | Wind Dancer                                                                   | incerto |
+| Acupunturista                                                                      | Acupuncturist                                                                 | incerto |
+| Cata-vento Azul                                                                    | Blue Pinwheel                                                                 | incerto |
+| Agulha da Velha                                                                    | Old Lady's Needle                                                             | incerto |
+| Chakram                                                                            | Chakram                                                                       | incerto |
+| Vajra                                                                              | Vajra                                                                         | incerto |
+| Orbe Sombrio                                                                       | Shadow Orb                                                                    | incerto |
+| Dardo de Colmeia                                                                   | Hive Dart                                                                     | incerto |
+| Jaqueta Viscosa                                                                    | Viscous Jacket                                                                | incerto |
+| Traje de raposa                                                                    | Fox Suit                                                                      | incerto |
+| Túnica Sombria                                                                     | Shadow Tunic                                                                  | incerto |
+| Casaco Desperado                                                                   | Desperado Coat                                                                | incerto |
+| Traje de Mordomo                                                                   | Butler Suit                                                                   | incerto |
+| Traje de Camareira                                                                 | Maid Suit                                                                     | incerto |
+| Jaqueta de Bandido                                                                 | Bandit Jacket                                                                 | incerto |
+| Placa de Cristal                                                                   | Crystal Plate                                                                 | incerto |
+| Asas da Valquíria                                                                  | Valkyrie Wings                                                                | incerto |
+| Armadura Heroica                                                                   | Heroic Armor                                                                  | incerto |
+| Faixa Preta                                                                        | Black Belt                                                                    | incerto |
+| Traje de Meditação                                                                 | Meditation Garb                                                               | incerto |
+| Traje de Arquimago                                                                 | Archmage Robe                                                                 | incerto |
+| Traje Autômato                                                                     | Automaton Suit                                                                | incerto |
+| Adamantronco                                                                       | Adamantrunk                                                                   | incerto |
+| Yoroi Ardente                                                                      | Blazing Yoroi                                                                 | incerto |
+| Riso Demoníaco                                                                     | Demonic Laughter                                                              | incerto |
+| Bioplaca                                                                           | Bioplate                                                                      | incerto |
+| Túnica Branca                                                                      | White Robe                                                                    | incerto |
+| Roupa de Vovó                                                                      | Grandma's Clothes                                                             | incerto |
+| Túnica Preta                                                                       | Black Robe                                                                    | incerto |
+| Túnica Vermelha                                                                    | Red Robe                                                                      | incerto |
+| Égide, Fulgur / Gelum / Górgonis / Ignis / Lux / Terra / Umbra / Ventus            | Aegis, Fulgur / Gelum / Gorgonis / Ignis / Lux / Terra / Umbra / Ventus       | incerto |
+| Escudo Demoníaco                                                                   | Demonic Shield                                                                | incerto |
+| Escudo da Primavera                                                                | Spring Shield                                                                 | incerto |
+| Escudo Seráfico                                                                    | Seraphic Shield                                                               | incerto |
+| Adamantorre                                                                        | Adamantower                                                                   | incerto |
+| Cinto de Explorador                                                                | Explorer's Belt                                                               | incerto |
+| Luvas Elegantes                                                                    | Elegant Gloves                                                                | incerto |
+| Luvas Gastas                                                                       | Worn Gloves                                                                   | incerto |
+| Luvas Sedosas                                                                      | Silky Gloves                                                                  | incerto |
+| Luvas Quentes                                                                      | Warm Gloves                                                                   | incerto |
+| Botas de Novato                                                                    | Novice's Boots                                                                | incerto |
+| Máscara Han'nya                                                                    | Han'nya Mask                                                                  | incerto |
+| Pingente Âmbar / Ametista / Diamante / Esmeralda / Opala / Rubi / Safira / Topázio | Amber / Amethyst / Diamond / Emerald / Opal / Ruby / Sapphire / Topaz Pendant | incerto |
+| Anel de Feitiçaria                                                                 | Sorcery Ring                                                                  | incerto |
+| Botas de Vagante                                                                   | Wanderer's Boots                                                              | incerto |
+| Elmo de crista                                                                     | Crested Helm                                                                  | incerto |
+| Luvas Carmesins                                                                    | Crimson Gloves                                                                | incerto |
+| Chapéu Pontudo Amarelo                                                             | Yellow Pointy Hat                                                             | incerto |
+| Anel do Leão                                                                       | Lion Ring                                                                     | incerto |
+| Anel da Coruja                                                                     | Owl Ring                                                                      | incerto |
+| Anel do Pupilo                                                                     | Pupil's Ring                                                                  | incerto |
+| Anel de Contos                                                                     | Tale Ring                                                                     | incerto |
+| Luvas de Pele Multicamada                                                          | Multilayer Skin Gloves                                                        | incerto |
+| Anel de Cebolas                                                                    | Onion Ring                                                                    | incerto |
+| Anel de Gelo                                                                       | Ice Ring                                                                      | incerto |
+| Anel de Magma                                                                      | Magma Ring                                                                    | incerto |
+| Anel do Ovo                                                                        | Egg Ring                                                                      | incerto |
+
 ## NPCs e vilões
 
 | Livro (PT-BR)                 | Inglês                          | Certeza |
