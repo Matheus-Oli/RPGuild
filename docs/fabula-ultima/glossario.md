@@ -530,6 +530,83 @@ São os nomes gravados em `fu/qualidades.ts` e `fu/raros.ts`; trocar um nome nã
 | Anel de Magma                                                                      | Magma Ring                                                                    | incerto |
 | Anel do Ovo                                                                        | Egg Ring                                                                      | incerto |
 
+## Feitiços, Arcanos e Rituals (passo 8)
+
+Na ficha, os nomes dos feitiços e dos Arcanos ficam **em português, como no livro da Jambô** (decisão do Matheus,
+17/12/2026); o inglês abaixo é só referência, de lembrança, e fica **incerto** até alguém conferir com a edição em inglês.
+
+### Feitiços (Elementalist, Entropist, Spiritist)
+
+| Livro (PT-BR)      | Inglês            | Certeza |
+| ------------------ | ----------------- | ------- |
+| Arma Elemental     | Elemental Weapon  | incerto |
+| Clarão             | Flare             | incerto |
+| Fulgur             | Fulgur            | ok      |
+| Glacies            | Glacies           | ok      |
+| Golpe de Sobrevoo  | Soaring Strike    | incerto |
+| Iceberg            | Iceberg           | ok      |
+| Ignis              | Ignis             | ok      |
+| Mortalha Elemental | Elemental Shroud  | incerto |
+| Pedregulho         | Boulder           | incerto |
+| Raio               | Thunderbolt       | incerto |
+| Terra              | Terra             | ok      |
+| Ventus             | Ventus            | ok      |
+| Vórtice            | Vortex            | incerto |
+| Aceleração         | Acceleration      | incerto |
+| Anomalia           | Anomaly           | incerto |
+| Apostar            | Gamble            | incerto |
+| Arma das Trevas    | Dark Weapon       | incerto |
+| Dissipar           | Dispel            | incerto |
+| Drenar Espírito    | Drain Spirit      | incerto |
+| Drenar Vigor       | Drain Vigor       | incerto |
+| Divinação          | Divination        | incerto |
+| Espelhar           | Reflect           | incerto |
+| Parar              | Stop              | incerto |
+| Umbra              | Umbra             | ok      |
+| Ômega              | Omega             | incerto |
+| Alucinação         | Hallucination     | incerto |
+| Arma Espiritual    | Soul Weapon       | incerto |
+| Aura               | Aura              | ok      |
+| Barreira           | Barrier           | incerto |
+| Bastião Espiritual | Spiritual Bastion | incerto |
+| Curar              | Heal              | incerto |
+| Despertar          | Awaken            | incerto |
+| Enfurecer          | Enrage            | incerto |
+| Lux                | Lux               | ok      |
+| Piedade            | Mercy             | incerto |
+| Purificar          | Cleanse           | incerto |
+| Reforçar           | Reinforce         | incerto |
+| Torpor             | Torpor            | ok      |
+
+### Arcanos
+
+| Livro (PT-BR)      | Inglês                  | Certeza |
+| ------------------ | ----------------------- | ------- |
+| Arcano da Espada   | Arcanum of the Sword    | incerto |
+| Arcano da Forja    | Arcanum of the Forge    | incerto |
+| Arcano da Geada    | Arcanum of Frost        | incerto |
+| Arcano da Roda     | Arcanum of the Wheel    | incerto |
+| Arcano da Torre    | Arcanum of the Tower    | incerto |
+| Arcano do Carvalho | Arcanum of the Oak      | incerto |
+| Arcano do Céu      | Arcanum of the Sky      | incerto |
+| Arcano do Grimório | Arcanum of the Grimoire | incerto |
+| Arcano do Portão   | Arcanum of the Gate     | incerto |
+
+### Outros termos
+
+| Livro (PT-BR)                              | Inglês                                  | Certeza |
+| ------------------------------------------ | --------------------------------------- | ------- |
+| Teste de Magia                             | Magic Check                             | ok      |
+| Feitiço ofensivo                           | Offensive spell                         | ok      |
+| Oportunidade (do feitiço)                  | Opportunity                             | ok      |
+| Fundir / benefícios de fundição            | Merge                                   | incerto |
+| Dispensar / efeito de dispensar            | Dismiss                                 | incerto |
+| Vincular e invocar                         | Bind and Summon                         | ok      |
+| Potência (menor, média, maior, extrema)    | Potency (minor, medium, major, extreme) | incerto |
+| Área (individual, pequena, grande, enorme) | Area (individual, small, large, huge)   | incerto |
+| Relógio de ritual                          | Ritual Clock                            | incerto |
+| Ingrediente raro                           | Rare ingredient                         | incerto |
+
 ## NPCs e vilões
 
 | Livro (PT-BR)                 | Inglês                          | Certeza |
