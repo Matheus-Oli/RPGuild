@@ -101,7 +101,7 @@ export function Inventario() {
         ))}
       </ul>
       {aviso && (
-        <p className="cn-aviso m-0" role="status">
+        <p className="fu-uso m-0" role="status">
           {aviso}
         </p>
       )}

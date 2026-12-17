@@ -13,6 +13,7 @@ import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { remendarFicha, useFicha, useFichas } from '@/lib/api/fichas'
 import type { ModoDaRolagem, Rolagem, RolagemPelaBandeja } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
+import { AlvosDoConflitoFu } from './AlvosDoConflitoFu'
 import { CampoDaDL } from './CampoDaDL'
 import { CampoDaPerda } from './CampoDaPerda'
 import { lerDL, SITUACIONAIS } from './checkFu'
@@ -298,7 +299,10 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         def?.rolagem === 'd100' ? (
           <PedirTesteDoD100 campanha={campanha} meuId={meuId} />
         ) : def?.rolagem === 'fu' ? (
-          <PedirCheckDoFu campanha={campanha} meuId={meuId} />
+          <>
+            <PedirCheckDoFu campanha={campanha} meuId={meuId} />
+            <AlvosDoConflitoFu campanha={campanha} />
+          </>
         ) : (
           <PedirTeste campanha={campanha} />
         )

@@ -1355,3 +1355,51 @@ body.bj-arrastando .bj-cab-move {
     opacity: 0.75;
   }
 }
+
+/* ---------- Fabula Ultima: alvos do conflito (mestre) ---------- */
+.bj-alvos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bj-alvo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bj-alvo b {
+  flex: 1 1 0;
+  min-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bj-alvo .num,
+.bj-alvo button {
+  white-space: nowrap;
+}
+.bj-alvo-novo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.bj-alvo-novo .ed {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.55);
+  border-radius: 10px;
+  background: var(--papiro);
+}
+.bj-alvo-novo .ed:first-child {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.bj-alvo-novo .ed.num {
+  width: 72px;
+  text-align: center;
+}

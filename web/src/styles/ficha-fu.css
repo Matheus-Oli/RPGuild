@@ -412,6 +412,145 @@
     white-space: nowrap;
   }
 
+  /* ---------- equipamento, ataques e inventário (passo 6) ---------- */
+  .fu-equip,
+  .fu-ataques,
+  .fu-inventario {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-zenit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-zenit .fx-val {
+    width: 110px;
+  }
+  .fu-espacos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fu-espaco {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .fu-aviso-pq {
+    color: var(--vinho);
+  }
+  .fu-mochila,
+  .fu-armas,
+  .fu-itens-ip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+    border-radius: 10px;
+  }
+  .fu-item-topo {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .fu-item-nome {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .fu-equipado {
+    padding: 0 6px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .fu-item-editar {
+    align-self: flex-start;
+  }
+  .fu-livre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+  }
+  .fu-num {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fu-num input {
+    width: 64px;
+  }
+  .fu-marcar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .fu-adicionar-itens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fu-alvo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-alvo .fu-dl-num {
+    width: 140px;
+  }
+  .fu-arma {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto auto auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+  }
+  .fu-arma-nome {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .fu-item-ip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-item-ip-nome {
+    display: flex;
+    flex: 1 1 120px;
+    align-items: center;
+    gap: 4px;
+  }
+  .fu-uso {
+    padding: 6px 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 10px;
+    background: rgb(var(--tinta-rgb) / 0.06);
+    font-size: 14px;
+  }
+  .fu-recarga {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   @container (max-width: 460px) {
     .fu-heroica {
       flex-wrap: wrap;
@@ -421,6 +560,12 @@
     }
     .fu-attrs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fu-espacos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fu-arma {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
   }
 }
