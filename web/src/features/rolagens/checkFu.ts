@@ -64,11 +64,34 @@ type CheckFu = TesteRolado & {
 export const ehCheckFu = (t: TesteRolado | null | undefined): t is CheckFu =>
   !!t?.attributes && typeof t.highRoll === 'number'
 
-/** "Critical Success", "Fumble", "Passou", "Não passou"; vazio sem DL num Check comum. */
+/**
+ * "Critical Success", "Fumble", "Passou", "Não passou" (no ataque, "Acertou" e "Errou"); vazio sem
+ * DL num Check comum.
+ */
 export function resultadoDoCheck(c: CheckFu) {
   if (c.critical) return 'Critical Success'
   if (c.fumble) return 'Fumble'
-  return c.passed == null ? '' : c.passed ? 'Passou' : 'Não passou'
+  if (c.passed == null) return ''
+  if (c.weapon) return c.passed ? 'Acertou' : 'Errou'
+  return c.passed ? 'Passou' : 'Não passou'
+}
+
+/** O dano do ataque: "Rapier: 12 de dano physical (HR 6 + 6)". Vazio fora do ataque. */
+export function textoDoDano(c: TesteRolado) {
+  const w = c.weapon
+  if (!w || c.highRoll == null) return ''
+  const n = w.damage ? ` ${w.damage > 0 ? '+' : '−'} ${Math.abs(w.damage)}` : ''
+  return `${w.name}: ${w.total} de dano ${w.damageType} (HR ${c.highRoll}${n})`
+}
+
+/** A dificuldade do Check: "DL 10"; no ataque, "Defense 9", "Lobo, Defense 9" ou "Lobo, Defense escondida". */
+function textoDaDificuldade(c: CheckFu) {
+  const alvo = c.attackTarget
+  if (c.weapon) {
+    const defesa = c.dl != null ? `Defense ${c.dl}` : alvo?.hidden ? 'Defense escondida' : ''
+    return [alvo?.name, defesa].filter(Boolean).join(', ')
+  }
+  return c.dl != null ? `DL ${c.dl}` : ''
 }
 
 /**
@@ -77,10 +100,10 @@ export function resultadoDoCheck(c: CheckFu) {
  */
 export function textoDoCheck(c: CheckFu) {
   const resultado = resultadoDoCheck(c)
-  const dl = c.dl != null ? `DL ${c.dl}` : ''
+  const dl = textoDaDificuldade(c)
   return [
     resultado && dl ? `${resultado} (${dl})` : resultado || dl,
-    `HR ${c.highRoll}`,
+    c.weapon ? textoDoDano(c) : `HR ${c.highRoll}`,
     c.critical ? 'ganha uma Opportunity' : '',
     c.fumble ? 'a oposição ganha uma Opportunity' : '',
     c.trait ? `${NOME_DO_TRAIT[c.trait.trait]}${c.trait.name ? `: ${c.trait.name}` : ''}` : '',

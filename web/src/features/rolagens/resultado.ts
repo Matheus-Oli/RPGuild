@@ -19,7 +19,9 @@ export function resultadoDaRolagem(
   if (ehCheckFu(r.check))
     return {
       texto: textoDoCheck(r.check),
-      curto: resultadoDoCheck(r.check) || `HR ${r.check.highRoll}`,
+      curto: r.check.weapon
+        ? [resultadoDoCheck(r.check), `${r.check.weapon.total} de dano`].filter(Boolean).join(' · ')
+        : resultadoDoCheck(r.check) || `HR ${r.check.highRoll}`,
       classe: classeDoCheck(r.check),
     }
   return null

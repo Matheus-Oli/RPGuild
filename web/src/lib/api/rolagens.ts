@@ -83,6 +83,46 @@ export interface TesteRolado extends TesteDaRolagem {
   rerolledFrom?: string
   /** Outra rolagem substituiu esta (Trait invocado). */
   rerolledBy?: string
+  /** Fabula Ultima, ataque: a arma, o "n" do dano e o dano gravado (HR + n, nunca abaixo de 0). */
+  weapon?: { name: string; damage: number; damageType: TipoDeDano; total: number }
+  /**
+   * Fabula Ultima, ataque contra um alvo do conflito. `hidden`: a Defense dele é escondida, e a
+   * rolagem não traz a `dl` (só o `passed`).
+   */
+  attackTarget?: { id: string; name: string; hidden: boolean }
+}
+
+/** Fabula Ultima: os tipos de dano (livro, p. 92). */
+export type TipoDeDano =
+  'physical' | 'air' | 'bolt' | 'dark' | 'earth' | 'fire' | 'ice' | 'light' | 'poison'
+
+/**
+ * Fabula Ultima: um alvo do conflito, que o mestre cadastra na bandeja. `defense` e `magicDefense`
+ * vêm null para os jogadores quando o alvo é escondido.
+ */
+export interface AlvoDoConflito {
+  id: string
+  name: string
+  defense: number | null
+  magicDefense: number | null
+  hidden: boolean
+}
+
+/** Troca a lista inteira dos alvos do conflito (só o mestre): `PUT /api/campaigns/{id}/tray/targets`. */
+export function trocarAlvosDoConflito(
+  campanhaId: string,
+  targets: {
+    id?: string
+    name: string
+    defense: number
+    magicDefense: number | null
+    hidden: boolean
+  }[],
+) {
+  return api<{ targets: AlvoDoConflito[] }>(`/api/campaigns/${campanhaId}/tray/targets`, {
+    method: 'PUT',
+    body: { targets },
+  })
 }
 
 /** Fabula Ultima: os Traits que dá para invocar. */
@@ -202,6 +242,8 @@ export interface Bandeja {
   mode: ModoDaBandeja
   openBy: Pessoa[]
   rollRequest: PedidoDeTeste | null
+  /** Fabula Ultima: os alvos do conflito (vazio fora do conflito e nos outros sistemas). */
+  targets?: AlvoDoConflito[]
 }
 
 /** Troca o modo da bandeja (só o mestre): `PUT /api/campaigns/{id}/tray`. */
@@ -282,6 +324,10 @@ export interface TesteEnviado extends TesteDaRolagem {
   dl?: number
   /** Fabula Ultima, resposta de um apoio no Group Check: a força do Bond com o líder (1 a 3). */
   leaderBond?: number
+  /** Fabula Ultima, ataque: a arma, o "n" do dano (já com os bônus da ficha) e o tipo. */
+  weapon?: { name: string; damage: number; damageType: TipoDeDano }
+  /** Fabula Ultima, ataque: um alvo do conflito (a Defense vem dele; não vai junto da `dl`). */
+  targetId?: string
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */

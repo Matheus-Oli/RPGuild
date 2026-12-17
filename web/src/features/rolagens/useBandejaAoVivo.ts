@@ -34,6 +34,9 @@ export function useBandejaAoVivo(campanhaId: string) {
   useEventoDaCampanha('TrayModeChanged', ({ campaignId, mode }) => {
     if (campaignId === campanhaId) mudar(() => ({ mode }))
   })
+  useEventoDaCampanha('TrayTargetsChanged', ({ campaignId, targets }) => {
+    if (campaignId === campanhaId) mudar(() => ({ targets }))
+  })
   useEventoDaCampanha('TrayPresenceChanged', ({ campaignId, users }) => {
     if (campaignId === campanhaId) mudar(() => ({ openBy: users }))
   })

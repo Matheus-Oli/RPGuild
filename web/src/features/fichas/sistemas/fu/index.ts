@@ -1,14 +1,17 @@
 import {
   Activity,
   Award,
+  Backpack,
   Dices,
   Feather,
+  FlaskConical,
   Heart,
   Link2,
   Scale,
   ScrollText,
   Shield,
   Sparkles,
+  Swords,
   TrendingUp,
 } from 'lucide-react'
 import type { DefinicaoDeSistema } from '../tipos'
@@ -17,6 +20,8 @@ import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards
 import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
 import { Classes } from './cards/Classes'
+import { Ataques, Equipamento } from './cards/Equipamento'
+import { Inventario } from './cards/Inventario'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
 import { dadosIniciais, lerDados, VERSAO, type DadosFu } from './dados'
 import { DICAS } from './dicas'
@@ -113,6 +118,33 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'equipamento',
+      titulo: 'Equipamento',
+      dica: DICAS.equipamento,
+      icone: Backpack,
+      Componente: Equipamento,
+      minimo: { w: 5, h: 10 },
+      recolhivel: true,
+    },
+    {
+      id: 'ataques',
+      titulo: 'Ataques',
+      dica: DICAS.ataques,
+      icone: Swords,
+      Componente: Ataques,
+      minimo: { w: 4, h: 6 },
+      recolhivel: true,
+    },
+    {
+      id: 'inventario',
+      titulo: 'Inventário',
+      dica: DICAS.inventario,
+      icone: FlaskConical,
+      Componente: Inventario,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
       id: 'bonds',
       titulo: 'Bonds',
       dica: DICAS.bonds,
@@ -143,12 +175,16 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'bonds', x: 0, y: 25, w: 5, h: 9 },
     { i: 'anotacoes', x: 5, y: 28, w: 7, h: 6 },
     { i: 'classes', x: 0, y: 34, w: 12, h: 14 },
+    { i: 'ataques', x: 0, y: 48, w: 7, h: 8 },
+    { i: 'inventario', x: 7, y: 48, w: 5, h: 11 },
+    { i: 'equipamento', x: 0, y: 59, w: 12, h: 16 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'nivel', 'fabula'] },
     { id: 'classes', rotulo: 'Classes', cards: ['classes'] },
     { id: 'atributos', rotulo: 'Atributos', cards: ['checks', 'atributos', 'status', 'defesas'] },
     { id: 'vida', rotulo: 'HP e MP', cards: ['medidas'] },
+    { id: 'equipamento', rotulo: 'Equipamento', cards: ['ataques', 'equipamento', 'inventario'] },
     { id: 'bonds', rotulo: 'Bonds', cards: ['bonds'] },
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },
   ],

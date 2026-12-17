@@ -87,7 +87,48 @@ export type Bond = z.output<typeof esquemaDoBond>
 
 const medida = () => objeto({ current: inteiroOuNulo(0, 99999) })
 
-const TIPOS_DE_ITEM = ['weapon', 'armor', 'shield', 'accessory', 'other'] as const
+export const TIPOS_DE_ITEM = ['weapon', 'armor', 'shield', 'accessory', 'other'] as const
+export type TipoDeItem = (typeof TIPOS_DE_ITEM)[number]
+
+const atributo = z.enum(ATRIBUTOS)
+
+/**
+ * Os números de um item livre (`catalog` null), escritos à mão. Item do catálogo lê os números do
+ * catálogo (`equipamento.ts`) e ignora estes. Arma: categoria, Accuracy (dois atributos + bônus),
+ * dano (HR + n) e tipo, mãos, alcance. Armadura e escudo: Defense fixa (armadura marcial) ou bônus,
+ * Magic Defense, Initiative. Acessório: bônus de Defense, Magic Defense e Initiative.
+ */
+const esquemaDosNumeros = objeto({
+  category: z
+    .enum([
+      'arcane',
+      'bow',
+      'brawling',
+      'dagger',
+      'firearm',
+      'flail',
+      'heavy',
+      'spear',
+      'sword',
+      'thrown',
+    ])
+    .nullable()
+    .catch(null),
+  accuracy: z.tuple([atributo, atributo]).catch(['dex', 'mig']),
+  accuracyBonus: inteiro(-99, 99, 0),
+  damage: inteiro(-99, 999, 0),
+  damageType: z
+    .enum(['physical', 'air', 'bolt', 'dark', 'earth', 'fire', 'ice', 'light', 'poison'])
+    .catch('physical'),
+  twoHanded: simNao(),
+  ranged: simNao(),
+  martial: simNao(),
+  defenseFixed: inteiroOuNulo(0, 99),
+  defense: inteiro(-99, 99, 0),
+  magicDefense: inteiro(-99, 99, 0),
+  initiative: inteiro(-99, 99, 0),
+})
+export type NumerosDoItem = z.output<typeof esquemaDosNumeros>
 
 const opcaoDoAtlas = item({ catalog: textoOuNulo(), name: texto(), notes: texto() })
   .nullable()
@@ -143,6 +184,8 @@ const esquema = z.object({
         cost: inteiro(0, 99999999, 0),
         qualities: texto(),
         notes: texto(),
+        /** Só no item livre (passo 6). */
+        stats: esquemaDosNumeros,
       }),
     ),
   }),
@@ -181,3 +224,8 @@ export function lerDados(bruto: unknown): DadosFu {
 }
 
 export const dadosIniciais = (): DadosFu => lerDados({})
+
+export type ItemDoInventario = DadosFu['inventory']['items'][number]
+
+/** Os números padrão de um item livre novo. */
+export const numerosVazios = (): NumerosDoItem => esquemaDosNumeros.parse({})

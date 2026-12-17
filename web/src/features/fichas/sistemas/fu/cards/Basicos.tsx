@@ -13,7 +13,7 @@ import {
   statusQueBaixam,
   XP_POR_NIVEL,
 } from '../regras'
-import { parcelasDaFicha, textoDasParcelas } from '../motor'
+import { defesaFixaDaArmadura, parcelasDaFicha, textoDasParcelas } from '../motor'
 import { BotaoSubirDeNivel } from './SubirDeNivel'
 import { NOME_DO_ATRIBUTO, NOME_DO_STATUS, TRAITS } from '../textos'
 import { useFu } from '../useFu'
@@ -176,7 +176,11 @@ export function Defesas() {
   const { dados } = useFu()
   const ini = initiative(dados)
   const p = parcelasDaFicha(dados)
-  const def = comParcelas(`DEX d${dadoAtual(dados, 'dex')}`, textoDasParcelas(p.defense))
+  const fixa = defesaFixaDaArmadura(dados)
+  const def = comParcelas(
+    fixa ? `${fixa.origem} ${fixa.valor}` : `DEX d${dadoAtual(dados, 'dex')}`,
+    textoDasParcelas(p.defense),
+  )
   const mdef = comParcelas(`INS d${dadoAtual(dados, 'ins')}`, textoDasParcelas(p.magicDefense))
   const textoIni = textoDasParcelas(p.initiative)
   return (

@@ -6,7 +6,7 @@ import {
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
 import type { Membro, OpcoesDeRegras, Pessoa, Sistema } from '@/lib/api/campanhas'
-import type { ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
+import type { AlvoDoConflito, ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
 import { API_URL } from '@/lib/api/config'
 import { useSessao } from '@/lib/api/session'
 import { esperaDaTentativa, tokenAtual } from './comum'
@@ -58,6 +58,8 @@ export interface EventosDaCampanha {
   TrayPresenceChanged: { campaignId: string; users: Pessoa[] }
   TrayModeChanged: { campaignId: string; mode: ModoDaBandeja }
   RollRequestChanged: { rollRequest: PedidoDeTeste }
+  /** Fabula Ultima: os alvos do conflito mudaram (sem as defesas escondidas, para os jogadores). */
+  TrayTargetsChanged: { campaignId: string; targets: AlvoDoConflito[] }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -79,6 +81,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'TrayPresenceChanged',
   'TrayModeChanged',
   'RollRequestChanged',
+  'TrayTargetsChanged',
 ]
 
 type Ouvinte = (payload: never) => void

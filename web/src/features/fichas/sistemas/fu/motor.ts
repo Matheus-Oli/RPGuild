@@ -1,5 +1,11 @@
 import { classeDoCatalogo, type ItemMarcial } from './classes'
-import type { DadosFu } from './dados'
+import type { DadosFu, ItemDoInventario } from './dados'
+import {
+  ATAQUE_DESARMADO,
+  equipamentoDoCatalogo,
+  type NumerosDaArma,
+  type NumerosDaProtecao,
+} from './equipamento'
 import { efeitoDaHeroica, efeitoDaSkill, type Quando } from './efeitos'
 import { heroicaDoCatalogo } from './heroicas'
 
@@ -64,19 +70,142 @@ const nomeDaHeroica = (id: string) => heroicaDoCatalogo(id)?.nome ?? id
 
 // ---------------------------------------------------------------- equipamento (passo 6)
 
-const itemEquipado = (d: DadosFu, id: string | null) =>
+/** O item do inventário pelo id. */
+export const itemPorId = (d: DadosFu, id: string | null | undefined) =>
   id ? d.inventory.items.find((i) => i.id === id) : undefined
 
-/** Tem escudo numa das mãos. */
-export const escudoEquipado = (d: DadosFu) =>
-  [d.equipment.mainHand, d.equipment.offHand].some((id) => itemEquipado(d, id)?.kind === 'shield')
+/** Os números da arma: os do catálogo, ou os escritos à mão no item livre. Null se não é arma. */
+export function numerosDaArma(item: ItemDoInventario): NumerosDaArma | null {
+  if (item.kind !== 'weapon') return null
+  const c = equipamentoDoCatalogo(item.catalog)
+  if (c?.tipo === 'weapon') return c
+  const s = item.stats
+  return {
+    categoria: s.category ?? 'brawling',
+    precisao: s.accuracy,
+    bonusDePrecisao: s.accuracyBonus,
+    dano: s.damage,
+    tipoDeDano: s.damageType,
+    duasMaos: s.twoHanded,
+    distancia: s.ranged,
+    marcial: s.martial,
+  }
+}
+
+/** Os números de armadura, escudo ou acessório. Null nos outros tipos. */
+export function numerosDaProtecao(item: ItemDoInventario): NumerosDaProtecao | null {
+  if (item.kind !== 'armor' && item.kind !== 'shield' && item.kind !== 'accessory') return null
+  const c = equipamentoDoCatalogo(item.catalog)
+  if (c && c.tipo !== 'weapon') return c
+  const s = item.stats
+  return {
+    defesaFixa: item.kind === 'armor' ? s.defenseFixed : null,
+    defesa: s.defense,
+    defesaMagica: s.magicDefense,
+    initiative: s.initiative,
+    marcial: item.kind !== 'accessory' && s.martial,
+  }
+}
+
+/** Que Free Benefit libera o item marcial (null se o item não é marcial). */
+export function tipoMarcial(item: ItemDoInventario): ItemMarcial | null {
+  const arma = numerosDaArma(item)
+  if (arma) return arma.marcial ? (arma.distancia ? 'ranged' : 'melee') : null
+  const p = numerosDaProtecao(item)
+  if (!p?.marcial) return null
+  return item.kind === 'shield' ? 'shields' : 'armor'
+}
 
 /**
- * Tem armadura marcial equipada. Até o passo 6 (catálogo de armaduras) não há como saber se a
- * armadura é marcial: conta como não marcial.
+ * O personagem pode equipar o item: não marcial, ou marcial liberado por uma classe (p. 126). Sem a
+ * classe, o item marcial pode ficar na mochila, mas não é equipado nem dá os números.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- o passo 6 lê a armadura equipada
-export const armaduraMarcialEquipada = (_d: DadosFu) => false
+export const podeEquipar = (d: DadosFu, item: ItemDoInventario) => {
+  const tipo = tipoMarcial(item)
+  return !tipo || podeEquiparMarcial(d, tipo)
+}
+
+/** O item equipado no espaço, se ele vale (existe e o personagem pode equipá-lo). */
+const equipadoValido = (d: DadosFu, id: string | null) => {
+  const item = itemPorId(d, id)
+  return item && podeEquipar(d, item) ? item : undefined
+}
+
+export const armaduraEquipada = (d: DadosFu) => {
+  const item = equipadoValido(d, d.equipment.armor)
+  return item?.kind === 'armor' ? item : undefined
+}
+
+export const acessorioEquipado = (d: DadosFu) => {
+  const item = equipadoValido(d, d.equipment.accessory)
+  return item?.kind === 'accessory' ? item : undefined
+}
+
+/** Os escudos equipados (em uma ou nas duas mãos). */
+export const escudosEquipados = (d: DadosFu) =>
+  [d.equipment.mainHand, d.equipment.offHand]
+    .filter((id, i, ids) => ids.indexOf(id) === i)
+    .map((id) => equipadoValido(d, id))
+    .filter((i): i is ItemDoInventario => i?.kind === 'shield')
+
+/** Tem escudo numa das mãos. */
+export const escudoEquipado = (d: DadosFu) => escudosEquipados(d).length > 0
+
+/** Tem armadura marcial equipada (desliga o Dodge). */
+export const armaduraMarcialEquipada = (d: DadosFu) => {
+  const a = armaduraEquipada(d)
+  return !!a && !!numerosDaProtecao(a)?.marcial
+}
+
+export type Mao = 'mainHand' | 'offHand'
+
+/** Uma arma com que dá para atacar agora: a de uma mão, ou o Unarmed Strike da mão vazia. */
+export interface ArmaNaMao {
+  mao: Mao
+  /** Null no Unarmed Strike. */
+  item: ItemDoInventario | null
+  nome: string
+  numeros: NumerosDaArma
+}
+
+const desarmado = (mao: Mao): ArmaNaMao => ({
+  mao,
+  item: null,
+  nome: ATAQUE_DESARMADO.nome,
+  numeros: ATAQUE_DESARMADO,
+})
+
+/**
+ * As armas das mãos (p. 122 e 129): arma de duas mãos ocupa as duas; mão vazia conta como Unarmed
+ * Strike; mão com escudo não ataca. Arma marcial sem a classe não vale (a mão fica vazia).
+ */
+export function armasNasMaos(d: DadosFu): ArmaNaMao[] {
+  const principal = equipadoValido(d, d.equipment.mainHand)
+  const armaPrincipal = principal && numerosDaArma(principal)
+  if (principal && armaPrincipal?.duasMaos)
+    return [{ mao: 'mainHand', item: principal, nome: principal.name, numeros: armaPrincipal }]
+  const lista: ArmaNaMao[] = []
+  for (const mao of ['mainHand', 'offHand'] as const) {
+    const item = mao === 'mainHand' ? principal : equipadoValido(d, d.equipment.offHand)
+    if (item?.kind === 'shield') continue
+    const numeros = item && numerosDaArma(item)
+    lista.push(item && numeros ? { mao, item, nome: item.name, numeros } : desarmado(mao))
+  }
+  return lista
+}
+
+/** Ambidextrous: duas armas equipadas, sem categoria em comum. */
+const duasArmasDeCategoriasDiferentes = (d: DadosFu) => {
+  const armas = armasNasMaos(d).filter((a) => a.item)
+  return armas.length === 2 && armas[0].numeros.categoria !== armas[1].numeros.categoria
+}
+
+/** A armadura equipada com Defense fixa (armadura marcial): o valor e o nome. */
+export function defesaFixaDaArmadura(d: DadosFu): Parcela | null {
+  const a = armaduraEquipada(d)
+  const fixa = a && numerosDaProtecao(a)?.defesaFixa
+  return a && fixa != null ? { valor: fixa, origem: a.name } : null
+}
 
 // ---------------------------------------------------------------- HP, MP, IP, defesas
 
@@ -114,6 +243,17 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
   heroica('extra-hp', 'hp', dobro ? 20 : 10)
   heroica('extra-mp', 'mp', dobro ? 20 : 10)
   heroica('extra-ip', 'ip', 4)
+  if (duasArmasDeCategoriasDiferentes(d)) heroica('ambidextrous', 'defense', 2)
+
+  // Equipamento: armadura (bônus no dado de DEX, quando a Defense não é fixa), escudos e acessório.
+  const protecoes = [armaduraEquipada(d), ...escudosEquipados(d), acessorioEquipado(d)]
+  for (const item of protecoes) {
+    const n = item && numerosDaProtecao(item)
+    if (!item || !n) continue
+    if (n.defesaFixa == null && n.defesa) p.defense.push({ valor: n.defesa, origem: item.name })
+    if (n.defesaMagica) p.magicDefense.push({ valor: n.defesaMagica, origem: item.name })
+    if (n.initiative) p.initiative.push({ valor: n.initiative, origem: item.name })
+  }
   return p
 }
 

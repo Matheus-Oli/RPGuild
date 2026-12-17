@@ -20,5 +20,11 @@ export const DICAS = {
     'Laços com pessoas, grupos ou ideais, até 6. Cada um tem até três emoções, uma de cada par. A força do Bond é o número de emoções, e é o que soma no Check quando você o invoca.',
   classes:
     'O personagem divide os níveis entre classes (duas ou três no começo, nunca mais de três não dominadas). Cada nível numa classe dá uma Skill: nova ou +1 SL numa que acumula, até o limite. A primeira vez numa classe dá os Free Benefits. No nível 10 a classe é dominada e dá uma Heroic Skill. Toque no "i" de cada Skill para ver o que ela faz.',
+  equipamento:
+    'Duas mãos (uma arma de duas mãos ocupa as duas; escudo vai na mão secundária), armadura e acessório. O resto fica na mochila e não vale até ser equipado. Armadura e escudo mudam Defense, Magic Defense e Initiative. Item marcial só com uma classe que libera. Comprar desconta o zenit; vender devolve metade do preço.',
+  ataques:
+    'Atacar rola o Accuracy Check da arma (os dois atributos dela) contra a Defense do alvo: escolha um alvo que o mestre pôs na bandeja ou digite a Defense. Se acertar, o dano é o High Roll (HR) mais o número da arma. Mão vazia ataca com Unarmed Strike.',
+  inventario:
+    'Inventory Points (IP) viram um item na hora: Elixir, Remedy, Tonic, Elemental Shard ou Magic Tent. O item é usado logo, não dá para guardar. Na própria ficha o efeito já entra; em outra criatura, aplique na ficha dela. Recarregar custa 10 zenit por IP, numa vila.',
   anotacoes: 'Nomes, lugares, pistas e o que quiser lembrar na próxima sessão.',
 } as const

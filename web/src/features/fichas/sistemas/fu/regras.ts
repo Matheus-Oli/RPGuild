@@ -1,5 +1,5 @@
 import type { Remendo } from '../../remendo'
-import { bonusDaFicha, type Bonus } from './motor'
+import { bonusDaFicha, defesaFixaDaArmadura, type Bonus } from './motor'
 import {
   ATRIBUTOS,
   PARES_DE_EMOCAO,
@@ -100,11 +100,14 @@ export const recuperar = (d: DadosFu, m: Medida, pontos: number, bonus: Bonus = 
 
 // ---------------------------------------------------------------- defesas
 
-/** Defense: o tamanho do dado atual de DEX (+ armadura e escudo, no passo 6). */
+/**
+ * Defense: o tamanho do dado atual de DEX, ou a Defense fixa da armadura marcial (p. 127), + os
+ * bônus (armadura leve, escudo, acessório, Skills).
+ */
 export const defense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
-  dadoAtual(d, 'dex') + (bonus.defense ?? 0)
+  (defesaFixaDaArmadura(d)?.valor ?? dadoAtual(d, 'dex')) + (bonus.defense ?? 0)
 
-/** Magic Defense: o tamanho do dado atual de INS (+ armadura e escudo, no passo 6). */
+/** Magic Defense: o tamanho do dado atual de INS + armadura, escudo, acessório e Skills. */
 export const magicDefense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
   dadoAtual(d, 'ins') + (bonus.magicDefense ?? 0)
 

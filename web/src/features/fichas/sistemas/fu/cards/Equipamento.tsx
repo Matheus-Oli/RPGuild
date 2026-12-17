@@ -1,0 +1,543 @@
+import { useState } from 'react'
+import { Escolha, type OpcaoDaEscolha } from '@/components/comum/Escolha'
+import { useCampanha } from '@/lib/api/campanhas'
+import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
+import { DicaInfo } from '../../../componentes/DicaInfo'
+import { useEdicao } from '../../../componentes/edicao'
+import { BotaoRemover } from '../../../componentes/ListaEditavel'
+import { tituloDoTeste } from '../../../rolagens/modo'
+import { useRolarNaFicha } from '../../../rolagens/contexto'
+import { ATRIBUTOS, type Atributo, type ItemDoInventario, type TipoDeItem } from '../dados'
+import {
+  ARMADURAS,
+  ARMAS,
+  CATEGORIAS_DE_ARMA,
+  equipamentoDoCatalogo,
+  ESCUDOS,
+  NOME_DA_CATEGORIA,
+  TIPOS_DE_DANO,
+  type EquipamentoDoCatalogo,
+} from '../equipamento'
+import {
+  adicionar,
+  comprar,
+  equipar,
+  espacoDoItem,
+  itemLivre,
+  motivoParaNaoComprar,
+  mudarItem,
+  opcoesDoEspaco,
+  remover,
+  valorDaVenda,
+  vender,
+  ZENIT_MAXIMO,
+  type Espaco,
+} from '../inventario'
+import {
+  armasNasMaos,
+  itemPorId,
+  numerosDaArma,
+  numerosDaProtecao,
+  podeEquipar,
+  textoDasParcelas,
+  type ArmaNaMao,
+} from '../motor'
+import { ataqueDaArma, numerosDoAtaque } from '../testes'
+import { NOME_DO_ATRIBUTO } from '../textos'
+import { useFu } from '../useFu'
+
+const sigla = (a: Atributo) => NOME_DO_ATRIBUTO[a].sigla
+const sinal = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '')
+
+const NOME_DO_ESPACO: Record<Espaco, string> = {
+  mainHand: 'Mão principal',
+  offHand: 'Mão secundária',
+  armor: 'Armadura',
+  accessory: 'Acessório',
+}
+
+const NOME_DO_TIPO: Record<TipoDeItem, string> = {
+  weapon: 'Arma',
+  armor: 'Armadura',
+  shield: 'Escudo',
+  accessory: 'Acessório',
+  other: 'Outro',
+}
+
+/** "DEX + INS +1 · HR + 6 physical · uma mão · corpo a corpo · marcial". */
+function resumoDoItem(item: ItemDoInventario) {
+  const arma = numerosDaArma(item)
+  if (arma)
+    return [
+      NOME_DA_CATEGORIA[arma.categoria],
+      `${sigla(arma.precisao[0])} + ${sigla(arma.precisao[1])}${arma.bonusDePrecisao ? ` ${sinal(arma.bonusDePrecisao)}` : ''}`,
+      `HR${arma.dano ? ` ${sinal(arma.dano).replace(/^([+−])/, '$1 ')}` : ''} ${arma.tipoDeDano}`,
+      arma.duasMaos ? 'duas mãos' : 'uma mão',
+      arma.distancia ? 'à distância' : 'corpo a corpo',
+      arma.marcial ? 'marcial' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  const p = numerosDaProtecao(item)
+  if (!p) return ''
+  const defesa =
+    p.defesaFixa != null
+      ? `Defense ${p.defesaFixa}`
+      : item.kind === 'armor'
+        ? `Defense DEX ${sinal(p.defesa)}`.trim()
+        : p.defesa
+          ? `Defense ${sinal(p.defesa)}`
+          : ''
+  const magica =
+    item.kind === 'armor'
+      ? `M. Defense INS ${sinal(p.defesaMagica)}`.trim()
+      : p.defesaMagica
+        ? `M. Defense ${sinal(p.defesaMagica)}`
+        : ''
+  return [
+    defesa,
+    magica,
+    p.initiative ? `Initiative ${sinal(p.initiative)}` : '',
+    p.marcial ? 'marcial' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+// ---------------------------------------------------------------- card Equipamento
+
+/** O que está equipado (mãos, armadura, acessório), o zenit e a mochila, com comprar e vender. */
+export function Equipamento() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const principal = itemPorId(dados, dados.equipment.mainHand)
+  const duasMaos = !!principal && !!numerosDaArma(principal)?.duasMaos
+
+  return (
+    <div className="fu-equip">
+      <label className="fu-zenit">
+        <span className="lb">Zenit</span>
+        <CampoNumerico
+          className="fx-val num"
+          rotulo="Zenit"
+          valor={dados.inventory.zenit}
+          min={0}
+          max={ZENIT_MAXIMO}
+          aoMudar={(zenit) => mudarDados({ inventory: { zenit } })}
+        />
+      </label>
+      <div className="fu-espacos">
+        {(['mainHand', 'offHand', 'armor', 'accessory'] as const).map((espaco) => (
+          <Espaco key={espaco} espaco={espaco} ocupada={espaco === 'offHand' && duasMaos} />
+        ))}
+      </div>
+      <span className="lb">Mochila</span>
+      {dados.inventory.items.length === 0 ? (
+        <p className="fx-pq m-0">Nada na mochila. Compre ou adicione um item abaixo.</p>
+      ) : (
+        <ul className="fu-mochila">
+          {dados.inventory.items.map((item) => (
+            <ItemDaMochila key={item.id} item={item} />
+          ))}
+        </ul>
+      )}
+      {editavel && <Adicionar />}
+    </div>
+  )
+}
+
+function Espaco({ espaco, ocupada }: { espaco: Espaco; ocupada: boolean }) {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const atual = itemPorId(dados, dados.equipment[espaco])
+  const mao = espaco === 'mainHand' || espaco === 'offHand'
+  const vazio = mao ? 'Unarmed Strike' : 'Nenhum'
+  const opcoes: OpcaoDaEscolha[] = opcoesDoEspaco(dados, espaco).map(({ item, motivo }) => ({
+    valor: item.id,
+    rotulo: item.name || NOME_DO_TIPO[item.kind],
+    detalhe: motivo ?? undefined,
+    desligada: !!motivo,
+  }))
+  return (
+    <div className="fu-espaco">
+      <span className="lb">{NOME_DO_ESPACO[espaco]}</span>
+      {ocupada ? (
+        <span className="fx-pq">Ocupada pela arma de duas mãos</span>
+      ) : editavel ? (
+        <Escolha
+          rotulo={NOME_DO_ESPACO[espaco]}
+          formato="lista"
+          compacta
+          vazia={vazio}
+          valor={atual?.id ?? ''}
+          opcoes={opcoes}
+          aoMudar={(id) => mudarDados((d) => equipar(d, espaco, id || null))}
+        />
+      ) : (
+        <b>{atual?.name || vazio}</b>
+      )}
+      {atual && !podeEquipar(dados, atual) && (
+        <span className="fx-pq fu-aviso-pq">Marcial sem a classe: não vale (só carrega).</span>
+      )}
+    </div>
+  )
+}
+
+function ItemDaMochila({ item }: { item: ItemDoInventario }) {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [editando, setEditando] = useState(false)
+  const catalogo = equipamentoDoCatalogo(item.catalog)
+  const espaco = espacoDoItem(dados, item.id)
+  const mudar = (m: Partial<ItemDoInventario>) => mudarDados((d) => mudarItem(d, item.id, m))
+  const resumo = resumoDoItem(item)
+  return (
+    <li className="fu-item">
+      <div className="fx-row fu-item-topo">
+        {editavel ? (
+          <CampoDeTexto
+            className="fu-item-nome"
+            rotulo="Nome do item"
+            placeholder={NOME_DO_TIPO[item.kind]}
+            valor={item.name}
+            maxLength={80}
+            aoMudar={(name) => mudar({ name })}
+          />
+        ) : (
+          <b className="fu-item-nome">{item.name || NOME_DO_TIPO[item.kind]}</b>
+        )}
+        {catalogo && (
+          <DicaInfo
+            texto={`${catalogo.nome} (livro básico). ${catalogo.nota ?? ''} Custo ${catalogo.custo} zenit. O nome pode mudar para combinar com o personagem.`}
+          />
+        )}
+        {espaco && <span className="fu-equipado">{NOME_DO_ESPACO[espaco]}</span>}
+        {editavel && (
+          <>
+            {item.cost > 0 && (
+              <button
+                type="button"
+                className="fu-botao"
+                title={`Vender por metade do preço (${valorDaVenda(item)} zenit)`}
+                onClick={() => mudarDados((d) => vender(d, item.id))}
+              >
+                Vender +{valorDaVenda(item)}
+              </button>
+            )}
+            <BotaoRemover
+              nome={item.name || 'item'}
+              onClick={() => mudarDados((d) => remover(d, item.id))}
+            />
+          </>
+        )}
+      </div>
+      {resumo && <span className="fx-pq">{resumo}</span>}
+      {!item.catalog && editavel && (
+        <button
+          type="button"
+          className="bj-link fu-item-editar"
+          onClick={() => setEditando((e) => !e)}
+        >
+          {editando ? 'Fechar os números' : 'Editar os números'}
+        </button>
+      )}
+      {!item.catalog && editando && <NumerosDoItemLivre item={item} mudar={mudar} />}
+      {editavel ? (
+        <CampoDeTexto
+          className="fu-item-notas"
+          rotulo="Anotações do item"
+          placeholder="Anotações (o que o item faz)"
+          valor={item.notes}
+          maxLength={300}
+          aoMudar={(notes) => mudar({ notes })}
+        />
+      ) : (
+        item.notes && <span className="fx-pq">{item.notes}</span>
+      )}
+    </li>
+  )
+}
+
+const OPCOES_DE_ATRIBUTO = ATRIBUTOS.map((a) => ({ valor: a, rotulo: sigla(a) }))
+
+/** Os números do item livre, escritos à mão (arma, armadura, escudo ou acessório). */
+function NumerosDoItemLivre({
+  item,
+  mudar,
+}: {
+  item: ItemDoInventario
+  mudar: (m: Partial<ItemDoInventario>) => void
+}) {
+  const s = item.stats
+  const mudarNumeros = (m: Partial<ItemDoInventario['stats']>) => mudar({ stats: { ...s, ...m } })
+  const numero = (rotulo: string, valor: number, aoMudar: (v: number) => void, min = -99) => (
+    <label className="fu-num">
+      <span className="lb">{rotulo}</span>
+      <CampoNumerico
+        className="num"
+        rotulo={rotulo}
+        valor={valor}
+        min={min}
+        max={999}
+        aoMudar={aoMudar}
+      />
+    </label>
+  )
+  const marcar = (rotulo: string, valor: boolean, aoMudar: (v: boolean) => void) => (
+    <label className="fu-marcar">
+      <input type="checkbox" checked={valor} onChange={(e) => aoMudar(e.target.checked)} />
+      {rotulo}
+    </label>
+  )
+  return (
+    <div className="fu-livre">
+      {numero('Custo', item.cost, (cost) => mudar({ cost }), 0)}
+      {item.kind === 'weapon' && (
+        <>
+          <div className="fu-num">
+            <span className="lb">Categoria</span>
+            <Escolha
+              rotulo="Categoria da arma"
+              formato="lista"
+              compacta
+              valor={s.category ?? ''}
+              placeholder="Categoria…"
+              opcoes={CATEGORIAS_DE_ARMA.map((c) => ({ valor: c, rotulo: NOME_DA_CATEGORIA[c] }))}
+              aoMudar={(c) => mudarNumeros({ category: (c || null) as typeof s.category })}
+            />
+          </div>
+          {[0, 1].map((i) => (
+            <div key={i} className="fu-num">
+              <span className="lb">{i === 0 ? 'Accuracy' : '+'}</span>
+              <Escolha
+                rotulo={`Atributo ${i + 1} do Accuracy`}
+                formato="botoes"
+                compacta
+                valor={s.accuracy[i]}
+                opcoes={OPCOES_DE_ATRIBUTO}
+                aoMudar={(a) => {
+                  if (!a) return
+                  const accuracy: [Atributo, Atributo] = [...s.accuracy]
+                  accuracy[i] = a as Atributo
+                  mudarNumeros({ accuracy })
+                }}
+              />
+            </div>
+          ))}
+          {numero('Bônus no Accuracy', s.accuracyBonus, (accuracyBonus) =>
+            mudarNumeros({ accuracyBonus }),
+          )}
+          {numero('Dano (HR + n)', s.damage, (damage) => mudarNumeros({ damage }))}
+          <div className="fu-num">
+            <span className="lb">Tipo de dano</span>
+            <Escolha
+              rotulo="Tipo de dano"
+              formato="lista"
+              compacta
+              valor={s.damageType}
+              opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+              aoMudar={(t) => t && mudarNumeros({ damageType: t as typeof s.damageType })}
+            />
+          </div>
+          {marcar('Duas mãos', s.twoHanded, (twoHanded) => mudarNumeros({ twoHanded }))}
+          {marcar('À distância', s.ranged, (ranged) => mudarNumeros({ ranged }))}
+        </>
+      )}
+      {item.kind === 'armor' && (
+        <>
+          {marcar('Defense fixa', s.defenseFixed != null, (v) =>
+            mudarNumeros({ defenseFixed: v ? 10 : null }),
+          )}
+          {s.defenseFixed != null
+            ? numero('Defense', s.defenseFixed, (defenseFixed) => mudarNumeros({ defenseFixed }), 0)
+            : numero('Defense (DEX +)', s.defense, (defense) => mudarNumeros({ defense }))}
+          {numero('M. Defense (INS +)', s.magicDefense, (magicDefense) =>
+            mudarNumeros({ magicDefense }),
+          )}
+        </>
+      )}
+      {(item.kind === 'shield' || item.kind === 'accessory') && (
+        <>
+          {numero('Defense +', s.defense, (defense) => mudarNumeros({ defense }))}
+          {numero('M. Defense +', s.magicDefense, (magicDefense) => mudarNumeros({ magicDefense }))}
+        </>
+      )}
+      {(item.kind === 'armor' || item.kind === 'shield' || item.kind === 'accessory') &&
+        numero('Initiative', s.initiative, (initiative) => mudarNumeros({ initiative }))}
+      {item.kind !== 'accessory' &&
+        item.kind !== 'other' &&
+        marcar('Marcial', s.martial, (martial) => mudarNumeros({ martial }))}
+    </div>
+  )
+}
+
+const GRUPOS: [string, EquipamentoDoCatalogo[]][] = [
+  ['Armas', ARMAS],
+  ['Armaduras', ARMADURAS],
+  ['Escudos', ESCUDOS],
+]
+
+const LIVRE = 'livre:'
+
+/** Comprar (desconta o zenit) ou adicionar sem custo (loot, presente, item livre). */
+function Adicionar() {
+  const { dados, mudarDados } = useFu()
+  const opcoesDeCompra: OpcaoDaEscolha[] = GRUPOS.flatMap(([grupo, itens]) =>
+    itens
+      .filter((e) => e.custo > 0)
+      .map((e) => {
+        const motivo = motivoParaNaoComprar(dados, e)
+        return {
+          valor: e.id,
+          rotulo: e.nome,
+          grupo,
+          detalhe: motivo ?? `${e.custo} z`,
+          desligada: !!motivo,
+        }
+      }),
+  )
+  const opcoesSemCusto: OpcaoDaEscolha[] = [
+    ...GRUPOS.flatMap(([grupo, itens]) =>
+      itens.map((e) => ({ valor: e.id, rotulo: e.nome, grupo })),
+    ),
+    ...(['weapon', 'armor', 'shield', 'accessory', 'other'] as const).map((k) => ({
+      valor: `${LIVRE}${k}`,
+      rotulo: `${NOME_DO_TIPO[k]} livre (nome e números à mão)`,
+      grupo: 'Item livre',
+    })),
+  ]
+  return (
+    <div className="fu-adicionar-itens">
+      <Escolha
+        rotulo="Comprar do livro"
+        acao
+        compacta
+        placeholder="Comprar…"
+        valor=""
+        opcoes={opcoesDeCompra}
+        aoMudar={(id) => {
+          const e = equipamentoDoCatalogo(id)
+          if (e) mudarDados((d) => (motivoParaNaoComprar(d, e) ? {} : comprar(d, e)))
+        }}
+      />
+      <Escolha
+        rotulo="Adicionar sem custo"
+        acao
+        compacta
+        placeholder="Adicionar sem custo…"
+        valor=""
+        opcoes={opcoesSemCusto}
+        aoMudar={(id) => {
+          if (id.startsWith(LIVRE)) {
+            const kind = id.slice(LIVRE.length) as TipoDeItem
+            mudarDados((d) => adicionar(d, itemLivre(kind)))
+            return
+          }
+          const e = equipamentoDoCatalogo(id)
+          if (e) mudarDados((d) => adicionar(d, e))
+        }}
+      />
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- card Ataques
+
+/**
+ * Atacar com as armas das mãos (livro, p. 68): o Accuracy Check contra a Defense de um alvo do
+ * conflito (o mestre cadastra na bandeja; escondida, o servidor compara) ou digitada; sem Defense, a
+ * rolagem mostra o resultado e o dano, e o mestre compara.
+ */
+export function Ataques() {
+  const { dados, ficha } = useFu()
+  const { podeRolar, rolar, modo, extras } = useRolarNaFicha()
+  const alvos = useCampanha(ficha.campaignId).data?.tray?.targets ?? []
+  const [alvo, setAlvo] = useState('')
+  const [defesa, setDefesa] = useState('')
+  const alvoValido = alvos.some((a) => a.id === alvo) ? alvo : ''
+  const digitada = (() => {
+    const n = Number.parseInt(defesa, 10)
+    return n >= 1 && n <= 99 ? n : undefined
+  })()
+  const armas = armasNasMaos(dados)
+
+  const atacar = async (a: ArmaNaMao) => {
+    const r = await rolar(
+      ataqueDaArma(dados, a, alvoValido ? { alvo: alvoValido } : { dl: digitada }),
+    )
+    if (r) setDefesa('')
+  }
+
+  return (
+    <div className="fu-ataques">
+      {podeRolar && (
+        <div className="fu-alvo">
+          <span className="lb">Alvo</span>
+          {alvos.length > 0 && (
+            <Escolha
+              rotulo="Alvo do ataque"
+              compacta
+              vazia="Digitar a Defense"
+              valor={alvoValido}
+              opcoes={alvos.map((a) => ({
+                valor: a.id,
+                rotulo: a.name,
+                detalhe: a.defense != null ? `Defense ${a.defense}` : 'Defense escondida',
+              }))}
+              aoMudar={setAlvo}
+            />
+          )}
+          {!alvoValido && (
+            <input
+              className="fu-dl-num num"
+              inputMode="numeric"
+              aria-label="Defense do alvo (opcional)"
+              placeholder="Defense (opcional)"
+              maxLength={2}
+              value={defesa}
+              onChange={(e) => setDefesa(e.target.value.replace(/\D/g, '').replace(/^0+/, ''))}
+            />
+          )}
+        </div>
+      )}
+      <ul className="fu-armas">
+        {armas.map((a) => {
+          const n = numerosDoAtaque(dados, a)
+          const [x, y] = a.numeros.precisao
+          const teste = ataqueDaArma(dados, a)
+          const precisao = textoDasParcelas(n.precisao)
+          const dano = textoDasParcelas(n.dano)
+          return (
+            <li key={a.mao} className="fu-arma">
+              <span className="fu-arma-nome">
+                <b>{a.nome}</b>
+                <span className="fx-pq">{NOME_DO_ESPACO[a.mao]}</span>
+              </span>
+              <span className="num" title={precisao ? `Accuracy: ${precisao}` : 'Accuracy'}>
+                {sigla(x)} + {sigla(y)}
+                {n.bonusDePrecisao ? ` ${sinal(n.bonusDePrecisao)}` : ''}
+              </span>
+              <span className="num" title={dano ? `Dano: HR · ${dano}` : 'Dano: HR'}>
+                HR{n.n ? ` ${n.n > 0 ? '+' : '−'} ${Math.abs(n.n)}` : ''} {a.numeros.tipoDeDano}
+              </span>
+              {podeRolar && (
+                <button
+                  type="button"
+                  className="fu-botao fu-rolar"
+                  title={tituloDoTeste(teste, modo, extras)}
+                  onClick={() => void atacar(a)}
+                >
+                  Atacar
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <span className="fx-pq">
+        Acerta com resultado igual ou maior que a Defense. Critical sempre acerta; Fumble sempre
+        erra.
+      </span>
+    </div>
+  )
+}

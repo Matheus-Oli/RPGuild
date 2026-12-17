@@ -4,8 +4,8 @@ import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
 import type { Remendo } from '../../remendo'
 import type { TesteDaFicha } from '../tipos'
 import { ATRIBUTOS, type Atributo, type DadosFu } from './dados'
-import { bonusDosChecks } from './motor'
-import { dadoAtual, forcaDoBond } from './regras'
+import { bonusDoAtaque, bonusDosChecks, type ArmaNaMao, type Parcela } from './motor'
+import { dadoAtual, emCrisis, forcaDoBond } from './regras'
 import { NOME_DO_ATRIBUTO } from './textos'
 
 export type Par = readonly [Atributo, Atributo]
@@ -28,6 +28,47 @@ export function checkDoPar(d: DadosFu, par: Par, label = nomeDoPar(par)): TesteD
     formula: comSituacional(par.map((a) => `1d${dadoAtual(d, a)}`).join('+'), bonusDosChecks(d)),
     usaD20: false,
     atributos: [...par],
+  }
+}
+
+const somar = (p: Parcela[]) => p.reduce((s, x) => s + x.valor, 0)
+
+/** Os números de um ataque: o Accuracy Check (com as parcelas) e o "n" do dano (HR + n). */
+export function numerosDoAtaque(d: DadosFu, a: ArmaNaMao) {
+  const extra = bonusDoAtaque(d, { distancia: a.numeros.distancia, crisis: emCrisis(d) })
+  const precisao: Parcela[] = [
+    ...(a.numeros.bonusDePrecisao ? [{ valor: a.numeros.bonusDePrecisao, origem: a.nome }] : []),
+    ...extra.accuracy,
+  ]
+  const dano: Parcela[] = [
+    ...(a.numeros.dano ? [{ valor: a.numeros.dano, origem: a.nome }] : []),
+    ...extra.dano,
+  ]
+  return { precisao, dano, bonusDePrecisao: somar(precisao), n: somar(dano) }
+}
+
+/**
+ * O ataque com a arma (livro, p. 68): o Accuracy Check com os atributos da arma (dados atuais) e o
+ * bônus dela e das Skills; contra a Defense digitada (`dl`) ou a de um alvo do conflito. O dano
+ * (HR + n, com o tipo) vai junto, e o servidor grava o total.
+ */
+export function ataqueDaArma(
+  d: DadosFu,
+  a: ArmaNaMao,
+  { dl, alvo }: { dl?: number; alvo?: string } = {},
+): TesteDaFicha {
+  const par = a.numeros.precisao
+  const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
+  const { bonusDePrecisao, n } = numerosDoAtaque(d, a)
+  return {
+    categoria: 'fu_check',
+    key: ordenado.join('+'),
+    label: `Accuracy · ${a.nome}`,
+    formula: comSituacional(par.map((x) => `1d${dadoAtual(d, x)}`).join('+'), bonusDePrecisao),
+    usaD20: false,
+    atributos: [...par],
+    ...(alvo ? { alvoDoConflito: alvo } : dl != null ? { dl } : {}),
+    arma: { name: a.nome.trim() || 'Arma', damage: n, damageType: a.numeros.tipoDeDano },
   }
 }
 

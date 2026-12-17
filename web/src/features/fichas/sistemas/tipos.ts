@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { DetalheDaCampanha, OpcoesDeRegras } from '@/lib/api/campanhas'
-import type { Dificuldade, Rolagem, TesteEnviado } from '@/lib/api/rolagens'
+import type { Dificuldade, Rolagem, TesteEnviado, TipoDeDano } from '@/lib/api/rolagens'
 import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
 import type { Tour } from '@/features/tours/tipos'
 import type { Remendo } from '../remendo'
@@ -109,6 +109,8 @@ export const checkDoTeste = (
     | 'enviaCheck'
     | 'atributos'
     | 'dl'
+    | 'arma'
+    | 'alvoDoConflito'
   >,
 ): TesteEnviado | null =>
   CATEGORIAS_COM_CHECK.includes(teste.categoria) ||
@@ -120,6 +122,10 @@ export const checkDoTeste = (
         ...(teste.alvo != null ? { target: teste.alvo } : {}),
         ...(teste.atributos ? { attributes: teste.atributos } : {}),
         ...(teste.atributos && teste.dl != null ? { dl: teste.dl } : {}),
+        ...(teste.atributos && teste.arma ? { weapon: teste.arma } : {}),
+        ...(teste.atributos && teste.arma && teste.alvoDoConflito
+          ? { targetId: teste.alvoDoConflito }
+          : {}),
         ...(teste.alvo != null && teste.dificuldade && teste.dificuldade !== 'regular'
           ? { difficulty: teste.dificuldade }
           : {}),
@@ -187,6 +193,10 @@ export interface TesteDaFicha {
   atributos?: string[]
   /** Fabula Ultima, com `atributos`: a Difficulty Level; o servidor grava se passou. */
   dl?: number
+  /** Fabula Ultima, ataque (Accuracy Check): a arma, o "n" do dano e o tipo; o servidor grava o dano. */
+  arma?: { name: string; damage: number; damageType: TipoDeDano }
+  /** Fabula Ultima, ataque: o id do alvo do conflito (a Defense vem dele, no servidor). */
+  alvoDoConflito?: string
 }
 
 export type TipoDeRolagem = 'd20' | 'd100' | 'fu'
