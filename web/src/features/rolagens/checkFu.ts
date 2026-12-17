@@ -88,7 +88,8 @@ export function textoDoDano(c: TesteRolado) {
 function textoDaDificuldade(c: CheckFu) {
   const alvo = c.attackTarget
   if (c.weapon) {
-    const defesa = c.dl != null ? `Defense ${c.dl}` : alvo?.hidden ? 'Defense escondida' : ''
+    const nome = c.weapon.magic ? 'Magic Defense' : 'Defense'
+    const defesa = c.dl != null ? `${nome} ${c.dl}` : alvo?.hidden ? `${nome} escondida` : ''
     return [alvo?.name, defesa].filter(Boolean).join(', ')
   }
   return c.dl != null ? `DL ${c.dl}` : ''

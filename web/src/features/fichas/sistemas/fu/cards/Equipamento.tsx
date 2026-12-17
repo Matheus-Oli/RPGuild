@@ -18,6 +18,16 @@ import {
   TIPOS_DE_DANO,
   type EquipamentoDoCatalogo,
 } from '../equipamento'
+import { exemploDoLivro, podeEncomendar } from '../raros'
+import {
+  linhaDaQuality,
+  NOME_DO_ESPACO,
+  NOME_DO_TIPO,
+  resumoDoItem,
+  sigla,
+  sinal,
+} from '../resumoDoItem'
+import { BotaoEncomendar, BotaoItemRaro } from './ItemRaro'
 import {
   adicionar,
   comprar,
@@ -37,78 +47,18 @@ import {
   armasNasMaos,
   itemPorId,
   numerosDaArma,
-  numerosDaProtecao,
   podeEquipar,
   textoDasParcelas,
   type ArmaNaMao,
 } from '../motor'
 import { ataqueDaArma, numerosDoAtaque } from '../testes'
-import { NOME_DO_ATRIBUTO } from '../textos'
 import { useFu } from '../useFu'
-
-const sigla = (a: Atributo) => NOME_DO_ATRIBUTO[a].sigla
-const sinal = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '')
-
-const NOME_DO_ESPACO: Record<Espaco, string> = {
-  mainHand: 'Mão principal',
-  offHand: 'Mão secundária',
-  armor: 'Armadura',
-  accessory: 'Acessório',
-}
-
-const NOME_DO_TIPO: Record<TipoDeItem, string> = {
-  weapon: 'Arma',
-  armor: 'Armadura',
-  shield: 'Escudo',
-  accessory: 'Acessório',
-  other: 'Outro',
-}
-
-/** "DEX + INS +1 · HR + 6 physical · uma mão · corpo a corpo · marcial". */
-function resumoDoItem(item: ItemDoInventario) {
-  const arma = numerosDaArma(item)
-  if (arma)
-    return [
-      NOME_DA_CATEGORIA[arma.categoria],
-      `${sigla(arma.precisao[0])} + ${sigla(arma.precisao[1])}${arma.bonusDePrecisao ? ` ${sinal(arma.bonusDePrecisao)}` : ''}`,
-      `HR${arma.dano ? ` ${sinal(arma.dano).replace(/^([+−])/, '$1 ')}` : ''} ${arma.tipoDeDano}`,
-      arma.duasMaos ? 'duas mãos' : 'uma mão',
-      arma.distancia ? 'à distância' : 'corpo a corpo',
-      arma.marcial ? 'marcial' : '',
-    ]
-      .filter(Boolean)
-      .join(' · ')
-  const p = numerosDaProtecao(item)
-  if (!p) return ''
-  const defesa =
-    p.defesaFixa != null
-      ? `Defense ${p.defesaFixa}`
-      : item.kind === 'armor'
-        ? `Defense DEX ${sinal(p.defesa)}`.trim()
-        : p.defesa
-          ? `Defense ${sinal(p.defesa)}`
-          : ''
-  const magica =
-    item.kind === 'armor'
-      ? `M. Defense INS ${sinal(p.defesaMagica)}`.trim()
-      : p.defesaMagica
-        ? `M. Defense ${sinal(p.defesaMagica)}`
-        : ''
-  return [
-    defesa,
-    magica,
-    p.initiative ? `Initiative ${sinal(p.initiative)}` : '',
-    p.marcial ? 'marcial' : '',
-  ]
-    .filter(Boolean)
-    .join(' · ')
-}
 
 // ---------------------------------------------------------------- card Equipamento
 
 /** O que está equipado (mãos, armadura, acessório), o zenit e a mochila, com comprar e vender. */
 export function Equipamento() {
-  const { dados, mudarDados } = useFu()
+  const { dados, mudarDados, mestre } = useFu()
   const editavel = useEdicao()
   const principal = itemPorId(dados, dados.equipment.mainHand)
   const duasMaos = !!principal && !!numerosDaArma(principal)?.duasMaos
@@ -141,7 +91,15 @@ export function Equipamento() {
           ))}
         </ul>
       )}
-      {editavel && <Adicionar />}
+      {editavel ? (
+        <Adicionar />
+      ) : (
+        mestre && (
+          <div className="fu-adicionar-itens">
+            <BotaoItemRaro comoMestre />
+          </div>
+        )
+      )}
     </div>
   )
 }
@@ -191,6 +149,8 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
   const espaco = espacoDoItem(dados, item.id)
   const mudar = (m: Partial<ItemDoInventario>) => mudarDados((d) => mudarItem(d, item.id, m))
   const resumo = resumoDoItem(item)
+  const quality = linhaDaQuality(item)
+  const exemplo = exemploDoLivro(item.rare?.example)
   return (
     <li className="fu-item">
       <div className="fx-row fu-item-topo">
@@ -211,6 +171,12 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
             texto={`${catalogo.nome} (livro básico). ${catalogo.nota ?? ''} Custo ${catalogo.custo} zenit. O nome pode mudar para combinar com o personagem.`}
           />
         )}
+        {item.rare && (
+          <DicaInfo
+            texto={`Rare Item${exemplo ? `: ${exemplo.nome} (livro básico, p. 270–287)` : ''}. Valor ${item.cost} zenit.${quality ? ` Quality: ${quality}` : ''}`}
+          />
+        )}
+        {item.rare && <span className="fu-raro">Raro</span>}
         {espaco && <span className="fu-equipado">{NOME_DO_ESPACO[espaco]}</span>}
         {editavel && (
           <>
@@ -232,6 +198,7 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
         )}
       </div>
       {resumo && <span className="fx-pq">{resumo}</span>}
+      {quality && <span className="fx-pq fu-quality">Quality · {quality}</span>}
       {!item.catalog && editavel && (
         <button
           type="button"
@@ -242,6 +209,7 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
         </button>
       )}
       {!item.catalog && editando && <NumerosDoItemLivre item={item} mudar={mudar} />}
+      {editavel && podeEncomendar(item) && <BotaoEncomendar item={item} />}
       {editavel ? (
         <CampoDeTexto
           className="fu-item-notas"
@@ -437,6 +405,7 @@ function Adicionar() {
           if (e) mudarDados((d) => adicionar(d, e))
         }}
       />
+      <BotaoItemRaro />
     </div>
   )
 }
@@ -482,7 +451,10 @@ export function Ataques() {
               opcoes={alvos.map((a) => ({
                 valor: a.id,
                 rotulo: a.name,
-                detalhe: a.defense != null ? `Defense ${a.defense}` : 'Defense escondida',
+                detalhe:
+                  a.defense != null
+                    ? `Defense ${a.defense}${a.magicDefense != null ? ` · M. Defense ${a.magicDefense}` : ''}`
+                    : 'Defense escondida',
               }))}
               aoMudar={setAlvo}
             />
@@ -518,8 +490,14 @@ export function Ataques() {
                 {n.bonusDePrecisao ? ` ${sinal(n.bonusDePrecisao)}` : ''}
               </span>
               <span className="num" title={dano ? `Dano: HR · ${dano}` : 'Dano: HR'}>
-                HR{n.n ? ` ${n.n > 0 ? '+' : '−'} ${Math.abs(n.n)}` : ''} {a.numeros.tipoDeDano}
+                HR{n.n ? ` ${n.n > 0 ? '+' : '−'} ${Math.abs(n.n)}` : ''} {n.tipoDeDano}
               </span>
+              {(n.magica || (a.item && linhaDaQuality(a.item))) && (
+                <span className="fx-pq fu-arma-quality">
+                  {n.magica ? 'Mira a Magic Defense. ' : ''}
+                  {a.item && !n.magica ? linhaDaQuality(a.item) : ''}
+                </span>
+              )}
               {podeRolar && (
                 <button
                   type="button"
@@ -535,8 +513,8 @@ export function Ataques() {
         })}
       </ul>
       <span className="fx-pq">
-        Acerta com resultado igual ou maior que a Defense. Critical sempre acerta; Fumble sempre
-        erra.
+        Acerta com resultado igual ou maior que a Defense (a Magic Defense, com arma Magical).
+        Critical sempre acerta; Fumble sempre erra.
       </span>
     </div>
   )

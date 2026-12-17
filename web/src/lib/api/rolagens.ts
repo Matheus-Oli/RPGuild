@@ -84,7 +84,14 @@ export interface TesteRolado extends TesteDaRolagem {
   /** Outra rolagem substituiu esta (Trait invocado). */
   rerolledBy?: string
   /** Fabula Ultima, ataque: a arma, o "n" do dano e o dano gravado (HR + n, nunca abaixo de 0). */
-  weapon?: { name: string; damage: number; damageType: TipoDeDano; total: number }
+  weapon?: {
+    name: string
+    damage: number
+    damageType: TipoDeDano
+    total: number
+    /** Arma Magical (Rare Item): o alvo era a Magic Defense. */
+    magic?: boolean
+  }
   /**
    * Fabula Ultima, ataque contra um alvo do conflito. `hidden`: a Defense dele é escondida, e a
    * rolagem não traz a `dl` (só o `passed`).
@@ -324,8 +331,11 @@ export interface TesteEnviado extends TesteDaRolagem {
   dl?: number
   /** Fabula Ultima, resposta de um apoio no Group Check: a força do Bond com o líder (1 a 3). */
   leaderBond?: number
-  /** Fabula Ultima, ataque: a arma, o "n" do dano (já com os bônus da ficha) e o tipo. */
-  weapon?: { name: string; damage: number; damageType: TipoDeDano }
+  /**
+   * Fabula Ultima, ataque: a arma, o "n" do dano (já com os bônus da ficha) e o tipo. `magic`: arma
+   * Magical (Rare Item), que mira a Magic Defense do alvo do conflito.
+   */
+  weapon?: { name: string; damage: number; damageType: TipoDeDano; magic?: boolean }
   /** Fabula Ultima, ataque: um alvo do conflito (a Defense vem dele; não vai junto da `dl`). */
   targetId?: string
 }

@@ -130,6 +130,33 @@ const esquemaDosNumeros = objeto({
 })
 export type NumerosDoItem = z.output<typeof esquemaDosNumeros>
 
+/**
+ * A Quality de um Rare Item (passo 7): do catálogo (`qualidades.ts`, `catalog` = id) ou própria
+ * (`catalog` null: nome, custo e efeito escritos). `option` guarda a escolha da Quality (o status, o
+ * tipo de dano, as espécies: `fire,ice`); `notes`, o efeito da Quality própria.
+ */
+const esquemaDaQuality = z.object({
+  catalog: textoOuNulo(),
+  name: texto(),
+  cost: inteiro(0, 99999999, 0),
+  option: texto(),
+  notes: texto(),
+})
+export type QualityDoItem = z.output<typeof esquemaDaQuality>
+
+/**
+ * O que faz do item um Rare Item (passo 7): a base do catálogo (`equipamento.ts`) de onde ele saiu,
+ * o exemplo do livro (`raros.ts`) e a Quality. Os números ficam em `stats`, como no item livre.
+ */
+const esquemaDoRaro = z
+  .object({
+    base: textoOuNulo(),
+    example: textoOuNulo(),
+    quality: esquemaDaQuality.nullable().catch(null),
+  })
+  .nullable()
+  .catch(null)
+
 const opcaoDoAtlas = item({ catalog: textoOuNulo(), name: texto(), notes: texto() })
   .nullable()
   .catch(null)
@@ -184,8 +211,10 @@ const esquema = z.object({
         cost: inteiro(0, 99999999, 0),
         qualities: texto(),
         notes: texto(),
-        /** Só no item livre (passo 6). */
+        /** Só no item livre (passo 6) e no Rare Item (passo 7). */
         stats: esquemaDosNumeros,
+        /** Null = item comum. */
+        rare: esquemaDoRaro,
       }),
     ),
   }),

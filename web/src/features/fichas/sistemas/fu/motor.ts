@@ -8,6 +8,8 @@ import {
 } from './equipamento'
 import { efeitoDaHeroica, efeitoDaSkill, type Quando } from './efeitos'
 import { heroicaDoCatalogo } from './heroicas'
+import { qualityDoCatalogo, tipoEscolhido, valoresEscolhidos, type Quality } from './qualidades'
+import type { TipoDeDano } from '@/lib/api/rolagens'
 
 /**
  * O que as classes somam nos números da ficha (passo 5): Free Benefits (livro básico, p. 35 e
@@ -207,6 +209,63 @@ export function defesaFixaDaArmadura(d: DadosFu): Parcela | null {
   return a && fixa != null ? { valor: fixa, origem: a.name } : null
 }
 
+// ---------------------------------------------------------------- Rare Items (passo 7)
+
+/** Os itens equipados que valem (mãos, armadura, acessório), sem repetir. */
+export function itensEquipados(d: DadosFu): ItemDoInventario[] {
+  const e = d.equipment
+  return [e.mainHand, e.offHand, e.armor, e.accessory]
+    .filter((id, i, ids) => id && ids.indexOf(id) === i)
+    .map((id) => equipadoValido(d, id))
+    .filter((i): i is ItemDoInventario => !!i)
+}
+
+interface QualityEquipada {
+  item: ItemDoInventario
+  q: Quality
+  option: string
+}
+
+/** As Qualities do catálogo nos itens equipados (a Quality própria é só texto). */
+function qualitiesEquipadas(d: DadosFu): QualityEquipada[] {
+  return itensEquipados(d).flatMap((item) => {
+    const q = qualityDoCatalogo(item.rare?.quality?.catalog)
+    return q ? [{ item, q, option: item.rare?.quality?.option ?? '' }] : []
+  })
+}
+
+/** O número de um efeito da Quality (0 se ela não mexe nele). */
+function numeroDoEfeito(q: Quality, chave: string): number {
+  const v = q.efeito ? (q.efeito as Record<string, unknown>)[chave] : undefined
+  return typeof v === 'number' ? v : 0
+}
+
+const origemDaQuality = ({ item, q }: QualityEquipada) => `${item.name || q.nome} (${q.nome})`
+
+/** As parcelas de um efeito das Qualities equipadas. */
+function parcelasDasQualities(
+  d: DadosFu,
+  valor: (x: QualityEquipada) => number | undefined,
+): Parcela[] {
+  return qualitiesEquipadas(d).flatMap((x) => {
+    const v = valor(x)
+    return v ? [{ valor: v, origem: origemDaQuality(x) }] : []
+  })
+}
+
+/** A arma mira a Magic Defense (Quality Magical). */
+export const armaMagica = (item: ItemDoInventario | null) =>
+  !!item && qualityDoCatalogo(item.rare?.quality?.catalog)?.id === 'magical'
+
+/** O tipo de dano das armas trocado por um acessório (Damage Change); null se nenhum. */
+export function tipoDeDanoTrocado(d: DadosFu): TipoDeDano | null {
+  for (const x of qualitiesEquipadas(d)) {
+    const t = tipoEscolhido(x.q, x.option)
+    if (t) return t
+  }
+  return null
+}
+
 // ---------------------------------------------------------------- HP, MP, IP, defesas
 
 /** As parcelas de cada número: Free Benefits, Skills e Heroic Skills. */
@@ -254,6 +313,9 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
     if (n.defesaMagica) p.magicDefense.push({ valor: n.defesaMagica, origem: item.name })
     if (n.initiative) p.initiative.push({ valor: n.initiative, origem: item.name })
   }
+  // Qualities dos Rare Items equipados (Bulwark, Amulet, Omnishield, Initiative Up).
+  for (const alvo of ['defense', 'magicDefense', 'initiative'] as const)
+    p[alvo].push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, alvo)))
   return p
 }
 
@@ -312,7 +374,14 @@ export function bonusDoAtaque(
   const mastery = distancia ? 'ranged-weapon-mastery' : 'melee-weapon-mastery'
   const sl = slTotal(d, mastery)
   if (sl) accuracy.push({ valor: sl, origem: nomeDaSkill(d, mastery) })
+  accuracy.push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, 'accuracy')))
   const dano = danoDeQualquerMeio(d, crisis)
+  const alcance = distancia ? 'ranged' : 'melee'
+  dano.push(
+    ...parcelasDasQualities(d, (x) =>
+      valoresEscolhidos(x.q, x.option)[0] === alcance ? numeroDoEfeito(x.q, 'dano') : 0,
+    ),
+  )
   const powerful = distancia ? 'powerful-shot' : 'powerful-strike'
   if (temHeroica(d, powerful))
     dano.push({
@@ -333,7 +402,9 @@ export function bonusDoFeitico(
   const accuracy: Parcela[] = [...parcelasDosChecks(d)]
   const sl = slTotal(d, 'magic-artillery')
   if (armaArcane && sl) accuracy.push({ valor: sl * 2, origem: nomeDaSkill(d, 'magic-artillery') })
+  accuracy.push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, 'magic')))
   const dano = danoDeQualquerMeio(d, crisis)
+  dano.push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, 'danoDosFeiticos')))
   if (temHeroica(d, 'powerful-spell'))
     dano.push({
       valor: d.level >= NIVEL_DO_BONUS_DOBRADO ? 10 : 5,

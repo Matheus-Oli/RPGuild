@@ -477,6 +477,19 @@
     line-height: 18px;
     white-space: nowrap;
   }
+  .fu-raro {
+    padding: 0 6px;
+    border: 1px solid var(--ouro-claro);
+    color: var(--ouro-texto);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    font-style: italic;
+    white-space: nowrap;
+  }
+  .fu-arma-quality {
+    grid-column: 1 / -1;
+  }
   .fu-item-editar {
     align-self: flex-start;
   }

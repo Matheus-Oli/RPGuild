@@ -4,11 +4,13 @@ import {
   numerosVazios,
   type DadosFu,
   type ItemDoInventario,
+  type QualityDoItem,
   type Status,
   type TipoDeItem,
   STATUS,
 } from './dados'
 import {
+  equipamentoDoCatalogo,
   FRACAO_DA_VENDA,
   RECUPERACAO_DA_POCAO,
   ZENIT_POR_IP,
@@ -16,6 +18,8 @@ import {
   type ItemDeIp,
 } from './equipamento'
 import { itemPorId, numerosDaArma, podeEquipar, slTotal, type Mao } from './motor'
+import { CUSTO_MAXIMO_DA_ENCOMENDA, qualityDoCatalogo } from './qualidades'
+import { numerosDoCatalogo, podeEncomendar } from './raros'
 import { atualDa, ipMaximo, perder, recuperar } from './regras'
 
 /**
@@ -35,6 +39,7 @@ const doCatalogo = (e: EquipamentoDoCatalogo): ItemDoInventario => ({
   qualities: '',
   notes: '',
   stats: numerosVazios(),
+  rare: null,
 })
 
 /** Um item livre: nome e números à mão (a arma começa como corpo a corpo de uma mão). */
@@ -47,6 +52,7 @@ export const itemLivre = (kind: TipoDeItem): ItemDoInventario => ({
   qualities: '',
   notes: '',
   stats: numerosVazios(),
+  rare: null,
 })
 
 /** Por que não dá para comprar (null = dá): falta zenit ou é marcial sem a classe (p. 164). */
@@ -71,6 +77,79 @@ export const adicionar = (
 ): Remendo<DadosFu> => ({
   inventory: { items: [...d.inventory.items, 'tipo' in e ? doCatalogo(e) : e] },
 })
+
+/** Por que não dá para comprar o item pronto (Rare Item): marcial sem a classe ou falta zenit. */
+export function motivoParaNaoComprarItem(d: DadosFu, item: ItemDoInventario): string | null {
+  if (!podeEquipar(d, item)) return 'item marcial: nenhuma classe sua libera'
+  if (d.inventory.zenit < item.cost) return `faltam ${item.cost - d.inventory.zenit} zenit`
+  return null
+}
+
+/** Compra um item pronto (Rare Item): desconta o custo dele e põe na mochila. */
+export const comprarItem = (d: DadosFu, item: ItemDoInventario): Remendo<DadosFu> => ({
+  inventory: {
+    zenit: d.inventory.zenit - item.cost,
+    items: [...d.inventory.items, item],
+  },
+})
+
+// ---------------------------------------------------------------- encomendar Quality (p. 267)
+
+/**
+ * Por que a encomenda não dá (null = dá): só arma, armadura ou escudo do catálogo (ou um Rare Item
+ * desses tipos), Quality da lista padrão do tipo, de até 1.000 zenit, diferente da atual, e o zenit
+ * para pagar o custo dela.
+ */
+export function motivoParaNaoEncomendar(
+  d: DadosFu,
+  item: ItemDoInventario,
+  quality: QualityDoItem,
+): string | null {
+  const q = qualityDoCatalogo(quality.catalog)
+  if (!podeEncomendar(item)) return 'só arma, armadura ou escudo'
+  if (!q || !q.itens.includes(item.kind as 'weapon' | 'armor' | 'shield'))
+    return 'Quality fora da lista padrão deste tipo de item'
+  if (q.custo > CUSTO_MAXIMO_DA_ENCOMENDA)
+    return `só Qualities de até ${CUSTO_MAXIMO_DA_ENCOMENDA} zenit`
+  const atual = item.rare?.quality
+  if (atual?.catalog === quality.catalog && atual.option === quality.option)
+    return 'o item já tem esta Quality'
+  if (d.inventory.zenit < q.custo) return `faltam ${q.custo - d.inventory.zenit} zenit`
+  return null
+}
+
+/**
+ * Encomenda a Quality (p. 267): paga o custo dela e o item vira Rare Item (os números do catálogo
+ * passam para `stats`). Troca a Quality que ele tinha; o valor do item sobe pela Quality nova e
+ * desce pela antiga.
+ */
+export function encomendarQuality(
+  d: DadosFu,
+  id: string,
+  quality: QualityDoItem,
+): Remendo<DadosFu> {
+  const item = itemPorId(d, id)
+  if (!item || motivoParaNaoEncomendar(d, item, quality)) return {}
+  const base = equipamentoDoCatalogo(item.catalog)
+  const antiga = item.rare?.quality?.cost ?? 0
+  const novo: ItemDoInventario = {
+    ...item,
+    catalog: null,
+    stats: base ? numerosDoCatalogo(base) : item.stats,
+    cost: Math.max(0, item.cost - antiga) + quality.cost,
+    rare: {
+      base: base?.id ?? item.rare?.base ?? null,
+      example: item.rare?.example ?? null,
+      quality,
+    },
+  }
+  return {
+    inventory: {
+      zenit: d.inventory.zenit - quality.cost,
+      items: d.inventory.items.map((i) => (i.id === id ? novo : i)),
+    },
+  }
+}
 
 /** Os espaços em que o item está equipado, desequipados (null apaga a chave no remendo). */
 function desequipar(d: DadosFu, id: string) {

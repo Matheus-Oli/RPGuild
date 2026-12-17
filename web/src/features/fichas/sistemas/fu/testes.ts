@@ -4,7 +4,14 @@ import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
 import type { Remendo } from '../../remendo'
 import type { TesteDaFicha } from '../tipos'
 import { ATRIBUTOS, type Atributo, type DadosFu } from './dados'
-import { bonusDoAtaque, bonusDosChecks, type ArmaNaMao, type Parcela } from './motor'
+import {
+  armaMagica,
+  bonusDoAtaque,
+  bonusDosChecks,
+  tipoDeDanoTrocado,
+  type ArmaNaMao,
+  type Parcela,
+} from './motor'
 import { dadoAtual, emCrisis, forcaDoBond } from './regras'
 import { NOME_DO_ATRIBUTO } from './textos'
 
@@ -44,12 +51,22 @@ export function numerosDoAtaque(d: DadosFu, a: ArmaNaMao) {
     ...(a.numeros.dano ? [{ valor: a.numeros.dano, origem: a.nome }] : []),
     ...extra.dano,
   ]
-  return { precisao, dano, bonusDePrecisao: somar(precisao), n: somar(dano) }
+  return {
+    precisao,
+    dano,
+    bonusDePrecisao: somar(precisao),
+    n: somar(dano),
+    /** O tipo de dano: o da arma, ou o do acessório com Damage Change. */
+    tipoDeDano: tipoDeDanoTrocado(d) ?? a.numeros.tipoDeDano,
+    /** Quality Magical: mira a Magic Defense. */
+    magica: armaMagica(a.item),
+  }
 }
 
 /**
  * O ataque com a arma (livro, p. 68): o Accuracy Check com os atributos da arma (dados atuais) e o
- * bônus dela e das Skills; contra a Defense digitada (`dl`) ou a de um alvo do conflito. O dano
+ * bônus dela, das Skills e das Qualities; contra a Defense digitada (`dl`) ou a de um alvo do
+ * conflito (a Magic Defense, com a Quality Magical). O dano
  * (HR + n, com o tipo) vai junto, e o servidor grava o total.
  */
 export function ataqueDaArma(
@@ -59,7 +76,7 @@ export function ataqueDaArma(
 ): TesteDaFicha {
   const par = a.numeros.precisao
   const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
-  const { bonusDePrecisao, n } = numerosDoAtaque(d, a)
+  const { bonusDePrecisao, n, tipoDeDano, magica } = numerosDoAtaque(d, a)
   return {
     categoria: 'fu_check',
     key: ordenado.join('+'),
@@ -68,7 +85,12 @@ export function ataqueDaArma(
     usaD20: false,
     atributos: [...par],
     ...(alvo ? { alvoDoConflito: alvo } : dl != null ? { dl } : {}),
-    arma: { name: a.nome.trim() || 'Arma', damage: n, damageType: a.numeros.tipoDeDano },
+    arma: {
+      name: a.nome.trim() || 'Arma',
+      damage: n,
+      damageType: tipoDeDano,
+      ...(magica ? { magic: true } : {}),
+    },
   }
 }
 
