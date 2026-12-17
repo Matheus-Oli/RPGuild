@@ -317,6 +317,30 @@ public sealed class InvocarBondRequestValidator : AbstractValidator<InvocarBondR
     }
 }
 
+/// <param name="Escolha">Uma das Opportunities do livro (p. 41) ou "other".</param>
+/// <param name="Nota">O detalhe (opcional, até 200 caracteres; obrigatório em "other"): quem ficou com o status, o
+/// Clock, o Bond...</param>
+public sealed record AnotarOportunidadeRequest(
+    [property: JsonPropertyName("choice")] string Escolha,
+    [property: JsonPropertyName("notes")] string? Nota);
+
+public sealed class AnotarOportunidadeRequestValidator : AbstractValidator<AnotarOportunidadeRequest>
+{
+    public AnotarOportunidadeRequestValidator()
+    {
+        RuleFor(r => r.Escolha)
+            .Must(escolha => CheckDoFabulaUltima.Oportunidades.Contains(escolha))
+            .WithMessage("Escolha uma das Opportunities do livro ou \"other\".");
+        RuleFor(r => r.Nota)
+            .Must(nota => nota is null || nota.Trim().Length <= CheckDoFabulaUltima.NotaDaOportunidadeTamanhoMaximo)
+            .WithMessage($"A nota pode ter no máximo {CheckDoFabulaUltima.NotaDaOportunidadeTamanhoMaximo} caracteres.");
+        RuleFor(r => r.Nota)
+            .Must(nota => !string.IsNullOrWhiteSpace(nota))
+            .When(r => r.Escolha == "other")
+            .WithMessage("Conte qual foi a reviravolta.");
+    }
+}
+
 internal static class RegrasDoTeste
 {
     public static IRuleBuilderOptions<T, string> CampoDoTeste<T>(this IRuleBuilder<T, string> regra, string campo) => regra
@@ -440,6 +464,7 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
 /// <param name="Bond">Fabula Ultima: o Bond invocado (a força já está no total).</param>
 /// <param name="RefeitaDe">Fabula Ultima: a rolagem que esta substitui (Trait invocado).</param>
 /// <param name="RefeitaPor">Fabula Ultima: a rolagem que substituiu esta.</param>
+/// <param name="Oportunidade">Fabula Ultima, Critical: a Opportunity que quem rolou escolheu.</param>
 public sealed record TesteDaRolagemResponse(
     string Tipo,
     string Chave,
@@ -468,7 +493,8 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("weapon"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArmaDoAtaqueResponse? Arma = null,
     [property: JsonPropertyName("attackTarget"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AlvoDoAtaqueResponse? AlvoDoAtaque = null,
     [property: JsonPropertyName("spell"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeiticoDoCheckResponse? Feitico = null,
-    [property: JsonPropertyName("spellTargets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<AlvoDoFeiticoResponse>? AlvosDoFeitico = null)
+    [property: JsonPropertyName("spellTargets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<AlvoDoFeiticoResponse>? AlvosDoFeitico = null,
+    [property: JsonPropertyName("opportunity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OportunidadeEscolhidaResponse? Oportunidade = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.
@@ -519,6 +545,12 @@ public sealed record TraitInvocadoResponse(
     [property: JsonPropertyName("trait")] string Trait,
     [property: JsonPropertyName("name")] string? Nome,
     [property: JsonPropertyName("dice")] IReadOnlyList<int> Dados);
+
+/// <param name="Escolha">Uma das Opportunities do livro (p. 41) ou "other".</param>
+/// <param name="Nota">O detalhe escrito, ou null.</param>
+public sealed record OportunidadeEscolhidaResponse(
+    [property: JsonPropertyName("choice")] string Escolha,
+    [property: JsonPropertyName("notes")] string? Nota);
 
 public sealed record BondInvocadoResponse(
     [property: JsonPropertyName("name")] string? Nome,

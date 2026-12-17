@@ -150,6 +150,12 @@ public static class ErrosDeRolagem
     /// </summary>
     public static Erro NaoDaParaInvocar(string motivo) => ComCodigo(TipoErro.Conflito, "Não dá para invocar", motivo, "cannot_invoke");
 
+    /// <summary>
+    /// Fabula Ultima: não dá para anotar a Opportunity nesta rolagem (o motivo vai no detalhe).
+    /// </summary>
+    public static Erro NaoDaParaAnotarOportunidade(string motivo) =>
+        ComCodigo(TipoErro.Conflito, "Não dá para anotar a Opportunity", motivo, "cannot_choose_opportunity");
+
     /// <param name="posicao">1 = primeiro caractere da fórmula enviada; o tamanho dela + 1 = o fim.</param>
     public static Erro Formula(int posicao, string motivo) => new(
         TipoErro.Validacao,

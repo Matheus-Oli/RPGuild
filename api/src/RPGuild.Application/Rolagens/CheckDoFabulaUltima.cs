@@ -36,6 +36,14 @@ public static partial class CheckDoFabulaUltima
     public static readonly string[] Traits = ["identity", "theme", "origin"];
 
     /// <summary>
+    /// As Opportunities do livro (p. 41), mais "other" (uma reviravolta combinada com o mestre, escrita na nota).
+    /// </summary>
+    public static readonly string[] Oportunidades =
+        ["afflict", "assess", "bond", "unmask", "favor", "information", "lost-item", "faux-pas", "progress", "plot-twist", "advantage", "other"];
+
+    public const int NotaDaOportunidadeTamanhoMaximo = 200;
+
+    /// <summary>
     /// A fórmula já normalizada é de exatamente dois dados de atributo (d6 a d12), com ou sem um modificador:
     /// "1d8+1d10", "1d6+1d6-2".
     /// </summary>

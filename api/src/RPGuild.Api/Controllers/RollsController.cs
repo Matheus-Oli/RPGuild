@@ -84,6 +84,22 @@ public sealed class RollsController(RolagemService rolagens, BandejaService band
         return this.ParaResposta(resultado, rolagem => Ok(rolagem));
     }
 
+    /// <summary>
+    /// Fabula Ultima: quem tirou um Critical Success anota a Opportunity escolhida (p. 41); pode trocar enquanto o Check
+    /// não for rolado de novo (RollUpdated).
+    /// </summary>
+    [HttpPost("campaigns/{campaignId:guid}/rolls/{rollId:guid}/opportunity")]
+    [ProducesResponseType<RolagemResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AnotarOportunidade(
+        Guid campaignId, Guid rollId, AnotarOportunidadeRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await rolagens.AnotarOportunidadeAsync(User.Id(), campaignId, rollId, request, cancellationToken);
+        return this.ParaResposta(resultado, rolagem => Ok(rolagem));
+    }
+
     [HttpGet("characters/{characterId:guid}/rolls")]
     [ProducesResponseType<PaginaDeRolagensResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

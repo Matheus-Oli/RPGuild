@@ -578,6 +578,7 @@ public sealed class RolagemService(
                     {
                         Trait = new TraitInvocadoResponse(request.Trait, TextoOuNulo(request.Nome), [.. request.Dados.Order()]),
                         RefeitaDe = anterior.Id,
+                        Oportunidade = null,
                     },
                     CheckDoFabulaUltima.Valores(rolada),
                     total,
@@ -688,6 +689,69 @@ public sealed class RolagemService(
         }
 
         return completa;
+    }
+
+    /// <summary>
+    /// Fabula Ultima, Critical Success: quem rolou anota a Opportunity escolhida (p. 41). Pode trocar enquanto o Check
+    /// for o mais recente (não rolado de novo com um Trait). Todos veem no histórico (RollUpdated).
+    /// </summary>
+    public async Task<Resultado<RolagemResponse>> AnotarOportunidadeAsync(
+        Guid userId, Guid campanhaId, Guid rolagemId, AnotarOportunidadeRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var campanha = acesso.Valor!;
+        var mestreId = campanha.OwnerId;
+        Erro? erro = null;
+        Rolagem? rolagem = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                rolagem = await rolagens.ParaAlterarAsync(rolagemId, cancellationToken);
+                if (rolagem is null || rolagem.CampaignId != campanhaId || rolagem.CreatedAt < Desde())
+                {
+                    erro = ErrosDeRolagem.NaoEncontrada;
+                    return;
+                }
+
+                if (rolagem.UserId != userId)
+                {
+                    erro = RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId)
+                        ? ErrosDeRolagem.NaoDaParaAnotarOportunidade("Só quem rolou anota a Opportunity.")
+                        : ErrosDeRolagem.NaoEncontrada;
+                    return;
+                }
+
+                var teste = LerTeste(rolagem);
+                var motivo = teste?.Atributos is null
+                    ? "Só um Check do Fabula Ultima tem Opportunity."
+                    : teste.Critical != true
+                        ? "Só o Critical Success dá uma Opportunity."
+                        : teste.RefeitaPor is not null
+                            ? "Este Check já foi rolado de novo. Use a rolagem mais recente."
+                            : null;
+                if (motivo is not null)
+                {
+                    erro = ErrosDeRolagem.NaoDaParaAnotarOportunidade(motivo);
+                    return;
+                }
+
+                var novo = teste! with { Oportunidade = new OportunidadeEscolhidaResponse(request.Escolha, TextoOuNulo(request.Nota)) };
+                rolagem.TrocarTeste(JsonSerializer.Serialize(novo, RegrasDeRolagem.Json));
+                await rolagens.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        return await AvisarAlteradaAsync(rolagem!, mestreId, cancellationToken);
     }
 
     /// <summary>
