@@ -71,20 +71,45 @@ public static partial class CheckDoFabulaUltima
     /// dano é refeito com o HR (HR + n). Contra um alvo de Defense escondida (que a rolagem não grava),
     /// <paramref name="defesaEscondida"/> é a Defense dele agora; sem ela (o alvo saiu da lista), o "passou" fica como
     /// estava.
+    /// <para>
+    /// Feitiço ofensivo com alvos do conflito (passo 8): um Magic Check só, e cada alvo é atingido se a Magic Defense
+    /// dele for igual ou menor que o total (Critical atinge todos, Fumble nenhum, p. 116).
+    /// <paramref name="magicasEscondidas"/> traz a Magic Defense de agora dos alvos escondidos; um que saiu da lista fica
+    /// como estava.
+    /// </para>
     /// </summary>
     public static TesteDaRolagemResponse ComResultado(
-        TesteDaRolagemResponse teste, IReadOnlyList<int> dados, int total, int? defesaEscondida = null)
+        TesteDaRolagemResponse teste,
+        IReadOnlyList<int> dados,
+        int total,
+        int? defesaEscondida = null,
+        IReadOnlyDictionary<Guid, int>? magicasEscondidas = null)
     {
         var dificuldade = teste.DificuldadeNumerica ?? (teste.AlvoDoAtaque is { Escondida: true } ? defesaEscondida : null);
         var semComoComparar = dificuldade is null && teste.AlvoDoAtaque is { Escondida: true };
         var highRoll = HighRoll(dados[0], dados[1]);
+        var critical = Critical(dados[0], dados[1]);
+        var fumble = Fumble(dados[0], dados[1]);
         return teste with
         {
             HighRoll = highRoll,
-            Critical = Critical(dados[0], dados[1]),
-            Fumble = Fumble(dados[0], dados[1]),
+            Critical = critical,
+            Fumble = fumble,
             Passou = semComoComparar ? teste.Passou : Passou(dados[0], dados[1], total, dificuldade),
             Arma = teste.Arma is { } arma ? arma with { Total = Dano(highRoll, arma.Dano) } : null,
+            Feitico = teste.Feitico is { } feitico
+                ? feitico with { Total = feitico.Dano is { } n ? Dano(highRoll, n) : null }
+                : null,
+            AlvosDoFeitico = teste.AlvosDoFeitico?
+                .Select(alvo =>
+                {
+                    var defesa = alvo.DefesaMagica
+                        ?? (magicasEscondidas is not null && magicasEscondidas.TryGetValue(alvo.Id, out var agora) ? agora : null);
+                    return defesa is null && !critical && !fumble
+                        ? alvo
+                        : alvo with { Atingido = Passou(dados[0], dados[1], total, defesa ?? 0) == true };
+                })
+                .ToList(),
         };
     }
 

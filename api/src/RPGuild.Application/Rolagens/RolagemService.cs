@@ -123,6 +123,26 @@ public sealed class RolagemService(
             }
         }
 
+        List<AlvoDoConflito>? alvosDoFeitico = null;
+        if (request.Teste?.AlvosIds is { } alvosIds)
+        {
+            alvosDoFeitico = [];
+            foreach (var id in alvosIds)
+            {
+                if (RegrasDosAlvos.Achar(campanha, id) is not { } alvo)
+                {
+                    return ErrosDeRolagem.AlvoNaoEncontrado;
+                }
+
+                if (alvo.DefesaMagica is null)
+                {
+                    return ErrosDeRolagem.AlvoSemDefesaMagica;
+                }
+
+                alvosDoFeitico.Add(alvo);
+            }
+        }
+
         var formula = FormulaDeDados.Interpretar(request.Formula, modo, request.DadosDeBonus ?? 0, request.DadosDePenalidade ?? 0);
         if (!formula.Sucesso)
         {
@@ -140,7 +160,7 @@ public sealed class RolagemService(
             return ErrosDeRolagem.FormulaDoCheck;
         }
 
-        var teste = TesteComNivel(request, rolada.Valor!, dados, alvoDoAtaque);
+        var teste = TesteComNivel(request, rolada.Valor!, dados, alvoDoAtaque, alvosDoFeitico);
         if (!teste.Sucesso)
         {
             return teste.Erro!;
@@ -561,7 +581,8 @@ public sealed class RolagemService(
                     },
                     CheckDoFabulaUltima.Valores(rolada),
                     total,
-                    DefesaEscondida(campanha, teste));
+                    DefesaEscondida(campanha, teste),
+                    MagicasEscondidas(campanha, teste));
 
                 nova = Rolagem.Criar(
                     campanhaId,
@@ -648,7 +669,8 @@ public sealed class RolagemService(
                     teste with { Bond = new BondInvocadoResponse(TextoOuNulo(request.Nome), request.Forca) },
                     ValoresDosDados(rolagem),
                     rolagem.Total,
-                    DefesaEscondida(campanha, teste));
+                    DefesaEscondida(campanha, teste),
+                    MagicasEscondidas(campanha, teste));
                 rolagem.TrocarTeste(JsonSerializer.Serialize(novo, RegrasDeRolagem.Json));
                 await rolagens.SalvarAlteracoesAsync(cancellationToken);
             },
@@ -764,6 +786,19 @@ public sealed class RolagemService(
             ? RegrasDosAlvos.DefesaContra(atual, teste.Arma?.Magica == true)
             : null;
 
+    /// <summary>
+    /// Feitiço com alvos escondidos: a Magic Defense de cada um agora (os que saíram da lista ficam de fora).
+    /// </summary>
+    private static Dictionary<Guid, int>? MagicasEscondidas(Campanha campanha, TesteDaRolagemResponse teste) =>
+        teste.AlvosDoFeitico is { } alvos
+            ? MagicasEscondidas([.. alvos.Where(a => a.Escondida).Select(a => RegrasDosAlvos.Achar(campanha, a.Id)).OfType<AlvoDoConflito>()])
+            : null;
+
+    private static Dictionary<Guid, int>? MagicasEscondidas(IEnumerable<AlvoDoConflito>? alvos) =>
+        alvos?
+            .Where(a => a.Escondida && a.DefesaMagica is not null)
+            .ToDictionary(a => a.Id, a => a.DefesaMagica!.Value);
+
     private static TesteDaRolagemResponse? LerTeste(Rolagem rolagem) =>
         rolagem.Teste is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(rolagem.Teste, RegrasDeRolagem.Json);
 
@@ -772,7 +807,7 @@ public sealed class RolagemService(
     /// sucesso sai do d100 que ficou (o mesmo cálculo do front).
     /// </summary>
     private static Resultado<TesteDaRolagemResponse?> TesteComNivel(
-        RolarRequest request, FormulaRolada rolada, IDados dados, AlvoDoConflito? alvoDoAtaque)
+        RolarRequest request, FormulaRolada rolada, IDados dados, AlvoDoConflito? alvoDoAtaque, IReadOnlyList<AlvoDoConflito>? alvosDoFeitico)
     {
         if (request.Teste is not { } enviado)
         {
@@ -796,10 +831,18 @@ public sealed class RolagemService(
                         ? new ArmaDoAtaqueResponse(arma.Nome.Trim(), arma.Dano, arma.TipoDeDano, 0, magica ? true : null)
                         : null,
                     AlvoDoAtaque = alvoDoAtaque is null ? null : new AlvoDoAtaqueResponse(alvoDoAtaque.Id, alvoDoAtaque.Nome, alvoDoAtaque.Escondida),
+                    Feitico = enviado.Feitico is { } feitico
+                        ? new FeiticoDoCheckResponse(feitico.Nome.Trim(), feitico.Dano, feitico.TipoDeDano)
+                        : null,
+                    // Escondida, a Magic Defense não fica gravada (só o "atingido").
+                    AlvosDoFeitico = alvosDoFeitico?
+                        .Select(a => new AlvoDoFeiticoResponse(a.Id, a.Nome, a.Escondida, a.Escondida ? null : a.DefesaMagica, false))
+                        .ToList(),
                 },
                 CheckDoFabulaUltima.Valores(rolada),
                 rolada.Total,
-                alvoDoAtaque is null ? null : RegrasDosAlvos.DefesaContra(alvoDoAtaque, magica));
+                alvoDoAtaque is null ? null : RegrasDosAlvos.DefesaContra(alvoDoAtaque, magica),
+                MagicasEscondidas(alvosDoFeitico));
         }
 
         if (enviado.Alvo is not { } alvo)

@@ -59,6 +59,10 @@ public sealed record RolarRequest(
 /// o tipo. O servidor grava o dano com o HR sorteado.</param>
 /// <param name="AlvoId">Fabula Ultima, ataque: um dos alvos do conflito da bandeja. O servidor usa a Defense dele como a
 /// Difficulty Level (e, se ela é escondida, não a grava: só o "passou"). Não se junta com a <c>dl</c>.</param>
+/// <param name="Feitico">Fabula Ultima, feitiço ofensivo (Magic Check, passo 8): o nome e, se causa dano, o "n" (HR + n)
+/// e o tipo. O servidor grava o dano com o HR sorteado.</param>
+/// <param name="AlvosIds">Fabula Ultima, feitiço ofensivo: um ou mais alvos do conflito. Um Magic Check só para todos
+/// (p. 116): o servidor marca, para cada um, se a Magic Defense dele foi alcançada. Não se junta com a <c>dl</c>.</param>
 public sealed record TesteDaRolagemRequest(
     string Tipo,
     string Chave,
@@ -71,7 +75,17 @@ public sealed record TesteDaRolagemRequest(
     [property: JsonPropertyName("dl")] int? DificuldadeNumerica = null,
     [property: JsonPropertyName("leaderBond")] int? BondComOLider = null,
     [property: JsonPropertyName("weapon")] ArmaDoAtaqueRequest? Arma = null,
-    [property: JsonPropertyName("targetId")] Guid? AlvoId = null);
+    [property: JsonPropertyName("targetId")] Guid? AlvoId = null,
+    [property: JsonPropertyName("spell")] FeiticoDoCheckRequest? Feitico = null,
+    [property: JsonPropertyName("targetIds")] IReadOnlyList<Guid>? AlvosIds = null);
+
+/// <param name="Nome">O nome do feitiço ("Ignis").</param>
+/// <param name="Dano">O "n" do dano (HR + n), já com os bônus da ficha; null se o feitiço não causa dano.</param>
+/// <param name="TipoDeDano">Com o dano: o tipo, como na arma.</param>
+public sealed record FeiticoDoCheckRequest(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage")] int? Dano = null,
+    [property: JsonPropertyName("damageType")] string? TipoDeDano = null);
 
 /// <param name="Nome">O nome da arma ("Rapier").</param>
 /// <param name="Dano">O "n" do dano (HR + n), já com os bônus da ficha.</param>
@@ -176,6 +190,36 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                     .Must(tipo => CheckDoFabulaUltima.TiposDeDano.Contains(tipo))
                     .WithMessage("O tipo de dano precisa ser \"physical\", \"air\", \"bolt\", \"dark\", \"earth\", \"fire\", \"ice\", \"light\" ou \"poison\".");
             });
+            When(r => r.Teste!.Feitico is not null, () =>
+            {
+                RuleFor(r => r.Teste!.Atributos)
+                    .NotNull().WithMessage("O feitiço só vale num Check do Fabula Ultima (Magic Check).");
+                RuleFor(r => r.Teste!.Arma)
+                    .Null().WithMessage("O Check é de arma ou de feitiço, não dos dois.");
+                RuleFor(r => r.Teste!.Feitico!.Nome)
+                    .Must(nome => !string.IsNullOrWhiteSpace(nome)).WithMessage("Informe o nome do feitiço.")
+                    .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+                    .WithMessage($"O nome do feitiço pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+                RuleFor(r => r.Teste!.Feitico!.Dano)
+                    .InclusiveBetween(-CheckDoFabulaUltima.DanoMaximo, CheckDoFabulaUltima.DanoMaximo)
+                    .WithMessage($"O dano do feitiço vai de −{CheckDoFabulaUltima.DanoMaximo} a {CheckDoFabulaUltima.DanoMaximo}.");
+                RuleFor(r => r.Teste!.Feitico!.TipoDeDano)
+                    .Must((r, tipo) => (tipo is null) == (r.Teste!.Feitico!.Dano is null))
+                    .WithMessage("O tipo de dano vai junto (e só junto) do dano do feitiço.")
+                    .Must(tipo => tipo is null || CheckDoFabulaUltima.TiposDeDano.Contains(tipo))
+                    .WithMessage("O tipo de dano precisa ser \"physical\", \"air\", \"bolt\", \"dark\", \"earth\", \"fire\", \"ice\", \"light\" ou \"poison\".");
+            });
+            RuleFor(r => r.Teste!.AlvosIds)
+                .Must((r, alvos) => alvos is null || r.Teste!.Feitico is not null)
+                .WithMessage("Os alvos do conflito (targetIds) só valem num feitiço ofensivo.")
+                .Must(alvos => alvos is null || (alvos.Count >= 1 && alvos.Count <= RegrasDosAlvos.Maximo))
+                .WithMessage($"O feitiço leva de 1 a {RegrasDosAlvos.Maximo} alvos.")
+                .Must(alvos => alvos is null || alvos.Distinct().Count() == alvos.Count)
+                .WithMessage("O mesmo alvo veio duas vezes.")
+                .Must((r, alvos) => alvos is null || r.Teste!.DificuldadeNumerica is null)
+                .WithMessage("Com os alvos do conflito, a Magic Defense vem deles: não mande a dl.")
+                .Must((r, alvos) => alvos is null || r.PedidoId is null)
+                .WithMessage("Os alvos do conflito não valem na resposta a um pedido de teste.");
             RuleFor(r => r.Teste!.AlvoId)
                 .Must((r, alvo) => alvo is null || r.Teste!.Arma is not null)
                 .WithMessage("O alvo do conflito só vale num ataque (com a arma).")
@@ -422,7 +466,9 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("rerolledFrom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaDe = null,
     [property: JsonPropertyName("rerolledBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaPor = null,
     [property: JsonPropertyName("weapon"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArmaDoAtaqueResponse? Arma = null,
-    [property: JsonPropertyName("attackTarget"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AlvoDoAtaqueResponse? AlvoDoAtaque = null)
+    [property: JsonPropertyName("attackTarget"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AlvoDoAtaqueResponse? AlvoDoAtaque = null,
+    [property: JsonPropertyName("spell"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeiticoDoCheckResponse? Feitico = null,
+    [property: JsonPropertyName("spellTargets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<AlvoDoFeiticoResponse>? AlvosDoFeitico = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.
@@ -439,6 +485,26 @@ public sealed record ArmaDoAtaqueResponse(
     [property: JsonPropertyName("damageType")] string TipoDeDano,
     [property: JsonPropertyName("total")] int Total,
     [property: JsonPropertyName("magic"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Magica = null);
+
+/// <param name="Dano">O "n" (HR + n); null se o feitiço não causa dano.</param>
+/// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0); null sem dano.</param>
+public sealed record FeiticoDoCheckResponse(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Dano = null,
+    [property: JsonPropertyName("damageType"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TipoDeDano = null,
+    [property: JsonPropertyName("total"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Total = null);
+
+/// <summary>
+/// Um alvo do feitiço ofensivo: se foi atingido (Magic Defense igual ou menor que o total; Critical atinge todos, Fumble
+/// nenhum).
+/// </summary>
+/// <param name="DefesaMagica">A Magic Defense usada; null se o alvo é escondido (a rolagem não a grava).</param>
+public sealed record AlvoDoFeiticoResponse(
+    [property: JsonPropertyName("id")] Guid Id,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("hidden")] bool Escondida,
+    [property: JsonPropertyName("magicDefense"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? DefesaMagica,
+    [property: JsonPropertyName("hit")] bool Atingido);
 
 /// <param name="Escondida">A Defense do alvo é escondida: a rolagem não a grava, só o "passou".</param>
 public sealed record AlvoDoAtaqueResponse(
