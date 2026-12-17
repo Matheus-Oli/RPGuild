@@ -28,7 +28,7 @@
       border-color 0.15s ease;
   }
 
-  .esc-botao:hover:not(:disabled) {
+  .esc-botao:hover:not(:disabled, [aria-checked='true'], [aria-pressed='true']) {
     background: rgb(var(--papiro-escuro-rgb) / 0.45);
   }
 

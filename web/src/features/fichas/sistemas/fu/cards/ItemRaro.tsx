@@ -209,7 +209,7 @@ function itemDaCriacao(c: Criacao): { item: ItemDoInventario; conta: string[] } 
   const falta = faltaNaQuality(c.quality)
   if (falta) return falta
   if (!calculado) return 'Escolha a base.'
-  const nome = c.nome.trim() || c.quality?.name || nomeDaBase || NOME_DO_TIPO[c.tipo]
+  const nome = c.nome.trim() || nomeDaBase || c.quality?.name || NOME_DO_TIPO[c.tipo]
   const item = novoItemRaro(c.tipo, nome, calculado, {
     base: c.tipo === 'accessory' ? null : c.base,
     example: null,
