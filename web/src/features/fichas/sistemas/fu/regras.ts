@@ -1,4 +1,5 @@
 import type { Remendo } from '../../remendo'
+import { efeitoDoArcano } from './arcanos'
 import { bonusDaFicha, defesaFixaDaArmadura, type Bonus } from './motor'
 import {
   ATRIBUTOS,
@@ -37,9 +38,17 @@ export const statusQueBaixam = (d: DadosFu, atributo: Atributo): Status[] =>
     (s) => d.statuses[s] && ATRIBUTOS_DO_STATUS[s].includes(atributo),
   )
 
-/** O dado atual: o base menos um tamanho por status (status diferentes somam), nunca abaixo de d6. */
-export const dadoAtual = (d: DadosFu, atributo: Atributo): Dado =>
-  Math.max(6, d.attributes[atributo] - 2 * statusQueBaixam(d, atributo).length) as Dado
+/**
+ * O dado atual: o base menos um tamanho por status (status diferentes somam), nunca abaixo de d6. Com o
+ * Arcano do Grimório invocado, o dado de INS conta como um tamanho maior (até d12) antes dos status.
+ */
+export const dadoAtual = (d: DadosFu, atributo: Atributo): Dado => {
+  const base =
+    atributo === 'ins' && efeitoDoArcano(d).insMaior
+      ? Math.min(12, d.attributes.ins + 2)
+      : d.attributes[atributo]
+  return Math.max(6, base - 2 * statusQueBaixam(d, atributo).length) as Dado
+}
 
 export const dadosAtuais = (d: DadosFu): Record<Atributo, Dado> =>
   Object.fromEntries(ATRIBUTOS.map((a) => [a, dadoAtual(d, a)])) as Record<Atributo, Dado>

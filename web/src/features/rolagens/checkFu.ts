@@ -72,13 +72,26 @@ export function resultadoDoCheck(c: CheckFu) {
   if (c.critical) return 'Critical Success'
   if (c.fumble) return 'Fumble'
   if (c.passed == null) return ''
-  if (c.weapon) return c.passed ? 'Acertou' : 'Errou'
+  if (c.weapon || c.spell) return c.passed ? 'Acertou' : 'Errou'
   return c.passed ? 'Passou' : 'Não passou'
 }
 
-/** O dano do ataque: "Rapier: 12 de dano physical (HR 6 + 6)". Vazio fora do ataque. */
+/**
+ * O dano do ataque ou do feitiço: "Rapier: 12 de dano physical (HR 6 + 6)". Feitiço sem dano: só o
+ * nome. Vazio fora do ataque e do feitiço.
+ */
 export function textoDoDano(c: TesteRolado) {
-  const w = c.weapon
+  const w =
+    c.weapon ??
+    (c.spell?.total != null && c.spell.damageType
+      ? {
+          ...c.spell,
+          damage: c.spell.damage ?? 0,
+          damageType: c.spell.damageType,
+          total: c.spell.total,
+        }
+      : null)
+  if (!w && c.spell && c.highRoll != null) return `${c.spell.name} (HR ${c.highRoll})`
   if (!w || c.highRoll == null) return ''
   const n = w.damage ? ` ${w.damage > 0 ? '+' : '−'} ${Math.abs(w.damage)}` : ''
   return `${w.name}: ${w.total} de dano ${w.damageType} (HR ${c.highRoll}${n})`
@@ -86,6 +99,7 @@ export function textoDoDano(c: TesteRolado) {
 
 /** A dificuldade do Check: "DL 10"; no ataque, "Defense 9", "Lobo, Defense 9" ou "Lobo, Defense escondida". */
 function textoDaDificuldade(c: CheckFu) {
+  if (c.spell) return c.dl != null ? `Magic Defense ${c.dl}` : ''
   const alvo = c.attackTarget
   if (c.weapon) {
     const nome = c.weapon.magic ? 'Magic Defense' : 'Defense'
@@ -104,12 +118,32 @@ export function textoDoCheck(c: CheckFu) {
   const dl = textoDaDificuldade(c)
   return [
     resultado && dl ? `${resultado} (${dl})` : resultado || dl,
-    c.weapon ? textoDoDano(c) : `HR ${c.highRoll}`,
+    c.weapon || c.spell ? textoDoDano(c) : `HR ${c.highRoll}`,
+    textoDosAlvosDoFeitico(c),
     c.critical ? 'ganha uma Opportunity' : '',
     c.fumble ? 'a oposição ganha uma Opportunity' : '',
     c.trait ? `${NOME_DO_TRAIT[c.trait.trait]}${c.trait.name ? `: ${c.trait.name}` : ''}` : '',
     c.bond ? `Bond${c.bond.name ? ` com ${c.bond.name}` : ''} +${c.bond.strength}` : '',
     c.rerolledBy ? 'rolado de novo' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/**
+ * Feitiço contra alvos do conflito: "Atingiu Lobo (M. Defense 7), Golem · Não atingiu Orc". Critical
+ * atinge todos; Fumble, nenhum.
+ */
+export function textoDosAlvosDoFeitico(c: TesteRolado) {
+  const alvos = c.spellTargets
+  if (!alvos?.length) return ''
+  const nome = (a: (typeof alvos)[number]) =>
+    a.magicDefense != null ? `${a.name} (M. Defense ${a.magicDefense})` : a.name
+  const atingidos = alvos.filter((a) => a.hit).map(nome)
+  const outros = alvos.filter((a) => !a.hit).map(nome)
+  return [
+    atingidos.length ? `Atingiu ${atingidos.join(', ')}` : '',
+    outros.length ? `Não atingiu ${outros.join(', ')}` : '',
   ]
     .filter(Boolean)
     .join(' · ')

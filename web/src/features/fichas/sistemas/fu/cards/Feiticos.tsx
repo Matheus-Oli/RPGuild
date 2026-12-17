@@ -1,0 +1,781 @@
+import { useState } from 'react'
+import { Escolha } from '@/components/comum/Escolha'
+import type { TipoDeDano } from '@/lib/api/rolagens'
+import { useCampanha } from '@/lib/api/campanhas'
+import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
+import { DicaInfo } from '../../../componentes/DicaInfo'
+import { useEdicao } from '../../../componentes/edicao'
+import { BotaoRemover } from '../../../componentes/ListaEditavel'
+import { tituloDoTeste } from '../../../rolagens/modo'
+import { useRolarNaFicha } from '../../../rolagens/contexto'
+import {
+  ARCANOS,
+  arcanoLivre,
+  arcanoParaAFicha,
+  CUSTO_DE_INVOCAR,
+  textosDoArcano,
+  type ArcanoDaFicha,
+} from '../arcanos'
+import { TIPOS_DE_DANO } from '../equipamento'
+import {
+  custoDoFeitico,
+  FEITICOS,
+  feiticoLivre,
+  feiticoParaAFicha,
+  motivoParaNaoAprender,
+  numerosDoFeitico,
+  SKILL_DOS_FEITICOS,
+  vagasDeFeiticos,
+  type FeiticoDaFicha,
+} from '../feiticos'
+import { slTotal, textoDasParcelas } from '../motor'
+import { atualDa, emCrisis, perder, recuperar } from '../regras'
+import {
+  AREAS,
+  contaDoRitual,
+  disciplinasDaFicha,
+  POTENCIAS,
+  type Area,
+  type Disciplina,
+  type Potencia,
+} from '../rituais'
+import { checkDoRitual, magicCheck, nomeDoPar, numerosDoFeiticoOfensivo, type Par } from '../testes'
+import { useFu } from '../useFu'
+
+const sinal = (n: number) => `${n > 0 ? '+' : '−'} ${Math.abs(n)}`
+
+// ---------------------------------------------------------------- card Feitiços
+
+/**
+ * Os feitiços aprendidos (livro básico, p. 114–117): aprender pela Skill da classe (um por SL), lançar
+ * (desconta o MP) e, no ofensivo, o Magic Check contra a Magic Defense digitada ou a dos alvos do
+ * conflito (um Check só para todos).
+ */
+export function Feiticos() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [aberto, setAberto] = useState<string | null>(null)
+  const [aviso, setAviso] = useState('')
+  const vagas = vagasDeFeiticos(dados).filter((l) => l.sl > 0 || l.aprendidos > 0)
+  const mp = atualDa(dados, 'mp')
+
+  const aprender = (id: string) => {
+    const x = FEITICOS.find((f) => f.id === id)
+    if (x && !motivoParaNaoAprender(dados, x))
+      mudarDados((d) => ({ spells: [...d.spells, feiticoParaAFicha(x)] }))
+  }
+  const mudar = (id: string, m: Partial<FeiticoDaFicha>) =>
+    mudarDados((d) => ({ spells: d.spells.map((s) => (s.id === id ? { ...s, ...m } : s)) }))
+
+  return (
+    <div className="fu-feiticos">
+      <p className="fx-pq m-0">
+        <b className="num">{mp}</b> MP
+        {vagas.map((l) => (
+          <span key={l.classe}>
+            {' · '}
+            {SKILL_DOS_FEITICOS[l.classe].nome}:{' '}
+            <b className="num">
+              {l.aprendidos}/{l.limite}
+            </b>
+            {l.extra ? ' (com Extra Spells)' : ''}
+          </span>
+        ))}
+      </p>
+      {editavel && (
+        <div className="fx-row fu-feitico-novo">
+          <Escolha
+            rotulo="Aprender feitiço do livro"
+            acao
+            compacta
+            placeholder="Aprender feitiço…"
+            valor=""
+            opcoes={FEITICOS.map((x) => {
+              const motivo = motivoParaNaoAprender(dados, x)
+              return {
+                valor: x.id,
+                rotulo: x.nome,
+                grupo: SKILL_DOS_FEITICOS[x.classe].classe,
+                detalhe:
+                  motivo ??
+                  `${x.mp}${x.porAlvo ? ' × alvo' : ''} MP${x.ofensivo ? ' · ofensivo' : ''}`,
+                desligada: !!motivo,
+              }
+            })}
+            aoMudar={aprender}
+          />
+          <button
+            type="button"
+            className="fu-botao"
+            title="Feitiço do Chimerist, dado pelo mestre ou criado pelo grupo"
+            onClick={() => mudarDados((d) => ({ spells: [...d.spells, feiticoLivre()] }))}
+          >
+            Feitiço livre
+          </button>
+        </div>
+      )}
+      {dados.spells.length === 0 && (
+        <p className="fx-pq m-0">
+          Nenhum feitiço. Elemental Magic, Entropic Magic e Spiritual Magic ensinam um feitiço por
+          SL.
+        </p>
+      )}
+      <ul className="fu-lista-feiticos">
+        {dados.spells.map((s) => (
+          <LinhaDoFeitico
+            key={s.id}
+            s={s}
+            aberto={aberto === s.id}
+            aoAbrir={() => setAberto(aberto === s.id ? null : s.id)}
+            aoMudar={(m) => mudar(s.id, m)}
+            aoLancar={(texto) => {
+              setAberto(null)
+              setAviso(texto)
+            }}
+          />
+        ))}
+      </ul>
+      {aviso && (
+        <p className="fu-uso m-0" role="status">
+          {aviso}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function LinhaDoFeitico({
+  s,
+  aberto,
+  aoAbrir,
+  aoMudar,
+  aoLancar,
+}: {
+  s: FeiticoDaFicha
+  aberto: boolean
+  aoAbrir: () => void
+  aoMudar: (m: Partial<FeiticoDaFicha>) => void
+  aoLancar: (texto: string) => void
+}) {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { podeRolar } = useRolarNaFicha()
+  const f = numerosDoFeitico(s)
+  const ofensivo = f.ofensivo ? numerosDoFeiticoOfensivo(dados, s) : null
+  const livre = !s.catalog
+  const custo = f.porAlvo ? `${f.mp} × alvo` : f.mpAte != null ? `${f.mp} a ${f.mpAte}` : `${f.mp}`
+
+  return (
+    <li className="fu-feitico">
+      <span className="fu-arma-nome">
+        <b>
+          {f.nome}
+          {f.ofensivo && <span className="fu-ofensivo"> ofensivo</span>}
+        </b>
+        <span className="fx-pq">{[f.classe, f.alvo, f.duracao].filter(Boolean).join(' · ')}</span>
+      </span>
+      <span className="num">{custo} MP</span>
+      {ofensivo ? (
+        <span
+          className="num"
+          title={[
+            textoDasParcelas(ofensivo.precisao) &&
+              `Magic Check: ${textoDasParcelas(ofensivo.precisao)}`,
+            textoDasParcelas(ofensivo.dano) && `Dano: HR · ${textoDasParcelas(ofensivo.dano)}`,
+          ]
+            .filter(Boolean)
+            .join('\n')}
+        >
+          INS + WLP{ofensivo.bonus ? ` ${sinal(ofensivo.bonus)}` : ''}
+          {ofensivo.n != null &&
+            ` · HR ${ofensivo.n ? sinal(ofensivo.n) : ''} ${ofensivo.tipoDeDano}`}
+        </span>
+      ) : (
+        <span />
+      )}
+      <span className="fx-row fu-feitico-acoes">
+        {f.resumo && <DicaInfo texto={f.resumo} />}
+        {editavel && (f.ofensivo ? podeRolar : true) && (
+          <button type="button" className="fu-botao fu-rolar" onClick={aoAbrir}>
+            {aberto ? 'Fechar' : 'Lançar'}
+          </button>
+        )}
+        <BotaoRemover
+          nome={f.nome}
+          onClick={() => mudarDados((d) => ({ spells: d.spells.filter((x) => x.id !== s.id) }))}
+        />
+      </span>
+      {livre && editavel && <FeiticoLivre s={s} aoMudar={aoMudar} />}
+      {aberto && <Lancar s={s} aoLancar={aoLancar} />}
+    </li>
+  )
+}
+
+/** Os campos do feitiço livre. */
+function FeiticoLivre({
+  s,
+  aoMudar,
+}: {
+  s: FeiticoDaFicha
+  aoMudar: (m: Partial<FeiticoDaFicha>) => void
+}) {
+  return (
+    <div className="fu-feitico-livre">
+      <CampoDeTexto
+        rotulo="Nome do feitiço"
+        placeholder="Nome"
+        valor={s.name}
+        aoMudar={(name) => aoMudar({ name })}
+      />
+      <label className="fx-row">
+        <span className="lb">MP</span>
+        <CampoNumerico
+          rotulo="MP do feitiço"
+          min={0}
+          max={999}
+          valor={s.mp}
+          aoMudar={(mp) => aoMudar({ mp })}
+        />
+      </label>
+      <CampoDeTexto
+        rotulo="Alvo"
+        placeholder="Alvo"
+        valor={s.target}
+        aoMudar={(target) => aoMudar({ target })}
+      />
+      <Escolha
+        rotulo="Duração"
+        compacta
+        valor={s.duration === 'Cena' ? 'Cena' : 'Instantânea'}
+        opcoes={[
+          { valor: 'Instantânea', rotulo: 'Instantânea' },
+          { valor: 'Cena', rotulo: 'Cena' },
+        ]}
+        aoMudar={(duration) => duration && aoMudar({ duration })}
+      />
+      <Escolha
+        rotulo="Ofensivo"
+        compacta
+        valor={s.offensive ? 'sim' : 'nao'}
+        opcoes={[
+          { valor: 'nao', rotulo: 'Não ofensivo' },
+          { valor: 'sim', rotulo: 'Ofensivo' },
+        ]}
+        aoMudar={(v) => v && aoMudar({ offensive: v === 'sim' })}
+      />
+      {s.offensive && (
+        <>
+          <Escolha
+            rotulo="Tipo de dano"
+            formato="lista"
+            compacta
+            vazia="Sem dano"
+            valor={s.damageType ?? ''}
+            opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+            aoMudar={(t) =>
+              aoMudar(
+                t
+                  ? { damageType: t as TipoDeDano, damage: s.damage ?? 15 }
+                  : { damageType: null, damage: null },
+              )
+            }
+          />
+          {s.damageType && (
+            <label className="fx-row">
+              <span className="lb">HR +</span>
+              <CampoNumerico
+                rotulo="Dano do feitiço (HR + n)"
+                min={-99}
+                max={999}
+                valor={s.damage ?? 0}
+                aoMudar={(damage) => aoMudar({ damage })}
+              />
+            </label>
+          )}
+        </>
+      )}
+      <CampoDeTexto
+        rotulo="O que o feitiço faz"
+        placeholder="O que ele faz"
+        className="fu-feitico-notas"
+        valor={s.notes}
+        aoMudar={(notes) => aoMudar({ notes })}
+      />
+    </div>
+  )
+}
+
+/** Lançar: os alvos, o MP e, no ofensivo, o Magic Check. */
+function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) => void }) {
+  const { dados, ficha, mudarDados } = useFu()
+  const { rolar, modo, extras } = useRolarNaFicha()
+  const conflito = useCampanha(ficha.campaignId).data?.tray?.targets ?? []
+  const f = numerosDoFeitico(s)
+  const [quantos, setQuantos] = useState(1)
+  const [mpEscolhido, setMpEscolhido] = useState(f.mp)
+  const [escolhidos, setEscolhidos] = useState<string[]>([])
+  const [defesa, setDefesa] = useState('')
+  const [rolando, setRolando] = useState(false)
+  const maxAlvos = Math.max(1, f.maxAlvos)
+  const validos = escolhidos.filter((id) => conflito.some((a) => a.id === id))
+  const alvos = f.ofensivo && validos.length ? validos.length : quantos
+  const custo = custoDoFeitico(s, { alvos, mp: mpEscolhido })
+  const mp = atualDa(dados, 'mp')
+  const falta = custo > mp
+  const digitada = (() => {
+    const n = Number.parseInt(defesa, 10)
+    return n >= 1 && n <= 99 ? n : undefined
+  })()
+  const teste = f.ofensivo
+    ? magicCheck(dados, s, validos.length ? { alvos: validos } : { dl: digitada })
+    : null
+
+  const alternar = (id: string) =>
+    setEscolhidos((x) =>
+      x.includes(id) ? x.filter((y) => y !== id) : x.length >= maxAlvos ? x : [...x, id],
+    )
+
+  const lancar = async () => {
+    if (falta) return
+    if (teste) {
+      setRolando(true)
+      const r = await rolar(teste)
+      setRolando(false)
+      if (!r) return
+    }
+    mudarDados((d) => perder(d, 'mp', custo))
+    aoLancar(
+      `${f.nome}: −${custo} MP.${
+        f.ofensivo
+          ? ' O resultado está no alerta e no histórico; o dano vale para cada alvo atingido.'
+          : ''
+      }${f.resumo ? ` ${f.resumo}` : ''}`,
+    )
+  }
+
+  return (
+    <div className="fu-lancar">
+      {f.porAlvo && !(f.ofensivo && validos.length) && (
+        <Escolha
+          rotulo="Quantos alvos"
+          compacta
+          valor={String(quantos)}
+          opcoes={Array.from({ length: maxAlvos }, (_, i) => ({
+            valor: String(i + 1),
+            rotulo: i === 0 ? '1 alvo' : `${i + 1} alvos`,
+          }))}
+          aoMudar={(v) => v && setQuantos(Number(v))}
+        />
+      )}
+      {f.mpAte != null && (
+        <Escolha
+          rotulo="MP gasto"
+          compacta
+          valor={String(mpEscolhido)}
+          opcoes={Array.from({ length: Math.floor((f.mpAte - f.mp) / 10) + 1 }, (_, i) => {
+            const v = f.mp + i * 10
+            return { valor: String(v), rotulo: `${v} MP` }
+          })}
+          aoMudar={(v) => v && setMpEscolhido(Number(v))}
+        />
+      )}
+      {f.ofensivo && (
+        <div className="fu-alvo">
+          <span className="lb">Alvos</span>
+          {conflito.map((a) => {
+            const marcado = validos.includes(a.id)
+            return (
+              <button
+                key={a.id}
+                type="button"
+                className="fu-botao fu-pilula"
+                aria-pressed={marcado}
+                disabled={!marcado && validos.length >= maxAlvos}
+                title={
+                  a.magicDefense != null
+                    ? `Magic Defense ${a.magicDefense}`
+                    : a.defense == null
+                      ? 'Magic Defense escondida'
+                      : 'Sem Magic Defense cadastrada'
+                }
+                onClick={() => alternar(a.id)}
+              >
+                {a.name}
+              </button>
+            )
+          })}
+          {!validos.length && (
+            <input
+              className="fu-dl-num num"
+              inputMode="numeric"
+              aria-label="Magic Defense do alvo (opcional)"
+              placeholder="Magic Defense (opcional)"
+              maxLength={2}
+              value={defesa}
+              onChange={(e) => setDefesa(e.target.value.replace(/\D/g, '').replace(/^0+/, ''))}
+            />
+          )}
+        </div>
+      )}
+      <div className="fx-row fu-lancar-fim">
+        <span className="fx-pq">
+          Custo <b className="num">{custo} MP</b> (tem {mp})
+          {f.ofensivo && validos.length > 1 ? ' · um Magic Check para todos' : ''}
+        </span>
+        <button
+          type="button"
+          className="fu-botao fu-rolar"
+          disabled={falta || rolando}
+          title={
+            falta
+              ? `Faltam ${custo - mp} MP`
+              : teste
+                ? tituloDoTeste(teste, modo, extras)
+                : undefined
+          }
+          onClick={() => void lancar()}
+        >
+          {f.ofensivo ? `Lançar e rolar (−${custo} MP)` : `Lançar (−${custo} MP)`}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- card Rituals
+
+/**
+ * Rituals (livro básico, p. 118–121): a disciplina (entre as que o personagem faz), a potência e a
+ * área dão o MP e a Difficulty; o ingrediente raro corta o MP pela metade. Fazer o Ritual rola o Magic
+ * Check e desconta o MP.
+ */
+export function Rituais() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { podeRolar, rolar, modo, extras } = useRolarNaFicha()
+  const disciplinas = disciplinasDaFicha(dados)
+  const [disciplina, setDisciplina] = useState<Disciplina | ''>('')
+  const [indiceDoPar, setIndiceDoPar] = useState(0)
+  const [potencia, setPotencia] = useState<Potencia>('minor')
+  const [area, setArea] = useState<Area>('individual')
+  const [ingrediente, setIngrediente] = useState(false)
+  const [rolando, setRolando] = useState(false)
+
+  if (disciplinas.length === 0)
+    return (
+      <p className="fx-pq m-0">
+        Nenhuma classe do personagem faz Rituals. Elementalist, Entropist, Spiritist e Chimerist
+        fazem Rituals de Ritualism; as Skills Ritual Arcanism, Ritual Elementalism e as outras somam
+        a disciplina da classe.
+      </p>
+    )
+
+  const atual = disciplinas.find((x) => x.id === disciplina) ?? disciplinas[0]
+  const par: Par = atual.pares[Math.min(indiceDoPar, atual.pares.length - 1)]
+  const conta = contaDoRitual(potencia, area, ingrediente)
+  const mp = atualDa(dados, 'mp')
+  const falta = conta.mp > mp
+  const teste = checkDoRitual(
+    dados,
+    par,
+    conta.dl,
+    `Ritual · ${atual.nome} · ${conta.potencia.nome}, ${conta.area.nome}`,
+  )
+
+  const fazer = async () => {
+    if (falta) return
+    setRolando(true)
+    const r = await rolar(teste)
+    setRolando(false)
+    if (r) mudarDados((d) => perder(d, 'mp', conta.mp))
+  }
+
+  return (
+    <div className="fu-rituais">
+      <Escolha
+        rotulo="Disciplina do Ritual"
+        compacta
+        valor={atual.id}
+        opcoes={disciplinas.map((x) => ({ valor: x.id, rotulo: x.nome }))}
+        aoMudar={(v) => {
+          if (!v) return
+          setDisciplina(v as Disciplina)
+          setIndiceDoPar(0)
+        }}
+      />
+      <p className="fx-pq m-0">
+        {atual.usos} Magic Check: {atual.pares.map((p) => nomeDoPar(p)).join(' ou ')}.
+      </p>
+      {atual.pares.length > 1 && (
+        <Escolha
+          rotulo="Atributos do Magic Check"
+          compacta
+          valor={String(indiceDoPar)}
+          opcoes={atual.pares.map((p, i) => ({ valor: String(i), rotulo: nomeDoPar(p) }))}
+          aoMudar={(v) => v && setIndiceDoPar(Number(v))}
+        />
+      )}
+      <span className="lb">Potência</span>
+      <Escolha
+        rotulo="Potência do Ritual"
+        compacta
+        valor={potencia}
+        opcoes={POTENCIAS.map((p) => ({
+          valor: p.id,
+          rotulo: `${p.nome} (${p.mp} MP, DL ${p.dl})`,
+        }))}
+        aoMudar={(v) => v && setPotencia(v as Potencia)}
+      />
+      <span className="fx-pq">Ex.: {conta.potencia.exemplo}.</span>
+      <span className="lb">Área</span>
+      <Escolha
+        rotulo="Área do Ritual"
+        compacta
+        valor={area}
+        opcoes={AREAS.map((a) => ({ valor: a.id, rotulo: `${a.nome} (×${a.vezes})` }))}
+        aoMudar={(v) => v && setArea(v as Area)}
+      />
+      <span className="fx-pq">Ex.: {conta.area.exemplo}.</span>
+      <label className="fx-row fu-ingrediente">
+        <input
+          type="checkbox"
+          checked={ingrediente}
+          disabled={!editavel}
+          onChange={(e) => setIngrediente(e.target.checked)}
+        />
+        <span>Ingrediente raro (o mestre diz qual): MP pela metade</span>
+      </label>
+      <p className="fu-uso m-0">
+        <b className="num">{conta.mp} MP</b>
+        {ingrediente ? ` (${conta.cheio} pela metade)` : ''} · Difficulty{' '}
+        <b className="num">{conta.dl}</b> · em conflito, antes um Clock de{' '}
+        <b className="num">{conta.clock}</b> seções (ação Objective)
+      </p>
+      {podeRolar && editavel && (
+        <button
+          type="button"
+          className="fu-botao fu-rolar"
+          disabled={falta || rolando}
+          title={
+            falta ? `Faltam ${conta.mp - mp} MP (tem ${mp})` : tituloDoTeste(teste, modo, extras)
+          }
+          onClick={() => void fazer()}
+        >
+          Fazer o Ritual (−{conta.mp} MP)
+        </button>
+      )}
+      <span className="fx-pq">
+        O mestre decide se o efeito cabe num Ritual e a disciplina. Ritual não causa dano direto,
+        não dá nem tira status, HP, MP, IP ou pontos, e não cria criaturas nem equipamento. Na
+        falha, o efeito sai distorcido.
+      </span>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- card Arcanos
+
+/**
+ * Os Arcanos do Arcanist (livro básico, p. 178–183): vincular, invocar (40 MP; menos SL × 5 em Crisis
+ * com Emergency Arcanum; cura SL × 5 HP com Arcane Regeneration) e dispensar. Fundido, o motor soma o
+ * que é número (Roda, Portão, Grimório, Espada); o resto é texto.
+ */
+export function Arcanos() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [aviso, setAviso] = useState('')
+  const vinculados = dados.arcana.bound
+  const invocado = vinculados.find((a) => a.id === dados.arcana.summoned) ?? null
+  const crisis = emCrisis(dados)
+  const emergencia = slTotal(dados, 'emergency-arcanum')
+  const regeneracao = slTotal(dados, 'arcane-regeneration')
+  const custo = Math.max(0, CUSTO_DE_INVOCAR - (crisis ? emergencia * 5 : 0))
+  const mp = atualDa(dados, 'mp')
+  const temSkill = slTotal(dados, 'bind-and-summon') > 0
+
+  const mudar = (id: string, m: Partial<ArcanoDaFicha>) =>
+    mudarDados((d) => ({
+      arcana: { bound: d.arcana.bound.map((a) => (a.id === id ? { ...a, ...m } : a)) },
+    }))
+
+  const invocar = (a: ArcanoDaFicha) => {
+    if (custo > mp || invocado) return
+    const cura = regeneracao * 5
+    mudarDados((d) => ({
+      ...perder(d, 'mp', custo),
+      ...(cura ? recuperar(d, 'hp', cura) : {}),
+      arcana: { summoned: a.id },
+    }))
+    const nome = textosDoArcano(a, dados.level).nome
+    setAviso(`${nome} invocado: −${custo} MP${cura ? `, +${cura} HP (Arcane Regeneration)` : ''}.`)
+  }
+
+  const dispensar = (voluntario: boolean) => {
+    if (!invocado) return
+    const t = textosDoArcano(invocado, dados.level)
+    mudarDados({ arcana: { summoned: null } })
+    setAviso(
+      voluntario ? `${t.nome} dispensado. ${t.dispensar}` : `${t.nome} dispensado, sem o efeito.`,
+    )
+  }
+
+  return (
+    <div className="fu-arcanos">
+      <p className="fx-pq m-0">
+        Invocar: uma ação e <b className="num">{custo} MP</b>
+        {crisis && emergencia ? ` (Emergency Arcanum, em Crisis: −${emergencia * 5})` : ''}
+        {regeneracao ? ` · cura ${regeneracao * 5} HP (Arcane Regeneration)` : ''}. Um Arcano por
+        vez.
+        {!temSkill && ' Requer a Skill Bind and Summon.'}
+      </p>
+      {editavel && (
+        <div className="fx-row fu-feitico-novo">
+          <Escolha
+            rotulo="Vincular Arcano do livro"
+            acao
+            compacta
+            placeholder="Vincular Arcano…"
+            valor=""
+            opcoes={ARCANOS.map((c) => {
+              const ja = vinculados.some((a) => a.catalog === c.id)
+              return {
+                valor: c.id,
+                rotulo: c.nome,
+                detalhe: ja ? 'já vinculado' : c.dominios,
+                desligada: ja,
+              }
+            })}
+            aoMudar={(id) => {
+              const c = ARCANOS.find((x) => x.id === id)
+              if (c && !vinculados.some((a) => a.catalog === c.id))
+                mudarDados((d) => ({ arcana: { bound: [...d.arcana.bound, arcanoParaAFicha(c)] } }))
+            }}
+          />
+          <button
+            type="button"
+            className="fu-botao"
+            title="Um Arcano que o grupo criou para o mundo"
+            onClick={() =>
+              mudarDados((d) => ({ arcana: { bound: [...d.arcana.bound, arcanoLivre()] } }))
+            }
+          >
+            Arcano do grupo
+          </button>
+        </div>
+      )}
+      {vinculados.length === 0 && (
+        <p className="fx-pq m-0">
+          Nenhum Arcano vinculado. Quem pega Bind and Summon na criação começa com um à escolha; os
+          outros vêm da história.
+        </p>
+      )}
+      <ul className="fu-lista-feiticos">
+        {vinculados.map((a) => {
+          const t = textosDoArcano(a, dados.level)
+          const este = invocado?.id === a.id
+          return (
+            <li key={a.id} className={`fu-arcano${este ? 'fu-arcano-invocado' : ''}`}>
+              <div className="fx-row fu-arcano-topo">
+                <b>{t.nome}</b>
+                {este && <span className="fu-ofensivo">fundido</span>}
+                <span className="fx-row fu-feitico-acoes">
+                  {editavel && !este && (
+                    <button
+                      type="button"
+                      className="fu-botao fu-rolar"
+                      disabled={!!invocado || custo > mp}
+                      title={
+                        invocado
+                          ? 'Dispense o Arcano atual antes'
+                          : custo > mp
+                            ? `Faltam ${custo - mp} MP`
+                            : undefined
+                      }
+                      onClick={() => invocar(a)}
+                    >
+                      Invocar (−{custo} MP)
+                    </button>
+                  )}
+                  {editavel && este && (
+                    <>
+                      <button
+                        type="button"
+                        className="fu-botao fu-rolar"
+                        onClick={() => dispensar(true)}
+                      >
+                        Dispensar
+                      </button>
+                      <button
+                        type="button"
+                        className="fu-botao"
+                        title="Fim da cena, inconsciente, saiu de cena ou multi do Arcano da Espada"
+                        onClick={() => dispensar(false)}
+                      >
+                        Sem efeito
+                      </button>
+                    </>
+                  )}
+                  {!este && (
+                    <BotaoRemover
+                      nome={t.nome}
+                      onClick={() =>
+                        mudarDados((d) => ({
+                          arcana: { bound: d.arcana.bound.filter((x) => x.id !== a.id) },
+                        }))
+                      }
+                    />
+                  )}
+                </span>
+              </div>
+              {a.catalog ? (
+                <>
+                  <span className="fx-pq">Domínios: {t.dominios}</span>
+                  <span className="fx-pq">
+                    <b>Fundir:</b> {t.fundir}
+                  </span>
+                  <span className="fx-pq">
+                    <b>Dispensar:</b> {t.dispensar}
+                  </span>
+                </>
+              ) : (
+                <div className="fu-feitico-livre">
+                  <CampoDeTexto
+                    rotulo="Nome do Arcano"
+                    placeholder="Nome"
+                    valor={a.name}
+                    aoMudar={(name) => mudar(a.id, { name })}
+                  />
+                  <CampoDeTexto
+                    rotulo="Domínios"
+                    placeholder="Domínios"
+                    valor={a.domains}
+                    aoMudar={(domains) => mudar(a.id, { domains })}
+                  />
+                  <CampoDeTexto
+                    rotulo="Ao fundir"
+                    placeholder="Ao fundir"
+                    className="fu-feitico-notas"
+                    valor={a.merge}
+                    aoMudar={(merge) => mudar(a.id, { merge })}
+                  />
+                  <CampoDeTexto
+                    rotulo="Ao dispensar"
+                    placeholder="Ao dispensar"
+                    className="fu-feitico-notas"
+                    valor={a.dismiss}
+                    aoMudar={(dismiss) => mudar(a.id, { dismiss })}
+                  />
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {aviso && (
+        <p className="fu-uso m-0" role="status">
+          {aviso}
+        </p>
+      )}
+    </div>
+  )
+}

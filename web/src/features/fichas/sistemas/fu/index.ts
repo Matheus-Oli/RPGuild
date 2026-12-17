@@ -2,9 +2,11 @@ import {
   Activity,
   Award,
   Backpack,
+  BookOpen,
   Dices,
   Feather,
   FlaskConical,
+  Gem,
   Heart,
   Link2,
   Scale,
@@ -13,12 +15,14 @@ import {
   Sparkles,
   Swords,
   TrendingUp,
+  Wand2,
 } from 'lucide-react'
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards/Basicos'
 import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
+import { Arcanos, Feiticos, Rituais } from './cards/Feiticos'
 import { Classes } from './cards/Classes'
 import { Ataques, Equipamento } from './cards/Equipamento'
 import { Inventario } from './cards/Inventario'
@@ -145,6 +149,33 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'feiticos',
+      titulo: 'Feitiços',
+      dica: DICAS.feiticos,
+      icone: Wand2,
+      Componente: Feiticos,
+      minimo: { w: 5, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'rituais',
+      titulo: 'Rituals',
+      dica: DICAS.rituais,
+      icone: BookOpen,
+      Componente: Rituais,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'arcanos',
+      titulo: 'Arcanos',
+      dica: DICAS.arcanos,
+      icone: Gem,
+      Componente: Arcanos,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
       id: 'bonds',
       titulo: 'Bonds',
       dica: DICAS.bonds,
@@ -178,6 +209,9 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'ataques', x: 0, y: 48, w: 7, h: 8 },
     { i: 'inventario', x: 7, y: 48, w: 5, h: 11 },
     { i: 'equipamento', x: 0, y: 59, w: 12, h: 16 },
+    { i: 'feiticos', x: 0, y: 75, w: 12, h: 14 },
+    { i: 'rituais', x: 0, y: 89, w: 6, h: 16 },
+    { i: 'arcanos', x: 6, y: 89, w: 6, h: 16 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'nivel', 'fabula'] },
@@ -185,6 +219,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { id: 'atributos', rotulo: 'Atributos', cards: ['checks', 'atributos', 'status', 'defesas'] },
     { id: 'vida', rotulo: 'HP e MP', cards: ['medidas'] },
     { id: 'equipamento', rotulo: 'Equipamento', cards: ['ataques', 'equipamento', 'inventario'] },
+    { id: 'magia', rotulo: 'Magia', cards: ['feiticos', 'rituais', 'arcanos'] },
     { id: 'bonds', rotulo: 'Bonds', cards: ['bonds'] },
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },
   ],

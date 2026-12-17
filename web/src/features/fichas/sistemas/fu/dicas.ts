@@ -26,5 +26,11 @@ export const DICAS = {
     'Atacar rola o Accuracy Check da arma (os dois atributos dela) contra a Defense do alvo: escolha um alvo que o mestre pôs na bandeja ou digite a Defense. Se acertar, o dano é o High Roll (HR) mais o número da arma. Mão vazia ataca com Unarmed Strike.',
   inventario:
     'Inventory Points (IP) viram um item na hora: Elixir, Remedy, Tonic, Elemental Shard ou Magic Tent. O item é usado logo, não dá para guardar. Na própria ficha o efeito já entra; em outra criatura, aplique na ficha dela. Recarregar custa 10 zenit por IP, numa vila.',
+  feiticos:
+    'Elemental Magic, Entropic Magic e Spiritual Magic ensinam um feitiço da classe por SL (Extra Spells dá mais dois de uma lista). Lançar desconta o MP; "× alvo" custa por alvo. O feitiço ofensivo rola o Magic Check (INS + WLP) contra a Magic Defense: um Check só para todos os alvos, e cada um com Magic Defense igual ou menor é atingido. O dano é o High Roll (HR) mais o número do feitiço. O não ofensivo funciona sem rolar.',
+  rituais:
+    'Magia lenta e flexível para um problema da cena (o mestre decide se cabe). A potência dá o MP e a Difficulty; a área multiplica o MP. Um ingrediente raro corta o MP pela metade. Num conflito, o Ritual precisa antes de um Clock (ação Objective).',
+  arcanos:
+    'O Arcanist vincula Arcanos à alma e invoca um por vez (uma ação, 40 MP). Fundido, ganha os benefícios do Arcano até dispensá-lo; dispensar por vontade própria (no seu turno, sem gastar ação) dispara o efeito de dispensar. Fim de cena, desmaio ou sair de cena dispensam sem o efeito.',
   anotacoes: 'Nomes, lugares, pistas e o que quiser lembrar na próxima sessão.',
 } as const

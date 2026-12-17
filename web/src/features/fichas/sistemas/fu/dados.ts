@@ -92,6 +92,18 @@ export type TipoDeItem = (typeof TIPOS_DE_ITEM)[number]
 
 const atributo = z.enum(ATRIBUTOS)
 
+const tipoDeDano = z.enum([
+  'physical',
+  'air',
+  'bolt',
+  'dark',
+  'earth',
+  'fire',
+  'ice',
+  'light',
+  'poison',
+])
+
 /**
  * Os números de um item livre (`catalog` null), escritos à mão. Item do catálogo lê os números do
  * catálogo (`equipamento.ts`) e ignora estes. Arma: categoria, Accuracy (dois atributos + bônus),
@@ -117,9 +129,7 @@ const esquemaDosNumeros = objeto({
   accuracy: z.tuple([atributo, atributo]).catch(['dex', 'mig']),
   accuracyBonus: inteiro(-99, 99, 0),
   damage: inteiro(-99, 999, 0),
-  damageType: z
-    .enum(['physical', 'air', 'bolt', 'dark', 'earth', 'fire', 'ice', 'light', 'poison'])
-    .catch('physical'),
+  damageType: tipoDeDano.catch('physical'),
   twoHanded: simNao(),
   ranged: simNao(),
   martial: simNao(),
@@ -218,6 +228,11 @@ const esquema = z.object({
       }),
     ),
   }),
+  /**
+   * Feitiços aprendidos (passo 8). Do livro (`catalog` = id em `feiticos.ts`; `className` = a classe):
+   * os números vêm do catálogo. Livre (`catalog` null): tudo escrito, com o "n" do dano (HR + n) e o
+   * tipo, se causar dano.
+   */
   spells: lista(
     item({
       catalog: textoOuNulo(),
@@ -228,8 +243,26 @@ const esquema = z.object({
       duration: texto(),
       offensive: simNao(),
       notes: texto(),
+      damage: inteiroOuNulo(-99, 999),
+      damageType: tipoDeDano.nullable().catch(null),
     }),
   ),
+  /**
+   * Arcanos do Arcanist (passo 8): os vinculados (`catalog` = id em `arcanos.ts`, ou null num Arcano
+   * criado pelo grupo, com os textos escritos) e o id do que está invocado agora (null = nenhum).
+   */
+  arcana: objeto({
+    bound: lista(
+      item({
+        catalog: textoOuNulo(),
+        name: texto(),
+        domains: texto(),
+        merge: texto(),
+        dismiss: texto(),
+      }),
+    ),
+    summoned: textoOuNulo(),
+  }),
   projects: lista(
     item({
       name: texto(),

@@ -97,6 +97,19 @@ export interface TesteRolado extends TesteDaRolagem {
    * rolagem não traz a `dl` (só o `passed`).
    */
   attackTarget?: { id: string; name: string; hidden: boolean }
+  /** Fabula Ultima, feitiço ofensivo (Magic Check): o nome e, se causa dano, o "n" e o dano gravado. */
+  spell?: { name: string; damage?: number; damageType?: TipoDeDano; total?: number }
+  /**
+   * Fabula Ultima, feitiço ofensivo contra alvos do conflito: quem foi atingido. `magicDefense` não vem
+   * quando o alvo é escondido.
+   */
+  spellTargets?: {
+    id: string
+    name: string
+    hidden: boolean
+    magicDefense?: number
+    hit: boolean
+  }[]
 }
 
 /** Fabula Ultima: os tipos de dano (livro, p. 92). */
@@ -338,6 +351,10 @@ export interface TesteEnviado extends TesteDaRolagem {
   weapon?: { name: string; damage: number; damageType: TipoDeDano; magic?: boolean }
   /** Fabula Ultima, ataque: um alvo do conflito (a Defense vem dele; não vai junto da `dl`). */
   targetId?: string
+  /** Fabula Ultima, feitiço ofensivo: o nome e, se causa dano, o "n" (HR + n) e o tipo. */
+  spell?: { name: string; damage?: number; damageType?: TipoDeDano }
+  /** Fabula Ultima, feitiço ofensivo: alvos do conflito (não vai junto da `dl`). */
+  targetIds?: string[]
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */

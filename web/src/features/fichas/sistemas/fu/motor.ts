@@ -1,3 +1,4 @@
+import { efeitoDoArcano } from './arcanos'
 import { classeDoCatalogo, type ItemMarcial } from './classes'
 import type { DadosFu, ItemDoInventario } from './dados'
 import {
@@ -316,6 +317,11 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
   // Qualities dos Rare Items equipados (Bulwark, Amulet, Omnishield, Initiative Up).
   for (const alvo of ['defense', 'magicDefense', 'initiative'] as const)
     p[alvo].push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, alvo)))
+  // Arcano invocado (passo 8): Roda +1 Defense, Portão +1 Magic Defense.
+  const arcano = efeitoDoArcano(d)
+  if (arcano.defense) p.defense.push({ valor: arcano.defense, origem: arcano.nome ?? 'Arcano' })
+  if (arcano.magicDefense)
+    p.magicDefense.push({ valor: arcano.magicDefense, origem: arcano.nome ?? 'Arcano' })
   return p
 }
 
@@ -382,6 +388,9 @@ export function bonusDoAtaque(
       valoresEscolhidos(x.q, x.option)[0] === alcance ? numeroDoEfeito(x.q, 'dano') : 0,
     ),
   )
+  const arcano = efeitoDoArcano(d)
+  if (arcano.danoDosAtaques)
+    dano.push({ valor: arcano.danoDosAtaques, origem: arcano.nome ?? 'Arcano' })
   const powerful = distancia ? 'powerful-shot' : 'powerful-strike'
   if (temHeroica(d, powerful))
     dano.push({

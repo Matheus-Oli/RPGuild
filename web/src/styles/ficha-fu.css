@@ -564,6 +564,112 @@
     gap: 8px;
   }
 
+  /* ---------- Feitiços, Rituals e Arcanos (passo 8) ---------- */
+  .fu-feiticos,
+  .fu-rituais,
+  .fu-arcanos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-feitico-novo {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fu-lista-feiticos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-feitico {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto auto auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+  }
+  .fu-feitico-acoes {
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .fu-ofensivo {
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid var(--vinho);
+    border-radius: 6px;
+    color: var(--vinho);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .fu-feitico-livre,
+  .fu-lancar {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-feitico-livre .ed {
+    width: 140px;
+  }
+  .fu-feitico-livre .ed.num,
+  .fu-feitico-livre label .ed {
+    width: 56px;
+  }
+  .fu-feitico-livre .fu-feitico-notas {
+    flex: 1 1 220px;
+    width: auto;
+  }
+  .fu-lancar {
+    padding: 8px 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 10px;
+    background: rgb(var(--tinta-rgb) / 0.04);
+  }
+  .fu-lancar-fim {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fu-pilula[aria-pressed='true'] {
+    background: var(--azul-escuro);
+    color: var(--papiro);
+  }
+  .fu-ingrediente {
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .fu-arcano {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+  }
+  .fu-arcano-invocado {
+    padding: 6px 8px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 10px;
+  }
+  .fu-arcano-topo {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .fu-arcano-topo .fu-feitico-acoes {
+    margin-left: auto;
+  }
+
   @container (max-width: 460px) {
     .fu-heroica {
       flex-wrap: wrap;
@@ -577,7 +683,8 @@
     .fu-espacos {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .fu-arma {
+    .fu-arma,
+    .fu-feitico {
       grid-template-columns: minmax(0, 1fr) auto;
     }
   }

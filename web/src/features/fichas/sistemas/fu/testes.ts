@@ -4,9 +4,12 @@ import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
 import type { Remendo } from '../../remendo'
 import type { TesteDaFicha } from '../tipos'
 import { ATRIBUTOS, type Atributo, type DadosFu } from './dados'
+import { numerosDoFeitico, type FeiticoDaFicha } from './feiticos'
 import {
   armaMagica,
+  armasNasMaos,
   bonusDoAtaque,
+  bonusDoFeitico,
   bonusDosChecks,
   tipoDeDanoTrocado,
   type ArmaNaMao,
@@ -92,6 +95,59 @@ export function ataqueDaArma(
       ...(magica ? { magic: true } : {}),
     },
   }
+}
+
+/** Há uma arma Arcane equipada (Magic Artillery). */
+export const armaArcaneNasMaos = (d: DadosFu) =>
+  armasNasMaos(d).some((a) => a.numeros.categoria === 'arcane')
+
+/** Os números do Magic Check de um feitiço ofensivo: o bônus (com as parcelas) e o "n" do dano. */
+export function numerosDoFeiticoOfensivo(d: DadosFu, s: FeiticoDaFicha) {
+  const f = numerosDoFeitico(s)
+  const extra = bonusDoFeitico(d, { armaArcane: armaArcaneNasMaos(d), crisis: emCrisis(d) })
+  const dano: Parcela[] = f.dano ? [{ valor: f.dano.n, origem: f.nome }, ...extra.dano] : []
+  return {
+    precisao: extra.accuracy,
+    dano,
+    bonus: somar(extra.accuracy),
+    n: f.dano ? somar(dano) : null,
+    tipoDeDano: f.dano?.tipo ?? null,
+  }
+}
+
+/** O Magic Check dos feitiços (p. 115): INS + WLP, com os dados atuais. */
+export const PAR_DA_MAGIA: Par = ['ins', 'wlp']
+
+/**
+ * O Magic Check de um feitiço ofensivo (p. 116): INS + WLP e os bônus, contra a Magic Defense digitada
+ * (`dl`) ou a dos alvos do conflito (um Check só para todos). O dano (HR + n, com o tipo) vai junto, e
+ * o servidor grava o total.
+ */
+export function magicCheck(
+  d: DadosFu,
+  s: FeiticoDaFicha,
+  { dl, alvos }: { dl?: number; alvos?: string[] } = {},
+): TesteDaFicha {
+  const f = numerosDoFeitico(s)
+  const { bonus, n, tipoDeDano } = numerosDoFeiticoOfensivo(d, s)
+  return {
+    categoria: 'fu_check',
+    key: PAR_DA_MAGIA.join('+'),
+    label: `Magic Check · ${f.nome}`,
+    formula: comSituacional(PAR_DA_MAGIA.map((x) => `1d${dadoAtual(d, x)}`).join('+'), bonus),
+    usaD20: false,
+    atributos: [...PAR_DA_MAGIA],
+    ...(alvos?.length ? { alvosDoFeitico: alvos } : dl != null ? { dl } : {}),
+    feitico: {
+      name: f.nome.trim() || 'Feitiço',
+      ...(n != null && tipoDeDano ? { damage: n, damageType: tipoDeDano } : {}),
+    },
+  }
+}
+
+/** O Magic Check do Ritual (p. 119): o par da disciplina, contra a Difficulty da potência. */
+export function checkDoRitual(d: DadosFu, par: Par, dl: number, label: string): TesteDaFicha {
+  return { ...checkDoPar(d, par, label), dl }
 }
 
 /** Os dez pares possíveis de atributos, na ordem do livro. */

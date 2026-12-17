@@ -21,7 +21,19 @@ export function resultadoDaRolagem(
       texto: textoDoCheck(r.check),
       curto: r.check.weapon
         ? [resultadoDoCheck(r.check), `${r.check.weapon.total} de dano`].filter(Boolean).join(' · ')
-        : resultadoDoCheck(r.check) || `HR ${r.check.highRoll}`,
+        : r.check.spell
+          ? [
+              resultadoDoCheck(r.check),
+              r.check.spellTargets?.length
+                ? `${r.check.spellTargets.filter((a) => a.hit).length}/${r.check.spellTargets.length} atingidos`
+                : '',
+              r.check.spell.total != null
+                ? `${r.check.spell.total} de dano`
+                : `HR ${r.check.highRoll}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : resultadoDoCheck(r.check) || `HR ${r.check.highRoll}`,
       classe: classeDoCheck(r.check),
     }
   return null

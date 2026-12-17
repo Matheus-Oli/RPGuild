@@ -111,6 +111,8 @@ export const checkDoTeste = (
     | 'dl'
     | 'arma'
     | 'alvoDoConflito'
+    | 'feitico'
+    | 'alvosDoFeitico'
   >,
 ): TesteEnviado | null =>
   CATEGORIAS_COM_CHECK.includes(teste.categoria) ||
@@ -125,6 +127,10 @@ export const checkDoTeste = (
         ...(teste.atributos && teste.arma ? { weapon: teste.arma } : {}),
         ...(teste.atributos && teste.arma && teste.alvoDoConflito
           ? { targetId: teste.alvoDoConflito }
+          : {}),
+        ...(teste.atributos && teste.feitico ? { spell: teste.feitico } : {}),
+        ...(teste.atributos && teste.feitico && teste.alvosDoFeitico?.length
+          ? { targetIds: teste.alvosDoFeitico }
           : {}),
         ...(teste.alvo != null && teste.dificuldade && teste.dificuldade !== 'regular'
           ? { difficulty: teste.dificuldade }
@@ -197,6 +203,10 @@ export interface TesteDaFicha {
   arma?: { name: string; damage: number; damageType: TipoDeDano; magic?: boolean }
   /** Fabula Ultima, ataque: o id do alvo do conflito (a Defense vem dele, no servidor). */
   alvoDoConflito?: string
+  /** Fabula Ultima, feitiço ofensivo (Magic Check): o nome e, se causa dano, o "n" e o tipo. */
+  feitico?: { name: string; damage?: number; damageType?: TipoDeDano }
+  /** Fabula Ultima, feitiço ofensivo: os alvos do conflito (um Magic Check para todos). */
+  alvosDoFeitico?: string[]
 }
 
 export type TipoDeRolagem = 'd20' | 'd100' | 'fu'
