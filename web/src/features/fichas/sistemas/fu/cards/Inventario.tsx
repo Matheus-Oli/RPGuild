@@ -12,6 +12,13 @@ import {
 } from '../equipamento'
 import { ipQueFalta, recarregarIp, usarItemDeIp } from '../inventario'
 import { atualDa, ipMaximo } from '../regras'
+import {
+  SERVICOS,
+  TRANSPORTES,
+  comprarTransporte,
+  motivoParaNaoPagarCusto,
+  pagarServico,
+} from '../servicos'
 import { useFu } from '../useFu'
 
 /** O que aparece depois de usar o item (o efeito que a ficha não aplica sozinha). */
@@ -112,6 +119,7 @@ export function Inventario() {
           {aviso}
         </p>
       )}
+      <ServicosETransporte />
       {editavel && (
         <div className="fx-row fu-recarga">
           <button
@@ -135,5 +143,111 @@ export function Inventario() {
         </div>
       )}
     </div>
+  )
+}
+
+/** Serviços e transporte do livro (p. 124–125): tabela de consulta com "Pagar" e "Comprar". */
+function ServicosETransporte() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [aviso, setAviso] = useState('')
+  const aplicar = (r: ReturnType<typeof pagarServico>, texto: string) => {
+    if (typeof r === 'string') return setAviso(r)
+    mudarDados(() => r)
+    setAviso(texto)
+  }
+  return (
+    <details className="fu-guia">
+      <summary>Serviços e transporte</summary>
+      <p className="fx-pq m-0">
+        Preços de guia: o mestre ajusta ao mundo. Ração e combustível não precisam ser comprados, e
+        a montaria comprada assim não luta (para isso, o Faithful Companion do Wayfarer).
+      </p>
+      <table className="fu-tabela">
+        <thead>
+          <tr>
+            <th>Serviço</th>
+            <th>Custo</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {SERVICOS.map((s) => {
+            const motivo = motivoParaNaoPagarCusto(dados, s.custo)
+            return (
+              <tr key={s.id}>
+                <td>
+                  {s.nome}
+                  <DicaInfo texto={`${s.grupo}: ${s.descricao}`} />
+                </td>
+                <td className="num">{s.custo} z</td>
+                <td>
+                  {editavel && s.id !== 'ip-recharge' && (
+                    <button
+                      type="button"
+                      className="fu-botao"
+                      disabled={!!motivo}
+                      title={motivo ?? `Pagar ${s.custo} z`}
+                      onClick={() =>
+                        aplicar(pagarServico(dados, s), `${s.nome}: pagou ${s.custo} z.`)
+                      }
+                    >
+                      Pagar
+                    </button>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <table className="fu-tabela">
+        <thead>
+          <tr>
+            <th>Transporte</th>
+            <th>Custo</th>
+            <th>Passageiros</th>
+            <th>Viagem</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {TRANSPORTES.map((t) => {
+            const motivo = motivoParaNaoPagarCusto(dados, t.custo)
+            return (
+              <tr key={t.id}>
+                <td>{t.nome}</td>
+                <td className="num">{t.custo.toLocaleString('pt-BR')} z</td>
+                <td>{t.passageiros}</td>
+                <td className="num">×{t.distancia}</td>
+                <td>
+                  {editavel && (
+                    <button
+                      type="button"
+                      className="fu-botao"
+                      disabled={!!motivo}
+                      title={motivo ?? `Comprar por ${t.custo} z`}
+                      onClick={() =>
+                        aplicar(
+                          comprarTransporte(dados, t),
+                          `${t.nome} comprado por ${t.custo.toLocaleString('pt-BR')} z e posto na mochila.`,
+                        )
+                      }
+                    >
+                      Comprar
+                    </button>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      {aviso && (
+        <p className="fu-uso m-0" role="status">
+          {aviso}
+        </p>
+      )}
+    </details>
   )
 }

@@ -7,6 +7,7 @@ import {
   Dices,
   Feather,
   FlaskConical,
+  Hammer,
   Gem,
   Heart,
   Link2,
@@ -32,6 +33,7 @@ import { Clocks } from './cards/Clocks'
 import { AcoesDoConflito, Conflito } from './cards/Conflito'
 import { Ataques, Equipamento } from './cards/Equipamento'
 import { Inventario } from './cards/Inventario'
+import { Projects } from './cards/Projects'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
 import { dadosIniciais, lerDados, VERSAO, type DadosFu } from './dados'
 import { DICAS } from './dicas'
@@ -218,6 +220,15 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'projects',
+      titulo: 'Projects',
+      dica: DICAS.projects,
+      icone: Hammer,
+      Componente: Projects,
+      minimo: { w: 5, h: 10 },
+      recolhivel: true,
+    },
+    {
       id: 'anotacoes',
       titulo: 'Anotações',
       dica: DICAS.anotacoes,
@@ -254,12 +265,13 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'acoes', x: 6, y: 91, w: 6, h: 16 },
     { i: 'conflito', x: 0, y: 94, w: 6, h: 16 },
     { i: 'clocks', x: 6, y: 107, w: 6, h: 9 },
+    { i: 'projects', x: 0, y: 110, w: 6, h: 18 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'bonds', 'fabula', 'nivel'] },
     { id: 'atributos', rotulo: 'Atributos', cards: ['atributos', 'status', 'defesas', 'checks'] },
     { id: 'vida', rotulo: 'HP e conflito', cards: ['medidas', 'conflito', 'acoes', 'clocks'] },
-    { id: 'classes', rotulo: 'Classes', cards: ['classes'] },
+    { id: 'classes', rotulo: 'Classes', cards: ['classes', 'projects'] },
     { id: 'equipamento', rotulo: 'Equipamento', cards: ['equipamento', 'ataques', 'inventario'] },
     { id: 'magia', rotulo: 'Magia', cards: ['feiticos', 'rituais', 'arcanos'] },
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },

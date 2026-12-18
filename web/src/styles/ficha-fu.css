@@ -869,4 +869,97 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* ---------- Projects, Gadgets, serviços e transporte (passo 12) ---------- */
+  .fu-projects,
+  .fu-gadgets,
+  .fu-project {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-project {
+    padding: 8px 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 12px;
+  }
+  .fu-project-topo {
+    gap: 8px;
+  }
+  .fu-project-nome {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .fu-project-tabelas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-project-escolha,
+  .fu-project-ingrediente,
+  .fu-project-defeito,
+  .fu-gadget {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .fu-project-conta {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgb(var(--tinta-rgb) / 0.06);
+    font-size: 14px;
+  }
+  .fu-project-pagar,
+  .fu-project-ajudantes {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-project-progresso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .fu-project-barra {
+    flex: 1 1 100%;
+    height: 8px;
+  }
+  .fu-project-dia {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-project-dia-campos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .fu-gadget-nome {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .fu-guia {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .fu-guia > summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .fu-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .fu-tabela th,
+  .fu-tabela td {
+    padding: 3px 6px;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+    text-align: left;
+    vertical-align: top;
+  }
 }

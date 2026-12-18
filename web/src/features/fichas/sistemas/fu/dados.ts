@@ -10,6 +10,14 @@ import { z } from 'zod'
 
 export const VERSAO = 1
 
+/** As escolhas das tabelas de Projects (livro p. 135). */
+export const POTENCIAS_DO_PROJECT = ['minor', 'medium', 'major', 'extreme'] as const
+export type PotenciaDoProject = (typeof POTENCIAS_DO_PROJECT)[number]
+export const AREAS_DO_PROJECT = ['individual', 'small', 'large', 'huge'] as const
+export type AreaDoProject = (typeof AREAS_DO_PROJECT)[number]
+export const USOS_DO_PROJECT = ['consumable', 'permanent'] as const
+export type UsoDoProject = (typeof USOS_DO_PROJECT)[number]
+
 // Cada campo tem o seu padrão: chave que falta ou valor inválido vira o padrão na leitura (o que veio
 // continua gravado na API até o campo ser editado).
 const inteiro = (min: number, max: number, padrao: number) =>
@@ -303,15 +311,38 @@ const esquema = z.object({
    * rendeu e está inconsciente até a próxima cena; `sacrificed` = se sacrificou.
    */
   conflict: objeto({ guard: simNao(), surrendered: simNao(), sacrificed: simNao() }),
+  /**
+   * Projects (passo 12, livro p. 134–139). O custo sai da potência, da área e do uso (o motor), a não
+   * ser com `manual` ligado: aí vale o `cost` digitado. `flaw` = defeito (−25%), `helpers` = ajudantes
+   * contratados, `paid` = custo pago, `gotIngredient` = ingrediente conseguido, `progress` = progresso.
+   */
   projects: lista(
     item({
       name: texto(),
+      manual: simNao(),
       cost: inteiro(0, 99999999, 0),
-      progress: inteiro(0, 99999999, 0),
+      potency: z.enum(POTENCIAS_DO_PROJECT).catch('minor'),
+      area: z.enum(AREAS_DO_PROJECT).catch('individual'),
+      use: z.enum(USOS_DO_PROJECT).catch('consumable'),
+      ingredient: texto(),
+      gotIngredient: simNao(),
       flaw: simNao(),
+      flawText: texto(),
+      helpers: inteiro(0, 99, 0),
+      paid: simNao(),
+      progress: inteiro(0, 99999999, 0),
       notes: texto(),
     }),
   ),
+  /**
+   * Gadgets do Tinkerer (passo 12): quantos degraus de cada tipo de invenção a ficha tem
+   * (0 = nenhum, 1 = básico, 2 = avançado, 3 = superior).
+   */
+  gadgets: objeto({
+    alchemy: inteiro(0, 3, 0),
+    infusions: inteiro(0, 3, 0),
+    magitech: inteiro(0, 3, 0),
+  }),
   /** Opções dos Atlas (null quando a mesa não usa). */
   quirk: opcaoDoAtlas,
   zeroPower: opcaoDoAtlas,

@@ -208,6 +208,7 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
     arcana: { bound, summoned: null },
     equipment: { mainHand: null, offHand: null, armor: null, accessory: null },
     inventory: { ...e.dados.inventory, items: itens.map((i) => i.item) },
+    gadgets: { alchemy: 0, infusions: 0, magitech: 0, ...c.gadgets },
   }
   for (const { item, espaco } of itens)
     if (espaco) dados = aplicarRemendo(dados, equipar(dados, espaco, item.id))

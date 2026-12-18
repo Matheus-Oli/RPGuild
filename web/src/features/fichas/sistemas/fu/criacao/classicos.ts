@@ -20,7 +20,9 @@ export interface ClassicoFu {
   arcanos: string[]
   /** Os itens comprados; com `espaco`, já equipados. */
   itens: { id: string; espaco?: Espaco }[]
-  /** O que vai para as Anotações (o que a ficha ainda não guarda, como os Gadgets). */
+  /** Os degraus de Gadgets do Tinkerer (1 básico, 2 avançado, 3 superior). */
+  gadgets?: Partial<Record<'alchemy' | 'infusions' | 'magitech', number>>
+  /** O que vai para as Anotações (o que a ficha ainda não guarda). */
   anotacoes?: string
   /** Uma escolha que o livro deixa em aberto. */
   falta?: string
@@ -57,7 +59,7 @@ export const CLASSICOS: ClassicoFu[] = [
       { id: 'crossbow' },
       { id: 'travel-garb', espaco: 'armor' },
     ],
-    anotacoes: 'Gadgets (Tinkerer): Alchemy básica.',
+    gadgets: { alchemy: 1 },
   },
   {
     id: 'gambler',
@@ -290,7 +292,7 @@ export const CLASSICOS: ClassicoFu[] = [
       { id: 'pistol', espaco: 'mainHand' },
       { id: 'travel-garb', espaco: 'armor' },
     ],
-    anotacoes: 'Gadgets (Tinkerer): Infusions básicas e avançadas.',
+    gadgets: { infusions: 2 },
   },
   {
     id: 'pirate',
@@ -465,8 +467,8 @@ export const CLASSICOS: ClassicoFu[] = [
       { id: 'bronze-shield', espaco: 'offHand' },
       { id: 'sage-robe', espaco: 'armor' },
     ],
-    anotacoes:
-      'Gadgets (Tinkerer): Magitech básica, avançada e superior; feitiços da Magisphere: Clarão, Curar e Mortalha Elemental.',
+    gadgets: { magitech: 3 },
+    anotacoes: 'Magisferas: Clarão, Curar e Mortalha Elemental.',
   },
   {
     id: 'troubadour',

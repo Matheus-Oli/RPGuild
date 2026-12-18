@@ -9,6 +9,7 @@ import { BotaoDeRolar } from '../../coc/criacao/PassoCaracteristicas'
 import { Bloco, Cartoes } from '../../dnd2024/criacao/componentes'
 import { Bonds } from '../cards/Bonds'
 import { Classes } from '../cards/Classes'
+import { Gadgets } from '../cards/Projects'
 import { Espaco, Marciais } from '../cards/Equipamento'
 import { Arcanos, Feiticos } from '../cards/Feiticos'
 import { BotaoItemRaro } from '../cards/ItemRaro'
@@ -420,6 +421,7 @@ export function PassoClasses({ estado: e }: PropsDoPasso) {
         Benefits; no nível 10 ela é dominada e dá uma Heroic Skill.
       </p>
       <Classes />
+      <Gadgets />
     </Bloco>
   )
 }
