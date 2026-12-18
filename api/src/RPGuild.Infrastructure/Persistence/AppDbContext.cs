@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RPGuild.Domain.Campanhas;
+using RPGuild.Domain.Clocks;
 using RPGuild.Domain.Contas;
 using RPGuild.Domain.Conteudo;
 using RPGuild.Domain.Documentos;
@@ -62,6 +63,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<MapaDaCampanha> MapasDeCampanha => Set<MapaDaCampanha>();
 
     public DbSet<AlfineteNoMapa> AlfinetesNoMapa => Set<AlfineteNoMapa>();
+
+    public DbSet<ClockDaCampanha> ClocksDeCampanha => Set<ClockDaCampanha>();
 
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 

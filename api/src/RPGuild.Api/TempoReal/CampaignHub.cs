@@ -39,6 +39,7 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string TrayModeChanged = nameof(TrayModeChanged);
         public const string RollRequestChanged = nameof(RollRequestChanged);
         public const string TrayTargetsChanged = nameof(TrayTargetsChanged);
+        public const string ClockChanged = nameof(ClockChanged);
     }
 
     /// <summary>

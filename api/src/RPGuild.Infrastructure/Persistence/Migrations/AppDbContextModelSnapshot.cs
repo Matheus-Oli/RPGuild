@@ -417,6 +417,68 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Clocks.ClockDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<int>("Preenchidas")
+                        .HasColumnType("integer")
+                        .HasColumnName("filled");
+
+                    b.Property<int>("Secoes")
+                        .HasColumnType("integer")
+                        .HasColumnName("sections");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<bool>("VisivelParaJogadores")
+                        .HasColumnType("boolean")
+                        .HasColumnName("visible_to_players");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_clocks");
+
+                    b.HasIndex("CampaignId", "Ordem")
+                        .HasDatabaseName("ix_campaign_clocks_campaign_id_position");
+
+                    b.ToTable("campaign_clocks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_clocks_filled", "filled >= 0 AND filled <= sections");
+
+                            t.HasCheckConstraint("ck_campaign_clocks_sections", "sections >= 4 AND sections <= 12");
+
+                            t.HasCheckConstraint("ck_campaign_clocks_type", "type IN ('progress', 'threat')");
+                        });
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Contas.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1542,6 +1604,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_user_order_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Clocks.ClockDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_clocks_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Contas.RefreshToken", b =>

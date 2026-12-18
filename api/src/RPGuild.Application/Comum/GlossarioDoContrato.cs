@@ -150,6 +150,12 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["FichaNome"] = "characterName",
         ["PodeMover"] = "canMove",
 
+        // Clocks (Fabula Ultima)
+        ["Secoes"] = "sections",
+        ["Preenchidas"] = "filled",
+        ["VisivelParaJogadores"] = "visibleToPlayers",
+        ["Ordem"] = "position",
+
         // Sessões
         ["Passada"] = "isPast",
         ["SouMestre"] = "isGm",

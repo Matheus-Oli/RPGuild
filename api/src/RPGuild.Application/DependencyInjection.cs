@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using RPGuild.Application.Campanhas;
+using RPGuild.Application.Clocks;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
@@ -66,6 +67,8 @@ public static class DependencyInjection
         services.AddScoped<LimpezaDeNotificacoes>();
         services.AddScoped<TourService>();
         services.AddScoped<MapaService>();
+        services.AddScoped<EventosDosClocks>();
+        services.AddScoped<ClockService>();
         services.AddScoped<CargaDoSeed>();
         services.AddSingleton<VersoesDoCatalogo>();
         services.AddScoped<CatalogoService>();
