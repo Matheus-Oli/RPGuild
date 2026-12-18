@@ -47,6 +47,7 @@ import { SecaoDocumentos } from './SecaoDocumentos'
 import { SecaoFichas } from './SecaoFichas'
 import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
+import { SecaoClocks } from './SecaoClocks'
 import { SecaoRolagens } from './SecaoRolagens'
 import { SecaoSessoes } from './SecaoSessoes'
 import { SecaoVisaoGeral } from './SecaoVisaoGeral'
@@ -228,6 +229,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const mestre = detalhe.role === 'gm'
   const secoes = useSecoes()
   const mapa = useMapa(detalhe.id).data
+  const fu = detalhe.system.slug === 'fu'
   const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
   const [engrenagemAberta, setEngrenagemAberta] = useState(false)
   const [sessaoAberta, setSessaoAberta] = useState(false)
@@ -256,7 +258,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     <>
       <Hero detalhe={detalhe} onEngrenagem={() => setEngrenagemAberta(true)} />
       <AbasDaCampanha
-        secoes={mapaNaTela ? SECOES : SECOES.filter((s) => s.id !== 'mapa')}
+        secoes={SECOES.filter((s) => (s.id !== 'mapa' || mapaNaTela) && (s.id !== 'clocks' || fu))}
         atual={secoes.atual}
         irPara={secoes.irPara}
         abrirTudo={secoes.abrirTudo}
@@ -304,6 +306,13 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             mapa={mapaNaTela}
             meuId={usuario?.id}
             aberta={secoes.aberta('mapa')}
+            onAlternar={secoes.alternar}
+          />
+        )}
+        {fu && (
+          <SecaoClocks
+            detalhe={detalhe}
+            aberta={secoes.aberta('clocks')}
             onAlternar={secoes.alternar}
           />
         )}

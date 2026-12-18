@@ -1,0 +1,182 @@
+/*
+ * Fabula Ultima: os Clocks da campanha (seção da página, card da ficha e a ajuda de avanço). O
+ * relógio é um SVG em fatias: azul no Progresso, vinho na Ameaça.
+ */
+
+.ck-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ck-lista.compacta {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.ck-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--folha);
+}
+.ck-item.escondido {
+  border-style: dashed;
+  background: transparent;
+}
+.compacta .ck-item {
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+
+.ck-relogio {
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+.compacta .ck-relogio {
+  width: 56px;
+  height: 56px;
+}
+.ck-fatia {
+  fill: rgb(var(--papiro-rgb));
+  stroke: var(--tinta);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition: fill 0.3s ease;
+}
+.ck-fatia.cheia {
+  fill: var(--azul-escuro);
+}
+.ameaca .ck-fatia.cheia {
+  fill: var(--vinho);
+}
+.ck-aro {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.4;
+}
+.ck-pino {
+  fill: var(--tinta);
+}
+
+.ck-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.ck-nome {
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  line-height: 22px;
+}
+.ck-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  color: var(--muted-foreground);
+}
+.ck-completo {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ouro-claro);
+  color: var(--tinta);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ck-escondido {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--vinho);
+  font-size: 14px;
+}
+
+.ck-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+.ck-passos,
+.ck-ferramentas {
+  display: flex;
+  gap: 6px;
+}
+.ck-passo,
+.ck-ferramenta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.4);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tinta);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ck-ferramenta {
+  min-width: 32px;
+  padding: 0;
+}
+.ck-ferramenta.perigo {
+  color: var(--vinho);
+}
+.ck-passo:hover:not(:disabled),
+.ck-ferramenta:hover:not(:disabled) {
+  background: rgb(var(--tinta-rgb) / 0.07);
+}
+.ck-passo:focus-visible,
+.ck-ferramenta:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+.ck-passo:disabled,
+.ck-ferramenta:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+/* A ajuda de avanço: o relógio como vai ficar, ao lado da conta. */
+.ck-previa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--folha);
+}
+.ck-previa .ck-relogio {
+  width: 64px;
+  height: 64px;
+}
+.ck-caixa {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--azul-escuro);
+}
+.bj-h-clock {
+  margin-top: 4px;
+}
+
+@media (max-width: 1023px) {
+  .ck-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

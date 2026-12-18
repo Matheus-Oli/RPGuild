@@ -60,6 +60,12 @@ export interface EventosDaCampanha {
   RollRequestChanged: { rollRequest: PedidoDeTeste }
   /** Fabula Ultima: os alvos do conflito mudaram (sem as defesas escondidas, para os jogadores). */
   TrayTargetsChanged: { campaignId: string; targets: AlvoDoConflito[] }
+  /** Fabula Ultima: um Clock mudou (`clockId` null ao reordenar); a tela busca os Clocks de novo. */
+  ClockChanged: {
+    campaignId: string
+    clockId: string | null
+    action: 'created' | 'updated' | 'advanced' | 'deleted' | 'reordered'
+  }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -82,6 +88,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'TrayModeChanged',
   'RollRequestChanged',
   'TrayTargetsChanged',
+  'ClockChanged',
 ]
 
 type Ouvinte = (payload: never) => void

@@ -35,5 +35,7 @@ export const DICAS = {
     'Magia lenta e flexível para um problema da cena (o mestre decide se cabe). A potência dá o MP e a Difficulty; a área multiplica o MP. Um ingrediente raro corta o MP pela metade. Num conflito, o Ritual precisa antes de um Clock (ação Objective).',
   arcanos:
     'O Arcanist vincula Arcanos à alma e invoca um por vez (uma ação, 40 MP). Fundido, ganha os benefícios do Arcano até dispensá-lo; dispensar por vontade própria (no seu turno, sem gastar ação) dispara o efeito de dispensar. Fim de cena, desmaio ou sair de cena dispensam sem o efeito.',
+  clocks:
+    'Os relógios da campanha: cada seção é um passo rumo a um objetivo ou a um perigo. O mestre cria e preenche (um Check pode encher uma ou mais seções); todos veem mudar na hora.',
   anotacoes: 'Nomes, lugares, pistas e o que quiser lembrar na próxima sessão.',
 } as const

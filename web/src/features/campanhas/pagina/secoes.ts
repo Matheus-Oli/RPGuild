@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  Clock,
   Dices,
   FileText,
   LayoutDashboard,
@@ -13,7 +14,7 @@ import { useLocation } from 'react-router'
 import { reduzMovimento } from '@/lib/movimento'
 
 export type IdDaSecao =
-  'jogadores' | 'visao' | 'sessoes' | 'fichas' | 'documentos' | 'mapa' | 'rolagens'
+  'jogadores' | 'visao' | 'sessoes' | 'fichas' | 'documentos' | 'mapa' | 'clocks' | 'rolagens'
 
 export interface SecaoDoMenu {
   id: IdDaSecao
@@ -30,6 +31,8 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'documentos', titulo: 'Documentos', icone: FileText },
   // Só aparece com o mapa ligado e com imagem.
   { id: 'mapa', titulo: 'Mapa', icone: Map },
+  // Só nas campanhas de Fabula Ultima.
+  { id: 'clocks', titulo: 'Clocks', icone: Clock },
   { id: 'rolagens', titulo: 'Rolagens', icone: Dices },
 ]
 

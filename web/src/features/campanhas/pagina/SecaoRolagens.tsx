@@ -2,8 +2,10 @@ import { ChevronRight, Dices, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Campo, Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
+import { BotaoAplicarNoClock } from '@/features/rolagens/AplicarNoClock'
 import { BotaoRevelar } from '@/features/rolagens/BotaoRevelar'
 import { classeDoCheck, ehCheckFu, textoDoCheck } from '@/features/rolagens/checkFu'
+import { fonteDaRolagem } from '@/features/rolagens/clockFu'
 import { Faces } from '@/features/rolagens/Faces'
 import { useMembros, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFichas } from '@/lib/api/fichas'
@@ -37,7 +39,17 @@ function testeDaRolagem(r: Rolagem): string {
   return r.description ?? r.check?.key ?? '—'
 }
 
-function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }) {
+function LinhaDaRolagem({
+  rolagem,
+  livre,
+  clocksDe,
+}: {
+  rolagem: Rolagem
+  livre: boolean
+  /** Fabula Ultima, o mestre: a campanha dos Clocks (mostra "Aplicar num Clock"). */
+  clocksDe?: string
+}) {
+  const fonte = clocksDe ? fonteDaRolagem(rolagem) : null
   const modo = rolagem.mode === 'normal' ? null : MODOS[rolagem.mode]
   const etiqueta = etiquetaDaVisibilidade(rolagem)
   return (
@@ -70,6 +82,7 @@ function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }
             {textoDoCheck(rolagem.check)}
           </small>
         )}
+        {clocksDe && fonte && <BotaoAplicarNoClock campanhaId={clocksDe} fontes={[fonte]} />}
       </span>
       <span className="rl-dados">
         <span className="rl-form num">{rolagem.finalFormula}</span>
@@ -87,7 +100,15 @@ function LinhaDaRolagem({ rolagem, livre }: { rolagem: Rolagem; livre: boolean }
 }
 
 /** As rolagens do dia (recolhidas ao entrar): as com ficha e, depois, o grupo "Rolagens livres". */
-function GrupoDoDia({ titulo, itens }: { titulo: string; itens: Rolagem[] }) {
+function GrupoDoDia({
+  titulo,
+  itens,
+  clocksDe,
+}: {
+  titulo: string
+  itens: Rolagem[]
+  clocksDe?: string
+}) {
   const [aberto, setAberto] = useState(false)
   const [livresAbertas, setLivresAbertas] = useState(true)
   const comFicha = itens.filter((r) => r.character)
@@ -110,7 +131,7 @@ function GrupoDoDia({ titulo, itens }: { titulo: string; itens: Rolagem[] }) {
         <div>
           <ul className="rl-lista">
             {comFicha.map((r) => (
-              <LinhaDaRolagem key={r.id} rolagem={r} livre={false} />
+              <LinhaDaRolagem key={r.id} rolagem={r} livre={false} clocksDe={clocksDe} />
             ))}
             {livres.length > 0 && (
               <li className="rl-subpasta">
@@ -130,7 +151,7 @@ function GrupoDoDia({ titulo, itens }: { titulo: string; itens: Rolagem[] }) {
                   <div>
                     <ul className="rl-lista">
                       {livres.map((r) => (
-                        <LinhaDaRolagem key={r.id} rolagem={r} livre />
+                        <LinhaDaRolagem key={r.id} rolagem={r} livre clocksDe={clocksDe} />
                       ))}
                     </ul>
                   </div>
@@ -422,7 +443,12 @@ export function SecaoRolagens({ detalhe, meuId, aberta, onAlternar }: SecaoRolag
             <span className="text-right">Hora</span>
           </div>
           {grupos.map((g) => (
-            <GrupoDoDia key={g.dia} titulo={g.titulo} itens={g.itens} />
+            <GrupoDoDia
+              key={g.dia}
+              titulo={g.titulo}
+              itens={g.itens}
+              clocksDe={mestre && detalhe.system.slug === 'fu' ? detalhe.id : undefined}
+            />
           ))}
           {grupos.length === 0 && (
             <div className="px-5 py-8 text-center text-muted-foreground">

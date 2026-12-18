@@ -286,6 +286,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
           <FeedDaBandeja
             campanhaId={campanha.id}
             aoRepetir={campanha.role === 'gm' ? (p) => void repetir(p) : undefined}
+            clocks={campanha.role === 'gm' && campanha.system.slug === 'fu'}
           />
         </div>
       </AreaDeRolagem>

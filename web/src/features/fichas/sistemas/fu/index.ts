@@ -3,6 +3,7 @@ import {
   Award,
   Backpack,
   BookOpen,
+  Clock,
   Dices,
   Feather,
   FlaskConical,
@@ -26,6 +27,7 @@ import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
 import { Arcanos, Feiticos, Rituais } from './cards/Feiticos'
 import { Classes } from './cards/Classes'
+import { Clocks } from './cards/Clocks'
 import { AcoesDoConflito, Conflito } from './cards/Conflito'
 import { Ataques, Equipamento } from './cards/Equipamento'
 import { Inventario } from './cards/Inventario'
@@ -206,6 +208,15 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'clocks',
+      titulo: 'Clocks',
+      dica: DICAS.clocks,
+      icone: Clock,
+      Componente: Clocks,
+      minimo: { w: 4, h: 6 },
+      recolhivel: true,
+    },
+    {
       id: 'anotacoes',
       titulo: 'Anotações',
       dica: DICAS.anotacoes,
@@ -235,12 +246,13 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'feiticos', x: 0, y: 94, w: 12, h: 14 },
     { i: 'rituais', x: 0, y: 108, w: 6, h: 16 },
     { i: 'arcanos', x: 6, y: 108, w: 6, h: 16 },
+    { i: 'clocks', x: 0, y: 124, w: 12, h: 9 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'nivel', 'fabula'] },
     { id: 'classes', rotulo: 'Classes', cards: ['classes'] },
     { id: 'atributos', rotulo: 'Atributos', cards: ['checks', 'atributos', 'status', 'defesas'] },
-    { id: 'vida', rotulo: 'HP e conflito', cards: ['medidas', 'conflito', 'acoes'] },
+    { id: 'vida', rotulo: 'HP e conflito', cards: ['medidas', 'conflito', 'acoes', 'clocks'] },
     { id: 'equipamento', rotulo: 'Equipamento', cards: ['ataques', 'equipamento', 'inventario'] },
     { id: 'magia', rotulo: 'Magia', cards: ['feiticos', 'rituais', 'arcanos'] },
     { id: 'bonds', rotulo: 'Bonds', cards: ['bonds'] },
