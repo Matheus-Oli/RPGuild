@@ -34,3 +34,6 @@ export const TRAITS = [
   ['theme', 'Theme', 'Ex.: Vingança, Dever, Esperança'],
   ['origin', 'Origin', 'Ex.: Reino de Valdor'],
 ] as const
+
+/** Pronomes (texto livre, fora dos Traits que se invocam). */
+export const PRONOMES = { rotulo: 'Pronomes', exemplo: 'Ex.: ela/dela', maximo: 40 } as const

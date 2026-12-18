@@ -259,6 +259,38 @@
     justify-content: center;
     gap: 10px;
   }
+  .fu-fabula-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-regras {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fu-regras p {
+    margin: 0;
+  }
+  ul.fu-regras {
+    padding-left: 16px;
+    list-style: disc;
+  }
+  .fu-marciais {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .fu-marcial {
+    font-size: 14px;
+    color: rgb(var(--tinta-rgb) / 0.5);
+  }
+  .fu-marcial[data-sim] {
+    color: rgb(var(--tinta-rgb));
+    font-weight: 600;
+  }
   .fu-fabula-num {
     width: 72px;
     font-size: 32px;
@@ -430,7 +462,7 @@
   }
   .fu-espacos {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 8px;
   }
   .fu-espaco {

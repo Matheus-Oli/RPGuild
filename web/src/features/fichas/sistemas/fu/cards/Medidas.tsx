@@ -140,36 +140,48 @@ export function FabulaPoints() {
   const editavel = useEdicao()
   const fp = dados.fabulaPoints
   return (
-    <div className="fu-fabula">
-      {editavel && (
-        <button
-          type="button"
-          className="fu-botao"
-          aria-label="Gastar 1 Fabula Point"
-          disabled={fp <= 0}
-          onClick={() => mudarDados((d) => ({ fabulaPoints: Math.max(0, d.fabulaPoints - 1) }))}
-        >
-          −1
-        </button>
-      )}
-      <CampoNumerico
-        className="fx-val fu-fabula-num num"
-        rotulo="Fabula Points"
-        valor={fp}
-        min={0}
-        max={999}
-        aoMudar={(fabulaPoints) => mudarDados({ fabulaPoints })}
-      />
-      {editavel && (
-        <button
-          type="button"
-          className="fu-botao"
-          aria-label="Ganhar 1 Fabula Point"
-          onClick={() => mudarDados((d) => ({ fabulaPoints: Math.min(999, d.fabulaPoints + 1) }))}
-        >
-          +1
-        </button>
-      )}
+    <div className="fu-fabula-card">
+      <div className="fu-fabula">
+        {editavel && (
+          <button
+            type="button"
+            className="fu-botao"
+            aria-label="Gastar 1 Fabula Point"
+            disabled={fp <= 0}
+            onClick={() => mudarDados((d) => ({ fabulaPoints: Math.max(0, d.fabulaPoints - 1) }))}
+          >
+            −1
+          </button>
+        )}
+        <CampoNumerico
+          className="fx-val fu-fabula-num num"
+          rotulo="Fabula Points"
+          valor={fp}
+          min={0}
+          max={999}
+          aoMudar={(fabulaPoints) => mudarDados({ fabulaPoints })}
+        />
+        {editavel && (
+          <button
+            type="button"
+            className="fu-botao"
+            aria-label="Ganhar 1 Fabula Point"
+            onClick={() => mudarDados((d) => ({ fabulaPoints: Math.min(999, d.fabulaPoints + 1) }))}
+          >
+            +1
+          </button>
+        )}
+      </div>
+      <div className="fu-regras fx-pq">
+        <p>
+          <b>Ganha:</b> +1 se começar a sessão sem nenhum · +1 no Fumble · +1 quando um Villain
+          entra em cena · +2 ao se render.
+        </p>
+        <p>
+          <b>Usa:</b> invocar um Trait · invocar um Bond (um por Check) · alterar a história (com a
+          permissão de quem criou o elemento).
+        </p>
+      </div>
     </div>
   )
 }

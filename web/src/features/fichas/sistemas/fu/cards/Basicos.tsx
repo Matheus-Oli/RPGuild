@@ -21,7 +21,7 @@ import {
   textoDasParcelas,
 } from '../motor'
 import { BotaoSubirDeNivel } from './SubirDeNivel'
-import { NOME_DO_ATRIBUTO, NOME_DO_STATUS, TRAITS } from '../textos'
+import { NOME_DO_ATRIBUTO, NOME_DO_STATUS, PRONOMES, TRAITS } from '../textos'
 import { useFu } from '../useFu'
 
 const OPCOES_DE_DADO = DADOS.map((n) => ({ valor: String(n), rotulo: `d${n}` }))
@@ -30,6 +30,16 @@ export function Traits() {
   const { dados, mudarDados } = useFu()
   return (
     <div className="fu-traits">
+      <div className="fx-def">
+        <span className="lb">{PRONOMES.rotulo}</span>
+        <CampoDeTexto
+          rotulo={PRONOMES.rotulo}
+          placeholder={PRONOMES.exemplo}
+          valor={dados.traits.pronouns}
+          maxLength={PRONOMES.maximo}
+          aoMudar={(pronouns) => mudarDados({ traits: { pronouns } })}
+        />
+      </div>
       {TRAITS.map(([chave, rotulo, exemplo]) => (
         <div key={chave} className="fx-def">
           <span className="lb">{rotulo}</span>
@@ -95,6 +105,12 @@ export function NivelEXp() {
             : `Faltam ${XP_POR_NIVEL - dados.exp} XP para o próximo nível.`}
         </span>
       )}
+      <ul className="fu-regras fx-pq">
+        <li>Fim de cada sessão: +5 XP.</li>
+        <li>+ Fabula Points gastos pelo grupo ÷ número de PJs.</li>
+        <li>+ Ultima Points gastos pelos Villains.</li>
+        <li>Com 10 XP ou mais: perde 10 e sobe 1 nível.</li>
+      </ul>
     </div>
   )
 }

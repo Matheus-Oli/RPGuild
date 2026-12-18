@@ -181,7 +181,12 @@ const esquema = z.object({
   system: z.literal('fu').catch('fu'),
   /** `npc` = ficha simplificada (passo de NPCs). */
   kind: z.enum(['player', 'npc']).catch('player'),
-  traits: objeto({ identity: texto(), theme: texto(), origin: texto() }),
+  traits: objeto({
+    identity: texto(),
+    theme: texto(),
+    origin: texto(),
+    pronouns: texto().transform((s) => s.slice(0, 40)),
+  }),
   level: inteiro(5, 50, 5),
   exp: inteiro(0, 99999, 0),
   /** O dado base de cada atributo (o atual sai dos status). Padrão: Jack of All Trades (d8 em tudo). */

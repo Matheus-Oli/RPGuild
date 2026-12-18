@@ -46,6 +46,7 @@ import {
 import {
   armasNasMaos,
   itemPorId,
+  marciaisLiberados,
   numerosDaArma,
   podeEquipar,
   textoDasParcelas,
@@ -76,6 +77,7 @@ export function Equipamento() {
           aoMudar={(zenit) => mudarDados({ inventory: { zenit } })}
         />
       </label>
+      <Marciais />
       <div className="fu-espacos">
         {(['mainHand', 'offHand', 'armor', 'accessory'] as const).map((espaco) => (
           <Espaco key={espaco} espaco={espaco} ocupada={espaco === 'offHand' && duasMaos} />
@@ -100,6 +102,29 @@ export function Equipamento() {
           </div>
         )
       )}
+    </div>
+  )
+}
+
+const MARCIAIS = [
+  ['armor', 'Armadura'],
+  ['shields', 'Escudo'],
+  ['melee', 'Corpo a corpo'],
+  ['ranged', 'À distância'],
+] as const
+
+/** "Pode equipar" da ficha oficial: os itens marciais que as classes liberam (só leitura). */
+function Marciais() {
+  const { dados } = useFu()
+  const liberados = marciaisLiberados(dados)
+  return (
+    <div className="fu-marciais" title="Itens marciais que as classes liberam">
+      <span className="lb">Pode equipar (marciais)</span>
+      {MARCIAIS.map(([tipo, rotulo]) => (
+        <span key={tipo} className="fu-marcial" data-sim={liberados.has(tipo) || undefined}>
+          {liberados.has(tipo) ? '✓' : '–'} {rotulo}
+        </span>
+      ))}
     </div>
   )
 }

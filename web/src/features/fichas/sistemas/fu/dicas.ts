@@ -1,9 +1,9 @@
 /** Os textos dos "i", para quem nunca jogou Fabula Ultima (resumos nossos, não o texto do livro). */
 export const DICAS = {
   traits:
-    'Quem é o personagem em poucas palavras. Identity é uma frase curta sobre ele; Theme, o sentimento ou ideal que o move; Origin, de onde veio. Gastar 1 Fabula Point invocando um Trait deixa rolar de novo os dados de um Check.',
+    'Quem é o personagem em poucas palavras. Pronomes é texto livre, como na ficha oficial. Identity é uma frase curta sobre ele; Theme, o sentimento ou ideal que o move; Origin, de onde veio. Gastar 1 Fabula Point invocando um Trait deixa rolar de novo os dados de um Check.',
   nivel:
-    'O personagem começa no nível 5 e vai até o 50. Com 10 XP ou mais, no fim da sessão, gasta 10 para subir um nível (um por sessão). Cada nível soma 1 no HP e no MP máximos.',
+    'O personagem começa no nível 5 e vai até o 50. No fim de cada sessão, cada PJ ganha 5 XP, mais os Fabula Points que o grupo gastou na sessão divididos pelo número de PJs, mais os Ultima Points que os Villains gastaram. Com 10 XP ou mais, perde 10 e sobe um nível (um por sessão). Cada nível soma 1 no HP e no MP máximos. A ficha não faz essa conta: some à mão.',
   atributos:
     'Dexterity, Insight, Might e Willpower, cada um com um dado de d6 a d12. O dado base é o da ficha; o atual é o base menos um tamanho por status, nunca abaixo de d6. Um Check rola dois dados de atributo (podem ser o mesmo).',
   checks:
@@ -18,7 +18,7 @@ export const DICAS = {
   defesas:
     'Defense é o tamanho do dado atual de DEX e Magic Defense, o de INS: um ataque ou feitiço precisa de um resultado igual ou maior para acertar. Initiative começa em 0 e muda com armadura, escudo e Skills.',
   fabula:
-    'Pontos para mudar a sorte: 1 invoca um Trait (rolar de novo) ou um Bond (somar a força dele). Começa com 3. Ganha com Fumble, com Bonds e em outros momentos do livro; quem começa a sessão com 0 ganha 1.',
+    'Pontos para mudar a sorte. Começa com 3. Ganha: +1 se começar a sessão sem nenhum, +1 em cada Fumble, +1 quando um Villain entra em cena e +2 ao se render (Surrender). Usa: invocar um Trait (rolar de novo), invocar um Bond (somar a força dele, um por Check) ou alterar a história, com a permissão de quem criou o elemento.',
   bonds:
     'Laços com pessoas, grupos ou ideais, até 6. Cada um tem até três emoções, uma de cada par. A força do Bond é o número de emoções, e é o que soma no Check quando você o invoca.',
   classes:

@@ -2,14 +2,23 @@ import { useState } from 'react'
 import type { PropsDoEditarPersonagem } from '../tipos'
 import type { DadosFu } from './dados'
 import { NIVEL_MAXIMO } from './regras'
-import { TRAITS } from './textos'
+import { PRONOMES, TRAITS } from './textos'
 
-/** Identity, Theme, Origin e o nível (o nome fica com a página). */
+/** Pronomes, Identity, Theme, Origin e o nível (o nome fica com a página). */
 export function CamposDoPersonagem({ dados, aoMudar }: PropsDoEditarPersonagem<DadosFu>) {
   // O nível vale ao sair do campo (digitar "1" a caminho de "12" não pode virar 5 no meio).
   const [nivel, setNivel] = useState<string | null>(null)
   return (
     <div className="ed-grade">
+      <label className="ed-campo">
+        <span className="lb">{PRONOMES.rotulo}</span>
+        <input
+          value={dados.traits.pronouns}
+          placeholder={PRONOMES.exemplo}
+          maxLength={PRONOMES.maximo}
+          onChange={(e) => aoMudar({ traits: { pronouns: e.target.value } })}
+        />
+      </label>
       {TRAITS.map(([chave, rotulo, exemplo]) => (
         <label key={chave} className="ed-campo">
           <span className="lb">{rotulo}</span>
