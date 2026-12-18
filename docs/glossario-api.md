@@ -268,6 +268,15 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Chamado | `Personagem` | `characterName` |
 | Evento (Call of Cthulhu) | — (novo) | `RollUpdated` |
 
+## Clocks (Fabula Ultima)
+
+| Onde | Antigo (C#) | JSON |
+| --- | --- | --- |
+| Clock | `Nome`, `Tipo`, `Secoes`, `Preenchidas`, `VisivelParaJogadores`, `Ordem` | `name`, `type`, `sections`, `filled`, `visibleToPlayers`, `position` |
+| `POST /clocks/{clockId}/advance` | `Delta` | `delta` |
+| `PUT /clocks/order` | `ClockIds` | `clockIds` |
+| Evento | — (novo) | `ClockChanged` (`{campaignId, clockId, action}`) |
+
 ## Valores fixos
 
 | Onde | Antigo | Novo |

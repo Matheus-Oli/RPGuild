@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 17/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 9 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 18/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 10 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -128,7 +128,7 @@ Segundo sistema da plataforma, 7ª edição. Especificação viva, formatos, dec
 
 Fora: perseguições, Pulp Cthulhu, catálogo de criaturas, tomos do Mythos, rajadas.
 
-## Andamento do Fabula Ultima — 17/12/2026
+## Andamento do Fabula Ultima — 18/12/2026
 
 Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e Natural Fantasy), com as fontes na edição brasileira (Jambô). Termos do jogo em inglês, interface em português; licença Fabula Ultima Third-Party Tabletop License 1.0. Especificação viva, decisões, formato proposto do `data` e roteiro de passos em `docs/fabula-ultima/especificacao.md`; relatórios em `docs/fabula-ultima/passos/`. Branch `feature/fabula-ultima` (saiu da `main` em 15/12/2026); o PR vai para a `main` só no fim do sistema.
 
@@ -145,7 +145,8 @@ Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e N
 | 7. Rare Items: as 24 Qualities do livro, os 176 exemplos prontos, o criador (base, tipo de dano, uma mudança e a Quality, com o custo pelo livro), a encomenda de Quality (p. 267), as Qualities nos números (Defense, Magic Defense, Initiative, Accuracy, dano, tipo de dano, Magical) e o mestre dando item na ficha do jogador                       | Feito   |
 | 8. Feitiços e Rituals: os 38 feitiços do Elementalist, Entropist e Spiritist (nomes como no livro da Jambô), aprender pela Skill, lançar descontando o MP, Magic Check contra a Magic Defense de vários alvos do conflito num Check só, Rituals (disciplina, potência, área, ingrediente) e os Arcanos do Arcanist (invocar, fundir no motor, dispensar) | Feito   |
 | 9. Conflito na ficha: Tomar dano com tipo e afinidades (Rare Items, Arcanos, Dark Blood, Guard e a lista escrita), status do efeito com imunidades, Crisis em destaque, 0 HP com Surrender (+2 Fabula Points, próxima cena) e Sacrifice, Guard, descanso e Magic Tent, ações de conflito e a Opportunity do Critical gravada na rolagem                  | Feito   |
-| 10 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                             | A fazer |
+| 10. Clocks compartilhados: Clocks da campanha (4 a 12 seções, Progresso ou Ameaça, visíveis ou só do mestre) em tempo real, seção na campanha, card na ficha e "Aplicar num Clock" com a conta do avanço depois do Check                                                                                                                                 | Feito   |
+| 11 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                             | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

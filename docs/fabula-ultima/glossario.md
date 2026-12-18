@@ -666,3 +666,14 @@ Na ficha, os nomes dos feitiços e dos Arcanos ficam **em português, como no li
 | Cibernéticos (Techno)               | Cyberware              | incerto |
 | Magia 2.0 (Techno)                  | Magic 2.0              | incerto |
 | Novos Poderes Heroicos              | New Heroic Skills      | ok      |
+
+## Clocks compartilhados (passo 10)
+
+| Livro (PT-BR) / tela      | Inglês (código e API)        | Certeza |
+| ------------------------- | ---------------------------- | ------- |
+| Relógio                   | Clock                        | ok      |
+| Seção (do Relógio)        | section                      | ok      |
+| Preencher / Apagar seções | fill / erase (`delta` + / −) | incerto |
+| Relógio de progresso      | Clock `progress` (nosso)     | incerto |
+| Relógio de ameaça         | Clock `threat` (nosso)       | incerto |
+| Completo                  | filled = sections            | ok      |

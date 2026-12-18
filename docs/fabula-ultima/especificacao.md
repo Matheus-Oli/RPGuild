@@ -472,6 +472,16 @@ Feito em 17/12/2026. O que ficou valendo:
 - **Formato do `data`:** chaves novas `affinities`, `statusImmunities` e `conflict`. Sem migration.
 - **Limites:** efeitos só de texto (Perfect Health em Crisis, Rampart, Arcano da Torre, Bodyguard no aliado) pela lista escrita; o dano sem tipo do Arcano da Espada não é automático; o +2 do Guard nos Opposed Checks é lembrete; dano em NPCs no passo 18.
 
+## Clocks compartilhados (passo 10)
+
+Feito em 18/12/2026. O que ficou valendo:
+
+- **Decisões do Matheus (18/12/2026):** (1) chave "Visível para os jogadores", ligada por padrão; o escondido só o mestre vê, na API e no tempo real; (2) sem limite de Clocks; (3) Tipo Progresso/Ameaça só sugere a conta, o mestre escolhe na hora; (4) "Gastar a Opportunity (+2)" vem marcada quando a Opportunity gravada é Progress, no Critical contando o sucesso e no Fumble contando a falha; (5) Preencher ou Apagar; (6) "Aplicar num Clock" na linha do Check, no histórico e na bandeja, só o mestre; (7) para nos limites, "Completo" quando cheio, sem notificação; (8) sem Clock automático nos Rituals.
+- **Conta do avanço (p. 52–55):** 1 pelo sucesso (ou pela falha), +1 com margem de 3 ou mais, +2 no lugar com 6 ou mais, +2 com a Opportunity gasta. Check sem DL e sem oposição não tem botão.
+- **API:** `api/campaigns/{id}/clocks` (GET membros; POST, PUT, `advance`, `order`, DELETE só o mestre), tabela `campaign_clocks`, evento `ClockChanged`, 409 `clocks_only_fu`.
+- **Front:** seção Clocks da campanha, card Clocks da ficha, janela "Aplicar num Clock" (`features/rolagens/clockFu.ts` e `AplicarNoClock.tsx`).
+- **Limites:** sem histórico nem descrição; reordenar com ↑↓.
+
 ## Formato do `data` da ficha (versão 1)
 
 Confirmado no passo 1 (código em `web/src/features/fichas/sistemas/fu/dados.ts`; todas as chaves já existem, com padrão vazio, e os passos seguintes só preenchem). Chaves em inglês, como no D&D e no CoC.
@@ -547,7 +557,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 7     | Rare Items: item base + Qualities do livro, custo, efeitos simples no motor                                                                                                                     | Custom Weapons                          | 6          | Sonnet                                                              | Feito    |
 | 8     | Feitiços: listas do Elementalist, Entropist e Spiritist, custo de MP, Magic Check e dano, Rituals; Arcanos do Arcanist                                                                          | Feitiços dos Atlas                      | 2, 5       | Sonnet                                                              | Feito    |
 | 9     | Conflito na ficha: Crisis, Surrender e Sacrifice, descanso, itens de IP, status pela ficha, afinidades no dano, Opportunities                                                                   | Clocks                                  | 6, 8       | Sonnet                                                              | Feito    |
-| 10    | Clocks compartilhados: Clocks da campanha (4 a 12 seções), criados e avançados pelo mestre, vistos por todos em tempo real (API, migration, SignalR e um card na campanha e na ficha)           | Clocks automáticos pelos Checks         | 2          | Sonnet                                                              | A fazer  |
+| 10    | Clocks compartilhados: Clocks da campanha (4 a 12 seções), criados e avançados pelo mestre, vistos por todos em tempo real (API, migration, SignalR e um card na campanha e na ficha)           | Clocks automáticos pelos Checks         | 2          | Sonnet                                                              | Feito    |
 | 11    | Assistente de criação: Traits, atributos (três perfis), duas ou três classes e Skills até o nível 5, Bonds, equipamento com 500 zenit e 2d6 × 10, resumo                                        | Atlas                                   | 5, 6, 8    | Sonnet                                                              | A fazer  |
 | 12    | Projects do livro básico (custos, ingrediente, defeito, progresso diário) e transporte/serviços                                                                                                 | Fabricação do Natural Fantasy, veículos | 6          | Sonnet                                                              | A fazer  |
 | 13    | Atlas High Fantasy: Chanter, Commander, Dancer, Symbolist, Heroic Skills novas, Quirks, Zero Powers, Custom Weapons                                                                             | Outros Atlas                            | 5, 6       | Sonnet                                                              | A fazer  |

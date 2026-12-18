@@ -964,6 +964,25 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que implementa a porta `IBandejaDaCampanha` do detalhe da campanha); respostas e ocultação no `RespostasDasRolagens`; repositório `RolagemRepository`.
 
+## Clocks (Fabula Ultima)
+
+Clocks compartilhados da campanha (passo 10). Só em campanha de Fabula Ultima (409 `clocks_only_fu`). Todos os endpoints exigem `Authorization: Bearer`; os de escrita devolvem a lista inteira, na ordem.
+
+| Endpoint | Quem | Corpo | Respostas |
+| --- | --- | --- | --- |
+| `GET /api/campaigns/{id}/clocks` | membros (jogador só vê os visíveis) | — | 200 lista · 404 |
+| `POST /api/campaigns/{id}/clocks` | mestre | `{name, type, sections, visibleToPlayers}` | 201 lista · 400 · 403 · 409 |
+| `PUT /api/campaigns/{id}/clocks/{clockId}` | mestre | `{name, type, sections, visibleToPlayers}` | 200 lista · 400 · 403 · 404 |
+| `POST /api/campaigns/{id}/clocks/{clockId}/advance` | mestre | `{delta}` (−12 a 12, sem 0) | 200 lista · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/clocks/order` | mestre | `{clockIds}` (todos, na ordem nova) | 200 lista · 400 · 403 |
+| `DELETE /api/campaigns/{id}/clocks/{clockId}` | mestre | — | 204 · 403 · 404 |
+
+Clock: `{id, name, type: "progress" | "threat", sections (4 a 12), filled, visibleToPlayers, position}`. O avanço para em 0 e no total; editar o total corta as preenchidas. Escrita com `SELECT ... FOR UPDATE` na linha.
+
+**Modelo:** tabela `campaign_clocks` (migration `ClocksDaCampanha`), FK cascade para `campaigns`, checks em `sections`, `filled` e `type`, índice em (`campaign_id`, `position`).
+
+**Tempo real:** `ClockChanged` `{campaignId, clockId, action: created | updated | advanced | deleted | reordered}`, sem os dados. Vai para o grupo da campanha se o Clock estava ou ficou visível; escondido, só para o mestre.
+
 ## Conteúdo D&D (seed)
 
 O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
@@ -1211,6 +1230,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `DocumentChanged`                                                                | pasta ou documento criado, alterado, movido ou excluído; diário marcado ou desmarcado; documentos do jogador na remoção                                                   | pasta, ou documento privado antes e depois da ação: o dono (`Clients.User`) e `campaign:{id}:mestre`; documento público antes ou depois: `campaign:{id}` | `{campaignId, ownerId, itemType: "folder" \| "document", itemId, action: "created" \| "updated" \| "moved" \| "deleted"}`, sem título nem conteúdo; o front busca de novo                                               |
 | `RollCreated` · `TrayPresenceChanged` · `TrayModeChanged` · `RollRequestChanged` | rolagens e bandeja                                                                                                                                                        | veja [Rolagens](#rolagens)                                                                                                                               | veja [Rolagens](#rolagens)                                                                                                                                                                                              |
 | `LeaveRequestChanged`                                                            | pedido de saída criado, cancelado, recusado ou aprovado (na remoção)                                                                                                      | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`)                                          | `{campaignId, requestId, type: "created" \| "canceled" \| "declined" \| "approved"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo                                                                     |
+| `ClockChanged` | Clock criado, editado, avançado, reordenado ou apagado (Fabula Ultima) | `campaign:{id}` se visível antes ou depois; senão só o mestre | `{campaignId, clockId, action}` |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.
