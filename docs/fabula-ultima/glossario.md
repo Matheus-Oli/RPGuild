@@ -677,3 +677,16 @@ Na ficha, os nomes dos feitiços e dos Arcanos ficam **em português, como no li
 | Relógio de progresso      | Clock `progress` (nosso)     | incerto |
 | Relógio de ameaça         | Clock `threat` (nosso)       | incerto |
 | Completo                  | filled = sections            | ok      |
+
+## Assistente de criação (passo 11)
+
+| Livro (PT-BR) / tela                     | Inglês (código e API)                 | Certeza |
+| ---------------------------------------- | ------------------------------------- | ------- |
+| Personagens Clássicos                    | Classic Characters (`classicos.ts`)   | ok      |
+| Pau para Toda Obra                       | Jack of All Trades                    | ok      |
+| Mediano                                  | Average                               | ok      |
+| Especialista                             | Specialized                           | ok      |
+| Tema                                     | Theme                                 | ok      |
+| Identidade (Conceito, Adjetivo, Detalhe) | Identity (concept, adjective, detail) | incerto |
+| Dinheiro inicial                         | starting zenit (2d6 × 10)             | ok      |
+| Rare Items na criação (regra da mesa)    | `fu.rareItemsAtCreation` (nosso)      | ok      |

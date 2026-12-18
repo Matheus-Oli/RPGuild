@@ -482,6 +482,16 @@ Feito em 18/12/2026. O que ficou valendo:
 - **Front:** seção Clocks da campanha, card Clocks da ficha, janela "Aplicar num Clock" (`features/rolagens/clockFu.ts` e `AplicarNoClock.tsx`).
 - **Limites:** sem histórico nem descrição; reordenar com ↑↓.
 
+## Assistente de criação (passo 11)
+
+Feito em 18/12/2026. O que ficou valendo:
+
+- **Decisões do Matheus (18/12/2026):** (1) Personagens Clássicos preenchem as escolhas e o jogador revisa; (2) Mago Monstruoso = Chimerist 2 (Spell Mimic, Feral Speech) + Wayfarer 2 (Faithful Companion SL 2) + Weaponmaster 1 (Breach); (3) Gadgets do Tinkerer nas anotações até o campo próprio (passo 12); (4) feitiços pela SL de Elemental, Entropic e Spiritual Magic e o Arcano vinculado (Bind and Summon); Spell Mimic fica para o jogo; (5) "Próximo" travado para o jogador (níveis nas classes = nível, pelo menos duas classes); NPC sem trava de classes nem de zenit; (6) nível inicial de 5 a 50, +50 zenit por nível acima de 5; (7) Rare Items na criação pela regra da mesa `fu.rareItemsAtCreation`, desligada por padrão; transporte fica de fora; (8) os 10 Temas sugeridos e as tabelas de Identidade, sorteáveis (d6 + d20).
+- **Passos:** Traits e nível → Atributos (Jack of All Trades, Average, Specialized; subidas nos níveis 20 e 40) → Classes → Bonds (opcional) → Feitiços (se alguma classe lança) → Equipamento (orçamento, 2d6 × 10 rolado no servidor) → Nome e retrato → Resumo pelo motor.
+- **Ficha criada:** `exp` 0, 3 Fabula Points, HP/MP/IP cheios, zenit = o que sobrou do orçamento + o dinheiro rolado; anotações em `notes.text`.
+- **Front:** `fu/criacao/` (`Assistente.tsx`, `PassosDaCriacao.tsx`, `Resumo.tsx`, `estado.ts`, `passos.ts`, `classicos.ts`, `identidade.ts`) e `fu/regrasDaMesa.ts`. Os passos de classes, Bonds, feitiços e equipamento usam os cards da ficha sobre o rascunho, com `naCriacao` escondendo as ações de jogo.
+- **Limites:** sem Atlas; "Comprar do livro" só com armas, armaduras e escudos básicos; Gadgets nas anotações.
+
 ## Ficha na ordem da oficial (18/12/2026)
 
 Feito em 18/12/2026, depois do passo 10. Grade padrão e abas seguem a ficha oficial (Fabula-Ultima-Character-Sheet.pdf), mais os campos que faltavam:
@@ -570,7 +580,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 8     | Feitiços: listas do Elementalist, Entropist e Spiritist, custo de MP, Magic Check e dano, Rituals; Arcanos do Arcanist                                                                          | Feitiços dos Atlas                      | 2, 5       | Sonnet                                                              | Feito    |
 | 9     | Conflito na ficha: Crisis, Surrender e Sacrifice, descanso, itens de IP, status pela ficha, afinidades no dano, Opportunities                                                                   | Clocks                                  | 6, 8       | Sonnet                                                              | Feito    |
 | 10    | Clocks compartilhados: Clocks da campanha (4 a 12 seções), criados e avançados pelo mestre, vistos por todos em tempo real (API, migration, SignalR e um card na campanha e na ficha)           | Clocks automáticos pelos Checks         | 2          | Sonnet                                                              | Feito    |
-| 11    | Assistente de criação: Traits, atributos (três perfis), duas ou três classes e Skills até o nível 5, Bonds, equipamento com 500 zenit e 2d6 × 10, resumo                                        | Atlas                                   | 5, 6, 8    | Sonnet                                                              | A fazer  |
+| 11    | Assistente de criação: Traits, atributos (três perfis), duas ou três classes e Skills até o nível 5, Bonds, equipamento com 500 zenit e 2d6 × 10, resumo                                        | Atlas                                   | 5, 6, 8    | Sonnet                                                              | Feito    |
 | 12    | Projects do livro básico (custos, ingrediente, defeito, progresso diário) e transporte/serviços                                                                                                 | Fabricação do Natural Fantasy, veículos | 6          | Sonnet                                                              | A fazer  |
 | 13    | Atlas High Fantasy: Chanter, Commander, Dancer, Symbolist, Heroic Skills novas, Quirks, Zero Powers, Custom Weapons                                                                             | Outros Atlas                            | 5, 6       | Sonnet                                                              | A fazer  |
 | 14    | Atlas Natural Fantasy: Floralist, Gourmet, Invoker, Merchant, Heroic Skills novas, Quirks, Camp Activities                                                                                      | Materiais e fabricação                  | 13         | Sonnet                                                              | A fazer  |

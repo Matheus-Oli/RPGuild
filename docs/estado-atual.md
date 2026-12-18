@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 18/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 10 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 18/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 11 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -146,7 +146,8 @@ Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e N
 | 8. Feitiços e Rituals: os 38 feitiços do Elementalist, Entropist e Spiritist (nomes como no livro da Jambô), aprender pela Skill, lançar descontando o MP, Magic Check contra a Magic Defense de vários alvos do conflito num Check só, Rituals (disciplina, potência, área, ingrediente) e os Arcanos do Arcanist (invocar, fundir no motor, dispensar) | Feito   |
 | 9. Conflito na ficha: Tomar dano com tipo e afinidades (Rare Items, Arcanos, Dark Blood, Guard e a lista escrita), status do efeito com imunidades, Crisis em destaque, 0 HP com Surrender (+2 Fabula Points, próxima cena) e Sacrifice, Guard, descanso e Magic Tent, ações de conflito e a Opportunity do Critical gravada na rolagem                  | Feito   |
 | 10. Clocks compartilhados: Clocks da campanha (4 a 12 seções, Progresso ou Ameaça, visíveis ou só do mestre) em tempo real, seção na campanha, card na ficha e "Aplicar num Clock" com a conta do avanço depois do Check                                                                                                                                 | Feito   |
-| 11 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                             | A fazer |
+| 11. Assistente de criação: Traits (com os Personagens Clássicos, os Temas e as tabelas de Identidade), atributos pelos três perfis, classes, Bonds, feitiços e Arcanos, equipamento com orçamento e 2d6 × 10 no servidor, resumo pelo motor; nível de 5 a 50; NPC do mestre sem travas; regra da mesa de Rare Items na criação                           | Feito   |
+| 12 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                             | A fazer |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 
