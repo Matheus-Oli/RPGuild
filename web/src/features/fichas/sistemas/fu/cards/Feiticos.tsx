@@ -158,7 +158,7 @@ function LinhaDoFeitico({
   aoMudar: (m: Partial<FeiticoDaFicha>) => void
   aoLancar: (texto: string) => void
 }) {
-  const { dados, mudarDados } = useFu()
+  const { dados, mudarDados, naCriacao } = useFu()
   const editavel = useEdicao()
   const { podeRolar } = useRolarNaFicha()
   const f = numerosDoFeitico(s)
@@ -196,7 +196,7 @@ function LinhaDoFeitico({
       )}
       <span className="fx-row fu-feitico-acoes">
         {f.resumo && <DicaInfo texto={f.resumo} />}
-        {editavel && (f.ofensivo ? podeRolar : true) && (
+        {editavel && !naCriacao && (f.ofensivo ? podeRolar : true) && (
           <button type="button" className="fu-botao fu-rolar" onClick={aoAbrir}>
             {aberto ? 'Fechar' : 'Lançar'}
           </button>
@@ -582,7 +582,7 @@ export function Rituais() {
  * que é número (Roda, Portão, Grimório, Espada); o resto é texto.
  */
 export function Arcanos() {
-  const { dados, mudarDados } = useFu()
+  const { dados, mudarDados, naCriacao } = useFu()
   const editavel = useEdicao()
   const [aviso, setAviso] = useState('')
   const vinculados = dados.arcana.bound
@@ -680,7 +680,7 @@ export function Arcanos() {
                 <b>{t.nome}</b>
                 {este && <span className="fu-ofensivo">fundido</span>}
                 <span className="fx-row fu-feitico-acoes">
-                  {editavel && !este && (
+                  {editavel && !naCriacao && !este && (
                     <button
                       type="button"
                       className="fu-botao fu-rolar"
@@ -697,7 +697,7 @@ export function Arcanos() {
                       Invocar (−{custo} MP)
                     </button>
                   )}
-                  {editavel && este && (
+                  {editavel && !naCriacao && este && (
                     <>
                       <button
                         type="button"

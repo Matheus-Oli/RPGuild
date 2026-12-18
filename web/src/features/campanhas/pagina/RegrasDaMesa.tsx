@@ -15,9 +15,9 @@ import {
   formaDeGerar,
   FORMAS_DE_GERAR,
   REGRA,
-  temRegra,
   type RegraOpcional,
 } from '@/features/fichas/sistemas/coc/regrasDaMesa'
+import { REGRAS_DO_FU } from '@/features/fichas/sistemas/fu/regrasDaMesa'
 
 interface RegrasDaMesaProps {
   campanhaId: string
@@ -81,6 +81,12 @@ const REGRAS_DO_COC: { chave: RegraOpcional; rotulo: string; dica: string }[] = 
     dica: 'No combate pedido, quando quem ataca e quem contra-ataca falham, os dois causam dano (em vez de ninguém). Não vale na esquiva nem em armas de fogo. Livro, p. 125–126.',
   },
 ]
+
+/** As regras opcionais de cada sistema (chaves em `optionalRules`). */
+const REGRAS_OPCIONAIS: Record<string, { chave: string; rotulo: string; dica: string }[]> = {
+  coc: REGRAS_DO_COC,
+  fu: REGRAS_DO_FU,
+}
 
 const EPOCAS: { id: Epoca; rotulo: string }[] = [
   { id: '1920s', rotulo: 'Anos 1920' },
@@ -164,33 +170,32 @@ export function RegrasDaMesa({ campanhaId, sistema, opcoes }: RegrasDaMesaProps)
             </div>
           </div>
         )}
-        {sistema === 'coc' &&
-          REGRAS_DO_COC.map((r) => {
-            const ligada = temRegra(opcoes, r.chave)
-            return (
-              <div key={r.chave} className="cf-regra">
-                <span className="cf-regra-texto" id={`${prefixo}-${r.chave}`}>
-                  {r.rotulo}
-                  <DicaInfo texto={r.dica} />
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  className="cf-chave"
-                  aria-checked={ligada}
-                  aria-labelledby={`${prefixo}-${r.chave}`}
-                  disabled={salvando}
-                  onClick={() =>
-                    void salvar({
-                      optionalRules: ligada
-                        ? opcoes.optionalRules.filter((x) => x !== r.chave)
-                        : [...opcoes.optionalRules, r.chave],
-                    })
-                  }
-                />
-              </div>
-            )
-          })}
+        {(REGRAS_OPCIONAIS[sistema] ?? []).map((r) => {
+          const ligada = opcoes.optionalRules.includes(r.chave)
+          return (
+            <div key={r.chave} className="cf-regra">
+              <span className="cf-regra-texto" id={`${prefixo}-${r.chave}`}>
+                {r.rotulo}
+                <DicaInfo texto={r.dica} />
+              </span>
+              <button
+                type="button"
+                role="switch"
+                className="cf-chave"
+                aria-checked={ligada}
+                aria-labelledby={`${prefixo}-${r.chave}`}
+                disabled={salvando}
+                onClick={() =>
+                  void salvar({
+                    optionalRules: ligada
+                      ? opcoes.optionalRules.filter((x) => x !== r.chave)
+                      : [...opcoes.optionalRules, r.chave],
+                  })
+                }
+              />
+            </div>
+          )
+        })}
         {REGRAS.filter(
           (r) => !r.sistemas || (r.sistemas as readonly string[]).includes(sistema),
         ).map((r) => (

@@ -100,7 +100,12 @@ export function apagarLayoutDaFicha(id: string): Promise<void> {
 /** `POST /api/campaigns/{id}/characters`: quem cria é o dono (a do mestre é NPC). */
 export function criarFicha(
   campanhaId: string,
-  dados: { name: string; portraitPath?: string; data: Record<string, unknown> },
+  dados: {
+    name: string
+    portraitPath?: string
+    data: Record<string, unknown>
+    notes?: Record<string, unknown>
+  },
 ): Promise<Ficha> {
   return api<Ficha>(`/api/campaigns/${campanhaId}/characters`, { method: 'POST', body: dados })
 }

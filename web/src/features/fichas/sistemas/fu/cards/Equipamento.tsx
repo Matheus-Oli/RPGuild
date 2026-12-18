@@ -114,7 +114,7 @@ const MARCIAIS = [
 ] as const
 
 /** "Pode equipar" da ficha oficial: os itens marciais que as classes liberam (só leitura). */
-function Marciais() {
+export function Marciais() {
   const { dados } = useFu()
   const liberados = marciaisLiberados(dados)
   return (
@@ -129,7 +129,7 @@ function Marciais() {
   )
 }
 
-function Espaco({ espaco, ocupada }: { espaco: Espaco; ocupada: boolean }) {
+export function Espaco({ espaco, ocupada }: { espaco: Espaco; ocupada: boolean }) {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
   const atual = itemPorId(dados, dados.equipment[espaco])

@@ -797,4 +797,76 @@
     flex-direction: column;
     gap: 2px;
   }
+
+  /* ---------- Assistente de criação (passo 11) ---------- */
+  .fu-cr-trait {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-cr-trait + .fu-cr-trait {
+    margin-top: 10px;
+  }
+  .bj-link.fu-cr-ideias-bt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+  }
+  .fu-temas {
+    flex-wrap: wrap;
+  }
+  .fu-cr-ideias {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+  .fu-cr-ideia {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .fu-cr-ideia-txt {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .fu-cr-ideia-bts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-cr-ideia-final {
+    margin: 4px 0 0;
+    font-style: italic;
+  }
+  .fu-cr-ideia-acoes {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fu-cr-atributos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .fu-cr-atributo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fu-cr-nivel input {
+    max-width: 120px;
+  }
+  .cr-numero[data-aviso] b {
+    color: var(--vinho);
+  }
+  @media (max-width: 560px) {
+    .fu-cr-atributos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 }

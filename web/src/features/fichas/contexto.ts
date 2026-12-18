@@ -20,6 +20,11 @@ export interface FichaAberta<D = unknown> {
   mudarComoMestre: (remendo: Mudanca<D>) => void
   /** Muda o `notes` (a aba Anotações). */
   mudarNotas: (mudanca: Mudanca<Record<string, unknown>>) => void
+  /**
+   * Os cards estão no assistente de criação (rascunho na memória, sem ficha na API): escondem as
+   * ações de jogo (lançar, invocar), que gastariam MP do rascunho.
+   */
+  naCriacao?: boolean
 }
 
 export const ContextoDaFicha = createContext<FichaAberta | null>(null)

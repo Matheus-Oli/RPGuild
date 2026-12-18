@@ -223,7 +223,15 @@ function itemDaCriacao(c: Criacao): { item: ItemDoInventario; conta: string[] } 
  * dano, uma mudança e a Quality; armadura e escudo: base e Quality; acessório: só a Quality). O dono
  * compra (desconta o zenit) ou adiciona sem custo; o mestre dá ao jogador.
  */
-function JanelaDoItemRaro({ comoMestre, onFechar }: { comoMestre: boolean; onFechar: () => void }) {
+function JanelaDoItemRaro({
+  comoMestre,
+  soComprar,
+  onFechar,
+}: {
+  comoMestre: boolean
+  soComprar: boolean
+  onFechar: () => void
+}) {
   const { dados, mudarDados, mudarComoMestre } = useFu()
   const [origem, setOrigem] = useState<Origem>('livro')
   const [exemplo, setExemplo] = useState('')
@@ -435,9 +443,11 @@ function JanelaDoItemRaro({ comoMestre, onFechar }: { comoMestre: boolean; onFec
             </Button>
           ) : (
             <>
-              <Button type="button" disabled={!pronto} onClick={() => confirmar('adicionar')}>
-                ADICIONAR SEM CUSTO
-              </Button>
+              {!soComprar && (
+                <Button type="button" disabled={!pronto} onClick={() => confirmar('adicionar')}>
+                  ADICIONAR SEM CUSTO
+                </Button>
+              )}
               <Button
                 type="button"
                 disabled={!pronto || !!motivoDaCompra}
@@ -457,8 +467,17 @@ function JanelaDoItemRaro({ comoMestre, onFechar }: { comoMestre: boolean; onFec
   )
 }
 
-/** O botão que abre a janela do Rare Item (do dono, ou do mestre na ficha do jogador). */
-export function BotaoItemRaro({ comoMestre = false }: { comoMestre?: boolean }) {
+/**
+ * O botão que abre a janela do Rare Item (do dono, ou do mestre na ficha do jogador). `soComprar`:
+ * sem o "Adicionar sem custo" (o equipamento inicial do assistente de criação).
+ */
+export function BotaoItemRaro({
+  comoMestre = false,
+  soComprar = false,
+}: {
+  comoMestre?: boolean
+  soComprar?: boolean
+}) {
   const [aberto, setAberto] = useState(false)
   return (
     <>
@@ -471,7 +490,13 @@ export function BotaoItemRaro({ comoMestre = false }: { comoMestre?: boolean }) 
         rotuloId="fu-raro-t"
         className="max-w-[600px]"
       >
-        {aberto && <JanelaDoItemRaro comoMestre={comoMestre} onFechar={() => setAberto(false)} />}
+        {aberto && (
+          <JanelaDoItemRaro
+            comoMestre={comoMestre}
+            soComprar={soComprar}
+            onFechar={() => setAberto(false)}
+          />
+        )}
       </Modal>
     </>
   )

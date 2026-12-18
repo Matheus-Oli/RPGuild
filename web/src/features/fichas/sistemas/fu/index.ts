@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
+import { AssistenteDeCriacao } from './criacao/Assistente'
 import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards/Basicos'
 import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
@@ -270,6 +271,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       ? `${d.traits.identity.trim()} · nível ${d.level}`
       : `Nível ${d.level}`,
   CamposDoPersonagem,
+  AssistenteDeCriacao,
   testes,
   rolagem: 'fu',
   depoisDeRolar,

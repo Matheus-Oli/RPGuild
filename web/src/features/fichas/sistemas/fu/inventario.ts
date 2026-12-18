@@ -31,7 +31,7 @@ import { atualDa, ipMaximo, perder, recuperar } from './regras'
 export const ZENIT_MAXIMO = 99999999
 
 /** Um item novo do catálogo, com o nome do livro (dá para renomear depois, p. 165). */
-const doCatalogo = (e: EquipamentoDoCatalogo): ItemDoInventario => ({
+export const itemDoCatalogo = (e: EquipamentoDoCatalogo): ItemDoInventario => ({
   id: novoId(),
   catalog: e.id,
   kind: e.tipo,
@@ -58,7 +58,7 @@ export const itemLivre = (kind: TipoDeItem): ItemDoInventario => ({
 
 /** Por que não dá para comprar (null = dá): falta zenit ou é marcial sem a classe (p. 164). */
 export function motivoParaNaoComprar(d: DadosFu, e: EquipamentoDoCatalogo): string | null {
-  if (!podeEquipar(d, doCatalogo(e))) return 'item marcial: nenhuma classe sua libera'
+  if (!podeEquipar(d, itemDoCatalogo(e))) return 'item marcial: nenhuma classe sua libera'
   if (d.inventory.zenit < e.custo) return `faltam ${e.custo - d.inventory.zenit} zenit`
   return null
 }
@@ -67,7 +67,7 @@ export function motivoParaNaoComprar(d: DadosFu, e: EquipamentoDoCatalogo): stri
 export const comprar = (d: DadosFu, e: EquipamentoDoCatalogo): Remendo<DadosFu> => ({
   inventory: {
     zenit: d.inventory.zenit - e.custo,
-    items: [...d.inventory.items, doCatalogo(e)],
+    items: [...d.inventory.items, itemDoCatalogo(e)],
   },
 })
 
@@ -76,7 +76,7 @@ export const adicionar = (
   d: DadosFu,
   e: EquipamentoDoCatalogo | ItemDoInventario,
 ): Remendo<DadosFu> => ({
-  inventory: { items: [...d.inventory.items, 'tipo' in e ? doCatalogo(e) : e] },
+  inventory: { items: [...d.inventory.items, 'tipo' in e ? itemDoCatalogo(e) : e] },
 })
 
 /** Por que não dá para comprar o item pronto (Rare Item): marcial sem a classe ou falta zenit. */

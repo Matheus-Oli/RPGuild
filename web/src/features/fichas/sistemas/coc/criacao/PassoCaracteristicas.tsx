@@ -37,7 +37,7 @@ const nomeDa = (c: ChaveRolada) =>
   c === 'luck' ? { sigla: 'SORTE', nome: 'Sorte' } : NOME_DA_CARACTERISTICA[c]
 
 /** Um botão que rola uma vez no servidor, com o erro embaixo. */
-function BotaoDeRolar({ rotulo, rolar }: { rotulo: string; rolar: () => Promise<void> }) {
+export function BotaoDeRolar({ rotulo, rolar }: { rotulo: string; rolar: () => Promise<void> }) {
   const [rolando, setRolando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const clicar = async () => {

@@ -1,0 +1,124 @@
+import { erroDoNome } from '../../../useCriarFicha'
+import type { Remendo } from '../../../remendo'
+import { SKILL_DOS_FEITICOS, vagasDeFeiticos } from '../feiticos'
+import type { DadosFu } from '../dados'
+import { slTotal } from '../motor'
+import { heroicasDevidas, niveisNasClasses } from '../niveis'
+import { TRAITS } from '../textos'
+import { atributosCompletos, sobra, subidasDevidas, type EstadoDaCriacao } from './estado'
+
+/** Os passos do assistente do Fabula Ultima e o que falta em cada um para liberar o "Próximo". */
+
+export type IdDoPasso =
+  | 'conceito'
+  | 'atributos'
+  | 'classes'
+  | 'bonds'
+  | 'feiticos'
+  | 'equipamento'
+  | 'detalhes'
+  | 'resumo'
+
+const TODOS: { id: IdDoPasso; titulo: string }[] = [
+  { id: 'conceito', titulo: 'Traits e nível' },
+  { id: 'atributos', titulo: 'Atributos' },
+  { id: 'classes', titulo: 'Classes' },
+  { id: 'bonds', titulo: 'Bonds' },
+  { id: 'feiticos', titulo: 'Feitiços' },
+  { id: 'equipamento', titulo: 'Equipamento' },
+  { id: 'detalhes', titulo: 'Nome e retrato' },
+  { id: 'resumo', titulo: 'Resumo' },
+]
+
+/** Alguma classe dá feitiços ou Arcanos para escolher (o passo Feitiços só aparece assim). */
+export const conjura = (d: DadosFu) =>
+  vagasDeFeiticos(d).some((l) => l.limite > 0) ||
+  slTotal(d, 'bind-and-summon') > 0 ||
+  d.spells.length > 0 ||
+  d.arcana.bound.length > 0
+
+/** Os passos que valem para o rascunho de agora. */
+export const passosDe = (d: DadosFu) => TODOS.filter((p) => p.id !== 'feiticos' || conjura(d))
+
+export interface PropsDoPasso {
+  estado: EstadoDaCriacao
+  mudar: (mudanca: Partial<EstadoDaCriacao>) => void
+  /** Muda o rascunho da ficha (o mesmo remendo que os cards usam). */
+  mudarDados: (remendo: Remendo<DadosFu> | ((d: DadosFu) => Remendo<DadosFu>)) => void
+  /** O rascunho como os cards o veem (atributos de agora e o zenit que sobra). */
+  rascunho: DadosFu
+  /** Quem cria é o mestre (NPC): sem as travas de classes, feitiços e zenit. */
+  mestre: boolean
+  campanhaId: string
+  /** A regra da mesa que libera Rare Items no equipamento inicial. */
+  raroLiberado: boolean
+}
+
+/** Pendências que travam o jogador e não o mestre (NPC). */
+const doJogador = (p: PropsDoPasso, falta: string[]) => (p.mestre ? [] : falta)
+
+/** O que falta no passo (vazio: pode seguir). */
+export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
+  const { estado: e } = p
+  const d = e.dados
+  switch (id) {
+    case 'conceito':
+      return doJogador(
+        p,
+        TRAITS.filter(([chave]) => !d.traits[chave].trim()).map(
+          ([chave, rotulo]) => `Escreva ${chave === 'theme' ? 'o' : 'a'} ${rotulo}.`,
+        ),
+      )
+    case 'atributos': {
+      const falta: string[] = []
+      if (!e.perfil) falta.push('Escolha um perfil de atributos.')
+      else if (!atributosCompletos(e)) falta.push('Distribua os dados do perfil.')
+      const devidas = subidasDevidas(d.level)
+      if (e.subidas.slice(0, devidas).filter(Boolean).length < devidas)
+        falta.push(
+          devidas > 1
+            ? 'Escolha os atributos que sobem nos níveis 20 e 40.'
+            : 'Escolha o atributo que sobe no nível 20.',
+        )
+      return falta
+    }
+    case 'classes': {
+      const soma = niveisNasClasses(d)
+      const falta: string[] = []
+      if (soma < d.level) falta.push(`Ponha os ${d.level - soma} níveis que faltam nas classes.`)
+      if (soma > d.level) falta.push(`Tire ${soma - d.level} níveis: passou do nível ${d.level}.`)
+      if (d.classes.length < 2) falta.push('Tenha pelo menos duas classes.')
+      if (d.classes.some((c) => !c.catalog && !c.name.trim())) falta.push('Dê nome à classe livre.')
+      const heroicas = heroicasDevidas(d) - d.heroicSkills.length
+      if (heroicas > 0)
+        falta.push(heroicas > 1 ? `Escolha ${heroicas} Heroic Skills.` : 'Escolha a Heroic Skill.')
+      return doJogador(p, falta)
+    }
+    case 'bonds':
+      return []
+    case 'feiticos': {
+      const falta = vagasDeFeiticos(d)
+        .filter((l) => l.aprendidos < l.limite)
+        .map((l) => {
+          const n = l.limite - l.aprendidos
+          return `Aprenda ${n} ${n > 1 ? 'feitiços' : 'feitiço'} de ${SKILL_DOS_FEITICOS[l.classe].nome}.`
+        })
+      if (slTotal(d, 'bind-and-summon') > 0 && d.arcana.bound.length === 0)
+        falta.push('Vincule um Arcano (Bind and Summon).')
+      return doJogador(p, falta)
+    }
+    case 'equipamento': {
+      const falta: string[] = []
+      const s = sobra(e)
+      if (s < 0) falta.push(`Devolva itens: passou ${-s} zenit do orçamento.`)
+      if (!e.dinheiro) falta.push('Role o dinheiro inicial (2d6 × 10).')
+      return doJogador(p, falta)
+    }
+    case 'detalhes': {
+      const erro = erroDoNome(e.nome)
+      return erro ? [erro] : []
+    }
+    case 'resumo':
+      return []
+  }
+}
