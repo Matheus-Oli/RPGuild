@@ -26,7 +26,7 @@ export type ContarComo = 'sucesso' | 'falha'
 export interface ContaDoAvanco {
   /** Seções a mexer (0: o Check não conta desse jeito). */
   secoes: number
-  /** As parcelas da conta, para mostrar ("1 pelo sucesso", "+1: passou por 3 ou mais"). */
+  /** As parcelas da conta, para mostrar ("1 (sucesso)", "1 (passou por 3 ou mais)"). */
   partes: string[]
 }
 
@@ -42,18 +42,18 @@ export function contaDoAvanco(
   const sucesso = contar === 'sucesso'
   if (fonte.passou !== sucesso) return { secoes: 0, partes: [] }
   const distancia = sucesso ? fonte.margem : -fonte.margem
-  const partes = [sucesso ? '1 pelo sucesso' : '1 pela falha']
+  const partes = [sucesso ? '1 (sucesso)' : '1 (falha)']
   let secoes = 1
   if (distancia >= 6) {
     secoes += 2
-    partes.push(sucesso ? '+2: passou por 6 ou mais' : '+2: ficou 6 ou mais abaixo')
+    partes.push(sucesso ? '2 (passou por 6 ou mais)' : '2 (ficou 6 ou mais abaixo)')
   } else if (distancia >= 3) {
     secoes += 1
-    partes.push(sucesso ? '+1: passou por 3 ou mais' : '+1: ficou 3 ou mais abaixo')
+    partes.push(sucesso ? '1 (passou por 3 ou mais)' : '1 (ficou 3 ou mais abaixo)')
   }
   if (gastarOportunidade && podeGastarOportunidade(fonte, contar)) {
     secoes += 2
-    partes.push('+2: Opportunity gasta')
+    partes.push('2 (Opportunity)')
   }
   return { secoes, partes }
 }

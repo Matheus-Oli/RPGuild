@@ -215,7 +215,7 @@ function ModalAplicarNoClock({
                 <div className="flex flex-col gap-1">
                   {conta.secoes > 0 ? (
                     <span>
-                      {conta.partes.join(' ')} ={' '}
+                      {conta.partes.join(' + ')} ={' '}
                       <b className="num">
                         {conta.secoes} {conta.secoes === 1 ? 'seção' : 'seções'}
                       </b>

@@ -37,6 +37,8 @@ export function ListaDeClocks({
   const queryClient = useQueryClient()
   const [editando, setEditando] = useState<Clock | null>(null)
   const [apagando, setApagando] = useState<Clock | null>(null)
+  // O nome continua no texto enquanto o modal fecha.
+  const [nomeApagado, setNomeApagado] = useState('')
   const [ocupado, setOcupado] = useState<string | null>(null)
 
   const trocar = (novo: Clock) =>
@@ -157,7 +159,10 @@ export function ListaDeClocks({
                       className="ck-ferramenta perigo"
                       aria-label={`Apagar ${clock.name}`}
                       title="Apagar"
-                      onClick={() => setApagando(clock)}
+                      onClick={() => {
+                        setApagando(clock)
+                        setNomeApagado(clock.name)
+                      }}
                     >
                       <Trash2 aria-hidden="true" size={15} strokeWidth={1.8} />
                     </button>
@@ -175,7 +180,7 @@ export function ListaDeClocks({
         aberto={!!apagando}
         onFechar={() => setApagando(null)}
         titulo="Apagar o Clock?"
-        texto={apagando ? `${apagando.name} some para todos. Não dá para desfazer.` : ''}
+        texto={`${nomeApagado} some para todos. Não dá para desfazer.`}
         rotulo="APAGAR CLOCK"
         onConfirmar={async () => {
           if (!apagando) return
