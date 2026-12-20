@@ -13,6 +13,8 @@ import {
   type Medida,
 } from '../regras'
 import { lembretesDe, parcelasDaFicha, textoDasParcelas } from '../motor'
+import { useRegraDoFu } from '../atlas/useRegras'
+import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
 
 const MEDIDAS: { m: Medida; sigla: string; nome: string; menos: string; mais: string }[] = [
@@ -139,6 +141,8 @@ export function FabulaPoints() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
   const fp = dados.fabulaPoints
+  const evocarFalha = useRegraDoFu(REGRA_FU.failEvoke)
+  const jaEvocou = dados.conflict.failEvoked
   return (
     <div className="fu-fabula-card">
       <div className="fu-fabula">
@@ -172,6 +176,22 @@ export function FabulaPoints() {
           </button>
         )}
       </div>
+      {evocarFalha && editavel && (
+        <button
+          type="button"
+          className="fu-botao self-start"
+          disabled={jaEvocou}
+          title="Antes do teste, descreva como um Laço ou Traço impede o sucesso: falha automática (resultado 0) e +1 Fabula Point. Uma vez por cena (p. 47)."
+          onClick={() =>
+            mudarDados((d) => ({
+              fabulaPoints: Math.min(999, d.fabulaPoints + 1),
+              conflict: { failEvoked: true },
+            }))
+          }
+        >
+          {jaEvocou ? 'Falha já evocada nesta cena' : 'Evocar uma falha (+1 Fabula Point)'}
+        </button>
+      )}
       <div className="fu-regras fx-pq">
         <p>
           <b>Ganha:</b> +1 se começar a sessão sem nenhum · +1 no Fumble · +1 quando um Villain

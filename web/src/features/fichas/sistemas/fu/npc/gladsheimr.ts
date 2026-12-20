@@ -8,6 +8,7 @@ export const GLADSHEIMR: DadosDoNpc = {
   rank: 'soldier',
   replaces: 1,
   attributes: { dex: 10, ins: 8, mig: 10, wlp: 8 },
+  raises: [],
   affinities: { poison: 'immune', earth: 'resistant' },
   immunities: ['poisoned'],
   attacks: [
@@ -40,6 +41,7 @@ export const GLADSHEIMR: DadosDoNpc = {
       target: 'Uma criatura',
       damage: 20,
       type: 'bolt',
+      attributes: ['ins', 'wlp'],
       effect: 'A criatura atingida fica slow.',
     },
   ],

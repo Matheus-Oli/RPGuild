@@ -12,6 +12,8 @@ import {
   slTotal,
   temHeroica,
 } from './motor'
+import { afinidadesDaEspecie } from './npc/especies'
+import { NOME_DA_ESPECIE } from './npc/modelo'
 import { valoresEscolhidos } from './qualidades'
 import { resistenciaDoAntielemento } from './techno/veiculo'
 import { atualDa, emCrisis, limiteDaCrisis, maximoDa, perder, recuperar } from './regras'
@@ -81,6 +83,10 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
   // Inner Wellspring: Resistant ao tipo do manancial escolhido (water = ice).
   const interior = d.invoker.inner && TIPO_DO_MANANCIAL[d.invoker.inner]
   if (interior && temHeroica(d, 'inner-wellspring')) por(interior, 'resistant', 'Inner Wellspring')
+  // NPC simplificado: as regras da espécie (p. 304–305).
+  if (d.kind === 'npc')
+    for (const x of afinidadesDaEspecie(d.npc.species, d.npc.choices))
+      por(x.tipo, x.afinidade, `espécie: ${NOME_DA_ESPECIE[d.npc.species]}`)
   if (d.conflict.guard) for (const t of TIPOS_DE_DANO) por(t, 'resistant', 'Guard')
   for (const t of TIPOS_DE_DANO) {
     const a = d.affinities[t]
@@ -226,8 +232,8 @@ export const descansar = (d?: DadosFu): Remendo<DadosFu> => ({
   hp: { current: null },
   mp: { current: null },
   statuses: Object.fromEntries(STATUS.map((s) => [s, false])),
-  conflict: { guard: false },
   ...(d ? { ...fimDaCena(d), camp: { active: [], done: 0 } } : {}),
+  conflict: { guard: false, failEvoked: false },
   ...(d?.quirk ? { quirk: { used: false } } : {}),
 })
 
@@ -236,6 +242,8 @@ export const descansar = (d?: DadosFu): Remendo<DadosFu> => ({
  * cena, o Rodízio e o que passou do máximo com a Dosagem Precisa volta ao máximo.
  */
 export const fimDaCena = (d: DadosFu): Remendo<DadosFu> => ({
+  // Evocando Falhas (p. 47) vale uma vez por cena.
+  conflict: { failEvoked: false },
   garden: { planted: null, clock: 0, thumbUsed: false, greaterUsed: false },
   invoker: { springs: [] },
   recipes: { rodizioUsed: false },

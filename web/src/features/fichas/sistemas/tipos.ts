@@ -113,6 +113,7 @@ export const checkDoTeste = (
     | 'alvoDoConflito'
     | 'feitico'
     | 'alvosDoFeitico'
+    | 'estudoDoNpc'
   >,
 ): TesteEnviado | null =>
   CATEGORIAS_COM_CHECK.includes(teste.categoria) ||
@@ -128,6 +129,7 @@ export const checkDoTeste = (
         ...(teste.atributos && teste.arma && teste.alvoDoConflito
           ? { targetId: teste.alvoDoConflito }
           : {}),
+        ...(teste.atributos && teste.estudoDoNpc ? { studyNpc: teste.estudoDoNpc } : {}),
         ...(teste.atributos && teste.feitico ? { spell: teste.feitico } : {}),
         ...(teste.atributos && teste.feitico && teste.alvosDoFeitico?.length
           ? { targetIds: teste.alvosDoFeitico }
@@ -207,6 +209,8 @@ export interface TesteDaFicha {
   feitico?: { name: string; damage?: number; damageType?: TipoDeDano }
   /** Fabula Ultima, feitiço ofensivo: os alvos do conflito (um Magic Check para todos). */
   alvosDoFeitico?: string[]
+  /** Fabula Ultima, Estudar um NPC (chave `study`): o id da ficha do NPC em cena. */
+  estudoDoNpc?: string
 }
 
 export type TipoDeRolagem = 'd20' | 'd100' | 'fu'
@@ -272,6 +276,8 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   invocacoes?: {
     ler: (dados: D) => Invocacoes
     gastar: (dados: D) => Remendo<D>
+    /** Quando a ficha invoca (padrão: só personagem de jogador; o Villain evoca com Pontos de Ultima). */
+    valem?: (dados: D, npc: boolean) => boolean
   }
   /** Call of Cthulhu: a Sorte que dá para gastar depois de rolar, e como ela sai da ficha. */
   sorte?: {

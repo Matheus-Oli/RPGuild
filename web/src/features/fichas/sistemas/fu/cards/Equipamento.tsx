@@ -177,6 +177,7 @@ export function Espaco({ espaco, ocupada }: { espaco: Espaco; ocupada: boolean }
 
 function ItemDaMochila({ item }: { item: ItemDoInventario }) {
   const { dados, mudarDados } = useFu()
+  const compraLiberada = useRegraDoFu(REGRA_FU.buyFeatures)
   const editavel = useEdicao()
   const [editando, setEditando] = useState(false)
   const catalogo = equipamentoDoCatalogo(item.catalog)
@@ -244,7 +245,7 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
       )}
       {!item.catalog && editando && <NumerosDoItemLivre item={item} mudar={mudar} />}
       {editavel && item.custom?.pair && <TrocarDeForma item={item} />}
-      {editavel && podeEncomendar(item) && <BotaoEncomendar item={item} />}
+      {editavel && compraLiberada && podeEncomendar(item) && <BotaoEncomendar item={item} />}
       {editavel ? (
         <CampoDeTexto
           className="fu-item-notas"

@@ -149,6 +149,18 @@ public sealed class RolagemService(
             return formula.Erro!;
         }
 
+        // Estudar um NPC (passo 18): a ficha precisa ser de um NPC do mestre, desta campanha, e estar em cena.
+        FichaParaRolar? npcEstudado = null;
+        if (request.Teste?.EstudoDe is { } npcId)
+        {
+            npcEstudado = await rolagens.FichaAsync(npcId, cancellationToken);
+            if (npcEstudado is null || npcEstudado.CampanhaId != campanhaId || npcEstudado.DonoId != mestreId
+                || !EstudoDeNpc.PodeEstudar(npcEstudado.Dados))
+            {
+                return ErrosDeRolagem.NpcNaoEstudavel;
+            }
+        }
+
         var rolada = formula.Valor!.Rolar(dados);
         if (!rolada.Sucesso)
         {
@@ -167,6 +179,14 @@ public sealed class RolagemService(
         }
 
         var testeRolado = teste.Valor;
+        if (npcEstudado is not null && testeRolado is not null)
+        {
+            testeRolado = testeRolado with
+            {
+                Estudo = new EstudoDaRolagemResponse(
+                    npcEstudado.Id, npcEstudado.Nome, EstudoDeNpc.Faixa(rolada.Valor!.Total, testeRolado.Fumble == true)),
+            };
+        }
 
         Erro? erro = null;
         Rolagem? rolagem = null;
@@ -752,6 +772,41 @@ public sealed class RolagemService(
         }
 
         return await AvisarAlteradaAsync(rolagem!, mestreId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Fabula Ultima, Estudar um NPC (passo 18): o que o resultado de uma rolagem de Estudo libera da ficha do NPC (faixas
+    /// 7+, 10+ e 13+, p. 319). Só quem rolou e o mestre leem; a ficha do NPC em si continua sendo só do mestre. O NPC
+    /// que sumiu da campanha dá 404.
+    /// </summary>
+    public async Task<Resultado<JsonElement>> EstudoAsync(
+        Guid userId, Guid campanhaId, Guid rolagemId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        Rolagem? rolagem = null;
+        await transacao.ExecutarAsync(
+            async () => rolagem = await rolagens.ParaAlterarAsync(rolagemId, cancellationToken),
+            cancellationToken);
+        if (rolagem is null || rolagem.CampaignId != campanhaId || rolagem.CreatedAt < Desde()
+            || !RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId))
+        {
+            return ErrosDeRolagem.NaoEncontrada;
+        }
+
+        if (LerTeste(rolagem)?.Estudo is not { } estudo
+            || await rolagens.FichaAsync(estudo.NpcId, cancellationToken) is not { } npc
+            || npc.CampanhaId != campanhaId)
+        {
+            return ErrosDeRolagem.NaoEncontrada;
+        }
+
+        return JsonSerializer.SerializeToElement(EstudoDeNpc.Revelar(npc.Id, npc.Nome, npc.Dados, estudo.Faixa));
     }
 
     /// <summary>

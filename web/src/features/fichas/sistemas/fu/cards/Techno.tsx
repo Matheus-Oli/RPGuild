@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { useEdicao } from '../../../componentes/edicao'
 import { SECOES_DO_RELOGIO_MENTAL } from '../dados'
+import { FichaDeNpc } from '../npc/FichaDeNpc'
+import { hpDoFamiliar, normalizarNpc, npcVazio, perfilDoFamiliar } from '../npc/modelo'
 import { slTotal, temHeroica } from '../motor'
 import { atualDa, perder } from '../regras'
 import { useFu } from '../useFu'
@@ -183,6 +185,50 @@ function Teriomorfose() {
   )
 }
 
+/** O familiar do Diabolist (p. 122): um bloco simples de NPC demônio de nível 5 na ficha do dono. */
+function Familiar() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  if (dados.quirk?.catalog !== 'diabolist') return null
+  const nivel = dados.level
+  const perfil = perfilDoFamiliar(nivel)
+  const base = dados.familiar
+    ? normalizarNpc(dados.familiar)
+    : { ...npcVazio('Familiar'), species: 'demon' as const, level: 5 }
+  const npc = { ...base, species: 'demon' as const, level: 5, rank: 'soldier' as const }
+  const hpMax = hpDoFamiliar(npc.attributes.mig, nivel)
+  const hp = Math.min(hpMax, dados.familiarHp ?? hpMax)
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Titulo dica="NPC demônio de nível 5 que age por você, uma vez por turno, ao custo de uma ação sua. Não sobe de nível; ganha um poder nos níveis 20 e 40 do dono. Sem Initiative, no máximo 2 ataques básicos e +3 nos Accuracy e Magic Checks.">
+        Familiar (Diabolist)
+      </Titulo>
+      <span className="fx-pq num">
+        PV {hp} / {hpMax} (5 × d{npc.attributes.mig} + {Math.floor(nivel / 2)})
+      </span>
+      {editavel && (
+        <div className="flex flex-wrap gap-1">
+          {[-5, -1, 1, 5].map((p) => (
+            <Botao
+              key={p}
+              onClick={() => mudarDados({ familiarHp: Math.max(0, Math.min(hpMax, hp + p)) })}
+            >
+              {p > 0 ? `+${p}` : String(p)}
+            </Botao>
+          ))}
+        </div>
+      )}
+      <FichaDeNpc
+        dados={npc}
+        perfil={perfil}
+        editavel={editavel}
+        semNivel
+        aoMudar={(n) => mudarDados({ familiar: { ...n, species: 'demon', level: 5 } })}
+      />
+    </div>
+  )
+}
+
 /** O card do Atlas Techno Fantasy: Esper, Mutant e Pilot. */
 export function Techno() {
   const { dados } = useFu()
@@ -191,6 +237,7 @@ export function Techno() {
     slTotal(dados, 'theriomorphosis') > 0 ||
     slTotal(dados, 'personal-vehicle') > 0 ||
     !!dados.vehicle.frame ||
+    dados.quirk?.catalog === 'diabolist' ||
     dados.learned.some((l) => l.kind === 'gift' || l.kind === 'therioform')
   return (
     <div className="flex flex-col gap-3">
@@ -204,6 +251,7 @@ export function Techno() {
       <Teriomorfose />
       <VeiculoPessoal />
       <VeiculoDeGrupo />
+      <Familiar />
     </div>
   )
 }

@@ -51,6 +51,7 @@ export const NOME_DO_TRAIT: Record<TraitDoCheck, string> = {
   identity: 'Identity',
   theme: 'Theme',
   origin: 'Origin',
+  extra: 'Traço 4',
 }
 
 type CheckFu = TesteRolado & {

@@ -8,6 +8,8 @@ import { ATRIBUTOS, type Atributo } from '../dados'
 import { dadoAtual } from '../regras'
 import { checkDoPar, CHECKS_FREQUENTES, nomeDoPar, type Par } from '../testes'
 import { NOME_DO_ATRIBUTO } from '../textos'
+import { useRegraDoFu } from '../atlas/useRegras'
+import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
 
 /**
@@ -19,6 +21,7 @@ export function Checks() {
   const { podeRolar, rolar, modo, extras } = useRolarNaFicha()
   const [escolhidos, setEscolhidos] = useState<Atributo[]>([])
   const [dl, setDl] = useState('')
+  const sucessoCustoso = useRegraDoFu(REGRA_FU.costlySuccess)
 
   // O terceiro clique começa outro par.
   const escolher = (a: Atributo) => setEscolhidos((e) => (e.length >= 2 ? [a] : [...e, a]))
@@ -70,6 +73,13 @@ export function Checks() {
                 : 'Escolha dois atributos (pode repetir)'}
           </button>
         </>
+      )}
+      {sucessoCustoso && (
+        <p className="fx-pq" role="note">
+          <b>Sucesso Custoso (p. 45):</b> num fracasso, proponha um sucesso com um preço de verdade;
+          o mestre ajusta e você aceita ou recusa. Não vale depois de falha crítica, e a rolagem
+          alta e o resultado ficam como estão.
+        </p>
       )}
       <span className="lb">Checks frequentes</span>
       <ul className="fu-freq">

@@ -1,6 +1,7 @@
 import type { Remendo } from '../../remendo'
 import { efeitoDoArcano } from './arcanos'
 import { efeitoPassivoDoJardim } from './natural/jardim'
+import { calculoDaFicha, dadoBaseDoNpc } from './npc/ficha'
 import {
   bonusDaFicha,
   dadoMaiorPorTecnologia,
@@ -60,7 +61,8 @@ export const dadoAtual = (d: DadosFu, atributo: Atributo): Dado => {
     (atributo === 'ins' && efeitoDoArcano(d).insMaior) ||
     efeitoPassivoDoJardim(d)?.dadosMaiores.includes(atributo) ||
     dadoMaiorPorTecnologia(d, atributo)
-  const base = maior ? Math.min(12, d.attributes[atributo] + 2) : d.attributes[atributo]
+  const basico = baseDoAtributo(d, atributo)
+  const base = maior ? Math.min(12, basico + 2) : basico
   return Math.max(6, base - 2 * statusQueBaixam(d, atributo).length) as Dado
 }
 
@@ -69,13 +71,24 @@ export const dadosAtuais = (d: DadosFu): Record<Atributo, Dado> =>
 
 // ---------------------------------------------------------------- HP, MP, IP
 
-/** HP máximo: nível + 5 × o dado base de MIG + bônus. Status não mudam. */
-export const hpMaximo = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
-  d.level + 5 * d.attributes.mig + (bonus.hp ?? 0)
+/** O dado base do atributo: o escolhido (no NPC, já com os aumentos dos níveis 20, 40 e 60). */
+export const baseDoAtributo = (d: DadosFu, atributo: Atributo): Dado =>
+  d.kind === 'npc' ? dadoBaseDoNpc(d, atributo) : d.attributes[atributo]
 
-/** MP máximo: nível + 5 × o dado base de WLP + bônus. */
+/**
+ * HP máximo: nível + 5 × o dado base de MIG + bônus. Status não mudam. O NPC simplificado usa a
+ * conta dele (2 × nível + 5 × MIG; elite em dobro, campeão × soldados; p. 295 e 303).
+ */
+export const hpMaximo = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
+  d.kind === 'npc'
+    ? calculoDaFicha(d).hpMax + (bonus.hp ?? 0)
+    : d.level + 5 * d.attributes.mig + (bonus.hp ?? 0)
+
+/** MP máximo: nível + 5 × o dado base de WLP + bônus (NPC: campeão em dobro). */
 export const mpMaximo = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
-  d.level + 5 * d.attributes.wlp + (bonus.mp ?? 0)
+  d.kind === 'npc'
+    ? calculoDaFicha(d).mpMax + (bonus.mp ?? 0)
+    : d.level + 5 * d.attributes.wlp + (bonus.mp ?? 0)
 
 /** IP máximo: 6 + bônus. */
 export const ipMaximo = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => 6 + (bonus.ip ?? 0)
@@ -143,7 +156,8 @@ export const magicDefense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
   (defesaMagicaFixaDoVeiculo(d)?.valor ?? dadoAtual(d, 'ins')) + (bonus.magicDefense ?? 0)
 
 /** Modificador de Initiative: 0, mudado por armadura, escudo e Skills. */
-export const initiative = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => bonus.initiative ?? 0
+export const initiative = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
+  (d.kind === 'npc' ? (calculoDaFicha(d).iniciativa ?? 0) : 0) + (bonus.initiative ?? 0)
 
 // ---------------------------------------------------------------- Bonds
 

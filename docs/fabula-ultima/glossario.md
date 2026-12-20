@@ -803,3 +803,8 @@ Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR 
 | Atualizar no porto                                            | update at port                               | nosso   |
 | Modo veículo, tripulante, personagem individual               | vehicle mode, crew, solo character           | nosso   |
 | Danificado, Consertar                                         | damaged, repair                              | nosso   |
+| Estudar                                                       | Study                                        | livro   |
+| Pontos de Ultima, Vilão menor, maior e supremo, Escalonar     | Ultima Points, Minor/Major/Supreme Villain, Escalation | livro   |
+| Fuga, Recuperação (do Vilão)                                  | Flee, Recover (Villain)                      | livro   |
+| Soldado, Elite, Campeão                                       | Soldier, Elite, Champion                     | livro   |
+| Vilão entra em cena                                           | Villain enters the scene                     | nosso   |

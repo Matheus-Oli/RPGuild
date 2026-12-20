@@ -291,6 +291,19 @@ const esquemaDaArmaPersonalizada = z
   .nullable()
   .catch(null)
 
+/** As espécies e patentes de NPC (livro, p. 295 e 302). */
+export const ESPECIES_DE_NPC = [
+  'construct',
+  'demon',
+  'elemental',
+  'beast',
+  'humanoid',
+  'monster',
+  'undead',
+  'plant',
+] as const
+export const POSTOS_DO_NPC = ['soldier', 'elite', 'champion'] as const
+
 const esquema = z.object({
   version: z.literal(VERSAO).catch(VERSAO),
   system: z.literal('fu').catch('fu'),
@@ -302,7 +315,8 @@ const esquema = z.object({
     origin: texto(),
     pronouns: texto().transform((s) => s.slice(0, 40)),
   }),
-  level: inteiro(5, 50, 5),
+  /** 5 a 50 para personagem de jogador; o NPC simplificado vai até 60 (livro, p. 302). */
+  level: inteiro(5, 60, 5),
   exp: inteiro(0, 99999, 0),
   /** O dado base de cada atributo (o atual sai dos status). Padrão: Jack of All Trades (d8 em tudo). */
   attributes: objeto({ dex: dado, ins: dado, mig: dado, wlp: dado }),
@@ -421,7 +435,13 @@ const esquema = z.object({
    * O conflito (passo 9): `guard` = fez Guard (até o começo do próximo turno); `surrendered` = se
    * rendeu e está inconsciente até a próxima cena; `sacrificed` = se sacrificou.
    */
-  conflict: objeto({ guard: simNao(), surrendered: simNao(), sacrificed: simNao() }),
+  conflict: objeto({
+    guard: simNao(),
+    surrendered: simNao(),
+    sacrificed: simNao(),
+    /** Evocando Falhas (regra opcional, p. 47): já evocou uma falha nesta cena. */
+    failEvoked: simNao(),
+  }),
   /**
    * Projects (passo 12, livro p. 134–139). O custo sai da potência, da área e do uso (o motor), a não
    * ser com `manual` ligado: aí vale o `cost` digitado. `flaw` = defeito (−25%), `helpers` = ajudantes
@@ -573,6 +593,63 @@ const esquema = z.object({
     item({ name: texto(), value: inteiro(0, 99999999, 0), qty: inteiro(0, 999, 1), note: texto() }),
     60,
   ),
+  /**
+   * O NPC simplificado (`kind` = `npc`, livro p. 302–303, passo 18). O nível, os dados base dos
+   * atributos, as afinidades escritas e as imunidades a status ficam nas chaves de sempre; aqui vai o
+   * resto: espécie, patente, os aumentos de atributo dos níveis 20, 40 e 60 (um atributo por faixa),
+   * os quatro Traços, as escolhas de dano da espécie, os ataques, feitiços e regras, e o Villain
+   * (`tier`, Pontos de Ultima atuais, null = cheios, e os gastos na sessão). `inScene` = o jogador pode
+   * Estudar este NPC. `vehicle` = veículo inimigo (Atlas Techno Fantasy, p. 66).
+   */
+  npc: objeto({
+    species: z.enum(ESPECIES_DE_NPC).catch('construct'),
+    rank: z.enum(POSTOS_DO_NPC).catch('soldier'),
+    replaces: inteiro(1, 10, 1),
+    raises: z.array(atributo).catch([]),
+    traits: z.array(z.string()).catch([]),
+    choices: z.array(z.string()).catch([]),
+    vehicle: simNao(),
+    inScene: simNao(),
+    /** Sobe quando o NPC escalona ou muda de ficha: quem já estudou pode Estudar de novo (p. 319). */
+    studyEpoch: inteiro(0, 999, 0),
+    villain: objeto({
+      tier: z.enum(['none', 'minor', 'major', 'supreme']).catch('none'),
+      ultima: inteiroOuNulo(0, 15),
+      spent: inteiro(0, 999, 0),
+    }),
+    attacks: lista(
+      item({
+        name: texto(),
+        attributes: z.tuple([atributo, atributo]).catch(['dex', 'mig']),
+        accuracy: inteiro(-9, 20, 0),
+        damage: inteiro(0, 99, 5),
+        type: texto('physical'),
+        ranged: simNao(),
+        notes: texto(),
+      }),
+      12,
+    ),
+    spells: lista(
+      item({
+        name: texto(),
+        cost: inteiro(0, 999, 10),
+        target: texto(),
+        damage: inteiroOuNulo(0, 99),
+        type: texto('physical'),
+        /** Os dois atributos do Magic Check: (VIG + VON) ou (AST + VON), p. 307. */
+        attributes: z.tuple([atributo, atributo]).catch(['ins', 'wlp']),
+        effect: texto(),
+      }),
+      12,
+    ),
+    specials: lista(item({ name: texto(), text: texto() }), 24),
+  }),
+  /**
+   * O familiar do Diabolista (Atlas Techno Fantasy, p. 122): um NPC demônio de nível 5, escrito como o
+   * modelo do NPC (`npc/modelo.ts`); null = sem familiar. `familiarHp` = PV atuais (null = cheios).
+   */
+  familiar: z.record(z.string(), z.unknown()).nullable().catch(null),
+  familiarHp: inteiroOuNulo(0, 9999),
   /** Fabricação (passo 15): o maior nível do grupo, para o teto do esboço (null = o nível desta ficha). */
   crafting: objeto({ groupLevel: inteiroOuNulo(5, 50) }),
 })

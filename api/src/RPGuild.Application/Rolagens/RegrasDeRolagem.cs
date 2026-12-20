@@ -133,6 +133,12 @@ public static class ErrosDeRolagem
         "O Check do Fabula Ultima rola exatamente dois dados de atributo (d6 a d12), com ou sem modificador, como 1d8+1d10+2.",
         "fu_check_formula");
 
+    public static readonly Erro NpcNaoEstudavel = ComCodigo(
+        TipoErro.Validacao,
+        "NPC não pode ser estudado",
+        "A ficha não é de um NPC do mestre que esteja em cena. Peça ao mestre para deixá-lo em cena.",
+        "npc_not_studyable");
+
     public static readonly Erro AlvoNaoEncontrado = ComCodigo(
         TipoErro.Validacao,
         "Alvo não encontrado",

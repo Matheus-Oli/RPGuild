@@ -4,6 +4,9 @@ import {
   Backpack,
   Boxes,
   Cpu,
+  Search,
+  Crown,
+  Skull,
   Orbit,
   BookOpen,
   Clock,
@@ -32,7 +35,9 @@ import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
 import { Acampamento } from './cards/Acampamento'
 import { Atlas } from './cards/Atlas'
+import { Estudar } from './cards/Estudar'
 import { Natural } from './cards/Natural'
+import { NpcAcoes, NpcFicha, NpcMedidas, NpcTracos, NpcVilao } from './cards/Npc'
 import { useFu } from './useFu'
 import { Techno } from './cards/Techno'
 import { Tecnosferas } from './cards/Tecnosferas'
@@ -66,6 +71,143 @@ function useCardsOcultosDoFu() {
     dados.technospheres.mnemospheres.length > 0 || dados.technospheres.hoplospheres.length > 0
   if (modo === 'off' && !temEsferas) ocultos.push('tecnosferas')
   return ocultos
+}
+
+/** O NPC simplificado e o Vilão (passo 18): os cards, o layout padrão e as abas. */
+const NPC = {
+  cards: [
+    {
+      id: 'npc',
+      titulo: 'NPC',
+      dica: DICAS.npc,
+      icone: Skull,
+      Componente: NpcFicha,
+      minimo: { w: 6, h: 14 },
+      recolhivel: true,
+    },
+    {
+      id: 'tracos',
+      titulo: 'Traços e espécie',
+      dica: DICAS.tracosDoNpc,
+      icone: Feather,
+      Componente: NpcTracos,
+      minimo: { w: 4, h: 10 },
+      recolhivel: true,
+    },
+    {
+      id: 'vilao',
+      titulo: 'Vilão e Pontos de Ultima',
+      dica: DICAS.vilao,
+      icone: Crown,
+      Componente: NpcVilao,
+      minimo: { w: 4, h: 9 },
+      recolhivel: true,
+    },
+    {
+      id: 'medidas',
+      titulo: 'HP e MP',
+      dica: DICAS.medidas,
+      icone: Heart,
+      Componente: NpcMedidas,
+      minimo: { w: 4, h: 7 },
+      recolhivel: true,
+    },
+    {
+      id: 'acoes',
+      titulo: 'Ataques e feitiços',
+      dica: DICAS.acoesDoNpc,
+      icone: Swords,
+      Componente: NpcAcoes,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'status',
+      titulo: 'Status',
+      dica: DICAS.status,
+      icone: Activity,
+      Componente: Status,
+      minimo: { w: 3, h: 4 },
+      recolhivel: true,
+    },
+    {
+      id: 'conflito',
+      titulo: 'Conflito',
+      dica: DICAS.conflito,
+      icone: ShieldAlert,
+      Componente: Conflito,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'atributos',
+      titulo: 'Atributos',
+      dica: DICAS.atributos,
+      icone: Dices,
+      Componente: Atributos,
+      minimo: { w: 6, h: 5 },
+      recolhivel: true,
+    },
+    {
+      id: 'defesas',
+      titulo: 'Defesas',
+      dica: DICAS.defesas,
+      icone: Shield,
+      Componente: Defesas,
+      minimo: { w: 3, h: 4 },
+      recolhivel: true,
+    },
+    {
+      id: 'checks',
+      titulo: 'Checks',
+      dica: DICAS.checks,
+      icone: Scale,
+      Componente: Checks,
+      minimo: { w: 4, h: 7 },
+      recolhivel: true,
+    },
+    {
+      id: 'clocks',
+      titulo: 'Clocks',
+      dica: DICAS.clocks,
+      icone: Clock,
+      Componente: Clocks,
+      minimo: { w: 4, h: 6 },
+      recolhivel: true,
+    },
+    {
+      id: 'anotacoes',
+      titulo: 'Anotações',
+      dica: DICAS.anotacoes,
+      icone: ScrollText,
+      Componente: Anotacoes,
+      minimo: { w: 4, h: 5 },
+      recolhivel: true,
+    },
+  ],
+  layoutPadrao: [
+    { i: 'npc', x: 0, y: 0, w: 6, h: 16 },
+    { i: 'tracos', x: 0, y: 16, w: 6, h: 12 },
+    { i: 'anotacoes', x: 0, y: 28, w: 6, h: 6 },
+    { i: 'medidas', x: 6, y: 0, w: 6, h: 8 },
+    { i: 'vilao', x: 6, y: 8, w: 6, h: 11 },
+    { i: 'acoes', x: 6, y: 19, w: 6, h: 10 },
+    { i: 'status', x: 6, y: 29, w: 6, h: 4 },
+    { i: 'defesas', x: 6, y: 33, w: 6, h: 5 },
+    { i: 'conflito', x: 0, y: 38, w: 6, h: 16 },
+    { i: 'atributos', x: 6, y: 38, w: 6, h: 6 },
+    { i: 'checks', x: 6, y: 44, w: 6, h: 14 },
+    { i: 'clocks', x: 0, y: 54, w: 6, h: 9 },
+  ],
+  abas: [
+    { id: 'npc', rotulo: 'NPC', cards: ['npc', 'tracos', 'anotacoes'] },
+    { id: 'vilao', rotulo: 'Vilão', cards: ['vilao', 'medidas', 'acoes'] },
+    {
+      id: 'conflito',
+      rotulo: 'Conflito',
+      cards: ['status', 'defesas', 'conflito', 'atributos', 'checks', 'clocks'],
+    },
+  ],
 }
 
 /** Fabula Ultima: a definição que a página da ficha usa quando a campanha é `fu`. */
@@ -146,6 +288,15 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       icone: ShieldAlert,
       Componente: Conflito,
       minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'estudar',
+      titulo: 'Estudar um NPC',
+      dica: DICAS.estudar,
+      icone: Search,
+      Componente: Estudar,
+      minimo: { w: 4, h: 6 },
       recolhivel: true,
     },
     {
@@ -345,6 +496,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     // Só do site.
     { i: 'checks', x: 6, y: 77, w: 6, h: 14 },
     { i: 'acoes', x: 6, y: 91, w: 6, h: 16 },
+    { i: 'estudar', x: 0, y: 166, w: 6, h: 9 },
     { i: 'conflito', x: 0, y: 94, w: 6, h: 16 },
     { i: 'clocks', x: 6, y: 107, w: 6, h: 9 },
     { i: 'projects', x: 0, y: 110, w: 6, h: 18 },
@@ -361,7 +513,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     {
       id: 'vida',
       rotulo: 'HP e conflito',
-      cards: ['medidas', 'conflito', 'acoes', 'clocks', 'acampamento'],
+      cards: ['medidas', 'conflito', 'acoes', 'estudar', 'clocks', 'acampamento'],
     },
     {
       id: 'classes',
@@ -377,6 +529,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },
   ],
   TopoDoCelular,
+  variante: (d) => (d.kind === 'npc' ? NPC : null),
   // "Cavaleiro sem rainha · nível 5".
   resumo: (d) =>
     d.traits.identity.trim()

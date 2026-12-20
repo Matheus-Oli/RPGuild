@@ -3,11 +3,13 @@ import { Escolha } from '@/components/comum/Escolha'
 import { ATRIBUTOS, type Atributo } from '../dados'
 import { TIPOS_DE_DANO } from '../equipamento'
 import { sigla } from '../resumoDoItem'
+import { FEITICOS_DE_NPC, PODERES_DE_NPC } from './catalogo'
 import {
   AFINIDADES_DE_NPC,
   calcularNpc,
   DADOS,
   ESPECIES_DE_NPC,
+  faixasDeNivel,
   NIVEL_DO_NPC,
   NOME_DA_ESPECIE,
   NOME_DO_POSTO,
@@ -113,6 +115,7 @@ export function FichaDeNpc({
   editavel,
   perfil = PERFIL_COMUM,
   semNivel,
+  semNome,
 }: {
   dados: DadosDoNpc
   aoMudar: (d: DadosDoNpc) => void
@@ -120,6 +123,8 @@ export function FichaDeNpc({
   perfil?: PerfilDeNpc
   /** O nível vem de fora (o Veículo de Grupo sobe no porto). */
   semNivel?: boolean
+  /** O nome é o da ficha (o NPC da campanha). */
+  semNome?: boolean
 }) {
   const mudar = (x: Partial<DadosDoNpc>) => aoMudar({ ...dados, ...x })
   if (!editavel) return <ResumoDeNpc dados={dados} perfil={perfil} />
@@ -128,14 +133,16 @@ export function FichaDeNpc({
     <div className="flex flex-col gap-2">
       <ResumoDeNpc dados={dados} perfil={perfil} />
       <div className="flex flex-wrap items-center gap-2">
-        <Entrada
-          aria-label="Nome"
-          className="w-48"
-          value={dados.name}
-          maxLength={80}
-          placeholder="Nome"
-          onChange={(e) => mudar({ name: e.target.value })}
-        />
+        {!semNome && (
+          <Entrada
+            aria-label="Nome"
+            className="w-48"
+            value={dados.name}
+            maxLength={80}
+            placeholder="Nome"
+            onChange={(e) => mudar({ name: e.target.value })}
+          />
+        )}
         {!semNivel && (
           <Numero
             rotulo="Nível"
@@ -183,6 +190,30 @@ export function FichaDeNpc({
           />
         ))}
       </div>
+      {faixasDeNivel(dados.level) > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="fx-pq">Aumentos de atributo (um passo de dado, no máximo d12):</span>
+          {Array.from({ length: faixasDeNivel(dados.level) }, (_, i) => (
+            <Escolha
+              key={i}
+              rotulo={`Aumento do nível ${(i + 1) * 20}`}
+              compacta
+              desligada={i > dados.raises.length}
+              vazia={`Nível ${(i + 1) * 20}: escolher`}
+              valor={dados.raises[i] ?? ''}
+              opcoes={ATRIBUTOS.map((a) => ({
+                valor: a,
+                rotulo: `Nível ${(i + 1) * 20}: ${sigla(a)}`,
+              }))}
+              aoMudar={(v) => {
+                const r = dados.raises.slice(0, i)
+                if (v) r.push(v as Atributo, ...dados.raises.slice(i + 1))
+                mudar({ raises: r })
+              }}
+            />
+          ))}
+        </div>
+      )}
       <div className="flex flex-col gap-1">
         <strong>Afinidades</strong>
         <div className="flex flex-wrap gap-2">
@@ -337,6 +368,21 @@ export function FichaDeNpc({
                 value={s.target}
                 onChange={(e) => set({ target: e.target.value })}
               />
+              {[0, 1].map((k) => (
+                <Escolha
+                  key={k}
+                  rotulo={`Atributo ${k + 1} do Magic Check`}
+                  compacta
+                  valor={s.attributes[k]}
+                  opcoes={ATRIBUTOS.map((x) => ({ valor: x, rotulo: sigla(x) }))}
+                  aoMudar={(v) => {
+                    if (!v) return
+                    const par: [Atributo, Atributo] = [...s.attributes]
+                    par[k] = v as Atributo
+                    set({ attributes: par })
+                  }}
+                />
+              ))}
               <Numero
                 rotulo="Dano (RA + n)"
                 valor={s.damage ?? 0}
@@ -390,6 +436,7 @@ export function FichaDeNpc({
                   target: '',
                   damage: null,
                   type: 'physical',
+                  attributes: ['ins', 'wlp'],
                   effect: '',
                 },
               ],
@@ -398,6 +445,36 @@ export function FichaDeNpc({
         >
           Adicionar feitiço
         </button>
+        <Escolha
+          rotulo="Feitiço de NPC do livro"
+          compacta
+          vazia="Adicionar um feitiço de NPC do livro (p. 310)"
+          valor=""
+          opcoes={FEITICOS_DE_NPC.map((f) => ({
+            valor: f.id,
+            rotulo: `${f.nome} (${f.pm}${f.porAlvo ? ' × A' : ''} PM)`,
+            detalhe: f.texto,
+          }))}
+          aoMudar={(id) => {
+            const f = FEITICOS_DE_NPC.find((x) => x.id === id)
+            if (!f) return
+            mudar({
+              spells: [
+                ...dados.spells,
+                {
+                  id: novoId(),
+                  name: f.nome,
+                  cost: f.pm,
+                  target: f.alvo,
+                  damage: f.dano,
+                  type: 'physical',
+                  attributes: ['ins', 'wlp'],
+                  effect: f.texto,
+                },
+              ],
+            })
+          }}
+        />
       </div>
       <div className="flex flex-col gap-1">
         <strong>Regras especiais</strong>
@@ -438,6 +515,22 @@ export function FichaDeNpc({
         >
           Adicionar regra
         </button>
+        <Escolha
+          rotulo="Poder de NPC do livro"
+          compacta
+          vazia="Adicionar um poder de NPC do livro (p. 306)"
+          valor=""
+          opcoes={PODERES_DE_NPC.map((p) => ({
+            valor: p.id,
+            rotulo: `${p.nome}${p.limitado ? ' (limitado)' : ''}`,
+            detalhe: p.texto,
+          }))}
+          aoMudar={(id) => {
+            const p = PODERES_DE_NPC.find((x) => x.id === id)
+            if (!p) return
+            mudar({ specials: [...dados.specials, { id: novoId(), name: p.nome, text: p.texto }] })
+          }}
+        />
       </div>
     </div>
   )

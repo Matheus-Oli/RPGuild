@@ -101,6 +101,95 @@ public sealed class FichaService(
     }
 
     /// <summary>
+    /// Os NPCs que o mestre deixou "em cena" para o jogador Estudar (Fabula Ultima, passo 18): só id, nome, retrato e a
+    /// época do estudo. A ficha do NPC continua sendo só do mestre; o que o resultado libera vem da rolagem.
+    /// </summary>
+    public async Task<Resultado<AlvoDeEstudoResponse[]>> AlvosDeEstudoAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        var lista = await fichas.ListarDaCampanhaAsync(campanhaId, mestreId, null, cancellationToken);
+        var alvos = new List<AlvoDeEstudoResponse>();
+        foreach (var npc in lista.Where(f => f.Npc))
+        {
+            if (await fichas.BuscarAsync(npc.Id, cancellationToken) is { } guardada && Rolagens.EstudoDeNpc.PodeEstudar(guardada.Ficha.Dados))
+            {
+                alvos.Add(new AlvoDeEstudoResponse(npc.Id, npc.Nome, Url(npc.RetratoPath), Rolagens.EstudoDeNpc.Epoca(guardada.Ficha.Dados)));
+            }
+        }
+
+        return alvos.ToArray();
+    }
+
+    /// <summary>
+    /// Fabula Ultima, passo 18: o Villain entra em cena (ou escalona em cena) e cada ficha de jogador da campanha ganha 1
+    /// Ponto de Fabula (livro, p. 102–103). Só o mestre. É a única porta para mexer nos Pontos de Fabula de outra ficha:
+    /// soma <c>data.fabulaPoints</c> (padrão 3, teto 999) e nada mais. Cada dono e o mestre recebem CharacterUpdated.
+    /// </summary>
+    public async Task<Resultado<VilaoEntrouResponse>> VilaoEntraEmCenaAsync(
+        Guid userId, Guid campanhaId, VilaoEntraRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        if (userId != mestreId)
+        {
+            return ErrosDeFicha.SoOMestreNoVilao;
+        }
+
+        var quantos = Math.Clamp(request.Count ?? 1, 1, 3);
+        var ids = (await fichas.ListarDaCampanhaAsync(campanhaId, mestreId, null, cancellationToken))
+            .Where(f => !f.Npc)
+            .Select(f => f.Id)
+            .ToList();
+        var avisos = new List<(Ficha Ficha, JsonElement Patch)>();
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                foreach (var id in ids)
+                {
+                    if (await fichas.BuscarParaAlterarAsync(id, cancellationToken) is not { } guardada)
+                    {
+                        continue;
+                    }
+
+                    var ficha = guardada.Ficha;
+                    var dados = JsonNode.Parse(ficha.Dados)!.AsObject();
+                    if (dados["system"]?.GetValue<string>() != "fu" || dados["kind"]?.GetValue<string>() == "npc")
+                    {
+                        continue;
+                    }
+
+                    var atuais = dados["fabulaPoints"] is { } pontos && pontos.GetValueKind() == JsonValueKind.Number ? pontos.GetValue<int>() : 3;
+                    var novo = Math.Min(999, atuais + quantos);
+                    dados["fabulaPoints"] = novo;
+                    ficha.Atualizar(ficha.Nome, ficha.RetratoPath, dados.ToJsonString(RegrasDeFicha.Json), ficha.Anotacoes, relogio.GetUtcNow());
+                    var corpo = new JsonObject { ["data"] = new JsonObject { ["fabulaPoints"] = novo } };
+                    avisos.Add((ficha, JsonDocument.Parse(corpo.ToJsonString(RegrasDeFicha.Json)).RootElement.Clone()));
+                }
+
+                await fichas.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        foreach (var (ficha, patch) in avisos)
+        {
+            await eventos.FichaAtualizadaAsync(ficha, mestreId, patch, cancellationToken);
+        }
+
+        return new VilaoEntrouResponse(avisos.Count);
+    }
+
+    /// <summary>
     /// Um membro da campanha dá o benefício de uma Atividade de Acampamento à ficha de Fabula Ultima de um aliado: o
     /// benefício entra em <c>data.camp.active</c> dele, sem mexer em mais nada (a ficha de quem recebe não é editável por
     /// outro jogador; esta é a única porta). O dono e o mestre recebem CharacterUpdated.

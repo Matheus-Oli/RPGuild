@@ -17,6 +17,14 @@ export const REGRA_FU = {
   campActivities: 'fu.campActivities',
   /** Materiais e fabricação de itens raros (Atlas Natural Fantasy). */
   materials: 'fu.materials',
+  /** Comprar características (Encomendar Quality) em armas, armaduras e escudos, p. 267. */
+  buyFeatures: 'fu.buyFeatures',
+  /** Evocando Falhas: falhar de propósito pelos Traços e Laços para ganhar 1 Fabula Point, p. 47. */
+  failEvoke: 'fu.failEvoke',
+  /** Laços Iniciais: cada PJ começa com um Laço de uma só emoção, p. 230. */
+  initialBonds: 'fu.initialBonds',
+  /** Sucesso Custoso: no fracasso o jogador propõe um sucesso com preço, p. 45. */
+  costlySuccess: 'fu.costlySuccess',
 } as const
 export type RegraDoFu = (typeof REGRA_FU)[keyof typeof REGRA_FU]
 
@@ -54,5 +62,25 @@ export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] 
     chave: REGRA_FU.materials,
     rotulo: 'Materiais e fabricação (Atlas Natural Fantasy)',
     dica: 'Liga o card Materiais e fabricação: materiais de uso único (500 a 3.000 zenit) na ficha e no estoque da campanha, o gerador de Materiais, o pagamento de Projects com materiais e a fabricação de itens raros com a sua aprovação. Atlas Natural Fantasy.',
+  },
+  {
+    chave: REGRA_FU.buyFeatures,
+    rotulo: 'Comprar características',
+    dica: 'Liga o botão Encomendar nos itens: pagar um artesão para pôr uma característica de custo até +1.000 zenit em arma, armadura ou escudo comum, ou trocar a de um item raro. Livro, p. 267.',
+  },
+  {
+    chave: REGRA_FU.failEvoke,
+    rotulo: 'Evocando Falhas',
+    dica: 'Uma vez por cena, antes do teste, o jogador descreve como um Laço ou Traço o impede de ter sucesso: falha automática (resultado 0) e +1 Fabula Point. Liga o botão no card Fabula Points. Livro, p. 47.',
+  },
+  {
+    chave: REGRA_FU.initialBonds,
+    rotulo: 'Laços Iniciais',
+    dica: 'Cada PJ começa o jogo com um Laço de uma só emoção; o assistente de criação passa a exigir isso. Livro, p. 230.',
+  },
+  {
+    chave: REGRA_FU.costlySuccess,
+    rotulo: 'Sucesso Custoso',
+    dica: 'Num fracasso, o jogador pode propor um sucesso com um preço que o mestre ajusta; não vale depois de falha crítica. Mostra um lembrete nos Checks. Livro, p. 45.',
   },
 ]

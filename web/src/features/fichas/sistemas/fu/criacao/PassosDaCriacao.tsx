@@ -431,12 +431,14 @@ export function PassoClasses({ estado: e }: PropsDoPasso) {
 
 // ---------------------------------------------------------------- 4. Bonds
 
-export function PassoBonds() {
+export function PassoBonds({ lacosIniciais }: PropsDoPasso) {
   return (
-    <Bloco titulo="Bonds (opcional)">
+    <Bloco titulo={lacosIniciais ? 'Bonds (um Laço inicial)' : 'Bonds (opcional)'}>
       <p className="fx-pq">
         Laços com pessoas, grupos ou lugares, com até três emoções (uma de cada par). Dá para criar
         agora ou durante o jogo.
+        {lacosIniciais &&
+          ' Esta mesa usa Laços Iniciais (p. 230): comece com pelo menos um Bond de uma só emoção.'}
       </p>
       <Bonds />
     </Bloco>

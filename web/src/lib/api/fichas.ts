@@ -136,6 +136,33 @@ export function useAliadosDeAcampamento(campanhaId: string, ligado: boolean) {
   })
 }
 
+/** `GET /api/campaigns/{id}/study-targets`: os NPCs que o mestre deixou em cena para Estudar. */
+export interface AlvoDeEstudo {
+  id: string
+  name: string
+  portraitUrl: string | null
+  /** Sobe quando o NPC escalona ou muda de ficha: Estudar vale de novo. */
+  epoch: number
+}
+
+export function useAlvosDeEstudo(campanhaId: string, ligado: boolean) {
+  return useQuery({
+    queryKey: [...chaveDasFichas(campanhaId), 'estudo'] as const,
+    queryFn: ({ signal }) =>
+      api<AlvoDeEstudo[]>(`/api/campaigns/${campanhaId}/study-targets`, { signal }),
+    enabled: ligado && !!campanhaId,
+    refetchInterval: 20_000,
+  })
+}
+
+/** `POST /api/campaigns/{id}/villain-enters`: +1 Ponto de Fabula em cada ficha de jogador (só o mestre). */
+export function vilaoEntraEmCena(campanhaId: string, quantos = 1) {
+  return api<{ characters: number }>(`/api/campaigns/${campanhaId}/villain-enters`, {
+    method: 'POST',
+    body: { count: quantos },
+  })
+}
+
 /** `POST /api/characters/{id}/camp-benefits`: o aliado recebe o benefício ativo na ficha dele. */
 export function darBeneficioDeAcampamento(
   fichaId: string,

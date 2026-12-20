@@ -182,7 +182,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
       : undefined
   /** Fabula Ultima: invocar Trait e Bond (só personagem de jogador tem Fabula Points). */
   const acoesDoFu: AcoesDoFu | undefined =
-    def?.invocacoes && dados !== undefined && ficha.canEdit && !ficha.isNpc
+    def?.invocacoes &&
+    dados !== undefined &&
+    ficha.canEdit &&
+    (def.invocacoes.valem ? def.invocacoes.valem(dados, ficha.isNpc) : !ficha.isNpc)
       ? {
           ...def.invocacoes.ler(dados),
           invocarTrait: rolagens.invocarTrait,

@@ -82,6 +82,8 @@ export interface TesteRolado extends TesteDaRolagem {
   bond?: { name: string | null; strength: number }
   /** Fabula Ultima, Critical: a Opportunity escolhida (id da lista do livro, p. 41) e a nota. */
   opportunity?: { choice: string; notes: string | null }
+  /** Fabula Ultima, Estudar um NPC (passo 18): o NPC e a faixa do resultado (0 nada, 1 = 7+, 2 = 10+, 3 = 13+). */
+  study?: { npcId: string; name: string; tier: number }
   rerolledFrom?: string
   /** Outra rolagem substituiu esta (Trait invocado). */
   rerolledBy?: string
@@ -148,7 +150,8 @@ export function trocarAlvosDoConflito(
 }
 
 /** Fabula Ultima: os Traits que dá para invocar. */
-export type TraitDoCheck = 'identity' | 'theme' | 'origin'
+/** `extra` = o quarto Traço do Villain (NPC; passo 18). */
+export type TraitDoCheck = 'identity' | 'theme' | 'origin' | 'extra'
 
 /** Call of Cthulhu: a perda de Sanidade rolada junto do teste. */
 export interface PerdaDeSanidade {
@@ -357,6 +360,8 @@ export interface TesteEnviado extends TesteDaRolagem {
   spell?: { name: string; damage?: number; damageType?: TipoDeDano }
   /** Fabula Ultima, feitiço ofensivo: alvos do conflito (não vai junto da `dl`). */
   targetIds?: string[]
+  /** Fabula Ultima, Estudar um NPC (chave `study`, INS + INS, sem `dl`): a ficha do NPC em cena. */
+  studyNpc?: string
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */
@@ -524,6 +529,43 @@ export function anotarOportunidade(
     method: 'POST',
     body: corpo,
   })
+}
+
+/** O que o Estudo de uma rolagem libera da ficha do NPC (`GET .../rolls/{id}/study`; cada faixa soma à anterior). */
+export interface NpcEstudado {
+  npcId: string
+  name: string
+  tier: number
+  rank?: 'soldier' | 'elite' | 'champion'
+  species?: string
+  hpMax?: number
+  mpMax?: number
+  traits?: string[]
+  attributes?: Record<'dex' | 'ins' | 'mig' | 'wlp', number>
+  defense?: number
+  magicDefense?: number
+  affinities?: Record<string, 'vulnerable' | 'resistant' | 'immune' | 'absorb'>
+  attacks?: {
+    name: string
+    attributes: [string, string]
+    accuracy: number
+    damage: number
+    damageType: string
+    ranged: boolean
+    notes: string
+  }[]
+  spells?: {
+    name: string
+    cost: number
+    target: string
+    damage: number | null
+    damageType: string
+    effect: string
+  }[]
+}
+
+export function buscarEstudo(campanhaId: string, rolagemId: string) {
+  return api<NpcEstudado>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/study`)
 }
 
 /** Os dados lançados de uma rolagem, na ordem, com os lados de cada um. */

@@ -1,6 +1,8 @@
 import { efeitoDoArcano } from './arcanos'
 import { efeitoDaPeculiaridade } from './atlas/peculiaridades'
 import { efeitoPassivoDoJardim } from './natural/jardim'
+import { imunidadesDaEspecie } from './npc/especies'
+import { NOME_DA_ESPECIE } from './npc/modelo'
 import { CLASSES, classeDoCatalogo, type ItemMarcial } from './classes'
 import { STATUS, type Atributo, type DadosFu, type ItemDoInventario, type Status } from './dados'
 import {
@@ -423,6 +425,9 @@ export function origensDaImunidade(d: DadosFu): Record<Status, string[]> {
   if (d.technospheres.hoplospheres.length)
     for (const x of efeitosDasHoplosferas(d, idsEquipados(d)).imunidades)
       r[x.status]?.push(`Hoplosfera ${x.origem}`)
+  if (d.kind === 'npc')
+    for (const s of imunidadesDaEspecie(d.npc.species))
+      r[s].push(`espécie: ${NOME_DA_ESPECIE[d.npc.species]}`)
   for (const s of STATUS) if (d.statusImmunities[s]) r[s].push('escrita na ficha')
   return r
 }

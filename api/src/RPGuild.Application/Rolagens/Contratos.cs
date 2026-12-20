@@ -61,6 +61,9 @@ public sealed record RolarRequest(
 /// Difficulty Level (e, se ela é escondida, não a grava: só o "passou"). Não se junta com a <c>dl</c>.</param>
 /// <param name="Feitico">Fabula Ultima, feitiço ofensivo (Magic Check, passo 8): o nome e, se causa dano, o "n" (HR + n)
 /// e o tipo. O servidor grava o dano com o HR sorteado.</param>
+/// <param name="EstudoDe">Fabula Ultima, passo 18: a ficha de NPC estudada (chave <c>study</c>, Check de INS + INS sem
+/// <c>dl</c>). O servidor grava a faixa do resultado (7+, 10+, 13+) em <c>study</c>; o que cada faixa revela vem de
+/// <c>GET /api/campaigns/{id}/rolls/{rollId}/study</c>.</param>
 /// <param name="AlvosIds">Fabula Ultima, feitiço ofensivo: um ou mais alvos do conflito. Um Magic Check só para todos
 /// (p. 116): o servidor marca, para cada um, se a Magic Defense dele foi alcançada. Não se junta com a <c>dl</c>.</param>
 public sealed record TesteDaRolagemRequest(
@@ -77,7 +80,8 @@ public sealed record TesteDaRolagemRequest(
     [property: JsonPropertyName("weapon")] ArmaDoAtaqueRequest? Arma = null,
     [property: JsonPropertyName("targetId")] Guid? AlvoId = null,
     [property: JsonPropertyName("spell")] FeiticoDoCheckRequest? Feitico = null,
-    [property: JsonPropertyName("targetIds")] IReadOnlyList<Guid>? AlvosIds = null);
+    [property: JsonPropertyName("targetIds")] IReadOnlyList<Guid>? AlvosIds = null,
+    [property: JsonPropertyName("studyNpc")] Guid? EstudoDe = null);
 
 /// <param name="Nome">O nome do feitiço ("Ignis").</param>
 /// <param name="Dano">O "n" do dano (HR + n), já com os bônus da ficha; null se o feitiço não causa dano.</param>
@@ -175,6 +179,13 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .WithMessage("O Bond com o líder só vale num Check do Fabula Ultima.")
                 .Must((r, bond) => bond is null || r.PedidoId is not null)
                 .WithMessage("O Bond com o líder só vale na resposta a um Group Check.");
+            RuleFor(r => r.Teste!.EstudoDe)
+                .Must((r, npc) => npc is null || (r.Teste!.Atributos is { Count: 2 } a && a.All(x => x == "ins")))
+                .WithMessage("Estudar um NPC é um Check de INS + INS.")
+                .Must((r, npc) => npc is null || r.Teste!.Chave?.Trim() == EstudoDeNpc.Chave)
+                .WithMessage($"Estudar um NPC usa a chave \"{EstudoDeNpc.Chave}\".")
+                .Must((r, npc) => npc is null || (r.Teste!.DificuldadeNumerica is null && r.Teste.Arma is null && r.Teste.Feitico is null && r.Teste.AlvoId is null))
+                .WithMessage("Estudar um NPC é um teste aberto: sem Difficulty Level, arma, feitiço ou alvo.");
             When(r => r.Teste!.Arma is not null, () =>
             {
                 RuleFor(r => r.Teste!.Atributos)
@@ -288,7 +299,7 @@ public sealed class InvocarTraitRequestValidator : AbstractValidator<InvocarTrai
     {
         RuleFor(r => r.Trait)
             .Must(trait => CheckDoFabulaUltima.Traits.Contains(trait))
-            .WithMessage("O Trait precisa ser \"identity\", \"theme\" ou \"origin\".");
+            .WithMessage("O Trait precisa ser \"identity\", \"theme\", \"origin\" ou \"extra\" (o quarto Traço do Villain).");
         RuleFor(r => r.Nome)
             .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
             .WithMessage($"O texto do Trait pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
@@ -494,7 +505,8 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("attackTarget"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AlvoDoAtaqueResponse? AlvoDoAtaque = null,
     [property: JsonPropertyName("spell"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeiticoDoCheckResponse? Feitico = null,
     [property: JsonPropertyName("spellTargets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<AlvoDoFeiticoResponse>? AlvosDoFeitico = null,
-    [property: JsonPropertyName("opportunity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OportunidadeEscolhidaResponse? Oportunidade = null)
+    [property: JsonPropertyName("opportunity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OportunidadeEscolhidaResponse? Oportunidade = null,
+    [property: JsonPropertyName("study"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EstudoDaRolagemResponse? Estudo = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.
@@ -502,6 +514,14 @@ public sealed record TesteDaRolagemResponse(
     public TesteDaRolagemResponse SemValores() => new(
         Tipo, Chave, Forcada: Forcada, ForcadaDe: ForcadaDe, ForcadaPor: ForcadaPor, RefeitaDe: RefeitaDe, RefeitaPor: RefeitaPor);
 }
+
+/// <summary>
+/// Fabula Ultima, Estudar um NPC: qual NPC e a faixa do resultado (0 = nada, 1 = 7+, 2 = 10+, 3 = 13+).
+/// </summary>
+public sealed record EstudoDaRolagemResponse(
+    [property: JsonPropertyName("npcId")] Guid NpcId,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("tier")] int Faixa);
 
 /// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0).</param>
 /// <param name="Magica">A arma mira a Magic Defense (Quality Magical); null quando não.</param>
@@ -622,7 +642,7 @@ public sealed record RolagemGuardada(Rolagem Rolagem, PessoaGuardada Autor);
 /// <summary>
 /// O que a rolagem precisa saber da ficha.
 /// </summary>
-public sealed record FichaParaRolar(Guid Id, Guid CampanhaId, Guid DonoId, Guid MestreId, string Nome);
+public sealed record FichaParaRolar(Guid Id, Guid CampanhaId, Guid DonoId, Guid MestreId, string Nome, string Dados = "{}");
 
 /// <summary>
 /// Filtros das listas de rolagens. Todos opcionais, menos o início do período (os 7 dias).

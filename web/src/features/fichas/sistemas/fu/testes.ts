@@ -17,6 +17,7 @@ import {
   type ArmaNaMao,
   type Parcela,
 } from './motor'
+import { gastarUltima, ultimaAtual, vilaoAtivo, calculoDaFicha } from './npc/ficha'
 import { dadoAtual, emCrisis, forcaDoBond } from './regras'
 import { ehItemVirtual } from './techno/veiculo'
 import { NOME_DO_ATRIBUTO } from './textos'
@@ -192,6 +193,84 @@ export const CHECKS_FREQUENTES: { nome: string; par: Par }[] = [
 
 const MAXIMO_DE_PONTOS = 999
 
+// ---------------------------------------------------------------- NPC (passo 18)
+
+/** O ataque básico de um NPC simplificado: o Accuracy Check (nível ÷ 10 + o bônus do ataque) e o dano (RA + n). */
+export function ataqueDoNpc(
+  d: DadosFu,
+  a: DadosFu['npc']['attacks'][number],
+  { dl, alvo }: { dl?: number; alvo?: string } = {},
+): TesteDaFicha {
+  const c = calculoDaFicha(d)
+  const par = a.attributes
+  const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
+  return {
+    categoria: 'fu_check',
+    key: ordenado.join('+'),
+    label: `Accuracy · ${a.name.trim() || 'Ataque'}`,
+    formula: comSituacional(
+      par.map((x) => `1d${dadoAtual(d, x)}`).join('+'),
+      c.bonusDePrecisao + a.accuracy + bonusDosChecks(d),
+    ),
+    usaD20: false,
+    atributos: [...par],
+    ...(alvo ? { alvoDoConflito: alvo } : dl != null ? { dl } : {}),
+    arma: {
+      name: a.name.trim() || 'Ataque',
+      damage: a.damage + c.bonusDeDano,
+      damageType: a.type as never,
+    },
+  }
+}
+
+/** O Magic Check de um feitiço de NPC (p. 116 e 303); o "n" do dano já leva o bônus do nível. */
+export function feiticoDoNpc(
+  d: DadosFu,
+  s: DadosFu['npc']['spells'][number],
+  { dl, alvos }: { dl?: number; alvos?: string[] } = {},
+): TesteDaFicha {
+  const c = calculoDaFicha(d)
+  const par = s.attributes
+  const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
+  return {
+    categoria: 'fu_check',
+    key: ordenado.join('+'),
+    label: `Magic Check · ${s.name.trim() || 'Feitiço'}`,
+    formula: comSituacional(
+      par.map((x) => `1d${dadoAtual(d, x)}`).join('+'),
+      c.bonusDePrecisao + bonusDosChecks(d),
+    ),
+    usaD20: false,
+    atributos: [...par],
+    ...(alvos?.length ? { alvosDoFeitico: alvos } : dl != null ? { dl } : {}),
+    feitico: {
+      name: s.name.trim() || 'Feitiço',
+      ...(s.damage != null
+        ? { damage: s.damage + c.bonusDeDano, damageType: s.type as never }
+        : {}),
+    },
+  }
+}
+
+/**
+ * Estudar a ficha de um NPC em cena (livro, p. 70 e 319): Check aberto de INS + INS, chave `study`. O
+ * servidor grava a faixa do resultado (7+, 10+, 13+) e o que cada uma revela vem da rolagem.
+ */
+export function estudoDeNpc(d: DadosFu, npcId: string, nome: string): TesteDaFicha {
+  return {
+    categoria: 'fu_check',
+    key: 'study',
+    label: `Estudar · ${nome}`,
+    formula: comSituacional(
+      [dadoAtual(d, 'ins'), dadoAtual(d, 'ins')].map((n) => `1d${n}`).join('+'),
+      bonusDosChecks(d),
+    ),
+    usaD20: false,
+    atributos: ['ins', 'ins'],
+    estudoDoNpc: npcId,
+  }
+}
+
 /** Um Fumble do personagem de jogador dá 1 Fabula Point (livro, p. 40). */
 export function depoisDeRolar(
   d: DadosFu,
@@ -204,12 +283,28 @@ export function depoisDeRolar(
 
 /** O que dá para invocar num Check (livro, p. 46 e 47). */
 export const invocacoes = {
-  ler: (d: DadosFu): Invocacoes => ({
-    fabulaPoints: d.fabulaPoints,
-    traits: d.traits,
-    bonds: d.bonds
-      .map((b) => ({ id: b.id, nome: b.name.trim(), forca: forcaDoBond(b) }))
-      .filter((b) => b.forca > 0),
-  }),
-  gastar: (d: DadosFu): Remendo<DadosFu> => ({ fabulaPoints: Math.max(0, d.fabulaPoints - 1) }),
+  ler: (d: DadosFu): Invocacoes =>
+    // O Villain evoca os quatro Traços com Pontos de Ultima (p. 101); NPC não evoca Bond.
+    d.kind === 'npc'
+      ? {
+          fabulaPoints: ultimaAtual(d),
+          traits: {
+            identity: d.npc.traits[0] ?? '',
+            theme: d.npc.traits[1] ?? '',
+            origin: d.npc.traits[2] ?? '',
+            extra: d.npc.traits[3] ?? '',
+          },
+          bonds: [],
+        }
+      : {
+          fabulaPoints: d.fabulaPoints,
+          traits: { ...d.traits, extra: '' },
+          bonds: d.bonds
+            .map((b) => ({ id: b.id, nome: b.name.trim(), forca: forcaDoBond(b) }))
+            .filter((b) => b.forca > 0),
+        },
+  gastar: (d: DadosFu): Remendo<DadosFu> =>
+    d.kind === 'npc' ? gastarUltima(d, 1) : { fabulaPoints: Math.max(0, d.fabulaPoints - 1) },
+  /** O NPC comum não evoca; o Villain com Pontos de Ultima, sim. */
+  valem: (d: DadosFu, npc: boolean) => (npc ? d.kind === 'npc' && vilaoAtivo(d) : true),
 }

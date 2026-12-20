@@ -87,6 +87,9 @@ export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesD
 }
 
 const TRAITS = Object.keys(NOME_DO_TRAIT) as TraitDoCheck[]
+/** Os Traits que esta ficha tem para escolher: o quarto só existe no Villain. */
+const traitsDa = (acoes: AcoesDoFu) =>
+  TRAITS.filter((t) => t !== 'extra' || acoes.traits.extra.trim())
 
 const textoDosPontos = (n: number) =>
   `Custa 1 Fabula Point. Você tem ${n}${n === 1 ? ', o último' : ''}.`
@@ -103,7 +106,7 @@ function ModalTrait({
   const valores = dadosDaRolagem(rolagem)
   const atributos = rolagem.check?.attributes ?? []
   const [trait, setTrait] = useState<TraitDoCheck>(
-    () => TRAITS.find((t) => acoes.traits[t].trim()) ?? 'identity',
+    () => traitsDa(acoes).find((t) => acoes.traits[t].trim()) ?? 'identity',
   )
   // Sugestão: o menor dos dois dados.
   const [dados, setDados] = useState<number[]>(() => [
@@ -135,7 +138,7 @@ function ModalTrait({
           <span className="text-muted-foreground">Trait</span>
           <Escolha
             rotulo="Trait"
-            opcoes={TRAITS.map((t) => ({ valor: t, rotulo: NOME_DO_TRAIT[t] }))}
+            opcoes={traitsDa(acoes).map((t) => ({ valor: t, rotulo: NOME_DO_TRAIT[t] }))}
             valor={trait}
             formato="botoes"
             aoMudar={(v) => setTrait(v as TraitDoCheck)}

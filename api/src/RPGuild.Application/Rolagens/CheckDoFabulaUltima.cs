@@ -31,9 +31,9 @@ public static partial class CheckDoFabulaUltima
     public static readonly string[] Atributos = ["dex", "ins", "mig", "wlp"];
 
     /// <summary>
-    /// O que dá para invocar para rolar de novo.
+    /// O que dá para invocar para rolar de novo. "extra" é o quarto Traço do Villain (NPC, passo 18).
     /// </summary>
-    public static readonly string[] Traits = ["identity", "theme", "origin"];
+    public static readonly string[] Traits = ["identity", "theme", "origin", "extra"];
 
     /// <summary>
     /// As Opportunities do livro (p. 41), mais "other" (uma reviravolta combinada com o mestre, escrita na nota).
@@ -104,6 +104,8 @@ public static partial class CheckDoFabulaUltima
             Critical = critical,
             Fumble = fumble,
             Passou = semComoComparar ? teste.Passou : Passou(dados[0], dados[1], total, dificuldade),
+            // Estudar um NPC: a faixa segue o total (Bond invocado e Trait refeito mudam o resultado).
+            Estudo = teste.Estudo is { } estudo ? estudo with { Faixa = EstudoDeNpc.Faixa(total, fumble) } : null,
             Arma = teste.Arma is { } arma ? arma with { Total = Dano(highRoll, arma.Dano) } : null,
             Feitico = teste.Feitico is { } feitico
                 ? feitico with { Total = feitico.Dano is { } n ? Dano(highRoll, n) : null }

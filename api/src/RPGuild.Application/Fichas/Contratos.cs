@@ -27,6 +27,18 @@ public sealed record AliadoResponse(Guid FichaId, string Nome, string DonoNome);
 /// <param name="Note">Um texto curto (a escolha feita), até 200 caracteres.</param>
 public sealed record BeneficioDeAcampamentoRequest(string Activity, string From, string? Note);
 
+/// <summary>
+/// Um NPC que o jogador pode Estudar (Fabula Ultima, passo 18): só id, nome e retrato. A ficha em si é do mestre.
+/// </summary>
+/// <param name="Epoch">A época do estudo: sobe quando o NPC escalona ou muda de ficha (Estudar vale de novo).</param>
+public sealed record AlvoDeEstudoResponse(Guid Id, string Name, string? PortraitUrl, int Epoch);
+
+/// <param name="Count">Quantos Villains entram (1 a 3; o livro limita a 3 Pontos de Fabula por PJ por cena, p. 103).</param>
+public sealed record VilaoEntraRequest(int? Count);
+
+/// <param name="Characters">Quantas fichas de jogador receberam o Ponto de Fabula.</param>
+public sealed record VilaoEntrouResponse(int Characters);
+
 /// <param name="Npc">Se o dono é o mestre da campanha.</param>
 public sealed record FichaNaListaResponse(
     Guid Id, string Nome, string? RetratoUrl, DonoNaListaResponse Dono, bool Npc, DateTimeOffset AtualizadoEm);

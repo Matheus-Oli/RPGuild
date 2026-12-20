@@ -29,6 +29,7 @@ import {
 } from './PassosDaCriacao'
 import { PassoNatural } from './PassoNatural'
 import { Resumo } from './Resumo'
+import { EscolherTipoDeNpc, NovoNpcSimples, type TipoDeNpcDoFu } from './NovoNpc'
 
 const TELAS: Record<IdDoPasso, (p: PropsDoPasso) => React.ReactNode> = {
   conceito: PassoConceito,
@@ -49,7 +50,7 @@ const TELAS: Record<IdDoPasso, (p: PropsDoPasso) => React.ReactNode> = {
  * números do motor. O estado fica só na memória até o "Criar". Os passos de classes, Bonds e
  * feitiços usam os próprios cards da ficha sobre o rascunho. O mestre cria NPC sem as travas.
  */
-export function AssistenteDeCriacao({
+function AssistenteDoLivro({
   campanha,
   mestre,
   aoFechar,
@@ -122,6 +123,7 @@ export function AssistenteDeCriacao({
     campanhaId: campanha.id,
     raroLiberado: temRegraDoFu(opcoes, REGRA_FU.raroNaCriacao),
     regraDeAcampamento,
+    lacosIniciais: temRegraDoFu(opcoes, REGRA_FU.initialBonds),
   }
   const falta = pendencias(atual.id, props)
   const ultimo = atual.id === 'resumo'
@@ -217,4 +219,22 @@ export function AssistenteDeCriacao({
       </div>
     </ContextoDaFicha.Provider>
   )
+}
+
+/** O mestre escolhe antes: NPC simplificado, veículo inimigo ou a ficha completa do livro. */
+export function AssistenteDeCriacao(props: PropsDoAssistente) {
+  const [tipo, setTipo] = useState<TipoDeNpcDoFu | null>(null)
+  if (props.mestre && tipo === null)
+    return <EscolherTipoDeNpc aoEscolher={setTipo} aoFechar={props.aoFechar} />
+  if (props.mestre && tipo !== 'livro')
+    return (
+      <NovoNpcSimples
+        campanha={props.campanha}
+        veiculo={tipo === 'veiculo'}
+        aoFechar={props.aoFechar}
+        aoCriar={props.aoCriar}
+        aoVoltar={() => setTipo(null)}
+      />
+    )
+  return <AssistenteDoLivro {...props} />
 }

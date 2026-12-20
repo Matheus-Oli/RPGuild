@@ -77,6 +77,8 @@ export interface FeiticoDeNpc {
   /** O "n" do dano: HR + n (null = sem dano). */
   damage: number | null
   type: string
+  /** Os dois atributos do Magic Check. */
+  attributes: [Atributo, Atributo]
   effect: string
 }
 
@@ -94,6 +96,8 @@ export interface DadosDoNpc {
   /** Soldados substituídos (só Campeão). */
   replaces: number
   attributes: Record<Atributo, Dado>
+  /** Os atributos que subiram um passo nos níveis 20, 40 e 60 (um por faixa; livro, p. 302). */
+  raises: Atributo[]
   /** Afinidade por tipo de dano ('' = normal). */
   affinities: Record<string, AfinidadeDeNpc | ''>
   /** Condições às quais o NPC é imune. */
@@ -110,6 +114,8 @@ export interface PerfilDeNpc {
   extraPowers: number
   extraDamage: number
   noInitiative: boolean
+  /** Bônus fixo nos Accuracy e Magic Checks (o familiar do Diabolist, +3). */
+  extraAccuracy?: number
 }
 
 export const PERFIL_COMUM: PerfilDeNpc = {
@@ -127,6 +133,23 @@ export const PERFIL_DO_VEICULO: PerfilDeNpc = {
   noInitiative: true,
 }
 
+/**
+ * O familiar do Diabolist (Atlas Techno Fantasy, p. 122): demônio de nível 5 que não sobe, sem
+ * Initiative, no máximo 2 ataques básicos, +3 nos Accuracy e Magic Checks e um poder extra nos
+ * níveis 20 e 40 de quem o tem.
+ */
+export const perfilDoFamiliar = (nivelDoDono: number): PerfilDeNpc => ({
+  maxAttacks: 2,
+  extraPowers: Math.min(2, faixasDeNivel(nivelDoDono)),
+  extraDamage: 0,
+  noInitiative: true,
+  extraAccuracy: 3,
+})
+
+/** PV máximos do familiar: 5 × o dado base de MIG + metade do nível do dono (arredondado para baixo). */
+export const hpDoFamiliar = (mig: number, nivelDoDono: number) =>
+  5 * mig + Math.floor(nivelDoDono / 2)
+
 export const NIVEL_DO_NPC = { min: 5, max: 60 } as const
 
 export function npcVazio(nome = ''): DadosDoNpc {
@@ -137,6 +160,7 @@ export function npcVazio(nome = ''): DadosDoNpc {
     rank: 'soldier',
     replaces: 1,
     attributes: { dex: 8, ins: 8, mig: 8, wlp: 8 },
+    raises: [],
     affinities: {},
     immunities: [],
     attacks: [],
@@ -185,6 +209,7 @@ export function normalizarNpc(bruto: unknown): DadosDoNpc {
       : 'soldier',
     replaces: inteiro(o.replaces, 1, 10, 1),
     attributes: { dex: dado(a.dex), ins: dado(a.ins), mig: dado(a.mig), wlp: dado(a.wlp) },
+    raises: Array.isArray(o.raises) ? o.raises.map((x) => atributo(x, 'dex')).slice(0, 3) : [],
     affinities: Object.fromEntries(
       TIPOS_DE_DANO.flatMap((t) =>
         (AFINIDADES_DE_NPC as readonly string[]).includes(aff[t] as string) ? [[t, aff[t]]] : [],
@@ -213,6 +238,10 @@ export function normalizarNpc(bruto: unknown): DadosDoNpc {
       target: texto(x.target, 80),
       damage: x.damage === null || x.damage === undefined ? null : inteiro(x.damage, 0, 99, 0),
       type: texto(x.type, 20) || 'physical',
+      attributes: [
+        atributo((x.attributes as unknown[])?.[0], 'ins'),
+        atributo((x.attributes as unknown[])?.[1], 'wlp'),
+      ],
       effect: texto(x.effect, 600),
     })),
     specials: lista(o.specials, 20, (x) => ({
@@ -232,6 +261,21 @@ const passo = (d: Dado, n: number): Dado =>
 /** Quantas vezes o nível passou de 20, 40 e 60: cada uma sobe um passo em cada atributo e dá dano. */
 export const faixasDeNivel = (nivel: number) =>
   nivel >= 60 ? 3 : nivel >= 40 ? 2 : nivel >= 20 ? 1 : 0
+
+/**
+ * Os dados base de agora: os escolhidos, mais um passo em cada atributo que subiu (um por faixa de
+ * nível já alcançada; máximo d12).
+ */
+export function atributosDoNpc(
+  base: Record<Atributo, Dado>,
+  raises: Atributo[],
+  nivel: number,
+): Record<Atributo, Dado> {
+  const valem = raises.slice(0, faixasDeNivel(nivel))
+  return Object.fromEntries(
+    ATRIBUTOS.map((a) => [a, passo(base[a], valem.filter((x) => x === a).length)]),
+  ) as Record<Atributo, Dado>
+}
 
 export interface NpcCalculado {
   atributos: Record<Atributo, Dado>
@@ -257,9 +301,7 @@ export interface NpcCalculado {
 
 export function calcularNpc(d: DadosDoNpc, perfil: PerfilDeNpc = PERFIL_COMUM): NpcCalculado {
   const faixas = faixasDeNivel(d.level)
-  const atributos = Object.fromEntries(
-    ATRIBUTOS.map((a) => [a, passo(d.attributes[a], faixas)]),
-  ) as Record<Atributo, Dado>
+  const atributos = atributosDoNpc(d.attributes, d.raises, d.level)
   const elite = d.rank === 'elite'
   const campeao = d.rank === 'champion'
   const soldados = campeao ? d.replaces : 1
@@ -267,7 +309,7 @@ export function calcularNpc(d: DadosDoNpc, perfil: PerfilDeNpc = PERFIL_COMUM): 
   const hpMax = elite ? hpBase * 2 : campeao ? hpBase * soldados : hpBase
   const mpBase = d.level + 5 * atributos.wlp
   const mpMax = campeao ? mpBase * 2 : mpBase
-  const bonusDePrecisao = Math.floor(d.level / 10)
+  const bonusDePrecisao = Math.floor(d.level / 10) + (perfil.extraAccuracy ?? 0)
   const bonusDeDano = faixas * 5 + perfil.extraDamage
   const iniciativa = perfil.noInitiative
     ? null

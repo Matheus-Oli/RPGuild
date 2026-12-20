@@ -1,3 +1,4 @@
+import { forcaDoBond } from '../regras'
 import { erroDoNome } from '../../../useCriarFicha'
 import type { Remendo } from '../../../remendo'
 import { SKILL_DOS_FEITICOS, vagasDeFeiticos } from '../feiticos'
@@ -65,6 +66,8 @@ export interface PropsDoPasso {
   raroLiberado: boolean
   /** A regra da mesa das Atividades de Acampamento (Atlas Natural Fantasy). */
   regraDeAcampamento: boolean
+  /** Regra da mesa Laços Iniciais (p. 230): o PJ começa com um Laço de uma só emoção. */
+  lacosIniciais: boolean
 }
 
 /** Pendências que travam o jogador e não o mestre (NPC). */
@@ -107,8 +110,11 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
         falta.push(heroicas > 1 ? `Escolha ${heroicas} Heroic Skills.` : 'Escolha a Heroic Skill.')
       return doJogador(p, falta)
     }
-    case 'bonds':
-      return []
+    case 'bonds': {
+      if (!p.lacosIniciais) return []
+      const certo = d.bonds.some((b) => b.name.trim() && forcaDoBond(b) === 1)
+      return doJogador(p, certo ? [] : ['Crie um Bond com nome e uma só emoção (Laços Iniciais).'])
+    }
     case 'feiticos': {
       const falta = vagasDeFeiticos(d)
         .filter((l) => l.aprendidos < l.limite)

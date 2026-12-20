@@ -42,6 +42,26 @@ public sealed class CharactersController(FichaService fichas, LayoutDaFichaServi
         return this.ParaResposta(resultado, lista => Ok(lista));
     }
 
+    // Fabula Ultima, passo 18: os NPCs que dá para Estudar e o Villain que entra em cena (+1 Ponto de Fabula por PJ).
+    [HttpGet("campaigns/{campaignId:guid}/study-targets")]
+    [ProducesResponseType<IReadOnlyList<AlvoDeEstudoResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AlvosDeEstudo(Guid campaignId, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.AlvosDeEstudoAsync(User.Id(), campaignId, cancellationToken);
+        return this.ParaResposta(resultado, lista => Ok(lista));
+    }
+
+    [HttpPost("campaigns/{campaignId:guid}/villain-enters")]
+    [ProducesResponseType<VilaoEntrouResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> VilaoEntra(Guid campaignId, VilaoEntraRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.VilaoEntraEmCenaAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, r => Ok(r));
+    }
+
     [HttpPost("characters/{id:guid}/camp-benefits")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

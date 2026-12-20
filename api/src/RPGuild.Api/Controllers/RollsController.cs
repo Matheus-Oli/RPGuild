@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RPGuild.Api.Http;
@@ -98,6 +99,18 @@ public sealed class RollsController(RolagemService rolagens, BandejaService band
     {
         var resultado = await rolagens.AnotarOportunidadeAsync(User.Id(), campaignId, rollId, request, cancellationToken);
         return this.ParaResposta(resultado, rolagem => Ok(rolagem));
+    }
+
+    /// <summary>
+    /// Fabula Ultima: o que o resultado de um Estudo libera da ficha do NPC (faixas 7+, 10+ e 13+).
+    /// </summary>
+    [HttpGet("campaigns/{campaignId:guid}/rolls/{rollId:guid}/study")]
+    [ProducesResponseType<JsonElement>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Estudo(Guid campaignId, Guid rollId, CancellationToken cancellationToken)
+    {
+        var resultado = await rolagens.EstudoAsync(User.Id(), campaignId, rollId, cancellationToken);
+        return this.ParaResposta(resultado, estudo => Ok(estudo));
     }
 
     [HttpGet("characters/{characterId:guid}/rolls")]

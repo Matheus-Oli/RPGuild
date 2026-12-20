@@ -35,6 +35,15 @@ export const DICAS = {
     'Magia lenta e flexível para um problema da cena (o mestre decide se cabe). A potência dá o MP e a Difficulty; a área multiplica o MP. Um ingrediente raro corta o MP pela metade. Num conflito, o Ritual precisa antes de um Clock (ação Objective).',
   arcanos:
     'O Arcanist vincula Arcanos à alma e invoca um por vez (uma ação, 40 MP). Fundido, ganha os benefícios do Arcano até dispensá-lo; dispensar por vontade própria (no seu turno, sem gastar ação) dispara o efeito de dispensar. Fim de cena, desmaio ou sair de cena dispensam sem o efeito.',
+  estudar:
+    'Estudar (p. 70 e 319): um Check de INS + INS num NPC em cena. 7+ mostra posto, espécie, PV e PM; 10+ Traços, atributos, defesas e afinidades; 13+ ataques e feitiços básicos.',
+  npc: 'O NPC simplificado (livro, p. 302–303): nível, espécie, posto, atributos, ataques, feitiços e poderes. PV, PM, Defense e Initiative saem das contas do livro.',
+  tracosDoNpc:
+    'Quatro Traços para o Vilão evocar (1 Ponto de Ultima cada) e as escolhas da espécie (p. 304–305).',
+  vilao:
+    'Vilão menor, maior ou supremo tem 5, 10 ou 15 Pontos de Ultima, que não recarregam (p. 101). Sem pontos, volta a ser NPC comum até o mestre escalonar (p. 102).',
+  acoesDoNpc:
+    'Rola o Accuracy Check do ataque ou o Magic Check do feitiço com o dado de atributo do NPC. O feitiço gasta o PM.',
   clocks:
     'Os relógios da campanha: cada seção é um passo rumo a um objetivo ou a um perigo. O mestre cria e preenche (um Check pode encher uma ou mais seções); todos veem mudar na hora.',
   atlas:

@@ -254,7 +254,7 @@ export const PECULIARIDADES: PeculiaridadeDoAtlas[] = [
     livro: 'techno-fantasy',
     nome: 'Diabolist',
     resumo:
-      'Cria com o grupo um familiar: NPC demônio de nível 5, sem Initiative, com no máximo dois ataques básicos, +3 nos Accuracy e Magic Checks e HP máximo de 5 × o dado base de MIG dele + metade do seu nível. Ganha um poder extra nos níveis 20 e 40. O familiar age por você, uma vez por turno, ao custo de uma ação sua. Não combina com Faithful Companion. A ficha do familiar chega com os NPCs (passo 18): por enquanto, descreva nas Anotações.',
+      'Cria com o grupo um familiar: NPC demônio de nível 5, sem Initiative, com no máximo dois ataques básicos, +3 nos Accuracy e Magic Checks e HP máximo de 5 × o dado base de MIG dele + metade do seu nível. Ganha um poder extra nos níveis 20 e 40. O familiar age por você, uma vez por turno, ao custo de uma ação sua. Não combina com Faithful Companion.  A ficha do familiar fica no card do Atlas Techno Fantasy.',
   },
   {
     id: 'fugitive-experiment',
