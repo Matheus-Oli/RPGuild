@@ -10,6 +10,7 @@ import { useCriarFicha } from '../../../useCriarFicha'
 import type { PropsDoAssistente } from '../../tipos'
 import type { DadosFu } from '../dados'
 import { REGRA_FU, temRegraDoFu } from '../regrasDaMesa'
+import { modoDaMesa } from '../techno/tecnosferas'
 import {
   emAndamento,
   estadoInicial,
@@ -27,6 +28,7 @@ import {
   PassoEquipamento,
   PassoFeiticos,
 } from './PassosDaCriacao'
+import { PassoAtlas } from './PassoAtlas'
 import { PassoNatural } from './PassoNatural'
 import { Resumo } from './Resumo'
 import { EscolherTipoDeNpc, NovoNpcSimples, type TipoDeNpcDoFu } from './NovoNpc'
@@ -38,6 +40,7 @@ const TELAS: Record<IdDoPasso, (p: PropsDoPasso) => React.ReactNode> = {
   bonds: PassoBonds,
   feiticos: PassoFeiticos,
   natural: PassoNatural,
+  atlas: PassoAtlas,
   equipamento: PassoEquipamento,
   detalhes: PassoDetalhes,
   resumo: Resumo,
@@ -108,7 +111,14 @@ function AssistenteDoLivro({
   )
 
   const regraDeAcampamento = temRegraDoFu(opcoes, REGRA_FU.campActivities)
-  const passos = passosDe(estado.dados, regraDeAcampamento)
+  const quirks = temRegraDoFu(opcoes, REGRA_FU.quirks)
+  const poderesZero = temRegraDoFu(opcoes, REGRA_FU.zeroPowers)
+  const modoDeTecnosferas = modoDaMesa(opcoes.optionalRules)
+  const passos = passosDe(
+    estado.dados,
+    regraDeAcampamento,
+    quirks || poderesZero || modoDeTecnosferas !== 'off',
+  )
   const indice = Math.max(
     0,
     passos.findIndex((p) => p.id === atualId),
@@ -124,6 +134,10 @@ function AssistenteDoLivro({
     raroLiberado: temRegraDoFu(opcoes, REGRA_FU.raroNaCriacao),
     regraDeAcampamento,
     lacosIniciais: temRegraDoFu(opcoes, REGRA_FU.initialBonds),
+    quirks,
+    poderesZero,
+    armasPersonalizadas: temRegraDoFu(opcoes, REGRA_FU.customWeapons),
+    modoDeTecnosferas,
   }
   const falta = pendencias(atual.id, props)
   const ultimo = atual.id === 'resumo'

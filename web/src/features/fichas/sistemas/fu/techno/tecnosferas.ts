@@ -358,3 +358,13 @@ function hoplosferaPorId(d: DadosFu, id: string) {
 function nomeDoPoder(id: string): string {
   return CLASSES.flatMap((c) => c.skills).find((s) => s.id === id)?.nome ?? id
 }
+
+/**
+ * Quantas mnemosferas o personagem novo recebe (Atlas Techno Fantasy, p. 134 e 140): uma de 1° nível, mais uma de
+ * nível 0 a cada 10 níveis além do 5.
+ */
+export const mnemosferasIniciais = (nivel: number) => 1 + Math.floor(Math.max(0, nivel - 5) / 10)
+
+/** A soma dos níveis de todas as mnemosferas da ficha. */
+export const niveisNasMnemosferas = (d: DadosFu) =>
+  d.technospheres.mnemospheres.reduce((s, m) => s + nivelDaMnemosfera(m), 0)

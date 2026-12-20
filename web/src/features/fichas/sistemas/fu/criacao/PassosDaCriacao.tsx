@@ -6,6 +6,7 @@ import { SeletorDeRetrato } from '../../../SeletorDeRetrato'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { BotaoRemover } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../coc/criacao/PassoCaracteristicas'
+import { BotaoArmaPersonalizada } from '../cards/ArmaPersonalizada'
 import { Bloco, Cartoes } from '../../dnd2024/criacao/componentes'
 import { Bonds } from '../cards/Bonds'
 import { Classes } from '../cards/Classes'
@@ -489,7 +490,16 @@ const GRUPOS: [string, EquipamentoDoCatalogo[]][] = [
  * rolados no servidor, somado ao que sobrou.
  */
 export function PassoEquipamento(p: PropsDoPasso) {
-  const { estado: e, mudar, mudarDados, rascunho, mestre, campanhaId, raroLiberado } = p
+  const {
+    estado: e,
+    mudar,
+    mudarDados,
+    rascunho,
+    mestre,
+    campanhaId,
+    raroLiberado,
+    armasPersonalizadas,
+  } = p
   const d = e.dados
   const total = orcamento(d.level)
   const resta = sobra(e)
@@ -556,6 +566,7 @@ export function PassoEquipamento(p: PropsDoPasso) {
             }}
           />
           {(raroLiberado || mestre) && <BotaoItemRaro soComprar />}
+          {armasPersonalizadas && <BotaoArmaPersonalizada />}
         </div>
       </Bloco>
       <Bloco titulo="Mochila e equipados">

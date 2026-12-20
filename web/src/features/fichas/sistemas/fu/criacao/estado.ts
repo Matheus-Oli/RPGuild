@@ -110,7 +110,12 @@ export function atributosFinais(e: EstadoDaCriacao): Record<Atributo, Dado> {
 }
 
 /** O zenit gasto na mochila (o preço de cada item, comprado ou dado ao NPC). */
-export const gasto = (d: DadosFu) => d.inventory.items.reduce((s, i) => s + i.cost, 0)
+/** Na criação, cada hoplosfera custa 500 zenit do orçamento inicial (Atlas Techno Fantasy, p. 140). */
+export const CUSTO_DA_HOPLOSFERA_NA_CRIACAO = 500
+
+export const gasto = (d: DadosFu) =>
+  d.inventory.items.reduce((s, i) => s + i.cost, 0) +
+  d.technospheres.hoplospheres.length * CUSTO_DA_HOPLOSFERA_NA_CRIACAO
 
 /** O que sobra do orçamento do equipamento (negativo só no NPC, que não tem a trava). */
 export const sobra = (e: EstadoDaCriacao) => orcamento(e.dados.level) - gasto(e.dados)

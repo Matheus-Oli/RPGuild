@@ -208,7 +208,7 @@ function PoderesDasClasses() {
 
 // ---------------------------------------------------------------- Peculiaridade
 
-function Peculiaridade() {
+export function Peculiaridade() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
   const q = dados.quirk
@@ -496,8 +496,8 @@ function Peculiaridade() {
 
 // ---------------------------------------------------------------- Poder Zero
 
-function PoderZero() {
-  const { dados, mudarDados } = useFu()
+export function PoderZero() {
+  const { dados, mudarDados, naCriacao } = useFu()
   const editavel = useEdicao()
   const combinado = useRegraDoFu(REGRA_FU.zeroCombined)
   const secoes = combinado ? SECOES_DO_RELOGIO_COMBINADO : SECOES_DO_RELOGIO_ZERO
@@ -742,7 +742,10 @@ function PoderZero() {
         (menos por conta própria), mais as do estopim. Reinicia no fim da cena (a ficha não conta
         sozinha).
       </p>
-      {combinado && <EfeitosDeDupla ativo={ativo} cheio={z.clock >= secoes} />}
+      {combinado && !naCriacao && <EfeitosDeDupla ativo={ativo} cheio={z.clock >= secoes} />}
+      {combinado && naCriacao && (
+        <p className="fx-pq m-0">Os efeitos de dupla se decidem com o grupo, na ficha.</p>
+      )}
       {!combinado && z.effect === 'gamble' && editavel && (
         <div className="fx-row">
           <button type="button" className="fu-botao" onClick={() => apostar('even')}>

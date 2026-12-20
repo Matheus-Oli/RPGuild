@@ -6,6 +6,12 @@ import type { DadosFu } from '../dados'
 import { slTotal } from '../motor'
 import { heroicasDevidas, niveisNasClasses } from '../niveis'
 import { TRAITS } from '../textos'
+import {
+  mnemosferasIniciais,
+  niveisNasMnemosferas,
+  temMnemosferas,
+  type ModoDeTecnosferas,
+} from '../techno/tecnosferas'
 import { atributosCompletos, sobra, subidasDevidas, type EstadoDaCriacao } from './estado'
 
 /** Os passos do assistente do Fabula Ultima e o que falta em cada um para liberar o "Próximo". */
@@ -17,6 +23,7 @@ export type IdDoPasso =
   | 'bonds'
   | 'feiticos'
   | 'natural'
+  | 'atlas'
   | 'equipamento'
   | 'detalhes'
   | 'resumo'
@@ -28,6 +35,7 @@ const TODOS: { id: IdDoPasso; titulo: string }[] = [
   { id: 'bonds', titulo: 'Bonds' },
   { id: 'feiticos', titulo: 'Feitiços' },
   { id: 'natural', titulo: 'Natural Fantasy' },
+  { id: 'atlas', titulo: 'Atlas' },
   { id: 'equipamento', titulo: 'Equipamento' },
   { id: 'detalhes', titulo: 'Nome e retrato' },
   { id: 'resumo', titulo: 'Resumo' },
@@ -45,11 +53,12 @@ export const temClasseDoNatural = (d: DadosFu) =>
   slTotal(d, 'chloromancy') > 0 || slTotal(d, 'cooking') > 0 || slTotal(d, 'winds-of-commerce') > 0
 
 /** Os passos que valem para o rascunho de agora (o do Natural Fantasy, só com a classe ou a regra). */
-export const passosDe = (d: DadosFu, regraDeAcampamento = false) =>
+export const passosDe = (d: DadosFu, regraDeAcampamento = false, regrasDoAtlas = false) =>
   TODOS.filter(
     (p) =>
       (p.id !== 'feiticos' || conjura(d)) &&
-      (p.id !== 'natural' || temClasseDoNatural(d) || regraDeAcampamento),
+      (p.id !== 'natural' || temClasseDoNatural(d) || regraDeAcampamento) &&
+      (p.id !== 'atlas' || regrasDoAtlas),
   )
 
 export interface PropsDoPasso {
@@ -68,7 +77,16 @@ export interface PropsDoPasso {
   regraDeAcampamento: boolean
   /** Regra da mesa Laços Iniciais (p. 230): o PJ começa com um Laço de uma só emoção. */
   lacosIniciais: boolean
+  /** Peculiaridades, Poderes Zero e Armas Personalizadas ligados na mesa (Atlas High Fantasy). */
+  quirks: boolean
+  poderesZero: boolean
+  armasPersonalizadas: boolean
+  /** O modo das Tecnosferas da mesa (Atlas Techno Fantasy). */
+  modoDeTecnosferas: ModoDeTecnosferas
 }
+
+/** Níveis mínimos nas três classes inatas com Tecnosferas (Atlas Techno Fantasy, p. 140). */
+const NIVEL_MINIMO_DAS_INATAS = 5
 
 /** Pendências que travam o jogador e não o mestre (NPC). */
 const doJogador = (p: PropsDoPasso, falta: string[]) => (p.mestre ? [] : falta)
@@ -101,9 +119,19 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
     case 'classes': {
       const soma = niveisNasClasses(d)
       const falta: string[] = []
-      if (soma < d.level) falta.push(`Ponha os ${d.level - soma} níveis que faltam nas classes.`)
-      if (soma > d.level) falta.push(`Tire ${soma - d.level} níveis: passou do nível ${d.level}.`)
-      if (d.classes.length < 2) falta.push('Tenha pelo menos duas classes.')
+      if (temMnemosferas(p.modoDeTecnosferas)) {
+        // Tecnosferas (Atlas Techno Fantasy, p. 134 e 140): exatamente três classes inatas, com pelo menos 5
+        // níveis; o resto do nível pode ir para as mnemosferas iniciais (passo Atlas).
+        if (d.classes.length !== 3)
+          falta.push('Tenha exatamente três classes inatas (Tecnosferas).')
+        if (soma < NIVEL_MINIMO_DAS_INATAS)
+          falta.push(`Ponha pelo menos ${NIVEL_MINIMO_DAS_INATAS} níveis nas classes inatas.`)
+        if (soma > d.level) falta.push(`Tire ${soma - d.level} níveis: passou do nível ${d.level}.`)
+      } else {
+        if (soma < d.level) falta.push(`Ponha os ${d.level - soma} níveis que faltam nas classes.`)
+        if (soma > d.level) falta.push(`Tire ${soma - d.level} níveis: passou do nível ${d.level}.`)
+        if (d.classes.length < 2) falta.push('Tenha pelo menos duas classes.')
+      }
       if (d.classes.some((c) => !c.catalog && !c.name.trim())) falta.push('Dê nome à classe livre.')
       const heroicas = heroicasDevidas(d) - d.heroicSkills.length
       if (heroicas > 0)
@@ -132,6 +160,25 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
         falta.push('Escolha as magissementes que o personagem conhece (Chloromancy).')
       if (p.regraDeAcampamento && d.camp.chosen.length < 2)
         falta.push('Escolha as duas atividades de acampamento.')
+      return doJogador(p, falta)
+    }
+    case 'atlas': {
+      const falta: string[] = []
+      if (temMnemosferas(p.modoDeTecnosferas)) {
+        const quantas = mnemosferasIniciais(d.level)
+        if (d.technospheres.mnemospheres.length < quantas)
+          falta.push(
+            quantas > 1
+              ? `Crie as ${quantas} mnemosferas iniciais.`
+              : 'Crie a mnemosfera inicial (Tecnosferas).',
+          )
+        // O nível 1 da primeira mnemosfera vem de graça; o resto do nível vai para classes ou mnemosferas.
+        const total = niveisNasClasses(d) + niveisNasMnemosferas(d)
+        if (total < d.level + 1)
+          falta.push(`Ponha os ${d.level + 1 - total} níveis que faltam nas mnemosferas.`)
+        if (total > d.level + 1)
+          falta.push(`Tire ${total - d.level - 1} níveis das mnemosferas ou das classes.`)
+      }
       return doJogador(p, falta)
     }
     case 'equipamento': {

@@ -566,7 +566,7 @@ function Bau() {
 
 /** O card das Tecnosferas (Atlas Techno Fantasy): só aparece com o modo ligado ou com dados. */
 export function Tecnosferas() {
-  const { dados, mudarDados } = useFu()
+  const { dados, mudarDados, naCriacao } = useFu()
   const editavel = useEdicao()
   const modo = useModoDeTecnosferas()
   const t = dados.technospheres
@@ -622,7 +622,7 @@ export function Tecnosferas() {
       {mnemo && <Mnemosferas />}
       {hoplo && <Hoplosferas />}
       {mnemosferasIntegradas(modo) && <Integradas />}
-      <Bau />
+      {!naCriacao && <Bau />}
       {(mnemo || hoplo) && <Encaixes mnemo={mnemo} hoplo={hoplo} />}
       {avisos.length > 0 && (
         <ul className="fx-pq fu-aviso-pq m-0 pl-4">
