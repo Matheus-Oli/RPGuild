@@ -17,6 +17,7 @@ import {
   OUTRA_NATUREZA,
   OUTROS_DESCRITORES,
   palavraDaTabela,
+  tabelaDoGerador,
   somarMaterial,
   tetoParaCriar,
   valorDaVendaDoMaterial,
@@ -24,7 +25,6 @@ import {
   VALOR_MAXIMO,
   VALOR_MINIMO,
   zenit,
-  type NaturezaDoMaterial,
   type ResultadoDoGerador,
 } from '../natural/materiais'
 import { useRegraDoFu } from '../atlas/useRegras'
@@ -314,16 +314,16 @@ function OutrasFontes() {
 }
 
 /**
- * O gerador de Materiais: escolhe a natureza (animal ou outra), se leva descritor elemental e se leva outro descritor;
+ * O gerador de Materiais: escolhe a tabela da natureza, a do descritor elemental e a do outro descritor (ou nenhum);
  * o servidor rola cada tabela (entra no histórico) e o nome é sugerido. O valor é digitado. Aberto a jogador e mestre.
  */
 function GeradorDeMateriais() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
   const { rolar, podeRolar } = useRolarNaFicha()
-  const [natureza, setNatureza] = useState<NaturezaDoMaterial>('animal')
-  const [elemental, setElemental] = useState(true)
-  const [outro, setOutro] = useState(true)
+  const [natureza, setNatureza] = useState('animal:mammal')
+  const [elemental, setElemental] = useState('fire')
+  const [outro, setOutro] = useState('protection')
   const [resultado, setResultado] = useState<ResultadoDoGerador | null>(null)
   const [nome, setNome] = useState('')
   const [valor, setValor] = useState(VALOR_MINIMO)
@@ -340,23 +340,35 @@ function GeradorDeMateriais() {
     })
     return r ? (r.total ?? null) : null
   }
+  const [grupoDaNatureza, idDaNatureza] = natureza.split(':')
+  const tabelaDaNatureza = tabelaDoGerador(
+    grupoDaNatureza === 'animal' ? NATUREZA_ANIMAL : OUTRA_NATUREZA,
+    idDaNatureza,
+  )
+  const tabelaElemental = elemental ? tabelaDoGerador(DESCRITOR_ELEMENTAL, elemental) : null
+  const tabelaOutra = outro ? tabelaDoGerador(OUTROS_DESCRITORES, outro) : null
   const gerar = async () => {
     setOcupado(true)
     try {
-      const tabela = natureza === 'animal' ? NATUREZA_ANIMAL : OUTRA_NATUREZA
-      const d1 = await rolarTabela(
-        natureza === 'animal' ? 'Material: natureza animal' : 'Material: outra natureza',
-        10,
-      )
+      const t1 = tabelaDaNatureza
+      const d1 = await rolarTabela(`Material: ${t1.nome}`, t1.itens.length)
       if (d1 == null) return
-      const d2 = elemental ? await rolarTabela('Material: descritor elemental', 6) : null
-      if (elemental && d2 == null) return
-      const d3 = outro ? await rolarTabela('Material: outro descritor', 10) : null
-      if (outro && d3 == null) return
+      const d2 = tabelaElemental
+        ? await rolarTabela(
+            `Material: descritor ${tabelaElemental.nome}`,
+            tabelaElemental.itens.length,
+          )
+        : null
+      if (tabelaElemental && d2 == null) return
+      const d3 = tabelaOutra
+        ? await rolarTabela(`Material: descritor ${tabelaOutra.nome}`, tabelaOutra.itens.length)
+        : null
+      if (tabelaOutra && d3 == null) return
       const r: ResultadoDoGerador = {
-        natureza: palavraDaTabela(tabela, d1),
-        elemental: d2 == null ? null : palavraDaTabela(DESCRITOR_ELEMENTAL, d2),
-        outro: d3 == null ? null : palavraDaTabela(OUTROS_DESCRITORES, d3),
+        natureza: palavraDaTabela(t1.itens, d1),
+        elemental:
+          d2 == null || !tabelaElemental ? null : palavraDaTabela(tabelaElemental.itens, d2),
+        outro: d3 == null || !tabelaOutra ? null : palavraDaTabela(tabelaOutra.itens, d3),
       }
       setResultado(r)
       setNome(nomeSugerido(r))
@@ -369,32 +381,48 @@ function GeradorDeMateriais() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Sorteia as palavras do material nas tabelas do Atlas: Natureza animal (d10) ou Outra natureza (d10), Descritor elemental (d6) e Outros descritores (d10). O servidor rola e a rolagem entra no histórico; o valor você digita.">
+      <Titulo dica="Sorteia as palavras do material nas tabelas do Atlas Natural Fantasy (pp. 78–81): a natureza pela forma do corpo ou pelo tipo (d10, d8 ou d12), o descritor elemental pelo elemento (d6) e o outro descritor pela função (d10). O servidor rola e a rolagem entra no histórico; o valor você digita.">
         Gerador de Materiais
       </Titulo>
       <Escolha
         rotulo="Natureza do material"
-        formato="botoes"
+        formato="lista"
         compacta
         valor={natureza}
         opcoes={[
-          { valor: 'animal', rotulo: 'Natureza animal' },
-          { valor: 'other', rotulo: 'Outra natureza' },
+          ...NATUREZA_ANIMAL.map((t) => ({
+            valor: `animal:${t.id}`,
+            rotulo: t.nome,
+            grupo: 'Natureza animal',
+            detalhe: `d${t.itens.length}`,
+          })),
+          ...OUTRA_NATUREZA.map((t) => ({
+            valor: `other:${t.id}`,
+            rotulo: t.nome,
+            grupo: 'Outra natureza',
+            detalhe: `d${t.itens.length}`,
+          })),
         ]}
-        aoMudar={(v) => v && setNatureza(v as NaturezaDoMaterial)}
+        aoMudar={(v) => v && setNatureza(v)}
       />
-      <label className="fu-marcar">
-        <input
-          type="checkbox"
-          checked={elemental}
-          onChange={(e) => setElemental(e.target.checked)}
-        />
-        Descritor elemental (d6)
-      </label>
-      <label className="fu-marcar">
-        <input type="checkbox" checked={outro} onChange={(e) => setOutro(e.target.checked)} />
-        Outro descritor (d10)
-      </label>
+      <Escolha
+        rotulo="Descritor elemental"
+        formato="lista"
+        compacta
+        vazia="Sem descritor elemental"
+        valor={elemental}
+        opcoes={DESCRITOR_ELEMENTAL.map((t) => ({ valor: t.id, rotulo: t.nome, detalhe: 'd6' }))}
+        aoMudar={setElemental}
+      />
+      <Escolha
+        rotulo="Outro descritor"
+        formato="lista"
+        compacta
+        vazia="Sem outro descritor"
+        valor={outro}
+        opcoes={OUTROS_DESCRITORES.map((t) => ({ valor: t.id, rotulo: t.nome, detalhe: 'd10' }))}
+        aoMudar={setOutro}
+      />
       <div className="fu-conflito-bt">
         <Botao
           desligado={!podeRolar || ocupado}

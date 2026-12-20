@@ -153,65 +153,123 @@ export const motivoParaNaoCriar = (d: DadosFu, valor: number): string | null =>
 // ---------------------------------------------------------------- gerador de Materiais
 
 /**
- * As tabelas do gerador de Materiais, em palavras soltas. Natureza animal e Outra natureza rolam d10; o Descritor
- * elemental, d6; os Outros descritores, d10. As listas são do projeto (não o texto exato do Atlas): a mesa troca o
- * nome que sair.
+ * As tabelas do gerador de Materiais (Atlas Natural Fantasy, pp. 78–81). Cada grupo tem as suas tabelas; o dado é o
+ * tamanho da tabela (Natureza animal d10; Outra natureza d8 ou d12; Descritor elemental d6; Outros descritores d10).
  */
-export const NATUREZA_ANIMAL = [
-  'Garra',
-  'Presa',
-  'Escama',
-  'Pena',
-  'Couro',
-  'Chifre',
-  'Osso',
-  'Casco',
-  'Pelo',
-  'Carapaça',
-] as const
-
-export const OUTRA_NATUREZA = [
-  'Raiz',
-  'Folha',
-  'Pétala',
-  'Resina',
-  'Cristal',
-  'Pedra',
-  'Minério',
-  'Fungo',
-  'Seiva',
-  'Musgo',
-] as const
-
-export const DESCRITOR_ELEMENTAL = [
-  'Flamejante',
-  'Gélido',
-  'Ventoso',
-  'Elétrico',
-  'Rochoso',
-  'Venenoso',
-] as const
-
-export const OUTROS_DESCRITORES = [
-  'Brilhante',
-  'Antigo',
-  'Raro',
-  'Pesado',
-  'Leve',
-  'Maleável',
-  'Resistente',
-  'Cintilante',
-  'Sussurrante',
-  'Etéreo',
-] as const
-
-export type NaturezaDoMaterial = 'animal' | 'other'
-
-export interface PedidoDoGerador {
-  natureza: NaturezaDoMaterial
-  elemental: boolean
-  outro: boolean
+export interface TabelaDoGerador {
+  id: string
+  nome: string
+  itens: readonly string[]
 }
+
+const tab = (id: string, nome: string, itens: string) => ({ id, nome, itens: itens.split(', ') })
+
+export const NATUREZA_ANIMAL: readonly TabelaDoGerador[] = [
+  tab(
+    'arthropod',
+    'Artrópodes',
+    'Antena, Carapaça, Glândula, Chifre, Perna, Mandíbula, Pinça, Carapaça, Ferrão, Teia',
+  ),
+  tab(
+    'mammal',
+    'Mamíferos',
+    'Garra, Crânio, Presa, Pele, Chifre, Costela, Cauda, Tendões, Vértebra, Bigodes',
+  ),
+  tab(
+    'mollusk',
+    'Moluscos',
+    'Antena, Glândula, Membrana, Bolsa, Escama, Concha, Carapaça, Gosma, Ferrão, Tentáculo',
+  ),
+  tab(
+    'bird',
+    'Pássaros',
+    'Osso, Crânio, Crista, Ovo, Pena, Membrana, Bolsa, Garra, Tendão, Barbela',
+  ),
+  tab(
+    'fish',
+    'Peixes',
+    'Osso, Cartilagem, Crista, Ovas, Barbatana, Glândula, Bolsa, Escama, Espinha, Dente',
+  ),
+  tab(
+    'reptile',
+    'Répteis',
+    'Osso, Garra, Crânio, Crista, Ovo, Presa, Glândula, Escama, Espinha, Cauda',
+  ),
+]
+
+export const OUTRA_NATUREZA: readonly TabelaDoGerador[] = [
+  tab(
+    'fungal',
+    'Fúngica',
+    'Boleto, Maitake, Armillaria, Morácea, Mucilagem, Cogumelo, Cogumelo-ostra, Trufa',
+  ),
+  tab('incorporeal', 'Incorpórea', 'Cinzas, Bolhas, Essência, Gás, Miragem, Fumaça, Fio, Vapor'),
+  tab('liquid', 'Líquida', 'Coágulo, Gota, Extrato, Fluido, Icor, Óleo, Reagente, Lodo'),
+  tab(
+    'artificial',
+    'Artificial',
+    'Corrente, Núcleo, Tecido, Engrenagem, Couro, Lente, Placa, Propulsor, Corda, Sucata, Mola, Válvula',
+  ),
+  tab(
+    'botanical',
+    'Botânica',
+    'Alga, Casca, Baga, Espinheiro, Galho, Flor, Fruto, Folha, Musgo, Pétala, Raiz, Espinho',
+  ),
+  tab(
+    'mineral',
+    'Mineral',
+    'Bloco, Carvão, Cristal, Poeira, Fragmento, Gema, Calcário, Rocha, Sal, Caco, Estela, Pedra',
+  ),
+]
+
+export const DESCRITOR_ELEMENTAL: readonly TabelaDoGerador[] = [
+  tab('water', 'Água', 'Azul, Coral, Submarino, Safra, Ralo, Molhado'),
+  tab('air', 'Ar', 'Cerúleo, Seco, Esmeralda, Verde, Oco, Claro'),
+  tab('fire', 'Fogo', 'Flamejante, Explosivo, Incendiário, Rubi, Escarlate, Ardente'),
+  tab('ice', 'Gelo', 'Ártico, Celeste, Cristalino, Congelante, Gélido, Pálido'),
+  tab('light', 'Luz', 'Etéreo, Opalescente, Real, Brilhante, Prateado, Transparente'),
+  tab('bolt', 'Raio', 'Âmbar, Condutor, Eletrostático, Magnético, Trovejante, Amarelo'),
+  tab('earth', 'Terra', 'Entalhado, Diamante, Fóssil, Ferro, Metal, Arenoso'),
+  tab('dark', 'Trevas', 'Ametista, Astral, Incolor, Frágil, Arruinado, Espectral'),
+  tab('poison', 'Veneno', 'Corrosivo, Infectado, Manchado, Listrado, Tóxico, Violeta'),
+]
+
+export const OUTROS_DESCRITORES: readonly TabelaDoGerador[] = [
+  tab(
+    'agility',
+    'Agilidade e Precisão',
+    'Elástico, Vítreo, Inflexível, Oleado, Polido, Fino, Afiado, Esguio, Escorregadio, Pequeno',
+  ),
+  tab(
+    'damage',
+    'Dano e Poder',
+    'Inflado, Corrompido, Lascado, Colossal, Fermentado, Pesado, Monstruoso, Serrilhado, Afiado, Espesso',
+  ),
+  tab(
+    'protection',
+    'Proteção',
+    'Antigo, Curvo, Endurecido, Sagrado, Real, Rústico, Emborrachado, Escamoso, Acetinado, Resistente',
+  ),
+  tab(
+    'recovery',
+    'Recuperação',
+    'Aromático, Amargo, Sangrento, Fragrante, Fresco, Suculento, Purificador, Marcado, Suave, Doce',
+  ),
+  tab(
+    'sabotage',
+    'Sabotagem',
+    'Amargo, Deslumbrante, Ecoante, Perturbador, Amaldiçoado, Torto, Irritante, Repugnante, Enferrujado, Grudento',
+  ),
+  tab(
+    'support',
+    'Suporte',
+    'Entalhado, Feérico, Luminoso, Harmonioso, Iridescente, Sortudo, Mágico, Nobre, Macio, Aconchegante',
+  ),
+]
+
+/** A tabela pelo id, num grupo. */
+export const tabelaDoGerador = (grupo: readonly TabelaDoGerador[], id: string) =>
+  grupo.find((t) => t.id === id) ?? grupo[0]
 
 export interface ResultadoDoGerador {
   natureza: string
