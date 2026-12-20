@@ -102,16 +102,24 @@ export type Medida = 'hp' | 'mp' | 'ip'
 export const maximoDa = (d: DadosFu, m: Medida, bonus: Bonus = bonusDaFicha(d)) =>
   m === 'hp' ? hpMaximo(d, bonus) : m === 'mp' ? mpMaximo(d, bonus) : ipMaximo(d, bonus)
 
-/** O valor atual (null na ficha = cheio), entre 0 e o máximo. */
+/**
+ * O valor atual (null na ficha = cheio), entre 0 e o máximo. HP e MP podem estar acima do máximo (até
+ * 150%) por uma cura com Dosagem Precisa; o fim da cena traz de volta ao máximo.
+ */
 export const atualDa = (d: DadosFu, m: Medida, bonus: Bonus = bonusDaFicha(d)) => {
   const max = maximoDa(d, m, bonus)
   const atual = d[m].current
-  return atual == null ? max : Math.max(0, Math.min(tetoDe(d, m, max), atual))
+  return atual == null ? max : Math.max(0, Math.min(m === 'ip' ? max : tetoDaDosagem(max), atual))
 }
 
-/** Dosagem Precisa (Atlas Natural Fantasy): HP e MP podem passar do máximo, até 150%. */
-export const tetoDe = (d: DadosFu, m: Medida, max: number) =>
-  m !== 'ip' && temHeroica(d, 'precise-dosage') ? Math.floor(max * 1.5) : max
+/**
+ * Dosagem Precisa (Atlas Natural Fantasy, p. 163): as poções e iguarias que a criatura cria e os feitiços
+ * que lança fazem os alvos recuperarem HP e MP além do máximo, até 150%.
+ */
+export const tetoDaDosagem = (max: number) => Math.floor(max * 1.5)
+
+/** A ficha tem a Dosagem Precisa (as curas que ela causa passam do máximo). */
+export const temDosagemPrecisa = (d: DadosFu) => temHeroica(d, 'precise-dosage') > 0
 
 /** HP atual maior que zero e igual ou menor que a Crisis. */
 export const emCrisis = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => {
@@ -119,24 +127,42 @@ export const emCrisis = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => {
   return hp > 0 && hp <= limiteDaCrisis(d, bonus)
 }
 
-/** Grava o novo valor (cheio volta a null, para acompanhar o máximo). */
-const gravar = (d: DadosFu, m: Medida, valor: number, bonus: Bonus): Remendo<DadosFu> => {
+/**
+ * Grava o novo valor (cheio volta a null, para acompanhar o máximo). `acima` = cura com Dosagem Precisa:
+ * pode passar do máximo, até 150%. Sem ela, nada sobe acima do máximo, mas o que já estava acima fica.
+ */
+const gravar = (
+  d: DadosFu,
+  m: Medida,
+  valor: number,
+  bonus: Bonus,
+  acima = false,
+): Remendo<DadosFu> => {
   const max = maximoDa(d, m, bonus)
-  const novo = Math.max(0, Math.min(tetoDe(d, m, max), valor))
-  return { [m]: { current: novo >= max ? null : novo } }
+  const teto = m === 'ip' ? max : acima ? tetoDaDosagem(max) : Math.max(max, atualDa(d, m, bonus))
+  const novo = Math.max(0, Math.min(teto, valor))
+  return { [m]: { current: novo === max ? null : novo } }
 }
 
-/** Muda o atual direto (o número digitado no campo). */
+/** Muda o atual direto (o número digitado no campo; HP e MP aceitam até 150%, para a Dosagem Precisa). */
 export const definir = (d: DadosFu, m: Medida, valor: number, bonus: Bonus = bonusDaFicha(d)) =>
-  gravar(d, m, valor, bonus)
+  gravar(d, m, valor, bonus, true)
 
 /** Perde pontos (dano no HP, gastar MP ou IP), sem ficar abaixo de 0. */
 export const perder = (d: DadosFu, m: Medida, pontos: number, bonus: Bonus = bonusDaFicha(d)) =>
   gravar(d, m, atualDa(d, m, bonus) - Math.max(0, pontos), bonus)
 
-/** Recupera pontos (cura, MP, IP), sem passar do máximo. */
-export const recuperar = (d: DadosFu, m: Medida, pontos: number, bonus: Bonus = bonusDaFicha(d)) =>
-  gravar(d, m, atualDa(d, m, bonus) + Math.max(0, pontos), bonus)
+/**
+ * Recupera pontos (cura, MP, IP), sem passar do máximo; com `acima` (cura de quem tem Dosagem Precisa),
+ * até 150% no HP e no MP.
+ */
+export const recuperar = (
+  d: DadosFu,
+  m: Medida,
+  pontos: number,
+  bonus: Bonus = bonusDaFicha(d),
+  acima = false,
+) => gravar(d, m, atualDa(d, m, bonus) + Math.max(0, pontos), bonus, acima)
 
 // ---------------------------------------------------------------- defesas
 

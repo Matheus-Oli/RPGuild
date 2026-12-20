@@ -21,7 +21,7 @@ import {
 import { itemPorId, numerosDaArma, podeEquipar, slTotal, type Mao } from './motor'
 import { CUSTO_MAXIMO_DA_ENCOMENDA, qualityDoCatalogo } from './qualidades'
 import { numerosDoCatalogo, podeEncomendar } from './raros'
-import { atualDa, ipMaximo, perder, recuperar } from './regras'
+import { atualDa, ipMaximo, perder, recuperar, temDosagemPrecisa } from './regras'
 
 /**
  * Zenit, mochila, equipar e os itens de IP (livro básico, p. 104 e 122–133). Funções puras que
@@ -256,8 +256,10 @@ export const espacoDoItem = (d: DadosFu, id: string): Espaco | null =>
 export function usarItemDeIp(d: DadosFu, item: ItemDeIp, emMim: boolean): Remendo<DadosFu> {
   const ip = perder(d, 'ip', item.ip)
   if (!emMim) return ip
-  if (item.efeito === 'mp') return { ...ip, ...recuperar(d, 'mp', RECUPERACAO_DA_POCAO) }
-  if (item.efeito === 'hp') return { ...ip, ...recuperar(d, 'hp', RECUPERACAO_DA_POCAO) }
+  if (item.efeito === 'mp')
+    return { ...ip, ...recuperar(d, 'mp', RECUPERACAO_DA_POCAO, undefined, temDosagemPrecisa(d)) }
+  if (item.efeito === 'hp')
+    return { ...ip, ...recuperar(d, 'hp', RECUPERACAO_DA_POCAO, undefined, temDosagemPrecisa(d)) }
   if (item.efeito === 'descanso') return { ...descansar(d), ...ip }
   if (item.efeito === 'status')
     return {

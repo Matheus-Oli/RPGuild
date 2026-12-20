@@ -10,6 +10,7 @@ import {
   maximoDa,
   perder,
   recuperar,
+  tetoDaDosagem,
   type Medida,
 } from '../regras'
 import { lembretesDe, parcelasDaFicha, textoDasParcelas } from '../motor'
@@ -47,6 +48,7 @@ export function Medidas() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
   const [quantia, setQuantia] = useState(1)
+  const [dosagem, setDosagem] = useState(false)
   const crisis = emCrisis(dados)
   const parcelas = parcelasDaFicha(dados)
   const lembretes = crisis ? lembretesDe(dados, 'crisis') : []
@@ -78,7 +80,7 @@ export function Medidas() {
                 rotulo={`${sigla} atual`}
                 valor={atual}
                 min={0}
-                max={max}
+                max={m === 'ip' ? max : tetoDaDosagem(max)}
                 aoMudar={(v) => mudarDados((d) => definir(d, m, v))}
               />
               <span className="fu-de" title={`${sigla} máximo: ${conta(m)}`}>
@@ -98,7 +100,9 @@ export function Medidas() {
                 <button
                   type="button"
                   className="fu-botao"
-                  onClick={() => mudarDados((d) => recuperar(d, m, quantia))}
+                  onClick={() =>
+                    mudarDados((d) => recuperar(d, m, quantia, undefined, dosagem && m !== 'ip'))
+                  }
                 >
                   {mais} {quantia}
                 </button>
@@ -121,6 +125,12 @@ export function Medidas() {
               setQuantia(Math.max(1, n || 1))
             }}
           />
+        </label>
+      )}
+      {editavel && (
+        <label className="fx-pq flex items-center gap-1.5">
+          <input type="checkbox" checked={dosagem} onChange={(e) => setDosagem(e.target.checked)} />
+          Cura de quem tem Dosagem Precisa (HP e MP até 150% do máximo, até o fim da cena)
         </label>
       )}
       <span className="fx-pq">Crisis com {limiteDaCrisis(dados)} de HP ou menos.</span>
