@@ -77,4 +77,4 @@ O passo 20 não foi feito. Fonte: os PDFs dos quatro livros (edição da Jambô)
 ## Conferência
 
 - Front: `tsc -b`, `eslint` e `prettier` nos arquivos mexidos, e `vite build` sem erro.
-- API: `dotnet build` sem erro, 496 testes de unidade passando e os testes de integração (resultado na mensagem do PR).
+- API: `dotnet build` sem erro, 496 testes de unidade passando e os 435 testes de integração passando.
