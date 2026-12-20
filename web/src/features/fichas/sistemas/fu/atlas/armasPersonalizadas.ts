@@ -692,6 +692,245 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
       },
     ],
   },
+  {
+    id: 'escudo-gladio',
+    familia: 'Aegislâminas',
+    nome: 'Escudo Gládio',
+    custo: 300,
+    rara: false,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Escudo Gládio',
+        spec: f('sword', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'aegis-flamejante',
+    familia: 'Aegislâminas',
+    nome: 'Aegis Flamejante',
+    custo: 2000,
+    rara: true,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Aegis Flamejante',
+        spec: f('sword', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost'], 'fire'),
+        numeros: { dano: 14 },
+        notas:
+          'Ao entrar no veículo pessoal em conflito, os módulos de arma causam +5 de dano e todo o dano vira fogo até você sair dele.',
+      },
+    ],
+  },
+  {
+    id: 'lanca-explosiva',
+    familia: 'Alabardas-morteiro',
+    nome: 'Lança Explosiva',
+    custo: 300,
+    rara: false,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Lança Explosiva',
+        spec: f('firearm', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'boca-de-trovao',
+    familia: 'Alabardas-morteiro',
+    nome: 'Boca de Trovão',
+    custo: 900,
+    rara: true,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Boca de Trovão',
+        spec: f('firearm', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost'], 'bolt'),
+        notas: '+5 de dano contra feras e monstros.',
+      },
+    ],
+  },
+  {
+    id: 'quebra-muralha',
+    familia: 'Botas blindadas',
+    nome: 'Quebra-muralha',
+    custo: 300,
+    rara: false,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Quebra-muralha',
+        spec: f('brawling', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'botas-megatomicas',
+    familia: 'Botas blindadas',
+    nome: 'Botas Megatômicas',
+    custo: 2100,
+    rara: true,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Botas Megatômicas',
+        spec: f('brawling', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost'], 'earth'),
+        numeros: { dano: 14 },
+        notas: 'Criaturas atingidas ficam shaken.',
+      },
+    ],
+  },
+  {
+    id: 'chave-inglesa',
+    familia: 'Chaves gigantes',
+    nome: 'Chave Inglesa',
+    custo: 300,
+    rara: false,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Chave Inglesa',
+        spec: f('heavy', false, DEX_VIG, ['powerful', 'defense-boost', 'magic-defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'fixador',
+    familia: 'Chaves gigantes',
+    nome: 'Fixador',
+    custo: 1000,
+    rara: true,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Fixador',
+        spec: f('heavy', false, DEX_VIG, ['powerful', 'defense-boost', 'magic-defense-boost']),
+        numeros: { dano: 16 },
+        notas: 'No fim do seu turno em conflito, restaura 5 PV de um construto que você veja.',
+      },
+    ],
+  },
+  {
+    id: 'girador-de-combustao',
+    familia: 'Ioiôs de combustão',
+    nome: 'Girador de Combustão',
+    custo: 300,
+    rara: false,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Girador de Combustão',
+        spec: f('flail', false, DEX_AST, ['elemental', 'quick'], 'fire'),
+      },
+    ],
+  },
+  {
+    id: 'tornado-infernal',
+    familia: 'Ioiôs de combustão',
+    nome: 'Tornado Infernal',
+    custo: 1600,
+    rara: true,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Tornado Infernal',
+        spec: f('flail', false, DEX_AST, ['elemental', 'quick'], 'fire'),
+        numeros: { bonusDePrecisao: 1, dano: 11 },
+        notas:
+          'Causa dano adicional igual ao número de vezes que você atingiu criaturas com esta arma na cena.',
+      },
+    ],
+  },
+  {
+    id: 'calibre-noturno',
+    familia: 'Maletas de espião',
+    nome: 'Calibre Noturno',
+    custo: 400,
+    rara: false,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Calibre Noturno (forma I)',
+        spec: f('brawling', false, DEX_VIG, ['defense-boost', 'magic-defense-boost', 'shifting']),
+      },
+      {
+        nome: 'Calibre Noturno (forma II)',
+        spec: f('firearm', true, DEX_VIG, ['accurate', 'powerful', 'shifting']),
+      },
+    ],
+  },
+  {
+    id: 'arquivo-frio',
+    familia: 'Maletas de espião',
+    nome: 'Arquivo Frio',
+    custo: 1600,
+    rara: true,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Arquivo Frio (forma I)',
+        spec: f(
+          'brawling',
+          false,
+          DEX_VIG,
+          ['defense-boost', 'magic-defense-boost', 'shifting'],
+          'ice',
+        ),
+        numeros: { dano: 9 },
+        notas:
+          'Depois de um Accuracy Check, recupera 1 Ponto de Inventário por dado com 8 ou mais.',
+      },
+      {
+        nome: 'Arquivo Frio (forma II)',
+        spec: f('firearm', true, DEX_VIG, ['accurate', 'powerful', 'shifting'], 'ice'),
+        numeros: { dano: 14 },
+        notas:
+          'Depois de um Accuracy Check, recupera 1 Ponto de Inventário por dado com 8 ou mais.',
+      },
+    ],
+  },
+  {
+    id: 'ectorrifle',
+    familia: 'Rifles de fluxo',
+    nome: 'Ectorrifle',
+    custo: 400,
+    rara: false,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Ectorrifle (forma I)',
+        spec: f('firearm', true, DEX_AST, ['accurate', 'powerful', 'shifting']),
+      },
+      {
+        nome: 'Ectorrifle (forma II)',
+        spec: f('arcane', true, DEX_AST, ['accurate', 'elemental', 'shifting'], 'light'),
+      },
+    ],
+  },
+  {
+    id: 'esculapio',
+    familia: 'Rifles de fluxo',
+    nome: 'Esculápio',
+    custo: 1200,
+    rara: true,
+    livro: 'techno-fantasy',
+    formas: [
+      {
+        nome: 'Esculápio (forma I)',
+        spec: f('firearm', true, DEX_AST, ['accurate', 'powerful', 'shifting']),
+        numeros: { dano: 14 },
+        notas: 'Com Poder Curativo, considera o SL nele 1 ponto maior (máximo SL 3).',
+      },
+      {
+        nome: 'Esculápio (forma II)',
+        spec: f('arcane', true, DEX_AST, ['accurate', 'elemental', 'shifting'], 'light'),
+        numeros: { dano: 11 },
+        notas: 'Com Poder Curativo, considera o SL nele 1 ponto maior (máximo SL 3).',
+      },
+    ],
+  },
 ]
 
 /** As formas do exemplo como itens prontos para a mochila (duas, se for Shifting). */

@@ -43,6 +43,10 @@ export const DICAS = {
     'Do Atlas Natural Fantasy. O Jardim do Floralist (a magissemente plantada e o Relógio de Germinação), as Receitas do Gourmet (ingredientes, sabores e combinações), as Invocações do Invoker (os mananciais da cena) e os Pontos de Comércio do Merchant. Cada parte só aparece com a classe.',
   acampamento:
     'Atividades de Acampamento (regra opcional do Atlas Natural Fantasy): cada PJ conhece duas atividades e faz uma por descanso. Os benefícios ficam ativos até o próximo descanso; um aliado pode receber o benefício direto na ficha dele.',
+  techno:
+    'Do Atlas Techno Fantasy. Os Dons Psíquicos do Esper (com o Relógio Mental), as terioformas do Mutant (manifestar, estender e encerrar) e o Veículo Pessoal do Pilot. Cada parte só aparece com a classe.',
+  tecnosferas:
+    'Tecnosferas (regra opcional do Atlas Techno Fantasy, ligada pelo mestre em Regras da mesa). Mnemosferas guardam poderes de classe; hoplosferas dão efeitos a armas e armaduras. Encaixe-as nos itens equipados (ou integre mnemosferas ao personagem, conforme o modo da mesa).',
   materiais:
     'Materiais e fabricação (regra opcional do Atlas Natural Fantasy). Materiais são itens de uso único de 500 a 3.000 zenit: compre pelo valor cheio, venda por metade e use o valor total em Projects e na fabricação. O mestre guarda um estoque da campanha e passa materiais para a ficha. Fabricar um item raro pede um artesão NPC, um artefato ou um PJ inventor ou com ofício, e o mestre aprova o pedido.',
   projects:

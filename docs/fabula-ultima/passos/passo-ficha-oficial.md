@@ -5,12 +5,12 @@ sem testes novos.
 
 ## Decisões do Matheus (18/12/2026)
 
-| #   | Tema                         | Decisão                                                                                      |
-| --- | ---------------------------- | -------------------------------------------------------------------------------------------- |
-| 1   | Card Clocks na grade         | No fim, com os cards só do site, ao lado de Conflito. No celular, segue em "HP e conflito".   |
-| 2   | Checks no celular            | Fica na aba Atributos.                                                                       |
-| 3   | Colunas da página 1          | Metade cada uma (6 + 6 na grade de 12).                                                      |
-| 4   | "Pode equipar" (marciais)    | Nos dois cards: Equipamento (novo) e Classes (como já era).                                   |
+| #   | Tema                      | Decisão                                                                                     |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| 1   | Card Clocks na grade      | No fim, com os cards só do site, ao lado de Conflito. No celular, segue em "HP e conflito". |
+| 2   | Checks no celular         | Fica na aba Atributos.                                                                      |
+| 3   | Colunas da página 1       | Metade cada uma (6 + 6 na grade de 12).                                                     |
+| 4   | "Pode equipar" (marciais) | Nos dois cards: Equipamento (novo) e Classes (como já era).                                 |
 
 ## O que entrou
 

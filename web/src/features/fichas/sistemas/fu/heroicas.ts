@@ -588,6 +588,158 @@ export const HEROICAS: HeroicSkill[] = [
     resumo:
       'Hallucination e Torpor aplicam as duas condições a cada alvo. Em conflito, uma ação e até 20 MP: a cada 10 MP, um inimigo com 2 ou mais status perde todos eles e metade do seu nível + 10 × (status removidos) em HP; recupera 20 MP por inimigo que entrar em Crisis ou cair a 0 HP.',
   },
+  // ---- Atlas Techno Fantasy (p. 170–177): as 18 Heroic Skills novas. Nomes em inglês incertos.
+  {
+    id: 'greater-acromorphosis',
+    nome: 'Greater Acromorphosis',
+    livro: 'techno-fantasy',
+    classes: ['mutant'],
+    skill: 'acromorphosis',
+    resumo:
+      'Benefício conforme a categoria atual dos ataques desarmados. Adaga, arcana, arremesso e luta: a Defense do alvo vale o dado atual de INS dele. Arco e espada: +5 de dano em ataques com 2 ou mais alvos. Arma de fogo e pesada: +5 de dano a construtos e a quem tem escudo ou armadura marcial. Lança e malho: +2 na Defense e alcança criaturas voadoras. Com mais de uma categoria, vale tudo.',
+  },
+  {
+    id: 'steel-witch',
+    nome: 'Steel Witch',
+    livro: 'techno-fantasy',
+    classes: ['pilot'],
+    resumo:
+      'Depois do primeiro feitiço do turno em conflito, pilotando o veículo pessoal, escolha: trocar um módulo ativo por um inativo; +5 de dano no próximo feitiço de dano da cena; ou +10 de PV recuperados por alvo no próximo feitiço de cura da cena.',
+  },
+  {
+    id: 'slow-motion',
+    nome: 'Slow Motion',
+    livro: 'techno-fantasy',
+    classes: ['entropist', 'rogue'],
+    resumo:
+      'Precisa de Dodge e/ou Stolen Time. Bônus na Initiative igual ao SL de Dodge + o SL de Stolen Time. Sem escudo nem armadura marcial: o dano sofrido cai o SL de Dodge (antes das afinidades) e você causa dano a mais igual ao SL de Stolen Time.',
+  },
+  {
+    id: 'psychic-field',
+    nome: 'Psychic Field',
+    livro: 'techno-fantasy',
+    classes: ['esper'],
+    resumo:
+      'Dons do evento "quando você causa dano" também valem quando um aliado que ouça você causa dano. Com o dom Psychic Shield, você e os aliados que ouçam usam a Defense e a Magic Defense dele.',
+  },
+  {
+    id: 'mental-wave-discharge',
+    nome: 'Mental Wave Discharge',
+    livro: 'techno-fantasy',
+    classes: ['esper'],
+    resumo:
+      'Com o Relógio Mental preenchido, uma ação apaga todas as seções e causa 20 de dano físico a todos os inimigos da cena, ou 30 a um inimigo que veja (+10 no nível 20, +20 no 40).',
+  },
+  {
+    id: 'greater-ecdysis',
+    nome: 'Greater Ecdysis',
+    livro: 'techno-fantasy',
+    classes: ['mutant'],
+    resumo:
+      'Ao usar Ecdysis, pode também se livrar de todas as condições e/ou de todos os feitiços de duração "Cena" que o afetam.',
+  },
+  {
+    id: 'decoy-lure',
+    nome: 'Decoy Lure',
+    livro: 'techno-fantasy',
+    classes: ['sharpshooter'],
+    skill: 'hawkeye',
+    resumo:
+      'Ao usar Hawkeye (primeira opção), 10 MP criam uma isca com (metade do nível + SL de Hawkeye × 5) PV, que sofre no lugar de uma criatura escolhida ao acaso quando um inimigo causa dano. Se um inimigo a destrói, role 1d10: com resultado até 3 + SL de Hawkeye, um ataque livre com arma de fogo ou arco contra esse inimigo (+SL de Hawkeye na Precisão, ignora Imunidades e Resistências).',
+  },
+  {
+    id: 'quantum-magicannon',
+    nome: 'Quantum Magicannon',
+    livro: 'techno-fantasy',
+    classes: ['tinkerer'],
+    skill: 'gadgets',
+    resumo:
+      'Exige o benefício avançado de tecnomagia em Gadgets. Ataques com o magicanhão causam +5 de dano. Sem outra arma, no ataque escolha: refazer o magicanhão de graça (sem PI) e atacar com ele; ou multi (3); ou dois ataques separados (regras de duas armas).',
+  },
+  {
+    id: 'mimeoclepsis',
+    nome: 'Mimeoclepsis',
+    livro: 'techno-fantasy',
+    classes: ['mutant', 'chimerist'],
+    skills: ['genoclepsis', 'spell-mimic'],
+    resumo:
+      'Ao usar Genoclepsis num NPC cuja espécie você aprende feitiços com Spell Mimic, o mestre revela todos os feitiços dele e você pode aprender um como feitiço de Chimerist.',
+  },
+  {
+    id: 'nebulization',
+    nome: 'Nebulization',
+    livro: 'techno-fantasy',
+    classes: ['tinkerer'],
+    skill: 'gadgets',
+    resumo:
+      'Exige o benefício avançado de alquimia em Gadgets. Ao criar uma poção, ganhe 1 Ponto de Nebulização (2 se for pela alquimia de Gadgets, até 5; perde todos no fim da cena). Poções e fragmentos criados por você causam 2 × os pontos de dano a mais e curam 5 × os pontos de PV e PM a mais.',
+  },
+  {
+    id: 'all-or-nothing',
+    nome: 'All or Nothing',
+    livro: 'techno-fantasy',
+    classes: ['fury', 'darkblade'],
+    resumo:
+      'Ao atacar com uma arma, declare antes do Check: a HR conta em dobro para o dano. Se o resultado for par, a arma mutável troca de forma (e não troca mais na cena) ou a arma sai para a mochila (não pode ser equipada até o fim da cena, mas a ação Equipment sai de graça). Não vale em ataque desarmado, arma improvisada, módulo de arma nem escudos gêmeos.',
+  },
+  {
+    id: 'stepping-on-toes',
+    nome: 'Stepping on Toes',
+    livro: 'techno-fantasy',
+    classes: ['orator', 'chanter'],
+    skill: 'condemn',
+    resumo:
+      'Com sucesso em Condemn contra um inimigo com um Trait que você conheça, você recupera metade do MP que ele perdeu e ele fica enfurecido. Contra criaturas enfurecidas, seus Checks opostos, de Accuracy e de Magic ofensivos têm sucesso crítico quando os dois dados são iguais.',
+  },
+  {
+    id: 'dynamic-synchronization',
+    nome: 'Dynamic Synchronization',
+    livro: 'techno-fantasy',
+    classes: ['pilot'],
+    resumo:
+      'No início do turno, pilotando o veículo pessoal, sincronize com outro PJ pilotando o dele ou passageiro do seu: vocês podem usar os dados atuais um do outro, causam dano a mais igual à soma da força dos Bonds de um com o outro, podem atacar livremente com um módulo do veículo do outro e o outro pode jogar o turno logo depois do seu. Dura até o fim da cena.',
+  },
+  {
+    id: 'explosive-overload',
+    nome: 'Explosive Overload',
+    livro: 'techno-fantasy',
+    classes: ['pilot'],
+    skill: 'technological-compression',
+    resumo:
+      'Escolha fire, ice, light, bolt ou dark. Ao cair a 0 PV pela primeira vez na cena pilotando, fique com 1 PV: você e os passageiros saem, o veículo some do mundo e você causa o seu valor de Crisis de dano do tipo escolhido a uma criatura que veja. O próximo uso de Technological Compression custa 1 Fabula Point a mais.',
+  },
+  {
+    id: 'arcane-soldier',
+    nome: 'Arcane Soldier',
+    livro: 'techno-fantasy',
+    classes: ['sharpshooter', 'elementalist', 'weaponmaster'],
+    resumo:
+      'Exige conhecer 2 feitiços ofensivos. Uma ação: ataque livre contra um único inimigo (se acertar, HR 0 no dano) e, depois, a ação Spell de graça: feitiço ofensivo de até 20 MP, só contra esse inimigo, pagando MP e fazendo o Magic Check (HR 0 no dano).',
+  },
+  {
+    id: 'broken-dream',
+    nome: 'Broken Dream',
+    livro: 'techno-fantasy',
+    classes: ['esper', 'darkblade'],
+    resumo:
+      'Quando um ataque de Shadow Strike com espada acerta, cada criatura atingida perde MP igual ao número rolado no dado de MIG. Se for 8 ou mais, escolha uma atingida que seja o seu foco ou com quem tenha Bond: ela faz uma ação a menos no próximo turno.',
+  },
+  {
+    id: 'greater-theriomorphosis',
+    nome: 'Greater Theriomorphosis',
+    livro: 'techno-fantasy',
+    classes: ['mutant'],
+    resumo:
+      'Ao usar Theriomorphosis no seu turno em conflito (sem ser por Genoclepsis), manifeste até três terioformas em vez de duas e faça uma ação adicional (que não pode ser Theriomorphosis).',
+  },
+  {
+    id: 'rapid-sweep',
+    nome: 'Rapid Sweep',
+    livro: 'techno-fantasy',
+    classes: ['loremaster'],
+    resumo:
+      'Na ação Study em conflito, examine as fichas de todos os inimigos que veja, com um único Open Check (INS + INS) aplicado a cada um. Esse teste não ativa Flash of Insight.',
+  },
 ]
 
 const POR_ID = new Map(HEROICAS.map((h) => [h.id, h]))

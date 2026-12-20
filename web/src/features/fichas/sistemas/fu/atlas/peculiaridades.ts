@@ -3,7 +3,7 @@ import type { LivroDoAtlas } from '../classes/tipos'
 import type { Afinidade, Status } from '../dados'
 
 /**
- * As 15 Peculiaridades (Quirks) do Atlas High Fantasy (p. 114–123). Uma por PJ, e nenhuma se repete
+ * As Peculiaridades (Quirks) dos Atlas High (p. 114–123), Natural e Techno Fantasy (p. 120–129). Uma por PJ, e nenhuma se repete
  * no grupo (o livro pede; a ficha só avisa). Nomes em inglês incertos (glossário); resumos nossos.
  * O motor só lê as afinidades e imunidades de quatro delas (`efeito`); o resto é lembrete.
  */
@@ -15,16 +15,32 @@ export interface PeculiaridadeDoAtlas {
   /** O livro de onde vem (padrão: Atlas High Fantasy). */
   livro?: LivroDoAtlas
   /** A escolha que ela pede ao ser pega (vai em `quirk.option`). */
-  escolha?: 'cerne' | 'arboreo' | 'sobrevivente' | 'fera'
+  escolha?: 'cerne' | 'arboreo' | 'sobrevivente' | 'fera' | 'neo' | 'fantasma'
   /** Um contador na ficha (`quirk.counter`), com o limite e o que ele conta. */
   contador?: { rotulo: string; max: number; dica: string }
   /** Um uso por descanso ou sessão, com marca de usado (`quirk.used`). */
   usoUnico?: string
+  /** Quando a marca de usado volta (padrão: ao descansar). */
+  usoUnicoVolta?: string
   /** Afinidades e imunidades fixas (o motor soma). */
   fixo?: { afinidades: Partial<Record<TipoDeDano, Afinidade>>; imunidades: Status[] }
 }
 
 export const TIPOS_ELEMENTAIS: TipoDeDano[] = ['air', 'bolt', 'earth', 'fire', 'ice']
+
+/** Os tipos que o Cognitive Ghost escolhe (Atlas Techno Fantasy, p. 123). */
+export const TIPOS_DO_FANTASMA: TipoDeDano[] = [
+  'air',
+  'fire',
+  'ice',
+  'light',
+  'bolt',
+  'earth',
+  'dark',
+]
+
+/** Os atributos que o Neo-Human escolhe (Atlas Techno Fantasy, p. 125). */
+export const ATRIBUTOS_DO_NEO = ['dex', 'ins', 'mig', 'wlp'] as const
 
 export const PECULIARIDADES: PeculiaridadeDoAtlas[] = [
   {
@@ -217,6 +233,104 @@ export const PECULIARIDADES: PeculiaridadeDoAtlas[] = [
     resumo:
       'No fim de cada sessão, antes do XP, role 2d20: se o resultado for igual ou menor que o seu nível, seu último adeus se aproxima. Você pode ignorar um custo de PV, PM ou Fabula Point, e isso também aproxima o adeus. Com 10 adeuses, no fim da cena você volta à forma original e o personagem sai da campanha; todos ganham 1 Fabula Point a mais por sessão.',
   },
+  // ---- Atlas Techno Fantasy (p. 120–129). Transporte Roubado é a Old Vehicle, e Robot, Survivor,
+  // Talking Beast, Cursed e From a Distant World já estão acima (mesmas regras).
+  {
+    id: 'agitator',
+    livro: 'techno-fantasy',
+    nome: 'Agitator',
+    resumo:
+      'Ao descansar dentro ou perto de um assentamento, escolha: descobrir do que os moradores têm medo ou raiva; ou criar um contato que mora e age na área (nome e especialidade; o mestre diz o que ele pede em troca).',
+  },
+  {
+    id: 'planet-augur',
+    livro: 'techno-fantasy',
+    nome: 'Planet Augur',
+    resumo:
+      'Quando você faz aliados recuperarem HP e/ou MP, cada um recupera 5 a mais (10 a partir do nível 30) e você escolhe uma condição (dazed, enraged, poisoned, shaken, slow ou weak) da qual todos eles se livram. Também faz Rituals de Spiritism.',
+  },
+  {
+    id: 'diabolist',
+    livro: 'techno-fantasy',
+    nome: 'Diabolist',
+    resumo:
+      'Cria com o grupo um familiar: NPC demônio de nível 5, sem Initiative, com no máximo dois ataques básicos, +3 nos Accuracy e Magic Checks e HP máximo de 5 × o dado base de MIG dele + metade do seu nível. Ganha um poder extra nos níveis 20 e 40. O familiar age por você, uma vez por turno, ao custo de uma ação sua. Não combina com Faithful Companion. A ficha do familiar chega com os NPCs (passo 18): por enquanto, descreva nas Anotações.',
+  },
+  {
+    id: 'fugitive-experiment',
+    livro: 'techno-fantasy',
+    nome: 'Fugitive Experiment',
+    contador: {
+      rotulo: 'Pontos de Instabilidade',
+      max: 10,
+      dica: 'Quando uma regra pedir 100 ou menos de HP, MP ou IP, você pode ganhar 1d8 de Instabilidade para ignorar o custo. No fim de cada sessão, perde 1d6. Com 10 ou mais, o HP vai a 0 e você se rende (perde todos os pontos).',
+    },
+    resumo:
+      'Quando uma regra ou habilidade pedir 100 ou menos de HP, MP ou IP, você pode ganhar 1d8 Pontos de Instabilidade para ignorar o custo. No fim de cada sessão (cerca de quatro horas) perde 1d6. Com 10 ou mais, o HP cai a 0 e você se rende, com consequências ligadas à perda de controle das suas técnicas; depois, perde todos os pontos.',
+  },
+  {
+    id: 'cognitive-ghost',
+    livro: 'techno-fantasy',
+    nome: 'Cognitive Ghost',
+    escolha: 'fantasma',
+    resumo:
+      'Escolha dois tipos entre air, fire, ice, light, bolt, earth e dark para ser Resistant e um terceiro para ser Vulnerable. Faz Rituals de Ritualism, inclusive para levar criaturas para dentro e fora da rede de almas, achar informações e rastrear entidades nela.',
+  },
+  {
+    id: 'prodigy-inventor',
+    livro: 'techno-fantasy',
+    nome: 'Prodigy Inventor',
+    usoUnico: 'Custo de IP ignorado',
+    usoUnicoVolta: 'volta a cada cena de conflito',
+    resumo:
+      'Uma vez por cena de conflito, ao precisar gastar IP, você pode ignorar o custo. Pode começar Projects; se um precisar de material ou ingrediente especial, gaste 1 Fabula Point para declarar que o tem, mas a invenção ganha um defeito terrível.',
+  },
+  {
+    id: 'thousand-faces',
+    livro: 'techno-fantasy',
+    nome: 'Thousand Faces',
+    resumo:
+      'Longe de olhares curiosos, a ação Skill e 1 Fabula Point o disfarçam como outro humanoide (com voz e trejeitos, se o conhece). Engana qualquer Soldier; Elite e Champion enxergam o disfarce se você falhar num Check ou usar uma Opportunity. Um vilão na cena pode gastar 1 Ultima Point para revelar quem você é.',
+  },
+  {
+    id: 'neo-human',
+    livro: 'techno-fantasy',
+    nome: 'Neo-Human',
+    escolha: 'neo',
+    resumo:
+      'Escolha DEX, INS, MIG ou WLP. Ao entrar numa cena de conflito, escolha: o dado atual desse atributo sobe um tamanho (até d12); ou, se o dado base já é d12, ele vale d20 (só em Checks, ignorando status). Dura até o fim da cena. Ao escolher, o mestre pode usar uma Opportunity para mostrar os efeitos colaterais.',
+  },
+  {
+    id: 'repentant-officer',
+    livro: 'techno-fantasy',
+    nome: 'Repentant Officer',
+    contador: {
+      rotulo: 'Pontos de Subversão',
+      max: 99,
+      dica: 'No fim de cada sessão, se você atrapalhou uma estratégia da organização ou remediou um mal dela, ganhe 1 ponto. Ao gastar Fabula Points, pode gastar 1 Ponto de Subversão (qualquer quantidade de Fabula Points).',
+    },
+    resumo:
+      'Só com o Theme Doubt ou Guilt, e o Theme não muda enquanto a tiver. Descreva a organização em que trabalhou, dê nome ao vilão que a lidera e liste as três estratégias dela (uma ameaça ao mundo). Você roubou um Rare Item de até 1.000 zenit. Ganha 1 Ponto de Subversão no fim da sessão em que atrapalhou uma estratégia dela ou remediou um mal; ao gastar Fabula Points, pode gastar 1 Ponto de Subversão no lugar de qualquer quantidade. Quando o vilão for derrotado e se render, perde a Peculiaridade, +10 no HP e no MP máximos e muda o Theme para Belonging, Duty ou Justice.',
+  },
+  {
+    id: 'enigmatic-relic',
+    livro: 'techno-fantasy',
+    nome: 'Enigmatic Relic',
+    contador: {
+      rotulo: 'Pontos de Paradoxo',
+      max: 10,
+      dica: 'Depois que a relíquia manifesta um poder nas mãos de um PJ, ela gera 1d6 Pontos de Paradoxo. Com 10 ou mais, todos se perdem e role 1d6: 1–4 a relíquia fica inerte até uma condição; 5–6 libera uma força terrível (o mestre decide).',
+    },
+    resumo:
+      'Você tem uma relíquia: arma personalizada rara de até 1.200 zenit, criada com o grupo (artefato: só se destrói com o sacrifício de um PJ e só se perde por rendição). Quem a tiver equipada (PJ ou vilão) pode usar a ação Skill para um poder: uma pergunta sincera ao mestre (só PJs); rituais de uma disciplina pela metade do MP até o fim da cena (cumulativo); ou +5 de dano nos ataques, dano que ignora Absorção, Imunidades e Resistências e um ataque livre. Nas mãos de um PJ, gera 1d6 Pontos de Paradoxo por uso. Use a Arma Personalizada abaixo para criá-la.',
+  },
+  {
+    id: 'xiphosymbiosis',
+    livro: 'techno-fantasy',
+    nome: 'Xiphosymbiosis',
+    resumo:
+      'Seu corpo físico está ligado a uma arma (o núcleo: arma personalizada rara de até 1.200 zenit, nunca marcial, que só o seu portador usa) empunhada por outro personagem, com quem você cria um Bond (admiration, mistrust, inferiority ou loyalty). Quem empunha o núcleo muda os atributos dos Accuracy Checks para qualquer par com a ação Skill. Seu HP nunca cai de 1: o dano a mais vai para o portador. Se o portador se rende, você some no núcleo; se ele se sacrifica, escolha Awaken (Bonds somando 8 ou mais), Legacy ou Shatter. Com Bonds somando 10 ou mais, pode despertar ao subir de nível.',
+  },
 ]
 
 const POR_ID = new Map(PECULIARIDADES.map((p) => [p.id, p]))
@@ -241,5 +355,14 @@ export function efeitoDaPeculiaridade(
     return { afinidades: { [a]: 'resistant', [b]: 'vulnerable' }, imunidades: [] }
   if (p?.escolha === 'arboreo' && a && b)
     return { afinidades: { [b]: 'vulnerable' }, imunidades: [a as Status] }
+  // Cognitive Ghost: dois tipos Resistant e um terceiro Vulnerable ("fire,ice,dark").
+  if (p?.escolha === 'fantasma') {
+    const c = partes(option)[2]
+    const afinidades: Partial<Record<TipoDeDano, Afinidade>> = {}
+    if (a) afinidades[a as TipoDeDano] = 'resistant'
+    if (b) afinidades[b as TipoDeDano] = 'resistant'
+    if (c) afinidades[c as TipoDeDano] = 'vulnerable'
+    return { afinidades, imunidades: [] }
+  }
   return { afinidades: {}, imunidades: [] }
 }

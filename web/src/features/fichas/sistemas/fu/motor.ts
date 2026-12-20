@@ -1,8 +1,8 @@
 import { efeitoDoArcano } from './arcanos'
 import { efeitoDaPeculiaridade } from './atlas/peculiaridades'
 import { efeitoPassivoDoJardim } from './natural/jardim'
-import { classeDoCatalogo, type ItemMarcial } from './classes'
-import { STATUS, type DadosFu, type ItemDoInventario, type Status } from './dados'
+import { CLASSES, classeDoCatalogo, type ItemMarcial } from './classes'
+import { STATUS, type Atributo, type DadosFu, type ItemDoInventario, type Status } from './dados'
 import {
   ATAQUE_DESARMADO,
   equipamentoDoCatalogo,
@@ -11,6 +11,13 @@ import {
 } from './equipamento'
 import { efeitoDaHeroica, efeitoDaSkill, type Quando } from './efeitos'
 import { heroicaDoCatalogo } from './heroicas'
+import {
+  efeitosDasHoplosferas,
+  heroicasDasMnemosferas,
+  slDasMnemosferas,
+  tipoDaHoplosferaNaArma,
+} from './techno/tecnosferas'
+import { terioformaDoCatalogo } from './techno/terioformas'
 import { qualityDoCatalogo, tipoEscolhido, valoresEscolhidos, type Quality } from './qualidades'
 import type { TipoDeDano } from '@/lib/api/rolagens'
 
@@ -56,7 +63,12 @@ export const slTotal = (d: DadosFu, skill: string) =>
   d.classes.reduce(
     (s, c) => s + (c.catalog ? (c.skills.find((x) => x.catalog === skill)?.level ?? 0) : 0),
     0,
-  )
+  ) +
+  // Mnemosferas ativas (Atlas Techno Fantasy): os poderes delas contam como poderes do personagem.
+  (d.technospheres.mnemospheres.length ? slDasMnemosferas(d, idsEquipados(d), skill) : 0)
+
+/** Os ids dos itens equipados que valem (onde as tecnosferas estão encaixadas). */
+const idsEquipados = (d: DadosFu) => itensEquipados(d).map((i) => i.id)
 
 /** Nome da Skill de classe pelo id (o primeiro do catálogo que bate). */
 function nomeDaSkill(d: DadosFu, skill: string) {
@@ -64,12 +76,17 @@ function nomeDaSkill(d: DadosFu, skill: string) {
     const s = classeDoCatalogo(c.catalog)?.skills.find((x) => x.id === skill)
     if (s) return s.nome
   }
-  return skill
+  // Poder vindo de uma mnemosfera: o nome está em qualquer classe do catálogo.
+  return CLASSES.flatMap((c) => c.skills).find((x) => x.id === skill)?.nome ?? skill
 }
 
 /** Quantas vezes o personagem tem a Heroic Skill. */
 export const temHeroica = (d: DadosFu, id: string) =>
-  d.heroicSkills.filter((h) => h.catalog === id).length
+  d.heroicSkills.filter((h) => h.catalog === id).length +
+  // Mnemosfera dominada (nível 5) ativa: a Heroic Skill dela vale enquanto o item está equipado.
+  (d.technospheres.mnemospheres.length
+    ? heroicasDasMnemosferas(d, idsEquipados(d)).filter((h) => h === id).length
+    : 0)
 
 const nomeDaHeroica = (id: string) => heroicaDoCatalogo(id)?.nome ?? id
 
@@ -269,6 +286,37 @@ export function tipoDeDanoTrocado(d: DadosFu): TipoDeDano | null {
   return null
 }
 
+/** O tipo de dano que as hoplosferas elementais impõem à arma (null se nenhuma). */
+export const tipoDeDanoDaHoplosfera = (d: DadosFu, itemId: string | null | undefined) =>
+  d.technospheres.hoplospheres.length ? tipoDaHoplosferaNaArma(d, idsEquipados(d), itemId) : null
+
+/** As afinidades que as hoplosferas dos itens equipados dão (Resistant com uma esfera, Immune com duas). */
+export const afinidadesDasHoplosferas = (d: DadosFu) =>
+  d.technospheres.hoplospheres.length ? efeitosDasHoplosferas(d, idsEquipados(d)).afinidades : []
+
+/**
+ * O atributo tem o dado um tamanho maior por Tecnosfera (hoplosfera Agile, Brave, Strong ou
+ * Revealing) ou por terioforma manifestada (Arpatid, Dynamotheria, Tachytheria).
+ */
+export function dadoMaiorPorTecnologia(d: DadosFu, atributo: Atributo): string | null {
+  if (
+    d.technospheres.hoplospheres.length &&
+    efeitosDasHoplosferas(d, idsEquipados(d)).dadosMaiores.includes(atributo)
+  )
+    return 'Hoplosfera'
+  for (const id of d.mutant.active) {
+    const t = terioformaDoCatalogo(id)
+    if (t?.dadoMaior === atributo) return t.nome
+  }
+  return null
+}
+
+/** Placophora manifestada: a Defense vale 13 + metade do SL de Theriomorphosis (null sem ela). */
+export function defesaDaPlacophora(d: DadosFu): Parcela | null {
+  if (!d.mutant.active.includes('placophora')) return null
+  return { valor: 13 + Math.floor(slTotal(d, 'theriomorphosis') / 2), origem: 'Placophora' }
+}
+
 /** As Qualities do catálogo nos itens equipados, com a escolha (passo 9: afinidades e imunidades). */
 export const qualitiesDosEquipados = (d: DadosFu) =>
   qualitiesEquipadas(d).map((x) => ({ ...x, origem: origemDaQuality(x) }))
@@ -293,6 +341,9 @@ export function origensDaImunidade(d: DadosFu): Record<Status, string[]> {
     if (r[s]) r[s].push(d.quirk?.name || 'Peculiaridade')
   const jardim = efeitoPassivoDoJardim(d)
   for (const s of jardim?.imune ?? []) r[s]?.push(jardim?.origem ?? 'Jardim')
+  if (d.technospheres.hoplospheres.length)
+    for (const x of efeitosDasHoplosferas(d, idsEquipados(d)).imunidades)
+      r[x.status]?.push(`Hoplosfera ${x.origem}`)
   for (const s of STATUS) if (d.statusImmunities[s]) r[s].push('escrita na ficha')
   return r
 }
@@ -370,6 +421,17 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
     p.defense.push({ valor: 2, origem: d.quirk.name || 'Talking Beast' })
     p.magicDefense.push({ valor: 2, origem: d.quirk.name || 'Talking Beast' })
   }
+  // Tecnosferas (Atlas Techno Fantasy): +5 HP e MP do perfil (p. 134 e 138) e as hoplosferas dos itens.
+  if (d.technospheres.profile === 'full' || d.technospheres.profile === 'mnemo') {
+    p.hp.push({ valor: 5, origem: 'Tecnosferas' })
+    p.mp.push({ valor: 5, origem: 'Tecnosferas' })
+  }
+  if (d.technospheres.hoplospheres.length) {
+    const h = efeitosDasHoplosferas(d, idsEquipados(d))
+    p.defense.push(...h.defense)
+    p.magicDefense.push(...h.magicDefense)
+    p.initiative.push(...h.initiative)
+  }
   // Arcano invocado (passo 8): Roda +1 Defense, Portão +1 Magic Defense.
   const arcano = efeitoDoArcano(d)
   if (arcano.defense) p.defense.push({ valor: arcano.defense, origem: arcano.nome ?? 'Arcano' })
@@ -428,14 +490,28 @@ export interface BonusDoAtaque {
  */
 export function bonusDoAtaque(
   d: DadosFu,
-  { distancia, crisis }: { distancia: boolean; crisis: boolean },
+  {
+    distancia,
+    crisis,
+    desarmado = false,
+    item = null,
+  }: { distancia: boolean; crisis: boolean; desarmado?: boolean; item?: string | null },
 ): BonusDoAtaque {
   const accuracy: Parcela[] = [...parcelasDosChecks(d)]
+  // Hoplosferas da arma (Sharp: +1 no Accuracy Check).
+  if (item && d.technospheres.hoplospheres.length)
+    accuracy.push(...efeitosDasHoplosferas(d, [item]).accuracy)
   const mastery = distancia ? 'ranged-weapon-mastery' : 'melee-weapon-mastery'
   const sl = slTotal(d, mastery)
   if (sl) accuracy.push({ valor: sl, origem: nomeDaSkill(d, mastery) })
   accuracy.push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, 'accuracy')))
   const dano = danoDeQualquerMeio(d, crisis)
+  // Acromorphosis (Mutant): ataques desarmados ganham SL no Accuracy Check e 6 + SL × 2 de dano.
+  const acro = desarmado ? slTotal(d, 'acromorphosis') : 0
+  if (acro) {
+    accuracy.push({ valor: acro, origem: nomeDaSkill(d, 'acromorphosis') })
+    dano.push({ valor: 6 + acro * 2, origem: nomeDaSkill(d, 'acromorphosis') })
+  }
   const alcance = distancia ? 'ranged' : 'melee'
   dano.push(
     ...parcelasDasQualities(d, (x) =>
@@ -486,6 +562,11 @@ export function marciaisLiberados(d: DadosFu): Set<ItemMarcial> {
   // Survivor, opção "martial": armas corpo a corpo e à distância, armaduras e escudos marciais.
   if (d.quirk?.catalog === 'survivor' && d.quirk.option === 'martial')
     for (const m of ['melee', 'ranged', 'armor', 'shields'] as const) s.add(m)
+  // Tecnosferas (modos Completo e Só hoplosferas): armas marciais corpo a corpo e à distância (p. 134).
+  if (d.technospheres.profile === 'full' || d.technospheres.profile === 'hoplo') {
+    s.add('melee')
+    s.add('ranged')
+  }
   return s
 }
 

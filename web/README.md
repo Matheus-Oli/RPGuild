@@ -533,3 +533,11 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - `data.materials` (`id, name, value, qty, note`) e `data.crafting.groupLevel` em `fu/dados.ts`. Contas puras em `fu/natural/materiais.ts` (compra pelo valor cheio, venda pela metade, destruir item, criar material com teto nível × 30 z, taxa de 10% do artesão NPC, teto do esboço 60 × nível, tabelas do gerador) e `fu/natural/pedidos.ts`.
 - Cards: `cards/Materiais.tsx` (materiais da ficha, gerador, destruir e criar), `cards/Fabricacao.tsx` (pedido de fabricação; o esboço vem de `JanelaDoItemRaro` e da arma personalizada, com `aoEscolher`) e `cards/EstoqueDoMestre.tsx` (estoque da campanha e pedidos, só para o mestre). O Project ganha "Pagar com materiais" e "Usar como ingrediente" (`cards/Projects.tsx`).
 - API em `lib/api/materiais.ts`; eventos `MaterialsChanged` e `CraftingRequestChanged` em `lib/tempo-real/campanha.ts`.
+
+## Fabula Ultima: Atlas Techno Fantasy (passo 16)
+
+- Classes `classes/esper.ts`, `mutant.ts`, `pilot.ts`; 18 Heroic Skills (`heroicas.ts`); 11 Peculiaridades (`atlas/peculiaridades.ts`); 14 armas personalizadas (`atlas/armasPersonalizadas.ts`).
+- Dados novos em `fu/dados.ts`: `mentalClock`, `mutant`, `technospheres` e os tipos aprendidos `gift` e `therioform`. Catálogos em `fu/techno/` (`dons.ts`, `terioformas.ts`, `hoplosferas.ts`); regras puras das Tecnosferas em `techno/tecnosferas.ts` (o motor as chama com os itens equipados).
+- Regra da mesa: modo das Tecnosferas (chips) e classe extra para mnemosferas em `RegrasDaMesa.tsx`; hooks `useModoDeTecnosferas` e `useClasseExtraDeTecnosferas` (`atlas/useRegras.ts`). O card `tecnosferas` some com o modo Desligado e sem esferas (`useCardsOcultos`).
+- Cards `cards/Techno.tsx` (Dons Psíquicos, Relógio Mental, terioformas, Pilot) e `cards/Tecnosferas.tsx` (mnemosferas, hoplosferas, encaixes, integradas, avisos e baú do grupo).
+- Baú: `lib/api/tecnosferas.ts` e o evento `TechnospheresChanged` em `lib/tempo-real/campanha.ts`.

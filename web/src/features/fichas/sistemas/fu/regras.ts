@@ -1,7 +1,15 @@
 import type { Remendo } from '../../remendo'
 import { efeitoDoArcano } from './arcanos'
 import { efeitoPassivoDoJardim } from './natural/jardim'
-import { bonusDaFicha, defesaFixaDaArmadura, imuneAoStatus, temHeroica, type Bonus } from './motor'
+import {
+  bonusDaFicha,
+  dadoMaiorPorTecnologia,
+  defesaDaPlacophora,
+  defesaFixaDaArmadura,
+  imuneAoStatus,
+  temHeroica,
+  type Bonus,
+} from './motor'
 import {
   ATRIBUTOS,
   PARES_DE_EMOCAO,
@@ -49,7 +57,8 @@ export const statusQueBaixam = (d: DadosFu, atributo: Atributo): Status[] =>
 export const dadoAtual = (d: DadosFu, atributo: Atributo): Dado => {
   const maior =
     (atributo === 'ins' && efeitoDoArcano(d).insMaior) ||
-    efeitoPassivoDoJardim(d)?.dadosMaiores.includes(atributo)
+    efeitoPassivoDoJardim(d)?.dadosMaiores.includes(atributo) ||
+    dadoMaiorPorTecnologia(d, atributo)
   const base = maior ? Math.min(12, d.attributes[atributo] + 2) : d.attributes[atributo]
   return Math.max(6, base - 2 * statusQueBaixam(d, atributo).length) as Dado
 }
@@ -122,7 +131,11 @@ export const recuperar = (d: DadosFu, m: Medida, pontos: number, bonus: Bonus = 
  * bônus (armadura leve, escudo, acessório, Skills).
  */
 export const defense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
-  (defesaFixaDaArmadura(d)?.valor ?? dadoAtual(d, 'dex')) + (bonus.defense ?? 0)
+  Math.max(
+    defesaFixaDaArmadura(d)?.valor ?? dadoAtual(d, 'dex'),
+    // Placophora (Mutant): a Defense vale 13 + metade do SL, se for melhor que a atual.
+    defesaDaPlacophora(d)?.valor ?? 0,
+  ) + (bonus.defense ?? 0)
 
 /** Magic Defense: o tamanho do dado atual de INS + armadura, escudo, acessório e Skills. */
 export const magicDefense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>

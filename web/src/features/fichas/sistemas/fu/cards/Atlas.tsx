@@ -7,9 +7,11 @@ import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover } from '../../../componentes/ListaEditavel'
 import { aprendivelDoCatalogo, ESCALAS, LISTA_APRENDIDA, TONS, VOLUMES } from '../atlas/aprendidos'
 import {
+  ATRIBUTOS_DO_NEO,
   efeitoDaPeculiaridade,
   PECULIARIDADES,
   peculiaridadeDoCatalogo,
+  TIPOS_DO_FANTASMA,
   TIPOS_ELEMENTAIS,
 } from '../atlas/peculiaridades'
 import { aprendidos, limiteAprendido } from '../atlas/regras'
@@ -29,6 +31,7 @@ import { SECOES_DO_RELOGIO_ZERO, type TipoAprendido } from '../dados'
 import { BotaoArmaPersonalizada } from './ArmaPersonalizada'
 import { slTotal } from '../motor'
 import { REGRA_FU } from '../regrasDaMesa'
+import { NOME_DO_ATRIBUTO } from '../textos'
 import { useFu } from '../useFu'
 
 const PROPRIA = 'propria'
@@ -44,10 +47,12 @@ const TITULO: Record<TipoAprendido, string> = {
   symbol: 'Símbolos (Symbolist)',
   scale: 'Escalas e tons (Chanter)',
   tone: 'Escalas e tons (Chanter)',
+  gift: 'Dons Psíquicos (Esper)',
+  therioform: 'Terioformas (Mutant)',
 }
 
 /** Uma lista aprendida (Danças, Símbolos ou escalas e tons), com o limite pelo SL da Skill. */
-function Aprendidos({ tipos, nome }: { tipos: TipoAprendido[]; nome: string }) {
+export function Aprendidos({ tipos, nome }: { tipos: TipoAprendido[]; nome: string }) {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
   const limite = limiteAprendido(dados, tipos[0])
@@ -372,7 +377,9 @@ function Peculiaridade() {
                   </label>
                 )
               })}
-              <span className="fx-pq">Módulos de arma e armadura: no passo 16 (Techno).</span>
+              <span className="fx-pq">
+                Módulos de arma e armadura: chegam no passo 17 (veículos).
+              </span>
             </div>
           )}
           {p?.contador && (
@@ -401,10 +408,65 @@ function Peculiaridade() {
                 checked={q.used}
                 onChange={(e) => mudar({ used: e.target.checked })}
               />
-              <span>{p.usoUnico} (volta ao descansar)</span>
+              <span>
+                {p.usoUnico} ({p.usoUnicoVolta ?? 'volta ao descansar'})
+              </span>
             </label>
           )}
-          {editavel && p?.id === 'ancient-weapon' && <BotaoArmaPersonalizada />}
+          {editavel &&
+            (p?.id === 'ancient-weapon' ||
+              p?.id === 'enigmatic-relic' ||
+              p?.id === 'xiphosymbiosis') && <BotaoArmaPersonalizada />}
+          {editavel && p?.escolha === 'neo' && (
+            <Escolha
+              rotulo="Atributo do Neo-Human"
+              formato="botoes"
+              compacta
+              valor={q.option || 'dex'}
+              opcoes={ATRIBUTOS_DO_NEO.map((a) => ({
+                valor: a,
+                rotulo: NOME_DO_ATRIBUTO[a].sigla,
+              }))}
+              aoMudar={(v) => mudar({ option: v })}
+            />
+          )}
+          {editavel && p?.escolha === 'fantasma' && (
+            <div className="fx-row">
+              <Escolha
+                rotulo="Primeiro tipo a que fica Resistant"
+                formato="lista"
+                compacta
+                placeholder="Resistant a…"
+                valor={partes[0] ?? ''}
+                opcoes={TIPOS_DO_FANTASMA.filter((t) => t !== partes[1] && t !== partes[2]).map(
+                  (t) => ({ valor: t, rotulo: t }),
+                )}
+                aoMudar={(v) => mudar({ option: [v, partes[1] ?? '', partes[2] ?? ''].join(',') })}
+              />
+              <Escolha
+                rotulo="Segundo tipo a que fica Resistant"
+                formato="lista"
+                compacta
+                placeholder="Resistant a…"
+                valor={partes[1] ?? ''}
+                opcoes={TIPOS_DO_FANTASMA.filter((t) => t !== partes[0] && t !== partes[2]).map(
+                  (t) => ({ valor: t, rotulo: t }),
+                )}
+                aoMudar={(v) => mudar({ option: [partes[0] ?? '', v, partes[2] ?? ''].join(',') })}
+              />
+              <Escolha
+                rotulo="Tipo a que fica Vulnerable"
+                formato="lista"
+                compacta
+                placeholder="Vulnerable a…"
+                valor={partes[2] ?? ''}
+                opcoes={TIPOS_DO_FANTASMA.filter((t) => t !== partes[0] && t !== partes[1]).map(
+                  (t) => ({ valor: t, rotulo: t }),
+                )}
+                aoMudar={(v) => mudar({ option: [partes[0] ?? '', partes[1] ?? '', v].join(',') })}
+              />
+            </div>
+          )}
           {efeito &&
             (Object.keys(efeito.afinidades).length > 0 || efeito.imunidades.length > 0) && (
               <p className="fx-pq m-0">

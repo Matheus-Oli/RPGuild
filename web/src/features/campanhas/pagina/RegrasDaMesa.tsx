@@ -18,6 +18,18 @@ import {
   type RegraOpcional,
 } from '@/features/fichas/sistemas/coc/regrasDaMesa'
 import { REGRAS_DO_FU } from '@/features/fichas/sistemas/fu/regrasDaMesa'
+import { Escolha } from '@/components/comum/Escolha'
+import { CLASSES } from '@/features/fichas/sistemas/fu/classes'
+import {
+  CLASSES_RECOMENDADAS,
+  classeExtraDaMesa,
+  comClasseExtra,
+  comModoDeTecnosferas,
+  DICA_DO_MODO,
+  MODOS_DE_TECNOSFERAS,
+  modoDaMesa,
+  ROTULO_DO_MODO,
+} from '@/features/fichas/sistemas/fu/techno/tecnosferas'
 
 interface RegrasDaMesaProps {
   campanhaId: string
@@ -169,6 +181,64 @@ export function RegrasDaMesa({ campanhaId, sistema, opcoes }: RegrasDaMesaProps)
               ))}
             </div>
           </div>
+        )}
+        {sistema === 'fu' && (
+          <>
+            <div className="cf-regra">
+              <span className="cf-regra-texto" id={`${prefixo}-tecnosferas`}>
+                Tecnosferas (Atlas Techno Fantasy)
+                <DicaInfo
+                  texto={`Como a mesa usa as Tecnosferas. ${MODOS_DE_TECNOSFERAS.map((m) => `${ROTULO_DO_MODO[m]}: ${DICA_DO_MODO[m]}`).join(' ')}`}
+                />
+              </span>
+              <div role="group" aria-labelledby={`${prefixo}-tecnosferas`} className="bj-chips">
+                {MODOS_DE_TECNOSFERAS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="bj-chip"
+                    title={DICA_DO_MODO[m]}
+                    aria-pressed={modoDaMesa(opcoes.optionalRules) === m}
+                    disabled={salvando}
+                    onClick={() =>
+                      modoDaMesa(opcoes.optionalRules) !== m &&
+                      void salvar({ optionalRules: comModoDeTecnosferas(opcoes.optionalRules, m) })
+                    }
+                  >
+                    {ROTULO_DO_MODO[m]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {modoDaMesa(opcoes.optionalRules) !== 'off' &&
+              modoDaMesa(opcoes.optionalRules) !== 'hoplo' && (
+                <div className="cf-regra">
+                  <span className="cf-regra-texto">
+                    Classe a mais nas mnemosferas
+                    <DicaInfo
+                      texto={`As mnemosferas usam ${CLASSES_RECOMENDADAS.length} classes recomendadas pelo livro. Aqui você libera mais uma (o livro deixa o Arcanist de fora de propósito).`}
+                    />
+                  </span>
+                  <Escolha
+                    rotulo="Classe a mais nas mnemosferas"
+                    compacta
+                    valor={classeExtraDaMesa(opcoes.optionalRules) ?? ''}
+                    opcoes={[
+                      { valor: '', rotulo: 'Nenhuma' },
+                      ...CLASSES.filter((c) => !CLASSES_RECOMENDADAS.includes(c.id)).map((c) => ({
+                        valor: c.id,
+                        rotulo: c.nome,
+                      })),
+                    ]}
+                    aoMudar={(v) =>
+                      void salvar({
+                        optionalRules: comClasseExtra(opcoes.optionalRules, v || null),
+                      })
+                    }
+                  />
+                </div>
+              )}
+          </>
         )}
         {(REGRAS_OPCIONAIS[sistema] ?? []).map((r) => {
           const ligada = opcoes.optionalRules.includes(r.chave)

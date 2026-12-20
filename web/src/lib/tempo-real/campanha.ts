@@ -78,6 +78,12 @@ export interface EventosDaCampanha {
     pedidoId: string
     action: 'created' | 'approved' | 'rejected' | 'canceled'
   }
+  /** Fabula Ultima: o baú de tecnosferas da campanha mudou; a tela busca de novo. */
+  TechnospheresChanged: {
+    campaignId: string
+    esferaId: string | null
+    action: 'created' | 'updated' | 'deleted' | 'moved'
+  }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -103,6 +109,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'ClockChanged',
   'MaterialsChanged',
   'CraftingRequestChanged',
+  'TechnospheresChanged',
 ]
 
 type Ouvinte = (payload: never) => void

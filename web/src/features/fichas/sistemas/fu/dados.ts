@@ -221,9 +221,23 @@ const esquemaDoPoderZero = z
   .nullable()
   .catch(null)
 
-/** O que o personagem aprendeu das listas do Atlas: Danças, Símbolos, escalas e tons. */
-export const TIPOS_APRENDIDOS = ['dance', 'symbol', 'scale', 'tone'] as const
+/**
+ * O que o personagem aprendeu das listas do Atlas: Danças, Símbolos, escalas e tons (High Fantasy),
+ * dons psíquicos do Esper e terioformas do Mutant (Techno Fantasy).
+ */
+export const TIPOS_APRENDIDOS = ['dance', 'symbol', 'scale', 'tone', 'gift', 'therioform'] as const
 export type TipoAprendido = (typeof TIPOS_APRENDIDOS)[number]
+
+/** As seções do Relógio Mental do Esper (Atlas Techno Fantasy, p. 152). */
+export const SECOES_DO_RELOGIO_MENTAL = 4
+
+/** O perfil de benefícios das Tecnosferas na ficha (Atlas Techno Fantasy, p. 134 e 138). */
+export const PERFIS_DE_TECNOSFERAS = ['none', 'full', 'mnemo', 'hoplo'] as const
+export type PerfilDeTecnosferas = (typeof PERFIS_DE_TECNOSFERAS)[number]
+
+/** Os espaços de tecnosfera de uma arma ou armadura: α, β, γ e δ (só armas). */
+export const ESPACOS_DE_TECNOSFERA = ['alpha', 'beta', 'gamma', 'delta'] as const
+export type EspacoDeTecnosfera = (typeof ESPACOS_DE_TECNOSFERA)[number]
 
 /** Os cinco sabores dos ingredientes do Gourmet (Atlas Natural Fantasy, p. 150). */
 export const SABORES = ['bitter', 'salty', 'sour', 'sweet', 'umami'] as const
@@ -442,6 +456,47 @@ const esquema = z.object({
       effects: z.array(z.string()).catch([]),
       options: texto(),
     }),
+  }),
+  /** O Relógio Mental do Esper (0 a 4 seções; esvazia no fim da cena; Atlas Techno Fantasy, passo 16). */
+  mentalClock: inteiro(0, SECOES_DO_RELOGIO_MENTAL, 0),
+  /**
+   * As terioformas manifestadas do Mutant (`active`, ids de `techno/terioformas.ts`; até duas, três com
+   * a Heroic Skill) e se foram estendidas para a próxima cena com 10 MP (`extended`).
+   */
+  mutant: objeto({ active: z.array(z.string()).catch([]), extended: simNao() }),
+  /**
+   * Tecnosferas (Atlas Techno Fantasy, passo 16). `profile` = os benefícios da criação que a ficha
+   * recebe (full: +5 HP e MP e marciais corpo a corpo e à distância; mnemo: +5 HP e MP; hoplo: marciais;
+   * e nas duas com hoplosferas o equipamento fica restrito). `mnemospheres` e `hoplospheres` = o que a
+   * ficha tem (vindo do baú do grupo ou criado aqui). `slots` = por id de item (arma ou armadura): o
+   * espaço (α, β, γ ou δ) e os ids das tecnosferas encaixadas. `integrated` = ids das mnemosferas
+   * integradas ao personagem (modos Integradas e Só mnemosferas).
+   */
+  technospheres: objeto({
+    profile: z.enum(PERFIS_DE_TECNOSFERAS).catch('none'),
+    mnemospheres: lista(
+      item({
+        name: texto(),
+        /** O id da classe (`classes/`) de onde a mnemosfera tira os poderes. */
+        classCatalog: textoOuNulo(),
+        skills: lista(z.object({ catalog: texto(), level: inteiro(1, 10, 1) })),
+        /** O id da Heroic Skill ganha no nível 5 (null = ainda não escolheu ou não chegou). */
+        heroic: textoOuNulo(),
+        notes: texto(),
+      }),
+      30,
+    ),
+    hoplospheres: lista(item({ catalog: texto(), notes: texto() }), 80),
+    slots: z
+      .record(
+        z.string(),
+        z.object({
+          space: z.enum(ESPACOS_DE_TECNOSFERA).catch('alpha'),
+          spheres: z.array(z.string()).catch([]),
+        }),
+      )
+      .catch({}),
+    integrated: z.array(z.string()).catch([]),
   }),
   /** Os mananciais da cena (até 2, marcados pelo jogador) e o Manancial Interior (Invoker, passo 14). */
   invoker: objeto({

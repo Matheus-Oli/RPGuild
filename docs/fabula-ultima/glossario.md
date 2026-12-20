@@ -695,77 +695,93 @@ Na ficha, os nomes dos feitiços e dos Arcanos ficam **em português, como no li
 
 Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR da Jambô); os marcados "incerto" conferem com o livro em inglês quando houver.
 
-| Livro (PT-BR)                | Inglês (código e API)                                   | Certeza |
-| ---------------------------- | ------------------------------------------------------- | ------- |
-| Virtuoso                     | Chanter (`chanter`)                                     | incerto |
-| Barreira Sonora              | Sound Barrier                                           | incerto |
-| Canto da Sereia              | Siren's Song                                            | incerto |
-| Harmonia                     | Harmony                                                 | incerto |
-| Magicanto                    | Magichant                                               | incerto |
-| Vibrato                      | Vibrato                                                 | incerto |
-| Comandante                   | Commander (`commander`)                                 | ok      |
-| Carga de Cavalaria           | Cavalry Charge                                          | incerto |
-| Carruagem Devastadora        | Devastating Carriage                                    | incerto |
-| Decreto do Bispo             | Bishop's Decree                                         | incerto |
-| Gambito da Dama              | Queen's Gambit                                          | incerto |
-| Roque do Rei                 | King's Castle                                           | incerto |
-| Dançarino                    | Dancer (`dancer`)                                       | ok      |
-| Dança                        | Dance                                                   | incerto |
-| Dançarino de Guerra          | War Dancer                                              | incerto |
-| Me Acompanhe                 | Follow Me                                               | incerto |
-| Sapateado Frenético          | Frantic Tapdance                                        | incerto |
-| Troca de Figurino            | Costume Change                                          | incerto |
-| Simbolista                   | Symbolist (`symbolist`)                                 | ok      |
-| Conexão Simbólica            | Symbolic Connection                                     | incerto |
-| Miragem                      | Mirage                                                  | incerto |
-| Simbolismo                   | Symbolism                                               | incerto |
-| Símbolos Mágicos             | Magic Symbols                                           | incerto |
-| Toque Pessoal                | Personal Touch                                          | incerto |
-| Peculiaridades (15)          | Quirks (`fu.quirks`; `quirk`)                           | ok      |
-| Poderes Zero (7 estopins)    | Zero Powers (`fu.zeroPowers`; `zeroPower`)              | ok      |
-| Relógio Zero                 | Zero Clock (6 seções)                                   | incerto |
-| Poder Desperto               | Awakened Power                                          | incerto |
-| Armas Personalizadas         | Custom Weapons (`fu.customWeapons`; `custom`)           | ok      |
-| Forma I / Forma II           | Shifting (arma mutável): form I / II                    | incerto |
-| Dança, Símbolo, escala, tom  | `learned`: `dance`, `symbol`, `scale`, `tone`           | nosso   |
-| Novos Poderes Heroicos (24)  | Heroic Skills do Atlas (`livro: 'high-fantasy'`)        | ok      |
-| Novos Personagens Clássicos  | Classic Characters do Atlas (`classicosAtlas.ts`)       | ok      |
+| Livro (PT-BR)               | Inglês (código e API)                             | Certeza |
+| --------------------------- | ------------------------------------------------- | ------- |
+| Virtuoso                    | Chanter (`chanter`)                               | incerto |
+| Barreira Sonora             | Sound Barrier                                     | incerto |
+| Canto da Sereia             | Siren's Song                                      | incerto |
+| Harmonia                    | Harmony                                           | incerto |
+| Magicanto                   | Magichant                                         | incerto |
+| Vibrato                     | Vibrato                                           | incerto |
+| Comandante                  | Commander (`commander`)                           | ok      |
+| Carga de Cavalaria          | Cavalry Charge                                    | incerto |
+| Carruagem Devastadora       | Devastating Carriage                              | incerto |
+| Decreto do Bispo            | Bishop's Decree                                   | incerto |
+| Gambito da Dama             | Queen's Gambit                                    | incerto |
+| Roque do Rei                | King's Castle                                     | incerto |
+| Dançarino                   | Dancer (`dancer`)                                 | ok      |
+| Dança                       | Dance                                             | incerto |
+| Dançarino de Guerra         | War Dancer                                        | incerto |
+| Me Acompanhe                | Follow Me                                         | incerto |
+| Sapateado Frenético         | Frantic Tapdance                                  | incerto |
+| Troca de Figurino           | Costume Change                                    | incerto |
+| Simbolista                  | Symbolist (`symbolist`)                           | ok      |
+| Conexão Simbólica           | Symbolic Connection                               | incerto |
+| Miragem                     | Mirage                                            | incerto |
+| Simbolismo                  | Symbolism                                         | incerto |
+| Símbolos Mágicos            | Magic Symbols                                     | incerto |
+| Toque Pessoal               | Personal Touch                                    | incerto |
+| Peculiaridades (15)         | Quirks (`fu.quirks`; `quirk`)                     | ok      |
+| Poderes Zero (7 estopins)   | Zero Powers (`fu.zeroPowers`; `zeroPower`)        | ok      |
+| Relógio Zero                | Zero Clock (6 seções)                             | incerto |
+| Poder Desperto              | Awakened Power                                    | incerto |
+| Armas Personalizadas        | Custom Weapons (`fu.customWeapons`; `custom`)     | ok      |
+| Forma I / Forma II          | Shifting (arma mutável): form I / II              | incerto |
+| Dança, Símbolo, escala, tom | `learned`: `dance`, `symbol`, `scale`, `tone`     | nosso   |
+| Novos Poderes Heroicos (24) | Heroic Skills do Atlas (`livro: 'high-fantasy'`)  | ok      |
+| Novos Personagens Clássicos | Classic Characters do Atlas (`classicosAtlas.ts`) | ok      |
 
 ## Atlas Natural Fantasy (passo 14)
 
-| PT-BR | Inglês | |
-| ----- | ------ | --- |
-| Floralista | Floralist (`floralist`) | ok |
-| Gourmet | Gourmet (`gourmet`) | ok |
-| Invocador | Invoker (`invoker`) | ok |
-| Mercador | Merchant (`merchant`) | ok |
-| Árvore da Vida, Cloromancia, Enxerto, Influência Verdejante, Jardinagem Marcial | Tree of Life, Chloromancy, Graft, Verdant Influence, Martial Gardening | incerto |
-| Cozinheiro Viajante, Culinária, Feito com Amor, Garfo e Faca, Sal e Pimenta | Traveling Cook, Cooking, Made with Love, Fork and Knife, Salt and Pepper | incerto |
-| Cascata, Expandir Manancial, Harmonia Elemental, Invocação, Invocações Conectadas | Cascade, Expand Wellspring, Elemental Harmony, Invocation, Connected Invocations | incerto |
+| PT-BR                                                                                    | Inglês                                                                              |         |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------- |
+| Floralista                                                                               | Floralist (`floralist`)                                                             | ok      |
+| Gourmet                                                                                  | Gourmet (`gourmet`)                                                                 | ok      |
+| Invocador                                                                                | Invoker (`invoker`)                                                                 | ok      |
+| Mercador                                                                                 | Merchant (`merchant`)                                                               | ok      |
+| Árvore da Vida, Cloromancia, Enxerto, Influência Verdejante, Jardinagem Marcial          | Tree of Life, Chloromancy, Graft, Verdant Influence, Martial Gardening              | incerto |
+| Cozinheiro Viajante, Culinária, Feito com Amor, Garfo e Faca, Sal e Pimenta              | Traveling Cook, Cooking, Made with Love, Fork and Knife, Salt and Pepper            | incerto |
+| Cascata, Expandir Manancial, Harmonia Elemental, Invocação, Invocações Conectadas        | Cascade, Expand Wellspring, Elemental Harmony, Invocation, Connected Invocations    | incerto |
 | Data de Validade, Estoque Pessoal, Já Ouvi Falar, Ventos do Comércio, Verdadeiro Tesouro | Expiration Date, Personal Stock, I've Heard of It, Winds of Commerce, True Treasure | incerto |
-| magissemente | Seed (magissemente) | incerto |
-| Relógio de Germinação | Germination Clock (4 seções) | incerto |
-| Ponto de Comércio, prosperidade | Commerce Point, prosperity | incerto |
-| manancial, Explosão, Praga | wellspring, Blast, Plague | incerto |
-| ingrediente, sabor, iguaria | ingredient, flavor, delicacy | nosso |
-| Atividades de Acampamento (15) | Camp Activities (`fu.campActivities`; `camp`) | ok |
-| Aulas de Combate, Aulas de Magia, Cartografia, Colheita, Corujão | Combat Lessons, Magic Lessons, Cartography, Harvest, All-Nighter | incerto |
-| Devaneio, Exercícios, Exploração, Forja de Acampamento, Massagem | Daydream, Exercises, Exploration, Camp Forge, Massage | incerto |
-| Mensagem Motivacional, Planejamento, Porção Dupla, Sono Profundo, Treinamento Marcial | Motivational Message, Planning, Double Portion, Deep Sleep, Martial Training | incerto |
-| Arma Antiga, Desperto, Fera Falante, Grimório Misterioso, Herdeiro Relutante | Ancient Weapon, Awakened, Talking Beast, Mysterious Grimoire, Reluctant Heir | incerto |
-| Irmãozão, Oficina Itinerante, Pária Feérico, Sobrevivente, Um Sonho Longo | Big Bro, Traveling Workshop, Fey Outcast, Survivor, A Long Dream | incerto |
-| Novos Poderes Heroicos (21) | Heroic Skills do Natural Fantasy (`livro: 'natural-fantasy'`) | ok |
-| Novos Personagens Clássicos (18) | Classic Characters do Natural (`classicosNatural.ts`) | ok |
+| magissemente                                                                             | Seed (magissemente)                                                                 | incerto |
+| Relógio de Germinação                                                                    | Germination Clock (4 seções)                                                        | incerto |
+| Ponto de Comércio, prosperidade                                                          | Commerce Point, prosperity                                                          | incerto |
+| manancial, Explosão, Praga                                                               | wellspring, Blast, Plague                                                           | incerto |
+| ingrediente, sabor, iguaria                                                              | ingredient, flavor, delicacy                                                        | nosso   |
+| Atividades de Acampamento (15)                                                           | Camp Activities (`fu.campActivities`; `camp`)                                       | ok      |
+| Aulas de Combate, Aulas de Magia, Cartografia, Colheita, Corujão                         | Combat Lessons, Magic Lessons, Cartography, Harvest, All-Nighter                    | incerto |
+| Devaneio, Exercícios, Exploração, Forja de Acampamento, Massagem                         | Daydream, Exercises, Exploration, Camp Forge, Massage                               | incerto |
+| Mensagem Motivacional, Planejamento, Porção Dupla, Sono Profundo, Treinamento Marcial    | Motivational Message, Planning, Double Portion, Deep Sleep, Martial Training        | incerto |
+| Arma Antiga, Desperto, Fera Falante, Grimório Misterioso, Herdeiro Relutante             | Ancient Weapon, Awakened, Talking Beast, Mysterious Grimoire, Reluctant Heir        | incerto |
+| Irmãozão, Oficina Itinerante, Pária Feérico, Sobrevivente, Um Sonho Longo                | Big Bro, Traveling Workshop, Fey Outcast, Survivor, A Long Dream                    | incerto |
+| Novos Poderes Heroicos (21)                                                              | Heroic Skills do Natural Fantasy (`livro: 'natural-fantasy'`)                       | ok      |
+| Novos Personagens Clássicos (18)                                                         | Classic Characters do Natural (`classicosNatural.ts`)                               | ok      |
 
 ## Materiais e fabricação (passo 15)
 
-| PT-BR | Inglês | |
-| ----- | ------ | --- |
-| Material | Material (`materials`, `fu.materials`) | incerto |
-| Fabricação, fabricar | Crafting | incerto |
-| Artesão NPC, Artefato, PJ inventor ou com ofício | NPC artisan, artifact, PC inventor or with a trade | nosso |
-| Esboço | sketch | nosso |
-| Pedido de fabricação | crafting request | nosso |
-| Estoque da campanha | campaign stock | nosso |
-| Gerador de Materiais | Material generator | nosso |
+| PT-BR                                                                    | Inglês                                                               |         |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- | ------- |
+| Material                                                                 | Material (`materials`, `fu.materials`)                               | incerto |
+| Fabricação, fabricar                                                     | Crafting                                                             | incerto |
+| Artesão NPC, Artefato, PJ inventor ou com ofício                         | NPC artisan, artifact, PC inventor or with a trade                   | nosso   |
+| Esboço                                                                   | sketch                                                               | nosso   |
+| Pedido de fabricação                                                     | crafting request                                                     | nosso   |
+| Estoque da campanha                                                      | campaign stock                                                       | nosso   |
+| Gerador de Materiais                                                     | Material generator                                                   | nosso   |
 | Natureza animal, Outra natureza, Descritor elemental, Outros descritores | animal nature, other nature, elemental descriptor, other descriptors | incerto |
+
+## Atlas Techno Fantasy (passo 16)
+
+| PT-BR                                                                                                                                                                                                                                                      | Inglês                            |         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ------- |
+| Dons Psíquicos (Esper)                                                                                                                                                                                                                                     | Psychic Gifts                     | incerto |
+| Relógio Mental                                                                                                                                                                                                                                             | Mental Clock                      | incerto |
+| Terioformas, Teriomorfose                                                                                                                                                                                                                                  | Therioforms, Theriomorphosis      | incerto |
+| Mnemosfera                                                                                                                                                                                                                                                 | Mnemosphere                       | incerto |
+| Hoplosfera                                                                                                                                                                                                                                                 | Hoplosphere                       | incerto |
+| Coagulação                                                                                                                                                                                                                                                 | Coagulation (Coag.)               | incerto |
+| Rede de Almas                                                                                                                                                                                                                                              | Soul Network                      | incerto |
+| Instabilidade, Subversão, Paradoxo                                                                                                                                                                                                                         | Instability, Subversion, Paradox  | incerto |
+| Baú do grupo                                                                                                                                                                                                                                               | group chest                       | nosso   |
+| Peculiaridades do Techno (Agitator, Planet Augur, Diabolist, Fugitive Experiment, Cognitive Ghost, Prodigy Inventor, Thousand Faces, Neo-Human, Repentant Officer, Enigmatic Relic, Xiphosymbiosis)                                                        | nomes em inglês incertos          | incerto |
+| Armas personalizadas do Techno (Escudo Gládio, Aegis Flamejante, Lança Explosiva, Boca de Trovão, Quebra-muralha, Botas Megatômicas, Chave Inglesa, Fixador, Girador de Combustão, Tornado Infernal, Calibre Noturno, Arquivo Frio, Ectorrifle, Esculápio) | só o nome em PT-BR (sem o inglês) | incerto |

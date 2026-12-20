@@ -11,6 +11,7 @@ import {
   bonusDoAtaque,
   bonusDoFeitico,
   bonusDosChecks,
+  tipoDeDanoDaHoplosfera,
   tipoDeDanoTrocado,
   type ArmaNaMao,
   type Parcela,
@@ -45,7 +46,12 @@ const somar = (p: Parcela[]) => p.reduce((s, x) => s + x.valor, 0)
 
 /** Os números de um ataque: o Accuracy Check (com as parcelas) e o "n" do dano (HR + n). */
 export function numerosDoAtaque(d: DadosFu, a: ArmaNaMao) {
-  const extra = bonusDoAtaque(d, { distancia: a.numeros.distancia, crisis: emCrisis(d) })
+  const extra = bonusDoAtaque(d, {
+    distancia: a.numeros.distancia,
+    crisis: emCrisis(d),
+    desarmado: !a.item,
+    item: a.item?.id ?? null,
+  })
   const precisao: Parcela[] = [
     ...(a.numeros.bonusDePrecisao ? [{ valor: a.numeros.bonusDePrecisao, origem: a.nome }] : []),
     ...extra.accuracy,
@@ -60,7 +66,8 @@ export function numerosDoAtaque(d: DadosFu, a: ArmaNaMao) {
     bonusDePrecisao: somar(precisao),
     n: somar(dano),
     /** O tipo de dano: o da arma, ou o do acessório com Damage Change. */
-    tipoDeDano: tipoDeDanoTrocado(d) ?? a.numeros.tipoDeDano,
+    tipoDeDano:
+      tipoDeDanoDaHoplosfera(d, a.item?.id) ?? tipoDeDanoTrocado(d) ?? a.numeros.tipoDeDano,
     /** Quality Magical: mira a Magic Defense. */
     magica: armaMagica(a.item),
   }

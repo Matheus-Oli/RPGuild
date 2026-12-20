@@ -5,7 +5,13 @@ import { efeitoDaPeculiaridade } from './atlas/peculiaridades'
 import { STATUS, type Afinidade, type DadosFu, type Status } from './dados'
 import { TIPOS_DE_DANO } from './equipamento'
 import { efeitoPassivoDoJardim } from './natural/jardim'
-import { imuneAoStatus, qualitiesDosEquipados, slTotal, temHeroica } from './motor'
+import {
+  afinidadesDasHoplosferas,
+  imuneAoStatus,
+  qualitiesDosEquipados,
+  slTotal,
+  temHeroica,
+} from './motor'
 import { valoresEscolhidos } from './qualidades'
 import { atualDa, emCrisis, limiteDaCrisis, maximoDa, perder, recuperar } from './regras'
 
@@ -63,6 +69,8 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
     por(t, a as Afinidade, d.quirk?.name || 'Peculiaridade')
   const jardim = efeitoPassivoDoJardim(d)
   for (const t of jardim?.resistente ?? []) por(t, 'resistant', jardim?.origem ?? 'Jardim')
+  // Hoplosferas elementais: Resistant com uma esfera no item, Immune com duas ou mais.
+  for (const x of afinidadesDasHoplosferas(d)) por(x.tipo, x.afinidade, `Hoplosfera ${x.origem}`)
   // Wall of Thorns (Atlas Natural Fantasy): Resistant a light e poison.
   if (temHeroica(d, 'wall-of-thorns'))
     for (const t of ['light', 'poison']) por(t, 'resistant', 'Wall of Thorns')
@@ -220,13 +228,18 @@ export const descansar = (d?: DadosFu): Remendo<DadosFu> => ({
 })
 
 /**
- * O que acaba com a cena (Atlas Natural Fantasy): o jardim (a magissemente some), os mananciais da
+ * O que acaba com a cena (Atlas Natural e Techno Fantasy): o jardim (a magissemente some), os mananciais da
  * cena, o Rodízio e o que passou do máximo com a Dosagem Precisa volta ao máximo.
  */
 export const fimDaCena = (d: DadosFu): Remendo<DadosFu> => ({
   garden: { planted: null, clock: 0, thumbUsed: false, greaterUsed: false },
   invoker: { springs: [] },
   recipes: { rodizioUsed: false },
+  // Atlas Techno Fantasy: o Relógio Mental esvazia, as terioformas acabam (a não ser que a ficha as
+  // tenha estendido com 10 MP) e a Peculiaridade Prodigy Inventor volta a valer.
+  mentalClock: 0,
+  mutant: { active: d.mutant.extended ? d.mutant.active : [], extended: false },
+  ...(d.quirk?.catalog === 'prodigy-inventor' ? { quirk: { used: false } } : {}),
   ...(atualDa(d, 'hp') > maximoDa(d, 'hp') ? { hp: { current: null } } : {}),
   ...(atualDa(d, 'mp') > maximoDa(d, 'mp') ? { mp: { current: null } } : {}),
 })

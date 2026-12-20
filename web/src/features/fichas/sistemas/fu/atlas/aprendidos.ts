@@ -1,5 +1,7 @@
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { Status, TipoAprendido } from '../dados'
+import { DONS } from '../techno/dons'
+import { TERIOFORMAS } from '../techno/terioformas'
 
 /**
  * O que as classes do Atlas High Fantasy ensinam: Danças (Dancer, p. 140–141), Símbolos
@@ -392,6 +394,8 @@ export const LISTA_APRENDIDA: Record<TipoAprendido, Aprendivel[]> = {
   symbol: SIMBOLOS,
   scale: ESCALAS,
   tone: TONS,
+  gift: DONS,
+  therioform: TERIOFORMAS,
 }
 
 export const aprendivelDoCatalogo = (tipo: TipoAprendido, id: string) =>

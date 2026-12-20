@@ -200,10 +200,18 @@ export const mudarItem = (
 export type Espaco = Mao | 'armor' | 'accessory'
 
 /** Os itens da mochila que cabem no espaço (marciais sem a classe vêm com o motivo). */
-export function opcoesDoEspaco(d: DadosFu, espaco: Espaco) {
+export function opcoesDoEspaco(d: DadosFu, espaco: Espaco, restrito = false) {
   return d.inventory.items
     .filter((i) => cabe(d, i, espaco))
-    .map((i) => ({ item: i, motivo: podeEquipar(d, i) ? null : 'marcial: nenhuma classe libera' }))
+    .map((i) => ({
+      item: i,
+      motivo:
+        restrito && ((i.kind === 'weapon' && !i.custom) || i.kind === 'shield')
+          ? 'Tecnosferas: só arma personalizada, armadura ou acessório'
+          : podeEquipar(d, i)
+            ? null
+            : 'marcial: nenhuma classe libera',
+    }))
 }
 
 /**

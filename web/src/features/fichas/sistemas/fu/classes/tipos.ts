@@ -5,11 +5,12 @@
  */
 
 /** Os Atlas de onde vêm classes e Heroic Skills (ausente = livro básico). */
-export type LivroDoAtlas = 'high-fantasy' | 'natural-fantasy'
+export type LivroDoAtlas = 'high-fantasy' | 'natural-fantasy' | 'techno-fantasy'
 
 export const NOME_DO_ATLAS: Record<LivroDoAtlas, string> = {
   'high-fantasy': 'Atlas High Fantasy',
   'natural-fantasy': 'Atlas Natural Fantasy',
+  'techno-fantasy': 'Atlas Techno Fantasy',
 }
 
 /** Itens marciais que um Free Benefit libera. */

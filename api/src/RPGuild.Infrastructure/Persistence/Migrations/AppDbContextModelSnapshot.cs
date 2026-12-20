@@ -1476,6 +1476,53 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("friendships", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Tecnosferas.EsferaDoBau", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_technospheres");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_technospheres_campaign_id");
+
+                    b.ToTable("campaign_technospheres", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_technospheres_kind", "kind IN ('mnemosphere', 'hoplosphere')");
+                        });
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Tours.TourVisto", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -2077,6 +2124,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_friendships_users_requester_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Tecnosferas.EsferaDoBau", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_technospheres_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Tours.TourVisto", b =>

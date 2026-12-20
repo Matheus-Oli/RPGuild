@@ -3,6 +3,8 @@ import {
   Award,
   Backpack,
   Boxes,
+  Cpu,
+  Orbit,
   BookOpen,
   Clock,
   Dices,
@@ -31,6 +33,9 @@ import { AssistenteDeCriacao } from './criacao/Assistente'
 import { Acampamento } from './cards/Acampamento'
 import { Atlas } from './cards/Atlas'
 import { Natural } from './cards/Natural'
+import { useFu } from './useFu'
+import { Techno } from './cards/Techno'
+import { Tecnosferas } from './cards/Tecnosferas'
 import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards/Basicos'
 import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
@@ -45,7 +50,7 @@ import { Projects } from './cards/Projects'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
 import { dadosIniciais, lerDados, VERSAO, type DadosFu } from './dados'
 import { DICAS } from './dicas'
-import { useRegraDoFu } from './atlas/useRegras'
+import { useModoDeTecnosferas, useRegraDoFu } from './atlas/useRegras'
 import { REGRA_FU } from './regrasDaMesa'
 import * as regras from './regras'
 import { depoisDeRolar, invocacoes, testes } from './testes'
@@ -53,7 +58,14 @@ import { depoisDeRolar, invocacoes, testes } from './testes'
 /** Hook: o card "Materiais e fabricação" só aparece com a regra opcional da mesa ligada. */
 function useCardsOcultosDoFu() {
   const materiais = useRegraDoFu(REGRA_FU.materials)
-  return materiais ? [] : ['materiais']
+  const { dados } = useFu()
+  const modo = useModoDeTecnosferas()
+  const ocultos: string[] = []
+  if (!materiais) ocultos.push('materiais')
+  const temEsferas =
+    dados.technospheres.mnemospheres.length > 0 || dados.technospheres.hoplospheres.length > 0
+  if (modo === 'off' && !temEsferas) ocultos.push('tecnosferas')
+  return ocultos
 }
 
 /** Fabula Ultima: a definição que a página da ficha usa quando a campanha é `fu`. */
@@ -263,6 +275,24 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'techno',
+      titulo: 'Atlas Techno Fantasy',
+      dica: DICAS.techno,
+      icone: Cpu,
+      Componente: Techno,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'tecnosferas',
+      titulo: 'Tecnosferas',
+      dica: DICAS.tecnosferas,
+      icone: Orbit,
+      Componente: Tecnosferas,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
       id: 'acampamento',
       titulo: 'Atividades de Acampamento',
       dica: DICAS.acampamento,
@@ -322,6 +352,8 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'natural', x: 0, y: 128, w: 6, h: 18 },
     { i: 'acampamento', x: 6, y: 132, w: 6, h: 14 },
     { i: 'materiais', x: 0, y: 146, w: 6, h: 20 },
+    { i: 'techno', x: 6, y: 128, w: 6, h: 18 },
+    { i: 'tecnosferas', x: 6, y: 146, w: 6, h: 20 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'bonds', 'fabula', 'nivel'] },
@@ -331,7 +363,11 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       rotulo: 'HP e conflito',
       cards: ['medidas', 'conflito', 'acoes', 'clocks', 'acampamento'],
     },
-    { id: 'classes', rotulo: 'Classes', cards: ['classes', 'atlas', 'natural', 'projects'] },
+    {
+      id: 'classes',
+      rotulo: 'Classes',
+      cards: ['classes', 'atlas', 'natural', 'techno', 'tecnosferas', 'projects'],
+    },
     {
       id: 'equipamento',
       rotulo: 'Equipamento',

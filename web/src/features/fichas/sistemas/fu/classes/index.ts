@@ -6,6 +6,7 @@ import { dancer } from './dancer'
 import { darkblade } from './darkblade'
 import { elementalist } from './elementalist'
 import { entropist } from './entropist'
+import { esper } from './esper'
 import { floralist } from './floralist'
 import { fury } from './fury'
 import { gourmet } from './gourmet'
@@ -13,7 +14,9 @@ import { guardian } from './guardian'
 import { invoker } from './invoker'
 import { loremaster } from './loremaster'
 import { merchant } from './merchant'
+import { mutant } from './mutant'
 import { orator } from './orator'
+import { pilot } from './pilot'
 import { rogue } from './rogue'
 import { sharpshooter } from './sharpshooter'
 import { spiritist } from './spiritist'
@@ -34,9 +37,9 @@ export type {
 } from './tipos'
 
 /**
- * As 15 classes do livro básico (p. 176–219), as 4 do Atlas High Fantasy (passo 13) e as 4 do Atlas
- * Natural Fantasy (passo 14), em ordem alfabética do nome em inglês. As do Techno Fantasy (Esper,
- * Mutant e Pilot) entram no passo 16. Onde o SL máximo da edição brasileira difere do original em
+ * As 15 classes do livro básico (p. 176–219), as 4 do Atlas High Fantasy (passo 13), as 4 do Atlas
+ * Natural Fantasy (passo 14) e as 3 do Atlas Techno Fantasy (passo 16: Esper, Mutant e Pilot), em
+ * ordem alfabética do nome em inglês. Onde o SL máximo da edição brasileira difere do original em
  * inglês (Spellblade, Condemn), vale o livro que temos.
  */
 export const CLASSES: ClasseFu[] = [
@@ -48,6 +51,7 @@ export const CLASSES: ClasseFu[] = [
   darkblade,
   elementalist,
   entropist,
+  esper,
   floralist,
   fury,
   gourmet,
@@ -55,7 +59,9 @@ export const CLASSES: ClasseFu[] = [
   invoker,
   loremaster,
   merchant,
+  mutant,
   orator,
+  pilot,
   rogue,
   sharpshooter,
   spiritist,

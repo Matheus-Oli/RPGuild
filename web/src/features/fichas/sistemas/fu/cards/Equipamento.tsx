@@ -57,6 +57,8 @@ import { ataqueDaArma, numerosDoAtaque } from '../testes'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { useFu } from '../useFu'
+import { useModoDeTecnosferas } from '../atlas/useRegras'
+import { restringeEquipamento } from '../techno/tecnosferas'
 
 // ---------------------------------------------------------------- card Equipamento
 
@@ -135,15 +137,18 @@ export function Marciais() {
 export function Espaco({ espaco, ocupada }: { espaco: Espaco; ocupada: boolean }) {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
+  const modo = useModoDeTecnosferas()
   const atual = itemPorId(dados, dados.equipment[espaco])
   const mao = espaco === 'mainHand' || espaco === 'offHand'
   const vazio = mao ? 'Unarmed Strike' : 'Nenhum'
-  const opcoes: OpcaoDaEscolha[] = opcoesDoEspaco(dados, espaco).map(({ item, motivo }) => ({
-    valor: item.id,
-    rotulo: item.name || NOME_DO_TIPO[item.kind],
-    detalhe: motivo ?? undefined,
-    desligada: !!motivo,
-  }))
+  const opcoes: OpcaoDaEscolha[] = opcoesDoEspaco(dados, espaco, restringeEquipamento(modo)).map(
+    ({ item, motivo }) => ({
+      valor: item.id,
+      rotulo: item.name || NOME_DO_TIPO[item.kind],
+      detalhe: motivo ?? undefined,
+      desligada: !!motivo,
+    }),
+  )
   return (
     <div className="fu-espaco">
       <span className="lb">{NOME_DO_ESPACO[espaco]}</span>
