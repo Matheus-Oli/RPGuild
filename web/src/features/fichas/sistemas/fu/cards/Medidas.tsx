@@ -17,6 +17,7 @@ import { lembretesDe, parcelasDaFicha, textoDasParcelas } from '../motor'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
+import { aplicarIguaria, efeitoDeIguaria } from '../natural/iguarias'
 
 const MEDIDAS: { m: Medida; sigla: string; nome: string; menos: string; mais: string }[] = [
   { m: 'hp', sigla: 'HP', nome: 'Hit Points', menos: 'Dano', mais: 'Cura' },
@@ -40,6 +41,51 @@ function Barra({ atual, maximo, rotulo }: { atual: number; maximo: number; rotul
         style={{ width: `${fracao * 100}%`, background: corDaBarra(atual, maximo) }}
       />
     </div>
+  )
+}
+
+/** As iguarias que aliados Gourmet mandaram (Atlas Natural Fantasy, p. 150): aplicar ou descartar. */
+function IguariasRecebidas() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const recebidas = dados.recipes.received
+  if (!recebidas.length) return null
+  const tirar = (id: string) => (d: typeof dados) => ({
+    recipes: { received: d.recipes.received.filter((x) => x.id !== id) },
+  })
+  return (
+    <ul className="fu-lembretes" aria-label="Iguarias recebidas">
+      {recebidas.map((r) => (
+        <li key={r.id} className="fx-pq flex flex-col gap-1">
+          <span>
+            <b>Iguaria de {r.from || 'um aliado'}</b>
+            {r.overMax ? ' (Dosagem Precisa: a cura passa do máximo, até 150%)' : ''}
+          </span>
+          {r.effects.map((e, i) => (
+            <span key={i}>{efeitoDeIguaria(e.effect)?.texto(e.option, r.level)}</span>
+          ))}
+          {editavel && (
+            <span className="flex gap-1">
+              <button
+                type="button"
+                className="fu-botao"
+                onClick={() =>
+                  mudarDados((d) => ({
+                    ...aplicarIguaria(d, r.effects, r.level, r.overMax),
+                    ...tirar(r.id)(d),
+                  }))
+                }
+              >
+                Aplicar
+              </button>
+              <button type="button" className="fu-botao" onClick={() => mudarDados(tirar(r.id))}>
+                Descartar
+              </button>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -133,6 +179,7 @@ export function Medidas() {
           Cura de quem tem Dosagem Precisa (HP e MP até 150% do máximo, até o fim da cena)
         </label>
       )}
+      <IguariasRecebidas />
       <span className="fx-pq">Crisis com {limiteDaCrisis(dados)} de HP ou menos.</span>
       {lembretes.length > 0 && (
         <ul className="fu-lembretes" aria-label="Lembretes em Crisis">

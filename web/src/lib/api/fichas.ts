@@ -171,6 +171,19 @@ export function darBeneficioDeAcampamento(
   return api<void>(`/api/characters/${fichaId}/camp-benefits`, { method: 'POST', body: corpo })
 }
 
+/** `POST /api/characters/{id}/delicacies`: a iguaria do Gourmet vai para a ficha do aliado. */
+export function darIguaria(
+  fichaId: string,
+  corpo: {
+    from: string
+    level: number
+    overMax: boolean
+    effects: { effect: number; option: string }[]
+  },
+) {
+  return api<void>(`/api/characters/${fichaId}/delicacies`, { method: 'POST', body: corpo })
+}
+
 /** Um parceiro de Poder Zero Combinado (Fabula Ultima, Atlas High Fantasy p. 131), com o Relógio Zero dele. */
 export interface ParceiroZero {
   fichaId: string

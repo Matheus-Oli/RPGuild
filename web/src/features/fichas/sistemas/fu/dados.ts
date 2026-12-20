@@ -517,6 +517,19 @@ const esquema = z.object({
     ingredients: lista(item({ name: texto(), flavor: z.enum(SABORES).nullable().catch(null) }), 80),
     combos: lista(item({ key: texto(), effect: inteiro(1, 12, 1), option: texto() }), 15),
     rodizioUsed: simNao(),
+    /**
+     * Iguarias que um aliado Gourmet mandou pela API (`POST /characters/{id}/delicacies`): quem preparou,
+     * o nível dele, se tem Dosagem Precisa (`overMax`) e os efeitos. O dono aplica (ou descarta) na ficha.
+     */
+    received: lista(
+      item({
+        from: texto(),
+        level: inteiro(5, 60, 5),
+        overMax: simNao(),
+        effects: z.array(z.object({ effect: inteiro(1, 12, 1), option: texto() })).catch([]),
+      }),
+      10,
+    ),
     house: objeto({
       flavors: z.array(z.string()).catch([]),
       effects: z.array(z.string()).catch([]),

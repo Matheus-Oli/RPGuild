@@ -109,4 +109,79 @@ public sealed partial class FichaService
 
     private static int RelogioZero(JsonObject dados) =>
         dados["zeroPower"] is JsonObject z && z["clock"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 0;
+
+    /// <summary>
+    /// Um membro da campanha dá uma iguaria do Gourmet (Atlas Natural Fantasy, p. 150) à ficha de Fabula Ultima de um
+    /// aliado: ela entra em <c>data.recipes.received</c> dele, sem mexer em mais nada. A ficha de quem recebe aplica a cura
+    /// e os status quando o dono confirma (o máximo de HP e MP só a ficha sabe). O dono e o mestre recebem CharacterUpdated.
+    /// </summary>
+    public async Task<Resultado<Vazio>> ReceberIguariaAsync(
+        Guid userId, Guid fichaId, IguariaRequest request, CancellationToken cancellationToken)
+    {
+        if (!IguariasRecebidas.Valida(request))
+        {
+            return ErrosDeFicha.IguariaInvalida;
+        }
+
+        Erro? erro = null;
+        FichaGuardada? guardada = null;
+        JsonElement patch = default;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
+                if (guardada is null || !(await acessos.DeMembroAsync(userId, guardada.Ficha.CampaignId, cancellationToken)).Sucesso)
+                {
+                    erro = ErrosDeFicha.FichaNaoEncontrada;
+                    return;
+                }
+
+                var ficha = guardada.Ficha;
+                var dados = JsonNode.Parse(ficha.Dados)!.AsObject();
+                var receitas = dados["recipes"] as JsonObject ?? [];
+                var recebidas = receitas["received"] as JsonArray ?? [];
+                if (ficha.OwnerId == guardada.MestreId || dados["system"]?.GetValue<string>() != "fu"
+                    || recebidas.Count >= IguariasRecebidas.Maximo)
+                {
+                    erro = ErrosDeFicha.FichaNaoAceitaIguaria;
+                    return;
+                }
+
+                var efeitos = new JsonArray();
+                foreach (var e in request.Effects)
+                {
+                    efeitos.Add(new JsonObject { ["effect"] = e.Effect, ["option"] = (e.Option ?? string.Empty).Trim() });
+                }
+
+                recebidas.Add(new JsonObject
+                {
+                    ["id"] = Guid.NewGuid().ToString(),
+                    ["from"] = request.From.Trim(),
+                    ["level"] = request.Level,
+                    ["overMax"] = request.OverMax,
+                    ["effects"] = efeitos,
+                });
+                receitas["received"] = recebidas;
+                dados["recipes"] = receitas;
+                if (RegrasDeFicha.Tamanho(dados) + RegrasDeFicha.Tamanho(JsonNode.Parse(ficha.Anotacoes)!.AsObject()) > RegrasDeFicha.DadosTamanhoMaximo)
+                {
+                    erro = ErrosDeFicha.DadosGrandesDemais;
+                    return;
+                }
+
+                ficha.Atualizar(ficha.Nome, ficha.RetratoPath, dados.ToJsonString(RegrasDeFicha.Json), ficha.Anotacoes, relogio.GetUtcNow());
+                await fichas.SalvarAlteracoesAsync(cancellationToken);
+                var corpo = new JsonObject { ["data"] = new JsonObject { ["recipes"] = new JsonObject { ["received"] = recebidas.DeepClone() } } };
+                patch = JsonDocument.Parse(corpo.ToJsonString(RegrasDeFicha.Json)).RootElement.Clone();
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        await eventos.FichaAtualizadaAsync(guardada!.Ficha, guardada.MestreId, patch, cancellationToken);
+        return Vazio.Valor;
+    }
 }

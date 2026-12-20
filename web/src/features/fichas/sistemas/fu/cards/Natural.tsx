@@ -25,6 +25,7 @@ import {
   EFEITOS_DA_CASA,
   EFEITOS_DE_IGUARIA,
   efeitosDaIguaria,
+  aplicarIguaria,
   faltaEscolher,
   limiteDeIngredientes,
   nomeDaCombinacao,
@@ -42,6 +43,9 @@ import {
 import { efeitosLiberados, ganhoDoDescanso, maximoDePontos } from '../natural/comercio'
 import { atualDa, perder } from '../regras'
 import { useFu } from '../useFu'
+import { darIguaria, useAliadosDeAcampamento } from '@/lib/api/fichas'
+import { mensagemDoErro } from '../natural/pedidos'
+import { temDosagemPrecisa } from '../regras'
 import { custoEmZenit } from '../natural/comercio'
 
 const CUSTO_DE_PLANTAR = 20
@@ -231,7 +235,13 @@ function Receitas() {
   const [nome, setNome] = useState('')
   const [escolhidos, setEscolhidos] = useState<string[]>([])
   const [resultado, setResultado] = useState('')
+  const [alvo, setAlvo] = useState('eu')
+  const { ficha, naCriacao } = useFu()
   const nivelDeCooking = slTotal(dados, 'cooking')
+  const aliados = useAliadosDeAcampamento(
+    ficha.campaignId,
+    editavel && !naCriacao && nivelDeCooking > 0,
+  )
   const ingredientes = dados.recipes.ingredients
   if (nivelDeCooking === 0 && ingredientes.length === 0) return null
   const limite = limiteDeIngredientes(nivelDeCooking)
@@ -470,16 +480,60 @@ function Receitas() {
             </p>
           )}
           {editavel && (
+            <Escolha
+              rotulo="Quem recebe a iguaria"
+              formato="lista"
+              valor={alvo}
+              opcoes={[
+                { valor: 'eu', rotulo: 'Você', detalhe: 'aplica na sua ficha' },
+                ...(aliados.data ?? []).map((a) => ({
+                  valor: a.fichaId,
+                  rotulo: `Você e ${a.nome}`,
+                  detalhe: `vai também para a ficha de ${a.donoNome}`,
+                })),
+                {
+                  valor: 'inimigos',
+                  rotulo: 'Inimigos (ataque livre sem dano)',
+                  detalhe: 'aplique nos inimigos atingidos à mão',
+                },
+              ]}
+              aoMudar={setAlvo}
+            />
+          )}
+          {editavel && (
             <Botao
-              onClick={() => {
+              onClick={async () => {
+                const efeitos = preparo.efeitos.map((e) => ({
+                  effect: e.combo.effect,
+                  option: e.combo.option,
+                }))
+                const acima = temDosagemPrecisa(dados)
+                const aliado = (aliados.data ?? []).find((a) => a.fichaId === alvo)
+                let aviso = ''
+                if (aliado) {
+                  try {
+                    await darIguaria(aliado.fichaId, {
+                      from: ficha.name.slice(0, 60) || 'Gourmet',
+                      level: dados.level,
+                      overMax: acima,
+                      effects: efeitos,
+                    })
+                    aviso = ` ${aliado.nome} recebeu a iguaria na ficha.`
+                  } catch (e) {
+                    return setResultado(mensagemDoErro(e, 'Não deu para mandar a iguaria.'))
+                  }
+                }
                 mudarDados((d) => ({
+                  ...(alvo === 'inimigos' ? {} : aplicarIguaria(d, efeitos, d.level, acima)),
                   recipes: {
                     ingredients: d.recipes.ingredients.filter((i) => !escolhidos.includes(i.id)),
                     ...(sel.length === 4 ? { rodizioUsed: true } : {}),
                   },
                 }))
                 setResultado(
-                  'Iguaria preparada: os ingredientes saíram da lista. Aplique os efeitos à mão.',
+                  alvo === 'inimigos'
+                    ? 'Iguaria preparada: aplique os efeitos nos inimigos atingidos.'
+                    : `Iguaria preparada e aplicada em você (cura e status; o resto vale no conflito).${aviso}`,
                 )
                 setEscolhidos([])
               }}

@@ -1,4 +1,6 @@
-import { SABORES, type DadosFu, type Sabor } from '../dados'
+import type { Remendo } from '../../../remendo'
+import { SABORES, STATUS, type DadosFu, type Sabor, type Status } from '../dados'
+import { recuperar } from '../regras'
 
 /**
  * Ingredientes, sabores e iguarias do Gourmet (Atlas Natural Fantasy, p. 150–153). Resumos nossos;
@@ -200,6 +202,39 @@ export function efeitosDaIguaria(d: DadosFu, chaves: string[], nivel: number) {
     }
   }
   return { efeitos, excedentes, faltam: chaves.filter((c) => !comboDaFicha(d, c)) }
+}
+
+/** Um efeito de iguaria como vai para a ficha (o número do d12 e a escolha). */
+export interface EfeitoAplicado {
+  effect: number
+  option: string
+}
+
+const ehStatus = (s: string): s is Status => (STATUS as readonly string[]).includes(s)
+
+/**
+ * Aplica numa ficha os efeitos da iguaria que mexem nela (p. 152): 1 tira o status, 2 põe o status, 3
+ * e 4 recuperam HP e MP (40, ou 50 do nível 30 de quem preparou). `acima` = quem preparou tem Dosagem
+ * Precisa. Os outros efeitos valem só no conflito e ficam no texto.
+ */
+export function aplicarIguaria(
+  d: DadosFu,
+  efeitos: EfeitoAplicado[],
+  nivel: number,
+  acima: boolean,
+): Remendo<DadosFu> {
+  const cura = nivel >= 30 ? 50 : 40
+  const tem = (n: number) => efeitos.some((e) => e.effect === n)
+  const statuses: Partial<Record<Status, boolean>> = {}
+  for (const e of efeitos) {
+    if ((e.effect === 1 || e.effect === 2) && ehStatus(e.option))
+      statuses[e.option] = e.effect === 2
+  }
+  return {
+    ...(tem(3) ? recuperar(d, 'hp', cura, undefined, acima) : {}),
+    ...(tem(4) ? recuperar(d, 'mp', cura, undefined, acima) : {}),
+    ...(Object.keys(statuses).length ? { statuses } : {}),
+  }
 }
 
 // ---------------------------------------------------------------- Especialidade da Casa (p. 164)

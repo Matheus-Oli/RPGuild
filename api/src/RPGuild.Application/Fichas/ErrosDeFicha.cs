@@ -38,6 +38,12 @@ public static class ErrosDeFicha
 
     public static Erro PatchInvalido(string detalhe) => new(TipoErro.Validacao, "Alteração inválida", detalhe);
 
+    public static readonly Erro IguariaInvalida = new(
+        TipoErro.Validacao, "Iguaria inválida", "A iguaria precisa de 1 a 6 efeitos (1 a 12), quem a preparou e o nível dele.");
+
+    public static readonly Erro FichaNaoAceitaIguaria = new(
+        TipoErro.Validacao, "Ficha sem iguaria", "Só a ficha de Fabula Ultima de um jogador recebe uma iguaria, até 10 de cada vez.");
+
     public static readonly Erro ParceiroZeroInvalido = new(
         TipoErro.Validacao, "Parceiro inválido", "O parceiro precisa ser outra ficha de jogador de Fabula Ultima da mesma campanha, com Poder Zero.");
 

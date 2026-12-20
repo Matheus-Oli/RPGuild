@@ -73,6 +73,17 @@ public sealed class CharactersController(FichaService fichas, LayoutDaFichaServi
         return this.ParaResposta(resultado, _ => NoContent());
     }
 
+    // Fabula Ultima, Atlas Natural Fantasy p. 150: a iguaria do Gourmet na ficha de um aliado.
+    [HttpPost("characters/{id:guid}/delicacies")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Iguaria(Guid id, IguariaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.ReceberIguariaAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
     // Fabula Ultima, Atlas High Fantasy p. 131: Poderes Zero Combinados (os parceiros e o efeito de dupla).
     [HttpGet("campaigns/{campaignId:guid}/zero-partners")]
     [ProducesResponseType<IReadOnlyList<ParceiroZeroResponse>>(StatusCodes.Status200OK)]

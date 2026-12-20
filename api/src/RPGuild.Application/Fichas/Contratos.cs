@@ -76,3 +76,13 @@ public sealed record ParceiroZeroResponse(Guid FichaId, string Nome, string Dono
 
 /// <param name="PartnerId">A ficha do outro PJ da dupla.</param>
 public sealed record PoderZeroCombinadoRequest(Guid PartnerId);
+
+/// <param name="Effect">O número do efeito (o d12 da combinação, 1 a 12).</param>
+/// <param name="Option">A escolha do efeito (status, tipo de dano ou atributo), até 20 caracteres.</param>
+public sealed record EfeitoDeIguariaRequest(int Effect, string? Option);
+
+/// <param name="From">Quem preparou (o nome do personagem), até 60 caracteres.</param>
+/// <param name="Level">O nível de quem preparou (os números de cura e dano mudam no 30).</param>
+/// <param name="OverMax">Quem preparou tem Dosagem Precisa: a cura passa do máximo, até 150%.</param>
+/// <param name="Effects">Os efeitos da iguaria (1 a 6).</param>
+public sealed record IguariaRequest(string From, int Level, bool OverMax, EfeitoDeIguariaRequest[] Effects);
