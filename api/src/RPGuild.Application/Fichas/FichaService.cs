@@ -12,7 +12,7 @@ namespace RPGuild.Application.Fichas;
 /// Fichas da campanha. O dono vê, edita e exclui; o mestre só vê as dos jogadores (nas dele, as de NPC, é o dono).
 /// Para qualquer outra pessoa a ficha "não existe" (404).
 /// </summary>
-public sealed class FichaService(
+public sealed partial class FichaService(
     IFichaRepository fichas,
     AcessoACampanha acessos,
     IStorageService storage,

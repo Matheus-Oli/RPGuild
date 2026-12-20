@@ -73,6 +73,29 @@ public sealed class CharactersController(FichaService fichas, LayoutDaFichaServi
         return this.ParaResposta(resultado, _ => NoContent());
     }
 
+    // Fabula Ultima, Atlas High Fantasy p. 131: Poderes Zero Combinados (os parceiros e o efeito de dupla).
+    [HttpGet("campaigns/{campaignId:guid}/zero-partners")]
+    [ProducesResponseType<IReadOnlyList<ParceiroZeroResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ParceirosZero(Guid campaignId, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.ParceirosZeroAsync(User.Id(), campaignId, cancellationToken);
+        return this.ParaResposta(resultado, lista => Ok(lista));
+    }
+
+    [HttpPost("characters/{id:guid}/zero-combined")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> PoderZeroCombinado(
+        Guid id, PoderZeroCombinadoRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.UsarPoderZeroCombinadoAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
     [HttpGet("characters/{id:guid}")]
     [ProducesResponseType<FichaResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

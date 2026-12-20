@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Escolha } from '@/components/comum/Escolha'
+import { chaveDasFichas, useParceirosZero, usarPoderZeroCombinado } from '@/lib/api/fichas'
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
@@ -27,7 +29,7 @@ import {
   TIPOS_DO_ZERO,
 } from '../atlas/zero'
 import { NOME_DO_ATLAS } from '../classes'
-import { SECOES_DO_RELOGIO_ZERO, type TipoAprendido } from '../dados'
+import { SECOES_DO_RELOGIO_COMBINADO, SECOES_DO_RELOGIO_ZERO, type TipoAprendido } from '../dados'
 import { BotaoArmaPersonalizada } from './ArmaPersonalizada'
 import { slTotal } from '../motor'
 import { REGRA_FU } from '../regrasDaMesa'
@@ -497,6 +499,8 @@ function Peculiaridade() {
 function PoderZero() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
+  const combinado = useRegraDoFu(REGRA_FU.zeroCombined)
+  const secoes = combinado ? SECOES_DO_RELOGIO_COMBINADO : SECOES_DO_RELOGIO_ZERO
   const z = dados.zeroPower
   const [resultado, setResultado] = useState('')
   const mudar = (m: Partial<NonNullable<typeof z>>) =>
@@ -506,8 +510,9 @@ function PoderZero() {
       <div className="flex flex-col gap-1.5">
         <h4 className="fu-heroicas-titulo">Poder Zero (Zero Power)</h4>
         <p className="fx-pq m-0">
-          Um estopim e um efeito por PJ, e um Relógio Zero de {SECOES_DO_RELOGIO_ZERO} seções
-          (Atlas, p. 124).
+          {combinado
+            ? `Um estopim por PJ, um efeito zero por dupla de PJs e um Relógio Zero de ${secoes} seções (Poderes Combinados, Atlas, p. 131).`
+            : `Um estopim e um efeito por PJ, e um Relógio Zero de ${secoes} seções (Atlas, p. 124).`}
         </p>
         {editavel && (
           <button
@@ -524,6 +529,7 @@ function PoderZero() {
                   awakening: false,
                   awakened: false,
                   clock: 0,
+                  pairs: [],
                 },
               })
             }
@@ -590,70 +596,74 @@ function PoderZero() {
         aoMudar={(v) => mudar({ trigger: v })}
       />
       {estopim && <p className="fx-pq m-0">{estopim.resumo}</p>}
-      <Escolha
-        rotulo="Efeito zero"
-        formato="lista"
-        compacta
-        placeholder="Efeito…"
-        valor={z.effect}
-        desligada={!editavel}
-        opcoes={EFEITOS_ZERO.map((e) => ({ valor: e.id, rotulo: e.nome }))}
-        aoMudar={(v) => mudar({ effect: v, option: '' })}
-      />
-      {efeito && <p className="fx-pq m-0">{efeito.resumo}</p>}
-      {editavel && efeito?.escolha === 'elementos' && (
-        <div className="fx-row">
-          {[0, 1].map((i) => (
-            <Escolha
-              key={i}
-              rotulo={`Tipo de dano ${i + 1}`}
-              formato="lista"
-              compacta
-              placeholder={`Tipo ${i + 1}…`}
-              valor={partes[i] ?? ''}
-              opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({ valor: t, rotulo: t }))}
-              aoMudar={(v) => {
-                const n = [partes[0] ?? '', partes[1] ?? '']
-                n[i] = v
-                mudar({ option: n.join(',') })
-              }}
-            />
-          ))}
-        </div>
-      )}
-      {editavel && efeito?.escolha === 'flagelo' && (
-        <div className="fx-row">
+      {!combinado && (
+        <>
           <Escolha
-            rotulo="Tipo de dano"
+            rotulo="Efeito zero"
             formato="lista"
             compacta
-            placeholder="Tipo…"
-            valor={partes[0] ?? ''}
-            opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({ valor: t, rotulo: t }))}
-            aoMudar={(v) => mudar({ option: [v, partes[1] ?? '', partes[2] ?? ''].join(',') })}
+            placeholder="Efeito…"
+            valor={z.effect}
+            desligada={!editavel}
+            opcoes={EFEITOS_ZERO.map((e) => ({ valor: e.id, rotulo: e.nome }))}
+            aoMudar={(v) => mudar({ effect: v, option: '' })}
           />
-          {[1, 2].map((i) => (
-            <Escolha
-              key={i}
-              rotulo={`Condição ${i}`}
-              formato="lista"
-              compacta
-              placeholder={`Condição ${i}…`}
-              valor={partes[i] ?? ''}
-              opcoes={STATUS_DO_FLAGELO.map((s) => ({ valor: s, rotulo: s }))}
-              aoMudar={(v) => {
-                const n = [partes[0] ?? '', partes[1] ?? '', partes[2] ?? '']
-                n[i] = v
-                mudar({ option: n.join(',') })
-              }}
-            />
-          ))}
-        </div>
-      )}
-      {efeito?.escolha && z.option && (
-        <p className="fx-pq m-0">
-          Escolha gravada: {z.option.split(',').filter(Boolean).join(', ')}.
-        </p>
+          {efeito && <p className="fx-pq m-0">{efeito.resumo}</p>}
+          {editavel && efeito?.escolha === 'elementos' && (
+            <div className="fx-row">
+              {[0, 1].map((i) => (
+                <Escolha
+                  key={i}
+                  rotulo={`Tipo de dano ${i + 1}`}
+                  formato="lista"
+                  compacta
+                  placeholder={`Tipo ${i + 1}…`}
+                  valor={partes[i] ?? ''}
+                  opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({ valor: t, rotulo: t }))}
+                  aoMudar={(v) => {
+                    const n = [partes[0] ?? '', partes[1] ?? '']
+                    n[i] = v
+                    mudar({ option: n.join(',') })
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          {editavel && efeito?.escolha === 'flagelo' && (
+            <div className="fx-row">
+              <Escolha
+                rotulo="Tipo de dano"
+                formato="lista"
+                compacta
+                placeholder="Tipo…"
+                valor={partes[0] ?? ''}
+                opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({ valor: t, rotulo: t }))}
+                aoMudar={(v) => mudar({ option: [v, partes[1] ?? '', partes[2] ?? ''].join(',') })}
+              />
+              {[1, 2].map((i) => (
+                <Escolha
+                  key={i}
+                  rotulo={`Condição ${i}`}
+                  formato="lista"
+                  compacta
+                  placeholder={`Condição ${i}…`}
+                  valor={partes[i] ?? ''}
+                  opcoes={STATUS_DO_FLAGELO.map((s) => ({ valor: s, rotulo: s }))}
+                  aoMudar={(v) => {
+                    const n = [partes[0] ?? '', partes[1] ?? '', partes[2] ?? '']
+                    n[i] = v
+                    mudar({ option: n.join(',') })
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          {efeito?.escolha && z.option && (
+            <p className="fx-pq m-0">
+              Escolha gravada: {z.option.split(',').filter(Boolean).join(', ')}.
+            </p>
+          )}
+        </>
       )}
       <label className="flex items-center gap-2">
         <input
@@ -683,7 +693,7 @@ function PoderZero() {
       <div className="fx-row" aria-label="Relógio Zero">
         <span className="lb">Relógio Zero</span>
         <span className="num">
-          {z.clock} / {SECOES_DO_RELOGIO_ZERO}
+          {Math.min(z.clock, secoes)} / {secoes}
         </span>
         {editavel && (
           <>
@@ -691,7 +701,7 @@ function PoderZero() {
               type="button"
               className="fu-sl-bt"
               aria-label="Preencher uma seção do Relógio Zero"
-              disabled={!ativo || z.clock >= SECOES_DO_RELOGIO_ZERO}
+              disabled={!ativo || z.clock >= secoes}
               onClick={() => mudar({ clock: z.clock + 1 })}
             >
               +
@@ -705,21 +715,23 @@ function PoderZero() {
             >
               −
             </button>
-            <button
-              type="button"
-              className="fu-botao"
-              disabled={!ativo || z.clock < SECOES_DO_RELOGIO_ZERO}
-              title="Ação Skill (uma vez por turno): apaga o Relógio Zero inteiro"
-              onClick={ativar}
-            >
-              Ativar efeito
-            </button>
+            {!combinado && (
+              <button
+                type="button"
+                className="fu-botao"
+                disabled={!ativo || z.clock < secoes}
+                title="Ação Skill (uma vez por turno): apaga o Relógio Zero inteiro"
+                onClick={ativar}
+              >
+                Ativar efeito
+              </button>
+            )}
             <CampoNumerico
               className="fu-classe-num"
               rotulo="Seções preenchidas"
               valor={z.clock}
               min={0}
-              max={SECOES_DO_RELOGIO_ZERO}
+              max={secoes}
               aoMudar={(clock) => mudar({ clock })}
             />
           </>
@@ -730,7 +742,8 @@ function PoderZero() {
         (menos por conta própria), mais as do estopim. Reinicia no fim da cena (a ficha não conta
         sozinha).
       </p>
-      {z.effect === 'gamble' && editavel && (
+      {combinado && <EfeitosDeDupla ativo={ativo} cheio={z.clock >= secoes} />}
+      {!combinado && z.effect === 'gamble' && editavel && (
         <div className="fx-row">
           <button type="button" className="fu-botao" onClick={() => apostar('even')}>
             Apostar par (3d6)
@@ -753,6 +766,189 @@ function PoderZero() {
         maxLength={300}
         aoMudar={(notes) => mudar({ notes })}
       />
+    </div>
+  )
+}
+
+/**
+ * Poderes Combinados (Atlas High Fantasy, p. 131): um efeito zero por dupla, decidido em conjunto. Só sai com os dois
+ * Relógios Zero cheios (4 seções); quem usa gasta a ação Poder e a API apaga os dois relógios.
+ */
+function EfeitosDeDupla({ ativo, cheio }: { ativo: boolean; cheio: boolean }) {
+  const { dados, mudarDados, ficha } = useFu()
+  const editavel = useEdicao()
+  const fila = useQueryClient()
+  const parceiros = useParceirosZero(ficha.campaignId, true)
+  const [aviso, setAviso] = useState('')
+  const [ocupado, setOcupado] = useState(false)
+  const pares = dados.zeroPower?.pairs ?? []
+  type Par = (typeof pares)[number]
+  const mudarPar = (id: string, m: Partial<Par>) =>
+    mudarDados((d) =>
+      d.zeroPower
+        ? {
+            zeroPower: {
+              ...d.zeroPower,
+              pairs: d.zeroPower.pairs.map((p) => (p.id === id ? { ...p, ...m } : p)),
+            },
+          }
+        : {},
+    )
+  const livres = (parceiros.data ?? []).filter((p) => !pares.some((x) => x.partnerId === p.fichaId))
+  const usar = async (p: Par) => {
+    setOcupado(true)
+    try {
+      await usarPoderZeroCombinado(ficha.id, p.partnerId)
+      mudarDados((d) => (d.zeroPower ? { zeroPower: { ...d.zeroPower, clock: 0 } } : {}))
+      const efeito = efeitoZeroDoCatalogo(p.effect)
+      setAviso(
+        `${p.name || efeito?.nome || 'Efeito de dupla'} com ${p.partnerName}: os dois Relógios Zero foram apagados.${efeito ? ` ${efeito.resumo}` : ''}`,
+      )
+    } catch {
+      setAviso('Não deu: os dois Relógios Zero precisam estar cheios.')
+    } finally {
+      setOcupado(false)
+      void fila.invalidateQueries({
+        queryKey: [...chaveDasFichas(ficha.campaignId), 'parceiros-zero'],
+      })
+    }
+  }
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="lb">Efeitos de dupla</span>
+      {pares.length === 0 && (
+        <p className="fx-pq m-0">
+          Nenhum efeito de dupla. Cada dupla de PJs decide um efeito zero em conjunto.
+        </p>
+      )}
+      {pares.map((p) => {
+        const parceiro = parceiros.data?.find((x) => x.fichaId === p.partnerId)
+        const relogio = parceiro?.relogio ?? 0
+        const efeito = efeitoZeroDoCatalogo(p.effect)
+        const pronto = ativo && cheio && relogio >= SECOES_DO_RELOGIO_COMBINADO
+        return (
+          <div key={p.id} className="flex flex-col gap-1">
+            <div className="fx-row">
+              <b>{p.partnerName}</b>
+              <span className="fx-pq num">
+                Relógio dele:{' '}
+                {parceiro
+                  ? `${Math.min(relogio, SECOES_DO_RELOGIO_COMBINADO)} / ${SECOES_DO_RELOGIO_COMBINADO}`
+                  : '?'}
+              </span>
+              {editavel && (
+                <button
+                  type="button"
+                  className="fu-botao"
+                  disabled={!pronto || ocupado}
+                  title={
+                    pronto
+                      ? 'Ação Poder: usa o efeito e apaga os dois Relógios Zero'
+                      : 'Os dois Relógios Zero precisam estar cheios'
+                  }
+                  onClick={() => void usar(p)}
+                >
+                  Usar efeito de dupla
+                </button>
+              )}
+              {editavel && (
+                <BotaoRemover
+                  nome={`Efeito com ${p.partnerName}`}
+                  onClick={() =>
+                    mudarDados((d) =>
+                      d.zeroPower
+                        ? {
+                            zeroPower: {
+                              ...d.zeroPower,
+                              pairs: d.zeroPower.pairs.filter((x) => x.id !== p.id),
+                            },
+                          }
+                        : {},
+                    )
+                  }
+                />
+              )}
+            </div>
+            <div className="fx-row">
+              <Escolha
+                rotulo={`Efeito zero com ${p.partnerName}`}
+                formato="lista"
+                compacta
+                placeholder="Efeito…"
+                valor={p.effect}
+                desligada={!editavel}
+                opcoes={EFEITOS_ZERO.map((e) => ({ valor: e.id, rotulo: e.nome }))}
+                aoMudar={(v) => mudarPar(p.id, { effect: v, option: '' })}
+              />
+              <CampoDeTexto
+                className="fu-skill-livre"
+                rotulo={`Nome do efeito com ${p.partnerName}`}
+                placeholder="Nome (ex.: Fatiador de Balas)"
+                valor={p.name}
+                maxLength={60}
+                aoMudar={(name) => mudarPar(p.id, { name })}
+              />
+            </div>
+            {efeito && <p className="fx-pq m-0">{efeito.resumo}</p>}
+            {efeito?.escolha && (
+              <CampoDeTexto
+                rotulo={`Escolha do efeito com ${p.partnerName}`}
+                placeholder={
+                  efeito.escolha === 'elementos'
+                    ? 'Dois tipos de dano'
+                    : 'Tipo de dano e duas condições'
+                }
+                valor={p.option}
+                maxLength={80}
+                aoMudar={(option) => mudarPar(p.id, { option })}
+              />
+            )}
+          </div>
+        )
+      })}
+      {editavel && livres.length > 0 && (
+        <Escolha
+          rotulo="Novo efeito de dupla"
+          acao
+          compacta
+          placeholder="Efeito de dupla com…"
+          valor=""
+          opcoes={livres.map((x) => ({ valor: x.fichaId, rotulo: x.nome, detalhe: x.donoNome }))}
+          aoMudar={(id) => {
+            const x = livres.find((l) => l.fichaId === id)
+            if (!x) return
+            mudarDados((d) =>
+              d.zeroPower
+                ? {
+                    zeroPower: {
+                      ...d.zeroPower,
+                      pairs: [
+                        ...d.zeroPower.pairs,
+                        {
+                          id: novoId(),
+                          partnerId: x.fichaId,
+                          partnerName: x.nome,
+                          effect: '',
+                          name: '',
+                          option: '',
+                        },
+                      ],
+                    },
+                  }
+                : {},
+            )
+          }}
+        />
+      )}
+      <p className="fx-pq m-0">
+        O efeito sai uma vez só, como um Poder Zero comum. Os estopins do grupo devem ser
+        diferentes.
+      </p>
+      {aviso && (
+        <p className="fu-uso m-0" role="status">
+          {aviso}
+        </p>
+      )}
     </div>
   )
 }

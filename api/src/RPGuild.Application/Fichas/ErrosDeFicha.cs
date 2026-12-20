@@ -37,4 +37,10 @@ public static class ErrosDeFicha
         TipoErro.Proibido, "Só o mestre", "Só o mestre da campanha faz o Villain entrar em cena.");
 
     public static Erro PatchInvalido(string detalhe) => new(TipoErro.Validacao, "Alteração inválida", detalhe);
+
+    public static readonly Erro ParceiroZeroInvalido = new(
+        TipoErro.Validacao, "Parceiro inválido", "O parceiro precisa ser outra ficha de jogador de Fabula Ultima da mesma campanha, com Poder Zero.");
+
+    public static readonly Erro RelogiosZeroIncompletos = new(
+        TipoErro.Conflito, "Relógios incompletos", "O efeito de dupla só sai com os dois Relógios Zero cheios.");
 }

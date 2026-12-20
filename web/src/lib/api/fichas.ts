@@ -170,3 +170,30 @@ export function darBeneficioDeAcampamento(
 ) {
   return api<void>(`/api/characters/${fichaId}/camp-benefits`, { method: 'POST', body: corpo })
 }
+
+/** Um parceiro de Poder Zero Combinado (Fabula Ultima, Atlas High Fantasy p. 131), com o Relógio Zero dele. */
+export interface ParceiroZero {
+  fichaId: string
+  nome: string
+  donoNome: string
+  relogio: number
+}
+
+/** `GET /api/campaigns/{id}/zero-partners`: as fichas de jogadores de outras pessoas e os Relógios Zero. */
+export function useParceirosZero(campanhaId: string, ligado: boolean) {
+  return useQuery({
+    queryKey: [...chaveDasFichas(campanhaId), 'parceiros-zero'] as const,
+    queryFn: ({ signal }) =>
+      api<ParceiroZero[]>(`/api/campaigns/${campanhaId}/zero-partners`, { signal }),
+    enabled: ligado && !!campanhaId,
+    refetchInterval: 15_000,
+  })
+}
+
+/** `POST /api/characters/{id}/zero-combined`: o efeito de dupla (os dois Relógios Zero cheios são apagados). */
+export function usarPoderZeroCombinado(fichaId: string, partnerId: string) {
+  return api<void>(`/api/characters/${fichaId}/zero-combined`, {
+    method: 'POST',
+    body: { partnerId },
+  })
+}

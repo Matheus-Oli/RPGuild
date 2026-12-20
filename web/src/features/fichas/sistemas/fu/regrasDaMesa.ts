@@ -11,6 +11,8 @@ export const REGRA_FU = {
   quirks: 'fu.quirks',
   /** Poderes Zero (Zero Powers) do Atlas High Fantasy, p. 124. */
   zeroPowers: 'fu.zeroPowers',
+  /** Poderes Combinados: um efeito zero por dupla de PJs e Relógio Zero de 4 seções (Atlas High Fantasy, p. 131). */
+  zeroCombined: 'fu.zeroPowers.combined',
   /** Armas Personalizadas (Custom Weapons) do Atlas High Fantasy, p. 106. */
   customWeapons: 'fu.customWeapons',
   /** Atividades de Acampamento (Camp Activities) do Atlas Natural Fantasy. */
@@ -47,6 +49,11 @@ export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] 
     chave: REGRA_FU.zeroPowers,
     rotulo: 'Poderes Zero (Atlas High Fantasy)',
     dica: 'Cada PJ tem um Poder Zero (estopim e efeito) e um Relógio Zero de 6 seções, que deixa a mesa bem mais poderosa. Liga o campo na ficha. Atlas High Fantasy, p. 124.',
+  },
+  {
+    chave: REGRA_FU.zeroCombined,
+    rotulo: 'Poderes Zero Combinados (Atlas High Fantasy)',
+    dica: 'Com os Poderes Zero ligados: cada PJ tem um estopim e um Relógio Zero de 4 seções, e cada dupla de PJs decide um efeito zero em conjunto. O efeito só sai com os dois relógios cheios e apaga os dois. Para grupos de até quatro PJs. Atlas High Fantasy, p. 131.',
   },
   {
     chave: REGRA_FU.customWeapons,

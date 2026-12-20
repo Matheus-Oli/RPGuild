@@ -68,3 +68,11 @@ public sealed record FichaGuardada(Domain.Fichas.Ficha Ficha, Guid MestreId, Pes
 /// </summary>
 public sealed record FichaDaLista(
     Guid Id, string Nome, string? RetratoPath, PessoaGuardada Dono, bool Npc, DateTimeOffset AtualizadoEm);
+
+/// <summary>
+/// Um parceiro de Poder Zero Combinado (Fabula Ultima, Atlas High Fantasy p. 131): ids, nomes e o Relógio Zero.
+/// </summary>
+public sealed record ParceiroZeroResponse(Guid FichaId, string Nome, string DonoNome, int Relogio);
+
+/// <param name="PartnerId">A ficha do outro PJ da dupla.</param>
+public sealed record PoderZeroCombinadoRequest(Guid PartnerId);

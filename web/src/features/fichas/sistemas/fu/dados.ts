@@ -230,6 +230,8 @@ const esquemaDaPeculiaridade = item({
 
 /** Os estados do Poder Zero (Atlas High Fantasy, p. 124–131). */
 export const SECOES_DO_RELOGIO_ZERO = 6
+/** Com os Poderes Combinados o Relógio Zero tem 4 seções (Atlas High Fantasy, p. 131). */
+export const SECOES_DO_RELOGIO_COMBINADO = 4
 
 /**
  * O Poder Zero (passo 13): `trigger` (o estopim) e `effect` (o efeito) são ids de `atlas/zero.ts`;
@@ -247,6 +249,20 @@ const esquemaDoPoderZero = z
     awakening: simNao(),
     awakened: simNao(),
     clock: inteiro(0, SECOES_DO_RELOGIO_ZERO, 0),
+    /**
+     * Poderes Combinados (Atlas High Fantasy, p. 131): um efeito zero por dupla, com o outro PJ (`partnerId`,
+     * `partnerName`). `effect`, `name` e `option` como os do poder.
+     */
+    pairs: lista(
+      item({
+        partnerId: texto(),
+        partnerName: texto(),
+        effect: texto(),
+        name: texto(),
+        option: texto(),
+      }),
+      8,
+    ),
   })
   .nullable()
   .catch(null)
