@@ -7,6 +7,7 @@ import {
   type UsoDoProject,
 } from './dados'
 import { slTotal } from './motor'
+import { custoEmZenit } from './natural/comercio'
 
 /**
  * Projects do livro básico (p. 134–139): o custo vem da potência, da área e do uso; o defeito corta
@@ -226,7 +227,7 @@ export const trabalharNoProject = (
 /** Por que não dá para pagar com zenit (null = dá). */
 export function motivoParaNaoPagar(d: DadosFu, p: ProjectDaFicha): string | null {
   if (p.paid) return 'O custo já está pago.'
-  const custo = custoAPagar(d, p)
+  const custo = custoEmZenit(d, custoAPagar(d, p))
   if (custo > d.inventory.zenit) return `Faltam ${custo - d.inventory.zenit} zenit.`
   return null
 }
@@ -238,7 +239,7 @@ export function pagarProject(d: DadosFu, id: string): Remendo<DadosFu> | string 
   const motivo = motivoParaNaoPagar(d, p)
   if (motivo) return motivo
   return {
-    inventory: { ...d.inventory, zenit: d.inventory.zenit - custoAPagar(d, p) },
+    inventory: { ...d.inventory, zenit: d.inventory.zenit - custoEmZenit(d, custoAPagar(d, p)) },
     projects: d.projects.map((x) => (x.id === id ? { ...x, paid: true } : x)),
   }
 }

@@ -7,10 +7,9 @@ import {
   ITENS_DE_IP,
   RECUPERACAO_DA_POCAO,
   TIPOS_DO_FRAGMENTO,
-  ZENIT_POR_IP,
   type ItemDeIp,
 } from '../equipamento'
-import { ipQueFalta, recarregarIp, usarItemDeIp } from '../inventario'
+import { ipQueFalta, recarregarIp, usarItemDeIp, zenitPorIp } from '../inventario'
 import { atualDa, ipMaximo } from '../regras'
 import {
   SERVICOS,
@@ -18,8 +17,10 @@ import {
   comprarTransporte,
   motivoParaNaoPagarCusto,
   pagarServico,
+  custoDoServico,
 } from '../servicos'
 import { useFu } from '../useFu'
+import { custoEmZenit } from '../natural/comercio'
 
 /** O que aparece depois de usar o item (o efeito que a ficha não aplica sozinha). */
 function textoDoUso(item: ItemDeIp, emMim: boolean, tipo: string) {
@@ -48,7 +49,10 @@ export function Inventario() {
   const [aviso, setAviso] = useState('')
   const ip = atualDa(dados, 'ip')
   const falta = ipQueFalta(dados)
-  const daParaRecarregar = Math.min(falta, Math.floor(dados.inventory.zenit / ZENIT_POR_IP))
+  const daParaRecarregar = Math.min(
+    falta,
+    Math.floor(dados.inventory.zenit / Math.max(1, zenitPorIp(dados))),
+  )
 
   const usar = (item: ItemDeIp) => {
     const emMim =
@@ -128,7 +132,7 @@ export function Inventario() {
             disabled={daParaRecarregar < 1}
             onClick={() => mudarDados((d) => recarregarIp(d, 1))}
           >
-            Recarregar 1 IP (−{ZENIT_POR_IP} z)
+            Recarregar 1 IP (−{zenitPorIp(dados)} z)
           </button>
           <button
             type="button"
@@ -138,7 +142,7 @@ export function Inventario() {
           >
             {falta === 0
               ? 'IP cheio'
-              : `Recarregar ${daParaRecarregar} (−${daParaRecarregar * ZENIT_POR_IP} z)`}
+              : `Recarregar ${daParaRecarregar} (−${daParaRecarregar * zenitPorIp(dados)} z)`}
           </button>
         </div>
       )}
@@ -173,23 +177,27 @@ function ServicosETransporte() {
         </thead>
         <tbody>
           {SERVICOS.map((s) => {
-            const motivo = motivoParaNaoPagarCusto(dados, s.custo)
+            const custo = custoDoServico(dados, s)
+            const motivo = motivoParaNaoPagarCusto(dados, custo)
             return (
               <tr key={s.id}>
                 <td>
                   {s.nome}
                   <DicaInfo texto={`${s.grupo}: ${s.descricao}`} />
                 </td>
-                <td className="num">{s.custo} z</td>
+                <td className="num">
+                  {custo !== s.custo && <s className="text-muted-foreground">{s.custo}</s>} {custo}{' '}
+                  z
+                </td>
                 <td>
                   {editavel && s.id !== 'ip-recharge' && (
                     <button
                       type="button"
                       className="fu-botao"
                       disabled={!!motivo}
-                      title={motivo ?? `Pagar ${s.custo} z`}
+                      title={motivo ?? `Pagar ${custo} z`}
                       onClick={() =>
-                        aplicar(pagarServico(dados, s), `${s.nome}: pagou ${s.custo} z.`)
+                        aplicar(pagarServico(dados, s), `${s.nome}: pagou ${custo} z.`)
                       }
                     >
                       Pagar
@@ -213,11 +221,12 @@ function ServicosETransporte() {
         </thead>
         <tbody>
           {TRANSPORTES.map((t) => {
-            const motivo = motivoParaNaoPagarCusto(dados, t.custo)
+            const custo = custoEmZenit(dados, t.custo)
+            const motivo = motivoParaNaoPagarCusto(dados, custo)
             return (
               <tr key={t.id}>
                 <td>{t.nome}</td>
-                <td className="num">{t.custo.toLocaleString('pt-BR')} z</td>
+                <td className="num">{custo.toLocaleString('pt-BR')} z</td>
                 <td>{t.passageiros}</td>
                 <td className="num">
                   ×{t.distancia}
@@ -233,11 +242,11 @@ function ServicosETransporte() {
                       type="button"
                       className="fu-botao"
                       disabled={!!motivo}
-                      title={motivo ?? `Comprar por ${t.custo} z`}
+                      title={motivo ?? `Comprar por ${custo} z`}
                       onClick={() =>
                         aplicar(
                           comprarTransporte(dados, t),
-                          `${t.nome} comprado por ${t.custo.toLocaleString('pt-BR')} z e posto na mochila.`,
+                          `${t.nome} comprado por ${custo.toLocaleString('pt-BR')} z e posto na mochila.`,
                         )
                       }
                     >

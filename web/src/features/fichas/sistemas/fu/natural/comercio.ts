@@ -29,6 +29,20 @@ export const EFEITOS_DA_PROSPERIDADE: { a: number; texto: string }[] = [
   },
 ]
 
+/** Prosperidade a partir da qual os custos em zenit caem à metade, e a partir da qual descansar é de graça. */
+export const PROSPERIDADE_DA_METADE = 10
+export const PROSPERIDADE_DO_DESCANSO = 15
+
+/**
+ * Um custo em zenit no povoado atual da ficha (Atlas Natural Fantasy, p. 168): com prosperidade 10 ou
+ * mais, cai à metade (para baixo); com 15 ou mais, descansar não custa nada (`descanso`).
+ */
+export function custoEmZenit(d: Pick<DadosFu, 'settlement'>, custo: number, descanso = false) {
+  const p = d.settlement.prosperity
+  if (descanso && p >= PROSPERIDADE_DO_DESCANSO) return 0
+  return p >= PROSPERIDADE_DA_METADE ? Math.floor(custo / 2) : custo
+}
+
 export const efeitosLiberados = (prosperidade: number) =>
   EFEITOS_DA_PROSPERIDADE.filter((e) => prosperidade >= e.a)
 

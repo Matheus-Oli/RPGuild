@@ -583,6 +583,11 @@ const esquema = z.object({
     springs: z.array(z.string()).catch([]),
     inner: textoOuNulo(),
   }),
+  /**
+   * O povoado atual (a 1 dia de viagem) e a prosperidade dele (Por um Futuro Melhor, Atlas Natural
+   * Fantasy p. 168): com 10 ou mais os custos em zenit caem à metade; com 15 ou mais, descansar é de graça.
+   */
+  settlement: objeto({ name: texto(), prosperity: inteiro(0, 9999, 0) }),
   /** Os Pontos de Comércio do Merchant e os assentamentos que ele ajudou (passo 14). */
   commerce: objeto({
     points: inteiro(0, 99, 0),

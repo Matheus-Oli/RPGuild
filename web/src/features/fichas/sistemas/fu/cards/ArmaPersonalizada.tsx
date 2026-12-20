@@ -23,6 +23,7 @@ import { CATEGORIAS_DE_ARMA, NOME_DA_CATEGORIA, TIPOS_DE_DANO } from '../equipam
 import { equipar, espacoDoItem, motivoParaNaoComprarItem } from '../inventario'
 import { resumoDoItem } from '../resumoDoItem'
 import { useFu } from '../useFu'
+import { custoEmZenit } from '../natural/comercio'
 
 const FORMA_VAZIA: EspecDaForma = {
   categoria: 'sword',
@@ -169,7 +170,7 @@ export function Janela({
     if (falta || !itens.length || (comprar && motivo)) return
     mudarDados((d) => ({
       inventory: {
-        zenit: comprar ? d.inventory.zenit - itens[0].cost : d.inventory.zenit,
+        zenit: comprar ? d.inventory.zenit - custoEmZenit(d, itens[0].cost) : d.inventory.zenit,
         items: [...d.inventory.items, ...itens],
       },
     }))
@@ -184,7 +185,7 @@ export function Janela({
     if (comprar && motivoParaNaoComprarItem(dados, novos[0])) return
     mudarDados((d) => ({
       inventory: {
-        zenit: comprar ? d.inventory.zenit - novos[0].cost : d.inventory.zenit,
+        zenit: comprar ? d.inventory.zenit - custoEmZenit(d, novos[0].cost) : d.inventory.zenit,
         items: [...d.inventory.items, ...novos],
       },
     }))

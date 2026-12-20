@@ -22,6 +22,7 @@ import { itemPorId, numerosDaArma, podeEquipar, slTotal, type Mao } from './moto
 import { CUSTO_MAXIMO_DA_ENCOMENDA, qualityDoCatalogo } from './qualidades'
 import { numerosDoCatalogo, podeEncomendar } from './raros'
 import { atualDa, ipMaximo, perder, recuperar, temDosagemPrecisa } from './regras'
+import { custoEmZenit } from './natural/comercio'
 
 /**
  * Zenit, mochila, equipar e os itens de IP (livro básico, p. 104 e 122–133). Funções puras que
@@ -61,14 +62,15 @@ export const itemLivre = (kind: TipoDeItem): ItemDoInventario => ({
 /** Por que não dá para comprar (null = dá): falta zenit ou é marcial sem a classe (p. 164). */
 export function motivoParaNaoComprar(d: DadosFu, e: EquipamentoDoCatalogo): string | null {
   if (!podeEquipar(d, itemDoCatalogo(e))) return 'item marcial: nenhuma classe sua libera'
-  if (d.inventory.zenit < e.custo) return `faltam ${e.custo - d.inventory.zenit} zenit`
+  const custo = custoEmZenit(d, e.custo)
+  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zenit`
   return null
 }
 
 /** Compra: desconta o custo e põe na mochila. */
 export const comprar = (d: DadosFu, e: EquipamentoDoCatalogo): Remendo<DadosFu> => ({
   inventory: {
-    zenit: d.inventory.zenit - e.custo,
+    zenit: d.inventory.zenit - custoEmZenit(d, e.custo),
     items: [...d.inventory.items, itemDoCatalogo(e)],
   },
 })
@@ -84,14 +86,15 @@ export const adicionar = (
 /** Por que não dá para comprar o item pronto (Rare Item): marcial sem a classe ou falta zenit. */
 export function motivoParaNaoComprarItem(d: DadosFu, item: ItemDoInventario): string | null {
   if (!podeEquipar(d, item)) return 'item marcial: nenhuma classe sua libera'
-  if (d.inventory.zenit < item.cost) return `faltam ${item.cost - d.inventory.zenit} zenit`
+  const custo = custoEmZenit(d, item.cost)
+  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zenit`
   return null
 }
 
 /** Compra um item pronto (Rare Item): desconta o custo dele e põe na mochila. */
 export const comprarItem = (d: DadosFu, item: ItemDoInventario): Remendo<DadosFu> => ({
   inventory: {
-    zenit: d.inventory.zenit - item.cost,
+    zenit: d.inventory.zenit - custoEmZenit(d, item.cost),
     items: [...d.inventory.items, item],
   },
 })
@@ -117,7 +120,8 @@ export function motivoParaNaoEncomendar(
   const atual = item.rare?.quality
   if (atual?.catalog === quality.catalog && atual.option === quality.option)
     return 'o item já tem esta Quality'
-  if (d.inventory.zenit < q.custo) return `faltam ${q.custo - d.inventory.zenit} zenit`
+  const custo = custoEmZenit(d, q.custo)
+  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zenit`
   return null
 }
 
@@ -148,7 +152,7 @@ export function encomendarQuality(
   }
   return {
     inventory: {
-      zenit: d.inventory.zenit - quality.cost,
+      zenit: d.inventory.zenit - custoEmZenit(d, quality.cost),
       items: d.inventory.items.map((i) => (i.id === id ? novo : i)),
     },
   }
@@ -269,6 +273,9 @@ export function usarItemDeIp(d: DadosFu, item: ItemDeIp, emMim: boolean): Remend
   return ip
 }
 
+/** O zenit de cada IP na recarga, com a prosperidade do povoado atual. */
+export const zenitPorIp = (d: DadosFu) => custoEmZenit(d, ZENIT_POR_IP)
+
 /** Quantos IP faltam para o máximo. */
 export const ipQueFalta = (d: DadosFu) => ipMaximo(d) - atualDa(d, 'ip')
 
@@ -279,10 +286,10 @@ export const ipQueFalta = (d: DadosFu) => ipMaximo(d) - atualDa(d, 'ip')
 export function recarregarIp(d: DadosFu, pontos: number): Remendo<DadosFu> {
   const p = Math.max(
     0,
-    Math.min(pontos, ipQueFalta(d), Math.floor(d.inventory.zenit / ZENIT_POR_IP)),
+    Math.min(pontos, ipQueFalta(d), Math.floor(d.inventory.zenit / Math.max(1, zenitPorIp(d)))),
   )
   return {
-    inventory: { zenit: d.inventory.zenit - p * ZENIT_POR_IP },
+    inventory: { zenit: d.inventory.zenit - custoEmZenit(d, p * ZENIT_POR_IP) },
     ...recuperar(d, 'ip', p),
   }
 }

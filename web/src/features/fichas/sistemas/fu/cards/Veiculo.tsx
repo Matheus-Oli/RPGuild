@@ -41,6 +41,7 @@ import {
 } from '../techno/veiculo'
 import { useFu } from '../useFu'
 import { EscolhaDaQuality } from './ItemRaro'
+import { custoEmZenit } from '../natural/comercio'
 
 const Botao = ({
   children,
@@ -404,13 +405,13 @@ export function VeiculoPessoal() {
           </label>
           {editavel && v.damaged && (
             <Botao
-              desligado={dados.inventory.zenit < custoDoConserto(np)}
+              desligado={dados.inventory.zenit < custoEmZenit(dados, custoDoConserto(np))}
               onClick={() => {
                 mudarDados((d) => ({
-                  inventory: { zenit: d.inventory.zenit - custoDoConserto(np) },
+                  inventory: { zenit: d.inventory.zenit - custoEmZenit(d, custoDoConserto(np)) },
                   vehicle: { damaged: false },
                 }))
-                setAviso(`Consertado (−${custoDoConserto(np)} zenit).`)
+                setAviso(`Consertado (−${custoEmZenit(dados, custoDoConserto(np))} zenit).`)
               }}
             >
               {`Consertar (${custoDoConserto(np)} z)`}

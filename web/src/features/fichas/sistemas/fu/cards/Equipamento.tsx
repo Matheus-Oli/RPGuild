@@ -58,10 +58,67 @@ import { ataqueDaArma, numerosDoAtaque, parDoAtaque } from '../testes'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { useFu } from '../useFu'
+import { custoEmZenit, PROSPERIDADE_DA_METADE, PROSPERIDADE_DO_DESCANSO } from '../natural/comercio'
 import { useModoDeTecnosferas } from '../atlas/useRegras'
 import { restringeEquipamento } from '../techno/tecnosferas'
 
 // ---------------------------------------------------------------- card Equipamento
+
+/**
+ * O povoado atual (a 1 dia de viagem) e a prosperidade dele (Atlas Natural Fantasy, p. 168): com 10 ou
+ * mais os custos em zenit da ficha caem à metade; com 15 ou mais, descansar é de graça. O Merchant
+ * marca pelos assentamentos dele; os aliados escrevem aqui.
+ */
+function PovoadoAtual() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [aberto, setAberto] = useState(false)
+  const s = dados.settlement
+  const ativo = !!s.name.trim() || s.prosperity > 0
+  if (!ativo && !aberto)
+    return editavel ? (
+      <button type="button" className="bj-link self-start" onClick={() => setAberto(true)}>
+        + Povoado atual (prosperidade)
+      </button>
+    ) : null
+  const efeito =
+    s.prosperity >= PROSPERIDADE_DO_DESCANSO
+      ? 'custos em zenit pela metade e descanso de graça (já descontados)'
+      : s.prosperity >= PROSPERIDADE_DA_METADE
+        ? 'custos em zenit pela metade (já descontados)'
+        : 'sem desconto (10+ corta os custos à metade)'
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="lb">Povoado atual</span>
+      <CampoDeTexto
+        rotulo="Povoado atual"
+        valor={s.name}
+        maxLength={60}
+        aoMudar={(name) => mudarDados({ settlement: { name } })}
+      />
+      <CampoNumerico
+        rotulo="Prosperidade"
+        valor={s.prosperity}
+        min={0}
+        max={9999}
+        aoMudar={(prosperity) => mudarDados({ settlement: { prosperity } })}
+      />
+      <span className="fx-pq">{efeito}</span>
+      {editavel && (
+        <button
+          type="button"
+          className="bj-link"
+          onClick={() => {
+            mudarDados({ settlement: { name: '', prosperity: 0 } })
+            setAberto(false)
+          }}
+        >
+          Saiu do povoado
+        </button>
+      )}
+    </div>
+  )
+}
 
 /** O que está equipado (mãos, armadura, acessório), o zenit e a mochila, com comprar e vender. */
 export function Equipamento() {
@@ -83,6 +140,7 @@ export function Equipamento() {
           aoMudar={(zenit) => mudarDados({ inventory: { zenit } })}
         />
       </label>
+      <PovoadoAtual />
       <Marciais />
       <div className="fu-espacos">
         {(['mainHand', 'offHand', 'armor', 'accessory'] as const).map((espaco) => (
@@ -396,7 +454,7 @@ function Adicionar() {
           valor: e.id,
           rotulo: e.nome,
           grupo,
-          detalhe: motivo ?? `${e.custo} z`,
+          detalhe: motivo ?? `${custoEmZenit(dados, e.custo)} z`,
           desligada: !!motivo,
         }
       }),

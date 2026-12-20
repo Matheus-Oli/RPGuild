@@ -30,6 +30,7 @@ import {
 import { useRegraDoFu } from '../atlas/useRegras'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
+import { custoEmZenit } from '../natural/comercio'
 import { EstoqueEPedidosDoMestre } from './EstoqueDoMestre'
 import { Fabricacao } from './Fabricacao'
 
@@ -198,7 +199,7 @@ function MateriaisDaFicha() {
               Adicionar sem custo
             </Botao>
             <Botao
-              desligado={valor * qty > dados.inventory.zenit}
+              desligado={custoEmZenit(dados, valor * qty) > dados.inventory.zenit}
               titulo={`Compra pelo valor cheio: ${zenit(valor * qty)}`}
               onClick={() => {
                 const r = comprarMaterial(dados, novo)

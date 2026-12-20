@@ -2,6 +2,7 @@ import { novoId } from '../../../componentes/edicao'
 import type { Remendo } from '../../../remendo'
 import type { DadosFu, ItemDoInventario } from '../dados'
 import { remover, ZENIT_MAXIMO } from '../inventario'
+import { custoEmZenit } from './comercio'
 
 /**
  * Materiais e fabricação (Atlas Natural Fantasy, regra opcional da mesa "fu.materials"). Funções puras sobre o
@@ -95,7 +96,7 @@ export function comprarMaterial(
   d: DadosFu,
   novo: Omit<MaterialDaFicha, 'id'>,
 ): Remendo<DadosFu> | string {
-  const custo = valorDoMaterial(novo)
+  const custo = custoEmZenit(d, valorDoMaterial(novo))
   if (custo > d.inventory.zenit) return `Faltam ${zenit(custo - d.inventory.zenit)}.`
   const r = somarMaterial(d, novo)
   if (typeof r === 'string') return r

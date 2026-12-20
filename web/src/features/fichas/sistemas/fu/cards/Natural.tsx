@@ -42,6 +42,7 @@ import {
 import { efeitosLiberados, ganhoDoDescanso, maximoDePontos } from '../natural/comercio'
 import { atualDa, perder } from '../regras'
 import { useFu } from '../useFu'
+import { custoEmZenit } from '../natural/comercio'
 
 const CUSTO_DE_PLANTAR = 20
 const PRECO_ALEATORIO = 10
@@ -253,7 +254,7 @@ function Receitas() {
     return true
   }
   const comprar = async (aleatorio: boolean) => {
-    const preco = aleatorio ? PRECO_ALEATORIO : PRECO_ESCOLHIDO
+    const preco = custoEmZenit(dados, aleatorio ? PRECO_ALEATORIO : PRECO_ESCOLHIDO)
     if (dados.inventory.zenit < preco) return setResultado(`Falta zenit (${preco}).`)
     if (aleatorio && !(await sortear())) return
     if (!aleatorio) adicionar(nome.trim() || 'Ingrediente', null)
@@ -732,6 +733,19 @@ function Comercio() {
                       }))
                     }
                   />
+                )}
+                {editavel && (
+                  <Botao
+                    desligado={
+                      dados.settlement.name === s.name &&
+                      dados.settlement.prosperity === s.prosperity
+                    }
+                    onClick={() =>
+                      mudarDados({ settlement: { name: s.name, prosperity: s.prosperity } })
+                    }
+                  >
+                    Estamos aqui
+                  </Botao>
                 )}
                 {efeitosLiberados(s.prosperity).map((e) => (
                   <span key={e.a} className="fx-pq w-full">

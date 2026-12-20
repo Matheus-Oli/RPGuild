@@ -1,6 +1,7 @@
 import { novoId } from '../../componentes/edicao'
 import type { Remendo } from '../../remendo'
 import { numerosVazios, type DadosFu } from './dados'
+import { custoEmZenit } from './natural/comercio'
 
 /**
  * Serviços e transporte (livro básico, p. 124–125). As tabelas são só guia para o mestre; a ficha
@@ -203,21 +204,27 @@ export const TRANSPORTES: Transporte[] = [
 export const motivoParaNaoPagarCusto = (d: DadosFu, custo: number): string | null =>
   d.inventory.zenit < custo ? `Faltam ${custo - d.inventory.zenit} zenit.` : null
 
+/** O custo do serviço no povoado atual (prosperidade: metade, ou descanso de graça). */
+export const custoDoServico = (d: DadosFu, s: Servico) =>
+  custoEmZenit(d, s.custo, s.id.startsWith('rest-'))
+
 /** Paga um serviço: só desconta o zenit (o efeito fica por conta da mesa). */
 export function pagarServico(d: DadosFu, s: Servico): Remendo<DadosFu> | string {
-  const motivo = motivoParaNaoPagarCusto(d, s.custo)
+  const custo = custoDoServico(d, s)
+  const motivo = motivoParaNaoPagarCusto(d, custo)
   if (motivo) return motivo
-  return { inventory: { ...d.inventory, zenit: d.inventory.zenit - s.custo } }
+  return { inventory: { ...d.inventory, zenit: d.inventory.zenit - custo } }
 }
 
 /** Compra um meio de transporte: desconta o zenit e põe na mochila como item livre (não se equipa). */
 export function comprarTransporte(d: DadosFu, t: Transporte): Remendo<DadosFu> | string {
-  const motivo = motivoParaNaoPagarCusto(d, t.custo)
+  const custo = custoEmZenit(d, t.custo)
+  const motivo = motivoParaNaoPagarCusto(d, custo)
   if (motivo) return motivo
   return {
     inventory: {
       ...d.inventory,
-      zenit: d.inventory.zenit - t.custo,
+      zenit: d.inventory.zenit - custo,
       items: [
         ...d.inventory.items,
         {
