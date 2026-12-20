@@ -257,8 +257,17 @@ export const espacoDoItem = (d: DadosFu, id: string): Espaco | null =>
  * Elemental Shard, ou na Magic Tent armada para os outros), só gasta os IP: quem aplica é a ficha da
  * outra criatura (ou o mestre).
  */
-export function usarItemDeIp(d: DadosFu, item: ItemDeIp, emMim: boolean): Remendo<DadosFu> {
-  const ip = perder(d, 'ip', item.ip)
+export function usarItemDeIp(
+  d: DadosFu,
+  item: ItemDeIp,
+  emMim: boolean,
+  estoque = false,
+): Remendo<DadosFu> {
+  // Personal Stock: 1 Ponto de Comércio no lugar dos IP.
+  const ip: Remendo<DadosFu> =
+    estoque && podeUsarEstoquePessoal(d, item.ip)
+      ? { commerce: { points: d.commerce.points - 1 } }
+      : perder(d, 'ip', item.ip)
   if (!emMim) return ip
   if (item.efeito === 'mp')
     return { ...ip, ...recuperar(d, 'mp', RECUPERACAO_DA_POCAO, undefined, temDosagemPrecisa(d)) }
@@ -271,6 +280,15 @@ export function usarItemDeIp(d: DadosFu, item: ItemDeIp, emMim: boolean): Remend
       statuses: Object.fromEntries(STATUS.map((s) => [s, false])) as Record<Status, boolean>,
     }
   return ip
+}
+
+/**
+ * Personal Stock (Merchant, Atlas Natural Fantasy): quem gasta NP + 2 IP ou menos pode ignorar o custo
+ * com 1 Ponto de Comércio do Merchant.
+ */
+export const podeUsarEstoquePessoal = (d: DadosFu, custoEmIp: number) => {
+  const np = slTotal(d, 'personal-stock')
+  return np > 0 && custoEmIp <= np + 2 && d.commerce.points >= 1
 }
 
 /** O zenit de cada IP na recarga, com a prosperidade do povoado atual. */

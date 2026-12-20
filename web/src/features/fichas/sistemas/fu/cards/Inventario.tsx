@@ -9,7 +9,14 @@ import {
   TIPOS_DO_FRAGMENTO,
   type ItemDeIp,
 } from '../equipamento'
-import { ipQueFalta, recarregarIp, usarItemDeIp, zenitPorIp } from '../inventario'
+import {
+  ipQueFalta,
+  podeUsarEstoquePessoal,
+  recarregarIp,
+  usarItemDeIp,
+  zenitPorIp,
+} from '../inventario'
+import { slTotal } from '../motor'
 import { atualDa, ipMaximo } from '../regras'
 import {
   SERVICOS,
@@ -47,6 +54,8 @@ export function Inventario() {
   const [emOutra, setEmOutra] = useState(false)
   const [tipo, setTipo] = useState<string>(TIPOS_DO_FRAGMENTO[0])
   const [aviso, setAviso] = useState('')
+  const [estoque, setEstoque] = useState(false)
+  const npEstoque = slTotal(dados, 'personal-stock')
   const ip = atualDa(dados, 'ip')
   const falta = ipQueFalta(dados)
   const daParaRecarregar = Math.min(
@@ -61,8 +70,12 @@ export function Inventario() {
         item.efeito === 'hp' ||
         item.efeito === 'status' ||
         item.efeito === 'descanso')
-    mudarDados((d) => usarItemDeIp(d, item, emMim))
-    setAviso(textoDoUso(item, emMim, tipo))
+    const comEstoque = estoque && podeUsarEstoquePessoal(dados, item.ip)
+    mudarDados((d) => usarItemDeIp(d, item, emMim, comEstoque))
+    setAviso(
+      textoDoUso(item, emMim, tipo) +
+        (comEstoque ? ' Personal Stock: 1 Ponto de Comércio no lugar dos IP.' : ''),
+    )
   }
 
   return (
@@ -86,6 +99,14 @@ export function Inventario() {
           aoMudar={(v) => v && setEmOutra(v === 'outra')}
         />
       )}
+      {editavel && npEstoque > 0 && (
+        <label className="fu-marcar">
+          <input type="checkbox" checked={estoque} onChange={(e) => setEstoque(e.target.checked)} />
+          Personal Stock: 1 Ponto de Comércio no lugar dos IP (até {npEstoque + 2} IP; tem{' '}
+          {dados.commerce.points}). Vale também quando outro PJ gasta IP: desconte o ponto no card
+          Comércio.
+        </label>
+      )}
       <ul className="fu-itens-ip">
         {ITENS_DE_IP.map((item) => (
           <li key={item.id} className="fu-item-ip">
@@ -108,8 +129,14 @@ export function Inventario() {
               <button
                 type="button"
                 className="fu-botao"
-                disabled={ip < item.ip}
-                title={ip < item.ip ? `Faltam ${item.ip - ip} IP` : `Gastar ${item.ip} IP`}
+                disabled={ip < item.ip && !(estoque && podeUsarEstoquePessoal(dados, item.ip))}
+                title={
+                  estoque && podeUsarEstoquePessoal(dados, item.ip)
+                    ? 'Gastar 1 Ponto de Comércio'
+                    : ip < item.ip
+                      ? `Faltam ${item.ip - ip} IP`
+                      : `Gastar ${item.ip} IP`
+                }
                 onClick={() => usar(item)}
               >
                 Usar
