@@ -15,10 +15,14 @@ import {
   dominada,
   dominadaNaSubida,
   faltaNaSubida,
+  fichaDaMnemosfera,
   HEROICA_LIVRE,
   MAXIMO_DE_CLASSES_ABERTAS,
+  mnemosferaComoClasse,
+  mnemosferaDepoisDaSubida,
   NIVEL_DE_MASTERY,
   pedeAtributo,
+  podeInvestirNaMnemosfera,
   podePorNivel,
   skillsNaClasse,
   subirDeNivel,
@@ -26,23 +30,40 @@ import {
   type ClasseDaSubida,
   type Subida,
 } from '../niveis'
+import { useModoDeTecnosferas } from '../atlas/useRegras'
 import { HEROICAS } from '../heroicas'
-import { defense, hpMaximo, ipMaximo, mpMaximo, XP_POR_NIVEL } from '../regras'
+import { defense, hpMaximo, ipMaximo, mpMaximo, NIVEL_MAXIMO, XP_POR_NIVEL } from '../regras'
+import {
+  NIVEL_DA_MNEMOSFERA_DOMINADA,
+  nivelDaMnemosfera,
+  nomeDaClasseDaMnemosfera,
+  skillDaMnemosfera,
+  usaClassesInatas,
+} from '../techno/tecnosferas'
 import { NOME_DO_ATRIBUTO } from '../textos'
 import { useFu } from '../useFu'
 
 const NOVA = 'nova:'
 const EXISTENTE = 'tem:'
+const MNEMO = 'mnemo:'
 
 const valorDaClasse = (c: ClasseDaSubida | null) =>
-  !c ? '' : 'existente' in c ? EXISTENTE + c.existente : NOVA + c.nova
+  !c
+    ? ''
+    : 'existente' in c
+      ? EXISTENTE + c.existente
+      : 'mnemosfera' in c
+        ? MNEMO + c.mnemosfera
+        : NOVA + c.nova
 
 const classeDoValor = (v: string): ClasseDaSubida | null =>
   v.startsWith(EXISTENTE)
     ? { existente: v.slice(EXISTENTE.length) }
-    : v.startsWith(NOVA)
-      ? { nova: v.slice(NOVA.length) }
-      : null
+    : v.startsWith(MNEMO)
+      ? { mnemosfera: v.slice(MNEMO.length) }
+      : v.startsWith(NOVA)
+        ? { nova: v.slice(NOVA.length) }
+        : null
 
 /** "+3 HP · +1 MP · +1 Defense": o que muda nos números. */
 function textoDaMudanca(antes: DadosFu, depois: DadosFu) {
@@ -63,9 +84,14 @@ function textoDaMudanca(antes: DadosFu, depois: DadosFu) {
  * Subir de nível (livro básico, p. 227–229): gasta 10 XP, põe o nível numa classe (nova ou que já
  * tem, no máximo três não dominadas, nenhuma acima de 10) escolhendo a Skill, nos níveis 20 e 40 sobe
  * um atributo, pode trocar Identity e Theme e, se a classe chegar à Mastery, escolhe a Heroic Skill.
+ *
+ * Com classes inatas (Tecnosferas, Atlas Techno Fantasy p. 134 e 136) o nível vai numa classe inata ou
+ * numa mnemosfera da ficha (até o nível 5, quando ganha a Heroic Skill), nunca numa classe nova; no
+ * nível 50 ainda dá para gastar XP e investir o nível sem subir o personagem.
  */
 function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
   const { dados, mudarDados } = useFu()
+  const inatas = usaClassesInatas(useModoDeTecnosferas())
   const [ids] = useState(() => ({ classe: novoId(), heroica: novoId() }))
   const [s, setS] = useState<Subida>(() => ({
     classe: null,
@@ -76,7 +102,8 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
     heroica: null,
   }))
   const mudar = (r: Partial<Subida>) => setS((x) => ({ ...x, ...r }))
-  const novoNivel = dados.level + 1
+  const noMaximo = dados.level >= NIVEL_MAXIMO
+  const novoNivel = Math.min(NIVEL_MAXIMO, dados.level + 1)
   const abertas = classesAbertas(dados)
   const cheio = abertas >= MAXIMO_DE_CLASSES_ABERTAS
   const jaTem = new Set(dados.classes.map((c) => c.catalog))
@@ -93,32 +120,60 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
           ? `nível ${c.level} → ${c.level + 1}`
           : 'todas as Skills no limite',
       })),
-    ...CLASSES.filter((k) => !jaTem.has(k.id)).map((k) => ({
-      valor: NOVA + k.id,
-      rotulo: k.nome,
-      grupo: 'Classe nova',
-      desligada: cheio,
-      detalhe: cheio
-        ? `já são ${MAXIMO_DE_CLASSES_ABERTAS} não dominadas`
-        : textoDosBeneficios(k.beneficios),
+    ...(inatas ? dados.technospheres.mnemospheres : []).map((m) => ({
+      valor: MNEMO + m.id,
+      rotulo: m.name || nomeDaClasseDaMnemosfera(m),
+      grupo: 'Mnemosferas',
+      desligada: !podeInvestirNaMnemosfera(m),
+      detalhe: podeInvestirNaMnemosfera(m)
+        ? `${nomeDaClasseDaMnemosfera(m)} · nível ${nivelDaMnemosfera(m)} → ${nivelDaMnemosfera(m) + 1}`
+        : nivelDaMnemosfera(m) >= NIVEL_DA_MNEMOSFERA_DOMINADA
+          ? 'dominada (nível 5)'
+          : 'sem classe do catálogo',
     })),
+    ...(inatas ? [] : CLASSES)
+      .filter((k) => !jaTem.has(k.id))
+      .map((k) => ({
+        valor: NOVA + k.id,
+        rotulo: k.nome,
+        grupo: 'Classe nova',
+        desligada: cheio,
+        detalhe: cheio
+          ? `já são ${MAXIMO_DE_CLASSES_ABERTAS} não dominadas`
+          : textoDosBeneficios(k.beneficios),
+      })),
   ]
 
   // A classe escolhida: do catálogo (para a lista de Skills) e como está hoje no personagem.
   const atual = s.classe && 'existente' in s.classe ? s.classe.existente : null
-  const doPersonagem = atual ? (dados.classes.find((c) => c.id === atual) ?? null) : null
+  const idDaMnemosfera = s.classe && 'mnemosfera' in s.classe ? s.classe.mnemosfera : null
+  const mnemosfera = idDaMnemosfera
+    ? (dados.technospheres.mnemospheres.find((m) => m.id === idDaMnemosfera) ?? null)
+    : null
+  const doPersonagem = mnemosfera
+    ? mnemosferaComoClasse(mnemosfera)
+    : atual
+      ? (dados.classes.find((c) => c.id === atual) ?? null)
+      : null
   const classe =
     s.classe && 'nova' in s.classe
       ? classeDoCatalogo(s.classe.nova)
       : classeDoCatalogo(doPersonagem?.catalog ?? null)
-  const skills = classe ? skillsNaClasse(classe, doPersonagem) : []
+  const skills = classe
+    ? skillsNaClasse(classe, doPersonagem).filter((k) => !mnemosfera || skillDaMnemosfera(k.id))
+    : []
+  const mnemosferaDepois = mnemosferaDepoisDaSubida(dados, s)
+  const mnemosferaDominada =
+    mnemosferaDepois && nivelDaMnemosfera(mnemosferaDepois) >= NIVEL_DA_MNEMOSFERA_DOMINADA
+      ? mnemosferaDepois
+      : null
 
   const depois = classesDepoisDaSubida(dados, s, ids.classe)
   const mastery = depois ? dominadaNaSubida(dados, depois) : undefined
   const comAsClasses: DadosFu | null = depois ? { ...dados, classes: depois } : null
   const atributo = pedeAtributo(dados, novoNivel)
-  const falta = faltaNaSubida(dados, s, ids.classe)
-  const remendo = falta ? null : subirDeNivel(dados, s, ids)
+  const falta = faltaNaSubida(dados, s, ids.classe, inatas)
+  const remendo = falta ? null : subirDeNivel(dados, s, ids, inatas)
   const previa = remendo ? textoDaMudanca(dados, aplicarRemendo(dados, remendo)) : ''
 
   const confirmar = () => {
@@ -131,12 +186,20 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
     <AreaDeRolagem>
       <div className="flex flex-col gap-3.5 p-7 max-lg:p-5">
         <h2 id="fu-subir-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          Subir para o nível {novoNivel}
+          {noMaximo ? 'Investir um nível' : `Subir para o nível ${novoNivel}`}
         </h2>
         <p className="m-0 text-muted-foreground">
-          Gasta {XP_POR_NIVEL} XP (fica com {dados.exp - XP_POR_NIVEL}). HP e MP máximos sobem 1
-          pelo nível; os atuais ficam como estão.
+          Gasta {XP_POR_NIVEL} XP (fica com {dados.exp - XP_POR_NIVEL}).{' '}
+          {noMaximo
+            ? 'O personagem fica no nível 50; o nível vai numa classe inata ou numa mnemosfera.'
+            : 'HP e MP máximos sobem 1 pelo nível; os atuais ficam como estão.'}
         </p>
+        {inatas && (
+          <p className="fx-pq m-0">
+            Classes inatas: o nível vai numa das suas classes ou numa mnemosfera (até o nível 5),
+            nunca numa classe nova.
+          </p>
+        )}
 
         <div className="flex flex-col gap-1.5">
           <span className="text-muted-foreground">Classe do nível</span>
@@ -148,7 +211,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
             opcoes={opcoesDeClasse}
             aoMudar={(v) => mudar({ classe: classeDoValor(v), skill: null, heroica: null })}
           />
-          {cheio && (
+          {cheio && !inatas && (
             <span className="fx-pq">
               Já são {MAXIMO_DE_CLASSES_ABERTAS} classes não dominadas: classe nova só depois de
               dominar uma (nível {NIVEL_DE_MASTERY}).
@@ -195,6 +258,42 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
           </span>
         )}
 
+        {mnemosferaDominada && (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-muted-foreground">
+              A mnemosfera chega ao nível {NIVEL_DA_MNEMOSFERA_DOMINADA} e é dominada: escolha a
+              Heroic Skill dela (os requisitos valem só para a mnemosfera)
+            </span>
+            <Escolha
+              rotulo="Heroic Skill da mnemosfera"
+              placeholder="Escolha a Heroic Skill…"
+              formato="lista"
+              valor={s.heroica ?? ''}
+              opcoes={[
+                ...HEROICAS.map((h) => {
+                  const bloqueio = bloqueioDaHeroica(
+                    fichaDaMnemosfera(dados, mnemosferaDominada),
+                    h,
+                  )
+                  return {
+                    valor: h.id,
+                    rotulo: h.nome,
+                    grupo: h.classes.length ? 'Da classe' : 'Genéricas',
+                    desligada: !!bloqueio,
+                    detalhe: bloqueio ?? undefined,
+                  }
+                }),
+                {
+                  valor: HEROICA_LIVRE,
+                  rotulo: 'Heroic Skill livre (escrever nas notas da mnemosfera)',
+                  grupo: 'Outras',
+                },
+              ]}
+              aoMudar={(v) => mudar({ heroica: v || null })}
+            />
+          </div>
+        )}
+
         {mastery && comAsClasses && (
           <div className="flex flex-col gap-1.5">
             <span className="text-muted-foreground">
@@ -231,7 +330,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
           </div>
         )}
 
-        {atributo && (
+        {atributo && !noMaximo && (
           <div className="flex flex-col gap-1.5">
             <span className="text-muted-foreground">
               Nível {novoNivel}: um atributo base sobe um tamanho (até d12)
@@ -274,7 +373,8 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
             <span className="text-muted-foreground">{falta}</span>
           ) : (
             <>
-              Pronto para o nível <b className="num">{novoNivel}</b>
+              {noMaximo ? 'Pronto para investir o nível' : 'Pronto para o nível'}{' '}
+              <b className="num">{novoNivel}</b>
               {previa && <span className="num"> · {previa}</span>}.
             </>
           )}

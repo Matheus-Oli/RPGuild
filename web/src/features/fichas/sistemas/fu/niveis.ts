@@ -10,6 +10,12 @@ import type { Remendo } from '../../remendo'
 import { ATRIBUTOS, type Atributo, type DadosFu, type Dado } from './dados'
 import { heroicaDoCatalogo, HEROICAS } from './heroicas'
 import { NIVEL_MAXIMO, podeSubirDeNivel, XP_POR_NIVEL } from './regras'
+import {
+  NIVEL_DA_MNEMOSFERA_DOMINADA,
+  nivelDaMnemosfera,
+  skillDaMnemosfera,
+  type MnemosferaDaFicha,
+} from './techno/tecnosferas'
 
 /**
  * Classes do personagem: níveis, Skills com SL, Mastery e Heroic Skills (livro básico, p. 35–36 e
@@ -177,8 +183,11 @@ export const pedeAtributo = (d: DadosFu, novoNivel: number) =>
   (NIVEIS_DO_ATRIBUTO as readonly number[]).includes(novoNivel) &&
   ATRIBUTOS.some((a) => d.attributes[a] < 12)
 
-/** A classe do nível: uma que o personagem já tem (`existente`, o id do item) ou uma nova (`nova`, o id do catálogo). */
-export type ClasseDaSubida = { existente: string } | { nova: string }
+/**
+ * A classe do nível: uma que o personagem já tem (`existente`, o id do item), uma nova (`nova`, o id do
+ * catálogo) ou, com classes inatas (Tecnosferas), uma mnemosfera da ficha (`mnemosfera`, o id dela).
+ */
+export type ClasseDaSubida = { existente: string } | { nova: string } | { mnemosfera: string }
 
 export interface Subida {
   classe: ClasseDaSubida | null
@@ -194,6 +203,50 @@ export interface Subida {
 
 export const HEROICA_LIVRE = 'livre'
 
+// ---------- mnemosferas (Atlas Techno Fantasy, p. 134 e 136) ----------
+
+/** A mnemosfera vista como uma classe (para a lista de Skills e os requisitos da Heroic Skill). */
+export function mnemosferaComoClasse(m: MnemosferaDaFicha, dominadaJa = false): ClasseDoPersonagem {
+  return {
+    id: m.id,
+    catalog: m.classCatalog,
+    name: m.name,
+    level: dominadaJa ? NIVEL_DE_MASTERY : nivelDaMnemosfera(m),
+    choice: null,
+    skills: m.skills,
+  }
+}
+
+/** Ainda dá para investir um nível nesta mnemosfera (classe do catálogo, abaixo do nível 5, com poder que aceita mais). */
+export function podeInvestirNaMnemosfera(m: MnemosferaDaFicha): boolean {
+  const classe = classeDoCatalogo(m.classCatalog)
+  if (!classe || nivelDaMnemosfera(m) >= NIVEL_DA_MNEMOSFERA_DOMINADA) return false
+  return skillsNaClasse(classe, mnemosferaComoClasse(m)).some(
+    (s) => !s.cheia && skillDaMnemosfera(s.id),
+  )
+}
+
+/** A mnemosfera como fica com o nível na Skill escolhida (ou null, se não vale). */
+export function mnemosferaDepoisDaSubida(d: DadosFu, s: Subida): MnemosferaDaFicha | null {
+  if (!s.classe || !('mnemosfera' in s.classe) || !s.skill) return null
+  const id = s.classe.mnemosfera
+  const m = d.technospheres.mnemospheres.find((x) => x.id === id)
+  if (!m || !podeInvestirNaMnemosfera(m) || !skillDaMnemosfera(s.skill)) return null
+  const c = porNivel({ ...mnemosferaComoClasse(m), level: 0 }, s.skill)
+  return c ? { ...m, skills: c.skills } : null
+}
+
+/** A ficha só com a mnemosfera dominada, para conferir os requisitos da Heroic Skill nela (p. 136). */
+export const fichaDaMnemosfera = (d: DadosFu, m: MnemosferaDaFicha): DadosFu => ({
+  ...d,
+  classes: [mnemosferaComoClasse(m, true)],
+  heroicSkills: [],
+})
+
+/** A mnemosfera chegou ao nível 5 nesta subida. */
+const mnemosferaDominadaNaSubida = (m: MnemosferaDaFicha | null) =>
+  !!m && nivelDaMnemosfera(m) >= NIVEL_DA_MNEMOSFERA_DOMINADA
+
 /** As classes como ficam depois do nível (ou null, se a escolha não vale). */
 export function classesDepoisDaSubida(
   d: DadosFu,
@@ -201,6 +254,7 @@ export function classesDepoisDaSubida(
   idDaNova: string,
 ): ClasseDoPersonagem[] | null {
   if (!s.classe) return null
+  if ('mnemosfera' in s.classe) return mnemosferaDepoisDaSubida(d, s) ? d.classes : null
   if ('existente' in s.classe) {
     const id = s.classe.existente
     const c = d.classes.find((x) => x.id === id)
@@ -221,17 +275,45 @@ export function dominadaNaSubida(d: DadosFu, depois: ClasseDoPersonagem[]) {
   return depois.find((c) => dominada(c) && !d.classes.some((x) => x.id === c.id && dominada(x)))
 }
 
-/** O que ainda falta escolher para subir (ou null, se está tudo certo). */
-export function faltaNaSubida(d: DadosFu, s: Subida, idDaNova: string): string | null {
-  if (!podeSubirDeNivel(d))
+/** O nível do personagem depois da subida (no 50 com classes inatas, fica no 50). */
+const nivelDepois = (d: DadosFu) => Math.min(NIVEL_MAXIMO, d.level + 1)
+
+/**
+ * O que ainda falta escolher para subir (ou null, se está tudo certo). `inatas` = a mesa usa classes
+ * inatas (Tecnosferas): o nível vai numa classe inata ou mnemosfera, nunca numa classe nova.
+ */
+export function faltaNaSubida(
+  d: DadosFu,
+  s: Subida,
+  idDaNova: string,
+  inatas = false,
+): string | null {
+  if (!podeSubirDeNivel(d, inatas))
     return d.level >= NIVEL_MAXIMO ? 'Nível máximo.' : `Precisa de ${XP_POR_NIVEL} XP.`
-  if (!s.classe) return 'Escolha a classe.'
+  if (!s.classe) return inatas ? 'Escolha a classe inata ou a mnemosfera.' : 'Escolha a classe.'
+  if ('nova' in s.classe && inatas)
+    return 'Com classes inatas não se pega classe nova: invista numa inata ou numa mnemosfera.'
+  if ('mnemosfera' in s.classe && !inatas) return 'Esta mesa não usa classes inatas.'
   if ('nova' in s.classe && !podeAbrirClasse(d))
     return `Já são ${MAXIMO_DE_CLASSES_ABERTAS} classes não dominadas: domine uma antes de pegar outra.`
   const depois = classesDepoisDaSubida(d, s, idDaNova)
   if (!depois) return 'Escolha a Skill do nível.'
-  if (pedeAtributo(d, d.level + 1) && (!s.atributo || d.attributes[s.atributo] >= 12))
+  if (
+    d.level < NIVEL_MAXIMO &&
+    pedeAtributo(d, d.level + 1) &&
+    (!s.atributo || d.attributes[s.atributo] >= 12)
+  )
     return 'Escolha o atributo que sobe.'
+  const mnemosfera = mnemosferaDepoisDaSubida(d, s)
+  if (mnemosferaDominadaNaSubida(mnemosfera)) {
+    if (!s.heroica) return 'Escolha a Heroic Skill da mnemosfera.'
+    const h = heroicaDoCatalogo(s.heroica)
+    if (
+      s.heroica !== HEROICA_LIVRE &&
+      (!h || bloqueioDaHeroica(fichaDaMnemosfera(d, mnemosfera!), h))
+    )
+      return 'Essa Heroic Skill não está liberada para a mnemosfera.'
+  }
   if (dominadaNaSubida(d, depois)) {
     if (!s.heroica) return 'Escolha a Heroic Skill.'
     const h = heroicaDoCatalogo(s.heroica)
@@ -250,18 +332,32 @@ export function subirDeNivel(
   d: DadosFu,
   s: Subida,
   ids: { classe: string; heroica: string },
+  inatas = false,
 ): Remendo<DadosFu> | null {
-  if (faltaNaSubida(d, s, ids.classe)) return null
+  if (faltaNaSubida(d, s, ids.classe, inatas)) return null
   const classes = classesDepoisDaSubida(d, s, ids.classe)!
-  const novoNivel = d.level + 1
+  const novoNivel = nivelDepois(d)
   const remendo: Remendo<DadosFu> = {
     level: novoNivel,
     exp: d.exp - XP_POR_NIVEL,
     classes,
     traits: { identity: s.identity.trim(), theme: s.theme.trim() },
   }
-  if (pedeAtributo(d, novoNivel) && s.atributo)
+  if (novoNivel > d.level && pedeAtributo(d, novoNivel) && s.atributo)
     remendo.attributes = { [s.atributo]: Math.min(12, d.attributes[s.atributo] + 2) as Dado }
+  const mnemosfera = mnemosferaDepoisDaSubida(d, s)
+  if (mnemosfera) {
+    const heroic =
+      mnemosferaDominadaNaSubida(mnemosfera) && s.heroica && s.heroica !== HEROICA_LIVRE
+        ? s.heroica
+        : mnemosfera.heroic
+    remendo.technospheres = {
+      mnemospheres: d.technospheres.mnemospheres.map((m) =>
+        m.id === mnemosfera.id ? { ...mnemosfera, heroic } : m,
+      ),
+    }
+    return remendo
+  }
   if (dominadaNaSubida(d, classes) && s.heroica) {
     const h = heroicaDoCatalogo(s.heroica)
     remendo.heroicSkills = [

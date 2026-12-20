@@ -175,7 +175,12 @@ export const XP_POR_NIVEL = 10
 export const NIVEL_MAXIMO = 50
 
 /** Dá para subir de nível: 10 XP ou mais e abaixo do nível 50 (o subir em si: `niveis.ts`). */
-export const podeSubirDeNivel = (d: DadosFu) => d.exp >= XP_POR_NIVEL && d.level < NIVEL_MAXIMO
+/**
+ * Tem XP para subir. Com classes inatas (Tecnosferas, Atlas Techno Fantasy p. 134), no nível 50 ainda dá
+ * para gastar XP e investir o nível numa classe inata ou mnemosfera, sem subir o nível do personagem.
+ */
+export const podeSubirDeNivel = (d: DadosFu, inatas = false) =>
+  d.exp >= XP_POR_NIVEL && (d.level < NIVEL_MAXIMO || inatas)
 
 // ---------------------------------------------------------------- cores
 

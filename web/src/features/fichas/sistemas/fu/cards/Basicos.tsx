@@ -21,6 +21,8 @@ import {
   textoDasParcelas,
 } from '../motor'
 import { BotaoSubirDeNivel } from './SubirDeNivel'
+import { useModoDeTecnosferas } from '../atlas/useRegras'
+import { usaClassesInatas } from '../techno/tecnosferas'
 import { NOME_DO_ATRIBUTO, NOME_DO_STATUS, PRONOMES, TRAITS } from '../textos'
 import { useFu } from '../useFu'
 
@@ -59,7 +61,8 @@ export function Traits() {
 export function NivelEXp() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
-  const pode = podeSubirDeNivel(dados)
+  const inatas = usaClassesInatas(useModoDeTecnosferas())
+  const pode = podeSubirDeNivel(dados, inatas)
   return (
     <div className="fu-nivel">
       <div className="fx-tiles fu-tiles2">
@@ -89,8 +92,9 @@ export function NivelEXp() {
       {pode ? (
         <div className="cn-aviso" role="status">
           <span>
-            Com {dados.exp} XP dá para subir para o nível {dados.level + 1} (no fim da sessão, um
-            nível por vez).
+            {dados.level >= NIVEL_MAXIMO
+              ? `Com ${dados.exp} XP dá para investir um nível numa classe inata ou mnemosfera.`
+              : `Com ${dados.exp} XP dá para subir para o nível ${dados.level + 1} (no fim da sessão, um nível por vez).`}
           </span>
           {editavel && (
             <span className="cn-aviso-bt">
