@@ -85,9 +85,14 @@ export function Estudar() {
   const alvos = useAlvosDeEstudo(ficha.campaignId, true)
   const [guardado, setGuardado] = useState<Guardado>(() => ler(ficha.id))
   const lista = alvos.data ?? []
+  const acessorio = dados.inventory.items.find((i) => i.id === dados.equipment.accessory)
+  const omnidex = acessorio?.rare?.example === 'omnidex'
   if (!lista.length) return <span className="fx-pq">Nenhum NPC em cena para estudar agora.</span>
   return (
     <ul className="fu-acoes">
+      {omnidex && (
+        <li className="fx-pq">Omnidex equipado: 12 ou menos vale 13 (menos o Fumble).</li>
+      )}
       {lista.map((a) => {
         const g = guardado[a.id]
         const jaEstudou = g !== undefined && g.epoch === a.epoch

@@ -518,10 +518,12 @@ public sealed record TesteDaRolagemResponse(
 /// <summary>
 /// Fabula Ultima, Estudar um NPC: qual NPC e a faixa do resultado (0 = nada, 1 = 7+, 2 = 10+, 3 = 13+).
 /// </summary>
+/// <param name="Omnidex">Quem estudou tinha o Omnidex equipado (Atlas Techno Fantasy, p. 85): 12 ou menos vale 13.</param>
 public sealed record EstudoDaRolagemResponse(
     [property: JsonPropertyName("npcId")] Guid NpcId,
     [property: JsonPropertyName("name")] string Nome,
-    [property: JsonPropertyName("tier")] int Faixa);
+    [property: JsonPropertyName("tier")] int Faixa,
+    [property: JsonPropertyName("omnidex"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Omnidex = false);
 
 /// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0).</param>
 /// <param name="Magica">A arma mira a Magic Defense (Quality Magical); null quando não.</param>

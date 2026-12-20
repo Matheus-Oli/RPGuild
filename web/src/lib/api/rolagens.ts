@@ -83,7 +83,7 @@ export interface TesteRolado extends TesteDaRolagem {
   /** Fabula Ultima, Critical: a Opportunity escolhida (id da lista do livro, p. 41) e a nota. */
   opportunity?: { choice: string; notes: string | null }
   /** Fabula Ultima, Estudar um NPC (passo 18): o NPC e a faixa do resultado (0 nada, 1 = 7+, 2 = 10+, 3 = 13+). */
-  study?: { npcId: string; name: string; tier: number }
+  study?: { npcId: string; name: string; tier: number; omnidex?: boolean }
   rerolledFrom?: string
   /** Outra rolagem substituiu esta (Trait invocado). */
   rerolledBy?: string

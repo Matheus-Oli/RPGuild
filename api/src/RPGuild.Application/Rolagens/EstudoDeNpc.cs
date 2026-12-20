@@ -20,7 +20,39 @@ public static class EstudoDeNpc
     /// <summary>
     /// A faixa do resultado (0 a 3). Fumble não revela nada.
     /// </summary>
-    public static int Faixa(int total, bool fumble) => fumble ? 0 : total >= 13 ? 3 : total >= 10 ? 2 : total >= 7 ? 1 : 0;
+    public static int Faixa(int total, bool fumble, bool omnidex = false) =>
+        fumble ? 0 : omnidex ? 3 : total >= 13 ? 3 : total >= 10 ? 2 : total >= 7 ? 1 : 0;
+
+    /// <summary>
+    /// O Omnidex (acessório raro do Atlas Techno Fantasy, p. 85) equipado na ficha de quem estuda: qualquer resultado 12
+    /// ou menor vale 13, menos o Fumble. Lê <c>equipment.accessory</c> e o item com <c>rare.example</c> "omnidex".
+    /// </summary>
+    public static bool TemOmnidex(string dadosDaFicha)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(dadosDaFicha);
+            var raiz = doc.RootElement;
+            if (!raiz.TryGetProperty("equipment", out var equip) || !equip.TryGetProperty("accessory", out var acessorio)
+                || acessorio.ValueKind != JsonValueKind.String
+                || !raiz.TryGetProperty("inventory", out var inv) || !inv.TryGetProperty("items", out var itens)
+                || itens.ValueKind != JsonValueKind.Array)
+            {
+                return false;
+            }
+
+            var id = acessorio.GetString();
+            return itens.EnumerateArray().Any(i =>
+                i.ValueKind == JsonValueKind.Object
+                && i.TryGetProperty("id", out var iid) && iid.ValueKind == JsonValueKind.String && iid.GetString() == id
+                && i.TryGetProperty("rare", out var raro) && raro.ValueKind == JsonValueKind.Object
+                && raro.TryGetProperty("example", out var ex) && ex.ValueKind == JsonValueKind.String && ex.GetString() == "omnidex");
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
 
     private static JsonObject? Ler(string dados)
     {

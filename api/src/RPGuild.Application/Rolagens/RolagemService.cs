@@ -183,8 +183,7 @@ public sealed class RolagemService(
         {
             testeRolado = testeRolado with
             {
-                Estudo = new EstudoDaRolagemResponse(
-                    npcEstudado.Id, npcEstudado.Nome, EstudoDeNpc.Faixa(rolada.Valor!.Total, testeRolado.Fumble == true)),
+                Estudo = EstudoComOmnidex(npcEstudado, ficha, rolada.Valor!.Total, testeRolado.Fumble == true),
             };
         }
 
@@ -1128,5 +1127,11 @@ public sealed class RolagemService(
         }
 
         return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(meiaNoite, fuso), TimeSpan.Zero);
+    }
+
+    private static EstudoDaRolagemResponse EstudoComOmnidex(FichaParaRolar npc, FichaParaRolar? quemEstuda, int total, bool fumble)
+    {
+        var omnidex = quemEstuda is not null && EstudoDeNpc.TemOmnidex(quemEstuda.Dados);
+        return new EstudoDaRolagemResponse(npc.Id, npc.Nome, EstudoDeNpc.Faixa(total, fumble, omnidex), omnidex);
     }
 }
