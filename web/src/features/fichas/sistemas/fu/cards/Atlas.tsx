@@ -24,11 +24,18 @@ import {
   STATUS_DO_FLAGELO,
   TIPOS_DO_ZERO,
 } from '../atlas/zero'
+import { NOME_DO_ATLAS } from '../classes'
 import { SECOES_DO_RELOGIO_ZERO, type TipoAprendido } from '../dados'
+import { BotaoArmaPersonalizada } from './ArmaPersonalizada'
+import { slTotal } from '../motor'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
 
 const PROPRIA = 'propria'
+
+/** Traveling Workshop: só com Gourmet ou Tinkerer. */
+const temClasseDaOficina = (d: Parameters<typeof slTotal>[0]) =>
+  d.classes.some((c) => c.catalog === 'gourmet' || c.catalog === 'tinkerer')
 
 // ---------------------------------------------------------------- Danças, Símbolos e Versos
 
@@ -217,20 +224,35 @@ function Peculiaridade() {
               placeholder="Escolher Peculiaridade…"
               valor=""
               opcoes={[
-                ...PECULIARIDADES.map((x) => ({ valor: x.id, rotulo: x.nome })),
+                ...PECULIARIDADES.map((x) => ({
+                  valor: x.id,
+                  rotulo: x.nome,
+                  grupo: NOME_DO_ATLAS[x.livro ?? 'high-fantasy'],
+                  desligada: x.id === 'traveling-workshop' && !temClasseDaOficina(dados),
+                  detalhe:
+                    x.id === 'traveling-workshop' && !temClasseDaOficina(dados)
+                      ? 'precisa de Gourmet ou Tinkerer'
+                      : undefined,
+                })),
                 { valor: PROPRIA, rotulo: 'Peculiaridade própria (escrever)', grupo: 'Outras' },
               ]}
               aoMudar={(v) => {
                 const x = peculiaridadeDoCatalogo(v)
-                mudarDados({
+                mudarDados((d) => ({
                   quirk: {
                     id: novoId(),
                     catalog: x?.id ?? null,
                     name: x?.nome ?? '',
-                    option: '',
+                    option: x?.escolha === 'sobrevivente' ? 'martial' : '',
                     notes: '',
+                    counter: 0,
+                    used: false,
                   },
-                })
+                  // Reluctant Heir: +1.000 zenit de dinheiro inicial, ao escolher.
+                  ...(x?.id === 'reluctant-heir'
+                    ? { inventory: { zenit: Math.min(99999999, d.inventory.zenit + 1000) } }
+                    : {}),
+                }))
               }}
             />
           )}
@@ -308,6 +330,81 @@ function Peculiaridade() {
               />
             </div>
           )}
+          {editavel && p?.escolha === 'sobrevivente' && (
+            <Escolha
+              rotulo="Benefício do Survivor"
+              formato="botoes"
+              compacta
+              valor={q.option || 'martial'}
+              opcoes={[
+                { valor: 'martial', rotulo: 'Itens marciais' },
+                { valor: 'spell', rotulo: 'Feitiço (elementalista ou espiritualista)' },
+                { valor: 'ip', rotulo: '+2 PI máximos' },
+              ]}
+              aoMudar={(v) => mudar({ option: v })}
+            />
+          )}
+          {editavel && p?.escolha === 'fera' && (
+            <div className="flex flex-col gap-0.5">
+              <span className="fx-pq">Dois benefícios à escolha:</span>
+              {[
+                ['weapons', 'Equipar armas personalizadas'],
+                ['spell', 'Um feitiço de NPC (VIG + WLP)'],
+                ['unarmed', '+6 de dano desarmado (+10 no nível 30)'],
+              ].map(([id, rotulo]) => {
+                const marcados = q.option ? q.option.split(',') : []
+                return (
+                  <label key={id} className="fx-row">
+                    <input
+                      type="checkbox"
+                      checked={marcados.includes(id)}
+                      disabled={!marcados.includes(id) && marcados.length >= 2}
+                      onChange={(e) =>
+                        mudar({
+                          option: (e.target.checked
+                            ? [...marcados, id]
+                            : marcados.filter((m) => m !== id)
+                          ).join(','),
+                        })
+                      }
+                    />
+                    <span>{rotulo}</span>
+                  </label>
+                )
+              })}
+              <span className="fx-pq">Módulos de arma e armadura: no passo 16 (Techno).</span>
+            </div>
+          )}
+          {p?.contador && (
+            <label className="fx-row">
+              <span className="lb">
+                {p.contador.rotulo}
+                <DicaInfo texto={p.contador.dica} />
+              </span>
+              <CampoNumerico
+                rotulo={p.contador.rotulo}
+                valor={q.counter}
+                min={0}
+                max={p.contador.max}
+                aoMudar={(counter) => mudar({ counter })}
+              />
+              <span className="fx-pq num">/ {p.contador.max}</span>
+              {q.counter >= p.contador.max && (
+                <span className="fx-pq fu-aviso-pq">Limite atingido: veja a Peculiaridade.</span>
+              )}
+            </label>
+          )}
+          {p?.usoUnico && editavel && (
+            <label className="fx-row">
+              <input
+                type="checkbox"
+                checked={q.used}
+                onChange={(e) => mudar({ used: e.target.checked })}
+              />
+              <span>{p.usoUnico} (volta ao descansar)</span>
+            </label>
+          )}
+          {editavel && p?.id === 'ancient-weapon' && <BotaoArmaPersonalizada />}
           {efeito &&
             (Object.keys(efeito.afinidades).length > 0 || efeito.imunidades.length > 0) && (
               <p className="fx-pq m-0">

@@ -27,6 +27,7 @@ import {
   PassoEquipamento,
   PassoFeiticos,
 } from './PassosDaCriacao'
+import { PassoNatural } from './PassoNatural'
 import { Resumo } from './Resumo'
 
 const TELAS: Record<IdDoPasso, (p: PropsDoPasso) => React.ReactNode> = {
@@ -35,6 +36,7 @@ const TELAS: Record<IdDoPasso, (p: PropsDoPasso) => React.ReactNode> = {
   classes: PassoClasses,
   bonds: PassoBonds,
   feiticos: PassoFeiticos,
+  natural: PassoNatural,
   equipamento: PassoEquipamento,
   detalhes: PassoDetalhes,
   resumo: Resumo,
@@ -104,7 +106,8 @@ export function AssistenteDeCriacao({
     [campanha.id, estado.nome, mestre, rascunho, mudarDados],
   )
 
-  const passos = passosDe(estado.dados)
+  const regraDeAcampamento = temRegraDoFu(opcoes, REGRA_FU.campActivities)
+  const passos = passosDe(estado.dados, regraDeAcampamento)
   const indice = Math.max(
     0,
     passos.findIndex((p) => p.id === atualId),
@@ -118,6 +121,7 @@ export function AssistenteDeCriacao({
     mestre,
     campanhaId: campanha.id,
     raroLiberado: temRegraDoFu(opcoes, REGRA_FU.raroNaCriacao),
+    regraDeAcampamento,
   }
   const falta = pendencias(atual.id, props)
   const ultimo = atual.id === 'resumo'

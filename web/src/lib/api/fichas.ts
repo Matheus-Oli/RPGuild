@@ -117,3 +117,29 @@ export function excluirFicha(id: string, confirmName: string, confirmPhrase: str
     body: { confirmName, confirmPhrase },
   })
 }
+
+/** Um aliado que pode receber o benefício de uma Atividade de Acampamento (Fabula Ultima). */
+export interface AliadoDeAcampamento {
+  fichaId: string
+  nome: string
+  donoNome: string
+}
+
+/** `GET /api/campaigns/{id}/camp-allies`: as fichas de jogadores de outras pessoas, só ids e nomes. */
+export function useAliadosDeAcampamento(campanhaId: string, ligado: boolean) {
+  return useQuery({
+    queryKey: [...chaveDasFichas(campanhaId), 'aliados'] as const,
+    queryFn: ({ signal }) =>
+      api<AliadoDeAcampamento[]>(`/api/campaigns/${campanhaId}/camp-allies`, { signal }),
+    enabled: ligado && !!campanhaId,
+    refetchOnWindowFocus: false,
+  })
+}
+
+/** `POST /api/characters/{id}/camp-benefits`: o aliado recebe o benefício ativo na ficha dele. */
+export function darBeneficioDeAcampamento(
+  fichaId: string,
+  corpo: { activity: string; from: string; note?: string },
+) {
+  return api<void>(`/api/characters/${fichaId}/camp-benefits`, { method: 'POST', body: corpo })
+}

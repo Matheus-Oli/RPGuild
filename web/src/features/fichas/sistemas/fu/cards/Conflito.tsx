@@ -12,6 +12,7 @@ import {
   descansar,
   desfazerSacrificio,
   FABULA_POINTS_DA_RENDICAO,
+  fimDaCena,
   fontesDeAfinidade,
   IP_DA_MAGIC_TENT,
   NOME_DA_AFINIDADE,
@@ -143,11 +144,22 @@ export function Conflito() {
               className="fu-botao"
               title="Recupera todo o HP, o MP e os status (p. 90)"
               onClick={() => {
-                mudarDados(descansar())
+                mudarDados(descansar(dados))
                 setAviso(descansou)
               }}
             >
               Descansar
+            </button>
+            <button
+              type="button"
+              className="fu-botao"
+              title="Acaba o jardim, os mananciais da cena e o que passou do máximo"
+              onClick={() => {
+                mudarDados(fimDaCena(dados))
+                setAviso('Fim da cena: jardim, mananciais e excesso de PV e PM limpos.')
+              }}
+            >
+              Fim da cena
             </button>
             <button
               type="button"

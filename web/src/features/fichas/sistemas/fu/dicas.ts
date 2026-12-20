@@ -39,6 +39,10 @@ export const DICAS = {
     'Os relógios da campanha: cada seção é um passo rumo a um objetivo ou a um perigo. O mestre cria e preenche (um Check pode encher uma ou mais seções); todos veem mudar na hora.',
   atlas:
     'Do Atlas High Fantasy. As Danças do Dancer, os Símbolos do Symbolist e os Versos (volume, escala e tom) do Chanter aparecem aqui quando a ficha tem essas Skills, com o limite do SL. A Peculiaridade (Quirk) e o Poder Zero com o Relógio Zero só aparecem se o mestre ligar a regra em Regras da mesa. A ficha guarda e lembra; os efeitos se aplicam à mão (só as afinidades e imunidades de quatro Peculiaridades entram nas contas).',
+  natural:
+    'Do Atlas Natural Fantasy. O Jardim do Floralist (a magissemente plantada e o Relógio de Germinação), as Receitas do Gourmet (ingredientes, sabores e combinações), as Invocações do Invoker (os mananciais da cena) e os Pontos de Comércio do Merchant. Cada parte só aparece com a classe.',
+  acampamento:
+    'Atividades de Acampamento (regra opcional do Atlas Natural Fantasy): cada PJ conhece duas atividades e faz uma por descanso. Os benefícios ficam ativos até o próximo descanso; um aliado pode receber o benefício direto na ficha dele.',
   projects:
     'Invenções do Tinkerer (outros PJs ajudam). O custo em materiais é a potência (100, 200, 400 ou 800 zenit) × a área (1 a 4) × o uso (consumível 1, permanente 5); um defeito terrível corta 25%. Potência média ou maior pede um ingrediente que não se compra. Para concluir, junte progresso igual a um centésimo do custo: no fim de cada dia, +1 por PJ que trabalhou e +1 a mais por PJ com Tinkerer; ajudantes contratados dão +1 cada.',
   anotacoes: 'Nomes, lugares, pistas e o que quiser lembrar na próxima sessão.',

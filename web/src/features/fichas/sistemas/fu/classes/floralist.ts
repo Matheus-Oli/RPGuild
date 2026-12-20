@@ -1,0 +1,52 @@
+import type { ClasseFu } from './tipos'
+
+/**
+ * Floralist (Floralista; Atlas Natural Fantasy, p. 138–147). Nomes em inglês incertos (glossário). O
+ * jardim, o Relógio de Germinação e as magissementes (Seeds) ficam em `../natural/`. "NP" é o nível
+ * de poder da Skill, ou seja, o SL dela na ficha.
+ */
+export const floralist: ClasseFu = {
+  id: 'floralist',
+  nome: 'Floralist',
+  pagina: 138,
+  livro: 'natural-fantasy',
+  frase: 'Cultiva magissementes que brotam no meio do conflito e dão efeitos a cada turno.',
+  beneficios: { hpOuMp: 5 },
+  skills: [
+    {
+      id: 'tree-of-life',
+      nome: 'Tree of Life',
+      maximo: 5,
+      resumo:
+        'Ao tirar uma magissemente do jardim, escolhe uma criatura que você vê: se ela está em Crisis, recupera 5 + (NP × 5) HP.',
+    },
+    {
+      id: 'chloromancy',
+      nome: 'Chloromancy',
+      maximo: 10,
+      resumo:
+        'Cada nível ensina um tipo de magissemente. Em conflito, sem magissemente no jardim, uma ação e 20 MP plantam uma que você conhece. Dá o jardim e o Relógio de Germinação.',
+    },
+    {
+      id: 'graft',
+      nome: 'Graft',
+      maximo: 1,
+      resumo:
+        'Com uma magissemente no jardim e o Relógio de Germinação com seção preenchida, uma ação troca a magissemente por outra que você conhece (o relógio fica como está).',
+    },
+    {
+      id: 'verdant-influence',
+      nome: 'Verdant Influence',
+      maximo: 1,
+      resumo:
+        'Faz Rituals de Ritualism e usa o ritualismo para criar, animar e controlar vegetação, pólen, esporos e toxinas (não NPCs da espécie planta).',
+    },
+    {
+      id: 'martial-gardening',
+      nome: 'Martial Gardening',
+      maximo: 3,
+      resumo:
+        'Depois de plantar com Chloromancy (não com Graft), faz um ataque livre ou a ação Feitiço sem gastar ação, com feitiço de custo total até 5 + (NP × 5) MP. A RA do teste conta como 0 no dano.',
+    },
+  ],
+}

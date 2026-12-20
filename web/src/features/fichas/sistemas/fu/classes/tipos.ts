@@ -4,6 +4,14 @@
  * Defense...) chega no passo 5.
  */
 
+/** Os Atlas de onde vêm classes e Heroic Skills (ausente = livro básico). */
+export type LivroDoAtlas = 'high-fantasy' | 'natural-fantasy'
+
+export const NOME_DO_ATLAS: Record<LivroDoAtlas, string> = {
+  'high-fantasy': 'Atlas High Fantasy',
+  'natural-fantasy': 'Atlas Natural Fantasy',
+}
+
 /** Itens marciais que um Free Benefit libera. */
 export type ItemMarcial = 'melee' | 'ranged' | 'armor' | 'shields'
 
@@ -40,7 +48,7 @@ export interface ClasseFu {
   /** Página do livro (edição brasileira): o livro básico ou, com `livro`, o Atlas. */
   pagina: number
   /** O Atlas de onde a classe vem (ausente = livro básico). */
-  livro?: 'high-fantasy'
+  livro?: LivroDoAtlas
   /** Uma frase nossa sobre a classe. */
   frase: string
   beneficios: FreeBenefits
@@ -57,6 +65,8 @@ export interface HeroicSkill {
   classes: string[]
   /** Ter também esta Skill (id da Skill de classe). */
   skill?: string
+  /** Ter também todas estas Skills (ids), quando o poder pede mais de uma. */
+  skills?: string[]
   /** Quantas vezes pode ser escolhida (padrão 1). */
   vezes?: number
   /** Dominar pelo menos N das `classes` (padrão 1). */
@@ -64,6 +74,6 @@ export interface HeroicSkill {
   /** Estar neste nível do personagem ou acima. */
   nivel?: number
   /** O Atlas de onde a Heroic Skill vem (ausente = livro básico). */
-  livro?: 'high-fantasy'
+  livro?: LivroDoAtlas
   resumo: string
 }

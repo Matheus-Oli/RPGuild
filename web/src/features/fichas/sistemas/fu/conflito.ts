@@ -4,9 +4,10 @@ import { efeitoDoArcano } from './arcanos'
 import { efeitoDaPeculiaridade } from './atlas/peculiaridades'
 import { STATUS, type Afinidade, type DadosFu, type Status } from './dados'
 import { TIPOS_DE_DANO } from './equipamento'
-import { imuneAoStatus, qualitiesDosEquipados, slTotal } from './motor'
+import { efeitoPassivoDoJardim } from './natural/jardim'
+import { imuneAoStatus, qualitiesDosEquipados, slTotal, temHeroica } from './motor'
 import { valoresEscolhidos } from './qualidades'
-import { atualDa, emCrisis, limiteDaCrisis, perder, recuperar } from './regras'
+import { atualDa, emCrisis, limiteDaCrisis, maximoDa, perder, recuperar } from './regras'
 
 /**
  * O conflito na ficha (passo 9; livro básico, p. 58–99): afinidades e dano recebido (p. 68 e 92),
@@ -60,6 +61,14 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
   const quirk = d.quirk && efeitoDaPeculiaridade(d.quirk.catalog, d.quirk.option)
   for (const [t, a] of Object.entries(quirk?.afinidades ?? {}))
     por(t, a as Afinidade, d.quirk?.name || 'Peculiaridade')
+  const jardim = efeitoPassivoDoJardim(d)
+  for (const t of jardim?.resistente ?? []) por(t, 'resistant', jardim?.origem ?? 'Jardim')
+  // Wall of Thorns (Atlas Natural Fantasy): Resistant a light e poison.
+  if (temHeroica(d, 'wall-of-thorns'))
+    for (const t of ['light', 'poison']) por(t, 'resistant', 'Wall of Thorns')
+  // Inner Wellspring: Resistant ao tipo do manancial escolhido (water = ice).
+  const interior = d.invoker.inner && TIPO_DO_MANANCIAL[d.invoker.inner]
+  if (interior && temHeroica(d, 'inner-wellspring')) por(interior, 'resistant', 'Inner Wellspring')
   if (d.conflict.guard) for (const t of TIPOS_DE_DANO) por(t, 'resistant', 'Guard')
   for (const t of TIPOS_DE_DANO) {
     const a = d.affinities[t]
@@ -187,12 +196,39 @@ export const desfazerSacrificio = (): Remendo<DadosFu> => ({ conflict: { sacrifi
 /** IP da Magic Tent (p. 104). */
 export const IP_DA_MAGIC_TENT = 4
 
-/** Descansar: recupera todo o HP e o MP e todos os status; o Guard acaba. */
-export const descansar = (): Remendo<DadosFu> => ({
+/** O tipo de dano de cada manancial do Invoker (o de água é gelo). */
+export const TIPO_DO_MANANCIAL: Record<string, string> = {
+  air: 'air',
+  earth: 'earth',
+  fire: 'fire',
+  bolt: 'bolt',
+  water: 'ice',
+}
+
+/**
+ * Descansar: recupera todo o HP e o MP e todos os status; o Guard acaba. Com a ficha, também zera o
+ * que vale até o próximo descanso (benefícios das Atividades de Acampamento, usos únicos da
+ * Peculiaridade) e o que vale só na cena.
+ */
+export const descansar = (d?: DadosFu): Remendo<DadosFu> => ({
   hp: { current: null },
   mp: { current: null },
   statuses: Object.fromEntries(STATUS.map((s) => [s, false])),
   conflict: { guard: false },
+  ...(d ? { ...fimDaCena(d), camp: { active: [], done: 0 } } : {}),
+  ...(d?.quirk ? { quirk: { used: false } } : {}),
+})
+
+/**
+ * O que acaba com a cena (Atlas Natural Fantasy): o jardim (a magissemente some), os mananciais da
+ * cena, o Rodízio e o que passou do máximo com a Dosagem Precisa volta ao máximo.
+ */
+export const fimDaCena = (d: DadosFu): Remendo<DadosFu> => ({
+  garden: { planted: null, clock: 0, thumbUsed: false, greaterUsed: false },
+  invoker: { springs: [] },
+  recipes: { rodizioUsed: false },
+  ...(atualDa(d, 'hp') > maximoDa(d, 'hp') ? { hp: { current: null } } : {}),
+  ...(atualDa(d, 'mp') > maximoDa(d, 'mp') ? { mp: { current: null } } : {}),
 })
 
 /** Dá para armar a Magic Tent: 4 IP. */

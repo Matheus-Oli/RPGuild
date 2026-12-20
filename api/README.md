@@ -523,6 +523,8 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 | `DELETE /api/characters/{id}`         | `{confirmName, confirmPhrase}`                    | 204 · 400 · 403 · 404                                   |
 | `GET /api/characters/{id}/layout`     | —                                                 | 200 `{layout}` (`null` se nunca salvou) · 404           |
 | `PUT /api/characters/{id}/layout`     | `{layout}`                                        | 204 · 400 · 404                                         |
+| `GET /api/campaigns/{id}/camp-allies` | — | 200 `[{fichaId, nome, donoNome}]`: fichas de jogadores de outras pessoas, só ids e nomes (Fabula Ultima, Atividades de Acampamento) · 404 |
+| `POST /api/characters/{id}/camp-benefits` | `{activity, from, note?}` | 204: grava o benefício em `data.camp.active` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, atividade da lista da API, até 40 benefícios) · 400 · 404 |
 | `DELETE /api/characters/{id}/layout`  | —                                                 | 204 (mesmo sem layout salvo) · 404                      |
 
 **Formatos** (nenhum tem e-mail)

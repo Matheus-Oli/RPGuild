@@ -1,4 +1,5 @@
 import type { TipoDeDano } from '@/lib/api/rolagens'
+import type { LivroDoAtlas } from '../classes/tipos'
 import type { Afinidade, Status } from '../dados'
 
 /**
@@ -11,8 +12,14 @@ export interface PeculiaridadeDoAtlas {
   id: string
   nome: string
   resumo: string
+  /** O livro de onde vem (padrão: Atlas High Fantasy). */
+  livro?: LivroDoAtlas
   /** A escolha que ela pede ao ser pega (vai em `quirk.option`). */
-  escolha?: 'cerne' | 'arboreo'
+  escolha?: 'cerne' | 'arboreo' | 'sobrevivente' | 'fera'
+  /** Um contador na ficha (`quirk.counter`), com o limite e o que ele conta. */
+  contador?: { rotulo: string; max: number; dica: string }
+  /** Um uso por descanso ou sessão, com marca de usado (`quirk.used`). */
+  usoUnico?: string
   /** Afinidades e imunidades fixas (o motor soma). */
   fixo?: { afinidades: Partial<Record<TipoDeDano, Afinidade>>; imunidades: Status[] }
 }
@@ -116,6 +123,99 @@ export const PECULIARIDADES: PeculiaridadeDoAtlas[] = [
     nome: 'Flight',
     resumo:
       'Você voa: seus ataques corpo a corpo alcançam criaturas voadoras e você só é alvo de corpo a corpo de quem também voa. Em Crisis, sem espaço para voar, ou ao sofrer dano air, bolt ou ice, perde o benefício (até o próximo turno, no caso do dano).',
+  },
+  {
+    id: 'ancient-weapon',
+    livro: 'natural-fantasy',
+    nome: 'Ancient Weapon',
+    resumo:
+      'Com o grupo, crie uma arma personalizada rara de até 1.200 zenit, de aparência incomum e tecnológica (de preferência uma arma de fogo). Uma vez por sessão o mestre pode lhe dar 1 Fabula Point para causar uma complicação ligada à arma, que não pode ser destruída, danificada, perdida ou roubada sem a sua permissão.',
+  },
+  {
+    id: 'awakened',
+    livro: 'natural-fantasy',
+    nome: 'Awakened',
+    contador: {
+      rotulo: 'Perguntas respondidas',
+      max: 6,
+      dica: 'Ao encontrar um dispositivo ou criatura ligados à tecnologia antiga, faça uma pergunta ao mestre (objetivo, como ativar ou como desativar). Na sexta, você lembra por que ficou dormente e o mestre dá uma pista essencial sobre uma ameaça.',
+    },
+    usoUnico: 'Custo ignorado',
+    resumo:
+      'Quando uma regra ou habilidade pedir até 100 PV, PM ou PI em conflito, você pode ignorar o custo; se fizer isso, não ignora outro até o fim do próximo descanso. Ao achar um dispositivo ou criatura ligado à tecnologia antiga, pergunta ao mestre o objetivo, como ativar ou como desativar. Na sexta resposta, lembra por que ficou dormente (pista essencial) e segue com todos os benefícios.',
+  },
+  {
+    id: 'talking-beast',
+    livro: 'natural-fantasy',
+    nome: 'Talking Beast',
+    escolha: 'fera',
+    resumo:
+      'Não pode usar itens, exceto acessórios e módulos de arma e armadura. Com o espaço de armadura vazio, +2 na Defense e na Magic Defense. Escolha dois benefícios: equipar armas personalizadas; aprender um feitiço de NPC (menos Devastation; Magic Check com VIG + WLP); ou +6 de dano nos ataques desarmados (+10 no nível 30).',
+  },
+  {
+    id: 'mysterious-grimoire',
+    livro: 'natural-fantasy',
+    nome: 'Mysterious Grimoire',
+    contador: {
+      rotulo: 'Perguntas respondidas',
+      max: 10,
+      dica: 'Quando o grupo esbarrar num perigo ou descoberta após um teste de Viagem, faça uma pergunta ao mestre. Na décima, escolha Consciência Desperta ou Magia Oculta.',
+    },
+    resumo:
+      'Seu grimório é indestrutível e só se perde por rendição. Quando o grupo esbarra num perigo ou descoberta após um teste de Viagem, você pergunta ao mestre e ele responde com a verdade. Na décima pergunta, escolha: Consciência Desperta (perde a Peculiaridade; o grimório vira um NPC que lança 2 feitiços à sua escolha, uma vez por conflito) ou Magia Oculta (perde a Peculiaridade e ganha Comet, Hope, Extra Spells ou Volcano). Depois o mestre dá uma informação crucial sobre uma ameaça.',
+  },
+  {
+    id: 'reluctant-heir',
+    livro: 'natural-fantasy',
+    nome: 'Reluctant Heir',
+    contador: {
+      rotulo: 'Pontos de Exaustão dos guarda-costas',
+      max: 10,
+      dica: 'Ao usar um benefício, os guarda-costas sofrem 1d6 Pontos de Exaustão; com 10 ou mais, não ajudam. No fim de cada sessão recuperam até 1d6.',
+    },
+    resumo:
+      'Ao escolher na criação, +1.000 zenit de dinheiro inicial. Dois guarda-costas leais (sem ficha): Cuidado! (reduz o dano sofrido à metade), Segue a informação que o senhor solicitou (uma pergunta ao mestre num descanso) e Esconda-se, eu cuido disso! (fragmento elemental com dano extra de 5 + metade do nível). Cada uso dá 1d6 de Exaustão; com 10 ou mais, não ajudam. No fim da sessão recuperam até 1d6.',
+  },
+  {
+    id: 'big-bro',
+    livro: 'natural-fantasy',
+    nome: 'Big Bro',
+    resumo:
+      'Você tem acesso a três Atividades de Acampamento em vez de duas (se a mesa já usa a regra, ganha uma a mais). Num descanso, escolha: duas atividades diferentes, sem aplicar os efeitos à mesma criatura; ou a mesma atividade duas vezes, em duas criaturas diferentes.',
+  },
+  {
+    id: 'traveling-workshop',
+    livro: 'natural-fantasy',
+    nome: 'Traveling Workshop',
+    resumo:
+      'Só com Gourmet ou Tinkerer. Você tem um veículo terrestre grande o bastante para o grupo e dois ou três convidados, mas sem uso em combate. Se um projeto pedir ingrediente ou material especial, gaste 1 Fabula Point para achar algo parecido na oficina; a invenção ganha um defeito terrível.',
+  },
+  {
+    id: 'fey-outcast',
+    livro: 'natural-fantasy',
+    nome: 'Fey Outcast',
+    resumo:
+      'Fala com qualquer criatura elemental, fera ou planta. Aprende um feitiço de elementalista, entropista ou espiritualista e pode fazer rituais de Ritualism, inclusive para levar criaturas ao Reino das Fadas e trazê-las de volta. Tem uma fraqueza típica de fadas, definida com o grupo; uma vez por sessão o mestre pode lhe dar 1 Fabula Point por uma complicação ou fazer você falhar um teste.',
+  },
+  {
+    id: 'survivor',
+    livro: 'natural-fantasy',
+    nome: 'Survivor',
+    escolha: 'sobrevivente',
+    resumo:
+      'PV e PM máximos +5. Escolha uma opção: equipar armas corpo a corpo e à distância, armaduras e escudos marciais; aprender qualquer feitiço de elementalista ou espiritualista; ou +2 nos PI máximos.',
+  },
+  {
+    id: 'a-long-dream',
+    livro: 'natural-fantasy',
+    nome: 'A Long Dream',
+    contador: {
+      rotulo: 'Últimos Adeuses',
+      max: 10,
+      dica: 'No fim da sessão, antes do XP, role 2d20: se um dos dados for igual ou menor que o seu nível, o último adeus se aproxima. Ignorar um custo de PV, PM ou Fabula Point também aproxima.',
+    },
+    resumo:
+      'No fim de cada sessão, antes do XP, role 2d20: se o resultado for igual ou menor que o seu nível, seu último adeus se aproxima. Você pode ignorar um custo de PV, PM ou Fabula Point, e isso também aproxima o adeus. Com 10 adeuses, no fim da cena você volta à forma original e o personagem sai da campanha; todos ganham 1 Fabula Point a mais por sessão.',
   },
 ]
 

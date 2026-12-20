@@ -559,6 +559,12 @@ Confirmado no passo 1 (código em `web/src/features/fichas/sistemas/fu/dados.ts`
 | `gadgets`            | `{ alchemy, infusions, magitech }`: 0 a 3 (nenhum, básico, avançado, superior) (passo 12)                                                                                                                                                                                                                                                                                                                                               |
 | `quirk`, `zeroPower` | `quirk`: `{ id, catalog, name, option, notes }`; `zeroPower`: `{ trigger, effect, name, option, notes, awakening, awakened, clock }` (0 a 6); null quando a mesa não usa (passo 13) |
 | `learned` | `{ id, kind (dance, symbol, scale, tone), catalog }[]` do Atlas (passo 13) |
+| `quirk` (passo 14) | ganhou `counter` (0 a 99) e `used` (booleano): contadores (Awakened, Mysterious Grimoire, Reluctant Heir, A Long Dream) e o uso único até descansar |
+| `garden` | `{ known: string[], planted, clock (0 a 4), thumbUsed, greaterUsed }`: o jardim do Floralist (passo 14) |
+| `recipes` | `{ ingredients: { id, name, flavor }[], combos: { id, key, effect (d12), option }[], rodizioUsed, house: { flavors, effects, options } }`: as receitas do Gourmet (passo 14) |
+| `invoker` | `{ springs: string[], inner }`: mananciais da cena (até 2) e o Manancial Interior (passo 14) |
+| `commerce` | `{ points, trueTreasureUsed, settlements: { id, name, prosperity }[] }`: Pontos de Comércio do Merchant (passo 14) |
+| `camp` | `{ chosen: string[], active: { id, activity, from, note, used }[], done }`: Atividades de Acampamento, benefícios ativos até o descanso (passo 14) |
 | `notes.text`         | anotações (como no D&D e no CoC)                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 O número de ataque, dano, Defense, HP máximo e afins sai sempre do motor; o `data` só guarda escolhas e valores atuais.
@@ -590,7 +596,22 @@ Feito nos passos 2 e 3, menos o dano (passos 6 e 8).
 - **Tour próprio** (id novo na API, como o `character_coc`).
 - **Avisos em `/creditos`**, numa seção própria.
 
+## Atlas Natural Fantasy (classes e opções) (passo 14)
+
+Feito em 20/12/2026. Atlas Natural Fantasy (Jambô, PT-BR), p. 109–169 do livro (PDF + 2). Decisões e pendências em `passos/passo-14.md`.
+
+- **Classes e Heroic Skills:** Floralist, Gourmet, Invoker e Merchant sempre disponíveis (23 classes no total). 21 Heroic Skills novas (`livro: 'natural-fantasy'`), lembretes, com os ids das classes do Techno reservados (`esper`, `mutant`, `pilot`; os requisitos passam a valer no passo 16). `HeroicSkill.skills` aceita várias Skills exigidas (For a Better Future).
+- **Regras da mesa:** novo `fu.campActivities`. Peculiaridades seguem em `fu.quirks`. O card Acampamento aparece com a regra ou com a Peculiaridade Big Bro.
+- **Card "Atlas Natural Fantasy"** (`natural`, aba Classes): Jardim (20 magissementes, plantar por 20 MP, Relógio de Germinação de 4 seções, fim do turno com o efeito exato, Graft, Dedo Verde, remover com Tree of Life), Receitas (ingredientes com sabor sorteado no servidor ou digitado, compra a 10 ou 20 z, 15 combinações descobertas pelo d12, preparar iguaria de 2 ou 3 ingredientes, Rodízio e Especialidade da Casa), Invocações (mananciais da cena marcados pelo jogador, invocações liberadas pelo NP, 5 MP + 10 por alvo extra, bônus dos níveis 20 e 40) e Comércio (Pontos de Comércio, assentamentos e prosperidade).
+- **Card "Atividades de Acampamento"** (`acampamento`, aba HP e conflito): as 15 atividades, "Fazer" aplica o que a ficha sabe (Colheita dá ingredientes, Exploração dá IP e zenit) e guarda o benefício ativo até Descansar; com alvo aliado, `POST /api/characters/{id}/camp-benefits` grava o benefício na ficha dele.
+- **Motor:** a magissemente plantada soma Resistências, imunidade a status e dado um tamanho maior; Precise Dosage deixa HP e MP irem até 150% (volta ao máximo no "Fim da cena"); Wall of Thorns e Inner Wellspring dão Resistências; Survivor (+5 PV e PM, itens marciais ou +2 PI) e Talking Beast (+2 Defense e Magic Defense sem armadura) entram nas contas; Descansar limpa os benefícios de acampamento e os usos únicos; "Fim da cena" limpa jardim, mananciais e Rodízio.
+- **Peculiaridades:** 10 novas no catálogo (Ancient Weapon, Awakened, Talking Beast, Mysterious Grimoire, Reluctant Heir, Big Bro, Traveling Workshop, Fey Outcast, Survivor, A Long Dream), com contadores e escolhas; as outras cinco do capítulo (Cursed, Arboreal, Elemental Core, Robot, Flight) já existiam.
+- **Armas personalizadas:** 7 famílias (14 armas) do Natural Fantasy no mesmo seletor; o tipo de dano das raras agora vem do exemplo.
+- **Assistente:** 18 Personagens Clássicos do Natural Fantasy e um passo "Natural Fantasy" (10 ingredientes aleatórios do Gourmet, magissementes, 2 atividades de acampamento) só quando a classe ou a regra está ativa; Merchant começa com 2 Pontos de Comércio.
+- **API:** `GET /api/campaigns/{id}/camp-allies` e `POST /api/characters/{id}/camp-benefits`.
+
 ## Passos
+
 
 Roteiro proposto, **a confirmar pelo Matheus**. Cada passo cabe numa conversa; dividir não corta escopo.
 Modelo padrão: Sonnet 5.5, esforço médio.
@@ -612,7 +633,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 11    | Assistente de criação: Traits, atributos (três perfis), duas ou três classes e Skills até o nível 5, Bonds, equipamento com 500 zenit e 2d6 × 10, resumo                                        | Atlas                                   | 5, 6, 8    | Sonnet                                                              | Feito    |
 | 12    | Projects do livro básico (custos, ingrediente, defeito, progresso diário) e transporte/serviços                                                                                                 | Fabricação do Natural Fantasy, veículos | 6          | Sonnet                                                              | Feito    |
 | 13    | Atlas High Fantasy: Chanter, Commander, Dancer, Symbolist, Heroic Skills novas, Quirks, Zero Powers, Custom Weapons                                                                             | Outros Atlas                            | 5, 6       | Sonnet                                                              | Feito    |
-| 14    | Atlas Natural Fantasy: Floralist, Gourmet, Invoker, Merchant, Heroic Skills novas, Quirks, Camp Activities                                                                                      | Materiais e fabricação                  | 13         | Sonnet                                                              | A fazer  |
+| 14    | Atlas Natural Fantasy: Floralist, Gourmet, Invoker, Merchant, Heroic Skills novas, Quirks, Camp Activities                                                                                      | Materiais e fabricação                  | 13         | Sonnet                                                              | Feito    |
 | 15    | Natural Fantasy: materiais e fabricação, com o gerador de materiais                                                                                                                             | —                                       | 12, 14     | Sonnet                                                              | A fazer  |
 | 16    | Atlas Techno Fantasy: Esper, Mutant, Pilot, Heroic Skills novas, Quirks, Technospheres                                                                                                          | Veículos                                | 13         | Sonnet                                                              | A fazer  |
 | 17    | Veículos do Techno Fantasy: veículos do Pilot, batalhas em escala de veículo e Veículo de Grupo                                                                                                 | —                                       | 16, 10     | Sonnet                                                              | A fazer  |

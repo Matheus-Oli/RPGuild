@@ -17,6 +17,16 @@ public sealed record ExcluirFichaRequest(string ConfirmacaoNome, string Confirma
 /// </summary>
 public sealed record DonoNaListaResponse(Guid UserId, string Nome, string Nick);
 
+/// <summary>
+/// Um aliado que pode receber o benefício de uma Atividade de Acampamento (Fabula Ultima, passo 14): só ids e nomes.
+/// </summary>
+public sealed record AliadoResponse(Guid FichaId, string Nome, string DonoNome);
+
+/// <param name="Activity">O id da atividade (a lista que a API aceita está em <c>BeneficiosDeAcampamento</c>).</param>
+/// <param name="From">Quem fez a atividade (o nome do personagem), até 60 caracteres.</param>
+/// <param name="Note">Um texto curto (a escolha feita), até 200 caracteres.</param>
+public sealed record BeneficioDeAcampamentoRequest(string Activity, string From, string? Note);
+
 /// <param name="Npc">Se o dono é o mestre da campanha.</param>
 public sealed record FichaNaListaResponse(
     Guid Id, string Nome, string? RetratoUrl, DonoNaListaResponse Dono, bool Npc, DateTimeOffset AtualizadoEm);

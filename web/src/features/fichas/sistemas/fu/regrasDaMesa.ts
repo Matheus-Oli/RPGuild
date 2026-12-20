@@ -13,6 +13,8 @@ export const REGRA_FU = {
   zeroPowers: 'fu.zeroPowers',
   /** Armas Personalizadas (Custom Weapons) do Atlas High Fantasy, p. 106. */
   customWeapons: 'fu.customWeapons',
+  /** Atividades de Acampamento (Camp Activities) do Atlas Natural Fantasy. */
+  campActivities: 'fu.campActivities',
 } as const
 export type RegraDoFu = (typeof REGRA_FU)[keyof typeof REGRA_FU]
 
@@ -40,5 +42,10 @@ export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] 
     chave: REGRA_FU.customWeapons,
     rotulo: 'Armas Personalizadas (Atlas High Fantasy)',
     dica: 'O jogador pode criar uma arma personalizada (300 zenit, três personalizações) no Equipamento. Atlas High Fantasy, p. 106.',
+  },
+  {
+    chave: REGRA_FU.campActivities,
+    rotulo: 'Atividades de Acampamento (Atlas Natural Fantasy)',
+    dica: 'Cada PJ faz duas atividades de acampamento por descanso, com benefícios até o próximo descanso. Liga o card Acampamento na ficha. Atlas Natural Fantasy.',
   },
 ]

@@ -250,7 +250,7 @@ export function usarItemDeIp(d: DadosFu, item: ItemDeIp, emMim: boolean): Remend
   if (!emMim) return ip
   if (item.efeito === 'mp') return { ...ip, ...recuperar(d, 'mp', RECUPERACAO_DA_POCAO) }
   if (item.efeito === 'hp') return { ...ip, ...recuperar(d, 'hp', RECUPERACAO_DA_POCAO) }
-  if (item.efeito === 'descanso') return { ...descansar(), ...ip }
+  if (item.efeito === 'descanso') return { ...descansar(d), ...ip }
   if (item.efeito === 'status')
     return {
       ...ip,

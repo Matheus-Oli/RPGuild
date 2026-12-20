@@ -82,6 +82,99 @@ public sealed class FichaService(
     }
 
     /// <summary>
+    /// Os aliados de quem chama na campanha: as fichas de jogadores de outras pessoas (só ids e nomes), para escolher o
+    /// alvo de uma Atividade de Acampamento (Fabula Ultima, passo 14).
+    /// </summary>
+    public async Task<Resultado<AliadoResponse[]>> AliadosAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var lista = await fichas.ListarDaCampanhaAsync(campanhaId, acesso.Valor!.OwnerId, null, cancellationToken);
+        return lista
+            .Where(f => !f.Npc && f.Dono.Id != userId)
+            .Select(f => new AliadoResponse(f.Id, f.Nome, f.Dono.Nome))
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Um membro da campanha dá o benefício de uma Atividade de Acampamento à ficha de Fabula Ultima de um aliado: o
+    /// benefício entra em <c>data.camp.active</c> dele, sem mexer em mais nada (a ficha de quem recebe não é editável por
+    /// outro jogador; esta é a única porta). O dono e o mestre recebem CharacterUpdated.
+    /// </summary>
+    public async Task<Resultado<Vazio>> ReceberBeneficioDeAcampamentoAsync(
+        Guid userId, Guid fichaId, BeneficioDeAcampamentoRequest request, CancellationToken cancellationToken)
+    {
+        if (!BeneficiosDeAcampamento.Valido(request))
+        {
+            return ErrosDeFicha.BeneficioInvalido;
+        }
+
+        Erro? erro = null;
+        FichaGuardada? guardada = null;
+        JsonElement patch = default;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
+                if (guardada is null || !(await acessos.DeMembroAsync(userId, guardada.Ficha.CampaignId, cancellationToken)).Sucesso)
+                {
+                    erro = ErrosDeFicha.FichaNaoEncontrada;
+                    return;
+                }
+
+                var ficha = guardada.Ficha;
+                var dados = JsonNode.Parse(ficha.Dados)!.AsObject();
+                if (ficha.OwnerId == guardada.MestreId || dados["system"]?.GetValue<string>() != "fu")
+                {
+                    erro = ErrosDeFicha.FichaNaoAceitaBeneficio;
+                    return;
+                }
+
+                var camp = dados["camp"] as JsonObject ?? [];
+                var ativos = camp["active"] as JsonArray ?? [];
+                if (ativos.Count >= BeneficiosDeAcampamento.Maximo)
+                {
+                    erro = ErrosDeFicha.BeneficioInvalido;
+                    return;
+                }
+
+                ativos.Add(new JsonObject
+                {
+                    ["id"] = Guid.NewGuid().ToString(),
+                    ["activity"] = request.Activity,
+                    ["from"] = request.From.Trim(),
+                    ["note"] = (request.Note ?? string.Empty).Trim(),
+                    ["used"] = false,
+                });
+                camp["active"] = ativos;
+                dados["camp"] = camp;
+                if (RegrasDeFicha.Tamanho(dados) + RegrasDeFicha.Tamanho(JsonNode.Parse(ficha.Anotacoes)!.AsObject()) > RegrasDeFicha.DadosTamanhoMaximo)
+                {
+                    erro = ErrosDeFicha.DadosGrandesDemais;
+                    return;
+                }
+
+                ficha.Atualizar(ficha.Nome, ficha.RetratoPath, dados.ToJsonString(RegrasDeFicha.Json), ficha.Anotacoes, relogio.GetUtcNow());
+                await fichas.SalvarAlteracoesAsync(cancellationToken);
+                var corpo = new JsonObject { ["data"] = new JsonObject { ["camp"] = new JsonObject { ["active"] = ativos.DeepClone() } } };
+                patch = JsonDocument.Parse(corpo.ToJsonString(RegrasDeFicha.Json)).RootElement.Clone();
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        await eventos.FichaAtualizadaAsync(guardada!.Ficha, guardada.MestreId, patch, cancellationToken);
+        return Vazio.Valor;
+    }
+
+    /// <summary>
     /// JSON Merge Patch com qualquer subconjunto de nome, retratoPath, dados e anotacoes. Em dados e anotacoes o merge é
     /// recursivo e null apaga a chave; null no campo inteiro deixa {}. O limite de 512 KB vale para o resultado.
     /// Retrato trocado ou removido é apagado do storage. Depois de gravar, o dono e o mestre recebem CharacterUpdated.

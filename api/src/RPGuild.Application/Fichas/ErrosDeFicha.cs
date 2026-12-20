@@ -27,5 +27,11 @@ public static class ErrosDeFicha
     public static readonly Erro LayoutGrandeDemais = new(
         TipoErro.Validacao, "Layout grande demais", "O layout passa de 64 KB.");
 
+    public static readonly Erro BeneficioInvalido = new(
+        TipoErro.Validacao, "Benefício inválido", "Atividade de acampamento desconhecida, ou texto grande demais.");
+
+    public static readonly Erro FichaNaoAceitaBeneficio = new(
+        TipoErro.Validacao, "Ficha sem acampamento", "Só a ficha de Fabula Ultima de um jogador recebe o benefício de uma atividade de acampamento.");
+
     public static Erro PatchInvalido(string detalhe) => new(TipoErro.Validacao, "Alteração inválida", detalhe);
 }

@@ -730,3 +730,29 @@ Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR 
 | Dança, Símbolo, escala, tom  | `learned`: `dance`, `symbol`, `scale`, `tone`           | nosso   |
 | Novos Poderes Heroicos (24)  | Heroic Skills do Atlas (`livro: 'high-fantasy'`)        | ok      |
 | Novos Personagens Clássicos  | Classic Characters do Atlas (`classicosAtlas.ts`)       | ok      |
+
+## Atlas Natural Fantasy (passo 14)
+
+| PT-BR | Inglês | |
+| ----- | ------ | --- |
+| Floralista | Floralist (`floralist`) | ok |
+| Gourmet | Gourmet (`gourmet`) | ok |
+| Invocador | Invoker (`invoker`) | ok |
+| Mercador | Merchant (`merchant`) | ok |
+| Árvore da Vida, Cloromancia, Enxerto, Influência Verdejante, Jardinagem Marcial | Tree of Life, Chloromancy, Graft, Verdant Influence, Martial Gardening | incerto |
+| Cozinheiro Viajante, Culinária, Feito com Amor, Garfo e Faca, Sal e Pimenta | Traveling Cook, Cooking, Made with Love, Fork and Knife, Salt and Pepper | incerto |
+| Cascata, Expandir Manancial, Harmonia Elemental, Invocação, Invocações Conectadas | Cascade, Expand Wellspring, Elemental Harmony, Invocation, Connected Invocations | incerto |
+| Data de Validade, Estoque Pessoal, Já Ouvi Falar, Ventos do Comércio, Verdadeiro Tesouro | Expiration Date, Personal Stock, I've Heard of It, Winds of Commerce, True Treasure | incerto |
+| magissemente | Seed (magissemente) | incerto |
+| Relógio de Germinação | Germination Clock (4 seções) | incerto |
+| Ponto de Comércio, prosperidade | Commerce Point, prosperity | incerto |
+| manancial, Explosão, Praga | wellspring, Blast, Plague | incerto |
+| ingrediente, sabor, iguaria | ingredient, flavor, delicacy | nosso |
+| Atividades de Acampamento (15) | Camp Activities (`fu.campActivities`; `camp`) | ok |
+| Aulas de Combate, Aulas de Magia, Cartografia, Colheita, Corujão | Combat Lessons, Magic Lessons, Cartography, Harvest, All-Nighter | incerto |
+| Devaneio, Exercícios, Exploração, Forja de Acampamento, Massagem | Daydream, Exercises, Exploration, Camp Forge, Massage | incerto |
+| Mensagem Motivacional, Planejamento, Porção Dupla, Sono Profundo, Treinamento Marcial | Motivational Message, Planning, Double Portion, Deep Sleep, Martial Training | incerto |
+| Arma Antiga, Desperto, Fera Falante, Grimório Misterioso, Herdeiro Relutante | Ancient Weapon, Awakened, Talking Beast, Mysterious Grimoire, Reluctant Heir | incerto |
+| Irmãozão, Oficina Itinerante, Pária Feérico, Sobrevivente, Um Sonho Longo | Big Bro, Traveling Workshop, Fey Outcast, Survivor, A Long Dream | incerto |
+| Novos Poderes Heroicos (21) | Heroic Skills do Natural Fantasy (`livro: 'natural-fantasy'`) | ok |
+| Novos Personagens Clássicos (18) | Classic Characters do Natural (`classicosNatural.ts`) | ok |

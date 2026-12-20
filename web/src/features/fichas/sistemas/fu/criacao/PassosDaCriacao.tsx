@@ -13,7 +13,7 @@ import { Gadgets } from '../cards/Projects'
 import { Espaco, Marciais } from '../cards/Equipamento'
 import { Arcanos, Feiticos } from '../cards/Feiticos'
 import { BotaoItemRaro } from '../cards/ItemRaro'
-import { classeDoCatalogo } from '../classes'
+import { classeDoCatalogo, NOME_DO_ATLAS } from '../classes'
 import { ATRIBUTOS, type Atributo, type Dado } from '../dados'
 import { ARMADURAS, ARMAS, ESCUDOS, type EquipamentoDoCatalogo } from '../equipamento'
 import { vagasDeFeiticos } from '../feiticos'
@@ -75,7 +75,7 @@ export function PassoConceito(p: PropsDoPasso) {
           opcoes={CLASSICOS.map((c) => ({
             valor: c.id,
             rotulo: c.nome,
-            detalhe: [c.livro ? 'Atlas High Fantasy' : null]
+            detalhe: [c.livro ? NOME_DO_ATLAS[c.livro] : null]
               .concat(
                 c.classes.map((k) => {
                   const nivel = k.skills.reduce((s, [, sl]) => s + sl, 0)

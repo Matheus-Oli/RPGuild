@@ -411,6 +411,183 @@ export const HEROICAS: HeroicSkill[] = [
     resumo:
       'Ao cantar um verso de volume médio ou forte, dobra o custo em MP ou gasta 1 Fabula Point: os Accuracy Checks seus e dos aliados que ouvem viram Critical Success se os dois dados saírem iguais (sem ser Fumble).',
   },
+  // ---- Atlas Natural Fantasy (p. 160–169): as 21 Heroic Skills novas. Nomes em inglês incertos.
+  // Os ids das classes do Techno Fantasy (esper, mutant, pilot) já ficam reservados: o requisito só
+  // passa a valer quando o passo 16 criar essas classes.
+  {
+    id: 'chimeric-soul',
+    nome: 'Chimeric Soul',
+    livro: 'natural-fantasy',
+    classes: ['mutant', 'chimerist'],
+    skill: 'spell-mimic',
+    resumo:
+      'Ao lançar um feitiço de Chimerist, ganha um benefício pela espécie da criatura de origem do feitiço: fica Resistant aos dois tipos de dano dela ou causa 5 a mais desses tipos, até o fim da cena ou até lançar outro feitiço de Chimerist. Tipos: construct earth/poison, demon fire/ice, elemental air/bolt, beast air/ice, monster bolt/fire, undead dark/poison, plant earth/light.',
+  },
+  {
+    id: 'silent-hunter',
+    nome: 'Silent Hunter',
+    livro: 'natural-fantasy',
+    classes: ['sharpshooter', 'rogue', 'weaponmaster'],
+    skill: 'high-speed',
+    resumo:
+      'O ataque livre de High Speed com arco, lança ou arremesso causa 5 × NP de High Speed a mais. Quem você atacar com esses ataques não faz ataques livres até o fim do turno.',
+  },
+  {
+    id: 'greater-chloromancy',
+    nome: 'Greater Chloromancy',
+    livro: 'natural-fantasy',
+    classes: ['floralist'],
+    resumo:
+      'Uma vez por turno, quando uma magissemente sai do jardim, se ela tem efeito de "fim do turno", gasta 20 MP para reproduzir um desses efeitos (mesmo de outra seção). Com Verdant Influence, os rituais também influenciam e controlam plantas Soldier (sem criá-las).',
+  },
+  {
+    id: 'power-nap',
+    nome: 'Power Nap',
+    livro: 'natural-fantasy',
+    classes: ['wayfarer', 'guardian', 'merchant'],
+    resumo:
+      'Em conflito, uma ação recupera 20 + metade do nível em HP e MP e todos os status, mas o turno acaba, você não vê nem ouve e Defense e Magic Defense viram 5, sem modificadores (Protect ainda vale). Dura até o começo do seu próximo turno, até perder HP ou ser atingido por ataque ou feitiço ofensivo.',
+  },
+  {
+    id: 'brawny-conjuration',
+    nome: 'Brawny Conjuration',
+    livro: 'natural-fantasy',
+    classes: ['wayfarer', 'esper', 'fury', 'darkblade', 'chimerist'],
+    resumo:
+      'No Magic Check de feitiço ou ritual, pode trocar um dos atributos por MIG. Se o Accuracy Check da arma equipada usa MIG, ela conta como arcana para poderes e efeitos que pedem arma arcana.',
+  },
+  {
+    id: 'green-thumb',
+    nome: 'Green Thumb',
+    livro: 'natural-fantasy',
+    classes: ['floralist'],
+    resumo:
+      'Ao preencher seções do Relógio de Germinação, pode preencher 1 a mais ou 1 a menos (mínimo 0), uma vez, até o relógio esvaziar de novo. O dano das suas magissementes ignora Resistances.',
+  },
+  {
+    id: 'precise-dosage',
+    nome: 'Precise Dosage',
+    livro: 'natural-fantasy',
+    classes: ['loremaster', 'gourmet', 'tinkerer', 'merchant'],
+    resumo:
+      'Poções e iguarias que você cria e feitiços que você lança podem fazer as criaturas passarem do HP e MP máximos, até 150% deles. No fim da cena, o que passou do máximo volta ao máximo.',
+  },
+  {
+    id: 'house-specialty',
+    nome: 'House Specialty',
+    livro: 'natural-fantasy',
+    classes: ['gourmet'],
+    resumo:
+      'Ao pegar o poder, escolhe três sabores e três efeitos de uma lista (luz/trevas, furor, veneno, recuperações). Ao criar uma iguaria com exatamente 3 ingredientes, um de cada sabor escolhido, pode ignorar os efeitos normais e aplicar um, dois ou os três efeitos escolhidos.',
+  },
+  {
+    id: 'valiant-strike',
+    nome: 'Valiant Strike',
+    livro: 'natural-fantasy',
+    classes: ['commander', 'fury', 'guardian', 'pilot', 'weaponmaster'],
+    resumo:
+      'Com Bone Crusher num só alvo e escudo equipado, pode desafiar essa criatura até o fim do seu próximo turno: ela inclui você nos ataques e feitiços ofensivos. Uma vez por turno, o ataque livre com arma corpo a corpo de uma mão (ou espada ou adaga personalizada) causa 5 a mais nela.',
+  },
+  {
+    id: 'side-by-side',
+    nome: 'Side by Side',
+    livro: 'natural-fantasy',
+    classes: ['wayfarer'],
+    skill: 'faithful-companion',
+    resumo:
+      'O companheiro causa 5 a mais de dano. Quando ele faz um Check, 1 Fabula Point invoca um Trait dele para rolar de novo. Depois de uma ação dele no seu turno, vocês recuperam 10 MP cada ou o primeiro Check de um dos dois ganha um bônus igual ao NP de Faithful Companion.',
+  },
+  {
+    id: 'chin-up',
+    nome: 'Chin Up!',
+    livro: 'natural-fantasy',
+    classes: ['esper', 'orator', 'chanter'],
+    skill: 'my-trust-in-you',
+    resumo:
+      'Ao usar My Trust in You em outro personagem, ele escolhe um atributo e passa a tratar o dado dele como um tamanho maior (até d12) até o fim da cena ou até você usar a Skill nele de novo.',
+  },
+  {
+    id: 'purifying-moonlight',
+    nome: 'Purifying Moonlight',
+    livro: 'natural-fantasy',
+    classes: ['entropist', 'spiritist'],
+    resumo:
+      'Com arma arcana, ao atingir criaturas com feitiço ofensivo e RA 8 ou mais, elas perdem os efeitos de feitiços com duração Scene. Ao lançar feitiço em aliados com arma arcana, escolhe um status: todos os alvos se recuperam dele.',
+  },
+  {
+    id: 'inner-wellspring',
+    nome: 'Inner Wellspring',
+    livro: 'natural-fantasy',
+    classes: ['invoker'],
+    resumo:
+      'Ao pegar o poder e a cada descanso, escolhe um manancial (água, ar, fogo, raio ou terra) até o próximo descanso: ele conta como presente em toda cena, dá Rituals de Elementalism desse elemento, Resistance ao tipo e deixa você trocar o tipo do seu dano pelo dele (ignorando Resistances).',
+  },
+  {
+    id: 'manipulate-magic',
+    nome: 'Manipulate Magic',
+    livro: 'natural-fantasy',
+    classes: ['elementalist', 'entropist', 'invoker', 'symbolist'],
+    skill: 'invocation',
+    resumo:
+      'Depois que um inimigo acerta ou erra você com feitiço ofensivo, se o Magic Check dele foi par, faz uma invocação contra ele sem ação e sem MP (não "Praga", só nele, sem Connected Invocations).',
+  },
+  {
+    id: 'wall-of-thorns',
+    nome: 'Wall of Thorns',
+    livro: 'natural-fantasy',
+    classes: ['floralist', 'darkblade'],
+    skill: 'chloromancy',
+    resumo:
+      'Resistant a dano light e poison. Ao perder HP em Crisis com magissemente no jardim, pode preencher 1 seção do Relógio. Shadow Strike pode causar poison (sem trocar o tipo), com 2 × seções preenchidas a mais.',
+  },
+  {
+    id: 'words-of-wisdom',
+    nome: 'Words of Wisdom',
+    livro: 'natural-fantasy',
+    classes: ['commander', 'loremaster', 'orator'],
+    resumo:
+      'No teste de apoio, se o líder te entende, usa AST + AST, AST + VON ou VON + VON. Ao ajudar o teste de outro no seu turno em conflito, 10 MP dão até dois benefícios: ele recupera 20 MP; livra-se de dazed, enraged e shaken; faz ataque livre ou feitiço (até 20 MP) sem ação no fim do turno dele; preenche ou apaga 1 seção a mais num relógio.',
+  },
+  {
+    id: 'power-of-the-five-wellsprings',
+    nome: 'Power of the Five Wellsprings',
+    livro: 'natural-fantasy',
+    classes: ['invoker'],
+    resumo:
+      'Depois de invocar em conflito, você e um aliado tratam um atributo como um tamanho maior (até d12) até o fim da cena ou nova invocação: ar INS, terra à escolha, fogo DEX, raio MIG, água WLP.',
+  },
+  {
+    id: 'for-a-better-future',
+    nome: 'For a Better Future',
+    livro: 'natural-fantasy',
+    classes: ['merchant'],
+    skills: ['winds-of-commerce', 'true-treasure'],
+    resumo:
+      'Pode gastar Pontos de Comércio no lugar de Fabula Points (menos para alterar a história). Ao receber 2 ou mais Pontos de Comércio, pode receber 1 e dar prosperidade (NP de Winds of Commerce + NP de True Treasure) a um assentamento a 1 dia de viagem. Prosperidade 10: custos em zenit pela metade; 15: descansa de graça e Viagem no máximo d8; 20: Ultima Points de Villains custam o dobro.',
+  },
+  {
+    id: 'auramancer-refraction',
+    nome: 'Auramancer Refraction',
+    livro: 'natural-fantasy',
+    classes: ['arcanist', 'spiritist'],
+    resumo:
+      'Exige ter o feitiço Aura e/ou Barreira. Escolhe um tipo (air, bolt, earth, fire, ice, light): quando um inimigo causa dano a criaturas sob seu Aura ou Barreira, o dano delas cai metade do seu nível de Spiritist (ou nível ÷ 10, o maior) antes das afinidades, e você causa metade do seu nível desse tipo ao inimigo, uma vez até o começo do seu próximo turno.',
+  },
+  {
+    id: 'all-you-can-eat',
+    nome: 'All-You-Can-Eat',
+    livro: 'natural-fantasy',
+    classes: ['gourmet'],
+    resumo: 'Uma vez por cena, ao usar Cooking, combina quatro ingredientes numa iguaria.',
+  },
+  {
+    id: 'fleeting-tranquility',
+    nome: 'Fleeting Tranquility',
+    livro: 'natural-fantasy',
+    classes: ['dancer', 'esper', 'spiritist', 'rogue', 'symbolist'],
+    resumo:
+      'Hallucination e Torpor aplicam as duas condições a cada alvo. Em conflito, uma ação e até 20 MP: a cada 10 MP, um inimigo com 2 ou mais status perde todos eles e metade do seu nível + 10 × (status removidos) em HP; recupera 20 MP por inimigo que entrar em Crisis ou cair a 0 HP.',
+  },
 ]
 
 const POR_ID = new Map(HEROICAS.map((h) => [h.id, h]))

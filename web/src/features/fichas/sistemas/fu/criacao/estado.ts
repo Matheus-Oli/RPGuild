@@ -7,6 +7,7 @@ import { equipamentoDoCatalogo } from '../equipamento'
 import { feiticoDoCatalogo, feiticoParaAFicha } from '../feiticos'
 import { montarArma } from '../atlas/armasPersonalizadas'
 import { equipar, itemDoCatalogo } from '../inventario'
+import { slTotal } from '../motor'
 import { NIVEIS_DO_ATRIBUTO } from '../niveis'
 import { aplicarRemendo } from '../../../remendo'
 import type { ClassicoFu } from './classicos'
@@ -135,8 +136,14 @@ export function rascunhoNaTela(e: EstadoDaCriacao, mestre: boolean): DadosFu {
 
 /** A ficha pronta para o "Criar": tudo cheio, 3 Fabula Points e o zenit que sobrou + o rolado. */
 export function montarFicha(e: EstadoDaCriacao): DadosFu {
+  // Winds of Commerce na criação: começa com 2 Pontos de Comércio.
+  const comercio =
+    slTotal(e.dados, 'winds-of-commerce') > 0 && e.dados.commerce.points === 0
+      ? { ...e.dados.commerce, points: 2 }
+      : e.dados.commerce
   return {
     ...e.dados,
+    commerce: comercio,
     kind: 'player',
     exp: 0,
     attributes: atributosFinais(e),
@@ -218,6 +225,7 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
     },
     learned: (c.aprendidos ?? []).map((a) => ({ id: novoId(), ...a })),
     gadgets: { alchemy: 0, infusions: 0, magitech: 0, ...c.gadgets },
+    garden: { ...e.dados.garden, known: c.jardim ?? [], planted: null, clock: 0 },
   }
   for (const { item, espaco } of itens)
     if (espaco) dados = aplicarRemendo(dados, equipar(dados, espaco, item.id))

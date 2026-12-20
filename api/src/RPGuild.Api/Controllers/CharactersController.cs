@@ -32,6 +32,27 @@ public sealed class CharactersController(FichaService fichas, LayoutDaFichaServi
         return this.ParaResposta(resultado, ficha => Created($"/api/characters/{ficha.Id}", ficha));
     }
 
+    // Fabula Ultima, passo 14: os aliados (outros jogadores) e o benefício de uma Atividade de Acampamento.
+    [HttpGet("campaigns/{campaignId:guid}/camp-allies")]
+    [ProducesResponseType<IReadOnlyList<AliadoResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Aliados(Guid campaignId, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.AliadosAsync(User.Id(), campaignId, cancellationToken);
+        return this.ParaResposta(resultado, lista => Ok(lista));
+    }
+
+    [HttpPost("characters/{id:guid}/camp-benefits")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> BeneficioDeAcampamento(
+        Guid id, BeneficioDeAcampamentoRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.ReceberBeneficioDeAcampamentoAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
     [HttpGet("characters/{id:guid}")]
     [ProducesResponseType<FichaResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

@@ -15,6 +15,7 @@ export type IdDoPasso =
   | 'classes'
   | 'bonds'
   | 'feiticos'
+  | 'natural'
   | 'equipamento'
   | 'detalhes'
   | 'resumo'
@@ -25,6 +26,7 @@ const TODOS: { id: IdDoPasso; titulo: string }[] = [
   { id: 'classes', titulo: 'Classes' },
   { id: 'bonds', titulo: 'Bonds' },
   { id: 'feiticos', titulo: 'Feitiços' },
+  { id: 'natural', titulo: 'Natural Fantasy' },
   { id: 'equipamento', titulo: 'Equipamento' },
   { id: 'detalhes', titulo: 'Nome e retrato' },
   { id: 'resumo', titulo: 'Resumo' },
@@ -37,8 +39,17 @@ export const conjura = (d: DadosFu) =>
   d.spells.length > 0 ||
   d.arcana.bound.length > 0
 
-/** Os passos que valem para o rascunho de agora. */
-export const passosDe = (d: DadosFu) => TODOS.filter((p) => p.id !== 'feiticos' || conjura(d))
+/** Alguma classe do Atlas Natural Fantasy (jardim, receitas ou comércio) está no rascunho. */
+export const temClasseDoNatural = (d: DadosFu) =>
+  slTotal(d, 'chloromancy') > 0 || slTotal(d, 'cooking') > 0 || slTotal(d, 'winds-of-commerce') > 0
+
+/** Os passos que valem para o rascunho de agora (o do Natural Fantasy, só com a classe ou a regra). */
+export const passosDe = (d: DadosFu, regraDeAcampamento = false) =>
+  TODOS.filter(
+    (p) =>
+      (p.id !== 'feiticos' || conjura(d)) &&
+      (p.id !== 'natural' || temClasseDoNatural(d) || regraDeAcampamento),
+  )
 
 export interface PropsDoPasso {
   estado: EstadoDaCriacao
@@ -52,6 +63,8 @@ export interface PropsDoPasso {
   campanhaId: string
   /** A regra da mesa que libera Rare Items no equipamento inicial. */
   raroLiberado: boolean
+  /** A regra da mesa das Atividades de Acampamento (Atlas Natural Fantasy). */
+  regraDeAcampamento: boolean
 }
 
 /** Pendências que travam o jogador e não o mestre (NPC). */
@@ -105,6 +118,14 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
         })
       if (slTotal(d, 'bind-and-summon') > 0 && d.arcana.bound.length === 0)
         falta.push('Vincule um Arcano (Bind and Summon).')
+      return doJogador(p, falta)
+    }
+    case 'natural': {
+      const falta: string[] = []
+      if (slTotal(d, 'chloromancy') > 0 && d.garden.known.length < slTotal(d, 'chloromancy'))
+        falta.push('Escolha as magissementes que o personagem conhece (Chloromancy).')
+      if (p.regraDeAcampamento && d.camp.chosen.length < 2)
+        falta.push('Escolha as duas atividades de acampamento.')
       return doJogador(p, falta)
     }
     case 'equipamento': {

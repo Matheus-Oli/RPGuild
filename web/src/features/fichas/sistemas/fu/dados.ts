@@ -190,6 +190,10 @@ const esquemaDaPeculiaridade = item({
   name: texto(),
   option: texto(),
   notes: texto(),
+  /** Contador da Peculiaridade (Exaustão, Últimos Adeuses, perguntas do Desperto e do Grimório; Natural Fantasy). */
+  counter: inteiro(0, 99, 0),
+  /** Marca de "já usou" (Desperto: o custo ignorado até o próximo descanso). */
+  used: simNao(),
 })
   .nullable()
   .catch(null)
@@ -220,6 +224,17 @@ const esquemaDoPoderZero = z
 /** O que o personagem aprendeu das listas do Atlas: Danças, Símbolos, escalas e tons. */
 export const TIPOS_APRENDIDOS = ['dance', 'symbol', 'scale', 'tone'] as const
 export type TipoAprendido = (typeof TIPOS_APRENDIDOS)[number]
+
+/** Os cinco sabores dos ingredientes do Gourmet (Atlas Natural Fantasy, p. 150). */
+export const SABORES = ['bitter', 'salty', 'sour', 'sweet', 'umami'] as const
+export type Sabor = (typeof SABORES)[number]
+
+/** Os cinco mananciais do Invoker (Atlas Natural Fantasy, p. 156). */
+export const MANANCIAIS = ['air', 'earth', 'fire', 'bolt', 'water'] as const
+export type Manancial = (typeof MANANCIAIS)[number]
+
+/** As seções do Relógio de Germinação do Floralist (Atlas Natural Fantasy, p. 140). */
+export const SECOES_DA_GERMINACAO = 4
 
 /** Uma arma personalizada (Atlas High Fantasy, p. 106): as personalizações e a forma (Shifting). */
 const esquemaDaArmaPersonalizada = z
@@ -400,6 +415,56 @@ const esquema = z.object({
   zeroPower: esquemaDoPoderZero,
   /** Danças, Símbolos, escalas e tons aprendidos (passo 13); `catalog` = id em `atlas/aprendidos.ts`. */
   learned: lista(item({ kind: z.enum(TIPOS_APRENDIDOS).catch('dance'), catalog: texto() })),
+  /**
+   * O jardim do Floralist (passo 14): as magissementes que conhece (`known`, ids de `natural/
+   * magissementes.ts`), a plantada agora (`planted`), as seções do Relógio de Germinação (`clock`,
+   * 0 a 4) e se já usou o Dedo Verde (`thumbUsed`) e a Cloromancia Maior (`greaterUsed`) neste turno.
+   */
+  garden: objeto({
+    known: z.array(z.string()).catch([]),
+    planted: textoOuNulo(),
+    clock: inteiro(0, SECOES_DA_GERMINACAO, 0),
+    thumbUsed: simNao(),
+    greaterUsed: simNao(),
+  }),
+  /**
+   * As receitas do Gourmet (passo 14): os ingredientes (`flavor` = um dos cinco sabores), as combinações
+   * já descobertas (`key` = os dois sabores em ordem, "bitter+salty"; `effect` = o d12; `option` = a
+   * escolha do efeito), o Rodízio usado nesta cena e a Especialidade da Casa (três sabores, três
+   * efeitos e as escolhas de tipo).
+   */
+  recipes: objeto({
+    ingredients: lista(item({ name: texto(), flavor: z.enum(SABORES).nullable().catch(null) }), 80),
+    combos: lista(item({ key: texto(), effect: inteiro(1, 12, 1), option: texto() }), 15),
+    rodizioUsed: simNao(),
+    house: objeto({
+      flavors: z.array(z.string()).catch([]),
+      effects: z.array(z.string()).catch([]),
+      options: texto(),
+    }),
+  }),
+  /** Os mananciais da cena (até 2, marcados pelo jogador) e o Manancial Interior (Invoker, passo 14). */
+  invoker: objeto({
+    springs: z.array(z.string()).catch([]),
+    inner: textoOuNulo(),
+  }),
+  /** Os Pontos de Comércio do Merchant e os assentamentos que ele ajudou (passo 14). */
+  commerce: objeto({
+    points: inteiro(0, 99, 0),
+    trueTreasureUsed: simNao(),
+    settlements: lista(item({ name: texto(), prosperity: inteiro(0, 9999, 0) }), 30),
+  }),
+  /**
+   * Atividades de Acampamento (passo 14): as atividades que a ficha conhece (`chosen`, ids de
+   * `natural/acampamento.ts`) e os benefícios ativos até o próximo descanso (`active`: `activity`,
+   * `from` = quem fez, quando veio de um aliado, `note`, `used`). `done` = quantas atividades já fez
+   * neste descanso.
+   */
+  camp: objeto({
+    chosen: z.array(z.string()).catch([]),
+    active: lista(item({ activity: texto(), from: texto(), note: texto(), used: simNao() }), 40),
+    done: inteiro(0, 9, 0),
+  }),
 })
 
 /** O `data` da ficha de Fabula Ultima. */

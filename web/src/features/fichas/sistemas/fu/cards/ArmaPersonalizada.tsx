@@ -193,9 +193,10 @@ function Janela({ onFechar }: { onFechar: () => void }) {
           Arma personalizada
         </h2>
         <p className="m-0 text-muted-foreground">
-          Atlas High Fantasy, p. 106. Começa com {CUSTO_BASE} zenit, de duas mãos, sem ser marcial,
-          Accuracy DEX + INS ou DEX + MIG e dano HR + 5 physical, e recebe{' '}
-          {PERSONALIZACOES_POR_ARMA} personalizações. Shifting custa +100 z e dá uma segunda forma.
+          Atlas High Fantasy, p. 106 (exemplos do Natural Fantasy, p. 114). Começa com {CUSTO_BASE}{' '}
+          zenit, de duas mãos, sem ser marcial, Accuracy DEX + INS ou DEX + MIG e dano HR + 5
+          physical, e recebe {PERSONALIZACOES_POR_ARMA} personalizações. Shifting custa +100 z e dá
+          uma segunda forma.
         </p>
         <details>
           <summary className="cursor-pointer">Exemplos do livro</summary>

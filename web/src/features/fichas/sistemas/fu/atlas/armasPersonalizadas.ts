@@ -1,6 +1,7 @@
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import { novoId } from '../../../componentes/edicao'
 import { numerosVazios, type Atributo, type ItemDoInventario } from '../dados'
+import type { LivroDoAtlas } from '../classes'
 import type { CategoriaDeArma } from '../equipamento'
 
 /**
@@ -144,6 +145,7 @@ export function itemDaForma(
     dano?: number
     defesa?: number
     defesaMagica?: number
+    tipo?: TipoDeDano
   } = {},
 ): ItemDoInventario {
   const n = numerosDaForma(e)
@@ -153,7 +155,7 @@ export function itemDaForma(
     accuracy: [...e.precisao] as [Atributo, Atributo],
     accuracyBonus: extra.bonusDePrecisao ?? n.bonusDePrecisao,
     damage: extra.dano ?? n.dano,
-    damageType: n.tipo,
+    damageType: extra.tipo ?? n.tipo,
     twoHanded: true,
     ranged: e.distancia,
     martial: n.marcial,
@@ -204,6 +206,8 @@ export interface ArmaDeExemplo {
   nome: string
   custo: number
   rara: boolean
+  /** O livro de onde vem (padrão: Atlas High Fantasy). */
+  livro?: LivroDoAtlas
   formas: FormaDeExemplo[]
 }
 
@@ -449,6 +453,245 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
       },
     ],
   },
+  {
+    id: 'gastrafetes',
+    familia: 'Heavy Crossbows',
+    nome: 'Gastrafetes',
+    custo: 300,
+    rara: false,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Gastrafetes',
+        spec: f('bow', true, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'helepolis',
+    familia: 'Heavy Crossbows',
+    nome: 'Helepolis',
+    custo: 1600,
+    rara: true,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Helepolis',
+        spec: f('bow', true, DEX_VIG, ['accurate', 'powerful', 'defense-boost'], 'fire'),
+        numeros: { dano: 14 },
+        notas: '+5 de dano contra criaturas slow.',
+      },
+    ],
+  },
+  {
+    id: 'hammer-drill',
+    familia: 'Jackhammers',
+    nome: 'Hammer Drill',
+    custo: 300,
+    rara: false,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Hammer Drill',
+        spec: f('spear', false, DEX_AST, ['accurate', 'powerful', 'defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'self-destroyer',
+    familia: 'Jackhammers',
+    nome: 'Self-Destroyer',
+    custo: 1400,
+    rara: true,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Self-Destroyer',
+        spec: f('spear', false, DEX_AST, ['accurate', 'powerful', 'defense-boost'], 'earth'),
+        numeros: { dano: 14 },
+        notas:
+          'Ao reduzir um inimigo a 0 PV com esta arma, recebe um material (escolhido pelo mestre) de valor até 100 × seu nível de Tinkerer.',
+      },
+    ],
+  },
+  {
+    id: 'brass-key',
+    familia: 'Wind-up Keys',
+    nome: 'Brass Key',
+    custo: 300,
+    rara: false,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Brass Key',
+        spec: f('arcane', true, DEX_AST, ['accurate', 'elemental', 'defense-boost'], 'bolt'),
+      },
+    ],
+  },
+  {
+    id: 'rusted-key',
+    familia: 'Wind-up Keys',
+    nome: 'Rusted Key',
+    custo: 800,
+    rara: true,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Rusted Key',
+        spec: f('arcane', true, DEX_AST, ['accurate', 'elemental', 'defense-boost'], 'bolt'),
+        notas:
+          'Todo o dano dos seus feitiços vira air (não muda). Quando um aliado presente faz Guard, pode trocar a chave por outra da mochila.',
+      },
+    ],
+  },
+  {
+    id: 'eyre',
+    familia: 'Rain-shooters',
+    nome: 'Eyre',
+    custo: 400,
+    rara: false,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Eyre (forma I)',
+        spec: f('dagger', false, DEX_AST, ['defense-boost', 'magic-defense-boost', 'shifting']),
+      },
+      {
+        nome: 'Eyre (forma II)',
+        spec: f('firearm', true, DEX_AST, ['accurate', 'shifting', 'powerful']),
+      },
+    ],
+  },
+  {
+    id: 'earnshaw',
+    familia: 'Rain-shooters',
+    nome: 'Earnshaw',
+    custo: 1000,
+    rara: true,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Earnshaw (forma I)',
+        spec: f(
+          'dagger',
+          false,
+          DEX_AST,
+          ['defense-boost', 'magic-defense-boost', 'shifting'],
+          'dark',
+        ),
+        numeros: { dano: 9 },
+        notas: 'Com um aliado de Bond de afeição na cena, o dano ignora Immunities e Resistances.',
+      },
+      {
+        nome: 'Earnshaw (forma II)',
+        spec: f('firearm', true, DEX_AST, ['accurate', 'shifting', 'powerful'], 'dark'),
+        numeros: { dano: 14 },
+        notas: 'Com um aliado de Bond de afeição na cena, o dano ignora Immunities e Resistances.',
+      },
+    ],
+  },
+  {
+    id: 'rosenschwert',
+    familia: 'Floral Shears',
+    nome: 'Rosenschwert',
+    custo: 300,
+    rara: false,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Rosenschwert',
+        spec: f('sword', false, DEX_AST, ['accurate', 'powerful', 'magic-defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'crescent-shears',
+    familia: 'Floral Shears',
+    nome: 'Crescent Shears',
+    custo: 1000,
+    rara: true,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Crescent Shears',
+        spec: f('sword', false, DEX_AST, ['accurate', 'powerful', 'magic-defense-boost'], 'light'),
+        numeros: { dano: 10 },
+        notas: 'Ao usar Graft, pode apagar 1 seção do Relógio de Germinação.',
+      },
+    ],
+  },
+  {
+    id: 'pickaxe',
+    familia: 'Crystal Gatherer Spades',
+    nome: 'Pickaxe',
+    custo: 300,
+    rara: false,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Pickaxe',
+        spec: f('heavy', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'vanguard-spade',
+    familia: 'Crystal Gatherer Spades',
+    nome: 'Vanguard Spade',
+    custo: 1300,
+    rara: true,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Vanguard Spade',
+        spec: f('heavy', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
+        numeros: { dano: 16 },
+        notas: 'Resistant a dano earth; ao sofrer dano earth, recebe 50 zenit e recupera 1 IP.',
+      },
+    ],
+  },
+  {
+    id: 'copper-rattles',
+    familia: 'Meteor Bells',
+    nome: 'Copper Rattles',
+    custo: 400,
+    rara: false,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Copper Rattles (forma I)',
+        spec: f('brawling', false, DEX_VIG, ['quick', 'shifting']),
+      },
+      {
+        nome: 'Copper Rattles (forma II)',
+        spec: f('flail', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'ice'),
+      },
+    ],
+  },
+  {
+    id: 'water-bell',
+    familia: 'Meteor Bells',
+    nome: 'Water Bell',
+    custo: 1500,
+    rara: true,
+    livro: 'natural-fantasy',
+    formas: [
+      {
+        nome: 'Water Bell (forma I)',
+        spec: f('brawling', false, DEX_VIG, ['quick', 'shifting']),
+        numeros: { dano: 9 },
+        notas:
+          'Depois de resolver uma invocação de água, pode fazer um ataque livre com esta arma (RA conta como 0 no dano).',
+      },
+      {
+        nome: 'Water Bell (forma II)',
+        spec: f('flail', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'ice'),
+        numeros: { dano: 16 },
+        notas:
+          'Depois de resolver uma invocação de água, pode fazer um ataque livre com esta arma (RA conta como 0 no dano).',
+      },
+    ],
+  },
 ]
 
 /** As formas do exemplo como itens prontos para a mochila (duas, se for Shifting). */
@@ -467,6 +710,7 @@ export function itensDoExemplo(a: ArmaDeExemplo): ItemDoInventario[] {
       {
         ...fo.numeros,
         notas: fo.notas,
+        tipo: fo.spec.elemento,
       },
     ),
   )

@@ -10,6 +10,7 @@ import {
   Hammer,
   Gem,
   Heart,
+  Leaf,
   Link2,
   ListChecks,
   Music,
@@ -19,13 +20,16 @@ import {
   ShieldAlert,
   Sparkles,
   Swords,
+  Tent,
   TrendingUp,
   Wand2,
 } from 'lucide-react'
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
+import { Acampamento } from './cards/Acampamento'
 import { Atlas } from './cards/Atlas'
+import { Natural } from './cards/Natural'
 import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards/Basicos'
 import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
@@ -240,6 +244,24 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'natural',
+      titulo: 'Atlas Natural Fantasy',
+      dica: DICAS.natural,
+      icone: Leaf,
+      Componente: Natural,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
+      id: 'acampamento',
+      titulo: 'Atividades de Acampamento',
+      dica: DICAS.acampamento,
+      icone: Tent,
+      Componente: Acampamento,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
       id: 'anotacoes',
       titulo: 'Anotações',
       dica: DICAS.anotacoes,
@@ -278,12 +300,18 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'clocks', x: 6, y: 107, w: 6, h: 9 },
     { i: 'projects', x: 0, y: 110, w: 6, h: 18 },
     { i: 'atlas', x: 6, y: 116, w: 6, h: 16 },
+    { i: 'natural', x: 0, y: 128, w: 6, h: 18 },
+    { i: 'acampamento', x: 6, y: 132, w: 6, h: 14 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'bonds', 'fabula', 'nivel'] },
     { id: 'atributos', rotulo: 'Atributos', cards: ['atributos', 'status', 'defesas', 'checks'] },
-    { id: 'vida', rotulo: 'HP e conflito', cards: ['medidas', 'conflito', 'acoes', 'clocks'] },
-    { id: 'classes', rotulo: 'Classes', cards: ['classes', 'atlas', 'projects'] },
+    {
+      id: 'vida',
+      rotulo: 'HP e conflito',
+      cards: ['medidas', 'conflito', 'acoes', 'clocks', 'acampamento'],
+    },
+    { id: 'classes', rotulo: 'Classes', cards: ['classes', 'atlas', 'natural', 'projects'] },
     { id: 'equipamento', rotulo: 'Equipamento', cards: ['equipamento', 'ataques', 'inventario'] },
     { id: 'magia', rotulo: 'Magia', cards: ['feiticos', 'rituais', 'arcanos'] },
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },

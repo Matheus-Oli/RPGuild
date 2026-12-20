@@ -155,9 +155,10 @@ export function bloqueioDaHeroica(d: DadosFu, h: HeroicSkill): string | null {
     }
   }
   if (h.nivel && d.level < h.nivel) return `requer o nível ${h.nivel}`
-  if (h.skill && !temSkill(d, h.skill)) {
-    const skill = CLASSES.flatMap((c) => c.skills).find((s) => s.id === h.skill)
-    return `requer a Skill ${skill?.nome ?? h.skill}`
+  for (const id of [...(h.skill ? [h.skill] : []), ...(h.skills ?? [])]) {
+    if (temSkill(d, id)) continue
+    const skill = CLASSES.flatMap((c) => c.skills).find((s) => s.id === id)
+    return `requer a Skill ${skill?.nome ?? id}`
   }
   return null
 }

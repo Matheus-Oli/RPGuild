@@ -4,7 +4,7 @@ import { BotaoAdicionar, CampoDeTexto, CampoNumerico } from '../../../componente
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
-import { CLASSES, classeDoCatalogo, type ClasseFu } from '../classes'
+import { CLASSES, classeDoCatalogo, NOME_DO_ATLAS, type ClasseFu } from '../classes'
 import { efeitoDaHeroica, efeitoDaSkill, type EfeitoDaSkill } from '../efeitos'
 import { heroicaDoCatalogo } from '../heroicas'
 import { fazProjects, fazRituals, marciaisLiberados } from '../motor'
@@ -216,7 +216,7 @@ function ClasseDoCatalogo({
           <span className="fu-classe-nome">
             <b>{classe.nome}</b>
             <DicaInfo
-              texto={`${classe.frase} Free Benefits: ${textoDosBeneficios(classe.beneficios)}. ${classe.livro ? 'Atlas High Fantasy' : 'Livro básico'}, p. ${classe.pagina}.`}
+              texto={`${classe.frase} Free Benefits: ${textoDosBeneficios(classe.beneficios)}. ${classe.livro ? NOME_DO_ATLAS[classe.livro] : 'Livro básico'}, p. ${classe.pagina}.`}
             />
           </span>
         }
@@ -443,7 +443,7 @@ function Heroicas() {
               valor: heroica.id,
               rotulo: heroica.nome,
               grupo: heroica.livro
-                ? 'Atlas High Fantasy'
+                ? NOME_DO_ATLAS[heroica.livro]
                 : heroica.classes.length
                   ? 'Com classe dominada'
                   : 'Para qualquer personagem',

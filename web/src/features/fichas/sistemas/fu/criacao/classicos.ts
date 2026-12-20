@@ -2,7 +2,9 @@ import type { Atributo, Dado } from '../dados'
 import type { Espaco } from '../inventario'
 import type { EspecDaForma } from '../atlas/armasPersonalizadas'
 import type { TipoAprendido } from '../dados'
+import type { LivroDoAtlas } from '../classes'
 import { CLASSICOS_DO_ATLAS } from './classicosAtlas'
+import { CLASSICOS_DO_NATURAL } from './classicosNatural'
 
 /**
  * Os Personagens Clássicos do livro básico (p. 172–175): arquétipos de nível 5 que servem de ponto
@@ -30,9 +32,11 @@ export interface ClassicoFu {
   /** Uma escolha que o livro deixa em aberto. */
   falta?: string
   /** De qual livro vem (o do Atlas High Fantasy aparece com o rótulo). */
-  livro?: 'high-fantasy'
+  livro?: LivroDoAtlas
   /** Danças, Símbolos, escalas e tons já aprendidos (Atlas High Fantasy). */
   aprendidos?: { kind: TipoAprendido; catalog: string }[]
+  /** As magissementes que o Floralist já conhece (Atlas Natural Fantasy). */
+  jardim?: string[]
   /** Uma arma personalizada (Atlas High Fantasy), equipada na mão principal. */
   armaPersonalizada?: { nome: string; spec: EspecDaForma }
 }
@@ -527,6 +531,10 @@ const CLASSICOS_BASICOS: ClassicoFu[] = [
   },
 ]
 
-export const CLASSICOS: ClassicoFu[] = [...CLASSICOS_BASICOS, ...CLASSICOS_DO_ATLAS]
+export const CLASSICOS: ClassicoFu[] = [
+  ...CLASSICOS_BASICOS,
+  ...CLASSICOS_DO_ATLAS,
+  ...CLASSICOS_DO_NATURAL,
+]
 
 export const classicoDoId = (id: string | null) => CLASSICOS.find((c) => c.id === id) ?? null

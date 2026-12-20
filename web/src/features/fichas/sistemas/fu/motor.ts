@@ -1,5 +1,6 @@
 import { efeitoDoArcano } from './arcanos'
 import { efeitoDaPeculiaridade } from './atlas/peculiaridades'
+import { efeitoPassivoDoJardim } from './natural/jardim'
 import { classeDoCatalogo, type ItemMarcial } from './classes'
 import { STATUS, type DadosFu, type ItemDoInventario, type Status } from './dados'
 import {
@@ -290,6 +291,8 @@ export function origensDaImunidade(d: DadosFu): Record<Status, string[]> {
   const peculiaridade = d.quirk && efeitoDaPeculiaridade(d.quirk.catalog, d.quirk.option)
   for (const s of peculiaridade?.imunidades ?? [])
     if (r[s]) r[s].push(d.quirk?.name || 'Peculiaridade')
+  const jardim = efeitoPassivoDoJardim(d)
+  for (const s of jardim?.imune ?? []) r[s]?.push(jardim?.origem ?? 'Jardim')
   for (const s of STATUS) if (d.statusImmunities[s]) r[s].push('escrita na ficha')
   return r
 }
@@ -356,6 +359,17 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
   // Qualities dos Rare Items equipados (Bulwark, Amulet, Omnishield, Initiative Up).
   for (const alvo of ['defense', 'magicDefense', 'initiative'] as const)
     p[alvo].push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, alvo)))
+  // Peculiaridades do Atlas Natural Fantasy: Survivor (+5 PV e PM, ou +2 PI) e Talking Beast (+2 sem armadura).
+  if (d.quirk?.catalog === 'survivor') {
+    const nome = d.quirk.name || 'Survivor'
+    p.hp.push({ valor: 5, origem: nome })
+    p.mp.push({ valor: 5, origem: nome })
+    if (d.quirk.option === 'ip') p.ip.push({ valor: 2, origem: nome })
+  }
+  if (d.quirk?.catalog === 'talking-beast' && !armaduraEquipada(d)) {
+    p.defense.push({ valor: 2, origem: d.quirk.name || 'Talking Beast' })
+    p.magicDefense.push({ valor: 2, origem: d.quirk.name || 'Talking Beast' })
+  }
   // Arcano invocado (passo 8): Roda +1 Defense, Portão +1 Magic Defense.
   const arcano = efeitoDoArcano(d)
   if (arcano.defense) p.defense.push({ valor: arcano.defense, origem: arcano.nome ?? 'Arcano' })
@@ -469,6 +483,9 @@ export function marciaisLiberados(d: DadosFu): Set<ItemMarcial> {
   const s = new Set<ItemMarcial>()
   for (const c of d.classes)
     for (const m of classeDoCatalogo(c.catalog)?.beneficios.martial ?? []) s.add(m)
+  // Survivor, opção "martial": armas corpo a corpo e à distância, armaduras e escudos marciais.
+  if (d.quirk?.catalog === 'survivor' && d.quirk.option === 'martial')
+    for (const m of ['melee', 'ranged', 'armor', 'shields'] as const) s.add(m)
   return s
 }
 

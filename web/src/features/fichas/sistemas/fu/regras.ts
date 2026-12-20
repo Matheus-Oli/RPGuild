@@ -1,6 +1,7 @@
 import type { Remendo } from '../../remendo'
 import { efeitoDoArcano } from './arcanos'
-import { bonusDaFicha, defesaFixaDaArmadura, imuneAoStatus, type Bonus } from './motor'
+import { efeitoPassivoDoJardim } from './natural/jardim'
+import { bonusDaFicha, defesaFixaDaArmadura, imuneAoStatus, temHeroica, type Bonus } from './motor'
 import {
   ATRIBUTOS,
   PARES_DE_EMOCAO,
@@ -46,10 +47,10 @@ export const statusQueBaixam = (d: DadosFu, atributo: Atributo): Status[] =>
  * Arcano do Grimório invocado, o dado de INS conta como um tamanho maior (até d12) antes dos status.
  */
 export const dadoAtual = (d: DadosFu, atributo: Atributo): Dado => {
-  const base =
-    atributo === 'ins' && efeitoDoArcano(d).insMaior
-      ? Math.min(12, d.attributes.ins + 2)
-      : d.attributes[atributo]
+  const maior =
+    (atributo === 'ins' && efeitoDoArcano(d).insMaior) ||
+    efeitoPassivoDoJardim(d)?.dadosMaiores.includes(atributo)
+  const base = maior ? Math.min(12, d.attributes[atributo] + 2) : d.attributes[atributo]
   return Math.max(6, base - 2 * statusQueBaixam(d, atributo).length) as Dado
 }
 
@@ -82,8 +83,12 @@ export const maximoDa = (d: DadosFu, m: Medida, bonus: Bonus = bonusDaFicha(d)) 
 export const atualDa = (d: DadosFu, m: Medida, bonus: Bonus = bonusDaFicha(d)) => {
   const max = maximoDa(d, m, bonus)
   const atual = d[m].current
-  return atual == null ? max : Math.max(0, Math.min(max, atual))
+  return atual == null ? max : Math.max(0, Math.min(tetoDe(d, m, max), atual))
 }
+
+/** Dosagem Precisa (Atlas Natural Fantasy): HP e MP podem passar do máximo, até 150%. */
+export const tetoDe = (d: DadosFu, m: Medida, max: number) =>
+  m !== 'ip' && temHeroica(d, 'precise-dosage') ? Math.floor(max * 1.5) : max
 
 /** HP atual maior que zero e igual ou menor que a Crisis. */
 export const emCrisis = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => {
@@ -94,7 +99,7 @@ export const emCrisis = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => {
 /** Grava o novo valor (cheio volta a null, para acompanhar o máximo). */
 const gravar = (d: DadosFu, m: Medida, valor: number, bonus: Bonus): Remendo<DadosFu> => {
   const max = maximoDa(d, m, bonus)
-  const novo = Math.max(0, Math.min(max, valor))
+  const novo = Math.max(0, Math.min(tetoDe(d, m, max), valor))
   return { [m]: { current: novo >= max ? null : novo } }
 }
 
