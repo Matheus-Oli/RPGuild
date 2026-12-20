@@ -80,6 +80,24 @@ export interface FeiticoDeNpc {
   /** Os dois atributos do Magic Check. */
   attributes: [Atributo, Atributo]
   effect: string
+  /** Bônus fixo no Magic Check, além do nível. */
+  accuracy?: number
+}
+
+/** Ajustes fixos de poderes e equipamento (o bestiário traz os números já com eles). */
+export interface AjustesDeNpc {
+  hp: number
+  mp: number
+  defense: number
+  magicDefense: number
+  initiative: number
+}
+export const SEM_AJUSTES: AjustesDeNpc = {
+  hp: 0,
+  mp: 0,
+  defense: 0,
+  magicDefense: 0,
+  initiative: 0,
 }
 
 export interface RegraDeNpc {
@@ -106,6 +124,7 @@ export interface DadosDoNpc {
   spells: FeiticoDeNpc[]
   specials: RegraDeNpc[]
   notes: string
+  adjust: AjustesDeNpc
 }
 
 /** O que cada uso do modelo acrescenta ou limita (o Veículo de Grupo, p. 66). */
@@ -167,6 +186,7 @@ export function npcVazio(nome = ''): DadosDoNpc {
     spells: [],
     specials: [],
     notes: '',
+    adjust: { ...SEM_AJUSTES },
   }
 }
 
@@ -193,6 +213,10 @@ export function normalizarNpc(bruto: unknown): DadosDoNpc {
     unknown
   >
   const aff = (o.affinities && typeof o.affinities === 'object' ? o.affinities : {}) as Record<
+    string,
+    unknown
+  >
+  const ajuste = (o.adjust && typeof o.adjust === 'object' ? o.adjust : {}) as Record<
     string,
     unknown
   >
@@ -243,6 +267,7 @@ export function normalizarNpc(bruto: unknown): DadosDoNpc {
         atributo((x.attributes as unknown[])?.[1], 'wlp'),
       ],
       effect: texto(x.effect, 600),
+      accuracy: inteiro(x.accuracy, -9, 20, 0),
     })),
     specials: lista(o.specials, 20, (x) => ({
       id: texto(x.id, 40),
@@ -250,6 +275,13 @@ export function normalizarNpc(bruto: unknown): DadosDoNpc {
       text: texto(x.text, 800),
     })),
     notes: texto(o.notes, 1000),
+    adjust: {
+      hp: inteiro(ajuste.hp, -999, 9999, 0),
+      mp: inteiro(ajuste.mp, -999, 9999, 0),
+      defense: inteiro(ajuste.defense, -99, 99, 0),
+      magicDefense: inteiro(ajuste.magicDefense, -99, 99, 0),
+      initiative: inteiro(ajuste.initiative, -99, 99, 0),
+    },
   }
 }
 
@@ -306,14 +338,16 @@ export function calcularNpc(d: DadosDoNpc, perfil: PerfilDeNpc = PERFIL_COMUM): 
   const campeao = d.rank === 'champion'
   const soldados = campeao ? d.replaces : 1
   const hpBase = 2 * d.level + 5 * atributos.mig
-  const hpMax = elite ? hpBase * 2 : campeao ? hpBase * soldados : hpBase
+  const hpMax = (elite ? hpBase * 2 : campeao ? hpBase * soldados : hpBase) + d.adjust.hp
   const mpBase = d.level + 5 * atributos.wlp
-  const mpMax = campeao ? mpBase * 2 : mpBase
+  const mpMax = (campeao ? mpBase * 2 : mpBase) + d.adjust.mp
   const bonusDePrecisao = Math.floor(d.level / 10) + (perfil.extraAccuracy ?? 0)
   const bonusDeDano = faixas * 5 + perfil.extraDamage
   const iniciativa = perfil.noInitiative
     ? null
-    : Math.floor((atributos.dex + atributos.ins) / 2) + (elite ? 2 : campeao ? soldados : 0)
+    : Math.floor((atributos.dex + atributos.ins) / 2) +
+      (elite ? 2 : campeao ? soldados : 0) +
+      d.adjust.initiative
   const ataques = d.attacks.slice(0, perfil.maxAttacks ?? d.attacks.length).map((a) => ({
     id: a.id,
     nome: a.name,
@@ -329,8 +363,8 @@ export function calcularNpc(d: DadosDoNpc, perfil: PerfilDeNpc = PERFIL_COMUM): 
     crise: Math.floor(hpMax / 2),
     mpMax,
     iniciativa,
-    defesa: atributos.dex,
-    defesaMagica: atributos.ins,
+    defesa: atributos.dex + d.adjust.defense,
+    defesaMagica: atributos.ins + d.adjust.magicDefense,
     bonusDePrecisao,
     bonusDeDano,
     poderes:

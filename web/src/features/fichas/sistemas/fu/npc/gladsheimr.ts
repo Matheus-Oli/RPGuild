@@ -59,4 +59,5 @@ export const GLADSHEIMR: DadosDoNpc = {
     },
   ],
   notes: '',
+  adjust: { hp: 0, mp: 0, defense: 0, magicDefense: 0, initiative: 0 },
 }

@@ -149,11 +149,15 @@ export const defense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
     defesaFixaDaArmadura(d)?.valor ?? dadoAtual(d, 'dex'),
     // Placophora (Mutant): a Defense vale 13 + metade do SL, se for melhor que a atual.
     defesaDaPlacophora(d)?.valor ?? 0,
-  ) + (bonus.defense ?? 0)
+  ) +
+  (bonus.defense ?? 0) +
+  (d.kind === 'npc' ? d.npc.adjust.defense : 0)
 
 /** Magic Defense: o tamanho do dado atual de INS + armadura, escudo, acessório e Skills. */
 export const magicDefense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
-  (defesaMagicaFixaDoVeiculo(d)?.valor ?? dadoAtual(d, 'ins')) + (bonus.magicDefense ?? 0)
+  (defesaMagicaFixaDoVeiculo(d)?.valor ?? dadoAtual(d, 'ins')) +
+  (bonus.magicDefense ?? 0) +
+  (d.kind === 'npc' ? d.npc.adjust.magicDefense : 0)
 
 /** Modificador de Initiative: 0, mudado por armadura, escudo e Skills. */
 export const initiative = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>

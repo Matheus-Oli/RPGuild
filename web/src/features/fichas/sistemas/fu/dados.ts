@@ -639,10 +639,23 @@ const esquema = z.object({
         /** Os dois atributos do Magic Check: (VIG + VON) ou (AST + VON), p. 307. */
         attributes: z.tuple([atributo, atributo]).catch(['ins', 'wlp']),
         effect: texto(),
+        /** Bônus fixo no Magic Check, além do nível (o "+n" do bestiário). */
+        accuracy: inteiro(-9, 20, 0),
       }),
       12,
     ),
     specials: lista(item({ name: texto(), text: texto() }), 24),
+    /**
+     * Ajustes fixos que poderes e equipamento do modelo davam (bestiário, passo 19): somam aos PV,
+     * PM, Defense, Magic Defense e Initiative que saem da conta do livro. Zero na ficha comum.
+     */
+    adjust: objeto({
+      hp: inteiro(-999, 9999, 0),
+      mp: inteiro(-999, 9999, 0),
+      defense: inteiro(-99, 99, 0),
+      magicDefense: inteiro(-99, 99, 0),
+      initiative: inteiro(-99, 99, 0),
+    }),
   }),
   /**
    * O familiar do Diabolista (Atlas Techno Fantasy, p. 122): um NPC demônio de nível 5, escrito como o

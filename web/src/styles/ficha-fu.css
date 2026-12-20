@@ -247,6 +247,10 @@
     opacity: 0.45;
     cursor: default;
   }
+  .fu-botao-ativo {
+    background: var(--azul-escuro);
+    color: var(--papiro, #fff);
+  }
   .fu-botao-perigo {
     border-color: var(--vinho);
     color: var(--vinho);

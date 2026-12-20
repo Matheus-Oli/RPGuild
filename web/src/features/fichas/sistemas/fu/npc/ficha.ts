@@ -53,6 +53,7 @@ export function modeloDaFicha(d: DadosFu, nome = ''): DadosDoNpc {
     })),
     spells: n.spells.map((s) => ({ ...s })),
     specials: n.specials.map((s) => ({ ...s })),
+    adjust: { ...n.adjust },
   }
 }
 
@@ -83,6 +84,7 @@ export function remendoDoModelo(m: DadosDoNpc): Remendo<DadosFu> {
       attacks: m.attacks,
       spells: m.spells,
       specials: m.specials,
+      adjust: m.adjust,
     },
   } as Remendo<DadosFu>
 }

@@ -652,6 +652,14 @@ Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-18.md`. **S
 - **API:** `RollsController` `GET campaigns/{id}/rolls/{rollId}/study`; `CharactersController` `GET campaigns/{id}/study-targets` e `POST campaigns/{id}/villain-enters` (só o mestre); Traço 4 (`extra`) nas rolagens do Fabula Ultima.
 - **Regras da mesa novas** (`rule_options.optionalRules`): `fu.buyFeatures` (botão Encomendar), `fu.failEvoke` (+1 Fabula Point, uma vez por cena, `conflict.failEvoked`), `fu.initialBonds` (Bond inicial de uma emoção no assistente) e `fu.costlySuccess` (lembrete nos Checks).
 
+## Bestiário pronto (passo 19)
+
+Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-19.md`. **Só em commit local (sem push).**
+
+- **Catálogo** (`fu/bestiario/`, dados em TypeScript): 56 criaturas do livro básico (`criaturas1.ts`, `criaturas2.ts`), 2 Exemplos de Chefes (`chefes.ts`: Ângela com duas lanternas e o relógio "Do pó viemos"; Tubarão-espinho) e os 15 vilões dos Atlas (`viloes-high.ts`, `viloes-natural.ts`, `viloes-techno.ts`), com todas as fichas de cada grupo (fases, aliados, partes) e os relógios. Só nomes e números; efeitos e descrições em texto nosso, termos de regra em inglês no código e nomes de criaturas como no livro em PT-BR. Os Antagonistas Ambientais do Natural Fantasy não entram.
+- **Tela:** botão "Bestiário" na seção Fichas da campanha (só o mestre, só `fu`), com as abas Criaturas, Chefes e Vilões, busca por nome e filtro por espécie e nível. "Criar" faz a cópia na campanha (`criar.ts`): ficha de NPC comum, sem ligação com o modelo; criatura nasce Soldado (o mestre promove no controle do passo 18); chefe e vilão criam todas as fichas do grupo e os relógios. O vilão leva o tipo (menor 5, maior 10, supremo 15 Pontos de Ultima) só na ficha principal; as outras trazem um lembrete da reserva compartilhada. O jogador só vê o que estudar (passo 18).
+- **Números do livro:** os PV, PM, Iniciativa, Defesa e Defesa Mágica do livro já trazem poderes e equipamento. O NPC ganhou `npc.adjust` (`hp`, `mp`, `initiative`, `defense`, `magicDefense`, somados à conta do passo 18; no `EstudoDeNpc.cs` também) e o feitiço ganhou `accuracy` (bônus no Magic Check). Ao criar, o ajuste é "valor do livro − conta do modelo", e a ficha bate com o livro e continua editável (campo "Ajustes de poderes e equipamento" no editor do NPC). A cópia não recalcula nada do nível.
+
 ## Materiais e fabricação (Atlas Natural Fantasy) (passo 15)
 
 Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-15.md`.
@@ -691,7 +699,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 16    | Atlas Techno Fantasy: Esper, Mutant, Pilot, Heroic Skills novas, Quirks, Technospheres                                                                                                          | Veículos                                | 13         | Sonnet                                                              | Feito    |
 | 17    | Veículos do Techno Fantasy: veículos do Pilot, batalhas em escala de veículo e Veículo de Grupo                                                                                                 | —                                       | 16, 10     | Sonnet                                                              | Feito    |
 | 18    | NPCs e Villains: ficha simplificada, Rank (Soldier, Elite, Champion), espécies, afinidades, NPC Spells e poderes de NPC, Study, Ultima Points; regras da mesa (`fu.*`)                          | Bestiário pronto                        | 9          | Sonnet                                                              | Feito    |
-| 19    | Bestiário pronto: os NPCs do capítulo 5 como modelo para o mestre criar NPC (e, se o Matheus quiser, os vilões dos Atlas)                                                                       | —                                       | 18         | Sonnet                                                              | A fazer  |
+| 19    | Bestiário pronto: criaturas do capítulo 5, Exemplos de Chefes e os vilões dos três Atlas, para o mestre criar NPC na campanha                                        | —                                       | 18         | Sonnet                                                              | Feito  |
 | 20    | Tour próprio da ficha, celular revisado, `/creditos` com os avisos, docs finais e PR para a `main`                                                                                              | —                                       | todos      | Sonnet                                                              | A fazer  |
 
 ## Roteiro de conferência

@@ -238,7 +238,7 @@ export function feiticoDoNpc(
     label: `Magic Check · ${s.name.trim() || 'Feitiço'}`,
     formula: comSituacional(
       par.map((x) => `1d${dadoAtual(d, x)}`).join('+'),
-      c.bonusDePrecisao + bonusDosChecks(d),
+      c.bonusDePrecisao + (s.accuracy ?? 0) + bonusDosChecks(d),
     ),
     usaD20: false,
     atributos: [...par],

@@ -76,10 +76,11 @@ public static class EstudoDeNpc
         var substituidos = Math.Clamp(Inteiro(npc["replaces"], 1), 1, 10);
         var especie = Texto(npc["species"]);
 
+        var ajuste = npc["adjust"] as JsonObject ?? [];
         var hpBase = 2 * nivel + 5 * dado["mig"];
-        var hp = posto == "elite" ? hpBase * 2 : posto == "champion" ? hpBase * substituidos : hpBase;
+        var hp = (posto == "elite" ? hpBase * 2 : posto == "champion" ? hpBase * substituidos : hpBase) + Inteiro(ajuste["hp"], 0);
         var mpBase = nivel + 5 * dado["wlp"];
-        var mp = posto == "champion" ? mpBase * 2 : mpBase;
+        var mp = (posto == "champion" ? mpBase * 2 : mpBase) + Inteiro(ajuste["mp"], 0);
 
         resposta["rank"] = posto;
         resposta["species"] = especie;
@@ -92,8 +93,8 @@ public static class EstudoDeNpc
 
         resposta["traits"] = new JsonArray([.. (npc["traits"] as JsonArray ?? []).Select(Texto).Where(t => t.Length > 0).Select(t => (JsonNode)t)]);
         resposta["attributes"] = new JsonObject { ["dex"] = dado["dex"], ["ins"] = dado["ins"], ["mig"] = dado["mig"], ["wlp"] = dado["wlp"] };
-        resposta["defense"] = dado["dex"];
-        resposta["magicDefense"] = dado["ins"];
+        resposta["defense"] = dado["dex"] + Inteiro(ajuste["defense"], 0);
+        resposta["magicDefense"] = dado["ins"] + Inteiro(ajuste["magicDefense"], 0);
         resposta["affinities"] = Afinidades(d, npc, especie);
         if (faixa < 3)
         {

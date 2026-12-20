@@ -214,6 +214,27 @@ export function FichaDeNpc({
           ))}
         </div>
       )}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="fx-pq">Ajustes de poderes e equipamento (somam à conta do livro):</span>
+        {(
+          [
+            ['hp', 'PV', -999, 9999],
+            ['mp', 'PM', -999, 9999],
+            ['defense', 'Defesa', -99, 99],
+            ['magicDefense', 'Defesa Mágica', -99, 99],
+            ['initiative', 'Iniciativa', -99, 99],
+          ] as const
+        ).map(([chave, rotulo, min, max]) => (
+          <Numero
+            key={chave}
+            rotulo={`Ajuste de ${rotulo}`}
+            valor={dados.adjust[chave]}
+            min={min}
+            max={max}
+            aoMudar={(n) => mudar({ adjust: { ...dados.adjust, [chave]: n } })}
+          />
+        ))}
+      </div>
       <div className="flex flex-col gap-1">
         <strong>Afinidades</strong>
         <div className="flex flex-wrap gap-2">
@@ -383,6 +404,13 @@ export function FichaDeNpc({
                   }}
                 />
               ))}
+              <Numero
+                rotulo="Bônus no Magic Check"
+                valor={s.accuracy ?? 0}
+                min={-9}
+                max={20}
+                aoMudar={(accuracy) => set({ accuracy })}
+              />
               <Numero
                 rotulo="Dano (RA + n)"
                 valor={s.damage ?? 0}
