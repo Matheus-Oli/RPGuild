@@ -675,10 +675,12 @@ const esquema = z.object({
   }),
   /**
    * O familiar do Diabolista (Atlas Techno Fantasy, p. 122): um NPC demônio de nível 5, escrito como o
-   * modelo do NPC (`npc/modelo.ts`); null = sem familiar. `familiarHp` = PV atuais (null = cheios).
+   * modelo do NPC (`npc/modelo.ts`); null = sem familiar. `familiarHp` e `familiarMp` = PV e PM atuais
+   * (null = cheios).
    */
   familiar: z.record(z.string(), z.unknown()).nullable().catch(null),
   familiarHp: inteiroOuNulo(0, 9999),
+  familiarMp: inteiroOuNulo(0, 9999),
   /** Fabricação (passo 15): o maior nível do grupo, para o teto do esboço (null = o nível desta ficha). */
   crafting: objeto({ groupLevel: inteiroOuNulo(5, 50) }),
 })

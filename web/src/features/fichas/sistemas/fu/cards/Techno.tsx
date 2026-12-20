@@ -3,7 +3,18 @@ import { DicaInfo } from '../../../componentes/DicaInfo'
 import { useEdicao } from '../../../componentes/edicao'
 import { SECOES_DO_RELOGIO_MENTAL } from '../dados'
 import { FichaDeNpc } from '../npc/FichaDeNpc'
-import { hpDoFamiliar, normalizarNpc, npcVazio, perfilDoFamiliar } from '../npc/modelo'
+import { CampoDaDL } from '@/features/rolagens/CampoDaDL'
+import { lerDL } from '@/features/rolagens/checkFu'
+import { useRolarNaFicha } from '../../../rolagens/contexto'
+import {
+  calcularNpc,
+  hpDoFamiliar,
+  normalizarNpc,
+  npcVazio,
+  perfilDoFamiliar,
+  type DadosDoNpc,
+} from '../npc/modelo'
+import { ataqueDoFamiliar, feiticoDoFamiliar } from '../testes'
 import { slTotal, temHeroica } from '../motor'
 import { atualDa, perder } from '../regras'
 import { useFu } from '../useFu'
@@ -185,6 +196,62 @@ function Teriomorfose() {
   )
 }
 
+/** Os botões de rolar do familiar: ataques (até 2) e feitiços, com os PM do familiar. */
+function AcoesDoFamiliar({ npc }: { npc: DadosDoNpc }) {
+  const { dados, mudarDados } = useFu()
+  const { podeRolar, rolar } = useRolarNaFicha()
+  const [dl, setDl] = useState('')
+  const perfil = perfilDoFamiliar(dados.level)
+  const mpMax = calcularNpc(npc, perfil).mpMax
+  const mp = Math.min(mpMax, dados.familiarMp ?? mpMax)
+  const ataques = npc.attacks.slice(0, perfil.maxAttacks ?? npc.attacks.length)
+  if (!ataques.length && !npc.spells.length) return null
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="fx-pq num">
+        PM {mp} / {mpMax} · age uma vez por turno, ao custo de uma ação sua
+      </span>
+      {podeRolar && <CampoDaDL valor={dl} aoMudar={setDl} />}
+      <ul className="fu-acoes">
+        {ataques.map((a) => (
+          <li key={a.id} className="fu-acao">
+            <b>{a.name.trim() || 'Ataque'}</b>
+            {podeRolar && (
+              <Botao
+                onClick={async () => {
+                  const r = await rolar(ataqueDoFamiliar(npc, dados.level, a, lerDL(dl)))
+                  if (r) setDl('')
+                }}
+              >
+                Atacar
+              </Botao>
+            )}
+          </li>
+        ))}
+        {npc.spells.map((s) => (
+          <li key={s.id} className="fu-acao">
+            <b>{s.name.trim() || 'Feitiço'}</b>
+            <span className="fx-pq">{s.cost} PM</span>
+            {podeRolar && (
+              <Botao
+                desligado={mp < s.cost}
+                onClick={async () => {
+                  const r = await rolar(feiticoDoFamiliar(npc, dados.level, s, lerDL(dl)))
+                  if (!r) return
+                  setDl('')
+                  mudarDados({ familiarMp: Math.max(0, mp - s.cost) })
+                }}
+              >
+                Lançar
+              </Botao>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /** O familiar do Diabolist (p. 122): um bloco simples de NPC demônio de nível 5 na ficha do dono. */
 function Familiar() {
   const { dados, mudarDados } = useFu()
@@ -218,6 +285,7 @@ function Familiar() {
           ))}
         </div>
       )}
+      <AcoesDoFamiliar npc={npc} />
       <FichaDeNpc
         dados={npc}
         perfil={perfil}

@@ -1,9 +1,10 @@
-import { Link2, RotateCw, Sparkle } from 'lucide-react'
+import { Eye, Link2, RotateCw, Sparkle } from 'lucide-react'
 import { useState } from 'react'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Escolha } from '@/components/comum/Escolha'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
+import { Revelado } from '@/features/fichas/sistemas/fu/EstudoRevelado'
 import { dadosDaRolagem, type Rolagem, type TraitDoCheck } from '@/lib/api/rolagens'
 import {
   NOME_DO_TRAIT,
@@ -36,24 +37,37 @@ const SEM_PONTOS = 'Sem Fabula Points para gastar'
 
 /** Os botões "Invocar Trait" e "Invocar Bond" de um Check, cada um com a sua janela. */
 export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesDoFu }) {
-  const [aberto, setAberto] = useState<'trait' | 'bond' | 'oportunidade' | null>(null)
+  const [aberto, setAberto] = useState<'trait' | 'bond' | 'oportunidade' | 'estudo' | null>(null)
   const trait = podeInvocar(rolagem)
   const bond = podeInvocarBond(rolagem) && acoes.bonds.length > 0
   const oportunidade = podeAnotarOportunidade(rolagem)
-  if (!trait && !bond && !oportunidade) return null
+  const estudo = rolagem.check?.study && !rolagem.check.rerolledBy ? rolagem.check.study : null
+  if (!trait && !bond && !oportunidade && !estudo) return null
   const semPontos = acoes.fabulaPoints < 1
   const fechar = () => setAberto(null)
   return (
     <span className="coc-acoes" onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        className="coc-acao"
-        disabled={semPontos}
-        title={semPontos ? SEM_PONTOS : 'Rolar de novo um ou os dois dados, por 1 Fabula Point'}
-        onClick={() => setAberto('trait')}
-      >
-        <RotateCw aria-hidden="true" size={14} strokeWidth={2} /> Invocar Trait
-      </button>
+      {estudo && (
+        <button
+          type="button"
+          className="coc-acao"
+          title="Ver o que este Estudo revelou do NPC"
+          onClick={() => setAberto('estudo')}
+        >
+          <Eye aria-hidden="true" size={14} strokeWidth={2} /> O que descobri
+        </button>
+      )}
+      {trait && (
+        <button
+          type="button"
+          className="coc-acao"
+          disabled={semPontos}
+          title={semPontos ? SEM_PONTOS : 'Rolar de novo um ou os dois dados, por 1 Fabula Point'}
+          onClick={() => setAberto('trait')}
+        >
+          <RotateCw aria-hidden="true" size={14} strokeWidth={2} /> Invocar Trait
+        </button>
+      )}
       {bond && (
         <button
           type="button"
@@ -79,6 +93,23 @@ export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesD
       {/* Montadas só quando abrem: cada abertura começa com a sugestão desta rolagem. */}
       {aberto === 'trait' && <ModalTrait rolagem={rolagem} acoes={acoes} onFechar={fechar} />}
       {aberto === 'bond' && <ModalBond rolagem={rolagem} acoes={acoes} onFechar={fechar} />}
+      {aberto === 'estudo' && estudo && (
+        <Modal aberto onFechar={fechar} rotuloId="fu-estudo-t" className="max-w-[480px]">
+          <AreaDeRolagem>
+            <div className="flex flex-col gap-3.5 p-7 max-lg:p-5">
+              <h2 id="fu-estudo-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+                O que descobri: {estudo.name}
+              </h2>
+              <Revelado campanhaId={rolagem.campaignId} rolagemId={rolagem.id} />
+              <div className="mt-2 flex justify-end">
+                <Button type="button" onClick={fechar}>
+                  FECHAR
+                </Button>
+              </div>
+            </div>
+          </AreaDeRolagem>
+        </Modal>
+      )}
       {aberto === 'oportunidade' && (
         <ModalOportunidade rolagem={rolagem} acoes={acoes} onFechar={fechar} />
       )}

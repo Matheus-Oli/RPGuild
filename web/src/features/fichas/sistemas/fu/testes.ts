@@ -18,6 +18,13 @@ import {
   type Parcela,
 } from './motor'
 import { gastarUltima, ultimaAtual, vilaoAtivo, calculoDaFicha } from './npc/ficha'
+import {
+  calcularNpc,
+  perfilDoFamiliar,
+  type AtaqueDeNpc,
+  type DadosDoNpc,
+  type FeiticoDeNpc,
+} from './npc/modelo'
 import { dadoAtual, emCrisis, forcaDoBond } from './regras'
 import { ehItemVirtual } from './techno/veiculo'
 import { NOME_DO_ATRIBUTO } from './textos'
@@ -245,6 +252,67 @@ export function feiticoDoNpc(
     ...(alvos?.length ? { alvosDoFeitico: alvos } : dl != null ? { dl } : {}),
     feitico: {
       name: s.name.trim() || 'Feitiço',
+      ...(s.damage != null
+        ? { damage: s.damage + c.bonusDeDano, damageType: s.type as never }
+        : {}),
+    },
+  }
+}
+
+/**
+ * Os Checks do familiar do Diabolist (Atlas Techno Fantasy, p. 122), rolados pela ficha do dono: os
+ * dados do familiar (sem status), o bônus do nível dele e o +3 nos Accuracy e Magic Checks.
+ */
+function checkDoFamiliar(
+  f: DadosDoNpc,
+  nivelDoDono: number,
+  par: readonly [Atributo, Atributo],
+  extra: number,
+  rotulo: string,
+  dl?: number,
+): TesteDaFicha {
+  const c = calcularNpc(f, perfilDoFamiliar(nivelDoDono))
+  const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
+  return {
+    categoria: 'fu_check',
+    key: ordenado.join('+'),
+    label: `${f.name.trim() || 'Familiar'} · ${rotulo}`,
+    formula: comSituacional(
+      par.map((x) => `1d${c.atributos[x]}`).join('+'),
+      c.bonusDePrecisao + extra,
+    ),
+    usaD20: false,
+    atributos: [...par],
+    ...(dl != null ? { dl } : {}),
+  }
+}
+
+export function ataqueDoFamiliar(
+  f: DadosDoNpc,
+  nivelDoDono: number,
+  a: AtaqueDeNpc,
+  dl?: number,
+): TesteDaFicha {
+  const c = calcularNpc(f, perfilDoFamiliar(nivelDoDono))
+  const nome = a.name.trim() || 'Ataque'
+  return {
+    ...checkDoFamiliar(f, nivelDoDono, a.attributes, a.accuracy, `Accuracy · ${nome}`, dl),
+    arma: { name: nome, damage: a.damage + c.bonusDeDano, damageType: a.type as never },
+  }
+}
+
+export function feiticoDoFamiliar(
+  f: DadosDoNpc,
+  nivelDoDono: number,
+  s: FeiticoDeNpc,
+  dl?: number,
+): TesteDaFicha {
+  const c = calcularNpc(f, perfilDoFamiliar(nivelDoDono))
+  const nome = s.name.trim() || 'Feitiço'
+  return {
+    ...checkDoFamiliar(f, nivelDoDono, s.attributes, s.accuracy ?? 0, `Magic Check · ${nome}`, dl),
+    feitico: {
+      name: nome,
       ...(s.damage != null
         ? { damage: s.damage + c.bonusDeDano, damageType: s.type as never }
         : {}),
