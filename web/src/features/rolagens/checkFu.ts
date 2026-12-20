@@ -95,7 +95,9 @@ export function textoDoDano(c: TesteRolado) {
   if (!w && c.spell && c.highRoll != null) return `${c.spell.name} (HR ${c.highRoll})`
   if (!w || c.highRoll == null) return ''
   const n = w.damage ? ` ${w.damage > 0 ? '+' : '−'} ${Math.abs(w.damage)}` : ''
-  return `${w.name}: ${w.total} de dano ${w.damageType} (HR ${c.highRoll}${n})`
+  const semHr = c.weapon?.noHighRoll
+  const tipo = c.weapon?.untyped ? 'sem tipo (Affinities não contam)' : w.damageType
+  return `${w.name}: ${w.total} de dano ${tipo} (${semHr ? 'HR 0, duas armas' : `HR ${c.highRoll}`}${n})`
 }
 
 /** A dificuldade do Check: "DL 10"; no ataque, "Defense 9", "Lobo, Defense 9" ou "Lobo, Defense escondida". */

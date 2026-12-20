@@ -339,8 +339,9 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
   const [valor, setValor] = useState(0)
   const [tipo, setTipo] = useState<TipoDeDano>('physical')
   const [ignora, setIgnora] = useState(false)
+  const [semTipo, setSemTipo] = useState(false)
   const [status, setStatus] = useState<Status[]>([])
-  const r = danoRecebido(dados, valor, tipo, ignora)
+  const r = danoRecebido(dados, valor, tipo, ignora, semTipo)
   const hp = atualDa(dados, 'hp')
   const depois = Math.max(0, hp - r.perde)
   const alternar = (s: Status) =>
@@ -353,11 +354,13 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
         onSubmit={(e) => {
           e.preventDefault()
           if (nada) return
-          mudarDados((d) => receberDano(d, valor, tipo, { ignorarResistance: ignora, status }))
+          mudarDados((d) =>
+            receberDano(d, valor, tipo, { ignorarResistance: ignora, semTipo, status }),
+          )
           const st = status.filter((s) => !imuneAoStatus(dados, s))
           onFechar(
             [
-              valor > 0 ? `${valor} de dano ${tipo}: ${r.conta}.` : '',
+              valor > 0 ? `${valor} de dano ${semTipo ? 'sem tipo' : tipo}: ${r.conta}.` : '',
               st.length ? `Ficou ${st.map((s) => NOME_DO_STATUS[s].nome).join(', ')}.` : '',
             ]
               .filter(Boolean)
@@ -400,6 +403,15 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
           onClick={() => setIgnora((v) => !v)}
         >
           O dano ignora Resistance
+        </button>
+        <button
+          type="button"
+          className="fu-status-bt self-start"
+          aria-pressed={semTipo}
+          title="Ataque de quem tem o Arcano da Espada fundido (p. 181): o dano não tem tipo"
+          onClick={() => setSemTipo((v) => !v)}
+        >
+          Dano sem tipo (Affinities não contam)
         </button>
         <span className="text-muted-foreground">Status do efeito</span>
         <div className="fu-status" role="group" aria-label="Status do efeito">

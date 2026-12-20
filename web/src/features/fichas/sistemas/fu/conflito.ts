@@ -138,8 +138,11 @@ export function danoRecebido(
   valor: number,
   tipo: TipoDeDano,
   ignorarResistance = false,
+  semTipo = false,
 ): DanoRecebido {
   const v = Math.max(0, Math.floor(valor))
+  // Dano sem tipo (Arcano da Espada, p. 181): as Affinities não contam.
+  if (semTipo) return { afinidade: null, perde: v, conta: `Sem tipo: perde ${v}` }
   const afinidade = afinidadeFinal(fontesDeAfinidade(d)[tipo], ignorarResistance)
   switch (afinidade) {
     case 'vulnerable':
@@ -163,9 +166,9 @@ export function receberDano(
   d: DadosFu,
   valor: number,
   tipo: TipoDeDano,
-  opcoes: { ignorarResistance?: boolean; status?: Status[] } = {},
+  opcoes: { ignorarResistance?: boolean; semTipo?: boolean; status?: Status[] } = {},
 ): Remendo<DadosFu> {
-  const r = danoRecebido(d, valor, tipo, opcoes.ignorarResistance)
+  const r = danoRecebido(d, valor, tipo, opcoes.ignorarResistance, opcoes.semTipo)
   const hp = r.perde >= 0 ? perder(d, 'hp', r.perde) : recuperar(d, 'hp', -r.perde)
   const status = (opcoes.status ?? []).filter((s) => !imuneAoStatus(d, s))
   return {

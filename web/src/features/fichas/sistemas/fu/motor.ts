@@ -282,8 +282,19 @@ export function ataqueLivreDoVeiculo(d: DadosFu): ArmaNaMao | null {
   }
 }
 
+/**
+ * Ataque com duas armas (livro, p. 69): as duas armas das mãos, da mesma categoria, ou de qualquer
+ * categoria com Ambidextrous (p. 237). Null se não dá.
+ */
+export function duasArmasParaAtacar(d: DadosFu): [ArmaNaMao, ArmaNaMao] | null {
+  const armas = armasNasMaos(d).filter((a) => a.item)
+  if (armas.length !== 2) return null
+  const mesma = armas[0].numeros.categoria === armas[1].numeros.categoria
+  return mesma || temHeroica(d, 'ambidextrous') > 0 ? [armas[0], armas[1]] : null
+}
+
 /** Ambidextrous: duas armas equipadas, sem categoria em comum. */
-const duasArmasDeCategoriasDiferentes = (d: DadosFu) => {
+export const duasArmasDeCategoriasDiferentes = (d: DadosFu) => {
   const armas = armasNasMaos(d).filter((a) => a.item)
   return armas.length === 2 && armas[0].numeros.categoria !== armas[1].numeros.categoria
 }

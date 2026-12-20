@@ -96,11 +96,15 @@ public sealed record FeiticoDoCheckRequest(
 /// <param name="TipoDeDano">"physical", "air", "bolt", "dark", "earth", "fire", "ice", "light" ou "poison".</param>
 /// <param name="Magica">Rare Item com a Quality Magical (passo 7): contra um alvo do conflito, vale a Magic Defense dele,
 /// não a Defense.</param>
+/// <param name="SemHighRoll">Ataque com duas armas (livro básico, p. 69): o HR conta 0 no dano.</param>
+/// <param name="SemTipo">Arcano da Espada fundido (livro básico, p. 181): o dano não tem tipo e as Affinities não contam.</param>
 public sealed record ArmaDoAtaqueRequest(
     [property: JsonPropertyName("name")] string Nome,
     [property: JsonPropertyName("damage")] int Dano,
     [property: JsonPropertyName("damageType")] string TipoDeDano,
-    [property: JsonPropertyName("magic")] bool? Magica = null);
+    [property: JsonPropertyName("magic")] bool? Magica = null,
+    [property: JsonPropertyName("noHighRoll")] bool? SemHighRoll = null,
+    [property: JsonPropertyName("untyped")] bool? SemTipo = null);
 
 /// <param name="Chave">A chave da segunda perícia.</param>
 /// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
@@ -527,12 +531,16 @@ public sealed record EstudoDaRolagemResponse(
 
 /// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0).</param>
 /// <param name="Magica">A arma mira a Magic Defense (Quality Magical); null quando não.</param>
+/// <param name="SemHighRoll">Ataque com duas armas: o total é só o <c>damage</c> (HR 0).</param>
+/// <param name="SemTipo">O dano não tem tipo (Arcano da Espada): as Affinities não contam.</param>
 public sealed record ArmaDoAtaqueResponse(
     [property: JsonPropertyName("name")] string Nome,
     [property: JsonPropertyName("damage")] int Dano,
     [property: JsonPropertyName("damageType")] string TipoDeDano,
     [property: JsonPropertyName("total")] int Total,
-    [property: JsonPropertyName("magic"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Magica = null);
+    [property: JsonPropertyName("magic"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Magica = null,
+    [property: JsonPropertyName("noHighRoll"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SemHighRoll = null,
+    [property: JsonPropertyName("untyped"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SemTipo = null);
 
 /// <param name="Dano">O "n" (HR + n); null se o feitiço não causa dano.</param>
 /// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0); null sem dano.</param>

@@ -95,6 +95,10 @@ export interface TesteRolado extends TesteDaRolagem {
     total: number
     /** Arma Magical (Rare Item): o alvo era a Magic Defense. */
     magic?: boolean
+    /** Ataque com duas armas (p. 69): o HR conta 0 no dano. */
+    noHighRoll?: boolean
+    /** Arcano da Espada fundido: o dano não tem tipo (Affinities não contam). */
+    untyped?: boolean
   }
   /**
    * Fabula Ultima, ataque contra um alvo do conflito. `hidden`: a Defense dele é escondida, e a
@@ -353,7 +357,16 @@ export interface TesteEnviado extends TesteDaRolagem {
    * Fabula Ultima, ataque: a arma, o "n" do dano (já com os bônus da ficha) e o tipo. `magic`: arma
    * Magical (Rare Item), que mira a Magic Defense do alvo do conflito.
    */
-  weapon?: { name: string; damage: number; damageType: TipoDeDano; magic?: boolean }
+  weapon?: {
+    name: string
+    damage: number
+    damageType: TipoDeDano
+    magic?: boolean
+    /** Ataque com duas armas (p. 69): o HR conta 0 no dano. */
+    noHighRoll?: boolean
+    /** Arcano da Espada fundido: o dano não tem tipo (Affinities não contam). */
+    untyped?: boolean
+  }
   /** Fabula Ultima, ataque: um alvo do conflito (a Defense vem dele; não vai junto da `dl`). */
   targetId?: string
   /** Fabula Ultima, feitiço ofensivo: o nome e, se causa dano, o "n" (HR + n) e o tipo. */

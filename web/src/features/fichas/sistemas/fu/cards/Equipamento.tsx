@@ -53,8 +53,10 @@ import {
   podeEquipar,
   textoDasParcelas,
   type ArmaNaMao,
+  duasArmasDeCategoriasDiferentes,
+  duasArmasParaAtacar,
 } from '../motor'
-import { ataqueDaArma, numerosDoAtaque, parDoAtaque } from '../testes'
+import { ataqueDaArma, DANO_DO_SEGUNDO_ATAQUE, numerosDoAtaque, parDoAtaque } from '../testes'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { useFu } from '../useFu'
@@ -534,6 +536,19 @@ export function Ataques() {
     if (r) setDefesa('')
   }
 
+  // Ataque com duas armas (p. 69): os dois ataques com HR 0 no dano; com Ambidextrous e categorias
+  // diferentes, o segundo causa +5 (p. 237).
+  const duas = duasArmasParaAtacar(dados)
+  const maisCinco = duas && duasArmasDeCategoriasDiferentes(dados) ? DANO_DO_SEGUNDO_ATAQUE : 0
+  const atacarComAsDuas = async () => {
+    if (!duas) return
+    const alvoOuDl = alvoValido ? { alvo: alvoValido } : { dl: digitada }
+    const r = await rolar(ataqueDaArma(dados, duas[0], { ...alvoOuDl, duasArmas: true }))
+    if (!r) return
+    await rolar(ataqueDaArma(dados, duas[1], { ...alvoOuDl, duasArmas: true, extra: maisCinco }))
+    setDefesa('')
+  }
+
   return (
     <div className="fu-ataques">
       {podeRolar && (
@@ -609,6 +624,31 @@ export function Ataques() {
           )
         })}
       </ul>
+      {duas && podeRolar && (
+        <div className="fu-arma">
+          <span className="fu-arma-nome">
+            <b>Duas armas</b>
+            <span className="fx-pq">
+              {duas[0].nome} e {duas[1].nome}: dois ataques, o HR conta 0 no dano dos dois e nenhum
+              tem multi; não vale no ataque livre
+              {maisCinco ? ' · Ambidextrous: +5 de dano no segundo' : ''}.
+            </span>
+          </span>
+          <button
+            type="button"
+            className="fu-botao fu-rolar"
+            onClick={() => void atacarComAsDuas()}
+          >
+            Atacar com as duas
+          </button>
+        </div>
+      )}
+      {maisCinco > 0 && (
+        <span className="fx-pq">
+          Ambidextrous: o segundo ataque de cada turno causa +5 de dano (some à mão se não for pelo
+          botão Atacar com as duas).
+        </span>
+      )}
       <span className="fx-pq">
         Acerta com resultado igual ou maior que a Defense (a Magic Defense, com arma Magical).
         Critical sempre acerta; Fumble sempre erra.

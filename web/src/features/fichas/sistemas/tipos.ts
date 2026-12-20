@@ -202,7 +202,16 @@ export interface TesteDaFicha {
   /** Fabula Ultima, com `atributos`: a Difficulty Level; o servidor grava se passou. */
   dl?: number
   /** Fabula Ultima, ataque (Accuracy Check): a arma, o "n" do dano e o tipo; o servidor grava o dano. */
-  arma?: { name: string; damage: number; damageType: TipoDeDano; magic?: boolean }
+  arma?: {
+    name: string
+    damage: number
+    damageType: TipoDeDano
+    magic?: boolean
+    /** Ataque com duas armas (p. 69): o HR conta 0 no dano. */
+    noHighRoll?: boolean
+    /** Arcano da Espada fundido: o dano não tem tipo (Affinities não contam). */
+    untyped?: boolean
+  }
   /** Fabula Ultima, ataque: o id do alvo do conflito (a Defense vem dele, no servidor). */
   alvoDoConflito?: string
   /** Fabula Ultima, feitiço ofensivo (Magic Check): o nome e, se causa dano, o "n" e o tipo. */

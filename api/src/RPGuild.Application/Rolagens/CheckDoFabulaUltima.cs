@@ -106,7 +106,7 @@ public static partial class CheckDoFabulaUltima
             Passou = semComoComparar ? teste.Passou : Passou(dados[0], dados[1], total, dificuldade),
             // Estudar um NPC: a faixa segue o total (Bond invocado e Trait refeito mudam o resultado).
             Estudo = teste.Estudo is { } estudo ? estudo with { Faixa = EstudoDeNpc.Faixa(total, fumble, estudo.Omnidex) } : null,
-            Arma = teste.Arma is { } arma ? arma with { Total = Dano(highRoll, arma.Dano) } : null,
+            Arma = teste.Arma is { } arma ? arma with { Total = Dano(arma.SemHighRoll == true ? 0 : highRoll, arma.Dano) } : null,
             Feitico = teste.Feitico is { } feitico
                 ? feitico with { Total = feitico.Dano is { } n ? Dano(highRoll, n) : null }
                 : null,

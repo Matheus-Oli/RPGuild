@@ -946,7 +946,9 @@ public sealed class RolagemService(
                         : alvoDoAtaque.Escondida ? null : RegrasDosAlvos.DefesaContra(alvoDoAtaque, magica),
                     BondComOLider = enviado.BondComOLider,
                     Arma = enviado.Arma is { } arma
-                        ? new ArmaDoAtaqueResponse(arma.Nome.Trim(), arma.Dano, arma.TipoDeDano, 0, magica ? true : null)
+                        ? new ArmaDoAtaqueResponse(
+                            arma.Nome.Trim(), arma.Dano, arma.TipoDeDano, 0, magica ? true : null,
+                            arma.SemHighRoll == true ? true : null, arma.SemTipo == true ? true : null)
                         : null,
                     AlvoDoAtaque = alvoDoAtaque is null ? null : new AlvoDoAtaqueResponse(alvoDoAtaque.Id, alvoDoAtaque.Nome, alvoDoAtaque.Escondida),
                     Feitico = enviado.Feitico is { } feitico

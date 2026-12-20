@@ -4,6 +4,7 @@ import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
 import type { Remendo } from '../../remendo'
 import type { TesteDaFicha } from '../tipos'
 import { ATRIBUTOS, type Atributo, type DadosFu } from './dados'
+import { arcanoInvocado } from './arcanos'
 import { numerosDoFeitico, type FeiticoDaFicha } from './feiticos'
 import {
   armaMagica,
@@ -105,11 +106,20 @@ export function numerosDoAtaque(d: DadosFu, a: ArmaNaMao) {
 export function ataqueDaArma(
   d: DadosFu,
   a: ArmaNaMao,
-  { dl, alvo }: { dl?: number; alvo?: string } = {},
+  {
+    dl,
+    alvo,
+    duasArmas,
+    extra = 0,
+  }: { dl?: number; alvo?: string; duasArmas?: boolean; extra?: number } = {},
 ): TesteDaFicha {
   const par = parDoAtaque(d, a)
   const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
-  const { bonusDePrecisao, n, tipoDeDano, magica } = numerosDoAtaque(d, a)
+  const numeros = numerosDoAtaque(d, a)
+  const { bonusDePrecisao, tipoDeDano, magica } = numeros
+  const n = numeros.n + extra
+  // Arcano da Espada fundido (p. 181): o dano dos ataques perde o tipo.
+  const semTipo = arcanoInvocado(d)?.catalogo?.id === 'sword'
   return {
     categoria: 'fu_check',
     key: ordenado.join('+'),
@@ -123,9 +133,14 @@ export function ataqueDaArma(
       damage: n,
       damageType: tipoDeDano,
       ...(magica ? { magic: true } : {}),
+      ...(duasArmas ? { noHighRoll: true } : {}),
+      ...(semTipo ? { untyped: true } : {}),
     },
   }
 }
+
+/** O bônus de dano do segundo ataque do turno com Ambidextrous (p. 237): duas armas de categorias diferentes. */
+export const DANO_DO_SEGUNDO_ATAQUE = 5
 
 /** Há uma arma Arcane equipada (Magic Artillery). */
 export const armaArcaneNasMaos = (d: DadosFu) =>
