@@ -5,6 +5,7 @@ import { classeDoCatalogo } from '../classes'
 import { ATRIBUTOS, dadosIniciais, type Atributo, type Dado, type DadosFu } from '../dados'
 import { equipamentoDoCatalogo } from '../equipamento'
 import { feiticoDoCatalogo, feiticoParaAFicha } from '../feiticos'
+import { montarArma } from '../atlas/armasPersonalizadas'
 import { equipar, itemDoCatalogo } from '../inventario'
 import { NIVEIS_DO_ATRIBUTO } from '../niveis'
 import { aplicarRemendo } from '../../../remendo'
@@ -184,6 +185,7 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
         catalog: classe.id,
         name: classe.nome,
         level: skills.reduce((s, x) => s + x.level, 0),
+        choice: null,
         skills,
       },
     ]
@@ -200,6 +202,9 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
     const doCatalogo = equipamentoDoCatalogo(i.id)
     return doCatalogo ? [{ item: itemDoCatalogo(doCatalogo), espaco: i.espaco }] : []
   })
+  const personalizada = c.armaPersonalizada
+    ? montarArma(c.armaPersonalizada.nome, [c.armaPersonalizada.spec])
+    : null
   let dados: DadosFu = {
     ...e.dados,
     classes,
@@ -207,11 +212,16 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
     spells,
     arcana: { bound, summoned: null },
     equipment: { mainHand: null, offHand: null, armor: null, accessory: null },
-    inventory: { ...e.dados.inventory, items: itens.map((i) => i.item) },
+    inventory: {
+      ...e.dados.inventory,
+      items: [...itens.map((i) => i.item), ...(personalizada ?? [])],
+    },
+    learned: (c.aprendidos ?? []).map((a) => ({ id: novoId(), ...a })),
     gadgets: { alchemy: 0, infusions: 0, magitech: 0, ...c.gadgets },
   }
   for (const { item, espaco } of itens)
     if (espaco) dados = aplicarRemendo(dados, equipar(dados, espaco, item.id))
+  if (personalizada) dados = aplicarRemendo(dados, equipar(dados, 'mainHand', personalizada[0].id))
   return {
     ...e,
     dados,

@@ -75,11 +75,14 @@ export function PassoConceito(p: PropsDoPasso) {
           opcoes={CLASSICOS.map((c) => ({
             valor: c.id,
             rotulo: c.nome,
-            detalhe: c.classes
-              .map((k) => {
-                const nivel = k.skills.reduce((s, [, sl]) => s + sl, 0)
-                return `${classeDoCatalogo(k.classe)?.nome ?? k.classe} ${nivel}`
-              })
+            detalhe: [c.livro ? 'Atlas High Fantasy' : null]
+              .concat(
+                c.classes.map((k) => {
+                  const nivel = k.skills.reduce((s, [, sl]) => s + sl, 0)
+                  return `${classeDoCatalogo(k.classe)?.nome ?? k.classe} ${nivel}`
+                }),
+              )
+              .filter(Boolean)
               .join(' · '),
           }))}
           aoMudar={(id) => {

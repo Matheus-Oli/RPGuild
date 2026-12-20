@@ -175,6 +175,7 @@ export function comprarTransporte(d: DadosFu, t: Transporte): Remendo<DadosFu> |
           notes: `${t.passageiros} passageiros; distância de Viagem ×${t.distancia}.`,
           stats: numerosVazios(),
           rare: null,
+          custom: null,
         },
       ],
     },

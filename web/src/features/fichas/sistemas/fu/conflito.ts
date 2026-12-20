@@ -1,6 +1,7 @@
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { Remendo } from '../../remendo'
 import { efeitoDoArcano } from './arcanos'
+import { efeitoDaPeculiaridade } from './atlas/peculiaridades'
 import { STATUS, type Afinidade, type DadosFu, type Status } from './dados'
 import { TIPOS_DE_DANO } from './equipamento'
 import { imuneAoStatus, qualitiesDosEquipados, slTotal } from './motor'
@@ -56,6 +57,9 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
     por('dark', 'resistant', 'Dark Blood (Crisis)')
     por('poison', 'resistant', 'Dark Blood (Crisis)')
   }
+  const quirk = d.quirk && efeitoDaPeculiaridade(d.quirk.catalog, d.quirk.option)
+  for (const [t, a] of Object.entries(quirk?.afinidades ?? {}))
+    por(t, a as Afinidade, d.quirk?.name || 'Peculiaridade')
   if (d.conflict.guard) for (const t of TIPOS_DE_DANO) por(t, 'resistant', 'Guard')
   for (const t of TIPOS_DE_DANO) {
     const a = d.affinities[t]

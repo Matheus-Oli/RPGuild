@@ -1,5 +1,8 @@
 import { arcanist } from './arcanist'
+import { chanter } from './chanter'
 import { chimerist } from './chimerist'
+import { commander } from './commander'
+import { dancer } from './dancer'
 import { darkblade } from './darkblade'
 import { elementalist } from './elementalist'
 import { entropist } from './entropist'
@@ -10,6 +13,7 @@ import { orator } from './orator'
 import { rogue } from './rogue'
 import { sharpshooter } from './sharpshooter'
 import { spiritist } from './spiritist'
+import { symbolist } from './symbolist'
 import { tinkerer } from './tinkerer'
 import type { ClasseFu, SkillDeClasse } from './tipos'
 import { wayfarer } from './wayfarer'
@@ -18,13 +22,16 @@ import { weaponmaster } from './weaponmaster'
 export type { ClasseFu, FreeBenefits, HeroicSkill, ItemMarcial, SkillDeClasse } from './tipos'
 
 /**
- * As 15 classes do livro básico (p. 176–219), em ordem alfabética do nome em inglês. As dos Atlas
- * entram nos passos 13, 14 e 16. Onde o SL máximo da edição brasileira difere do original em inglês
+ * As 15 classes do livro básico (p. 176–219) e as 4 do Atlas High Fantasy (passo 13), em ordem
+ * alfabética do nome em inglês. As dos outros Atlas entram nos passos 14 e 16. Onde o SL máximo da edição brasileira difere do original em inglês
  * (Spellblade, Condemn), vale o livro que temos.
  */
 export const CLASSES: ClasseFu[] = [
   arcanist,
+  chanter,
   chimerist,
+  commander,
+  dancer,
   darkblade,
   elementalist,
   entropist,
@@ -35,6 +42,7 @@ export const CLASSES: ClasseFu[] = [
   rogue,
   sharpshooter,
   spiritist,
+  symbolist,
   tinkerer,
   wayfarer,
   weaponmaster,

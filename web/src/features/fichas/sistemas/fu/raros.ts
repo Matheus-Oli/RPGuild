@@ -206,6 +206,7 @@ export function novoItemRaro(
     notes: '',
     stats: calculado.stats,
     rare,
+    custom: null,
   }
 }
 

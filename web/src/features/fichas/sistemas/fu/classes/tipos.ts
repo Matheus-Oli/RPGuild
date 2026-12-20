@@ -12,6 +12,8 @@ export interface FreeBenefits {
   hp?: number
   mp?: number
   ip?: number
+  /** +N em HP ou em MP, à escolha do jogador (Dancer): vale o que `classes[].choice` guarda. */
+  hpOuMp?: number
   /** Equipar itens marciais desses tipos. */
   martial?: ItemMarcial[]
   /** Fazer Rituals da disciplina Ritualism. */
@@ -35,8 +37,10 @@ export interface ClasseFu {
   /** A chave gravada no `data` (`classes[].catalog`). Nunca mude. */
   id: string
   nome: string
-  /** Página do livro básico (edição brasileira). */
+  /** Página do livro (edição brasileira): o livro básico ou, com `livro`, o Atlas. */
   pagina: number
+  /** O Atlas de onde a classe vem (ausente = livro básico). */
+  livro?: 'high-fantasy'
   /** Uma frase nossa sobre a classe. */
   frase: string
   beneficios: FreeBenefits
@@ -55,5 +59,11 @@ export interface HeroicSkill {
   skill?: string
   /** Quantas vezes pode ser escolhida (padrão 1). */
   vezes?: number
+  /** Dominar pelo menos N das `classes` (padrão 1). */
+  minimo?: number
+  /** Estar neste nível do personagem ou acima. */
+  nivel?: number
+  /** O Atlas de onde a Heroic Skill vem (ausente = livro básico). */
+  livro?: 'high-fantasy'
   resumo: string
 }

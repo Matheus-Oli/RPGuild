@@ -690,3 +690,43 @@ Na ficha, os nomes dos feitiços e dos Arcanos ficam **em português, como no li
 | Identidade (Conceito, Adjetivo, Detalhe) | Identity (concept, adjective, detail) | incerto |
 | Dinheiro inicial                         | starting zenit (2d6 × 10)             | ok      |
 | Rare Items na criação (regra da mesa)    | `fu.rareItemsAtCreation` (nosso)      | ok      |
+
+## Atlas High Fantasy (passo 13)
+
+Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR da Jambô); os marcados "incerto" conferem com o livro em inglês quando houver.
+
+| Livro (PT-BR)                | Inglês (código e API)                                   | Certeza |
+| ---------------------------- | ------------------------------------------------------- | ------- |
+| Virtuoso                     | Chanter (`chanter`)                                     | incerto |
+| Barreira Sonora              | Sound Barrier                                           | incerto |
+| Canto da Sereia              | Siren's Song                                            | incerto |
+| Harmonia                     | Harmony                                                 | incerto |
+| Magicanto                    | Magichant                                               | incerto |
+| Vibrato                      | Vibrato                                                 | incerto |
+| Comandante                   | Commander (`commander`)                                 | ok      |
+| Carga de Cavalaria           | Cavalry Charge                                          | incerto |
+| Carruagem Devastadora        | Devastating Carriage                                    | incerto |
+| Decreto do Bispo             | Bishop's Decree                                         | incerto |
+| Gambito da Dama              | Queen's Gambit                                          | incerto |
+| Roque do Rei                 | King's Castle                                           | incerto |
+| Dançarino                    | Dancer (`dancer`)                                       | ok      |
+| Dança                        | Dance                                                   | incerto |
+| Dançarino de Guerra          | War Dancer                                              | incerto |
+| Me Acompanhe                 | Follow Me                                               | incerto |
+| Sapateado Frenético          | Frantic Tapdance                                        | incerto |
+| Troca de Figurino            | Costume Change                                          | incerto |
+| Simbolista                   | Symbolist (`symbolist`)                                 | ok      |
+| Conexão Simbólica            | Symbolic Connection                                     | incerto |
+| Miragem                      | Mirage                                                  | incerto |
+| Simbolismo                   | Symbolism                                               | incerto |
+| Símbolos Mágicos             | Magic Symbols                                           | incerto |
+| Toque Pessoal                | Personal Touch                                          | incerto |
+| Peculiaridades (15)          | Quirks (`fu.quirks`; `quirk`)                           | ok      |
+| Poderes Zero (7 estopins)    | Zero Powers (`fu.zeroPowers`; `zeroPower`)              | ok      |
+| Relógio Zero                 | Zero Clock (6 seções)                                   | incerto |
+| Poder Desperto               | Awakened Power                                          | incerto |
+| Armas Personalizadas         | Custom Weapons (`fu.customWeapons`; `custom`)           | ok      |
+| Forma I / Forma II           | Shifting (arma mutável): form I / II                    | incerto |
+| Dança, Símbolo, escala, tom  | `learned`: `dance`, `symbol`, `scale`, `tone`           | nosso   |
+| Novos Poderes Heroicos (24)  | Heroic Skills do Atlas (`livro: 'high-fantasy'`)        | ok      |
+| Novos Personagens Clássicos  | Classic Characters do Atlas (`classicosAtlas.ts`)       | ok      |

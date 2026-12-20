@@ -37,6 +37,8 @@ export const DICAS = {
     'O Arcanist vincula Arcanos à alma e invoca um por vez (uma ação, 40 MP). Fundido, ganha os benefícios do Arcano até dispensá-lo; dispensar por vontade própria (no seu turno, sem gastar ação) dispara o efeito de dispensar. Fim de cena, desmaio ou sair de cena dispensam sem o efeito.',
   clocks:
     'Os relógios da campanha: cada seção é um passo rumo a um objetivo ou a um perigo. O mestre cria e preenche (um Check pode encher uma ou mais seções); todos veem mudar na hora.',
+  atlas:
+    'Do Atlas High Fantasy. As Danças do Dancer, os Símbolos do Symbolist e os Versos (volume, escala e tom) do Chanter aparecem aqui quando a ficha tem essas Skills, com o limite do SL. A Peculiaridade (Quirk) e o Poder Zero com o Relógio Zero só aparecem se o mestre ligar a regra em Regras da mesa. A ficha guarda e lembra; os efeitos se aplicam à mão (só as afinidades e imunidades de quatro Peculiaridades entram nas contas).',
   projects:
     'Invenções do Tinkerer (outros PJs ajudam). O custo em materiais é a potência (100, 200, 400 ou 800 zenit) × a área (1 a 4) × o uso (consumível 1, permanente 5); um defeito terrível corta 25%. Potência média ou maior pede um ingrediente que não se compra. Para concluir, junte progresso igual a um centésimo do custo: no fim de cada dia, +1 por PJ que trabalhou e +1 a mais por PJ com Tinkerer; ajudantes contratados dão +1 cada.',
   anotacoes: 'Nomes, lugares, pistas e o que quiser lembrar na próxima sessão.',

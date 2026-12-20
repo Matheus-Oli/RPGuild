@@ -180,7 +180,55 @@ export const AFINIDADES = ['vulnerable', 'resistant', 'immune', 'absorb'] as con
 export type Afinidade = (typeof AFINIDADES)[number]
 const afinidade = z.enum(AFINIDADES).nullable().catch(null)
 
-const opcaoDoAtlas = item({ catalog: textoOuNulo(), name: texto(), notes: texto() })
+/**
+ * A Peculiaridade (Quirk) do Atlas High Fantasy (passo 13): `catalog` = id em `atlas/peculiaridades.ts`
+ * (null = própria, com nome e texto escritos); `option` guarda as escolhas dela, separadas por vírgula
+ * (os tipos de dano do Cerne Elemental, a condição do Arbóreo).
+ */
+const esquemaDaPeculiaridade = item({
+  catalog: textoOuNulo(),
+  name: texto(),
+  option: texto(),
+  notes: texto(),
+})
+  .nullable()
+  .catch(null)
+
+/** Os estados do Poder Zero (Atlas High Fantasy, p. 124–131). */
+export const SECOES_DO_RELOGIO_ZERO = 6
+
+/**
+ * O Poder Zero (passo 13): `trigger` (o estopim) e `effect` (o efeito) são ids de `atlas/zero.ts`;
+ * `option` guarda a escolha do efeito (Elementos Zero: dois tipos; Flagelo Zero: um tipo e duas
+ * condições). `variant` = Poder Desperto (só vale depois de `awakened`). `clock` = seções do Relógio
+ * Zero preenchidas (o jogador conta; reinicia no fim da cena).
+ */
+const esquemaDoPoderZero = z
+  .object({
+    trigger: texto(),
+    effect: texto(),
+    name: texto(),
+    option: texto(),
+    notes: texto(),
+    awakening: simNao(),
+    awakened: simNao(),
+    clock: inteiro(0, SECOES_DO_RELOGIO_ZERO, 0),
+  })
+  .nullable()
+  .catch(null)
+
+/** O que o personagem aprendeu das listas do Atlas: Danças, Símbolos, escalas e tons. */
+export const TIPOS_APRENDIDOS = ['dance', 'symbol', 'scale', 'tone'] as const
+export type TipoAprendido = (typeof TIPOS_APRENDIDOS)[number]
+
+/** Uma arma personalizada (Atlas High Fantasy, p. 106): as personalizações e a forma (Shifting). */
+const esquemaDaArmaPersonalizada = z
+  .object({
+    customizations: z.array(z.string()).catch([]),
+    /** O id do item da outra forma (arma mutável). */
+    pair: textoOuNulo(),
+    form: z.enum(['I', 'II']).catch('I'),
+  })
   .nullable()
   .catch(null)
 
@@ -218,6 +266,8 @@ const esquema = z.object({
       catalog: textoOuNulo(),
       name: texto(),
       level: inteiro(1, 10, 1),
+      /** A escolha do Free Benefit "HP ou MP" (Dancer): `hp` (padrão) ou `mp`. */
+      choice: textoOuNulo(),
       skills: lista(z.object({ catalog: texto(), level: inteiro(1, 10, 1) })),
     }),
   ),
@@ -243,6 +293,8 @@ const esquema = z.object({
         stats: esquemaDosNumeros,
         /** Null = item comum. */
         rare: esquemaDoRaro,
+        /** Arma personalizada do Atlas (passo 13); null = item comum. */
+        custom: esquemaDaArmaPersonalizada,
       }),
     ),
   }),
@@ -343,9 +395,11 @@ const esquema = z.object({
     infusions: inteiro(0, 3, 0),
     magitech: inteiro(0, 3, 0),
   }),
-  /** Opções dos Atlas (null quando a mesa não usa). */
-  quirk: opcaoDoAtlas,
-  zeroPower: opcaoDoAtlas,
+  /** Peculiaridade e Poder Zero do Atlas High Fantasy (null quando a mesa não usa; passo 13). */
+  quirk: esquemaDaPeculiaridade,
+  zeroPower: esquemaDoPoderZero,
+  /** Danças, Símbolos, escalas e tons aprendidos (passo 13); `catalog` = id em `atlas/aprendidos.ts`. */
+  learned: lista(item({ kind: z.enum(TIPOS_APRENDIDOS).catch('dance'), catalog: texto() })),
 })
 
 /** O `data` da ficha de Fabula Ultima. */

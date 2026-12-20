@@ -41,6 +41,7 @@ export const itemDoCatalogo = (e: EquipamentoDoCatalogo): ItemDoInventario => ({
   notes: '',
   stats: numerosVazios(),
   rare: null,
+  custom: null,
 })
 
 /** Um item livre: nome e números à mão (a arma começa como corpo a corpo de uma mão). */
@@ -54,6 +55,7 @@ export const itemLivre = (kind: TipoDeItem): ItemDoInventario => ({
   notes: '',
   stats: numerosVazios(),
   rare: null,
+  custom: null,
 })
 
 /** Por que não dá para comprar (null = dá): falta zenit ou é marcial sem a classe (p. 164). */

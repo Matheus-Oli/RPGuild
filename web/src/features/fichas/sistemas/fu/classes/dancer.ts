@@ -1,0 +1,50 @@
+import type { ClasseFu } from './tipos'
+
+/**
+ * Dancer (Atlas High Fantasy, p. 138–141). Nomes em inglês incertos (glossário). As Danças ficam em
+ * `../atlas.ts`. "NP" é o nível do personagem.
+ */
+export const dancer: ClasseFu = {
+  id: 'dancer',
+  nome: 'Dancer',
+  pagina: 138,
+  livro: 'high-fantasy',
+  frase: 'Treina o corpo até a dança virar magia: combatente ágil que muda de efeito a cada passo.',
+  beneficios: { hpOuMp: 5 },
+  skills: [
+    {
+      id: 'dance',
+      nome: 'Dance',
+      maximo: 10,
+      resumo:
+        'Cada nível ensina uma Dança. No seu turno, sem armadura marcial, gasta 10 MP (5 se mudar de Dança em relação ao turno anterior) para apresentar uma, sem ação, antes ou depois da sua ação e uma vez por turno.',
+    },
+    {
+      id: 'war-dancer',
+      nome: 'War Dancer',
+      maximo: 5,
+      resumo:
+        'Depois de apresentar uma Dança, ataques com adaga, arremesso, luta e malho causam NP a mais até o começo do seu próximo turno; com arma arcana, os feitiços ofensivos também.',
+    },
+    {
+      id: 'follow-me',
+      nome: 'Follow Me',
+      maximo: 1,
+      resumo:
+        'Ao apresentar uma Dança que dura até o seu próximo turno, gasta 10 MP: um personagem com quem você tem Bond de afeto recebe os mesmos efeitos.',
+    },
+    {
+      id: 'frantic-tapdance',
+      nome: 'Frantic Tapdance',
+      maximo: 2,
+      resumo:
+        'Ao apresentar uma Dança que dura até o seu próximo turno, os Opposed Checks de acrobacia, coordenação ou velocidade ganham NP × 2 até lá.',
+    },
+    {
+      id: 'costume-change',
+      nome: 'Costume Change',
+      maximo: 1,
+      resumo: 'Depois de apresentar uma Dança, faz a ação Equipment sem gastar ação.',
+    },
+  ],
+}

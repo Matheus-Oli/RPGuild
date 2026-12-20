@@ -1,4 +1,5 @@
 import { efeitoDoArcano } from './arcanos'
+import { efeitoDaPeculiaridade } from './atlas/peculiaridades'
 import { classeDoCatalogo, type ItemMarcial } from './classes'
 import { STATUS, type DadosFu, type ItemDoInventario, type Status } from './dados'
 import {
@@ -286,6 +287,9 @@ export function origensDaImunidade(d: DadosFu): Record<Status, string[]> {
   }
   const arcano = efeitoDoArcano(d)
   for (const s of arcano.imuneA ?? []) r[s].push(arcano.nome ?? 'Arcano')
+  const peculiaridade = d.quirk && efeitoDaPeculiaridade(d.quirk.catalog, d.quirk.option)
+  for (const s of peculiaridade?.imunidades ?? [])
+    if (r[s]) r[s].push(d.quirk?.name || 'Peculiaridade')
   for (const s of STATUS) if (d.statusImmunities[s]) r[s].push('escrita na ficha')
   return r
 }
@@ -309,10 +313,12 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
   for (const c of d.classes) {
     const classe = classeDoCatalogo(c.catalog)
     if (!classe) continue
-    const { hp, mp, ip } = classe.beneficios
+    const { hp, mp, ip, hpOuMp } = classe.beneficios
     if (hp) p.hp.push({ valor: hp, origem: classe.nome })
     if (mp) p.mp.push({ valor: mp, origem: classe.nome })
     if (ip) p.ip.push({ valor: ip, origem: classe.nome })
+    // Dancer: +5 em HP ou em MP, à escolha (o padrão é HP).
+    if (hpOuMp) p[c.choice === 'mp' ? 'mp' : 'hp'].push({ valor: hpOuMp, origem: classe.nome })
   }
   const skill = (id: string, alvo: AlvoDoBonus, porSl: number) => {
     const sl = slTotal(d, id)
@@ -339,6 +345,13 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
     if (n.defesaFixa == null && n.defesa) p.defense.push({ valor: n.defesa, origem: item.name })
     if (n.defesaMagica) p.magicDefense.push({ valor: n.defesaMagica, origem: item.name })
     if (n.initiative) p.initiative.push({ valor: n.initiative, origem: item.name })
+  }
+  // Armas personalizadas equipadas (Atlas): Defense Boost e Magic Defense Boost.
+  for (const item of itensEquipados(d)) {
+    if (item.kind !== 'weapon' || !item.custom) continue
+    if (item.stats.defense) p.defense.push({ valor: item.stats.defense, origem: item.name })
+    if (item.stats.magicDefense)
+      p.magicDefense.push({ valor: item.stats.magicDefense, origem: item.name })
   }
   // Qualities dos Rare Items equipados (Bulwark, Amulet, Omnishield, Initiative Up).
   for (const alvo of ['defense', 'magicDefense', 'initiative'] as const)
@@ -464,7 +477,10 @@ export const podeEquiparMarcial = (d: DadosFu, tipo: ItemMarcial) => marciaisLib
 
 /** Faz Rituals de Ritualism (Free Benefit de alguma classe). */
 export const fazRituals = (d: DadosFu) =>
-  d.classes.some((c) => classeDoCatalogo(c.catalog)?.beneficios.rituals)
+  d.classes.some((c) => classeDoCatalogo(c.catalog)?.beneficios.rituals) ||
+  // Mirage (Symbolist) e Siren's Song (Chanter) dão Rituals de Ritualism como Skill.
+  slTotal(d, 'mirage') > 0 ||
+  slTotal(d, 'sirens-song') > 0
 
 /** Começa Projects (Tinkerer). */
 export const fazProjects = (d: DadosFu) =>

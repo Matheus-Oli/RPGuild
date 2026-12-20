@@ -100,6 +100,7 @@ export function novaClasse(id: string, classe: ClasseFu, skill: string): ClasseD
     catalog: classe.id,
     name: classe.nome,
     level: 1,
+    choice: null,
     skills: [{ catalog: skill, level: 1 }],
   }
 }
@@ -117,6 +118,7 @@ export function textoDosBeneficios(b: FreeBenefits): string {
   return [
     b.hp ? `+${b.hp} HP` : '',
     b.mp ? `+${b.mp} MP` : '',
+    b.hpOuMp ? `+${b.hpOuMp} HP ou MP (à escolha)` : '',
     b.ip ? `+${b.ip} IP` : '',
     marciais.length
       ? `${marciais.slice(0, -1).join(', ')}${marciais.length > 1 ? ' e ' : ''}${marciais.at(-1)} marciais`
@@ -146,9 +148,13 @@ export function bloqueioDaHeroica(d: DadosFu, h: HeroicSkill): string | null {
   if (vezes >= (h.vezes ?? 1)) return 'já escolhida'
   if (h.classes.length) {
     const dominadas = dominadasDoCatalogo(d)
-    if (!h.classes.some((c) => dominadas.has(c)))
-      return `requer dominar ${h.classes.map((c) => classeDoCatalogo(c)?.nome ?? c).join(' ou ')}`
+    const minimo = h.minimo ?? 1
+    if (h.classes.filter((c) => dominadas.has(c)).length < minimo) {
+      const nomes = h.classes.map((c) => classeDoCatalogo(c)?.nome ?? c).join(' ou ')
+      return minimo > 1 ? `requer dominar ${minimo} entre ${nomes}` : `requer dominar ${nomes}`
+    }
   }
+  if (h.nivel && d.level < h.nivel) return `requer o nível ${h.nivel}`
   if (h.skill && !temSkill(d, h.skill)) {
     const skill = CLASSES.flatMap((c) => c.skills).find((s) => s.id === h.skill)
     return `requer a Skill ${skill?.nome ?? h.skill}`

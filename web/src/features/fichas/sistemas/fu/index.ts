@@ -12,6 +12,7 @@ import {
   Heart,
   Link2,
   ListChecks,
+  Music,
   Scale,
   ScrollText,
   Shield,
@@ -24,6 +25,7 @@ import {
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
+import { Atlas } from './cards/Atlas'
 import { Anotacoes, Atributos, Defesas, NivelEXp, Status, Traits } from './cards/Basicos'
 import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
@@ -229,6 +231,15 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'atlas',
+      titulo: 'Atlas High Fantasy',
+      dica: DICAS.atlas,
+      icone: Music,
+      Componente: Atlas,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
       id: 'anotacoes',
       titulo: 'Anotações',
       dica: DICAS.anotacoes,
@@ -266,12 +277,13 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'conflito', x: 0, y: 94, w: 6, h: 16 },
     { i: 'clocks', x: 6, y: 107, w: 6, h: 9 },
     { i: 'projects', x: 0, y: 110, w: 6, h: 18 },
+    { i: 'atlas', x: 6, y: 116, w: 6, h: 16 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'bonds', 'fabula', 'nivel'] },
     { id: 'atributos', rotulo: 'Atributos', cards: ['atributos', 'status', 'defesas', 'checks'] },
     { id: 'vida', rotulo: 'HP e conflito', cards: ['medidas', 'conflito', 'acoes', 'clocks'] },
-    { id: 'classes', rotulo: 'Classes', cards: ['classes', 'projects'] },
+    { id: 'classes', rotulo: 'Classes', cards: ['classes', 'atlas', 'projects'] },
     { id: 'equipamento', rotulo: 'Equipamento', cards: ['equipamento', 'ataques', 'inventario'] },
     { id: 'magia', rotulo: 'Magia', cards: ['feiticos', 'rituais', 'arcanos'] },
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },

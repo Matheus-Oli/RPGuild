@@ -1,0 +1,473 @@
+import type { TipoDeDano } from '@/lib/api/rolagens'
+import { novoId } from '../../../componentes/edicao'
+import { numerosVazios, type Atributo, type ItemDoInventario } from '../dados'
+import type { CategoriaDeArma } from '../equipamento'
+
+/**
+ * Armas Personalizadas (Custom Weapons) do Atlas High Fantasy (p. 106–113): uma arma de duas mãos
+ * de 300 zenit, que não é marcial por padrão, com três personalizações. Nomes em inglês incertos
+ * (glossário); resumos nossos.
+ */
+
+export const CUSTO_BASE = 300
+export const CUSTO_DA_MUTAVEL = 100
+export const PERSONALIZACOES_POR_ARMA = 3
+
+export interface Personalizacao {
+  id: string
+  nome: string
+  /** Quantas das três personalizações ela ocupa. */
+  vale: number
+  /** Escolhê-la torna a arma marcial. */
+  marcial: boolean
+  resumo: string
+}
+
+export const PERSONALIZACOES: Personalizacao[] = [
+  {
+    id: 'defense-boost',
+    nome: 'Defense Boost',
+    vale: 1,
+    marcial: false,
+    resumo:
+      '+2 na Defense, e conta como escudo equipado para requisitos de poderes (Defensive Mastery, Dodge).',
+  },
+  {
+    id: 'magic-defense-boost',
+    nome: 'Magic Defense Boost',
+    vale: 1,
+    marcial: true,
+    resumo: '+2 na Magic Defense.',
+  },
+  { id: 'accurate', nome: 'Accurate', vale: 1, marcial: false, resumo: '+2 no Accuracy Check.' },
+  {
+    id: 'elemental',
+    nome: 'Elemental',
+    vale: 1,
+    marcial: false,
+    resumo: 'O dano vira de um tipo elemental à escolha (em vez de physical) e soma 2.',
+  },
+  {
+    id: 'shifting',
+    nome: 'Shifting',
+    vale: 1,
+    marcial: false,
+    resumo:
+      'Tem uma segunda forma (outra arma personalizada, de graça; +100 zenit no total). Troca de forma no turno, antes ou depois da ação, uma vez por turno. Cada forma só pode ter uma característica.',
+  },
+  {
+    id: 'powerful',
+    nome: 'Powerful',
+    vale: 1,
+    marcial: true,
+    resumo:
+      '+5 de dano (+7 em arma pesada). Não vale em arma arcana, em adaga nem junto com Quick.',
+  },
+  {
+    id: 'quick',
+    nome: 'Quick',
+    vale: 2,
+    marcial: true,
+    resumo:
+      'Ocupa duas personalizações. Na ação Attack faz dois ataques (mesmo alvo ou não), nas regras de ataque com duas armas.',
+  },
+]
+
+export const personalizacaoDoCatalogo = (id: string) => PERSONALIZACOES.find((p) => p.id === id)
+
+export interface EspecDaForma {
+  categoria: CategoriaDeArma
+  distancia: boolean
+  precisao: readonly [Atributo, Atributo]
+  personalizacoes: string[]
+  /** O tipo do dano da Elemental. */
+  elemento?: TipoDeDano
+}
+
+export const PRECISOES: {
+  valor: string
+  rotulo: string
+  atributos: readonly [Atributo, Atributo]
+}[] = [
+  { valor: 'dex-ins', rotulo: 'DEX + INS', atributos: ['dex', 'ins'] },
+  { valor: 'dex-mig', rotulo: 'DEX + MIG', atributos: ['dex', 'mig'] },
+]
+
+/** O que falta ou está errado na forma (null = pronta). */
+export function problemaDaForma(e: EspecDaForma): string | null {
+  const usadas = e.personalizacoes.reduce(
+    (s, id) => s + (personalizacaoDoCatalogo(id)?.vale ?? 0),
+    0,
+  )
+  if (usadas !== PERSONALIZACOES_POR_ARMA)
+    return `Escolha ${PERSONALIZACOES_POR_ARMA} personalizações (Quick conta duas): faltam ${PERSONALIZACOES_POR_ARMA - usadas}.`
+  const tem = (id: string) => e.personalizacoes.includes(id)
+  if (tem('powerful') && (e.categoria === 'arcane' || e.categoria === 'dagger' || tem('quick')))
+    return 'Powerful não vale em arma arcana, em adaga nem com Quick.'
+  if (tem('elemental') && !e.elemento) return 'Escolha o tipo de dano da Elemental.'
+  return null
+}
+
+/** Os números de uma forma (HR + n, precisão, defesas). */
+export function numerosDaForma(e: EspecDaForma) {
+  const tem = (id: string) => e.personalizacoes.includes(id)
+  const dano =
+    5 + (tem('powerful') ? (e.categoria === 'heavy' ? 7 : 5) : 0) + (tem('elemental') ? 2 : 0)
+  return {
+    dano,
+    tipo: (tem('elemental') && e.elemento ? e.elemento : 'physical') as TipoDeDano,
+    bonusDePrecisao: tem('accurate') ? 2 : 0,
+    defesa: tem('defense-boost') ? 2 : 0,
+    defesaMagica: tem('magic-defense-boost') ? 2 : 0,
+    marcial: e.personalizacoes.some((id) => personalizacaoDoCatalogo(id)?.marcial),
+  }
+}
+
+/** O custo da arma: 300, mais 100 se for Shifting (a segunda forma é de graça). */
+export const custoDaArma = (formas: EspecDaForma[]) =>
+  CUSTO_BASE + (formas[0]?.personalizacoes.includes('shifting') ? CUSTO_DA_MUTAVEL : 0)
+
+const nomeDasPersonalizacoes = (e: EspecDaForma) =>
+  e.personalizacoes.map((id) => personalizacaoDoCatalogo(id)?.nome ?? id).join(', ')
+
+/** O item do inventário de uma forma. `pair` liga as duas formas de uma arma Shifting. */
+export function itemDaForma(
+  nome: string,
+  e: EspecDaForma,
+  cost: number,
+  form: 'I' | 'II',
+  pair: string | null,
+  id = novoId(),
+  extra: {
+    notas?: string
+    bonusDePrecisao?: number
+    dano?: number
+    defesa?: number
+    defesaMagica?: number
+  } = {},
+): ItemDoInventario {
+  const n = numerosDaForma(e)
+  const stats = {
+    ...numerosVazios(),
+    category: e.categoria,
+    accuracy: [...e.precisao] as [Atributo, Atributo],
+    accuracyBonus: extra.bonusDePrecisao ?? n.bonusDePrecisao,
+    damage: extra.dano ?? n.dano,
+    damageType: n.tipo,
+    twoHanded: true,
+    ranged: e.distancia,
+    martial: n.marcial,
+    defense: extra.defesa ?? n.defesa,
+    magicDefense: extra.defesaMagica ?? n.defesaMagica,
+  }
+  return {
+    id,
+    catalog: null,
+    kind: 'weapon',
+    name: nome,
+    cost,
+    qualities: '',
+    notes: [`Personalizada: ${nomeDasPersonalizacoes(e)}.`, extra.notas].filter(Boolean).join(' '),
+    stats,
+    rare: null,
+    custom: { customizations: e.personalizacoes, pair, form },
+  }
+}
+
+/** Monta a arma (e a segunda forma, se for Shifting) pronta para a mochila. */
+export function montarArma(nome: string, formas: EspecDaForma[]): ItemDoInventario[] {
+  const custo = custoDaArma(formas)
+  if (!formas[0].personalizacoes.includes('shifting') || formas.length < 2)
+    return [itemDaForma(nome, formas[0], custo, 'I', null)]
+  const id1 = novoId()
+  const id2 = novoId()
+  return [
+    itemDaForma(`${nome} (forma I)`, formas[0], custo, 'I', id2, id1),
+    itemDaForma(`${nome} (forma II)`, formas[1], 0, 'II', id1, id2),
+  ]
+}
+
+// ---------------------------------------------------------------- exemplos do livro (p. 108–113)
+
+interface FormaDeExemplo {
+  nome: string
+  spec: EspecDaForma
+  /** Os números do livro, quando a versão rara muda o que a conta das personalizações daria. */
+  numeros?: { bonusDePrecisao?: number; dano?: number; defesa?: number; defesaMagica?: number }
+  notas?: string
+}
+
+export interface ArmaDeExemplo {
+  id: string
+  /** A família (a arma básica e a evolução rara). */
+  familia: string
+  nome: string
+  custo: number
+  rara: boolean
+  formas: FormaDeExemplo[]
+}
+
+const f = (
+  categoria: CategoriaDeArma,
+  distancia: boolean,
+  precisao: readonly [Atributo, Atributo],
+  personalizacoes: string[],
+  elemento?: TipoDeDano,
+): EspecDaForma => ({ categoria, distancia, precisao, personalizacoes, elemento })
+const DEX_VIG = ['dex', 'mig'] as const
+const DEX_AST = ['dex', 'ins'] as const
+
+export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
+  {
+    id: 'dancing-daggers',
+    familia: 'Chain Daggers',
+    nome: 'Dancing Daggers',
+    custo: 400,
+    rara: false,
+    formas: [
+      {
+        nome: 'Dancing Daggers (forma I)',
+        spec: f('dagger', false, DEX_VIG, ['quick', 'shifting']),
+      },
+      {
+        nome: 'Dancing Daggers (forma II)',
+        spec: f('flail', true, DEX_VIG, ['accurate', 'shifting', 'powerful']),
+      },
+    ],
+  },
+  {
+    id: 'blazing-chains',
+    familia: 'Chain Daggers',
+    nome: 'Blazing Chains',
+    custo: 1200,
+    rara: true,
+    formas: [
+      {
+        nome: 'Blazing Chains (forma I)',
+        spec: f('dagger', false, DEX_VIG, ['quick', 'shifting'], 'fire'),
+        numeros: { dano: 9 },
+        notas: '+5 de dano contra demônios e mortos-vivos.',
+      },
+      {
+        nome: 'Blazing Chains (forma II)',
+        spec: f('flail', true, DEX_VIG, ['accurate', 'shifting', 'powerful'], 'fire'),
+        numeros: { dano: 14 },
+        notas: '+5 de dano contra demônios e mortos-vivos.',
+      },
+    ],
+  },
+  {
+    id: 'grimoire-of-force',
+    familia: 'Combat Grimoires',
+    nome: 'Grimoire of Force',
+    custo: 300,
+    rara: false,
+    formas: [
+      {
+        nome: 'Grimoire of Force',
+        spec: f('arcane', true, DEX_AST, ['quick', 'magic-defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'grimoire-of-wind',
+    familia: 'Combat Grimoires',
+    nome: 'Grimoire of Wind',
+    custo: 1200,
+    rara: true,
+    formas: [
+      {
+        nome: 'Grimoire of Wind',
+        spec: f('arcane', true, DEX_AST, ['quick', 'magic-defense-boost'], 'air'),
+        numeros: { bonusDePrecisao: 1, dano: 9 },
+        notas: 'Dá imunidade a slow.',
+      },
+    ],
+  },
+  {
+    id: 'thunder-gloves',
+    familia: 'Thunder Gloves',
+    nome: 'Thunder Gloves',
+    custo: 400,
+    rara: false,
+    formas: [
+      {
+        nome: 'Thunder Gloves (forma I)',
+        spec: f('brawling', false, DEX_VIG, ['quick', 'shifting']),
+      },
+      {
+        nome: 'Thunder Gloves (forma II)',
+        spec: f('firearm', false, DEX_VIG, ['accurate', 'shifting', 'powerful']),
+      },
+    ],
+  },
+  {
+    id: 'earthquake',
+    familia: 'Thunder Gloves',
+    nome: 'Earthquake',
+    custo: 2000,
+    rara: true,
+    formas: [
+      {
+        nome: 'Earthquake (forma I)',
+        spec: f('brawling', false, DEX_VIG, ['quick', 'shifting'], 'earth'),
+        numeros: { dano: 5 },
+        notas: 'Criaturas atingidas ficam dazed.',
+      },
+      {
+        nome: 'Earthquake (forma II)',
+        spec: f('firearm', false, DEX_VIG, ['accurate', 'shifting', 'powerful'], 'earth'),
+        numeros: { dano: 10 },
+        notas: 'Criaturas atingidas ficam dazed.',
+      },
+    ],
+  },
+  {
+    id: 'hoplite-axe',
+    familia: 'Meta-Spears',
+    nome: 'Hoplite Axe',
+    custo: 400,
+    rara: false,
+    formas: [
+      {
+        nome: 'Hoplite Axe (forma I)',
+        spec: f('spear', false, DEX_VIG, ['accurate', 'shifting', 'defense-boost']),
+      },
+      {
+        nome: 'Hoplite Axe (forma II)',
+        spec: f('heavy', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'bolt'),
+      },
+    ],
+  },
+  {
+    id: 'draconic-column',
+    familia: 'Meta-Spears',
+    nome: 'Draconic Column',
+    custo: 1600,
+    rara: true,
+    formas: [
+      {
+        nome: 'Draconic Column (forma I)',
+        spec: f('spear', false, DEX_VIG, ['accurate', 'shifting', 'defense-boost']),
+        numeros: { dano: 9 },
+        notas: 'Resistant a fire e ice.',
+      },
+      {
+        nome: 'Draconic Column (forma II)',
+        spec: f('heavy', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'bolt'),
+        numeros: { dano: 18, bonusDePrecisao: 0 },
+        notas: 'Resistant a fire e ice.',
+      },
+    ],
+  },
+  {
+    id: 'guardian-claymore',
+    familia: 'Protector’s Greatswords',
+    nome: 'Guardian Claymore',
+    custo: 300,
+    rara: false,
+    formas: [
+      {
+        nome: 'Guardian Claymore',
+        spec: f('sword', false, DEX_VIG, ['powerful', 'defense-boost', 'magic-defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'queens-sentinel',
+    familia: 'Protector’s Greatswords',
+    nome: 'Queen’s Sentinel',
+    custo: 2700,
+    rara: true,
+    formas: [
+      {
+        nome: 'Queen’s Sentinel',
+        spec: f(
+          'sword',
+          false,
+          DEX_VIG,
+          ['powerful', 'defense-boost', 'magic-defense-boost'],
+          'light',
+        ),
+        numeros: { bonusDePrecisao: 1, dano: 14, defesa: 3, defesaMagica: 3 },
+      },
+    ],
+  },
+  {
+    id: 'giant-shuriken',
+    familia: 'Two-handed Shuriken',
+    nome: 'Giant Shuriken',
+    custo: 300,
+    rara: false,
+    formas: [
+      {
+        nome: 'Giant Shuriken',
+        spec: f('thrown', true, DEX_AST, ['accurate', 'powerful', 'defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'subtle-presence',
+    familia: 'Two-handed Shuriken',
+    nome: 'Subtle Presence',
+    custo: 1600,
+    rara: true,
+    formas: [
+      {
+        nome: 'Subtle Presence',
+        spec: f('thrown', true, DEX_AST, ['accurate', 'powerful', 'defense-boost'], 'ice'),
+        numeros: { dano: 14 },
+        notas: 'Os ataques com ela têm a propriedade multi (2).',
+      },
+    ],
+  },
+  {
+    id: 'dark-memory',
+    familia: 'Avengers',
+    nome: 'Dark Memory',
+    custo: 300,
+    rara: false,
+    formas: [
+      {
+        nome: 'Dark Memory',
+        spec: f('bow', true, DEX_AST, ['accurate', 'powerful', 'magic-defense-boost']),
+      },
+    ],
+  },
+  {
+    id: 'angel-destroyer',
+    familia: 'Avengers',
+    nome: 'Angel Destroyer',
+    custo: 1600,
+    rara: true,
+    formas: [
+      {
+        nome: 'Angel Destroyer',
+        spec: f('bow', true, DEX_AST, ['accurate', 'powerful', 'magic-defense-boost'], 'dark'),
+        numeros: { dano: 14 },
+        notas: 'Ao atingir um alvo voando, pode forçá-lo a pousar na hora.',
+      },
+    ],
+  },
+]
+
+/** As formas do exemplo como itens prontos para a mochila (duas, se for Shifting). */
+export function itensDoExemplo(a: ArmaDeExemplo): ItemDoInventario[] {
+  const dupla = a.formas.length > 1
+  const id1 = novoId()
+  const id2 = novoId()
+  return a.formas.map((fo, i) =>
+    itemDaForma(
+      fo.nome,
+      fo.spec,
+      i === 0 ? a.custo : 0,
+      i === 0 ? 'I' : 'II',
+      dupla ? (i === 0 ? id2 : id1) : null,
+      i === 0 ? id1 : id2,
+      {
+        ...fo.numeros,
+        notas: fo.notas,
+      },
+    ),
+  )
+}

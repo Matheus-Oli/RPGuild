@@ -27,6 +27,7 @@ import {
   sigla,
   sinal,
 } from '../resumoDoItem'
+import { BotaoArmaPersonalizada, TrocarDeForma } from './ArmaPersonalizada'
 import { BotaoEncomendar, BotaoItemRaro } from './ItemRaro'
 import {
   adicionar,
@@ -53,6 +54,8 @@ import {
   type ArmaNaMao,
 } from '../motor'
 import { ataqueDaArma, numerosDoAtaque } from '../testes'
+import { REGRA_FU } from '../regrasDaMesa'
+import { useRegraDoFu } from '../atlas/useRegras'
 import { useFu } from '../useFu'
 
 // ---------------------------------------------------------------- card Equipamento
@@ -234,6 +237,7 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
         </button>
       )}
       {!item.catalog && editando && <NumerosDoItemLivre item={item} mudar={mudar} />}
+      {editavel && item.custom?.pair && <TrocarDeForma item={item} />}
       {editavel && podeEncomendar(item) && <BotaoEncomendar item={item} />}
       {editavel ? (
         <CampoDeTexto
@@ -375,6 +379,7 @@ const LIVRE = 'livre:'
 /** Comprar (desconta o zenit) ou adicionar sem custo (loot, presente, item livre). */
 function Adicionar() {
   const { dados, mudarDados } = useFu()
+  const armasPersonalizadas = useRegraDoFu(REGRA_FU.customWeapons)
   const opcoesDeCompra: OpcaoDaEscolha[] = GRUPOS.flatMap(([grupo, itens]) =>
     itens
       .filter((e) => e.custo > 0)
@@ -431,6 +436,7 @@ function Adicionar() {
         }}
       />
       <BotaoItemRaro />
+      {armasPersonalizadas && <BotaoArmaPersonalizada />}
     </div>
   )
 }

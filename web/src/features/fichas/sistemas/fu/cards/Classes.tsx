@@ -29,6 +29,10 @@ import { useFu } from '../useFu'
 
 const LIVRE = 'livre'
 
+/** Nas Skills do Atlas, "NP" é o nível do personagem: a dica diz quanto vale na ficha. */
+const comNp = (texto: string, nivel: number) =>
+  /\bNP\b/.test(texto) ? `${texto} (NP = nível do personagem; na sua ficha, NP = ${nivel}.)` : texto
+
 const NOME_DO_MARCIAL = {
   melee: 'armas corpo a corpo',
   ranged: 'armas à distância',
@@ -74,7 +78,10 @@ export function Classes() {
 
   const escolherClasse = (valor: string) => {
     if (valor === LIVRE) {
-      mudarLista((l) => [...l, { id: novoId(), catalog: null, name: '', level: 1, skills: [] }])
+      mudarLista((l) => [
+        ...l,
+        { id: novoId(), catalog: null, name: '', level: 1, choice: null, skills: [] },
+      ])
       return
     }
     const classe = classeDoCatalogo(valor)
@@ -195,6 +202,8 @@ function ClasseDoCatalogo({
   remover: () => void
 }) {
   const editavel = useEdicao()
+  const { dados: ficha } = useFu()
+  const nivel = ficha.level
   const skills = skillsNaClasse(classe, c)
   const trocar = (nova: ClasseDoPersonagem | null) =>
     nova && mudar({ level: nova.level, skills: nova.skills })
@@ -207,11 +216,28 @@ function ClasseDoCatalogo({
           <span className="fu-classe-nome">
             <b>{classe.nome}</b>
             <DicaInfo
-              texto={`${classe.frase} Free Benefits: ${textoDosBeneficios(classe.beneficios)}. Livro básico, p. ${classe.pagina}.`}
+              texto={`${classe.frase} Free Benefits: ${textoDosBeneficios(classe.beneficios)}. ${classe.livro ? 'Atlas High Fantasy' : 'Livro básico'}, p. ${classe.pagina}.`}
             />
           </span>
         }
       />
+      {classe.beneficios.hpOuMp && (
+        <div className="fx-row">
+          <span className="fx-pq">Free Benefit +{classe.beneficios.hpOuMp}:</span>
+          <Escolha
+            rotulo={`Free Benefit de ${classe.nome}`}
+            formato="botoes"
+            compacta
+            valor={c.choice === 'mp' ? 'mp' : 'hp'}
+            desligada={!editavel}
+            opcoes={[
+              { valor: 'hp', rotulo: 'HP' },
+              { valor: 'mp', rotulo: 'MP' },
+            ]}
+            aoMudar={(v) => v && mudar({ choice: v })}
+          />
+        </div>
+      )}
       <ul className="fu-skills">
         {skills
           .filter((s) => s.sl > 0)
@@ -219,7 +245,7 @@ function ClasseDoCatalogo({
             <li key={s.id} className="fu-skill">
               <span className="fu-skill-nome">
                 {s.nome}
-                <DicaInfo texto={s.resumo} />
+                <DicaInfo texto={comNp(s.resumo, nivel)} />
                 <NoMotor efeito={efeitoDaSkill(s.id)} />
               </span>
               <span className="fu-sl num" title="Skill Level">
@@ -416,7 +442,11 @@ function Heroicas() {
             ...heroicasParaEscolher(dados).map(({ heroica, bloqueio }) => ({
               valor: heroica.id,
               rotulo: heroica.nome,
-              grupo: heroica.classes.length ? 'Com classe dominada' : 'Para qualquer personagem',
+              grupo: heroica.livro
+                ? 'Atlas High Fantasy'
+                : heroica.classes.length
+                  ? 'Com classe dominada'
+                  : 'Para qualquer personagem',
               desligada: !!bloqueio,
               detalhe: bloqueio ?? undefined,
             })),
