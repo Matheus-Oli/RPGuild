@@ -20,7 +20,11 @@ import {
 import { TIPOS_DE_DANO } from '../equipamento'
 import {
   custoDoFeitico,
+  DESCONTO_DO_SOL,
+  ehFeiticoDeNpc,
   FEITICOS,
+  FEITICOS_DO_ARBOREO,
+  feiticoDeNpcParaAFicha,
   feiticoLivre,
   feiticoParaAFicha,
   motivoParaNaoAprender,
@@ -59,6 +63,7 @@ export function Feiticos() {
   const [aviso, setAviso] = useState('')
   const vagas = vagasDeFeiticos(dados).filter((l) => l.sl > 0 || l.aprendidos > 0)
   const mp = atualDa(dados, 'mp')
+  const arboreo = dados.quirk?.catalog === 'arboreal'
 
   const aprender = (id: string) => {
     const x = FEITICOS.find((f) => f.id === id)
@@ -113,7 +118,32 @@ export function Feiticos() {
           >
             Feitiço livre
           </button>
+          {arboreo && !dados.spells.some(ehFeiticoDeNpc) && (
+            <Escolha
+              rotulo="Feitiço de NPC do Arboreal"
+              acao
+              compacta
+              placeholder="Feitiço do Arboreal…"
+              valor=""
+              opcoes={FEITICOS_DO_ARBOREO.map((x) => ({
+                valor: x.id,
+                rotulo: x.nome,
+                detalhe: `${x.pm}${x.porAlvo ? ' × alvo' : ''} MP`,
+              }))}
+              aoMudar={(id) => {
+                const f = feiticoDeNpcParaAFicha(id)
+                if (f) mudarDados((d) => ({ spells: [...d.spells, f] }))
+              }}
+            />
+          )}
         </div>
+      )}
+      {arboreo && !dados.spells.some(ehFeiticoDeNpc) && (
+        <p className="fx-pq m-0">
+          Arboreal: aprenda um Feitiço de NPC (livro básico, pp. 310–311, menos Devastation).
+          Personalize nome, tipo de dano e condição; o Magic Check é INS + WLP e sob a luz do sol
+          custa 5 MP a menos.
+        </p>
       )}
       {dados.spells.length === 0 && (
         <p className="fx-pq m-0">
@@ -163,7 +193,7 @@ function LinhaDoFeitico({
   const { podeRolar } = useRolarNaFicha()
   const f = numerosDoFeitico(s)
   const ofensivo = f.ofensivo ? numerosDoFeiticoOfensivo(dados, s) : null
-  const livre = !s.catalog
+  const livre = !s.catalog || ehFeiticoDeNpc(s)
   const custo = f.porAlvo ? `${f.mp} × alvo` : f.mpAte != null ? `${f.mp} a ${f.mpAte}` : `${f.mp}`
 
   return (
@@ -320,7 +350,12 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
   const maxAlvos = Math.max(1, f.maxAlvos)
   const validos = escolhidos.filter((id) => conflito.some((a) => a.id === id))
   const alvos = f.ofensivo && validos.length ? validos.length : quantos
-  const custo = custoDoFeitico(s, { alvos, mp: mpEscolhido })
+  const doArboreo = ehFeiticoDeNpc(s)
+  const [sol, setSol] = useState(false)
+  const custo = Math.max(
+    0,
+    custoDoFeitico(s, { alvos, mp: mpEscolhido }) - (doArboreo && sol ? DESCONTO_DO_SOL : 0),
+  )
   const mp = atualDa(dados, 'mp')
   const falta = custo > mp
   const digitada = (() => {
@@ -417,6 +452,12 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
             />
           )}
         </div>
+      )}
+      {doArboreo && (
+        <label className="fu-marcar">
+          <input type="checkbox" checked={sol} onChange={(e) => setSol(e.target.checked)} />
+          Sob a luz do sol (−{DESCONTO_DO_SOL} MP)
+        </label>
       )}
       <div className="fx-row fu-lancar-fim">
         <span className="fx-pq">

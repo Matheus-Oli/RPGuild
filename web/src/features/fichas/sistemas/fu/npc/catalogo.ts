@@ -298,3 +298,18 @@ export const FEITICOS_DE_NPC: FeiticoDoCatalogo[] = [
     texto: 'Escolha duas opções: o alvo fica abalado, atordoado, fraco ou lento.',
   },
 ]
+
+/** Os Feitiços de NPC ofensivos (o raio do livro, pp. 310–311): pedem Magic Check. */
+export const FEITICOS_DE_NPC_OFENSIVOS = new Set([
+  'weaken',
+  'poison',
+  'fury',
+  'curse',
+  'mana-theft',
+  'life-theft',
+  'breath',
+  'cursed-breath',
+  'ultracurse',
+])
+
+export const feiticoDeNpcDoCatalogo = (id: string) => FEITICOS_DE_NPC.find((f) => f.id === id)

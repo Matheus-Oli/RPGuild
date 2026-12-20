@@ -1,3 +1,4 @@
+import { FEITICOS_DE_NPC, FEITICOS_DE_NPC_OFENSIVOS, feiticoDeNpcDoCatalogo } from './npc/catalogo'
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { DadosFu } from './dados'
 import { slTotal, temHeroica } from './motor'
@@ -594,13 +595,15 @@ export function numerosDoFeitico(s: FeiticoDaFicha) {
       resumo: x.resumo,
       classe: SKILL_DOS_FEITICOS[x.classe].classe,
     }
+  // Feitiço de NPC da Peculiaridade Arboreal (`catalog` = "npc:<id>"): os campos escritos valem, e o "× A" do livro.
+  const npc = s.catalog?.startsWith(PREFIXO_NPC) ? feiticoDeNpcDoCatalogo(s.catalog.slice(4)) : null
   return {
     nome: s.name.trim() || 'Feitiço',
     mp: s.mp,
-    porAlvo: false,
+    porAlvo: !!npc?.porAlvo,
     mpAte: null,
     alvo: s.target,
-    maxAlvos: 1,
+    maxAlvos: npc?.porAlvo ? 3 : 1,
     duracao: s.duration,
     ofensivo: s.offensive,
     dano: s.damage != null && s.damageType ? { n: s.damage, tipo: s.damageType } : null,
@@ -633,3 +636,36 @@ export const feiticoLivre = (): FeiticoDaFicha => ({
   damage: null,
   damageType: null,
 })
+
+// ---------------------------------------------------------------- Arboreal (Atlas High Fantasy, p. 116)
+
+/** O prefixo do `catalog` de um Feitiço de NPC aprendido pela Peculiaridade Arboreal. */
+export const PREFIXO_NPC = 'npc:'
+
+/** Feitiço de NPC (do Arboreal) na ficha: livre para personalizar, com o "× A" do livro. */
+export const ehFeiticoDeNpc = (s: FeiticoDaFicha) => !!s.catalog?.startsWith(PREFIXO_NPC)
+
+/** O Arboreal aprende um Feitiço de NPC (livro básico, pp. 310–311), menos Devastation. */
+export const FEITICOS_DO_ARBOREO = FEITICOS_DE_NPC.filter((f) => f.id !== 'devastation')
+
+/** O Feitiço de NPC como vai para a ficha: nome, PM, alvo e texto do livro; o tipo de dano a pessoa escolhe. */
+export const feiticoDeNpcParaAFicha = (id: string): FeiticoDaFicha | null => {
+  const x = feiticoDeNpcDoCatalogo(id)
+  if (!x || x.id === 'devastation') return null
+  return {
+    id: crypto.randomUUID(),
+    catalog: PREFIXO_NPC + x.id,
+    className: 'Arboreal',
+    name: x.nome,
+    mp: x.pm,
+    target: x.alvo,
+    duration: x.duracao,
+    offensive: FEITICOS_DE_NPC_OFENSIVOS.has(x.id),
+    notes: x.texto,
+    damage: x.dano,
+    damageType: null,
+  }
+}
+
+/** Sob a luz do sol o feitiço do Arboreal custa 5 MP a menos (mínimo 0). */
+export const DESCONTO_DO_SOL = 5
