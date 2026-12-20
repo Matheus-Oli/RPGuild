@@ -41,13 +41,16 @@ export const nomeDoPar = ([a, b]: Par) =>
  * não depende da ordem ("ins+dex" vira "dex+ins"), para casar com o pedido do mestre. O que soma em
  * todo Check (Adversity, com algum status) já vai no modificador da fórmula.
  */
-export function checkDoPar(d: DadosFu, par: Par, label = nomeDoPar(par)): TesteDaFicha {
+export function checkDoPar(d: DadosFu, par: Par, label = nomeDoPar(par), extra = 0): TesteDaFicha {
   const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
   return {
     categoria: 'fu_check',
     key: ordenado.join('+'),
     label,
-    formula: comSituacional(par.map((a) => `1d${dadoAtual(d, a)}`).join('+'), bonusDosChecks(d)),
+    formula: comSituacional(
+      par.map((a) => `1d${dadoAtual(d, a)}`).join('+'),
+      bonusDosChecks(d) + extra,
+    ),
     usaD20: false,
     atributos: [...par],
   }
@@ -171,17 +174,39 @@ export const PAR_DA_MAGIA: Par = ['ins', 'wlp']
 export function magicCheck(
   d: DadosFu,
   s: FeiticoDaFicha,
-  { dl, alvos }: { dl?: number; alvos?: string[] } = {},
+  {
+    dl,
+    alvos,
+    cataclismo = 0,
+    lamina,
+  }: {
+    dl?: number
+    alvos?: string[]
+    /** Cataclysm (p. 186): os MP somados ao custo; cada 10 dá +5 de dano. */
+    cataclismo?: number
+    /** Spellblade (p. 186): a arma (não Arcane) pela qual o feitiço sai. */
+    lamina?: ArmaNaMao
+  } = {},
 ): TesteDaFicha {
   const f = numerosDoFeitico(s)
-  const { bonus, n, tipoDeDano } = numerosDoFeiticoOfensivo(d, s)
+  const numeros = numerosDoFeiticoOfensivo(d, s)
+  const { tipoDeDano } = numeros
+  const n = numeros.n == null ? null : numeros.n + Math.floor(cataclismo / 10) * 5
+  // Spellblade: a fórmula do Accuracy da arma (atributos e bônus dela) e +SL se tiver DEX.
+  const par: Par = lamina ? parDoAtaque(d, lamina) : PAR_DA_MAGIA
+  const bonus =
+    numeros.bonus +
+    (lamina
+      ? lamina.numeros.bonusDePrecisao + (par.includes('dex') ? slTotal(d, 'spellblade') : 0)
+      : 0)
+  const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
   return {
     categoria: 'fu_check',
-    key: PAR_DA_MAGIA.join('+'),
-    label: `Magic Check · ${f.nome}`,
-    formula: comSituacional(PAR_DA_MAGIA.map((x) => `1d${dadoAtual(d, x)}`).join('+'), bonus),
+    key: ordenado.join('+'),
+    label: `Magic Check · ${f.nome}${lamina ? ` (por ${lamina.nome})` : ''}`,
+    formula: comSituacional(par.map((x) => `1d${dadoAtual(d, x)}`).join('+'), bonus),
     usaD20: false,
-    atributos: [...PAR_DA_MAGIA],
+    atributos: [...par],
     ...(alvos?.length ? { alvosDoFeitico: alvos } : dl != null ? { dl } : {}),
     feitico: {
       name: f.nome.trim() || 'Feitiço',
@@ -194,6 +219,12 @@ export function magicCheck(
 export function checkDoRitual(d: DadosFu, par: Par, dl: number, label: string): TesteDaFicha {
   return { ...checkDoPar(d, par, label), dl }
 }
+
+/** Guard (livro, p. 70): +2 nos testes opostos até o início do próximo turno. */
+export const BONUS_DO_GUARD_NO_OPOSTO = 2
+
+/** O bônus de um teste oposto agora (o Guard ligado dá +2). */
+export const bonusNoOposto = (d: DadosFu) => (d.conflict.guard ? BONUS_DO_GUARD_NO_OPOSTO : 0)
 
 /** Os dez pares possíveis de atributos, na ordem do livro. */
 const PARES: Par[] = ATRIBUTOS.flatMap((a, i) => ATRIBUTOS.slice(i).map((b): Par => [a, b]))

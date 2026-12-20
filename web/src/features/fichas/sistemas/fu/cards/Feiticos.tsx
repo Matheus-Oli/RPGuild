@@ -33,7 +33,7 @@ import {
   vagasDeFeiticos,
   type FeiticoDaFicha,
 } from '../feiticos'
-import { slTotal, textoDasParcelas } from '../motor'
+import { armasNasMaos, slTotal, textoDasParcelas } from '../motor'
 import { atualDa, emCrisis, perder, recuperar } from '../regras'
 import {
   AREAS,
@@ -44,7 +44,14 @@ import {
   type Disciplina,
   type Potencia,
 } from '../rituais'
-import { checkDoRitual, magicCheck, nomeDoPar, numerosDoFeiticoOfensivo, type Par } from '../testes'
+import {
+  armaArcaneNasMaos,
+  checkDoRitual,
+  magicCheck,
+  nomeDoPar,
+  numerosDoFeiticoOfensivo,
+  type Par,
+} from '../testes'
 import { useFu } from '../useFu'
 
 const sinal = (n: number) => `${n > 0 ? '+' : '−'} ${Math.abs(n)}`
@@ -352,10 +359,32 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
   const alvos = f.ofensivo && validos.length ? validos.length : quantos
   const doArboreo = ehFeiticoDeNpc(s)
   const [sol, setSol] = useState(false)
+  // Cataclysm (p. 186): feitiço instantâneo com dano e arma Arcane equipada; até SL × 10 MP a mais.
+  const slCataclismo = slTotal(dados, 'cataclysm')
+  const podeCataclismo =
+    slCataclismo > 0 && f.duracao === 'Instantânea' && !!f.dano && armaArcaneNasMaos(dados)
+  const [cataclismoEscolhido, setCataclismo] = useState(0)
+  const cataclismo = podeCataclismo ? cataclismoEscolhido : 0
   const custo = Math.max(
     0,
-    custoDoFeitico(s, { alvos, mp: mpEscolhido }) - (doArboreo && sol ? DESCONTO_DO_SOL : 0),
+    custoDoFeitico(s, { alvos, mp: mpEscolhido }) -
+      (doArboreo && sol ? DESCONTO_DO_SOL : 0) +
+      cataclismo,
   )
+  // Spellblade (p. 186): feitiço ofensivo de um alvo, custo até SL × 20, pela arma que não é Arcane.
+  const slLamina = slTotal(dados, 'spellblade')
+  const armasDaLamina = armasNasMaos(dados).filter(
+    (a) => a.item && a.numeros.categoria !== 'arcane',
+  )
+  const podeLamina =
+    slLamina > 0 &&
+    f.ofensivo &&
+    f.maxAlvos === 1 &&
+    !f.porAlvo &&
+    custo <= slLamina * 20 &&
+    armasDaLamina.length > 0
+  const [idDaLamina, setLamina] = useState('')
+  const lamina = podeLamina ? armasDaLamina.find((a) => a.mao === idDaLamina) : undefined
   const mp = atualDa(dados, 'mp')
   const falta = custo > mp
   const digitada = (() => {
@@ -363,7 +392,11 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
     return n >= 1 && n <= 99 ? n : undefined
   })()
   const teste = f.ofensivo
-    ? magicCheck(dados, s, validos.length ? { alvos: validos } : { dl: digitada })
+    ? magicCheck(dados, s, {
+        ...(validos.length ? { alvos: validos } : { dl: digitada }),
+        cataclismo,
+        lamina,
+      })
     : null
 
   const alternar = (id: string) =>
@@ -452,6 +485,31 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
             />
           )}
         </div>
+      )}
+      {podeCataclismo && (
+        <Escolha
+          rotulo="Cataclysm"
+          compacta
+          valor={String(cataclismoEscolhido)}
+          opcoes={Array.from({ length: slCataclismo + 1 }, (_, i) => ({
+            valor: String(i * 10),
+            rotulo: i ? `Cataclysm +${i * 10} MP (+${i * 5} de dano)` : 'Sem Cataclysm',
+          }))}
+          aoMudar={(v) => setCataclismo(Number(v) || 0)}
+        />
+      )}
+      {podeLamina && (
+        <Escolha
+          rotulo="Spellblade"
+          compacta
+          vazia="Magic Check normal"
+          valor={idDaLamina}
+          opcoes={armasDaLamina.map((a) => ({
+            valor: a.mao,
+            rotulo: `Spellblade: por ${a.nome}`,
+          }))}
+          aoMudar={setLamina}
+        />
       )}
       {doArboreo && (
         <label className="fu-marcar">

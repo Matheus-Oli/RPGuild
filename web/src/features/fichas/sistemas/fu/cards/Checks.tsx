@@ -6,7 +6,7 @@ import { tituloDoTeste } from '../../../rolagens/modo'
 import type { TesteDaFicha } from '../../tipos'
 import { ATRIBUTOS, type Atributo } from '../dados'
 import { dadoAtual } from '../regras'
-import { checkDoPar, CHECKS_FREQUENTES, nomeDoPar, type Par } from '../testes'
+import { bonusNoOposto, checkDoPar, CHECKS_FREQUENTES, nomeDoPar, type Par } from '../testes'
 import { NOME_DO_ATRIBUTO } from '../textos'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { REGRA_FU } from '../regrasDaMesa'
@@ -21,12 +21,21 @@ export function Checks() {
   const { podeRolar, rolar, modo, extras } = useRolarNaFicha()
   const [escolhidos, setEscolhidos] = useState<Atributo[]>([])
   const [dl, setDl] = useState('')
+  const [oposto, setOposto] = useState(false)
   const sucessoCustoso = useRegraDoFu(REGRA_FU.costlySuccess)
 
   // O terceiro clique começa outro par.
   const escolher = (a: Atributo) => setEscolhidos((e) => (e.length >= 2 ? [a] : [...e, a]))
   const par = escolhidos.length === 2 ? (escolhidos as unknown as Par) : null
-  const teste = par && checkDoPar(dados, par)
+  const extra = oposto ? bonusNoOposto(dados) : 0
+  const teste =
+    par &&
+    checkDoPar(
+      dados,
+      par,
+      oposto ? `${nomeDoPar(par)} · teste oposto${extra ? ' (Guard +2)' : ''}` : nomeDoPar(par),
+      extra,
+    )
 
   const rolarCheck = async (t: TesteDaFicha) => {
     const r = await rolar({ ...t, dl: lerDL(dl) })
@@ -59,6 +68,10 @@ export function Checks() {
             })}
           </div>
           <CampoDaDL valor={dl} aoMudar={setDl} />
+          <label className="fu-marcar">
+            <input type="checkbox" checked={oposto} onChange={(e) => setOposto(e.target.checked)} />
+            Teste oposto{dados.conflict.guard ? ' (Guard: +2)' : ''}
+          </label>
           <button
             type="button"
             className="fu-botao fu-rolar"

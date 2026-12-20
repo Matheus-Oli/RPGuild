@@ -64,7 +64,11 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   'painful-lessons': lembrete(),
   'dark-blood': lembrete('Resistant a dano dark e poison.', 'crisis'),
   // Elementalist
-  cataclysm: lembrete(),
+  cataclysm: auto(
+    'Ao lançar um feitiço instantâneo com dano e arma Arcane: escolha os MP a mais (+5 de dano a cada 10).',
+    'sempre',
+    8,
+  ),
   'elemental-magic': lembrete(),
   'magic-artillery': auto(
     '+SL × 2 no Magic Check dos feitiços ofensivos com arma Arcane.',
@@ -72,7 +76,11 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
     8,
   ),
   'ritual-elementalism': lembrete(),
-  spellblade: lembrete(),
+  spellblade: auto(
+    'Ao lançar um feitiço ofensivo de um alvo: escolha a arma; o Magic Check usa a fórmula dela.',
+    'sempre',
+    8,
+  ),
   // Entropist
   'absorb-mp': lembrete(),
   'entropic-magic': lembrete(),
