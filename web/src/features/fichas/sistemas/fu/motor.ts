@@ -293,6 +293,10 @@ export function duasArmasParaAtacar(d: DadosFu): [ArmaNaMao, ArmaNaMao] | null {
   return mesma || temHeroica(d, 'ambidextrous') > 0 ? [armas[0], armas[1]] : null
 }
 
+/** Os dois benefícios escolhidos da Talking Beast (`weapons`, `spell`, `unarmed`); vazio sem ela. */
+export const beneficiosDaFera = (d: DadosFu): string[] =>
+  d.quirk?.catalog === 'talking-beast' && d.quirk.option ? d.quirk.option.split(',') : []
+
 /** Ambidextrous: duas armas equipadas, sem categoria em comum. */
 export const duasArmasDeCategoriasDiferentes = (d: DadosFu) => {
   const armas = armasNasMaos(d).filter((a) => a.item)
@@ -612,6 +616,9 @@ export function bonusDoAtaque(
     accuracy.push({ valor: acro, origem: nomeDaSkill(d, 'acromorphosis') })
     dano.push({ valor: 6 + acro * 2, origem: nomeDaSkill(d, 'acromorphosis') })
   }
+  // Talking Beast (Atlas Natural Fantasy, p. 124): +6 de dano desarmado (+10 no nível 30).
+  if (desarmado && beneficiosDaFera(d).includes('unarmed'))
+    dano.push({ valor: d.level >= 30 ? 10 : 6, origem: d.quirk?.name || 'Talking Beast' })
   const alcance = distancia ? 'ranged' : 'melee'
   dano.push(
     ...parcelasDasQualities(d, (x) =>

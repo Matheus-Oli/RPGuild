@@ -5,7 +5,7 @@ import type { Remendo } from '../../remendo'
 import type { TesteDaFicha } from '../tipos'
 import { ATRIBUTOS, type Atributo, type DadosFu } from './dados'
 import { arcanoInvocado } from './arcanos'
-import { numerosDoFeitico, type FeiticoDaFicha } from './feiticos'
+import { ehFeiticoDaFera, numerosDoFeitico, type FeiticoDaFicha } from './feiticos'
 import {
   armaMagica,
   armasNasMaos,
@@ -193,7 +193,12 @@ export function magicCheck(
   const { tipoDeDano } = numeros
   const n = numeros.n == null ? null : numeros.n + Math.floor(cataclismo / 10) * 5
   // Spellblade: a fórmula do Accuracy da arma (atributos e bônus dela) e +SL se tiver DEX.
-  const par: Par = lamina ? parDoAtaque(d, lamina) : PAR_DA_MAGIA
+  // Talking Beast: o feitiço de NPC rola MIG + WLP (Atlas Natural Fantasy, p. 124).
+  const par: Par = lamina
+    ? parDoAtaque(d, lamina)
+    : ehFeiticoDaFera(s)
+      ? ['mig', 'wlp']
+      : PAR_DA_MAGIA
   const bonus =
     numeros.bonus +
     (lamina

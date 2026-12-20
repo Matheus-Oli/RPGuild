@@ -380,7 +380,8 @@ export function Peculiaridade() {
                 )
               })}
               <span className="fx-pq">
-                Módulos de arma e armadura: chegam no passo 17 (veículos).
+                Pode usar só acessórios e módulos de arma e armadura (Atlas Techno Fantasy, p. 161):
+                adicione o módulo como item livre com os números dele.
               </span>
             </div>
           )}

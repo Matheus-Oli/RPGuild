@@ -53,6 +53,7 @@ import {
   podeEquipar,
   textoDasParcelas,
   type ArmaNaMao,
+  beneficiosDaFera,
   duasArmasDeCategoriasDiferentes,
   duasArmasParaAtacar,
 } from '../motor'
@@ -446,7 +447,9 @@ const LIVRE = 'livre:'
 /** Comprar (desconta o zenit) ou adicionar sem custo (loot, presente, item livre). */
 function Adicionar() {
   const { dados, mudarDados } = useFu()
-  const armasPersonalizadas = useRegraDoFu(REGRA_FU.customWeapons)
+  // Talking Beast com o benefício "armas personalizadas" equipa mesmo sem a regra da mesa (Natural, p. 124).
+  const armasPersonalizadas =
+    useRegraDoFu(REGRA_FU.customWeapons) || beneficiosDaFera(dados).includes('weapons')
   const opcoesDeCompra: OpcaoDaEscolha[] = GRUPOS.flatMap(([grupo, itens]) =>
     itens
       .filter((e) => e.custo > 0)

@@ -112,7 +112,10 @@ export function Bestiario({
       const r = await criarGrupo(campanha.id, g)
       const clocks = r.clocks ? ` e ${r.clocks} relógio${r.clocks > 1 ? 's' : ''}` : ''
       return {
-        texto: `${g.nome}: ${r.fichas.length} ficha${r.fichas.length > 1 ? 's' : ''}${clocks} criada${r.fichas.length > 1 ? 's' : ''}.`,
+        texto: [
+          `${g.nome}: ${r.fichas.length} ficha${r.fichas.length > 1 ? 's' : ''}${clocks} criada${r.fichas.length > 1 ? 's' : ''}.`,
+          ...r.notas,
+        ].join(' '),
         link: `/campanhas/${campanha.id}/fichas/${r.principal.id}`,
       }
     })

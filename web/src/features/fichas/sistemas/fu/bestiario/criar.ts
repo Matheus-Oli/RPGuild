@@ -42,6 +42,8 @@ export interface GrupoCriado {
   /** A ficha que carrega o tipo de vilão (ou a primeira). */
   principal: Ficha
   clocks: number
+  /** As notas dos relógios que o Clock não comporta como no livro (mais de 12 seções). */
+  notas: string[]
 }
 
 /** Cria todas as fichas do grupo (e os Clocks) na campanha. */
@@ -66,5 +68,10 @@ export async function criarGrupo(campanhaId: string, grupo: GrupoDeNpc): Promise
     })
     if (r.iniciais) await avancarClock(campanhaId, clock.id, r.iniciais)
   }
-  return { fichas, principal: principal ?? fichas[0], clocks: grupo.relogios?.length ?? 0 }
+  return {
+    fichas,
+    principal: principal ?? fichas[0],
+    clocks: grupo.relogios?.length ?? 0,
+    notas: (grupo.relogios ?? []).flatMap((r) => (r.nota ? [`${r.nome}: ${r.nota}`] : [])),
+  }
 }

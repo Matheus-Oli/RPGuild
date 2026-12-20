@@ -19,8 +19,10 @@ import {
 } from '../arcanos'
 import { TIPOS_DE_DANO } from '../equipamento'
 import {
+  CLASSE_DA_FERA,
   custoDoFeitico,
   DESCONTO_DO_SOL,
+  ehFeiticoDaFera,
   ehFeiticoDeNpc,
   FEITICOS,
   FEITICOS_DO_ARBOREO,
@@ -33,7 +35,7 @@ import {
   vagasDeFeiticos,
   type FeiticoDaFicha,
 } from '../feiticos'
-import { armasNasMaos, slTotal, textoDasParcelas } from '../motor'
+import { armasNasMaos, beneficiosDaFera, slTotal, textoDasParcelas } from '../motor'
 import { atualDa, emCrisis, perder, recuperar } from '../regras'
 import {
   AREAS,
@@ -71,6 +73,10 @@ export function Feiticos() {
   const vagas = vagasDeFeiticos(dados).filter((l) => l.sl > 0 || l.aprendidos > 0)
   const mp = atualDa(dados, 'mp')
   const arboreo = dados.quirk?.catalog === 'arboreal'
+  const fera = beneficiosDaFera(dados).includes('spell')
+  const semFeiticoDeNpc = !dados.spells.some(ehFeiticoDeNpc)
+  // Arboreal (INS + WLP, −5 MP sob o sol) ou Talking Beast (MIG + WLP): um Feitiço de NPC.
+  const quemAprende = arboreo ? 'Arboreal' : fera ? CLASSE_DA_FERA : null
 
   const aprender = (id: string) => {
     const x = FEITICOS.find((f) => f.id === id)
@@ -125,12 +131,12 @@ export function Feiticos() {
           >
             Feitiço livre
           </button>
-          {arboreo && !dados.spells.some(ehFeiticoDeNpc) && (
+          {quemAprende && semFeiticoDeNpc && (
             <Escolha
-              rotulo="Feitiço de NPC do Arboreal"
+              rotulo={`Feitiço de NPC da Peculiaridade ${quemAprende}`}
               acao
               compacta
-              placeholder="Feitiço do Arboreal…"
+              placeholder={`Feitiço de NPC (${quemAprende})…`}
               valor=""
               opcoes={FEITICOS_DO_ARBOREO.map((x) => ({
                 valor: x.id,
@@ -138,14 +144,20 @@ export function Feiticos() {
                 detalhe: `${x.pm}${x.porAlvo ? ' × alvo' : ''} MP`,
               }))}
               aoMudar={(id) => {
-                const f = feiticoDeNpcParaAFicha(id)
+                const f = feiticoDeNpcParaAFicha(id, quemAprende)
                 if (f) mudarDados((d) => ({ spells: [...d.spells, f] }))
               }}
             />
           )}
         </div>
       )}
-      {arboreo && !dados.spells.some(ehFeiticoDeNpc) && (
+      {fera && !arboreo && semFeiticoDeNpc && (
+        <p className="fx-pq m-0">
+          Talking Beast: aprenda um Feitiço de NPC (livro básico, pp. 310–311, menos Devastation).
+          Personalize nome, tipo de dano e condição; o Magic Check é MIG + WLP.
+        </p>
+      )}
+      {arboreo && semFeiticoDeNpc && (
         <p className="fx-pq m-0">
           Arboreal: aprenda um Feitiço de NPC (livro básico, pp. 310–311, menos Devastation).
           Personalize nome, tipo de dano e condição; o Magic Check é INS + WLP e sob a luz do sol
@@ -357,7 +369,7 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
   const maxAlvos = Math.max(1, f.maxAlvos)
   const validos = escolhidos.filter((id) => conflito.some((a) => a.id === id))
   const alvos = f.ofensivo && validos.length ? validos.length : quantos
-  const doArboreo = ehFeiticoDeNpc(s)
+  const doArboreo = ehFeiticoDeNpc(s) && !ehFeiticoDaFera(s)
   const [sol, setSol] = useState(false)
   // Cataclysm (p. 186): feitiço instantâneo com dano e arma Arcane equipada; até SL × 10 MP a mais.
   const slCataclismo = slTotal(dados, 'cataclysm')

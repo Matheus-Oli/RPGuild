@@ -649,13 +649,16 @@ export const ehFeiticoDeNpc = (s: FeiticoDaFicha) => !!s.catalog?.startsWith(PRE
 export const FEITICOS_DO_ARBOREO = FEITICOS_DE_NPC.filter((f) => f.id !== 'devastation')
 
 /** O Feitiço de NPC como vai para a ficha: nome, PM, alvo e texto do livro; o tipo de dano a pessoa escolhe. */
-export const feiticoDeNpcParaAFicha = (id: string): FeiticoDaFicha | null => {
+export const feiticoDeNpcParaAFicha = (
+  id: string,
+  classe: string = 'Arboreal',
+): FeiticoDaFicha | null => {
   const x = feiticoDeNpcDoCatalogo(id)
   if (!x || x.id === 'devastation') return null
   return {
     id: crypto.randomUUID(),
     catalog: PREFIXO_NPC + x.id,
-    className: 'Arboreal',
+    className: classe,
     name: x.nome,
     mp: x.pm,
     target: x.alvo,
@@ -666,6 +669,13 @@ export const feiticoDeNpcParaAFicha = (id: string): FeiticoDaFicha | null => {
     damageType: null,
   }
 }
+
+/** O nome gravado no feitiço de NPC da Talking Beast (Atlas Natural Fantasy, p. 124). */
+export const CLASSE_DA_FERA = 'Talking Beast'
+
+/** Feitiço de NPC da Talking Beast: o Magic Check é MIG + WLP. */
+export const ehFeiticoDaFera = (s: FeiticoDaFicha) =>
+  ehFeiticoDeNpc(s) && s.className === CLASSE_DA_FERA
 
 /** Sob a luz do sol o feitiço do Arboreal custa 5 MP a menos (mínimo 0). */
 export const DESCONTO_DO_SOL = 5
