@@ -256,7 +256,7 @@ Tours guiados da interface. O back só guarda **qual versão de cada tour o usu�
 | `GET /api/me/tours`        | —           | 200 `[{tour, version, seenAt}]`                       |
 | `PUT /api/me/tours/{tour}` | `{version}` | 204 · 400 tour fora da lista ou `version` menor que 1 |
 
-**Lista fixa:** `character`, `character_coc` (ficha do Call of Cthulhu), `campaign_gm`, `campaign_player`, `schedule` e `floating_windows` (a dica das janelas flutuantes), em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
+**Lista fixa:** `character`, `character_coc` (ficha do Call of Cthulhu), `character_fu` (ficha do Fabula Ultima), `campaign_gm`, `campaign_player`, `schedule` e `floating_windows` (a dica das janelas flutuantes), em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
 
 **Regras**
 

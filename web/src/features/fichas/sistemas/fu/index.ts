@@ -30,6 +30,7 @@ import {
   TrendingUp,
   Wand2,
 } from 'lucide-react'
+import { tourDaFichaDoFu, tourDoNpcDoFu } from '@/features/tours/definicoes/characterFu'
 import type { DefinicaoDeSistema } from '../tipos'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
@@ -84,6 +85,7 @@ const NPC = {
       Componente: NpcFicha,
       minimo: { w: 6, h: 14 },
       recolhivel: true,
+      tour: 'fu-npc',
     },
     {
       id: 'tracos',
@@ -102,6 +104,7 @@ const NPC = {
       Componente: NpcVilao,
       minimo: { w: 4, h: 9 },
       recolhivel: true,
+      tour: 'fu-vilao',
     },
     {
       id: 'medidas',
@@ -111,6 +114,7 @@ const NPC = {
       Componente: NpcMedidas,
       minimo: { w: 4, h: 7 },
       recolhivel: true,
+      tour: 'fu-medidas',
     },
     {
       id: 'acoes',
@@ -120,6 +124,7 @@ const NPC = {
       Componente: NpcAcoes,
       minimo: { w: 4, h: 8 },
       recolhivel: true,
+      tour: 'fu-acoes-npc',
     },
     {
       id: 'status',
@@ -138,6 +143,7 @@ const NPC = {
       Componente: Conflito,
       minimo: { w: 4, h: 8 },
       recolhivel: true,
+      tour: 'fu-conflito',
     },
     {
       id: 'atributos',
@@ -174,6 +180,7 @@ const NPC = {
       Componente: Clocks,
       minimo: { w: 4, h: 6 },
       recolhivel: true,
+      tour: 'fu-clocks',
     },
     {
       id: 'anotacoes',
@@ -208,6 +215,7 @@ const NPC = {
       cards: ['status', 'defesas', 'conflito', 'atributos', 'checks', 'clocks'],
     },
   ],
+  tour: tourDoNpcDoFu,
 }
 
 /** Fabula Ultima: a definição que a página da ficha usa quando a campanha é `fu`. */
@@ -253,6 +261,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Atributos,
       minimo: { w: 6, h: 5 },
       recolhivel: true,
+      tour: 'fu-atributos',
     },
     {
       id: 'checks',
@@ -262,6 +271,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Checks,
       minimo: { w: 4, h: 7 },
       recolhivel: true,
+      tour: 'fu-checks',
     },
     {
       id: 'status',
@@ -280,6 +290,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Medidas,
       minimo: { w: 4, h: 10 },
       recolhivel: true,
+      tour: 'fu-medidas',
     },
     {
       id: 'conflito',
@@ -289,6 +300,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Conflito,
       minimo: { w: 4, h: 8 },
       recolhivel: true,
+      tour: 'fu-conflito',
     },
     {
       id: 'estudar',
@@ -325,6 +337,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Classes,
       minimo: { w: 5, h: 8 },
       recolhivel: true,
+      tour: 'fu-classes',
     },
     {
       id: 'equipamento',
@@ -334,6 +347,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Equipamento,
       minimo: { w: 5, h: 10 },
       recolhivel: true,
+      tour: 'fu-equipamento',
     },
     {
       id: 'ataques',
@@ -361,6 +375,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Feiticos,
       minimo: { w: 5, h: 8 },
       recolhivel: true,
+      tour: 'fu-feiticos',
     },
     {
       id: 'rituais',
@@ -388,6 +403,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Bonds,
       minimo: { w: 4, h: 6 },
       recolhivel: true,
+      tour: 'fu-bonds',
     },
     {
       id: 'clocks',
@@ -397,6 +413,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       Componente: Clocks,
       minimo: { w: 4, h: 6 },
       recolhivel: true,
+      tour: 'fu-clocks',
     },
     {
       id: 'projects',
@@ -544,4 +561,5 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
   useCardsOcultos: useCardsOcultosDoFu,
   calculos: regras,
   dicas: DICAS,
+  tour: tourDaFichaDoFu,
 }

@@ -18,6 +18,7 @@ import { useRegraDoFu } from '../atlas/useRegras'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
 import { aplicarIguaria, efeitoDeIguaria } from '../natural/iguarias'
+import { ehVilao, ultimaAtual } from '../npc/ficha'
 
 const MEDIDAS: { m: Medida; sigla: string; nome: string; menos: string; mais: string }[] = [
   { m: 'hp', sigla: 'HP', nome: 'Hit Points', menos: 'Dano', mais: 'Cura' },
@@ -282,14 +283,26 @@ export function TopoDoCelular() {
         <b style={{ color: corDaBarra(mp, mpMax) }}>{mp}</b>
         <span>/ {mpMax}</span>
       </div>
-      <div className="fm-mini num">
-        <span className="lb">IP</span>
-        <b>{atualDa(dados, 'ip')}</b>
-      </div>
-      <div className="fm-mini num">
-        <span className="lb">FP</span>
-        <b>{dados.fabulaPoints}</b>
-      </div>
+      {/* O NPC não tem IP nem Fabula Points: o Villain mostra os Ultima Points. */}
+      {dados.kind === 'npc' ? (
+        ehVilao(dados) && (
+          <div className="fm-mini num">
+            <span className="lb">UP</span>
+            <b>{ultimaAtual(dados)}</b>
+          </div>
+        )
+      ) : (
+        <>
+          <div className="fm-mini num">
+            <span className="lb">IP</span>
+            <b>{atualDa(dados, 'ip')}</b>
+          </div>
+          <div className="fm-mini num">
+            <span className="lb">FP</span>
+            <b>{dados.fabulaPoints}</b>
+          </div>
+        </>
+      )}
     </div>
   )
 }

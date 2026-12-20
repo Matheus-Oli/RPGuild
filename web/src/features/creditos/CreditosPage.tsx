@@ -4,6 +4,8 @@ const SRD_521 = 'https://www.dndbeyond.com/srd'
 const SRD_51 = 'https://dnd.wizards.com/resources/systems-reference-document'
 const CC_BY = 'https://creativecommons.org/licenses/by/4.0/legalcode'
 const POLITICA_DA_CHAOSIUM = 'https://www.chaosium.com/fan-material-policy/'
+const LICENCA_DO_FU =
+  'https://need.games/wp-content/uploads/2024/06/Fabula-Ultima-Third-Party-Tabletop-License-1.0.pdf'
 
 const Externo = ({ href }: { href: string }) => (
   <a href={href} target="_blank" rel="noreferrer" className="creditos-link">
@@ -16,6 +18,8 @@ const Externo = ({ href }: { href: string }) => (
  * atribuições em inglês, exatamente como a licença CC-BY 4.0 pede, e o parágrafo em português.
  * Call of Cthulhu: o aviso que a Política de Material de Fã da Chaosium exige, no texto dela (versão
  * de 13/10/2023), com o link da política. É o único lugar do site com esse aviso.
+ * Fabula Ultima: o aviso da seção 6 da Third-Party Tabletop License 1.0, a linha "requires" e o link
+ * da licença. Sem o aviso de conteúdo de IA (decisão do Matheus, 20/12/2026).
  */
 export function CreditosPage() {
   return (
@@ -63,6 +67,25 @@ export function CreditosPage() {
             Política de Material de Fã da Chaosium
           </a>
           .
+        </p>
+
+        <h2>Fabula Ultima</h2>
+        <section lang="en">
+          <p>
+            RPGuild is an independent production by The RPGuild Team and is not affiliated with Need
+            Games or Rooster Games. It is published under the Fabula Ultima Third-Party Tabletop
+            License 1.0. Fabula Ultima is a roleplaying game created by Emanuele Galletto and
+            published by Need Games. Fabula Ultima is &copy; Need Games and Rooster Games.
+          </p>
+          <p>RPGuild requires the Fabula Ultima Core Rulebook.</p>
+          <p>
+            Fabula Ultima Third-Party Tabletop License 1.0: <Externo href={LICENCA_DO_FU} />
+          </p>
+        </section>
+        <p>
+          A ficha, as rolagens e as listas do RPGuild seguem as regras do livro básico e dos três
+          Atlas, com os termos de jogo em inglês e as dicas escritas por nós, sem copiar o texto dos
+          livros. Para jogar, é preciso ter o livro básico.
         </p>
       </article>
     </Pagina>

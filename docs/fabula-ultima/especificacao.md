@@ -639,7 +639,7 @@ Feito em 20/12/2026. Atlas Natural Fantasy (Jambô, PT-BR), p. 109–169 do livr
 
 ## NPCs e Vilões (passo 18)
 
-Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-18.md`. **Só em commit local (sem push).**
+Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-18.md`.
 
 - **NPC da campanha** = ficha do mestre com `data.kind = 'npc'` e o bloco `npc` (`fu/npc/ficha.ts` lê a ficha como o modelo de NPC de `npc/modelo.ts`). Variante da definição (`index.ts`, `variante`): cards NPC, Traços e espécie, Vilão e Pontos de Ultima, HP e MP, Ataques e feitiços, Status, Conflito (o mesmo do passo 9: Receber dano, afinidades da espécie e da ficha, status e imunidades), Atributos, Defesas, Checks, Clocks, Anotações. "Duplicar" cria outra ficha igual.
 - **Estudar:** chave de rolagem `study` (INS + INS, Check aberto), preso ao NPC (`studyNpc`). O servidor grava o NPC na rolagem e devolve só o que a faixa libera: 7+ posto, espécie, PV e PM; 10+ Traços, atributos, Defense, M. Defense e afinidades; 13+ ataques e feitiços básicos. Fumble não revela nada. Só NPC com `npc.inScene` pode ser estudado; quem rolou e o mestre leem o resultado. Escalonar (ou mudar a ficha) sobe `studyEpoch` e libera um novo Estudo.
@@ -654,7 +654,7 @@ Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-18.md`. **S
 
 ## Bestiário pronto (passo 19)
 
-Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-19.md`. **Só em commit local (sem push).**
+Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-19.md`.
 
 - **Catálogo** (`fu/bestiario/`, dados em TypeScript): 56 criaturas do livro básico (`criaturas1.ts`, `criaturas2.ts`), 2 Exemplos de Chefes (`chefes.ts`: Ângela com duas lanternas e o relógio "Do pó viemos"; Tubarão-espinho) e os 15 vilões dos Atlas (`viloes-high.ts`, `viloes-natural.ts`, `viloes-techno.ts`), com todas as fichas de cada grupo (fases, aliados, partes) e os relógios. Só nomes e números; efeitos e descrições em texto nosso, termos de regra em inglês no código e nomes de criaturas como no livro em PT-BR. Os Antagonistas Ambientais do Natural Fantasy não entram.
 - **Tela:** botão "Bestiário" na seção Fichas da campanha (só o mestre, só `fu`), com as abas Criaturas, Chefes e Vilões, busca por nome e filtro por espécie e nível. "Criar" faz a cópia na campanha (`criar.ts`): ficha de NPC comum, sem ligação com o modelo; criatura nasce Soldado (o mestre promove no controle do passo 18); chefe e vilão criam todas as fichas do grupo e os relógios. O vilão leva o tipo (menor 5, maior 10, supremo 15 Pontos de Ultima) só na ficha principal; as outras trazem um lembrete da reserva compartilhada. O jogador só vê o que estudar (passo 18).
@@ -672,6 +672,15 @@ Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-15.md`.
 - **Fabricação de itens raros:** precisa de artesão NPC (cobra 10% do custo em zenit), artefato ou PJ inventor ou com ofício (aviso sem Tinkerer). Esboço pelo criador de Rare Item (e Arma Personalizada), custo até 60 × o maior nível dos PJs (acima só avisa). Materiais com valor total ≥ custo (menor bloqueia; a sobra se perde, com aviso). O jogador envia um pedido; o mestre aprova (materiais e taxa saem, o item entra na mochila com "Fabricado com ...") ou recusa na tela.
 - **API:** `materials` (CRUD, `give`, `take`) e `crafting-requests` (listar, pedir, `approve`, `reject`, cancelar); tempo real `MaterialsChanged` e `CraftingRequestChanged`.
 
+## Tour, celular, créditos, docs finais e PR (passo 20)
+
+Feito em 20/12/2026. Relatório em `passos/passo-20.md`.
+
+- **Tour:** id `character_fu` na API (`RPGuild.Domain.Tours.Tour.FichaFu`, sem migration: a lista é fixa no código) e em `NomeDoTour`. Definição em `web/src/features/tours/definicoes/characterFu.ts`: `tourDaFichaDoFu` (16 passos: Atributos, Checks, histórico e invocações, topo do celular, HP e MP, Bonds, Classes, Equipamento, Feitiços, Conflito, Clocks, lápis, Organizar ficha, "i", bandeja e documentos) e `tourDoNpcDoFu` (11 passos: ficha do NPC, Villain e Ultima Points, ataques e feitiços, HP e MP, Conflito, Clocks e os cinco passos comuns). Os dois usam o mesmo id e a versão 1 (ver um conta como ver o outro). Cards com `tour`: `fu-atributos`, `fu-checks`, `fu-medidas`, `fu-bonds`, `fu-classes`, `fu-equipamento`, `fu-feiticos`, `fu-conflito`, `fu-clocks` e, no NPC, `fu-npc`, `fu-vilao`, `fu-acoes-npc`. Passo sem alvo é pulado (topo só no celular; Feitiços só com classe que os ensina).
+- **Celular (375 px):** abas, topo fixo, alerta da rolagem, assistente e Clocks conferidos em claro e escuro, sem rolagem horizontal. O topo da ficha de NPC não mostra mais IP e FP (que o NPC não tem): mostra "UP" (Ultima Points) quando é Villain.
+- **`/creditos`:** seção "Fabula Ultima" em inglês com o aviso da seção 6 ("RPGuild is an independent production by The RPGuild Team…"), "RPGuild requires the Fabula Ultima Core Rulebook." e o link do PDF da licença; parágrafo em português. Sem aviso de conteúdo de IA (decisão do Matheus, mesmo com a licença pedindo). Sem logo "Fabula Ultima Mod".
+- **Limites:** nada de regra nova. O formato do `data` não mudou.
+
 ## O que ficou de fora dos passos 6 a 19
 
 Feito em 20/12/2026. Lista, decisões e pendências em `passos/passo-pendencias.md` (respostas do Matheus: 1 B, 2 A, 3 A, 4 A, 5 A).
@@ -688,7 +697,7 @@ Feito em 20/12/2026. Lista, decisões e pendências em `passos/passo-pendencias.
 
 ## Passos
 
-Roteiro proposto, **a confirmar pelo Matheus**. Cada passo cabe numa conversa; dividir não corta escopo.
+Roteiro concluído em 20/12/2026 (PR #54 para a `main`). Cada passo coube numa conversa; dividir não cortou escopo.
 Modelo padrão: Sonnet 5.5, esforço médio.
 
 | Passo | Objetivo                                                                                                                                                                                        | Fica fora                               | Depende de | Modelo                                                              | Situação |
@@ -714,9 +723,25 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 17    | Veículos do Techno Fantasy: veículos do Pilot, batalhas em escala de veículo e Veículo de Grupo                                                                                                 | —                                       | 16, 10     | Sonnet                                                              | Feito    |
 | 18    | NPCs e Villains: ficha simplificada, Rank (Soldier, Elite, Champion), espécies, afinidades, NPC Spells e poderes de NPC, Study, Ultima Points; regras da mesa (`fu.*`)                          | Bestiário pronto                        | 9          | Sonnet                                                              | Feito    |
 | 19    | Bestiário pronto: criaturas do capítulo 5, Exemplos de Chefes e os vilões dos três Atlas, para o mestre criar NPC na campanha                                                                   | —                                       | 18         | Sonnet                                                              | Feito    |
-| 20    | Tour próprio da ficha, celular revisado, `/creditos` com os avisos, docs finais e PR para a `main`                                                                                              | —                                       | todos      | Sonnet                                                              | A fazer  |
+| 20    | Tour próprio da ficha, celular revisado, `/creditos` com os avisos, docs finais e PR para a `main`                                                                                              | —                                       | todos      | Sonnet                                                              | Feito    |
 
 ## Roteiro de conferência
+
+**Sistema inteiro (passo 20; no PC e em 375 px, claro e escuro):**
+
+1. Criar uma campanha de Fabula Ultima; ligar as regras da mesa desejadas (Rare Items na criação, Materiais, Tecnosferas, Quirks, Zero Powers, Atividades de Acampamento).
+2. Criar um personagem pelo assistente (com e sem Personagem Clássico) e conferir o resumo: HP, MP, IP, Defense, Magic Defense e Initiative.
+3. Abrir a ficha: o tour abre sozinho uma vez; o botão "Tour" o repete. No celular, ele troca de aba sozinho.
+4. Rolar Checks pela ficha (com DL, Checks frequentes), invocar Trait e Bond no histórico; rolar pela bandeja; pedido do mestre (DL, Open, Opposed, Group) e Iniciativa.
+5. Subir de nível (classe nova, Skill, Mastery no 10 com Heroic Skill; atributo no 20 e no 40).
+6. Equipamento: comprar, equipar, atacar um alvo do conflito; Rare Item pelo criador e por encomenda; itens de IP.
+7. Feitiços: aprender, lançar um ofensivo em dois alvos; Ritual; Arcanos.
+8. Conflito: Tomar dano com afinidade, status do efeito, Crisis, Surrender, Sacrifice, Guard e descanso.
+9. Clocks: o mestre cria, avança e esconde; a ficha do jogador vê mudar na hora; "Aplicar num Clock" pelo histórico.
+10. Projects e Gadgets; serviços e transporte.
+11. Atlas: classes do High (Chanter, Commander, Dancer, Symbolist), do Natural (Floralist, Gourmet, Invoker, Merchant, Materiais e fabricação, Acampamento) e do Techno (Esper, Mutant, Pilot com veículo, Tecnosferas); Veículo de Grupo.
+12. NPCs: "Novo NPC" (NPC ou Vilão, veículo inimigo, ficha completa); Rank, espécie, Villain com Ultima Points; "Vilão entra em cena"; Estudar pelo jogador; Bestiário (criatura, chefe e vilão com relógios).
+13. `/creditos`: a seção Fabula Ultima com o aviso em inglês, a linha "requires" e o link da licença.
 
 **Passo 2 (Checks):**
 

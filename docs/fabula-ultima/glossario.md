@@ -814,3 +814,11 @@ Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR 
 | Antagonista Ambiental                                                             | Environmental Antagonist                               | incerto |
 | Prosperidade (do povoado)                                                         | Prosperity                                             | incerto |
 | Ataque com duas armas                                                             | Two-weapon attack                                      | nosso   |
+
+## Tour, celular e créditos (passo 20)
+
+Conferido no passo 20: o tour e o topo do celular usam só termos já listados acima. Abreviações novas na tela:
+
+| Termo na tela                 | Inglês        | Fonte |
+| ----------------------------- | ------------- | ----- |
+| UP (topo do celular, Villain) | Ultima Points | nosso |

@@ -406,7 +406,7 @@ O `notes` da ficha (campo separado da API) guarda a aba Anotações: `{text}` (t
 
 **Item mágico com várias bases** (Armadura +1, Espada +1): no "Do catálogo", o campo Base lista as bases possíveis (`baseItem.slugs` ou o `filter`, com `exclude`) e grava `baseRef`; com uma base só, o motor usa direto. O nome na ficha leva a base ("Armadura, +1 (Armadura de Couro Batido)"). **Companheiro do catálogo:** o nome é do jogador (vem com o do bloco e dá para renomear); o nome do bloco fica embaixo, com o link para a descrição.
 
-**Créditos** (`/creditos`, `features/creditos/CreditosPage.tsx`, pública): o texto exato da seção 11 da especificação. O rodapé do site e o do modal levam para ela.
+**Créditos** (`/creditos`, `features/creditos/CreditosPage.tsx`, pública): o texto exato da seção 11 da especificação do D&D, o aviso da Política de Material de Fã da Chaosium (Call of Cthulhu) e o aviso da seção 6 da Fabula Ultima Third-Party Tabletop License 1.0, com "RPGuild requires the Fabula Ultima Core Rulebook." e o link da licença (sem aviso de conteúdo de IA, decisão do Matheus). O rodapé do site e o do modal levam para ela.
 
 **Contas provisórias** (`calculos.ts`, ficha sem `ref` ou com o catálogo carregando): atributo = base + aumentos daquele atributo (teto 30); modificador = ⌊(valor − 10) / 2⌋; nível total = soma dos níveis das classes; proficiência = 2 + ⌊(nível total − 1) / 4⌋; salvaguarda e perícia usam a proficiência e a especialização de `extraProficiencies`; PV máximo = Σ `hpByLevel` + mod. de CON × nível total; CA = 10 + mod. de DES; iniciativa = mod. de DES; deslocamento, tamanho, sentidos, defesas, atributo de conjuração e espaços máximos vêm de `manual`; dados de vida por dado = níveis das classes com aquele dado; passivas = 10 + perícia; carga = Σ qty × weight; CD de magia = 8 + prof + mod. do atributo de conjuração; ataque de magia = prof + mod. Os ajustes somam por último no alvo (ajuste com `key` só vale para aquela perícia ou atributo). Acerto e dano dos ataques customizados continuam digitados.
 
@@ -458,12 +458,13 @@ As anotações ficam em `notes.text`, como no D&D. As regras da mesa do CoC fica
 
 ## Tours
 
-Tours guiados (driver.js) em `src/features/tours/`. A API só guarda **qual versão de cada tour a pessoa já viu** (`GET /api/me/tours`, `PUT /api/me/tours/{tour}`, em `src/lib/api/tours.ts`); o conteúdo fica aqui. O driver.js e o CSS do balão (`src/styles/tour.css`) só são baixados quando um tour abre (`executar.ts` entra por `import()`).
+Tours guiados (driver.js) em `src/features/tours/`. A API só guarda **qual versão de cada tour a pessoa já viu** (`GET /api/me/tours`, `PUT /api/me/tours/{tour}`, em `src/lib/api/tours.ts`); o conteúdo fica aqui. O driver.js e o CSS do balão (`src/styles/tour.css`) só são baixados quando um tour abre (`executar.ts` entra por `import()`). Nas fichas com abas no celular, `irAteOAlvo` e `irParaAPrimeiraAba` (`dom.ts`) trocam de aba até o alvo aparecer.
 
 | Tour (`id` da API) | Tela                                          | Definição                    | Passos       |
 | ------------------ | --------------------------------------------- | ---------------------------- | ------------ |
 | `character`        | Ficha (também a de NPC)                       | `definicoes/character.ts`    | 8            |
 | `character_coc`    | Ficha do Call of Cthulhu (investigador e NPC) | `definicoes/characterCoc.ts` | 13 (NPC: 10) |
+| `character_fu`     | Ficha do Fabula Ultima (personagem e NPC)     | `definicoes/characterFu.ts`  | 16 (NPC: 11) |
 | `campaign_gm`      | Campanha do mestre                            | `definicoes/campanha.ts`     | 7            |
 | `campaign_player`  | Campanha do jogador                           | `definicoes/campanha.ts`     | 7            |
 | `schedule`         | Agenda                                        | `definicoes/agenda.ts`       | 4            |
