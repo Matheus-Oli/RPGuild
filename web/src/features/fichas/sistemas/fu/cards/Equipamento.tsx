@@ -60,6 +60,8 @@ import {
   duasArmasParaAtacar,
 } from '../motor'
 import { ataqueDaArma, DANO_DO_SEGUNDO_ATAQUE, numerosDoAtaque, parDoAtaque } from '../testes'
+import { DANO_DA_INFUSAO, INFUSOES, IP_DA_INFUSAO } from '../acoes'
+import { atualDa, perder } from '../regras'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { useFu } from '../useFu'
@@ -521,7 +523,7 @@ function Adicionar() {
  * rolagem mostra o resultado e o dano, e o mestre compara.
  */
 export function Ataques() {
-  const { dados, ficha } = useFu()
+  const { dados, ficha, mudarDados } = useFu()
   const { podeRolar, rolar, modo, extras } = useRolarNaFicha()
   const alvos = useCampanha(ficha.campaignId).data?.tray?.targets ?? []
   const [alvo, setAlvo] = useState('')
@@ -534,12 +536,30 @@ export function Ataques() {
   const livre = ataqueLivreDoVeiculo(dados)
   const armas = [...armasNasMaos(dados), ...(livre ? [livre] : [])]
 
+  // Infusions (Gadgets, p. 210): ao atingir, 2 IP; +5 de dano e o dano muda de tipo (Vampiro: só o efeito).
+  const [idDaInfusao, setInfusao] = useState('')
+  const infusoes = INFUSOES.filter((x) => x.degrau <= dados.gadgets.infusions)
+  const infusao =
+    atualDa(dados, 'ip') >= IP_DA_INFUSAO ? infusoes.find((x) => x.id === idDaInfusao) : undefined
+  const comInfusao = infusao?.tipo ? { extra: DANO_DA_INFUSAO, tipo: infusao.tipo } : {}
   const atacar = async (a: ArmaNaMao) => {
     const r = await rolar(
-      ataqueDaArma(dados, a, alvoValido ? { alvo: alvoValido } : { dl: digitada }),
+      ataqueDaArma(dados, a, {
+        ...(alvoValido ? { alvo: alvoValido } : { dl: digitada }),
+        ...comInfusao,
+      }),
     )
-    if (r) setDefesa('')
+    if (!r) return
+    setDefesa('')
+    if (infusao && r.check?.passed !== false) {
+      mudarDados((d) => perder(d, 'ip', IP_DA_INFUSAO))
+      setAvisoDaInfusao(
+        `${infusao.nome} (−${IP_DA_INFUSAO} IP)${infusao.tipo ? `: +${DANO_DA_INFUSAO} de dano ${infusao.tipo}` : ''}.${infusao.nota ? ` ${infusao.nota}` : ''}`,
+      )
+      setInfusao('')
+    }
   }
+  const [avisoDaInfusao, setAvisoDaInfusao] = useState('')
 
   // Ataque com duas armas (p. 69): os dois ataques com HR 0 no dano; com Ambidextrous e categorias
   // diferentes, o segundo causa +5 (p. 237).
@@ -589,6 +609,28 @@ export function Ataques() {
           )}
         </div>
       )}
+      {podeRolar && infusoes.length > 0 && (
+        <div className="fx-row">
+          <Escolha
+            rotulo="Infusão do próximo ataque"
+            compacta
+            vazia="Sem infusão"
+            valor={idDaInfusao}
+            opcoes={infusoes.map((x) => ({
+              valor: x.id,
+              rotulo: x.nome,
+              detalhe: x.tipo ? `+${DANO_DA_INFUSAO} de dano ${x.tipo}` : x.nota,
+            }))}
+            aoMudar={setInfusao}
+          />
+          <span className="fx-pq">
+            {atualDa(dados, 'ip') < IP_DA_INFUSAO
+              ? `Falta IP (${IP_DA_INFUSAO}).`
+              : `Os ${IP_DA_INFUSAO} IP saem só se acertar.`}
+          </span>
+        </div>
+      )}
+      {avisoDaInfusao && <p className="fx-pq m-0">{avisoDaInfusao}</p>}
       <ul className="fu-armas">
         {armas.map((a) => {
           const n = numerosDoAtaque(dados, a)

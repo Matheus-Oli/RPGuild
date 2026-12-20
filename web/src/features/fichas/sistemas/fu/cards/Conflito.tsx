@@ -30,6 +30,7 @@ import { imuneAoStatus, lembretesDe, origensDaImunidade } from '../motor'
 import { atualDa, emCrisis, limiteDaCrisis, maximoDa } from '../regras'
 import { NOME_DO_STATUS } from '../textos'
 import { useFu } from '../useFu'
+import { AcoesDasSkills } from './AcoesDasSkills'
 
 const TENDA = ITENS_DE_IP.find((i) => i.id === 'magic-tent')!
 
@@ -535,23 +536,26 @@ export function AcoesDoConflito() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
   return (
-    <ul className="fu-acoes">
-      {ACOES_DE_CONFLITO.map((a) => (
-        <li key={a.id} className="fu-acao">
-          <b>{a.nome}</b>
-          <span className="fx-pq">{a.resumo}</span>
-          {a.id === 'guard' && editavel && !dados.conflict.sacrificed && (
-            <button
-              type="button"
-              className="fu-botao self-start"
-              aria-pressed={dados.conflict.guard}
-              onClick={() => mudarDados((d) => ({ conflict: { guard: !d.conflict.guard } }))}
-            >
-              {dados.conflict.guard ? 'Acabou o Guard' : 'Fazer Guard'}
-            </button>
-          )}
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <AcoesDasSkills />
+      <ul className="fu-acoes">
+        {ACOES_DE_CONFLITO.map((a) => (
+          <li key={a.id} className="fu-acao">
+            <b>{a.nome}</b>
+            <span className="fx-pq">{a.resumo}</span>
+            {a.id === 'guard' && editavel && !dados.conflict.sacrificed && (
+              <button
+                type="button"
+                className="fu-botao self-start"
+                aria-pressed={dados.conflict.guard}
+                onClick={() => mudarDados((d) => ({ conflict: { guard: !d.conflict.guard } }))}
+              >
+                {dados.conflict.guard ? 'Acabou o Guard' : 'Fazer Guard'}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

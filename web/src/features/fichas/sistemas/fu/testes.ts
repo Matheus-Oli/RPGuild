@@ -1,3 +1,4 @@
+import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { Rolagem } from '@/lib/api/rolagens'
 import { comSituacional, ehCheckFu } from '@/features/rolagens/checkFu'
 import type { Invocacoes } from '@/features/rolagens/AcoesDoFu'
@@ -114,12 +115,21 @@ export function ataqueDaArma(
     alvo,
     duasArmas,
     extra = 0,
-  }: { dl?: number; alvo?: string; duasArmas?: boolean; extra?: number } = {},
+    tipo,
+  }: {
+    dl?: number
+    alvo?: string
+    duasArmas?: boolean
+    extra?: number
+    /** O tipo que o dano vira (Shadow Strike: dark; infusões). */
+    tipo?: TipoDeDano
+  } = {},
 ): TesteDaFicha {
   const par = parDoAtaque(d, a)
   const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
   const numeros = numerosDoAtaque(d, a)
-  const { bonusDePrecisao, tipoDeDano, magica } = numeros
+  const { bonusDePrecisao, magica } = numeros
+  const tipoDeDano = tipo ?? numeros.tipoDeDano
   const n = numeros.n + extra
   // Arcano da Espada fundido (p. 181): o dano dos ataques perde o tipo.
   const semTipo = arcanoInvocado(d)?.catalogo?.id === 'sword'

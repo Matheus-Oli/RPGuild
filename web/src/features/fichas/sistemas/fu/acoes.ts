@@ -1,0 +1,378 @@
+import type { TipoDeDano } from '@/lib/api/rolagens'
+import type { DadosFu, Status } from './dados'
+import { slTotal } from './motor'
+import type { Par } from './testes'
+
+/**
+ * As Skills de ação do livro básico com botão próprio (decisão 1B do Matheus): o botão gasta o custo
+ * (MP, IP ou Fabula Point), rola o Check quando a Skill pede e mostra o efeito. Quem recebe o efeito
+ * (o inimigo, o aliado) aplica na ficha dele; o texto diz o quê. Os textos seguem os resumos das
+ * Skills em `classes/`.
+ */
+export interface AcaoDaSkill {
+  /** O id da Skill (o SL vem dela). */
+  skill: string
+  nome: string
+  /** Quando se usa (uma ação, no começo do conflito, num ataque...). */
+  quando: string
+  /** O custo fixo. */
+  custo: { mp?: number; fp?: number }
+  /** O custo que a pessoa escolhe: cada passo custa `mp`, até `max(sl)` passos. */
+  passos?: { mp: number; max: (sl: number) => number; rotulo: string }
+  /** O MP que soma um número digitado (Crossfire: 5 + o resultado do Accuracy Check do outro). */
+  digitado?: { rotulo: string }
+  /** O Check da Skill: o par, +SL no resultado e se é oposto (o Guard soma +2). */
+  teste?: { par: Par; maisSl: boolean; oposto: boolean; contra?: string }
+  /** O efeito, com o SL e os passos escolhidos. */
+  efeito: (sl: number, passos: number) => string
+}
+
+export const ACOES_DAS_SKILLS: AcaoDaSkill[] = [
+  {
+    skill: 'provoke',
+    nome: 'Provoke',
+    quando: 'Ação',
+    custo: { mp: 5 },
+    teste: { par: ['mig', 'wlp'], maisSl: true, oposto: true },
+    efeito: () =>
+      'Se vencer o Opposed Check, a criatura fica Enraged e precisa mirar você nos ataques e feitiços enquanto durar.',
+  },
+  {
+    skill: 'condemn',
+    nome: 'Condemn',
+    quando: 'Ação',
+    custo: { mp: 5 },
+    teste: { par: ['ins', 'wlp'], maisSl: true, oposto: true },
+    efeito: (sl) =>
+      `Se vencer o Opposed Check, o inimigo perde ${sl * 10} MP, fica Shaken ou Dazed (você escolhe) e toda fonte causa +${sl} de dano nele até o seu próximo turno.`,
+  },
+  {
+    skill: 'encourage',
+    nome: 'Encourage',
+    quando: 'Ação',
+    custo: { mp: 5 },
+    efeito: (sl) =>
+      `Um aliado que entende você recupera ${sl * 5} HP e escolhe um atributo, que sobe um tamanho de dado até o começo do seu próximo turno (até d12).`,
+  },
+  {
+    skill: 'persuasive',
+    nome: 'Persuasive',
+    quando: 'Ao passar num Check que mexe num Clock (charme, diplomacia, mentira ou intimidação)',
+    custo: {},
+    passos: { mp: 20, max: (sl) => sl, rotulo: 'Seções a mais (20 MP cada)' },
+    efeito: (_sl, n) => `O Clock mexe ${n} ${n === 1 ? 'seção' : 'seções'} a mais.`,
+  },
+  {
+    skill: 'unexpected-ally',
+    nome: 'Unexpected Ally',
+    quando: 'Ação',
+    custo: { fp: 1 },
+    efeito: () =>
+      'Uma criatura não hostil que entende você passa a ajudar, se tratada com respeito e com pedidos razoáveis.',
+  },
+  {
+    skill: 'stolen-time',
+    nome: 'Stolen Time',
+    quando: 'Ação, no conflito',
+    custo: {},
+    passos: { mp: 5, max: (sl) => sl, rotulo: 'Opções diferentes (5 MP cada)' },
+    efeito: (sl, n) =>
+      `Escolha ${n} ${n === 1 ? 'opção diferente' : 'opções diferentes'}: deixar alguém Slow; tirar o Slow de alguém; dar uma ação Equipment grátis; um inimigo Slow perde ${10 + sl * 5} HP; ou um aliado que ainda não agiu joga logo depois de você.`,
+  },
+  {
+    skill: 'quick-assessment',
+    nome: 'Quick Assessment',
+    quando: 'No começo do conflito',
+    custo: {},
+    passos: { mp: 5, max: (sl) => sl, rotulo: 'Revelações (5 MP cada)' },
+    efeito: (_sl, n) =>
+      `O mestre revela ${n} ${n === 1 ? 'coisa' : 'coisas'}: um Trait de uma criatura que você vê ou a Affinity dela a um tipo de dano que você escolher.`,
+  },
+  {
+    skill: 'high-speed',
+    nome: 'High Speed',
+    quando: 'No começo do conflito, antes da primeira rodada',
+    custo: { mp: 10 },
+    efeito: (sl) =>
+      `Faça um ataque livre, ou Hinder, ou Objective, com +${sl} nos Checks dessa opção (use o modificador situacional).`,
+  },
+  {
+    skill: 'soul-steal',
+    nome: 'Soul Steal',
+    quando: 'Ação, no conflito',
+    custo: {},
+    teste: {
+      par: ['dex', 'wlp'],
+      maisSl: true,
+      oposto: false,
+      contra: 'a Magic Defense do inimigo',
+    },
+    efeito: (sl) =>
+      `Se passar da Magic Defense: Soldier, recupera ${sl} IP; Elite ou Champion, ganha o tesouro da alma dele (item de até nível × 30 zenit, ou × 50 se for Villain). Uma vez por criatura.`,
+  },
+  {
+    skill: 'see-you-later',
+    nome: 'See You Later',
+    quando: 'Ação',
+    custo: { fp: 1 },
+    efeito: () =>
+      'Você some da cena e reaparece quando quiser numa outra cena em que haja outro PJ.',
+  },
+  {
+    skill: 'barrage',
+    nome: 'Barrage',
+    quando: 'Num ataque à distância',
+    custo: { mp: 10 },
+    efeito: () => 'O ataque ganha multi (2), ou +1 no multi que já tem (até multi 3).',
+  },
+  {
+    skill: 'crossfire',
+    nome: 'Crossfire',
+    quando: 'Quando alguém que você vê faz um ataque à distância (com arma à distância equipada)',
+    custo: { mp: 5 },
+    digitado: { rotulo: 'Resultado do Accuracy Check dele' },
+    efeito: () => 'O ataque erra todos os alvos. Não vale contra Critical Success.',
+  },
+  {
+    skill: 'bladestorm',
+    nome: 'Bladestorm',
+    quando: 'Num ataque corpo a corpo',
+    custo: { mp: 10 },
+    efeito: () => 'O ataque ganha multi (2), ou +1 no multi que já tem (até multi 3).',
+  },
+]
+
+/** As Skills de ação que a ficha tem (SL > 0). */
+export const acoesDaFicha = (d: DadosFu) => ACOES_DAS_SKILLS.filter((a) => slTotal(d, a.skill) > 0)
+
+// ---------------------------------------------------------------- Gadgets: Alchemy (p. 208–209)
+
+/** As misturas: o custo em IP e quantos d20 rola (básica, avançada, superior). */
+export const MISTURAS = [
+  { nome: 'Básica', ip: 3, dados: 2 },
+  { nome: 'Avançada', ip: 4, dados: 3 },
+  { nome: 'Superior', ip: 5, dados: 4 },
+] as const
+
+export type AlvoDaMistura = 'um' | 'inimigo' | 'todos' | 'inimigos'
+
+/** A tabela de alvo da mistura (p. 208). */
+export function alvoDaMistura(n: number): { alvo: AlvoDaMistura; texto: string } {
+  if (n <= 6) return { alvo: 'um', texto: 'você ou um aliado que você vê na cena' }
+  if (n <= 11) return { alvo: 'inimigo', texto: 'um inimigo que você vê na cena' }
+  if (n <= 16) return { alvo: 'todos', texto: 'você e todos os aliados na cena' }
+  return { alvo: 'inimigos', texto: 'todos os inimigos na cena' }
+}
+
+/** O efeito da mistura, para aplicar na ficha (quando cai em você). */
+export type EfeitoDaMistura =
+  | { tipo: 'dano'; dano: TipoDeDano }
+  | { tipo: 'cura'; hp: number; mp: number }
+  | { tipo: 'status'; status: Status[] }
+  | { tipo: 'limpa' }
+  | { tipo: 'texto' }
+
+export interface LinhaDaMistura {
+  /** O d20 (null = "Qualquer", sempre disponível). */
+  dado: string
+  texto: string
+  efeito: EfeitoDaMistura
+}
+
+/** O dano das misturas pelo nível de quem prepara: 20, 30 no nível 20 e 40 no nível 40. */
+export const danoDaMistura = (nivel: number) => (nivel >= 40 ? 40 : nivel >= 20 ? 30 : 20)
+
+const dano = (t: TipoDeDano): EfeitoDaMistura => ({ tipo: 'dano', dano: t })
+
+/** A tabela de efeito (p. 209), pela ordem do livro. */
+export const EFEITOS_DA_MISTURA: (LinhaDaMistura & { de: number; ate: number })[] = [
+  { dado: 'Qualquer', de: 0, ate: 0, texto: 'sofre dano de veneno', efeito: dano('poison') },
+  {
+    dado: 'Qualquer',
+    de: 0,
+    ate: 0,
+    texto: 'recupera 30 HP',
+    efeito: { tipo: 'cura', hp: 30, mp: 0 },
+  },
+  {
+    dado: '1',
+    de: 1,
+    ate: 1,
+    texto: 'DEX e MIG contam um tamanho maior (até d12) até o fim do próximo turno dela',
+    efeito: { tipo: 'texto' },
+  },
+  {
+    dado: '2',
+    de: 2,
+    ate: 2,
+    texto: 'INS e WLP contam um tamanho maior (até d12) até o fim do próximo turno dela',
+    efeito: { tipo: 'texto' },
+  },
+  { dado: '3', de: 3, ate: 3, texto: 'sofre dano de ar', efeito: dano('air') },
+  { dado: '4', de: 4, ate: 4, texto: 'sofre dano de raio', efeito: dano('bolt') },
+  { dado: '5', de: 5, ate: 5, texto: 'sofre dano de trevas', efeito: dano('dark') },
+  { dado: '6', de: 6, ate: 6, texto: 'sofre dano de terra', efeito: dano('earth') },
+  { dado: '7', de: 7, ate: 7, texto: 'sofre dano de fogo', efeito: dano('fire') },
+  { dado: '8', de: 8, ate: 8, texto: 'sofre dano de gelo', efeito: dano('ice') },
+  {
+    dado: '9',
+    de: 9,
+    ate: 9,
+    texto: 'fica Resistant a ar e fogo até o fim da cena',
+    efeito: { tipo: 'texto' },
+  },
+  {
+    dado: '10',
+    de: 10,
+    ate: 10,
+    texto: 'fica Resistant a gelo e raio até o fim da cena',
+    efeito: { tipo: 'texto' },
+  },
+  {
+    dado: '11',
+    de: 11,
+    ate: 11,
+    texto: 'fica Resistant a terra e trevas até o fim da cena',
+    efeito: { tipo: 'texto' },
+  },
+  {
+    dado: '12',
+    de: 12,
+    ate: 12,
+    texto: 'fica Enraged',
+    efeito: { tipo: 'status', status: ['enraged'] },
+  },
+  {
+    dado: '13',
+    de: 13,
+    ate: 13,
+    texto: 'fica Poisoned',
+    efeito: { tipo: 'status', status: ['poisoned'] },
+  },
+  {
+    dado: '14',
+    de: 14,
+    ate: 14,
+    texto: 'fica Shaken, Dazed, Slow e Weak',
+    efeito: { tipo: 'status', status: ['shaken', 'dazed', 'slow', 'weak'] },
+  },
+  { dado: '15', de: 15, ate: 15, texto: 'se livra de todos os status', efeito: { tipo: 'limpa' } },
+  {
+    dado: '16-17',
+    de: 16,
+    ate: 17,
+    texto: 'recupera 50 HP e 50 MP',
+    efeito: { tipo: 'cura', hp: 50, mp: 50 },
+  },
+  {
+    dado: '18',
+    de: 18,
+    ate: 18,
+    texto: 'recupera 100 HP',
+    efeito: { tipo: 'cura', hp: 100, mp: 0 },
+  },
+  {
+    dado: '19',
+    de: 19,
+    ate: 19,
+    texto: 'recupera 100 MP',
+    efeito: { tipo: 'cura', hp: 0, mp: 100 },
+  },
+  {
+    dado: '20',
+    de: 20,
+    ate: 20,
+    texto: 'recupera 100 HP e 100 MP',
+    efeito: { tipo: 'cura', hp: 100, mp: 100 },
+  },
+]
+
+/** A linha do efeito de um d20 rolado. */
+export const efeitoDoD20 = (n: number) =>
+  EFEITOS_DA_MISTURA.find((e) => e.de > 0 && n >= e.de && n <= e.ate) ?? null
+
+/** Os dois efeitos "Qualquer", sempre disponíveis. */
+export const EFEITOS_QUAISQUER = EFEITOS_DA_MISTURA.filter((e) => e.de === 0)
+
+/**
+ * O texto do efeito com os números (dano pelo nível; Secret Formula soma +SL ao dano e SL × 5 às
+ * recuperações).
+ */
+export function textoDoEfeito(d: DadosFu, e: LinhaDaMistura) {
+  const sl = slTotal(d, 'secret-formula')
+  if (e.efeito.tipo === 'dano') return `${e.texto}: ${danoDaMistura(d.level) + sl}`
+  if (e.efeito.tipo === 'cura') {
+    const { hp, mp } = numerosDaCura(d, e.efeito)
+    return [hp ? `recupera ${hp} HP` : '', mp ? `${hp ? 'e ' : 'recupera '}${mp} MP` : '']
+      .filter(Boolean)
+      .join(' ')
+  }
+  return e.texto
+}
+
+/** A cura da mistura com a Secret Formula (+SL × 5 no que recupera). */
+export function numerosDaCura(d: DadosFu, e: { hp: number; mp: number }) {
+  const extra = slTotal(d, 'secret-formula') * 5
+  return { hp: e.hp ? e.hp + extra : 0, mp: e.mp ? e.mp + extra : 0 }
+}
+
+// ---------------------------------------------------------------- Gadgets: Infusions (p. 210)
+
+export interface Infusao {
+  id: string
+  nome: string
+  /** 1 básica, 2 avançada, 3 superior. */
+  degrau: 1 | 2 | 3
+  /** O tipo que o dano vira (+5 de dano); null no Vampiro (sem dano a mais). */
+  tipo: TipoDeDano | null
+  nota?: string
+}
+
+export const INFUSOES: Infusao[] = [
+  { id: 'cryo', nome: 'Crio', degrau: 1, tipo: 'ice' },
+  { id: 'pyro', nome: 'Piro', degrau: 1, tipo: 'fire' },
+  { id: 'volt', nome: 'Volt', degrau: 1, tipo: 'bolt' },
+  { id: 'cyclone', nome: 'Ciclone', degrau: 2, tipo: 'air' },
+  { id: 'exorcism', nome: 'Exorcismo', degrau: 2, tipo: 'light' },
+  { id: 'seismic', nome: 'Sísmico', degrau: 2, tipo: 'earth' },
+  { id: 'shadow', nome: 'Sombra', degrau: 2, tipo: 'dark' },
+  {
+    id: 'vampire',
+    nome: 'Vampiro',
+    degrau: 3,
+    tipo: null,
+    nota: 'Só com um alvo: você recupera HP ou MP igual à metade do HP que o alvo perdeu.',
+  },
+  {
+    id: 'venom',
+    nome: 'Peçonha',
+    degrau: 3,
+    tipo: 'poison',
+    nota: 'Cada criatura atingida fica Poisoned.',
+  },
+]
+
+/** O custo de uma infusão, pago ao atingir. */
+export const IP_DA_INFUSAO = 2
+
+/** O dano a mais das infusões que trocam o tipo. */
+export const DANO_DA_INFUSAO = 5
+
+// ---------------------------------------------------------------- Gadgets: Magitech (p. 210–211)
+
+/** Sobreposição Tecnomágica: ação e 10 MP. */
+export const MP_DA_SOBREPOSICAO = 10
+
+/** Magicanhão e Magisferas: 2 IP na ação Inventory. */
+export const IP_DO_MAGICANHAO = 2
+export const IP_DA_MAGISFERA = 2
+
+/** O nome do Magicanhão na mochila (um novo destrói o anterior). */
+export const NOME_DO_MAGICANHAO = 'Magicanhão'
+
+/** Os tipos de dano que o Magicanhão pode causar. */
+export const TIPOS_DO_MAGICANHAO: TipoDeDano[] = ['air', 'physical', 'fire', 'ice', 'bolt', 'earth']
+
+/** Quantas magisferas: 3, mais uma no nível 20 e outra no 40. */
+export const quantasMagisferas = (nivel: number) =>
+  3 + (nivel >= 20 ? 1 : 0) + (nivel >= 40 ? 1 : 0)

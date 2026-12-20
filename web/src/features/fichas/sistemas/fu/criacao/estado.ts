@@ -232,7 +232,7 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
       items: [...itens.map((i) => i.item), ...(personalizada ?? [])],
     },
     learned: (c.aprendidos ?? []).map((a) => ({ id: novoId(), ...a })),
-    gadgets: { alchemy: 0, infusions: 0, magitech: 0, ...c.gadgets },
+    gadgets: { alchemy: 0, infusions: 0, magitech: 0, magispheres: [], ...c.gadgets },
     garden: { ...e.dados.garden, known: c.jardim ?? [], planted: null, clock: 0 },
     vehicle: c.veiculo
       ? {

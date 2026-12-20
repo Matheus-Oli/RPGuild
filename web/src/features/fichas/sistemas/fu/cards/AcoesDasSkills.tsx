@@ -1,0 +1,632 @@
+import { useState } from 'react'
+import { Escolha } from '@/components/comum/Escolha'
+import { CampoNumerico } from '../../../componentes/campos'
+import { DicaInfo } from '../../../componentes/DicaInfo'
+import { useEdicao } from '../../../componentes/edicao'
+import { useRolarNaFicha } from '../../../rolagens/contexto'
+import {
+  acoesDaFicha,
+  alvoDaMistura,
+  danoDaMistura,
+  efeitoDoD20,
+  EFEITOS_QUAISQUER,
+  IP_DA_MAGISFERA,
+  IP_DO_MAGICANHAO,
+  MISTURAS,
+  MP_DA_SOBREPOSICAO,
+  NOME_DO_MAGICANHAO,
+  numerosDaCura,
+  quantasMagisferas,
+  textoDoEfeito,
+  TIPOS_DO_MAGICANHAO,
+  type AcaoDaSkill,
+  type LinhaDaMistura,
+} from '../acoes'
+import { receberDano } from '../conflito'
+import { STATUS, type DadosFu } from '../dados'
+import { FEITICOS, feiticoParaAFicha } from '../feiticos'
+import { itemLivre } from '../inventario'
+import { armasNasMaos, slTotal, type ArmaNaMao } from '../motor'
+import { atualDa, dadoAtual, perder, recuperar, temDosagemPrecisa } from '../regras'
+import { ataqueDaArma, bonusNoOposto, checkDoPar, nomeDoPar } from '../testes'
+import { useFu } from '../useFu'
+import { Lancar } from './Feiticos'
+
+/**
+ * As Skills de ação do livro básico com botão (decisão 1B): gastam o custo, rolam o Check quando a
+ * Skill pede e mostram o efeito. Mais Shadow Strike e Breach (que atacam) e as ações dos Gadgets
+ * (Alchemy e Magitech). Fica no topo do card Ações de conflito.
+ */
+export function AcoesDasSkills() {
+  const { dados } = useFu()
+  const acoes = acoesDaFicha(dados)
+  const sombrio = slTotal(dados, 'shadow-strike') > 0
+  const brecha = slTotal(dados, 'breach') > 0
+  const alquimia = dados.gadgets.alchemy
+  const tecnomagia = dados.gadgets.magitech
+  if (!acoes.length && !sombrio && !brecha && !alquimia && !tecnomagia) return null
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="lb">Skills de ação</span>
+      <ul className="fu-acoes">
+        {sombrio && <ShadowStrike />}
+        {brecha && <Breach />}
+        {acoes.map((a) => (
+          <ItemDaAcao key={a.skill} a={a} />
+        ))}
+        {alquimia > 0 && <Alquimia degrau={alquimia} />}
+        {tecnomagia > 0 && <Tecnomagia degrau={tecnomagia} />}
+      </ul>
+    </div>
+  )
+}
+
+const Aviso = ({ texto }: { texto: string }) =>
+  texto ? (
+    <p className="fu-uso m-0" role="status">
+      {texto}
+    </p>
+  ) : null
+
+/** O que falta para pagar (null = dá). */
+function faltaPara(
+  d: DadosFu,
+  { mp = 0, ip = 0, fp = 0 }: { mp?: number; ip?: number; fp?: number },
+) {
+  if (mp > atualDa(d, 'mp')) return `Faltam ${mp - atualDa(d, 'mp')} MP`
+  if (ip > atualDa(d, 'ip')) return `Faltam ${ip - atualDa(d, 'ip')} IP`
+  if (fp > d.fabulaPoints) return 'Falta Fabula Point'
+  return null
+}
+
+const textoDoCusto = ({ mp = 0, ip = 0, fp = 0 }: { mp?: number; ip?: number; fp?: number }) =>
+  [mp ? `${mp} MP` : '', ip ? `${ip} IP` : '', fp ? `${fp} Fabula Point` : '']
+    .filter(Boolean)
+    .join(' e ') || 'sem custo'
+
+function ItemDaAcao({ a }: { a: AcaoDaSkill }) {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { podeRolar, rolar } = useRolarNaFicha()
+  const sl = slTotal(dados, a.skill)
+  const [passos, setPassos] = useState(1)
+  const [digitado, setDigitado] = useState(0)
+  const [aviso, setAviso] = useState('')
+  const n = a.passos ? Math.max(1, Math.min(passos, a.passos.max(sl))) : 0
+  const custo = {
+    mp: (a.custo.mp ?? 0) + (a.passos ? a.passos.mp * n : 0) + (a.digitado ? digitado : 0),
+    fp: a.custo.fp ?? 0,
+  }
+  const falta = faltaPara(dados, custo)
+
+  const usar = async () => {
+    if (falta) return
+    if (a.teste) {
+      const extra = (a.teste.maisSl ? sl : 0) + (a.teste.oposto ? bonusNoOposto(dados) : 0)
+      const r = await rolar(
+        checkDoPar(
+          dados,
+          a.teste.par,
+          `${a.nome} · ${nomeDoPar(a.teste.par)}${a.teste.oposto ? ' · teste oposto' : ''}`,
+          extra,
+        ),
+      )
+      if (!r) return
+    }
+    mudarDados((d) => ({
+      ...(custo.mp ? perder(d, 'mp', custo.mp) : {}),
+      ...(custo.fp ? { fabulaPoints: d.fabulaPoints - custo.fp } : {}),
+    }))
+    const contra = a.teste?.contra ? ` Compare com ${a.teste.contra}.` : ''
+    setAviso(`${a.nome} (−${textoDoCusto(custo)}).${contra} ${a.efeito(sl, n)}`)
+  }
+
+  const teste = a.teste
+    ? ` · ${nomeDoPar(a.teste.par)}${a.teste.maisSl ? ` +${sl}` : ''}${a.teste.oposto ? ', oposto' : ''}`
+    : ''
+  return (
+    <li className="fu-acao">
+      <b>
+        {a.nome} <span className="fx-pq">(SL {sl})</span>
+      </b>
+      <span className="fx-pq">
+        {a.quando} · {textoDoCusto(a.custo)}
+        {a.passos ? ` + ${a.passos.mp} MP por passo` : ''}
+        {teste}
+      </span>
+      {editavel && (
+        <div className="fx-row">
+          {a.passos && a.passos.max(sl) > 1 && (
+            <label className="fx-row">
+              <span className="lb">{a.passos.rotulo}</span>
+              <CampoNumerico
+                rotulo={a.passos.rotulo}
+                valor={n}
+                min={1}
+                max={a.passos.max(sl)}
+                aoMudar={setPassos}
+              />
+            </label>
+          )}
+          {a.digitado && (
+            <label className="fx-row">
+              <span className="lb">{a.digitado.rotulo}</span>
+              <CampoNumerico
+                rotulo={a.digitado.rotulo}
+                valor={digitado}
+                min={0}
+                max={99}
+                aoMudar={setDigitado}
+              />
+            </label>
+          )}
+          <button
+            type="button"
+            className="fu-botao fu-rolar"
+            disabled={!!falta || (!!a.teste && !podeRolar)}
+            title={falta ?? undefined}
+            onClick={() => void usar()}
+          >
+            {a.teste ? 'Usar e rolar' : 'Usar'} (−{textoDoCusto(custo)})
+          </button>
+        </div>
+      )}
+      <Aviso texto={aviso} />
+    </li>
+  )
+}
+
+/** Escolher a arma (das mãos) para um ataque livre. */
+function EscolhaDaArma({
+  armas,
+  valor,
+  aoMudar,
+  rotulo,
+}: {
+  armas: ArmaNaMao[]
+  valor: string
+  aoMudar: (v: string) => void
+  rotulo: string
+}) {
+  return (
+    <Escolha
+      rotulo={rotulo}
+      compacta
+      valor={valor}
+      opcoes={armas.map((a) => ({ valor: a.mao, rotulo: a.nome }))}
+      aoMudar={aoMudar}
+    />
+  )
+}
+
+/** Shadow Strike (Darkblade): rola o dado de MIG, perde esse HP e, se não cair a 0, ataca. */
+function ShadowStrike() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { podeRolar, rolar } = useRolarNaFicha()
+  const sl = slTotal(dados, 'shadow-strike')
+  const armas = armasNasMaos(dados)
+  const [mao, setMao] = useState('')
+  const [aviso, setAviso] = useState('')
+  const arma = armas.find((a) => a.mao === mao) ?? armas[0]
+  const dado = dadoAtual(dados, 'mig')
+
+  const usar = async () => {
+    if (!arma) return
+    const r = await rolar({
+      categoria: 'other',
+      key: 'shadow-strike',
+      label: `Shadow Strike · d${dado} de MIG`,
+      formula: `1d${dado}`,
+      usaD20: false,
+    })
+    if (!r || r.total == null) return
+    const v = r.total
+    const sobra = atualDa(dados, 'hp') - v
+    mudarDados((d) => perder(d, 'hp', v))
+    if (sobra <= 0) return setAviso(`Shadow Strike: perdeu ${v} HP e caiu a 0; sem ataque.`)
+    await rolar(ataqueDaArma(dados, arma, { extra: sl + v, tipo: 'dark' }))
+    setAviso(
+      `Shadow Strike: perdeu ${v} HP; ataque livre com ${arma.nome}, +${sl + v} de dano dark se acertar.`,
+    )
+  }
+
+  return (
+    <li className="fu-acao">
+      <b>
+        Shadow Strike <span className="fx-pq">(SL {sl})</span>
+      </b>
+      <span className="fx-pq">
+        Ação · rola d{dado} (MIG), perde esse HP e faz um ataque livre: +SL + o rolado de dano,
+        dark.
+      </span>
+      {editavel && podeRolar && arma && (
+        <div className="fx-row">
+          <EscolhaDaArma
+            rotulo="Arma do Shadow Strike"
+            armas={armas}
+            valor={arma.mao}
+            aoMudar={setMao}
+          />
+          <button type="button" className="fu-botao fu-rolar" onClick={() => void usar()}>
+            Usar e rolar
+          </button>
+        </div>
+      )}
+      <Aviso texto={aviso} />
+    </li>
+  )
+}
+
+/** Breach (Weaponmaster): 5 MP e um ataque livre corpo a corpo num alvo; se acertar, sem dano. */
+function Breach() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { podeRolar, rolar } = useRolarNaFicha()
+  const sl = slTotal(dados, 'breach')
+  const armas = armasNasMaos(dados).filter((a) => !a.numeros.distancia)
+  const [mao, setMao] = useState('')
+  const [aviso, setAviso] = useState('')
+  const arma = armas.find((a) => a.mao === mao) ?? armas[0]
+  const falta = faltaPara(dados, { mp: 5 })
+
+  const usar = async () => {
+    if (!arma || falta) return
+    const r = await rolar(ataqueDaArma(dados, arma))
+    if (!r) return
+    mudarDados((d) => perder(d, 'mp', 5))
+    setAviso(
+      `Breach (−5 MP): se acertou, não causa dano; escolha destruir o escudo dele, ou a armadura, ou toda fonte causa +${sl * 2} de dano nele até o seu próximo turno.`,
+    )
+  }
+
+  return (
+    <li className="fu-acao">
+      <b>
+        Breach <span className="fx-pq">(SL {sl})</span>
+      </b>
+      <span className="fx-pq">Ação · 5 MP · ataque livre corpo a corpo num alvo só.</span>
+      {editavel && podeRolar && arma && (
+        <div className="fx-row">
+          <EscolhaDaArma rotulo="Arma do Breach" armas={armas} valor={arma.mao} aoMudar={setMao} />
+          <button
+            type="button"
+            className="fu-botao fu-rolar"
+            disabled={!!falta}
+            title={falta ?? undefined}
+            onClick={() => void usar()}
+          >
+            Usar e rolar (−5 MP)
+          </button>
+        </div>
+      )}
+      <Aviso texto={aviso} />
+    </li>
+  )
+}
+
+// ---------------------------------------------------------------- Alchemy
+
+/**
+ * Alchemy (Gadgets, p. 208–209): a ação Inventory gasta os IP da mistura e rola os d20; um vai para
+ * o alvo, outro para o efeito ("Qualquer" sempre vale). Em você, a ficha aplica.
+ */
+function Alquimia({ degrau }: { degrau: number }) {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { podeRolar, rolar } = useRolarNaFicha()
+  const [tipo, setTipo] = useState(0)
+  const [rolados, setRolados] = useState<number[]>([])
+  const [dadoDoAlvo, setDadoDoAlvo] = useState('')
+  const [efeito, setEfeito] = useState('')
+  const [aviso, setAviso] = useState('')
+  const mistura = MISTURAS[Math.min(tipo, degrau - 1)]
+  const falta = faltaPara(dados, { ip: mistura.ip })
+
+  const misturar = async () => {
+    if (falta) return
+    const r = await rolar({
+      categoria: 'other',
+      key: 'alchemy',
+      label: `Alchemy · mistura ${mistura.nome.toLowerCase()}`,
+      formula: `${mistura.dados}d20`,
+      usaD20: false,
+    })
+    if (!r) return
+    const valores = r.results.flatMap((t) => t.dice?.map((x) => x.value) ?? [])
+    mudarDados((d) => perder(d, 'ip', mistura.ip))
+    setRolados(valores)
+    setDadoDoAlvo('')
+    setEfeito('')
+    setAviso(`Mistura ${mistura.nome.toLowerCase()} (−${mistura.ip} IP): ${valores.join(', ')}.`)
+  }
+
+  const iAlvo = dadoDoAlvo === '' ? -1 : Number(dadoDoAlvo)
+  const alvo = iAlvo >= 0 ? alvoDaMistura(rolados[iAlvo]) : null
+  const linha: LinhaDaMistura | null = efeito.startsWith('q')
+    ? EFEITOS_QUAISQUER[Number(efeito.slice(1))]
+    : efeito
+      ? efeitoDoD20(rolados[Number(efeito)])
+      : null
+  const emVoce = alvo && (alvo.alvo === 'um' || alvo.alvo === 'todos')
+  const chuva = slTotal(dados, 'potion-rain')
+
+  const aplicarEmMim = () => {
+    if (!linha) return
+    const e = linha.efeito
+    const sl = slTotal(dados, 'secret-formula')
+    mudarDados((d) => {
+      if (e.tipo === 'dano') return receberDano(d, danoDaMistura(dados.level) + sl, e.dano)
+      if (e.tipo === 'cura') {
+        const { hp, mp } = numerosDaCura(dados, e)
+        const dosagem = temDosagemPrecisa(d)
+        return {
+          ...(hp ? recuperar(d, 'hp', hp, undefined, dosagem) : {}),
+          ...(mp ? recuperar(d, 'mp', mp, undefined, dosagem) : {}),
+        }
+      }
+      if (e.tipo === 'status')
+        return { statuses: Object.fromEntries(e.status.map((s) => [s, true])) }
+      if (e.tipo === 'limpa') return { statuses: Object.fromEntries(STATUS.map((s) => [s, false])) }
+      return {}
+    })
+    setAviso(`Aplicado em você: ${textoDoEfeito(dados, linha)}.`)
+  }
+
+  return (
+    <li className="fu-acao">
+      <b>
+        Alchemy <span className="fx-pq">(Gadgets)</span>
+        <DicaInfo texto="Ação Inventory: gaste os IP da mistura e role os d20; um vai para a tabela de alvo, outro para a de efeito, e os outros são descartados. Os efeitos Qualquer sempre valem." />
+      </b>
+      {editavel && (
+        <div className="fx-row">
+          <Escolha
+            rotulo="Mistura"
+            formato="botoes"
+            compacta
+            valor={String(Math.min(tipo, degrau - 1))}
+            opcoes={MISTURAS.slice(0, degrau).map((m, i) => ({
+              valor: String(i),
+              rotulo: `${m.nome} (${m.ip} IP, ${m.dados}d20)`,
+            }))}
+            aoMudar={(v) => setTipo(Number(v) || 0)}
+          />
+          <button
+            type="button"
+            className="fu-botao fu-rolar"
+            disabled={!!falta || !podeRolar}
+            title={falta ?? undefined}
+            onClick={() => void misturar()}
+          >
+            Misturar (−{mistura.ip} IP)
+          </button>
+        </div>
+      )}
+      {editavel && rolados.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <Escolha
+            rotulo="Dado do alvo"
+            compacta
+            vazia="Dado do alvo…"
+            valor={dadoDoAlvo}
+            opcoes={rolados.map((v, i) => ({
+              valor: String(i),
+              rotulo: `${v}: ${alvoDaMistura(v).texto}`,
+            }))}
+            aoMudar={(v) => {
+              setDadoDoAlvo(v)
+              if (v === efeito) setEfeito('')
+            }}
+          />
+          <Escolha
+            rotulo="Efeito"
+            compacta
+            vazia="Efeito…"
+            valor={efeito}
+            opcoes={[
+              ...rolados.flatMap((v, i) => {
+                const e = efeitoDoD20(v)
+                return e && String(i) !== dadoDoAlvo
+                  ? [{ valor: String(i), rotulo: `${v}: ${textoDoEfeito(dados, e)}` }]
+                  : []
+              }),
+              ...EFEITOS_QUAISQUER.map((e, i) => ({
+                valor: `q${i}`,
+                rotulo: `Qualquer: ${textoDoEfeito(dados, e)}`,
+              })),
+            ]}
+            aoMudar={setEfeito}
+          />
+          {alvo && linha && (
+            <p className="fx-pq m-0">
+              A poção afeta {alvo.texto}: cada uma {textoDoEfeito(dados, linha)}.
+              {chuva > 0 && linha.efeito.tipo === 'cura' && alvo.alvo === 'um'
+                ? ` Potion Rain: até ${chuva} criaturas a mais, com metade em cada uma.`
+                : ''}
+            </p>
+          )}
+          {emVoce && linha && linha.efeito.tipo !== 'texto' && (
+            <button type="button" className="fu-botao self-start" onClick={aplicarEmMim}>
+              Aplicar em mim
+            </button>
+          )}
+        </div>
+      )}
+      <Aviso texto={aviso} />
+    </li>
+  )
+}
+
+// ---------------------------------------------------------------- Magitech
+
+/** Magitech (Gadgets, p. 210–211): Sobreposição, Magicanhão e Magisferas, pelo degrau. */
+function Tecnomagia({ degrau }: { degrau: number }) {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [tipo, setTipo] = useState(TIPOS_DO_MAGICANHAO[1])
+  const [aviso, setAviso] = useState('')
+  const [lancando, setLancando] = useState<string | null>(null)
+  const faltaMp = faltaPara(dados, { mp: MP_DA_SOBREPOSICAO })
+  const faltaIp = faltaPara(dados, { ip: IP_DO_MAGICANHAO })
+  const max = quantasMagisferas(dados.level)
+  const esferas = dados.gadgets.magispheres.slice(0, max)
+  const catalogo = FEITICOS.filter((f) => !esferas.includes(f.id))
+
+  const sobrepor = () => {
+    if (faltaMp) return
+    mudarDados((d) => perder(d, 'mp', MP_DA_SOBREPOSICAO))
+    setAviso(
+      `Sobreposição Tecnomágica (−${MP_DA_SOBREPOSICAO} MP): o construto ou elemental não senciente com status se livra deles, o mestre revela a ficha dele e você escolhe uma ação para ele fazer como aliado.`,
+    )
+  }
+
+  const criarMagicanhao = () => {
+    if (faltaIp) return
+    mudarDados((d) => ({
+      ...perder(d, 'ip', IP_DO_MAGICANHAO),
+      inventory: {
+        items: [
+          ...d.inventory.items.filter((i) => i.name !== NOME_DO_MAGICANHAO),
+          {
+            ...itemLivre('weapon'),
+            name: NOME_DO_MAGICANHAO,
+            notes: 'Criado pela Magitech (Gadgets). Não pode ter características especiais.',
+            stats: {
+              ...itemLivre('weapon').stats,
+              category: 'firearm' as const,
+              accuracy: ['dex', 'ins'] as ['dex', 'ins'],
+              accuracyBonus: 1,
+              damage: 10,
+              damageType: tipo,
+              twoHanded: true,
+              ranged: true,
+            },
+          },
+        ],
+      },
+    }))
+    setAviso(
+      `Magicanhão (−${IP_DO_MAGICANHAO} IP, dano ${tipo}): está na mochila; o anterior foi destruído. Com as duas mãos vazias, equipe e faça um ataque livre com ele.`,
+    )
+  }
+
+  return (
+    <li className="fu-acao">
+      <b>
+        Magitech <span className="fx-pq">(Gadgets)</span>
+      </b>
+      {editavel && (
+        <div className="fx-row">
+          <button
+            type="button"
+            className="fu-botao"
+            disabled={!!faltaMp}
+            title={faltaMp ?? 'Ação: um construto ou elemental não senciente com status'}
+            onClick={sobrepor}
+          >
+            Sobreposição (−{MP_DA_SOBREPOSICAO} MP)
+          </button>
+          {degrau >= 2 && (
+            <>
+              <Escolha
+                rotulo="Tipo de dano do Magicanhão"
+                formato="lista"
+                compacta
+                valor={tipo}
+                opcoes={TIPOS_DO_MAGICANHAO.map((t) => ({ valor: t, rotulo: t }))}
+                aoMudar={(v) => v && setTipo(v as typeof tipo)}
+              />
+              <button
+                type="button"
+                className="fu-botao"
+                disabled={!!faltaIp}
+                title={
+                  faltaIp ?? 'Ação Inventory: DEX + INS +1, dano HR + 10, duas mãos, à distância'
+                }
+                onClick={criarMagicanhao}
+              >
+                Criar Magicanhão (−{IP_DO_MAGICANHAO} IP)
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {degrau >= 3 && (
+        <div className="flex flex-col gap-1">
+          <span className="fx-pq">
+            Magisferas ({esferas.length}/{max}): ação Inventory e {IP_DA_MAGISFERA} IP lançam o
+            feitiço sem gastar ação (MP e Magic Check normais).
+          </span>
+          <ul className="fu-skills">
+            {esferas.map((id) => {
+              const x = FEITICOS.find((f) => f.id === id)
+              if (!x) return null
+              return (
+                <li key={id} className="fu-skill flex-wrap">
+                  <span className="fu-skill-nome">{x.nome}</span>
+                  {editavel && (
+                    <>
+                      <button
+                        type="button"
+                        className="fu-botao"
+                        aria-expanded={lancando === id}
+                        onClick={() => setLancando(lancando === id ? null : id)}
+                      >
+                        Lançar
+                      </button>
+                      <button
+                        type="button"
+                        className="fu-botao"
+                        onClick={() =>
+                          mudarDados((d) => ({
+                            gadgets: {
+                              magispheres: d.gadgets.magispheres.filter((m) => m !== id),
+                            },
+                          }))
+                        }
+                      >
+                        Tirar
+                      </button>
+                    </>
+                  )}
+                  {lancando === id && (
+                    <Lancar
+                      s={feiticoParaAFicha(x)}
+                      ip={IP_DA_MAGISFERA}
+                      aoLancar={(t) => {
+                        setLancando(null)
+                        setAviso(`Magisfera: ${t}`)
+                      }}
+                    />
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+          {editavel && esferas.length < max && (
+            <Escolha
+              rotulo="Criar magisfera"
+              acao
+              compacta
+              placeholder="Criar magisfera…"
+              valor=""
+              opcoes={catalogo.map((f) => ({
+                valor: f.id,
+                rotulo: f.nome,
+                grupo: f.classe,
+              }))}
+              aoMudar={(id) =>
+                id &&
+                mudarDados((d) => ({
+                  gadgets: { magispheres: [...d.gadgets.magispheres, id].slice(0, max) },
+                }))
+              }
+            />
+          )}
+        </div>
+      )}
+      <Aviso texto={aviso} />
+    </li>
+  )
+}

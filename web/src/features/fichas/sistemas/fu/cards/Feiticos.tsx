@@ -356,7 +356,16 @@ function FeiticoLivre({
 }
 
 /** Lançar: os alvos, o MP e, no ofensivo, o Magic Check. */
-function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) => void }) {
+/** Lançar um feitiço. `ip`: IP a mais que o lançamento gasta (Magisferas do Tinkerer, 2 IP). */
+export function Lancar({
+  s,
+  aoLancar,
+  ip = 0,
+}: {
+  s: FeiticoDaFicha
+  aoLancar: (texto: string) => void
+  ip?: number
+}) {
   const { dados, ficha, mudarDados } = useFu()
   const { rolar, modo, extras } = useRolarNaFicha()
   const conflito = useCampanha(ficha.campaignId).data?.tray?.targets ?? []
@@ -398,7 +407,7 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
   const [idDaLamina, setLamina] = useState('')
   const lamina = podeLamina ? armasDaLamina.find((a) => a.mao === idDaLamina) : undefined
   const mp = atualDa(dados, 'mp')
-  const falta = custo > mp
+  const falta = custo > mp || ip > atualDa(dados, 'ip')
   const digitada = (() => {
     const n = Number.parseInt(defesa, 10)
     return n >= 1 && n <= 99 ? n : undefined
@@ -424,9 +433,9 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
       setRolando(false)
       if (!r) return
     }
-    mudarDados((d) => perder(d, 'mp', custo))
+    mudarDados((d) => ({ ...perder(d, 'mp', custo), ...(ip ? perder(d, 'ip', ip) : {}) }))
     aoLancar(
-      `${f.nome}: −${custo} MP.${
+      `${f.nome}: −${custo} MP${ip ? ` e −${ip} IP` : ''}.${
         f.ofensivo
           ? ' O resultado está no alerta e no histórico; o dano vale para cada alvo atingido.'
           : ''
@@ -540,14 +549,16 @@ function Lancar({ s, aoLancar }: { s: FeiticoDaFicha; aoLancar: (texto: string) 
           disabled={falta || rolando}
           title={
             falta
-              ? `Faltam ${custo - mp} MP`
+              ? custo > mp
+                ? `Faltam ${custo - mp} MP`
+                : `Faltam ${ip - atualDa(dados, 'ip')} IP`
               : teste
                 ? tituloDoTeste(teste, modo, extras)
                 : undefined
           }
           onClick={() => void lancar()}
         >
-          {f.ofensivo ? `Lançar e rolar (−${custo} MP)` : `Lançar (−${custo} MP)`}
+          {`${f.ofensivo ? 'Lançar e rolar' : 'Lançar'} (−${custo} MP${ip ? `, −${ip} IP` : ''})`}
         </button>
       </div>
     </div>

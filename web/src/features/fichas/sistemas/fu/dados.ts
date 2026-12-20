@@ -489,6 +489,8 @@ const esquema = z.object({
     alchemy: inteiro(0, 3, 0),
     infusions: inteiro(0, 3, 0),
     magitech: inteiro(0, 3, 0),
+    /** As magisferas criadas (Magitech superior): ids de feitiços do livro básico. */
+    magispheres: z.array(z.string()).max(5).catch([]),
   }),
   /** Peculiaridade e Poder Zero do Atlas High Fantasy (null quando a mesa não usa; passo 13). */
   quirk: esquemaDaPeculiaridade,
