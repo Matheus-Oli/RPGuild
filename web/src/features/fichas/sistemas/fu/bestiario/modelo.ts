@@ -218,7 +218,7 @@ export function criarDadosDoModelo(m: ModeloDeNpc): DadosFu {
       specials: [...(m.equip ? [['Equipamento', m.equip]] : []), ...m.reg]
         .slice(0, 20)
         .map(([name, text], i) => ({ id: `${m.id}-r${i + 1}`, name, text })),
-      villain: { tier: m.vilao ?? 'none', ultima: null, spent: 0 },
+      villain: { ...base.npc.villain, tier: m.vilao ?? 'none', ultima: null, spent: 0 },
     },
   }
   // Os ajustes: o que falta entre a conta do livro (PV, PM, Iniciativa, Defesa) e a do modelo.

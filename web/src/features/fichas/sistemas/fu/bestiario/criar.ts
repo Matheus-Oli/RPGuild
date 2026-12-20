@@ -1,6 +1,29 @@
 import { avancarClock, criarClock } from '@/lib/api/clocks'
 import { criarFicha, type Ficha } from '@/lib/api/fichas'
+import { dadosIniciais } from '../dados'
+import type { NivelDeVilao } from '../npc/ficha'
 import { criarDadosDoModelo, type GrupoDeNpc, type ModeloDeNpc } from './modelo'
+
+/**
+ * Um antagonista ambiental (Atlas Natural Fantasy, p. 174): ficha de NPC Vilão em branco, marcada como
+ * ambiental. O livro não traz números: o mestre monta a encarnação ou o cerne dele na ficha.
+ */
+export function criarAntagonistaAmbiental(campanhaId: string, tier: NivelDeVilao): Promise<Ficha> {
+  const base = dadosIniciais()
+  return criarFicha(campanhaId, {
+    name: 'Antagonista ambiental',
+    data: {
+      ...base,
+      kind: 'npc',
+      npc: {
+        ...base.npc,
+        environmental: true,
+        villain: { ...base.npc.villain, tier, ultima: null },
+      },
+      system: 'fu',
+    },
+  })
+}
 
 /** A cópia do modelo vira uma ficha de NPC comum (sem ligação com o bestiário). */
 export function criarCriatura(

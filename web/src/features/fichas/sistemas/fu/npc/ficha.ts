@@ -97,11 +97,19 @@ export const afinidadeDaFicha = (a: AfinidadeDeNpc | ''): Afinidade | null => (a
 /** Os Pontos de Ultima atuais (null = cheios, o valor do tipo de Villain). */
 export function ultimaAtual(d: DadosFu): number {
   const v = d.npc.villain
+  if (v.sharedWith) return Math.max(0, v.sharedUltima - v.owed)
   const teto = ULTIMA_DO_VILAO[v.tier]
   return v.ultima == null ? teto : Math.max(0, Math.min(15, v.ultima))
 }
 
-export const ehVilao = (d: DadosFu) => ehNpc(d) && d.npc.villain.tier !== 'none'
+export const ehVilao = (d: DadosFu) =>
+  ehNpc(d) && (d.npc.villain.tier !== 'none' || !!d.npc.villain.sharedWith)
+
+/**
+ * Gasta os Pontos de Ultima de outro Vilão (Atlas Natural Fantasy, p. 174): evoca Traços e se Recupera,
+ * mas não Foge. Os gastos ficam em `owed` até a ficha aberta descontar na do Vilão.
+ */
+export const compartilhaUltima = (d: DadosFu) => ehNpc(d) && !!d.npc.villain.sharedWith
 
 /**
  * Com 0 Pontos de Ultima o Villain vira um NPC comum (p. 101) até o mestre escalonar: aqui,
@@ -112,6 +120,7 @@ export const vilaoAtivo = (d: DadosFu) => ehVilao(d) && ultimaAtual(d) > 0
 /** Gasta Pontos de Ultima (Fuga, Evocar Traço, Recuperação) e soma ao contador da sessão. */
 export function gastarUltima(d: DadosFu, pontos = 1): Remendo<DadosFu> {
   const gasta = Math.min(pontos, ultimaAtual(d))
+  if (d.npc.villain.sharedWith) return { npc: { villain: { owed: d.npc.villain.owed + gasta } } }
   return {
     npc: { villain: { ultima: ultimaAtual(d) - gasta, spent: d.npc.villain.spent + gasta } },
   }

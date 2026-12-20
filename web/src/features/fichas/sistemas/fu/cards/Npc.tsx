@@ -1,10 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Escolha } from '@/components/comum/Escolha'
 import { CampoDaDL } from '@/features/rolagens/CampoDaDL'
 import { lerDL } from '@/features/rolagens/checkFu'
-import { chaveDasFichas, criarFicha, vilaoEntraEmCena } from '@/lib/api/fichas'
+import {
+  chaveDaFicha,
+  chaveDasFichas,
+  consultaDaFicha,
+  criarFicha,
+  remendarFicha,
+  useFichas,
+  vilaoEntraEmCena,
+} from '@/lib/api/fichas'
+import { lerDados } from '../dados'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { useEdicao } from '../../../componentes/edicao'
@@ -28,6 +37,7 @@ import {
 } from '../npc/ficha'
 import { ataqueDoNpc, feiticoDoNpc } from '../testes'
 import { useFu } from '../useFu'
+import { useFicha } from '@/lib/api/fichas'
 
 /** O bloco do NPC: nível, espécie, posto, atributos, ataques, feitiços e poderes (passo 18). */
 export function NpcFicha() {
@@ -148,8 +158,8 @@ export function NpcTracos() {
       )}
       {n.vehicle && (
         <p className="fx-pq">
-          Veículo inimigo: um NPC construto. Se um Vilão o opera, é uma forma dele e os dois dividem
-          os mesmos Pontos de Ultima.
+          Veículo inimigo: um NPC construto. Se um Vilão o opera, é uma forma dele: no card Vilão,
+          escolha de quem ele gasta os Pontos de Ultima.
         </p>
       )}
       {erro && <span className="fx-pq text-vinho">{erro}</span>}
@@ -159,8 +169,192 @@ export function NpcTracos() {
 
 const TIPOS_DE_VILAO: NivelDeVilao[] = ['none', 'minor', 'major', 'supreme']
 
+/** Os exemplos de efeito ambiental do livro (p. 174), resumidos: contam como um inimigo a mais no conflito. */
+const EFEITOS_AMBIENTAIS = [
+  'Efeitos do ambiente contam como um inimigo a mais ao montar o conflito: por exemplo, um miasma que causa dano no fim de cada rodada às criaturas sob uma condição; uma desertificação mágica que corta à metade a cura das criaturas vivas; uma aura que fortalece ou enfraquece tipos de dano.',
+  'Criaturas tomadas pela corrupção podem gastar os Pontos de Ultima dele (escolha na ficha delas) para evocar Traços e se Recuperar; não fogem.',
+  'Quando a influência dele fica especialmente perceptível, cada PJ ganha 1 Fabula Point.',
+  'Em geral não dá para enfrentá-lo direto até os PJs chegarem ao cerne ou encarnação dele. Com Invoker no grupo, ele pode criar ou alterar mananciais.',
+]
+
+/**
+ * Pontos de Ultima compartilhados (Atlas Natural Fantasy p. 174; veículo inimigo, Atlas Techno Fantasy
+ * p. 66): lê os pontos do Vilão escolhido e desconta nele o que este NPC gastou (`owed`).
+ */
+function useUltimaCompartilhada() {
+  const { dados, mudarDados } = useFu()
+  const queryClient = useQueryClient()
+  const v = dados.npc.villain
+  const id = v.sharedWith ?? ''
+  const fonte = useFicha(id)
+  const pagando = useRef(false)
+  const dadosDaFonte = fonte.data ? lerDados(fonte.data.data) : null
+  const daFonte = dadosDaFonte ? ultimaAtual(dadosDaFonte) : null
+  useEffect(() => {
+    if (!id || daFonte == null || pagando.current) return
+    if (v.owed > 0) {
+      pagando.current = true
+      void (async () => {
+        try {
+          const fresca = lerDados(
+            (await queryClient.fetchQuery({ ...consultaDaFicha(id), staleTime: 0 })).data,
+          )
+          const antes = ultimaAtual(fresca)
+          const depois = Math.max(0, antes - v.owed)
+          const salva = await remendarFicha(id, {
+            data: {
+              npc: {
+                villain: { ultima: depois, spent: fresca.npc.villain.spent + (antes - depois) },
+              },
+            },
+          })
+          queryClient.setQueryData(chaveDaFicha(id), salva)
+          mudarDados({ npc: { villain: { owed: 0, sharedUltima: depois } } })
+        } finally {
+          pagando.current = false
+        }
+      })()
+    } else if (daFonte !== v.sharedUltima) {
+      mudarDados({ npc: { villain: { sharedUltima: daFonte } } })
+    }
+  }, [id, daFonte, v.owed, v.sharedUltima, mudarDados, queryClient])
+  return { nome: fonte.data?.name ?? null, carregando: !!id && fonte.isLoading }
+}
+
+/** Escolher de qual Vilão este NPC gasta os Pontos de Ultima (ou os próprios). */
+function EscolhaDoCompartilhado() {
+  const { ficha, dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const fichas = useFichas(ficha.campaignId)
+  const npcs = (fichas.data ?? []).filter((f) => f.isNpc && f.id !== ficha.id)
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="lb">Pontos de Ultima de outro Vilão</span>
+      <Escolha
+        rotulo="Gasta os Pontos de Ultima de"
+        compacta
+        formato="lista"
+        desligada={!editavel}
+        vazia="Os próprios"
+        valor={dados.npc.villain.sharedWith ?? ''}
+        opcoes={npcs.map((f) => ({ valor: f.id, rotulo: f.name }))}
+        aoMudar={(id) =>
+          mudarDados({ npc: { villain: { sharedWith: id || null, owed: 0, sharedUltima: 0 } } })
+        }
+      />
+      <span className="fx-pq">
+        Criatura tomada pela corrupção de um antagonista ambiental, ou veículo inimigo que o Vilão
+        opera: gasta os pontos dele para evocar Traços e se Recuperar, mas não foge.
+      </span>
+    </div>
+  )
+}
+
+/** Antagonista ambiental (Atlas Natural Fantasy, p. 174): os efeitos do ambiente e a influência. */
+function AntagonistaAmbiental() {
+  const { ficha, dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const [aviso, setAviso] = useState<string | null>(null)
+  if (!dados.npc.environmental)
+    return editavel ? (
+      <button
+        type="button"
+        className="bj-link self-start"
+        onClick={() => mudarDados({ npc: { environmental: true } })}
+      >
+        Marcar como antagonista ambiental
+      </button>
+    ) : null
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="lb">Antagonista ambiental</span>
+      <ul className="fu-regras fx-pq">
+        {EFEITOS_AMBIENTAIS.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+      {editavel && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className="fu-botao"
+            title="A influência do vilão ficou especialmente perceptível: +1 Fabula Point em cada ficha de jogador"
+            onClick={async () => {
+              try {
+                const r = await vilaoEntraEmCena(ficha.campaignId, 1)
+                setAviso(`+1 Fabula Point em ${r.characters} ficha(s) de jogador.`)
+              } catch (e) {
+                setAviso(mensagemDoErro(e))
+              }
+            }}
+          >
+            Influência perceptível
+          </button>
+          <button
+            type="button"
+            className="bj-link"
+            onClick={() => mudarDados({ npc: { environmental: false } })}
+          >
+            Desmarcar
+          </button>
+        </div>
+      )}
+      {aviso && (
+        <span className="fx-pq" role="status">
+          {aviso}
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** O cartão do Vilão (livro, p. 101–103): tipo, Pontos de Ultima, Fuga, Recuperação, Escalonar. */
 export function NpcVilao() {
+  const { dados } = useFu()
+  return (
+    <div className="flex flex-col gap-3">
+      {dados.npc.villain.sharedWith ? <VilaoCompartilhado /> : <VilaoProprio />}
+      <EscolhaDoCompartilhado />
+      <AntagonistaAmbiental />
+    </div>
+  )
+}
+
+/** Um NPC que gasta os Pontos de Ultima de outro Vilão: Recuperação e Evocar Traço, sem Fuga. */
+function VilaoCompartilhado() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { nome, carregando } = useUltimaCompartilhada()
+  const atual = ultimaAtual(dados)
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="fx-pq">
+        {carregando
+          ? 'Lendo os Pontos de Ultima do Vilão…'
+          : `Pontos de Ultima de ${nome ?? 'um Vilão'}: `}
+        {!carregando && <b className="num">{atual}</b>}
+        {dados.npc.villain.owed > 0 && ` (${dados.npc.villain.owed} a descontar)`}
+      </span>
+      {editavel && (
+        <button
+          type="button"
+          className="fu-botao self-start"
+          disabled={atual < 1}
+          title="1 Ponto de Ultima do Vilão: sai de todas as condições e recupera 50 PM"
+          onClick={() => {
+            mudarDados((d) => gastarUltima(d, 1))
+            mudarDados(SEM_CONDICOES)
+            mudarDados((d) => recuperar(d, 'mp', 50))
+          }}
+        >
+          Recuperação
+        </button>
+      )}
+    </div>
+  )
+}
+
+function VilaoProprio() {
   const { ficha, dados, mudarDados } = useFu()
   const editavel = useEdicao()
   const [aviso, setAviso] = useState<string | null>(null)

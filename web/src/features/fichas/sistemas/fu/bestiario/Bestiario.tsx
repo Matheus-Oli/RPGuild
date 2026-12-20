@@ -10,7 +10,7 @@ import { mensagemDoErro } from '@/lib/api/formulario'
 import { NOME_DO_VILAO, ULTIMA_DO_VILAO } from '../npc/ficha'
 import { ESPECIES_DE_NPC, NOME_DA_ESPECIE } from '../npc/modelo'
 import { CRIATURAS, GRUPOS_DE_CHEFES, NOME_DO_ATLAS, VILOES } from './catalogo'
-import { criarCriatura, criarGrupo } from './criar'
+import { criarAntagonistaAmbiental, criarCriatura, criarGrupo } from './criar'
 import type { GrupoDeNpc, ModeloDeNpc } from './modelo'
 
 type Aba = 'criaturas' | 'chefes' | 'viloes'
@@ -222,6 +222,30 @@ export function Bestiario({
                 ocupado={criando === g.id}
                 desligado={criando !== null}
                 aoCriar={() => void criarDoGrupo(g)}
+              />
+            ))}
+          {aba === 'viloes' &&
+            (!termo || norm('antagonista ambiental').includes(termo)) &&
+            !especie &&
+            !nivel &&
+            (['minor', 'major', 'supreme'] as const).map((t) => (
+              <Linha
+                key={`ambiental-${t}`}
+                titulo={`Antagonista ambiental (${NOME_DO_VILAO[t].toLowerCase()})`}
+                sub={`${NOME_DO_VILAO[t]} (${ULTIMA_DO_VILAO[t]} Pontos de Ultima) · Atlas Natural Fantasy, p. 174`}
+                texto="Miasma, maldição, doença ou desequilíbrio elemental que corrompe a região. Ficha em branco: monte a encarnação ou o cerne. As criaturas corrompidas podem gastar os Pontos de Ultima dele."
+                rotuloBotao="Criar vilão"
+                ocupado={criando === `ambiental-${t}`}
+                desligado={criando !== null}
+                aoCriar={() =>
+                  void rodar(`ambiental-${t}`, async () => {
+                    const f = await criarAntagonistaAmbiental(campanha.id, t)
+                    return {
+                      texto: `${f.name} criado.`,
+                      link: `/campanhas/${campanha.id}/fichas/${f.id}`,
+                    }
+                  })
+                }
               />
             ))}
           {aba === 'viloes' &&

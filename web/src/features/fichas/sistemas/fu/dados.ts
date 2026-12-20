@@ -650,7 +650,18 @@ const esquema = z.object({
       tier: z.enum(['none', 'minor', 'major', 'supreme']).catch('none'),
       ultima: inteiroOuNulo(0, 15),
       spent: inteiro(0, 999, 0),
+      /**
+       * Pontos de Ultima compartilhados (Atlas Natural Fantasy p. 174, e o veículo inimigo do Atlas Techno
+       * Fantasy p. 66): o id da ficha do Vilão de quem este NPC gasta os pontos (null = os próprios).
+       * `sharedUltima` = o que o Vilão tinha na última leitura; `owed` = os gastos daqui que ainda não
+       * foram descontados na ficha dele (a ficha aberta desconta sozinha).
+       */
+      sharedWith: textoOuNulo(),
+      sharedUltima: inteiro(0, 15, 0),
+      owed: inteiro(0, 15, 0),
     }),
+    /** Antagonista ambiental (Atlas Natural Fantasy, p. 174): miasma, maldição, doença, desequilíbrio elemental. */
+    environmental: simNao(),
     attacks: lista(
       item({
         name: texto(),
