@@ -248,7 +248,7 @@ export const fimDaCena = (d: DadosFu): Remendo<DadosFu> => ({
   // Evocando Falhas (p. 47) vale uma vez por cena.
   conflict: { failEvoked: false },
   garden: { planted: null, clock: 0, thumbUsed: false, greaterUsed: false },
-  invoker: { springs: [] },
+  invoker: { springs: [], boost: null },
   recipes: { rodizioUsed: false },
   // Atlas Techno Fantasy: o Relógio Mental esvazia, as terioformas acabam (a não ser que a ficha as
   // tenha estendido com 10 MP) e a Peculiaridade Prodigy Inventor volta a valer.

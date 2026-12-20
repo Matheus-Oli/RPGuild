@@ -1,4 +1,4 @@
-import { MANANCIAIS, type DadosFu, type Manancial } from '../dados'
+import { MANANCIAIS, type Atributo, type DadosFu, type Manancial } from '../dados'
 
 /**
  * As invocações do Invoker (Atlas Natural Fantasy, p. 155–157). Em cada cena há dois mananciais, que
@@ -28,6 +28,15 @@ export const DANO_DO_MANANCIAL: Record<Manancial, string> = {
 }
 
 export type TipoDeInvocacao = 'explosao' | 'praga' | 'efeito'
+
+/** Power of the Five Wellsprings (Atlas Natural Fantasy): o atributo de cada manancial; terra, à escolha. */
+export const ATRIBUTO_DO_MANANCIAL: Record<Manancial, Atributo | null> = {
+  air: 'ins',
+  earth: null,
+  fire: 'dex',
+  bolt: 'mig',
+  water: 'wlp',
+}
 
 export interface Invocacao {
   id: string

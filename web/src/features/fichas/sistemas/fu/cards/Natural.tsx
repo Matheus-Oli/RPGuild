@@ -5,7 +5,15 @@ import { DicaInfo } from '../../../componentes/DicaInfo'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover } from '../../../componentes/ListaEditavel'
 import { useRolarNaFicha } from '../../../rolagens/contexto'
-import { MANANCIAIS, SABORES, SECOES_DA_GERMINACAO, type Sabor } from '../dados'
+import {
+  ATRIBUTOS,
+  MANANCIAIS,
+  SABORES,
+  SECOES_DA_GERMINACAO,
+  type Atributo,
+  type Manancial,
+  type Sabor,
+} from '../dados'
 import { slTotal, temHeroica } from '../motor'
 import {
   efeitosDaSemente,
@@ -34,6 +42,7 @@ import {
   saborDoD6,
 } from '../natural/iguarias'
 import {
+  ATRIBUTO_DO_MANANCIAL,
   custoDaInvocacao,
   invocacoesLiberadas,
   manaciaisAbertos,
@@ -42,6 +51,7 @@ import {
 } from '../natural/invocacoes'
 import { efeitosLiberados, ganhoDoDescanso, maximoDePontos } from '../natural/comercio'
 import { atualDa, perder } from '../regras'
+import { NOME_DO_ATRIBUTO } from '../textos'
 import { useFu } from '../useFu'
 import { darIguaria, useAliadosDeAcampamento } from '@/lib/api/fichas'
 import { mensagemDoErro } from '../natural/pedidos'
@@ -612,6 +622,7 @@ function Invocacao() {
   const editavel = useEdicao()
   const [aviso, setAviso] = useState('')
   const [extras, setExtras] = useState(0)
+  const [daTerra, setDaTerra] = useState<Atributo>('mig')
   const np = slTotal(dados, 'invocation')
   if (np === 0) return null
   const npExpandir = slTotal(dados, 'expand-wellspring')
@@ -627,10 +638,18 @@ function Invocacao() {
     lista[i] = v
     mudarDados({ invoker: { springs: lista.filter(Boolean) } })
   }
-  const invocar = (nome: string, texto: string) => {
+  // Power of the Five Wellsprings: depois de invocar, um atributo conta um tamanho maior (terra, à escolha).
+  const cincoMananciais = !!temHeroica(dados, 'power-of-the-five-wellsprings')
+  const invocar = (nome: string, texto: string, manancial: Manancial) => {
     if (atualDa(dados, 'mp') < custo) return setAviso(`Falta MP (${custo}).`)
-    mudarDados((d) => perder(d, 'mp', custo))
-    setAviso(`${nome} (−${custo} MP${extra ? `, ${extra + 1} alvos` : ''}): ${texto}`)
+    const boost = cincoMananciais ? (ATRIBUTO_DO_MANANCIAL[manancial] ?? daTerra) : null
+    mudarDados((d) => ({ ...perder(d, 'mp', custo), ...(boost ? { invoker: { boost } } : {}) }))
+    setAviso(
+      `${nome} (−${custo} MP${extra ? `, ${extra + 1} alvos` : ''}): ${texto}` +
+        (boost
+          ? ` Cinco Mananciais: seu ${NOME_DO_ATRIBUTO[boost].sigla} conta um tamanho maior até o fim da cena (em conflito); um aliado que você vê também conta um atributo um tamanho maior (aplicado à mão na ficha dele).`
+          : ''),
+    )
   }
   return (
     <div className="flex flex-col gap-1.5">
@@ -662,6 +681,27 @@ function Invocacao() {
           />
         )}
       </div>
+      {cincoMananciais && (
+        <div className="fx-row">
+          <span className="lb">Cinco Mananciais, terra:</span>
+          <Escolha
+            rotulo="Atributo da terra (Power of the Five Wellsprings)"
+            formato="botoes"
+            compacta
+            valor={daTerra}
+            opcoes={ATRIBUTOS.map((a) => ({ valor: a, rotulo: NOME_DO_ATRIBUTO[a].sigla }))}
+            aoMudar={(v) => v && setDaTerra(v as Atributo)}
+          />
+          {dados.invoker.boost && (
+            <span className="fx-pq">
+              Agora: {NOME_DO_ATRIBUTO[dados.invoker.boost].sigla} um tamanho maior.{' '}
+              {editavel && (
+                <Botao onClick={() => mudarDados({ invoker: { boost: null } })}>Encerrar</Botao>
+              )}
+            </span>
+          )}
+        </div>
+      )}
       {npConectadas > 0 && (
         <label className="fx-row">
           <span className="lb">Alvos extras (10 MP cada, até {npConectadas})</span>
@@ -688,7 +728,9 @@ function Invocacao() {
               </span>
               <span className="fx-pq">{texto}</span>
               {editavel && (
-                <Botao onClick={() => invocar(i.nome, texto)}>{`Invocar (${custo} PM)`}</Botao>
+                <Botao
+                  onClick={() => invocar(i.nome, texto, i.manancial)}
+                >{`Invocar (${custo} PM)`}</Botao>
               )}
             </li>
           )

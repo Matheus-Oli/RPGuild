@@ -595,6 +595,8 @@ const esquema = z.object({
   invoker: objeto({
     springs: z.array(z.string()).catch([]),
     inner: textoOuNulo(),
+    /** Power of the Five Wellsprings: o atributo que conta um tamanho maior até o fim da cena. */
+    boost: z.enum(ATRIBUTOS).nullable().catch(null),
   }),
   /**
    * O povoado atual (a 1 dia de viagem) e a prosperidade dele (Por um Futuro Melhor, Atlas Natural

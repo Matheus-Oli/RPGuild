@@ -60,7 +60,8 @@ export const dadoAtual = (d: DadosFu, atributo: Atributo): Dado => {
   const maior =
     (atributo === 'ins' && efeitoDoArcano(d).insMaior) ||
     efeitoPassivoDoJardim(d)?.dadosMaiores.includes(atributo) ||
-    dadoMaiorPorTecnologia(d, atributo)
+    dadoMaiorPorTecnologia(d, atributo) ||
+    d.invoker.boost === atributo
   const basico = baseDoAtributo(d, atributo)
   const base = maior ? Math.min(12, basico + 2) : basico
   return Math.max(6, base - 2 * statusQueBaixam(d, atributo).length) as Dado
