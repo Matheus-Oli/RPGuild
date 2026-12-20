@@ -6,6 +6,7 @@ import {
   dadoMaiorPorTecnologia,
   defesaDaPlacophora,
   defesaFixaDaArmadura,
+  defesaMagicaFixaDoVeiculo,
   imuneAoStatus,
   temHeroica,
   type Bonus,
@@ -139,7 +140,7 @@ export const defense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
 
 /** Magic Defense: o tamanho do dado atual de INS + armadura, escudo, acessório e Skills. */
 export const magicDefense = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
-  dadoAtual(d, 'ins') + (bonus.magicDefense ?? 0)
+  (defesaMagicaFixaDoVeiculo(d)?.valor ?? dadoAtual(d, 'ins')) + (bonus.magicDefense ?? 0)
 
 /** Modificador de Initiative: 0, mudado por armadura, escudo e Skills. */
 export const initiative = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => bonus.initiative ?? 0

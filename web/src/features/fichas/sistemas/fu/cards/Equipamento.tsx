@@ -46,6 +46,7 @@ import {
 } from '../inventario'
 import {
   armasNasMaos,
+  ataqueLivreDoVeiculo,
   itemPorId,
   marciaisLiberados,
   numerosDaArma,
@@ -53,7 +54,7 @@ import {
   textoDasParcelas,
   type ArmaNaMao,
 } from '../motor'
-import { ataqueDaArma, numerosDoAtaque } from '../testes'
+import { ataqueDaArma, numerosDoAtaque, parDoAtaque } from '../testes'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { useFu } from '../useFu'
@@ -464,7 +465,8 @@ export function Ataques() {
     const n = Number.parseInt(defesa, 10)
     return n >= 1 && n <= 99 ? n : undefined
   })()
-  const armas = armasNasMaos(dados)
+  const livre = ataqueLivreDoVeiculo(dados)
+  const armas = [...armasNasMaos(dados), ...(livre ? [livre] : [])]
 
   const atacar = async (a: ArmaNaMao) => {
     const r = await rolar(
@@ -511,15 +513,15 @@ export function Ataques() {
       <ul className="fu-armas">
         {armas.map((a) => {
           const n = numerosDoAtaque(dados, a)
-          const [x, y] = a.numeros.precisao
+          const [x, y] = parDoAtaque(dados, a)
           const teste = ataqueDaArma(dados, a)
           const precisao = textoDasParcelas(n.precisao)
           const dano = textoDasParcelas(n.dano)
           return (
-            <li key={a.mao} className="fu-arma">
+            <li key={`${a.mao}-${a.item?.id ?? 'desarmado'}`} className="fu-arma">
               <span className="fu-arma-nome">
                 <b>{a.nome}</b>
-                <span className="fx-pq">{NOME_DO_ESPACO[a.mao]}</span>
+                <span className="fx-pq">{a.nota ?? NOME_DO_ESPACO[a.mao]}</span>
               </span>
               <span className="num" title={precisao ? `Accuracy: ${precisao}` : 'Accuracy'}>
                 {sigla(x)} + {sigla(y)}

@@ -13,6 +13,8 @@ import {
   terioformaDoCatalogo,
 } from '../techno/terioformas'
 import { Aprendidos } from './Atlas'
+import { VeiculoDeGrupo } from './VeiculoDeGrupo'
+import { VeiculoPessoal } from './Veiculo'
 
 const Botao = ({
   children,
@@ -181,22 +183,6 @@ function Teriomorfose() {
   )
 }
 
-// ---------------------------------------------------------------- Pilot
-
-function Piloto() {
-  const { dados } = useFu()
-  if (slTotal(dados, 'personal-vehicle') === 0) return null
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Titulo>Veículo Pessoal (Pilot)</Titulo>
-      <p className="fx-pq m-0">
-        Os módulos e a estrutura do Veículo Pessoal chegam num passo à parte. Até lá, anote o
-        veículo nas Anotações.
-      </p>
-    </div>
-  )
-}
-
 /** O card do Atlas Techno Fantasy: Esper, Mutant e Pilot. */
 export function Techno() {
   const { dados } = useFu()
@@ -204,6 +190,7 @@ export function Techno() {
     slTotal(dados, 'psychic-gifts') > 0 ||
     slTotal(dados, 'theriomorphosis') > 0 ||
     slTotal(dados, 'personal-vehicle') > 0 ||
+    !!dados.vehicle.frame ||
     dados.learned.some((l) => l.kind === 'gift' || l.kind === 'therioform')
   return (
     <div className="flex flex-col gap-3">
@@ -215,7 +202,8 @@ export function Techno() {
       )}
       <Psiquico />
       <Teriomorfose />
-      <Piloto />
+      <VeiculoPessoal />
+      <VeiculoDeGrupo />
     </div>
   )
 }

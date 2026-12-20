@@ -534,6 +534,13 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - Cards: `cards/Materiais.tsx` (materiais da ficha, gerador, destruir e criar), `cards/Fabricacao.tsx` (pedido de fabricação; o esboço vem de `JanelaDoItemRaro` e da arma personalizada, com `aoEscolher`) e `cards/EstoqueDoMestre.tsx` (estoque da campanha e pedidos, só para o mestre). O Project ganha "Pagar com materiais" e "Usar como ingrediente" (`cards/Projects.tsx`).
 - API em `lib/api/materiais.ts`; eventos `MaterialsChanged` e `CraftingRequestChanged` em `lib/tempo-real/campanha.ts`.
 
+## Fabula Ultima: Veículos (passo 17)
+
+- Veículo Pessoal: catálogo, limites e contas em `fu/techno/veiculo.ts`; dado novo `vehicle` em `fu/dados.ts`; card em `cards/Veiculo.tsx` (dentro do card Techno). O interruptor Pilotando troca mãos e armadura no motor por itens virtuais `vm:<id>` (`itensVirtuaisDoVeiculo`, `equipadoNoEspaco` em `fu/motor.ts`); `testes.ts` ganhou `parDoAtaque` (Pulso Firme).
+- Modelo de NPC simplificado e reutilizável em `fu/npc/` (`modelo.ts`, `FichaDeNpc.tsx`, `gladsheimr.ts`, `veiculoDeGrupo.ts`).
+- Veículo de Grupo: `lib/api/veiculos.ts` (hook ao vivo com o evento `VehiclesChanged`), seção "Veículos" na campanha (`SecaoVeiculos.tsx`) e `cards/VeiculoDeGrupo.tsx` (papel, PV da tripulação, gastos de PM e IP).
+- Naves e serviços espaciais (p. 79) em `fu/servicos.ts`.
+
 ## Fabula Ultima: Atlas Techno Fantasy (passo 16)
 
 - Classes `classes/esper.ts`, `mutant.ts`, `pilot.ts`; 18 Heroic Skills (`heroicas.ts`); 11 Peculiaridades (`atlas/peculiaridades.ts`); 14 armas personalizadas (`atlas/armasPersonalizadas.ts`).

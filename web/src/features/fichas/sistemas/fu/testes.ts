@@ -11,12 +11,14 @@ import {
   bonusDoAtaque,
   bonusDoFeitico,
   bonusDosChecks,
+  slTotal,
   tipoDeDanoDaHoplosfera,
   tipoDeDanoTrocado,
   type ArmaNaMao,
   type Parcela,
 } from './motor'
 import { dadoAtual, emCrisis, forcaDoBond } from './regras'
+import { ehItemVirtual } from './techno/veiculo'
 import { NOME_DO_ATRIBUTO } from './textos'
 
 export type Par = readonly [Atributo, Atributo]
@@ -43,6 +45,19 @@ export function checkDoPar(d: DadosFu, par: Par, label = nomeDoPar(par)): TesteD
 }
 
 const somar = (p: Parcela[]) => p.reduce((s, x) => s + x.valor, 0)
+
+/**
+ * Os dois atributos do Accuracy Check da arma. Com Steady Hand (Pilot), o módulo de arma do veículo
+ * troca um atributo por MIG: aqui, o de dado menor, se o dado de MIG for maior.
+ */
+export function parDoAtaque(d: DadosFu, a: ArmaNaMao): readonly [Atributo, Atributo] {
+  const par = a.numeros.precisao
+  if (!a.item || !ehItemVirtual(a.item.id) || slTotal(d, 'steady-hand') === 0) return par
+  const [x, y] = par
+  const menor = dadoAtual(d, x) <= dadoAtual(d, y) ? 0 : 1
+  if (dadoAtual(d, 'mig') <= dadoAtual(d, par[menor])) return par
+  return menor === 0 ? ['mig', y] : [x, 'mig']
+}
 
 /** Os números de um ataque: o Accuracy Check (com as parcelas) e o "n" do dano (HR + n). */
 export function numerosDoAtaque(d: DadosFu, a: ArmaNaMao) {
@@ -84,7 +99,7 @@ export function ataqueDaArma(
   a: ArmaNaMao,
   { dl, alvo }: { dl?: number; alvo?: string } = {},
 ): TesteDaFicha {
-  const par = a.numeros.precisao
+  const par = parDoAtaque(d, a)
   const ordenado = [...par].sort((x, y) => ATRIBUTOS.indexOf(x) - ATRIBUTOS.indexOf(y))
   const { bonusDePrecisao, n, tipoDeDano, magica } = numerosDoAtaque(d, a)
   return {

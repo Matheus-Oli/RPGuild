@@ -5,6 +5,7 @@ import {
   FileText,
   LayoutDashboard,
   Map,
+  Rocket,
   ScrollText,
   Users,
   type LucideIcon,
@@ -14,7 +15,15 @@ import { useLocation } from 'react-router'
 import { reduzMovimento } from '@/lib/movimento'
 
 export type IdDaSecao =
-  'jogadores' | 'visao' | 'sessoes' | 'fichas' | 'documentos' | 'mapa' | 'clocks' | 'rolagens'
+  | 'jogadores'
+  | 'visao'
+  | 'sessoes'
+  | 'fichas'
+  | 'documentos'
+  | 'mapa'
+  | 'clocks'
+  | 'veiculos'
+  | 'rolagens'
 
 export interface SecaoDoMenu {
   id: IdDaSecao
@@ -33,6 +42,8 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'mapa', titulo: 'Mapa', icone: Map },
   // Só nas campanhas de Fabula Ultima.
   { id: 'clocks', titulo: 'Clocks', icone: Clock },
+  // Só nas campanhas de Fabula Ultima.
+  { id: 'veiculos', titulo: 'Veículos', icone: Rocket },
   { id: 'rolagens', titulo: 'Rolagens', icone: Dices },
 ]
 

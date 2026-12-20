@@ -4,6 +4,7 @@ using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
 using RPGuild.Application.Materiais;
 using RPGuild.Application.Tecnosferas;
+using RPGuild.Application.Veiculos;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
@@ -75,6 +76,8 @@ public static class DependencyInjection
         services.AddScoped<MateriaisService>();
         services.AddScoped<EventosDeTecnosferas>();
         services.AddScoped<BauService>();
+        services.AddScoped<EventosDeVeiculos>();
+        services.AddScoped<VeiculoService>();
         services.AddScoped<FabricacaoService>();
         services.AddScoped<CargaDoSeed>();
         services.AddSingleton<VersoesDoCatalogo>();

@@ -29,6 +29,11 @@ public interface IFichaRepository
     Task<IReadOnlyList<Ficha>> DoDonoNaCampanhaAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Os dados (JSON) das fichas dos jogadores da campanha, sem as do mestre (NPCs).
+    /// </summary>
+    Task<IReadOnlyList<string>> DadosDosJogadoresAsync(Guid campanhaId, Guid mestreId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Quais dos ids são de fichas que existem (de qualquer dono e campanha).
     /// </summary>
     Task<IReadOnlyCollection<Guid>> ExistentesAsync(IReadOnlyCollection<Guid> fichaIds, CancellationToken cancellationToken);

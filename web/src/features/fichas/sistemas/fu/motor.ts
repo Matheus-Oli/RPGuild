@@ -18,6 +18,16 @@ import {
   tipoDaHoplosferaNaArma,
 } from './techno/tecnosferas'
 import { terioformaDoCatalogo } from './techno/terioformas'
+import {
+  BONUS_DA_MIRA,
+  defesaExtraDosModulos,
+  ehItemVirtual,
+  espacosDoVeiculo,
+  estaPilotando,
+  itemVirtualDoModulo,
+  modulosAtivosDoTipo,
+  temSuporteAtivo,
+} from './techno/veiculo'
 import { qualityDoCatalogo, tipoEscolhido, valoresEscolhidos, type Quality } from './qualidades'
 import type { TipoDeDano } from '@/lib/api/rolagens'
 
@@ -92,9 +102,40 @@ const nomeDaHeroica = (id: string) => heroicaDoCatalogo(id)?.nome ?? id
 
 // ---------------------------------------------------------------- equipamento (passo 6)
 
-/** O item do inventário pelo id. */
+/**
+ * Os itens virtuais do Veículo Pessoal (Atlas Techno Fantasy): os módulos de arma e de armadura ativos
+ * de quem está pilotando, como itens só para as contas (nunca gravados na ficha).
+ */
+export function itensVirtuaisDoVeiculo(d: DadosFu): ItemDoInventario[] {
+  if (!estaPilotando(d)) return []
+  const np = slTotal(d, 'personal-vehicle')
+  return [...modulosAtivosDoTipo(d, 'weapon'), ...modulosAtivosDoTipo(d, 'armor')].flatMap(
+    ({ m }) => {
+      const item = itemVirtualDoModulo(m, np)
+      return item ? [item] : []
+    },
+  )
+}
+
+/** O item do inventário pelo id (ou o módulo do veículo, para os ids virtuais). */
 export const itemPorId = (d: DadosFu, id: string | null | undefined) =>
-  id ? d.inventory.items.find((i) => i.id === id) : undefined
+  id
+    ? ehItemVirtual(id)
+      ? itensVirtuaisDoVeiculo(d).find((i) => i.id === id)
+      : d.inventory.items.find((i) => i.id === id)
+    : undefined
+
+/**
+ * O que ocupa o espaço de equipamento agora: o módulo do veículo, enquanto pilota com ele ativo
+ * (as mãos e a armadura da ficha ficam guardadas), ou o item equipado da ficha.
+ */
+export const equipadoNoEspaco = (d: DadosFu, k: keyof DadosFu['equipment']): string | null => {
+  if (k !== 'accessory') {
+    const v = espacosDoVeiculo(d)[k]
+    if (v !== undefined) return v || null
+  }
+  return d.equipment[k]
+}
 
 /** Os números da arma: os do catálogo, ou os escritos à mão no item livre. Null se não é arma. */
 export function numerosDaArma(item: ItemDoInventario): NumerosDaArma | null {
@@ -150,11 +191,12 @@ export const podeEquipar = (d: DadosFu, item: ItemDoInventario) => {
 /** O item equipado no espaço, se ele vale (existe e o personagem pode equipá-lo). */
 const equipadoValido = (d: DadosFu, id: string | null) => {
   const item = itemPorId(d, id)
-  return item && podeEquipar(d, item) ? item : undefined
+  // Módulo de armadura marcial pode ser ativado sem a classe (p. 161).
+  return item && (ehItemVirtual(item.id) || podeEquipar(d, item)) ? item : undefined
 }
 
 export const armaduraEquipada = (d: DadosFu) => {
-  const item = equipadoValido(d, d.equipment.armor)
+  const item = equipadoValido(d, equipadoNoEspaco(d, 'armor'))
   return item?.kind === 'armor' ? item : undefined
 }
 
@@ -165,7 +207,7 @@ export const acessorioEquipado = (d: DadosFu) => {
 
 /** Os escudos equipados (em uma ou nas duas mãos). */
 export const escudosEquipados = (d: DadosFu) =>
-  [d.equipment.mainHand, d.equipment.offHand]
+  [equipadoNoEspaco(d, 'mainHand'), equipadoNoEspaco(d, 'offHand')]
     .filter((id, i, ids) => ids.indexOf(id) === i)
     .map((id) => equipadoValido(d, id))
     .filter((i): i is ItemDoInventario => i?.kind === 'shield')
@@ -188,6 +230,8 @@ export interface ArmaNaMao {
   item: ItemDoInventario | null
   nome: string
   numeros: NumerosDaArma
+  /** Uma linha nossa sobre o ataque (o ataque livre da Ofensiva Secundária). */
+  nota?: string
 }
 
 const desarmado = (mao: Mao): ArmaNaMao => ({
@@ -202,13 +246,13 @@ const desarmado = (mao: Mao): ArmaNaMao => ({
  * Strike; mão com escudo não ataca. Arma marcial sem a classe não vale (a mão fica vazia).
  */
 export function armasNasMaos(d: DadosFu): ArmaNaMao[] {
-  const principal = equipadoValido(d, d.equipment.mainHand)
+  const principal = equipadoValido(d, equipadoNoEspaco(d, 'mainHand'))
   const armaPrincipal = principal && numerosDaArma(principal)
   if (principal && armaPrincipal?.duasMaos)
     return [{ mao: 'mainHand', item: principal, nome: principal.name, numeros: armaPrincipal }]
   const lista: ArmaNaMao[] = []
   for (const mao of ['mainHand', 'offHand'] as const) {
-    const item = mao === 'mainHand' ? principal : equipadoValido(d, d.equipment.offHand)
+    const item = mao === 'mainHand' ? principal : equipadoValido(d, equipadoNoEspaco(d, 'offHand'))
     if (item?.kind === 'shield') continue
     const numeros = item && numerosDaArma(item)
     lista.push(item && numeros ? { mao, item, nome: item.name, numeros } : desarmado(mao))
@@ -216,10 +260,41 @@ export function armasNasMaos(d: DadosFu): ArmaNaMao[] {
   return lista
 }
 
+/**
+ * O ataque livre da Ofensiva Secundária (Veículo Pessoal): o módulo de arma inativo escolhido, enquanto o
+ * módulo de suporte está ativo. Null se não vale.
+ */
+export function ataqueLivreDoVeiculo(d: DadosFu): ArmaNaMao | null {
+  if (!estaPilotando(d)) return null
+  const oso = modulosAtivosDoTipo(d, 'support').find(({ d: def }) => def.id === 'secondary-offense')
+  const alvo = oso && d.vehicle.modules.find((m) => m.id === oso.m.option && !m.active)
+  const item = alvo && itemVirtualDoModulo(alvo, slTotal(d, 'personal-vehicle'))
+  const numeros = item && numerosDaArma(item)
+  if (!item || !numeros) return null
+  return {
+    mao: 'offHand',
+    item,
+    nome: item.name,
+    numeros,
+    nota: 'Ataque livre (Ofensiva Secundária): uma ação.',
+  }
+}
+
 /** Ambidextrous: duas armas equipadas, sem categoria em comum. */
 const duasArmasDeCategoriasDiferentes = (d: DadosFu) => {
   const armas = armasNasMaos(d).filter((a) => a.item)
   return armas.length === 2 && armas[0].numeros.categoria !== armas[1].numeros.categoria
+}
+
+/**
+ * A Magic Defense fixa do módulo de armadura marcial do veículo (Cobertura Pesada, Rúnica ou Padrão):
+ * vale no lugar do dado de INS (p. 161). Null sem módulo marcial ativo.
+ */
+export function defesaMagicaFixaDoVeiculo(d: DadosFu): Parcela | null {
+  const x = modulosAtivosDoTipo(d, 'armor')[0]
+  return x && x.d.tipo === 'armor' && x.d.marcial && x.d.defesaMagicaFixa != null
+    ? { valor: x.d.defesaMagicaFixa, origem: x.d.nome }
+    : null
 }
 
 /** A armadura equipada com Defense fixa (armadura marcial): o valor e o nome. */
@@ -233,8 +308,12 @@ export function defesaFixaDaArmadura(d: DadosFu): Parcela | null {
 
 /** Os itens equipados que valem (mãos, armadura, acessório), sem repetir. */
 export function itensEquipados(d: DadosFu): ItemDoInventario[] {
-  const e = d.equipment
-  return [e.mainHand, e.offHand, e.armor, e.accessory]
+  return [
+    equipadoNoEspaco(d, 'mainHand'),
+    equipadoNoEspaco(d, 'offHand'),
+    equipadoNoEspaco(d, 'armor'),
+    d.equipment.accessory,
+  ]
     .filter((id, i, ids) => id && ids.indexOf(id) === i)
     .map((id) => equipadoValido(d, id))
     .filter((i): i is ItemDoInventario => !!i)
@@ -407,6 +486,8 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
     if (item.stats.magicDefense)
       p.magicDefense.push({ valor: item.stats.magicDefense, origem: item.name })
   }
+  // Veículo Pessoal (Atlas Techno Fantasy): Aerowitzer dá +2 na Defense enquanto pilota.
+  for (const x of defesaExtraDosModulos(d)) p.defense.push(x)
   // Qualities dos Rare Items equipados (Bulwark, Amulet, Omnishield, Initiative Up).
   for (const alvo of ['defense', 'magicDefense', 'initiative'] as const)
     p[alvo].push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, alvo)))
@@ -505,6 +586,9 @@ export function bonusDoAtaque(
   const sl = slTotal(d, mastery)
   if (sl) accuracy.push({ valor: sl, origem: nomeDaSkill(d, mastery) })
   accuracy.push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, 'accuracy')))
+  // Veículo Pessoal: o módulo Mira Avançada dá +2 nos Accuracy Checks.
+  if (temSuporteAtivo(d, 'advanced-aim'))
+    accuracy.push({ valor: BONUS_DA_MIRA, origem: 'Mira Avançada' })
   const dano = danoDeQualquerMeio(d, crisis)
   // Acromorphosis (Mutant): ataques desarmados ganham SL no Accuracy Check e 6 + SL × 2 de dano.
   const acro = desarmado ? slTotal(d, 'acromorphosis') : 0
@@ -542,6 +626,9 @@ export function bonusDoFeitico(
   const sl = slTotal(d, 'magic-artillery')
   if (armaArcane && sl) accuracy.push({ valor: sl * 2, origem: nomeDaSkill(d, 'magic-artillery') })
   accuracy.push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, 'magic')))
+  // Veículo Pessoal: o módulo Mira Avançada dá +2 nos Magic Checks de feitiços ofensivos.
+  if (temSuporteAtivo(d, 'advanced-aim'))
+    accuracy.push({ valor: BONUS_DA_MIRA, origem: 'Mira Avançada' })
   const dano = danoDeQualquerMeio(d, crisis)
   dano.push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, 'danoDosFeiticos')))
   if (temHeroica(d, 'powerful-spell'))

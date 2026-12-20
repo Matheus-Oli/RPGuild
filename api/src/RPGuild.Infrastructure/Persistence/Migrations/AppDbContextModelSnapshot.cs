@@ -1548,6 +1548,49 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("user_tours", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Veiculos.VeiculoDoGrupo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Batalha")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("battle");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Dados")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_vehicles");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_vehicles_campaign_id");
+
+                    b.ToTable("campaign_vehicles", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2144,6 +2187,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tours_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Veiculos.VeiculoDoGrupo", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_vehicles_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Rolagens.PedidoDeTeste", b =>

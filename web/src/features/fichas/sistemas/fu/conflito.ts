@@ -13,6 +13,7 @@ import {
   temHeroica,
 } from './motor'
 import { valoresEscolhidos } from './qualidades'
+import { resistenciaDoAntielemento } from './techno/veiculo'
 import { atualDa, emCrisis, limiteDaCrisis, maximoDa, perder, recuperar } from './regras'
 
 /**
@@ -71,6 +72,9 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
   for (const t of jardim?.resistente ?? []) por(t, 'resistant', jardim?.origem ?? 'Jardim')
   // Hoplosferas elementais: Resistant com uma esfera no item, Immune com duas ou mais.
   for (const x of afinidadesDasHoplosferas(d)) por(x.tipo, x.afinidade, `Hoplosfera ${x.origem}`)
+  // Veículo Pessoal: o módulo Antielemento ativo torna quem pilota Resistant ao tipo escolhido.
+  const antielemento = resistenciaDoAntielemento(d)
+  if (antielemento) por(antielemento.tipo, 'resistant', antielemento.origem)
   // Wall of Thorns (Atlas Natural Fantasy): Resistant a light e poison.
   if (temHeroica(d, 'wall-of-thorns'))
     for (const t of ['light', 'poison']) por(t, 'resistant', 'Wall of Thorns')

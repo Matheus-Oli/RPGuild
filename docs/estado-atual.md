@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 20/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 15 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 20/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 17 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -152,7 +152,8 @@ Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e N
 | 14. Atlas Natural Fantasy: Floralist (jardim e Relógio de Germinação), Gourmet (ingredientes, sabores e iguarias), Invoker (mananciais e invocações), Merchant (Pontos de Comércio e assentamentos), 21 Heroic Skills, 10 Peculiaridades, 15 Atividades de Acampamento (com benefício para o aliado pela API), 14 armas personalizadas e 18 Personagens Clássicos | Feito (local, sem push) |
 | 15. Materiais e fabricação (Atlas Natural Fantasy): materiais na ficha e no estoque da campanha, gerador, Projects com materiais, fabricação de itens raros com aprovação do mestre (API, migration e SignalR)                                                                                                                                                    | Feito (local, sem push) |
 | 16. Atlas Techno Fantasy: Esper (Dons Psíquicos e Relógio Mental), Mutant (terioformas), Pilot (só o texto), 18 Heroic Skills, 11 Peculiaridades, 14 armas personalizadas, Tecnosferas (mnemosferas, hoplosferas, encaixes, modo da mesa) e baú do grupo (API, migration, SignalR). Sem push                                                                      | Feito                   |
-| 17 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                                      |                         |
+| 17. Veículos do Techno Fantasy: Veículo Pessoal do Pilot (estrutura, módulos, Pilotando, 5 poderes), Veículo de Grupo (API, migration, SignalR, seção na campanha, tripulação e batalha), modelo de NPC simplificado reutilizável e tabela de naves                                                                                                               |
+| 18 a 20. Roteiro na especificação (a confirmar pelo Matheus)                                                                                                                                                                                                                                                                                                      |                         |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

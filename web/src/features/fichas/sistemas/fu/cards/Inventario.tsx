@@ -219,7 +219,14 @@ function ServicosETransporte() {
                 <td>{t.nome}</td>
                 <td className="num">{t.custo.toLocaleString('pt-BR')} z</td>
                 <td>{t.passageiros}</td>
-                <td className="num">×{t.distancia}</td>
+                <td className="num">
+                  ×{t.distancia}
+                  {t.espaco && (
+                    <DicaInfo
+                      texto={`Espaço (planetária / interplanetária / interestelar): ${t.espaco}`}
+                    />
+                  )}
+                </td>
                 <td>
                   {editavel && (
                     <button

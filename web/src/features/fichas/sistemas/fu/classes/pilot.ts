@@ -46,7 +46,7 @@ export const pilot: ClasseFu = {
       nome: 'Personal Vehicle',
       maximo: 5,
       resumo:
-        'No primeiro nível, um veículo pessoal com uma estrutura (Montaria, Exoesqueleto ou Mecha) e três módulos; cada nível seguinte dá mais dois módulos. Os módulos e a estrutura chegam no passo 17: por enquanto, anote os módulos nas Anotações da ficha.',
+        'No primeiro nível, um veículo pessoal com uma estrutura (Montaria, Exoesqueleto ou Mecha) e três módulos; cada nível seguinte dá mais dois módulos. A estrutura, os módulos e o interruptor Pilotando ficam no card Techno.',
     },
   ],
 }

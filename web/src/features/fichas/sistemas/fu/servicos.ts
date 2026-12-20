@@ -65,6 +65,21 @@ export const SERVICOS: Servico[] = [
     custo: 40,
     descricao: 'Uma pessoa viaja por um dia.',
   },
+  // Atlas Techno Fantasy, p. 79 (campanhas com viagem espacial).
+  {
+    id: 'travel-interplanetary',
+    grupo: 'Serviços de viagem',
+    nome: 'Viagem interplanetária',
+    custo: 60,
+    descricao: 'Uma pessoa viaja por um dia (Atlas Techno Fantasy, p. 79).',
+  },
+  {
+    id: 'travel-interstellar',
+    grupo: 'Serviços de viagem',
+    nome: 'Viagem interestelar',
+    custo: 100,
+    descricao: 'Uma pessoa viaja por um dia (Atlas Techno Fantasy, p. 79).',
+  },
 ]
 
 export interface Transporte {
@@ -75,6 +90,8 @@ export interface Transporte {
   passageiros: string
   /** Quantas vezes a distância de um dia de Viagem. */
   distancia: number
+  /** Só nas naves (Atlas Techno Fantasy, p. 79): os multiplicadores planetário / interplanetário / interestelar. */
+  espaco?: string
 }
 
 export const TRANSPORTES: Transporte[] = [
@@ -141,6 +158,44 @@ export const TRANSPORTES: Transporte[] = [
     custo: 8000,
     passageiros: 'Cerca de vinte',
     distancia: 3,
+  },
+  // Atlas Techno Fantasy, p. 79. A coluna "distância" do livro: planetária / interplanetária / interestelar.
+  {
+    id: 'mount-interplanetary',
+    grupo: 'Montaria',
+    nome: 'Montaria interplanetária',
+    custo: 3000,
+    passageiros: 'Cerca de seis',
+    distancia: 3,
+    espaco: '×3 / ×1 / –',
+  },
+  {
+    id: 'mount-interstellar',
+    grupo: 'Montaria',
+    nome: 'Montaria interestelar',
+    custo: 6000,
+    passageiros: 'Cerca de dez',
+    distancia: 3,
+    espaco: '×3 / ×2 / ×1',
+  },
+  {
+    id: 'vehicle-interplanetary',
+    grupo: 'Veículo',
+    nome: 'Veículo interplanetário',
+    custo: 15000,
+    passageiros: 'Cerca de vinte',
+    distancia: 3,
+    espaco: '×3 / ×1 / –',
+  },
+  {
+    // O livro imprime "Planetário" nesta linha (provável erro: a tabela pede "Interestelar").
+    id: 'vehicle-interstellar',
+    grupo: 'Veículo',
+    nome: 'Veículo interestelar',
+    custo: 20000,
+    passageiros: 'Cerca de cinquenta',
+    distancia: 4,
+    espaco: '×4 / ×2 / ×1',
   },
 ]
 

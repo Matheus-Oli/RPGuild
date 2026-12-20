@@ -175,6 +175,36 @@ const esquemaDoRaro = z
   .nullable()
   .catch(null)
 
+/** As estruturas do Veículo Pessoal do Pilot (Atlas Techno Fantasy, p. 160 e 165). */
+export const ESTRUTURAS_DO_VEICULO = ['exoskeleton', 'mecha', 'mount'] as const
+export type EstruturaDoVeiculo = (typeof ESTRUTURAS_DO_VEICULO)[number]
+
+/**
+ * Um módulo do Veículo Pessoal (passo 17): `catalog` = id em `techno/veiculo.ts`; `name` = nome próprio
+ * (vazio = o do catálogo); `active` = ligado ao sistema de controle; `hand` = a mão do módulo de arma
+ * ativo (principal ou secundária); `option` guarda a escolha do módulo (Antielemento: o tipo de dano;
+ * Ofensiva Secundária: o id do módulo de arma inativo). `rare` = a versão rara de um módulo base
+ * (tipo de dano, mudança, atributos do Accuracy e Quality).
+ */
+const esquemaDoModulo = item({
+  catalog: texto(),
+  name: texto(),
+  active: simNao(),
+  hand: z.enum(['main', 'off']).nullable().catch(null),
+  option: texto(),
+  rare: z
+    .object({
+      type: tipoDeDano.catch('physical'),
+      change: z.enum(['none', 'precision', 'damage', 'attributes']).catch('none'),
+      attributes: z.tuple([atributo, atributo]).catch(['dex', 'ins']),
+      quality: esquemaDaQuality.nullable().catch(null),
+    })
+    .nullable()
+    .catch(null),
+  notes: texto(),
+})
+export type ModuloDoVeiculo = z.output<typeof esquemaDoModulo>
+
 /** As afinidades de dano (p. 92). */
 export const AFINIDADES = ['vulnerable', 'resistant', 'immune', 'absorb'] as const
 export type Afinidade = (typeof AFINIDADES)[number]
@@ -497,6 +527,20 @@ const esquema = z.object({
       )
       .catch({}),
     integrated: z.array(z.string()).catch([]),
+  }),
+  /**
+   * O Veículo Pessoal do Pilot (Atlas Techno Fantasy, passo 17). `frame` = a estrutura, escolhida uma vez
+   * e travada; `piloting` = a chave "Pilotando" (liga o efeito dos módulos nos números da ficha);
+   * `present` = o veículo está no mundo de jogo (Compressão Tecnológica); `damaged` = danificado (só
+   * narrativo); `heart` = o efeito do Coração no Motor ativo neste turno (lembrete).
+   */
+  vehicle: objeto({
+    frame: z.enum(ESTRUTURAS_DO_VEICULO).nullable().catch(null),
+    piloting: simNao(),
+    present: simNao(true),
+    damaged: simNao(),
+    heart: z.enum(['damage', 'shield']).nullable().catch(null),
+    modules: lista(esquemaDoModulo, 40),
   }),
   /** Os mananciais da cena (até 2, marcados pelo jogador) e o Manancial Interior (Invoker, passo 14). */
   invoker: objeto({

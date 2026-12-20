@@ -785,3 +785,21 @@ Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR 
 | Baú do grupo                                                                                                                                                                                                                                               | group chest                       | nosso   |
 | Peculiaridades do Techno (Agitator, Planet Augur, Diabolist, Fugitive Experiment, Cognitive Ghost, Prodigy Inventor, Thousand Faces, Neo-Human, Repentant Officer, Enigmatic Relic, Xiphosymbiosis)                                                        | nomes em inglês incertos          | incerto |
 | Armas personalizadas do Techno (Escudo Gládio, Aegis Flamejante, Lança Explosiva, Boca de Trovão, Quebra-muralha, Botas Megatômicas, Chave Inglesa, Fixador, Girador de Combustão, Tornado Infernal, Calibre Noturno, Arquivo Frio, Ectorrifle, Esculápio) | só o nome em PT-BR (sem o inglês) | incerto |
+
+## Veículos (passo 17)
+
+| PT-BR                                                         | Inglês                                       |         |
+| ------------------------------------------------------------- | -------------------------------------------- | ------- |
+| Veículo Pessoal                                               | Personal Vehicle                             | incerto |
+| Veículo de Grupo                                              | Group Vehicle                                | incerto |
+| Exoesqueleto, Mecha, Montaria                                 | Exoskeleton, Mecha, Mount                    | incerto |
+| Módulo de arma, de armadura, de suporte                       | Weapon, Armor, Support Module                | incerto |
+| Nomes dos módulos (Armadura Flexível, Antielemento, Aéreo...) | só o nome em PT-BR (o inglês não está à mão) | incerto |
+| Compressão Tecnológica                                        | Technological Compression                    | incerto |
+| Configuração Flexível                                         | Flexible Configuration                       | incerto |
+| Coração no Motor                                              | Heart in the Engine                          | incerto |
+| Pulso Firme                                                   | Steady Hand                                  | incerto |
+| Pilotando                                                     | piloting                                     | nosso   |
+| Atualizar no porto                                            | update at port                               | nosso   |
+| Modo veículo, tripulante, personagem individual               | vehicle mode, crew, solo character           | nosso   |
+| Danificado, Consertar                                         | damaged, repair                              | nosso   |

@@ -78,6 +78,12 @@ export interface EventosDaCampanha {
     pedidoId: string
     action: 'created' | 'approved' | 'rejected' | 'canceled'
   }
+  /** Fabula Ultima: um Veículo de Grupo (ou o estado dele na batalha) mudou; a tela busca de novo. */
+  VehiclesChanged: {
+    campaignId: string
+    vehicleId: string
+    action: 'created' | 'updated' | 'deleted' | 'battle'
+  }
   /** Fabula Ultima: o baú de tecnosferas da campanha mudou; a tela busca de novo. */
   TechnospheresChanged: {
     campaignId: string
@@ -110,6 +116,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'MaterialsChanged',
   'CraftingRequestChanged',
   'TechnospheresChanged',
+  'VehiclesChanged',
 ]
 
 type Ouvinte = (payload: never) => void

@@ -74,7 +74,7 @@ function faltaNaQuality(q: QualityDoItem | null): string | null {
  * A Quality do item: uma da tabela do tipo (com a escolha que ela pede) ou própria. `maximo` corta as
  * caras (a encomenda só aceita até 1.000 zenit); `semPropria` tira a própria.
  */
-function EscolhaDaQuality({
+export function EscolhaDaQuality({
   tipo,
   valor,
   aoMudar,

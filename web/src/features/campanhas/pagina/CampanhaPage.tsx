@@ -48,6 +48,7 @@ import { SecaoFichas } from './SecaoFichas'
 import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
 import { SecaoClocks } from './SecaoClocks'
+import { SecaoVeiculos } from './SecaoVeiculos'
 import { SecaoRolagens } from './SecaoRolagens'
 import { SecaoSessoes } from './SecaoSessoes'
 import { SecaoVisaoGeral } from './SecaoVisaoGeral'
@@ -258,7 +259,12 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     <>
       <Hero detalhe={detalhe} onEngrenagem={() => setEngrenagemAberta(true)} />
       <AbasDaCampanha
-        secoes={SECOES.filter((s) => (s.id !== 'mapa' || mapaNaTela) && (s.id !== 'clocks' || fu))}
+        secoes={SECOES.filter(
+          (s) =>
+            (s.id !== 'mapa' || mapaNaTela) &&
+            (s.id !== 'clocks' || fu) &&
+            (s.id !== 'veiculos' || fu),
+        )}
         atual={secoes.atual}
         irPara={secoes.irPara}
         abrirTudo={secoes.abrirTudo}
@@ -313,6 +319,13 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
           <SecaoClocks
             detalhe={detalhe}
             aberta={secoes.aberta('clocks')}
+            onAlternar={secoes.alternar}
+          />
+        )}
+        {fu && (
+          <SecaoVeiculos
+            detalhe={detalhe}
+            aberta={secoes.aberta('veiculos')}
             onAlternar={secoes.alternar}
           />
         )}

@@ -11,6 +11,7 @@ using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
 using RPGuild.Application.Materiais;
 using RPGuild.Application.Tecnosferas;
+using RPGuild.Application.Veiculos;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Documentos;
@@ -27,6 +28,7 @@ using RPGuild.Infrastructure.Campanhas;
 using RPGuild.Infrastructure.Clocks;
 using RPGuild.Infrastructure.Materiais;
 using RPGuild.Infrastructure.Tecnosferas;
+using RPGuild.Infrastructure.Veiculos;
 using RPGuild.Infrastructure.Comum;
 using RPGuild.Infrastructure.Contas;
 using RPGuild.Infrastructure.Documentos;
@@ -128,6 +130,7 @@ public static class DependencyInjection
         services.AddScoped<IClockRepository, ClockRepository>();
         services.AddScoped<IMateriaisRepository, MateriaisRepository>();
         services.AddScoped<IBauRepository, BauRepository>();
+        services.AddScoped<IVeiculoRepository, VeiculoRepository>();
 
         var jwt = JwtOptions.Ler(configuration);
         services.AddSingleton(jwt);
