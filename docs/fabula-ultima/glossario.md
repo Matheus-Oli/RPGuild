@@ -756,3 +756,16 @@ Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR 
 | Irmãozão, Oficina Itinerante, Pária Feérico, Sobrevivente, Um Sonho Longo | Big Bro, Traveling Workshop, Fey Outcast, Survivor, A Long Dream | incerto |
 | Novos Poderes Heroicos (21) | Heroic Skills do Natural Fantasy (`livro: 'natural-fantasy'`) | ok |
 | Novos Personagens Clássicos (18) | Classic Characters do Natural (`classicosNatural.ts`) | ok |
+
+## Materiais e fabricação (passo 15)
+
+| PT-BR | Inglês | |
+| ----- | ------ | --- |
+| Material | Material (`materials`, `fu.materials`) | incerto |
+| Fabricação, fabricar | Crafting | incerto |
+| Artesão NPC, Artefato, PJ inventor ou com ofício | NPC artisan, artifact, PC inventor or with a trade | nosso |
+| Esboço | sketch | nosso |
+| Pedido de fabricação | crafting request | nosso |
+| Estoque da campanha | campaign stock | nosso |
+| Gerador de Materiais | Material generator | nosso |
+| Natureza animal, Outra natureza, Descritor elemental, Outros descritores | animal nature, other nature, elemental descriptor, other descriptors | incerto |

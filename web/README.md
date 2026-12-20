@@ -526,3 +526,10 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - Benefício de Atividade de Acampamento num aliado: `useAliadosDeAcampamento` e `darBeneficioDeAcampamento` em `lib/api/fichas.ts` (rotas `camp-allies` e `camp-benefits`).
 - Motor: `conflito.ts` (`descansar(d)`, `fimDaCena`), `regras.ts` (`tetoDe`, Precise Dosage a 150%), `motor.ts` (Survivor, Talking Beast, jardim).
 - Assistente: `criacao/classicosNatural.ts` (18 Personagens Clássicos) e `criacao/PassoNatural.tsx`.
+
+## Fabula Ultima: Materiais e fabricação (passo 15)
+
+- Regra da mesa `fu.materials`; sem ela o card `materiais` ("Materiais e fabricação", aba Equipamento) some: `DefinicaoDeSistema.useCardsOcultos` (hook, lido pela `GradeDaFicha` e pela `FichaMovel`).
+- `data.materials` (`id, name, value, qty, note`) e `data.crafting.groupLevel` em `fu/dados.ts`. Contas puras em `fu/natural/materiais.ts` (compra pelo valor cheio, venda pela metade, destruir item, criar material com teto nível × 30 z, taxa de 10% do artesão NPC, teto do esboço 60 × nível, tabelas do gerador) e `fu/natural/pedidos.ts`.
+- Cards: `cards/Materiais.tsx` (materiais da ficha, gerador, destruir e criar), `cards/Fabricacao.tsx` (pedido de fabricação; o esboço vem de `JanelaDoItemRaro` e da arma personalizada, com `aoEscolher`) e `cards/EstoqueDoMestre.tsx` (estoque da campanha e pedidos, só para o mestre). O Project ganha "Pagar com materiais" e "Usar como ingrediente" (`cards/Projects.tsx`).
+- API em `lib/api/materiais.ts`; eventos `MaterialsChanged` e `CraftingRequestChanged` em `lib/tempo-real/campanha.ts`.

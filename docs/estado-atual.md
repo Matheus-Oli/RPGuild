@@ -1,6 +1,6 @@
 # RPGuild — Estado atual e decisões recentes
 
-Atualizado em 20/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 14 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
+Atualizado em 20/12/2026 (Fabula Ultima: passos 0, 0b e 1 a 15 na `feature/fabula-ultima`; antes: Call of Cthulhu mergeado na `main`, #51; Conteúdo D&D mergeado, #35; setup da VM com suporte a Oracle Linux 9). Este arquivo complementa o "Documento do projeto": onde os dois divergirem, vale este.
 
 ## Onde as coisas estão
 
@@ -150,7 +150,8 @@ Terceiro sistema da plataforma: livro básico + os três Atlas (High, Techno e N
 | 12. Projects do livro básico (custos, ingrediente, defeito, progresso diário), Gadgets, serviços e transporte | Feito |
 | 13. Atlas High Fantasy: Chanter, Commander, Dancer, Symbolist, 24 Heroic Skills, Quirks, Zero Powers, Custom Weapons e 18 Personagens Clássicos | Feito (local, sem push) |
 | 14. Atlas Natural Fantasy: Floralist (jardim e Relógio de Germinação), Gourmet (ingredientes, sabores e iguarias), Invoker (mananciais e invocações), Merchant (Pontos de Comércio e assentamentos), 21 Heroic Skills, 10 Peculiaridades, 15 Atividades de Acampamento (com benefício para o aliado pela API), 14 armas personalizadas e 18 Personagens Clássicos | Feito (local, sem push) |
-| 15 a 20. Roteiro na especificação (a confirmar pelo Matheus) | |
+| 15. Materiais e fabricação (Atlas Natural Fantasy): materiais na ficha e no estoque da campanha, gerador, Projects com materiais, fabricação de itens raros com aprovação do mestre (API, migration e SignalR) | Feito (local, sem push) |
+| 16 a 20. Roteiro na especificação (a confirmar pelo Matheus) | |
 
 ## Andamento do deploy (Fase 4) — 08/12/2026
 

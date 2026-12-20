@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
+using RPGuild.Application.Materiais;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Documentos;
@@ -23,6 +24,7 @@ using RPGuild.Application.Tours;
 using RPGuild.Application.Uploads;
 using RPGuild.Infrastructure.Campanhas;
 using RPGuild.Infrastructure.Clocks;
+using RPGuild.Infrastructure.Materiais;
 using RPGuild.Infrastructure.Comum;
 using RPGuild.Infrastructure.Contas;
 using RPGuild.Infrastructure.Documentos;
@@ -122,6 +124,7 @@ public static class DependencyInjection
         services.AddScoped<IMapaRepository, MapaRepository>();
         services.AddScoped<IMapaDaCampanha, MapaRepository>();
         services.AddScoped<IClockRepository, ClockRepository>();
+        services.AddScoped<IMateriaisRepository, MateriaisRepository>();
 
         var jwt = JwtOptions.Ler(configuration);
         services.AddSingleton(jwt);

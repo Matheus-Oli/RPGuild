@@ -66,6 +66,18 @@ export interface EventosDaCampanha {
     clockId: string | null
     action: 'created' | 'updated' | 'advanced' | 'deleted' | 'reordered'
   }
+  /** Fabula Ultima: o estoque de materiais da campanha mudou; a tela busca de novo. */
+  MaterialsChanged: {
+    campaignId: string
+    materialId: string | null
+    action: 'created' | 'updated' | 'deleted' | 'moved'
+  }
+  /** Fabula Ultima: um pedido de fabricação mudou; a tela busca de novo (o mestre vê todos, o jogador os dele). */
+  CraftingRequestChanged: {
+    campaignId: string
+    pedidoId: string
+    action: 'created' | 'approved' | 'rejected' | 'canceled'
+  }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -89,6 +101,8 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'RollRequestChanged',
   'TrayTargetsChanged',
   'ClockChanged',
+  'MaterialsChanged',
+  'CraftingRequestChanged',
 ]
 
 type Ouvinte = (payload: never) => void

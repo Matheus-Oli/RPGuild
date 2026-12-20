@@ -15,6 +15,8 @@ export const REGRA_FU = {
   customWeapons: 'fu.customWeapons',
   /** Atividades de Acampamento (Camp Activities) do Atlas Natural Fantasy. */
   campActivities: 'fu.campActivities',
+  /** Materiais e fabricação de itens raros (Atlas Natural Fantasy). */
+  materials: 'fu.materials',
 } as const
 export type RegraDoFu = (typeof REGRA_FU)[keyof typeof REGRA_FU]
 
@@ -47,5 +49,10 @@ export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] 
     chave: REGRA_FU.campActivities,
     rotulo: 'Atividades de Acampamento (Atlas Natural Fantasy)',
     dica: 'Cada PJ faz duas atividades de acampamento por descanso, com benefícios até o próximo descanso. Liga o card Acampamento na ficha. Atlas Natural Fantasy.',
+  },
+  {
+    chave: REGRA_FU.materials,
+    rotulo: 'Materiais e fabricação (Atlas Natural Fantasy)',
+    dica: 'Liga o card Materiais e fabricação: materiais de uso único (500 a 3.000 zenit) na ficha e no estoque da campanha, o gerador de Materiais, o pagamento de Projects com materiais e a fabricação de itens raros com a sua aprovação. Atlas Natural Fantasy.',
   },
 ]

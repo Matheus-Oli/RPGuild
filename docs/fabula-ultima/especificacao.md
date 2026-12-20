@@ -564,6 +564,8 @@ Confirmado no passo 1 (código em `web/src/features/fichas/sistemas/fu/dados.ts`
 | `recipes` | `{ ingredients: { id, name, flavor }[], combos: { id, key, effect (d12), option }[], rodizioUsed, house: { flavors, effects, options } }`: as receitas do Gourmet (passo 14) |
 | `invoker` | `{ springs: string[], inner }`: mananciais da cena (até 2) e o Manancial Interior (passo 14) |
 | `commerce` | `{ points, trueTreasureUsed, settlements: { id, name, prosperity }[] }`: Pontos de Comércio do Merchant (passo 14) |
+| `materials` | `{ id, name, value, qty, note }[]`: materiais da ficha (até 60 tipos, 999 unidades cada); a API também mexe (entrega e recolhe do mestre, aprovação de fabricação) (passo 15) |
+| `crafting` | `{ groupLevel }`: o maior nível do grupo para o teto do esboço (null = o nível da ficha) (passo 15) |
 | `camp` | `{ chosen: string[], active: { id, activity, from, note, used }[], done }`: Atividades de Acampamento, benefícios ativos até o descanso (passo 14) |
 | `notes.text`         | anotações (como no D&D e no CoC)                                                                                                                                                                                                                                                                                                                                                                                                        |
 
@@ -609,6 +611,18 @@ Feito em 20/12/2026. Atlas Natural Fantasy (Jambô, PT-BR), p. 109–169 do livr
 - **Armas personalizadas:** 7 famílias (14 armas) do Natural Fantasy no mesmo seletor; o tipo de dano das raras agora vem do exemplo.
 - **Assistente:** 18 Personagens Clássicos do Natural Fantasy e um passo "Natural Fantasy" (10 ingredientes aleatórios do Gourmet, magissementes, 2 atividades de acampamento) só quando a classe ou a regra está ativa; Merchant começa com 2 Pontos de Comércio.
 - **API:** `GET /api/campaigns/{id}/camp-allies` e `POST /api/characters/{id}/camp-benefits`.
+
+## Materiais e fabricação (Atlas Natural Fantasy) (passo 15)
+
+Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-15.md`.
+
+- **Regra da mesa** `fu.materials` (desligada por padrão): o card "Materiais e fabricação" some quando desligada.
+- **Materiais:** itens de uso único, 500 a 3.000 zenit (aviso, não bloqueio, fora disso). Compra pelo valor cheio, venda pela metade, uso pelo valor total (por inteiro, a sobra se perde). Duas formas: na ficha de cada PJ (`data.materials`) e no estoque da campanha (tabela `campaign_materials`); o mestre move entre os dois pela API (`give` e `take`). Sem materiais para NPC.
+- **Gerador:** Natureza animal (d10) ou Outra natureza (d10), Descritor elemental (d6) e Outros descritores (d10); o servidor rola cada tabela (histórico) e sugere o nome; o valor é digitado. Listas em português escritas pelo projeto (palavras soltas), não o texto exato do Atlas.
+- **Outras fontes:** "Destruir item e receber material" (valor = custo do item) e "Criar material" (teto nível × 30 z). Pontos de Comércio não são controlados.
+- **Projects:** "Pagar com materiais" (valor total) e material como ingrediente especial (não paga o custo).
+- **Fabricação de itens raros:** precisa de artesão NPC (cobra 10% do custo em zenit), artefato ou PJ inventor ou com ofício (aviso sem Tinkerer). Esboço pelo criador de Rare Item (e Arma Personalizada), custo até 60 × o maior nível dos PJs (acima só avisa). Materiais com valor total ≥ custo (menor bloqueia; a sobra se perde, com aviso). O jogador envia um pedido; o mestre aprova (materiais e taxa saem, o item entra na mochila com "Fabricado com ...") ou recusa na tela.
+- **API:** `materials` (CRUD, `give`, `take`) e `crafting-requests` (listar, pedir, `approve`, `reject`, cancelar); tempo real `MaterialsChanged` e `CraftingRequestChanged`.
 
 ## Passos
 

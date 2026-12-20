@@ -868,6 +868,158 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("campaign_maps", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Materiais.MaterialDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Nota")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("ValorUnitario")
+                        .HasColumnType("integer")
+                        .HasColumnName("unit_value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_materials");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_materials_campaign_id");
+
+                    b.ToTable("campaign_materials", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_materials_quantity", "quantity >= 0 AND quantity <= 999");
+
+                            t.HasCheckConstraint("ck_campaign_materials_unit_value", "unit_value >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Materiais.PedidoDeFabricacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Custo")
+                        .HasColumnType("integer")
+                        .HasColumnName("cost");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Itens")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("items");
+
+                    b.Property<string>("Materiais")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("materials");
+
+                    b.Property<string>("NomeDoItem")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("item_name");
+
+                    b.Property<string>("Nota")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("NotaDaDecisao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("decision_note");
+
+                    b.Property<string>("NotaDoArtesao")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("crafter_note");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requester_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Taxa")
+                        .HasColumnType("integer")
+                        .HasColumnName("fee");
+
+                    b.Property<string>("TipoDeArtesao")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("crafter_kind");
+
+                    b.HasKey("Id")
+                        .HasName("pk_crafting_requests");
+
+                    b.HasIndex("RequesterId")
+                        .HasDatabaseName("ix_crafting_requests_requester_id");
+
+                    b.HasIndex("CampaignId", "CreatedAt")
+                        .HasDatabaseName("ix_crafting_requests_campaign_id_created_at");
+
+                    b.HasIndex("CharacterId", "Status")
+                        .HasDatabaseName("ix_crafting_requests_character_id_status");
+
+                    b.ToTable("crafting_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_crafting_requests_crafter_kind", "crafter_kind IN ('npc', 'artifact', 'pc')");
+
+                            t.HasCheckConstraint("ck_crafting_requests_status", "status IN ('pending', 'approved', 'rejected')");
+                        });
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1741,6 +1893,40 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_maps_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Materiais.MaterialDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_materials_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Materiais.PedidoDeFabricacao", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_crafting_requests_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Domain.Fichas.Ficha", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_crafting_requests_characters_character_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_crafting_requests_users_requester_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>

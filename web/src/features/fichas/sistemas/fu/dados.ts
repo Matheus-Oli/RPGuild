@@ -465,6 +465,17 @@ const esquema = z.object({
     active: lista(item({ activity: texto(), from: texto(), note: texto(), used: simNao() }), 40),
     done: inteiro(0, 9, 0),
   }),
+  /**
+   * Materiais do Atlas Natural Fantasy (passo 15): itens de uso único. `value` = zenit de cada unidade
+   * (o livro pede de 500 a 3.000; fora disso só avisa), `qty` = unidades. A API (estoque e fabricação)
+   * também mexe nesta lista: o mestre entrega ou recolhe e a aprovação de uma fabricação tira os usados.
+   */
+  materials: lista(
+    item({ name: texto(), value: inteiro(0, 99999999, 0), qty: inteiro(0, 999, 1), note: texto() }),
+    60,
+  ),
+  /** Fabricação (passo 15): o maior nível do grupo, para o teto do esboço (null = o nível desta ficha). */
+  crafting: objeto({ groupLevel: inteiroOuNulo(5, 50) }),
 })
 
 /** O `data` da ficha de Fabula Ultima. */

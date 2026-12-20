@@ -288,6 +288,11 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   variante?: (
     dados: D,
   ) => Pick<DefinicaoDeSistema<D, C>, 'cards' | 'layoutPadrao' | 'abas' | 'tour'> | null
+  /**
+   * Hook (roda dentro da ficha aberta): os ids dos cards que esta mesa não mostra (ex.: o Fabula Ultima esconde
+   * "Materiais e fabricação" quando a regra opcional está desligada). Sem ele, todos aparecem.
+   */
+  useCardsOcultos?: () => string[]
   /** As contas do sistema (funções puras). */
   calculos: C
   /** Os textos dos "i", por termo. */

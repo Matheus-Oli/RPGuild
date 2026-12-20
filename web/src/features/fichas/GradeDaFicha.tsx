@@ -13,10 +13,17 @@ interface GradeDaFichaProps {
   aoMudar: (layout: LayoutDoPC) => void
 }
 
+const semOcultos = () => [] as string[]
+
 /** A grade do PC (react-grid-layout, 12 colunas). Fora do modo organizar, nada se mexe. */
 export function GradeDaFicha({ def, salvo, organizando, aoMudar }: GradeDaFichaProps) {
   const { width, containerRef, mounted } = useContainerWidth()
-  const posicoes = useMemo(() => posicoesDoPC(def, salvo), [def, salvo])
+  const usarOcultos = def.useCardsOcultos ?? semOcultos
+  const ocultos = usarOcultos().join(',')
+  const posicoes = useMemo(
+    () => posicoesDoPC(def, salvo).filter((p) => !ocultos.split(',').includes(p.i)),
+    [def, salvo, ocultos],
+  )
   const recolhidos = useMemo(() => recolhidosValidos(def, salvo?.collapsed), [def, salvo])
 
   const layout: Layout = posicoes.map((p) => {
@@ -61,18 +68,20 @@ export function GradeDaFicha({ def, salvo, organizando, aoMudar }: GradeDaFichaP
           onDragStop={(novo) => guardar(novo)}
           onResizeStop={(novo) => guardar(novo)}
         >
-          {def.cards.map((card) => (
-            <div key={card.id}>
-              <CartaoDaFicha
-                card={card}
-                recolhido={recolhidos.includes(card.id)}
-                aoRecolher={() => alternar(card.id)}
-                organizando={organizando}
-                tour={card.tour}
-                marcarDica={card.id === def.abas[0]?.cards[0]}
-              />
-            </div>
-          ))}
+          {def.cards
+            .filter((card) => !ocultos.split(',').includes(card.id))
+            .map((card) => (
+              <div key={card.id}>
+                <CartaoDaFicha
+                  card={card}
+                  recolhido={recolhidos.includes(card.id)}
+                  aoRecolher={() => alternar(card.id)}
+                  organizando={organizando}
+                  tour={card.tour}
+                  marcarDica={card.id === def.abas[0]?.cards[0]}
+                />
+              </div>
+            ))}
         </ReactGridLayout>
       )}
     </div>

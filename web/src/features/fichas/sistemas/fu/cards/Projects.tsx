@@ -8,6 +8,14 @@ import {
   TextoLongo,
 } from '../../../componentes/campos'
 import { useEdicao } from '../../../componentes/edicao'
+import { useRegraDoFu } from '../atlas/useRegras'
+import { REGRA_FU } from '../regrasDaMesa'
+import {
+  tirarDaLista,
+  usarMateriais,
+  valorDosUsos,
+  zenit as zenitDoMaterial,
+} from '../natural/materiais'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import {
   EFEITO_DO_GADGET,
@@ -128,6 +136,100 @@ function EscolhaDaTabela({
 }
 
 const zenit = (n: number) => `${n.toLocaleString('pt-BR')} z`
+
+/**
+ * Pagar o custo do Project com materiais (Atlas Natural Fantasy, regra "fu.materials"): os materiais valem o valor
+ * total, por inteiro (a sobra se perde). Um material também pode ser o ingrediente especial, mas não paga o custo.
+ */
+function UsoDeMateriais({
+  p,
+  aPagar,
+  mudar,
+  setAviso,
+}: {
+  p: ProjectDaFicha
+  aPagar: number
+  mudar: (r: Partial<ProjectDaFicha>) => void
+  setAviso: (t: string) => void
+}) {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const regra = useRegraDoFu(REGRA_FU.materials)
+  const [usos, setUsos] = useState<Record<string, number>>({})
+  if (!regra || !editavel || dados.materials.length === 0) return null
+  const valor = valorDosUsos(dados, usos)
+  const falta = p.paid
+    ? null
+    : valor < aPagar
+      ? `Faltam ${zenitDoMaterial(aPagar - valor)} em materiais.`
+      : null
+  const ingrediente = pedeIngrediente(p.potency) && !p.manual && !p.gotIngredient
+  return (
+    <details className="fu-guia">
+      <summary>Materiais da ficha</summary>
+      <ul className="fu-skills">
+        {dados.materials.map((m) => (
+          <li key={m.id} className="fu-skill flex-wrap">
+            <span className="fu-skill-nome">
+              {m.name || 'Material'} · {zenitDoMaterial(m.value)} (tem {m.qty})
+            </span>
+            {!p.paid && (
+              <CampoNumerico
+                className="num"
+                rotulo={`Unidades de ${m.name || 'material'} para pagar`}
+                valor={Math.min(usos[m.id] ?? 0, m.qty)}
+                min={0}
+                max={m.qty}
+                aoMudar={(q) => setUsos((u) => ({ ...u, [m.id]: q }))}
+              />
+            )}
+            {ingrediente && (
+              <button
+                type="button"
+                className="fu-botao"
+                title="Gasta 1 unidade como o ingrediente especial. Ele não paga o custo."
+                onClick={() => {
+                  mudarDados((d) => ({ materials: tirarDaLista(d.materials, m.id, 1) }))
+                  mudar({ ingredient: p.ingredient.trim() || m.name, gotIngredient: true })
+                  setAviso(
+                    `${m.name || 'Material'} serve de ingrediente especial (não paga o custo).`,
+                  )
+                }}
+              >
+                Usar como ingrediente
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {!p.paid && (
+        <div className="fx-row">
+          <button
+            type="button"
+            className="fu-botao"
+            disabled={!!falta}
+            title={falta ?? 'Usa os materiais pelo valor total; a sobra se perde'}
+            onClick={() => {
+              mudarDados((d) => usarMateriais(d, usos))
+              mudar({ paid: true })
+              setAviso(
+                valor > aPagar
+                  ? `Custo pago com materiais (${zenitDoMaterial(valor)}); a sobra de ${zenitDoMaterial(valor - aPagar)} se perdeu.`
+                  : 'Custo pago com materiais.',
+              )
+              setUsos({})
+            }}
+          >
+            Pagar com materiais ({zenitDoMaterial(valor)})
+          </button>
+          {valor > aPagar && (
+            <span className="fx-pq">A sobra de {zenitDoMaterial(valor - aPagar)} se perde.</span>
+          )}
+        </div>
+      )}
+    </details>
+  )
+}
 
 /** Cálculo e progresso de um Project. */
 function UmProject({
@@ -324,6 +426,8 @@ function UmProject({
           </button>
         )}
       </div>
+
+      <UsoDeMateriais p={p} aPagar={aPagar} mudar={mudar} setAviso={setAviso} />
 
       <div className="fu-project-progresso">
         <span className="lb">Progresso</span>

@@ -223,14 +223,17 @@ function itemDaCriacao(c: Criacao): { item: ItemDoInventario; conta: string[] } 
  * dano, uma mudança e a Quality; armadura e escudo: base e Quality; acessório: só a Quality). O dono
  * compra (desconta o zenit) ou adiciona sem custo; o mestre dá ao jogador.
  */
-function JanelaDoItemRaro({
+export function JanelaDoItemRaro({
   comoMestre,
   soComprar,
   onFechar,
+  aoEscolher,
 }: {
   comoMestre: boolean
   soComprar: boolean
   onFechar: () => void
+  /** Esboço de fabricação (passo 15): em vez de comprar ou adicionar, devolve o item montado. */
+  aoEscolher?: (item: ItemDoInventario) => void
 }) {
   const { dados, mudarDados, mudarComoMestre } = useFu()
   const [origem, setOrigem] = useState<Origem>('livro')
@@ -275,7 +278,7 @@ function JanelaDoItemRaro({
     <AreaDeRolagem>
       <div className="flex flex-col gap-3.5 p-7 max-lg:p-5">
         <h2 id="fu-raro-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          {comoMestre ? 'Dar um Rare Item' : 'Rare Item'}
+          {aoEscolher ? 'Esboço do Rare Item' : comoMestre ? 'Dar um Rare Item' : 'Rare Item'}
         </h2>
         <Escolha
           rotulo="De onde vem o item"
@@ -437,7 +440,15 @@ function JanelaDoItemRaro({
           <Button type="button" onClick={onFechar}>
             CANCELAR
           </Button>
-          {comoMestre ? (
+          {aoEscolher ? (
+            <Button
+              type="button"
+              disabled={!pronto}
+              onClick={() => pronto && aoEscolher(pronto.item)}
+            >
+              USAR COMO ESBOÇO
+            </Button>
+          ) : comoMestre ? (
             <Button type="button" disabled={!pronto} onClick={() => confirmar('dar')}>
               DAR AO JOGADOR
             </Button>
@@ -459,7 +470,7 @@ function JanelaDoItemRaro({
             </>
           )}
         </div>
-        {!comoMestre && pronto && motivoDaCompra && (
+        {!aoEscolher && !comoMestre && pronto && motivoDaCompra && (
           <span className="fx-pq text-right">Comprar: {motivoDaCompra}.</span>
         )}
       </div>

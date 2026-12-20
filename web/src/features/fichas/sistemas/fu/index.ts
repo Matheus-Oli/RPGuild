@@ -2,6 +2,7 @@ import {
   Activity,
   Award,
   Backpack,
+  Boxes,
   BookOpen,
   Clock,
   Dices,
@@ -39,12 +40,21 @@ import { Clocks } from './cards/Clocks'
 import { AcoesDoConflito, Conflito } from './cards/Conflito'
 import { Ataques, Equipamento } from './cards/Equipamento'
 import { Inventario } from './cards/Inventario'
+import { Materiais } from './cards/Materiais'
 import { Projects } from './cards/Projects'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
 import { dadosIniciais, lerDados, VERSAO, type DadosFu } from './dados'
 import { DICAS } from './dicas'
+import { useRegraDoFu } from './atlas/useRegras'
+import { REGRA_FU } from './regrasDaMesa'
 import * as regras from './regras'
 import { depoisDeRolar, invocacoes, testes } from './testes'
+
+/** Hook: o card "Materiais e fabricação" só aparece com a regra opcional da mesa ligada. */
+function useCardsOcultosDoFu() {
+  const materiais = useRegraDoFu(REGRA_FU.materials)
+  return materiais ? [] : ['materiais']
+}
 
 /** Fabula Ultima: a definição que a página da ficha usa quando a campanha é `fu`. */
 export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
@@ -262,6 +272,15 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       recolhivel: true,
     },
     {
+      id: 'materiais',
+      titulo: 'Materiais e fabricação',
+      dica: DICAS.materiais,
+      icone: Boxes,
+      Componente: Materiais,
+      minimo: { w: 4, h: 8 },
+      recolhivel: true,
+    },
+    {
       id: 'anotacoes',
       titulo: 'Anotações',
       dica: DICAS.anotacoes,
@@ -302,6 +321,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { i: 'atlas', x: 6, y: 116, w: 6, h: 16 },
     { i: 'natural', x: 0, y: 128, w: 6, h: 18 },
     { i: 'acampamento', x: 6, y: 132, w: 6, h: 14 },
+    { i: 'materiais', x: 0, y: 146, w: 6, h: 20 },
   ],
   abas: [
     { id: 'personagem', rotulo: 'Personagem', cards: ['traits', 'bonds', 'fabula', 'nivel'] },
@@ -312,7 +332,11 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       cards: ['medidas', 'conflito', 'acoes', 'clocks', 'acampamento'],
     },
     { id: 'classes', rotulo: 'Classes', cards: ['classes', 'atlas', 'natural', 'projects'] },
-    { id: 'equipamento', rotulo: 'Equipamento', cards: ['equipamento', 'ataques', 'inventario'] },
+    {
+      id: 'equipamento',
+      rotulo: 'Equipamento',
+      cards: ['equipamento', 'ataques', 'inventario', 'materiais'],
+    },
     { id: 'magia', rotulo: 'Magia', cards: ['feiticos', 'rituais', 'arcanos'] },
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },
   ],
@@ -328,6 +352,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
   rolagem: 'fu',
   depoisDeRolar,
   invocacoes,
+  useCardsOcultos: useCardsOcultosDoFu,
   calculos: regras,
   dicas: DICAS,
 }

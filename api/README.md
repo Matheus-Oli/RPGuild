@@ -384,6 +384,8 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 | `PUT /api/campaigns/{id}/development-phase` | `{open}` (Call of Cthulhu)                                         | 200 detalhe · 400 · 403 · 404              |
 | `DELETE /api/campaigns/{id}`                | `{confirmName, confirmPhrase}`                                     | 204 · 400 · 403 · 404                      |
 
+**Materiais e fabricação (Fabula Ultima, passo 15).** Tabelas `campaign_materials` e `crafting_requests` (migration `MateriaisEFabricacao`; FK cascade para `campaigns` e, nos pedidos, para `characters`). Tempo real no `CampaignHub`: `MaterialsChanged` `{campaignId, materialId, action: created | updated | deleted | moved}` e `CraftingRequestChanged` `{campaignId, pedidoId, action: created | approved | rejected | canceled}`, só ids, para o grupo da campanha. A regra opcional `fu.materials` só liga a tela: a API não confere.
+
 **Formatos** (nenhum tem e-mail)
 
 - **Card:** `{id, name, system: {slug, name}, role: "gm"|"player", coverUrl, gm: {userId, name, nick, avatarUrl}, players: [{userId, name, nick, avatarUrl}], nextSession}`. `role` é o de quem pediu; os jogadores vêm na ordem em que entraram. `nextSession`: `{id, title, start, end}` ou null.
@@ -525,6 +527,17 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 | `PUT /api/characters/{id}/layout`     | `{layout}`                                        | 204 · 400 · 404                                         |
 | `GET /api/campaigns/{id}/camp-allies` | — | 200 `[{fichaId, nome, donoNome}]`: fichas de jogadores de outras pessoas, só ids e nomes (Fabula Ultima, Atividades de Acampamento) · 404 |
 | `POST /api/characters/{id}/camp-benefits` | `{activity, from, note?}` | 204: grava o benefício em `data.camp.active` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, atividade da lista da API, até 40 benefícios) · 400 · 404 |
+| `GET /api/campaigns/{id}/materials` | — | 200 `[{id, name, unitValue, quantity, note, updatedAt}]`: o estoque de materiais da campanha (qualquer membro; Fabula Ultima, senão 409 `materials_only_fu`) · 404 |
+| `POST /api/campaigns/{id}/materials` | `{name, unitValue, quantity, note}` | 201 (só o mestre) · 400 · 403 · 404 · 409 |
+| `PUT /api/campaigns/{id}/materials/{materialId}` | `{name, unitValue, quantity, note}` | 200 (só o mestre) · 400 · 403 · 404 · 409 |
+| `DELETE /api/campaigns/{id}/materials/{materialId}` | — | 204 (só o mestre) · 403 · 404 · 409 |
+| `POST /api/campaigns/{id}/materials/{materialId}/give` | `{characterId, quantity}` | 204: o mestre passa unidades do estoque para a ficha de um jogador (soma ao material de mesmo nome e valor em `data.materials`; CharacterUpdated) · 400 · 403 · 404 · 409 (estoque insuficiente) |
+| `POST /api/campaigns/{id}/materials/take` | `{characterId, materialId, quantity}` | 204: o mestre recolhe unidades de um material da ficha (`materialId` = id na ficha) para o estoque · 400 · 403 · 404 · 409 |
+| `GET /api/campaigns/{id}/crafting-requests` | — | 200 `[{id, characterId, characterName, ownerName, itemName, cost, crafterKind, crafterNote, fee, materials[], items[], note, status, decisionNote, createdAt, decidedAt}]`: o mestre vê todos (100 mais novos); o jogador, os dele (50) · 404 · 409 |
+| `POST /api/characters/{id}/crafting-requests` | `{crafterKind: npc\|artifact\|pc, crafterNote, materials: [{id, quantity}], items: [item do inventário], note}` | 201 (só o dono da ficha de jogador; não mexe na ficha). Confere: materiais na ficha com a quantidade, valor dos materiais ≥ custo do primeiro item, zenit ≥ taxa (10% do custo para `npc`), até 10 pedidos pendentes · 400 · 403 · 404 · 409 |
+| `POST /api/campaigns/{id}/crafting-requests/{requestId}/approve` | — | 204 (só o mestre): confere tudo de novo, tira os materiais usados (por inteiro) e a taxa de `data.inventory.zenit`, põe o item em `data.inventory.items` com a nota "Fabricado com ..." (CharacterUpdated) · 403 · 404 · 409 (pedido já decidido, ou a ficha não tem mais o material ou o zenit) |
+| `POST /api/campaigns/{id}/crafting-requests/{requestId}/reject` | `{note?}` | 204 (só o mestre) · 403 · 404 · 409 |
+| `DELETE /api/campaigns/{id}/crafting-requests/{requestId}` | — | 204: o dono cancela o pedido pendente (vira `rejected` com a nota "Cancelado pelo jogador.") · 404 · 409 |
 | `DELETE /api/characters/{id}/layout`  | —                                                 | 204 (mesmo sem layout salvo) · 404                      |
 
 **Formatos** (nenhum tem e-mail)

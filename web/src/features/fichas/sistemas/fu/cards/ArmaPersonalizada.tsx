@@ -140,7 +140,14 @@ function EditorDaForma({
   )
 }
 
-function Janela({ onFechar }: { onFechar: () => void }) {
+export function Janela({
+  onFechar,
+  aoEscolher,
+}: {
+  onFechar: () => void
+  /** Esboço de fabricação (passo 15): em vez de comprar ou adicionar, devolve os itens montados. */
+  aoEscolher?: (itens: ItemDoInventario[]) => void
+}) {
   const { dados, mudarDados } = useFu()
   const [nome, setNome] = useState('')
   const [formas, setFormas] = useState<EspecDaForma[]>([FORMA_VAZIA, FORMA_VAZIA])
@@ -224,16 +231,24 @@ function Janela({ onFechar }: { onFechar: () => void }) {
                   ))}
                 </ul>
                 <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    disabled={!!motivoParaNaoComprarItem(dados, itensDoExemplo(ex)[0])}
-                    onClick={() => addExemplo(ex.id, true)}
-                  >
-                    Comprar ({ex.custo} z)
-                  </Button>
-                  <Button type="button" onClick={() => addExemplo(ex.id, false)}>
-                    Adicionar sem custo
-                  </Button>
+                  {aoEscolher ? (
+                    <Button type="button" onClick={() => aoEscolher(itensDoExemplo(ex))}>
+                      Usar como esboço ({ex.custo} z)
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        type="button"
+                        disabled={!!motivoParaNaoComprarItem(dados, itensDoExemplo(ex)[0])}
+                        onClick={() => addExemplo(ex.id, true)}
+                      >
+                        Comprar ({ex.custo} z)
+                      </Button>
+                      <Button type="button" onClick={() => addExemplo(ex.id, false)}>
+                        Adicionar sem custo
+                      </Button>
+                    </>
+                  )}
                 </div>
               </>
             )}
@@ -279,12 +294,20 @@ function Janela({ onFechar }: { onFechar: () => void }) {
           <Button type="button" onClick={onFechar}>
             Cancelar
           </Button>
-          <Button type="button" disabled={!!falta || !!motivo} onClick={() => confirmar(true)}>
-            Comprar
-          </Button>
-          <Button type="button" disabled={!!falta} onClick={() => confirmar(false)}>
-            Adicionar sem custo
-          </Button>
+          {aoEscolher ? (
+            <Button type="button" disabled={!!falta} onClick={() => aoEscolher(itens)}>
+              Usar como esboço
+            </Button>
+          ) : (
+            <>
+              <Button type="button" disabled={!!falta || !!motivo} onClick={() => confirmar(true)}>
+                Comprar
+              </Button>
+              <Button type="button" disabled={!!falta} onClick={() => confirmar(false)}>
+                Adicionar sem custo
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </AreaDeRolagem>

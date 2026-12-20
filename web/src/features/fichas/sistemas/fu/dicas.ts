@@ -43,6 +43,8 @@ export const DICAS = {
     'Do Atlas Natural Fantasy. O Jardim do Floralist (a magissemente plantada e o Relógio de Germinação), as Receitas do Gourmet (ingredientes, sabores e combinações), as Invocações do Invoker (os mananciais da cena) e os Pontos de Comércio do Merchant. Cada parte só aparece com a classe.',
   acampamento:
     'Atividades de Acampamento (regra opcional do Atlas Natural Fantasy): cada PJ conhece duas atividades e faz uma por descanso. Os benefícios ficam ativos até o próximo descanso; um aliado pode receber o benefício direto na ficha dele.',
+  materiais:
+    'Materiais e fabricação (regra opcional do Atlas Natural Fantasy). Materiais são itens de uso único de 500 a 3.000 zenit: compre pelo valor cheio, venda por metade e use o valor total em Projects e na fabricação. O mestre guarda um estoque da campanha e passa materiais para a ficha. Fabricar um item raro pede um artesão NPC, um artefato ou um PJ inventor ou com ofício, e o mestre aprova o pedido.',
   projects:
     'Invenções do Tinkerer (outros PJs ajudam). O custo em materiais é a potência (100, 200, 400 ou 800 zenit) × a área (1 a 4) × o uso (consumível 1, permanente 5); um defeito terrível corta 25%. Potência média ou maior pede um ingrediente que não se compra. Para concluir, junte progresso igual a um centésimo do custo: no fim de cada dia, +1 por PJ que trabalhou e +1 a mais por PJ com Tinkerer; ajudantes contratados dão +1 cada.',
   anotacoes: 'Nomes, lugares, pistas e o que quiser lembrar na próxima sessão.',
