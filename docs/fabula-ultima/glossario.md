@@ -788,23 +788,29 @@ Nomes em inglês dos itens do Atlas foram deduzidos (a edição lida é a PT-BR 
 
 ## Veículos (passo 17)
 
-| PT-BR                                                         | Inglês                                       |         |
-| ------------------------------------------------------------- | -------------------------------------------- | ------- |
-| Veículo Pessoal                                               | Personal Vehicle                             | incerto |
-| Veículo de Grupo                                              | Group Vehicle                                | incerto |
-| Exoesqueleto, Mecha, Montaria                                 | Exoskeleton, Mecha, Mount                    | incerto |
-| Módulo de arma, de armadura, de suporte                       | Weapon, Armor, Support Module                | incerto |
-| Nomes dos módulos (Armadura Flexível, Antielemento, Aéreo...) | só o nome em PT-BR (o inglês não está à mão) | incerto |
-| Compressão Tecnológica                                        | Technological Compression                    | incerto |
-| Configuração Flexível                                         | Flexible Configuration                       | incerto |
-| Coração no Motor                                              | Heart in the Engine                          | incerto |
-| Pulso Firme                                                   | Steady Hand                                  | incerto |
-| Pilotando                                                     | piloting                                     | nosso   |
-| Atualizar no porto                                            | update at port                               | nosso   |
-| Modo veículo, tripulante, personagem individual               | vehicle mode, crew, solo character           | nosso   |
-| Danificado, Consertar                                         | damaged, repair                              | nosso   |
-| Estudar                                                       | Study                                        | livro   |
-| Pontos de Ultima, Vilão menor, maior e supremo, Escalonar     | Ultima Points, Minor/Major/Supreme Villain, Escalation | livro   |
-| Fuga, Recuperação (do Vilão)                                  | Flee, Recover (Villain)                      | livro   |
-| Soldado, Elite, Campeão                                       | Soldier, Elite, Champion                     | livro   |
-| Vilão entra em cena                                           | Villain enters the scene                     | nosso   |
+| PT-BR                                                                             | Inglês                                                 |         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------ | ------- |
+| Veículo Pessoal                                                                   | Personal Vehicle                                       | incerto |
+| Veículo de Grupo                                                                  | Group Vehicle                                          | incerto |
+| Exoesqueleto, Mecha, Montaria                                                     | Exoskeleton, Mecha, Mount                              | incerto |
+| Módulo de arma, de armadura, de suporte                                           | Weapon, Armor, Support Module                          | incerto |
+| Nomes dos módulos (Armadura Flexível, Antielemento, Aéreo...)                     | só o nome em PT-BR (o inglês não está à mão)           | incerto |
+| Compressão Tecnológica                                                            | Technological Compression                              | incerto |
+| Configuração Flexível                                                             | Flexible Configuration                                 | incerto |
+| Coração no Motor                                                                  | Heart in the Engine                                    | incerto |
+| Pulso Firme                                                                       | Steady Hand                                            | incerto |
+| Pilotando                                                                         | piloting                                               | nosso   |
+| Atualizar no porto                                                                | update at port                                         | nosso   |
+| Modo veículo, tripulante, personagem individual                                   | vehicle mode, crew, solo character                     | nosso   |
+| Danificado, Consertar                                                             | damaged, repair                                        | nosso   |
+| Estudar                                                                           | Study                                                  | livro   |
+| Pontos de Ultima, Vilão menor, maior e supremo, Escalonar                         | Ultima Points, Minor/Major/Supreme Villain, Escalation | livro   |
+| Fuga, Recuperação (do Vilão)                                                      | Flee, Recover (Villain)                                | livro   |
+| Soldado, Elite, Campeão                                                           | Soldier, Elite, Champion                               | livro   |
+| Vilão entra em cena                                                               | Villain enters the scene                               | nosso   |
+| Mistura (Alquimia)                                                                | Mixture (Alchemy)                                      | incerto |
+| Infusões: Crio, Piro, Volt, Ciclone, Exorcismo, Sísmico, Sombra, Vampiro, Peçonha | só o nome em PT-BR na ficha                            | incerto |
+| Sobreposição Tecnomágica, Magicanhão, Magisferas                                  | Magitech Override, Magicannon, Magispheres             | incerto |
+| Antagonista Ambiental                                                             | Environmental Antagonist                               | incerto |
+| Prosperidade (do povoado)                                                         | Prosperity                                             | incerto |
+| Ataque com duas armas                                                             | Two-weapon attack                                      | nosso   |

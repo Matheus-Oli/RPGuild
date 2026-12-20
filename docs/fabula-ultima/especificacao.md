@@ -672,6 +672,20 @@ Feito em 20/12/2026. Decisões, pulos e pendências em `passos/passo-15.md`.
 - **Fabricação de itens raros:** precisa de artesão NPC (cobra 10% do custo em zenit), artefato ou PJ inventor ou com ofício (aviso sem Tinkerer). Esboço pelo criador de Rare Item (e Arma Personalizada), custo até 60 × o maior nível dos PJs (acima só avisa). Materiais com valor total ≥ custo (menor bloqueia; a sobra se perde, com aviso). O jogador envia um pedido; o mestre aprova (materiais e taxa saem, o item entra na mochila com "Fabricado com ...") ou recusa na tela.
 - **API:** `materials` (CRUD, `give`, `take`) e `crafting-requests` (listar, pedir, `approve`, `reject`, cancelar); tempo real `MaterialsChanged` e `CraftingRequestChanged`.
 
+## O que ficou de fora dos passos 6 a 19
+
+Feito em 20/12/2026. Lista, decisões e pendências em `passos/passo-pendencias.md` (respostas do Matheus: 1 B, 2 A, 3 A, 4 A, 5 A).
+
+- **`data` novo:** `settlement` (povoado atual e Prosperidade), `recipes.received` (iguarias enviadas por outra ficha), `npc.villain.sharedWith`, `sharedUltima` e `owed` (Pontos de Ultima compartilhados), `npc.environmental`, `invoker.boost` (Five Wellsprings), `gadgets.magispheres` e `familiarMp`.
+- **API:**
+  - `POST characters/{id}/delicacies` (iguaria do Gourmet), `GET campaigns/{id}/zero-partners` e `POST characters/{id}/zero-combined` (Poderes Zero Combinados).
+  - Na arma do ataque: `noHighRoll` (duas armas, HR 0 no dano) e `untyped` (Arcano da Espada).
+- **Front:**
+  - `fu/acoes.ts` e `cards/AcoesDasSkills.tsx`: Skills de ação do livro básico e as ações dos Gadgets.
+  - `natural/comercio.ts`: `custoEmZenit`.
+  - `npc/ficha.ts`: Ultima compartilhado.
+  - `bestiario/criar.ts`: `criarAntagonistaAmbiental`.
+
 ## Passos
 
 Roteiro proposto, **a confirmar pelo Matheus**. Cada passo cabe numa conversa; dividir não corta escopo.
@@ -699,7 +713,7 @@ Modelo padrão: Sonnet 5.5, esforço médio.
 | 16    | Atlas Techno Fantasy: Esper, Mutant, Pilot, Heroic Skills novas, Quirks, Technospheres                                                                                                          | Veículos                                | 13         | Sonnet                                                              | Feito    |
 | 17    | Veículos do Techno Fantasy: veículos do Pilot, batalhas em escala de veículo e Veículo de Grupo                                                                                                 | —                                       | 16, 10     | Sonnet                                                              | Feito    |
 | 18    | NPCs e Villains: ficha simplificada, Rank (Soldier, Elite, Champion), espécies, afinidades, NPC Spells e poderes de NPC, Study, Ultima Points; regras da mesa (`fu.*`)                          | Bestiário pronto                        | 9          | Sonnet                                                              | Feito    |
-| 19    | Bestiário pronto: criaturas do capítulo 5, Exemplos de Chefes e os vilões dos três Atlas, para o mestre criar NPC na campanha                                        | —                                       | 18         | Sonnet                                                              | Feito  |
+| 19    | Bestiário pronto: criaturas do capítulo 5, Exemplos de Chefes e os vilões dos três Atlas, para o mestre criar NPC na campanha                                                                   | —                                       | 18         | Sonnet                                                              | Feito    |
 | 20    | Tour próprio da ficha, celular revisado, `/creditos` com os avisos, docs finais e PR para a `main`                                                                                              | —                                       | todos      | Sonnet                                                              | A fazer  |
 
 ## Roteiro de conferência
