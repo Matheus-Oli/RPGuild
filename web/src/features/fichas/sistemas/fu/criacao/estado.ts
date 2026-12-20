@@ -215,7 +215,10 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
     return doCatalogo ? [{ item: itemDoCatalogo(doCatalogo), espaco: i.espaco }] : []
   })
   const personalizada = c.armaPersonalizada
-    ? montarArma(c.armaPersonalizada.nome, [c.armaPersonalizada.spec])
+    ? montarArma(c.armaPersonalizada.nome, [
+        c.armaPersonalizada.spec,
+        ...(c.armaPersonalizada.formas ?? []),
+      ])
     : null
   let dados: DadosFu = {
     ...e.dados,
@@ -231,6 +234,35 @@ export function aplicarClassico(e: EstadoDaCriacao, c: ClassicoFu): EstadoDaCria
     learned: (c.aprendidos ?? []).map((a) => ({ id: novoId(), ...a })),
     gadgets: { alchemy: 0, infusions: 0, magitech: 0, ...c.gadgets },
     garden: { ...e.dados.garden, known: c.jardim ?? [], planted: null, clock: 0 },
+    vehicle: c.veiculo
+      ? {
+          ...e.dados.vehicle,
+          frame: c.veiculo.estrutura,
+          modules: c.veiculo.modulos.map((catalog) => ({
+            id: novoId(),
+            catalog,
+            name: '',
+            active: true,
+            hand: null,
+            option: '',
+            rare: null,
+            notes: '',
+          })),
+        }
+      : { ...e.dados.vehicle, frame: null, modules: [] },
+    technospheres: {
+      ...e.dados.technospheres,
+      mnemospheres: (c.mnemosferas ?? []).map((m) => ({
+        id: novoId(),
+        name: m.nome,
+        classCatalog: m.classe,
+        skills: m.skills.map(([catalog, level]) => ({ catalog, level })),
+        heroic: null,
+        notes: '',
+      })),
+      integrated: [],
+      slots: {},
+    },
   }
   for (const { item, espaco } of itens)
     if (espaco) dados = aplicarRemendo(dados, equipar(dados, espaco, item.id))

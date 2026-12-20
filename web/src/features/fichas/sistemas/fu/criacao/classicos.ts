@@ -5,6 +5,8 @@ import type { TipoAprendido } from '../dados'
 import type { LivroDoAtlas } from '../classes'
 import { CLASSICOS_DO_ATLAS } from './classicosAtlas'
 import { CLASSICOS_DO_NATURAL } from './classicosNatural'
+import { CLASSICOS_DO_TECHNO } from './classicosTechno'
+import type { Estrutura } from '../techno/veiculo'
 
 /**
  * Os Personagens Clássicos do livro básico (p. 172–175): arquétipos de nível 5 que servem de ponto
@@ -37,8 +39,12 @@ export interface ClassicoFu {
   aprendidos?: { kind: TipoAprendido; catalog: string }[]
   /** As magissementes que o Floralist já conhece (Atlas Natural Fantasy). */
   jardim?: string[]
-  /** Uma arma personalizada (Atlas High Fantasy), equipada na mão principal. */
-  armaPersonalizada?: { nome: string; spec: EspecDaForma }
+  /** Uma arma personalizada (Atlas High Fantasy), equipada na mão principal; `formas` = as outras (Shifting). */
+  armaPersonalizada?: { nome: string; spec: EspecDaForma; formas?: EspecDaForma[] }
+  /** O Veículo Pessoal do Pilot (Atlas Techno Fantasy): a estrutura e os ids dos módulos (todos ativos). */
+  veiculo?: { estrutura: Estrutura; modulos: string[] }
+  /** As mnemosferas iniciais (Tecnosferas, Atlas Techno Fantasy): a classe e as Skills com o SL. */
+  mnemosferas?: { nome: string; classe: string; skills: [string, number][] }[]
 }
 
 const atr = (dex: Dado, mig: Dado, ins: Dado, wlp: Dado) => ({ dex, ins, mig, wlp })
@@ -535,6 +541,7 @@ export const CLASSICOS: ClassicoFu[] = [
   ...CLASSICOS_BASICOS,
   ...CLASSICOS_DO_ATLAS,
   ...CLASSICOS_DO_NATURAL,
+  ...CLASSICOS_DO_TECHNO,
 ]
 
 export const classicoDoId = (id: string | null) => CLASSICOS.find((c) => c.id === id) ?? null
