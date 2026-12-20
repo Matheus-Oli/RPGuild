@@ -34,6 +34,7 @@ import { BotaoArmaPersonalizada } from './ArmaPersonalizada'
 import { slTotal } from '../motor'
 import { REGRA_FU } from '../regrasDaMesa'
 import { NOME_DO_ATRIBUTO } from '../textos'
+import { adicionar, itemLivre } from '../inventario'
 import { useFu } from '../useFu'
 
 const PROPRIA = 'propria'
@@ -41,6 +42,59 @@ const PROPRIA = 'propria'
 /** Traveling Workshop: só com Gourmet ou Tinkerer. */
 const temClasseDaOficina = (d: Parameters<typeof slTotal>[0]) =>
   d.classes.some((c) => c.catalog === 'gourmet' || c.catalog === 'tinkerer')
+
+/** O nome do veículo terrestre da Traveling Workshop na mochila. */
+const VEICULO_DA_OFICINA = 'Veículo terrestre (Traveling Workshop)'
+
+/**
+ * Traveling Workshop (Atlas Natural Fantasy): o veículo terrestre do grupo vai para a mochila (sem uso
+ * em combate) e 1 Fabula Point acha um ingrediente ou material especial (a invenção ganha um defeito
+ * terrível).
+ */
+function AcoesDaOficina() {
+  const { dados, mudarDados } = useFu()
+  const [aviso, setAviso] = useState('')
+  const temVeiculo = dados.inventory.items.some((i) => i.name === VEICULO_DA_OFICINA)
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="fx-row">
+        {!temVeiculo && (
+          <button
+            type="button"
+            className="fu-botao"
+            onClick={() =>
+              mudarDados((d) =>
+                adicionar(d, {
+                  ...itemLivre('other'),
+                  name: VEICULO_DA_OFICINA,
+                  notes:
+                    'Leva o grupo e dois ou três convidados; loja e laboratório. Não serve em combate (livro básico, p. 125).',
+                }),
+              )
+            }
+          >
+            Pôr o veículo na mochila
+          </button>
+        )}
+        <button
+          type="button"
+          className="fu-botao"
+          disabled={dados.fabulaPoints < 1}
+          title="1 Fabula Point: acha algo parecido com o ingrediente ou material especial"
+          onClick={() => {
+            mudarDados((d) => ({ fabulaPoints: d.fabulaPoints - 1 }))
+            setAviso(
+              'Achou na oficina algo parecido com o ingrediente ou material (−1 Fabula Point). A invenção ganha um defeito terrível (livro básico, p. 134).',
+            )
+          }}
+        >
+          Achar material na oficina (1 FP)
+        </button>
+      </div>
+      {aviso && <p className="fx-pq m-0">{aviso}</p>}
+    </div>
+  )
+}
 
 // ---------------------------------------------------------------- Danças, Símbolos e Versos
 
@@ -416,6 +470,7 @@ export function Peculiaridade() {
               </span>
             </label>
           )}
+          {editavel && p?.id === 'traveling-workshop' && <AcoesDaOficina />}
           {editavel &&
             (p?.id === 'ancient-weapon' ||
               p?.id === 'enigmatic-relic' ||

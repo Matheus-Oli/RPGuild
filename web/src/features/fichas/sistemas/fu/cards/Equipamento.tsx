@@ -54,6 +54,8 @@ import {
   textoDasParcelas,
   type ArmaNaMao,
   beneficiosDaFera,
+  escudosEquipados,
+  temHeroica,
   duasArmasDeCategoriasDiferentes,
   duasArmasParaAtacar,
 } from '../motor'
@@ -645,6 +647,14 @@ export function Ataques() {
             Atacar com as duas
           </button>
         </div>
+      )}
+      {temHeroica(dados, 'valiant-strike') > 0 && escudosEquipados(dados).length > 0 && (
+        <span className="fx-pq">
+          Valiant Strike: com Bone Crusher num só alvo, desafie a criatura até o fim do seu próximo
+          turno; ela inclui você nos ataques e feitiços ofensivos, e uma vez por turno o dano de um
+          ataque livre seu com arma corpo a corpo de uma mão (ou arma personalizada espada ou adaga)
+          causa +5 nela (some à mão).
+        </span>
       )}
       {maisCinco > 0 && (
         <span className="fx-pq">
