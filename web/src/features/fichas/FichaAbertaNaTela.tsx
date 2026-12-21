@@ -290,7 +290,12 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             </ContextoDaFicha.Provider>
           )}
           {!ficha.canEdit && (
-            <span className="fx-pq">Ficha de {ficha.owner.name}. Só o dono edita.</span>
+            <span className="fx-pq">
+              Ficha de {ficha.owner.name}.{' '}
+              {campanha.role === 'gm' && ['dnd2024', 'coc', 'fu'].includes(campanha.system.slug)
+                ? 'Você muda PV, nível, XP e dinheiro; o resto, só o dono.'
+                : 'Só o dono edita.'}
+            </span>
           )}
         </div>
         <div className="fx-acoes">

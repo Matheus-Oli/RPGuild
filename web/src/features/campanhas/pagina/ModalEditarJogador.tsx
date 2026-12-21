@@ -111,7 +111,13 @@ function camposDoSistema(sistema: string, ficha: Ficha) {
       campos,
       remendo,
       nivel: {
-        texto: `Nível ${nivel}${d.levelUpsGranted > 0 ? ` · ${d.levelUpsGranted} subida(s) liberada(s), esperando o jogador` : ''}`,
+        texto: `Nível ${nivel}${
+          d.levelUpsGranted === 1
+            ? ' · 1 subida liberada, esperando o jogador'
+            : d.levelUpsGranted > 1
+              ? ` · ${d.levelUpsGranted} subidas liberadas, esperando o jogador`
+              : ''
+        }`,
         podeLiberar: nivel + d.levelUpsGranted < 20 && !!d.identity.classes[0]?.ref,
       },
     }
