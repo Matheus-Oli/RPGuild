@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Clocks;
 using RPGuild.Domain.Materiais;
+using RPGuild.Domain.ItensDaCampanha;
 using RPGuild.Domain.Tecnosferas;
 using RPGuild.Domain.Veiculos;
 using RPGuild.Domain.Contas;
@@ -72,6 +73,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<MaterialDaCampanha> MateriaisDeCampanha => Set<MaterialDaCampanha>();
 
     public DbSet<EsferaDoBau> EsferasDoBau => Set<EsferaDoBau>();
+
+    public DbSet<ItemDaCampanha> ItensDaCampanha => Set<ItemDaCampanha>();
 
     public DbSet<VeiculoDoGrupo> VeiculosDoGrupo => Set<VeiculoDoGrupo>();
 

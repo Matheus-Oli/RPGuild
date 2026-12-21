@@ -4,10 +4,18 @@ import { useCampanha } from '@/lib/api/campanhas'
 import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { useEdicao } from '../../../componentes/edicao'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
+import { useMudarComoMestre } from '../../../componentes/edicao'
 import { BotaoRemover } from '../../../componentes/ListaEditavel'
 import { tituloDoTeste } from '../../../rolagens/modo'
 import { useRolarNaFicha } from '../../../rolagens/contexto'
-import { ATRIBUTOS, type Atributo, type ItemDoInventario, type TipoDeItem } from '../dados'
+import {
+  ATRIBUTOS,
+  type Atributo,
+  type DadosFu,
+  type ItemDoInventario,
+  type TipoDeItem,
+} from '../dados'
 import {
   ARMADURAS,
   ARMAS,
@@ -134,8 +142,9 @@ function PovoadoAtual() {
 
 /** O que está equipado (mãos, armadura, acessório), o zenit e a mochila, com comprar e vender. */
 export function Equipamento() {
-  const { dados, mudarDados, mestre } = useFu()
+  const { dados, mestre } = useFu()
   const editavel = useEdicao()
+  const mudarZenit = useMudarComoMestre<DadosFu>()
   const principal = itemPorId(dados, dados.equipment.mainHand)
   const duasMaos = !!principal && !!numerosDaArma(principal)?.duasMaos
 
@@ -143,14 +152,16 @@ export function Equipamento() {
     <div className="fu-equip">
       <label className="fu-zenit">
         <span className="lb">Zênites</span>
-        <CampoNumerico
-          className="fx-val num"
-          rotulo="Zênites"
-          valor={dados.inventory.zenit}
-          min={0}
-          max={ZENIT_MAXIMO}
-          aoMudar={(zenit) => mudarDados({ inventory: { zenit } })}
-        />
+        <EdicaoDoMestre>
+          <CampoNumerico
+            className="fx-val num"
+            rotulo="Zênites"
+            valor={dados.inventory.zenit}
+            min={0}
+            max={ZENIT_MAXIMO}
+            aoMudar={(zenit) => mudarZenit({ inventory: { zenit } })}
+          />
+        </EdicaoDoMestre>
       </label>
       <PovoadoAtual />
       <Marciais />

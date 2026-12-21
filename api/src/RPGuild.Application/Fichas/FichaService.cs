@@ -284,7 +284,8 @@ public sealed partial class FichaService(
             {
                 guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
                 erro = guardada is null ? ErrosDeFicha.FichaNaoEncontrada
-                    : (SoOsStatus(patch) || SoOsItensDoFabulaUltima(patch, guardada.Ficha.Dados)) && guardada.MestreId == userId ? null
+                    : (SoOsStatus(patch) || SoOsItensDoFabulaUltima(patch, guardada.Ficha.Dados) || CamposDoMestre.SoOsDoMestre(patch, guardada.Ficha.Dados))
+                        && guardada.MestreId == userId ? null
                     : ErroDeAlteracao(guardada, userId);
                 if (erro is not null)
                 {

@@ -90,6 +90,12 @@ export interface EventosDaCampanha {
     esferaId: string | null
     action: 'created' | 'updated' | 'deleted' | 'moved'
   }
+  /** D&D: um item que o mestre deixou disponível na campanha mudou; a tela busca de novo. */
+  CampaignItemsChanged: {
+    campaignId: string
+    itemId: string
+    action: 'created' | 'updated' | 'deleted'
+  }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -117,6 +123,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'CraftingRequestChanged',
   'TechnospheresChanged',
   'VehiclesChanged',
+  'CampaignItemsChanged',
 ]
 
 type Ouvinte = (payload: never) => void

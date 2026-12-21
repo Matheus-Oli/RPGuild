@@ -5,6 +5,7 @@ import {
   FileText,
   LayoutDashboard,
   Map,
+  Package,
   Rocket,
   ScrollText,
   Users,
@@ -21,6 +22,7 @@ export type IdDaSecao =
   | 'fichas'
   | 'documentos'
   | 'mapa'
+  | 'itens'
   | 'clocks'
   | 'veiculos'
   | 'rolagens'
@@ -40,6 +42,8 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'documentos', titulo: 'Documentos', icone: FileText },
   // Só aparece com o mapa ligado e com imagem.
   { id: 'mapa', titulo: 'Mapa', icone: Map },
+  // Só no D&D e no Fabula Ultima, com a seção ligada pelo mestre em Regras da mesa.
+  { id: 'itens', titulo: 'Itens do grupo', icone: Package },
   // Só nas campanhas de Fabula Ultima.
   { id: 'clocks', titulo: 'Relógios', icone: Clock },
   // Só nas campanhas de Fabula Ultima.

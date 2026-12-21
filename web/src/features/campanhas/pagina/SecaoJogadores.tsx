@@ -13,7 +13,11 @@ import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
 import { BotaoDeAmizade } from '@/features/taberna/BotaoDeAmizade'
 import { ModalConvidar } from './ModalConvidar'
+import { ModalEditarJogador } from './ModalEditarJogador'
 import { useResumoDaFicha, type ResumoDaFicha } from './resumoDaFicha'
+
+/** Os sistemas em que o mestre edita PV, nível, XP e dinheiro do jogador pelo EDITAR. */
+const SISTEMAS_EDITAVEIS = ['dnd2024', 'coc', 'fu']
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 import { COR_DA_RESPOSTA, RESPOSTA_CURTA, RESPOSTA_LONGA, respostaDe } from './textos'
@@ -140,6 +144,7 @@ function PainelDoJogador({
   const rolagem = membro?.lastRoll
   const resumo = useResumoDaFicha(fichaAberta, detalhe.system.slug)
   const rosto = membro ? rostoDe(membro, personagem) : null
+  const [editando, setEditando] = useState(false)
 
   return (
     <div
@@ -148,6 +153,14 @@ function PainelDoJogador({
       aria-hidden={!aberto}
       inert={!aberto}
     >
+      {fichaAberta && (
+        <ModalEditarJogador
+          aberto={editando}
+          onFechar={() => setEditando(false)}
+          ficha={fichaAberta}
+          sistema={detalhe.system.slug}
+        />
+      )}
       <div>
         <div className="jg-painel-in">
           {membro && (
@@ -190,6 +203,16 @@ function PainelDoJogador({
                     {ficha && (
                       <Button asChild size="linha">
                         <Link to={ficha}>ABRIR FICHA</Link>
+                      </Button>
+                    )}
+                    {fichaAberta && SISTEMAS_EDITAVEIS.includes(detalhe.system.slug) && (
+                      <Button
+                        type="button"
+                        size="linha"
+                        aria-haspopup="dialog"
+                        onClick={() => setEditando(true)}
+                      >
+                        EDITAR
                       </Button>
                     )}
                     <Button asChild size="linha">

@@ -1,4 +1,7 @@
 import { Brain } from 'lucide-react'
+import type { DadosCoc } from '../dados'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
+import { useMudarComoMestre } from '../../../componentes/edicao'
 import { useEffect, useState, type ReactNode } from 'react'
 import { formulaValida, perdaDeSanidadeValida } from '@/features/rolagens/formula'
 import { nivelDaRolagem, sucesso } from '@/features/rolagens/niveis'
@@ -423,22 +426,25 @@ function Recuperacao() {
 }
 
 export function PontosDeVida() {
-  const { dados, mudarDados } = useCoc()
+  const { dados } = useCoc()
+  const mudarMestre = useMudarComoMestre<DadosCoc>()
   const [lesao, setLesao] = useState<AvisoDoDano | null>(null)
   const max = pvMaximo(dados)
   const atual = pvAtual(dados)
   return (
     <div className="coc-medidor">
       <div className="coc-medidor-num num">
-        <CampoNumerico
-          className="coc-atual"
-          style={{ color: corDaBarra(atual, max) }}
-          rotulo="PV atuais"
-          valor={atual}
-          min={0}
-          max={999}
-          aoMudar={(v) => mudarDados({ hp: { current: v } })}
-        />
+        <EdicaoDoMestre>
+          <CampoNumerico
+            className="coc-atual"
+            style={{ color: corDaBarra(atual, max) }}
+            rotulo="PV atuais"
+            valor={atual}
+            min={0}
+            max={999}
+            aoMudar={(v) => mudarMestre({ hp: { current: v } })}
+          />
+        </EdicaoDoMestre>
         <span className="coc-de">/ {max}</span>
       </div>
       <Barra atual={atual} maximo={max} rotulo="Pontos de vida" />
@@ -570,6 +576,7 @@ function AvisosDeInsanidade() {
 
 export function Sanidade() {
   const { dados, mudarDados, ficha } = useCoc()
+  const mudarMestre = useMudarComoMestre<DadosCoc>()
   const editavel = useEdicao()
   const { tem } = useRegrasDoCoc(ficha.campaignId)
   // Calejado pelo Mythos (regra opcional, p. 169): marca sozinho quando o Mythos passa da Sanidade.
@@ -589,15 +596,17 @@ export function Sanidade() {
         <Rolavel teste={testeDeSanidade(dados)} className="coc-rolar-san">
           <Brain aria-hidden="true" size={18} strokeWidth={1.8} />
         </Rolavel>
-        <CampoNumerico
-          className="coc-atual"
-          style={{ color: corDaBarra(atual, max) }}
-          rotulo="Sanidade atual"
-          valor={atual}
-          min={0}
-          max={99}
-          aoMudar={(v) => mudarDados({ sanity: { current: Math.min(v, max) } })}
-        />
+        <EdicaoDoMestre>
+          <CampoNumerico
+            className="coc-atual"
+            style={{ color: corDaBarra(atual, max) }}
+            rotulo="Sanidade atual"
+            valor={atual}
+            min={0}
+            max={99}
+            aoMudar={(v) => mudarMestre({ sanity: { current: Math.min(v, max) } })}
+          />
+        </EdicaoDoMestre>
         <span className="coc-de" title={`Máxima: 99 − Mythos de Cthulhu (${mythos})`}>
           / {max}
         </span>

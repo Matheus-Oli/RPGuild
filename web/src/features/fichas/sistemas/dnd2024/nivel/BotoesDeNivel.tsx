@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
+import { CampoNumerico } from '../../../componentes/campos'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
 import { calculos } from '../calculos'
 import { DADOS_DE_VIDA } from '../dados'
 import { numerosDaFicha } from '../motor'
@@ -26,7 +28,7 @@ function alvoDaNavegacao(state: unknown): number | null {
  * meio deixa a ficha no último nível confirmado, e dá para continuar pelo botão de sempre.
  */
 export function BotoesDeNivel() {
-  const { dados: d, podeEditar, mudarDados } = useDnd()
+  const { dados: d, podeEditar, mudarDados, mestre, naCriacao } = useDnd()
   const cat = useCatalogo()
   const location = useLocation()
   const navigate = useNavigate()
@@ -53,7 +55,9 @@ export function BotoesDeNivel() {
     return () => window.removeEventListener('beforeunload', aviso)
   }, [avisarAoSair])
 
+  if (!podeEditar && mestre && !naCriacao) return <NivelDoMestre />
   if (!podeEditar || !d.identity.classes[0]?.ref) return null
+  const liberadas = d.levelUpsGranted
   const total = calculos.nivelTotal(d)
   const ultimo = ultimoNivel(d)
 
@@ -67,6 +71,10 @@ export function BotoesDeNivel() {
   const ganhando = total + 1
   const naSequencia = alvo !== null && ganhando <= alvo
   const confirmar = () => {
+    // Cada nível ganho gasta uma subida liberada pelo mestre (se houver).
+    mudarDados((agora) =>
+      agora.levelUpsGranted > 0 ? { levelUpsGranted: agora.levelUpsGranted - 1 } : {},
+    )
     if (naSequencia && ganhando < alvo && ganhando < 20) {
       setEmAndamento(false)
       setPassoDaSequencia((p) => p + 1)
@@ -118,6 +126,13 @@ export function BotoesDeNivel() {
       >
         <ArrowUpCircle aria-hidden="true" size={16} strokeWidth={1.8} /> Subir de nível
       </button>
+      {liberadas > 0 && total < 20 && (
+        <span className="nv-liberada" role="status">
+          {liberadas === 1
+            ? 'O mestre liberou 1 subida de nível.'
+            : `O mestre liberou ${liberadas} subidas de nível.`}
+        </span>
+      )}
       {ultimo && (
         <button
           type="button"
@@ -195,5 +210,59 @@ export function BotoesDeNivel() {
         </Modal>
       )}
     </>
+  )
+}
+
+/**
+ * O mestre vendo a ficha de um jogador: a XP e "Liberar subida de nível". O jogador vê o aviso ao lado
+ * do "Subir de nível" e sobe pelo assistente (cada nível ganho gasta uma subida liberada).
+ */
+function NivelDoMestre() {
+  const { dados: d, mudarComoMestre } = useDnd()
+  const total = calculos.nivelTotal(d)
+  const liberadas = d.levelUpsGranted
+  const pendentes = Math.min(liberadas, 20 - total)
+  return (
+    <span className="nv-mestre">
+      <label className="nv-xp">
+        <span className="lb">XP</span>
+        <EdicaoDoMestre>
+          <CampoNumerico
+            rotulo="XP do personagem"
+            valor={d.identity.xp ?? 0}
+            min={0}
+            max={9999999}
+            aoMudar={(xp) => mudarComoMestre({ identity: { xp } })}
+          />
+        </EdicaoDoMestre>
+      </label>
+      <button
+        type="button"
+        className="bj-link nv-bt"
+        disabled={total + liberadas >= 20}
+        title={
+          total + liberadas >= 20
+            ? 'O personagem já chega ao nível 20 com o que foi liberado'
+            : 'O jogador vê o aviso e sobe pelo assistente de "Subir de nível"'
+        }
+        onClick={() => mudarComoMestre({ levelUpsGranted: Math.min(19, liberadas + 1) })}
+      >
+        <ArrowUpCircle aria-hidden="true" size={16} strokeWidth={1.8} /> Liberar subida de nível
+      </button>
+      {pendentes > 0 && (
+        <span className="nv-liberada" role="status">
+          {pendentes === 1
+            ? '1 liberada, esperando o jogador'
+            : `${pendentes} liberadas, esperando o jogador`}
+          <button
+            type="button"
+            className="bj-link"
+            onClick={() => mudarComoMestre({ levelUpsGranted: liberadas - 1 })}
+          >
+            Desfazer
+          </button>
+        </span>
+      )}
+    </span>
   )
 }

@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
 using RPGuild.Application.Materiais;
+using RPGuild.Application.ItensDaCampanha;
 using RPGuild.Application.Tecnosferas;
 using RPGuild.Application.Veiculos;
 using RPGuild.Application.Comum;
@@ -27,6 +28,7 @@ using RPGuild.Application.Uploads;
 using RPGuild.Infrastructure.Campanhas;
 using RPGuild.Infrastructure.Clocks;
 using RPGuild.Infrastructure.Materiais;
+using RPGuild.Infrastructure.ItensDaCampanha;
 using RPGuild.Infrastructure.Tecnosferas;
 using RPGuild.Infrastructure.Veiculos;
 using RPGuild.Infrastructure.Comum;
@@ -130,6 +132,7 @@ public static class DependencyInjection
         services.AddScoped<IClockRepository, ClockRepository>();
         services.AddScoped<IMateriaisRepository, MateriaisRepository>();
         services.AddScoped<IBauRepository, BauRepository>();
+        services.AddScoped<IItensDaCampanhaRepository, ItensDaCampanhaRepository>();
         services.AddScoped<IVeiculoRepository, VeiculoRepository>();
 
         var jwt = JwtOptions.Ler(configuration);

@@ -45,6 +45,8 @@ import { ModalRemocao } from './ModalRemocao'
 import { AbasDaCampanha, BarraDaCampanha } from './NavegacaoDaCampanha'
 import { SecaoDocumentos } from './SecaoDocumentos'
 import { SecaoFichas } from './SecaoFichas'
+import { temItensDoGrupo } from './itensDoGrupo'
+import { SecaoItensDoGrupo } from './SecaoItensDoGrupo'
 import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
 import { SecaoClocks } from './SecaoClocks'
@@ -231,6 +233,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const secoes = useSecoes()
   const mapa = useMapa(detalhe.id).data
   const fu = detalhe.system.slug === 'fu'
+  const itensDoGrupo = temItensDoGrupo(detalhe)
   const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
   const [engrenagemAberta, setEngrenagemAberta] = useState(false)
   const [sessaoAberta, setSessaoAberta] = useState(false)
@@ -262,6 +265,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         secoes={SECOES.filter(
           (s) =>
             (s.id !== 'mapa' || mapaNaTela) &&
+            (s.id !== 'itens' || itensDoGrupo) &&
             (s.id !== 'clocks' || fu) &&
             (s.id !== 'veiculos' || fu),
         )}
@@ -312,6 +316,14 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             mapa={mapaNaTela}
             meuId={usuario?.id}
             aberta={secoes.aberta('mapa')}
+            onAlternar={secoes.alternar}
+          />
+        )}
+        {itensDoGrupo && (
+          <SecaoItensDoGrupo
+            detalhe={detalhe}
+            meuId={usuario?.id}
+            aberta={secoes.aberta('itens')}
             onAlternar={secoes.alternar}
           />
         )}

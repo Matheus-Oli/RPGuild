@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import type { Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
+import { useItensDaCampanha, type ItemDaCampanha } from '@/lib/api/itensDaCampanha'
 import {
   AbasDoCard,
   BotaoAdicionar,
@@ -9,6 +10,7 @@ import {
   CampoNumerico,
 } from '../../../componentes/campos'
 import { novoId, useEdicao } from '../../../componentes/edicao'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
 import { MAXIMO_DE_SINTONIZADOS, pesoEmKg, sintonizados } from '../calculos'
@@ -88,10 +90,17 @@ function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
                       valor={it.name}
                       aoMudar={(name) => mudar({ name })}
                     />
-                    <span className="fx-tag pers" title="Criado por você">
-                      pers.
-                    </span>
+                    {!it.fromGm && (
+                      <span className="fx-tag pers" title="Criado por você">
+                        pers.
+                      </span>
+                    )}
                   </>
+                )}
+                {it.fromGm && (
+                  <span className="fx-tag mestre" title="Dado pelo mestre">
+                    mestre
+                  </span>
                 )}
                 <button
                   type="button"
@@ -169,9 +178,9 @@ const ABAS = [
 
 const vazio = { name: '', qty: '1', weight: '', notes: '' }
 
-/** "Adicionar item": o Personalizado (Do mestre vem depois; os do livro, pelo "Do catálogo"). */
+/** "Adicionar item": o Personalizado e os itens que o mestre deixou na campanha (os do livro, pelo "Do catálogo"). */
 function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: () => void }) {
-  const { mudarDados } = useDnd()
+  const { mudarDados, ficha } = useDnd()
   const [aba, setAba] = useState<(typeof ABAS)[number]['id']>('pers')
   const [form, setForm] = useState(vazio)
   const [onde, setOnde] = useState<Onde>('backpack')
@@ -255,9 +264,14 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
             </div>
           </>
         ) : (
-          <p className="iv-vazio">
-            Em breve: os itens que o mestre criar para a campanha e entregar a você.
-          </p>
+          <ItensDoMestre
+            campanhaId={ficha.campaignId}
+            onde={onde}
+            aoMudarOnde={setOnde}
+            aoAdicionar={(i) =>
+              mudarDados((d) => ({ inventory: { [onde]: [...d.inventory[onde], i] } }))
+            }
+          />
         )}
       </div>
       <div className="ed-pe">
@@ -277,6 +291,93 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
         )}
       </div>
     </Modal>
+  )
+}
+
+/** O item da campanha copiado para o inventário: id novo e a marca "mestre". */
+function copiaDoItem(i: ItemDaCampanha): ItemDoInventario {
+  const d = i.data as Partial<ItemDoInventario>
+  const numero = (v: unknown, padrao: number) =>
+    typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : padrao
+  return {
+    id: novoId(),
+    ref: d.ref,
+    baseRef: d.baseRef,
+    name: typeof d.name === 'string' && d.name ? d.name : i.name,
+    qty: Math.min(99999, Math.round(numero(d.qty, 1))),
+    weight: numero(d.weight, 0),
+    notes: typeof d.notes === 'string' ? d.notes : '',
+    equipped: false,
+    attuned: false,
+    fromGm: true,
+  }
+}
+
+/** A aba "Do mestre": os itens que o mestre deixou na campanha; cada "Pegar" põe uma cópia na ficha. */
+function ItensDoMestre({
+  campanhaId,
+  onde,
+  aoMudarOnde,
+  aoAdicionar,
+}: {
+  campanhaId: string
+  onde: Onde
+  aoMudarOnde: (o: Onde) => void
+  aoAdicionar: (i: ItemDoInventario) => void
+}) {
+  const itens = useItensDaCampanha(campanhaId)
+  const [pegos, setPegos] = useState<string[]>([])
+  if (itens.isPending) return <p className="iv-vazio">Carregando…</p>
+  if (itens.isError)
+    return (
+      <p className="iv-vazio">
+        Não deu para carregar os itens do mestre.{' '}
+        <button type="button" className="bj-link" onClick={() => void itens.refetch()}>
+          Tentar de novo
+        </button>
+      </p>
+    )
+  if (!itens.data.length)
+    return (
+      <p className="iv-vazio">
+        O mestre ainda não deixou itens na campanha. Quando deixar, eles aparecem aqui.
+      </p>
+    )
+  return (
+    <>
+      <ul className="iv-mestre">
+        {itens.data.map((i) => {
+          const d = i.data as Partial<ItemDoInventario>
+          return (
+            <li key={i.id}>
+              <span className="iv-mestre-nome">
+                <b>{i.name}</b>
+                <span className="fx-pq num">
+                  {d.qty && d.qty > 1 ? `${d.qty}× · ` : ''}
+                  {d.weight ? `${String(d.weight).replace('.', ',')} kg` : 'sem peso'}
+                  {d.ref ? ' · do catálogo' : ''}
+                </span>
+                {d.notes && <span className="fx-pq">{d.notes}</span>}
+              </span>
+              <Button
+                type="button"
+                size="linha"
+                onClick={() => {
+                  aoAdicionar(copiaDoItem(i))
+                  setPegos((p) => [...p, i.id])
+                }}
+              >
+                {pegos.includes(i.id) ? 'PEGAR OUTRO' : 'PEGAR'}
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="iv-onde">
+        <span className="lb">Guardar em</span>
+        <EscolhaDeOnde onde={onde} aoMudar={aoMudarOnde} />
+      </div>
+    </>
   )
 }
 
@@ -497,7 +598,16 @@ const MOEDAS: Moeda[] = [
   { chave: 'pp', sigla: 'PL', nome: 'peça de platina', cor: '#e5e4e2', extra: 'showPp' },
 ]
 
+/** As moedas: o dono e o mestre (também na ficha de um jogador) editam. */
 export function Moedas() {
+  return (
+    <EdicaoDoMestre>
+      <MoedasDaFicha />
+    </EdicaoDoMestre>
+  )
+}
+
+function MoedasDaFicha() {
   const { dados, mudarDados, podeEditar } = useDnd()
   const c = dados.coins
   const visiveis = MOEDAS.filter((m) => !m.extra || c[m.extra])

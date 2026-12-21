@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { CampoNumerico } from '../../../componentes/campos'
 import { useEdicao } from '../../../componentes/edicao'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
+import { useMudarComoMestre } from '../../../componentes/edicao'
+import type { DadosFu } from '../dados'
 import {
   atualDa,
   corDaBarra,
@@ -93,8 +96,9 @@ function IguariasRecebidas() {
 
 /** HP, MP e IP: o atual (editável), o máximo e os botões de tirar e devolver pelo número. */
 export function Medidas() {
-  const { dados, mudarDados } = useFu()
-  const editavel = useEdicao()
+  const { dados, mestre, naCriacao } = useFu()
+  const editavel = useEdicao() || (mestre && !naCriacao)
+  const mudarDados = useMudarComoMestre<DadosFu>()
   const [quantia, setQuantia] = useState(1)
   const [dosagem, setDosagem] = useState(false)
   const crisis = emCrisis(dados)
@@ -123,14 +127,16 @@ export function Medidas() {
               {m === 'hp' && crisis && <span className="fu-crisis">Crise</span>}
             </span>
             <span className="fu-medida-num num">
-              <CampoNumerico
-                className="fu-atual"
-                rotulo={`${sigla} atual`}
-                valor={atual}
-                min={0}
-                max={m === 'ip' ? max : tetoDaDosagem(max)}
-                aoMudar={(v) => mudarDados((d) => definir(d, m, v))}
-              />
+              <EdicaoDoMestre>
+                <CampoNumerico
+                  className="fu-atual"
+                  rotulo={`${sigla} atual`}
+                  valor={atual}
+                  min={0}
+                  max={m === 'ip' ? max : tetoDaDosagem(max)}
+                  aoMudar={(v) => mudarDados((d) => definir(d, m, v))}
+                />
+              </EdicaoDoMestre>
               <span className="fu-de" title={`${sigla} máximo: ${conta(m)}`}>
                 / {max}
               </span>

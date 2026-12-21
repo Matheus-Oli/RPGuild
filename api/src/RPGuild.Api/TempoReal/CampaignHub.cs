@@ -44,6 +44,7 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string CraftingRequestChanged = nameof(CraftingRequestChanged);
         public const string TechnospheresChanged = nameof(TechnospheresChanged);
         public const string VehiclesChanged = nameof(VehiclesChanged);
+        public const string CampaignItemsChanged = nameof(CampaignItemsChanged);
     }
 
     /// <summary>

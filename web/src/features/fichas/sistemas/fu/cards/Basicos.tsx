@@ -1,7 +1,9 @@
 import { Escolha } from '@/components/comum/Escolha'
 import { CampoDeTexto, CampoNumerico, TextoLongo } from '../../../componentes/campos'
 import { useEdicao } from '../../../componentes/edicao'
-import { ATRIBUTOS, DADOS, STATUS, type Dado } from '../dados'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
+import { useMudarComoMestre } from '../../../componentes/edicao'
+import { ATRIBUTOS, DADOS, STATUS, type Dado, type DadosFu } from '../dados'
 import {
   ATRIBUTOS_DO_STATUS,
   dadoAtual,
@@ -59,36 +61,39 @@ export function Traits() {
 }
 
 export function NivelEXp() {
-  const { dados, mudarDados } = useFu()
+  const { dados } = useFu()
   const editavel = useEdicao()
+  const mudar = useMudarComoMestre<DadosFu>()
   const inatas = usaClassesInatas(useModoDeTecnosferas())
   const pode = podeSubirDeNivel(dados, inatas)
   return (
     <div className="fu-nivel">
-      <div className="fx-tiles fu-tiles2">
-        <div className="ft">
-          <span className="lb">Nível</span>
-          <CampoNumerico
-            className="fx-val num"
-            rotulo="Nível"
-            valor={dados.level}
-            min={5}
-            max={NIVEL_MAXIMO}
-            aoMudar={(level) => mudarDados({ level })}
-          />
+      <EdicaoDoMestre>
+        <div className="fx-tiles fu-tiles2">
+          <div className="ft">
+            <span className="lb">Nível</span>
+            <CampoNumerico
+              className="fx-val num"
+              rotulo="Nível"
+              valor={dados.level}
+              min={5}
+              max={NIVEL_MAXIMO}
+              aoMudar={(level) => mudar({ level })}
+            />
+          </div>
+          <div className="ft">
+            <span className="lb">EXP</span>
+            <CampoNumerico
+              className="fx-val num"
+              rotulo="EXP"
+              valor={dados.exp}
+              min={0}
+              max={99999}
+              aoMudar={(exp) => mudar({ exp })}
+            />
+          </div>
         </div>
-        <div className="ft">
-          <span className="lb">EXP</span>
-          <CampoNumerico
-            className="fx-val num"
-            rotulo="EXP"
-            valor={dados.exp}
-            min={0}
-            max={99999}
-            aoMudar={(exp) => mudarDados({ exp })}
-          />
-        </div>
-      </div>
+      </EdicaoDoMestre>
       {pode ? (
         <div className="cn-aviso" role="status">
           <span>

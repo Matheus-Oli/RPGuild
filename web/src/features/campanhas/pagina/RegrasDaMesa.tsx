@@ -18,6 +18,7 @@ import {
   type RegraOpcional,
 } from '@/features/fichas/sistemas/coc/regrasDaMesa'
 import { REGRAS_DO_FU } from '@/features/fichas/sistemas/fu/regrasDaMesa'
+import { REGRA_ITENS_DO_GRUPO } from './itensDoGrupo'
 import { Escolha } from '@/components/comum/Escolha'
 import { CLASSES } from '@/features/fichas/sistemas/fu/classes'
 import {
@@ -94,10 +95,18 @@ const REGRAS_DO_COC: { chave: RegraOpcional; rotulo: string; dica: string }[] = 
   },
 ]
 
+/** A seção Itens do grupo na página da campanha (opcional, só no D&D e no Fabula Ultima). */
+const SECAO_ITENS_DO_GRUPO = {
+  chave: REGRA_ITENS_DO_GRUPO,
+  rotulo: 'Seção "Itens do grupo" na campanha',
+  dica: 'Mostra na página da campanha a seção Itens do grupo. No D&D: os itens que você deixa para os jogadores pegarem pela aba "Do mestre" da ficha. No Fabula Ultima: o estoque de materiais, os pedidos de fabricação e o baú de tecnosferas (cada parte com a regra dela ligada). Desligar só esconde a seção; nada se perde.',
+}
+
 /** As regras opcionais de cada sistema (chaves em `optionalRules`). */
 const REGRAS_OPCIONAIS: Record<string, { chave: string; rotulo: string; dica: string }[]> = {
+  dnd2024: [SECAO_ITENS_DO_GRUPO],
   coc: REGRAS_DO_COC,
-  fu: REGRAS_DO_FU,
+  fu: [...REGRAS_DO_FU, SECAO_ITENS_DO_GRUPO],
 }
 
 const EPOCAS: { id: Epoca; rotulo: string }[] = [

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
 using RPGuild.Application.Materiais;
+using RPGuild.Application.ItensDaCampanha;
 using RPGuild.Application.Tecnosferas;
 using RPGuild.Application.Veiculos;
 using RPGuild.Application.Contas;
@@ -76,6 +77,8 @@ public static class DependencyInjection
         services.AddScoped<MateriaisService>();
         services.AddScoped<EventosDeTecnosferas>();
         services.AddScoped<BauService>();
+        services.AddScoped<EventosDosItensDaCampanha>();
+        services.AddScoped<ItensDaCampanhaService>();
         services.AddScoped<EventosDeVeiculos>();
         services.AddScoped<VeiculoService>();
         services.AddScoped<FabricacaoService>();
