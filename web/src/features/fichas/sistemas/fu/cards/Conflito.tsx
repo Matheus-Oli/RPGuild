@@ -27,6 +27,8 @@ import { AFINIDADES, STATUS, type Afinidade, type Status } from '../dados'
 import { ITENS_DE_IP, TIPOS_DE_DANO } from '../equipamento'
 import { usarItemDeIp } from '../inventario'
 import { imuneAoStatus, lembretesDe, origensDaImunidade, slTotal } from '../motor'
+import { MandarEfeito } from './MandarEfeito'
+import { efeito as novoEfeito } from '../efeitosRecebidos'
 import { atualDa, emCrisis, limiteDaCrisis, maximoDa } from '../regras'
 import { NOME_DO_STATUS, nomeDoCodigo, deDano } from '../textos'
 import { useFu } from '../useFu'
@@ -39,7 +41,7 @@ const TENDA = ITENS_DE_IP.find((i) => i.id === 'magic-tent')!
  * sacrificado), o Guard, tomar dano com afinidades e status, as afinidades e imunidades e o descanso.
  */
 export function Conflito() {
-  const { dados, mudarDados } = useFu()
+  const { dados, mudarDados, ficha } = useFu()
   const editavel = useEdicao()
   const [janela, setJanela] = useState<'dano' | 'afinidades' | 'sacrificio' | null>(null)
   const [aviso, setAviso] = useState('')
@@ -101,6 +103,15 @@ export function Conflito() {
                 </li>
               ))}
             </ul>
+          )}
+          {/* Efeitos que duram (passo E): Guarda-costas manda Resistente a todo dano ao aliado coberto. */}
+          {slTotal(dados, 'bodyguard') > 0 && (
+            <MandarEfeito
+              quem="aliado"
+              efeito={novoEfeito(ficha.name, 'Guarda-costas', {
+                temporary: { kind: 'resistAll', attribute: null, value: 0, until: 'turn' },
+              })}
+            />
           )}
         </div>
       )}

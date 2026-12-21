@@ -57,7 +57,7 @@ import {
 import { useFu } from '../useFu'
 import { useExtrasDoDano } from './ExtrasDoDano'
 import { BotoesDeMandarDano, type DanoParaMandar } from './MandarEfeito'
-import { efeito as novoEfeito } from '../efeitosRecebidos'
+import { efeito as novoEfeito, precisaMirar } from '../efeitosRecebidos'
 import { nomeDoCodigo } from '../textos'
 
 const sinal = (n: number) => `${n > 0 ? '+' : '−'} ${Math.abs(n)}`
@@ -571,6 +571,11 @@ export function Lancar({
           <input type="checkbox" checked={sol} onChange={(e) => setSol(e.target.checked)} />
           Sob a luz do sol (−{DESCONTO_DO_SOL} PM)
         </label>
+      )}
+      {precisaMirar(dados).length > 0 && (
+        <p className="fx-pq m-0" role="note">
+          Provocado: precisa mirar {precisaMirar(dados).join(' e ')} nos ataques e feitiços.
+        </p>
       )}
       {f.ofensivo && f.dano && extrasDoDano.controles}
       <div className="fx-row fu-lancar-fim">

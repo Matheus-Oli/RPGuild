@@ -62,7 +62,7 @@ import {
 import { MULTI_DA_POLIPODA } from '../techno/terioformas'
 import { useExtrasDoDano } from './ExtrasDoDano'
 import { BotoesDeMandarDano, type DanoParaMandar } from './MandarEfeito'
-import { efeito as novoEfeito } from '../efeitosRecebidos'
+import { efeito as novoEfeito, precisaMirar } from '../efeitosRecebidos'
 import { ataqueDaArma, DANO_DO_SEGUNDO_ATAQUE, numerosDoAtaque, parDoAtaque } from '../testes'
 import { DANO_DA_INFUSAO, INFUSOES, IP_DA_INFUSAO } from '../acoes'
 import { atualDa, perder } from '../regras'
@@ -661,6 +661,11 @@ export function Ataques() {
         </div>
       )}
       {avisoDaInfusao && <p className="fx-pq m-0">{avisoDaInfusao}</p>}
+      {precisaMirar(dados).length > 0 && (
+        <p className="fx-pq m-0" role="note">
+          Provocado: precisa mirar {precisaMirar(dados).join(' e ')} nos ataques e feitiços.
+        </p>
+      )}
       {podeRolar && extrasDoDano.controles}
       {avisoDoDom && <p className="fx-pq m-0">{avisoDoDom}</p>}
       <BotoesDeMandarDano lista={danos} />

@@ -89,6 +89,10 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
     for (const x of afinidadesDaEspecie(d.npc.species, d.npc.choices))
       por(x.tipo, x.afinidade, `espécie: ${NOME_DA_ESPECIE[d.npc.species]}`)
   if (d.conflict.guard) for (const t of TIPOS_DE_DANO) por(t, 'resistant', 'Guarda')
+  // Efeitos que duram (passo E): Guarda-costas de um aliado deixa Resistente a todo dano.
+  for (const e of d.temporaryEffects)
+    if (e.kind === 'resistAll')
+      for (const t of TIPOS_DE_DANO) por(t, 'resistant', `${e.label} de ${e.from}`)
   for (const t of TIPOS_DE_DANO) {
     const a = d.affinities[t]
     if (a) por(t, a, 'escrita na ficha')
@@ -122,6 +126,10 @@ export const afinidadesDaFicha = (d: DadosFu) => {
   >
 }
 
+/** Condenar, Trespassar (efeitos que duram): toda fonte causa +N de dano nesta ficha (soma os ativos). */
+export const danoRecebidoAMais = (d: DadosFu) =>
+  d.temporaryEffects.filter((t) => t.kind === 'damageTaken').reduce((n, t) => n + t.value, 0)
+
 /** O dano recebido depois da afinidade: quanto HP perde (negativo = recupera) e a conta. */
 export interface DanoRecebido {
   afinidade: Afinidade | null
@@ -134,7 +142,7 @@ export interface DanoRecebido {
  * O dano que chega (p. 68): Vulnerable perde o dobro, Resistant a metade (para baixo), Immune nada e
  * Absorb recupera o que perderia.
  */
-export function danoRecebido(
+function danoRecebidoSemEfeitos(
   d: DadosFu,
   valor: number,
   tipo: TipoDeDano,
@@ -157,6 +165,22 @@ export function danoRecebido(
     default:
       return { afinidade: null, perde: v, conta: `Sem afinidade: perde ${v}` }
   }
+}
+
+/**
+ * O dano recebido, com o que os efeitos que duram somam (passo E: Condenar e Trespassar fazem toda
+ * fonte causar mais dano) antes da afinidade.
+ */
+export function danoRecebido(
+  d: DadosFu,
+  valor: number,
+  tipo: TipoDeDano,
+  ignorarResistance = false,
+  semTipo = false,
+): DanoRecebido {
+  const aMais = valor > 0 ? danoRecebidoAMais(d) : 0
+  const r = danoRecebidoSemEfeitos(d, valor + aMais, tipo, ignorarResistance, semTipo)
+  return aMais ? { ...r, conta: `${valor} + ${aMais} (efeitos que duram) · ${r.conta}` } : r
 }
 
 /**
@@ -255,6 +279,8 @@ export const fimDaCena = (d: DadosFu): Remendo<DadosFu> => ({
   // tenha estendido com 10 MP) e a Peculiaridade Prodigy Inventor volta a valer.
   mentalClock: 0,
   mutant: { active: d.mutant.extended ? d.mutant.active : [], extended: false },
+  // Efeitos que duram (passo E): os de cena e os de turno acabam com a cena.
+  temporaryEffects: d.temporaryEffects.filter((e) => e.until === 'manual'),
   ...(d.quirk?.catalog === 'prodigy-inventor' ? { quirk: { used: false } } : {}),
   ...(atualDa(d, 'hp') > maximoDa(d, 'hp') ? { hp: { current: null } } : {}),
   ...(atualDa(d, 'mp') > maximoDa(d, 'mp') ? { mp: { current: null } } : {}),

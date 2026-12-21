@@ -82,7 +82,7 @@ export function textoDoEfeito(e: EfeitoRecebido | EfeitoParaMandar) {
 export function aplicarEfeito(d: DadosFu, e: EfeitoRecebido): Remendo<DadosFu> {
   const dano =
     e.hp < 0
-      ? receberDano(d, -e.hp + danoRecebidoAMais(d), (e.damageType ?? 'physical') as TipoDeDano, {
+      ? receberDano(d, -e.hp, (e.damageType ?? 'physical') as TipoDeDano, {
           ignorarResistance: e.ignoreResistance,
           semTipo: !e.damageType,
           status: e.statuses,
@@ -123,6 +123,22 @@ export const recusarEfeito = (d: DadosFu, id: string): Remendo<DadosFu> => ({
 
 // ---------------------------------------------------------------- efeitos que duram (passo E)
 
-/** Condenar, Trespassar: toda fonte causa +N de dano nesta ficha (soma os efeitos ativos). */
-export const danoRecebidoAMais = (d: DadosFu) =>
-  d.temporaryEffects.filter((t) => t.kind === 'damageTaken').reduce((n, t) => n + t.value, 0)
+/** O atributo está um tamanho maior por um efeito que dura (Encorajar): o nome de quem deu, ou null. */
+export const dadoMaiorPorEfeito = (d: DadosFu, atributo: string) => {
+  const e = d.temporaryEffects.find((t) => t.kind === 'sizeUp' && t.attribute === atributo)
+  return e ? `${e.label} de ${e.from}` : null
+}
+
+/** Encerra um efeito que dura. */
+export const encerrarEfeito = (d: DadosFu, id: string): Remendo<DadosFu> => ({
+  temporaryEffects: d.temporaryEffects.filter((x) => x.id !== id),
+})
+
+/** Começou o turno de quem lançou: acabam os efeitos dele que duram "até o próximo turno". */
+export const comecouOTurnoDe = (d: DadosFu, from: string): Remendo<DadosFu> => ({
+  temporaryEffects: d.temporaryEffects.filter((x) => !(x.until === 'turn' && x.from === from)),
+})
+
+/** Quem a ficha precisa mirar (Provocar), para avisar no ataque e no feitiço. */
+export const precisaMirar = (d: DadosFu) =>
+  d.temporaryEffects.filter((t) => t.kind === 'mustTarget').map((t) => t.from)

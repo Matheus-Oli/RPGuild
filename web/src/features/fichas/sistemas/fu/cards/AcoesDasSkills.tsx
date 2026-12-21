@@ -409,7 +409,7 @@ function ShadowStrike() {
 
 /** Breach (Weaponmaster): 5 MP e um ataque livre corpo a corpo num alvo; se acertar, sem dano. */
 function Breach() {
-  const { dados, mudarDados } = useFu()
+  const { dados, ficha, mudarDados } = useFu()
   const editavel = useEdicao()
   const { podeRolar, rolar } = useRolarNaFicha()
   const sl = slTotal(dados, 'breach')
@@ -418,6 +418,7 @@ function Breach() {
   const [aviso, setAviso] = useState('')
   const arma = armas.find((a) => a.mao === mao) ?? armas[0]
   const falta = faltaPara(dados, { mp: 5 })
+  const [usou, setUsou] = useState(false)
 
   const usar = async () => {
     if (!arma || falta) return
@@ -427,6 +428,7 @@ function Breach() {
     setAviso(
       `Trespassar (−5 PM): se acertou, não causa dano; escolha destruir o escudo dele, ou a armadura, ou toda fonte causa +${sl * 2} de dano nele até o seu próximo turno.`,
     )
+    setUsou(r.check?.passed !== false)
   }
 
   return (
@@ -455,6 +457,15 @@ function Breach() {
         </div>
       )}
       <Aviso texto={aviso} />
+      {usou && (
+        <MandarEfeito
+          quem="inimigo"
+          efeito={novoEfeito(ficha.name, 'Trespassar', {
+            note: 'Se escolheu o dano: toda fonte causa mais dano até o próximo turno de quem trespassou.',
+            temporary: { kind: 'damageTaken', attribute: null, value: sl * 2, until: 'turn' },
+          })}
+        />
+      )}
     </li>
   )
 }
