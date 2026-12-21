@@ -58,8 +58,8 @@ function Liberados() {
     marciais.length
       ? `equipa ${marciais.slice(0, -1).join(', ')}${marciais.length > 1 ? ' e ' : ''}${marciais.at(-1)} marciais`
       : '',
-    fazRituals(dados) ? 'faz Rituals' : '',
-    fazProjects(dados) ? 'faz Projects' : '',
+    fazRituals(dados) ? 'faz rituais' : '',
+    fazProjects(dados) ? 'faz projetos' : '',
   ].filter(Boolean)
   if (!partes.length) return null
   return <p className="fx-pq m-0">Pelas classes: {partes.join(' · ')}.</p>
@@ -120,17 +120,17 @@ export function Classes() {
             </button>
           </div>
           <span className="fx-pq">{nova.frase}</span>
-          <span className="fx-pq">Free Benefits: {textoDosBeneficios(nova.beneficios)}</span>
+          <span className="fx-pq">Benefícios iniciais: {textoDosBeneficios(nova.beneficios)}</span>
           <Escolha
-            rotulo={`Skill do primeiro nível de ${nova.nome}`}
+            rotulo={`Poder do primeiro nível de ${nova.nome}`}
             acao
             compacta
-            placeholder="Escolha a Skill do primeiro nível…"
+            placeholder="Escolha o poder do primeiro nível…"
             valor=""
             opcoes={nova.skills.map((s) => ({
               valor: s.id,
               rotulo: s.nome,
-              detalhe: s.maximo > 1 ? `até SL ${s.maximo}` : undefined,
+              detalhe: s.maximo > 1 ? `até NP ${s.maximo}` : undefined,
             }))}
             aoMudar={(skill) => {
               if (!skill) return
@@ -216,23 +216,23 @@ function ClasseDoCatalogo({
           <span className="fu-classe-nome">
             <b>{classe.nome}</b>
             <DicaInfo
-              texto={`${classe.frase} Free Benefits: ${textoDosBeneficios(classe.beneficios)}. ${classe.livro ? NOME_DO_ATLAS[classe.livro] : 'Livro básico'}, p. ${classe.pagina}.`}
+              texto={`${classe.frase} benefícios iniciais: ${textoDosBeneficios(classe.beneficios)}. ${classe.livro ? NOME_DO_ATLAS[classe.livro] : 'Livro básico'}, p. ${classe.pagina}.`}
             />
           </span>
         }
       />
       {classe.beneficios.hpOuMp && (
         <div className="fx-row">
-          <span className="fx-pq">Free Benefit +{classe.beneficios.hpOuMp}:</span>
+          <span className="fx-pq">Benefício inicial +{classe.beneficios.hpOuMp}:</span>
           <Escolha
-            rotulo={`Free Benefit de ${classe.nome}`}
+            rotulo={`Benefício inicial de ${classe.nome}`}
             formato="botoes"
             compacta
             valor={c.choice === 'mp' ? 'mp' : 'hp'}
             desligada={!editavel}
             opcoes={[
-              { valor: 'hp', rotulo: 'HP' },
-              { valor: 'mp', rotulo: 'MP' },
+              { valor: 'hp', rotulo: 'PV' },
+              { valor: 'mp', rotulo: 'PM' },
             ]}
             aoMudar={(v) => v && mudar({ choice: v })}
           />
@@ -248,8 +248,8 @@ function ClasseDoCatalogo({
                 <DicaInfo texto={comNp(s.resumo, nivel)} />
                 <NoMotor efeito={efeitoDaSkill(s.id)} />
               </span>
-              <span className="fu-sl num" title="Skill Level">
-                {s.maximo > 1 ? `SL ${s.sl}/${s.maximo}` : 'SL 1'}
+              <span className="fu-sl num" title="Nível de poder">
+                {s.maximo > 1 ? `NP ${s.sl}/${s.maximo}` : 'NP 1'}
               </span>
               {editavel && c.level > 1 && (
                 <button
@@ -279,14 +279,14 @@ function ClasseDoCatalogo({
             detalhe: s.cheia
               ? 'no limite'
               : s.maximo > 1
-                ? `SL ${s.sl} → ${s.sl + 1} (até ${s.maximo})`
+                ? `NP ${s.sl} → ${s.sl + 1} (até ${s.maximo})`
                 : 'nova',
           }))}
           aoMudar={(skill) => skill && trocar(porNivel(c, skill))}
         />
       )}
       {c.level === NIVEL_DE_MASTERY - 1 && editavel && (
-        <span className="fx-pq">No próximo nível a classe é dominada e dá uma Heroic Skill.</span>
+        <span className="fx-pq">No próximo nível a classe é dominada e dá um poder heroico.</span>
       )}
     </div>
   )
@@ -334,17 +334,17 @@ function ClasseLivre({
           <li key={i} className="fu-skill">
             <CampoDeTexto
               className="fu-skill-livre"
-              rotulo="Nome da Skill"
-              placeholder="Nome da Skill"
+              rotulo="Nome do poder"
+              placeholder="Nome do poder"
               valor={s.catalog}
               maxLength={60}
               aoMudar={(catalog) => mudarSkill(i, { catalog })}
             />
             <span className="fu-sl num">
-              SL{' '}
+              NP{' '}
               <CampoNumerico
                 className="fu-classe-num"
-                rotulo="Skill Level"
+                rotulo="Nível de poder"
                 valor={s.level}
                 min={1}
                 max={10}
@@ -352,7 +352,7 @@ function ClasseLivre({
               />
             </span>
             <BotaoRemover
-              nome={s.catalog || 'Skill'}
+              nome={s.catalog || 'Poder'}
               onClick={() => mudar({ skills: c.skills.filter((_, j) => j !== i) })}
             />
           </li>
@@ -360,7 +360,7 @@ function ClasseLivre({
       </ul>
       {editavel && (
         <BotaoAdicionar onClick={() => mudar({ skills: [...c.skills, { catalog: '', level: 1 }] })}>
-          Adicionar Skill
+          Adicionar poder
         </BotaoAdicionar>
       )}
       {dominada(c) && <span className="fx-pq">Classe dominada.</span>}
@@ -385,7 +385,7 @@ function Heroicas() {
   }
   return (
     <div className="fu-heroicas">
-      <h4 className="fu-heroicas-titulo">Heroic Skills</h4>
+      <h4 className="fu-heroicas-titulo">Poderes heroicos</h4>
       <ListaEditavel itens={dados.heroicSkills} aoMudar={mudarLista} nome={(h) => h.name}>
         {(h, { mudar, remover }) => {
           const doLivro = heroicaDoCatalogo(h.catalog)
@@ -401,8 +401,8 @@ function Heroicas() {
                 <>
                   <CampoDeTexto
                     className="fu-skill-livre"
-                    rotulo="Nome da Heroic Skill"
-                    placeholder="Nome da Heroic Skill"
+                    rotulo="Nome do poder heroico"
+                    placeholder="Nome do poder heroico"
                     valor={h.name}
                     maxLength={60}
                     aoMudar={(name) => mudar({ name })}
@@ -417,7 +417,7 @@ function Heroicas() {
                   />
                 </>
               )}
-              <BotaoRemover nome={h.name || 'Heroic Skill'} onClick={remover} />
+              <BotaoRemover nome={h.name || 'Poder heroico'} onClick={remover} />
             </div>
           )
         }}
@@ -426,17 +426,17 @@ function Heroicas() {
         <div className="cn-aviso" role="status">
           <span>
             {faltam === 1
-              ? 'Classe dominada: escolha uma Heroic Skill.'
-              : `Classes dominadas: escolha ${faltam} Heroic Skills.`}
+              ? 'Classe dominada: escolha um poder heroico.'
+              : `Classes dominadas: escolha ${faltam} poderes heroicos.`}
           </span>
         </div>
       )}
       {faltam > 0 && editavel && (
         <Escolha
-          rotulo="Escolher Heroic Skill"
+          rotulo="Escolher poder heroico"
           acao
           compacta
-          placeholder="Escolher Heroic Skill…"
+          placeholder="Escolher poder heroico…"
           valor=""
           opcoes={[
             ...heroicasParaEscolher(dados).map(({ heroica, bloqueio }) => ({
@@ -450,7 +450,7 @@ function Heroicas() {
               desligada: !!bloqueio,
               detalhe: bloqueio ?? undefined,
             })),
-            { valor: LIVRE, rotulo: 'Heroic Skill livre (escrever à mão)', grupo: 'Outras' },
+            { valor: LIVRE, rotulo: 'Poder heroico livre (escrever à mão)', grupo: 'Outras' },
           ]}
           aoMudar={(v) => v && escolher(v)}
         />

@@ -53,7 +53,7 @@ export function contaDoAvanco(
   }
   if (gastarOportunidade && podeGastarOportunidade(fonte, contar)) {
     secoes += 2
-    partes.push('2 (Opportunity)')
+    partes.push('2 (oportunidade)')
   }
   return { secoes, partes }
 }
@@ -120,7 +120,7 @@ export function fontesDoPedido(pedido: PedidoDeTeste): FonteDoAvanco[] {
     if (!conta || conta.dl == null || conta.passou == null || !lider) return []
     return [
       {
-        rotulo: `${rotulo(lider)} (Group Check)`,
+        rotulo: `${rotulo(lider)} (teste em grupo)`,
         passou: conta.passou,
         margem: conta.total - conta.dl,
         critical: conta.critical,

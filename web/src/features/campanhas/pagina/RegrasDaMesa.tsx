@@ -216,7 +216,7 @@ export function RegrasDaMesa({ campanhaId, sistema, opcoes }: RegrasDaMesaProps)
                   <span className="cf-regra-texto">
                     Classe a mais nas mnemosferas
                     <DicaInfo
-                      texto={`As mnemosferas usam ${CLASSES_RECOMENDADAS.length} classes recomendadas pelo livro. Aqui você libera mais uma (o livro deixa o Arcanist de fora de propósito).`}
+                      texto={`As mnemosferas usam ${CLASSES_RECOMENDADAS.length} classes recomendadas pelo livro. Aqui você libera mais uma (o livro deixa o Arcanista de fora de propósito).`}
                     />
                   </span>
                   <Escolha

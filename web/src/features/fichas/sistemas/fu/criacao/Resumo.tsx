@@ -38,14 +38,14 @@ export function Resumo({ estado: e }: PropsDoPasso) {
     <>
       <Bloco titulo="Personagem">
         <p>
-          <b>{t.identity || 'Sem Identity'}</b>
+          <b>{t.identity || 'Sem Identidade'}</b>
           {classico && <span className="fx-pq"> · a partir do {classico.nome}</span>}
           <br />
           <span className="fx-pq">
             {[
               `Nível ${f.level}`,
-              t.theme && `Theme: ${t.theme}`,
-              t.origin && `Origin: ${t.origin}`,
+              t.theme && `Tema: ${t.theme}`,
+              t.origin && `Origem: ${t.origin}`,
               t.pronouns,
             ]
               .filter(Boolean)
@@ -54,14 +54,14 @@ export function Resumo({ estado: e }: PropsDoPasso) {
         </p>
         <div className="cr-numeros">
           {[
-            ['HP', String(hpMaximo(f)), `Crisis com ${limiteDaCrisis(f)} ou menos`],
-            ['MP', String(mpMaximo(f)), 'Nível + 5 × WLP, mais as classes'],
-            ['IP', String(ipMaximo(f)), '6, mais as classes'],
-            ['Defense', String(defense(f)), 'DEX ou a armadura marcial, mais escudo e Skills'],
-            ['Magic Def.', String(magicDefense(f)), 'INS, mais armadura e escudo'],
-            ['Initiative', comSinal(initiative(f)), 'Pela armadura e o escudo'],
-            ['Fabula Points', String(f.fabulaPoints), '3 no começo'],
-            ['Zenit', String(f.inventory.zenit), 'O que sobrou das compras + o dinheiro inicial'],
+            ['PV', String(hpMaximo(f)), `Crise com ${limiteDaCrisis(f)} ou menos`],
+            ['PM', String(mpMaximo(f)), 'Nível + 5 × VON, mais as classes'],
+            ['PI', String(ipMaximo(f)), '6, mais as classes'],
+            ['Defesa', String(defense(f)), 'DES ou a armadura marcial, mais escudo e poderes'],
+            ['Def. Mágica', String(magicDefense(f)), 'AST, mais armadura e escudo'],
+            ['Iniciativa', comSinal(initiative(f)), 'Pela armadura e o escudo'],
+            ['Pontos de Fabula', String(f.fabulaPoints), '3 no começo'],
+            ['Zênites', String(f.inventory.zenit), 'O que sobrou das compras + o dinheiro inicial'],
           ].map(([rotulo, valor, dica]) => (
             <div key={rotulo} className="cr-numero" title={dica}>
               <span className="lb">{rotulo}</span>
@@ -96,7 +96,7 @@ export function Resumo({ estado: e }: PropsDoPasso) {
                     const nome = classe
                       ? (skillDaClasse(classe, s.catalog)?.nome ?? s.catalog)
                       : s.catalog
-                    return s.level > 1 ? `${nome} (SL ${s.level})` : nome
+                    return s.level > 1 ? `${nome} (NP ${s.level})` : nome
                   })
                   .join(', ')}
               </li>
@@ -104,7 +104,7 @@ export function Resumo({ estado: e }: PropsDoPasso) {
           })}
           {f.heroicSkills.map((h) => (
             <li key={h.id}>
-              Heroic Skill: <b>{heroicaDoCatalogo(h.catalog)?.nome ?? h.name}</b>
+              Poder heroico: <b>{heroicaDoCatalogo(h.catalog)?.nome ?? h.name}</b>
             </li>
           ))}
         </ul>
@@ -125,13 +125,13 @@ export function Resumo({ estado: e }: PropsDoPasso) {
           )}
         </Bloco>
       )}
-      <Bloco titulo="Equipamento e Bonds">
-        <p>{equipados.length ? equipados.join(' · ') : 'Nada equipado (Unarmed Strike).'}</p>
+      <Bloco titulo="Equipamento e Laços">
+        <p>{equipados.length ? equipados.join(' · ') : 'Nada equipado (Ataque desarmado).'}</p>
         {naMochila.length > 0 && <p className="fx-pq">Na mochila: {naMochila.join(', ')}.</p>}
         <p className="fx-pq">
           {f.bonds.length
-            ? `Bonds: ${f.bonds.map((b) => b.name || 'sem nome').join(', ')}.`
-            : 'Sem Bonds por enquanto.'}
+            ? `Laços: ${f.bonds.map((b) => b.name || 'sem nome').join(', ')}.`
+            : 'Sem Laços por enquanto.'}
         </p>
         {e.anotacoes.trim() && <p className="fx-pq">Anotações: {e.anotacoes.trim()}</p>}
       </Bloco>

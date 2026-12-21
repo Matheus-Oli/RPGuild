@@ -42,7 +42,7 @@ export function Acampamento() {
     return (
       <p className="fx-pq m-0">
         As Atividades de Acampamento são uma regra opcional do Atlas Natural Fantasy. O mestre liga
-        em Regras da mesa (ou a ficha tem a Peculiaridade Big Bro).
+        em Regras da mesa (ou a ficha tem a Peculiaridade Irmãozão).
       </p>
     )
 
@@ -79,7 +79,7 @@ export function Acampamento() {
       let nota = ''
       const noAliado = alvo !== EU && a.alvo !== 'self'
       if (a.rolagem === 'harvest') {
-        const r = await rolarD6('Colheita (Harvest)')
+        const r = await rolarD6('Colheita')
         if (!r) return
         const n = r.total === 1 ? 0 : r.total === 2 ? 2 : 3
         nota =
@@ -105,16 +105,16 @@ export function Acampamento() {
             }))
         }
       } else if (a.rolagem === 'exploration') {
-        const r = await rolarD6('Exploração (Exploration)')
+        const r = await rolarD6('Exploração')
         if (!r) return
         nota =
           r.total === 1
             ? 'd6 = 1: você recupera só metade do PV e PM neste descanso.'
             : r.total === 2
-              ? 'd6 = 2: o alvo recupera 2 IP.'
+              ? 'd6 = 2: o alvo recupera 2 PI.'
               : r.total === 6
-                ? `d6 = 6: o alvo recupera 3 IP e você acha ${50 * dados.level} zenit.`
-                : `d6 = ${r.total}: o alvo recupera 3 IP.`
+                ? `d6 = 6: o alvo recupera 3 PI e você acha ${50 * dados.level} zênites.`
+                : `d6 = ${r.total}: o alvo recupera 3 PI.`
         if (!noAliado) {
           const ip = r.total === 1 ? 0 : r.total === 2 ? 2 : 3
           mudarDados((d) => ({
@@ -125,7 +125,7 @@ export function Acampamento() {
           }))
         }
       } else if (a.id === 'all-nighter') {
-        nota = '+3 de progresso em um Project à sua escolha (some na lista de Projects).'
+        nota = '+3 de progresso em um projeto à sua escolha (some na lista de projetos).'
       }
 
       if (noAliado) {

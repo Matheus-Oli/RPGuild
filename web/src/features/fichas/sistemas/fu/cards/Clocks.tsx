@@ -12,13 +12,13 @@ export function Clocks() {
   const lista = clocks.data ?? []
   if (clocks.isPending) return <p className="m-0 text-muted-foreground">Carregando…</p>
   if (clocks.isError)
-    return <p className="m-0 text-muted-foreground">Não foi possível carregar os Clocks.</p>
+    return <p className="m-0 text-muted-foreground">Não foi possível carregar os relógios.</p>
   if (!lista.length)
     return (
       <p className="m-0 text-muted-foreground">
         {mestre
-          ? 'Nenhum Clock. Crie na seção Clocks da campanha.'
-          : 'Nenhum Clock à vista. Quando o mestre criar um, ele aparece aqui.'}
+          ? 'Nenhum relógio. Crie na seção Relógios da campanha.'
+          : 'Nenhum relógio à vista. Quando o mestre criar um, ele aparece aqui.'}
       </p>
     )
   return <ListaDeClocks campanhaId={ficha.campaignId} clocks={lista} mestre={mestre} compacta />

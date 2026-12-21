@@ -83,7 +83,7 @@ public static class ErrosDaBandeja
         TipoErro.Validacao, "Teste diferente", "A rolagem precisa ser do teste pedido (mesmo tipo e chave).", "check_mismatch");
 
     public static readonly Erro LiderEspera = ComCodigo(
-        TipoErro.Conflito, "Espere os apoios", "No Group Check, o líder rola depois de todos os apoios.", "leader_waits");
+        TipoErro.Conflito, "Espere os apoios", "No teste em grupo, o líder rola depois de todos os apoios.", "leader_waits");
 
     public static readonly Erro PedidoSoPublica = ComCodigo(
         TipoErro.Validacao, "Resposta ao pedido", "A resposta a um pedido de teste não pode ser a oculta do mestre.", "roll_request_must_be_public");

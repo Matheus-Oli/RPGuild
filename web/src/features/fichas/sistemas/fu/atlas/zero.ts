@@ -17,50 +17,50 @@ export interface EstopimZero {
 export const ESTOPINS: EstopimZero[] = [
   {
     id: 'love',
-    nome: 'Love',
+    nome: 'Amor',
     secoes: '1',
     resumo:
-      'Ligado a outro PJ que você ama: dispara quando ele perde HP (menos por conta própria) ou se rende, e você o vê. Se ele se sacrificar na sua frente, o Relógio enche e, no fim da cena, você escolhe outro estopim.',
+      'Ligado a outro PJ que você ama: dispara quando ele perde PV (menos por conta própria) ou se rende, e você o vê. Se ele se sacrificar na sua frente, o Relógio enche e, no fim da cena, você escolhe outro estopim.',
   },
   {
     id: 'compassion',
-    nome: 'Compassion',
+    nome: 'Compaixão',
     secoes: '1',
     resumo:
-      'Dispara quando você restaura HP e/ou MP de aliados (só efeitos que restauram de origem).',
+      'Dispara quando você restaura PV e/ou PM de aliados (só efeitos que restauram de origem).',
   },
   {
     id: 'challenge',
-    nome: 'Challenge',
+    nome: 'Desafio',
     secoes: '1',
     resumo:
-      'Dispara no começo do seu turno, se houver na cena um vilão ou inimigo de patente Champion.',
+      'Dispara no começo do seu turno, se houver na cena um vilão ou inimigo de patente campeão.',
   },
   {
     id: 'strategy',
-    nome: 'Strategy',
+    nome: 'Estratégia',
     secoes: '1',
     resumo:
       'Dispara no fim do seu turno, se algum inimigo da cena sofre duas ou mais condições diferentes no total.',
   },
   {
     id: 'sequence',
-    nome: 'Sequence',
+    nome: 'Sequência',
     secoes: '2',
     resumo: 'Dispara quando você vê um aliado usar o efeito zero dele.',
   },
   {
     id: 'synergy',
-    nome: 'Synergy',
+    nome: 'Sinergia',
     secoes: 'varia',
     resumo:
-      'Dispara quando você causa dano: 1 seção por criatura atingida que seja Vulnerable ao tipo do dano.',
+      'Dispara quando você causa dano: 1 seção por criatura atingida que seja Vulnerável ao tipo do dano.',
   },
   {
     id: 'vengeance',
-    nome: 'Vengeance',
+    nome: 'Vingança',
     secoes: '3',
-    resumo: 'Dispara na primeira vez que você fica em Crisis na cena.',
+    resumo: 'Dispara na primeira vez que você fica em crise na cena.',
   },
 ]
 
@@ -77,78 +77,78 @@ export interface EfeitoZero {
 export const EFEITOS_ZERO: EfeitoZero[] = [
   {
     id: 'gamble',
-    nome: 'Gamble Zero',
+    nome: 'Aposta Zero',
     escolha: null,
     resumo:
-      'Escolha par ou ímpar e role 3d6, contando os dados iguais ao palpite; use o efeito dessa contagem ou o anterior. Nenhum: enche 3 seções do seu Relógio e 1 de cada PJ que vê, e ação extra. Um: ataque livre com dano a mais igual ao total dos dados. Dois: 30 + metade do nível + total dos dados de dano sem tipo a uma criatura. Três: você e os aliados se livram de todos os status e recuperam seu valor de Crisis + total dos dados em HP e MP. Três dados iguais: ação extra.',
+      'Escolha par ou ímpar e role 3d6, contando os dados iguais ao palpite; use o efeito dessa contagem ou o anterior. Nenhum: enche 3 seções do seu Relógio e 1 de cada PJ que vê, e ação extra. Um: ataque livre com dano a mais igual ao total dos dados. Dois: 30 + metade do nível + total dos dados de dano sem tipo a uma criatura. Três: você e os aliados se livram de todas as condições e recuperam seu valor de crise + total dos dados em PV e PM. Três dados iguais: ação extra.',
   },
   {
     id: 'cost',
-    nome: 'Cost Zero',
+    nome: 'Custo Zero',
     escolha: null,
-    resumo: 'Até o fim da cena, custos de IP caem pela metade e a ação Inventory não gasta ação.',
+    resumo: 'Até o fim da cena, custos de PI caem pela metade e a ação Inventário não gasta ação.',
   },
   {
     id: 'elements',
-    nome: 'Elements Zero',
+    nome: 'Elementos Zero',
     escolha: 'elementos',
     resumo:
-      'Escolha dois tipos de dano ao pegar o Poder. Até o fim da cena, todo o seu dano vira de um deles (ignora Absorb, Immunity e Resistance) e causa 5 a mais. Ação extra neste turno.',
+      'Escolha dois tipos de dano ao pegar o Poder. Até o fim da cena, todo o seu dano vira de um deles (ignora Absorção, Imunidade e Resistência) e causa 5 a mais. Ação extra neste turno.',
   },
   {
     id: 'barrage',
-    nome: 'Barrage Zero',
+    nome: 'Enxurrada Zero',
     escolha: null,
     resumo:
-      'Um ataque livre com cada arma equipada: com uma só arma, +20 de dano; com mais de uma, +5 em cada Accuracy Check.',
+      'Um ataque livre com cada arma equipada: com uma só arma, +20 de dano; com mais de uma, +5 em cada teste de Precisão.',
   },
   {
     id: 'shield',
-    nome: 'Shield Zero',
+    nome: 'Escudo Zero',
     escolha: null,
     resumo:
       'Até o começo do seu próximo turno, todo o dano sofrido por você e por cada aliado na cena cai pela metade (antes das afinidades).',
   },
   {
     id: 'spell',
-    nome: 'Spell Zero',
+    nome: 'Feitiço Zero',
     escolha: null,
     resumo:
-      'Lança um feitiço que você conhece sem gastar ação e com custo total 0 de MP; ele causa 10 de dano a mais e, se ofensivo, ganha +5 no Magic Check.',
+      'Lança um feitiço que você conhece sem gastar ação e com custo total 0 de PM; ele causa 10 de dano a mais e, se ofensivo, ganha +5 no teste de Magia.',
   },
   {
     id: 'scourge',
-    nome: 'Scourge Zero',
+    nome: 'Flagelo Zero',
     escolha: 'flagelo',
     resumo:
-      'Escolha um tipo de dano e duas condições (shaken, dazed, weak, slow) ao pegar o Poder. Qualquer número de criaturas que você vê sofre 30 + metade do nível de dano do tipo e as duas condições.',
+      'Escolha um tipo de dano e duas condições (abalado, atordoado, fraco, lento) ao pegar o Poder. Qualquer número de criaturas que você vê sofre 30 + metade do nível de dano do tipo e as duas condições.',
   },
   {
     id: 'limits',
-    nome: 'Limits Zero',
+    nome: 'Limites Zero',
     escolha: null,
     resumo:
       'Até o fim da cena, todos os seus atributos contam como um tamanho de dado maior (até d12). Ação extra neste turno.',
   },
   {
     id: 'objective',
-    nome: 'Objective Zero',
+    nome: 'Objetivo Zero',
     escolha: null,
-    resumo: 'Escolha: enche 3 seções ou apaga 3 seções de um Clock ligado à cena.',
+    resumo: 'Escolha: enche 3 seções ou apaga 3 seções de um relógio ligado à cena.',
   },
   {
     id: 'tonic',
-    nome: 'Tonic Zero',
+    nome: 'Tônico Zero',
     escolha: null,
     resumo:
-      'Você e qualquer número de aliados que vê recuperam 40 + metade do nível em HP e se livram de todos os status.',
+      'Você e qualquer número de aliados que vê recuperam 40 + metade do nível em PV e se livram de todas as condições.',
   },
   {
     id: 'triangle',
-    nome: 'Triangle Zero',
+    nome: 'Triângulo Zero',
     escolha: null,
     resumo:
-      'Você e até dois aliados que vê fazem um ataque livre (ataque básico, se NPC), cada um com +5 no Accuracy Check.',
+      'Você e até dois aliados que vê fazem um ataque livre (ataque básico, se NPC), cada um com +5 no teste de Precisão.',
   },
 ]
 

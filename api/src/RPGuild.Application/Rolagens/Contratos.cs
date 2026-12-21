@@ -168,32 +168,32 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .Must((r, atributos) => (atributos is not null) == (r.Teste!.Tipo?.Trim() == CheckDoFabulaUltima.Tipo))
                 .WithMessage($"Os atributos vão só (e sempre) no tipo \"{CheckDoFabulaUltima.Tipo}\".")
                 .Must(atributos => atributos is null || (atributos.Count == 2 && atributos.All(a => CheckDoFabulaUltima.Atributos.Contains(a))))
-                .WithMessage("O Check usa dois atributos: \"dex\", \"ins\", \"mig\" ou \"wlp\".")
+                .WithMessage("O teste usa dois atributos: \"dex\", \"ins\", \"mig\" ou \"wlp\".")
                 .Must((r, atributos) => atributos is null || r.Teste!.Alvo is null)
-                .WithMessage("O Check do Fabula Ultima não leva o valor do d100 (target).");
+                .WithMessage("O teste do Fabula Ultima não leva o valor do d100 (target).");
             RuleFor(r => r.Teste!.DificuldadeNumerica)
                 .InclusiveBetween(1, CheckDoFabulaUltima.DificuldadeMaxima)
-                .WithMessage($"A Difficulty Level vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
+                .WithMessage($"O nível de dificuldade vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
                 .Must((r, dl) => dl is null || r.Teste!.Atributos is not null)
-                .WithMessage("A Difficulty Level só vale num Check do Fabula Ultima.");
+                .WithMessage("O nível de dificuldade só vale num teste do Fabula Ultima.");
             RuleFor(r => r.Teste!.BondComOLider)
                 .InclusiveBetween(1, CheckDoFabulaUltima.ForcaMaximaDoBond)
-                .WithMessage($"A força do Bond com o líder vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.")
+                .WithMessage($"A força do Laço com o líder vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.")
                 .Must((r, bond) => bond is null || r.Teste!.Atributos is not null)
-                .WithMessage("O Bond com o líder só vale num Check do Fabula Ultima.")
+                .WithMessage("O Laço com o líder só vale num teste do Fabula Ultima.")
                 .Must((r, bond) => bond is null || r.PedidoId is not null)
-                .WithMessage("O Bond com o líder só vale na resposta a um Group Check.");
+                .WithMessage("O Laço com o líder só vale na resposta a um teste em grupo.");
             RuleFor(r => r.Teste!.EstudoDe)
                 .Must((r, npc) => npc is null || (r.Teste!.Atributos is { Count: 2 } a && a.All(x => x == "ins")))
-                .WithMessage("Estudar um NPC é um Check de INS + INS.")
+                .WithMessage("Estudar um NPC é um teste de AST + AST.")
                 .Must((r, npc) => npc is null || r.Teste!.Chave?.Trim() == EstudoDeNpc.Chave)
                 .WithMessage($"Estudar um NPC usa a chave \"{EstudoDeNpc.Chave}\".")
                 .Must((r, npc) => npc is null || (r.Teste!.DificuldadeNumerica is null && r.Teste.Arma is null && r.Teste.Feitico is null && r.Teste.AlvoId is null))
-                .WithMessage("Estudar um NPC é um teste aberto: sem Difficulty Level, arma, feitiço ou alvo.");
+                .WithMessage("Estudar um NPC é um teste aberto: sem nível de dificuldade, arma, feitiço ou alvo.");
             When(r => r.Teste!.Arma is not null, () =>
             {
                 RuleFor(r => r.Teste!.Atributos)
-                    .NotNull().WithMessage("A arma só vale num Check do Fabula Ultima (Accuracy Check).");
+                    .NotNull().WithMessage("A arma só vale num teste do Fabula Ultima (teste de Precisão).");
                 RuleFor(r => r.Teste!.Arma!.Nome)
                     .Must(nome => !string.IsNullOrWhiteSpace(nome)).WithMessage("Informe o nome da arma.")
                     .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
@@ -208,9 +208,9 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
             When(r => r.Teste!.Feitico is not null, () =>
             {
                 RuleFor(r => r.Teste!.Atributos)
-                    .NotNull().WithMessage("O feitiço só vale num Check do Fabula Ultima (Magic Check).");
+                    .NotNull().WithMessage("O feitiço só vale num teste do Fabula Ultima (teste de Magia).");
                 RuleFor(r => r.Teste!.Arma)
-                    .Null().WithMessage("O Check é de arma ou de feitiço, não dos dois.");
+                    .Null().WithMessage("O teste é de arma ou de feitiço, não dos dois.");
                 RuleFor(r => r.Teste!.Feitico!.Nome)
                     .Must(nome => !string.IsNullOrWhiteSpace(nome)).WithMessage("Informe o nome do feitiço.")
                     .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
@@ -232,14 +232,14 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .Must(alvos => alvos is null || alvos.Distinct().Count() == alvos.Count)
                 .WithMessage("O mesmo alvo veio duas vezes.")
                 .Must((r, alvos) => alvos is null || r.Teste!.DificuldadeNumerica is null)
-                .WithMessage("Com os alvos do conflito, a Magic Defense vem deles: não mande a dl.")
+                .WithMessage("Com os alvos do conflito, a Defesa Mágica vem deles: não mande o dl.")
                 .Must((r, alvos) => alvos is null || r.PedidoId is null)
                 .WithMessage("Os alvos do conflito não valem na resposta a um pedido de teste.");
             RuleFor(r => r.Teste!.AlvoId)
                 .Must((r, alvo) => alvo is null || r.Teste!.Arma is not null)
                 .WithMessage("O alvo do conflito só vale num ataque (com a arma).")
                 .Must((r, alvo) => alvo is null || r.Teste!.DificuldadeNumerica is null)
-                .WithMessage("Com o alvo do conflito, a Defense vem dele: não mande a dl.")
+                .WithMessage("Com o alvo do conflito, a Defesa vem dele: não mande o dl.")
                 .Must((r, alvo) => alvo is null || r.PedidoId is null)
                 .WithMessage("O alvo do conflito não vale na resposta a um pedido de teste.");
             When(r => r.Teste!.Segundo is not null, () =>
@@ -303,10 +303,10 @@ public sealed class InvocarTraitRequestValidator : AbstractValidator<InvocarTrai
     {
         RuleFor(r => r.Trait)
             .Must(trait => CheckDoFabulaUltima.Traits.Contains(trait))
-            .WithMessage("O Trait precisa ser \"identity\", \"theme\", \"origin\" ou \"extra\" (o quarto Traço do Villain).");
+            .WithMessage("O Traço precisa ser \"identity\", \"theme\", \"origin\" ou \"extra\" (o quarto Traço do vilão).");
         RuleFor(r => r.Nome)
             .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
-            .WithMessage($"O texto do Trait pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+            .WithMessage($"O texto do Traço pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
         RuleFor(r => r.Dados)
             .Must(dados => dados is { Count: 1 or 2 } && dados.All(d => d is 0 or 1) && dados.Distinct().Count() == dados.Count)
             .WithMessage("Escolha um ou os dois dados para rolar de novo: [0], [1] ou [0, 1].");
@@ -325,10 +325,10 @@ public sealed class InvocarBondRequestValidator : AbstractValidator<InvocarBondR
     {
         RuleFor(r => r.Nome)
             .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
-            .WithMessage($"O nome do Bond pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+            .WithMessage($"O nome do Laço pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
         RuleFor(r => r.Forca)
             .InclusiveBetween(1, CheckDoFabulaUltima.ForcaMaximaDoBond)
-            .WithMessage($"A força do Bond vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.");
+            .WithMessage($"A força do Laço vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.");
     }
 }
 

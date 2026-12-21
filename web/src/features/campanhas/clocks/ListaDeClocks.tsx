@@ -179,9 +179,9 @@ export function ListaDeClocks({
       <ModalConfirmar
         aberto={!!apagando}
         onFechar={() => setApagando(null)}
-        titulo="Apagar o Clock?"
+        titulo="Apagar o relógio?"
         texto={`${nomeApagado} some para todos. Não dá para desfazer.`}
-        rotulo="APAGAR CLOCK"
+        rotulo="APAGAR RELÓGIO"
         onConfirmar={async () => {
           if (!apagando) return
           await apagarClock(campanhaId, apagando.id)

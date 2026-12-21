@@ -856,7 +856,7 @@ export const VILOES_HIGH: GrupoDeNpc[] = [
         tipo: 'threat',
         secoes: 12,
         iniciais: 4,
-        nota: 'No livro são 13 seções com 4 preenchidas; o Clock aceita no máximo 12.',
+        nota: 'No livro são 13 seções com 4 preenchidas; o relógio aceita no máximo 12.',
         visivel: true,
       },
     ],

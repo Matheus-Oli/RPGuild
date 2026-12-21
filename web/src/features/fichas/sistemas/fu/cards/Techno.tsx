@@ -64,16 +64,16 @@ function Psiquico() {
   const secoes = dados.mentalClock
   const custo = custoDoDom(secoes)
   const usar = (id: string) => {
-    if (atualDa(dados, 'mp') < custo) return setAviso(`Falta MP (${custo}).`)
+    if (atualDa(dados, 'mp') < custo) return setAviso(`Falta PM (${custo}).`)
     mudarDados((d) => ({
       ...perder(d, 'mp', custo),
       mentalClock: Math.min(SECOES_DO_RELOGIO_MENTAL, d.mentalClock + 1),
     }))
-    setAviso(`${DONS.find((x) => x.id === id)?.nome}: −${custo} MP, o Relógio Mental avançou.`)
+    setAviso(`${DONS.find((x) => x.id === id)?.nome}: −${custo} PM, o Relógio Mental avançou.`)
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="O Relógio Mental do Esper tem 4 seções e zera no fim da cena. Cada dom psíquico custa 5 MP × as seções preenchidas (mínimo 5) e preenche mais uma seção.">
+      <Titulo dica="O Relógio Mental do Esper tem 4 seções e zera no fim da cena. Cada dom psíquico custa 5 PM × as seções preenchidas (mínimo 5) e preenche mais uma seção.">
         Dons Psíquicos (Esper)
       </Titulo>
       <div className="flex flex-wrap items-center gap-2">
@@ -100,7 +100,7 @@ function Psiquico() {
             </Botao>
           </>
         )}
-        <span className="fx-pq">Próximo dom: {custo} MP</span>
+        <span className="fx-pq">Próximo dom: {custo} PM</span>
       </div>
       {dons.map((l) => {
         const dom = DONS.find((x) => x.id === l.catalog)
@@ -146,14 +146,14 @@ function Teriomorfose() {
   }
   const estender = () => {
     if (atualDa(dados, 'mp') < CUSTO_DE_ESTENDER)
-      return setAviso(`Falta MP (${CUSTO_DE_ESTENDER}).`)
+      return setAviso(`Falta PM (${CUSTO_DE_ESTENDER}).`)
     mudarDados((d) => ({ ...perder(d, 'mp', CUSTO_DE_ESTENDER), mutant: { extended: true } }))
-    setAviso(`As terioformas seguem depois da cena: −${CUSTO_DE_ESTENDER} MP.`)
+    setAviso(`As terioformas seguem depois da cena: −${CUSTO_DE_ESTENDER} PM.`)
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Manifestar uma terioforma custa um terço dos seus PV atuais. Até 2 ao mesmo tempo (3 com Greater Theriomorphosis). Acabam no fim da cena, a menos que você pague 10 MP para estendê-las.">
-        Terioformas (Mutant)
+      <Titulo dica="Manifestar uma terioforma custa um terço dos seus PV atuais. Até 2 ao mesmo tempo (3 com Teriomorfose Maior). Acabam no fim da cena, a menos que você pague 10 PM para estendê-las.">
+        Terioformas (Mutante)
       </Titulo>
       <span className="fx-pq num">
         Ativas {ativas.length} / {maximo}
@@ -188,7 +188,7 @@ function Teriomorfose() {
         )
       })}
       {editavel && ativas.length > 0 && !dados.mutant.extended && (
-        <Botao onClick={estender}>{`Estender (${CUSTO_DE_ESTENDER} MP)`}</Botao>
+        <Botao onClick={estender}>{`Estender (${CUSTO_DE_ESTENDER} PM)`}</Botao>
       )}
       {aviso && <span className="fx-pq">{aviso}</span>}
       <Aprendidos tipos={['therioform']} nome="Terioformas aprendidas" />
@@ -267,8 +267,8 @@ function Familiar() {
   const hp = Math.min(hpMax, dados.familiarHp ?? hpMax)
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="NPC demônio de nível 5 que age por você, uma vez por turno, ao custo de uma ação sua. Não sobe de nível; ganha um poder nos níveis 20 e 40 do dono. Sem Initiative, no máximo 2 ataques básicos e +3 nos Accuracy e Magic Checks.">
-        Familiar (Diabolist)
+      <Titulo dica="NPC demônio de nível 5 que age por você, uma vez por turno, ao custo de uma ação sua. Não sobe de nível; ganha um poder nos níveis 20 e 40 do dono. Sem Iniciativa, no máximo 2 ataques básicos e +3 nos testes de Precisão e de Magia.">
+        Familiar (Diabolista)
       </Titulo>
       <span className="fx-pq num">
         PV {hp} / {hpMax} (5 × d{npc.attributes.mig} + {Math.floor(nivel / 2)})
@@ -311,8 +311,8 @@ export function Techno() {
     <div className="flex flex-col gap-3">
       {!algo && (
         <p className="fx-pq m-0">
-          Do Atlas Techno Fantasy. Os Dons Psíquicos do Esper, as terioformas do Mutant e o Veículo
-          do Pilot aparecem aqui quando a ficha tem a classe.
+          Do Atlas Techno Fantasy. Os Dons Psíquicos do Esper, as terioformas do Mutante e o Veículo
+          do Piloto aparecem aqui quando a ficha tem a classe.
         </p>
       )}
       <Psiquico />

@@ -78,10 +78,10 @@ export function NivelEXp() {
           />
         </div>
         <div className="ft">
-          <span className="lb">XP</span>
+          <span className="lb">EXP</span>
           <CampoNumerico
             className="fx-val num"
-            rotulo="XP"
+            rotulo="EXP"
             valor={dados.exp}
             min={0}
             max={99999}
@@ -93,8 +93,8 @@ export function NivelEXp() {
         <div className="cn-aviso" role="status">
           <span>
             {dados.level >= NIVEL_MAXIMO
-              ? `Com ${dados.exp} XP dá para investir um nível numa classe inata ou mnemosfera.`
-              : `Com ${dados.exp} XP dá para subir para o nível ${dados.level + 1} (no fim da sessão, um nível por vez).`}
+              ? `Com ${dados.exp} EXP dá para investir um nível numa classe inata ou mnemosfera.`
+              : `Com ${dados.exp} EXP dá para subir para o nível ${dados.level + 1} (no fim da sessão, um nível por vez).`}
           </span>
           {editavel && (
             <span className="cn-aviso-bt">
@@ -106,14 +106,14 @@ export function NivelEXp() {
         <span className="fx-pq">
           {dados.level >= NIVEL_MAXIMO
             ? 'Nível máximo.'
-            : `Faltam ${XP_POR_NIVEL - dados.exp} XP para o próximo nível.`}
+            : `Faltam ${XP_POR_NIVEL - dados.exp} EXP para o próximo nível.`}
         </span>
       )}
       <ul className="fu-regras fx-pq">
-        <li>Fim de cada sessão: +5 XP.</li>
-        <li>+ Fabula Points gastos pelo grupo ÷ número de PJs.</li>
-        <li>+ Ultima Points gastos pelos Villains.</li>
-        <li>Com 10 XP ou mais: perde 10 e sobe 1 nível.</li>
+        <li>Fim de cada sessão: +5 EXP.</li>
+        <li>+ Pontos de Fabula gastos pelo grupo ÷ número de PJs.</li>
+        <li>+ Pontos de Ultima gastos pelos vilões.</li>
+        <li>Com 10 EXP ou mais: perde 10 e sobe 1 nível.</li>
       </ul>
     </div>
   )
@@ -206,30 +206,30 @@ export function Defesas() {
   const p = parcelasDaFicha(dados)
   const fixa = defesaFixaDaArmadura(dados)
   const def = comParcelas(
-    fixa ? `${fixa.origem} ${fixa.valor}` : `DEX d${dadoAtual(dados, 'dex')}`,
+    fixa ? `${fixa.origem} ${fixa.valor}` : `DES d${dadoAtual(dados, 'dex')}`,
     textoDasParcelas(p.defense),
   )
-  const mdef = comParcelas(`INS d${dadoAtual(dados, 'ins')}`, textoDasParcelas(p.magicDefense))
+  const mdef = comParcelas(`AST d${dadoAtual(dados, 'ins')}`, textoDasParcelas(p.magicDefense))
   const textoIni = textoDasParcelas(p.initiative)
   return (
     <div className="fx-tiles fx-tiles3">
       <div className="ft">
-        <span className="lb">Defense</span>
-        <b className="fx-val num" title={`Defense: ${def}`}>
+        <span className="lb">Defesa</span>
+        <b className="fx-val num" title={`Defesa: ${def}`}>
           {defense(dados)}
         </b>
         <span className="fx-pq">{def}</span>
       </div>
       <div className="ft">
-        <span className="lb">M. Defense</span>
-        <b className="fx-val num" title={`Magic Defense: ${mdef}`}>
+        <span className="lb">Def. Mágica</span>
+        <b className="fx-val num" title={`Defesa Mágica: ${mdef}`}>
           {magicDefense(dados)}
         </b>
         <span className="fx-pq">{mdef}</span>
       </div>
       <div className="ft">
-        <span className="lb">Initiative</span>
-        <b className="fx-val num" title={textoIni ? `Initiative: ${textoIni}` : 'Initiative'}>
+        <span className="lb">Iniciativa</span>
+        <b className="fx-val num" title={textoIni ? `Iniciativa: ${textoIni}` : 'Iniciativa'}>
           {ini >= 0 ? `+${ini}` : ini}
         </b>
         <span className="fx-pq">{textoIni || 'sem armadura'}</span>

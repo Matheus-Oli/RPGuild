@@ -1,5 +1,6 @@
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { Atributo, Status } from '../dados'
+import { nomeDoCodigo, deDano } from '../textos'
 
 /**
  * As 20 magissementes (Seeds) do Floralist, do Atlas Natural Fantasy (p. 141–147). Nomes em inglês
@@ -63,10 +64,16 @@ const passivo = (
 
 /** Resistências de duas famílias, em você (0–1) e com os aliados (2–3). */
 const resistencias = (a: TipoDeDano, b: TipoDeDano): EfeitoDaSemente[] => [
-  passivo([0, 1], () => `Você é Resistant a dano ${a} e ${b}.`, { resistente: [a, b] }),
-  passivo([2, 3], () => `Você e os aliados na cena são Resistant a dano ${a} e ${b}.`, {
+  passivo([0, 1], () => `Você é Resistente a dano ${deDano(a)} e ${deDano(b)}.`, {
     resistente: [a, b],
   }),
+  passivo(
+    [2, 3],
+    () => `Você e os aliados na cena são Resistentes a dano ${deDano(a)} e ${deDano(b)}.`,
+    {
+      resistente: [a, b],
+    },
+  ),
 ]
 
 /** Muda o tipo de todo o dano (seu e dos aliados) a cada fim de turno. */
@@ -74,44 +81,44 @@ const trocaDeTipo = (a: TipoDeDano, b: TipoDeDano): EfeitoDaSemente =>
   fim(
     [1, 2, 3],
     () =>
-      `Escolha ${a} ou ${b}: até usar este efeito de novo ou a magissemente sair, todo o dano seu e dos aliados na cena vira do tipo escolhido (não muda e ignora Resistances).`,
+      `Escolha ${nomeDoCodigo(a)} ou ${nomeDoCodigo(b)}: até usar este efeito de novo ou a magissemente sair, todo o dano seu e dos aliados na cena vira do tipo escolhido (não muda e ignora Resistências).`,
   )
 
 export const SEMENTES: SementeDoAtlas[] = [
   {
     id: 'graveyard-asphodel',
-    nome: 'Graveyard Asphodel',
+    nome: 'Asfódelo-do-Cemitério',
     frase: 'Asfódelo-do-cemitério: a morte que sempre chega.',
     efeitos: [
-      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica shaken.'),
-      fim([2], () => 'Todos os inimigos que você vê ficam shaken.'),
+      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica abalado.'),
+      fim([2], () => 'Todos os inimigos que você vê ficam abalados.'),
       fim(
         [3],
         (c) =>
-          `Você causa ${danoDaSemente(15 + c.np, c)} de dano dark a cada inimigo shaken que vê.`,
+          `Você causa ${danoDaSemente(15 + c.np, c)} de dano de trevas a cada inimigo abalado que vê.`,
       ),
     ],
   },
   {
     id: 'curved-leaf-belladonna',
-    nome: 'Curved-leaf Belladonna',
+    nome: 'Beladona-de-Folha-Curva',
     frase: 'Beladona-de-folha-curva: um veneno mágico mortal.',
     efeitos: [
       passivo(
         [0, 1],
         () =>
-          'Todo o dano que você causa vira poison (não muda e ignora Immunities e Resistances).',
+          'Todo o dano que você causa vira veneno (não muda e ignora Imunidades e Resistências).',
       ),
       passivo(
         [2, 3],
         (c) =>
-          `Todo o dano dos seus ataques vira poison (não muda e ignora Immunities e Resistances). Na primeira vez no turno que causar dano poison, causa ${danoDaSemente(c.np, c)} a mais, e cada criatura que perder HP assim fica poisoned.`,
+          `Todo o dano dos seus ataques vira veneno (não muda e ignora Imunidades e Resistências). Na primeira vez no turno que causar dano de veneno, causa ${danoDaSemente(c.np, c)} a mais, e cada criatura que perder PV assim fica envenenada.`,
       ),
     ],
   },
   {
     id: 'furious-carnation',
-    nome: 'Furious Carnation',
+    nome: 'Cravo-Furioso',
     frase: 'Cravo-furioso: flores amarelas de cheiro ruim que atraem a fúria.',
     efeitos: [
       passivo(
@@ -128,181 +135,181 @@ export const SEMENTES: SementeDoAtlas[] = [
   },
   {
     id: 'blazing-chrysanthemum',
-    nome: 'Blazing Chrysanthemum',
+    nome: 'Crisântemo-Ardente',
     frase: 'Crisântemo-ardente: pétalas grossas de vulcão em erupção.',
     efeitos: [trocaDeTipo('earth', 'fire')],
   },
   {
     id: 'desert-dahlia',
-    nome: 'Desert Dahlia',
+    nome: 'Dália-do-Deserto',
     frase: 'Dália-do-deserto: resiste à aridez.',
     efeitos: resistencias('air', 'fire'),
   },
   {
     id: 'leaping-dandelion',
-    nome: 'Leaping Dandelion',
+    nome: 'Dente-de-Leão-Saltitante',
     frase: 'Dente-de-leão-saltitante: sementes alegres no meio da tempestade.',
     efeitos: [trocaDeTipo('air', 'bolt')],
   },
   {
     id: 'horned-hawthorn',
-    nome: 'Horned Hawthorn',
+    nome: 'Espinheiro-Chifrudo',
     frase: 'Espinheiro-chifrudo: purifica; bruxas e cirurgiões disputam.',
     efeitos: resistencias('dark', 'poison'),
   },
   {
     id: 'silver-strelitzia',
-    nome: 'Silver Strelitzia',
+    nome: 'Estrelícia-Prateada',
     frase: 'Estrelícia-prateada: botões que parecem joias.',
     efeitos: resistencias('bolt', 'light'),
   },
   {
     id: 'wandering-gazania',
-    nome: 'Wandering Gazania',
+    nome: 'Gazânia-Peregrina',
     frase: 'Gazânia-peregrina: pétalas de abundância.',
     efeitos: [
-      fim([1, 2], () => 'Escolha você ou outro personagem que vê: ele recupera 2 IP.'),
-      fim([3], () => 'Você e todos os outros personagens que vê recuperam 1 IP.'),
+      fim([1, 2], () => 'Escolha você ou outro personagem que vê: ele recupera 2 PI.'),
+      fim([3], () => 'Você e todos os outros personagens que vê recuperam 1 PI.'),
     ],
   },
   {
     id: 'golden-ginkgo',
-    nome: 'Golden Ginkgo',
+    nome: 'Ginkgo-Dourado',
     frase: 'Ginkgo-dourado: folhas que representam a resistência.',
     efeitos: [
-      fim([1], () => 'Você e os aliados que vê se livram de shaken, dazed e/ou enraged.'),
-      fim([2, 3], (c) => `Você e os aliados que vê recuperam ${pontosDaSemente(5 + c.np, c)} MP.`),
+      fim([1], () => 'Você e os aliados que vê se livram de abalado, atordoado e/ou enfurecido.'),
+      fim([2, 3], (c) => `Você e os aliados que vê recuperam ${pontosDaSemente(5 + c.np, c)} PM.`),
     ],
   },
   {
     id: 'hermit-iris',
-    nome: 'Hermit Iris',
+    nome: 'Íris-Eremita',
     frase: 'Íris-eremita: sussurros de conhecimentos antigos.',
     efeitos: [
       fim(
         [1],
         () =>
-          'Escolha um inimigo que vê: o mestre revela nível, patente, espécie, HP e MP máximos, Traits, atributos, Defense e Magic Defense.',
+          'Escolha um inimigo que vê: o mestre revela nível, patente, espécie, PV e PM máximos, Traços, atributos, Defesa e Defesa Mágica.',
       ),
       fim(
         [2, 3],
         () =>
-          'Escolha um inimigo que vê: o mestre revela nível, patente, espécie, HP e MP máximos, Traits, atributos, Defense, Magic Defense e afinidades.',
+          'Escolha um inimigo que vê: o mestre revela nível, patente, espécie, PV e PM máximos, Traços, atributos, Defesa, Defesa Mágica e afinidades.',
       ),
     ],
   },
   {
     id: 'medicinal-lily',
-    nome: 'Medicinal Lily',
+    nome: 'Lírio-Medicinal',
     frase: 'Lírio-medicinal: filtra e purifica a energia espiritual.',
     efeitos: [
-      fim([0, 1], () => 'Você e os aliados que vê se livram de poisoned, weak e slow.'),
-      fim([2, 3], (c) => `Você e os aliados que vê recuperam ${pontosDaSemente(15 + c.np, c)} HP.`),
+      fim([0, 1], () => 'Você e os aliados que vê se livram de envenenado, fraco e lento.'),
+      fim([2, 3], (c) => `Você e os aliados que vê recuperam ${pontosDaSemente(15 + c.np, c)} PV.`),
     ],
   },
   {
     id: 'oceanic-lotus',
-    nome: 'Oceanic Lotus',
+    nome: 'Lótus-Oceânica',
     frase: 'Lótus-oceânica: serenidade e sabedoria.',
     efeitos: [
-      passivo([0, 1], () => 'Você é imune a dazed e slow.', { imune: ['dazed', 'slow'] }),
-      passivo([2], () => 'Seus dados de DEX e INS contam um tamanho maior (até d12).', {
+      passivo([0, 1], () => 'Você é imune a atordoado e lento.', { imune: ['dazed', 'slow'] }),
+      passivo([2], () => 'Seus dados de DES e AST contam um tamanho maior (até d12).', {
         dadosMaiores: ['dex', 'ins'],
       }),
       passivo(
         [3],
-        () => 'Você e os aliados que vê têm os dados de DEX e INS um tamanho maior (até d12).',
+        () => 'Você e os aliados que vê têm os dados de DES e AST um tamanho maior (até d12).',
         { dadosMaiores: ['dex', 'ins'] },
       ),
     ],
   },
   {
     id: 'lunar-magnolia',
-    nome: 'Lunar Magnolia',
+    nome: 'Magnólia-Lunar',
     frase: 'Magnólia-lunar: floresce nas horas mais escuras.',
     efeitos: [trocaDeTipo('ice', 'light')],
   },
   {
     id: 'thorn-wall',
-    nome: 'Thorn Wall',
+    nome: 'Muralha-de-Espinhos',
     frase: 'Muralha-de-espinhos: galhos robustos que secretam veneno.',
     efeitos: [
-      passivo([0, 1], () => 'Você é Resistant a dano physical.', { resistente: ['physical'] }),
+      passivo([0, 1], () => 'Você é Resistente a dano físico.', { resistente: ['physical'] }),
       passivo(
         [2],
         (c) =>
-          `Você é Resistant a dano physical. Depois de ser atingido por ataque corpo a corpo, a criatura sofre ${danoDaSemente(5 + c.np, c)} de dano physical (depois do ataque).`,
+          `Você é Resistente a dano físico. Depois de ser atingido por ataque corpo a corpo, a criatura sofre ${danoDaSemente(5 + c.np, c)} de dano físico (depois do ataque).`,
         { resistente: ['physical'] },
       ),
       passivo(
         [3],
         (c) =>
-          `Você é Resistant a dano physical. Depois de ser atingido por ataque corpo a corpo, a criatura sofre ${danoDaSemente(5 + c.np, c)} de dano physical e mais ${danoDaSemente(5 + c.np, c)} (os dois depois do ataque).`,
+          `Você é Resistente a dano físico. Depois de ser atingido por ataque corpo a corpo, a criatura sofre ${danoDaSemente(5 + c.np, c)} de dano físico e mais ${danoDaSemente(5 + c.np, c)} (os dois depois do ataque).`,
         { resistente: ['physical'] },
       ),
     ],
   },
   {
     id: 'arctic-daffodil',
-    nome: 'Arctic Daffodil',
+    nome: 'Narciso-do-Ártico',
     frase: 'Narciso-do-ártico: firme em terras congeladas.',
     efeitos: resistencias('earth', 'ice'),
   },
   {
     id: 'striped-orchid',
-    nome: 'Striped Orchid',
+    nome: 'Orquídea-Listrada',
     frase: 'Orquídea-listrada: toxinas em todas as partes.',
     efeitos: [
-      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica weak.'),
-      fim([2], () => 'Todos os inimigos que você vê ficam weak.'),
+      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica fraco.'),
+      fim([2], () => 'Todos os inimigos que você vê ficam fracos.'),
       fim(
         [3],
         (c) =>
-          `Você causa ${danoDaSemente(15 + c.np, c)} de dano poison a cada inimigo weak que vê.`,
+          `Você causa ${danoDaSemente(15 + c.np, c)} de dano de veneno a cada inimigo fraco que vê.`,
       ),
     ],
   },
   {
     id: 'starry-peony',
-    nome: 'Starry Peony',
+    nome: 'Peônia-Estrelada',
     frase: 'Peônia-estrelada: fita em silêncio as profundezas do céu.',
     efeitos: [
-      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica dazed.'),
-      fim([2], () => 'Todos os inimigos que você vê ficam dazed.'),
+      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica atordoado.'),
+      fim([2], () => 'Todos os inimigos que você vê ficam atordoados.'),
       fim(
         [3],
         (c) =>
-          `Você causa ${danoDaSemente(15 + c.np, c)} de dano light a cada inimigo dazed que vê.`,
+          `Você causa ${danoDaSemente(15 + c.np, c)} de dano de luz a cada inimigo atordoado que vê.`,
       ),
     ],
   },
   {
     id: 'royal-protea',
-    nome: 'Royal Protea',
+    nome: 'Prótea-Real',
     frase: 'Prótea-real: colorida e resistente, símbolo de uma dinastia antiga.',
     efeitos: [
-      passivo([0, 1], () => 'Você é imune a shaken e weak.', { imune: ['shaken', 'weak'] }),
-      passivo([2], () => 'Seus dados de MIG e WLP contam um tamanho maior (até d12).', {
+      passivo([0, 1], () => 'Você é imune a abalado e fraco.', { imune: ['shaken', 'weak'] }),
+      passivo([2], () => 'Seus dados de VIG e VON contam um tamanho maior (até d12).', {
         dadosMaiores: ['mig', 'wlp'],
       }),
       passivo(
         [3],
-        () => 'Você e os aliados que vê têm os dados de MIG e WLP um tamanho maior (até d12).',
+        () => 'Você e os aliados que vê têm os dados de VIG e VON um tamanho maior (até d12).',
         { dadosMaiores: ['mig', 'wlp'] },
       ),
     ],
   },
   {
     id: 'serrated-rose',
-    nome: 'Serrated Rose',
+    nome: 'Rosa-Serrilhada',
     frase: 'Rosa-serrilhada: espinhos tão encantadores quanto perigosos.',
     efeitos: [
-      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica slow.'),
-      fim([2], () => 'Todos os inimigos que você vê ficam slow.'),
+      fim([1], () => 'Você pode escolher um inimigo que vê: ele fica lento.'),
+      fim([2], () => 'Todos os inimigos que você vê ficam lentos.'),
       fim(
         [3],
         (c) =>
-          `Você causa ${danoDaSemente(15 + c.np, c)} de dano light a cada inimigo slow que vê. (O livro diz "luz"; conferir.)`,
+          `Você causa ${danoDaSemente(15 + c.np, c)} de dano de luz a cada inimigo lento que vê. (O livro diz "luz"; conferir.)`,
       ),
     ],
   },

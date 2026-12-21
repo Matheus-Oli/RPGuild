@@ -16,16 +16,17 @@ export const ganhoDoDescanso = (npVentos: number) => npVentos + 1
 export const EFEITOS_DA_PROSPERIDADE: { a: number; texto: string }[] = [
   {
     a: 10,
-    texto: 'A 1 dia de viagem: quando você ou um aliado paga um custo em zenit, ele cai à metade.',
+    texto:
+      'A 1 dia de viagem: quando você ou um aliado paga um custo em zênites, ele cai à metade.',
   },
   {
     a: 15,
     texto:
-      'A 1 dia de viagem: vocês descansam sem gastar zenit e os testes de viagem na área nunca usam dado maior que d8.',
+      'A 1 dia de viagem: vocês descansam sem gastar zênites e os testes de viagem na área nunca usam dado maior que d8.',
   },
   {
     a: 20,
-    texto: 'A 1 dia de viagem: um vilão que gasta Ultima Points na área gasta o dobro.',
+    texto: 'A 1 dia de viagem: um vilão que gasta Pontos de Ultima na área gasta o dobro.',
   },
 ]
 

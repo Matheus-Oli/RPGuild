@@ -2,44 +2,44 @@ import type { ClasseFu } from './tipos'
 
 export const spiritist: ClasseFu = {
   id: 'spiritist',
-  nome: 'Spiritist',
+  nome: 'Espiritualista',
   pagina: 196,
   frase: 'Lida com emoção, vida e morte: cura, protege e às vezes assusta.',
   beneficios: { mp: 5, rituals: true },
   skills: [
     {
       id: 'healing-power',
-      nome: 'Healing Power',
+      nome: 'Poder Curativo',
       maximo: 2,
       resumo:
-        'Com uma arma Arcane equipada, quando um feitiço seu mira aliados, cada um recupera 3 + SL × o número de Bonds que você tem em HP, além do efeito do feitiço.',
+        'Com uma arma arcana equipada, quando um feitiço seu mira aliados, cada um recupera 3 + NP × o número de Laços que você tem em PV, além do efeito do feitiço.',
     },
     {
       id: 'ritual-spiritism',
-      nome: 'Ritual Spiritism',
+      nome: 'Espiritualismo Ritualista',
       maximo: 1,
-      resumo: 'Faz Rituals de Spiritism. O Magic Check usa INS + WLP.',
+      resumo: 'Faz rituais de espiritualismo. O teste de Magia usa AST + VON.',
     },
     {
       id: 'spiritual-magic',
-      nome: 'Spiritual Magic',
+      nome: 'Magia Espiritual',
       maximo: 10,
       resumo:
-        'Cada SL ensina um feitiço de Spiritist. Os feitiços ofensivos usam INS + WLP no Magic Check.',
+        'Cada NP ensina um feitiço de Espiritualista. Os feitiços ofensivos usam AST + VON no teste de Magia.',
     },
     {
       id: 'support-magic',
-      nome: 'Support Magic',
+      nome: 'Magia de Suporte',
       maximo: 1,
       resumo:
-        'Com uma arma Arcane equipada, quando um feitiço seu mira aliados, um deles com quem você tem Bond soma a força do Bond no próximo Check da cena.',
+        'Com uma arma arcana equipada, quando um feitiço seu mira aliados, um deles com quem você tem Laço soma a força do Laço no próximo teste da cena.',
     },
     {
       id: 'vismagus',
       nome: 'Vismagus',
       maximo: 1,
       resumo:
-        'Sem MP para um feitiço, paga 10 + o custo total em HP. Se o feitiço fosse curar você, você não se cura.',
+        'Sem PM para um feitiço, paga 10 + o custo total em PV. Se o feitiço fosse curar você, você não se cura.',
     },
   ],
 }

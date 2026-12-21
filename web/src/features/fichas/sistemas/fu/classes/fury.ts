@@ -2,44 +2,44 @@ import type { ClasseFu } from './tipos'
 
 export const fury: ClasseFu = {
   id: 'fury',
-  nome: 'Fury',
+  nome: 'Furioso',
   pagina: 200,
   frase: 'Não sabe parar: arrisca tudo e luta com uma paixão difícil de conter.',
   beneficios: { hp: 5, martial: ['melee', 'armor'] },
   skills: [
     {
       id: 'adrenaline',
-      nome: 'Adrenaline',
+      nome: 'Adrenalina',
       maximo: 5,
-      resumo: 'Em Crisis, causa SL × 2 de dano a mais, por qualquer meio.',
+      resumo: 'Em crise, causa NP × 2 de dano a mais, por qualquer meio.',
     },
     {
       id: 'indomitable-spirit',
-      nome: 'Indomitable Spirit',
+      nome: 'Espírito Indomável',
       maximo: 4,
       resumo:
-        'Ao gastar Fabula Points, escolhe também: recuperar SL × 5 HP, ou SL × 5 MP, ou se livrar de um status.',
+        'Ao gastar Pontos de Fabula, escolhe também: recuperar NP × 5 PV, ou NP × 5 PM, ou se livrar de uma condição.',
     },
     {
       id: 'frenzy',
-      nome: 'Frenzy',
+      nome: 'Frenesi',
       maximo: 1,
       resumo:
-        'Nos Accuracy Checks com Dagger, Brawling, Flail e Thrown, dois dados iguais (qualquer número) já são Critical Success, se não for Fumble.',
+        'Nos testes de Precisão com adaga, luta, malho e arremesso, dois dados iguais (qualquer número) já são sucesso crítico, se não for falha crítica.',
     },
     {
       id: 'provoke',
-      nome: 'Provoke',
+      nome: 'Provocar',
       maximo: 5,
       resumo:
-        'Com uma ação e 5 MP, Opposed Check de MIG + WLP (+SL) contra uma criatura que você vê: se vencer, ela fica Enraged e precisa mirar você em ataques e feitiços enquanto durar.',
+        'Com uma ação e 5 PM, teste oposto de VIG + VON (+NP) contra uma criatura que você vê: se vencer, ela fica enfurecida e precisa mirar você em ataques e feitiços enquanto durar.',
     },
     {
       id: 'withstand',
-      nome: 'Withstand',
+      nome: 'Resistir',
       maximo: 5,
       resumo:
-        'Ao fazer Guard sem cobrir ninguém, recupera SL × a força do seu maior Bond em HP, e MIG ou WLP sobe um tamanho de dado até o fim do seu próximo turno (até d12).',
+        'Ao fazer Guarda sem cobrir ninguém, recupera NP × a força do seu maior Laço em PV, e VIG ou VON sobe um tamanho de dado até o fim do seu próximo turno (até d12).',
     },
   ],
 }

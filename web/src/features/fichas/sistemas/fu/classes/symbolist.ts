@@ -6,7 +6,7 @@ import type { ClasseFu } from './tipos'
  */
 export const symbolist: ClasseFu = {
   id: 'symbolist',
-  nome: 'Symbolist',
+  nome: 'Simbolista',
   pagina: 142,
   livro: 'high-fantasy',
   frase: 'Tece energia em símbolos, runas e pinturas que seguem os aliados mesmo depois da cena.',
@@ -14,37 +14,37 @@ export const symbolist: ClasseFu = {
   skills: [
     {
       id: 'symbolic-connection',
-      nome: 'Symbolic Connection',
+      nome: 'Conexão Simbólica',
       maximo: 1,
       resumo:
         'Você sempre sabe a direção exata de qualquer criatura com um símbolo seu, até 2 dias de viagem de distância.',
     },
     {
       id: 'mirage',
-      nome: 'Mirage',
+      nome: 'Miragem',
       maximo: 1,
-      resumo: 'Faz Rituals de Ritualism e também cria ilusões visuais com eles.',
+      resumo: 'Faz rituais de ritualismo e também cria ilusões visuais com eles.',
     },
     {
       id: 'symbolism',
-      nome: 'Symbolism',
+      nome: 'Simbolismo',
       maximo: 5,
       resumo:
-        'Cada nível ensina dois símbolos. Pode ter até NP + 1 símbolos ativos. Com a ação Inventory e 2 IP, cria um símbolo em você, num aliado que vê ou em cada inimigo atingido por um ataque livre (que não causa dano).',
+        'Cada nível ensina dois símbolos. Pode ter até NP + 1 símbolos ativos. Com a ação Inventário e 2 PI, cria um símbolo em você, num aliado que vê ou em cada inimigo atingido por um ataque livre (que não causa dano).',
     },
     {
       id: 'magic-symbols',
-      nome: 'Magic Symbols',
+      nome: 'Símbolos Mágicos',
       maximo: 3,
       resumo:
-        'Um aliado com símbolo seu pode fazer a ação Spell para destruí-lo e lançar um feitiço que você conhece, se o custo total em MP for no máximo NP × 10 (ele ainda paga o MP).',
+        'Um aliado com símbolo seu pode fazer a ação Feitiço para destruí-lo e lançar um feitiço que você conhece, se o custo total em PM for no máximo NP × 10 (ele ainda paga o PM).',
     },
     {
       id: 'personal-touch',
-      nome: 'Personal Touch',
+      nome: 'Toque Pessoal',
       maximo: 5,
       resumo:
-        'Quando uma criatura com símbolo seu sofre dano ou recupera HP e/ou MP, ela sofre NP de dano a mais ou recupera NP HP e/ou MP.',
+        'Quando uma criatura com símbolo seu sofre dano ou recupera PV e/ou PM, ela sofre NP de dano a mais ou recupera NP PV e/ou PM.',
     },
   ],
 }

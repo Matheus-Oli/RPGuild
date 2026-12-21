@@ -83,7 +83,7 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
     <div className="bj-bloco" aria-label="Alvos do conflito">
       <span className="lb">Alvos do conflito</span>
       <p className="bj-vazio">
-        Os jogadores escolhem um destes alvos ao atacar pela ficha. Com a Defense escondida, eles só
+        Os jogadores escolhem um destes alvos ao atacar pela ficha. Com a Defesa escondida, eles só
         veem se acertaram.
       </p>
       {alvos.length > 0 && (
@@ -99,7 +99,7 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
                 type="button"
                 className="bj-chip"
                 aria-pressed={a.hidden}
-                title={a.hidden ? 'Os jogadores não veem a Defense' : 'Os jogadores veem a Defense'}
+                title={a.hidden ? 'Os jogadores não veem a Defesa' : 'Os jogadores veem a Defesa'}
                 disabled={salvando}
                 onClick={() =>
                   void salvar(alvos.map((x) => (x.id === a.id ? { ...x, hidden: !x.hidden } : x)))
@@ -132,8 +132,8 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
         <input
           className="ed num"
           inputMode="numeric"
-          aria-label="Defense do alvo"
-          placeholder="Defense"
+          aria-label="Defesa do alvo"
+          placeholder="Defesa"
           maxLength={2}
           value={defesa}
           onChange={(e) => setDefesa(e.target.value.replace(/\D/g, ''))}
@@ -141,7 +141,7 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
         <input
           className="ed num"
           inputMode="numeric"
-          aria-label="Magic Defense do alvo (opcional)"
+          aria-label="Defesa Mágica do alvo (opcional)"
           placeholder="M. Def."
           maxLength={2}
           value={magica}

@@ -7,7 +7,7 @@ import type { ClasseFu } from './tipos'
  */
 export const pilot: ClasseFu = {
   id: 'pilot',
-  nome: 'Pilot',
+  nome: 'Piloto',
   pagina: 158,
   livro: 'techno-fantasy',
   frase: 'Tem um veículo pessoal único, com módulos que reforçam o resto do que o personagem faz.',
@@ -15,35 +15,35 @@ export const pilot: ClasseFu = {
   skills: [
     {
       id: 'technological-compression',
-      nome: 'Technological Compression',
+      nome: 'Compressão Tecnológica',
       maximo: 1,
       resumo:
-        'Com o veículo pessoal vazio, ele pode sumir do mundo a qualquer momento. Se não estiver presente e houver espaço, a ação Inventory com 2 IP o faz aparecer perto de você, e você embarca sem custo.',
+        'Com o veículo pessoal vazio, ele pode sumir do mundo a qualquer momento. Se não estiver presente e houver espaço, a ação Inventário com 2 PI o faz aparecer perto de você, e você embarca sem custo.',
     },
     {
       id: 'flexible-configuration',
-      nome: 'Flexible Configuration',
+      nome: 'Configuração Flexível',
       maximo: 4,
       resumo:
-        'Ao fazer a ação Equipment ou Guard pilotando o veículo pessoal, desative até SL módulos ativos e ative até SL módulos inativos.',
+        'Ao fazer a ação Equipamento ou Guarda pilotando o veículo pessoal, desative até NP módulos ativos e ative até NP módulos inativos.',
     },
     {
       id: 'heart-in-the-engine',
-      nome: 'Heart in the Engine',
+      nome: 'Coração no Motor',
       maximo: 3,
       resumo:
-        'No início do turno, pilotando o veículo pessoal, gaste 10 MP e escolha: SL × 2 de dano a mais no próximo dano do turno; reduzir em SL × 2 o próximo dano sofrido (antes das afinidades); ou sair de slow ou weak.',
+        'No início do turno, pilotando o veículo pessoal, gaste 10 PM e escolha: NP × 2 de dano a mais no próximo dano do turno; reduzir em NP × 2 o próximo dano sofrido (antes das afinidades); ou sair de lento ou fraco.',
     },
     {
       id: 'steady-hand',
-      nome: 'Steady Hand',
+      nome: 'Pulso Firme',
       maximo: 1,
       resumo:
-        'No Accuracy Check com um módulo de arma, troque um dos atributos por MIG (como MIG + WLP num módulo arcano).',
+        'No teste de Precisão com um módulo de arma, troque um dos atributos por VIG (como VIG + VON num módulo arcano).',
     },
     {
       id: 'personal-vehicle',
-      nome: 'Personal Vehicle',
+      nome: 'Veículo Pessoal',
       maximo: 5,
       resumo:
         'No primeiro nível, um veículo pessoal com uma estrutura (Montaria, Exoesqueleto ou Mecha) e três módulos; cada nível seguinte dá mais dois módulos. A estrutura, os módulos e o interruptor Pilotando ficam no card Techno.',

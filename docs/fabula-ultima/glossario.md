@@ -1,7 +1,8 @@
 # Fabula Ultima: glossário PT-BR ↔ inglês
 
-Os PDFs que temos são da edição brasileira (Jambô). Na ficha, os termos do jogo ficam em inglês; esta tabela diz qual
-termo inglês usar para cada termo do livro. **Para o Matheus conferir.**
+Os PDFs que temos são da edição brasileira (Jambô). **Na tela aparece a coluna do livro (PT-BR)**
+(pedido do Matheus, 20/12/2026). A coluna em inglês serve para o código: dela saem os `id` gravados no `data`, que não
+mudam, e a busca de termos nos passos antigos.
 
 Certeza: **ok** = termo conhecido da edição em inglês; **incerto** = tradução nossa ou lembrança sem fonte em inglês
 (confirmar antes de entrar no código). Termos de passos futuros (nomes de Skills, armas, feitiços) entram aqui nos passos

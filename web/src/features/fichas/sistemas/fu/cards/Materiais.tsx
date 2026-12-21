@@ -83,7 +83,7 @@ function MateriaisDaFicha() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Materiais são itens de uso único, de 500 a 3.000 zenit cada. Compre pelo valor cheio, venda por metade, e use o valor total em Projects e na fabricação de itens raros (a sobra se perde).">
+      <Titulo dica="Materiais são itens de uso único, de 500 a 3.000 zênites cada. Compre pelo valor cheio, venda por metade, e use o valor total em projetos e na fabricação de itens raros (a sobra se perde).">
         Materiais da ficha
       </Titulo>
       {dados.materials.length === 0 && <p className="fx-pq m-0">Nenhum material ainda.</p>}
@@ -232,7 +232,7 @@ function OutrasFontes() {
   const motivo = motivoParaNaoCriar(dados, valor)
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Algumas regras dão material: destruir um item rende um material de valor igual ao custo dele; 'Criar material' cria um material de até nível × 30 zenit. Os Pontos de Comércio do Mercador não são controlados aqui.">
+      <Titulo dica="Algumas regras dão material: destruir um item rende um material de valor igual ao custo dele; 'Criar material' cria um material de até nível × 30 zênites. Os Pontos de Comércio do Mercador não são controlados aqui.">
         Destruir item e criar material
       </Titulo>
       <div className="fx-row">

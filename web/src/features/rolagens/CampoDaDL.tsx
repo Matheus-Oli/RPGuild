@@ -10,11 +10,11 @@ export function CampoDaDL({ valor, aoMudar }: { valor: string; aoMudar: (valor: 
   const id = useId()
   return (
     <div className="fu-dl">
-      <label className="lb" htmlFor={id} title="Difficulty Level (opcional)">
-        DL
+      <label className="lb" htmlFor={id} title="Nível de dificuldade (opcional)">
+        ND
       </label>
       <Escolha
-        rotulo="Difficulty Level do livro"
+        rotulo="Nível de dificuldade do livro"
         opcoes={DLS_DO_LIVRO}
         valor={valor}
         formato="botoes"

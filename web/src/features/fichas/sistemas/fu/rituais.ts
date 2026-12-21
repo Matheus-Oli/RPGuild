@@ -25,20 +25,20 @@ export interface DisciplinaDoRitual {
 export const DISCIPLINAS: DisciplinaDoRitual[] = [
   {
     id: 'ritualism',
-    nome: 'Ritualism',
+    nome: 'Ritualismo',
     pares: [['ins', 'wlp']],
     usos: 'Tirar a magia de um objeto, ativar um circuito de almas, sentir a presença de magia.',
   },
   {
     id: 'arcanism',
-    nome: 'Arcanism',
+    nome: 'Arcanismo',
     pares: [['wlp', 'wlp']],
     skill: 'ritual-arcanism',
     usos: 'Um efeito ligado aos domínios de um Arcano vinculado.',
   },
   {
     id: 'chimerism',
-    nome: 'Chimerism',
+    nome: 'Quimerismo',
     pares: [
       ['ins', 'wlp'],
       ['mig', 'wlp'],
@@ -48,21 +48,21 @@ export const DISCIPLINAS: DisciplinaDoRitual[] = [
   },
   {
     id: 'elementalism',
-    nome: 'Elementalism',
+    nome: 'Elementalismo',
     pares: [['ins', 'wlp']],
     skill: 'ritual-elementalism',
     usos: 'Andar sobre a água, moldar pedra, apagar fogo, fazer chover, criar ventania.',
   },
   {
     id: 'entropism',
-    nome: 'Entropism',
+    nome: 'Entropismo',
     pares: [['ins', 'wlp']],
     skill: 'ritual-entropism',
     usos: 'Envelhecer a matéria, mexer no fluxo do tempo, teletransporte.',
   },
   {
     id: 'spiritism',
-    nome: 'Spiritism',
+    nome: 'Espiritualismo',
     pares: [['ins', 'wlp']],
     skill: 'ritual-spiritism',
     usos: 'Sentir a presença e os sentimentos das criaturas, encorajar alguém, fazer dormir.',

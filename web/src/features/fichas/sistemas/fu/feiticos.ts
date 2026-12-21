@@ -50,7 +50,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: false,
     resumo:
-      'A arma equipada de uma criatura voluntária passa a causar dano de air, bolt, earth, fire ou ice (à escolha). Se a arma é sua, faz um ataque livre com ela na mesma ação.',
+      'A arma equipada de uma criatura voluntária passa a causar dano de ar, raio, terra, fogo ou gelo (à escolha). Se a arma é sua, faz um ataque livre com ela na mesma ação.',
   }),
   f({
     id: 'flare',
@@ -62,7 +62,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Instantânea',
     ofensivo: true,
     dano: { n: 25, tipo: 'fire' },
-    resumo: 'Um raio de fogo: HR + 25 de dano fire, que ignora Resistance.',
+    resumo: 'Um raio de fogo: RA + 25 de dano de fogo, que ignora Resistência.',
   }),
   f({
     id: 'fulgur',
@@ -76,7 +76,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     ofensivo: true,
     dano: { n: 15, tipo: 'bolt' },
     resumo:
-      'Uma onda de raios: HR + 15 de dano bolt em cada alvo atingido. Opportunity: os atingidos ficam dazed.',
+      'Uma onda de raios: RA + 15 de dano de raio em cada alvo atingido. Oportunidade: os atingidos ficam atordoados.',
   }),
   f({
     id: 'glacies',
@@ -90,7 +90,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     ofensivo: true,
     dano: { n: 15, tipo: 'ice' },
     resumo:
-      'Uma camada de gelo: HR + 15 de dano ice em cada alvo atingido. Opportunity: os atingidos ficam slow.',
+      'Uma camada de gelo: RA + 15 de dano de gelo em cada alvo atingido. Oportunidade: os atingidos ficam lentos.',
   }),
   f({
     id: 'soaring-strike',
@@ -102,7 +102,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Instantânea',
     ofensivo: false,
     resumo:
-      'Ataque livre com a arma corpo a corpo equipada, que alcança até quem voa. Com Sword, Spear ou Brawling, +5 de dano. Alvo voador atingido pousa na hora.',
+      'Ataque livre com a arma corpo a corpo equipada, que alcança até quem voa. Com espada, lança ou luta, +5 de dano. Alvo voador atingido pousa na hora.',
   }),
   f({
     id: 'iceberg',
@@ -114,7 +114,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Instantânea',
     ofensivo: true,
     dano: { n: 25, tipo: 'ice' },
-    resumo: 'Um pilar de gelo: HR + 25 de dano ice, que ignora Resistance.',
+    resumo: 'Um pilar de gelo: RA + 25 de dano de gelo, que ignora Resistência.',
   }),
   f({
     id: 'ignis',
@@ -128,7 +128,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     ofensivo: true,
     dano: { n: 15, tipo: 'fire' },
     resumo:
-      'Uma chuva de fogo: HR + 15 de dano fire em cada alvo atingido. Opportunity: os atingidos ficam shaken.',
+      'Uma chuva de fogo: RA + 15 de dano de fogo em cada alvo atingido. Oportunidade: os atingidos ficam abalados.',
   }),
   f({
     id: 'elemental-shroud',
@@ -140,7 +140,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 3,
     duracao: 'Cena',
     ofensivo: false,
-    resumo: 'Os alvos ganham Resistance a air, bolt, earth, fire ou ice (um tipo, à escolha).',
+    resumo: 'Os alvos ganham Resistência a ar, raio, terra, fogo ou gelo (um tipo, à escolha).',
   }),
   f({
     id: 'boulder',
@@ -152,7 +152,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Instantânea',
     ofensivo: true,
     dano: { n: 25, tipo: 'earth' },
-    resumo: 'Uma rocha enorme: HR + 25 de dano earth, que ignora Resistance.',
+    resumo: 'Uma rocha enorme: RA + 25 de dano de terra, que ignora Resistência.',
   }),
   f({
     id: 'thunderbolt',
@@ -164,7 +164,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Instantânea',
     ofensivo: true,
     dano: { n: 25, tipo: 'bolt' },
-    resumo: 'Um relâmpago: HR + 25 de dano bolt, que ignora Resistance.',
+    resumo: 'Um relâmpago: RA + 25 de dano de raio, que ignora Resistência.',
   }),
   f({
     id: 'terra',
@@ -178,7 +178,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     ofensivo: true,
     dano: { n: 15, tipo: 'earth' },
     resumo:
-      'Pontas de pedra: HR + 15 de dano earth em cada alvo atingido; não alcança quem está no ar. Opportunity: os atingidos fazem uma ação a menos no próximo turno.',
+      'Pontas de pedra: RA + 15 de dano de terra em cada alvo atingido; não alcança quem está no ar. Oportunidade: os atingidos fazem uma ação a menos no próximo turno.',
   }),
   f({
     id: 'ventus',
@@ -192,7 +192,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     ofensivo: true,
     dano: { n: 15, tipo: 'air' },
     resumo:
-      'Ventos fortes: HR + 15 de dano air em cada alvo atingido. Opportunity: os voadores atingidos pousam.',
+      'Ventos fortes: RA + 15 de dano de ar em cada alvo atingido. Oportunidade: os voadores atingidos pousam.',
   }),
   f({
     id: 'vortex',
@@ -204,7 +204,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: true,
     dano: { n: 25, tipo: 'air' },
-    resumo: 'Ventos de alta pressão: HR + 25 de dano air, que ignora Resistance.',
+    resumo: 'Ventos de alta pressão: RA + 25 de dano de ar, que ignora Resistência.',
   }),
 
   // ------------------------------------------------ Entropist (p. 192–193)
@@ -218,7 +218,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: false,
     resumo:
-      'No fim de cada turno, o alvo pode fazer um ataque livre ou lançar um feitiço de até 10 MP sem gastar ação (pagando o MP). Acaba no segundo uso.',
+      'No fim de cada turno, o alvo pode fazer um ataque livre ou lançar um feitiço de até 10 PM sem gastar ação (pagando o PM). Acaba no segundo uso.',
   }),
   f({
     id: 'anomaly',
@@ -230,7 +230,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: true,
     resumo:
-      'Dano de um tipo que o alvo absorve ou a que é imune passa a ser Vulnerability; acaba na primeira vez.',
+      'Dano de um tipo que o alvo absorve ou a que é imune passa a ser Vulnerabilidade; acaba na primeira vez.',
   }),
   f({
     id: 'gamble',
@@ -243,7 +243,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Instantânea',
     ofensivo: false,
     resumo:
-      'Role o dado atual de WLP uma vez por 10 MP gastos e escolha um resultado: 1 perde metade do HP e do MP; 2–3 todos na cena ficam poisoned; 4–6 todos ficam slow; 7–8 até três criaturas recuperam 50 HP e todos os status; 9+ 30 de dano (tipo num d6: air, bolt, dark, earth, fire, poison) em quantas criaturas quiser.',
+      'Role o dado atual de VON uma vez por 10 PM gastos e escolha um resultado: 1 perde metade do PV e do PM; 2–3 todos na cena ficam envenenados; 4–6 todos ficam lentos; 7–8 até três criaturas recuperam 50 PV e todas as condições; 9+ 30 de dano (tipo num d6: ar, raio, trevas, terra, fogo, veneno) em quantas criaturas quiser.',
   }),
   f({
     id: 'dark-weapon',
@@ -255,7 +255,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: false,
     resumo:
-      'A arma equipada de uma criatura voluntária passa a causar dano dark. Se a arma é sua, faz um ataque livre com ela na mesma ação.',
+      'A arma equipada de uma criatura voluntária passa a causar dano de trevas. Se a arma é sua, faz um ataque livre com ela na mesma ação.',
   }),
   f({
     id: 'dispel',
@@ -277,7 +277,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 1,
     duracao: 'Instantânea',
     ofensivo: true,
-    resumo: 'O alvo perde HR + 20 MP, e você recupera metade do que ele perdeu de fato.',
+    resumo: 'O alvo perde RA + 20 PM, e você recupera metade do que ele perdeu de fato.',
   }),
   f({
     id: 'drain-vigor',
@@ -289,7 +289,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Instantânea',
     ofensivo: true,
     dano: { n: 15, tipo: 'dark' },
-    resumo: 'HR + 15 de dano dark, e você recupera metade do HP que o alvo perdeu de fato.',
+    resumo: 'RA + 15 de dano de trevas, e você recupera metade do PV que o alvo perdeu de fato.',
   }),
   f({
     id: 'divination',
@@ -301,7 +301,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: false,
     resumo:
-      'Duas vezes na cena, força uma criatura que você vê a rolar de novo os dois dados de um Check (não vale em Critical nem Fumble).',
+      'Duas vezes na cena, força uma criatura que você vê a rolar de novo os dois dados de um teste (não vale em sucesso crítico nem falha crítica).',
   }),
   f({
     id: 'reflect',
@@ -338,7 +338,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     ofensivo: true,
     dano: { n: 15, tipo: 'dark' },
     resumo:
-      'Energia das trevas: HR + 15 de dano dark em cada alvo atingido. Opportunity: os atingidos ficam weak.',
+      'Energia das trevas: RA + 15 de dano de trevas em cada alvo atingido. Oportunidade: os atingidos ficam fracos.',
   }),
   f({
     id: 'omega',
@@ -349,7 +349,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 1,
     duracao: 'Instantânea',
     ofensivo: true,
-    resumo: 'O alvo perde 20 HP + metade do nível dele (não é dano, não tem tipo).',
+    resumo: 'O alvo perde 20 PV + metade do nível dele (não é dano, não tem tipo).',
   }),
 
   // ------------------------------------------------ Spiritist (p. 198–199)
@@ -363,7 +363,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 3,
     duracao: 'Instantânea',
     ofensivo: true,
-    resumo: 'Cada alvo atingido fica shaken ou dazed (um dos dois, à escolha).',
+    resumo: 'Cada alvo atingido fica abalado ou atordoado (um dos dois, à escolha).',
   }),
   f({
     id: 'soul-weapon',
@@ -375,7 +375,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: false,
     resumo:
-      'A arma equipada de uma criatura voluntária passa a causar dano light. Se a arma é sua, faz um ataque livre com ela na mesma ação.',
+      'A arma equipada de uma criatura voluntária passa a causar dano de luz. Se a arma é sua, faz um ataque livre com ela na mesma ação.',
   }),
   f({
     id: 'aura',
@@ -388,7 +388,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: false,
     resumo:
-      'A Magic Defense dos alvos vira 12 (13 a partir do seu nível 20, 14 a partir do 40), se a deles for menor.',
+      'A Defesa Mágica dos alvos vira 12 (13 a partir do seu nível 20, 14 a partir do 40), se a deles for menor.',
   }),
   f({
     id: 'barrier',
@@ -401,7 +401,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     duracao: 'Cena',
     ofensivo: false,
     resumo:
-      'A Defense dos alvos vira 12 (13 a partir do seu nível 20, 14 a partir do 40), se a deles for menor.',
+      'A Defesa dos alvos vira 12 (13 a partir do seu nível 20, 14 a partir do 40), se a deles for menor.',
   }),
   f({
     id: 'spiritual-bastion',
@@ -413,7 +413,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 3,
     duracao: 'Cena',
     ofensivo: false,
-    resumo: 'Os alvos ganham Resistance a light, dark ou poison (um tipo, à escolha).',
+    resumo: 'Os alvos ganham Resistência a luz, trevas ou veneno (um tipo, à escolha).',
   }),
   f({
     id: 'heal',
@@ -425,7 +425,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 3,
     duracao: 'Instantânea',
     ofensivo: false,
-    resumo: 'Cada alvo recupera 40 HP (50 a partir do seu nível 20, 60 a partir do 40).',
+    resumo: 'Cada alvo recupera 40 PV (50 a partir do seu nível 20, 60 a partir do 40).',
   }),
   f({
     id: 'awaken',
@@ -447,7 +447,8 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 1,
     duracao: 'Instantânea',
     ofensivo: true,
-    resumo: 'O alvo fica enraged e não pode usar Guard nem Spell até o fim do próximo turno dele.',
+    resumo:
+      'O alvo fica enfurecido e não pode usar Guarda nem Feitiço até o fim do próximo turno dele.',
   }),
   f({
     id: 'lux',
@@ -461,7 +462,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     ofensivo: true,
     dano: { n: 15, tipo: 'light' },
     resumo:
-      'Raios de luz: HR + 15 de dano light em cada alvo atingido. Opportunity: os atingidos ficam dazed.',
+      'Raios de luz: RA + 15 de dano de luz em cada alvo atingido. Oportunidade: os atingidos ficam atordoados.',
   }),
   f({
     id: 'mercy',
@@ -472,7 +473,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 1,
     duracao: 'Cena',
     ofensivo: false,
-    resumo: 'Na primeira vez que o alvo cairia a 0 HP, fica com 1 HP; aí o feitiço acaba.',
+    resumo: 'Na primeira vez que o alvo cairia a 0 PV, fica com 1 PV; aí o feitiço acaba.',
   }),
   f({
     id: 'cleanse',
@@ -484,7 +485,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 3,
     duracao: 'Instantânea',
     ofensivo: false,
-    resumo: 'Os alvos se livram de todos os status.',
+    resumo: 'Os alvos se livram de todas as condições.',
   }),
   f({
     id: 'reinforce',
@@ -496,7 +497,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 3,
     duracao: 'Cena',
     ofensivo: false,
-    resumo: 'Os alvos ficam imunes a um status (à escolha).',
+    resumo: 'Os alvos ficam imunes a uma condição (à escolha).',
   }),
   f({
     id: 'torpor',
@@ -508,7 +509,7 @@ export const FEITICOS: FeiticoDoCatalogo[] = [
     maxAlvos: 3,
     duracao: 'Instantânea',
     ofensivo: true,
-    resumo: 'Cada alvo atingido fica weak ou slow (um dos dois, à escolha).',
+    resumo: 'Cada alvo atingido fica fraco ou lento (um dos dois, à escolha).',
   }),
 ]
 
@@ -520,9 +521,9 @@ export const SKILL_DOS_FEITICOS: Record<
   ClasseQueConjura,
   { id: string; nome: string; classe: string }
 > = {
-  elementalist: { id: 'elemental-magic', nome: 'Elemental Magic', classe: 'Elementalist' },
-  entropist: { id: 'entropic-magic', nome: 'Entropic Magic', classe: 'Entropist' },
-  spiritist: { id: 'spiritual-magic', nome: 'Spiritual Magic', classe: 'Spiritist' },
+  elementalist: { id: 'elemental-magic', nome: 'Magia Elemental', classe: 'Elementalista' },
+  entropist: { id: 'entropic-magic', nome: 'Magia Entrópica', classe: 'Entropista' },
+  spiritist: { id: 'spiritual-magic', nome: 'Magia Espiritual', classe: 'Espiritualista' },
 }
 
 export const CLASSES_QUE_CONJURAM = Object.keys(SKILL_DOS_FEITICOS) as ClasseQueConjura[]
@@ -559,7 +560,7 @@ export function motivoParaNaoAprender(d: DadosFu, x: FeiticoDoCatalogo): string 
   const linha = vagasDeFeiticos(d).find((l) => l.classe === x.classe)
   if (!linha || linha.limite === 0) return `requer ${SKILL_DOS_FEITICOS[x.classe].nome}`
   if (linha.aprendidos >= linha.limite)
-    return `já são ${linha.limite} (SL de ${SKILL_DOS_FEITICOS[x.classe].nome})`
+    return `já são ${linha.limite} (NP de ${SKILL_DOS_FEITICOS[x.classe].nome})`
   return null
 }
 
@@ -651,7 +652,7 @@ export const FEITICOS_DO_ARBOREO = FEITICOS_DE_NPC.filter((f) => f.id !== 'devas
 /** O Feitiço de NPC como vai para a ficha: nome, PM, alvo e texto do livro; o tipo de dano a pessoa escolhe. */
 export const feiticoDeNpcParaAFicha = (
   id: string,
-  classe: string = 'Arboreal',
+  classe: string = 'Arbóreo',
 ): FeiticoDaFicha | null => {
   const x = feiticoDeNpcDoCatalogo(id)
   if (!x || x.id === 'devastation') return null
@@ -671,7 +672,7 @@ export const feiticoDeNpcParaAFicha = (
 }
 
 /** O nome gravado no feitiço de NPC da Talking Beast (Atlas Natural Fantasy, p. 124). */
-export const CLASSE_DA_FERA = 'Talking Beast'
+export const CLASSE_DA_FERA = 'Fera Falante'
 
 /** Feitiço de NPC da Talking Beast: o Magic Check é MIG + WLP. */
 export const ehFeiticoDaFera = (s: FeiticoDaFicha) =>

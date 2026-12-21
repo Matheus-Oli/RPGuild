@@ -28,7 +28,7 @@ import { ITENS_DE_IP, TIPOS_DE_DANO } from '../equipamento'
 import { usarItemDeIp } from '../inventario'
 import { imuneAoStatus, lembretesDe, origensDaImunidade } from '../motor'
 import { atualDa, emCrisis, limiteDaCrisis, maximoDa } from '../regras'
-import { NOME_DO_STATUS } from '../textos'
+import { NOME_DO_STATUS, nomeDoCodigo, deDano } from '../textos'
 import { useFu } from '../useFu'
 import { AcoesDasSkills } from './AcoesDasSkills'
 
@@ -63,7 +63,7 @@ export function Conflito() {
   const lembretesDoGuard = dados.conflict.guard ? lembretesDe(dados, 'guard') : []
   const fechar = () => setJanela(null)
   const descansou =
-    'Descansou: HP, MP e status recuperados. No fim da cena de descanso, crie um Bond, some ou troque uma emoção (p. 91).'
+    'Descansou: PV, PM e condições. No fim da cena de descanso, crie um Laço, some ou troque uma emoção (p. 91).'
 
   return (
     <div className="fu-conflito">
@@ -82,19 +82,19 @@ export function Conflito() {
             type="button"
             className="fu-botao"
             aria-pressed={dados.conflict.guard}
-            title="Guard: até o começo do seu próximo turno"
+            title="Guarda: até o começo do seu próximo turno"
             onClick={() => mudarDados((d) => ({ conflict: { guard: !d.conflict.guard } }))}
           >
-            {dados.conflict.guard ? 'Acabou o Guard' : 'Fazer Guard'}
+            {dados.conflict.guard ? 'Acabou a Guarda' : 'Fazer Guarda'}
           </button>
         </div>
       )}
       {dados.conflict.guard && (
         <div className="fu-guard" role="status">
-          <b>Em Guard</b> até o começo do seu próximo turno: Resistant a todo dano, +2 nos Opposed
-          Checks e pode cobrir uma criatura dos ataques corpo a corpo.
+          <b>Em Guarda</b> até o começo do seu próximo turno: Resistente a todo dano, +2 nos testes
+          opostos e pode cobrir uma criatura dos ataques corpo a corpo.
           {lembretesDoGuard.length > 0 && (
-            <ul className="fu-lembretes" aria-label="Lembretes do Guard">
+            <ul className="fu-lembretes" aria-label="Lembretes da Guarda">
               {lembretesDoGuard.map((l) => (
                 <li key={l.nome} className="fx-pq">
                   <b>{l.nome}:</b> {l.nota}
@@ -111,7 +111,7 @@ export function Conflito() {
           <ul className="fu-chips" aria-label="Afinidades">
             {comAfinidade.map(({ t, a, origem }) => (
               <li key={t} className={`fu-chip fu-chip-${a}`} title={origem}>
-                {t}: {NOME_DA_AFINIDADE[a]}
+                {nomeDoCodigo(t)}: {NOME_DA_AFINIDADE[a]}
               </li>
             ))}
           </ul>
@@ -143,7 +143,7 @@ export function Conflito() {
             <button
               type="button"
               className="fu-botao"
-              title="Recupera todo o HP, o MP e os status (p. 90)"
+              title="Recupera todo o PV, o PM e as condições (p. 90)"
               onClick={() => {
                 mudarDados(descansar(dados))
                 setAviso(descansou)
@@ -168,19 +168,19 @@ export function Conflito() {
               disabled={!podeArmarMagicTent(dados)}
               title={
                 podeArmarMagicTent(dados)
-                  ? `Gasta ${IP_DA_MAGIC_TENT} IP: o grupo descansa nos ermos`
-                  : `Precisa de ${IP_DA_MAGIC_TENT} IP`
+                  ? `Gasta ${IP_DA_MAGIC_TENT} PI: o grupo descansa nos ermos`
+                  : `Precisa de ${IP_DA_MAGIC_TENT} PI`
               }
               onClick={() => {
                 mudarDados((d) => usarItemDeIp(d, TENDA, true))
-                setAviso(`Magic Tent: −${IP_DA_MAGIC_TENT} IP. ${descansou}`)
+                setAviso(`Barraca Mágica: −${IP_DA_MAGIC_TENT} PI. ${descansou}`)
               }}
             >
-              Magic Tent ({IP_DA_MAGIC_TENT} IP)
+              Barraca Mágica ({IP_DA_MAGIC_TENT} PI)
             </button>
           </div>
           <span className="fx-pq">
-            Nos ermos: Magic Tent, abrigo amigo ou lugar seguro. Na cidade: estalagem ou abrigo
+            Nos ermos: Barraca Mágica, abrigo amigo ou lugar seguro. Na cidade: estalagem ou abrigo
             amigo.
           </span>
         </div>
@@ -255,7 +255,7 @@ function EstadoDoConflito({ aoSacrificar }: { aoSacrificar: () => void }) {
           <button
             type="button"
             className="fu-botao"
-            title={`Recupera a consciência e fica com ${limiteDaCrisis(dados)} HP (Crisis)`}
+            title={`Recupera a consciência e fica com ${limiteDaCrisis(dados)} PV (crise)`}
             onClick={() => mudarDados(voltarNaProximaCena(dados))}
           >
             Próxima cena
@@ -267,20 +267,20 @@ function EstadoDoConflito({ aoSacrificar }: { aoSacrificar: () => void }) {
   if (ficha.isNpc && atualDa(dados, 'hp') === 0)
     return (
       <div className="fu-estado fu-estado-zero" role="status">
-        <b>0 HP.</b> O mestre decide o destino do NPC.
+        <b>0 PV.</b> O mestre decide o destino do NPC.
       </div>
     )
   if (precisaEscolherNoZero(dados))
     return (
       <div className="fu-estado fu-estado-zero" role="alert">
-        <b>0 HP: Surrender ou Sacrifice.</b>
+        <b>0 PV: rendição ou sacrifício.</b>
         {editavel ? (
           <span className="fu-conflito-bt">
             <button type="button" className="fu-botao" onClick={() => mudarDados(render(dados))}>
-              Surrender (+{FABULA_POINTS_DA_RENDICAO} Fabula Points)
+              Rendição (+{FABULA_POINTS_DA_RENDICAO} Pontos de Fabula)
             </button>
             <button type="button" className="fu-botao fu-botao-perigo" onClick={aoSacrificar}>
-              Sacrifice…
+              Sacrifício…
             </button>
           </span>
         ) : (
@@ -291,7 +291,7 @@ function EstadoDoConflito({ aoSacrificar }: { aoSacrificar: () => void }) {
   if (emCrisis(dados))
     return (
       <div className="fu-estado fu-estado-crisis" role="status">
-        <span className="fu-crisis">Crisis</span> {atualDa(dados, 'hp')} HP, metade do máximo ou
+        <span className="fu-crisis">Crise</span> {atualDa(dados, 'hp')} PV, metade do máximo ou
         menos.
       </div>
     )
@@ -304,15 +304,15 @@ function JanelaDeSacrificio({ onFechar }: { onFechar: () => void }) {
     <AreaDeRolagem>
       <div className="flex flex-col gap-3.5 p-7 max-lg:p-5">
         <h2 id="fu-sacr-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          Sacrifice
+          Sacrifício
         </h2>
         <p className="m-0">
           O personagem dá a vida para fazer algo impossível, narrado com o mestre. Só vale com pelo
           menos duas destas (p. 88):
         </p>
         <ul className="m-0 flex flex-col gap-1 pl-5">
-          <li>Um Villain está em cena.</li>
-          <li>O sacrifício ajuda alguém com quem você tem um Bond.</li>
+          <li>Um vilão está em cena.</li>
+          <li>O sacrifício ajuda alguém com quem você tem um Laço.</li>
           <li>Você acredita que o sacrifício torna o mundo melhor.</li>
         </ul>
         <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
@@ -361,7 +361,9 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
           const st = status.filter((s) => !imuneAoStatus(dados, s))
           onFechar(
             [
-              valor > 0 ? `${valor} de dano ${semTipo ? 'sem tipo' : tipo}: ${r.conta}.` : '',
+              valor > 0
+                ? `${valor} de dano ${semTipo ? 'sem tipo' : deDano(tipo)}: ${r.conta}.`
+                : '',
               st.length ? `Ficou ${st.map((s) => NOME_DO_STATUS[s].nome).join(', ')}.` : '',
             ]
               .filter(Boolean)
@@ -373,8 +375,8 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
           Tomar dano
         </h2>
         <p className="m-0 text-muted-foreground">
-          O dano do ataque ou do feitiço e o tipo; a ficha aplica a afinidade (p. 68). Os status do
-          efeito entram juntos.
+          O dano do ataque ou do feitiço e o tipo; a ficha aplica a afinidade (p. 68). As condições
+          do efeito entram juntas.
         </p>
         <label className="flex items-center gap-3">
           <span className="text-muted-foreground">Dano</span>
@@ -393,17 +395,17 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
           formato="botoes"
           compacta
           valor={tipo}
-          opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+          opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
           aoMudar={(t) => t && setTipo(t as TipoDeDano)}
         />
         <button
           type="button"
           className="fu-status-bt self-start"
           aria-pressed={ignora}
-          title="Piercing e outros efeitos que ignoram Resistance"
+          title="Perfuradora e outros efeitos que ignoram Resistência"
           onClick={() => setIgnora((v) => !v)}
         >
-          O dano ignora Resistance
+          O dano ignora Resistência
         </button>
         <button
           type="button"
@@ -412,10 +414,10 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
           title="Ataque de quem tem o Arcano da Espada fundido (p. 181): o dano não tem tipo"
           onClick={() => setSemTipo((v) => !v)}
         >
-          Dano sem tipo (Affinities não contam)
+          Dano sem tipo (afinidades não contam)
         </button>
-        <span className="text-muted-foreground">Status do efeito</span>
-        <div className="fu-status" role="group" aria-label="Status do efeito">
+        <span className="text-muted-foreground">Condições do efeito</span>
+        <div className="fu-status" role="group" aria-label="Condições do efeito">
           {STATUS.map((s) => {
             const imune = imuneAoStatus(dados, s)
             return (
@@ -436,11 +438,11 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
         </div>
         {valor > 0 && (
           <p className="m-0" role="status">
-            {r.conta}. HP <b className="num">{hp}</b> →{' '}
+            {r.conta}. PV <b className="num">{hp}</b> →{' '}
             <b className="num">
               {r.perde < 0 ? Math.min(hp - r.perde, maximoDa(dados, 'hp')) : depois}
             </b>
-            {r.perde >= 0 && depois === 0 && !dados.conflict.surrendered && ' (0 HP)'}
+            {r.perde >= 0 && depois === 0 && !dados.conflict.surrendered && ' (0 PV)'}
           </p>
         )}
         <div className="mt-2 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
@@ -469,18 +471,19 @@ function JanelaDeAfinidades({ onFechar }: { onFechar: () => void }) {
           Afinidades
         </h2>
         <p className="m-0 text-muted-foreground">
-          A ficha já soma os Rare Items equipados, o Arcano fundido, o Dark Blood em Crisis e o
-          Guard. Escreva aqui as outras (item com efeito próprio, feitiço, decisão do mestre).
-          Absorb vence todas; Immune vence Resistant e Vulnerable; Resistant e Vulnerable se anulam.
+          A ficha já soma os itens raros equipados, o Arcano fundido, o Sangue das Trevas em crise e
+          a Guarda. Escreva aqui as outras (item com efeito próprio, feitiço, decisão do mestre).
+          Absorção vence todas; Imune vence Resistente e Vulnerável; Resistente e Vulnerável se
+          anulam.
         </p>
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {TIPOS_DE_DANO.map((t) => {
             const auto = automaticas(t)
             return (
               <li key={t} className="flex flex-col gap-1">
-                <b>{t}</b>
+                <b>{nomeDoCodigo(t)}</b>
                 <Escolha
-                  rotulo={`Afinidade a ${t}`}
+                  rotulo={`Afinidade a ${nomeDoCodigo(t)}`}
                   formato="botoes"
                   compacta
                   desmarcavel
@@ -500,8 +503,8 @@ function JanelaDeAfinidades({ onFechar }: { onFechar: () => void }) {
             )
           })}
         </ul>
-        <span className="text-muted-foreground">Imune a status</span>
-        <div className="fu-status" role="group" aria-label="Imunidades a status escritas">
+        <span className="text-muted-foreground">Imune a condições</span>
+        <div className="fu-status" role="group" aria-label="Imunidades a condições escritas">
           {STATUS.map((s) => {
             const outras = imunidades[s].filter((o) => o !== 'escrita na ficha')
             return (
@@ -550,7 +553,7 @@ export function AcoesDoConflito() {
                 aria-pressed={dados.conflict.guard}
                 onClick={() => mudarDados((d) => ({ conflict: { guard: !d.conflict.guard } }))}
               >
-                {dados.conflict.guard ? 'Acabou o Guard' : 'Fazer Guard'}
+                {dados.conflict.guard ? 'Acabou a Guarda' : 'Fazer Guarda'}
               </button>
             )}
           </li>

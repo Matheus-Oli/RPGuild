@@ -2,43 +2,43 @@ import type { ClasseFu } from './tipos'
 
 export const elementalist: ClasseFu = {
   id: 'elementalist',
-  nome: 'Elementalist',
+  nome: 'Elementalista',
   pagina: 186,
   frase: 'Canaliza as almas da água, da terra, do fogo e do ar em feitiços devastadores.',
   beneficios: { mp: 5, rituals: true },
   skills: [
     {
       id: 'cataclysm',
-      nome: 'Cataclysm',
+      nome: 'Cataclismo',
       maximo: 3,
       resumo:
-        'Com uma arma Arcane equipada, ao lançar um feitiço de duração instantânea, pode somar até SL × 10 MP ao custo; cada 10 MP a mais dá +5 de dano.',
+        'Com uma arma arcana equipada, ao lançar um feitiço de duração instantânea, pode somar até NP × 10 PM ao custo; cada 10 PM a mais dá +5 de dano.',
     },
     {
       id: 'elemental-magic',
-      nome: 'Elemental Magic',
+      nome: 'Magia Elemental',
       maximo: 10,
       resumo:
-        'Cada SL ensina um feitiço de Elementalist. Os feitiços ofensivos usam INS + WLP no Magic Check.',
+        'Cada NP ensina um feitiço de Elementalista. Os feitiços ofensivos usam AST + VON no teste de Magia.',
     },
     {
       id: 'magic-artillery',
-      nome: 'Magic Artillery',
+      nome: 'Artilharia Mágica',
       maximo: 3,
-      resumo: 'Com uma arma Arcane equipada, +SL × 2 no Magic Check dos feitiços ofensivos.',
+      resumo: 'Com uma arma arcana equipada, +NP × 2 no teste de Magia dos feitiços ofensivos.',
     },
     {
       id: 'ritual-elementalism',
-      nome: 'Ritual Elementalism',
+      nome: 'Elementalismo Ritualista',
       maximo: 1,
-      resumo: 'Faz Rituals de Elementalism. O Magic Check usa INS + WLP.',
+      resumo: 'Faz rituais de elementalismo. O teste de Magia usa AST + VON.',
     },
     {
       id: 'spellblade',
-      nome: 'Spellblade',
+      nome: 'Lâmina Mágica',
       maximo: 4,
       resumo:
-        'Num feitiço ofensivo de um alvo só, com custo total até SL × 20 MP, pode lançá-lo pela arma equipada que não seja Arcane: o Magic Check usa a fórmula de Accuracy da arma e, se ela tiver DEX, soma +SL.',
+        'Num feitiço ofensivo de um alvo só, com custo total até NP × 20 PM, pode lançá-lo pela arma equipada que não seja arcana: o teste de Magia usa a fórmula de Precisão da arma e, se ela tiver DES, soma +NP.',
     },
   ],
 }

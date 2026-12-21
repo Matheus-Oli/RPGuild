@@ -55,6 +55,7 @@ import { NOME_DO_ATRIBUTO } from '../textos'
 import { useFu } from '../useFu'
 import { darIguaria, useAliadosDeAcampamento } from '@/lib/api/fichas'
 import { mensagemDoErro } from '../natural/pedidos'
+import { nomeDoCodigo } from '../textos'
 import { temDosagemPrecisa } from '../regras'
 import { custoEmZenit } from '../natural/comercio'
 
@@ -113,12 +114,12 @@ function Jardim() {
   const efeitos = plantada ? efeitosDaSemente(plantada.semente, plantada.secoes) : []
 
   const plantar = (id: string) => {
-    if (atualDa(dados, 'mp') < CUSTO_DE_PLANTAR) return setAviso(`Falta MP (${CUSTO_DE_PLANTAR}).`)
+    if (atualDa(dados, 'mp') < CUSTO_DE_PLANTAR) return setAviso(`Falta PM (${CUSTO_DE_PLANTAR}).`)
     mudarDados((d) => ({
       ...perder(d, 'mp', CUSTO_DE_PLANTAR),
       garden: { planted: id, clock: 0, thumbUsed: false, greaterUsed: false },
     }))
-    setAviso(`Plantou ${sementeDoCatalogo(id)?.nome}: −${CUSTO_DE_PLANTAR} MP.`)
+    setAviso(`Plantou ${sementeDoCatalogo(id)?.nome}: −${CUSTO_DE_PLANTAR} PM.`)
   }
   const fimDoTurno = () => {
     const novo = Math.min(SECOES_DA_GERMINACAO, dados.garden.clock + 1)
@@ -143,15 +144,15 @@ function Jardim() {
     const tree = slTotal(dados, 'tree-of-life')
     setAviso(
       tree
-        ? `Tree of Life: uma criatura em Crisis recupera ${5 + tree * 5} HP.`
+        ? `Árvore da Vida: uma criatura em crise recupera ${5 + tree * 5} PV.`
         : 'Magissemente removida.',
     )
   }
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Chloromancy: a magissemente plantada no jardim e o Relógio de Germinação (4 seções). Plantar custa 20 MP e uma ação; a magissemente sai ao fim da cena.">
-        Jardim (Floralist)
+      <Titulo dica="Cloromancia: a magissemente plantada no jardim e o Relógio de Germinação (4 seções). Plantar custa 20 PM e uma ação; a magissemente sai ao fim da cena.">
+        Jardim (Floralista)
       </Titulo>
       <p className="fx-pq m-0">
         Conhece {conhecidas.length} de {np} magissementes.
@@ -275,7 +276,7 @@ function Receitas() {
   }
   const comprar = async (aleatorio: boolean) => {
     const preco = custoEmZenit(dados, aleatorio ? PRECO_ALEATORIO : PRECO_ESCOLHIDO)
-    if (dados.inventory.zenit < preco) return setResultado(`Falta zenit (${preco}).`)
+    if (dados.inventory.zenit < preco) return setResultado(`Faltam zênites (${preco}).`)
     if (aleatorio && !(await sortear())) return
     if (!aleatorio) adicionar(nome.trim() || 'Ingrediente', null)
     mudarDados((d) => ({ inventory: { zenit: d.inventory.zenit - preco } }))
@@ -313,7 +314,7 @@ function Receitas() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Cooking: cada ingrediente tem um sabor; a combinação de dois sabores tem um efeito (d12), descoberto na primeira vez e igual para sempre. Uma iguaria usa 2 ou 3 ingredientes.">
+      <Titulo dica="Culinária: cada ingrediente tem um sabor; a combinação de dois sabores tem um efeito (d12), descoberto na primeira vez e igual para sempre. Uma iguaria usa 2 ou 3 ingredientes.">
         Receitas (Gourmet)
       </Titulo>
       <p className="fx-pq m-0">
@@ -430,7 +431,7 @@ function Receitas() {
                       opcoes={(e.escolha === 'atributo'
                         ? ATRIBUTOS_DA_IGUARIA
                         : OPCOES_DA_ESCOLHA[e.escolha]
-                      ).map((o) => ({ valor: o, rotulo: o }))}
+                      ).map((o) => ({ valor: o, rotulo: nomeDoCodigo(o) }))}
                       aoMudar={(o) => guardarCombo(chave, c.effect, o)}
                     />
                   )}
@@ -543,7 +544,7 @@ function Receitas() {
                 setResultado(
                   alvo === 'inimigos'
                     ? 'Iguaria preparada: aplique os efeitos nos inimigos atingidos.'
-                    : `Iguaria preparada e aplicada em você (cura e status; o resto vale no conflito).${aviso}`,
+                    : `Iguaria preparada e aplicada em você (cura e condições; o resto vale no conflito).${aviso}`,
                 )
                 setEscolhidos([])
               }}
@@ -601,8 +602,8 @@ function EspecialidadeDaCasa() {
             compacta
             valor={casa.options}
             opcoes={[
-              { valor: 'light', rotulo: 'light' },
-              { valor: 'dark', rotulo: 'dark' },
+              { valor: 'light', rotulo: 'luz' },
+              { valor: 'dark', rotulo: 'trevas' },
             ]}
             aoMudar={(v) => mudarDados({ recipes: { house: { options: v } } })}
           />
@@ -641,11 +642,11 @@ function Invocacao() {
   // Power of the Five Wellsprings: depois de invocar, um atributo conta um tamanho maior (terra, à escolha).
   const cincoMananciais = !!temHeroica(dados, 'power-of-the-five-wellsprings')
   const invocar = (nome: string, texto: string, manancial: Manancial) => {
-    if (atualDa(dados, 'mp') < custo) return setAviso(`Falta MP (${custo}).`)
+    if (atualDa(dados, 'mp') < custo) return setAviso(`Falta PM (${custo}).`)
     const boost = cincoMananciais ? (ATRIBUTO_DO_MANANCIAL[manancial] ?? daTerra) : null
     mudarDados((d) => ({ ...perder(d, 'mp', custo), ...(boost ? { invoker: { boost } } : {}) }))
     setAviso(
-      `${nome} (−${custo} MP${extra ? `, ${extra + 1} alvos` : ''}): ${texto}` +
+      `${nome} (−${custo} PM${extra ? `, ${extra + 1} alvos` : ''}): ${texto}` +
         (boost
           ? ` Cinco Mananciais: seu ${NOME_DO_ATRIBUTO[boost].sigla} conta um tamanho maior até o fim da cena (em conflito); um aliado que você vê também conta um atributo um tamanho maior (aplicado à mão na ficha dele).`
           : ''),
@@ -653,8 +654,8 @@ function Invocacao() {
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Invocation: uma ação e 5 MP, com um dos dois mananciais da cena. NP 1: explosão; NP 2: + praga; NP 3: todas. Nível 20: +5 de dano e +10 de cura ou PM; nível 40: +10 e +20.">
-        Invocações (Invoker)
+      <Titulo dica="Invocação: uma ação e 5 PM, com um dos dois mananciais da cena. NP 1: explosão; NP 2: + praga; NP 3: todas. Nível 20: +5 de dano e +10 de cura ou PM; nível 40: +10 e +20.">
+        Invocações (Invocador)
       </Titulo>
       <div className="fx-row">
         {[0, 1].map((i) => (
@@ -685,7 +686,7 @@ function Invocacao() {
         <div className="fx-row">
           <span className="lb">Cinco Mananciais, terra:</span>
           <Escolha
-            rotulo="Atributo da terra (Power of the Five Wellsprings)"
+            rotulo="Atributo da terra (Poder dos Cinco Mananciais)"
             formato="botoes"
             compacta
             valor={daTerra}
@@ -704,7 +705,7 @@ function Invocacao() {
       )}
       {npConectadas > 0 && (
         <label className="fx-row">
-          <span className="lb">Alvos extras (10 MP cada, até {npConectadas})</span>
+          <span className="lb">Alvos extras (10 PM cada, até {npConectadas})</span>
           <CampoNumerico
             rotulo="Alvos extras da invocação"
             valor={extra}
@@ -761,8 +762,8 @@ function Comercio() {
     }))
   return (
     <div className="flex flex-col gap-1.5">
-      <Titulo dica="Winds of Commerce: começa com 2 Pontos de Comércio e nunca passa de NP + 3. Descansar onde há comércio dá NP + 1. Com 2 pontos, numa cena sem conflito, cria um item raro ou material (até nível × 30 z) ou um NPC local.">
-        Comércio (Merchant)
+      <Titulo dica="Ventos do Comércio: começa com 2 Pontos de Comércio e nunca passa de NP + 3. Descansar onde há comércio dá NP + 1. Com 2 pontos, numa cena sem conflito, cria um item raro ou material (até nível × 30 z) ou um NPC local.">
+        Comércio (Mercador)
       </Titulo>
       <div className="fx-row">
         <span className="lb">Pontos de Comércio</span>
@@ -800,7 +801,7 @@ function Comercio() {
       )}
       {(temHeroica(dados, 'for-a-better-future') || assentamentos.length > 0) && (
         <>
-          <Titulo dica="Por um Futuro Melhor: ao receber 2 ou mais pontos, pode receber só 1 e somar o NP em Winds of Commerce + o NP em True Treasure à prosperidade de um assentamento a 1 dia de viagem.">
+          <Titulo dica="Por um Futuro Melhor: ao receber 2 ou mais pontos, pode receber só 1 e somar o NP em Ventos do Comércio + o NP em Verdadeiro Tesouro à prosperidade de um assentamento a 1 dia de viagem.">
             Assentamentos
           </Titulo>
           <ul className="fu-skills">
@@ -892,8 +893,8 @@ export function Natural() {
     <div className="flex flex-col gap-3">
       {!algo && (
         <p className="fx-pq m-0">
-          Do Atlas Natural Fantasy. O Jardim do Floralist, as Receitas do Gourmet, as Invocações do
-          Invoker e o Comércio do Merchant aparecem aqui quando a ficha tem a classe.
+          Do Atlas Natural Fantasy. O Jardim do Floralista, as Receitas do Gourmet, as Invocações do
+          Invocador e o Comércio do Mercador aparecem aqui quando a ficha tem a classe.
         </p>
       )}
       <Jardim />

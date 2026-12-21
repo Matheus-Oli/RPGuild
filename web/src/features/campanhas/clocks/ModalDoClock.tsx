@@ -56,7 +56,7 @@ export function ModalDoClock({
   const salvar = async (e: FormEvent) => {
     e.preventDefault()
     if (!nome.trim()) {
-      setErroDoNome('Dê um nome ao Clock.')
+      setErroDoNome('Dê um nome ao relógio.')
       return
     }
     setErro(null)
@@ -88,7 +88,7 @@ export function ModalDoClock({
           noValidate
         >
           <h2 id={`${id}-t`} className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-            {clock ? 'Editar Clock' : 'Novo Clock'}
+            {clock ? 'Editar relógio' : 'Novo relógio'}
           </h2>
           <Campo id={`${id}-nome`} rotulo="Nome" erro={erroDoNome}>
             <Entrada
@@ -107,7 +107,7 @@ export function ModalDoClock({
           <div className="flex flex-col gap-1.5">
             <span className="font-semibold">Tipo</span>
             <Escolha
-              rotulo="Tipo do Clock"
+              rotulo="Tipo do relógio"
               opcoes={OPCOES_DE_TIPO}
               valor={tipo}
               formato="botoes"
@@ -121,7 +121,7 @@ export function ModalDoClock({
           <div className="flex flex-col gap-1.5">
             <span className="font-semibold">Seções</span>
             <Escolha
-              rotulo="Seções do Clock"
+              rotulo="Seções do relógio"
               opcoes={OPCOES_DE_SECOES}
               valor={String(secoes)}
               formato="botoes"
@@ -130,7 +130,7 @@ export function ModalDoClock({
             />
             {perdeSecoes && (
               <span className="text-[15px] leading-5 text-vinho">
-                O Clock tem {clock.filled} preenchidas: elas param em {secoes}.
+                O relógio tem {clock.filled} preenchidas: elas param em {secoes}.
               </span>
             )}
           </div>
@@ -149,7 +149,7 @@ export function ModalDoClock({
           </div>
           {!visivel && (
             <span className="-mt-2 text-[15px] leading-5 text-muted-foreground">
-              Escondido: só você vê este Clock.
+              Escondido: só você vê este relógio.
             </span>
           )}
           {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
@@ -158,7 +158,7 @@ export function ModalDoClock({
               CANCELAR
             </Button>
             <Button type="submit" disabled={enviando}>
-              {enviando ? 'SALVANDO…' : clock ? 'SALVAR' : 'CRIAR CLOCK'}
+              {enviando ? 'SALVANDO…' : clock ? 'SALVAR' : 'CRIAR RELÓGIO'}
             </Button>
           </div>
         </form>

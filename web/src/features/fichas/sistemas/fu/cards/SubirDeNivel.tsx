@@ -69,10 +69,10 @@ const classeDoValor = (v: string): ClasseDaSubida | null =>
 function textoDaMudanca(antes: DadosFu, depois: DadosFu) {
   return (
     [
-      ['HP', hpMaximo(depois) - hpMaximo(antes)],
-      ['MP', mpMaximo(depois) - mpMaximo(antes)],
-      ['IP', ipMaximo(depois) - ipMaximo(antes)],
-      ['Defense', defense(depois) - defense(antes)],
+      ['PV', hpMaximo(depois) - hpMaximo(antes)],
+      ['PM', mpMaximo(depois) - mpMaximo(antes)],
+      ['PI', ipMaximo(depois) - ipMaximo(antes)],
+      ['Defesa', defense(depois) - defense(antes)],
     ] as const
   )
     .filter(([, n]) => n)
@@ -118,7 +118,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
         desligada: !podePorNivel(c),
         detalhe: podePorNivel(c)
           ? `nível ${c.level} → ${c.level + 1}`
-          : 'todas as Skills no limite',
+          : 'todos os poderes no limite',
       })),
     ...(inatas ? dados.technospheres.mnemospheres : []).map((m) => ({
       valor: MNEMO + m.id,
@@ -189,10 +189,10 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
           {noMaximo ? 'Investir um nível' : `Subir para o nível ${novoNivel}`}
         </h2>
         <p className="m-0 text-muted-foreground">
-          Gasta {XP_POR_NIVEL} XP (fica com {dados.exp - XP_POR_NIVEL}).{' '}
+          Gasta {XP_POR_NIVEL} EXP (fica com {dados.exp - XP_POR_NIVEL}).{' '}
           {noMaximo
             ? 'O personagem fica no nível 50; o nível vai numa classe inata ou numa mnemosfera.'
-            : 'HP e MP máximos sobem 1 pelo nível; os atuais ficam como estão.'}
+            : 'PV e PM máximos sobem 1 pelo nível; os atuais ficam como estão.'}
         </p>
         {inatas && (
           <p className="fx-pq m-0">
@@ -219,17 +219,17 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
           )}
           {classe && s.classe && 'nova' in s.classe && (
             <span className="fx-pq">
-              Free Benefits de {classe.nome}: {textoDosBeneficios(classe.beneficios)}.
+              Benefícios iniciais de {classe.nome}: {textoDosBeneficios(classe.beneficios)}.
             </span>
           )}
         </div>
 
         {classe && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-muted-foreground">Skill do nível</span>
+            <span className="text-muted-foreground">Poder do nível</span>
             <Escolha
-              rotulo={`Skill do nível em ${classe.nome}`}
-              placeholder="Escolha a Skill…"
+              rotulo={`Poder do nível em ${classe.nome}`}
+              placeholder="Escolha o poder…"
               formato="lista"
               valor={s.skill ?? ''}
               opcoes={skills.map((k) => ({
@@ -239,9 +239,9 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
                 detalhe: k.cheia
                   ? 'no limite'
                   : k.sl
-                    ? `SL ${k.sl} → ${k.sl + 1} (até ${k.maximo})`
+                    ? `NP ${k.sl} → ${k.sl + 1} (até ${k.maximo})`
                     : k.maximo > 1
-                      ? `nova (até SL ${k.maximo})`
+                      ? `nova (até NP ${k.maximo})`
                       : 'nova',
               }))}
               aoMudar={(v) => mudar({ skill: v || null, heroica: null })}
@@ -253,7 +253,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
         )}
         {doPersonagem && !classe && (
           <span className="fx-pq">
-            Classe livre: a classe sobe para o nível {doPersonagem.level + 1}; escreva a Skill no
+            Classe livre: a classe sobe para o nível {doPersonagem.level + 1}; escreva o poder no
             card Classes.
           </span>
         )}
@@ -261,12 +261,12 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
         {mnemosferaDominada && (
           <div className="flex flex-col gap-1.5">
             <span className="text-muted-foreground">
-              A mnemosfera chega ao nível {NIVEL_DA_MNEMOSFERA_DOMINADA} e é dominada: escolha a
-              Heroic Skill dela (os requisitos valem só para a mnemosfera)
+              A mnemosfera chega ao nível {NIVEL_DA_MNEMOSFERA_DOMINADA} e é dominada: escolha o
+              poder heroico dela (os requisitos valem só para a mnemosfera)
             </span>
             <Escolha
-              rotulo="Heroic Skill da mnemosfera"
-              placeholder="Escolha a Heroic Skill…"
+              rotulo="Poder heroico da mnemosfera"
+              placeholder="Escolha o poder heroico…"
               formato="lista"
               valor={s.heroica ?? ''}
               opcoes={[
@@ -285,7 +285,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
                 }),
                 {
                   valor: HEROICA_LIVRE,
-                  rotulo: 'Heroic Skill livre (escrever nas notas da mnemosfera)',
+                  rotulo: 'Poder heroico livre (escrever nas notas da mnemosfera)',
                   grupo: 'Outras',
                 },
               ]}
@@ -297,12 +297,12 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
         {mastery && comAsClasses && (
           <div className="flex flex-col gap-1.5">
             <span className="text-muted-foreground">
-              {mastery.name} chega ao nível {NIVEL_DE_MASTERY} e é dominada: escolha uma Heroic
-              Skill
+              {mastery.name} chega ao nível {NIVEL_DE_MASTERY} e é dominada: escolha um poder
+              heroico
             </span>
             <Escolha
-              rotulo="Heroic Skill da Mastery"
-              placeholder="Escolha a Heroic Skill…"
+              rotulo="Poder heroico da maestria"
+              placeholder="Escolha o poder heroico…"
               formato="lista"
               valor={s.heroica ?? ''}
               opcoes={[
@@ -318,7 +318,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
                 }),
                 {
                   valor: HEROICA_LIVRE,
-                  rotulo: 'Heroic Skill livre (escrever no card)',
+                  rotulo: 'Poder heroico livre (escrever no card)',
                   grupo: 'Outras',
                 },
               ]}
@@ -351,7 +351,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
 
         <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
           <label className="flex flex-col gap-1.5">
-            <span className="text-muted-foreground">Identity (pode mudar)</span>
+            <span className="text-muted-foreground">Identidade (pode mudar)</span>
             <Entrada
               value={s.identity}
               maxLength={80}
@@ -359,7 +359,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="text-muted-foreground">Theme (pode mudar)</span>
+            <span className="text-muted-foreground">Tema (pode mudar)</span>
             <Entrada
               value={s.theme}
               maxLength={80}
@@ -398,7 +398,7 @@ export function BotaoSubirDeNivel() {
   return (
     <>
       <button type="button" className="bj-link" onClick={() => setAberto(true)}>
-        Subir de nível (−{XP_POR_NIVEL} XP)
+        Subir de nível (−{XP_POR_NIVEL} EXP)
       </button>
       <Modal
         aberto={aberto}

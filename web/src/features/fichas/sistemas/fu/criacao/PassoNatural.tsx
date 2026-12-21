@@ -49,7 +49,7 @@ export function PassoNatural({
       {cozinha && (
         <Bloco titulo="Ingredientes iniciais (Gourmet)">
           <p className="fx-pq">
-            Com Cooking, o personagem pode começar com {INGREDIENTES_INICIAIS} ingredientes de
+            Com Culinária, o personagem pode começar com {INGREDIENTES_INICIAIS} ingredientes de
             sabores aleatórios (d6: 1 amargo, 2 salgado, 3 azedo, 4 doce, 5 umami; 6 à escolha,
             trocado na lista).
           </p>

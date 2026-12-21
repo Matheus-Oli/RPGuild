@@ -52,10 +52,10 @@ public sealed class TrocarAlvosDoConflitoRequestValidator : AbstractValidator<Tr
                 .WithMessage($"O nome do alvo pode ter no máximo {RegrasDosAlvos.NomeTamanhoMaximo} caracteres.");
             alvo.RuleFor(a => a.Defesa)
                 .InclusiveBetween(0, RegrasDosAlvos.DefesaMaxima)
-                .WithMessage($"A Defense vai de 0 a {RegrasDosAlvos.DefesaMaxima}.");
+                .WithMessage($"A Defesa vai de 0 a {RegrasDosAlvos.DefesaMaxima}.");
             alvo.RuleFor(a => a.DefesaMagica)
                 .InclusiveBetween(0, RegrasDosAlvos.DefesaMaxima)
-                .WithMessage($"A Magic Defense vai de 0 a {RegrasDosAlvos.DefesaMaxima}.");
+                .WithMessage($"A Defesa Mágica vai de 0 a {RegrasDosAlvos.DefesaMaxima}.");
         });
     }
 }

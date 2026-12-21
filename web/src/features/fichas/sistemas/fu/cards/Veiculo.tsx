@@ -42,6 +42,7 @@ import {
 import { useFu } from '../useFu'
 import { EscolhaDaQuality } from './ItemRaro'
 import { custoEmZenit } from '../natural/comercio'
+import { nomeDoCodigo } from '../textos'
 
 const Botao = ({
   children,
@@ -139,7 +140,7 @@ function LinhaDoModulo({
         <span className="fx-pq num">
           {sigla(arma.precisao[0])} + {sigla(arma.precisao[1])}
           {arma.bonusDePrecisao ? ` +${arma.bonusDePrecisao}` : ''} · RA + {arma.dano} ·{' '}
-          {arma.tipoDeDano} · {arma.distancia ? 'distância' : 'corpo a corpo'}
+          {nomeDoCodigo(arma.tipoDeDano)} · {arma.distancia ? 'distância' : 'corpo a corpo'}
         </span>
       )}
       {def.id === 'anti-element' && editavel && (
@@ -148,7 +149,7 @@ function LinhaDoModulo({
           compacta
           valor={m.option}
           vazia="Escolha o tipo"
-          opcoes={TIPOS_DO_ANTIELEMENTO.map((t) => ({ valor: t, rotulo: t }))}
+          opcoes={TIPOS_DO_ANTIELEMENTO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
           aoMudar={(v) => mudar({ option: v })}
         />
       )}
@@ -173,7 +174,7 @@ function LinhaDoModulo({
                 rotulo="Tipo de dano"
                 compacta
                 valor={m.rare?.type ?? 'physical'}
-                opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+                opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
                 aoMudar={(v) =>
                   v &&
                   mudar({
@@ -214,7 +215,7 @@ function LinhaDoModulo({
                   {[0, 1].map((i) => (
                     <Escolha
                       key={i}
-                      rotulo={`Atributo ${i + 1} do Accuracy`}
+                      rotulo={`Atributo ${i + 1} da Precisão`}
                       compacta
                       valor={m.rare?.attributes[i] ?? 'dex'}
                       opcoes={ATRIBUTOS.map((a) => ({ valor: a, rotulo: sigla(a) }))}
@@ -233,7 +234,7 @@ function LinhaDoModulo({
           <EscolhaDaQuality
             tipo={tipoQ}
             valor={m.rare?.quality ?? null}
-            nenhuma="Sem Quality"
+            nenhuma="Sem característica"
             aoMudar={(quality) =>
               mudar({
                 rare: {
@@ -273,13 +274,13 @@ export function VeiculoPessoal() {
   const sl = slTotal(dados, 'flexible-configuration')
   const comprimir = () => {
     const custo = custoDaCompressao(v.frame)
-    if (atualDa(dados, 'ip') < custo) return setAviso(`Falta IP (${custo}).`)
+    if (atualDa(dados, 'ip') < custo) return setAviso(`Falta PI (${custo}).`)
     mudarDados((d) => ({ ...perder(d, 'ip', custo), vehicle: { present: true } }))
-    setAviso(`Compressão Tecnológica: o veículo apareceu${custo ? ` (−${custo} IP)` : ''}.`)
+    setAviso(`Compressão Tecnológica: o veículo apareceu${custo ? ` (−${custo} PI)` : ''}.`)
   }
   const coracao = (efeito: 'damage' | 'shield' | 'status') => {
     const custo = custoDoCoracao(v.frame)
-    if (atualDa(dados, 'mp') < custo) return setAviso(`Falta MP (${custo}).`)
+    if (atualDa(dados, 'mp') < custo) return setAviso(`Falta PM (${custo}).`)
     mudarDados((d) => ({
       ...perder(d, 'mp', custo),
       vehicle: { heart: efeito === 'status' ? null : efeito },
@@ -290,7 +291,7 @@ export function VeiculoPessoal() {
         ? `Coração no Motor: +${n} no próximo dano do turno.`
         : efeito === 'shield'
           ? `Coração no Motor: −${n} no próximo dano sofrido (antes das afinidades).`
-          : 'Coração no Motor: saia de slow ou weak (tire a condição).',
+          : 'Coração no Motor: saia de lento ou fraco (tire a condição).',
     )
   }
   const confirmarTroca = () => {
@@ -323,8 +324,8 @@ export function VeiculoPessoal() {
   return (
     <div className="flex flex-col gap-2">
       <h4 className="fu-heroicas-titulo">
-        Veículo Pessoal (Pilot)
-        <DicaInfo texto="Uma estrutura (Exoesqueleto, Mecha ou Montaria) escolhida uma vez e uma coleção de módulos: 1 + 2 × NP no total, até 3 + NP ativos. Pilotando, o módulo de armadura ativo define a Defense e a Magic Defense, os módulos de arma ocupam as mãos e os de suporte dão bônus. O veículo não tem PV: se danificado, o conserto custa 100 × NP zenit." />
+        Veículo Pessoal (Piloto)
+        <DicaInfo texto="Uma estrutura (Exoesqueleto, Mecha ou Montaria) escolhida uma vez e uma coleção de módulos: 1 + 2 × NP no total, até 3 + NP ativos. Pilotando, o módulo de armadura ativo define a Defesa e a Defesa Mágica, os módulos de arma ocupam as mãos e os de suporte dão bônus. O veículo não tem PV: se danificado, o conserto custa 100 × NP zênites." />
       </h4>
       <div className="flex flex-wrap items-center gap-2">
         {np > 0 && <span className="fx-pq num">NP {np}</span>}
@@ -411,7 +412,7 @@ export function VeiculoPessoal() {
                   inventory: { zenit: d.inventory.zenit - custoEmZenit(d, custoDoConserto(np)) },
                   vehicle: { damaged: false },
                 }))
-                setAviso(`Consertado (−${custoEmZenit(dados, custoDoConserto(np))} zenit).`)
+                setAviso(`Consertado (−${custoEmZenit(dados, custoDoConserto(np))} zênites).`)
               }}
             >
               {`Consertar (${custoDoConserto(np)} z)`}
@@ -426,21 +427,21 @@ export function VeiculoPessoal() {
       )}
       {v.piloting && (
         <span className="fx-pq">
-          Pilotando: a Defense e a Magic Defense vêm do módulo de armadura ativo, as mãos vêm dos
+          Pilotando: a Defesa e a Defesa Mágica vêm do módulo de armadura ativo, as mãos vêm dos
           módulos de arma e os ataques aparecem no card Ataques.
         </span>
       )}
       {editavel && v.frame && slTotal(dados, 'technological-compression') > 0 && !v.present && (
         <Botao onClick={comprimir}>
-          {`Compressão Tecnológica (${custoDaCompressao(v.frame)} IP)`}
+          {`Compressão Tecnológica (${custoDaCompressao(v.frame)} PI)`}
         </Botao>
       )}
       {editavel && v.piloting && slTotal(dados, 'heart-in-the-engine') > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="fx-pq">Coração no Motor ({custoDoCoracao(v.frame)} MP):</span>
+          <span className="fx-pq">Coração no Motor ({custoDoCoracao(v.frame)} PM):</span>
           <Botao onClick={() => coracao('damage')}>Mais dano</Botao>
           <Botao onClick={() => coracao('shield')}>Menos dano sofrido</Botao>
-          <Botao onClick={() => coracao('status')}>Sair de slow/weak</Botao>
+          <Botao onClick={() => coracao('status')}>Sair de lento/fraco</Botao>
           {v.heart && (
             <>
               <span className="fx-pq">

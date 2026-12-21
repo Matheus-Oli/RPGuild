@@ -20,9 +20,9 @@ export const SERVICOS: Servico[] = [
   {
     id: 'ip-recharge',
     grupo: 'Serviços de vila',
-    nome: 'Recarga de IP',
+    nome: 'Recarga de PI',
     custo: 10,
-    descricao: 'Recupera 1 IP de um personagem.',
+    descricao: 'Recupera 1 PI de um personagem.',
   },
   {
     id: 'rest-village',
@@ -202,7 +202,7 @@ export const TRANSPORTES: Transporte[] = [
 
 /** Por que não dá para pagar (null = dá). */
 export const motivoParaNaoPagarCusto = (d: DadosFu, custo: number): string | null =>
-  d.inventory.zenit < custo ? `Faltam ${custo - d.inventory.zenit} zenit.` : null
+  d.inventory.zenit < custo ? `Faltam ${custo - d.inventory.zenit} zênites.` : null
 
 /** O custo do serviço no povoado atual (prosperidade: metade, ou descanso de graça). */
 export const custoDoServico = (d: DadosFu, s: Servico) =>

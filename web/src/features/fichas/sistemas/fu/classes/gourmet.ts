@@ -14,36 +14,36 @@ export const gourmet: ClasseFu = {
   skills: [
     {
       id: 'traveling-cook',
-      nome: 'Traveling Cook',
+      nome: 'Cozinheiro Viajante',
       maximo: 3,
-      resumo: 'Depois de cada rolagem de viagem, com Cooking, recebe NP × 2 ingredientes.',
+      resumo: 'Depois de cada rolagem de viagem, com Culinária, recebe NP × 2 ingredientes.',
     },
     {
       id: 'cooking',
-      nome: 'Cooking',
+      nome: 'Culinária',
       maximo: 5,
       resumo:
         'Ao descansar num assentamento, recebe NP ingredientes. Uma ação combina 2 ou 3 ingredientes numa iguaria: aplica em você e num aliado, ou faz um ataque livre que não causa dano e aplica a iguaria em cada inimigo atingido. Guarda até 10 + (NP × 5) ingredientes.',
     },
     {
       id: 'made-with-love',
-      nome: 'Made with Love',
+      nome: 'Feito com Amor',
       maximo: 3,
       resumo:
-        'Ao usar Cooking em você ou num aliado, gasta até NP × 10 MP: a cada 10 MP, a iguaria vale para mais um aliado que você vê.',
+        'Ao usar Culinária em você ou num aliado, gasta até NP × 10 PM: a cada 10 PM, a iguaria vale para mais um aliado que você vê.',
     },
     {
       id: 'fork-and-knife',
-      nome: 'Fork and Knife',
+      nome: 'Garfo e Faca',
       maximo: 1,
       resumo:
-        'Cooking com ataque livre e só 2 ingredientes: o ataque também causa dano normal, com RA 0 no dano.',
+        'Culinária com ataque livre e só 2 ingredientes: o ataque também causa dano normal, com RA 0 no dano.',
     },
     {
       id: 'salt-and-pepper',
-      nome: 'Salt and Pepper',
+      nome: 'Sal e Pimenta',
       maximo: 1,
-      resumo: 'Ao preparar uma iguaria, gasta 2 IP para mudar o sabor de um ingrediente.',
+      resumo: 'Ao preparar uma iguaria, gasta 2 PI para mudar o sabor de um ingrediente.',
     },
   ],
 }

@@ -228,14 +228,14 @@ export const trabalharNoProject = (
 export function motivoParaNaoPagar(d: DadosFu, p: ProjectDaFicha): string | null {
   if (p.paid) return 'O custo já está pago.'
   const custo = custoEmZenit(d, custoAPagar(d, p))
-  if (custo > d.inventory.zenit) return `Faltam ${custo - d.inventory.zenit} zenit.`
+  if (custo > d.inventory.zenit) return `Faltam ${custo - d.inventory.zenit} zênites.`
   return null
 }
 
 /** Paga o custo com o zenit da ficha (descontado o Visionary) e marca o Project como pago. */
 export function pagarProject(d: DadosFu, id: string): Remendo<DadosFu> | string {
   const p = d.projects.find((x) => x.id === id)
-  if (!p) return 'Project não encontrado.'
+  if (!p) return 'Projeto não encontrado.'
   const motivo = motivoParaNaoPagar(d, p)
   if (motivo) return motivo
   return {

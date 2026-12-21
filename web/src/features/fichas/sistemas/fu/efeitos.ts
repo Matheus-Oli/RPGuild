@@ -46,7 +46,7 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   'arcane-circle': lembrete(),
   'arcane-regeneration': lembrete(),
   'bind-and-summon': lembrete(),
-  'emergency-arcanum': lembrete('Invocar um Arcano custa SL × 5 MP a menos.', 'crisis'),
+  'emergency-arcanum': lembrete('Invocar um Arcano custa NP × 5 PM a menos.', 'crisis'),
   'ritual-arcanism': lembrete(),
   // Chimerist
   consume: lembrete(),
@@ -57,27 +57,27 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   // Darkblade
   agony: lembrete(),
   'heart-of-darkness': lembrete(
-    'Uma vez por cena, ao entrar em Crisis: Bond de Hatred com uma criatura que você vê.',
+    'Uma vez por cena, ao entrar em crise: Laço de ódio com uma criatura que você vê.',
     'crisis',
   ),
   'shadow-strike': lembrete(),
   'painful-lessons': lembrete(),
-  'dark-blood': lembrete('Resistant a dano dark e poison.', 'crisis'),
+  'dark-blood': lembrete('Resistente a dano de trevas e veneno.', 'crisis'),
   // Elementalist
   cataclysm: auto(
-    'Ao lançar um feitiço instantâneo com dano e arma Arcane: escolha os MP a mais (+5 de dano a cada 10).',
+    'Ao lançar um feitiço instantâneo com dano e arma arcana: escolha os PM a mais (+5 de dano a cada 10).',
     'sempre',
     8,
   ),
   'elemental-magic': lembrete(),
   'magic-artillery': auto(
-    '+SL × 2 no Magic Check dos feitiços ofensivos com arma Arcane.',
+    '+NP × 2 no teste de Magia dos feitiços ofensivos com arma arcana.',
     'sempre',
     8,
   ),
   'ritual-elementalism': lembrete(),
   spellblade: auto(
-    'Ao lançar um feitiço ofensivo de um alvo: escolha a arma; o Magic Check usa a fórmula dela.',
+    'Ao lançar um feitiço ofensivo de um alvo: escolha a arma; o teste de Magia usa a fórmula dela.',
     'sempre',
     8,
   ),
@@ -88,26 +88,26 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   'ritual-entropism': lembrete(),
   'stolen-time': lembrete(),
   // Fury
-  adrenaline: auto('Em Crisis, +SL × 2 de dano (ataques e feitiços).', 'crisis', 6),
+  adrenaline: auto('Em crise, +NP × 2 de dano (ataques e feitiços).', 'crisis', 6),
   'indomitable-spirit': lembrete(),
   frenzy: lembrete(),
   provoke: lembrete(),
   withstand: lembrete(
-    'Guard sem cobrir ninguém: recupera SL × a força do maior Bond em HP; MIG ou WLP sobe um tamanho até o fim do próximo turno.',
+    'Guarda sem cobrir ninguém: recupera NP × a força do maior Laço em PV; VIG ou VON sobe um tamanho até o fim do próximo turno.',
     'guard',
   ),
   // Guardian
   'dual-shieldbearer': lembrete(),
-  fortress: auto('+SL × 3 no HP máximo.'),
+  fortress: auto('+NP × 3 no PV máximo.'),
   bodyguard: lembrete(
-    'Guard cobrindo um aliado: ele fica Resistant a todo dano até o começo do seu próximo turno.',
+    'Guarda cobrindo um aliado: ele fica Resistente a todo dano até o começo do seu próximo turno.',
     'guard',
   ),
   'defensive-mastery': lembrete(),
   protect: lembrete(),
   // Loremaster
   'flash-of-insight': lembrete(),
-  focused: auto('+SL × 3 no MP máximo (o +SL nos Open Checks de INS + INS fica como lembrete).'),
+  focused: auto('+NP × 3 no PM máximo (o +NP nos testes abertos de AST + AST fica como lembrete).'),
   'knowledge-is-power': lembrete(),
   'quick-assessment': lembrete(),
   'trained-memory': lembrete(),
@@ -120,7 +120,7 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   // Rogue
   'high-speed': lembrete(),
   dodge: auto(
-    '+SL na Defense sem escudo nem armadura marcial equipados.',
+    '+NP na Defesa sem escudo nem armadura marcial equipados.',
     'sem-escudo-nem-armadura-marcial',
   ),
   'cheap-shot': lembrete(),
@@ -130,10 +130,10 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   barrage: lembrete(),
   crossfire: lembrete(),
   hawkeye: lembrete(
-    'Guard sem cobrir ninguém: +SL × 3 de dano no próximo ataque à distância da cena, ou um ataque livre agora (HR 0 no dano).',
+    'Guarda sem cobrir ninguém: +NP × 3 de dano no próximo ataque à distância da cena, ou um ataque livre agora (RA 0 no dano).',
     'guard',
   ),
-  'ranged-weapon-mastery': auto('+SL nos Accuracy Checks à distância.', 'sempre', 6),
+  'ranged-weapon-mastery': auto('+NP nos testes de Precisão à distância.', 'sempre', 6),
   'warning-shot': lembrete(),
   // Spiritist
   'healing-power': lembrete(),
@@ -146,7 +146,7 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   gadgets: lembrete(),
   'secret-formula': lembrete(),
   'emergency-item': lembrete(
-    'Uma vez por conflito, uma ação a mais no turno, só para a ação Inventory.',
+    'Uma vez por conflito, uma ação a mais no turno, só para a ação Inventário.',
     'crisis',
   ),
   visionary: lembrete(),
@@ -160,22 +160,25 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   bladestorm: lembrete(),
   counterattack: lembrete(),
   'bone-crusher': lembrete(),
-  'melee-weapon-mastery': auto('+SL nos Accuracy Checks corpo a corpo.', 'sempre', 6),
+  'melee-weapon-mastery': auto('+NP nos testes de Precisão corpo a corpo.', 'sempre', 6),
   breach: lembrete(),
 }
 
 /** As 31 Heroic Skills do livro básico, pelo id gravado no `data`. */
 export const EFEITO_DA_HEROICA: Record<string, EfeitoDaSkill> = {
   ambidextrous: auto(
-    '+2 na Defense e +5 de dano no segundo ataque do turno com duas armas de categorias diferentes.',
+    '+2 na Defesa e +5 de dano no segundo ataque do turno com duas armas de categorias diferentes.',
     'sempre',
     6,
   ),
-  'extra-hp': auto('+10 no HP máximo (+20 a partir do nível 40).'),
-  'extra-ip': auto('+4 no IP máximo.'),
-  'extra-mp': auto('+10 no MP máximo (+20 a partir do nível 40).'),
+  'extra-hp': auto('+10 no PV máximo (+20 a partir do nível 40).'),
+  'extra-ip': auto('+4 no PI máximo.'),
+  'extra-mp': auto('+10 no PM máximo (+20 a partir do nível 40).'),
   'extra-spells': lembrete(),
-  adversity: auto('Com algum status: +1 em todos os Checks e +2 de dano por status.', 'status'),
+  adversity: auto(
+    'Com alguma condição: +1 em todos os testes e +2 de dano por condição.',
+    'status',
+  ),
   'arcane-echoes': lembrete(),
   'chimeric-mastery': lembrete(),
   comet: lembrete(),

@@ -13,7 +13,7 @@ import {
   useFichas,
   vilaoEntraEmCena,
 } from '@/lib/api/fichas'
-import { lerDados } from '../dados'
+import { lerDados } from '../nomesSalvos'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { useEdicao } from '../../../componentes/edicao'
@@ -38,6 +38,7 @@ import {
 import { ataqueDoNpc, feiticoDoNpc } from '../testes'
 import { useFu } from '../useFu'
 import { useFicha } from '@/lib/api/fichas'
+import { nomeDoCodigo } from '../textos'
 
 /** O bloco do NPC: nível, espécie, posto, atributos, ataques, feitiços e poderes (passo 18). */
 export function NpcFicha() {
@@ -101,7 +102,10 @@ export function NpcTracos() {
             desligada={!editavel}
             valor={n.choices[i] ?? ''}
             placeholder="Escolha o tipo…"
-            opcoes={(regra.escolha?.entre ?? TIPOS_DE_DANO).map((t) => ({ valor: t, rotulo: t }))}
+            opcoes={(regra.escolha?.entre ?? TIPOS_DE_DANO).map((t) => ({
+              valor: t,
+              rotulo: nomeDoCodigo(t),
+            }))}
             aoMudar={(v) => {
               const novo = [...n.choices]
               while (novo.length < i) novo.push('')
@@ -173,8 +177,8 @@ const TIPOS_DE_VILAO: NivelDeVilao[] = ['none', 'minor', 'major', 'supreme']
 const EFEITOS_AMBIENTAIS = [
   'Efeitos do ambiente contam como um inimigo a mais ao montar o conflito: por exemplo, um miasma que causa dano no fim de cada rodada às criaturas sob uma condição; uma desertificação mágica que corta à metade a cura das criaturas vivas; uma aura que fortalece ou enfraquece tipos de dano.',
   'Criaturas tomadas pela corrupção podem gastar os Pontos de Ultima dele (escolha na ficha delas) para evocar Traços e se Recuperar; não fogem.',
-  'Quando a influência dele fica especialmente perceptível, cada PJ ganha 1 Fabula Point.',
-  'Em geral não dá para enfrentá-lo direto até os PJs chegarem ao cerne ou encarnação dele. Com Invoker no grupo, ele pode criar ou alterar mananciais.',
+  'Quando a influência dele fica especialmente perceptível, cada PJ ganha 1 Ponto de Fabula.',
+  'Em geral não dá para enfrentá-lo direto até os PJs chegarem ao cerne ou encarnação dele. Com Invocador no grupo, ele pode criar ou alterar mananciais.',
 ]
 
 /**
@@ -278,11 +282,11 @@ function AntagonistaAmbiental() {
           <button
             type="button"
             className="fu-botao"
-            title="A influência do vilão ficou especialmente perceptível: +1 Fabula Point em cada ficha de jogador"
+            title="A influência do vilão ficou especialmente perceptível: +1 Ponto de Fabula em cada ficha de jogador"
             onClick={async () => {
               try {
                 const r = await vilaoEntraEmCena(ficha.campaignId, 1)
-                setAviso(`+1 Fabula Point em ${r.characters} ficha(s) de jogador.`)
+                setAviso(`+1 Ponto de Fabula em ${r.characters} ficha(s) de jogador.`)
               } catch (e) {
                 setAviso(mensagemDoErro(e))
               }
@@ -365,7 +369,7 @@ function VilaoProprio() {
   const avisarJogadores = async () => {
     try {
       const r = await vilaoEntraEmCena(ficha.campaignId, 1)
-      setAviso(`+1 Fabula Point em ${r.characters} ficha(s) de jogador.`)
+      setAviso(`+1 Ponto de Fabula em ${r.characters} ficha(s) de jogador.`)
     } catch (e) {
       setAviso(mensagemDoErro(e))
     }
@@ -441,7 +445,7 @@ function VilaoProprio() {
                 <button
                   type="button"
                   className="fu-botao"
-                  title="Sobe o tipo, devolve os Pontos de Ultima e dá +1 Fabula Point aos jogadores"
+                  title="Sobe o tipo, devolve os Pontos de Ultima e dá +1 Ponto de Fabula aos jogadores"
                   onClick={() => {
                     mudarDados((d) => {
                       const r = escalonar(d)
@@ -470,7 +474,7 @@ function VilaoProprio() {
             </span>
           )}
           <span className="fx-pq">
-            Pontos de Ultima gastos nesta sessão (vale XP para os jogadores): <b>{v.spent}</b>
+            Pontos de Ultima gastos nesta sessão (vale EXP para os jogadores): <b>{v.spent}</b>
             {editavel && (
               <button
                 type="button"
@@ -496,11 +500,11 @@ export function NpcMedidas() {
     <div className="fu-medidas">
       {(['hp', 'mp'] as const).map((m) => (
         <div key={m} className="fu-medida">
-          <span className="lb fu-medida-nome">{m.toUpperCase()}</span>
+          <span className="lb fu-medida-nome">{m === 'hp' ? 'PV' : 'PM'}</span>
           <span className="fu-medida-num num">
             <CampoNumerico
               className="fu-atual"
-              rotulo={`${m.toUpperCase()} atual`}
+              rotulo={`${m === 'hp' ? 'PV' : 'PM'} atual`}
               valor={atualDa(dados, m)}
               min={0}
               max={maximoDa(dados, m)}
@@ -564,7 +568,7 @@ export function NpcAcoes() {
           <li key={a.id} className="fu-acao">
             <b>{a.name.trim() || 'Ataque'}</b>
             <span className="fx-pq">
-              dano {a.damage} {a.type}
+              dano {a.damage} {nomeDoCodigo(a.type)}
               {a.notes ? ` · ${a.notes}` : ''}
             </span>
             {podeRolar && (
@@ -586,7 +590,7 @@ export function NpcAcoes() {
             <b>{s.name.trim() || 'Feitiço'}</b>
             <span className="fx-pq">
               {s.cost} PM{s.target ? ` · ${s.target}` : ''}
-              {s.damage != null ? ` · dano ${s.damage} ${s.type}` : ''}
+              {s.damage != null ? ` · dano ${s.damage} ${nomeDoCodigo(s.type)}` : ''}
               {s.effect ? ` · ${s.effect}` : ''}
             </span>
             {podeRolar && (

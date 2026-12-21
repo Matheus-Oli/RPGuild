@@ -114,9 +114,9 @@ export function PassoConceito(p: PropsDoPasso) {
           </p>
         )}
       </Bloco>
-      <Bloco titulo="Traits">
+      <Bloco titulo="Traços">
         <p className="fx-pq">
-          Identity, Theme e Origin (p. 156–159): frases curtas que você invoca com Fabula Points
+          Identidade, Tema e Origem (p. 156–159): frases curtas que você invoca com Pontos de Fabula
           para rolar de novo.
         </p>
         {TRAITS.map(([chave, rotulo, exemplo]) => (
@@ -159,7 +159,7 @@ export function PassoConceito(p: PropsDoPasso) {
           <span className="lb">
             Nível do personagem
             <DicaInfo
-              texto={`O livro começa no nível ${NIVEL_MINIMO}. Acima dele, cada nível dá +${ZENIT_POR_NIVEL_A_MAIS} zenit para o equipamento; nos níveis ${NIVEIS_DO_ATRIBUTO.join(' e ')}, um atributo sobe um tamanho.`}
+              texto={`O livro começa no nível ${NIVEL_MINIMO}. Acima dele, cada nível dá +${ZENIT_POR_NIVEL_A_MAIS} zênites para o equipamento; nos níveis ${NIVEIS_DO_ATRIBUTO.join(' e ')}, um atributo sobe um tamanho.`}
             />
           </span>
           <input
@@ -176,7 +176,7 @@ export function PassoConceito(p: PropsDoPasso) {
           />
         </label>
         <p className="fx-pq">
-          {d.level} níveis para dividir entre as classes · {orcamento(d.level)} zenit para o
+          {d.level} níveis para dividir entre as classes · {orcamento(d.level)} zênites para o
           equipamento
           {subidasDevidas(d.level) > 0 &&
             ` · ${subidasDevidas(d.level) > 1 ? 'dois atributos sobem' : 'um atributo sobe'} um tamanho`}
@@ -268,7 +268,7 @@ function IdeiasDeIdentidade({ aoUsar }: { aoUsar: (v: string) => void }) {
           disabled={!ideia}
           onClick={() => aoUsar(ideia)}
         >
-          Usar esta Identity
+          Usar esta Identidade
         </button>
         <button type="button" className="bj-link" onClick={() => setAberto(false)}>
           Fechar
@@ -334,8 +334,8 @@ export function PassoAtributos({ estado: e, mudar }: PropsDoPasso) {
           }
         >
           <p className="fx-pq">
-            Pense nas classes e nas armas: a Accuracy rola dois atributos, e Defense e Magic Defense
-            são os dados de DEX e INS.
+            Pense nas classes e nas armas: a Precisão rola dois atributos, e Defesa e Defesa Mágica
+            são os dados de DES e AST.
           </p>
           <div className="fu-cr-atributos">
             {ATRIBUTOS.map((a) => (
@@ -402,8 +402,8 @@ export function PassoAtributos({ estado: e, mudar }: PropsDoPasso) {
           ))}
         </div>
         <p className="fx-pq">
-          Sem classes nem equipamento: HP {e.dados.level + 5 * finais.mig} · MP{' '}
-          {e.dados.level + 5 * finais.wlp} · Defense {finais.dex} · Magic Defense {finais.ins}.
+          Sem classes nem equipamento: PV {e.dados.level + 5 * finais.mig} · PM{' '}
+          {e.dados.level + 5 * finais.wlp} · Defesa {finais.dex} · Defesa Mágica {finais.ins}.
         </p>
       </Bloco>
     </>
@@ -421,8 +421,8 @@ export function PassoClasses({ estado: e }: PropsDoPasso) {
         {n === NIVEL_MINIMO
           ? 'Divida os 5 níveis entre duas ou três classes (p. 160).'
           : `Divida os ${n} níveis entre as classes, com pelo menos duas; no máximo três não dominadas ao mesmo tempo.`}{' '}
-        Cada nível numa classe é uma Skill nova ou +1 SL numa que acumula. A classe nova dá os Free
-        Benefits; no nível 10 ela é dominada e dá uma Heroic Skill.
+        Cada nível numa classe é um poder novo ou +1 NP num que acumula. A classe nova dá os
+        benefícios iniciais; no nível 10 ela é dominada e dá um poder heroico.
       </p>
       <Classes />
       <Gadgets />
@@ -434,12 +434,12 @@ export function PassoClasses({ estado: e }: PropsDoPasso) {
 
 export function PassoBonds({ lacosIniciais }: PropsDoPasso) {
   return (
-    <Bloco titulo={lacosIniciais ? 'Bonds (um Laço inicial)' : 'Bonds (opcional)'}>
+    <Bloco titulo={lacosIniciais ? 'Laços (um Laço inicial)' : 'Laços (opcional)'}>
       <p className="fx-pq">
         Laços com pessoas, grupos ou lugares, com até três emoções (uma de cada par). Dá para criar
         agora ou durante o jogo.
         {lacosIniciais &&
-          ' Esta mesa usa Laços Iniciais (p. 230): comece com pelo menos um Bond de uma só emoção.'}
+          ' Esta mesa usa Laços Iniciais (p. 230): comece com pelo menos um Laço de uma só emoção.'}
       </p>
       <Bonds />
     </Bloco>
@@ -458,16 +458,16 @@ export function PassoFeiticos({ estado: e, rascunho }: PropsDoPasso) {
       {listas && (
         <Bloco titulo="Feitiços">
           <p className="fx-pq">
-            Elemental Magic, Entropic Magic e Spiritual Magic ensinam um feitiço da lista por SL.
+            Magia Elemental, Magia Entrópica e Magia Espiritual ensinam um feitiço da lista por NP.
             {slTotal(rascunho, 'spell-mimic') > 0 &&
-              ' Os feitiços de Spell Mimic vêm das criaturas, durante o jogo.'}
+              ' Os feitiços de Imitação Mágica vêm das criaturas, durante o jogo.'}
           </p>
           <Feiticos />
         </Bloco>
       )}
       {arcanos && (
         <Bloco titulo="Arcanos">
-          <p className="fx-pq">Bind and Summon: o Arcanist começa com um Arcano vinculado.</p>
+          <p className="fx-pq">Vincular e Invocar: o Arcanista começa com um Arcano vinculado.</p>
           {falta && <p className="cr-nota">{falta}</p>}
           <Arcanos />
         </Bloco>
@@ -525,7 +525,7 @@ export function PassoEquipamento(p: PropsDoPasso) {
     const r = await rolarSemFicha(
       campanhaId,
       FORMULA_DO_DINHEIRO,
-      `Dinheiro inicial da ficha nova (2d6 × ${MULTIPLICADOR_DO_DINHEIRO} zenit)`,
+      `Dinheiro inicial da ficha nova (2d6 × ${MULTIPLICADOR_DO_DINHEIRO} zênites)`,
     )
     const dados = (r.results.find((t) => t.dice?.length)?.dice ?? []).map((x) => x.value)
     if (dados.length !== 2) throw new Error('A rolagem não voltou com os dois dados.')
@@ -537,8 +537,8 @@ export function PassoEquipamento(p: PropsDoPasso) {
       <Bloco titulo="Compras">
         <p className="fx-pq">
           {mestre
-            ? `NPC: sem limite de zenit (o personagem teria ${total}).`
-            : `${total} zenit (${ZENIT_DA_CRIACAO}${d.level > NIVEL_MINIMO ? ` + ${ZENIT_POR_NIVEL_A_MAIS} × ${d.level - NIVEL_MINIMO} níveis` : ''}) para armas, armaduras e escudos${raroLiberado ? ' (e Rare Items, pela regra da mesa)' : ' básicos'}. Item marcial só com a classe que libera.`}
+            ? `NPC: sem limite de zênites (o personagem teria ${total}).`
+            : `${total} zênites (${ZENIT_DA_CRIACAO}${d.level > NIVEL_MINIMO ? ` + ${ZENIT_POR_NIVEL_A_MAIS} × ${d.level - NIVEL_MINIMO} níveis` : ''}) para armas, armaduras e escudos${raroLiberado ? ' (e itens raros, pela regra da mesa)' : ' básicos'}. Item marcial só com a classe que libera.`}
         </p>
         <div className="cr-numeros">
           <div className="cr-numero">
@@ -615,14 +615,14 @@ export function PassoEquipamento(p: PropsDoPasso) {
       <Bloco titulo="Dinheiro inicial">
         {e.dinheiro ? (
           <p>
-            2d6 = {e.dinheiro.join(' + ')} → <b className="num">{dinheiroRolado(e)}</b> zenit, mais{' '}
-            <b className="num">{Math.max(0, resta)}</b> que sobraram:{' '}
-            <b className="num">{Math.max(0, resta) + dinheiroRolado(e)} zenit</b> na ficha.
+            2d6 = {e.dinheiro.join(' + ')} → <b className="num">{dinheiroRolado(e)}</b> zênites,
+            mais <b className="num">{Math.max(0, resta)}</b> que sobraram:{' '}
+            <b className="num">{Math.max(0, resta) + dinheiroRolado(e)} zênites</b> na ficha.
           </p>
         ) : (
           <>
             <p className="fx-pq">
-              2d6 × 10 zenit, rolados uma vez só, somados ao que sobrar das compras (p. 165).
+              2d6 × 10 zênites, rolados uma vez só, somados ao que sobrar das compras (p. 165).
               {mestre && ' No NPC, é opcional.'}
             </p>
             <BotaoDeRolar rotulo="Rolar o dinheiro inicial" rolar={rolar} />

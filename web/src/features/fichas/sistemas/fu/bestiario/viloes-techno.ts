@@ -977,7 +977,7 @@ export const VILOES_TECHNO: GrupoDeNpc[] = [
         nome: 'Fundamentos de um Novo Universo',
         tipo: 'threat',
         secoes: 12,
-        nota: 'No livro são 137 seções (a fase 3 começa com ele zerado); o Clock aceita no máximo 12. Se encher, o Conceito Puro cria um novo universo e os PJs se rendem.',
+        nota: 'No livro são 137 seções (a fase 3 começa com ele zerado); o relógio aceita no máximo 12. Se encher, o Conceito Puro cria um novo universo e os PJs se rendem.',
         visivel: true,
       },
     ],

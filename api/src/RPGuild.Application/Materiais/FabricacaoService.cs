@@ -81,12 +81,12 @@ public sealed class FabricacaoService(
         var valor = usados.Sum(m => (long)m.ValorUnitario * m.Quantidade);
         if (valor < custo)
         {
-            return ErrosDeMateriais.PedidoInvalido($"Os materiais valem {valor} zenit e o esboço custa {custo}: faltam {custo - valor}.");
+            return ErrosDeMateriais.PedidoInvalido($"Os materiais valem {valor} zênites e o esboço custa {custo}: faltam {custo - valor}.");
         }
 
         if (MateriaisNaFicha.Inteiro(dados["inventory"]?["zenit"]) < taxa)
         {
-            return ErrosDeMateriais.PedidoInvalido($"O artesão cobra {taxa} zenit e a ficha não tem esse zenit.");
+            return ErrosDeMateriais.PedidoInvalido($"O artesão cobra {taxa} zênites e a ficha não tem esses zênites.");
         }
 
         if (await materiais.PendentesDaFichaAsync(fichaId, cancellationToken) >= RegrasDeMateriais.MaximoDePedidosPendentes)
@@ -166,7 +166,7 @@ public sealed class FabricacaoService(
 
                 if (valor < pedido.Custo)
                 {
-                    erro = ErrosDeMateriais.NaoDaParaAprovar($"Os materiais agora valem {valor} zenit e o esboço custa {pedido.Custo}.");
+                    erro = ErrosDeMateriais.NaoDaParaAprovar($"Os materiais agora valem {valor} zênites e o esboço custa {pedido.Custo}.");
                     return;
                 }
 
@@ -174,7 +174,7 @@ public sealed class FabricacaoService(
                 var zenit = MateriaisNaFicha.Inteiro(inventario["zenit"]);
                 if (zenit < pedido.Taxa)
                 {
-                    erro = ErrosDeMateriais.NaoDaParaAprovar($"O artesão cobra {pedido.Taxa} zenit e a ficha só tem {zenit}.");
+                    erro = ErrosDeMateriais.NaoDaParaAprovar($"O artesão cobra {pedido.Taxa} zênites e a ficha só tem {zenit}.");
                     return;
                 }
 

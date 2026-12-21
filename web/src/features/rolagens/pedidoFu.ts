@@ -28,10 +28,10 @@ export const dlDoPedido = (pedido: PedidoDeTeste) =>
   pedido.check.dl ?? (pedido.check.hiddenDl ? (pedido.dc ?? undefined) : undefined)
 
 export const NOME_DO_TIPO_FU: Record<TipoDoPedidoFu, string> = {
-  simples: 'Check',
-  aberto: 'Open Check',
-  oposto: 'Opposed Check',
-  grupo: 'Group Check',
+  simples: 'Teste',
+  aberto: 'Teste aberto',
+  oposto: 'Teste oposto',
+  grupo: 'Teste em grupo',
   iniciativa: 'Iniciativa',
 }
 
@@ -92,7 +92,7 @@ export function resultadoDoOpostoFu(pedido: PedidoDeTeste): string | null {
   const ladoA = pedido.targets.find((t) => t.userId !== b.userId)
   const v = vencedorDoOpostoFu(ladoA?.roll, ladoB?.roll)
   if (!v) return null
-  if (v === 'empate') return 'Empate: repitam o Check'
+  if (v === 'empate') return 'Empate: repitam o teste'
   const vencedor = v === 'a' ? ladoA : ladoB
   return `Venceu ${vencedor?.roll?.characterName ?? vencedor?.name}`
 }
@@ -147,18 +147,18 @@ export function textoDoGrupo(conta: ContaDoGrupo) {
   const partes = [`Líder ${conta.base}`]
   if (conta.apoiosQuePassaram)
     partes.push(`${conta.apoiosQuePassaram} apoio${conta.apoiosQuePassaram > 1 ? 's' : ''}`)
-  if (conta.bond) partes.push(`Bond ${conta.bond}`)
+  if (conta.bond) partes.push(`Laço ${conta.bond}`)
   const soma = partes.length > 1 ? `${partes.join(' + ')} = ${conta.total}` : `${conta.total}`
   const resultado = conta.critical
-    ? 'Critical Success'
+    ? 'Sucesso crítico'
     : conta.fumble
-      ? 'Fumble'
+      ? 'Falha crítica'
       : conta.passou == null
         ? ''
         : conta.passou
           ? 'passou'
           : 'não passou'
-  return [soma, conta.dl != null ? `DL ${conta.dl}` : '', resultado].filter(Boolean).join(' · ')
+  return [soma, conta.dl != null ? `ND ${conta.dl}` : '', resultado].filter(Boolean).join(' · ')
 }
 
 /** Na Iniciativa: o lado que começa cada rodada (p. 61). Sem ver a DL, o mestre diz. */
@@ -179,14 +179,14 @@ export function textoDaResposta(
 ) {
   if (r.total == null) return null
   const c = r.check
-  const marca = c?.critical ? 'Critical' : c?.fumble ? 'Fumble' : ''
+  const marca = c?.critical ? 'Sucesso crítico' : c?.fumble ? 'Falha crítica' : ''
   const tipo = tipoDoPedidoFu(pedido.check)
   const papel = papelNoPedidoFu(pedido, userId)
   let resultado = ''
   if (tipo === 'aberto') resultado = faixaDoOpen(r.total, c)?.rotulo ?? 'abaixo de 7'
   else if (c?.passed != null && papel !== 'lider') resultado = c.passed ? '✓' : '✗'
   else if (sucesso != null && !pedido.check.group) resultado = sucesso ? '✓' : '✗'
-  const bond = papel === 'apoio' && c?.leaderBond ? `Bond ${c.leaderBond}` : ''
+  const bond = papel === 'apoio' && c?.leaderBond ? `Laço ${c.leaderBond}` : ''
   return [String(r.total), marca, resultado, bond].filter(Boolean).join(' · ')
 }
 

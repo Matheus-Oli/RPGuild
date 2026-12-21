@@ -1,4 +1,5 @@
 import { MANANCIAIS, type Atributo, type DadosFu, type Manancial } from '../dados'
+import { nomeDoCodigo, deDano } from '../textos'
 
 /**
  * As invocações do Invoker (Atlas Natural Fantasy, p. 155–157). Em cada cena há dois mananciais, que
@@ -71,7 +72,7 @@ const praga = (id: string, nome: string, m: Manancial, contra: [string, string])
   tipo: 'praga',
   np: 2,
   texto: ({ nivel, npExpandir }) =>
-    `Até o começo do seu próximo turno, o alvo sofre ${5 + danoExtra(nivel) + npExpandir} de dano adicional de toda fonte de dano ${contra[0]} e ${contra[1]}.`,
+    `Até o começo do seu próximo turno, o alvo sofre ${5 + danoExtra(nivel) + npExpandir} de dano adicional de toda fonte de dano ${deDano(contra[0])} e ${deDano(contra[1])}.`,
 })
 
 const cura = (id: string, nome: string, m: Manancial): Invocacao => ({
@@ -97,31 +98,31 @@ const golpe = (
   np: 3,
   texto: ({ nivel }) =>
     perdeMp
-      ? `O alvo perde ${20 + pontosExtra(nivel)} PM e fica ${status}.`
-      : `Causa ${10 + danoExtra(nivel)} de dano de ${DANO_DO_MANANCIAL[m]} e o alvo fica ${status}.`,
+      ? `O alvo perde ${20 + pontosExtra(nivel)} PM e fica ${nomeDoCodigo(status)}.`
+      : `Causa ${10 + danoExtra(nivel)} de dano de ${DANO_DO_MANANCIAL[m]} e o alvo fica ${nomeDoCodigo(status)}.`,
 })
 
 export const INVOCACOES: Invocacao[] = [
-  explosao('aero-blast', 'Aero Blast', 'air'),
-  praga('aero-plague', 'Aero Plague', 'air', ['bolt', 'fire']),
-  cura('breeze', 'Breeze', 'air'),
+  explosao('aero-blast', 'Aero Explosão', 'air'),
+  praga('aero-plague', 'Aero Praga', 'air', ['bolt', 'fire']),
+  cura('breeze', 'Brisa', 'air'),
   golpe('tornado', 'Tornado', 'air', 'dazed'),
-  explosao('geo-blast', 'Geo Blast', 'earth'),
-  praga('geo-plague', 'Geo Plague', 'earth', ['air', 'ice']),
-  cura('sprout', 'Sprout', 'earth'),
-  golpe('quicksand', 'Quicksand', 'earth', 'slow'),
-  explosao('pyro-blast', 'Pyro Blast', 'fire'),
-  praga('pyro-plague', 'Pyro Plague', 'fire', ['earth', 'ice']),
-  golpe('spark', 'Spark', 'fire', 'shaken'),
-  golpe('smoke', 'Smoke', 'fire', 'weak', true),
-  explosao('electro-blast', 'Electro Blast', 'bolt'),
-  praga('electro-plague', 'Electro Plague', 'bolt', ['earth', 'fire']),
-  golpe('static', 'Static', 'bolt', 'slow'),
-  golpe('thunder', 'Thunder', 'bolt', 'dazed', true),
-  explosao('hydro-blast', 'Hydro Blast', 'water'),
-  praga('hydro-plague', 'Hydro Plague', 'water', ['air', 'bolt']),
-  golpe('chill', 'Chill', 'water', 'dazed', true),
-  golpe('freeze', 'Freeze', 'water', 'weak'),
+  explosao('geo-blast', 'Geo Explosão', 'earth'),
+  praga('geo-plague', 'Geo Praga', 'earth', ['air', 'ice']),
+  cura('sprout', 'Germinar', 'earth'),
+  golpe('quicksand', 'Areia Movediça', 'earth', 'slow'),
+  explosao('pyro-blast', 'Pyro Explosão', 'fire'),
+  praga('pyro-plague', 'Pyro Praga', 'fire', ['earth', 'ice']),
+  golpe('spark', 'Centelha', 'fire', 'shaken'),
+  golpe('smoke', 'Fumaça', 'fire', 'weak', true),
+  explosao('electro-blast', 'Electro Explosão', 'bolt'),
+  praga('electro-plague', 'Electro Praga', 'bolt', ['earth', 'fire']),
+  golpe('static', 'Estática', 'bolt', 'slow'),
+  golpe('thunder', 'Trovão', 'bolt', 'dazed', true),
+  explosao('hydro-blast', 'Hidro Explosão', 'water'),
+  praga('hydro-plague', 'Hidro Praga', 'water', ['air', 'bolt']),
+  golpe('chill', 'Calafrio', 'water', 'dazed', true),
+  golpe('freeze', 'Congelar', 'water', 'weak'),
 ]
 
 export const NOME_DO_TIPO_DE_INVOCACAO: Record<TipoDeInvocacao, string> = {

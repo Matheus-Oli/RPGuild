@@ -27,50 +27,50 @@ export interface Personalizacao {
 export const PERSONALIZACOES: Personalizacao[] = [
   {
     id: 'defense-boost',
-    nome: 'Defense Boost',
+    nome: 'Aumento na Defesa',
     vale: 1,
     marcial: false,
     resumo:
-      '+2 na Defense, e conta como escudo equipado para requisitos de poderes (Defensive Mastery, Dodge).',
+      '+2 na Defesa, e conta como escudo equipado para requisitos de poderes (Maestria Defensiva, Esquiva).',
   },
   {
     id: 'magic-defense-boost',
-    nome: 'Magic Defense Boost',
+    nome: 'Aumento na Defesa Mágica',
     vale: 1,
     marcial: true,
-    resumo: '+2 na Magic Defense.',
+    resumo: '+2 na Defesa Mágica.',
   },
-  { id: 'accurate', nome: 'Accurate', vale: 1, marcial: false, resumo: '+2 no Accuracy Check.' },
+  { id: 'accurate', nome: 'Certeira', vale: 1, marcial: false, resumo: '+2 no teste de Precisão.' },
   {
     id: 'elemental',
     nome: 'Elemental',
     vale: 1,
     marcial: false,
-    resumo: 'O dano vira de um tipo elemental à escolha (em vez de physical) e soma 2.',
+    resumo: 'O dano vira de um tipo elemental à escolha (em vez de físico) e soma 2.',
   },
   {
     id: 'shifting',
-    nome: 'Shifting',
+    nome: 'Mutável',
     vale: 1,
     marcial: false,
     resumo:
-      'Tem uma segunda forma (outra arma personalizada, de graça; +100 zenit no total). Troca de forma no turno, antes ou depois da ação, uma vez por turno. Cada forma só pode ter uma característica.',
+      'Tem uma segunda forma (outra arma personalizada, de graça; +100 zênites no total). Troca de forma no turno, antes ou depois da ação, uma vez por turno. Cada forma só pode ter uma característica.',
   },
   {
     id: 'powerful',
-    nome: 'Powerful',
+    nome: 'Poderosa',
     vale: 1,
     marcial: true,
     resumo:
-      '+5 de dano (+7 em arma pesada). Não vale em arma arcana, em adaga nem junto com Quick.',
+      '+5 de dano (+7 em arma pesada). Não vale em arma arcana, em adaga nem junto com Rápida.',
   },
   {
     id: 'quick',
-    nome: 'Quick',
+    nome: 'Rápida',
     vale: 2,
     marcial: true,
     resumo:
-      'Ocupa duas personalizações. Na ação Attack faz dois ataques (mesmo alvo ou não), nas regras de ataque com duas armas.',
+      'Ocupa duas personalizações. Na ação Ataque faz dois ataques (mesmo alvo ou não), nas regras de ataque com duas armas.',
   },
 ]
 
@@ -90,8 +90,8 @@ export const PRECISOES: {
   rotulo: string
   atributos: readonly [Atributo, Atributo]
 }[] = [
-  { valor: 'dex-ins', rotulo: 'DEX + INS', atributos: ['dex', 'ins'] },
-  { valor: 'dex-mig', rotulo: 'DEX + MIG', atributos: ['dex', 'mig'] },
+  { valor: 'dex-ins', rotulo: 'DES + AST', atributos: ['dex', 'ins'] },
+  { valor: 'dex-mig', rotulo: 'DES + VIG', atributos: ['dex', 'mig'] },
 ]
 
 /** O que falta ou está errado na forma (null = pronta). */
@@ -101,10 +101,10 @@ export function problemaDaForma(e: EspecDaForma): string | null {
     0,
   )
   if (usadas !== PERSONALIZACOES_POR_ARMA)
-    return `Escolha ${PERSONALIZACOES_POR_ARMA} personalizações (Quick conta duas): faltam ${PERSONALIZACOES_POR_ARMA - usadas}.`
+    return `Escolha ${PERSONALIZACOES_POR_ARMA} personalizações (Rápida conta duas): faltam ${PERSONALIZACOES_POR_ARMA - usadas}.`
   const tem = (id: string) => e.personalizacoes.includes(id)
   if (tem('powerful') && (e.categoria === 'arcane' || e.categoria === 'dagger' || tem('quick')))
-    return 'Powerful não vale em arma arcana, em adaga nem com Quick.'
+    return 'Poderosa não vale em arma arcana, em adaga nem com Rápida.'
   if (tem('elemental') && !e.elemento) return 'Escolha o tipo de dano da Elemental.'
   return null
 }
@@ -224,36 +224,36 @@ const DEX_AST = ['dex', 'ins'] as const
 export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
   {
     id: 'dancing-daggers',
-    familia: 'Chain Daggers',
-    nome: 'Dancing Daggers',
+    familia: 'Adagas de corrente',
+    nome: 'Adagas Dançantes',
     custo: 400,
     rara: false,
     formas: [
       {
-        nome: 'Dancing Daggers (forma I)',
+        nome: 'Adagas Dançantes (forma I)',
         spec: f('dagger', false, DEX_VIG, ['quick', 'shifting']),
       },
       {
-        nome: 'Dancing Daggers (forma II)',
+        nome: 'Adagas Dançantes (forma II)',
         spec: f('flail', true, DEX_VIG, ['accurate', 'shifting', 'powerful']),
       },
     ],
   },
   {
     id: 'blazing-chains',
-    familia: 'Chain Daggers',
-    nome: 'Blazing Chains',
+    familia: 'Adagas de corrente',
+    nome: 'Correntes Ardentes',
     custo: 1200,
     rara: true,
     formas: [
       {
-        nome: 'Blazing Chains (forma I)',
+        nome: 'Correntes Ardentes (forma I)',
         spec: f('dagger', false, DEX_VIG, ['quick', 'shifting'], 'fire'),
         numeros: { dano: 9 },
         notas: '+5 de dano contra demônios e mortos-vivos.',
       },
       {
-        nome: 'Blazing Chains (forma II)',
+        nome: 'Correntes Ardentes (forma II)',
         spec: f('flail', true, DEX_VIG, ['accurate', 'shifting', 'powerful'], 'fire'),
         numeros: { dano: 14 },
         notas: '+5 de dano contra demônios e mortos-vivos.',
@@ -262,130 +262,130 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
   },
   {
     id: 'grimoire-of-force',
-    familia: 'Combat Grimoires',
-    nome: 'Grimoire of Force',
+    familia: 'Grimórios de combate',
+    nome: 'Grimório da Força',
     custo: 300,
     rara: false,
     formas: [
       {
-        nome: 'Grimoire of Force',
+        nome: 'Grimório da Força',
         spec: f('arcane', true, DEX_AST, ['quick', 'magic-defense-boost']),
       },
     ],
   },
   {
     id: 'grimoire-of-wind',
-    familia: 'Combat Grimoires',
-    nome: 'Grimoire of Wind',
+    familia: 'Grimórios de combate',
+    nome: 'Grimório do Vento',
     custo: 1200,
     rara: true,
     formas: [
       {
-        nome: 'Grimoire of Wind',
+        nome: 'Grimório do Vento',
         spec: f('arcane', true, DEX_AST, ['quick', 'magic-defense-boost'], 'air'),
         numeros: { bonusDePrecisao: 1, dano: 9 },
-        notas: 'Dá imunidade a slow.',
+        notas: 'Dá imunidade a lento.',
       },
     ],
   },
   {
     id: 'thunder-gloves',
-    familia: 'Thunder Gloves',
-    nome: 'Thunder Gloves',
+    familia: 'Luvas do Trovão',
+    nome: 'Luvas do Trovão',
     custo: 400,
     rara: false,
     formas: [
       {
-        nome: 'Thunder Gloves (forma I)',
+        nome: 'Luvas do Trovão (forma I)',
         spec: f('brawling', false, DEX_VIG, ['quick', 'shifting']),
       },
       {
-        nome: 'Thunder Gloves (forma II)',
+        nome: 'Luvas do Trovão (forma II)',
         spec: f('firearm', false, DEX_VIG, ['accurate', 'shifting', 'powerful']),
       },
     ],
   },
   {
     id: 'earthquake',
-    familia: 'Thunder Gloves',
-    nome: 'Earthquake',
+    familia: 'Luvas do Trovão',
+    nome: 'Terremoto',
     custo: 2000,
     rara: true,
     formas: [
       {
-        nome: 'Earthquake (forma I)',
+        nome: 'Terremoto (forma I)',
         spec: f('brawling', false, DEX_VIG, ['quick', 'shifting'], 'earth'),
         numeros: { dano: 5 },
-        notas: 'Criaturas atingidas ficam dazed.',
+        notas: 'Criaturas atingidas ficam atordoadas.',
       },
       {
-        nome: 'Earthquake (forma II)',
+        nome: 'Terremoto (forma II)',
         spec: f('firearm', false, DEX_VIG, ['accurate', 'shifting', 'powerful'], 'earth'),
         numeros: { dano: 10 },
-        notas: 'Criaturas atingidas ficam dazed.',
+        notas: 'Criaturas atingidas ficam atordoadas.',
       },
     ],
   },
   {
     id: 'hoplite-axe',
-    familia: 'Meta-Spears',
-    nome: 'Hoplite Axe',
+    familia: 'Meta-lanças',
+    nome: 'Machado Hoplita',
     custo: 400,
     rara: false,
     formas: [
       {
-        nome: 'Hoplite Axe (forma I)',
+        nome: 'Machado Hoplita (forma I)',
         spec: f('spear', false, DEX_VIG, ['accurate', 'shifting', 'defense-boost']),
       },
       {
-        nome: 'Hoplite Axe (forma II)',
+        nome: 'Machado Hoplita (forma II)',
         spec: f('heavy', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'bolt'),
       },
     ],
   },
   {
     id: 'draconic-column',
-    familia: 'Meta-Spears',
-    nome: 'Draconic Column',
+    familia: 'Meta-lanças',
+    nome: 'Coluna Dracônica',
     custo: 1600,
     rara: true,
     formas: [
       {
-        nome: 'Draconic Column (forma I)',
+        nome: 'Coluna Dracônica (forma I)',
         spec: f('spear', false, DEX_VIG, ['accurate', 'shifting', 'defense-boost']),
         numeros: { dano: 9 },
-        notas: 'Resistant a fire e ice.',
+        notas: 'Resistente a fogo e gelo.',
       },
       {
-        nome: 'Draconic Column (forma II)',
+        nome: 'Coluna Dracônica (forma II)',
         spec: f('heavy', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'bolt'),
         numeros: { dano: 18, bonusDePrecisao: 0 },
-        notas: 'Resistant a fire e ice.',
+        notas: 'Resistente a fogo e gelo.',
       },
     ],
   },
   {
     id: 'guardian-claymore',
-    familia: 'Protector’s Greatswords',
-    nome: 'Guardian Claymore',
+    familia: 'Montantes do protetor',
+    nome: 'Claymore Guardiã',
     custo: 300,
     rara: false,
     formas: [
       {
-        nome: 'Guardian Claymore',
+        nome: 'Claymore Guardiã',
         spec: f('sword', false, DEX_VIG, ['powerful', 'defense-boost', 'magic-defense-boost']),
       },
     ],
   },
   {
     id: 'queens-sentinel',
-    familia: 'Protector’s Greatswords',
-    nome: 'Queen’s Sentinel',
+    familia: 'Montantes do protetor',
+    nome: 'Sentinela da Rainha',
     custo: 2700,
     rara: true,
     formas: [
       {
-        nome: 'Queen’s Sentinel',
+        nome: 'Sentinela da Rainha',
         spec: f(
           'sword',
           false,
@@ -399,26 +399,26 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
   },
   {
     id: 'giant-shuriken',
-    familia: 'Two-handed Shuriken',
-    nome: 'Giant Shuriken',
+    familia: 'Shuriken de duas mãos',
+    nome: 'Shuriken Gigante',
     custo: 300,
     rara: false,
     formas: [
       {
-        nome: 'Giant Shuriken',
+        nome: 'Shuriken Gigante',
         spec: f('thrown', true, DEX_AST, ['accurate', 'powerful', 'defense-boost']),
       },
     ],
   },
   {
     id: 'subtle-presence',
-    familia: 'Two-handed Shuriken',
-    nome: 'Subtle Presence',
+    familia: 'Shuriken de duas mãos',
+    nome: 'Presença Sutil',
     custo: 1600,
     rara: true,
     formas: [
       {
-        nome: 'Subtle Presence',
+        nome: 'Presença Sutil',
         spec: f('thrown', true, DEX_AST, ['accurate', 'powerful', 'defense-boost'], 'ice'),
         numeros: { dano: 14 },
         notas: 'Os ataques com ela têm a propriedade multi (2).',
@@ -427,26 +427,26 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
   },
   {
     id: 'dark-memory',
-    familia: 'Avengers',
-    nome: 'Dark Memory',
+    familia: 'Vingadoras',
+    nome: 'Memória Sombria',
     custo: 300,
     rara: false,
     formas: [
       {
-        nome: 'Dark Memory',
+        nome: 'Memória Sombria',
         spec: f('bow', true, DEX_AST, ['accurate', 'powerful', 'magic-defense-boost']),
       },
     ],
   },
   {
     id: 'angel-destroyer',
-    familia: 'Avengers',
-    nome: 'Angel Destroyer',
+    familia: 'Vingadoras',
+    nome: 'Destruidora de Anjos',
     custo: 1600,
     rara: true,
     formas: [
       {
-        nome: 'Angel Destroyer',
+        nome: 'Destruidora de Anjos',
         spec: f('bow', true, DEX_AST, ['accurate', 'powerful', 'magic-defense-boost'], 'dark'),
         numeros: { dano: 14 },
         notas: 'Ao atingir um alvo voando, pode forçá-lo a pousar na hora.',
@@ -455,98 +455,98 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
   },
   {
     id: 'gastrafetes',
-    familia: 'Heavy Crossbows',
-    nome: 'Gastrafetes',
+    familia: 'Arbaletas pesadas',
+    nome: 'Gastrafetas',
     custo: 300,
     rara: false,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Gastrafetes',
+        nome: 'Gastrafetas',
         spec: f('bow', true, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
       },
     ],
   },
   {
     id: 'helepolis',
-    familia: 'Heavy Crossbows',
-    nome: 'Helepolis',
+    familia: 'Arbaletas pesadas',
+    nome: 'Helépole',
     custo: 1600,
     rara: true,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Helepolis',
+        nome: 'Helépole',
         spec: f('bow', true, DEX_VIG, ['accurate', 'powerful', 'defense-boost'], 'fire'),
         numeros: { dano: 14 },
-        notas: '+5 de dano contra criaturas slow.',
+        notas: '+5 de dano contra criaturas lentas.',
       },
     ],
   },
   {
     id: 'hammer-drill',
-    familia: 'Jackhammers',
-    nome: 'Hammer Drill',
+    familia: 'Britadeiras',
+    nome: 'Martelete',
     custo: 300,
     rara: false,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Hammer Drill',
+        nome: 'Martelete',
         spec: f('spear', false, DEX_AST, ['accurate', 'powerful', 'defense-boost']),
       },
     ],
   },
   {
     id: 'self-destroyer',
-    familia: 'Jackhammers',
-    nome: 'Self-Destroyer',
+    familia: 'Britadeiras',
+    nome: 'Autodestruidor',
     custo: 1400,
     rara: true,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Self-Destroyer',
+        nome: 'Autodestruidor',
         spec: f('spear', false, DEX_AST, ['accurate', 'powerful', 'defense-boost'], 'earth'),
         numeros: { dano: 14 },
         notas:
-          'Ao reduzir um inimigo a 0 PV com esta arma, recebe um material (escolhido pelo mestre) de valor até 100 × seu nível de Tinkerer.',
+          'Ao reduzir um inimigo a 0 PV com esta arma, recebe um material (escolhido pelo mestre) de valor até 100 × seu nível de Inventor.',
       },
     ],
   },
   {
     id: 'brass-key',
-    familia: 'Wind-up Keys',
-    nome: 'Brass Key',
+    familia: 'Chaves de corda',
+    nome: 'Chave de Latão',
     custo: 300,
     rara: false,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Brass Key',
+        nome: 'Chave de Latão',
         spec: f('arcane', true, DEX_AST, ['accurate', 'elemental', 'defense-boost'], 'bolt'),
       },
     ],
   },
   {
     id: 'rusted-key',
-    familia: 'Wind-up Keys',
-    nome: 'Rusted Key',
+    familia: 'Chaves de corda',
+    nome: 'Chave Oxidada',
     custo: 800,
     rara: true,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Rusted Key',
+        nome: 'Chave Oxidada',
         spec: f('arcane', true, DEX_AST, ['accurate', 'elemental', 'defense-boost'], 'bolt'),
         notas:
-          'Todo o dano dos seus feitiços vira air (não muda). Quando um aliado presente faz Guard, pode trocar a chave por outra da mochila.',
+          'Todo o dano dos seus feitiços vira ar (não muda). Quando um aliado presente faz Guarda, pode trocar a chave por outra da mochila.',
       },
     ],
   },
   {
     id: 'eyre',
-    familia: 'Rain-shooters',
+    familia: 'Dispara-chuvas',
     nome: 'Eyre',
     custo: 400,
     rara: false,
@@ -564,7 +564,7 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
   },
   {
     id: 'earnshaw',
-    familia: 'Rain-shooters',
+    familia: 'Dispara-chuvas',
     nome: 'Earnshaw',
     custo: 1000,
     rara: true,
@@ -580,19 +580,19 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
           'dark',
         ),
         numeros: { dano: 9 },
-        notas: 'Com um aliado de Bond de afeição na cena, o dano ignora Immunities e Resistances.',
+        notas: 'Com um aliado de Laço de afeição na cena, o dano ignora Imunidades e Resistências.',
       },
       {
         nome: 'Earnshaw (forma II)',
         spec: f('firearm', true, DEX_AST, ['accurate', 'shifting', 'powerful'], 'dark'),
         numeros: { dano: 14 },
-        notas: 'Com um aliado de Bond de afeição na cena, o dano ignora Immunities e Resistances.',
+        notas: 'Com um aliado de Laço de afeição na cena, o dano ignora Imunidades e Resistências.',
       },
     ],
   },
   {
     id: 'rosenschwert',
-    familia: 'Floral Shears',
+    familia: 'Tesouras florais',
     nome: 'Rosenschwert',
     custo: 300,
     rara: false,
@@ -606,85 +606,86 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
   },
   {
     id: 'crescent-shears',
-    familia: 'Floral Shears',
-    nome: 'Crescent Shears',
+    familia: 'Tesouras florais',
+    nome: 'Tesouras Crescentes',
     custo: 1000,
     rara: true,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Crescent Shears',
+        nome: 'Tesouras Crescentes',
         spec: f('sword', false, DEX_AST, ['accurate', 'powerful', 'magic-defense-boost'], 'light'),
         numeros: { dano: 10 },
-        notas: 'Ao usar Graft, pode apagar 1 seção do Relógio de Germinação.',
+        notas: 'Ao usar Enxerto, pode apagar 1 seção do Relógio de Germinação.',
       },
     ],
   },
   {
     id: 'pickaxe',
-    familia: 'Crystal Gatherer Spades',
-    nome: 'Pickaxe',
+    familia: 'Pás dos catadores de cristal',
+    nome: 'Picareta',
     custo: 300,
     rara: false,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Pickaxe',
+        nome: 'Picareta',
         spec: f('heavy', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
       },
     ],
   },
   {
     id: 'vanguard-spade',
-    familia: 'Crystal Gatherer Spades',
-    nome: 'Vanguard Spade',
+    familia: 'Pás dos catadores de cristal',
+    nome: 'Pá do Prospector',
     custo: 1300,
     rara: true,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Vanguard Spade',
+        nome: 'Pá do Prospector',
         spec: f('heavy', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost']),
         numeros: { dano: 16 },
-        notas: 'Resistant a dano earth; ao sofrer dano earth, recebe 50 zenit e recupera 1 IP.',
+        notas:
+          'Resistente a dano de terra; ao sofrer dano de terra, recebe 50 zênites e recupera 1 PI.',
       },
     ],
   },
   {
     id: 'copper-rattles',
-    familia: 'Meteor Bells',
-    nome: 'Copper Rattles',
+    familia: 'Sinos-meteoro',
+    nome: 'Chocalhos de Cobre',
     custo: 400,
     rara: false,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Copper Rattles (forma I)',
+        nome: 'Chocalhos de Cobre (forma I)',
         spec: f('brawling', false, DEX_VIG, ['quick', 'shifting']),
       },
       {
-        nome: 'Copper Rattles (forma II)',
+        nome: 'Chocalhos de Cobre (forma II)',
         spec: f('flail', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'ice'),
       },
     ],
   },
   {
     id: 'water-bell',
-    familia: 'Meteor Bells',
-    nome: 'Water Bell',
+    familia: 'Sinos-meteoro',
+    nome: 'Sino d’Água',
     custo: 1500,
     rara: true,
     livro: 'natural-fantasy',
     formas: [
       {
-        nome: 'Water Bell (forma I)',
+        nome: 'Sino d’Água (forma I)',
         spec: f('brawling', false, DEX_VIG, ['quick', 'shifting']),
         numeros: { dano: 9 },
         notas:
           'Depois de resolver uma invocação de água, pode fazer um ataque livre com esta arma (RA conta como 0 no dano).',
       },
       {
-        nome: 'Water Bell (forma II)',
+        nome: 'Sino d’Água (forma II)',
         spec: f('flail', false, DEX_VIG, ['elemental', 'shifting', 'powerful'], 'ice'),
         numeros: { dano: 16 },
         notas:
@@ -778,7 +779,7 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
         nome: 'Botas Megatômicas',
         spec: f('brawling', false, DEX_VIG, ['accurate', 'powerful', 'defense-boost'], 'earth'),
         numeros: { dano: 14 },
-        notas: 'Criaturas atingidas ficam shaken.',
+        notas: 'Criaturas atingidas ficam abaladas.',
       },
     ],
   },
@@ -880,14 +881,14 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
         ),
         numeros: { dano: 9 },
         notas:
-          'Depois de um Accuracy Check, recupera 1 Ponto de Inventário por dado com 8 ou mais.',
+          'Depois de um teste de Precisão, recupera 1 Ponto de Inventário por dado com 8 ou mais.',
       },
       {
         nome: 'Arquivo Frio (forma II)',
         spec: f('firearm', true, DEX_VIG, ['accurate', 'powerful', 'shifting'], 'ice'),
         numeros: { dano: 14 },
         notas:
-          'Depois de um Accuracy Check, recupera 1 Ponto de Inventário por dado com 8 ou mais.',
+          'Depois de um teste de Precisão, recupera 1 Ponto de Inventário por dado com 8 ou mais.',
       },
     ],
   },
@@ -921,13 +922,13 @@ export const ARMAS_DE_EXEMPLO: ArmaDeExemplo[] = [
         nome: 'Esculápio (forma I)',
         spec: f('firearm', true, DEX_AST, ['accurate', 'powerful', 'shifting']),
         numeros: { dano: 14 },
-        notas: 'Com Poder Curativo, considera o SL nele 1 ponto maior (máximo SL 3).',
+        notas: 'Com Poder Curativo, considera o NP nele 1 ponto maior (máximo NP 3).',
       },
       {
         nome: 'Esculápio (forma II)',
         spec: f('arcane', true, DEX_AST, ['accurate', 'elemental', 'shifting'], 'light'),
         numeros: { dano: 11 },
-        notas: 'Com Poder Curativo, considera o SL nele 1 ponto maior (máximo SL 3).',
+        notas: 'Com Poder Curativo, considera o NP nele 1 ponto maior (máximo NP 3).',
       },
     ],
   },

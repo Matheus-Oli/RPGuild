@@ -29,7 +29,7 @@ export function SecaoClocks({
   return (
     <Secao
       id="clocks"
-      titulo="Clocks"
+      titulo="Relógios"
       aberta={aberta}
       onAlternar={onAlternar}
       info={lista.length ? lista.length : undefined}
@@ -37,7 +37,7 @@ export function SecaoClocks({
         mestre && (
           <Button type="button" size="linha" onClick={() => setCriando(true)}>
             <Plus aria-hidden="true" size={15} strokeWidth={1.8} />
-            NOVO CLOCK
+            NOVO RELÓGIO
           </Button>
         )
       }
@@ -45,7 +45,7 @@ export function SecaoClocks({
       {clocks.isPending && <p className="m-0 text-muted-foreground">Carregando…</p>}
       {clocks.isError && (
         <p className="m-0 text-muted-foreground">
-          Não foi possível carregar os Clocks.{' '}
+          Não foi possível carregar os relógios.{' '}
           <button type="button" className="bj-link" onClick={() => void clocks.refetch()}>
             Tentar de novo
           </button>
@@ -54,8 +54,8 @@ export function SecaoClocks({
       {clocks.isSuccess && !lista.length && (
         <p className="m-0 text-muted-foreground">
           {mestre
-            ? 'Nenhum Clock ainda. Crie um para acompanhar um objetivo ou um perigo da cena: todos veem ele mudar na hora.'
-            : 'Nenhum Clock à vista. Quando o mestre criar um, ele aparece aqui.'}
+            ? 'Nenhum relógio ainda. Crie um para acompanhar um objetivo ou um perigo da cena: todos veem ele mudar na hora.'
+            : 'Nenhum relógio à vista. Quando o mestre criar um, ele aparece aqui.'}
         </p>
       )}
       {lista.length > 0 && <ListaDeClocks campanhaId={detalhe.id} clocks={lista} mestre={mestre} />}

@@ -16,64 +16,64 @@ export interface DomPsiquico extends Aprendivel {
 export const DONS: DomPsiquico[] = [
   {
     id: 'atmokinesis',
-    nome: 'Atmokinesis',
+    nome: 'Atmocinese',
     evento: 'Quando você causa dano',
-    resumo: 'O dano vira air ou bolt e a fonte causa dano a mais.',
+    resumo: 'O dano vira ar ou raio e a fonte causa dano a mais.',
   },
   {
     id: 'clairvoyance',
-    nome: 'Clairvoyance',
-    evento: 'Quando um NPC vira o seu foco ou você cria um Bond com um NPC',
+    nome: 'Clarividência',
+    evento: 'Quando um NPC vira o seu foco ou você cria um Laço com um NPC',
     resumo:
       'Uma pergunta ao mestre sobre esse NPC, respondida com a verdade. Uma vez por NPC. Descreva a sensação que revelou a informação.',
   },
   {
     id: 'psychic-shield',
-    nome: 'Psychic Shield',
-    evento: 'Depois que um inimigo que você vê faz um Accuracy ou Magic Check',
+    nome: 'Escudo Psíquico',
+    evento: 'Depois que um inimigo que você vê faz um teste de Precisão ou de Magia',
     resumo:
-      'Para esse teste, sua Defense e Magic Defense valem o seu dado atual de WLP + 2 × as seções do Relógio Mental (se os valores atuais forem melhores, use-os).',
+      'Para esse teste, sua Defesa e Defesa Mágica valem o seu dado atual de VON + 2 × as seções do Relógio Mental (se os valores atuais forem melhores, use-os).',
   },
   {
     id: 'photokinesis',
-    nome: 'Photokinesis',
+    nome: 'Fotocinese',
     evento: 'Quando você causa dano',
-    resumo: 'O dano vira dark ou light e a fonte causa dano a mais.',
+    resumo: 'O dano vira trevas ou luz e a fonte causa dano a mais.',
   },
   {
     id: 'gravitokinesis',
-    nome: 'Gravitokinesis',
+    nome: 'Gravitocinese',
     evento: 'Quando você causa dano',
     resumo:
-      'O dano vira earth ou physical e a fonte causa dano a mais. Criaturas voadoras atingidas são forçadas a aterrissar na hora.',
+      'O dano vira terra ou físico e a fonte causa dano a mais. Criaturas voadoras atingidas são forçadas a aterrissar na hora.',
   },
   {
     id: 'comforting-presence',
-    nome: 'Comforting Presence',
-    evento: 'Depois de dar cobertura a um aliado com a ação Guard',
+    nome: 'Presença Reconfortante',
+    evento: 'Depois de dar cobertura a um aliado com a ação Guarda',
     escalaComNivel: true,
     resumo:
-      'O aliado recupera MP. Se for o seu foco, também se livra de uma condição entre dazed, enraged e shaken.',
+      'O aliado recupera PM. Se for o seu foco, também se livra de uma condição entre atordoado, enfurecido e abalado.',
   },
   {
     id: 'psychic-retaliation',
-    nome: 'Psychic Retaliation',
-    evento: 'Depois que um inimigo vence um Opposed Check contra você ou faz você perder HP',
+    nome: 'Retaliação Psíquica',
+    evento: 'Depois que um inimigo vence um teste oposto contra você ou faz você perder PV',
     escalaComNivel: true,
-    resumo: 'O inimigo perde MP e fica dazed ou shaken, à sua escolha.',
+    resumo: 'O inimigo perde PM e fica atordoado ou abalado, à sua escolha.',
   },
   {
     id: 'thermokinesis',
-    nome: 'Thermokinesis',
+    nome: 'Termocinese',
     evento: 'Quando você causa dano',
-    resumo: 'O dano vira fire ou ice e a fonte causa dano a mais.',
+    resumo: 'O dano vira fogo ou gelo e a fonte causa dano a mais.',
   },
   {
     id: 'life-transfer',
-    nome: 'Life Transfer',
-    evento: 'Quando você faz um ou mais inimigos perderem HP',
+    nome: 'Transferência de Vida',
+    evento: 'Quando você faz um ou mais inimigos perderem PV',
     escalaComNivel: true,
-    resumo: 'Você ou um aliado que seja o seu foco, se estiver em Crisis, recupera HP.',
+    resumo: 'Você ou um aliado que seja o seu foco, se estiver em crise, recupera PV.',
   },
 ]
 
@@ -93,13 +93,13 @@ export function textoDoDom(id: string, secoes: number, nivel: number): string {
     case 'thermokinesis':
       return `+${2 + secoes} de dano (do tipo trocado, à sua escolha entre os dois).`
     case 'psychic-shield':
-      return `Defense e Magic Defense = dado atual de WLP + ${2 * secoes} neste teste.`
+      return `Defesa e Defesa Mágica = dado atual de VON + ${2 * secoes} neste teste.`
     case 'comforting-presence':
-      return `O aliado recupera ${10 + 5 * secoes + nv} MP.`
+      return `O aliado recupera ${10 + 5 * secoes + nv} PM.`
     case 'psychic-retaliation':
-      return `O inimigo perde ${5 + 5 * secoes + nv} MP e fica dazed ou shaken.`
+      return `O inimigo perde ${5 + 5 * secoes + nv} PM e fica atordoado ou abalado.`
     case 'life-transfer':
-      return `Recupera ${5 + 5 * secoes + nv} HP (só em Crisis).`
+      return `Recupera ${5 + 5 * secoes + nv} PV (só em crise).`
     default:
       return ''
   }

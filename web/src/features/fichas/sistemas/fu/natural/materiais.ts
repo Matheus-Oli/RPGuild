@@ -61,12 +61,12 @@ export const taxaDoArtesao = (tipo: Artesao, custo: number) =>
 export type Artesao = 'npc' | 'artifact' | 'pc'
 
 export const ARTESAOS: { id: Artesao; nome: string; dica: string }[] = [
-  { id: 'npc', nome: 'Artesão NPC', dica: 'Cobra 10% do custo do esboço, em zenit.' },
+  { id: 'npc', nome: 'Artesão NPC', dica: 'Cobra 10% do custo do esboço, em zênites.' },
   { id: 'artifact', nome: 'Artefato', dica: 'Um artefato que fabrica, sem custo.' },
   {
     id: 'pc',
     nome: 'PJ inventor ou com ofício',
-    dica: 'Um PJ inventor (Tinkerer) ou com um ofício que sirva; sem custo.',
+    dica: 'Um PJ inventor ou com um ofício que sirva; sem custo.',
   },
 ]
 

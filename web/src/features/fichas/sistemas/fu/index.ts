@@ -54,7 +54,8 @@ import { Inventario } from './cards/Inventario'
 import { Materiais } from './cards/Materiais'
 import { Projects } from './cards/Projects'
 import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
-import { dadosIniciais, lerDados, VERSAO, type DadosFu } from './dados'
+import { dadosIniciais, VERSAO, type DadosFu } from './dados'
+import { lerDados } from './nomesSalvos'
 import { DICAS } from './dicas'
 import { useModoDeTecnosferas, useRegraDoFu } from './atlas/useRegras'
 import { REGRA_FU } from './regrasDaMesa'
@@ -108,7 +109,7 @@ const NPC = {
     },
     {
       id: 'medidas',
-      titulo: 'HP e MP',
+      titulo: 'PV e PM',
       dica: DICAS.medidas,
       icone: Heart,
       Componente: NpcMedidas,
@@ -128,7 +129,7 @@ const NPC = {
     },
     {
       id: 'status',
-      titulo: 'Status',
+      titulo: 'Condições',
       dica: DICAS.status,
       icone: Activity,
       Componente: Status,
@@ -165,7 +166,7 @@ const NPC = {
     },
     {
       id: 'checks',
-      titulo: 'Checks',
+      titulo: 'Testes',
       dica: DICAS.checks,
       icone: Scale,
       Componente: Checks,
@@ -174,7 +175,7 @@ const NPC = {
     },
     {
       id: 'clocks',
-      titulo: 'Clocks',
+      titulo: 'Relógios',
       dica: DICAS.clocks,
       icone: Clock,
       Componente: Clocks,
@@ -228,7 +229,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
   cards: [
     {
       id: 'traits',
-      titulo: 'Traits',
+      titulo: 'Traços',
       dica: DICAS.traits,
       icone: Feather,
       Componente: Traits,
@@ -237,7 +238,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'nivel',
-      titulo: 'Nível e XP',
+      titulo: 'Nível e EXP',
       dica: DICAS.nivel,
       icone: TrendingUp,
       Componente: NivelEXp,
@@ -246,7 +247,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'fabula',
-      titulo: 'Fabula Points',
+      titulo: 'Pontos de Fabula',
       dica: DICAS.fabula,
       icone: Sparkles,
       Componente: FabulaPoints,
@@ -265,7 +266,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'checks',
-      titulo: 'Checks',
+      titulo: 'Testes',
       dica: DICAS.checks,
       icone: Scale,
       Componente: Checks,
@@ -275,7 +276,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'status',
-      titulo: 'Status',
+      titulo: 'Condições',
       dica: DICAS.status,
       icone: Activity,
       Componente: Status,
@@ -284,7 +285,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'medidas',
-      titulo: 'HP, MP e IP',
+      titulo: 'PV, PM e PI',
       dica: DICAS.medidas,
       icone: Heart,
       Componente: Medidas,
@@ -379,7 +380,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'rituais',
-      titulo: 'Rituals',
+      titulo: 'Rituais',
       dica: DICAS.rituais,
       icone: BookOpen,
       Componente: Rituais,
@@ -397,7 +398,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'bonds',
-      titulo: 'Bonds',
+      titulo: 'Laços',
       dica: DICAS.bonds,
       icone: Link2,
       Componente: Bonds,
@@ -407,7 +408,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'clocks',
-      titulo: 'Clocks',
+      titulo: 'Relógios',
       dica: DICAS.clocks,
       icone: Clock,
       Componente: Clocks,
@@ -417,7 +418,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     },
     {
       id: 'projects',
-      titulo: 'Projects',
+      titulo: 'Projetos',
       dica: DICAS.projects,
       icone: Hammer,
       Componente: Projects,
@@ -529,7 +530,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { id: 'atributos', rotulo: 'Atributos', cards: ['atributos', 'status', 'defesas', 'checks'] },
     {
       id: 'vida',
-      rotulo: 'HP e conflito',
+      rotulo: 'PV e conflito',
       cards: ['medidas', 'conflito', 'acoes', 'estudar', 'clocks', 'acampamento'],
     },
     {

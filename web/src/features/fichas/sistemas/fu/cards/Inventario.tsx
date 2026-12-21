@@ -28,19 +28,20 @@ import {
 } from '../servicos'
 import { useFu } from '../useFu'
 import { custoEmZenit } from '../natural/comercio'
+import { nomeDoCodigo, deDano } from '../textos'
 
 /** O que aparece depois de usar o item (o efeito que a ficha não aplica sozinha). */
 function textoDoUso(item: ItemDeIp, emMim: boolean, tipo: string) {
   if (item.efeito === 'dano')
-    return `${item.nome}: ${DANO_DO_FRAGMENTO} de dano ${tipo} na criatura escolhida.`
+    return `${item.nome}: ${DANO_DO_FRAGMENTO} de dano ${deDano(tipo)} na criatura escolhida.`
   if (item.efeito === 'descanso')
     return emMim
-      ? `${item.nome}: você descansou (HP, MP e status recuperados). Os outros descansam na ficha deles.`
+      ? `${item.nome}: você descansou (PV, PM e condições). Os outros descansam na ficha deles.`
       : `${item.nome}: o grupo pode descansar aqui.`
   if (emMim)
     return item.efeito === 'status'
-      ? `${item.nome}: você se livrou de todos os status.`
-      : `${item.nome}: você recuperou até ${RECUPERACAO_DA_POCAO} ${item.efeito === 'mp' ? 'MP' : 'HP'}.`
+      ? `${item.nome}: você se livrou de todas as condições.`
+      : `${item.nome}: você recuperou até ${RECUPERACAO_DA_POCAO} ${item.efeito === 'mp' ? 'PM' : 'PV'}.`
   return `${item.nome} em outra criatura: ${item.resumo} Aplique na ficha dela.`
 }
 
@@ -74,7 +75,7 @@ export function Inventario() {
     mudarDados((d) => usarItemDeIp(d, item, emMim, comEstoque))
     setAviso(
       textoDoUso(item, emMim, tipo) +
-        (comEstoque ? ' Personal Stock: 1 Ponto de Comércio no lugar dos IP.' : ''),
+        (comEstoque ? ' Estoque Pessoal: 1 Ponto de Comércio no lugar dos PI.' : ''),
     )
   }
 
@@ -84,7 +85,7 @@ export function Inventario() {
         <b className="num">
           {ip} / {ipMaximo(dados)}
         </b>{' '}
-        IP · Zenit <b className="num">{dados.inventory.zenit}</b>
+        PI · Zênites <b className="num">{dados.inventory.zenit}</b>
       </p>
       {editavel && (
         <Escolha
@@ -102,8 +103,8 @@ export function Inventario() {
       {editavel && npEstoque > 0 && (
         <label className="fu-marcar">
           <input type="checkbox" checked={estoque} onChange={(e) => setEstoque(e.target.checked)} />
-          Personal Stock: 1 Ponto de Comércio no lugar dos IP (até {npEstoque + 2} IP; tem{' '}
-          {dados.commerce.points}). Vale também quando outro PJ gasta IP: desconte o ponto no card
+          Estoque Pessoal: 1 Ponto de Comércio no lugar dos PI (até {npEstoque + 2} PI; tem{' '}
+          {dados.commerce.points}). Vale também quando outro PJ gasta PI: desconte o ponto no card
           Comércio.
         </label>
       )}
@@ -114,14 +115,14 @@ export function Inventario() {
               <b>{item.nome}</b>
               <DicaInfo texto={item.resumo} />
             </span>
-            <span className="fx-pq num">{item.ip} IP</span>
+            <span className="fx-pq num">{item.ip} PI</span>
             {item.efeito === 'dano' && editavel && (
               <Escolha
-                rotulo="Tipo de dano do Elemental Shard"
+                rotulo="Tipo de dano do Fragmento elemental"
                 formato="lista"
                 compacta
                 valor={tipo}
-                opcoes={TIPOS_DO_FRAGMENTO.map((t) => ({ valor: t, rotulo: t }))}
+                opcoes={TIPOS_DO_FRAGMENTO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
                 aoMudar={(t) => t && setTipo(t)}
               />
             )}
@@ -134,8 +135,8 @@ export function Inventario() {
                   estoque && podeUsarEstoquePessoal(dados, item.ip)
                     ? 'Gastar 1 Ponto de Comércio'
                     : ip < item.ip
-                      ? `Faltam ${item.ip - ip} IP`
-                      : `Gastar ${item.ip} IP`
+                      ? `Faltam ${item.ip - ip} PI`
+                      : `Gastar ${item.ip} PI`
                 }
                 onClick={() => usar(item)}
               >
@@ -159,7 +160,7 @@ export function Inventario() {
             disabled={daParaRecarregar < 1}
             onClick={() => mudarDados((d) => recarregarIp(d, 1))}
           >
-            Recarregar 1 IP (−{zenitPorIp(dados)} z)
+            Recarregar 1 PI (−{zenitPorIp(dados)} z)
           </button>
           <button
             type="button"
@@ -168,7 +169,7 @@ export function Inventario() {
             onClick={() => mudarDados((d) => recarregarIp(d, falta))}
           >
             {falta === 0
-              ? 'IP cheio'
+              ? 'PI cheio'
               : `Recarregar ${daParaRecarregar} (−${daParaRecarregar * zenitPorIp(dados)} z)`}
           </button>
         </div>
@@ -192,7 +193,7 @@ function ServicosETransporte() {
       <summary>Serviços e transporte</summary>
       <p className="fx-pq m-0">
         Preços de guia: o mestre ajusta ao mundo. Ração e combustível não precisam ser comprados, e
-        a montaria comprada assim não luta (para isso, o Faithful Companion do Wayfarer).
+        a montaria comprada assim não luta (para isso, o Companheiro Fiel do Andarilho).
       </p>
       <table className="fu-tabela">
         <thead>

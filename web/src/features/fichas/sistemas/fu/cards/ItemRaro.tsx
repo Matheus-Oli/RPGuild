@@ -48,6 +48,7 @@ import {
 } from '../raros'
 import { linhaDaQuality, NOME_DO_TIPO, resumoDoItem, sigla } from '../resumoDoItem'
 import { useFu } from '../useFu'
+import { nomeDoCodigo } from '../textos'
 
 const PROPRIA = 'propria'
 
@@ -65,8 +66,8 @@ function faltaNaQuality(q: QualityDoItem | null): string | null {
   if (!q) return null
   const c = qualityDoCatalogo(q.catalog)
   if (c) return escolhaCompleta(c, q.option) ? null : `Escolha ${c.nome}: falta a escolha.`
-  if (!q.name.trim()) return 'Dê um nome à Quality própria.'
-  if (!q.notes.trim()) return 'Escreva o que a Quality própria faz.'
+  if (!q.name.trim()) return 'Dê um nome à característica própria.'
+  if (!q.notes.trim()) return 'Escreva o que a característica própria faz.'
   return null
 }
 
@@ -100,7 +101,7 @@ export function EscolhaDaQuality({
     })),
     ...(semPropria
       ? []
-      : [{ valor: PROPRIA, rotulo: 'Quality própria (escrever)', grupo: 'Outras' }]),
+      : [{ valor: PROPRIA, rotulo: 'Característica própria (escrever)', grupo: 'Outras' }]),
   ]
   const escolhidos = c ? valoresEscolhidos(c, valor?.option ?? '') : []
   const mudarEscolha = (i: number, v: string) => {
@@ -111,12 +112,12 @@ export function EscolhaDaQuality({
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-muted-foreground">Quality</span>
+      <span className="text-muted-foreground">Característica</span>
       <Escolha
-        rotulo="Quality"
+        rotulo="Característica"
         formato="lista"
         vazia={nenhuma}
-        placeholder="Escolha a Quality…"
+        placeholder="Escolha a característica…"
         valor={valor ? (valor.catalog ?? PROPRIA) : ''}
         opcoes={opcoes}
         aoMudar={(v) => aoMudar(!v ? null : v === PROPRIA ? propriaVazia() : qualityEscolhida(v))}
@@ -141,14 +142,14 @@ export function EscolhaDaQuality({
       {valor && !c && (
         <div className="grid grid-cols-[1fr_120px] gap-2 max-sm:grid-cols-1">
           <Entrada
-            aria-label="Nome da Quality própria"
-            placeholder="Nome da Quality"
+            aria-label="Nome da característica própria"
+            placeholder="Nome da característica"
             maxLength={60}
             value={valor.name}
             onChange={(e) => aoMudar({ ...valor, name: e.target.value })}
           />
           <Entrada
-            aria-label="Custo da Quality própria"
+            aria-label="Custo da característica própria"
             inputMode="numeric"
             placeholder="Custo (z)"
             value={valor.cost ? String(valor.cost) : ''}
@@ -161,7 +162,7 @@ export function EscolhaDaQuality({
           />
           <Entrada
             className="col-span-full"
-            aria-label="O que a Quality própria faz"
+            aria-label="O que a característica própria faz"
             placeholder="O que ela faz"
             maxLength={300}
             value={valor.notes}
@@ -198,7 +199,7 @@ function itemDaCriacao(c: Criacao): { item: ItemDoInventario; conta: string[] } 
     calculado = calcularArma({ ...c, quality: c.quality })
     if (!calculado) return 'Essa mudança não vale para esta arma.'
   } else if (c.tipo === 'accessory') {
-    if (!c.quality) return 'Escolha a Quality do acessório: ela é o acessório.'
+    if (!c.quality) return 'Escolha a característica do acessório: ela é o acessório.'
     calculado = calcularProtecao('accessory', { base: null, quality: c.quality })
   } else {
     const base = baseDeProtecao(c.base)
@@ -278,7 +279,7 @@ export function JanelaDoItemRaro({
     <AreaDeRolagem>
       <div className="flex flex-col gap-3.5 p-7 max-lg:p-5">
         <h2 id="fu-raro-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          {aoEscolher ? 'Esboço do Rare Item' : comoMestre ? 'Dar um Rare Item' : 'Rare Item'}
+          {aoEscolher ? 'Esboço do item raro' : comoMestre ? 'Dar um item raro' : 'Item raro'}
         </h2>
         <Escolha
           rotulo="De onde vem o item"
@@ -350,13 +351,13 @@ export function JanelaDoItemRaro({
               <>
                 <div className="flex flex-col gap-1.5">
                   <span className="text-muted-foreground">
-                    Tipo de dano (diferente de physical: +100 z)
+                    Tipo de dano (diferente de físico: +100 z)
                   </span>
                   <Escolha
                     rotulo="Tipo de dano"
                     formato="lista"
                     valor={c.tipoDeDano}
-                    opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+                    opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
                     aoMudar={(v) => v && mudar({ tipoDeDano: v as TipoDeDano })}
                   />
                 </div>
@@ -381,7 +382,7 @@ export function JanelaDoItemRaro({
                     ([0, 1] as const).map((i) => (
                       <Escolha
                         key={i}
-                        rotulo={`Atributo ${i + 1} do Accuracy`}
+                        rotulo={`Atributo ${i + 1} da Precisão`}
                         formato="botoes"
                         compacta
                         valor={c.atributos[i]}
@@ -400,7 +401,7 @@ export function JanelaDoItemRaro({
             <EscolhaDaQuality
               tipo={c.tipo}
               valor={c.quality}
-              nenhuma={c.tipo === 'accessory' ? undefined : 'Sem Quality'}
+              nenhuma={c.tipo === 'accessory' ? undefined : 'Sem característica'}
               aoMudar={(quality) => mudar({ quality })}
             />
             <label className="flex flex-col gap-1.5">
@@ -419,7 +420,7 @@ export function JanelaDoItemRaro({
           {pronto ? (
             <>
               <b>
-                {pronto.item.name} · <span className="num">{pronto.item.cost}</span> zenit
+                {pronto.item.name} · <span className="num">{pronto.item.cost}</span> zênites
               </b>
               {resumoDoItem(pronto.item) && (
                 <span className="fx-pq">{resumoDoItem(pronto.item)}</span>
@@ -493,7 +494,7 @@ export function BotaoItemRaro({
   return (
     <>
       <button type="button" className="fu-botao" onClick={() => setAberto(true)}>
-        {comoMestre ? 'Dar Rare Item…' : 'Rare Item…'}
+        {comoMestre ? 'Dar item raro…' : 'Item raro…'}
       </button>
       <Modal
         aberto={aberto}
@@ -523,7 +524,7 @@ function JanelaDeEncomenda({ item, onFechar }: { item: ItemDoInventario; onFecha
   const { dados, mudarDados } = useFu()
   const [quality, setQuality] = useState<QualityDoItem | null>(null)
   const tipo = item.kind as 'weapon' | 'armor' | 'shield'
-  const falta = !quality ? 'Escolha a Quality.' : faltaNaQuality(quality)
+  const falta = !quality ? 'Escolha a característica.' : faltaNaQuality(quality)
   const motivo = quality && !falta ? motivoParaNaoEncomendar(dados, item, quality) : null
   const atual = item.rare?.quality
 
@@ -537,13 +538,13 @@ function JanelaDeEncomenda({ item, onFechar }: { item: ItemDoInventario; onFecha
     <AreaDeRolagem>
       <div className="flex flex-col gap-3.5 p-7 max-lg:p-5">
         <h2 id="fu-encomenda-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-          Encomendar Quality
+          Encomendar característica
         </h2>
         <p className="m-0 text-muted-foreground">
-          Um artesão põe uma Quality da lista padrão (até {CUSTO_MAXIMO_DA_ENCOMENDA} zenit) em{' '}
-          <b>{item.name || NOME_DO_TIPO[item.kind]}</b>, por cerca de um dia de trabalho. Você paga
-          o custo da Quality.
-          {atual && ` A Quality atual (${atual.name || textoDaQuality(atual)}) sai.`}
+          Um artesão põe uma característica da lista padrão (até {CUSTO_MAXIMO_DA_ENCOMENDA}{' '}
+          zênites) em <b>{item.name || NOME_DO_TIPO[item.kind]}</b>, por cerca de um dia de
+          trabalho. Você paga o custo da característica.
+          {atual && ` A característica atual (${atual.name || textoDaQuality(atual)}) sai.`}
         </p>
         <EscolhaDaQuality
           tipo={tipo}
@@ -557,7 +558,7 @@ function JanelaDeEncomenda({ item, onFechar }: { item: ItemDoInventario; onFecha
             <span className="text-muted-foreground">{falta ?? `Não dá: ${motivo}.`}</span>
           ) : (
             <>
-              Custa <b className="num">{quality!.cost}</b> zenit (você tem{' '}
+              Custa <b className="num">{quality!.cost}</b> zênites (você tem{' '}
               <span className="num">{dados.inventory.zenit}</span>).
             </>
           )}
@@ -580,7 +581,9 @@ export function BotaoEncomendar({ item }: { item: ItemDoInventario }) {
   return (
     <>
       <button type="button" className="bj-link fu-item-editar" onClick={() => setAberto(true)}>
-        {item.rare?.quality ? 'Trocar a Quality (artesão)' : 'Encomendar Quality (artesão)'}
+        {item.rare?.quality
+          ? 'Trocar a característica (artesão)'
+          : 'Encomendar característica (artesão)'}
       </button>
       <Modal
         aberto={aberto}

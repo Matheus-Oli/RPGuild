@@ -1,5 +1,6 @@
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { DadosFu, Status } from './dados'
+import { deDano } from './textos'
 
 /**
  * Os Arcanos do Arcanist (livro básico, p. 178–183). Nomes como no livro da Jambô; os textos são
@@ -38,7 +39,7 @@ export const danoDeDispensar = (nivel: number) => 30 + (nivel >= 40 ? 20 : nivel
 const curaDoCarvalho = (nivel: number) => (nivel >= 40 ? 60 : nivel >= 20 ? 50 : 40)
 
 const danoEmTodos = (nome: string, tipo: string) => (nivel: number) =>
-  `${nome}: ${danoDeDispensar(nivel)} de dano ${tipo} em quantas criaturas você quiser, entre as que vê (ignora Resistance).`
+  `${nome}: ${danoDeDispensar(nivel)} de dano ${deDano(tipo)} em quantas criaturas você quiser, entre as que vê (ignora Resistência).`
 
 export const ARCANOS: ArcanoDoCatalogo[] = [
   {
@@ -46,7 +47,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     nome: 'Arcano da Espada',
     dominios: 'conquista, heroísmo, liderança',
     fundir:
-      'Seus ataques causam +5 de dano e o dano deles perde o tipo (Affinities não contam). Num ataque, pode dar multi (quantos alvos quiser); aí o Arcano é dispensado depois do ataque, sem o efeito de dispensar.',
+      'Seus ataques causam +5 de dano e o dano deles perde o tipo (afinidades não contam). Num ataque, pode dar multi (quantos alvos quiser); aí o Arcano é dispensado depois do ataque, sem o efeito de dispensar.',
     efeito: { danoDosAtaques: 5 },
     dispensar: () => 'Sem efeito de dispensar.',
   },
@@ -54,16 +55,16 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     id: 'forge',
     nome: 'Arcano da Forja',
     dominios: 'calor, fogo, metal',
-    fundir: 'Resistance a fire; todo o seu dano fire ignora Resistance.',
+    fundir: 'Resistência a fogo; todo o seu dano de fogo ignora Resistência.',
     efeito: { resistente: ['fire'] },
     dispensar: (nivel) =>
-      `Escolha um. Forja: cria uma arma, armadura ou escudo básico à escolha (o anterior some); a arma criada causa fire em vez de physical. ${danoEmTodos('Inferno', 'fire')(nivel)}`,
+      `Escolha um. Forja: cria uma arma, armadura ou escudo básico à escolha (o anterior some); a arma criada causa fogo em vez de físico. ${danoEmTodos('Inferno', 'fire')(nivel)}`,
   },
   {
     id: 'frost',
     nome: 'Arcano da Geada',
     dominios: 'frio, gelo, silêncio',
-    fundir: 'Resistance a ice e imune a enraged; todo o seu dano ice ignora Resistance.',
+    fundir: 'Resistência a gelo e imune a enfurecido; todo o seu dano de gelo ignora Resistência.',
     efeito: { resistente: ['ice'], imuneA: ['enraged'] },
     dispensar: danoEmTodos('Era do Gelo', 'ice'),
   },
@@ -71,17 +72,17 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     id: 'wheel',
     nome: 'Arcano da Roda',
     dominios: 'destino, tempo, velocidade',
-    fundir: 'Imune a slow; +1 na Defense.',
+    fundir: 'Imune a lento; +1 na Defesa.',
     efeito: { defense: 1, imuneA: ['slow'] },
     dispensar: () =>
-      'Congelar o Tempo: quantas criaturas quiser, entre as que vê, ficam slow; quem já estava slow faz uma ação a menos no próximo turno.',
+      'Congelar o Tempo: quantas criaturas quiser, entre as que vê, ficam lentas; quem já estava lento faz uma ação a menos no próximo turno.',
   },
   {
     id: 'tower',
     nome: 'Arcano da Torre',
     dominios: 'julgamento, proteção, sacrifício',
     fundir:
-      'Ao invocar, escolha air, fire, ice, bolt, earth ou dark: cada aliado na cena (você não) tem Resistance a esse tipo até o Arcano ser dispensado.',
+      'Ao invocar, escolha ar, fogo, gelo, raio, terra ou trevas: cada aliado na cena (você não) tem Resistência a esse tipo até o Arcano ser dispensado.',
     dispensar: danoEmTodos('Julgamento', 'light'),
   },
   {
@@ -89,17 +90,17 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     nome: 'Arcano do Carvalho',
     dominios: 'plantas, terra, veneno',
     fundir:
-      'Resistance a earth e poison e imune a poisoned; sempre que recupera HP, recupera 5 a mais.',
+      'Resistência a terra e veneno e imune a envenenado; sempre que recupera PV, recupera 5 a mais.',
     efeito: { resistente: ['earth', 'poison'], imuneA: ['poisoned'] },
     dispensar: (nivel) =>
-      `Florescer: quantas criaturas quiser, entre as que vê (você também), perdem poisoned e recuperam ${curaDoCarvalho(nivel)} HP.`,
+      `Florescer: quantas criaturas quiser, entre as que vê (você também), se livram de envenenado e recuperam ${curaDoCarvalho(nivel)} PV.`,
   },
   {
     id: 'sky',
     nome: 'Arcano do Céu',
     dominios: 'chuva, névoa, tempestades',
     fundir:
-      'Resistance a air e bolt; com uma ação, descobre o clima do dia seguinte num raio de dois dias de viagem (o mestre diz a verdade).',
+      'Resistência a ar e raio; com uma ação, descobre o clima do dia seguinte num raio de dois dias de viagem (o mestre diz a verdade).',
     efeito: { resistente: ['air', 'bolt'] },
     dispensar: danoEmTodos('Tempestade', 'bolt'),
   },
@@ -108,7 +109,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     nome: 'Arcano do Grimório',
     dominios: 'compreensão, conhecimento, revelações',
     fundir:
-      'Lê, escreve, fala e entende todos os idiomas; o dado de INS conta como um tamanho maior (até d12).',
+      'Lê, escreve, fala e entende todos os idiomas; o dado de AST conta como um tamanho maior (até d12).',
     efeito: { insMaior: true },
     dispensar: () =>
       'Oráculo: uma pergunta ao mestre, que responde com a verdade. Volta na manhã seguinte; a mesma pergunta não se repete.',
@@ -117,7 +118,7 @@ export const ARCANOS: ArcanoDoCatalogo[] = [
     id: 'gate',
     nome: 'Arcano do Portão',
     dominios: 'espaço, vazio, viagens',
-    fundir: 'Resistance a dark; +1 na Magic Defense.',
+    fundir: 'Resistência a trevas; +1 na Defesa Mágica.',
     efeito: { magicDefense: 1, resistente: ['dark'] },
     dispensar: (nivel) =>
       `Escolha um. ${danoEmTodos('Oblívio', 'dark')(nivel)} Translocar: você e até cinco criaturas voluntárias vão para um lugar que você já visitou, a até 1 dia de viagem.`,

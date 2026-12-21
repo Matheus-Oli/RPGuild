@@ -53,7 +53,7 @@ const GRUPOS_DO_D100: Grupo[] = [
 ]
 
 /** Fabula Ultima: os dez pares de atributos. */
-const GRUPOS_DO_FU: Grupo[] = [{ id: 'checks', nome: 'Checks', categorias: ['fu_check'] }]
+const GRUPOS_DO_FU: Grupo[] = [{ id: 'checks', nome: 'Testes', categorias: ['fu_check'] }]
 
 const LADOS = [4, 6, 8, 10, 12, 20, 100] as const
 type Lado = (typeof LADOS)[number]

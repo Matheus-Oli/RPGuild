@@ -24,6 +24,7 @@ import { equipar, espacoDoItem, motivoParaNaoComprarItem } from '../inventario'
 import { resumoDoItem } from '../resumoDoItem'
 import { useFu } from '../useFu'
 import { custoEmZenit } from '../natural/comercio'
+import { nomeDoCodigo } from '../textos'
 
 const FORMA_VAZIA: EspecDaForma = {
   categoria: 'sword',
@@ -81,7 +82,7 @@ function EditorDaForma({
         />
       </div>
       <Escolha
-        rotulo="Atributos do Accuracy Check"
+        rotulo="Atributos do teste de Precisão"
         formato="botoes"
         valor={PRECISOES.find((p) => p.atributos[1] === forma.precisao[1])?.valor ?? 'dex-mig'}
         opcoes={PRECISOES.map((p) => ({ valor: p.valor, rotulo: p.rotulo }))}
@@ -121,7 +122,7 @@ function EditorDaForma({
           valor={forma.elemento ?? ''}
           opcoes={TIPOS_DE_DANO.filter((t) => t !== 'physical').map((t) => ({
             valor: t,
-            rotulo: t,
+            rotulo: nomeDoCodigo(t),
           }))}
           aoMudar={(v) => mudar({ elemento: (v || undefined) as TipoDeDano | undefined })}
         />
@@ -129,11 +130,12 @@ function EditorDaForma({
       <p className="m-0 text-muted-foreground" role="status">
         {problema ?? (
           <>
-            Accuracy {forma.precisao[0].toUpperCase()} + {forma.precisao[1].toUpperCase()}
-            {n.bonusDePrecisao ? ` +${n.bonusDePrecisao}` : ''} · HR + {n.dano} {n.tipo} · duas mãos
+            Precisão {nomeDoCodigo(forma.precisao[0])} + {nomeDoCodigo(forma.precisao[1])}
+            {n.bonusDePrecisao ? ` +${n.bonusDePrecisao}` : ''} · RA + {n.dano}{' '}
+            {nomeDoCodigo(n.tipo)} · duas mãos
             {n.marcial ? ' · marcial' : ''}
-            {n.defesa ? ` · +${n.defesa} Defense` : ''}
-            {n.defesaMagica ? ` · +${n.defesaMagica} Magic Defense` : ''}
+            {n.defesa ? ` · +${n.defesa} Defesa` : ''}
+            {n.defesaMagica ? ` · +${n.defesaMagica} Defesa Mágica` : ''}
           </>
         )}
       </p>
@@ -160,7 +162,7 @@ export function Janela({
     ? 'Dê um nome à arma.'
     : (usadas.map((f) => problemaDaForma(f)).find(Boolean) ??
       (mutavel && !formas[1].personalizacoes.includes('shifting')
-        ? 'A segunda forma também tem a personalização Shifting.'
+        ? 'A segunda forma também tem a personalização Mutável.'
         : null))
   const custo = custoDaArma(usadas)
   const itens = falta ? [] : montarArma(nome.trim(), usadas)
@@ -202,9 +204,9 @@ export function Janela({
         </h2>
         <p className="m-0 text-muted-foreground">
           Atlas High Fantasy, p. 106 (exemplos do Natural Fantasy, p. 114). Começa com {CUSTO_BASE}{' '}
-          zenit, de duas mãos, sem ser marcial, Accuracy DEX + INS ou DEX + MIG e dano HR + 5
-          physical, e recebe {PERSONALIZACOES_POR_ARMA} personalizações. Shifting custa +100 z e dá
-          uma segunda forma.
+          zênites, de duas mãos, sem ser marcial, Precisão DES + AST ou DES + VIG e dano RA + 5
+          físico, e recebe {PERSONALIZACOES_POR_ARMA} personalizações. Mutável custa +100 z e dá uma
+          segunda forma.
         </p>
         <details>
           <summary className="cursor-pointer">Exemplos do livro</summary>
@@ -285,7 +287,7 @@ export function Janela({
             <span className="text-muted-foreground">{falta}</span>
           ) : (
             <>
-              Custa <b className="num">{custo}</b> zenit (você tem{' '}
+              Custa <b className="num">{custo}</b> zênites (você tem{' '}
               <b className="num">{dados.inventory.zenit}</b>).
               {motivo ? ` Para comprar: ${motivo}.` : ''}
             </>

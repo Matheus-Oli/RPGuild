@@ -1,8 +1,9 @@
+import { NOME_DA_AFINIDADE } from './conflito'
 import { useQuery } from '@tanstack/react-query'
 import { buscarEstudo } from '@/lib/api/rolagens'
 import type { Atributo } from './dados'
 import { NOME_DA_ESPECIE, NOME_DO_POSTO, type EspecieDeNpc } from './npc/modelo'
-import { NOME_DO_ATRIBUTO } from './textos'
+import { NOME_DO_ATRIBUTO, nomeDoCodigo } from './textos'
 
 /**
  * O que um Estudo (livro, p. 70 e 319) revelou da ficha do NPC, lido do servidor pela rolagem: usado no
@@ -28,7 +29,7 @@ export function Revelado({ campanhaId, rolagemId }: { campanhaId: string; rolage
       {e.tier >= 2 && (
         <>
           <li>
-            Defense {e.defense} · M.Def {e.magicDefense} ·{' '}
+            Defesa {e.defense} · M.Def {e.magicDefense} ·{' '}
             {e.attributes &&
               Object.entries(e.attributes)
                 .map(([a, d]) => `${NOME_DO_ATRIBUTO[a as Atributo].sigla} d${d}`)
@@ -41,7 +42,10 @@ export function Revelado({ campanhaId, rolagemId }: { campanhaId: string; rolage
             <li>
               Afinidades:{' '}
               {Object.entries(e.affinities)
-                .map(([t, a]) => `${t}: ${a}`)
+                .map(
+                  ([t, a]) =>
+                    `${nomeDoCodigo(t)}: ${NOME_DA_AFINIDADE[a as keyof typeof NOME_DA_AFINIDADE] ?? a}`,
+                )
                 .join(' · ')}
             </li>
           )}
@@ -51,7 +55,7 @@ export function Revelado({ campanhaId, rolagemId }: { campanhaId: string; rolage
         <>
           {e.attacks?.map((a) => (
             <li key={a.name}>
-              Ataque {a.name}: dano {a.damage} {a.damageType}
+              Ataque {a.name}: dano {a.damage} {nomeDoCodigo(a.damageType ?? '')}
             </li>
           ))}
           {e.spells?.map((s) => (

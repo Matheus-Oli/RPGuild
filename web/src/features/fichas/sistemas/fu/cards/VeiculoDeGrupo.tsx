@@ -36,14 +36,14 @@ function Batalha({ campanhaId, v }: { campanhaId: string; v: Veiculo }) {
   }
   const gastarPm = (nome: string, custo: number) => {
     if (atualDa(dados, 'mp') < custo)
-      return setAviso(`Falta MP na sua ficha (${custo}): o veículo gasta o MP de quem o controla.`)
+      return setAviso(`Falta PM na sua ficha (${custo}): o veículo gasta o PM de quem o controla.`)
     mudarDados((d) => perder(d, 'mp', custo))
-    setAviso(`${nome}: −${custo} MP da sua ficha.`)
+    setAviso(`${nome}: −${custo} PM da sua ficha.`)
   }
   const gastarIp = () => {
-    if (atualDa(dados, 'ip') < 1) return setAviso('Falta IP na sua ficha.')
+    if (atualDa(dados, 'ip') < 1) return setAviso('Falta PI na sua ficha.')
     mudarDados((d) => perder(d, 'ip', 1))
-    setAviso('−1 IP da sua ficha (só remédio, elixir, tônico ou fragmento elemental).')
+    setAviso('−1 PI da sua ficha (só remédio, elixir, tônico ou fragmento elemental).')
   }
   const meusFeiticos = dados.spells.filter((s) => s.name.trim())
   return (
@@ -78,7 +78,7 @@ function Batalha({ campanhaId, v }: { campanhaId: string; v: Veiculo }) {
         />
         {!piloto && (
           <span className="fx-pq">
-            Individual só para Pilot com Veículo Pessoal de tamanho adequado.
+            Individual só para Piloto com Veículo Pessoal de tamanho adequado.
           </span>
         )}
       </div>
@@ -122,18 +122,18 @@ function Batalha({ campanhaId, v }: { campanhaId: string; v: Veiculo }) {
               className="fu-botao"
               onClick={() => gastarPm(s.name, s.cost)}
             >
-              {`${s.name} (${s.cost} MP)`}
+              {`${s.name} (${s.cost} PM)`}
             </button>
           ))}
           <button type="button" className="fu-botao" onClick={gastarIp}>
-            Usar item (1 IP)
+            Usar item (1 PI)
           </button>
         </div>
       )}
       {papel && meusFeiticos.length > 0 && (
         <span className="fx-pq">
           Feitiços da tripulação (do controlador do turno):{' '}
-          {meusFeiticos.map((s) => `${s.name} (${s.mp} MP)`).join(', ')}.
+          {meusFeiticos.map((s) => `${s.name} (${s.mp} PM)`).join(', ')}.
         </span>
       )}
       {aviso && <span className="fx-pq">{aviso}</span>}
@@ -151,7 +151,7 @@ export function VeiculoDeGrupo() {
     <div className="flex flex-col gap-1.5">
       <h4 className="fu-heroicas-titulo">
         Veículo de Grupo
-        <DicaInfo texto="O mestre ligou o modo veículo. Marque se você é tripulante ou personagem individual (só Pilot). Os PV do veículo são os da ficha dele × o número de tripulantes; ele se rende com 0 PV. Os PM e os PI que ele gasta saem da ficha de quem o controla no turno. A tripulação fica fora da cena." />
+        <DicaInfo texto="O mestre ligou o modo veículo. Marque se você é tripulante ou personagem individual (só Piloto). Os PV do veículo são os da ficha dele × o número de tripulantes; ele se rende com 0 PV. Os PM e os PI que ele gasta saem da ficha de quem o controla no turno. A tripulação fica fora da cena." />
       </h4>
       {mestre && (
         <span className="fx-pq">

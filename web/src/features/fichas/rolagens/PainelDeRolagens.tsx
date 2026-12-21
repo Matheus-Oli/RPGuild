@@ -24,7 +24,7 @@ const DICA_DA_VANTAGEM =
   'Vantagem: rola 2d20 e fica com o maior. Desvantagem: rola 2d20 e fica com o menor. Se tiver as duas, elas se anulam.'
 
 const DICA_DO_SITUACIONAL =
-  'Quando a situação ajuda ou atrapalha, o mestre pode dar +2 ou −2 no resultado do Check. Vale só para a próxima rolagem.'
+  'Quando a situação ajuda ou atrapalha, o mestre pode dar +2 ou −2 no resultado do teste. Vale só para a próxima rolagem.'
 
 const DICA_DOS_DADOS_EXTRAS =
   'Dado de bônus: rola mais um dado das dezenas e fica com o menor resultado. Dado de penalidade: fica com o maior. O mestre diz quando há; um anula o outro, até 2 de cada.'
@@ -58,7 +58,7 @@ const SELETOR_DE_EXTRAS = {
     rotulo: 'Modificador situacional da próxima rolagem',
     dica: DICA_DO_SITUACIONAL,
     opcoes: EXTRAS_DO_FU,
-    convite: 'No card Checks, clique em dois atributos (ou num Check frequente) para rolar.',
+    convite: 'No card Testes, clique em dois atributos (ou num teste frequente) para rolar.',
   },
 }
 

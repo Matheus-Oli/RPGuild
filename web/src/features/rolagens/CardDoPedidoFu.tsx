@@ -154,23 +154,23 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
             className="bj-ped-cd num"
             title={
               tipo === 'iniciativa'
-                ? 'A maior Initiative entre os adversários: a DL do líder'
+                ? 'A maior Iniciativa entre os adversários: o ND do líder'
                 : pedido.check.group
-                  ? `A DL do líder; os apoios rolam contra ${DL_DO_APOIO}`
-                  : 'A Difficulty Level'
+                  ? `O ND do líder; os apoios rolam contra ${DL_DO_APOIO}`
+                  : 'O nível de dificuldade'
             }
           >
-            DL {dl}
+            ND {dl}
             {escondida && ' · só você vê'}
           </span>
         )}
         {escondida && dl == null && (
-          <span className="bj-ped-cd" title="O mestre escondeu a Difficulty Level">
-            DL escondida
+          <span className="bj-ped-cd" title="O mestre escondeu o nível de dificuldade">
+            ND escondido
           </span>
         )}
         {tipo === 'aberto' && (
-          <span className="bj-ped-cd num" title="Open Check: o resultado diz o quão bem foi">
+          <span className="bj-ped-cd num" title="Teste aberto: o resultado diz o quão bem foi">
             {FAIXAS_DO_OPEN.map((f) => f.rotulo)
               .reverse()
               .join(' · ')}
@@ -189,7 +189,7 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
             seuPapel === 'lider'
               ? 'líder'
               : seuPapel === 'apoio'
-                ? `apoio · DL ${DL_DO_APOIO}`
+                ? `apoio · ND ${DL_DO_APOIO}`
                 : null
           return (
             <li key={t.userId} className={cn(feito ? 'feito' : 'espera', passou)}>
@@ -204,7 +204,7 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
               <span className="bj-ped-r num">
                 {feito ? (texto ?? (pedido.blind ? 'escondido' : '?')) : 'aguardando'}
                 {c?.critical && seuPapel !== 'apoio' && (
-                  <small className="bj-ped-lado"> · Opportunity</small>
+                  <small className="bj-ped-lado"> · oportunidade</small>
                 )}
               </span>
             </li>
@@ -234,8 +234,8 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
       )}
       {pendente && papel === 'apoio' && dados && (
         <>
-          <span className="lb">Seu Bond com o líder</span>
-          <div className="bj-chips" role="group" aria-label="Seu Bond com o líder">
+          <span className="lb">Seu Laço com o líder</span>
+          <div className="bj-chips" role="group" aria-label="Seu Laço com o líder">
             <button
               type="button"
               className="bj-chip"
@@ -258,7 +258,7 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
           </div>
           <p className="bj-vazio">
             Se você passar, o líder ganha +1 e, se for o maior entre os apoios que passaram, a força
-            do Bond.
+            do Laço.
           </p>
         </>
       )}
@@ -281,14 +281,14 @@ export function CardDoPedidoFu({ campanha, pedido, meuId, fichaId }: CardDoPedid
       )}
       {pendente && pedido.blind && (
         <p className="bj-vazio">
-          Check cego: só você vê o resultado. Você pode revelar depois, no histórico.
+          Teste cego: só você vê o resultado. Você pode revelar depois, no histórico.
         </p>
       )}
       {pendente &&
         (!minha ? (
           <p className="bj-vazio">
             {mestre
-              ? 'Crie uma ficha de NPC para rolar o seu lado do Check.'
+              ? 'Crie uma ficha de NPC para rolar o seu lado do teste.'
               : 'Você precisa de uma ficha nesta campanha para responder.'}
           </p>
         ) : (

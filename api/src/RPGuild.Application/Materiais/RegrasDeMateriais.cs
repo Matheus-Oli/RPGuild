@@ -47,7 +47,7 @@ public sealed class SalvarMaterialRequestValidator : AbstractValidator<SalvarMat
         RuleFor(r => r.ValorUnitario)
             .Cascade(CascadeMode.Stop)
             .NotNull().WithMessage("Informe o valor de cada unidade.")
-            .InclusiveBetween(0, MaterialDaCampanha.ValorMaximo).WithMessage("O valor vai de 0 a 99.999.999 zenit.");
+            .InclusiveBetween(0, MaterialDaCampanha.ValorMaximo).WithMessage("O valor vai de 0 a 99.999.999 zênites.");
         RuleFor(r => r.Quantidade)
             .Cascade(CascadeMode.Stop)
             .NotNull().WithMessage("Informe a quantidade.")

@@ -1,4 +1,5 @@
 import type { Rolagem, TesteRolado, TraitDoCheck } from '@/lib/api/rolagens'
+import { deDano } from '@/features/fichas/sistemas/fu/textos'
 
 /**
  * O Check do Fabula Ultima (livro básico, p. 38 a 47). As mesmas contas estão na API
@@ -48,9 +49,9 @@ export function comSituacional(formula: string, situacional: number) {
 }
 
 export const NOME_DO_TRAIT: Record<TraitDoCheck, string> = {
-  identity: 'Identity',
-  theme: 'Theme',
-  origin: 'Origin',
+  identity: 'Identidade',
+  theme: 'Tema',
+  origin: 'Origem',
   extra: 'Traço 4',
 }
 
@@ -70,8 +71,8 @@ export const ehCheckFu = (t: TesteRolado | null | undefined): t is CheckFu =>
  * DL num Check comum.
  */
 export function resultadoDoCheck(c: CheckFu) {
-  if (c.critical) return 'Critical Success'
-  if (c.fumble) return 'Fumble'
+  if (c.critical) return 'Sucesso crítico'
+  if (c.fumble) return 'Falha crítica'
   if (c.passed == null) return ''
   if (c.weapon || c.spell) return c.passed ? 'Acertou' : 'Errou'
   return c.passed ? 'Passou' : 'Não passou'
@@ -92,24 +93,24 @@ export function textoDoDano(c: TesteRolado) {
           total: c.spell.total,
         }
       : null)
-  if (!w && c.spell && c.highRoll != null) return `${c.spell.name} (HR ${c.highRoll})`
+  if (!w && c.spell && c.highRoll != null) return `${c.spell.name} (RA ${c.highRoll})`
   if (!w || c.highRoll == null) return ''
   const n = w.damage ? ` ${w.damage > 0 ? '+' : '−'} ${Math.abs(w.damage)}` : ''
   const semHr = c.weapon?.noHighRoll
-  const tipo = c.weapon?.untyped ? 'sem tipo (Affinities não contam)' : w.damageType
-  return `${w.name}: ${w.total} de dano ${tipo} (${semHr ? 'HR 0, duas armas' : `HR ${c.highRoll}`}${n})`
+  const tipo = c.weapon?.untyped ? 'sem tipo (afinidades não contam)' : deDano(w.damageType)
+  return `${w.name}: ${w.total} de dano ${tipo} (${semHr ? 'RA 0, duas armas' : `RA ${c.highRoll}`}${n})`
 }
 
 /** A dificuldade do Check: "DL 10"; no ataque, "Defense 9", "Lobo, Defense 9" ou "Lobo, Defense escondida". */
 function textoDaDificuldade(c: CheckFu) {
-  if (c.spell) return c.dl != null ? `Magic Defense ${c.dl}` : ''
+  if (c.spell) return c.dl != null ? `Defesa Mágica ${c.dl}` : ''
   const alvo = c.attackTarget
   if (c.weapon) {
-    const nome = c.weapon.magic ? 'Magic Defense' : 'Defense'
+    const nome = c.weapon.magic ? 'Defesa Mágica' : 'Defesa'
     const defesa = c.dl != null ? `${nome} ${c.dl}` : alvo?.hidden ? `${nome} escondida` : ''
     return [alvo?.name, defesa].filter(Boolean).join(', ')
   }
-  return c.dl != null ? `DL ${c.dl}` : ''
+  return c.dl != null ? `ND ${c.dl}` : ''
 }
 
 /**
@@ -121,12 +122,12 @@ export function textoDoCheck(c: CheckFu) {
   const dl = textoDaDificuldade(c)
   return [
     resultado && dl ? `${resultado} (${dl})` : resultado || dl,
-    c.weapon || c.spell ? textoDoDano(c) : `HR ${c.highRoll}`,
+    c.weapon || c.spell ? textoDoDano(c) : `RA ${c.highRoll}`,
     textoDosAlvosDoFeitico(c),
     c.critical ? textoDaOportunidade(c) : '',
-    c.fumble ? 'a oposição ganha uma Opportunity' : '',
+    c.fumble ? 'a oposição ganha uma oportunidade' : '',
     c.trait ? `${NOME_DO_TRAIT[c.trait.trait]}${c.trait.name ? `: ${c.trait.name}` : ''}` : '',
-    c.bond ? `Bond${c.bond.name ? ` com ${c.bond.name}` : ''} +${c.bond.strength}` : '',
+    c.bond ? `Laço${c.bond.name ? ` com ${c.bond.name}` : ''} +${c.bond.strength}` : '',
     c.rerolledBy ? 'rolado de novo' : '',
   ]
     .filter(Boolean)
@@ -141,7 +142,7 @@ export function textoDosAlvosDoFeitico(c: TesteRolado) {
   const alvos = c.spellTargets
   if (!alvos?.length) return ''
   const nome = (a: (typeof alvos)[number]) =>
-    a.magicDefense != null ? `${a.name} (M. Defense ${a.magicDefense})` : a.name
+    a.magicDefense != null ? `${a.name} (Def. Mágica ${a.magicDefense})` : a.name
   const atingidos = alvos.filter((a) => a.hit).map(nome)
   const outros = alvos.filter((a) => !a.hit).map(nome)
   return [
@@ -178,34 +179,42 @@ export interface Oportunidade {
  * A mesma lista de ids está em `CheckDoFabulaUltima.Oportunidades` (API): mudou uma, mude a outra.
  */
 export const OPORTUNIDADES: Oportunidade[] = [
-  { id: 'afflict', nome: 'Afflict', resumo: 'Uma criatura fica dazed, shaken, slow ou weak.' },
+  {
+    id: 'afflict',
+    nome: 'Aflição',
+    resumo: 'Uma criatura fica atordoada, abalada, lenta ou fraca.',
+  },
   {
     id: 'assess',
-    nome: 'Assess',
-    resumo: 'Descobre uma Vulnerability ou um Trait de quem você vê.',
+    nome: 'Avaliar',
+    resumo: 'Descobre uma Vulnerabilidade ou um Traço de quem você vê.',
   },
-  { id: 'bond', nome: 'Bond', resumo: 'Cria um Bond ou soma uma emoção a um que já tem.' },
-  { id: 'unmask', nome: 'Unmask', resumo: 'Descobre os objetivos e motivos de uma criatura.' },
+  { id: 'bond', nome: 'Laço', resumo: 'Cria um Laço ou soma uma emoção a um que já tem.' },
+  { id: 'unmask', nome: 'Desmascarar', resumo: 'Descobre os objetivos e motivos de uma criatura.' },
   { id: 'favor', nome: 'Favor', resumo: 'Ganha o apoio ou a admiração de alguém ou de um grupo.' },
-  { id: 'information', nome: 'Information', resumo: 'Percebe uma pista ou um detalhe útil.' },
+  { id: 'information', nome: 'Informações', resumo: 'Percebe uma pista ou um detalhe útil.' },
   {
     id: 'lost-item',
-    nome: 'Lost Item',
+    nome: 'Item Perdido',
     resumo: 'Um item é destruído, perdido, roubado ou largado.',
   },
   {
     id: 'faux-pas',
-    nome: 'Faux Pas',
+    nome: 'Mancada',
     resumo: 'Uma criatura da cena solta um comentário comprometedor.',
   },
-  { id: 'progress', nome: 'Progress', resumo: 'Marca ou apaga até duas seções de um Clock.' },
-  { id: 'plot-twist', nome: 'Plot Twist', resumo: 'Alguém ou algo à sua escolha aparece na cena.' },
+  { id: 'progress', nome: 'Progresso', resumo: 'Marca ou apaga até duas seções de um relógio.' },
+  {
+    id: 'plot-twist',
+    nome: 'Reviravolta!',
+    resumo: 'Alguém ou algo à sua escolha aparece na cena.',
+  },
   {
     id: 'advantage',
-    nome: 'Advantage',
-    resumo: 'O próximo Check seu ou de um aliado à sua escolha ganha +4.',
+    nome: 'Vantagem',
+    resumo: 'O próximo teste seu ou de um aliado à sua escolha ganha +4.',
   },
-  { id: 'other', nome: 'Other', resumo: 'Outra reviravolta, combinada com o mestre.' },
+  { id: 'other', nome: 'Outra', resumo: 'Outra reviravolta, combinada com o mestre.' },
 ]
 
 export const oportunidadePorId = (id: string | null | undefined) =>
@@ -214,9 +223,9 @@ export const oportunidadePorId = (id: string | null | undefined) =>
 /** "Opportunity: Afflict (Lobo fica slow)"; sem escolha, "ganha uma Opportunity". */
 export function textoDaOportunidade(c: TesteRolado) {
   const o = c.opportunity
-  if (!o) return 'ganha uma Opportunity'
+  if (!o) return 'ganha uma oportunidade'
   const nome = oportunidadePorId(o.choice)?.nome ?? o.choice
-  return `Opportunity: ${nome}${o.notes ? ` (${o.notes})` : ''}`
+  return `Oportunidade: ${nome}${o.notes ? ` (${o.notes})` : ''}`
 }
 
 /** Dá para anotar a Opportunity: Critical feito com ficha e ainda não rolado de novo. */

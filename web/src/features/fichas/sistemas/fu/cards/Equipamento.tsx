@@ -68,6 +68,7 @@ import { useFu } from '../useFu'
 import { custoEmZenit, PROSPERIDADE_DA_METADE, PROSPERIDADE_DO_DESCANSO } from '../natural/comercio'
 import { useModoDeTecnosferas } from '../atlas/useRegras'
 import { restringeEquipamento } from '../techno/tecnosferas'
+import { nomeDoCodigo, deDano } from '../textos'
 
 // ---------------------------------------------------------------- card Equipamento
 
@@ -90,9 +91,9 @@ function PovoadoAtual() {
     ) : null
   const efeito =
     s.prosperity >= PROSPERIDADE_DO_DESCANSO
-      ? 'custos em zenit pela metade e descanso de graça (já descontados)'
+      ? 'custos em zênites pela metade e descanso de graça (já descontados)'
       : s.prosperity >= PROSPERIDADE_DA_METADE
-        ? 'custos em zenit pela metade (já descontados)'
+        ? 'custos em zênites pela metade (já descontados)'
         : 'sem desconto (10+ corta os custos à metade)'
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -137,10 +138,10 @@ export function Equipamento() {
   return (
     <div className="fu-equip">
       <label className="fu-zenit">
-        <span className="lb">Zenit</span>
+        <span className="lb">Zênites</span>
         <CampoNumerico
           className="fx-val num"
-          rotulo="Zenit"
+          rotulo="Zênites"
           valor={dados.inventory.zenit}
           min={0}
           max={ZENIT_MAXIMO}
@@ -206,7 +207,7 @@ export function Espaco({ espaco, ocupada }: { espaco: Espaco; ocupada: boolean }
   const modo = useModoDeTecnosferas()
   const atual = itemPorId(dados, dados.equipment[espaco])
   const mao = espaco === 'mainHand' || espaco === 'offHand'
-  const vazio = mao ? 'Unarmed Strike' : 'Nenhum'
+  const vazio = mao ? 'Ataque desarmado' : 'Nenhum'
   const opcoes: OpcaoDaEscolha[] = opcoesDoEspaco(dados, espaco, restringeEquipamento(modo)).map(
     ({ item, motivo }) => ({
       valor: item.id,
@@ -268,12 +269,12 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
         )}
         {catalogo && (
           <DicaInfo
-            texto={`${catalogo.nome} (livro básico). ${catalogo.nota ?? ''} Custo ${catalogo.custo} zenit. O nome pode mudar para combinar com o personagem.`}
+            texto={`${catalogo.nome} (livro básico). ${catalogo.nota ?? ''} Custo ${catalogo.custo} zênites. O nome pode mudar para combinar com o personagem.`}
           />
         )}
         {item.rare && (
           <DicaInfo
-            texto={`Rare Item${exemplo ? `: ${exemplo.nome} (livro básico, p. 270–287)` : ''}. Valor ${item.cost} zenit.${quality ? ` Quality: ${quality}` : ''}`}
+            texto={`Item raro${exemplo ? `: ${exemplo.nome} (livro básico, p. 270–287)` : ''}. Valor ${item.cost} zênites.${quality ? ` Característica: ${quality}` : ''}`}
           />
         )}
         {item.rare && <span className="fu-raro">Raro</span>}
@@ -284,7 +285,7 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
               <button
                 type="button"
                 className="fu-botao"
-                title={`Vender por metade do preço (${valorDaVenda(item)} zenit)`}
+                title={`Vender por metade do preço (${valorDaVenda(item)} zênites)`}
                 onClick={() => mudarDados((d) => vender(d, item.id))}
               >
                 Vender +{valorDaVenda(item)}
@@ -298,7 +299,7 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
         )}
       </div>
       {resumo && <span className="fx-pq">{resumo}</span>}
-      {quality && <span className="fx-pq fu-quality">Quality · {quality}</span>}
+      {quality && <span className="fx-pq fu-quality">Característica · {quality}</span>}
       {!item.catalog && editavel && (
         <button
           type="button"
@@ -377,9 +378,9 @@ function NumerosDoItemLivre({
           </div>
           {[0, 1].map((i) => (
             <div key={i} className="fu-num">
-              <span className="lb">{i === 0 ? 'Accuracy' : '+'}</span>
+              <span className="lb">{i === 0 ? 'Precisão' : '+'}</span>
               <Escolha
-                rotulo={`Atributo ${i + 1} do Accuracy`}
+                rotulo={`Atributo ${i + 1} da Precisão`}
                 formato="botoes"
                 compacta
                 valor={s.accuracy[i]}
@@ -393,10 +394,10 @@ function NumerosDoItemLivre({
               />
             </div>
           ))}
-          {numero('Bônus no Accuracy', s.accuracyBonus, (accuracyBonus) =>
+          {numero('Bônus na Precisão', s.accuracyBonus, (accuracyBonus) =>
             mudarNumeros({ accuracyBonus }),
           )}
-          {numero('Dano (HR + n)', s.damage, (damage) => mudarNumeros({ damage }))}
+          {numero('Dano (RA + n)', s.damage, (damage) => mudarNumeros({ damage }))}
           <div className="fu-num">
             <span className="lb">Tipo de dano</span>
             <Escolha
@@ -404,7 +405,7 @@ function NumerosDoItemLivre({
               formato="lista"
               compacta
               valor={s.damageType}
-              opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+              opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
               aoMudar={(t) => t && mudarNumeros({ damageType: t as typeof s.damageType })}
             />
           </div>
@@ -414,25 +415,27 @@ function NumerosDoItemLivre({
       )}
       {item.kind === 'armor' && (
         <>
-          {marcar('Defense fixa', s.defenseFixed != null, (v) =>
+          {marcar('Defesa fixa', s.defenseFixed != null, (v) =>
             mudarNumeros({ defenseFixed: v ? 10 : null }),
           )}
           {s.defenseFixed != null
-            ? numero('Defense', s.defenseFixed, (defenseFixed) => mudarNumeros({ defenseFixed }), 0)
-            : numero('Defense (DEX +)', s.defense, (defense) => mudarNumeros({ defense }))}
-          {numero('M. Defense (INS +)', s.magicDefense, (magicDefense) =>
+            ? numero('Defesa', s.defenseFixed, (defenseFixed) => mudarNumeros({ defenseFixed }), 0)
+            : numero('Defesa (DES +)', s.defense, (defense) => mudarNumeros({ defense }))}
+          {numero('Def. Mágica (AST +)', s.magicDefense, (magicDefense) =>
             mudarNumeros({ magicDefense }),
           )}
         </>
       )}
       {(item.kind === 'shield' || item.kind === 'accessory') && (
         <>
-          {numero('Defense +', s.defense, (defense) => mudarNumeros({ defense }))}
-          {numero('M. Defense +', s.magicDefense, (magicDefense) => mudarNumeros({ magicDefense }))}
+          {numero('Defesa +', s.defense, (defense) => mudarNumeros({ defense }))}
+          {numero('Def. Mágica +', s.magicDefense, (magicDefense) =>
+            mudarNumeros({ magicDefense }),
+          )}
         </>
       )}
       {(item.kind === 'armor' || item.kind === 'shield' || item.kind === 'accessory') &&
-        numero('Initiative', s.initiative, (initiative) => mudarNumeros({ initiative }))}
+        numero('Iniciativa', s.initiative, (initiative) => mudarNumeros({ initiative }))}
       {item.kind !== 'accessory' &&
         item.kind !== 'other' &&
         marcar('Marcial', s.martial, (martial) => mudarNumeros({ martial }))}
@@ -554,7 +557,7 @@ export function Ataques() {
     if (infusao && r.check?.passed !== false) {
       mudarDados((d) => perder(d, 'ip', IP_DA_INFUSAO))
       setAvisoDaInfusao(
-        `${infusao.nome} (−${IP_DA_INFUSAO} IP)${infusao.tipo ? `: +${DANO_DA_INFUSAO} de dano ${infusao.tipo}` : ''}.${infusao.nota ? ` ${infusao.nota}` : ''}`,
+        `${infusao.nome} (−${IP_DA_INFUSAO} PI)${infusao.tipo ? `: +${DANO_DA_INFUSAO} de dano ${deDano(infusao.tipo)}` : ''}.${infusao.nota ? ` ${infusao.nota}` : ''}`,
       )
       setInfusao('')
     }
@@ -583,15 +586,15 @@ export function Ataques() {
             <Escolha
               rotulo="Alvo do ataque"
               compacta
-              vazia="Digitar a Defense"
+              vazia="Digitar a Defesa"
               valor={alvoValido}
               opcoes={alvos.map((a) => ({
                 valor: a.id,
                 rotulo: a.name,
                 detalhe:
                   a.defense != null
-                    ? `Defense ${a.defense}${a.magicDefense != null ? ` · M. Defense ${a.magicDefense}` : ''}`
-                    : 'Defense escondida',
+                    ? `Defesa ${a.defense}${a.magicDefense != null ? ` · Def. Mágica ${a.magicDefense}` : ''}`
+                    : 'Defesa escondida',
               }))}
               aoMudar={setAlvo}
             />
@@ -600,8 +603,8 @@ export function Ataques() {
             <input
               className="fu-dl-num num"
               inputMode="numeric"
-              aria-label="Defense do alvo (opcional)"
-              placeholder="Defense (opcional)"
+              aria-label="Defesa do alvo (opcional)"
+              placeholder="Defesa (opcional)"
               maxLength={2}
               value={defesa}
               onChange={(e) => setDefesa(e.target.value.replace(/\D/g, '').replace(/^0+/, ''))}
@@ -619,14 +622,14 @@ export function Ataques() {
             opcoes={infusoes.map((x) => ({
               valor: x.id,
               rotulo: x.nome,
-              detalhe: x.tipo ? `+${DANO_DA_INFUSAO} de dano ${x.tipo}` : x.nota,
+              detalhe: x.tipo ? `+${DANO_DA_INFUSAO} de dano ${deDano(x.tipo)}` : x.nota,
             }))}
             aoMudar={setInfusao}
           />
           <span className="fx-pq">
             {atualDa(dados, 'ip') < IP_DA_INFUSAO
-              ? `Falta IP (${IP_DA_INFUSAO}).`
-              : `Os ${IP_DA_INFUSAO} IP saem só se acertar.`}
+              ? `Falta PI (${IP_DA_INFUSAO}).`
+              : `Os ${IP_DA_INFUSAO} PI saem só se acertar.`}
           </span>
         </div>
       )}
@@ -644,16 +647,17 @@ export function Ataques() {
                 <b>{a.nome}</b>
                 <span className="fx-pq">{a.nota ?? NOME_DO_ESPACO[a.mao]}</span>
               </span>
-              <span className="num" title={precisao ? `Accuracy: ${precisao}` : 'Accuracy'}>
+              <span className="num" title={precisao ? `Precisão: ${precisao}` : 'Precisão'}>
                 {sigla(x)} + {sigla(y)}
                 {n.bonusDePrecisao ? ` ${sinal(n.bonusDePrecisao)}` : ''}
               </span>
-              <span className="num" title={dano ? `Dano: HR · ${dano}` : 'Dano: HR'}>
-                HR{n.n ? ` ${n.n > 0 ? '+' : '−'} ${Math.abs(n.n)}` : ''} {n.tipoDeDano}
+              <span className="num" title={dano ? `Dano: RA · ${dano}` : 'Dano: RA'}>
+                RA{n.n ? ` ${n.n > 0 ? '+' : '−'} ${Math.abs(n.n)}` : ''}{' '}
+                {nomeDoCodigo(n.tipoDeDano)}
               </span>
               {(n.magica || (a.item && linhaDaQuality(a.item))) && (
                 <span className="fx-pq fu-arma-quality">
-                  {n.magica ? 'Mira a Magic Defense. ' : ''}
+                  {n.magica ? 'Mira a Defesa Mágica. ' : ''}
                   {a.item && !n.magica ? linhaDaQuality(a.item) : ''}
                 </span>
               )}
@@ -676,9 +680,9 @@ export function Ataques() {
           <span className="fu-arma-nome">
             <b>Duas armas</b>
             <span className="fx-pq">
-              {duas[0].nome} e {duas[1].nome}: dois ataques, o HR conta 0 no dano dos dois e nenhum
+              {duas[0].nome} e {duas[1].nome}: dois ataques, a RA conta 0 no dano dos dois e nenhum
               tem multi; não vale no ataque livre
-              {maisCinco ? ' · Ambidextrous: +5 de dano no segundo' : ''}.
+              {maisCinco ? ' · Ambidestria: +5 de dano no segundo' : ''}.
             </span>
           </span>
           <button
@@ -692,7 +696,7 @@ export function Ataques() {
       )}
       {temHeroica(dados, 'valiant-strike') > 0 && escudosEquipados(dados).length > 0 && (
         <span className="fx-pq">
-          Valiant Strike: com Bone Crusher num só alvo, desafie a criatura até o fim do seu próximo
+          Golpe Valente: com Quebra-Ossos num só alvo, desafie a criatura até o fim do seu próximo
           turno; ela inclui você nos ataques e feitiços ofensivos, e uma vez por turno o dano de um
           ataque livre seu com arma corpo a corpo de uma mão (ou arma personalizada espada ou adaga)
           causa +5 nela (some à mão).
@@ -700,13 +704,13 @@ export function Ataques() {
       )}
       {maisCinco > 0 && (
         <span className="fx-pq">
-          Ambidextrous: o segundo ataque de cada turno causa +5 de dano (some à mão se não for pelo
+          Ambidestria: o segundo ataque de cada turno causa +5 de dano (some à mão se não for pelo
           botão Atacar com as duas).
         </span>
       )}
       <span className="fx-pq">
-        Acerta com resultado igual ou maior que a Defense (a Magic Defense, com arma Magical).
-        Critical sempre acerta; Fumble sempre erra.
+        Acerta com resultado igual ou maior que a Defesa (a Defesa Mágica, com arma Mágica). Sucesso
+        crítico sempre acerta; falha crítica sempre erra.
       </span>
     </div>
   )

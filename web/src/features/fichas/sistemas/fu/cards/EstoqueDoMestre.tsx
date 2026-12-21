@@ -299,7 +299,7 @@ function PedidosDeFabricacao() {
     <div className="flex flex-col gap-1.5">
       <h4 className="fu-heroicas-titulo">
         Pedidos de fabricação
-        <DicaInfo texto="Aprovar tira os materiais usados (por inteiro) e o zenit do artesão NPC da ficha, e põe o item na mochila com a nota 'Fabricado com ...'. Recusar não mexe em nada." />
+        <DicaInfo texto="Aprovar tira os materiais usados (por inteiro) e os zênites do artesão NPC da ficha, e põe o item na mochila com a nota 'Fabricado com ...'. Recusar não mexe em nada." />
       </h4>
       {pendentes.length === 0 && <p className="fx-pq m-0">Nenhum pedido pendente.</p>}
       <ul className="fu-skills">

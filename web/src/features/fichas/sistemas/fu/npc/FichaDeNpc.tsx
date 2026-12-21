@@ -22,6 +22,7 @@ import {
   PERFIL_COMUM,
   type PostoDeNpc,
 } from './modelo'
+import { nomeDoCodigo } from '../textos'
 
 const NOME_DA_AFINIDADE: Record<AfinidadeDeNpc, string> = {
   vulnerable: 'Vulnerável',
@@ -72,7 +73,7 @@ export function ResumoDeNpc({
     <div className="flex flex-col gap-1">
       <span className="fx-pq num">
         {NOME_DA_ESPECIE[dados.species]} · {NOME_DO_POSTO[dados.rank]} · nível {dados.level} · PV{' '}
-        {c.hpMax} (crise {c.crise}) · PM {c.mpMax} · Def {c.defesa} · M.Def {c.defesaMagica}
+        {c.hpMax} (crise {c.crise}) · PM {c.mpMax} · Def {c.defesa} · Def. M. {c.defesaMagica}
         {c.iniciativa !== null ? ` · Iniciativa ${c.iniciativa}` : ' · sem Iniciativa'}
       </span>
       <span className="fx-pq num">
@@ -80,7 +81,7 @@ export function ResumoDeNpc({
       </span>
       {c.ataques.map((a) => (
         <span key={a.id} className="fx-pq">
-          <strong>{a.nome}</strong> {a.precisao} · RA + {a.dano} {a.tipo} ·{' '}
+          <strong>{a.nome}</strong> {a.precisao} · RA + {a.dano} {nomeDoCodigo(a.tipo)} ·{' '}
           {a.distancia ? 'distância' : 'corpo a corpo'}
           {a.notas ? ` · ${a.notas}` : ''}
         </span>
@@ -88,7 +89,7 @@ export function ResumoDeNpc({
       {dados.spells.map((s) => (
         <span key={s.id} className="fx-pq">
           <strong>{s.name}</strong> {s.cost} PM · {s.target}
-          {s.damage !== null ? ` · RA + ${s.damage + c.bonusDeDano} ${s.type}` : ''}
+          {s.damage !== null ? ` · RA + ${s.damage + c.bonusDeDano} ${nomeDoCodigo(s.type)}` : ''}
           {s.effect ? ` · ${s.effect}` : ''}
         </span>
       ))}
@@ -100,7 +101,10 @@ export function ResumoDeNpc({
       {TIPOS_DE_DANO.some((t) => dados.affinities[t]) && (
         <span className="fx-pq">
           {TIPOS_DE_DANO.filter((t) => dados.affinities[t])
-            .map((t) => `${t}: ${NOME_DA_AFINIDADE[dados.affinities[t] as AfinidadeDeNpc]}`)
+            .map(
+              (t) =>
+                `${nomeDoCodigo(t)}: ${NOME_DA_AFINIDADE[dados.affinities[t] as AfinidadeDeNpc]}`,
+            )
             .join(' · ')}
         </span>
       )}
@@ -241,13 +245,13 @@ export function FichaDeNpc({
           {TIPOS_DE_DANO.map((t) => (
             <Escolha
               key={t}
-              rotulo={`Afinidade a ${t}`}
+              rotulo={`Afinidade a ${nomeDoCodigo(t)}`}
               compacta
               valor={dados.affinities[t] ?? ''}
-              vazia={`${t}: normal`}
+              vazia={`${nomeDoCodigo(t)}: normal`}
               opcoes={AFINIDADES_DE_NPC.map((a) => ({
                 valor: a,
-                rotulo: `${t}: ${NOME_DA_AFINIDADE[a]}`,
+                rotulo: `${nomeDoCodigo(t)}: ${NOME_DA_AFINIDADE[a]}`,
               }))}
               aoMudar={(v) => {
                 const prox = { ...dados.affinities }
@@ -293,7 +297,7 @@ export function FichaDeNpc({
                 />
               ))}
               <Numero
-                rotulo="Bônus no Accuracy"
+                rotulo="Bônus na Precisão"
                 valor={a.accuracy}
                 min={-9}
                 max={20}
@@ -310,7 +314,7 @@ export function FichaDeNpc({
                 rotulo="Tipo de dano"
                 compacta
                 valor={a.type}
-                opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+                opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
                 aoMudar={(v) => v && set({ type: v })}
               />
               <label className="flex items-center gap-1">
@@ -392,7 +396,7 @@ export function FichaDeNpc({
               {[0, 1].map((k) => (
                 <Escolha
                   key={k}
-                  rotulo={`Atributo ${k + 1} do Magic Check`}
+                  rotulo={`Atributo ${k + 1} do teste de Magia`}
                   compacta
                   valor={s.attributes[k]}
                   opcoes={ATRIBUTOS.map((x) => ({ valor: x, rotulo: sigla(x) }))}
@@ -405,7 +409,7 @@ export function FichaDeNpc({
                 />
               ))}
               <Numero
-                rotulo="Bônus no Magic Check"
+                rotulo="Bônus no teste de Magia"
                 valor={s.accuracy ?? 0}
                 min={-9}
                 max={20}
@@ -430,7 +434,7 @@ export function FichaDeNpc({
                 rotulo="Tipo de dano do feitiço"
                 compacta
                 valor={s.type}
-                opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+                opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
                 aoMudar={(v) => v && set({ type: v })}
               />
               <Entrada

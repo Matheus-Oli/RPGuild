@@ -14,6 +14,7 @@ import {
   podeInvocar,
   podeInvocarBond,
 } from './checkFu'
+import { nomeDoCodigo } from '@/features/fichas/sistemas/fu/textos'
 
 /** Fabula Ultima: o que a ficha tem para invocar num Check. */
 export interface Invocacoes {
@@ -33,7 +34,7 @@ export interface AcoesDoFu extends Invocacoes {
   anotarOportunidade: (r: Rolagem, escolha: { choice: string; notes: string }) => Promise<boolean>
 }
 
-const SEM_PONTOS = 'Sem Fabula Points para gastar'
+const SEM_PONTOS = 'Sem Pontos de Fabula para gastar'
 
 /** Os botões "Invocar Trait" e "Invocar Bond" de um Check, cada um com a sua janela. */
 export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesDoFu }) {
@@ -62,10 +63,12 @@ export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesD
           type="button"
           className="coc-acao"
           disabled={semPontos}
-          title={semPontos ? SEM_PONTOS : 'Rolar de novo um ou os dois dados, por 1 Fabula Point'}
+          title={
+            semPontos ? SEM_PONTOS : 'Rolar de novo um ou os dois dados, por 1 Ponto de Fabula'
+          }
           onClick={() => setAberto('trait')}
         >
-          <RotateCw aria-hidden="true" size={14} strokeWidth={2} /> Invocar Trait
+          <RotateCw aria-hidden="true" size={14} strokeWidth={2} /> Invocar Traço
         </button>
       )}
       {bond && (
@@ -73,21 +76,21 @@ export function BotoesDoFu({ rolagem, acoes }: { rolagem: Rolagem; acoes: AcoesD
           type="button"
           className="coc-acao"
           disabled={semPontos}
-          title={semPontos ? SEM_PONTOS : 'Somar a força de um Bond, por 1 Fabula Point'}
+          title={semPontos ? SEM_PONTOS : 'Somar a força de um Laço, por 1 Ponto de Fabula'}
           onClick={() => setAberto('bond')}
         >
-          <Link2 aria-hidden="true" size={14} strokeWidth={2} /> Invocar Bond
+          <Link2 aria-hidden="true" size={14} strokeWidth={2} /> Invocar Laço
         </button>
       )}
       {oportunidade && (
         <button
           type="button"
           className="coc-acao"
-          title="Escolher a Opportunity do Critical e anotar na rolagem"
+          title="Escolher a oportunidade do sucesso crítico e anotar na rolagem"
           onClick={() => setAberto('oportunidade')}
         >
           <Sparkle aria-hidden="true" size={14} strokeWidth={2} />{' '}
-          {rolagem.check?.opportunity ? 'Trocar Opportunity' : 'Opportunity'}
+          {rolagem.check?.opportunity ? 'Trocar oportunidade' : 'Oportunidade'}
         </button>
       )}
       {/* Montadas só quando abrem: cada abertura começa com a sugestão desta rolagem. */}
@@ -123,7 +126,7 @@ const traitsDa = (acoes: AcoesDoFu) =>
   TRAITS.filter((t) => t !== 'extra' || acoes.traits.extra.trim())
 
 const textoDosPontos = (n: number) =>
-  `Custa 1 Fabula Point. Você tem ${n}${n === 1 ? ', o último' : ''}.`
+  `Custa 1 Ponto de Fabula. Você tem ${n}${n === 1 ? ', o último' : ''}.`
 
 function ModalTrait({
   rolagem,
@@ -160,21 +163,21 @@ function ModalTrait({
           }}
         >
           <h2 id="fu-trait-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-            Invocar Trait
+            Invocar Traço
           </h2>
           <p className="m-0 text-muted-foreground">
-            Conte como o Trait ajuda o personagem agora e role de novo um ou os dois dados. O
+            Conte como o Traço ajuda o personagem agora e role de novo um ou os dois dados. O
             resultado novo substitui o antigo. {textoDosPontos(acoes.fabulaPoints)}
           </p>
-          <span className="text-muted-foreground">Trait</span>
+          <span className="text-muted-foreground">Traço</span>
           <Escolha
-            rotulo="Trait"
+            rotulo="Traço"
             opcoes={traitsDa(acoes).map((t) => ({ valor: t, rotulo: NOME_DO_TRAIT[t] }))}
             valor={trait}
             formato="botoes"
             aoMudar={(v) => setTrait(v as TraitDoCheck)}
           />
-          <p className="m-0">{texto ? `“${texto}”` : 'Este Trait está vazio na ficha.'}</p>
+          <p className="m-0">{texto ? `“${texto}”` : 'Este Traço está vazio na ficha.'}</p>
           <span className="text-muted-foreground">Dados para rolar de novo</span>
           <div className="esc-botoes" role="group" aria-label="Dados para rolar de novo">
             {valores.map((d, i) => (
@@ -185,7 +188,7 @@ function ModalTrait({
                 aria-pressed={dados.includes(i)}
                 onClick={() => alternar(i)}
               >
-                {atributos[i]?.toUpperCase()} d{d.lados}: tirou {d.value}
+                {nomeDoCodigo(atributos[i] ?? '')} d{d.lados}: tirou {d.value}
               </button>
             ))}
           </div>
@@ -237,14 +240,14 @@ function ModalBond({
           }}
         >
           <h2 id="fu-bond-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-            Invocar Bond
+            Invocar Laço
           </h2>
           <p className="m-0 text-muted-foreground">
-            Conte como o laço move o personagem e some a força dele ao resultado, uma vez por Check.{' '}
+            Conte como o laço move o personagem e some a força dele ao resultado, uma vez por teste.{' '}
             {textoDosPontos(acoes.fabulaPoints)}
           </p>
           <Escolha
-            rotulo="Bond"
+            rotulo="Laço"
             opcoes={acoes.bonds.map((x) => ({
               valor: x.id,
               rotulo: `${x.nome || 'Sem nome'} +${x.forca}`,
@@ -258,7 +261,7 @@ function ModalBond({
             {dl != null && (
               <>
                 {' '}
-                contra DL <b className="num">{dl}</b>:{' '}
+                contra ND <b className="num">{dl}</b>:{' '}
                 {passouNaDL(a, b, total, dl) ? (
                   <b className="nv-sucesso">passa</b>
                 ) : (
@@ -314,15 +317,15 @@ function ModalOportunidade({
           }}
         >
           <h2 id="fu-oport-t" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-            Opportunity
+            Oportunidade
           </h2>
           <p className="m-0 text-muted-foreground">
-            O Critical Success dá uma Opportunity: escolha uma da lista ou combine outra reviravolta
+            O sucesso crítico dá uma oportunidade: escolha uma da lista ou combine outra reviravolta
             com o mestre. Ela fica anotada na rolagem, e todos veem no histórico. O mestre dá a
             palavra final.
           </p>
           <Escolha
-            rotulo="Opportunity"
+            rotulo="Oportunidade"
             opcoes={OPORTUNIDADES.map((o) => ({ valor: o.id, rotulo: o.nome }))}
             valor={escolha}
             formato="botoes"
@@ -337,7 +340,7 @@ function ModalOportunidade({
               className="ed"
               maxLength={200}
               value={nota}
-              placeholder="Ex.: o Lobo fica slow"
+              placeholder="Ex.: o Lobo fica lento"
               onChange={(e) => setNota(e.target.value)}
             />
           </label>

@@ -33,7 +33,7 @@ export function Checks() {
     checkDoPar(
       dados,
       par,
-      oposto ? `${nomeDoPar(par)} · teste oposto${extra ? ' (Guard +2)' : ''}` : nomeDoPar(par),
+      oposto ? `${nomeDoPar(par)} · teste oposto${extra ? ' (Guarda +2)' : ''}` : nomeDoPar(par),
       extra,
     )
 
@@ -46,7 +46,7 @@ export function Checks() {
     <div className="fu-checks">
       {podeRolar && (
         <>
-          <div className="fu-par" role="group" aria-label="Atributos do Check">
+          <div className="fu-par" role="group" aria-label="Atributos do teste">
             {ATRIBUTOS.map((a) => {
               const vezes = escolhidos.filter((x) => x === a).length
               const { sigla, nome } = NOME_DO_ATRIBUTO[a]
@@ -70,7 +70,7 @@ export function Checks() {
           <CampoDaDL valor={dl} aoMudar={setDl} />
           <label className="fu-marcar">
             <input type="checkbox" checked={oposto} onChange={(e) => setOposto(e.target.checked)} />
-            Teste oposto{dados.conflict.guard ? ' (Guard: +2)' : ''}
+            Teste oposto{dados.conflict.guard ? ' (Guarda: +2)' : ''}
           </label>
           <button
             type="button"
@@ -94,7 +94,7 @@ export function Checks() {
           alta e o resultado ficam como estão.
         </p>
       )}
-      <span className="lb">Checks frequentes</span>
+      <span className="lb">Testes frequentes</span>
       <ul className="fu-freq">
         {CHECKS_FREQUENTES.map(({ nome, par: p }) => {
           const t = checkDoPar(dados, p, `${nome} · ${nomeDoPar(p)}`)

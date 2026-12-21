@@ -2,45 +2,45 @@ import type { ClasseFu } from './tipos'
 
 export const orator: ClasseFu = {
   id: 'orator',
-  nome: 'Orator',
+  nome: 'Orador',
   pagina: 216,
   frase: 'Lê emoções e junta aliados: suas palavras erguem reinos ou derrubam nações.',
   beneficios: { mp: 5 },
   skills: [
     {
       id: 'unexpected-ally',
-      nome: 'Unexpected Ally',
+      nome: 'Aliado Inesperado',
       maximo: 1,
       resumo:
-        'Com uma ação e 1 Fabula Point, uma criatura não hostil que entende você passa a ajudar, se tratada com respeito e com pedidos razoáveis.',
+        'Com uma ação e 1 Ponto de Fabula, uma criatura não hostil que entende você passa a ajudar, se tratada com respeito e com pedidos razoáveis.',
     },
     {
       id: 'condemn',
-      nome: 'Condemn',
+      nome: 'Condenar',
       maximo: 4,
       resumo:
-        'Com uma ação e 5 MP, Opposed Check de INS + WLP (+SL) contra um inimigo que entende você: se vencer, ele perde SL × 10 MP, fica Shaken ou Dazed (você escolhe) e toda fonte causa +SL de dano nele até o seu próximo turno.',
+        'Com uma ação e 5 PM, teste oposto de AST + VON (+NP) contra um inimigo que entende você: se vencer, ele perde NP × 10 PM, fica abalado ou atordoado (você escolhe) e toda fonte causa +NP de dano nele até o seu próximo turno.',
     },
     {
       id: 'my-trust-in-you',
-      nome: 'My Trust In You',
+      nome: 'Confio em Você',
       maximo: 2,
       resumo:
-        'Quando outro PJ que ouve você faz um Check, você gasta 1 Fabula Point para invocar um Trait ou Bond dele; se você tem Bond com ele, ele ainda recupera SL × 10 MP.',
+        'Quando outro PJ que ouve você faz um teste, você gasta 1 Ponto de Fabula para invocar um Traço ou Laço dele; se você tem Laço com ele, ele ainda recupera NP × 10 PM.',
     },
     {
       id: 'encourage',
-      nome: 'Encourage',
+      nome: 'Encorajar',
       maximo: 6,
       resumo:
-        'Com uma ação e 5 MP, um aliado que entende você recupera SL × 5 HP e escolhe um atributo, que sobe um tamanho de dado até o começo do seu próximo turno (até d12).',
+        'Com uma ação e 5 PM, um aliado que entende você recupera NP × 5 PV e escolhe um atributo, que sobe um tamanho de dado até o começo do seu próximo turno (até d12).',
     },
     {
       id: 'persuasive',
-      nome: 'Persuasive',
+      nome: 'Persuasivo',
       maximo: 2,
       resumo:
-        'Ao passar num Check que enche ou apaga um Clock usando charme, diplomacia, mentira ou intimidação, gasta até SL × 20 MP: cada 20 MP mexe uma seção a mais.',
+        'Ao passar num teste que enche ou apaga um relógio usando charme, diplomacia, mentira ou intimidação, gasta até NP × 20 PM: cada 20 PM mexe uma seção a mais.',
     },
   ],
 }

@@ -29,11 +29,11 @@ export function resultadoDaRolagem(
                 : '',
               r.check.spell.total != null
                 ? `${r.check.spell.total} de dano`
-                : `HR ${r.check.highRoll}`,
+                : `RA ${r.check.highRoll}`,
             ]
               .filter(Boolean)
               .join(' · ')
-          : resultadoDoCheck(r.check) || `HR ${r.check.highRoll}`,
+          : resultadoDoCheck(r.check) || `RA ${r.check.highRoll}`,
       classe: classeDoCheck(r.check),
     }
   return null

@@ -25,16 +25,16 @@ export const CATEGORIAS_DE_ARMA = [
 export type CategoriaDeArma = (typeof CATEGORIAS_DE_ARMA)[number]
 
 export const NOME_DA_CATEGORIA: Record<CategoriaDeArma, string> = {
-  arcane: 'Arcane',
-  bow: 'Bow',
-  brawling: 'Brawling',
-  dagger: 'Dagger',
-  firearm: 'Firearm',
-  flail: 'Flail',
-  heavy: 'Heavy',
-  spear: 'Spear',
-  sword: 'Sword',
-  thrown: 'Thrown',
+  arcane: 'Armas Arcanas',
+  bow: 'Arcos',
+  brawling: 'Luta',
+  dagger: 'Adagas',
+  firearm: 'Armas de Fogo',
+  flail: 'Malhos',
+  heavy: 'Armas Pesadas',
+  spear: 'Lanças',
+  sword: 'Espadas',
+  thrown: 'Armas de Arremesso',
 }
 
 /** Os tipos de dano (p. 92), na ordem do livro. */
@@ -123,46 +123,49 @@ const arma = (
 
 /** Basic Weapons (p. 130–131). */
 export const ARMAS: ArmaDoCatalogo[] = [
-  arma('staff', 'Staff', 100, 'arcane', ['wlp', 'wlp'], 0, 6, { duasMaos: true }),
-  arma('tome', 'Tome', 100, 'arcane', ['ins', 'ins'], 0, 6, { duasMaos: true }),
-  arma('crossbow', 'Crossbow', 150, 'bow', ['dex', 'ins'], 0, 8, {
+  arma('staff', 'Cajado', 100, 'arcane', ['wlp', 'wlp'], 0, 6, { duasMaos: true }),
+  arma('tome', 'Tomo', 100, 'arcane', ['ins', 'ins'], 0, 6, { duasMaos: true }),
+  arma('crossbow', 'Besta', 150, 'bow', ['dex', 'ins'], 0, 8, {
     duasMaos: true,
     distancia: true,
   }),
-  arma('shortbow', 'Shortbow', 200, 'bow', ['dex', 'dex'], 0, 8, {
+  arma('shortbow', 'Arco curto', 200, 'bow', ['dex', 'dex'], 0, 8, {
     duasMaos: true,
     distancia: true,
     marcial: true,
   }),
-  arma('improvised-melee', 'Improvised (melee)', 0, 'brawling', ['dex', 'mig'], 0, 2, {
+  arma('improvised-melee', 'Improvisada (corpo a corpo)', 0, 'brawling', ['dex', 'mig'], 0, 2, {
     nota: 'Quebra depois do ataque.',
   }),
-  arma('iron-knuckle', 'Iron Knuckle', 150, 'brawling', ['dex', 'mig'], 0, 6),
-  arma('steel-dagger', 'Steel Dagger', 150, 'dagger', ['dex', 'ins'], 1, 4),
-  arma('pistol', 'Pistol', 250, 'firearm', ['dex', 'ins'], 0, 8, {
+  arma('iron-knuckle', 'Soqueira de ferro', 150, 'brawling', ['dex', 'mig'], 0, 6),
+  arma('steel-dagger', 'Adaga de aço', 150, 'dagger', ['dex', 'ins'], 1, 4),
+  arma('pistol', 'Pistola', 250, 'firearm', ['dex', 'ins'], 0, 8, {
     distancia: true,
     marcial: true,
   }),
-  arma('chain-whip', 'Chain Whip', 150, 'flail', ['dex', 'dex'], 0, 8, {
+  arma('chain-whip', 'Chicote de correntes', 150, 'flail', ['dex', 'dex'], 0, 8, {
     duasMaos: true,
     marcial: true,
   }),
-  arma('iron-hammer', 'Iron Hammer', 200, 'heavy', ['mig', 'mig'], 0, 6),
-  arma('broadaxe', 'Broadaxe', 250, 'heavy', ['mig', 'mig'], 0, 10, { marcial: true }),
-  arma('waraxe', 'Waraxe', 250, 'heavy', ['mig', 'mig'], 0, 14, { duasMaos: true, marcial: true }),
-  arma('light-spear', 'Light Spear', 200, 'spear', ['dex', 'mig'], 0, 8, { marcial: true }),
-  arma('heavy-spear', 'Heavy Spear', 200, 'spear', ['dex', 'mig'], 0, 12, {
+  arma('iron-hammer', 'Martelo de ferro', 200, 'heavy', ['mig', 'mig'], 0, 6),
+  arma('broadaxe', 'Machado largo', 250, 'heavy', ['mig', 'mig'], 0, 10, { marcial: true }),
+  arma('waraxe', 'Machado de guerra', 250, 'heavy', ['mig', 'mig'], 0, 14, {
     duasMaos: true,
     marcial: true,
   }),
-  arma('bronze-sword', 'Bronze Sword', 200, 'sword', ['dex', 'mig'], 1, 6, { marcial: true }),
-  arma('greatsword', 'Greatsword', 200, 'sword', ['dex', 'mig'], 1, 10, {
+  arma('light-spear', 'Lança leve', 200, 'spear', ['dex', 'mig'], 0, 8, { marcial: true }),
+  arma('heavy-spear', 'Lança pesada', 200, 'spear', ['dex', 'mig'], 0, 12, {
+    duasMaos: true,
+    marcial: true,
+  }),
+  arma('bronze-sword', 'Espada de bronze', 200, 'sword', ['dex', 'mig'], 1, 6, { marcial: true }),
+  arma('greatsword', 'Montante', 200, 'sword', ['dex', 'mig'], 1, 10, {
     duasMaos: true,
     marcial: true,
   }),
   arma('katana', 'Katana', 200, 'sword', ['dex', 'ins'], 1, 10, { duasMaos: true, marcial: true }),
-  arma('rapier', 'Rapier', 200, 'sword', ['dex', 'ins'], 1, 6, { marcial: true }),
-  arma('improvised-ranged', 'Improvised (ranged)', 0, 'thrown', ['dex', 'mig'], 0, 2, {
+  arma('rapier', 'Rapieira', 200, 'sword', ['dex', 'ins'], 1, 6, { marcial: true }),
+  arma('improvised-ranged', 'Improvisada (à distância)', 0, 'thrown', ['dex', 'mig'], 0, 2, {
     distancia: true,
     nota: 'Quebra depois do ataque.',
   }),
@@ -174,7 +177,7 @@ export const ARMAS: ArmaDoCatalogo[] = [
  */
 export const ATAQUE_DESARMADO: ArmaDoCatalogo = arma(
   'unarmed-strike',
-  'Unarmed Strike',
+  'Ataque desarmado',
   0,
   'brawling',
   ['dex', 'mig'],
@@ -206,20 +209,20 @@ const protecao = (
 
 /** Basic Armor (p. 132). */
 export const ARMADURAS: ProtecaoDoCatalogo[] = [
-  protecao('armor', 'silk-shirt', 'Silk Shirt', 100, null, 0, 2, -1),
-  protecao('armor', 'travel-garb', 'Travel Garb', 100, null, 1, 1, -1),
-  protecao('armor', 'combat-tunic', 'Combat Tunic', 150, null, 1, 1, 0),
-  protecao('armor', 'sage-robe', 'Sage Robe', 200, null, 1, 2, -2),
-  protecao('armor', 'brigandine', 'Brigandine', 150, 10, 0, 0, -2, true),
-  protecao('armor', 'bronze-plate', 'Bronze Plate', 200, 11, 0, 0, -3, true),
-  protecao('armor', 'runic-plate', 'Runic Plate', 250, 11, 0, 1, -3, true),
-  protecao('armor', 'steel-plate', 'Steel Plate', 300, 12, 0, 0, -4, true),
+  protecao('armor', 'silk-shirt', 'Camisa de seda', 100, null, 0, 2, -1),
+  protecao('armor', 'travel-garb', 'Traje de viagem', 100, null, 1, 1, -1),
+  protecao('armor', 'combat-tunic', 'Túnica de combate', 150, null, 1, 1, 0),
+  protecao('armor', 'sage-robe', 'Vestes de sábio', 200, null, 1, 2, -2),
+  protecao('armor', 'brigandine', 'Brigantina', 150, 10, 0, 0, -2, true),
+  protecao('armor', 'bronze-plate', 'Placa de bronze', 200, 11, 0, 0, -3, true),
+  protecao('armor', 'runic-plate', 'Placa rúnica', 250, 11, 0, 1, -3, true),
+  protecao('armor', 'steel-plate', 'Placa de aço', 300, 12, 0, 0, -4, true),
 ]
 
 /** Basic Shields (p. 133). */
 export const ESCUDOS: ProtecaoDoCatalogo[] = [
-  protecao('shield', 'bronze-shield', 'Bronze Shield', 100, null, 2, 0, 0),
-  protecao('shield', 'runic-shield', 'Runic Shield', 150, null, 2, 2, 0, true),
+  protecao('shield', 'bronze-shield', 'Escudo de bronze', 100, null, 2, 0, 0),
+  protecao('shield', 'runic-shield', 'Escudo rúnico', 150, null, 2, 2, 0, true),
 ]
 
 export const EQUIPAMENTO: EquipamentoDoCatalogo[] = [...ARMAS, ...ARMADURAS, ...ESCUDOS]
@@ -243,25 +246,25 @@ export interface ItemDeIp {
 
 /** Os itens de inventário padrão (p. 104): gastam IP e o efeito vale na hora. */
 export const ITENS_DE_IP: ItemDeIp[] = [
-  { id: 'elixir', nome: 'Elixir', ip: 3, efeito: 'mp', resumo: 'Uma criatura recupera 50 MP.' },
-  { id: 'remedy', nome: 'Remedy', ip: 3, efeito: 'hp', resumo: 'Uma criatura recupera 50 HP.' },
+  { id: 'elixir', nome: 'Elixir', ip: 3, efeito: 'mp', resumo: 'Uma criatura recupera 50 PM.' },
+  { id: 'remedy', nome: 'Remédio', ip: 3, efeito: 'hp', resumo: 'Uma criatura recupera 50 PV.' },
   {
     id: 'tonic',
-    nome: 'Tonic',
+    nome: 'Tônico',
     ip: 2,
     efeito: 'status',
-    resumo: 'Uma criatura se livra de todos os status.',
+    resumo: 'Uma criatura se livra de todas as condições.',
   },
   {
     id: 'elemental-shard',
-    nome: 'Elemental Shard',
+    nome: 'Fragmento elemental',
     ip: 2,
     efeito: 'dano',
-    resumo: '10 de dano air, bolt, earth, fire ou ice (à escolha) numa criatura que você vê.',
+    resumo: '10 de dano de ar, raio, terra, fogo ou gelo (à escolha) numa criatura que você vê.',
   },
   {
     id: 'magic-tent',
-    nome: 'Magic Tent',
+    nome: 'Barraca Mágica',
     ip: 4,
     efeito: 'descanso',
     resumo: 'O grupo descansa em lugares ermos.',

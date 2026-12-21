@@ -27,10 +27,10 @@ import { atualDa, emCrisis, limiteDaCrisis, maximoDa, perder, recuperar } from '
 
 /** Os nomes na tela (termos do livro, em inglês). */
 export const NOME_DA_AFINIDADE: Record<Afinidade, string> = {
-  vulnerable: 'Vulnerable',
-  resistant: 'Resistant',
-  immune: 'Immune',
-  absorb: 'Absorb',
+  vulnerable: 'Vulnerável',
+  resistant: 'Resistente',
+  immune: 'Imune',
+  absorb: 'Absorção',
 }
 
 /** Uma afinidade e de onde ela vem. */
@@ -64,8 +64,8 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
   const arcano = efeitoDoArcano(d)
   for (const t of arcano.resistente ?? []) por(t, 'resistant', arcano.nome ?? 'Arcano')
   if (slTotal(d, 'dark-blood') > 0 && emCrisis(d)) {
-    por('dark', 'resistant', 'Dark Blood (Crisis)')
-    por('poison', 'resistant', 'Dark Blood (Crisis)')
+    por('dark', 'resistant', 'Sangue das Trevas (crise)')
+    por('poison', 'resistant', 'Sangue das Trevas (crise)')
   }
   const quirk = d.quirk && efeitoDaPeculiaridade(d.quirk.catalog, d.quirk.option)
   for (const [t, a] of Object.entries(quirk?.afinidades ?? {}))
@@ -79,15 +79,16 @@ export function fontesDeAfinidade(d: DadosFu): Record<TipoDeDano, FonteDeAfinida
   if (antielemento) por(antielemento.tipo, 'resistant', antielemento.origem)
   // Wall of Thorns (Atlas Natural Fantasy): Resistant a light e poison.
   if (temHeroica(d, 'wall-of-thorns'))
-    for (const t of ['light', 'poison']) por(t, 'resistant', 'Wall of Thorns')
+    for (const t of ['light', 'poison']) por(t, 'resistant', 'Muralha de Espinhos')
   // Inner Wellspring: Resistant ao tipo do manancial escolhido (water = ice).
   const interior = d.invoker.inner && TIPO_DO_MANANCIAL[d.invoker.inner]
-  if (interior && temHeroica(d, 'inner-wellspring')) por(interior, 'resistant', 'Inner Wellspring')
+  if (interior && temHeroica(d, 'inner-wellspring'))
+    por(interior, 'resistant', 'Manancial Interior')
   // NPC simplificado: as regras da espécie (p. 304–305).
   if (d.kind === 'npc')
     for (const x of afinidadesDaEspecie(d.npc.species, d.npc.choices))
       por(x.tipo, x.afinidade, `espécie: ${NOME_DA_ESPECIE[d.npc.species]}`)
-  if (d.conflict.guard) for (const t of TIPOS_DE_DANO) por(t, 'resistant', 'Guard')
+  if (d.conflict.guard) for (const t of TIPOS_DE_DANO) por(t, 'resistant', 'Guarda')
   for (const t of TIPOS_DE_DANO) {
     const a = d.affinities[t]
     if (a) por(t, a, 'escrita na ficha')
@@ -146,13 +147,13 @@ export function danoRecebido(
   const afinidade = afinidadeFinal(fontesDeAfinidade(d)[tipo], ignorarResistance)
   switch (afinidade) {
     case 'vulnerable':
-      return { afinidade, perde: v * 2, conta: `Vulnerable: o dobro (${v} × 2)` }
+      return { afinidade, perde: v * 2, conta: `Vulnerável: o dobro (${v} × 2)` }
     case 'resistant':
-      return { afinidade, perde: Math.floor(v / 2), conta: `Resistant: a metade (${v} ÷ 2)` }
+      return { afinidade, perde: Math.floor(v / 2), conta: `Resistente: a metade (${v} ÷ 2)` }
     case 'immune':
-      return { afinidade, perde: 0, conta: 'Immune: não perde HP' }
+      return { afinidade, perde: 0, conta: 'Imune: não perde PV' }
     case 'absorb':
-      return { afinidade, perde: -v, conta: `Absorb: recupera ${v} HP` }
+      return { afinidade, perde: -v, conta: `Absorção: recupera ${v} PV` }
     default:
       return { afinidade: null, perde: v, conta: `Sem afinidade: perde ${v}` }
   }
@@ -274,40 +275,40 @@ export interface AcaoDeConflito {
 export const ACOES_DE_CONFLITO: AcaoDeConflito[] = [
   {
     id: 'attack',
-    nome: 'Attack',
-    resumo: 'Um ataque com uma arma: Accuracy Check contra a Defense.',
+    nome: 'Ataque',
+    resumo: 'Um ataque com uma arma: teste de Precisão contra a Defesa.',
   },
-  { id: 'skill', nome: 'Skill', resumo: 'Usar uma Skill que pede uma ação.' },
-  { id: 'spell', nome: 'Spell', resumo: 'Lançar um feitiço que você aprendeu.' },
+  { id: 'skill', nome: 'Poder', resumo: 'Usar um poder que pede uma ação.' },
+  { id: 'spell', nome: 'Feitiço', resumo: 'Lançar um feitiço que você aprendeu.' },
   {
     id: 'study',
-    nome: 'Study',
-    resumo: 'Descobrir algo sobre alguém: Open Check, em geral INS + INS.',
+    nome: 'Estudo',
+    resumo: 'Descobrir algo sobre alguém: teste aberto, em geral AST + AST.',
   },
   {
     id: 'guard',
-    nome: 'Guard',
+    nome: 'Guarda',
     resumo:
-      'Uma vez por turno, até o começo do seu próximo turno: Resistant a todo dano, +2 nos Opposed Checks e pode cobrir uma criatura dos ataques corpo a corpo.',
+      'Uma vez por turno, até o começo do seu próximo turno: Resistente a todo dano, +2 nos testes opostos e pode cobrir uma criatura dos ataques corpo a corpo.',
   },
   {
     id: 'hinder',
-    nome: 'Hinder',
-    resumo: 'Check contra DL 10: no sucesso, o alvo fica dazed, shaken, slow ou weak.',
+    nome: 'Impedimento',
+    resumo: 'Teste contra ND 10: no sucesso, o alvo fica atordoado, abalado, lento ou fraco.',
   },
   {
     id: 'objective',
-    nome: 'Objective',
-    resumo: 'Avançar um objetivo do conflito: um Check ou um Opposed Check (às vezes com Clock).',
+    nome: 'Objetivo',
+    resumo: 'Avançar um objetivo do conflito: um teste ou um teste oposto (às vezes com relógio).',
   },
   {
     id: 'inventory',
-    nome: 'Inventory',
-    resumo: 'Gastar IP para criar e usar um item consumível na hora.',
+    nome: 'Inventário',
+    resumo: 'Gastar PI para criar e usar um item consumível na hora.',
   },
   {
     id: 'equipment',
-    nome: 'Equipment',
+    nome: 'Equipamento',
     resumo: 'Trocar itens equipados pelos da mochila (armadura não).',
   },
 ]

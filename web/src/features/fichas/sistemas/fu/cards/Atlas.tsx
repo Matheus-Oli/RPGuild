@@ -1,3 +1,4 @@
+import { NOME_DA_AFINIDADE } from '../conflito'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Escolha } from '@/components/comum/Escolha'
@@ -33,7 +34,7 @@ import { SECOES_DO_RELOGIO_COMBINADO, SECOES_DO_RELOGIO_ZERO, type TipoAprendido
 import { BotaoArmaPersonalizada } from './ArmaPersonalizada'
 import { slTotal } from '../motor'
 import { REGRA_FU } from '../regrasDaMesa'
-import { NOME_DO_ATRIBUTO } from '../textos'
+import { NOME_DO_ATRIBUTO, nomeDoCodigo } from '../textos'
 import { adicionar, itemLivre } from '../inventario'
 import { useFu } from '../useFu'
 
@@ -44,7 +45,7 @@ const temClasseDaOficina = (d: Parameters<typeof slTotal>[0]) =>
   d.classes.some((c) => c.catalog === 'gourmet' || c.catalog === 'tinkerer')
 
 /** O nome do veículo terrestre da Traveling Workshop na mochila. */
-const VEICULO_DA_OFICINA = 'Veículo terrestre (Traveling Workshop)'
+const VEICULO_DA_OFICINA = 'Veículo terrestre (Oficina Itinerante)'
 
 /**
  * Traveling Workshop (Atlas Natural Fantasy): o veículo terrestre do grupo vai para a mochila (sem uso
@@ -80,11 +81,11 @@ function AcoesDaOficina() {
           type="button"
           className="fu-botao"
           disabled={dados.fabulaPoints < 1}
-          title="1 Fabula Point: acha algo parecido com o ingrediente ou material especial"
+          title="1 Ponto de Fabula: acha algo parecido com o ingrediente ou material especial"
           onClick={() => {
             mudarDados((d) => ({ fabulaPoints: d.fabulaPoints - 1 }))
             setAviso(
-              'Achou na oficina algo parecido com o ingrediente ou material (−1 Fabula Point). A invenção ganha um defeito terrível (livro básico, p. 134).',
+              'Achou na oficina algo parecido com o ingrediente ou material (−1 Ponto de Fabula). A invenção ganha um defeito terrível (livro básico, p. 134).',
             )
           }}
         >
@@ -99,12 +100,12 @@ function AcoesDaOficina() {
 // ---------------------------------------------------------------- Danças, Símbolos e Versos
 
 const TITULO: Record<TipoAprendido, string> = {
-  dance: 'Danças (Dancer)',
-  symbol: 'Símbolos (Symbolist)',
-  scale: 'Escalas e tons (Chanter)',
-  tone: 'Escalas e tons (Chanter)',
+  dance: 'Danças (Dançarino)',
+  symbol: 'Símbolos (Simbolista)',
+  scale: 'Escalas e tons (Virtuoso)',
+  tone: 'Escalas e tons (Virtuoso)',
   gift: 'Dons Psíquicos (Esper)',
-  therioform: 'Terioformas (Mutant)',
+  therioform: 'Terioformas (Mutante)',
 }
 
 /** Uma lista aprendida (Danças, Símbolos ou escalas e tons), com o limite pelo SL da Skill. */
@@ -155,7 +156,7 @@ export function Aprendidos({ tipos, nome }: { tipos: TipoAprendido[]; nome: stri
         })}
       </ul>
       {tem > limite && (
-        <span className="fx-pq fu-aviso-pq">Passou do limite do SL ({limite}).</span>
+        <span className="fx-pq fu-aviso-pq">Passou do limite do NP ({limite}).</span>
       )}
       {editavel && (
         <Escolha
@@ -223,12 +224,12 @@ function MontarVerso() {
         />
       </div>
       <p className="fx-pq m-0">
-        {v.mp} MP · alvos: {v.alvos}.
+        {v.mp} PM · alvos: {v.alvos}.
         {e && t && (
           <>
             {' '}
-            {t.nome} em {e.nome}: tipo {e.tipo}, status {e.condicao}, atributo{' '}
-            {e.atributo.toUpperCase()}, recupera {e.recupera}. {t.resumo}
+            {t.nome} em {e.nome}: tipo {nomeDoCodigo(e.tipo)}, condição {nomeDoCodigo(e.condicao)},
+            atributo {nomeDoCodigo(e.atributo)}, recupera {e.recupera}. {t.resumo}
           </>
         )}
       </p>
@@ -273,7 +274,7 @@ export function Peculiaridade() {
   const efeito = q ? efeitoDaPeculiaridade(q.catalog, q.option) : null
   return (
     <div className="flex flex-col gap-1.5">
-      <h4 className="fu-heroicas-titulo">Peculiaridade (Quirk)</h4>
+      <h4 className="fu-heroicas-titulo">Peculiaridade</h4>
       {!q ? (
         <>
           <p className="fx-pq m-0">Uma por PJ, e não se repete no grupo (Atlas, p. 114).</p>
@@ -292,7 +293,7 @@ export function Peculiaridade() {
                   desligada: x.id === 'traveling-workshop' && !temClasseDaOficina(dados),
                   detalhe:
                     x.id === 'traveling-workshop' && !temClasseDaOficina(dados)
-                      ? 'precisa de Gourmet ou Tinkerer'
+                      ? 'precisa de Gourmet ou Inventor'
                       : undefined,
                 })),
                 { valor: PROPRIA, rotulo: 'Peculiaridade própria (escrever)', grupo: 'Outras' },
@@ -347,23 +348,23 @@ export function Peculiaridade() {
           {editavel && p?.escolha === 'cerne' && (
             <div className="fx-row">
               <Escolha
-                rotulo="Tipo a que fica Resistant"
+                rotulo="Tipo a que fica Resistente"
                 formato="lista"
                 compacta
-                placeholder="Resistant a…"
+                placeholder="Resistente a…"
                 valor={partes[0] ?? ''}
-                opcoes={TIPOS_ELEMENTAIS.map((t) => ({ valor: t, rotulo: t }))}
+                opcoes={TIPOS_ELEMENTAIS.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
                 aoMudar={(v) => mudar({ option: [v, partes[1] ?? ''].join(',') })}
               />
               <Escolha
-                rotulo="Tipo a que fica Vulnerable"
+                rotulo="Tipo a que fica Vulnerável"
                 formato="lista"
                 compacta
-                placeholder="Vulnerable a…"
+                placeholder="Vulnerável a…"
                 valor={partes[1] ?? ''}
                 opcoes={TIPOS_ELEMENTAIS.filter((t) => t !== partes[0]).map((t) => ({
                   valor: t,
-                  rotulo: t,
+                  rotulo: nomeDoCodigo(t),
                 }))}
                 aoMudar={(v) => mudar({ option: [partes[0] ?? '', v].join(',') })}
               />
@@ -377,23 +378,26 @@ export function Peculiaridade() {
                 compacta
                 placeholder="Imune a…"
                 valor={partes[0] ?? ''}
-                opcoes={['dazed', 'enraged', 'shaken'].map((t) => ({ valor: t, rotulo: t }))}
+                opcoes={['dazed', 'enraged', 'shaken'].map((t) => ({
+                  valor: t,
+                  rotulo: nomeDoCodigo(t),
+                }))}
                 aoMudar={(v) => mudar({ option: [v, partes[1] ?? ''].join(',') })}
               />
               <Escolha
-                rotulo="Tipo a que fica Vulnerable"
+                rotulo="Tipo a que fica Vulnerável"
                 formato="lista"
                 compacta
-                placeholder="Vulnerable a…"
+                placeholder="Vulnerável a…"
                 valor={partes[1] ?? ''}
-                opcoes={TIPOS_ELEMENTAIS.map((t) => ({ valor: t, rotulo: t }))}
+                opcoes={TIPOS_ELEMENTAIS.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
                 aoMudar={(v) => mudar({ option: [partes[0] ?? '', v].join(',') })}
               />
             </div>
           )}
           {editavel && p?.escolha === 'sobrevivente' && (
             <Escolha
-              rotulo="Benefício do Survivor"
+              rotulo="Benefício do Sobrevivente"
               formato="botoes"
               compacta
               valor={q.option || 'martial'}
@@ -410,7 +414,7 @@ export function Peculiaridade() {
               <span className="fx-pq">Dois benefícios à escolha:</span>
               {[
                 ['weapons', 'Equipar armas personalizadas'],
-                ['spell', 'Um feitiço de NPC (VIG + WLP)'],
+                ['spell', 'Um feitiço de NPC (VIG + VON)'],
                 ['unarmed', '+6 de dano desarmado (+10 no nível 30)'],
               ].map(([id, rotulo]) => {
                 const marcados = q.option ? q.option.split(',') : []
@@ -477,7 +481,7 @@ export function Peculiaridade() {
               p?.id === 'xiphosymbiosis') && <BotaoArmaPersonalizada />}
           {editavel && p?.escolha === 'neo' && (
             <Escolha
-              rotulo="Atributo do Neo-Human"
+              rotulo="Atributo do Neo-Humano"
               formato="botoes"
               compacta
               valor={q.option || 'dex'}
@@ -491,35 +495,35 @@ export function Peculiaridade() {
           {editavel && p?.escolha === 'fantasma' && (
             <div className="fx-row">
               <Escolha
-                rotulo="Primeiro tipo a que fica Resistant"
+                rotulo="Primeiro tipo a que fica Resistente"
                 formato="lista"
                 compacta
-                placeholder="Resistant a…"
+                placeholder="Resistente a…"
                 valor={partes[0] ?? ''}
                 opcoes={TIPOS_DO_FANTASMA.filter((t) => t !== partes[1] && t !== partes[2]).map(
-                  (t) => ({ valor: t, rotulo: t }),
+                  (t) => ({ valor: t, rotulo: nomeDoCodigo(t) }),
                 )}
                 aoMudar={(v) => mudar({ option: [v, partes[1] ?? '', partes[2] ?? ''].join(',') })}
               />
               <Escolha
-                rotulo="Segundo tipo a que fica Resistant"
+                rotulo="Segundo tipo a que fica Resistente"
                 formato="lista"
                 compacta
-                placeholder="Resistant a…"
+                placeholder="Resistente a…"
                 valor={partes[1] ?? ''}
                 opcoes={TIPOS_DO_FANTASMA.filter((t) => t !== partes[0] && t !== partes[2]).map(
-                  (t) => ({ valor: t, rotulo: t }),
+                  (t) => ({ valor: t, rotulo: nomeDoCodigo(t) }),
                 )}
                 aoMudar={(v) => mudar({ option: [partes[0] ?? '', v, partes[2] ?? ''].join(',') })}
               />
               <Escolha
-                rotulo="Tipo a que fica Vulnerable"
+                rotulo="Tipo a que fica Vulnerável"
                 formato="lista"
                 compacta
-                placeholder="Vulnerable a…"
+                placeholder="Vulnerável a…"
                 valor={partes[2] ?? ''}
                 opcoes={TIPOS_DO_FANTASMA.filter((t) => t !== partes[0] && t !== partes[1]).map(
-                  (t) => ({ valor: t, rotulo: t }),
+                  (t) => ({ valor: t, rotulo: nomeDoCodigo(t) }),
                 )}
                 aoMudar={(v) => mudar({ option: [partes[0] ?? '', partes[1] ?? '', v].join(',') })}
               />
@@ -530,8 +534,10 @@ export function Peculiaridade() {
               <p className="fx-pq m-0">
                 No motor:{' '}
                 {[
-                  ...Object.entries(efeito.afinidades).map(([t, a]) => `${a} a ${t}`),
-                  ...efeito.imunidades.map((s) => `imune a ${s}`),
+                  ...Object.entries(efeito.afinidades).map(
+                    ([t, a]) => `${NOME_DA_AFINIDADE[a]} a ${nomeDoCodigo(t)}`,
+                  ),
+                  ...efeito.imunidades.map((s) => `imune a ${nomeDoCodigo(s)}`),
                 ].join(' · ')}
                 .
               </p>
@@ -564,7 +570,7 @@ export function PoderZero() {
   if (!z)
     return (
       <div className="flex flex-col gap-1.5">
-        <h4 className="fu-heroicas-titulo">Poder Zero (Zero Power)</h4>
+        <h4 className="fu-heroicas-titulo">Poder Zero</h4>
         <p className="fx-pq m-0">
           {combinado
             ? `Um estopim por PJ, um efeito zero por dupla de PJs e um Relógio Zero de ${secoes} seções (Poderes Combinados, Atlas, p. 131).`
@@ -609,7 +615,7 @@ export function PoderZero() {
       `Nenhum dado: enche 3 seções do seu Relógio e 1 de cada PJ que vê, e ação extra.`,
       `Um dado: ataque livre com +${r.total} de dano.`,
       `Dois dados: ${30 + Math.floor(dados.level / 2) + r.total} de dano sem tipo a uma criatura que vê.`,
-      `Três dados: você e os aliados se livram de todos os status e recuperam (seu valor de Crisis + ${r.total}) HP e MP.`,
+      `Três dados: você e os aliados se livram de todas as condições e recuperam (seu valor de crise + ${r.total}) PV e PM.`,
     ]
     const i = r.certos
     setResultado(
@@ -618,7 +624,7 @@ export function PoderZero() {
   }
   return (
     <div className="flex flex-col gap-1.5">
-      <h4 className="fu-heroicas-titulo">Poder Zero (Zero Power)</h4>
+      <h4 className="fu-heroicas-titulo">Poder Zero</h4>
       <div className="fx-row">
         <CampoDeTexto
           className="fu-skill-livre"
@@ -675,7 +681,10 @@ export function PoderZero() {
                   compacta
                   placeholder={`Tipo ${i + 1}…`}
                   valor={partes[i] ?? ''}
-                  opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({ valor: t, rotulo: t }))}
+                  opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({
+                    valor: t,
+                    rotulo: nomeDoCodigo(t),
+                  }))}
                   aoMudar={(v) => {
                     const n = [partes[0] ?? '', partes[1] ?? '']
                     n[i] = v
@@ -693,7 +702,10 @@ export function PoderZero() {
                 compacta
                 placeholder="Tipo…"
                 valor={partes[0] ?? ''}
-                opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({ valor: t, rotulo: t }))}
+                opcoes={TIPOS_DO_ZERO.map((t: TipoDeDano) => ({
+                  valor: t,
+                  rotulo: nomeDoCodigo(t),
+                }))}
                 aoMudar={(v) => mudar({ option: [v, partes[1] ?? '', partes[2] ?? ''].join(',') })}
               />
               {[1, 2].map((i) => (
@@ -704,7 +716,7 @@ export function PoderZero() {
                   compacta
                   placeholder={`Condição ${i}…`}
                   valor={partes[i] ?? ''}
-                  opcoes={STATUS_DO_FLAGELO.map((s) => ({ valor: s, rotulo: s }))}
+                  opcoes={STATUS_DO_FLAGELO.map((s) => ({ valor: s, rotulo: nomeDoCodigo(s) }))}
                   aoMudar={(v) => {
                     const n = [partes[0] ?? '', partes[1] ?? '', partes[2] ?? '']
                     n[i] = v
@@ -730,7 +742,7 @@ export function PoderZero() {
         />
         <span>
           Poder Desperto (variante, p. 130){' '}
-          <DicaInfo texto="Você escolhe só o efeito na criação; o poder só existe depois de despertar (a 0 HP, em vez de se render ou sacrificar, ou diante de uma verdade ou fonte de poder). Uma vez por campanha: recupera HP até a Crisis, escolhe o estopim e o Relógio Zero enche na hora, se for em conflito." />
+          <DicaInfo texto="Você escolhe só o efeito na criação; o poder só existe depois de despertar (a 0 PV, em vez de se render ou sacrificar, ou diante de uma verdade ou fonte de poder). Uma vez por campanha: recupera PV até a crise, escolhe o estopim e o Relógio Zero enche na hora, se for em conflito." />
         </span>
       </label>
       {z.awakening && (
@@ -776,7 +788,7 @@ export function PoderZero() {
                 type="button"
                 className="fu-botao"
                 disabled={!ativo || z.clock < secoes}
-                title="Ação Skill (uma vez por turno): apaga o Relógio Zero inteiro"
+                title="Ação Poder (uma vez por turno): apaga o Relógio Zero inteiro"
                 onClick={ativar}
               >
                 Ativar efeito
@@ -794,7 +806,7 @@ export function PoderZero() {
         )}
       </div>
       <p className="fx-pq m-0">
-        Enche 1 seção a cada Fabula Point gasto para invocar Trait ou Bond e a cada HP perdido
+        Enche 1 seção a cada Ponto de Fabula gasto para invocar Traço ou Laço e a cada PV perdido
         (menos por conta própria), mais as do estopim. Reinicia no fim da cena (a ficha não conta
         sozinha).
       </p>
@@ -1027,9 +1039,9 @@ export function Atlas() {
   if (!classes && !quirks && !zero)
     return (
       <p className="fx-pq m-0">
-        Aqui ficam as Danças do Dancer, os Símbolos do Symbolist e os Versos do Chanter (aparecem
-        quando a ficha tem essas Skills). O mestre liga a Peculiaridade e o Poder Zero em Regras da
-        mesa.
+        Aqui ficam as Danças do Dançarino, os Símbolos do Simbolista e os Versos do Virtuoso
+        (aparecem quando a ficha tem esses poderes). O mestre liga a Peculiaridade e o Poder Zero em
+        Regras da mesa.
       </p>
     )
   return (

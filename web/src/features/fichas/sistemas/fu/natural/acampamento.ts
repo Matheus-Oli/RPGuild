@@ -23,23 +23,23 @@ export interface AtividadeDeAcampamento {
 export const ATIVIDADES: AtividadeDeAcampamento[] = [
   {
     id: 'combat-lessons',
-    nome: 'Combat Lessons',
+    nome: 'Aulas de Combate',
     alvo: 'ally',
     fica: true,
     resumo:
-      'Uma vez antes do próximo descanso, após um Accuracy Check ou um Magic Check de feitiço ofensivo, o alvo soma +4 ao resultado.',
+      'Uma vez antes do próximo descanso, após um teste de Precisão ou um teste de Magia de feitiço ofensivo, o alvo soma +4 ao resultado.',
   },
   {
     id: 'magic-lessons',
-    nome: 'Magic Lessons',
+    nome: 'Aulas de Magia',
     alvo: 'ally',
     fica: true,
     resumo:
-      'Escolha um feitiço que você conhece. Uma vez antes do próximo descanso, o alvo pode fazer a ação Spell para lançá-lo (paga o MP e faz os Magic Checks).',
+      'Escolha um feitiço que você conhece. Uma vez antes do próximo descanso, o alvo pode fazer a ação Feitiço para lançá-lo (paga o PM e faz os testes de Magia).',
   },
   {
     id: 'cartography',
-    nome: 'Cartography',
+    nome: 'Cartografia',
     alvo: 'self',
     fica: true,
     resumo:
@@ -47,7 +47,7 @@ export const ATIVIDADES: AtividadeDeAcampamento[] = [
   },
   {
     id: 'harvest',
-    nome: 'Harvest',
+    nome: 'Colheita',
     alvo: 'gourmet',
     fica: false,
     rolagem: 'harvest',
@@ -56,14 +56,14 @@ export const ATIVIDADES: AtividadeDeAcampamento[] = [
   },
   {
     id: 'all-nighter',
-    nome: 'All-Nighter',
+    nome: 'Corujão',
     alvo: 'self',
     fica: false,
-    resumo: 'Você gera 3 pontos de progresso para um único Project à sua escolha.',
+    resumo: 'Você gera 3 pontos de progresso para um único projeto à sua escolha.',
   },
   {
     id: 'daydream',
-    nome: 'Daydream',
+    nome: 'Devaneio',
     alvo: 'self',
     fica: true,
     resumo:
@@ -71,7 +71,7 @@ export const ATIVIDADES: AtividadeDeAcampamento[] = [
   },
   {
     id: 'exercises',
-    nome: 'Exercises',
+    nome: 'Exercícios',
     alvo: 'self',
     fica: true,
     resumo:
@@ -79,48 +79,48 @@ export const ATIVIDADES: AtividadeDeAcampamento[] = [
   },
   {
     id: 'exploration',
-    nome: 'Exploration',
+    nome: 'Exploração',
     alvo: 'selfOrAlly',
     fica: false,
     rolagem: 'exploration',
     resumo:
-      'Você ou um aliado recupera IP. 1d6: 1) você recupera só metade do PV e PM deste descanso; 2) o alvo recupera 2 IP; 3–5) 3 IP; 6) 3 IP e você acha zenit igual a 50 × seu nível.',
+      'Você ou um aliado recupera PI. 1d6: 1) você recupera só metade do PV e PM deste descanso; 2) o alvo recupera 2 PI; 3–5) 3 PI; 6) 3 PI e você acha zênites igual a 50 × seu nível.',
   },
   {
     id: 'camp-forge',
-    nome: 'Camp Forge',
+    nome: 'Forja de Acampamento',
     alvo: 'self',
     fica: false,
     resumo:
-      'Escolha um: conserta um item danificado do grupo; cria uma arma, armadura ou escudo básicos sem pagar zenit; ou destrói um equipamento do grupo e recebe um material de valor igual ao custo dele.',
+      'Escolha um: conserta um item danificado do grupo; cria uma arma, armadura ou escudo básicos sem pagar zênites; ou destrói um equipamento do grupo e recebe um material de valor igual ao custo dele.',
   },
   {
     id: 'massage',
-    nome: 'Massage',
+    nome: 'Massagem',
     alvo: 'ally',
     fica: true,
     resumo:
-      'Uma vez antes do próximo descanso, se o alvo precisar gastar MP, o custo cai à metade (não vale para Ritual).',
+      'Uma vez antes do próximo descanso, se o alvo precisar gastar PM, o custo cai à metade (não vale para ritual).',
   },
   {
     id: 'motivational-message',
-    nome: 'Motivational Message',
+    nome: 'Mensagem Motivacional',
     alvo: 'ally',
     fica: true,
     resumo:
-      'Uma vez antes do próximo descanso, se o alvo ia recuperar MP, ele pode dobrar o MP recuperado.',
+      'Uma vez antes do próximo descanso, se o alvo ia recuperar PM, ele pode dobrar o PM recuperado.',
   },
   {
     id: 'planning',
-    nome: 'Planning',
+    nome: 'Planejamento',
     alvo: 'ally',
     fica: true,
     resumo:
-      'Uma vez antes do próximo descanso, após atuar como líder de um Group Check ou fazer um Check para examinar algo ou alguém, o alvo soma +4 ao resultado.',
+      'Uma vez antes do próximo descanso, após atuar como líder de um teste em grupo ou fazer um teste para examinar algo ou alguém, o alvo soma +4 ao resultado.',
   },
   {
     id: 'double-portion',
-    nome: 'Double Portion',
+    nome: 'Porção Dupla',
     alvo: 'ally',
     fica: true,
     resumo:
@@ -128,15 +128,15 @@ export const ATIVIDADES: AtividadeDeAcampamento[] = [
   },
   {
     id: 'deep-sleep',
-    nome: 'Deep Sleep',
+    nome: 'Sono Profundo',
     alvo: 'self',
     fica: true,
     resumo:
-      'Uma vez antes do próximo descanso, você pode fazer uma ação adicional no seu turno em conflito: Equipment, Hinder ou Inventory.',
+      'Uma vez antes do próximo descanso, você pode fazer uma ação adicional no seu turno em conflito: Equipamento, Impedimento ou Inventário.',
   },
   {
     id: 'martial-training',
-    nome: 'Martial Training',
+    nome: 'Treinamento Marcial',
     alvo: 'self',
     fica: true,
     resumo:

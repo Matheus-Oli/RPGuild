@@ -6,7 +6,7 @@ import type { ClasseFu } from './tipos'
  */
 export const mutant: ClasseFu = {
   id: 'mutant',
-  nome: 'Mutant',
+  nome: 'Mutante',
   pagina: 154,
   livro: 'techno-fantasy',
   frase: 'Sacrifica a própria força vital para mudar o corpo e ganhar poderes monstruosos.',
@@ -14,38 +14,38 @@ export const mutant: ClasseFu = {
   skills: [
     {
       id: 'acromorphosis',
-      nome: 'Acromorphosis',
+      nome: 'Acromorfose',
       maximo: 3,
       resumo:
-        'Seus ataques desarmados ganham SL no Accuracy Check e causam 6 + SL × 2 de dano a mais. No início do turno em conflito, pode trocar a categoria dos ataques desarmados por outra que não seja luta (arco, arma de fogo e arremesso viram à distância), até o próximo turno.',
+        'Seus ataques desarmados ganham NP no teste de Precisão e causam 6 + NP × 2 de dano a mais. No início do turno em conflito, pode trocar a categoria dos ataques desarmados por outra que não seja luta (arco, arma de fogo e arremesso viram à distância), até o próximo turno.',
     },
     {
       id: 'biophagy',
-      nome: 'Biophagy',
+      nome: 'Biofagia',
       maximo: 4,
       resumo:
-        'Em Crisis, depois que um ataque ou feitiço ofensivo seu faz inimigos perderem HP, você recupera SL × 5 HP.',
+        'Em crise, depois que um ataque ou feitiço ofensivo seu faz inimigos perderem PV, você recupera NP × 5 PV.',
     },
     {
       id: 'ecdysis',
-      nome: 'Ecdysis',
+      nome: 'Ecdise',
       maximo: 1,
       resumo:
-        'Depois de perder HP por dano que não seja físico, gaste 10 HP para ficar Resistant ao tipo do dano sofrido, até usar o poder de novo.',
+        'Depois de perder PV por dano que não seja físico, gaste 10 PV para ficar Resistente ao tipo do dano sofrido, até usar o poder de novo.',
     },
     {
       id: 'genoclepsis',
-      nome: 'Genoclepsis',
+      nome: 'Genoclepse',
       maximo: 2,
       resumo:
-        'Ao causar dano a NPCs, descobre a espécie deles; o mestre escolhe SL terioformas que os reflitam, e você pode pagar o custo da Theriomorphosis para manifestá-las, mesmo sem tê-las aprendido.',
+        'Ao causar dano a NPCs, descobre a espécie deles; o mestre escolhe NP terioformas que os reflitam, e você pode pagar o custo da Teriomorfose para manifestá-las, mesmo sem tê-las aprendido.',
     },
     {
       id: 'theriomorphosis',
-      nome: 'Theriomorphosis',
+      nome: 'Teriomorfose',
       maximo: 6,
       resumo:
-        'Cada nível ensina uma terioforma. Com uma ação e um terço do HP atual (para baixo), manifesta os efeitos de até duas terioformas aprendidas, até o fim da cena (ou até Guard, ou usar o poder de novo). Estender para a próxima cena custa 10 MP.',
+        'Cada nível ensina uma terioforma. Com uma ação e um terço do PV atual (para baixo), manifesta os efeitos de até duas terioformas aprendidas, até o fim da cena (ou até Guarda, ou usar o poder de novo). Estender para a próxima cena custa 10 PM.',
     },
   ],
 }

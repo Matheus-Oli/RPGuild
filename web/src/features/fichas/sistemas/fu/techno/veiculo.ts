@@ -3,6 +3,7 @@ import type { Atributo, DadosFu, ItemDoInventario, ModuloDoVeiculo, QualityDoIte
 import { numerosVazios } from '../dados'
 import type { CategoriaDeArma } from '../equipamento'
 import { qualityDoCatalogo, type TipoComQuality } from '../qualidades'
+import { deDano } from '../textos'
 
 /**
  * O Veículo Pessoal do Pilot (Atlas Techno Fantasy, p. 158–170 e 86–87): estruturas, módulos de
@@ -41,7 +42,7 @@ export const INFO_DA_ESTRUTURA: Record<Estrutura, InfoDaEstrutura> = {
     maxArmas: 2,
     maxArmaduras: 1,
     resumo: 'Armaduras energizadas e membros mecânicos. Até 2 módulos de arma e 1 de armadura.',
-    gratis: 'Compressão Tecnológica sem custo em IP.',
+    gratis: 'Compressão Tecnológica sem custo em PI.',
   },
   mecha: {
     id: 'mecha',
@@ -64,7 +65,7 @@ export const INFO_DA_ESTRUTURA: Record<Estrutura, InfoDaEstrutura> = {
     maxArmaduras: 1,
     resumo:
       'Animais de montaria, motos, caças pequenos e skates voadores. 1 módulo de arma e 1 de armadura.',
-    gratis: 'Coração no Motor sem custo em MP.',
+    gratis: 'Coração no Motor sem custo em PM.',
   },
 }
 
@@ -217,7 +218,7 @@ export const MODULOS_DE_ARMADURA: ModuloDeArmadura[] = [
     null,
     2,
     1,
-    'Defense = dado de DEX +2; Magic Defense = dado de INS +1.',
+    'Defesa = dado de DES +2; Defesa Mágica = dado de AST +1.',
   ),
   cobertura(
     'heavy-cover',
@@ -227,7 +228,7 @@ export const MODULOS_DE_ARMADURA: ModuloDeArmadura[] = [
     8,
     0,
     0,
-    'Defense 12 e Magic Defense 8 (marcial).',
+    'Defesa 12 e Defesa Mágica 8 (marcial).',
   ),
   cobertura(
     'runic-cover',
@@ -237,7 +238,7 @@ export const MODULOS_DE_ARMADURA: ModuloDeArmadura[] = [
     11,
     0,
     0,
-    'Defense 10 e Magic Defense 11 (marcial).',
+    'Defesa 10 e Defesa Mágica 11 (marcial).',
   ),
   cobertura(
     'standard-cover',
@@ -247,7 +248,7 @@ export const MODULOS_DE_ARMADURA: ModuloDeArmadura[] = [
     10,
     0,
     0,
-    'Defense 11 e Magic Defense 10 (marcial).',
+    'Defesa 11 e Defesa Mágica 10 (marcial).',
   ),
 ]
 
@@ -281,7 +282,7 @@ export const MODULOS_DE_ARMA: ModuloDeArma[] = [
   arma('flamethrower', 'Lança-chamas', 'firearm', ['dex', 'ins'], 0, 8, { tipoDeDano: 'fire' }),
   arma('machine-gun', 'Metralhadora', 'firearm', ['dex', 'ins'], 0, 10, {
     exclusivo: true,
-    nota: 'Impede outros módulos de arma ativos. Na ação Attack, dá para fazer dois ataques separados em vez de um (mesmo alvo ou não), como ataque com duas armas: sem multi e com a HR do Accuracy Check contando 0 no dano.',
+    nota: 'Impede outros módulos de arma ativos. Na ação Ataque, dá para fazer dois ataques separados em vez de um (mesmo alvo ou não), como ataque com duas armas: sem multi e com a RA do teste de Precisão contando 0 no dano.',
   }),
   arma('rifle', 'Rifle', 'firearm', ['dex', 'ins'], 0, 10, { distancia: true }),
   arma('scythe', 'Foice', 'heavy', ['dex', 'ins'], 0, 16, {
@@ -296,7 +297,7 @@ export const MODULOS_DE_ARMA: ModuloDeArma[] = [
   }),
   {
     ...arma('shield', 'Escudo', 'brawling', ['dex', 'ins'], 0, 0, {
-      nota: 'Conta como escudo equipado: +2 em Defense e Magic Defense. Não ocupa a mão dominante sem Dual Shieldbearer (com ele, os Twin Shields dão +2 de dano por módulo Escudo ativo).',
+      nota: 'Conta como escudo equipado: +2 em Defesa e Defesa Mágica. Não ocupa a mão dominante sem Duplo Escudeiro (com ele, os Escudos Gêmeos dão +2 de dano por módulo Escudo ativo).',
       escudo: true,
       apenas: ['exoskeleton', 'mecha'],
     }),
@@ -308,13 +309,13 @@ export const MODULOS_DE_SUPORTE: ModuloDeSuporte[] = [
   suporte(
     'aerial',
     'Aéreo',
-    'O veículo voa e a distância vira ×3. Ataques corpo a corpo atingem voadores e quem está a bordo só é atingido por quem voa. Cessa em terra, em crise, ao dar cobertura (Guard) e até seu próximo turno se alguém a bordo sofrer dano de ar, raio ou gelo.',
+    'O veículo voa e a distância vira ×3. Ataques corpo a corpo atingem voadores e quem está a bordo só é atingido por quem voa. Cessa em terra, em crise, ao dar cobertura (Guarda) e até seu próximo turno se alguém a bordo sofrer dano de ar, raio ou gelo.',
     { espacos: 2 },
   ),
   suporte(
     'anti-element',
     'Antielemento',
-    'Ao ativar, escolha ar, fogo, gelo, raio ou terra: quem está a bordo é Resistant a esse dano enquanto ele ficar ativo.',
+    'Ao ativar, escolha ar, fogo, gelo, raio ou terra: quem está a bordo é Resistente a esse dano enquanto ele ficar ativo.',
   ),
   suporte('seat', 'Assento', 'Leva um passageiro extra de tamanho humano.', {
     apenas: ['mecha', 'mount'],
@@ -322,13 +323,13 @@ export const MODULOS_DE_SUPORTE: ModuloDeSuporte[] = [
   suporte(
     'expanded-cover',
     'Cobertura Expandida',
-    'Com Cobertura Pesada, Rúnica ou Padrão ativa, os passageiros usam a Defense e a Magic Defense dela (se forem melhores que as suas).',
+    'Com Cobertura Pesada, Rúnica ou Padrão ativa, os passageiros usam a Defesa e a Defesa Mágica dela (se forem melhores que as suas).',
     { apenas: ['mecha', 'mount'] },
   ),
   suporte(
     'counterstrike',
     'Contragolpe',
-    'Quando alguém a bordo é atingido por ataque à distância, gaste 1 IP para causar 10 de dano físico ao atacante (15 do nível 20, 20 do nível 40).',
+    'Quando alguém a bordo é atingido por ataque à distância, gaste 1 PI para causar 10 de dano físico ao atacante (15 do nível 20, 20 do nível 40).',
   ),
   suporte('excavation', 'Escavação', 'Luzes potentes e capacidade de escavar o solo.'),
   suporte(
@@ -339,12 +340,12 @@ export const MODULOS_DE_SUPORTE: ModuloDeSuporte[] = [
   suporte(
     'magistatic',
     'Magistático',
-    'Com arma Arcane equipada, ao pagar o custo de um arcano, feitiço ou verso você recupera 5 MP (10 MP se o custo for 30 ou mais).',
+    'Com arma arcana equipada, ao pagar o custo de um arcano, feitiço ou verso você recupera 5 PM (10 PM se o custo for 30 ou mais).',
   ),
   suporte(
     'advanced-aim',
     'Mira Avançada',
-    '+2 nos Accuracy Checks e nos Magic Checks de feitiços ofensivos.',
+    '+2 nos testes de Precisão e nos testes de Magia de feitiços ofensivos.',
   ),
   suporte('navigator', 'Navegante', 'O veículo viaja na água e debaixo dela.'),
   suporte(
@@ -359,7 +360,7 @@ export const MODULOS_DE_SUPORTE: ModuloDeSuporte[] = [
   suporte(
     'sensor',
     'Sensor',
-    '+2 nos Open Checks para examinar criaturas, itens e locais próximos.',
+    '+2 nos testes abertos para examinar criaturas, itens e locais próximos.',
   ),
   suporte('turbo', 'Turbo', '+2 nos testes opostos de velocidade e manobras rápidas.'),
 ]
@@ -390,7 +391,7 @@ export const MODULOS_RAROS: ModuloDoCatalogo[] = [
     exclusivo: true,
     custo: 1100,
     raro: true,
-    nota: 'Todo construto atingido por um ataque desta arma fica dazed (atordoado). Impede outros módulos de arma ativos.',
+    nota: 'Todo construto atingido por um ataque desta arma fica atordoado. Impede outros módulos de arma ativos.',
   }),
   arma('rare-vanguard-pike', 'Pique de Vanguarda', 'spear', ['dex', 'ins'], 1, 14, {
     exclusivo: true,
@@ -402,7 +403,7 @@ export const MODULOS_RAROS: ModuloDoCatalogo[] = [
     custo: 1200,
     raro: true,
     danoPorNp: true,
-    nota: 'Causa dano adicional igual ao NP em Personal Vehicle.',
+    nota: 'Causa dano adicional igual ao NP em Veículo Pessoal.',
   }),
   arma('rare-grapple-maul', 'Garragancho', 'brawling', ['dex', 'ins'], 0, 10, {
     custo: 1200,
@@ -442,7 +443,7 @@ export const MODULOS_RAROS: ModuloDoCatalogo[] = [
     distancia: true,
     custo: 1800,
     raro: true,
-    nota: 'O Accuracy Check é Critical se os dois dados saírem iguais (e não for Fumble).',
+    nota: 'O teste de Precisão é sucesso crítico se os dois dados saírem iguais (e não for falha crítica).',
   }),
   arma('rare-aerowitzer', 'Aerowitzer', 'firearm', ['dex', 'ins'], 0, 18, {
     tipoDeDano: 'air',
@@ -451,7 +452,7 @@ export const MODULOS_RAROS: ModuloDoCatalogo[] = [
     custo: 2000,
     raro: true,
     defesaExtra: 2,
-    nota: '+2 na Defense enquanto pilota. Impede outros módulos de arma ativos.',
+    nota: '+2 na Defesa enquanto pilota. Impede outros módulos de arma ativos.',
   }),
   arma('rare-warp-cannon', 'Canhão de Dobra', 'firearm', ['dex', 'ins'], 1, 18, {
     tipoDeDano: 'dark',
@@ -498,9 +499,9 @@ export type MudancaDoModulo = (typeof MUDANCAS_DO_MODULO)[number]
 
 export const NOME_DA_MUDANCA: Record<MudancaDoModulo, string> = {
   none: 'Nenhuma',
-  precision: '+1 no Accuracy (+100 z)',
+  precision: '+1 na Precisão (+100 z)',
   damage: '+4 de dano (+200 z)',
-  attributes: 'Outros atributos no Accuracy (+50 z se for o mesmo duas vezes)',
+  attributes: 'Outros atributos na Precisão (+50 z se for o mesmo duas vezes)',
 }
 
 /** Os números de um módulo de arma, já com a versão rara e o NP. */
@@ -525,7 +526,7 @@ export interface ModuloResolvido {
 
 /** A mudança vale neste módulo de arma? Null = vale. */
 export function motivoDaMudanca(def: ModuloDeArma, m: MudancaDoModulo): string | null {
-  if (m === 'precision' && def.bonusDePrecisao >= 1) return 'a base já tem +1 ou mais no Accuracy'
+  if (m === 'precision' && def.bonusDePrecisao >= 1) return 'a base já tem +1 ou mais na Precisão'
   if ((m === 'damage' || m === 'precision' || m === 'attributes') && def.escudo)
     return 'o Escudo não ataca'
   return null
@@ -560,12 +561,12 @@ export function resolverModulo(m: ModuloDoVeiculo, np: number): ModuloResolvido 
     if (numeros) {
       if (raro.type !== 'physical') {
         custo += 100
-        conta.push(`dano ${raro.type} +100 z`)
+        conta.push(`dano ${deDano(raro.type)} +100 z`)
         numeros = { ...numeros, tipoDeDano: raro.type }
       }
       if (raro.change === 'precision' && !motivoDaMudanca(def as ModuloDeArma, 'precision')) {
         custo += 100
-        conta.push('+1 no Accuracy +100 z')
+        conta.push('+1 na Precisão +100 z')
         numeros = { ...numeros, bonusDePrecisao: numeros.bonusDePrecisao + 1 }
       }
       if (raro.change === 'damage') {
@@ -576,7 +577,7 @@ export function resolverModulo(m: ModuloDoVeiculo, np: number): ModuloResolvido 
       if (raro.change === 'attributes') {
         if (raro.attributes[0] === raro.attributes[1]) {
           custo += 50
-          conta.push('um atributo só no Accuracy +50 z')
+          conta.push('um atributo só na Precisão +50 z')
         }
         numeros = { ...numeros, precisao: raro.attributes }
       }
@@ -666,7 +667,7 @@ export function avisosDoVeiculo(d: DadosFu, np: number, duploEscudeiro: boolean)
   const v = d.vehicle
   const avisos: string[] = []
   if (np === 0 && (v.frame || v.modules.length))
-    avisos.push('A ficha não tem o poder Veículo Pessoal (Pilot): o veículo vale como anotação.')
+    avisos.push('A ficha não tem o poder Veículo Pessoal (Piloto): o veículo vale como anotação.')
   if (np > 0 && v.modules.length > limiteDeModulos(np))
     avisos.push(`Módulos demais: o livro dá ${limiteDeModulos(np)} com NP ${np}.`)
   if (np > 0 && v.modules.length < limiteDeModulos(np) && v.frame)
@@ -682,7 +683,7 @@ export function avisosDoVeiculo(d: DadosFu, np: number, duploEscudeiro: boolean)
     escudoNaPrincipal.tipo === 'weapon' &&
     escudoNaPrincipal.escudo
   )
-    avisos.push('Escudo na mão dominante só vale com Dual Shieldbearer.')
+    avisos.push('Escudo na mão dominante só vale com Duplo Escudeiro.')
   const nomes = new Map<string, number>()
   for (const { d: def } of defsAtivas(v.modules, 'support'))
     nomes.set(def.id, (nomes.get(def.id) ?? 0) + 1)
@@ -840,21 +841,24 @@ export function lembretesDoVeiculo(d: DadosFu): { nome: string; nota: string }[]
   return [
     ...lembrete('power', '+2 nos testes opostos de força bruta ou resistência física.'),
     ...lembrete('turbo', '+2 nos testes opostos de velocidade e manobras rápidas.'),
-    ...lembrete('sensor', '+2 nos Open Checks para examinar criaturas, itens e locais próximos.'),
+    ...lembrete(
+      'sensor',
+      '+2 nos testes abertos para examinar criaturas, itens e locais próximos.',
+    ),
     ...lembrete(
       'counterstrike',
-      `Ataque à distância contra quem está a bordo: 1 IP para causar ${nivel} de dano físico ao atacante.`,
+      `Ataque à distância contra quem está a bordo: 1 PI para causar ${nivel} de dano físico ao atacante.`,
     ),
     ...lembrete('quick-interface', 'Ao entrar no veículo no seu turno, uma ação a mais.'),
     ...lembrete(
       'magistatic',
-      'Com arma Arcane: +5 MP ao pagar arcano, feitiço ou verso (+10 MP se o custo for 30 ou mais).',
+      'Com arma arcana: +5 PM ao pagar arcano, feitiço ou verso (+10 PM se o custo for 30 ou mais).',
     ),
     ...lembrete('aerial', 'Voo: distância ×3; ataques corpo a corpo atingem voadores.'),
     ...lembrete('navigator', 'Viaja na água e debaixo dela.'),
     ...lembrete('excavation', 'Escava o solo.'),
     ...lembrete('seat', 'Leva um passageiro extra.'),
-    ...lembrete('expanded-cover', 'Passageiros usam a Defense e a Magic Defense da cobertura.'),
+    ...lembrete('expanded-cover', 'Passageiros usam a Defesa e a Defesa Mágica da cobertura.'),
   ]
 }
 

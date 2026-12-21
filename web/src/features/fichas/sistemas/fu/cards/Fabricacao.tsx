@@ -115,7 +115,7 @@ function JanelaDeFabricacao({ onFechar }: { onFechar: () => void }) {
           <span className="text-muted-foreground">1. Esboço</span>
           <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => setEtapa('raro')}>
-              Montar Rare Item…
+              Montar item raro…
             </Button>
             {armasPersonalizadas && (
               <Button type="button" onClick={() => setEtapa('arma')}>
@@ -215,7 +215,7 @@ function JanelaDeFabricacao({ onFechar }: { onFechar: () => void }) {
           />
           {artesao === 'pc' && !temTinkerer && (
             <span className="fx-pq">
-              Aviso: esta ficha não tem Tinkerer. Confira se o PJ que fabrica é inventor ou tem um
+              Aviso: esta ficha não tem Inventor. Confira se o PJ que fabrica é inventor ou tem um
               ofício que sirva.
             </span>
           )}
@@ -267,7 +267,7 @@ export function Fabricacao() {
     <div className="flex flex-col gap-1.5">
       <h4 className="fu-heroicas-titulo">
         Fabricação de itens raros
-        <DicaInfo texto="Regra opcional: um artesão NPC, um artefato ou um PJ inventor ou com ofício fabrica um Rare Item. Você monta o esboço (custo até 60 × o maior nível dos PJs), escolhe materiais de valor igual ou maior que o custo (usados por inteiro) e o mestre aprova. O artesão NPC cobra 10% do custo em zenit." />
+        <DicaInfo texto="Regra opcional: um artesão NPC, um artefato ou um PJ inventor ou com ofício fabrica um item raro. Você monta o esboço (custo até 60 × o maior nível dos PJs), escolhe materiais de valor igual ou maior que o custo (usados por inteiro) e o mestre aprova. O artesão NPC cobra 10% do custo em zênites." />
       </h4>
       <div className="fu-conflito-bt">
         <button type="button" className="fu-botao" onClick={() => setAberto(true)}>

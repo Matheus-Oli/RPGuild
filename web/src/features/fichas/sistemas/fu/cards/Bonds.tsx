@@ -30,7 +30,7 @@ export function Bonds() {
         itens={dados.bonds}
         aoMudar={mudarLista}
         nome={(b) => b.name}
-        vazio={<p className="fx-pq">Nenhum Bond ainda.</p>}
+        vazio={<p className="fx-pq">Nenhum Laço ainda.</p>}
       >
         {(b, { mudar, remover }) => (
           <div className="fu-bond">
@@ -43,10 +43,10 @@ export function Bonds() {
                 maxLength={80}
                 aoMudar={(name) => mudar({ name })}
               />
-              <span className="fu-forca num" title="Força do Bond (número de emoções)">
+              <span className="fu-forca num" title="Força do Laço (número de emoções)">
                 Força {forcaDoBond(b)}
               </span>
-              <BotaoRemover nome={b.name || 'Bond'} onClick={remover} />
+              <BotaoRemover nome={b.name || 'Laço'} onClick={remover} />
             </div>
             <div className="fu-emocoes">
               {PARES_DE_EMOCAO.map(([a, c]) =>
@@ -76,10 +76,10 @@ export function Bonds() {
       </ListaEditavel>
       {dados.bonds.length < MAXIMO_DE_BONDS ? (
         <BotaoAdicionar onClick={() => mudarLista((l) => [...l, bondVazio()])}>
-          Adicionar Bond
+          Adicionar Laço
         </BotaoAdicionar>
       ) : (
-        <span className="fx-pq">Já são {MAXIMO_DE_BONDS} Bonds, o máximo.</span>
+        <span className="fx-pq">Já são {MAXIMO_DE_BONDS} Laços, o máximo.</span>
       )}
     </div>
   )

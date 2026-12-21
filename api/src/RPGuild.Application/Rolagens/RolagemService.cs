@@ -680,7 +680,7 @@ public sealed class RolagemService(
                 var teste = LerTeste(rolagem!)!;
                 if (teste.Bond is not null)
                 {
-                    erro = ErrosDeRolagem.NaoDaParaInvocar("Só um Bond por Check.");
+                    erro = ErrosDeRolagem.NaoDaParaInvocar("Só um Laço por teste.");
                     return;
                 }
 
@@ -740,18 +740,18 @@ public sealed class RolagemService(
                 if (rolagem.UserId != userId)
                 {
                     erro = RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId)
-                        ? ErrosDeRolagem.NaoDaParaAnotarOportunidade("Só quem rolou anota a Opportunity.")
+                        ? ErrosDeRolagem.NaoDaParaAnotarOportunidade("Só quem rolou anota a oportunidade.")
                         : ErrosDeRolagem.NaoEncontrada;
                     return;
                 }
 
                 var teste = LerTeste(rolagem);
                 var motivo = teste?.Atributos is null
-                    ? "Só um Check do Fabula Ultima tem Opportunity."
+                    ? "Só um teste do Fabula Ultima tem oportunidade."
                     : teste.Critical != true
-                        ? "Só o Critical Success dá uma Opportunity."
+                        ? "Só o sucesso crítico dá uma oportunidade."
                         : teste.RefeitaPor is not null
-                            ? "Este Check já foi rolado de novo. Use a rolagem mais recente."
+                            ? "Este teste já foi rolado de novo. Use a rolagem mais recente."
                             : null;
                 if (motivo is not null)
                 {
@@ -822,17 +822,17 @@ public sealed class RolagemService(
         if (rolagem.UserId != userId)
         {
             return RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId)
-                ? ErrosDeRolagem.NaoDaParaInvocar("Só quem rolou invoca Traits e Bonds na própria rolagem.")
+                ? ErrosDeRolagem.NaoDaParaInvocar("Só quem rolou invoca Traços e Laços na própria rolagem.")
                 : ErrosDeRolagem.NaoEncontrada;
         }
 
         var teste = LerTeste(rolagem);
         var motivo = teste?.Atributos is null || rolagem.CharacterId is null
-            ? "Só dá para invocar num Check do Fabula Ultima feito com a ficha."
+            ? "Só dá para invocar num teste do Fabula Ultima feito com a ficha."
             : teste.Fumble == true
                 ? "Depois de um Fumble não dá para invocar."
                 : teste.RefeitaPor is not null
-                    ? "Este Check já foi rolado de novo. Use a rolagem mais recente."
+                    ? "Este teste já foi rolado de novo. Use a rolagem mais recente."
                     : null;
         return motivo is null ? null : ErrosDeRolagem.NaoDaParaInvocar(motivo);
     }

@@ -76,7 +76,7 @@ export const CLASSICOS_DO_NATURAL: ClassicoFu[] = [
       { id: 'tome', espaco: 'mainHand' },
       { id: 'sage-robe', espaco: 'armor' },
     ],
-    anotacoes: 'Vestes de sábio e Tomo. Gadgets: escolha no card Projects.',
+    anotacoes: 'Vestes de sábio e Tomo. Engenhocas: escolha no card Projetos.',
   },
   {
     id: 'twilight-witch',
@@ -351,7 +351,7 @@ export const CLASSICOS_DO_NATURAL: ClassicoFu[] = [
       { id: 'bronze-plate', espaco: 'armor' },
     ],
     anotacoes:
-      'O machado de guerra é descrito como uma picareta. O livro lista 2 níveis de Andarilho com três Skills (Caçador de Tesouros, Papo de Taverna, Viajante): foram postos 3 níveis para fechar o nível 5.',
+      'O machado de guerra é descrito como uma picareta. O livro lista 2 níveis de Andarilho com três poderes (Caçador de Tesouros, Papo de Taverna, Viajante): foram postos 3 níveis para fechar o nível 5.',
   },
   {
     id: 'cheerful-squire',

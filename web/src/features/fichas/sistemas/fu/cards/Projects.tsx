@@ -64,12 +64,12 @@ export function Gadgets() {
   return (
     <div className="fu-gadgets">
       <p className="fx-pq m-0">
-        <b>Gadgets</b>:{' '}
+        <b>Engenhocas</b>:{' '}
         <b className="num">
           {usados} / {devidos}
         </b>{' '}
         degraus usados. {sobram > 0 && `Faltam ${sobram} a escolher.`}
-        {sobram < 0 && `Sobram ${-sobram} degraus além do SL de Gadgets.`}
+        {sobram < 0 && `Sobram ${-sobram} degraus além do NP de Engenhocas.`}
       </p>
       {TIPOS_DE_GADGET.map((t) => {
         const atual = dados.gadgets[t]
@@ -267,7 +267,7 @@ function UmProject({
     mudarDados((d) => trabalharNoProject(d, p.id, diaAtual))
     setAviso(
       p.progress + ganho >= pedido
-        ? `+${ganho} de progresso: o Project fica pronto em uma ou duas horas!`
+        ? `+${ganho} de progresso: o projeto fica pronto em uma ou duas horas!`
         : `+${ganho} de progresso no dia.`,
     )
   }
@@ -277,13 +277,13 @@ function UmProject({
       <div className="fx-row fu-project-topo">
         <CampoDeTexto
           className="fu-project-nome"
-          rotulo="Nome do Project"
+          rotulo="Nome do projeto"
           placeholder="Nome da invenção"
           valor={p.name}
           maxLength={80}
           aoMudar={(name) => mudar({ name })}
         />
-        <BotaoRemover nome={p.name || 'Project'} onClick={remover} />
+        <BotaoRemover nome={p.name || 'Projeto'} onClick={remover} />
       </div>
 
       {editavel && (
@@ -298,10 +298,10 @@ function UmProject({
       )}
       {p.manual ? (
         <div className="fu-num">
-          <span className="lb">Custo em materiais (zenit)</span>
+          <span className="lb">Custo em materiais (zênites)</span>
           <CampoNumerico
             className="num"
-            rotulo="Custo do Project em zenit"
+            rotulo="Custo do projeto em zênites"
             valor={p.cost}
             min={0}
             max={99999999}
@@ -335,7 +335,7 @@ function UmProject({
         <div className="fu-project-ingrediente">
           <span className="lb">
             Ingrediente especial
-            <DicaInfo texto="Potência média ou maior pede um ingrediente ou material que não se compra: obtê-lo é o foco de uma ou duas sessões. Ele não paga o custo do Project." />
+            <DicaInfo texto="Potência média ou maior pede um ingrediente ou material que não se compra: obtê-lo é o foco de uma ou duas sessões. Ele não paga o custo do projeto." />
           </span>
           <CampoDeTexto
             rotulo="Ingrediente especial"
@@ -390,7 +390,7 @@ function UmProject({
           </>
         )}
         {p.flaw && <> − 25% = {zenit(total)}</>}
-        {abatimento > 0 && <> − Visionary {zenit(abatimento)}</>}
+        {abatimento > 0 && <> − Visionário {zenit(abatimento)}</>}
         {' → '}
         <b>{zenit(aPagar)} a pagar</b>
       </p>
@@ -444,8 +444,8 @@ function UmProject({
             {(
               [
                 ['PJs que trabalharam', 'pjs'],
-                ['Com Tinkerer', 'inventores'],
-                ['Bônus de Visionary', 'visionary'],
+                ['Com Inventor', 'inventores'],
+                ['Bônus de Visionário', 'visionary'],
                 ['Ajudantes', 'ajudantes'],
               ] as const
             ).map(([rotulo, chave]) => (
@@ -466,7 +466,7 @@ function UmProject({
             <button type="button" className="fu-botao" onClick={trabalhar}>
               Somar +{progressoDoDia(diaAtual)} de progresso
             </button>
-            <DicaInfo texto="No fim de cada dia, +1 por PJ que trabalhou, +1 a mais por PJ com Tinkerer, +SL de Visionary de quem tem a Skill e +1 por ajudante contratado." />
+            <DicaInfo texto="No fim de cada dia, +1 por PJ que trabalhou, +1 a mais por PJ com Inventor, +NP de Visionário de quem tem o poder e +1 por ajudante contratado." />
           </div>
         </div>
       )}
@@ -474,7 +474,7 @@ function UmProject({
         <div className="fu-project-ajudantes fx-row">
           <span className="lb">
             Ajudantes contratados
-            <DicaInfo texto="Cada ajudante custa metade do custo total do Project e gera +1 de progresso por dia, mesmo sem você. Alguns ajudam de graça." />
+            <DicaInfo texto="Cada ajudante custa metade do custo total do projeto e gera +1 de progresso por dia, mesmo sem você. Alguns ajudam de graça." />
           </span>
           <CampoNumerico
             className="num"
@@ -490,7 +490,7 @@ function UmProject({
         </div>
       )}
       <TextoLongo
-        rotulo="Notas do Project"
+        rotulo="Notas do projeto"
         placeholder="O que ela faz, como se opera, que energia usa..."
         valor={p.notes}
         maxLength={1000}
@@ -534,7 +534,7 @@ function GuiaDeEfeitos({ nivel }: { nivel: number }) {
       {q && (
         <p className="fx-pq m-0">
           No seu nível: Fraco {q.fraco}, Forte {q.forte}, Intenso {q.intenso}. Evite Imunidade a
-          dano físico; efeito misto vira dois Projects.
+          dano físico; efeito misto vira dois projetos.
         </p>
       )}
     </details>
@@ -554,13 +554,13 @@ export function Projects() {
     <div className="fu-projects">
       {!fazProjects(dados) && dados.projects.length === 0 && (
         <p className="fx-pq m-0">
-          Projects são do Tinkerer, mas outros personagens podem ajudar: é só adicionar o Project do
+          Projetos são do Inventor, mas outros personagens podem ajudar: é só adicionar o projeto do
           grupo e somar o progresso do dia.
         </p>
       )}
       {visionary > 0 && (
         <p className="fx-pq m-0">
-          Visionary SL {visionary}: até {zenit(visionary * 100)} do custo saem de graça e +
+          Visionário NP {visionary}: até {zenit(visionary * 100)} do custo saem de graça e +
           {visionary} de progresso por dia.
         </p>
       )}
@@ -569,16 +569,16 @@ export function Projects() {
         itens={dados.projects}
         aoMudar={mudarLista}
         nome={(p) => p.name}
-        vazio={<p className="fx-pq">Nenhum Project ainda.</p>}
+        vazio={<p className="fx-pq">Nenhum projeto ainda.</p>}
       >
         {(p, { mudar, remover }) => <UmProject p={p} mudar={mudar} remover={remover} />}
       </ListaEditavel>
       {dados.projects.length < MAXIMO_DE_PROJECTS ? (
         <BotaoAdicionar onClick={() => mudarLista((l) => [...l, projectVazio()])}>
-          Adicionar Project
+          Adicionar projeto
         </BotaoAdicionar>
       ) : (
-        <span className="fx-pq">Já são {MAXIMO_DE_PROJECTS} Projects, o máximo.</span>
+        <span className="fx-pq">Já são {MAXIMO_DE_PROJECTS} projetos, o máximo.</span>
       )}
       <GuiaDeEfeitos nivel={dados.level} />
     </div>

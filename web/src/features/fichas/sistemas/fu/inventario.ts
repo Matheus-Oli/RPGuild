@@ -63,7 +63,7 @@ export const itemLivre = (kind: TipoDeItem): ItemDoInventario => ({
 export function motivoParaNaoComprar(d: DadosFu, e: EquipamentoDoCatalogo): string | null {
   if (!podeEquipar(d, itemDoCatalogo(e))) return 'item marcial: nenhuma classe sua libera'
   const custo = custoEmZenit(d, e.custo)
-  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zenit`
+  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zênites`
   return null
 }
 
@@ -87,7 +87,7 @@ export const adicionar = (
 export function motivoParaNaoComprarItem(d: DadosFu, item: ItemDoInventario): string | null {
   if (!podeEquipar(d, item)) return 'item marcial: nenhuma classe sua libera'
   const custo = custoEmZenit(d, item.cost)
-  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zenit`
+  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zênites`
   return null
 }
 
@@ -114,14 +114,14 @@ export function motivoParaNaoEncomendar(
   const q = qualityDoCatalogo(quality.catalog)
   if (!podeEncomendar(item)) return 'só arma, armadura ou escudo'
   if (!q || !q.itens.includes(item.kind as 'weapon' | 'armor' | 'shield'))
-    return 'Quality fora da lista padrão deste tipo de item'
+    return 'Característica fora da lista padrão deste tipo de item'
   if (q.custo > CUSTO_MAXIMO_DA_ENCOMENDA)
-    return `só Qualities de até ${CUSTO_MAXIMO_DA_ENCOMENDA} zenit`
+    return `só características de até ${CUSTO_MAXIMO_DA_ENCOMENDA} zênites`
   const atual = item.rare?.quality
   if (atual?.catalog === quality.catalog && atual.option === quality.option)
-    return 'o item já tem esta Quality'
+    return 'o item já tem esta característica'
   const custo = custoEmZenit(d, q.custo)
-  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zenit`
+  if (d.inventory.zenit < custo) return `faltam ${custo - d.inventory.zenit} zênites`
   return null
 }
 

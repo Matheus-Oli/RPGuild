@@ -34,7 +34,7 @@ public static class ErrosDeFicha
         TipoErro.Validacao, "Ficha sem acampamento", "Só a ficha de Fabula Ultima de um jogador recebe o benefício de uma atividade de acampamento.");
 
     public static readonly Erro SoOMestreNoVilao = new(
-        TipoErro.Proibido, "Só o mestre", "Só o mestre da campanha faz o Villain entrar em cena.");
+        TipoErro.Proibido, "Só o mestre", "Só o mestre da campanha faz o vilão entrar em cena.");
 
     public static Erro PatchInvalido(string detalhe) => new(TipoErro.Validacao, "Alteração inválida", detalhe);
 

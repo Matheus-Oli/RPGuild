@@ -27,19 +27,19 @@ public sealed class SalvarClockRequestValidator : AbstractValidator<SalvarClockR
     {
         RuleFor(r => r.Nome)
             .Cascade(CascadeMode.Stop)
-            .Must(n => !string.IsNullOrWhiteSpace(n)).WithMessage("Dê um nome ao Clock.")
+            .Must(n => !string.IsNullOrWhiteSpace(n)).WithMessage("Dê um nome ao relógio.")
             .MaximumLength(RegrasDosClocks.NomeTamanhoMaximo)
             .WithMessage($"O nome pode ter no máximo {RegrasDosClocks.NomeTamanhoMaximo} caracteres.");
         RuleFor(r => r.Tipo)
             .Cascade(CascadeMode.Stop)
-            .NotNull().WithMessage("Informe o tipo do Clock.")
+            .NotNull().WithMessage("Informe o tipo do relógio.")
             .Must(t => RegrasDosClocks.Tipos.Contains(t!)).WithMessage("O tipo é \"progress\" ou \"threat\".");
         RuleFor(r => r.Secoes)
             .Cascade(CascadeMode.Stop)
             .NotNull().WithMessage("Informe as seções.")
             .InclusiveBetween(ClockDaCampanha.SecoesMinimas, ClockDaCampanha.SecoesMaximas)
-            .WithMessage($"O Clock tem de {ClockDaCampanha.SecoesMinimas} a {ClockDaCampanha.SecoesMaximas} seções.");
-        RuleFor(r => r.VisivelParaJogadores).NotNull().WithMessage("Informe se os jogadores veem o Clock.");
+            .WithMessage($"O relógio tem de {ClockDaCampanha.SecoesMinimas} a {ClockDaCampanha.SecoesMaximas} seções.");
+        RuleFor(r => r.VisivelParaJogadores).NotNull().WithMessage("Informe se os jogadores veem o relógio.");
     }
 }
 
@@ -59,6 +59,6 @@ public sealed class OrdenarClocksRequestValidator : AbstractValidator<OrdenarClo
 {
     public OrdenarClocksRequestValidator()
     {
-        RuleFor(r => r.ClockIds).NotNull().WithMessage("Informe a ordem dos Clocks.");
+        RuleFor(r => r.ClockIds).NotNull().WithMessage("Informe a ordem dos relógios.");
     }
 }

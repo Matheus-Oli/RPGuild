@@ -101,32 +101,32 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
                 .Must(teste => teste.Combate is null || teste.Oposto is not null)
                 .WithMessage("O combate é um teste oposto: informe o outro lado.")
                 .Must(teste => teste.Tipo != CheckDoFabulaUltima.Tipo || ChaveDoCheckValida(teste.Chave))
-                .WithMessage("No Check do Fabula Ultima, a chave são dois atributos, como \"dex+ins\".")
+                .WithMessage("No teste do Fabula Ultima, a chave são dois atributos, como \"dex+ins\".")
                 .Must(teste => teste.Tipo != CheckDoFabulaUltima.Tipo
                     || (teste.Dificuldade is null && teste.Segundo is null && teste.PerdaDeSanidade is null && teste.Combate is null))
-                .WithMessage("O Check do Fabula Ultima não leva a dificuldade, o combinado, a perda de Sanidade nem o combate do Call of Cthulhu.")
+                .WithMessage("O teste do Fabula Ultima não leva a dificuldade, o combinado, a perda de Sanidade nem o combate do Call of Cthulhu.")
                 .Must(teste => (teste.DificuldadeNumerica is null && teste.Grupo is null && teste.Iniciativa is null && teste.DlEscondida is null)
                     || teste.Tipo == CheckDoFabulaUltima.Tipo)
-                .WithMessage("A Difficulty Level, a DL escondida, o grupo e a Iniciativa são do Check do Fabula Ultima.")
+                .WithMessage("O nível de dificuldade, o ND escondido, o grupo e a Iniciativa são do teste do Fabula Ultima.")
                 .Must(teste => teste.DificuldadeNumerica is null or (>= 1 and <= CheckDoFabulaUltima.DificuldadeMaxima))
-                .WithMessage($"A Difficulty Level vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
+                .WithMessage($"O nível de dificuldade vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
                 .Must(teste => teste.Oposto is null
                     || (teste.DificuldadeNumerica is null && teste.Grupo is null && teste.Iniciativa is null && teste.DlEscondida is null))
-                .WithMessage("No Opposed Check não há Difficulty Level nem grupo: vence o maior resultado.")
+                .WithMessage("No teste oposto não há nível de dificuldade nem grupo: vence o maior resultado.")
                 .Must(teste => teste.Tipo != CheckDoFabulaUltima.Tipo || teste.Oposto is null
                     || (teste.Oposto.Tipo == teste.Tipo && teste.Oposto.Chave.Trim() == teste.Chave.Trim()))
-                .WithMessage("No Opposed Check, os dois lados rolam o mesmo Check.")
+                .WithMessage("No teste oposto, os dois lados rolam o mesmo teste.")
                 .Must(teste => teste.Iniciativa is not true
                     || (teste.Grupo is not null && (teste.DificuldadeNumerica is not null || teste.DlEscondida is true)
                         && teste.Chave.Trim() == ChaveDaIniciativa))
-                .WithMessage($"A Iniciativa é um Group Check de \"{ChaveDaIniciativa}\", com o líder e a Difficulty Level.");
+                .WithMessage($"A Iniciativa é um teste em grupo de \"{ChaveDaIniciativa}\", com o líder e o nível de dificuldade.");
             When(r => r.Teste.Grupo is not null, () =>
             {
                 RuleFor(r => r.UserIds)
                     .Must((r, ids) => ids is not null && ids.Contains(r.Teste.Grupo!.LiderId))
                     .WithMessage("O líder precisa estar entre os chamados.")
                     .Must((r, ids) => r.Teste.Iniciativa is true || (ids is not null && ids.Distinct().Count() >= 2))
-                    .WithMessage("O Group Check precisa do líder e de pelo menos um apoio.");
+                    .WithMessage("O teste em grupo precisa do líder e de pelo menos um apoio.");
             });
             When(r => r.Teste.Segundo is not null, () =>
             {
@@ -154,9 +154,9 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
             .Must((r, cd) => cd is null || (r.Teste?.Dificuldade is null && r.Teste?.Oposto is null && r.Teste?.Segundo is null))
             .WithMessage("A CD é do D&D: no Call of Cthulhu, use a dificuldade.")
             .Must((r, cd) => r.Teste?.Tipo != CheckDoFabulaUltima.Tipo || (cd is not null) == (r.Teste.DlEscondida is true))
-            .WithMessage("No Fabula Ultima, a CD (dc) só vai com a DL escondida (hiddenDl), e a DL escondida precisa dela.")
+            .WithMessage("No Fabula Ultima, a CD (dc) só vai com o ND escondido (hiddenDl), e o ND escondido precisa dela.")
             .Must((r, cd) => cd is null || r.Teste?.DlEscondida is not true || r.Teste.DificuldadeNumerica is null)
-            .WithMessage("Com a DL escondida, a DL vai só na dc.");
+            .WithMessage("Com o ND escondido, o ND vai só na dc.");
     }
 
     /// <summary>

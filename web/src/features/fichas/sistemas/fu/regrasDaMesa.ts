@@ -37,13 +37,13 @@ export const temRegraDoFu = (opcoes: Pick<OpcoesDeRegras, 'optionalRules'>, regr
 export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] = [
   {
     chave: REGRA_FU.raroNaCriacao,
-    rotulo: 'Rare Items na criação do personagem',
-    dica: 'No assistente de criação, o jogador também pode comprar Rare Items com os zenit do equipamento inicial. Desligado, só armas, armaduras e escudos básicos, como o livro sugere. Livro, p. 164.',
+    rotulo: 'Itens raros na criação do personagem',
+    dica: 'No assistente de criação, o jogador também pode comprar itens raros com os zênites do equipamento inicial. Desligado, só armas, armaduras e escudos básicos, como o livro sugere. Livro, p. 164.',
   },
   {
     chave: REGRA_FU.quirks,
     rotulo: 'Peculiaridades (Atlas High Fantasy)',
-    dica: 'Cada PJ pode ter uma Peculiaridade (Quirk), com efeitos marcantes de personagem de protagonista. Liga o campo na ficha. Atlas High Fantasy, p. 114.',
+    dica: 'Cada PJ pode ter uma Peculiaridade, com efeitos marcantes de personagem de protagonista. Liga o campo na ficha. Atlas High Fantasy, p. 114.',
   },
   {
     chave: REGRA_FU.zeroPowers,
@@ -58,7 +58,7 @@ export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] 
   {
     chave: REGRA_FU.customWeapons,
     rotulo: 'Armas Personalizadas (Atlas High Fantasy)',
-    dica: 'O jogador pode criar uma arma personalizada (300 zenit, três personalizações) no Equipamento. Atlas High Fantasy, p. 106.',
+    dica: 'O jogador pode criar uma arma personalizada (300 zênites, três personalizações) no Equipamento. Atlas High Fantasy, p. 106.',
   },
   {
     chave: REGRA_FU.campActivities,
@@ -68,17 +68,17 @@ export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] 
   {
     chave: REGRA_FU.materials,
     rotulo: 'Materiais e fabricação (Atlas Natural Fantasy)',
-    dica: 'Liga o card Materiais e fabricação: materiais de uso único (500 a 3.000 zenit) na ficha e no estoque da campanha, o gerador de Materiais, o pagamento de Projects com materiais e a fabricação de itens raros com a sua aprovação. Atlas Natural Fantasy.',
+    dica: 'Liga o card Materiais e fabricação: materiais de uso único (500 a 3.000 zênites) na ficha e no estoque da campanha, o gerador de Materiais, o pagamento de projetos com materiais e a fabricação de itens raros com a sua aprovação. Atlas Natural Fantasy.',
   },
   {
     chave: REGRA_FU.buyFeatures,
     rotulo: 'Comprar características',
-    dica: 'Liga o botão Encomendar nos itens: pagar um artesão para pôr uma característica de custo até +1.000 zenit em arma, armadura ou escudo comum, ou trocar a de um item raro. Livro, p. 267.',
+    dica: 'Liga o botão Encomendar nos itens: pagar um artesão para pôr uma característica de custo até +1.000 zênites em arma, armadura ou escudo comum, ou trocar a de um item raro. Livro, p. 267.',
   },
   {
     chave: REGRA_FU.failEvoke,
     rotulo: 'Evocando Falhas',
-    dica: 'Uma vez por cena, antes do teste, o jogador descreve como um Laço ou Traço o impede de ter sucesso: falha automática (resultado 0) e +1 Fabula Point. Liga o botão no card Fabula Points. Livro, p. 47.',
+    dica: 'Uma vez por cena, antes do teste, o jogador descreve como um Laço ou Traço o impede de ter sucesso: falha automática (resultado 0) e +1 Ponto de Fabula. Liga o botão no card Pontos de Fabula. Livro, p. 47.',
   },
   {
     chave: REGRA_FU.initialBonds,
@@ -88,6 +88,6 @@ export const REGRAS_DO_FU: { chave: RegraDoFu; rotulo: string; dica: string }[] 
   {
     chave: REGRA_FU.costlySuccess,
     rotulo: 'Sucesso Custoso',
-    dica: 'Num fracasso, o jogador pode propor um sucesso com um preço que o mestre ajusta; não vale depois de falha crítica. Mostra um lembrete nos Checks. Livro, p. 45.',
+    dica: 'Num fracasso, o jogador pode propor um sucesso com um preço que o mestre ajusta; não vale depois de falha crítica. Mostra um lembrete nos testes. Livro, p. 45.',
   },
 ]

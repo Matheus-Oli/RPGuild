@@ -31,7 +31,7 @@ export function Estudar() {
   return (
     <ul className="fu-acoes">
       {omnidex && (
-        <li className="fx-pq">Omnidex equipado: 12 ou menos vale 13 (menos o Fumble).</li>
+        <li className="fx-pq">Omnidex equipado: 12 ou menos vale 13 (menos a falha crítica).</li>
       )}
       {lista.map((a) => {
         const g = guardado[a.id]
@@ -56,7 +56,7 @@ export function Estudar() {
                   localStorage.setItem(chaveDoArmazem(ficha.id), JSON.stringify(novo))
                 }}
               >
-                {jaEstudou ? 'Estudado' : g ? 'Estudar de novo' : 'Estudar (INS + INS)'}
+                {jaEstudou ? 'Estudado' : g ? 'Estudar de novo' : 'Estudar (AST + AST)'}
               </button>
             )}
           </li>

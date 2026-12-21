@@ -21,9 +21,9 @@ import type { ClassicoFu } from './classicos'
 
 /** Os três perfis de atributo (p. 162). */
 export const PERFIS = [
-  { id: 'jack', nome: 'Jack of All Trades', dados: [8, 8, 8, 8] },
-  { id: 'average', nome: 'Average', dados: [10, 8, 8, 6] },
-  { id: 'specialized', nome: 'Specialized', dados: [10, 10, 6, 6] },
+  { id: 'jack', nome: 'Pau pra toda obra', dados: [8, 8, 8, 8] },
+  { id: 'average', nome: 'Mediano', dados: [10, 8, 8, 6] },
+  { id: 'specialized', nome: 'Especializado', dados: [10, 10, 6, 6] },
 ] as const satisfies readonly { id: string; nome: string; dados: readonly Dado[] }[]
 export type IdDoPerfil = (typeof PERFIS)[number]['id']
 

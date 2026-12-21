@@ -17,26 +17,30 @@ import { DL_DO_APOIO, type TipoDoPedidoFu } from './pedidoFu'
 import { BANDEJA_LIVRE } from './regras'
 
 const TIPOS: { id: TipoDoPedidoFu; nome: string; dica: string }[] = [
-  { id: 'simples', nome: 'Check', dica: 'Cada chamado rola o Check contra a Difficulty Level.' },
+  {
+    id: 'simples',
+    nome: 'Teste',
+    dica: 'Cada chamado rola o teste contra o nível de dificuldade.',
+  },
   {
     id: 'aberto',
-    nome: 'Open',
-    dica: 'Sem Difficulty Level: o resultado (7+, 10+, 13+, 16+) diz o quão bem cada um foi.',
+    nome: 'Aberto',
+    dica: 'Sem nível de dificuldade: o resultado (7+, 10+, 13+, 16+) diz o quão bem cada um foi.',
   },
   {
     id: 'oposto',
-    nome: 'Opposed',
-    dica: 'Dois lados rolam o mesmo Check: vence o maior. Fumble é o menor e Critical o maior; empate, repitam.',
+    nome: 'Oposto',
+    dica: 'Dois lados rolam o mesmo teste: vence o maior. Falha crítica é o menor e sucesso crítico o maior; empate, repitam.',
   },
   {
     id: 'grupo',
-    nome: 'Group',
-    dica: `Um líder e os apoios: cada apoio rola contra ${DL_DO_APOIO}; o líder ganha +1 por apoio que passou e a maior força de Bond com ele.`,
+    nome: 'Em grupo',
+    dica: `Um líder e os apoios: cada apoio rola contra ${DL_DO_APOIO}; o líder ganha +1 por apoio que passou e a maior força de Laço com ele.`,
   },
   {
     id: 'iniciativa',
     nome: 'Iniciativa',
-    dica: 'Group Check de DEX + INS contra a maior Initiative entre os adversários. Todos somam o modificador de Initiative.',
+    dica: 'Teste em grupo de DES + AST contra a maior Iniciativa entre os adversários. Todos somam o modificador de Iniciativa.',
   },
 ]
 
@@ -45,11 +49,11 @@ const CHAVE_DA_INICIATIVA = 'dex+ins'
 
 /** O texto do erro ao pedir: 409 (já tem um aberto), 400 (jogador recusado) ou o da API. */
 function erroAoPedir(erro: unknown): string {
-  if (!isApiError(erro)) return 'Não foi possível pedir o Check. Confira a conexão e tente de novo.'
+  if (!isApiError(erro)) return 'Não foi possível pedir o teste. Confira a conexão e tente de novo.'
   if (erro.status === 409) return 'Já existe um pedido aberto. Encerre-o para pedir outro.'
   if (erro.status === 400 && Array.isArray(erro.problem.rejected))
     return 'Algum jogador escolhido não está mais na mesa. Confira a lista e tente de novo.'
-  return erro.problem.detail ?? 'Não foi possível pedir o Check.'
+  return erro.problem.detail ?? 'Não foi possível pedir o teste.'
 }
 
 /**
@@ -135,7 +139,7 @@ export function PedirCheckDoFu({
       check.dl = tipo === 'grupo' ? dlLida : iniciativaLida
       if (tipo === 'iniciativa') {
         check.initiative = true
-        check.label = 'Iniciativa (DEX + INS)'
+        check.label = 'Iniciativa (DES + AST)'
       }
     }
     // DL escondida: vai na `dc`, que só o mestre recebe.
@@ -173,7 +177,7 @@ export function PedirCheckDoFu({
 
   const nomeDoTipo = TIPOS.find((t) => t.id === tipo)?.nome ?? ''
   const rotuloDoBotao = !par
-    ? 'ESCOLHA O CHECK'
+    ? 'ESCOLHA O TESTE'
     : tipo === 'iniciativa'
       ? 'PEDIR A INICIATIVA'
       : `PEDIR ${tipo === 'simples' ? '' : `${nomeDoTipo} `}${par.label}`.toUpperCase()
@@ -189,9 +193,9 @@ export function PedirCheckDoFu({
   ) : null
 
   return (
-    <div className="bj-bloco" role="tabpanel" aria-label="Pedir Check">
-      <span className="lb">Tipo de Check</span>
-      <div className="bj-chips" role="group" aria-label="Tipo de Check">
+    <div className="bj-bloco" role="tabpanel" aria-label="Pedir teste">
+      <span className="lb">Tipo de teste</span>
+      <div className="bj-chips" role="group" aria-label="Tipo de teste">
         {TIPOS.map((t) => (
           <button
             key={t.id}
@@ -209,8 +213,8 @@ export function PedirCheckDoFu({
 
       {tipo !== 'iniciativa' && (
         <>
-          <span className="lb">Check (dois atributos)</span>
-          <div className="bj-testes" role="group" aria-label="Check pedido">
+          <span className="lb">Teste (dois atributos)</span>
+          <div className="bj-testes" role="group" aria-label="Teste pedido">
             {pares.map((p) => (
               <button
                 key={p.key}
@@ -314,7 +318,7 @@ export function PedirCheckDoFu({
             <>
               <CampoDaDL valor={dl} aoMudar={setDl} />
               <p className="bj-vazio">
-                {escondida ? 'Só você vê a DL.' : 'Todos veem a DL.'}
+                {escondida ? 'Só você vê o ND.' : 'Todos veem o ND.'}
                 {tipo === 'grupo' &&
                   ` Ela vale para o líder; os apoios rolam contra ${DL_DO_APOIO}.`}
               </p>
@@ -323,7 +327,7 @@ export function PedirCheckDoFu({
           {tipo === 'iniciativa' && (
             <div className="fu-dl">
               <label className="lb" htmlFor={idDaIniciativa}>
-                Maior Initiative entre os adversários (a DL do líder)
+                Maior Iniciativa entre os adversários (o ND do líder)
               </label>
               <input
                 id={idDaIniciativa}
@@ -350,8 +354,8 @@ export function PedirCheckDoFu({
         >
           <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
           <span>
-            <b>Esconder a DL</b>
-            <small>Só você vê a DL e quem passou; os jogadores veem só o resultado.</small>
+            <b>Esconder o ND</b>
+            <small>Só você vê o ND e quem passou; os jogadores veem só o resultado.</small>
           </span>
           <span className="bj-sw" aria-hidden="true" />
         </button>
@@ -365,7 +369,7 @@ export function PedirCheckDoFu({
       >
         <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
         <span>
-          <b>Check cego (nem você vê)</b>
+          <b>Teste cego (nem você vê)</b>
           <small>Só quem rolou vê o resultado, até revelar.</small>
         </span>
         <span className="bj-sw" aria-hidden="true" />

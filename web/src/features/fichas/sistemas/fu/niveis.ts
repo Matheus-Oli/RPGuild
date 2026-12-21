@@ -122,15 +122,15 @@ const NOME_DO_MARCIAL: Record<ItemMarcial, string> = {
 export function textoDosBeneficios(b: FreeBenefits): string {
   const marciais = b.martial?.map((m) => NOME_DO_MARCIAL[m]) ?? []
   return [
-    b.hp ? `+${b.hp} HP` : '',
-    b.mp ? `+${b.mp} MP` : '',
-    b.hpOuMp ? `+${b.hpOuMp} HP ou MP (à escolha)` : '',
-    b.ip ? `+${b.ip} IP` : '',
+    b.hp ? `+${b.hp} PV` : '',
+    b.mp ? `+${b.mp} PM` : '',
+    b.hpOuMp ? `+${b.hpOuMp} PV ou PM (à escolha)` : '',
+    b.ip ? `+${b.ip} PI` : '',
     marciais.length
       ? `${marciais.slice(0, -1).join(', ')}${marciais.length > 1 ? ' e ' : ''}${marciais.at(-1)} marciais`
       : '',
-    b.rituals ? 'Rituals de Ritualism' : '',
-    b.projects ? 'Projects' : '',
+    b.rituals ? 'Rituais de ritualismo' : '',
+    b.projects ? 'Projetos' : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -164,7 +164,7 @@ export function bloqueioDaHeroica(d: DadosFu, h: HeroicSkill): string | null {
   for (const id of [...(h.skill ? [h.skill] : []), ...(h.skills ?? [])]) {
     if (temSkill(d, id)) continue
     const skill = CLASSES.flatMap((c) => c.skills).find((s) => s.id === id)
-    return `requer a Skill ${skill?.nome ?? id}`
+    return `requer o poder ${skill?.nome ?? id}`
   }
   return null
 }
@@ -289,7 +289,7 @@ export function faltaNaSubida(
   inatas = false,
 ): string | null {
   if (!podeSubirDeNivel(d, inatas))
-    return d.level >= NIVEL_MAXIMO ? 'Nível máximo.' : `Precisa de ${XP_POR_NIVEL} XP.`
+    return d.level >= NIVEL_MAXIMO ? 'Nível máximo.' : `Precisa de ${XP_POR_NIVEL} EXP.`
   if (!s.classe) return inatas ? 'Escolha a classe inata ou a mnemosfera.' : 'Escolha a classe.'
   if ('nova' in s.classe && inatas)
     return 'Com classes inatas não se pega classe nova: invista numa inata ou numa mnemosfera.'
@@ -297,7 +297,7 @@ export function faltaNaSubida(
   if ('nova' in s.classe && !podeAbrirClasse(d))
     return `Já são ${MAXIMO_DE_CLASSES_ABERTAS} classes não dominadas: domine uma antes de pegar outra.`
   const depois = classesDepoisDaSubida(d, s, idDaNova)
-  if (!depois) return 'Escolha a Skill do nível.'
+  if (!depois) return 'Escolha o poder do nível.'
   if (
     d.level < NIVEL_MAXIMO &&
     pedeAtributo(d, d.level + 1) &&
@@ -306,19 +306,19 @@ export function faltaNaSubida(
     return 'Escolha o atributo que sobe.'
   const mnemosfera = mnemosferaDepoisDaSubida(d, s)
   if (mnemosferaDominadaNaSubida(mnemosfera)) {
-    if (!s.heroica) return 'Escolha a Heroic Skill da mnemosfera.'
+    if (!s.heroica) return 'Escolha o poder heroico da mnemosfera.'
     const h = heroicaDoCatalogo(s.heroica)
     if (
       s.heroica !== HEROICA_LIVRE &&
       (!h || bloqueioDaHeroica(fichaDaMnemosfera(d, mnemosfera!), h))
     )
-      return 'Essa Heroic Skill não está liberada para a mnemosfera.'
+      return 'Esse poder heroico não está liberado para a mnemosfera.'
   }
   if (dominadaNaSubida(d, depois)) {
-    if (!s.heroica) return 'Escolha a Heroic Skill.'
+    if (!s.heroica) return 'Escolha o poder heroico.'
     const h = heroicaDoCatalogo(s.heroica)
     if (s.heroica !== HEROICA_LIVRE && (!h || bloqueioDaHeroica({ ...d, classes: depois }, h)))
-      return 'Essa Heroic Skill não está liberada.'
+      return 'Esse poder heroico não está liberado.'
   }
   return null
 }

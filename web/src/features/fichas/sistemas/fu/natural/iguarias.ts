@@ -1,6 +1,7 @@
 import type { Remendo } from '../../../remendo'
 import { SABORES, STATUS, type DadosFu, type Sabor, type Status } from '../dados'
 import { recuperar } from '../regras'
+import { nomeDoCodigo, deDano } from '../textos'
 
 /**
  * Ingredientes, sabores e iguarias do Gourmet (Atlas Natural Fantasy, p. 150–153). Resumos nossos;
@@ -67,40 +68,46 @@ const p = (id: number, escolha: EscolhaDoEfeito | null, texto: EfeitoDeIguaria['
 })
 
 export const EFEITOS_DE_IGUARIA: EfeitoDeIguaria[] = [
-  p(1, 'condicao-de-recuperacao', (o) => `Cada alvo se livra do status ${o || '(escolher)'}.`),
-  p(2, 'condicao', (o) => `Cada alvo fica ${o || '(escolher)'}.`),
-  p(3, null, (_, n) => `Cada alvo recupera ${n >= 30 ? 50 : 40} HP.`),
-  p(4, null, (_, n) => `Cada alvo recupera ${n >= 30 ? 50 : 40} MP.`),
+  p(
+    1,
+    'condicao-de-recuperacao',
+    (o) => `Cada alvo se livra da condição ${nomeDoCodigo(o) || '(escolher)'}.`,
+  ),
+  p(2, 'condicao', (o) => `Cada alvo fica ${nomeDoCodigo(o) || '(escolher)'}.`),
+  p(3, null, (_, n) => `Cada alvo recupera ${n >= 30 ? 50 : 40} PV.`),
+  p(4, null, (_, n) => `Cada alvo recupera ${n >= 30 ? 50 : 40} PM.`),
   p(
     5,
     'dano',
-    (o, n) => `A iguaria causa ${n >= 30 ? 30 : 20} de dano ${o || '(escolher)'} a cada alvo.`,
+    (o, n) =>
+      `A iguaria causa ${n >= 30 ? 30 : 20} de dano ${deDano(o) || '(escolher)'} a cada alvo.`,
   ),
   p(
     6,
     'tipo-extra',
     (o) =>
-      `Até o fim do seu próximo turno, cada fonte de dano ${o || '(escolher)'} causa 5 a mais em cada alvo.`,
+      `Até o fim do seu próximo turno, cada fonte de dano ${deDano(o) || '(escolher)'} causa 5 a mais em cada alvo.`,
   ),
-  p(7, null, () => 'Cada alvo não pode fazer a ação Guard no próximo turno dele.'),
-  p(8, null, () => 'Cada alvo não pode fazer a ação Spell no próximo turno dele.'),
-  p(9, null, () => 'Cada alvo não pode fazer a ação Skill no próximo turno dele.'),
+  p(7, null, () => 'Cada alvo não pode fazer a ação Guarda no próximo turno dele.'),
+  p(8, null, () => 'Cada alvo não pode fazer a ação Feitiço no próximo turno dele.'),
+  p(9, null, () => 'Cada alvo não pode fazer a ação Poder no próximo turno dele.'),
   p(
     10,
     'resistencia',
-    (o) => `Até o fim do seu próximo turno, cada alvo fica Resistant a dano ${o || '(escolher)'}.`,
+    (o) =>
+      `Até o fim do seu próximo turno, cada alvo fica Resistente a dano ${deDano(o) || '(escolher)'}.`,
   ),
   p(
     11,
     'atributo',
     (o) =>
-      `Cada alvo trata o dado de ${o ? o.toUpperCase() : '(escolher atributo)'} como um tamanho maior (até d12) até o fim do próximo turno dele.`,
+      `Cada alvo trata o dado de ${o ? nomeDoCodigo(o) : '(escolher atributo)'} como um tamanho maior (até d12) até o fim do próximo turno dele.`,
   ),
   p(
     12,
     'dano-causado',
     (o) =>
-      `No próximo turno de cada alvo, todo o dano que ele causa vira ${o || '(escolher)'} (não muda).`,
+      `No próximo turno de cada alvo, todo o dano que ele causa vira ${nomeDoCodigo(o) || '(escolher)'} (não muda).`,
   ),
 ]
 
@@ -250,37 +257,38 @@ export const EFEITOS_DA_CASA: EfeitoDaCasa[] = [
   {
     id: 'damage',
     escolha: 'luz-ou-trevas',
-    texto: (o, n) => `Causa ${n >= 30 ? 30 : 20} de dano ${o || 'light/dark'} a todos os alvos.`,
+    texto: (o, n) =>
+      `Causa ${n >= 30 ? 30 : 20} de dano ${deDano(o) || 'luz ou trevas'} a todos os alvos.`,
   },
   {
     id: 'type',
     escolha: 'luz-ou-trevas',
     texto: (o) =>
-      `No próximo turno de cada alvo, todo o dano que ele causa vira ${o || 'light/dark'} (não muda).`,
+      `No próximo turno de cada alvo, todo o dano que ele causa vira ${nomeDoCodigo(o) || 'luz ou trevas'} (não muda).`,
   },
   {
     id: 'dispel',
-    texto: () => 'Cada alvo perde os efeitos de feitiços com duração Scene que o afetam.',
+    texto: () => 'Cada alvo perde os efeitos de feitiços com duração Cena que o afetam.',
   },
   {
     id: 'taunt',
     texto: () =>
       'Escolha você ou um aliado que vê: na próxima vez que cada alvo atacar ou lançar feitiço ofensivo nesta cena, a criatura escolhida deve estar entre os alvos, se possível.',
   },
-  { id: 'enraged', texto: () => 'Cada alvo fica enraged.' },
-  { id: 'poisoned', texto: () => 'Cada alvo fica poisoned.' },
+  { id: 'enraged', texto: () => 'Cada alvo fica enfurecido.' },
+  { id: 'poisoned', texto: () => 'Cada alvo fica envenenado.' },
   {
     id: 'restore',
-    texto: (_, n) => `Cada alvo recupera ${n >= 40 ? 40 : 30} HP e ${n >= 40 ? 40 : 30} MP.`,
+    texto: (_, n) => `Cada alvo recupera ${n >= 40 ? 40 : 30} PV e ${n >= 40 ? 40 : 30} PM.`,
   },
-  { id: 'cure-one', texto: () => 'Cada alvo se livra de um status à escolha.' },
+  { id: 'cure-one', texto: () => 'Cada alvo se livra de uma condição à escolha.' },
   {
     id: 'cure-three-a',
-    texto: () => 'Cada alvo se livra de dazed, enraged e shaken.',
+    texto: () => 'Cada alvo se livra de atordoado, enfurecido e abalado.',
   },
   {
     id: 'cure-three-b',
-    texto: () => 'Cada alvo se livra de poisoned, slow e weak.',
+    texto: () => 'Cada alvo se livra de envenenado, lento e fraco.',
   },
 ]
 

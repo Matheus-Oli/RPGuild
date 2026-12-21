@@ -303,8 +303,8 @@ export function useRolagensNaFicha(
     } catch (erro) {
       avisar(
         isApiError(erro)
-          ? (erro.problem.detail ?? 'Não foi possível anotar a Opportunity.')
-          : 'Não foi possível anotar a Opportunity. Confira a conexão e tente de novo.',
+          ? (erro.problem.detail ?? 'Não foi possível anotar a oportunidade.')
+          : 'Não foi possível anotar a oportunidade. Confira a conexão e tente de novo.',
         'erro',
       )
       return false

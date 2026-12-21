@@ -1,7 +1,7 @@
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import { STATUS } from './dados'
 import { TIPOS_DE_DANO } from './equipamento'
-import { NOME_DO_STATUS } from './textos'
+import { NOME_DO_STATUS, nomeDoCodigo, deDano } from './textos'
 
 /**
  * As Qualities de Rare Items do livro básico (p. 268–285). A licença libera nome e regra exatos
@@ -76,96 +76,96 @@ export const QUALITIES: Quality[] = [
   // Defensivas (p. 269, 280 e 284)
   {
     id: 'antistatus',
-    nome: 'Antistatus',
+    nome: 'Anticondição',
     custo: 500,
     grupo: 'defensiva',
     itens: TODOS,
-    resumo: 'Imune ao status {x}.',
+    resumo: 'Imune à condição {x}.',
     opcao: 'status',
   },
   {
     id: 'resistance',
-    nome: 'Resistance',
+    nome: 'Resistência',
     custo: 700,
     grupo: 'defensiva',
     itens: TODOS,
-    resumo: 'Resistant a dano {x}.',
+    resumo: 'Resistente a dano {x}.',
     opcao: 'tipo',
   },
   {
     id: 'amulet',
-    nome: 'Amulet',
+    nome: 'Amuleto',
     custo: 800,
     grupo: 'defensiva',
     itens: ARMA_E_ACESSORIO,
-    resumo: '+1 na Magic Defense.',
+    resumo: '+1 na Defesa Mágica.',
     efeito: { magicDefense: 1 },
   },
   {
     id: 'bulwark',
-    nome: 'Bulwark',
+    nome: 'Baluarte',
     custo: 800,
     grupo: 'defensiva',
     itens: ARMA_E_ACESSORIO,
-    resumo: '+1 na Defense.',
+    resumo: '+1 na Defesa.',
     efeito: { defense: 1 },
   },
   {
     id: 'dual-resistance',
-    nome: 'Dual Resistance',
+    nome: 'Dupla resistência',
     custo: 1000,
     grupo: 'defensiva',
     itens: TODOS,
-    resumo: 'Resistant a dano {x}.',
+    resumo: 'Resistente a dano {x}.',
     opcao: 'dois-tipos',
   },
   {
     id: 'bladebreaker',
-    nome: 'Bladebreaker',
+    nome: 'Quebra-lâminas',
     custo: 1000,
     grupo: 'defensiva',
     itens: TODOS,
-    resumo: 'Resistant a dano physical.',
+    resumo: 'Resistente a dano físico.',
   },
   {
     id: 'immunity',
-    nome: 'Immunity',
+    nome: 'Imunidade',
     custo: 1500,
     grupo: 'defensiva',
     itens: TODOS,
-    resumo: 'Immune a dano {x}.',
+    resumo: 'Imune a dano {x}.',
     opcao: 'tipo',
   },
   {
     id: 'omnishield',
-    nome: 'Omnishield',
+    nome: 'Omniescudo',
     custo: 2000,
     grupo: 'defensiva',
     itens: ARMA_E_ACESSORIO,
-    resumo: '+1 na Defense e na Magic Defense.',
+    resumo: '+1 na Defesa e na Defesa Mágica.',
     efeito: { defense: 1, magicDefense: 1 },
   },
   {
     id: 'perfect-health',
-    nome: 'Perfect Health',
+    nome: 'Saúde perfeita',
     custo: 2000,
     grupo: 'defensiva',
     itens: TODOS,
-    resumo: 'Imune a todos os status.',
+    resumo: 'Imune a todas as condições.',
   },
   // Ofensivas: só armas (p. 269)
   {
     id: 'magical',
-    nome: 'Magical',
+    nome: 'Mágica',
     custo: 100,
     grupo: 'ofensiva',
     itens: ['weapon'],
-    resumo: 'O ataque mira a Magic Defense, não a Defense.',
+    resumo: 'O ataque mira a Defesa Mágica, não a Defesa.',
     efeito: { magica: true },
   },
   {
     id: 'hunter',
-    nome: 'Hunter',
+    nome: 'Caçadora',
     custo: 300,
     grupo: 'ofensiva',
     itens: ['weapon'],
@@ -174,15 +174,15 @@ export const QUALITIES: Quality[] = [
   },
   {
     id: 'piercing',
-    nome: 'Piercing',
+    nome: 'Perfuradora',
     custo: 400,
     grupo: 'ofensiva',
     itens: ['weapon'],
-    resumo: 'O dano ignora Resistances.',
+    resumo: 'O dano ignora Resistências.',
   },
   {
     id: 'dual-hunter',
-    nome: 'Dual Hunter',
+    nome: 'Dupla caçadora',
     custo: 500,
     grupo: 'ofensiva',
     itens: ['weapon'],
@@ -199,7 +199,7 @@ export const QUALITIES: Quality[] = [
   },
   {
     id: 'conditional',
-    nome: 'Conditional',
+    nome: 'Condicional',
     custo: 1500,
     grupo: 'ofensiva',
     itens: ['weapon'],
@@ -208,7 +208,7 @@ export const QUALITIES: Quality[] = [
   },
   {
     id: 'dual-conditional',
-    nome: 'Dual Conditional',
+    nome: 'Multicondicional',
     custo: 2000,
     grupo: 'ofensiva',
     itens: ['weapon'],
@@ -218,60 +218,60 @@ export const QUALITIES: Quality[] = [
   // De melhoria: armaduras, escudos e acessórios (p. 280 e 284–285)
   {
     id: 'damage-change',
-    nome: 'Damage Change',
+    nome: 'Mudar dano',
     custo: 300,
     grupo: 'melhoria',
     itens: ['accessory'],
-    resumo: 'O dano das suas armas, feitiços e Skills vira {x}.',
+    resumo: 'O dano das suas armas, feitiços e poderes vira {x}.',
     opcao: 'tipo-qualquer',
     efeito: { tipoDeDano: true },
   },
   {
     id: 'initiative-up',
-    nome: 'Initiative Up',
+    nome: 'Mais Iniciativa',
     custo: 500,
     grupo: 'melhoria',
     itens: SEM_ARMA,
-    resumo: '+4 na Initiative.',
+    resumo: '+4 na Iniciativa.',
     efeito: { initiative: 4 },
   },
   {
     id: 'accuracy-up',
-    nome: 'Accuracy Up',
+    nome: 'Mais Precisão',
     custo: 1000,
     grupo: 'melhoria',
     itens: SEM_ARMA,
-    resumo: '+1 nos Accuracy Checks.',
+    resumo: '+1 nos testes de Precisão.',
     efeito: { accuracy: 1 },
   },
   {
     id: 'magic-up',
-    nome: 'Magic Up',
+    nome: 'Mais Magia',
     custo: 1000,
     grupo: 'melhoria',
     itens: SEM_ARMA,
-    resumo: '+1 nos Magic Checks.',
+    resumo: '+1 nos testes de Magia.',
     efeito: { magic: 1 },
   },
   {
     id: 'vitality-up',
-    nome: 'Vitality Up',
+    nome: 'Mais vitalidade',
     custo: 1000,
     grupo: 'melhoria',
     itens: SEM_ARMA,
-    resumo: 'Quando você recupera HP, recupera 5 a mais.',
+    resumo: 'Quando você recupera PV, recupera 5 a mais.',
   },
   {
     id: 'healing-up',
-    nome: 'Healing Up',
+    nome: 'Mais cura',
     custo: 1500,
     grupo: 'melhoria',
     itens: SEM_ARMA,
-    resumo: 'Seus feitiços que recuperam HP recuperam 5 a mais.',
+    resumo: 'Seus feitiços que recuperam PV recuperam 5 a mais.',
   },
   {
     id: 'spellcasting-up',
-    nome: 'Spellcasting Up',
+    nome: 'Mais conjuração',
     custo: 2000,
     grupo: 'melhoria',
     itens: SEM_ARMA,
@@ -280,7 +280,7 @@ export const QUALITIES: Quality[] = [
   },
   {
     id: 'damage-up',
-    nome: 'Damage Up',
+    nome: 'Mais dano',
     custo: 2000,
     grupo: 'melhoria',
     itens: SEM_ARMA,
@@ -315,14 +315,14 @@ export const ESPECIES = [
 export type Especie = (typeof ESPECIES)[number]
 
 export const NOME_DA_ESPECIE: Record<Especie, string> = {
-  beast: 'Beasts',
-  construct: 'Constructs',
-  demon: 'Demons',
-  elemental: 'Elementals',
-  humanoid: 'Humanoids',
-  monster: 'Monsters',
-  plant: 'Plants',
-  undead: 'Undead',
+  beast: 'Feras',
+  construct: 'Construtos',
+  demon: 'Demônios',
+  elemental: 'Elementais',
+  humanoid: 'Humanoides',
+  monster: 'Monstros',
+  plant: 'Plantas',
+  undead: 'Mortos-Vivos',
 }
 
 export const ALCANCES = ['melee', 'ranged'] as const
@@ -357,9 +357,12 @@ export function valoresDaOpcao(o: OpcaoDaQuality): OpcaoDaEscolhaDaQuality[] {
       }))
     case 'tipo':
     case 'dois-tipos':
-      return TIPOS_DE_DANO.filter((t) => t !== 'physical').map((t) => ({ valor: t, rotulo: t }))
+      return TIPOS_DE_DANO.filter((t) => t !== 'physical').map((t) => ({
+        valor: t,
+        rotulo: nomeDoCodigo(t),
+      }))
     case 'tipo-qualquer':
-      return TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))
+      return TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))
     case 'especie':
     case 'duas-especies':
       return ESPECIES.map((e) => ({ valor: e, rotulo: NOME_DA_ESPECIE[e] }))
@@ -383,11 +386,14 @@ export function valoresEscolhidos(q: Quality, option: string): string[] {
 export const escolhaCompleta = (q: Quality, option: string) =>
   !q.opcao || valoresEscolhidos(q, option).length === quantosValores(q.opcao)
 
-/** O resumo com a escolha no lugar do {x} ("Resistant a dano fire e ice."). */
+/** O resumo com a escolha no lugar do {x} ("Resistente a dano de fogo e de gelo."). */
 export function resumoDaQuality(q: Quality, option: string) {
   if (!q.opcao) return q.resumo
   const rotulos = new Map(valoresDaOpcao(q.opcao).map((v) => [v.valor, v.rotulo]))
-  const escolhidos = valoresEscolhidos(q, option).map((v) => rotulos.get(v) ?? v)
+  const comDano = q.resumo.includes('dano {x}')
+  const escolhidos = valoresEscolhidos(q, option).map((v) =>
+    comDano ? deDano(v) : (rotulos.get(v) ?? v),
+  )
   return q.resumo.replace('{x}', escolhidos.length ? escolhidos.join(' e ') : '…')
 }
 

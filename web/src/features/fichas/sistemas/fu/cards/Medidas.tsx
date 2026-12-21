@@ -21,9 +21,9 @@ import { aplicarIguaria, efeitoDeIguaria } from '../natural/iguarias'
 import { ehVilao, ultimaAtual } from '../npc/ficha'
 
 const MEDIDAS: { m: Medida; sigla: string; nome: string; menos: string; mais: string }[] = [
-  { m: 'hp', sigla: 'HP', nome: 'Hit Points', menos: 'Dano', mais: 'Cura' },
-  { m: 'mp', sigla: 'MP', nome: 'Mind Points', menos: 'Gastar', mais: 'Recuperar' },
-  { m: 'ip', sigla: 'IP', nome: 'Inventory Points', menos: 'Gastar', mais: 'Recuperar' },
+  { m: 'hp', sigla: 'PV', nome: 'Pontos de Vida', menos: 'Dano', mais: 'Cura' },
+  { m: 'mp', sigla: 'PM', nome: 'Pontos de Mana', menos: 'Gastar', mais: 'Recuperar' },
+  { m: 'ip', sigla: 'PI', nome: 'Pontos de Inventário', menos: 'Gastar', mais: 'Recuperar' },
 ]
 
 function Barra({ atual, maximo, rotulo }: { atual: number; maximo: number; rotulo: string }) {
@@ -103,9 +103,9 @@ export function Medidas() {
   const conta = (m: Medida) => {
     const base =
       m === 'hp'
-        ? `nível ${dados.level} + 5 × d${dados.attributes.mig} (MIG)`
+        ? `nível ${dados.level} + 5 × d${dados.attributes.mig} (VIG)`
         : m === 'mp'
-          ? `nível ${dados.level} + 5 × d${dados.attributes.wlp} (WLP)`
+          ? `nível ${dados.level} + 5 × d${dados.attributes.wlp} (VON)`
           : '6'
     const extra = textoDasParcelas(parcelas[m])
     return extra ? `${base} · ${extra}` : base
@@ -119,7 +119,7 @@ export function Medidas() {
           <div key={m} className="fu-medida">
             <span className="lb fu-medida-nome" title={nome}>
               {sigla}
-              {m === 'hp' && crisis && <span className="fu-crisis">Crisis</span>}
+              {m === 'hp' && crisis && <span className="fu-crisis">Crise</span>}
             </span>
             <span className="fu-medida-num num">
               <CampoNumerico
@@ -177,13 +177,13 @@ export function Medidas() {
       {editavel && (
         <label className="fx-pq flex items-center gap-1.5">
           <input type="checkbox" checked={dosagem} onChange={(e) => setDosagem(e.target.checked)} />
-          Cura de quem tem Dosagem Precisa (HP e MP até 150% do máximo, até o fim da cena)
+          Cura de quem tem Dosagem Precisa (PV e PM até 150% do máximo, até o fim da cena)
         </label>
       )}
       <IguariasRecebidas />
-      <span className="fx-pq">Crisis com {limiteDaCrisis(dados)} de HP ou menos.</span>
+      <span className="fx-pq">Crise com {limiteDaCrisis(dados)} de PV ou menos.</span>
       {lembretes.length > 0 && (
-        <ul className="fu-lembretes" aria-label="Lembretes em Crisis">
+        <ul className="fu-lembretes" aria-label="Lembretes em crise">
           {lembretes.map((l) => (
             <li key={l.nome} className="fx-pq">
               <b>{l.nome}:</b> {l.nota}
@@ -208,7 +208,7 @@ export function FabulaPoints() {
           <button
             type="button"
             className="fu-botao"
-            aria-label="Gastar 1 Fabula Point"
+            aria-label="Gastar 1 Ponto de Fabula"
             disabled={fp <= 0}
             onClick={() => mudarDados((d) => ({ fabulaPoints: Math.max(0, d.fabulaPoints - 1) }))}
           >
@@ -217,7 +217,7 @@ export function FabulaPoints() {
         )}
         <CampoNumerico
           className="fx-val fu-fabula-num num"
-          rotulo="Fabula Points"
+          rotulo="Pontos de Fabula"
           valor={fp}
           min={0}
           max={999}
@@ -227,7 +227,7 @@ export function FabulaPoints() {
           <button
             type="button"
             className="fu-botao"
-            aria-label="Ganhar 1 Fabula Point"
+            aria-label="Ganhar 1 Ponto de Fabula"
             onClick={() => mudarDados((d) => ({ fabulaPoints: Math.min(999, d.fabulaPoints + 1) }))}
           >
             +1
@@ -239,7 +239,7 @@ export function FabulaPoints() {
           type="button"
           className="fu-botao self-start"
           disabled={jaEvocou}
-          title="Antes do teste, descreva como um Laço ou Traço impede o sucesso: falha automática (resultado 0) e +1 Fabula Point. Uma vez por cena (p. 47)."
+          title="Antes do teste, descreva como um Laço ou Traço impede o sucesso: falha automática (resultado 0) e +1 Ponto de Fabula. Uma vez por cena (p. 47)."
           onClick={() =>
             mudarDados((d) => ({
               fabulaPoints: Math.min(999, d.fabulaPoints + 1),
@@ -247,16 +247,16 @@ export function FabulaPoints() {
             }))
           }
         >
-          {jaEvocou ? 'Falha já evocada nesta cena' : 'Evocar uma falha (+1 Fabula Point)'}
+          {jaEvocou ? 'Falha já evocada nesta cena' : 'Evocar uma falha (+1 Ponto de Fabula)'}
         </button>
       )}
       <div className="fu-regras fx-pq">
         <p>
-          <b>Ganha:</b> +1 se começar a sessão sem nenhum · +1 no Fumble · +1 quando um Villain
+          <b>Ganha:</b> +1 se começar a sessão sem nenhum · +1 na falha crítica · +1 quando um vilão
           entra em cena · +2 ao se render.
         </p>
         <p>
-          <b>Usa:</b> invocar um Trait · invocar um Bond (um por Check) · alterar a história (com a
+          <b>Usa:</b> invocar um Traço · invocar um Laço (um por teste) · alterar a história (com a
           permissão de quem criou o elemento).
         </p>
       </div>
@@ -274,12 +274,12 @@ export function TopoDoCelular() {
   return (
     <div className="fm-topo-d">
       <div className="fm-pv num">
-        <span className="lb">HP</span>
+        <span className="lb">PV</span>
         <b style={{ color: corDaBarra(hp, hpMax) }}>{hp}</b>
         <span>/ {hpMax}</span>
       </div>
       <div className="fm-pv num">
-        <span className="lb">MP</span>
+        <span className="lb">PM</span>
         <b style={{ color: corDaBarra(mp, mpMax) }}>{mp}</b>
         <span>/ {mpMax}</span>
       </div>
@@ -294,7 +294,7 @@ export function TopoDoCelular() {
       ) : (
         <>
           <div className="fm-mini num">
-            <span className="lb">IP</span>
+            <span className="lb">PI</span>
             <b>{atualDa(dados, 'ip')}</b>
           </div>
           <div className="fm-mini num">

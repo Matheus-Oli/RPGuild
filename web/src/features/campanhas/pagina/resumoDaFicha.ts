@@ -115,7 +115,7 @@ function resumoFu(ficha: Ficha): ResumoDaFicha | null {
       pvMaximo,
       pvPct: pvMaximo > 0 ? Math.min(100, Math.max(0, (pvAtual / pvMaximo) * 100)) : 0,
       pvCor: corDaBarraFu(pvAtual, pvMaximo),
-      linha: [d.traits.identity.trim(), `Nível ${d.level}`, emCrisis(d) ? 'Crisis' : '']
+      linha: [d.traits.identity.trim(), `Nível ${d.level}`, emCrisis(d) ? 'Crise' : '']
         .filter(Boolean)
         .join(' · '),
     }

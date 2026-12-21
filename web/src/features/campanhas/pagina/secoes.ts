@@ -41,7 +41,7 @@ export const SECOES: SecaoDoMenu[] = [
   // Só aparece com o mapa ligado e com imagem.
   { id: 'mapa', titulo: 'Mapa', icone: Map },
   // Só nas campanhas de Fabula Ultima.
-  { id: 'clocks', titulo: 'Clocks', icone: Clock },
+  { id: 'clocks', titulo: 'Relógios', icone: Clock },
   // Só nas campanhas de Fabula Ultima.
   { id: 'veiculos', titulo: 'Veículos', icone: Rocket },
   { id: 'rolagens', titulo: 'Rolagens', icone: Dices },

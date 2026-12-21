@@ -29,10 +29,10 @@ export type IdDoPasso =
   | 'resumo'
 
 const TODOS: { id: IdDoPasso; titulo: string }[] = [
-  { id: 'conceito', titulo: 'Traits e nível' },
+  { id: 'conceito', titulo: 'Traços e nível' },
   { id: 'atributos', titulo: 'Atributos' },
   { id: 'classes', titulo: 'Classes' },
-  { id: 'bonds', titulo: 'Bonds' },
+  { id: 'bonds', titulo: 'Laços' },
   { id: 'feiticos', titulo: 'Feitiços' },
   { id: 'natural', titulo: 'Natural Fantasy' },
   { id: 'atlas', titulo: 'Atlas' },
@@ -135,13 +135,15 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
       if (d.classes.some((c) => !c.catalog && !c.name.trim())) falta.push('Dê nome à classe livre.')
       const heroicas = heroicasDevidas(d) - d.heroicSkills.length
       if (heroicas > 0)
-        falta.push(heroicas > 1 ? `Escolha ${heroicas} Heroic Skills.` : 'Escolha a Heroic Skill.')
+        falta.push(
+          heroicas > 1 ? `Escolha ${heroicas} poderes heroicos.` : 'Escolha o poder heroico.',
+        )
       return doJogador(p, falta)
     }
     case 'bonds': {
       if (!p.lacosIniciais) return []
       const certo = d.bonds.some((b) => b.name.trim() && forcaDoBond(b) === 1)
-      return doJogador(p, certo ? [] : ['Crie um Bond com nome e uma só emoção (Laços Iniciais).'])
+      return doJogador(p, certo ? [] : ['Crie um Laço com nome e uma só emoção (Laços Iniciais).'])
     }
     case 'feiticos': {
       const falta = vagasDeFeiticos(d)
@@ -151,13 +153,13 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
           return `Aprenda ${n} ${n > 1 ? 'feitiços' : 'feitiço'} de ${SKILL_DOS_FEITICOS[l.classe].nome}.`
         })
       if (slTotal(d, 'bind-and-summon') > 0 && d.arcana.bound.length === 0)
-        falta.push('Vincule um Arcano (Bind and Summon).')
+        falta.push('Vincule um Arcano (Vincular e Invocar).')
       return doJogador(p, falta)
     }
     case 'natural': {
       const falta: string[] = []
       if (slTotal(d, 'chloromancy') > 0 && d.garden.known.length < slTotal(d, 'chloromancy'))
-        falta.push('Escolha as magissementes que o personagem conhece (Chloromancy).')
+        falta.push('Escolha as magissementes que o personagem conhece (Cloromancia).')
       if (p.regraDeAcampamento && d.camp.chosen.length < 2)
         falta.push('Escolha as duas atividades de acampamento.')
       return doJogador(p, falta)
@@ -184,7 +186,7 @@ export function pendencias(id: IdDoPasso, p: PropsDoPasso): string[] {
     case 'equipamento': {
       const falta: string[] = []
       const s = sobra(e)
-      if (s < 0) falta.push(`Devolva itens: passou ${-s} zenit do orçamento.`)
+      if (s < 0) falta.push(`Devolva itens: passou ${-s} zênites do orçamento.`)
       if (!e.dinheiro) falta.push('Role o dinheiro inicial (2d6 × 10).')
       return doJogador(p, falta)
     }

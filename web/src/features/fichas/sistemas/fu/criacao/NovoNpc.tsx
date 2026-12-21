@@ -61,8 +61,8 @@ export function EscolherTipoDeNpc({
             <Skull aria-hidden="true" size={22} strokeWidth={1.6} />
             <b>NPC ou Vilão</b>
             <span className="fx-pq">
-              Pelas regras de NPC do livro: nível, espécie, posto e atributos. PV, PM e defesas saem
-              da conta; serve também para o Vilão (Pontos de Ultima) e o Companheiro.
+              Pelas regras de NPC do livro: nível, espécie, patente e atributos. PV, PM e defesas
+              saem da conta; serve também para o Vilão (Pontos de Ultima) e o Companheiro.
             </span>
           </button>
           <button type="button" className="cr-tipo" onClick={() => aoEscolher('veiculo')}>
@@ -173,7 +173,7 @@ export function NovoNpcSimples({
               aoMudar={(v) => v && setEspecie(v as EspecieDeNpc)}
             />
             <Escolha
-              rotulo="Posto"
+              rotulo="Patente"
               compacta
               valor={posto}
               opcoes={POSTOS_DE_NPC.map((p) => ({ valor: p, rotulo: NOME_DO_POSTO[p] }))}
@@ -191,7 +191,7 @@ export function NovoNpcSimples({
             />
           </div>
           <p className="cr-nota">
-            Os dados vão para MIG, DEX, INS e WLP nessa ordem; troque na ficha. Ataques, feitiços e
+            Os dados vão para VIG, DES, AST e VON nessa ordem; troque na ficha. Ataques, feitiços e
             poderes também se montam lá.
           </p>
           {erro && <span className="fx-pq text-vinho">{erro}</span>}

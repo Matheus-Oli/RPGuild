@@ -136,7 +136,7 @@ export function ataqueDaArma(
   return {
     categoria: 'fu_check',
     key: ordenado.join('+'),
-    label: `Accuracy · ${a.nome}`,
+    label: `Precisão · ${a.nome}`,
     formula: comSituacional(par.map((x) => `1d${dadoAtual(d, x)}`).join('+'), bonusDePrecisao),
     usaD20: false,
     atributos: [...par],
@@ -218,7 +218,7 @@ export function magicCheck(
   return {
     categoria: 'fu_check',
     key: ordenado.join('+'),
-    label: `Magic Check · ${f.nome}${lamina ? ` (por ${lamina.nome})` : ''}`,
+    label: `Teste de Magia · ${f.nome}${lamina ? ` (por ${lamina.nome})` : ''}`,
     formula: comSituacional(par.map((x) => `1d${dadoAtual(d, x)}`).join('+'), bonus),
     usaD20: false,
     atributos: [...par],
@@ -275,7 +275,7 @@ export function ataqueDoNpc(
   return {
     categoria: 'fu_check',
     key: ordenado.join('+'),
-    label: `Accuracy · ${a.name.trim() || 'Ataque'}`,
+    label: `Precisão · ${a.name.trim() || 'Ataque'}`,
     formula: comSituacional(
       par.map((x) => `1d${dadoAtual(d, x)}`).join('+'),
       c.bonusDePrecisao + a.accuracy + bonusDosChecks(d),
@@ -303,7 +303,7 @@ export function feiticoDoNpc(
   return {
     categoria: 'fu_check',
     key: ordenado.join('+'),
-    label: `Magic Check · ${s.name.trim() || 'Feitiço'}`,
+    label: `Teste de Magia · ${s.name.trim() || 'Feitiço'}`,
     formula: comSituacional(
       par.map((x) => `1d${dadoAtual(d, x)}`).join('+'),
       c.bonusDePrecisao + (s.accuracy ?? 0) + bonusDosChecks(d),
@@ -357,7 +357,7 @@ export function ataqueDoFamiliar(
   const c = calcularNpc(f, perfilDoFamiliar(nivelDoDono))
   const nome = a.name.trim() || 'Ataque'
   return {
-    ...checkDoFamiliar(f, nivelDoDono, a.attributes, a.accuracy, `Accuracy · ${nome}`, dl),
+    ...checkDoFamiliar(f, nivelDoDono, a.attributes, a.accuracy, `Precisão · ${nome}`, dl),
     arma: { name: nome, damage: a.damage + c.bonusDeDano, damageType: a.type as never },
   }
 }
@@ -371,7 +371,14 @@ export function feiticoDoFamiliar(
   const c = calcularNpc(f, perfilDoFamiliar(nivelDoDono))
   const nome = s.name.trim() || 'Feitiço'
   return {
-    ...checkDoFamiliar(f, nivelDoDono, s.attributes, s.accuracy ?? 0, `Magic Check · ${nome}`, dl),
+    ...checkDoFamiliar(
+      f,
+      nivelDoDono,
+      s.attributes,
+      s.accuracy ?? 0,
+      `Teste de Magia · ${nome}`,
+      dl,
+    ),
     feitico: {
       name: nome,
       ...(s.damage != null

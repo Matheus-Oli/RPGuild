@@ -10,8 +10,8 @@ Branch: `feature/fabula-ultima` (saiu da `main` em 15/12/2026). Commits a cada a
 | Sistema      | Fabula Ultima. Slug `fu` (novo em `game_systems`, id 6), ativado na migration `FabulaUltimaAtivo`.                                                              |
 | Nome na tela | "Fabula Ultima".                                                                                                                                                |
 | Escopo       | Livro básico + os três Atlas (High Fantasy, Techno Fantasy, Natural Fantasy).                                                                                   |
-| Idioma       | Termos do jogo em inglês (classes, Skills, armas, armaduras, feitiços, atributos, status); interface, dicas e explicações em português.                         |
-| Fontes       | Os PDFs são da edição brasileira (Jambô). Os termos em inglês saem do glossário (`glossario.md`), conferido pelo Matheus.                                       |
+| Idioma       | Tudo em português na tela, com os termos da edição da Jambô (pedido do Matheus, 20/12/2026). Em inglês, só o código e os `id` do `data`.                        |
+| Fontes       | Os PDFs são da edição brasileira (Jambô). O glossário (`glossario.md`) liga cada termo do livro ao `id` em inglês do código.                                    |
 | Licença      | Fabula Ultima Third-Party Tabletop License 1.0 (ver "Conteúdo e licença").                                                                                      |
 | Motor        | Igual ao D&D e ao CoC: as contas ficam no front (`web/src/features/fichas/sistemas/fu/`); o servidor só sorteia os dados.                                       |
 | Listas       | Classes, Skills, equipamento e feitiços ficam no front (TypeScript), sem catálogo no back, como no CoC.                                                         |

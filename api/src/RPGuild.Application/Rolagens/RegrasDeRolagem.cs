@@ -129,8 +129,8 @@ public static class ErrosDeRolagem
 
     public static readonly Erro FormulaDoCheck = ComCodigo(
         TipoErro.Validacao,
-        "Fórmula do Check",
-        "O Check do Fabula Ultima rola exatamente dois dados de atributo (d6 a d12), com ou sem modificador, como 1d8+1d10+2.",
+        "Fórmula do teste",
+        "O teste do Fabula Ultima rola exatamente dois dados de atributo (d6 a d12), com ou sem modificador, como 1d8+1d10+2.",
         "fu_check_formula");
 
     public static readonly Erro NpcNaoEstudavel = ComCodigo(
@@ -142,13 +142,13 @@ public static class ErrosDeRolagem
     public static readonly Erro AlvoNaoEncontrado = ComCodigo(
         TipoErro.Validacao,
         "Alvo não encontrado",
-        "O alvo não está entre os alvos do conflito da bandeja. Atualize a lista ou digite a Defense.",
+        "O alvo não está entre os alvos do conflito da bandeja. Atualize a lista ou digite a Defesa.",
         "target_not_found");
 
     public static readonly Erro AlvoSemDefesaMagica = ComCodigo(
         TipoErro.Validacao,
-        "Alvo sem Magic Defense",
-        "A arma mira a Magic Defense, e o mestre não cadastrou a Magic Defense deste alvo. Peça ao mestre ou digite a Magic Defense.",
+        "Alvo sem Defesa Mágica",
+        "A arma mira a Defesa Mágica, e o mestre não cadastrou a Defesa Mágica deste alvo. Peça ao mestre ou digite a Defesa Mágica.",
         "target_without_magic_defense");
 
     /// <summary>
@@ -160,7 +160,7 @@ public static class ErrosDeRolagem
     /// Fabula Ultima: não dá para anotar a Opportunity nesta rolagem (o motivo vai no detalhe).
     /// </summary>
     public static Erro NaoDaParaAnotarOportunidade(string motivo) =>
-        ComCodigo(TipoErro.Conflito, "Não dá para anotar a Opportunity", motivo, "cannot_choose_opportunity");
+        ComCodigo(TipoErro.Conflito, "Não dá para anotar a oportunidade", motivo, "cannot_choose_opportunity");
 
     /// <param name="posicao">1 = primeiro caractere da fórmula enviada; o tamanho dela + 1 = o fim.</param>
     public static Erro Formula(int posicao, string motivo) => new(

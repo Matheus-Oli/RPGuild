@@ -39,13 +39,13 @@ export function BotaoAplicarNoClock({
       <button
         type="button"
         className={cn('coc-acao ck-aplicar', className)}
-        title="Usar este Check para preencher ou apagar seções de um Clock"
+        title="Usar este teste para preencher ou apagar seções de um relógio"
         onClick={(e) => {
           e.stopPropagation()
           setAberto(true)
         }}
       >
-        <IconeDoClock aria-hidden="true" size={14} strokeWidth={2} /> Aplicar num Clock
+        <IconeDoClock aria-hidden="true" size={14} strokeWidth={2} /> Aplicar num relógio
       </button>
       {aberto && (
         <ModalAplicarNoClock
@@ -123,13 +123,13 @@ function ModalAplicarNoClock({
       <AreaDeRolagem>
         <div className="flex flex-col gap-3.5 p-7 max-lg:p-5" onClick={(e) => e.stopPropagation()}>
           <h2 id={`${id}-t`} className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-            Aplicar num Clock
+            Aplicar num relógio
           </h2>
           {fontes.length > 1 ? (
             <>
-              <span className="text-muted-foreground">Check</span>
+              <span className="text-muted-foreground">Teste</span>
               <Escolha
-                rotulo="Check"
+                rotulo="Teste"
                 opcoes={fontes.map((f, i) => ({ valor: String(i), rotulo: f.rotulo }))}
                 valor={String(indiceDaFonte)}
                 formato="botoes"
@@ -146,17 +146,17 @@ function ModalAplicarNoClock({
           )}
           <p className="m-0 text-muted-foreground">{resumoDaFonte(fonte)}</p>
 
-          {clocks.isPending && <p className="m-0 text-muted-foreground">Carregando os Clocks…</p>}
+          {clocks.isPending && <p className="m-0 text-muted-foreground">Carregando os relógios…</p>}
           {clocks.isSuccess && !lista.length && (
             <AvisoDoFormulario tipo="erro">
-              Nenhum Clock na campanha. Crie um na seção Clocks da página da campanha.
+              Nenhum relógio na campanha. Crie um na seção Relógios da página da campanha.
             </AvisoDoFormulario>
           )}
           {clock && (
             <>
-              <span className="text-muted-foreground">Clock</span>
+              <span className="text-muted-foreground">Relógio</span>
               <Escolha
-                rotulo="Clock"
+                rotulo="Relógio"
                 opcoes={lista.map((c) => ({
                   valor: c.id,
                   rotulo: c.name,
@@ -204,8 +204,8 @@ function ModalAplicarNoClock({
                     onChange={(e) => setGastar(e.target.checked)}
                   />
                   <span>
-                    Gastar a Opportunity (+2)
-                    {contarFinal === 'falha' && ' (a da oposição, no Fumble)'}
+                    Gastar a oportunidade (+2)
+                    {contarFinal === 'falha' && ' (a da oposição, na falha crítica)'}
                   </span>
                 </label>
               )}
@@ -223,8 +223,8 @@ function ModalAplicarNoClock({
                   ) : (
                     <span>
                       {contarFinal === 'sucesso'
-                        ? 'O Check não passou: contando o sucesso, nada muda.'
-                        : 'O Check passou: contando a falha, nada muda.'}
+                        ? 'O teste não passou: contando o sucesso, nada muda.'
+                        : 'O teste passou: contando a falha, nada muda.'}
                     </span>
                   )}
                   <span className="text-muted-foreground">
@@ -263,9 +263,9 @@ function resumoDaFonte(f: FonteDoAvanco) {
         : `ficou ${-f.margem} abaixo`
   return [
     `${f.passou ? 'Passou' : 'Não passou'} (${margem})`,
-    f.critical ? 'Critical Success' : '',
-    f.fumble ? 'Fumble' : '',
-    f.critical && f.oportunidadeProgress ? 'Opportunity: Progress' : '',
+    f.critical ? 'Sucesso crítico' : '',
+    f.fumble ? 'Falha crítica' : '',
+    f.critical && f.oportunidadeProgress ? 'Oportunidade: Progresso' : '',
   ]
     .filter(Boolean)
     .join(' · ')

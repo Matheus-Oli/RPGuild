@@ -42,7 +42,7 @@ export const GLADSHEIMR: DadosDoNpc = {
       damage: 20,
       type: 'bolt',
       attributes: ['ins', 'wlp'],
-      effect: 'A criatura atingida fica slow.',
+      effect: 'A criatura atingida fica lenta.',
     },
   ],
   specials: [

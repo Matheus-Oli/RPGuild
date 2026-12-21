@@ -11,9 +11,9 @@ export type TipoDeGadget = 'alchemy' | 'infusions' | 'magitech'
 export const TIPOS_DE_GADGET: TipoDeGadget[] = ['alchemy', 'infusions', 'magitech']
 
 export const NOME_DO_GADGET: Record<TipoDeGadget, string> = {
-  alchemy: 'Alchemy',
-  infusions: 'Infusions',
-  magitech: 'Magitech',
+  alchemy: 'Alquimia',
+  infusions: 'Infusões',
+  magitech: 'Tecnomagia',
 }
 
 export const NOME_DO_DEGRAU = ['Nenhum', 'Básico', 'Avançado', 'Superior'] as const
@@ -21,19 +21,19 @@ export const NOME_DO_DEGRAU = ['Nenhum', 'Básico', 'Avançado', 'Superior'] as 
 /** O que cada degrau dá, em palavras nossas (a ação Inventory, p. 208–211). */
 export const EFEITO_DO_GADGET: Record<TipoDeGadget, [string, string, string]> = {
   alchemy: [
-    'Ação Inventory: 3 IP, rola 2d20 para uma poção, um dado para o alvo e outro para o efeito.',
-    'Avançada: 4 IP e 3d20.',
-    'Superior: 5 IP e 4d20.',
+    'Ação Inventário: 3 PI, rola 2d20 para uma poção, um dado para o alvo e outro para o efeito.',
+    'Avançada: 4 PI e 3d20.',
+    'Superior: 5 PI e 4d20.',
   ],
   infusions: [
-    'Ao atingir com um ataque, 2 IP: +5 de dano e o dano vira gelo, fogo ou raio (Crio, Piro, Volt).',
+    'Ao atingir com um ataque, 2 PI: +5 de dano e o dano vira gelo, fogo ou raio (Crio, Piro, Volt).',
     'Mais Ciclone (ar), Exorcismo (luz), Sísmico (terra) e Sombra (trevas).',
-    'Mais Vampiro (recupera HP ou MP pela metade do HP tirado) e Peçonha (veneno e envenena).',
+    'Mais Vampiro (recupera PV ou PM pela metade do PV tirado) e Peçonha (veneno e envenena).',
   ],
   magitech: [
-    'Sobreposição Tecnomágica: ação e 10 MP para tomar um construto ou elemental não senciente com status.',
-    'Magicanhão: 2 IP para criar uma arma de fogo (DEX + INS +1, dano RA + 10) com o tipo de dano à escolha.',
-    'Magisferas: três feitiços de Elementalist, Entropist ou Spiritist, conjurados por 2 IP (+1 no nível 20 e +1 no 40).',
+    'Sobreposição Tecnomágica: ação e 10 PM para tomar um construto ou elemental não senciente com condições.',
+    'Magicanhão: 2 PI para criar uma arma de fogo (DES + AST +1, dano RA + 10) com o tipo de dano à escolha.',
+    'Magisferas: três feitiços de Elementalista, Entropista ou Espiritualista, conjurados por 2 PI (+1 no nível 20 e +1 no 40).',
   ],
 }
 

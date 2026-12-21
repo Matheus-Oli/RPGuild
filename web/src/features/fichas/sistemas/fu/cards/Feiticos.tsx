@@ -55,6 +55,7 @@ import {
   type Par,
 } from '../testes'
 import { useFu } from '../useFu'
+import { nomeDoCodigo } from '../textos'
 
 const sinal = (n: number) => `${n > 0 ? '+' : '−'} ${Math.abs(n)}`
 
@@ -76,7 +77,7 @@ export function Feiticos() {
   const fera = beneficiosDaFera(dados).includes('spell')
   const semFeiticoDeNpc = !dados.spells.some(ehFeiticoDeNpc)
   // Arboreal (INS + WLP, −5 MP sob o sol) ou Talking Beast (MIG + WLP): um Feitiço de NPC.
-  const quemAprende = arboreo ? 'Arboreal' : fera ? CLASSE_DA_FERA : null
+  const quemAprende = arboreo ? 'Arbóreo' : fera ? CLASSE_DA_FERA : null
 
   const aprender = (id: string) => {
     const x = FEITICOS.find((f) => f.id === id)
@@ -89,7 +90,7 @@ export function Feiticos() {
   return (
     <div className="fu-feiticos">
       <p className="fx-pq m-0">
-        <b className="num">{mp}</b> MP
+        <b className="num">{mp}</b> PM
         {vagas.map((l) => (
           <span key={l.classe}>
             {' · '}
@@ -97,7 +98,7 @@ export function Feiticos() {
             <b className="num">
               {l.aprendidos}/{l.limite}
             </b>
-            {l.extra ? ' (com Extra Spells)' : ''}
+            {l.extra ? ' (com Feitiços Extras)' : ''}
           </span>
         ))}
       </p>
@@ -117,7 +118,7 @@ export function Feiticos() {
                 grupo: SKILL_DOS_FEITICOS[x.classe].classe,
                 detalhe:
                   motivo ??
-                  `${x.mp}${x.porAlvo ? ' × alvo' : ''} MP${x.ofensivo ? ' · ofensivo' : ''}`,
+                  `${x.mp}${x.porAlvo ? ' × alvo' : ''} PM${x.ofensivo ? ' · ofensivo' : ''}`,
                 desligada: !!motivo,
               }
             })}
@@ -126,7 +127,7 @@ export function Feiticos() {
           <button
             type="button"
             className="fu-botao"
-            title="Feitiço do Chimerist, dado pelo mestre ou criado pelo grupo"
+            title="Feitiço do Quimerista, dado pelo mestre ou criado pelo grupo"
             onClick={() => mudarDados((d) => ({ spells: [...d.spells, feiticoLivre()] }))}
           >
             Feitiço livre
@@ -141,7 +142,7 @@ export function Feiticos() {
               opcoes={FEITICOS_DO_ARBOREO.map((x) => ({
                 valor: x.id,
                 rotulo: x.nome,
-                detalhe: `${x.pm}${x.porAlvo ? ' × alvo' : ''} MP`,
+                detalhe: `${x.pm}${x.porAlvo ? ' × alvo' : ''} PM`,
               }))}
               aoMudar={(id) => {
                 const f = feiticoDeNpcParaAFicha(id, quemAprende)
@@ -153,21 +154,21 @@ export function Feiticos() {
       )}
       {fera && !arboreo && semFeiticoDeNpc && (
         <p className="fx-pq m-0">
-          Talking Beast: aprenda um Feitiço de NPC (livro básico, pp. 310–311, menos Devastation).
-          Personalize nome, tipo de dano e condição; o Magic Check é MIG + WLP.
+          Fera Falante: aprenda um Feitiço de NPC (livro básico, pp. 310–311, menos Devastação).
+          Personalize nome, tipo de dano e condição; o teste de Magia é VIG + VON.
         </p>
       )}
       {arboreo && semFeiticoDeNpc && (
         <p className="fx-pq m-0">
-          Arboreal: aprenda um Feitiço de NPC (livro básico, pp. 310–311, menos Devastation).
-          Personalize nome, tipo de dano e condição; o Magic Check é INS + WLP e sob a luz do sol
-          custa 5 MP a menos.
+          Arbóreo: aprenda um Feitiço de NPC (livro básico, pp. 310–311, menos Devastação).
+          Personalize nome, tipo de dano e condição; o teste de Magia é AST + VON e sob a luz do sol
+          custa 5 PM a menos.
         </p>
       )}
       {dados.spells.length === 0 && (
         <p className="fx-pq m-0">
-          Nenhum feitiço. Elemental Magic, Entropic Magic e Spiritual Magic ensinam um feitiço por
-          SL.
+          Nenhum feitiço. Magia Elemental, Magia Entrópica e Magia Espiritual ensinam um feitiço por
+          NP.
         </p>
       )}
       <ul className="fu-lista-feiticos">
@@ -224,21 +225,21 @@ function LinhaDoFeitico({
         </b>
         <span className="fx-pq">{[f.classe, f.alvo, f.duracao].filter(Boolean).join(' · ')}</span>
       </span>
-      <span className="num">{custo} MP</span>
+      <span className="num">{custo} PM</span>
       {ofensivo ? (
         <span
           className="num"
           title={[
             textoDasParcelas(ofensivo.precisao) &&
-              `Magic Check: ${textoDasParcelas(ofensivo.precisao)}`,
-            textoDasParcelas(ofensivo.dano) && `Dano: HR · ${textoDasParcelas(ofensivo.dano)}`,
+              `Teste de Magia: ${textoDasParcelas(ofensivo.precisao)}`,
+            textoDasParcelas(ofensivo.dano) && `Dano: RA · ${textoDasParcelas(ofensivo.dano)}`,
           ]
             .filter(Boolean)
             .join('\n')}
         >
-          INS + WLP{ofensivo.bonus ? ` ${sinal(ofensivo.bonus)}` : ''}
+          AST + VON{ofensivo.bonus ? ` ${sinal(ofensivo.bonus)}` : ''}
           {ofensivo.n != null &&
-            ` · HR ${ofensivo.n ? sinal(ofensivo.n) : ''} ${ofensivo.tipoDeDano}`}
+            ` · RA ${ofensivo.n ? sinal(ofensivo.n) : ''} ${ofensivo.tipoDeDano ? nomeDoCodigo(ofensivo.tipoDeDano) : ''}`}
         </span>
       ) : (
         <span />
@@ -278,9 +279,9 @@ function FeiticoLivre({
         aoMudar={(name) => aoMudar({ name })}
       />
       <label className="fx-row">
-        <span className="lb">MP</span>
+        <span className="lb">PM</span>
         <CampoNumerico
-          rotulo="MP do feitiço"
+          rotulo="PM do feitiço"
           min={0}
           max={999}
           valor={s.mp}
@@ -321,7 +322,7 @@ function FeiticoLivre({
             compacta
             vazia="Sem dano"
             valor={s.damageType ?? ''}
-            opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: t }))}
+            opcoes={TIPOS_DE_DANO.map((t) => ({ valor: t, rotulo: nomeDoCodigo(t) }))}
             aoMudar={(t) =>
               aoMudar(
                 t
@@ -332,9 +333,9 @@ function FeiticoLivre({
           />
           {s.damageType && (
             <label className="fx-row">
-              <span className="lb">HR +</span>
+              <span className="lb">RA +</span>
               <CampoNumerico
-                rotulo="Dano do feitiço (HR + n)"
+                rotulo="Dano do feitiço (RA + n)"
                 min={-99}
                 max={999}
                 valor={s.damage ?? 0}
@@ -435,7 +436,7 @@ export function Lancar({
     }
     mudarDados((d) => ({ ...perder(d, 'mp', custo), ...(ip ? perder(d, 'ip', ip) : {}) }))
     aoLancar(
-      `${f.nome}: −${custo} MP${ip ? ` e −${ip} IP` : ''}.${
+      `${f.nome}: −${custo} PM${ip ? ` e −${ip} PI` : ''}.${
         f.ofensivo
           ? ' O resultado está no alerta e no histórico; o dano vale para cada alvo atingido.'
           : ''
@@ -459,12 +460,12 @@ export function Lancar({
       )}
       {f.mpAte != null && (
         <Escolha
-          rotulo="MP gasto"
+          rotulo="PM gasto"
           compacta
           valor={String(mpEscolhido)}
           opcoes={Array.from({ length: Math.floor((f.mpAte - f.mp) / 10) + 1 }, (_, i) => {
             const v = f.mp + i * 10
-            return { valor: String(v), rotulo: `${v} MP` }
+            return { valor: String(v), rotulo: `${v} PM` }
           })}
           aoMudar={(v) => v && setMpEscolhido(Number(v))}
         />
@@ -483,10 +484,10 @@ export function Lancar({
                 disabled={!marcado && validos.length >= maxAlvos}
                 title={
                   a.magicDefense != null
-                    ? `Magic Defense ${a.magicDefense}`
+                    ? `Defesa Mágica ${a.magicDefense}`
                     : a.defense == null
-                      ? 'Magic Defense escondida'
-                      : 'Sem Magic Defense cadastrada'
+                      ? 'Defesa Mágica escondida'
+                      : 'Sem Defesa Mágica cadastrada'
                 }
                 onClick={() => alternar(a.id)}
               >
@@ -498,8 +499,8 @@ export function Lancar({
             <input
               className="fu-dl-num num"
               inputMode="numeric"
-              aria-label="Magic Defense do alvo (opcional)"
-              placeholder="Magic Defense (opcional)"
+              aria-label="Defesa Mágica do alvo (opcional)"
+              placeholder="Defesa Mágica (opcional)"
               maxLength={2}
               value={defesa}
               onChange={(e) => setDefesa(e.target.value.replace(/\D/g, '').replace(/^0+/, ''))}
@@ -509,25 +510,25 @@ export function Lancar({
       )}
       {podeCataclismo && (
         <Escolha
-          rotulo="Cataclysm"
+          rotulo="Cataclismo"
           compacta
           valor={String(cataclismoEscolhido)}
           opcoes={Array.from({ length: slCataclismo + 1 }, (_, i) => ({
             valor: String(i * 10),
-            rotulo: i ? `Cataclysm +${i * 10} MP (+${i * 5} de dano)` : 'Sem Cataclysm',
+            rotulo: i ? `Cataclismo +${i * 10} PM (+${i * 5} de dano)` : 'Sem Cataclismo',
           }))}
           aoMudar={(v) => setCataclismo(Number(v) || 0)}
         />
       )}
       {podeLamina && (
         <Escolha
-          rotulo="Spellblade"
+          rotulo="Lâmina Mágica"
           compacta
-          vazia="Magic Check normal"
+          vazia="Teste de Magia normal"
           valor={idDaLamina}
           opcoes={armasDaLamina.map((a) => ({
             valor: a.mao,
-            rotulo: `Spellblade: por ${a.nome}`,
+            rotulo: `Lâmina Mágica: por ${a.nome}`,
           }))}
           aoMudar={setLamina}
         />
@@ -535,13 +536,13 @@ export function Lancar({
       {doArboreo && (
         <label className="fu-marcar">
           <input type="checkbox" checked={sol} onChange={(e) => setSol(e.target.checked)} />
-          Sob a luz do sol (−{DESCONTO_DO_SOL} MP)
+          Sob a luz do sol (−{DESCONTO_DO_SOL} PM)
         </label>
       )}
       <div className="fx-row fu-lancar-fim">
         <span className="fx-pq">
-          Custo <b className="num">{custo} MP</b> (tem {mp})
-          {f.ofensivo && validos.length > 1 ? ' · um Magic Check para todos' : ''}
+          Custo <b className="num">{custo} PM</b> (tem {mp})
+          {f.ofensivo && validos.length > 1 ? ' · um teste de Magia para todos' : ''}
         </span>
         <button
           type="button"
@@ -550,15 +551,15 @@ export function Lancar({
           title={
             falta
               ? custo > mp
-                ? `Faltam ${custo - mp} MP`
-                : `Faltam ${ip - atualDa(dados, 'ip')} IP`
+                ? `Faltam ${custo - mp} PM`
+                : `Faltam ${ip - atualDa(dados, 'ip')} PI`
               : teste
                 ? tituloDoTeste(teste, modo, extras)
                 : undefined
           }
           onClick={() => void lancar()}
         >
-          {`${f.ofensivo ? 'Lançar e rolar' : 'Lançar'} (−${custo} MP${ip ? `, −${ip} IP` : ''})`}
+          {`${f.ofensivo ? 'Lançar e rolar' : 'Lançar'} (−${custo} PM${ip ? `, −${ip} PI` : ''})`}
         </button>
       </div>
     </div>
@@ -587,9 +588,9 @@ export function Rituais() {
   if (disciplinas.length === 0)
     return (
       <p className="fx-pq m-0">
-        Nenhuma classe do personagem faz Rituals. Elementalist, Entropist, Spiritist e Chimerist
-        fazem Rituals de Ritualism; as Skills Ritual Arcanism, Ritual Elementalism e as outras somam
-        a disciplina da classe.
+        Nenhuma classe do personagem faz rituais. Elementalista, Entropista, Espiritualista e
+        Quimerista fazem rituais de ritualismo; Arcanismo Ritualista, Elementalismo Ritualista e os
+        outros poderes de ritual somam a disciplina da classe.
       </p>
     )
 
@@ -616,7 +617,7 @@ export function Rituais() {
   return (
     <div className="fu-rituais">
       <Escolha
-        rotulo="Disciplina do Ritual"
+        rotulo="Disciplina do ritual"
         compacta
         valor={atual.id}
         opcoes={disciplinas.map((x) => ({ valor: x.id, rotulo: x.nome }))}
@@ -627,11 +628,11 @@ export function Rituais() {
         }}
       />
       <p className="fx-pq m-0">
-        {atual.usos} Magic Check: {atual.pares.map((p) => nomeDoPar(p)).join(' ou ')}.
+        {atual.usos} Teste de Magia: {atual.pares.map((p) => nomeDoPar(p)).join(' ou ')}.
       </p>
       {atual.pares.length > 1 && (
         <Escolha
-          rotulo="Atributos do Magic Check"
+          rotulo="Atributos do teste de Magia"
           compacta
           valor={String(indiceDoPar)}
           opcoes={atual.pares.map((p, i) => ({ valor: String(i), rotulo: nomeDoPar(p) }))}
@@ -640,19 +641,19 @@ export function Rituais() {
       )}
       <span className="lb">Potência</span>
       <Escolha
-        rotulo="Potência do Ritual"
+        rotulo="Potência do ritual"
         compacta
         valor={potencia}
         opcoes={POTENCIAS.map((p) => ({
           valor: p.id,
-          rotulo: `${p.nome} (${p.mp} MP, DL ${p.dl})`,
+          rotulo: `${p.nome} (${p.mp} PM, ND ${p.dl})`,
         }))}
         aoMudar={(v) => v && setPotencia(v as Potencia)}
       />
       <span className="fx-pq">Ex.: {conta.potencia.exemplo}.</span>
       <span className="lb">Área</span>
       <Escolha
-        rotulo="Área do Ritual"
+        rotulo="Área do ritual"
         compacta
         valor={area}
         opcoes={AREAS.map((a) => ({ valor: a.id, rotulo: `${a.nome} (×${a.vezes})` }))}
@@ -666,13 +667,13 @@ export function Rituais() {
           disabled={!editavel}
           onChange={(e) => setIngrediente(e.target.checked)}
         />
-        <span>Ingrediente raro (o mestre diz qual): MP pela metade</span>
+        <span>Ingrediente raro (o mestre diz qual): PM pela metade</span>
       </label>
       <p className="fu-uso m-0">
-        <b className="num">{conta.mp} MP</b>
-        {ingrediente ? ` (${conta.cheio} pela metade)` : ''} · Difficulty{' '}
-        <b className="num">{conta.dl}</b> · em conflito, antes um Clock de{' '}
-        <b className="num">{conta.clock}</b> seções (ação Objective)
+        <b className="num">{conta.mp} PM</b>
+        {ingrediente ? ` (${conta.cheio} pela metade)` : ''} · dificuldade{' '}
+        <b className="num">{conta.dl}</b> · em conflito, antes um relógio de{' '}
+        <b className="num">{conta.clock}</b> seções (ação Objetivo)
       </p>
       {podeRolar && editavel && (
         <button
@@ -680,16 +681,16 @@ export function Rituais() {
           className="fu-botao fu-rolar"
           disabled={falta || rolando}
           title={
-            falta ? `Faltam ${conta.mp - mp} MP (tem ${mp})` : tituloDoTeste(teste, modo, extras)
+            falta ? `Faltam ${conta.mp - mp} PM (tem ${mp})` : tituloDoTeste(teste, modo, extras)
           }
           onClick={() => void fazer()}
         >
-          Fazer o Ritual (−{conta.mp} MP)
+          Fazer o ritual (−{conta.mp} PM)
         </button>
       )}
       <span className="fx-pq">
-        O mestre decide se o efeito cabe num Ritual e a disciplina. Ritual não causa dano direto,
-        não dá nem tira status, HP, MP, IP ou pontos, e não cria criaturas nem equipamento. Na
+        O mestre decide se o efeito cabe num ritual e a disciplina. Ritual não causa dano direto,
+        não dá nem tira condições, PV, PM, PI ou pontos, e não cria criaturas nem equipamento. Na
         falha, o efeito sai distorcido.
       </span>
     </div>
@@ -730,7 +731,7 @@ export function Arcanos() {
       arcana: { summoned: a.id },
     }))
     const nome = textosDoArcano(a, dados.level).nome
-    setAviso(`${nome} invocado: −${custo} MP${cura ? `, +${cura} HP (Arcane Regeneration)` : ''}.`)
+    setAviso(`${nome} invocado: −${custo} PM${cura ? `, +${cura} PV (Regeneração Arcana)` : ''}.`)
   }
 
   const dispensar = (voluntario: boolean) => {
@@ -745,11 +746,11 @@ export function Arcanos() {
   return (
     <div className="fu-arcanos">
       <p className="fx-pq m-0">
-        Invocar: uma ação e <b className="num">{custo} MP</b>
-        {crisis && emergencia ? ` (Emergency Arcanum, em Crisis: −${emergencia * 5})` : ''}
-        {regeneracao ? ` · cura ${regeneracao * 5} HP (Arcane Regeneration)` : ''}. Um Arcano por
+        Invocar: uma ação e <b className="num">{custo} PM</b>
+        {crisis && emergencia ? ` (Arcano Emergencial, em crise: −${emergencia * 5})` : ''}
+        {regeneracao ? ` · cura ${regeneracao * 5} PV (Regeneração Arcana)` : ''}. Um Arcano por
         vez.
-        {!temSkill && ' Requer a Skill Bind and Summon.'}
+        {!temSkill && ' Requer o poder Vincular e Invocar.'}
       </p>
       {editavel && (
         <div className="fx-row fu-feitico-novo">
@@ -788,8 +789,8 @@ export function Arcanos() {
       )}
       {vinculados.length === 0 && (
         <p className="fx-pq m-0">
-          Nenhum Arcano vinculado. Quem pega Bind and Summon na criação começa com um à escolha; os
-          outros vêm da história.
+          Nenhum Arcano vinculado. Quem pega Vincular e Invocar na criação começa com um à escolha;
+          os outros vêm da história.
         </p>
       )}
       <ul className="fu-lista-feiticos">
@@ -811,12 +812,12 @@ export function Arcanos() {
                         invocado
                           ? 'Dispense o Arcano atual antes'
                           : custo > mp
-                            ? `Faltam ${custo - mp} MP`
+                            ? `Faltam ${custo - mp} PM`
                             : undefined
                       }
                       onClick={() => invocar(a)}
                     >
-                      Invocar (−{custo} MP)
+                      Invocar (−{custo} PM)
                     </button>
                   )}
                   {editavel && !naCriacao && este && (

@@ -79,7 +79,7 @@ function Mnemosferas() {
     }))
   return (
     <div className="flex flex-col gap-2">
-      <Titulo dica="Uma mnemosfera guarda até 5 níveis de poderes de uma classe. Encaixada num item equipado (ou integrada ao personagem), dá o SL dos poderes a quem a usa. Dominada (nível 5), traz uma Heroic Skill. A classe vem da lista recomendada do livro, mais a que o mestre liberar.">
+      <Titulo dica="Uma mnemosfera guarda até 5 níveis de poderes de uma classe. Encaixada num item equipado (ou integrada ao personagem), dá o NP dos poderes a quem a usa. Dominada (nível 5), traz um poder heroico. A classe vem da lista recomendada do livro, mais a que o mestre liberar.">
         Mnemosferas
       </Titulo>
       {lista.length === 0 && <p className="fx-pq m-0">Nenhuma mnemosfera.</p>}
@@ -144,7 +144,7 @@ function Mnemosferas() {
               return (
                 <div key={s.catalog} className="flex items-center gap-2">
                   <span>
-                    {sk?.nome ?? s.catalog} · SL {s.level}
+                    {sk?.nome ?? s.catalog} · NP {s.level}
                   </span>
                   {sk && <DicaInfo texto={sk.resumo} />}
                   {editavel && (
@@ -197,9 +197,9 @@ function Mnemosferas() {
             )}
             {nivel >= NIVEL_DA_MNEMOSFERA_DOMINADA && (
               <Escolha
-                rotulo="Heroic Skill da mnemosfera"
+                rotulo="Poder heroico da mnemosfera"
                 compacta
-                placeholder="Heroic Skill…"
+                placeholder="Poder heroico…"
                 valor={m.heroic ?? ''}
                 opcoes={HEROICAS.map((h) => ({ valor: h.id, rotulo: h.nome }))}
                 aoMudar={(v) => mexer(m.id, () => ({ heroic: v || null }))}
@@ -615,7 +615,7 @@ export function Tecnosferas() {
       {foraDasRegras.length > 0 && (
         <p className="fx-pq fu-aviso-pq m-0">
           Neste modo o equipamento é restrito a armas personalizadas, armaduras e acessórios. Fora
-          das regras: {foraDasRegras.map((i) => i.name || 'item').join(', ')}. Dual Shieldbearer e o
+          das regras: {foraDasRegras.map((i) => i.name || 'item').join(', ')}. Duplo Escudeiro e o
           magicanhão ficam de fora.
         </p>
       )}

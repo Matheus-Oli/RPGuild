@@ -410,7 +410,7 @@ export function dadoMaiorPorTecnologia(d: DadosFu, atributo: Atributo): string |
 /** Placophora manifestada: a Defense vale 13 + metade do SL de Theriomorphosis (null sem ela). */
 export function defesaDaPlacophora(d: DadosFu): Parcela | null {
   if (!d.mutant.active.includes('placophora')) return null
-  return { valor: 13 + Math.floor(slTotal(d, 'theriomorphosis') / 2), origem: 'Placophora' }
+  return { valor: 13 + Math.floor(slTotal(d, 'theriomorphosis') / 2), origem: 'Placófora' }
 }
 
 /** As Qualities do catálogo nos itens equipados, com a escolha (passo 9: afinidades e imunidades). */
@@ -513,14 +513,14 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
     p[alvo].push(...parcelasDasQualities(d, (x) => numeroDoEfeito(x.q, alvo)))
   // Peculiaridades do Atlas Natural Fantasy: Survivor (+5 PV e PM, ou +2 PI) e Talking Beast (+2 sem armadura).
   if (d.quirk?.catalog === 'survivor') {
-    const nome = d.quirk.name || 'Survivor'
+    const nome = d.quirk.name || 'Sobrevivente'
     p.hp.push({ valor: 5, origem: nome })
     p.mp.push({ valor: 5, origem: nome })
     if (d.quirk.option === 'ip') p.ip.push({ valor: 2, origem: nome })
   }
   if (d.quirk?.catalog === 'talking-beast' && !armaduraEquipada(d)) {
-    p.defense.push({ valor: 2, origem: d.quirk.name || 'Talking Beast' })
-    p.magicDefense.push({ valor: 2, origem: d.quirk.name || 'Talking Beast' })
+    p.defense.push({ valor: 2, origem: d.quirk.name || 'Fera Falante' })
+    p.magicDefense.push({ valor: 2, origem: d.quirk.name || 'Fera Falante' })
   }
   // Tecnosferas (Atlas Techno Fantasy): +5 HP e MP do perfil (p. 134 e 138) e as hoplosferas dos itens.
   if (d.technospheres.profile === 'full' || d.technospheres.profile === 'mnemo') {
@@ -618,7 +618,7 @@ export function bonusDoAtaque(
   }
   // Talking Beast (Atlas Natural Fantasy, p. 124): +6 de dano desarmado (+10 no nível 30).
   if (desarmado && beneficiosDaFera(d).includes('unarmed'))
-    dano.push({ valor: d.level >= 30 ? 10 : 6, origem: d.quirk?.name || 'Talking Beast' })
+    dano.push({ valor: d.level >= 30 ? 10 : 6, origem: d.quirk?.name || 'Fera Falante' })
   const alcance = distancia ? 'ranged' : 'melee'
   dano.push(
     ...parcelasDasQualities(d, (x) =>
