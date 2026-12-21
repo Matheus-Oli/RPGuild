@@ -1,3 +1,4 @@
+import type { EfeitoParaMandar } from '@/lib/api/fichas'
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { DadosFu, Status } from './dados'
 import { slTotal } from './motor'
@@ -25,7 +26,23 @@ export interface AcaoDaSkill {
   teste?: { par: Par; maisSl: boolean; oposto: boolean; contra?: string }
   /** O efeito, com o SL e os passos escolhidos. */
   efeito: (sl: number, passos: number) => string
+  /**
+   * Efeitos automáticos (passo D): o que vai para a ficha de quem recebe, com a escolha (condição,
+   * atributo) quando a Skill pede uma.
+   */
+  alvo?: {
+    quem: 'aliado' | 'inimigo'
+    escolha?: { rotulo: string; opcoes: { valor: string; rotulo: string }[] }
+    efeito: (sl: number, escolha: string) => Partial<Omit<EfeitoParaMandar, 'from' | 'label'>>
+  }
 }
+
+const ATRIBUTOS_DA_ESCOLHA = [
+  { valor: 'dex', rotulo: 'DES' },
+  { valor: 'ins', rotulo: 'AST' },
+  { valor: 'mig', rotulo: 'VIG' },
+  { valor: 'wlp', rotulo: 'VON' },
+]
 
 export const ACOES_DAS_SKILLS: AcaoDaSkill[] = [
   {
@@ -36,6 +53,13 @@ export const ACOES_DAS_SKILLS: AcaoDaSkill[] = [
     teste: { par: ['mig', 'wlp'], maisSl: true, oposto: true },
     efeito: () =>
       'Se vencer o teste oposto, a criatura fica enfurecida e precisa mirar você nos ataques e feitiços enquanto durar.',
+    alvo: {
+      quem: 'inimigo',
+      efeito: () => ({
+        statuses: ['enraged'],
+        temporary: { kind: 'mustTarget', attribute: null, value: 0, until: 'manual' },
+      }),
+    },
   },
   {
     skill: 'condemn',
@@ -45,6 +69,21 @@ export const ACOES_DAS_SKILLS: AcaoDaSkill[] = [
     teste: { par: ['ins', 'wlp'], maisSl: true, oposto: true },
     efeito: (sl) =>
       `Se vencer o teste oposto, o inimigo perde ${sl * 10} PM, fica abalado ou atordoado (você escolhe) e toda fonte causa +${sl} de dano nele até o seu próximo turno.`,
+    alvo: {
+      quem: 'inimigo',
+      escolha: {
+        rotulo: 'Condição',
+        opcoes: [
+          { valor: 'shaken', rotulo: 'Abalado' },
+          { valor: 'dazed', rotulo: 'Atordoado' },
+        ],
+      },
+      efeito: (sl, escolha) => ({
+        mp: -sl * 10,
+        statuses: [escolha || 'shaken'],
+        temporary: { kind: 'damageTaken', attribute: null, value: sl, until: 'turn' },
+      }),
+    },
   },
   {
     skill: 'encourage',
@@ -53,6 +92,14 @@ export const ACOES_DAS_SKILLS: AcaoDaSkill[] = [
     custo: { mp: 5 },
     efeito: (sl) =>
       `Um aliado que entende você recupera ${sl * 5} PV e escolhe um atributo, que sobe um tamanho de dado até o começo do seu próximo turno (até d12).`,
+    alvo: {
+      quem: 'aliado',
+      escolha: { rotulo: 'Atributo', opcoes: ATRIBUTOS_DA_ESCOLHA },
+      efeito: (sl, escolha) => ({
+        hp: sl * 5,
+        temporary: { kind: 'sizeUp', attribute: escolha || 'mig', value: 0, until: 'turn' },
+      }),
+    },
   },
   {
     skill: 'persuasive',

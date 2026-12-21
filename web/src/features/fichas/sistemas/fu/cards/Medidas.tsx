@@ -17,6 +17,7 @@ import { lembretesDe, parcelasDaFicha, textoDasParcelas } from '../motor'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
+import { EfeitosRecebidos } from './EfeitosRecebidos'
 import { aplicarIguaria, efeitoDeIguaria } from '../natural/iguarias'
 import { ehVilao, ultimaAtual } from '../npc/ficha'
 
@@ -201,6 +202,7 @@ export function Medidas() {
         </div>
       )}
       <IguariasRecebidas />
+      <EfeitosRecebidos />
       <span className="fx-pq">Crise com {limiteDaCrisis(dados)} de PV ou menos.</span>
       {lembretes.length > 0 && (
         <ul className="fu-lembretes" aria-label="Lembretes em crise">

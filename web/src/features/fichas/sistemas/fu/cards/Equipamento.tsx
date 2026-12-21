@@ -61,6 +61,8 @@ import {
 } from '../motor'
 import { MULTI_DA_POLIPODA } from '../techno/terioformas'
 import { useExtrasDoDano } from './ExtrasDoDano'
+import { BotoesDeMandarDano, type DanoParaMandar } from './MandarEfeito'
+import { efeito as novoEfeito } from '../efeitosRecebidos'
 import { ataqueDaArma, DANO_DO_SEGUNDO_ATAQUE, numerosDoAtaque, parDoAtaque } from '../testes'
 import { DANO_DA_INFUSAO, INFUSOES, IP_DA_INFUSAO } from '../acoes'
 import { atualDa, perder } from '../regras'
@@ -558,6 +560,24 @@ export function Ataques() {
     if (!r) return
     setDefesa('')
     setAvisoDoDom(extrasDoDano.depois(r.check?.passed !== false))
+    // Efeitos automáticos (passo D): acertou um alvo ligado a uma ficha, o dano pode ir para ela.
+    const alvoLigado = alvos.find((x) => x.id === r.check?.attackTarget?.id)
+    const w = r.check?.weapon
+    setDanos(
+      alvoLigado?.characterId && r.check?.passed && w && w.total > 0
+        ? [
+            {
+              fichaId: alvoLigado.characterId,
+              nome: alvoLigado.name,
+              efeito: novoEfeito(ficha.name, `Ataque com ${w.name}`, {
+                hp: -w.total,
+                damageType: w.untyped ? null : w.damageType,
+                ...(w.untyped ? { note: 'Dano sem tipo: as afinidades não contam.' } : {}),
+              }),
+            },
+          ]
+        : [],
+    )
     if (infusao && r.check?.passed !== false) {
       mudarDados((d) => perder(d, 'ip', IP_DA_INFUSAO))
       setAvisoDaInfusao(
@@ -568,6 +588,7 @@ export function Ataques() {
   }
   const [avisoDaInfusao, setAvisoDaInfusao] = useState('')
   const [avisoDoDom, setAvisoDoDom] = useState('')
+  const [danos, setDanos] = useState<DanoParaMandar[]>([])
   const polipoda = dados.mutant.active.includes('polypoda')
 
   // Ataque com duas armas (p. 69): os dois ataques com HR 0 no dano; com Ambidextrous e categorias
@@ -642,6 +663,7 @@ export function Ataques() {
       {avisoDaInfusao && <p className="fx-pq m-0">{avisoDaInfusao}</p>}
       {podeRolar && extrasDoDano.controles}
       {avisoDoDom && <p className="fx-pq m-0">{avisoDoDom}</p>}
+      <BotoesDeMandarDano lista={danos} />
       <ul className="fu-armas">
         {armas.map((a) => {
           const n = numerosDoAtaque(dados, a)

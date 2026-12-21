@@ -31,6 +31,8 @@ import { atualDa, dadoAtual, perder, recuperar, temDosagemPrecisa } from '../reg
 import { ataqueDaArma, bonusNoOposto, checkDoPar, nomeDoPar } from '../testes'
 import { useFu } from '../useFu'
 import { Lancar } from './Feiticos'
+import { MandarEfeito } from './MandarEfeito'
+import { efeito as novoEfeito } from '../efeitosRecebidos'
 import { NOME_DO_ATRIBUTO, nomeDoCodigo, deDano } from '../textos'
 
 /**
@@ -89,13 +91,15 @@ const textoDoCusto = ({ mp = 0, ip = 0, fp = 0 }: { mp?: number; ip?: number; fp
     .join(' e ') || 'sem custo'
 
 function ItemDaAcao({ a }: { a: AcaoDaSkill }) {
-  const { dados, mudarDados } = useFu()
+  const { dados, ficha, mudarDados } = useFu()
   const editavel = useEdicao()
   const { podeRolar, rolar } = useRolarNaFicha()
   const sl = slTotal(dados, a.skill)
   const [passos, setPassos] = useState(1)
   const [digitado, setDigitado] = useState(0)
   const [aviso, setAviso] = useState('')
+  const [usou, setUsou] = useState(false)
+  const [escolha, setEscolha] = useState(a.alvo?.escolha?.opcoes[0]?.valor ?? '')
   const n = a.passos ? Math.max(1, Math.min(passos, a.passos.max(sl))) : 0
   const custo = {
     mp: (a.custo.mp ?? 0) + (a.passos ? a.passos.mp * n : 0) + (a.digitado ? digitado : 0),
@@ -123,6 +127,7 @@ function ItemDaAcao({ a }: { a: AcaoDaSkill }) {
     }))
     const contra = a.teste?.contra ? ` Compare com ${a.teste.contra}.` : ''
     setAviso(`${a.nome} (−${textoDoCusto(custo)}).${contra} ${a.efeito(sl, n)}`)
+    setUsou(true)
   }
 
   const teste = a.teste
@@ -176,6 +181,24 @@ function ItemDaAcao({ a }: { a: AcaoDaSkill }) {
         </div>
       )}
       <Aviso texto={aviso} />
+      {usou && a.alvo && (
+        <>
+          {a.alvo.escolha && (
+            <Escolha
+              rotulo={a.alvo.escolha.rotulo}
+              formato="botoes"
+              compacta
+              valor={escolha}
+              opcoes={a.alvo.escolha.opcoes}
+              aoMudar={(v) => v && setEscolha(v)}
+            />
+          )}
+          <MandarEfeito
+            quem={a.alvo.quem}
+            efeito={novoEfeito(ficha.name, a.nome, a.alvo.efeito(sl, escolha))}
+          />
+        </>
+      )}
     </li>
   )
 }
@@ -443,7 +466,7 @@ function Breach() {
  * o alvo, outro para o efeito ("Qualquer" sempre vale). Em você, a ficha aplica.
  */
 function Alquimia({ degrau }: { degrau: number }) {
-  const { dados, mudarDados } = useFu()
+  const { dados, ficha, mudarDados } = useFu()
   const editavel = useEdicao()
   const { podeRolar, rolar } = useRolarNaFicha()
   const [tipo, setTipo] = useState(0)
@@ -482,6 +505,19 @@ function Alquimia({ degrau }: { degrau: number }) {
   const emVoce = alvo && (alvo.alvo === 'um' || alvo.alvo === 'todos')
   const chuva = slTotal(dados, 'potion-rain')
 
+  // Efeitos automáticos (passo D): a mistura em outra criatura vai para a ficha dela.
+  const paraAFicha = (l: LinhaDaMistura) => {
+    const e = l.efeito
+    const sl = slTotal(dados, 'secret-formula')
+    if (e.tipo === 'dano') return { hp: -(danoDaMistura(dados.level) + sl), damageType: e.dano }
+    if (e.tipo === 'cura') {
+      const { hp, mp } = numerosDaCura(dados, e)
+      return { hp, mp }
+    }
+    if (e.tipo === 'status') return { statuses: [...e.status] }
+    if (e.tipo === 'limpa') return { clear: [...STATUS] }
+    return { note: textoDoEfeito(dados, l) }
+  }
   const aplicarEmMim = () => {
     if (!linha) return
     const e = linha.efeito
@@ -581,6 +617,16 @@ function Alquimia({ degrau }: { degrau: number }) {
             <button type="button" className="fu-botao self-start" onClick={aplicarEmMim}>
               Aplicar em mim
             </button>
+          )}
+          {alvo && linha && (
+            <MandarEfeito
+              quem={emVoce ? 'aliado' : 'inimigo'}
+              efeito={novoEfeito(
+                ficha.name,
+                `Alquimia: mistura ${mistura.nome.toLowerCase()}`,
+                paraAFicha(linha),
+              )}
+            />
           )}
         </div>
       )}

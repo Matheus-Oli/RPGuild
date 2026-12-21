@@ -320,6 +320,23 @@ export const ESPECIES_DE_NPC = [
 ] as const
 export const POSTOS_DO_NPC = ['soldier', 'elite', 'champion'] as const
 
+/** O que um efeito que dura muda (passo E dos efeitos automáticos). */
+export const TIPOS_DE_TEMPORARIO = [
+  'sizeUp',
+  'damageTaken',
+  'mustTarget',
+  'resistAll',
+  'note',
+] as const
+export const DURACOES = ['turn', 'scene', 'manual'] as const
+const formaDoTemporario = {
+  kind: z.enum(TIPOS_DE_TEMPORARIO).catch('note'),
+  attribute: z.enum(['dex', 'ins', 'mig', 'wlp']).nullable().catch(null),
+  value: inteiro(0, 99, 0),
+  until: z.enum(DURACOES).catch('manual'),
+}
+const efeitoTemporario = z.object(formaDoTemporario)
+
 const esquema = z.object({
   version: z.literal(VERSAO).catch(VERSAO),
   system: z.literal('fu').catch('fu'),
@@ -543,6 +560,32 @@ const esquema = z.object({
       options: texto(),
     }),
   }),
+  /**
+   * Efeitos automáticos (passo D): o que outra criatura mandou para esta ficha pela API
+   * (`POST /characters/{id}/effects`). O dono aplica ou recusa no card HP, MP e IP.
+   */
+  incomingEffects: lista(
+    item({
+      from: texto(),
+      label: texto(),
+      hp: inteiro(-999, 999, 0),
+      mp: inteiro(-999, 999, 0),
+      damageType: textoOuNulo(),
+      ignoreResistance: simNao(),
+      statuses: z.array(z.enum(STATUS)).catch([]),
+      clear: z.array(z.enum(STATUS)).catch([]),
+      note: texto(),
+      temporary: efeitoTemporario.nullable().catch(null),
+    }),
+    20,
+  ),
+  /**
+   * Efeitos que duram (passo E): aplicados da caixa de entrada ou pela própria ficha. O motor lê
+   * `sizeUp` (dado maior), `damageTaken` (dano recebido a mais) e `resistAll`; `mustTarget` e `note`
+   * aparecem como aviso. Acabam no fim da cena (`scene`), quando quem lançou começa o turno (`turn`)
+   * ou no botão Encerrar (`manual`).
+   */
+  temporaryEffects: lista(item({ from: texto(), label: texto(), ...formaDoTemporario }), 20),
   /** O Relógio Mental do Esper (0 a 4 seções; esvazia no fim da cena; Atlas Techno Fantasy, passo 16). */
   mentalClock: inteiro(0, SECOES_DO_RELOGIO_MENTAL, 0),
   /**

@@ -56,6 +56,8 @@ import {
 } from '../testes'
 import { useFu } from '../useFu'
 import { useExtrasDoDano } from './ExtrasDoDano'
+import { BotoesDeMandarDano, type DanoParaMandar } from './MandarEfeito'
+import { efeito as novoEfeito } from '../efeitosRecebidos'
 import { nomeDoCodigo } from '../textos'
 
 const sinal = (n: number) => `${n > 0 ? '+' : '−'} ${Math.abs(n)}`
@@ -72,6 +74,7 @@ export function Feiticos() {
   const editavel = useEdicao()
   const [aberto, setAberto] = useState<string | null>(null)
   const [aviso, setAviso] = useState('')
+  const [danos, setDanos] = useState<DanoParaMandar[]>([])
   const vagas = vagasDeFeiticos(dados).filter((l) => l.sl > 0 || l.aprendidos > 0)
   const mp = atualDa(dados, 'mp')
   const arboreo = dados.quirk?.catalog === 'arboreal'
@@ -180,9 +183,10 @@ export function Feiticos() {
             aberto={aberto === s.id}
             aoAbrir={() => setAberto(aberto === s.id ? null : s.id)}
             aoMudar={(m) => mudar(s.id, m)}
-            aoLancar={(texto) => {
+            aoLancar={(texto, d) => {
               setAberto(null)
               setAviso(texto)
+              setDanos(d ?? [])
             }}
           />
         ))}
@@ -192,6 +196,7 @@ export function Feiticos() {
           {aviso}
         </p>
       )}
+      <BotoesDeMandarDano lista={danos} />
     </div>
   )
 }
@@ -207,7 +212,7 @@ function LinhaDoFeitico({
   aberto: boolean
   aoAbrir: () => void
   aoMudar: (m: Partial<FeiticoDaFicha>) => void
-  aoLancar: (texto: string) => void
+  aoLancar: (texto: string, danos?: DanoParaMandar[]) => void
 }) {
   const { dados, mudarDados, naCriacao } = useFu()
   const editavel = useEdicao()
@@ -365,7 +370,7 @@ export function Lancar({
   ip = 0,
 }: {
   s: FeiticoDaFicha
-  aoLancar: (texto: string) => void
+  aoLancar: (texto: string, danos?: DanoParaMandar[]) => void
   ip?: number
 }) {
   const { dados, ficha, mudarDados } = useFu()
@@ -432,12 +437,34 @@ export function Lancar({
   const lancar = async () => {
     if (falta) return
     let avisoDoDom = ''
+    let danos: DanoParaMandar[] = []
     if (teste) {
       setRolando(true)
       const r = await rolar(teste)
       setRolando(false)
       if (!r) return
       avisoDoDom = extrasDoDano.depois(r.check?.passed !== false)
+      // Efeitos automáticos (passo D): o dano vai para cada alvo atingido que é uma ficha.
+      const total = r.check?.spell?.total
+      const tipoDoDano = r.check?.spell?.damageType
+      danos =
+        total && total > 0
+          ? (r.check?.spellTargets ?? []).flatMap((t) => {
+              const ligado = conflito.find((a) => a.id === t.id)?.characterId
+              return t.hit && ligado
+                ? [
+                    {
+                      fichaId: ligado,
+                      nome: t.name,
+                      efeito: novoEfeito(ficha.name, f.nome, {
+                        hp: -total,
+                        damageType: tipoDoDano ?? 'physical',
+                      }),
+                    },
+                  ]
+                : []
+            })
+          : []
     }
     mudarDados((d) => ({ ...perder(d, 'mp', custo), ...(ip ? perder(d, 'ip', ip) : {}) }))
     aoLancar(
@@ -446,6 +473,7 @@ export function Lancar({
           ? ' O resultado está no alerta e no histórico; o dano vale para cada alvo atingido.'
           : ''
       }${f.resumo ? ` ${f.resumo}` : ''}${avisoDoDom ? ` ${avisoDoDom}` : ''}`,
+      danos,
     )
   }
 

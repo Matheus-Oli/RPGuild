@@ -1,3 +1,4 @@
+import { EfeitosRecebidos } from './EfeitosRecebidos'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -548,6 +549,7 @@ export function NpcMedidas() {
           />
         </label>
       )}
+      <EfeitosRecebidos />
     </div>
   )
 }

@@ -25,6 +25,9 @@ import {
   terioformaDoCatalogo,
 } from '../techno/terioformas'
 import { Aprendidos } from './Atlas'
+import { MandarEfeito } from './MandarEfeito'
+import { Escolha } from '@/components/comum/Escolha'
+import { efeito } from '../efeitosRecebidos'
 import { VeiculoDeGrupo } from './VeiculoDeGrupo'
 import { VeiculoPessoal } from './Veiculo'
 
@@ -54,9 +57,17 @@ const Titulo = ({ children, dica }: { children: string; dica?: string }) => (
 // ---------------------------------------------------------------- Esper
 
 function Psiquico() {
-  const { dados, mudarDados } = useFu()
+  const { dados, ficha, mudarDados } = useFu()
   const editavel = useEdicao()
   const [aviso, setAviso] = useState('')
+  // Efeitos automáticos (passo D): o dom que vai para a ficha de outra criatura.
+  const [paraMandar, setParaMandar] = useState<{
+    id: string
+    quem: 'aliado' | 'inimigo'
+    nome: string
+    efeito: { hp?: number; mp?: number }
+  } | null>(null)
+  const [condicao, setCondicao] = useState('')
   const gl = slTotal(dados, 'psychic-gifts')
   const dons = dados.learned.filter((l) => l.kind === 'gift')
   if (gl === 0 && dons.length === 0 && dados.mentalClock === 0) return null
@@ -64,6 +75,8 @@ function Psiquico() {
   const custo = custoDoDom(secoes)
   const usar = (id: string) => {
     if (atualDa(dados, 'mp') < custo) return setAviso(`Falta PM (${custo}).`)
+    setParaMandar(null)
+    setCondicao(id === 'psychic-retaliation' ? 'dazed' : '')
     mudarDados((d) => ({
       ...perder(d, 'mp', custo),
       mentalClock: Math.min(SECOES_DO_RELOGIO_MENTAL, d.mentalClock + 1),
@@ -78,15 +91,25 @@ function Psiquico() {
         `${base} Neste teste: Defesa ${Math.max(valor, defense(dados))} e Defesa Mágica ${Math.max(valor, magicDefense(dados))}.`,
       )
     }
+    const nv = bonusDeNivelDoDom(dados.level)
     if (id === 'life-transfer') {
-      const pv = 5 + 5 * s + bonusDeNivelDoDom(dados.level)
+      const pv = 5 + 5 * s + nv
       if (emCrisis(dados)) {
         mudarDados((d) => recuperar(d, 'hp', pv))
         return setAviso(`${base} Você recuperou ${pv} PV.`)
       }
+      setParaMandar({ id, quem: 'aliado', nome: nome ?? '', efeito: { hp: pv } })
       return setAviso(
         `${base} Você não está em crise: os ${pv} PV vão para um aliado em crise que seja o seu foco.`,
       )
+    }
+    if (id === 'comforting-presence') {
+      setParaMandar({ id, quem: 'aliado', nome: nome ?? '', efeito: { mp: 10 + 5 * s + nv } })
+      return setAviso(`${base} ${textoDoDom(id, s, dados.level)}`)
+    }
+    if (id === 'psychic-retaliation') {
+      setParaMandar({ id, quem: 'inimigo', nome: nome ?? '', efeito: { mp: -(5 + 5 * s + nv) } })
+      return setAviso(`${base} ${textoDoDom(id, s, dados.level)}`)
     }
     if (TIPOS_DO_DOM[id])
       return setAviso(
@@ -140,6 +163,44 @@ function Psiquico() {
         )
       })}
       {aviso && <span className="fx-pq">{aviso}</span>}
+      {paraMandar && (
+        <>
+          {paraMandar.id !== 'life-transfer' && (
+            <Escolha
+              rotulo={
+                paraMandar.id === 'psychic-retaliation'
+                  ? 'Condição do inimigo'
+                  : 'Condição que o aliado tira (se for o seu foco)'
+              }
+              formato="botoes"
+              compacta
+              valor={condicao}
+              opcoes={[
+                ...(paraMandar.id === 'comforting-presence'
+                  ? [
+                      { valor: '', rotulo: 'Nenhuma' },
+                      { valor: 'enraged', rotulo: 'Enfurecido' },
+                    ]
+                  : []),
+                { valor: 'dazed', rotulo: 'Atordoado' },
+                { valor: 'shaken', rotulo: 'Abalado' },
+              ]}
+              aoMudar={(v) => setCondicao(v ?? '')}
+            />
+          )}
+          <MandarEfeito
+            quem={paraMandar.quem}
+            efeito={efeito(ficha.name, paraMandar.nome, {
+              ...paraMandar.efeito,
+              ...(paraMandar.id === 'psychic-retaliation'
+                ? { statuses: [condicao || 'dazed'] }
+                : paraMandar.id === 'comforting-presence' && condicao
+                  ? { clear: [condicao] }
+                  : {}),
+            })}
+          />
+        </>
+      )}
       <Aprendidos tipos={['gift']} nome="Dons aprendidos" />
     </div>
   )

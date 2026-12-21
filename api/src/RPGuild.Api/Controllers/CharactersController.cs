@@ -84,6 +84,17 @@ public sealed class CharactersController(FichaService fichas, LayoutDaFichaServi
         return this.ParaResposta(resultado, _ => NoContent());
     }
 
+    // Fabula Ultima, efeitos automáticos: um efeito de outra criatura entra na caixa de entrada da ficha.
+    [HttpPost("characters/{id:guid}/effects")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Efeito(Guid id, EfeitoRecebidoRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.ReceberEfeitoAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
     // Fabula Ultima, Atlas High Fantasy p. 131: Poderes Zero Combinados (os parceiros e o efeito de dupla).
     [HttpGet("campaigns/{campaignId:guid}/zero-partners")]
     [ProducesResponseType<IReadOnlyList<ParceiroZeroResponse>>(StatusCodes.Status200OK)]

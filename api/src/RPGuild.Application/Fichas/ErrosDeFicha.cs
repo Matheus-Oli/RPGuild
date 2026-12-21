@@ -44,6 +44,12 @@ public static class ErrosDeFicha
     public static readonly Erro FichaNaoAceitaIguaria = new(
         TipoErro.Validacao, "Ficha sem iguaria", "Só a ficha de Fabula Ultima de um jogador recebe uma iguaria, até 10 de cada vez.");
 
+    public static readonly Erro EfeitoInvalido = new(
+        TipoErro.Validacao, "Efeito inválido", "O efeito precisa de quem mandou, um nome e alguma mudança (PV, PM, condição, um efeito que dura ou um texto).");
+
+    public static readonly Erro FichaNaoAceitaEfeito = new(
+        TipoErro.Validacao, "Ficha sem efeito", "Só uma ficha de Fabula Ultima recebe um efeito, até 20 esperando de cada vez.");
+
     public static readonly Erro ParceiroZeroInvalido = new(
         TipoErro.Validacao, "Parceiro inválido", "O parceiro precisa ser outra ficha de jogador de Fabula Ultima da mesma campanha, com Poder Zero.");
 

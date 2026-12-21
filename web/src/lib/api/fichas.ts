@@ -184,6 +184,26 @@ export function darIguaria(
   return api<void>(`/api/characters/${fichaId}/delicacies`, { method: 'POST', body: corpo })
 }
 
+/** Um efeito para a ficha de outra criatura (Fabula Ultima, efeitos automáticos). */
+export interface EfeitoParaMandar {
+  from: string
+  label: string
+  /** Negativo: perde (dano, com `damageType`); positivo: recupera. */
+  hp: number
+  mp: number
+  damageType: string | null
+  ignoreResistance: boolean
+  statuses: string[]
+  clear: string[]
+  note: string
+  temporary: { kind: string; attribute: string | null; value: number; until: string } | null
+}
+
+/** `POST /api/characters/{id}/effects`: o efeito entra na caixa de entrada da ficha; o dono aplica. */
+export function mandarEfeito(fichaId: string, corpo: EfeitoParaMandar) {
+  return api<void>(`/api/characters/${fichaId}/effects`, { method: 'POST', body: corpo })
+}
+
 /** Um parceiro de Poder Zero Combinado (Fabula Ultima, Atlas High Fantasy p. 131), com o Relógio Zero dele. */
 export interface ParceiroZero {
   fichaId: string
