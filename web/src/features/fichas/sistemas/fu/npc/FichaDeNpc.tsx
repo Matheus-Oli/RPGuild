@@ -219,11 +219,16 @@ export function FichaDeNpc({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="fx-pq">Ajustes de poderes e equipamento (somam à conta do livro):</span>
+        <span className="fx-pq">
+          Ajustes de poderes e equipamento (somam à conta do livro). PV e PM de poderes, como Mais
+          Pontos de Vida, entram antes de a patente multiplicar; os finais, depois:
+        </span>
         {(
           [
-            ['hp', 'PV', -999, 9999],
-            ['mp', 'PM', -999, 9999],
+            ['powerHp', 'PV de poderes', -999, 9999],
+            ['powerMp', 'PM de poderes', -999, 9999],
+            ['hp', 'PV final', -999, 9999],
+            ['mp', 'PM final', -999, 9999],
             ['defense', 'Defesa', -99, 99],
             ['magicDefense', 'Defesa Mágica', -99, 99],
             ['initiative', 'Iniciativa', -99, 99],

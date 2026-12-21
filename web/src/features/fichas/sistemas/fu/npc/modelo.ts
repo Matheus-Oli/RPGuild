@@ -91,6 +91,12 @@ export interface AjustesDeNpc {
   defense: number
   magicDefense: number
   initiative: number
+  /**
+   * PV e PM de poderes (Mais Pontos de Vida, Conjurador), somados antes da patente multiplicar (p. 295):
+   * no elite e no campeão entram na conta do soldado. `hp` e `mp` somam no valor final.
+   */
+  powerHp: number
+  powerMp: number
 }
 export const SEM_AJUSTES: AjustesDeNpc = {
   hp: 0,
@@ -98,6 +104,8 @@ export const SEM_AJUSTES: AjustesDeNpc = {
   defense: 0,
   magicDefense: 0,
   initiative: 0,
+  powerHp: 0,
+  powerMp: 0,
 }
 
 export interface RegraDeNpc {
@@ -135,6 +143,8 @@ export interface PerfilDeNpc {
   noInitiative: boolean
   /** Bônus fixo nos Accuracy e Magic Checks (o familiar do Diabolist, +3). */
   extraAccuracy?: number
+  /** O nível de quem tem o familiar: troca a conta dos PV (`hpDoFamiliar`). */
+  ownerLevel?: number
 }
 
 export const PERFIL_COMUM: PerfilDeNpc = {
@@ -163,6 +173,7 @@ export const perfilDoFamiliar = (nivelDoDono: number): PerfilDeNpc => ({
   extraDamage: 0,
   noInitiative: true,
   extraAccuracy: 3,
+  ownerLevel: nivelDoDono,
 })
 
 /** PV máximos do familiar: 5 × o dado base de MIG + metade do nível do dono (arredondado para baixo). */
@@ -281,6 +292,8 @@ export function normalizarNpc(bruto: unknown): DadosDoNpc {
       defense: inteiro(ajuste.defense, -99, 99, 0),
       magicDefense: inteiro(ajuste.magicDefense, -99, 99, 0),
       initiative: inteiro(ajuste.initiative, -99, 99, 0),
+      powerHp: inteiro(ajuste.powerHp, -999, 9999, 0),
+      powerMp: inteiro(ajuste.powerMp, -999, 9999, 0),
     },
   }
 }
@@ -337,9 +350,12 @@ export function calcularNpc(d: DadosDoNpc, perfil: PerfilDeNpc = PERFIL_COMUM): 
   const elite = d.rank === 'elite'
   const campeao = d.rank === 'champion'
   const soldados = campeao ? d.replaces : 1
-  const hpBase = 2 * d.level + 5 * atributos.mig
+  const hpBase =
+    (perfil.ownerLevel != null
+      ? hpDoFamiliar(atributos.mig, perfil.ownerLevel)
+      : 2 * d.level + 5 * atributos.mig) + d.adjust.powerHp
   const hpMax = (elite ? hpBase * 2 : campeao ? hpBase * soldados : hpBase) + d.adjust.hp
-  const mpBase = d.level + 5 * atributos.wlp
+  const mpBase = d.level + 5 * atributos.wlp + d.adjust.powerMp
   const mpMax = (campeao ? mpBase * 2 : mpBase) + d.adjust.mp
   const bonusDePrecisao = Math.floor(d.level / 10) + (perfil.extraAccuracy ?? 0)
   const bonusDeDano = faixas * 5 + perfil.extraDamage

@@ -180,6 +180,26 @@ export function Medidas() {
           Cura de quem tem Dosagem Precisa (PV e PM até 150% do máximo, até o fim da cena)
         </label>
       )}
+      {editavel && dados.kind !== 'npc' && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="fx-pq">
+            Ajuste permanente do máximo (artefato, Peculiaridade, mestre):
+          </span>
+          {(['hp', 'mp'] as const).map((m) => (
+            <label key={m} className="fx-pq flex items-center gap-1.5">
+              {m === 'hp' ? 'PV' : 'PM'}
+              <CampoNumerico
+                className="fu-atual"
+                rotulo={`Ajuste permanente de ${m === 'hp' ? 'PV' : 'PM'} máximos`}
+                valor={dados.maxAdjust[m]}
+                min={-999}
+                max={999}
+                aoMudar={(v) => mudarDados({ maxAdjust: { [m]: v } })}
+              />
+            </label>
+          ))}
+        </div>
+      )}
       <IguariasRecebidas />
       <span className="fx-pq">Crise com {limiteDaCrisis(dados)} de PV ou menos.</span>
       {lembretes.length > 0 && (

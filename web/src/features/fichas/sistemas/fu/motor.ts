@@ -522,6 +522,23 @@ export function parcelasDaFicha(d: DadosFu): Record<AlvoDoBonus, Parcela[]> {
     p.defense.push({ valor: 2, origem: d.quirk.name || 'Fera Falante' })
     p.magicDefense.push({ valor: 2, origem: d.quirk.name || 'Fera Falante' })
   }
+  // Itens raros do livro com PV ou PM máximos no efeito próprio (a Quality encomendada substitui o efeito).
+  for (const item of itensEquipados(d)) {
+    if (!item.rare || item.rare.quality?.catalog) continue
+    if (item.rare.example === 'onion-ring' && d.classes.length) {
+      // Anel de Cebolas (p. 287): +2 PV e PM por classe diferente.
+      const valor = 2 * new Set(d.classes.map((c) => c.catalog ?? c.id)).size
+      p.hp.push({ valor, origem: item.name })
+      p.mp.push({ valor, origem: item.name })
+    }
+    // Oricalco (Atlas High Fantasy, p. 80): +10 PV.
+    if (item.rare.example === 'orichalcum') p.hp.push({ valor: 10, origem: item.name })
+  }
+  // Mudanças permanentes escritas na ficha (o NPC tem os ajustes dele).
+  if (d.kind !== 'npc') {
+    if (d.maxAdjust.hp) p.hp.push({ valor: d.maxAdjust.hp, origem: 'Ajuste permanente' })
+    if (d.maxAdjust.mp) p.mp.push({ valor: d.maxAdjust.mp, origem: 'Ajuste permanente' })
+  }
   // Tecnosferas (Atlas Techno Fantasy): +5 HP e MP do perfil (p. 134 e 138) e as hoplosferas dos itens.
   if (d.technospheres.profile === 'full' || d.technospheres.profile === 'mnemo') {
     p.hp.push({ valor: 5, origem: 'Tecnosferas' })

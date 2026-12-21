@@ -109,9 +109,10 @@ public static class EstudoDeNpc
         var especie = Texto(npc["species"]);
 
         var ajuste = npc["adjust"] as JsonObject ?? [];
-        var hpBase = 2 * nivel + 5 * dado["mig"];
+        // PV e PM de poderes entram antes de a patente multiplicar (p. 295).
+        var hpBase = 2 * nivel + 5 * dado["mig"] + Inteiro(ajuste["powerHp"], 0);
         var hp = (posto == "elite" ? hpBase * 2 : posto == "champion" ? hpBase * substituidos : hpBase) + Inteiro(ajuste["hp"], 0);
-        var mpBase = nivel + 5 * dado["wlp"];
+        var mpBase = nivel + 5 * dado["wlp"] + Inteiro(ajuste["powerMp"], 0);
         var mp = (posto == "champion" ? mpBase * 2 : mpBase) + Inteiro(ajuste["mp"], 0);
 
         resposta["rank"] = posto;

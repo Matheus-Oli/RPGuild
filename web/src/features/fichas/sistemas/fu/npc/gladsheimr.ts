@@ -1,4 +1,4 @@
-import type { DadosDoNpc } from './modelo'
+import { SEM_AJUSTES, type DadosDoNpc } from './modelo'
 
 /** O Gladsheimr, o veículo de grupo de exemplo do Atlas Techno Fantasy (p. 69), como modelo de NPC. */
 export const GLADSHEIMR: DadosDoNpc = {
@@ -59,5 +59,5 @@ export const GLADSHEIMR: DadosDoNpc = {
     },
   ],
   notes: '',
-  adjust: { hp: 0, mp: 0, defense: 0, magicDefense: 0, initiative: 0 },
+  adjust: { ...SEM_AJUSTES },
 }

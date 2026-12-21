@@ -9,7 +9,7 @@ import {
 import type { Remendo } from '../../remendo'
 import { ATRIBUTOS, type Atributo, type DadosFu, type Dado } from './dados'
 import { heroicaDoCatalogo, HEROICAS } from './heroicas'
-import { NIVEL_MAXIMO, podeSubirDeNivel, XP_POR_NIVEL } from './regras'
+import { atualDa, NIVEL_MAXIMO, podeSubirDeNivel, XP_POR_NIVEL } from './regras'
 import {
   NIVEL_DA_MNEMOSFERA_DOMINADA,
   nivelDaMnemosfera,
@@ -342,6 +342,9 @@ export function subirDeNivel(
     exp: d.exp - XP_POR_NIVEL,
     classes,
     traits: { identity: s.identity.trim(), theme: s.theme.trim() },
+    // Só os máximos sobem (p. 227): o "cheio" (null) vira o número de agora.
+    hp: { current: atualDa(d, 'hp') },
+    mp: { current: atualDa(d, 'mp') },
   }
   if (novoNivel > d.level && pedeAtributo(d, novoNivel) && s.atributo)
     remendo.attributes = { [s.atributo]: Math.min(12, d.attributes[s.atributo] + 2) as Dado }

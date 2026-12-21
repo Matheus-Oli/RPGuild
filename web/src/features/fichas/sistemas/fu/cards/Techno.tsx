@@ -8,7 +8,6 @@ import { lerDL } from '@/features/rolagens/checkFu'
 import { useRolarNaFicha } from '../../../rolagens/contexto'
 import {
   calcularNpc,
-  hpDoFamiliar,
   normalizarNpc,
   npcVazio,
   perfilDoFamiliar,
@@ -263,7 +262,7 @@ function Familiar() {
     ? normalizarNpc(dados.familiar)
     : { ...npcVazio('Familiar'), species: 'demon' as const, level: 5 }
   const npc = { ...base, species: 'demon' as const, level: 5, rank: 'soldier' as const }
-  const hpMax = hpDoFamiliar(npc.attributes.mig, nivel)
+  const hpMax = calcularNpc(npc, perfil).hpMax
   const hp = Math.min(hpMax, dados.familiarHp ?? hpMax)
   return (
     <div className="flex flex-col gap-1.5">
@@ -271,7 +270,7 @@ function Familiar() {
         Familiar (Diabolista)
       </Titulo>
       <span className="fx-pq num">
-        PV {hp} / {hpMax} (5 × d{npc.attributes.mig} + {Math.floor(nivel / 2)})
+        PV {hp} / {hpMax} (5 × d{npc.attributes.mig} + {Math.floor(nivel / 2)}, mais os ajustes)
       </span>
       {editavel && (
         <div className="flex flex-wrap gap-1">

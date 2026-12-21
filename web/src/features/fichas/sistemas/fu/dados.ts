@@ -347,6 +347,11 @@ const esquema = z.object({
   hp: medida(),
   mp: medida(),
   ip: medida(),
+  /**
+   * O que muda para sempre os PV e PM máximos do personagem e o motor não sabe sozinho (artefato, fim de
+   * uma Peculiaridade, decisão do mestre). O NPC usa `npc.adjust`.
+   */
+  maxAdjust: objeto({ hp: inteiro(-999, 999, 0), mp: inteiro(-999, 999, 0) }),
   fabulaPoints: inteiro(0, 999, 3),
   bonds: lista(esquemaDoBond, MAXIMO_DE_BONDS),
   /** `catalog` null = classe livre; nível 10 = dominada (passos 4 e 5). */
@@ -704,6 +709,9 @@ const esquema = z.object({
       defense: inteiro(-99, 99, 0),
       magicDefense: inteiro(-99, 99, 0),
       initiative: inteiro(-99, 99, 0),
+      /** PV e PM de poderes, somados antes de a patente multiplicar (p. 295). */
+      powerHp: inteiro(-999, 9999, 0),
+      powerMp: inteiro(-999, 9999, 0),
     }),
   }),
   /**

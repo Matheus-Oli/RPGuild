@@ -6,6 +6,7 @@ import {
   calcularNpc,
   faixasDeNivel,
   normalizarNpc,
+  SEM_AJUSTES,
   type EspecieDeNpc,
   type PostoDeNpc,
 } from '../npc/modelo'
@@ -225,8 +226,10 @@ export function criarDadosDoModelo(m: ModeloDeNpc): DadosFu {
   const c = calcularNpc(normalizarNpc(modeloSemAjuste(dados)))
   const fixo = (s: string, dado: number) => (/^[+-]/.test(s) ? Number(s) : Number(s) - dado)
   dados.npc.adjust = {
-    hp: m.pv < 0 ? 0 : m.pv - c.hpMax,
-    mp: m.pm - c.mpMax,
+    ...SEM_AJUSTES,
+    // No soldado a sobra vai como PV e PM de poderes: se o mestre o promover, a patente multiplica (p. 295).
+    [m.posto === 'soldier' ? 'powerHp' : 'hp']: m.pv < 0 ? 0 : m.pv - c.hpMax,
+    [m.posto === 'soldier' ? 'powerMp' : 'mp']: m.pm - c.mpMax,
     initiative: m.inic - (c.iniciativa ?? 0),
     defense: fixo(m.def, c.atributos.dex),
     magicDefense: fixo(m.dm, c.atributos.ins),
