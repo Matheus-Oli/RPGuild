@@ -1,6 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Escolha } from '@/components/comum/Escolha'
+import { defense, magicDefense } from '@/features/fichas/sistemas/fu/regras'
+import { lerDados } from '@/features/fichas/sistemas/fu/dados'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
+import { consultaDaFicha, useFichas } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
 import { trocarAlvosDoConflito, type AlvoDoConflito } from '@/lib/api/rolagens'
 
@@ -26,6 +30,24 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
   const [escondida, setEscondida] = useState(true)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
+  // O alvo pode ser uma ficha da campanha: nome e defesas vêm dela, e os efeitos chegam a ela.
+  const fichas = useFichas(campanha.id).data ?? []
+  const [fichaId, setFichaId] = useState('')
+  const nomeDaFicha = (id: string | null | undefined) => fichas.find((f) => f.id === id)?.name
+  const escolherFicha = async (id: string) => {
+    setFichaId(id)
+    if (!id) return
+    try {
+      const f = await queryClient.fetchQuery(consultaDaFicha(id))
+      if (f.data.system !== 'fu') return
+      const d = lerDados(f.data)
+      setNome(f.name.slice(0, 80))
+      setDefesa(String(defense(d)))
+      setMagica(String(magicDefense(d)))
+    } catch {
+      setErro('Não foi possível ler a ficha. Digite os números.')
+    }
+  }
 
   const salvar = async (lista: AlvoDoConflito[]) => {
     setErro('')
@@ -39,6 +61,7 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
           defense: a.defense ?? 0,
           magicDefense: a.magicDefense,
           hidden: a.hidden,
+          characterId: a.characterId ?? null,
         })),
       )
       queryClient.setQueryData<DetalheDaCampanha>(chaveDaCampanha(campanha.id), (c) =>
@@ -70,9 +93,11 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
         defense: def,
         magicDefense: lerDefesa(magica) ?? null,
         hidden: escondida,
+        characterId: fichaId || null,
       },
     ])
     if (ok) {
+      setFichaId('')
       setNome('')
       setDefesa('')
       setMagica('')
@@ -91,6 +116,11 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
           {alvos.map((a) => (
             <li key={a.id} className="bj-alvo">
               <b>{a.name}</b>
+              {a.characterId && (
+                <span className="fx-pq" title="Os efeitos automáticos chegam a esta ficha">
+                  ficha: {nomeDaFicha(a.characterId) ?? 'ligada'}
+                </span>
+              )}
               <span className="num">
                 Def. {a.defense}
                 {a.magicDefense != null ? ` · M. Def. ${a.magicDefense}` : ''}
@@ -119,6 +149,20 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
             </li>
           ))}
         </ul>
+      )}
+      {fichas.length > 0 && (
+        <Escolha
+          rotulo="Ficha do alvo"
+          compacta
+          vazia="Sem ficha (só nome e Defesa)"
+          valor={fichaId}
+          opcoes={fichas.map((f) => ({
+            valor: f.id,
+            rotulo: f.name,
+            detalhe: f.isNpc ? 'NPC' : 'Jogador',
+          }))}
+          aoMudar={(v) => void escolherFicha(v)}
+        />
       )}
       <div className="bj-alvo-novo">
         <input

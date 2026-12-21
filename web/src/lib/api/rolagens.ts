@@ -134,6 +134,8 @@ export interface AlvoDoConflito {
   defense: number | null
   magicDefense: number | null
   hidden: boolean
+  /** A ficha da campanha que o alvo representa (Fabula Ultima: os efeitos automáticos chegam a ela). */
+  characterId?: string | null
 }
 
 /** Troca a lista inteira dos alvos do conflito (só o mestre): `PUT /api/campaigns/{id}/tray/targets`. */
@@ -145,6 +147,7 @@ export function trocarAlvosDoConflito(
     defense: number
     magicDefense: number | null
     hidden: boolean
+    characterId?: string | null
   }[],
 ) {
   return api<{ targets: AlvoDoConflito[] }>(`/api/campaigns/${campanhaId}/tray/targets`, {

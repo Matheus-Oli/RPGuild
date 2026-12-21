@@ -98,6 +98,9 @@ public static class ErrosDeRolagem
     public static readonly Erro EscondidaDesligada = new(
         TipoErro.Proibido, "Rolagens escondidas desligadas", "O mestre desligou as rolagens escondidas nesta campanha.");
 
+    public static readonly Erro FichaDoAlvoForaDaCampanha = new(
+        TipoErro.Validacao, "Ficha do alvo", "A ficha de um alvo do conflito precisa ser desta campanha.");
+
     public static readonly Erro NaoEncontrada = new(
         TipoErro.NaoEncontrado, "Rolagem não encontrada", "A rolagem não existe nesta campanha (ou já passou dos 7 dias).");
 

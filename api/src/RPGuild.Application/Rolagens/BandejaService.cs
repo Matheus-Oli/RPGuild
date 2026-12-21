@@ -1,5 +1,6 @@
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Fichas;
 using RPGuild.Domain.Campanhas;
 
 namespace RPGuild.Application.Rolagens;
@@ -9,6 +10,7 @@ namespace RPGuild.Application.Rolagens;
 /// </summary>
 public sealed class BandejaService(
     ICampanhaRepository campanhas,
+    IFichaRepository fichas,
     AcessoACampanha acessos,
     PedidoDeTesteService pedidos,
     EventosDaBandeja eventos) : IBandejaDaCampanha
@@ -37,7 +39,7 @@ public sealed class BandejaService(
 
     /// <summary>
     /// Fabula Ultima, só o mestre: troca a lista inteira dos alvos do conflito (lista vazia limpa). O id de um alvo que já
-    /// existe se mantém; alvo novo ganha id. O TrayTargetsChanged sai só se algo mudou (completo para o mestre, sem as
+    /// existe se mantém; alvo novo ganha id. Um alvo pode apontar para uma ficha da campanha (`characterId`). O TrayTargetsChanged sai só se algo mudou (completo para o mestre, sem as
     /// defesas escondidas para os outros). O request já chega validado.
     /// </summary>
     public async Task<Resultado<AlvosDoConflitoResponse>> TrocarAlvosAsync(
@@ -50,6 +52,18 @@ public sealed class BandejaService(
         }
 
         var campanha = acesso.Valor!;
+        var ligadas = request.Alvos!.Where(a => a.FichaId is not null).Select(a => a.FichaId!.Value).ToHashSet();
+        if (ligadas.Count > 0)
+        {
+            var daCampanha = (await fichas.ListarDaCampanhaAsync(campanhaId, campanha.OwnerId, null, cancellationToken))
+                .Select(f => f.Id)
+                .ToHashSet();
+            if (!ligadas.IsSubsetOf(daCampanha))
+            {
+                return ErrosDeRolagem.FichaDoAlvoForaDaCampanha;
+            }
+        }
+
         var existentes = RegrasDosAlvos.Ler(campanha).Select(a => a.Id).ToHashSet();
         var alvos = request.Alvos!
             .Select(a => new AlvoDoConflito(
@@ -57,7 +71,8 @@ public sealed class BandejaService(
                 a.Nome.Trim(),
                 a.Defesa,
                 a.DefesaMagica,
-                a.Escondida))
+                a.Escondida,
+                a.FichaId))
             .ToList();
         if (campanha.TrocarAlvosDoConflito(RegrasDosAlvos.Gravar(alvos)))
         {

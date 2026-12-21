@@ -12,12 +12,15 @@ namespace RPGuild.Application.Rolagens;
 /// </summary>
 /// <param name="Defesa">Null só na versão de quem não pode ver (alvo escondido, para os jogadores).</param>
 /// <param name="DefesaMagica">Opcional (os feitiços, no passo 8).</param>
+/// <param name="FichaId">Opcional: a ficha da campanha que o alvo representa (NPC do mestre ou PJ), para os efeitos
+/// automáticos chegarem a ela.</param>
 public sealed record AlvoDoConflito(
     [property: JsonPropertyName("id")] Guid Id,
     [property: JsonPropertyName("name")] string Nome,
     [property: JsonPropertyName("defense")] int? Defesa,
     [property: JsonPropertyName("magicDefense")] int? DefesaMagica,
-    [property: JsonPropertyName("hidden")] bool Escondida);
+    [property: JsonPropertyName("hidden")] bool Escondida,
+    [property: JsonPropertyName("characterId")] Guid? FichaId = null);
 
 /// <param name="Id">Null num alvo novo (o servidor cria o id); o id de um alvo que já existe se mantém.</param>
 public sealed record AlvoDoConflitoRequest(
@@ -25,7 +28,8 @@ public sealed record AlvoDoConflitoRequest(
     [property: JsonPropertyName("name")] string Nome,
     [property: JsonPropertyName("defense")] int Defesa,
     [property: JsonPropertyName("magicDefense")] int? DefesaMagica,
-    [property: JsonPropertyName("hidden")] bool Escondida);
+    [property: JsonPropertyName("hidden")] bool Escondida,
+    [property: JsonPropertyName("characterId")] Guid? FichaId = null);
 
 /// <summary>
 /// A lista inteira de alvos (troca tudo; lista vazia limpa o conflito).
