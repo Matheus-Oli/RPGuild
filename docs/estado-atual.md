@@ -176,6 +176,15 @@ Decisões fixas: front no Cloudflare Pages; API numa VM Oracle (Docker Compose +
 - Hangfire com 2 workers (pool de 10 conexões do Npgsql); memória enxuta para a VM de 1 GB (Server GC desligado, teto do heap em 70% do limite do contêiner).
 - Se o WebSocket não passar pela Pages Function, o SignalR cai para SSE e long polling sozinho.
 
+## Telas do mestre: itens do grupo e editar o jogador (21/12/2026)
+
+Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `feature/fabula-ultima` (PR 54):
+
+- **O mestre edita PV, nível, XP e dinheiro do jogador** em dois lugares: EDITAR no painel do jogador (seção Jogadores) e nos próprios campos da ficha do jogador. A API aceita do mestre só essas chaves de `data` (`CamposDoMestre`): D&D `hp.current/temp`, `identity.xp`, `coins` e `levelUpsGranted`; CoC `hp`, `magic`, `sanity` e `luck` (current) e `finances`; FU `hp/mp/ip.current`, `level`, `exp` e `inventory.zenit`.
+- **Nível no D&D:** o mestre não troca o número; clica em "Liberar subida de nível" (`data.levelUpsGranted`). O jogador vê o aviso ao lado do "Subir de nível", e cada nível confirmado no assistente gasta uma subida liberada (o assistente não trava sem ela).
+- **Item da campanha (D&D):** o mestre deixa o item disponível (`campaign_items`, `GET/POST/PUT/DELETE /api/campaigns/{id}/items`, evento `CampaignItemsChanged`); cada jogador pega uma cópia pela aba "Do mestre" do Adicionar item, quantas vezes quiser. A cópia leva `fromGm` (marca "mestre") e não muda quando o original é editado ou apagado.
+- **Seção "Itens do grupo"** na página da campanha, entre Mapa e Relógios, **opcional**: o mestre liga em Regras da mesa (`optionalRules` `groupItems`, só D&D e FU). D&D: itens da campanha. FU: estoque de materiais (só o mestre), pedidos de fabricação (mestre aprova ou recusa; jogador vê e cancela os dele) e baú de tecnosferas (mestre passa para qualquer ficha; jogador pega para a própria), cada parte com a regra dela ligada. Recolher material e devolver esfera ao baú continuam na ficha.
+
 ## Nova feature v1: exclusão de conta (02/12/2026)
 
 - A pessoa exclui a própria conta no Perfil (Zona de perigo), com a senha atual e o botão de segurar.
