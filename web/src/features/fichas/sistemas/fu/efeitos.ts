@@ -61,7 +61,9 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
     'crisis',
   ),
   'shadow-strike': lembrete(),
-  'painful-lessons': lembrete(),
+  'painful-lessons': auto(
+    'Quando outra criatura faz você perder PV: botão no card Estudar, com +NP no Estudo dela.',
+  ),
   'dark-blood': lembrete('Resistente a dano de trevas e veneno.', 'crisis'),
   // Elementalist
   cataclysm: auto(
@@ -107,7 +109,9 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   protect: lembrete(),
   // Loremaster
   'flash-of-insight': lembrete(),
-  focused: auto('+NP × 3 no PM máximo (o +NP nos testes abertos de AST + AST fica como lembrete).'),
+  focused: auto(
+    '+NP × 3 no PM máximo e +NP nos testes abertos de AST + AST (sem DL nem oposição, e no Estudo).',
+  ),
   'knowledge-is-power': lembrete(),
   'quick-assessment': lembrete(),
   'trained-memory': lembrete(),
@@ -118,7 +122,9 @@ export const EFEITO_DA_SKILL: Record<string, EfeitoDaSkill> = {
   encourage: lembrete(),
   persuasive: lembrete(),
   // Rogue
-  'high-speed': lembrete(),
+  'high-speed': auto(
+    'Botão no card Ações de conflito: paga 10 PM e rola o ataque livre, o Impedimento ou o Objetivo com +NP.',
+  ),
   dodge: auto(
     '+NP na Defesa sem escudo nem armadura marcial equipados.',
     'sem-escudo-nem-armadura-marcial',

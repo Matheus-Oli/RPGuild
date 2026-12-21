@@ -23,15 +23,15 @@ import {
   type LinhaDaMistura,
 } from '../acoes'
 import { receberDano } from '../conflito'
-import { STATUS, type DadosFu } from '../dados'
+import { ATRIBUTOS, STATUS, type Atributo, type DadosFu } from '../dados'
 import { FEITICOS, feiticoParaAFicha } from '../feiticos'
 import { itemLivre } from '../inventario'
-import { armasNasMaos, slTotal, type ArmaNaMao } from '../motor'
+import { armasNasMaos, slTotal, temHeroica, type ArmaNaMao } from '../motor'
 import { atualDa, dadoAtual, perder, recuperar, temDosagemPrecisa } from '../regras'
 import { ataqueDaArma, bonusNoOposto, checkDoPar, nomeDoPar } from '../testes'
 import { useFu } from '../useFu'
 import { Lancar } from './Feiticos'
-import { nomeDoCodigo, deDano } from '../textos'
+import { NOME_DO_ATRIBUTO, nomeDoCodigo, deDano } from '../textos'
 
 /**
  * As Skills de ação do livro básico com botão (decisão 1B): gastam o custo, rolam o Check quando a
@@ -40,16 +40,19 @@ import { nomeDoCodigo, deDano } from '../textos'
  */
 export function AcoesDasSkills() {
   const { dados } = useFu()
-  const acoes = acoesDaFicha(dados)
+  // Alta Velocidade tem botão próprio (ataque livre, Impedimento ou Objetivo, com +NP).
+  const acoes = acoesDaFicha(dados).filter((a) => a.skill !== 'high-speed')
+  const velocidade = slTotal(dados, 'high-speed') > 0
   const sombrio = slTotal(dados, 'shadow-strike') > 0
   const brecha = slTotal(dados, 'breach') > 0
   const alquimia = dados.gadgets.alchemy
   const tecnomagia = dados.gadgets.magitech
-  if (!acoes.length && !sombrio && !brecha && !alquimia && !tecnomagia) return null
+  if (!acoes.length && !velocidade && !sombrio && !brecha && !alquimia && !tecnomagia) return null
   return (
     <div className="flex flex-col gap-2">
       <span className="lb">Poderes de ação</span>
       <ul className="fu-acoes">
+        {velocidade && <AltaVelocidade />}
         {sombrio && <ShadowStrike />}
         {brecha && <Breach />}
         {acoes.map((a) => (
@@ -197,6 +200,128 @@ function EscolhaDaArma({
       opcoes={armas.map((a) => ({ valor: a.mao, rotulo: a.nome }))}
       aoMudar={aoMudar}
     />
+  )
+}
+
+const MP_DA_ALTA_VELOCIDADE = 10
+/** Silent Hunter (Natural Fantasy): o ataque livre da Alta Velocidade com estas armas causa 5 × NP a mais. */
+const ARMAS_DO_CACADOR = ['bow', 'spear', 'thrown']
+
+/**
+ * Alta Velocidade (Rogue): no começo do conflito, 10 PM e uma opção com +NP no teste: ataque livre
+ * (com a arma), Impedimento ou Objetivo (com os dois atributos escolhidos).
+ */
+function AltaVelocidade() {
+  const { dados, mudarDados } = useFu()
+  const editavel = useEdicao()
+  const { podeRolar, rolar } = useRolarNaFicha()
+  const sl = slTotal(dados, 'high-speed')
+  const armas = armasNasMaos(dados)
+  const [opcao, setOpcao] = useState<'ataque' | 'hinder' | 'objective'>(
+    armas.length ? 'ataque' : 'hinder',
+  )
+  const [mao, setMao] = useState('')
+  const [a1, setA1] = useState<Atributo>('dex')
+  const [a2, setA2] = useState<Atributo>('ins')
+  const [aviso, setAviso] = useState('')
+  const arma = armas.find((a) => a.mao === mao) ?? armas[0]
+  const falta = faltaPara(dados, { mp: MP_DA_ALTA_VELOCIDADE })
+  const cacador =
+    temHeroica(dados, 'silent-hunter') > 0 &&
+    !!arma &&
+    ARMAS_DO_CACADOR.includes(arma.numeros.categoria)
+  const danoDoCacador = cacador ? 5 * sl : 0
+
+  const usar = async () => {
+    if (falta) return
+    if (opcao === 'ataque') {
+      if (!arma) return
+      const r = await rolar(ataqueDaArma(dados, arma, { precisao: sl, extra: danoDoCacador }))
+      if (!r) return
+    } else {
+      const nome = opcao === 'hinder' ? 'Impedimento' : 'Objetivo'
+      const r = await rolar(
+        checkDoPar(
+          dados,
+          [a1, a2],
+          `Alta Velocidade · ${nome} · ${nomeDoPar([a1, a2])} +${sl}`,
+          sl,
+        ),
+      )
+      if (!r) return
+    }
+    mudarDados((d) => perder(d, 'mp', MP_DA_ALTA_VELOCIDADE))
+    setAviso(
+      opcao === 'ataque'
+        ? `Alta Velocidade (−10 PM): ataque livre com ${arma?.nome}, +${sl} na Precisão${danoDoCacador ? ` e +${danoDoCacador} de dano (Caçador Silencioso; o alvo não faz ataques livres até o fim do turno)` : ''}.`
+        : `Alta Velocidade (−10 PM): ${opcao === 'hinder' ? 'Impedimento contra ND 10' : 'Objetivo'}, +${sl} no teste.`,
+    )
+  }
+
+  const atributos = ATRIBUTOS.map((a) => ({ valor: a, rotulo: NOME_DO_ATRIBUTO[a].sigla }))
+  return (
+    <li className="fu-acao">
+      <b>
+        Alta Velocidade <span className="fx-pq">(NP {sl})</span>
+      </b>
+      <span className="fx-pq">
+        No começo do conflito, antes da primeira rodada · 10 PM · ataque livre, Impedimento ou
+        Objetivo, com +{sl} no teste.
+      </span>
+      {editavel && podeRolar && (
+        <div className="fx-row">
+          <Escolha
+            rotulo="Opção da Alta Velocidade"
+            formato="botoes"
+            compacta
+            valor={opcao}
+            opcoes={[
+              ...(armas.length ? [{ valor: 'ataque', rotulo: 'Ataque livre' }] : []),
+              { valor: 'hinder', rotulo: 'Impedimento' },
+              { valor: 'objective', rotulo: 'Objetivo' },
+            ]}
+            aoMudar={(v) => v && setOpcao(v as typeof opcao)}
+          />
+          {opcao === 'ataque' && arma ? (
+            <EscolhaDaArma
+              rotulo="Arma do ataque livre"
+              armas={armas}
+              valor={arma.mao}
+              aoMudar={setMao}
+            />
+          ) : (
+            <>
+              <Escolha
+                rotulo="Primeiro atributo"
+                formato="botoes"
+                compacta
+                valor={a1}
+                opcoes={atributos}
+                aoMudar={(v) => v && setA1(v as Atributo)}
+              />
+              <Escolha
+                rotulo="Segundo atributo"
+                formato="botoes"
+                compacta
+                valor={a2}
+                opcoes={atributos}
+                aoMudar={(v) => v && setA2(v as Atributo)}
+              />
+            </>
+          )}
+          <button
+            type="button"
+            className="fu-botao fu-rolar"
+            disabled={!!falta || (opcao === 'ataque' && !arma)}
+            title={falta ?? undefined}
+            onClick={() => void usar()}
+          >
+            Usar e rolar (−10 PM)
+          </button>
+        </div>
+      )}
+      <Aviso texto={aviso} />
+    </li>
   )
 }
 

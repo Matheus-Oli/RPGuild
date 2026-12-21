@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useAlvosDeEstudo } from '@/lib/api/fichas'
 import { useRolarNaFicha } from '../../../rolagens/contexto'
 import { Revelado } from '../EstudoRevelado'
+import { slTotal } from '../motor'
 import { estudoDeNpc } from '../testes'
 import { useFu } from '../useFu'
 
@@ -27,6 +28,14 @@ export function Estudar() {
   const lista = alvos.data ?? []
   const acessorio = dados.inventory.items.find((i) => i.id === dados.equipment.accessory)
   const omnidex = acessorio?.rare?.example === 'omnidex'
+  const licao = slTotal(dados, 'painful-lessons')
+  const estudar = async (a: (typeof lista)[number], licaoDolorosa = false) => {
+    const r = await rolar(estudoDeNpc(dados, a.id, a.name, { licaoDolorosa }))
+    if (!r) return
+    const novo = { ...guardado, [a.id]: { epoch: a.epoch, rolagemId: r.id } }
+    setGuardado(novo)
+    localStorage.setItem(chaveDoArmazem(ficha.id), JSON.stringify(novo))
+  }
   if (!lista.length) return <span className="fx-pq">Nenhum NPC em cena para estudar agora.</span>
   return (
     <ul className="fu-acoes">
@@ -41,23 +50,29 @@ export function Estudar() {
             <b>{a.name}</b>
             {g && <Revelado campanhaId={ficha.campaignId} rolagemId={g.rolagemId} />}
             {podeRolar && (
-              <button
-                type="button"
-                className="fu-botao self-start"
-                disabled={jaEstudou}
-                title={
-                  jaEstudou ? 'Já estudado (só de novo se o NPC mudar ou escalonar)' : undefined
-                }
-                onClick={async () => {
-                  const r = await rolar(estudoDeNpc(dados, a.id, a.name))
-                  if (!r) return
-                  const novo = { ...guardado, [a.id]: { epoch: a.epoch, rolagemId: r.id } }
-                  setGuardado(novo)
-                  localStorage.setItem(chaveDoArmazem(ficha.id), JSON.stringify(novo))
-                }}
-              >
-                {jaEstudou ? 'Estudado' : g ? 'Estudar de novo' : 'Estudar (AST + AST)'}
-              </button>
+              <div className="fx-row">
+                <button
+                  type="button"
+                  className="fu-botao self-start"
+                  disabled={jaEstudou}
+                  title={
+                    jaEstudou ? 'Já estudado (só de novo se o NPC mudar ou escalonar)' : undefined
+                  }
+                  onClick={() => void estudar(a)}
+                >
+                  {jaEstudou ? 'Estudado' : g ? 'Estudar de novo' : 'Estudar (AST + AST)'}
+                </button>
+                {licao > 0 && !jaEstudou && (
+                  <button
+                    type="button"
+                    className="fu-botao self-start"
+                    title="Lição Dolorosa: quando esta criatura faz você perder PV, estude-a na hora."
+                    onClick={() => void estudar(a, true)}
+                  >
+                    Me feriu: Lição Dolorosa (+{licao})
+                  </button>
+                )}
+              </div>
             )}
           </li>
         )

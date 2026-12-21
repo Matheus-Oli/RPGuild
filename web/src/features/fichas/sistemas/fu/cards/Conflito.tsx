@@ -26,7 +26,7 @@ import {
 import { AFINIDADES, STATUS, type Afinidade, type Status } from '../dados'
 import { ITENS_DE_IP, TIPOS_DE_DANO } from '../equipamento'
 import { usarItemDeIp } from '../inventario'
-import { imuneAoStatus, lembretesDe, origensDaImunidade } from '../motor'
+import { imuneAoStatus, lembretesDe, origensDaImunidade, slTotal } from '../motor'
 import { atualDa, emCrisis, limiteDaCrisis, maximoDa } from '../regras'
 import { NOME_DO_STATUS, nomeDoCodigo, deDano } from '../textos'
 import { useFu } from '../useFu'
@@ -365,6 +365,9 @@ function JanelaDeDano({ onFechar }: { onFechar: (aviso?: string) => void }) {
                 ? `${valor} de dano ${semTipo ? 'sem tipo' : deDano(tipo)}: ${r.conta}.`
                 : '',
               st.length ? `Ficou ${st.map((s) => NOME_DO_STATUS[s].nome).join(', ')}.` : '',
+              r.perde > 0 && slTotal(dados, 'painful-lessons') > 0
+                ? 'Lição Dolorosa: estude quem feriu você no card Estudar.'
+                : '',
             ]
               .filter(Boolean)
               .join(' '),

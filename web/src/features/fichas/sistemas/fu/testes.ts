@@ -115,12 +115,15 @@ export function ataqueDaArma(
     alvo,
     duasArmas,
     extra = 0,
+    precisao = 0,
     tipo,
   }: {
     dl?: number
     alvo?: string
     duasArmas?: boolean
     extra?: number
+    /** Bônus a mais no Accuracy Check (Alta Velocidade: +NP no ataque livre). */
+    precisao?: number
     /** O tipo que o dano vira (Shadow Strike: dark; infusões). */
     tipo?: TipoDeDano
   } = {},
@@ -137,7 +140,10 @@ export function ataqueDaArma(
     categoria: 'fu_check',
     key: ordenado.join('+'),
     label: `Precisão · ${a.nome}`,
-    formula: comSituacional(par.map((x) => `1d${dadoAtual(d, x)}`).join('+'), bonusDePrecisao),
+    formula: comSituacional(
+      par.map((x) => `1d${dadoAtual(d, x)}`).join('+'),
+      bonusDePrecisao + precisao,
+    ),
     usaD20: false,
     atributos: [...par],
     ...(alvo ? { alvoDoConflito: alvo } : dl != null ? { dl } : {}),
@@ -234,6 +240,13 @@ export function magicCheck(
 export function checkDoRitual(d: DadosFu, par: Par, dl: number, label: string): TesteDaFicha {
   return { ...checkDoPar(d, par, label), dl }
 }
+
+/**
+ * Focused (Loremaster): +NP nos testes abertos (sem Difficulty Level nem oposição) de AST + AST.
+ * O Estudo é um deles.
+ */
+export const bonusDoFoco = (d: DadosFu, par: Par, aberto: boolean) =>
+  aberto && par[0] === 'ins' && par[1] === 'ins' ? slTotal(d, 'focused') : 0
 
 /** Guard (livro, p. 70): +2 nos testes opostos até o início do próximo turno. */
 export const BONUS_DO_GUARD_NO_OPOSTO = 2
@@ -392,14 +405,24 @@ export function feiticoDoFamiliar(
  * Estudar a ficha de um NPC em cena (livro, p. 70 e 319): Check aberto de INS + INS, chave `study`. O
  * servidor grava a faixa do resultado (7+, 10+, 13+) e o que cada uma revela vem da rolagem.
  */
-export function estudoDeNpc(d: DadosFu, npcId: string, nome: string): TesteDaFicha {
+export function estudoDeNpc(
+  d: DadosFu,
+  npcId: string,
+  nome: string,
+  { licaoDolorosa = false }: { licaoDolorosa?: boolean } = {},
+): TesteDaFicha {
+  const foco = bonusDoFoco(d, ['ins', 'ins'], true)
+  const licao = licaoDolorosa ? slTotal(d, 'painful-lessons') : 0
+  const bonus = [foco ? `Foco +${foco}` : '', licao ? `Lição Dolorosa +${licao}` : '']
+    .filter(Boolean)
+    .join(', ')
   return {
     categoria: 'fu_check',
     key: 'study',
-    label: `Estudar · ${nome}`,
+    label: `Estudar · ${nome}${bonus ? ` (${bonus})` : ''}`,
     formula: comSituacional(
       [dadoAtual(d, 'ins'), dadoAtual(d, 'ins')].map((n) => `1d${n}`).join('+'),
-      bonusDosChecks(d),
+      bonusDosChecks(d) + foco + licao,
     ),
     usaD20: false,
     atributos: ['ins', 'ins'],
