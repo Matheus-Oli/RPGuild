@@ -28,6 +28,7 @@ import {
   type FeiticoDeNpc,
 } from './npc/modelo'
 import { dadoAtual, emCrisis, forcaDoBond } from './regras'
+import { tipoDaTerioforma } from './techno/terioformas'
 import { ehItemVirtual } from './techno/veiculo'
 import { NOME_DO_ATRIBUTO } from './textos'
 
@@ -93,9 +94,12 @@ export function numerosDoAtaque(d: DadosFu, a: ArmaNaMao) {
     dano,
     bonusDePrecisao: somar(precisao),
     n: somar(dano),
-    /** O tipo de dano: o da arma, ou o do acessório com Damage Change. */
+    /** O tipo de dano: o da terioforma, o da hoplosfera, o do acessório com Damage Change ou o da arma. */
     tipoDeDano:
-      tipoDeDanoDaHoplosfera(d, a.item?.id) ?? tipoDeDanoTrocado(d) ?? a.numeros.tipoDeDano,
+      tipoDaTerioforma(d.mutant.active)?.tipo ??
+      tipoDeDanoDaHoplosfera(d, a.item?.id) ??
+      tipoDeDanoTrocado(d) ??
+      a.numeros.tipoDeDano,
     /** Quality Magical: mira a Magic Defense. */
     magica: armaMagica(a.item),
   }
@@ -175,7 +179,8 @@ export function numerosDoFeiticoOfensivo(d: DadosFu, s: FeiticoDaFicha) {
     dano,
     bonus: somar(extra.accuracy),
     n: f.dano ? somar(dano) : null,
-    tipoDeDano: f.dano?.tipo ?? null,
+    // Eletrófora, Pirófora, Pneumófora e Toxicófora: todo o dano dos feitiços vira o tipo delas.
+    tipoDeDano: f.dano ? (tipoDaTerioforma(d.mutant.active)?.tipo ?? f.dano.tipo) : null,
   }
 }
 
@@ -195,6 +200,8 @@ export function magicCheck(
     alvos,
     cataclismo = 0,
     lamina,
+    extra = 0,
+    tipo,
   }: {
     dl?: number
     alvos?: string[]
@@ -202,12 +209,16 @@ export function magicCheck(
     cataclismo?: number
     /** Spellblade (p. 186): a arma (não Arcane) pela qual o feitiço sai. */
     lamina?: ArmaNaMao
+    /** Dano a mais (dons de dano do Esper, Arpátida). */
+    extra?: number
+    /** O tipo que o dano vira (dons de dano do Esper). */
+    tipo?: TipoDeDano
   } = {},
 ): TesteDaFicha {
   const f = numerosDoFeitico(s)
   const numeros = numerosDoFeiticoOfensivo(d, s)
-  const { tipoDeDano } = numeros
-  const n = numeros.n == null ? null : numeros.n + Math.floor(cataclismo / 10) * 5
+  const tipoDeDano = numeros.tipoDeDano && (tipo ?? numeros.tipoDeDano)
+  const n = numeros.n == null ? null : numeros.n + Math.floor(cataclismo / 10) * 5 + extra
   // Spellblade: a fórmula do Accuracy da arma (atributos e bônus dela) e +SL se tiver DEX.
   // Talking Beast: o feitiço de NPC rola MIG + WLP (Atlas Natural Fantasy, p. 124).
   const par: Par = lamina

@@ -1,6 +1,7 @@
 import type { Remendo } from '../../remendo'
 import { efeitoDoArcano } from './arcanos'
 import { efeitoPassivoDoJardim } from './natural/jardim'
+import { PV_A_MAIS_DA_ANFIBIA } from './techno/terioformas'
 import { calculoDaFicha, dadoBaseDoNpc } from './npc/ficha'
 import {
   bonusDaFicha,
@@ -155,7 +156,7 @@ export const perder = (d: DadosFu, m: Medida, pontos: number, bonus: Bonus = bon
 
 /**
  * Recupera pontos (cura, MP, IP), sem passar do máximo; com `acima` (cura de quem tem Dosagem Precisa),
- * até 150% no HP e no MP.
+ * até 150% no HP e no MP. Com a terioforma Anfíbia manifestada, toda recuperação de PV soma 5.
  */
 export const recuperar = (
   d: DadosFu,
@@ -163,7 +164,18 @@ export const recuperar = (
   pontos: number,
   bonus: Bonus = bonusDaFicha(d),
   acima = false,
-) => gravar(d, m, atualDa(d, m, bonus) + Math.max(0, pontos), bonus, acima)
+) =>
+  gravar(
+    d,
+    m,
+    atualDa(d, m, bonus) +
+      Math.max(0, pontos) +
+      (m === 'hp' && pontos > 0 && d.mutant.active.includes('amphibian')
+        ? PV_A_MAIS_DA_ANFIBIA
+        : 0),
+    bonus,
+    acima,
+  )
 
 // ---------------------------------------------------------------- defesas
 

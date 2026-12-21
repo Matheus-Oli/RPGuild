@@ -19,6 +19,9 @@ export interface FonteDoAvanco {
   fumble: boolean
   /** A Opportunity anotada no Critical foi Progress (marca a caixa já de início). */
   oportunidadeProgress: boolean
+  /** A ficha que rolou e os atributos do Check (Dinamotéria e Taquitéria: 1 seção a mais). */
+  fichaId?: string
+  atributos?: string[]
 }
 
 export type ContarComo = 'sucesso' | 'falha'
@@ -38,6 +41,8 @@ export function contaDoAvanco(
   fonte: FonteDoAvanco,
   contar: ContarComo,
   gastarOportunidade: boolean,
+  /** A terioforma de quem rolou que dá 1 seção a mais no sucesso (o nome), ou null. */
+  terioforma: string | null = null,
 ): ContaDoAvanco {
   const sucesso = contar === 'sucesso'
   if (fonte.passou !== sucesso) return { secoes: 0, partes: [] }
@@ -54,6 +59,10 @@ export function contaDoAvanco(
   if (gastarOportunidade && podeGastarOportunidade(fonte, contar)) {
     secoes += 2
     partes.push('2 (oportunidade)')
+  }
+  if (sucesso && terioforma) {
+    secoes += 1
+    partes.push(`1 (${terioforma})`)
   }
   return { secoes, partes }
 }
@@ -79,6 +88,8 @@ export function fonteDaRolagem(r: Rolagem): FonteDoAvanco | null {
     critical: c.critical,
     fumble: c.fumble,
     oportunidadeProgress: c.opportunity?.choice === 'progress',
+    ...(r.character?.id ? { fichaId: r.character.id } : {}),
+    atributos: c.attributes,
   }
 }
 

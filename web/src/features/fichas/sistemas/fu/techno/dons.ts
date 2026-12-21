@@ -1,3 +1,4 @@
+import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { Aprendivel } from '../atlas/aprendidos'
 
 /**
@@ -104,3 +105,14 @@ export function textoDoDom(id: string, secoes: number, nivel: number): string {
       return ''
   }
 }
+
+/** Os dons de dano ("quando você causa dano") e os dois tipos que cada um permite. */
+export const TIPOS_DO_DOM: Record<string, readonly [TipoDeDano, TipoDeDano]> = {
+  atmokinesis: ['air', 'bolt'],
+  photokinesis: ['dark', 'light'],
+  gravitokinesis: ['earth', 'physical'],
+  thermokinesis: ['fire', 'ice'],
+}
+
+/** O dano a mais de um dom de dano: 2 + as seções do Relógio Mental (no mínimo 1, como no texto). */
+export const danoDoDom = (secoes: number) => 2 + Math.max(1, secoes)

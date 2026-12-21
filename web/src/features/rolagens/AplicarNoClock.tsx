@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock as IconeDoClock } from 'lucide-react'
 import { useId, useState } from 'react'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button'
 import { RelogioDoClock } from '@/features/campanhas/clocks/RelogioDoClock'
 import { NOME_DO_TIPO } from '@/features/campanhas/clocks/textos'
 import { avancarClock, chaveDosClocks, useClocks, type Clock } from '@/lib/api/clocks'
+import { consultaDaFicha } from '@/lib/api/fichas'
 import { mensagemDoErro } from '@/lib/api/formulario'
+import { lerDados as lerDadosFu } from '@/features/fichas/sistemas/fu/dados'
+import { terioformaDoRelogio } from '@/features/fichas/sistemas/fu/techno/terioformas'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
 import {
@@ -91,7 +94,14 @@ function ModalAplicarNoClock({
   const podeGastar = podeGastarOportunidade(fonte, contarFinal)
   const gastarFinal =
     podeGastar && (gastar ?? (contarFinal === 'sucesso' && fonte.oportunidadeProgress))
-  const conta = contaDoAvanco(fonte, contarFinal, gastarFinal)
+  // Dinamotéria e Taquitéria (Mutante): sucesso com VIG ou DES mexe 1 seção a mais.
+  const fichaQueRolou = useQuery(consultaDaFicha(fonte.fichaId ?? ''))
+  const terioforma = (() => {
+    const bruto = fichaQueRolou.data?.data
+    if (!bruto || bruto.system !== 'fu' || !fonte.atributos) return null
+    return terioformaDoRelogio(lerDadosFu(bruto).mutant.active, fonte.atributos)
+  })()
+  const conta = contaDoAvanco(fonte, contarFinal, gastarFinal, terioforma)
   const delta = sentido === 'preencher' ? conta.secoes : -conta.secoes
   const depois = clock ? Math.min(clock.sections, Math.max(0, clock.filled + delta)) : 0
   const mudaAlgo = !!clock && conta.secoes > 0 && depois !== clock.filled

@@ -59,6 +59,8 @@ import {
   duasArmasDeCategoriasDiferentes,
   duasArmasParaAtacar,
 } from '../motor'
+import { MULTI_DA_POLIPODA } from '../techno/terioformas'
+import { useExtrasDoDano } from './ExtrasDoDano'
 import { ataqueDaArma, DANO_DO_SEGUNDO_ATAQUE, numerosDoAtaque, parDoAtaque } from '../testes'
 import { DANO_DA_INFUSAO, INFUSOES, IP_DA_INFUSAO } from '../acoes'
 import { atualDa, perder } from '../regras'
@@ -544,16 +546,18 @@ export function Ataques() {
   const infusoes = INFUSOES.filter((x) => x.degrau <= dados.gadgets.infusions)
   const infusao =
     atualDa(dados, 'ip') >= IP_DA_INFUSAO ? infusoes.find((x) => x.id === idDaInfusao) : undefined
-  const comInfusao = infusao?.tipo ? { extra: DANO_DA_INFUSAO, tipo: infusao.tipo } : {}
+  const extrasDoDano = useExtrasDoDano()
   const atacar = async (a: ArmaNaMao) => {
     const r = await rolar(
       ataqueDaArma(dados, a, {
         ...(alvoValido ? { alvo: alvoValido } : { dl: digitada }),
-        ...comInfusao,
+        extra: (infusao?.tipo ? DANO_DA_INFUSAO : 0) + extrasDoDano.extra,
+        tipo: extrasDoDano.tipo ?? infusao?.tipo ?? undefined,
       }),
     )
     if (!r) return
     setDefesa('')
+    setAvisoDoDom(extrasDoDano.depois(r.check?.passed !== false))
     if (infusao && r.check?.passed !== false) {
       mudarDados((d) => perder(d, 'ip', IP_DA_INFUSAO))
       setAvisoDaInfusao(
@@ -563,6 +567,8 @@ export function Ataques() {
     }
   }
   const [avisoDaInfusao, setAvisoDaInfusao] = useState('')
+  const [avisoDoDom, setAvisoDoDom] = useState('')
+  const polipoda = dados.mutant.active.includes('polypoda')
 
   // Ataque com duas armas (p. 69): os dois ataques com HR 0 no dano; com Ambidextrous e categorias
   // diferentes, o segundo causa +5 (p. 237).
@@ -634,6 +640,8 @@ export function Ataques() {
         </div>
       )}
       {avisoDaInfusao && <p className="fx-pq m-0">{avisoDaInfusao}</p>}
+      {podeRolar && extrasDoDano.controles}
+      {avisoDoDom && <p className="fx-pq m-0">{avisoDoDom}</p>}
       <ul className="fu-armas">
         {armas.map((a) => {
           const n = numerosDoAtaque(dados, a)
@@ -655,6 +663,11 @@ export function Ataques() {
                 RA{n.n ? ` ${n.n > 0 ? '+' : '−'} ${Math.abs(n.n)}` : ''}{' '}
                 {nomeDoCodigo(n.tipoDeDano)}
               </span>
+              {polipoda && !a.item && (
+                <span className="fx-pq fu-arma-quality">
+                  Multi ({MULTI_DA_POLIPODA}), pela Polípoda.
+                </span>
+              )}
               {(n.magica || (a.item && linhaDaQuality(a.item))) && (
                 <span className="fx-pq fu-arma-quality">
                   {n.magica ? 'Mira a Defesa Mágica. ' : ''}

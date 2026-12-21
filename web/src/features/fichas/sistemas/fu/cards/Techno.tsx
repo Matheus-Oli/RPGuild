@@ -15,9 +15,9 @@ import {
 } from '../npc/modelo'
 import { ataqueDoFamiliar, feiticoDoFamiliar } from '../testes'
 import { slTotal, temHeroica } from '../motor'
-import { atualDa, perder } from '../regras'
+import { atualDa, dadoAtual, defense, emCrisis, magicDefense, perder, recuperar } from '../regras'
 import { useFu } from '../useFu'
-import { custoDoDom, DONS, textoDoDom } from '../techno/dons'
+import { bonusDeNivelDoDom, custoDoDom, DONS, textoDoDom, TIPOS_DO_DOM } from '../techno/dons'
 import {
   CUSTO_DE_ESTENDER,
   custoDeTeriomorfose,
@@ -68,7 +68,31 @@ function Psiquico() {
       ...perder(d, 'mp', custo),
       mentalClock: Math.min(SECOES_DO_RELOGIO_MENTAL, d.mentalClock + 1),
     }))
-    setAviso(`${DONS.find((x) => x.id === id)?.nome}: −${custo} PM, o Relógio Mental avançou.`)
+    const nome = DONS.find((x) => x.id === id)?.nome
+    const base = `${nome}: −${custo} PM, o Relógio Mental avançou.`
+    // Os números que o dom usa são os do texto mostrado (seções de agora, mínimo 1).
+    const s = Math.max(1, secoes)
+    if (id === 'psychic-shield') {
+      const valor = dadoAtual(dados, 'wlp') + 2 * s
+      return setAviso(
+        `${base} Neste teste: Defesa ${Math.max(valor, defense(dados))} e Defesa Mágica ${Math.max(valor, magicDefense(dados))}.`,
+      )
+    }
+    if (id === 'life-transfer') {
+      const pv = 5 + 5 * s + bonusDeNivelDoDom(dados.level)
+      if (emCrisis(dados)) {
+        mudarDados((d) => recuperar(d, 'hp', pv))
+        return setAviso(`${base} Você recuperou ${pv} PV.`)
+      }
+      return setAviso(
+        `${base} Você não está em crise: os ${pv} PV vão para um aliado em crise que seja o seu foco.`,
+      )
+    }
+    if (TIPOS_DO_DOM[id])
+      return setAviso(
+        `${base} Para somar no dano sozinho, escolha o dom no card Ataques ou no feitiço antes de rolar.`,
+      )
+    setAviso(base)
   }
   return (
     <div className="flex flex-col gap-1.5">
@@ -129,7 +153,13 @@ function Teriomorfose() {
   const [aviso, setAviso] = useState('')
   const sl = slTotal(dados, 'theriomorphosis')
   const formas = dados.learned.filter((l) => l.kind === 'therioform')
-  if (sl === 0 && formas.length === 0 && dados.mutant.active.length === 0) return null
+  if (
+    sl === 0 &&
+    formas.length === 0 &&
+    dados.mutant.active.length === 0 &&
+    slTotal(dados, 'biophagy') === 0
+  )
+    return null
   const maximo = maximoDeTerioformas(temHeroica(dados, 'greater-theriomorphosis') > 0)
   const ativas = dados.mutant.active
   const hp = atualDa(dados, 'hp')
@@ -142,6 +172,20 @@ function Teriomorfose() {
       mutant: { active: [...d.mutant.active, id] },
     }))
     setAviso(`Manifestou ${terioformaDoCatalogo(id)?.nome}: −${custo} PV.`)
+  }
+  // Biofagia (em crise, depois de fazer inimigos perderem PV): NP × 5 PV; com a Neurofagoida, mais
+  // 4 + o NP de Teriomorfose em PM.
+  const slBiofagia = slTotal(dados, 'biophagy')
+  const neuro = ativas.includes('neurophagoid')
+  const biofagia = () => {
+    if (!emCrisis(dados)) return setAviso('A Biofagia só vale em crise.')
+    const pv = slBiofagia * 5
+    const pm = neuro ? 4 + sl : 0
+    mudarDados((d) => ({
+      ...recuperar(d, 'hp', pv),
+      ...(pm ? recuperar(d, 'mp', pm) : {}),
+    }))
+    setAviso(`Biofagia: +${pv} PV${pm ? ` e +${pm} PM (Neurofagoida)` : ''}.`)
   }
   const estender = () => {
     if (atualDa(dados, 'mp') < CUSTO_DE_ESTENDER)
@@ -186,6 +230,14 @@ function Teriomorfose() {
           </div>
         )
       })}
+      {editavel && slBiofagia > 0 && (
+        <Botao
+          titulo="Em crise, depois que um ataque ou feitiço seu faz inimigos perderem PV"
+          onClick={biofagia}
+        >
+          {`Biofagia (+${slBiofagia * 5} PV${neuro ? `, +${4 + sl} PM` : ''})`}
+        </Botao>
+      )}
       {editavel && ativas.length > 0 && !dados.mutant.extended && (
         <Botao onClick={estender}>{`Estender (${CUSTO_DE_ESTENDER} PM)`}</Botao>
       )}

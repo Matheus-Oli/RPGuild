@@ -55,6 +55,7 @@ import {
   type Par,
 } from '../testes'
 import { useFu } from '../useFu'
+import { useExtrasDoDano } from './ExtrasDoDano'
 import { nomeDoCodigo } from '../textos'
 
 const sinal = (n: number) => `${n > 0 ? '+' : '−'} ${Math.abs(n)}`
@@ -413,11 +414,13 @@ export function Lancar({
     const n = Number.parseInt(defesa, 10)
     return n >= 1 && n <= 99 ? n : undefined
   })()
+  const extrasDoDano = useExtrasDoDano()
   const teste = f.ofensivo
     ? magicCheck(dados, s, {
         ...(validos.length ? { alvos: validos } : { dl: digitada }),
         cataclismo,
         lamina,
+        ...(f.dano ? { extra: extrasDoDano.extra, tipo: extrasDoDano.tipo } : {}),
       })
     : null
 
@@ -428,11 +431,13 @@ export function Lancar({
 
   const lancar = async () => {
     if (falta) return
+    let avisoDoDom = ''
     if (teste) {
       setRolando(true)
       const r = await rolar(teste)
       setRolando(false)
       if (!r) return
+      avisoDoDom = extrasDoDano.depois(r.check?.passed !== false)
     }
     mudarDados((d) => ({ ...perder(d, 'mp', custo), ...(ip ? perder(d, 'ip', ip) : {}) }))
     aoLancar(
@@ -440,7 +445,7 @@ export function Lancar({
         f.ofensivo
           ? ' O resultado está no alerta e no histórico; o dano vale para cada alvo atingido.'
           : ''
-      }${f.resumo ? ` ${f.resumo}` : ''}`,
+      }${f.resumo ? ` ${f.resumo}` : ''}${avisoDoDom ? ` ${avisoDoDom}` : ''}`,
     )
   }
 
@@ -539,6 +544,7 @@ export function Lancar({
           Sob a luz do sol (−{DESCONTO_DO_SOL} PM)
         </label>
       )}
+      {f.ofensivo && f.dano && extrasDoDano.controles}
       <div className="fx-row fu-lancar-fim">
         <span className="fx-pq">
           Custo <b className="num">{custo} PM</b> (tem {mp})

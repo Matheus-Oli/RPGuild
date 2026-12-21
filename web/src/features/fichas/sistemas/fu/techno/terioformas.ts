@@ -1,10 +1,13 @@
+import type { TipoDeDano } from '@/lib/api/rolagens'
 import type { Atributo } from '../dados'
 import type { Aprendivel } from '../atlas/aprendidos'
 
 /**
  * As terioformas do Mutant (Atlas Techno Fantasy, p. 156–157). Nomes em inglês incertos (glossário);
- * resumos nossos. O motor lê só duas coisas: o dado de atributo um tamanho maior (`dadoMaior`) e a
- * Defense fixa da Placophora; o resto é lembrete.
+ * resumos nossos. O motor lê o dado de atributo um tamanho maior (`dadoMaior`), a Defense fixa da
+ * Placophora, o tipo de dano trocado (`tipoDeDano`), a seção a mais no relógio (`relogio`), o multi
+ * do desarmado (Polypoda), os +5 PV ao recuperar (Amphibian), os +5 de dano contra quem está em
+ * crise (Arpatid) e os PM da Biofagia (Neurophagoid); o resto é lembrete.
  */
 
 export interface Terioforma extends Aprendivel {
@@ -12,6 +15,10 @@ export interface Terioforma extends Aprendivel {
   inspiracao: string
   /** O atributo cujo dado atual conta como um tamanho maior (até d12). */
   dadoMaior?: Atributo
+  /** Todo o dano de ataques e feitiços vira este tipo. */
+  tipoDeDano?: TipoDeDano
+  /** Sucesso num teste com este atributo, para mexer num relógio: 1 seção a mais. */
+  relogio?: Atributo
 }
 
 export const TERIOFORMAS: Terioforma[] = [
@@ -32,6 +39,7 @@ export const TERIOFORMAS: Terioforma[] = [
   },
   {
     id: 'dynamotheria',
+    relogio: 'mig',
     nome: 'Dinamotéria',
     inspiracao: 'ursos, dinossauros, criaturas de tamanho e força descomunais',
     dadoMaior: 'mig',
@@ -40,6 +48,7 @@ export const TERIOFORMAS: Terioforma[] = [
   },
   {
     id: 'electrophora',
+    tipoDeDano: 'bolt',
     nome: 'Eletrófora',
     inspiracao: 'criaturas elétricas, elementais do raio, robôs',
     resumo:
@@ -53,6 +62,7 @@ export const TERIOFORMAS: Terioforma[] = [
   },
   {
     id: 'pyrophora',
+    tipoDeDano: 'fire',
     nome: 'Pirófora',
     inspiracao: 'besouros-bombardeiros, camarões-de-estalo, elementais de fogo',
     resumo:
@@ -66,6 +76,7 @@ export const TERIOFORMAS: Terioforma[] = [
   },
   {
     id: 'pneumophora',
+    tipoDeDano: 'air',
     nome: 'Pneumófora',
     inspiracao: 'moluscos a jato, grandes feras aladas, foguetes',
     resumo:
@@ -86,6 +97,7 @@ export const TERIOFORMAS: Terioforma[] = [
   },
   {
     id: 'tachytheria',
+    relogio: 'dex',
     nome: 'Taquitéria',
     inspiracao: 'gatos, gazelas, lebres, criaturas ágeis e rápidas',
     dadoMaior: 'dex',
@@ -94,6 +106,7 @@ export const TERIOFORMAS: Terioforma[] = [
   },
   {
     id: 'toxicophora',
+    tipoDeDano: 'poison',
     nome: 'Toxicófora',
     inspiracao: 'aranhas, cobras, gosmas tóxicas e outras criaturas venenosas',
     resumo:
@@ -112,3 +125,24 @@ export const custoDeTeriomorfose = (hpAtual: number) => Math.floor(hpAtual / 3)
 
 /** O custo em MP de estender as terioformas para a próxima cena. */
 export const CUSTO_DE_ESTENDER = 10
+
+/** As terioformas manifestadas, do catálogo. */
+const ativas = (ids: readonly string[]) =>
+  ids.map(terioformaDoCatalogo).filter((t): t is Terioforma => !!t)
+
+/** O tipo que todo o dano de ataques e feitiços vira (a primeira terioforma que troca), ou null. */
+export function tipoDaTerioforma(ids: readonly string[]) {
+  const t = ativas(ids).find((x) => x.tipoDeDano)
+  return t?.tipoDeDano ? { tipo: t.tipoDeDano, nome: t.nome } : null
+}
+
+/** A terioforma que dá 1 seção a mais num relógio com estes atributos (o nome), ou null. */
+export const terioformaDoRelogio = (ids: readonly string[], atributos: readonly string[]) =>
+  ativas(ids).find((t) => t.relogio && atributos.includes(t.relogio))?.nome ?? null
+
+/** Anfíbia: ao recuperar PV, 5 a mais. */
+export const PV_A_MAIS_DA_ANFIBIA = 5
+/** Arpátida: +5 de dano em cada criatura em crise, na primeira vez no turno. */
+export const DANO_DA_ARPATIDA = 5
+/** Polípoda: o multi dos ataques desarmados. */
+export const MULTI_DA_POLIPODA = 3
