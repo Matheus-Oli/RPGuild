@@ -70,6 +70,17 @@
   overflow-wrap: anywhere;
 }
 
+/* O ⋯ fica no canto, por cima do cartão (que é todo um link): o nome não passa por baixo dele. */
+.mm-cartao.com-acoes .mm-cartao-nome {
+  padding-right: 36px;
+}
+
+.mm-cartao-acoes {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
 .mm-ramos {
   display: flex;
   flex-wrap: wrap;
