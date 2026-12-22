@@ -7,14 +7,14 @@ import { useUsuario } from '@/lib/api/me'
 import { linkDeLogin } from '@/lib/rotas'
 import { ABAS } from './navegacao'
 
-/** Marca grande do rodapé: aparece com fade. */
+/** Marca grande do rodapé: aparece com fade; as letras sobem perto do mouse (`.marca` no layout.css). */
 function Marca() {
   return (
     <FadeContent
       duration={1.25}
       threshold={0.05}
       aria-label="RPGuild"
-      className="marca mx-auto mt-11 h-[0.74em] max-w-[1200px] overflow-hidden text-center font-display text-[58px] leading-none font-bold tracking-[0.02em] whitespace-nowrap lg:mt-14 lg:text-[clamp(96px,15.5vw,236px)]"
+      className="marca mx-auto mt-11 h-[0.74em] max-w-[1200px] text-center font-display text-[58px] leading-none font-bold tracking-[0.02em] whitespace-nowrap [clip-path:inset(-0.3em_0_0)] lg:mt-14 lg:text-[clamp(96px,15.5vw,236px)]"
     >
       <TextoEmTrechos trechos={[{ texto: 'RPGUILD' }]} classeDaLetra="letra" />
     </FadeContent>
