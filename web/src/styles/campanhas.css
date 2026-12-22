@@ -145,6 +145,15 @@
   color: rgb(var(--papiro-rgb) / 0.72);
 }
 
+/* A dica do "+N": os nomes quebram linha em vez de alargar a caixa */
+.at-tip-nomes {
+  width: max-content;
+  max-width: 220px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
 .at-tip::after {
   content: '';
   position: absolute;
