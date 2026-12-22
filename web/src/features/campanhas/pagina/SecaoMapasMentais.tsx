@@ -1,18 +1,140 @@
-import { Lock, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Ellipsis, Lock, LockOpen, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { MenuSuspenso } from '@/features/fichas/MenuSuspenso'
 import { ModalDoMapaMental } from '@/features/mapa-mental/ModalDoMapaMental'
+import { ModalExcluirMapa } from '@/features/mapa-mental/ModalExcluirMapa'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import { criarMapaMental, useMapasMentais, type MapaMentalNaLista } from '@/lib/api/mapasMentais'
+import { mensagemDoErro } from '@/lib/api/formulario'
+import {
+  apagarMapaMental,
+  chaveDosMapasMentais,
+  criarMapaMental,
+  editarMapaMental,
+  useMapasMentais,
+  type MapaMentalNaLista,
+} from '@/lib/api/mapasMentais'
+import { avisar } from '@/lib/avisos'
+import { cn } from '@/lib/utils'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
-function Cartao({ campanhaId, mapa }: { campanhaId: string; mapa: MapaMentalNaLista }) {
+/** O ⋯ do cartão: renomear, travar e excluir sem abrir o mapa. */
+function AcoesDoMapa({
+  campanhaId,
+  mapa,
+  mestre,
+}: {
+  campanhaId: string
+  mapa: MapaMentalNaLista
+  mestre: boolean
+}) {
+  const queryClient = useQueryClient()
+  const botao = useRef<HTMLButtonElement>(null)
+  const [menu, setMenu] = useState(false)
+  const [renomeando, setRenomeando] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
+
+  const recarregar = () =>
+    queryClient.invalidateQueries({ queryKey: chaveDosMapasMentais(campanhaId), exact: true })
+
+  const mudar = async (mudanca: { name?: string; locked?: boolean }) => {
+    await editarMapaMental(campanhaId, mapa.id, mudanca)
+    await recarregar()
+  }
+
+  /** O item do menu some ao ser escolhido: o foco volta para o ⋯, e o modal o devolve para lá. */
+  const escolher = (acao: () => void) => () => {
+    botao.current?.focus()
+    acao()
+  }
+
+  const alternarTrava = () =>
+    void mudar({ locked: !mapa.locked }).catch((e: unknown) => avisar(mensagemDoErro(e), 'erro'))
+
+  return (
+    <div className="mm-cartao-acoes">
+      <button
+        ref={botao}
+        type="button"
+        className="fx-mais"
+        aria-label={`Opções do mapa ${mapa.name}`}
+        aria-haspopup="menu"
+        aria-expanded={menu}
+        onClick={() => setMenu((m) => !m)}
+      >
+        <Ellipsis aria-hidden="true" size={18} strokeWidth={2} />
+      </button>
+      <MenuSuspenso
+        aberto={menu}
+        onFechar={() => setMenu(false)}
+        aDireita
+        rotulo={`Opções do mapa ${mapa.name}`}
+      >
+        <button type="button" role="menuitem" onClick={escolher(() => setRenomeando(true))}>
+          <Pencil aria-hidden="true" size={16} strokeWidth={1.8} /> Renomear
+        </button>
+        {mestre && (
+          <>
+            <button type="button" role="menuitem" onClick={escolher(alternarTrava)}>
+              {mapa.locked ? (
+                <LockOpen aria-hidden="true" size={16} strokeWidth={1.8} />
+              ) : (
+                <Lock aria-hidden="true" size={16} strokeWidth={1.8} />
+              )}
+              {mapa.locked ? 'Deixar os jogadores editarem' : 'Travar para os jogadores'}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="perigo"
+              onClick={escolher(() => setExcluindo(true))}
+            >
+              <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} /> Excluir mapa
+            </button>
+          </>
+        )}
+      </MenuSuspenso>
+      {renomeando && (
+        <ModalDoMapaMental
+          nomeAtual={mapa.name}
+          aoSalvar={(name) => mudar({ name })}
+          onFechar={() => setRenomeando(false)}
+        />
+      )}
+      <ModalExcluirMapa
+        aberto={excluindo}
+        onFechar={() => setExcluindo(false)}
+        nome={mapa.name}
+        onConfirmar={async () => {
+          await apagarMapaMental(campanhaId, mapa.id)
+          await recarregar()
+        }}
+      />
+    </div>
+  )
+}
+
+function Cartao({
+  campanhaId,
+  mapa,
+  mestre,
+}: {
+  campanhaId: string
+  mapa: MapaMentalNaLista
+  mestre: boolean
+}) {
+  // Num mapa travado, o jogador só lê: nem o nome ele muda.
+  const comAcoes = mestre || !mapa.locked
   const itens = mapa.nodeCount
   return (
-    <li>
-      <Link to={`/campanhas/${campanhaId}/mapas-mentais/${mapa.id}`} className="mm-cartao">
+    <li className="relative">
+      <Link
+        to={`/campanhas/${campanhaId}/mapas-mentais/${mapa.id}`}
+        className={cn('mm-cartao', comAcoes && 'com-acoes')}
+      >
         <span className="mm-cartao-nome">
           {mapa.name}
           {mapa.locked && (
@@ -44,6 +166,7 @@ function Cartao({ campanhaId, mapa }: { campanhaId: string; mapa: MapaMentalNaLi
           </span>
         )}
       </Link>
+      {comAcoes && <AcoesDoMapa campanhaId={campanhaId} mapa={mapa} mestre={mestre} />}
     </li>
   )
 }
@@ -100,7 +223,7 @@ export function SecaoMapasMentais({
       {lista.length > 0 && (
         <ul className="mm-lista">
           {lista.map((m) => (
-            <Cartao key={m.id} campanhaId={detalhe.id} mapa={m} />
+            <Cartao key={m.id} campanhaId={detalhe.id} mapa={m} mestre={detalhe.role === 'gm'} />
           ))}
         </ul>
       )}

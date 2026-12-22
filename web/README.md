@@ -531,6 +531,7 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 ## Mapas mentais
 
 - Seção "Mapas mentais" (`SecaoMapasMentais`, na área Mapa mental), ligada pelo mestre em Regras da mesa (`optionalRules` `mindMaps`), nos três sistemas. A tela cheia fica em `/campanhas/:id/mapas-mentais/:mapaId` e só é baixada ao abrir.
+- O ⋯ de cada cartão da lista renomeia, trava e exclui sem abrir o mapa. Jogador só renomeia; num mapa travado, não vê o ⋯.
 - É um quadro livre, no jeito do Miro: cards, textos, formas, desenhos à mão, molduras e balões de comentário em qualquer lugar. A tela é do [React Flow](https://reactflow.dev) (`@xyflow/react`, MIT; o crédito no pé fica à vista, como a licença gratuita pede), em `features/mapa-mental/Quadro.tsx`, com os itens em `itens.tsx` e as linhas em `LigacaoDoQuadro.tsx`.
 - O estado mora fora do React, no `EditorDoQuadro.ts` (`assinar` e `ver`): seleção, arrasto, gravação e desfazer. `conteudo.ts` compara o que está na tela com o que está salvo e manda só a diferença; as mudanças dos outros entram por baixo do que ainda não foi enviado. Desfazer vale só para as próprias ações.
 - `BarraDeFerramentas` fica do lado no PC e embaixo no celular; `useCriarNoQuadro` faz os gestos que criam (clicar põe, arrastar escolhe o tamanho). `FerramentasDaSelecao` segue o que está selecionado. Os atalhos estão em `useTeclasDoQuadro` e as letras das ferramentas, em `ferramentas.ts`.
