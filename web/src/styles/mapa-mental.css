@@ -93,7 +93,6 @@
   inset: 0;
   z-index: 62;
   display: flex;
-  flex-direction: column;
   background: var(--papiro);
 }
 
@@ -106,14 +105,41 @@ html:has(.mm-tela) .aviso-flutuante {
   bottom: 84px;
 }
 
-.mm-topo {
+/* O Mind Elixir fixa a posição (relative) e a altura (100%) do elemento dele. */
+.mm-mapa {
+  flex: 1;
+  min-width: 0;
+}
+
+/* As barras flutuam sobre o mapa, que ocupa a tela toda e recebe o toque entre elas. */
+.mm-topo,
+.mm-pe {
+  position: absolute;
+  inset-inline: 12px;
+  z-index: 3;
   display: flex;
-  flex: none;
   align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 12px;
-  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mm-topo {
+  top: 12px;
+}
+
+.mm-pe {
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.mm-painel {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--folha);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+  pointer-events: auto;
 }
 
 .mm-nome {
@@ -128,29 +154,38 @@ html:has(.mm-tela) .aviso-flutuante {
   white-space: nowrap;
 }
 
+.mm-nome button {
+  max-width: 100%;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.mm-nome button:hover {
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+
 .mm-gravacao {
+  display: flex;
   flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 6px;
   font-size: 15px;
   color: var(--muted-foreground);
 }
 
-.mm-quadro {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-/* O Mind Elixir fixa a posição (relative) e a altura (100%) do elemento dele. */
-.mm-mapa {
-  flex: 1;
-  min-width: 0;
-}
-
 .mm-aviso {
   position: absolute;
-  top: 12px;
+  top: 76px;
   left: 50%;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -165,19 +200,91 @@ html:has(.mm-tela) .aviso-flutuante {
   pointer-events: none;
 }
 
-.mm-pe {
-  display: flex;
-  flex: none;
-  border-top: 1px solid var(--border);
-  overflow-x: auto;
+.mm-aviso button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--azul-escuro);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
-.mm-barra {
+/* ---- Em volta do item selecionado ---- */
+
+.mm-do-item {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mm-ferramentas,
+.mm-mais {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.mm-ferramentas {
+  flex-direction: column;
+}
+
+.mm-mais {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin: 0 auto;
-  padding: 8px 12px;
+}
+
+.mm-mais button {
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* O dedo precisa de mais espaço que o desenho. */
+.mm-mais button::after {
+  position: absolute;
+  inset: -9px;
+  content: '';
+}
+
+.mm-mais button:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.mm-dica {
+  position: absolute;
+  left: 36px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.mm-dica kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+@media (width < 1024px) {
+  .mm-dica {
+    display: none;
+  }
 }
 
 .mm-botao {
@@ -200,6 +307,10 @@ html:has(.mm-tela) .aviso-flutuante {
 
 .mm-botao:hover:not(:disabled) {
   background: rgb(var(--tinta-rgb) / 0.08);
+}
+
+.mm-botao[aria-expanded='true'] {
+  background: rgb(var(--tinta-rgb) / 0.1);
 }
 
 .mm-botao[aria-pressed='true'] {
@@ -229,7 +340,13 @@ html:has(.mm-tela) .aviso-flutuante {
 
 .mm-cores {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  padding: 8px 8px 10px;
+}
+
+.mm-zoom {
+  min-width: 58px;
+  font-variant-numeric: tabular-nums;
 }
 
 .mm-cor {

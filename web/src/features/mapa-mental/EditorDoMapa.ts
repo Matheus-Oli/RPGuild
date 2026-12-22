@@ -32,7 +32,13 @@ export interface EstadoDoEditor {
   ligacaoSelecionada: boolean
   /** Esperando o clique no segundo item da ligação. */
   ligando: boolean
+  /** Só tem a raiz. */
+  vazio: boolean
+  /** Em %. */
+  zoom: number
 }
+
+export type Lado = 'esquerda' | 'direita'
 
 export const ESTADO_INICIAL: EstadoDoEditor = {
   gravacao: 'salvo',
@@ -43,6 +49,8 @@ export const ESTADO_INICIAL: EstadoDoEditor = {
   cor: null,
   ligacaoSelecionada: false,
   ligando: false,
+  vazio: false,
+  zoom: 100,
 }
 
 const TEXTOS_DO_MENU = {
@@ -116,6 +124,7 @@ export class EditorDoMapa {
   /** O que a pessoa vê (ou vai ver, quando soltar o mouse ou fechar o texto). */
   private local: Conteudo
   private naTela: Conteudo
+  private desenhos = 0
   private pendentes: (() => void)[] = []
   private desfeitos: { ida: Diferenca; volta: Diferenca }[] = []
   private feitos: { ida: Diferenca; volta: Diferenca }[] = []
@@ -202,7 +211,10 @@ export class EditorDoMapa {
       this.avisarSelecao()
     })
     // O zoom muda o ponto de origem do quadro.
-    bus.addListener('scale', () => (this.raiz = this.medirRaiz()))
+    bus.addListener('scale', () => {
+      this.raiz = this.medirRaiz()
+      this.avisar()
+    })
     bus.addListener('unselectNodes', () => this.avisarSelecao())
     bus.addListener('selectArrow', () => this.avisarSelecao())
     bus.addListener('unselectArrow', () => this.avisarSelecao())
@@ -367,7 +379,23 @@ export class EditorDoMapa {
     this.desenhar()
   }
 
-  adicionarDentro = () => void this.mind.addChild()
+  /** Sem `lado`, um item da raiz vai para o lado com menos ramos. */
+  adicionarDentro = (lado?: Lado) => {
+    const { mind } = this
+    if (!lado) return void mind.addChild()
+    // A biblioteca só escolhe o lado sozinha: durante a chamada, o mapa inteiro é daquele lado.
+    const direction = lado === 'esquerda' ? MindElixir.LEFT : MindElixir.RIGHT
+    const gerar = mind.generateNewObj
+    const antes = mind.direction
+    mind.generateNewObj = () => ({ ...gerar.call(mind), direction })
+    mind.direction = direction
+    try {
+      mind.addChild()
+    } finally {
+      mind.generateNewObj = gerar
+      mind.direction = antes
+    }
+  }
   adicionarAoLado = () => void this.mind.insertSibling('after')
 
   escrever = () => {
@@ -408,6 +436,37 @@ export class EditorDoMapa {
   }
 
   aproximar = (passo: number) => this.mind.scale(this.mind.scaleVal + passo)
+  tamanhoReal = () => this.mind.scale(1)
+
+  /**
+   * Onde a seleção está na tela e de que lados ela cresce, para as ferramentas. `null` quando elas
+   * atrapalhariam: escrevendo, arrastando um item, escolhendo a outra ponta de uma ligação.
+   */
+  caixaDaSelecao() {
+    const { mind } = this
+    if (this.destruido || !this.pronto || this.ligandoDe) return null
+    if (mind.dragged?.length || mind.container.querySelector('#input-box')) return null
+    const itens: Element[] = mind.currentNodes.length
+      ? mind.currentNodes
+      : mind.currentArrow?.labelEl
+        ? [mind.currentArrow.labelEl]
+        : []
+    const caixas = itens.filter((t) => t.isConnected).map((t) => t.getBoundingClientRect())
+    if (!caixas.length) return null
+    const esquerda = Math.min(...caixas.map((c) => c.left))
+    const direita = Math.max(...caixas.map((c) => c.right))
+    const cima = Math.min(...caixas.map((c) => c.top))
+    const baixo = Math.max(...caixas.map((c) => c.bottom))
+    if (direita < 0 || baixo < 0 || esquerda > innerWidth || cima > innerHeight) return null
+    const [item] = mind.currentNodes
+    const lados: Lado[] = !item
+      ? []
+      : item.nodeObj.id === RAIZ
+        ? ['esquerda', 'direita']
+        : [item.closest('.me-main.lhs') ? 'esquerda' : 'direita']
+    const temFilhos = !!item?.nodeObj.children?.length && item.nodeObj.id !== RAIZ
+    return { esquerda, direita, cima, baixo, lados, temFilhos }
+  }
 
   /** O mapa inteiro na tela, com a raiz no meio. `minimo`: não diminui além disso, mesmo se não couber. */
   ajustar = (minimo = 0) => {
@@ -415,6 +474,19 @@ export class EditorDoMapa {
     if (this.mind.scaleVal < minimo) this.mind.scale(minimo)
     this.mind.toCenter()
     this.raiz = this.medirRaiz()
+  }
+
+  /** Muda quando a seleção, o zoom ou o desenho do mapa mudam (não ao arrastar o mapa). */
+  get oQueEstaNaTela() {
+    return `${this.desenhos}|${this.mind.scaleVal}|${this.estado.selecionados.join()}`
+  }
+
+  /** Quantos itens ficariam debaixo deste retângulo da tela. */
+  itensCobertos(r: { x: number; y: number; largura: number; altura: number }) {
+    return [...this.mind.nodes.querySelectorAll('.me-tpc')].filter((t) => {
+      const c = t.getBoundingClientRect()
+      return c.left < r.x + r.largura && c.right > r.x && c.top < r.y + r.altura && c.bottom > r.y
+    }).length
   }
 
   private filtrarTecla(e: KeyboardEvent) {
@@ -537,6 +609,7 @@ export class EditorDoMapa {
     const antes = this.raiz
     const agora = this.medirRaiz()
     this.raiz = agora
+    this.desenhos++
     if (!antes) return
     const dx = (agora.x - antes.x) * escala + (agora.origemX - antes.origemX) * (1 - escala)
     const dy = (agora.y - antes.y) * escala + (agora.origemY - antes.origemY) * (1 - escala)
@@ -586,6 +659,8 @@ export class EditorDoMapa {
       gravacao: this.novaTentativa ? 'sem-conexao' : this.faltaGravar ? 'salvando' : 'salvo',
       podeDesfazer: this.feitos.length > 0,
       podeRefazer: this.desfeitos.length > 0,
+      vazio: this.local.nos.size <= 1,
+      zoom: Math.round(this.mind.scaleVal * 100),
     }
     this.aoMudar(this.estado)
   }

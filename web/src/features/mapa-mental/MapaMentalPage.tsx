@@ -2,20 +2,18 @@ import 'mind-elixir/style.css'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft,
-  CornerDownRight,
-  ListPlus,
+  CloudCheck,
+  CloudOff,
+  CloudUpload,
+  Eye,
   Lock,
   LockOpen,
   Maximize,
   Minus,
-  Pencil,
   Plus,
   Redo2,
-  Spline,
   Trash2,
-  Type,
   Undo2,
-  type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -41,142 +39,28 @@ import {
   useEventoDaCampanha,
   useReconexaoDaCampanha,
 } from '@/lib/tempo-real/campanha'
-import { cn } from '@/lib/utils'
 import { ModalConfirmar } from '../campanhas/pagina/ModalConfirmar'
 import { ancoraDaSecao } from '../campanhas/pagina/secoes'
-import { CORES } from './cores'
-import { EditorDoMapa, ESTADO_INICIAL, type EstadoDoEditor } from './EditorDoMapa'
+import { Botao } from './Botao'
+import { EditorDoMapa, ESTADO_INICIAL } from './EditorDoMapa'
+import { FerramentasDoItem } from './FerramentasDoItem'
 import { ModalDoMapaMental } from './ModalDoMapaMental'
 
 const voltarPara = (campanhaId: string) =>
   `/campanhas/${campanhaId}#${ancoraDaSecao('mapas-mentais')}`
 
-const TEXTO_DA_GRAVACAO: Record<EstadoDoEditor['gravacao'], string> = {
-  salvo: 'Salvo',
-  salvando: 'Salvando…',
-  'sem-conexao': 'Sem conexão. Tentando de novo…',
-}
-
-function Botao({
-  icone: Icone,
-  rotulo,
-  texto,
-  ...props
-}: {
-  icone: LucideIcon
-  /** O que o botão faz (dica e leitor de tela). */
-  rotulo: string
-  /** Aparece ao lado do ícone, no PC. */
-  texto?: string
-  onClick: () => void
-  disabled?: boolean
-  'aria-pressed'?: boolean
-}) {
-  return (
-    <button type="button" className="mm-botao" title={rotulo} aria-label={rotulo} {...props}>
-      <Icone aria-hidden="true" size={18} strokeWidth={1.8} />
-      {texto && <span className="max-lg:hidden">{texto}</span>}
-    </button>
-  )
-}
-
-/** A barra de baixo: o que dá para fazer com o item selecionado, desfazer e o zoom. */
-function Barra({
-  comEditor,
-  estado,
-  podeEditar,
-}: {
-  comEditor: (fazer: (editor: EditorDoMapa) => void) => void
-  estado: EstadoDoEditor
-  podeEditar: boolean
-}) {
-  const nenhum = !estado.selecionados.length
-  const varios = estado.selecionados.length > 1
-  return (
-    <div className="mm-barra" role="toolbar" aria-label="Ferramentas do mapa mental">
-      {podeEditar && (
-        <>
-          <Botao
-            icone={CornerDownRight}
-            rotulo="Adicionar dentro (Tab)"
-            texto="Dentro"
-            disabled={nenhum || varios}
-            onClick={() => comEditor((e) => e.adicionarDentro())}
-          />
-          <Botao
-            icone={ListPlus}
-            rotulo="Adicionar ao lado (Enter)"
-            texto="Ao lado"
-            disabled={nenhum || varios || estado.soRaiz}
-            onClick={() => comEditor((e) => e.adicionarAoLado())}
-          />
-          <Botao
-            icone={Type}
-            rotulo="Escrever (F2)"
-            disabled={(nenhum || varios) && !estado.ligacaoSelecionada}
-            onClick={() => comEditor((e) => e.escrever())}
-          />
-          <Botao
-            icone={Spline}
-            rotulo={estado.ligando ? 'Cancelar a ligação' : 'Ligar a outro item'}
-            aria-pressed={estado.ligando}
-            disabled={(nenhum || varios) && !estado.ligando}
-            onClick={() => comEditor((e) => e.ligar())}
-          />
-          <Botao
-            icone={Trash2}
-            rotulo="Apagar (Delete)"
-            disabled={(nenhum || estado.soRaiz) && !estado.ligacaoSelecionada}
-            onClick={() => comEditor((e) => e.apagar())}
-          />
-          <span className="mm-divisor" />
-          <div role="group" aria-label="Cor do item" className="mm-cores">
-            {[{ chave: null, nome: 'Sem cor' }, ...CORES].map((c) => (
-              <button
-                key={c.nome}
-                type="button"
-                className={cn('mm-cor', !c.chave && 'sem')}
-                style={c.chave ? { background: `var(--mm-${c.chave})` } : undefined}
-                title={c.nome}
-                aria-label={c.nome}
-                aria-pressed={!nenhum && estado.cor === c.chave}
-                disabled={nenhum}
-                onClick={() => comEditor((e) => e.pintar(c.chave))}
-              />
-            ))}
-          </div>
-          <span className="mm-divisor" />
-          <Botao
-            icone={Undo2}
-            rotulo="Desfazer (Ctrl+Z)"
-            disabled={!estado.podeDesfazer}
-            onClick={() => comEditor((e) => e.desfazer())}
-          />
-          <Botao
-            icone={Redo2}
-            rotulo="Refazer (Ctrl+Y)"
-            disabled={!estado.podeRefazer}
-            onClick={() => comEditor((e) => e.refazer())}
-          />
-          <span className="mm-divisor" />
-        </>
-      )}
-      <Botao icone={Minus} rotulo="Diminuir" onClick={() => comEditor((e) => e.aproximar(-0.2))} />
-      <Botao icone={Plus} rotulo="Aumentar" onClick={() => comEditor((e) => e.aproximar(0.2))} />
-      <Botao
-        icone={Maximize}
-        rotulo="Ver o mapa inteiro"
-        onClick={() => comEditor((e) => e.ajustar())}
-      />
-    </div>
-  )
-}
+const GRAVACAO = {
+  salvo: { icone: CloudCheck, texto: 'Salvo' },
+  salvando: { icone: CloudUpload, texto: 'Salvando…' },
+  'sem-conexao': { icone: CloudOff, texto: 'Sem conexão. Tentando de novo…' },
+  leitura: { icone: Eye, texto: 'Só leitura' },
+} as const
 
 function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanha }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const lugar = useRef<HTMLDivElement>(null)
-  const editor = useRef<EditorDoMapa | null>(null)
+  const [editor, setEditor] = useState<EditorDoMapa | null>(null)
   const [estado, setEstado] = useState(ESTADO_INICIAL)
   const [renomeando, setRenomeando] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
@@ -184,10 +68,6 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
   const mestre = campanha.role === 'gm'
   const podeEditar = mestre || !mapa.locked
   const comMusica = useMesaNaTela((s) => mesaNoMenu(s.mesa))
-
-  const comEditor = (fazer: (e: EditorDoMapa) => void) => {
-    if (editor.current) fazer(editor.current)
-  }
 
   const recarregar = useCallback(
     () =>
@@ -213,24 +93,24 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
         recarregar,
       },
     )
-    editor.current = novo
+    setEditor(novo)
     const avisarAoSair = (e: BeforeUnloadEvent) => {
       if (novo.faltaGravar) e.preventDefault()
     }
     window.addEventListener('beforeunload', avisarAoSair)
     return () => {
       window.removeEventListener('beforeunload', avisarAoSair)
-      editor.current = null
+      setEditor(null)
       novo.destruir()
     }
   }, [recarregar])
 
-  useEffect(() => editor.current?.receberInteiro(mapa), [mapa])
-  useEffect(() => editor.current?.permitirEditar(podeEditar), [podeEditar])
+  useEffect(() => editor?.receberInteiro(mapa), [editor, mapa])
+  useEffect(() => editor?.permitirEditar(podeEditar), [editor, podeEditar])
 
   useEventoDaCampanha('MindMapChanged', ({ mindMapId, action, change }) => {
     if (mindMapId !== mapa.id) return
-    if (change) editor.current?.receber(change)
+    if (change) editor?.receber(change)
     else if (action === 'deleted') {
       if (!mestre) avisar(`O mestre excluiu o mapa mental ${mapa.name}.`)
       void navigate(voltarPara(campanha.id))
@@ -242,6 +122,9 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
     await editarMapaMental(campanha.id, mapa.id, mudanca)
     recarregar()
   }
+
+  const gravacao = GRAVACAO[podeEditar ? estado.gravacao : 'leitura']
+  const selecionou = estado.selecionados.length > 0 || estado.ligacaoSelecionada
 
   const alternarTrava = async () => {
     setTravando(true)
@@ -256,56 +139,103 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
 
   return (
     <div className="mm-tela">
+      <div ref={lugar} className="mm-mapa" aria-label={`Mapa mental ${mapa.name}`} />
+      {editor && podeEditar && selecionou && !estado.ligando && (
+        <FerramentasDoItem editor={editor} estado={estado} />
+      )}
       <header className="mm-topo">
-        <Link
-          to={voltarPara(campanha.id)}
-          className="mm-botao"
-          title={`Voltar para ${campanha.name}`}
-        >
-          <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.8} />
-          <span className="max-lg:hidden">Voltar</span>
-          <span className="sr-only">para {campanha.name}</span>
-        </Link>
-        <h1 className="mm-nome">{mapa.name}</h1>
-        <span className="mm-gravacao" role="status">
-          {podeEditar ? TEXTO_DA_GRAVACAO[estado.gravacao] : 'Só leitura'}
-        </span>
-        <div className="ml-auto flex flex-none gap-1">
-          {/* A tela cheia cobre o menu do site, onde fica o controle da música da mesa. */}
-          {comMusica && <BotaoDeSom cor="var(--tinta)" compacto />}
-          {podeEditar && (
-            <Botao icone={Pencil} rotulo="Renomear" onClick={() => setRenomeando(true)} />
-          )}
-          {mestre && (
-            <>
-              <Botao
-                icone={mapa.locked ? Lock : LockOpen}
-                rotulo={
-                  mapa.locked ? 'Deixar os jogadores editarem' : 'Travar: os jogadores só leem'
-                }
-                texto={mapa.locked ? 'Travado' : 'Travar'}
-                aria-pressed={mapa.locked}
-                disabled={travando}
-                onClick={() => void alternarTrava()}
-              />
-              <Botao icone={Trash2} rotulo="Excluir o mapa" onClick={() => setExcluindo(true)} />
-            </>
-          )}
+        <div className="mm-painel min-w-0">
+          <Link
+            to={voltarPara(campanha.id)}
+            className="mm-botao"
+            title={`Voltar para ${campanha.name}`}
+          >
+            <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.8} />
+            <span className="sr-only">Voltar para {campanha.name}</span>
+          </Link>
+          <h1 className="mm-nome">
+            {podeEditar ? (
+              <button type="button" title="Renomear" onClick={() => setRenomeando(true)}>
+                {mapa.name}
+              </button>
+            ) : (
+              mapa.name
+            )}
+          </h1>
+          <span className="mm-gravacao" role="status" title={gravacao.texto}>
+            <gravacao.icone aria-hidden="true" size={17} strokeWidth={1.8} />
+            <span className={gravacao === GRAVACAO['sem-conexao'] ? 'max-lg:sr-only' : 'sr-only'}>
+              {gravacao.texto}
+            </span>
+          </span>
         </div>
-      </header>
-      <div className="mm-quadro">
-        <div ref={lugar} className="mm-mapa" aria-label={`Mapa mental ${mapa.name}`} />
-        {!mestre && mapa.locked && (
-          <p className="mm-aviso">
-            <Lock aria-hidden="true" size={15} strokeWidth={1.8} />O mestre travou este mapa: por
-            enquanto, só dá para ler.
-          </p>
+        {(mestre || comMusica) && (
+          <div className="mm-painel ml-auto flex-none">
+            {/* A tela cheia cobre o menu do site, onde fica o controle da música da mesa. */}
+            {comMusica && <BotaoDeSom cor="var(--tinta)" compacto />}
+            {mestre && (
+              <>
+                <Botao
+                  icone={mapa.locked ? Lock : LockOpen}
+                  rotulo={
+                    mapa.locked ? 'Deixar os jogadores editarem' : 'Travar: os jogadores só leem'
+                  }
+                  texto={mapa.locked ? 'Travado' : 'Travar'}
+                  aria-pressed={mapa.locked}
+                  disabled={travando}
+                  onClick={() => void alternarTrava()}
+                />
+                <Botao icone={Trash2} rotulo="Excluir o mapa" onClick={() => setExcluindo(true)} />
+              </>
+            )}
+          </div>
         )}
-        {estado.ligando && <p className="mm-aviso">Clique no outro item para ligar os dois.</p>}
-      </div>
-      {/* O toque na barra não pode tirar o foco (e a seleção) do mapa. */}
+      </header>
+      {!mestre && mapa.locked && (
+        <p className="mm-aviso">
+          <Lock aria-hidden="true" size={15} strokeWidth={1.8} />O mestre travou este mapa: por
+          enquanto, só dá para ler.
+        </p>
+      )}
+      {estado.ligando && (
+        <p className="mm-aviso">
+          Clique no outro item para ligar os dois.
+          <button type="button" onClick={() => editor?.ligar()}>
+            Cancelar
+          </button>
+        </p>
+      )}
       <div className="mm-pe" onPointerDown={(e) => e.preventDefault()}>
-        <Barra comEditor={comEditor} estado={estado} podeEditar={podeEditar} />
+        {podeEditar && (
+          <div className="mm-painel" role="toolbar" aria-label="Histórico">
+            <Botao
+              icone={Undo2}
+              rotulo="Desfazer (Ctrl+Z)"
+              disabled={!estado.podeDesfazer}
+              onClick={() => editor?.desfazer()}
+            />
+            <Botao
+              icone={Redo2}
+              rotulo="Refazer (Ctrl+Y)"
+              disabled={!estado.podeRefazer}
+              onClick={() => editor?.refazer()}
+            />
+          </div>
+        )}
+        <div className="mm-painel ml-auto" role="toolbar" aria-label="Zoom">
+          <Botao icone={Minus} rotulo="Diminuir" onClick={() => editor?.aproximar(-0.2)} />
+          <button
+            type="button"
+            className="mm-botao mm-zoom"
+            title="Voltar para 100%"
+            onClick={() => editor?.tamanhoReal()}
+          >
+            {estado.zoom}%
+          </button>
+          <Botao icone={Plus} rotulo="Aumentar" onClick={() => editor?.aproximar(0.2)} />
+          <span className="mm-divisor" />
+          <Botao icone={Maximize} rotulo="Ver o mapa inteiro" onClick={() => editor?.ajustar()} />
+        </div>
       </div>
       {renomeando && (
         <ModalDoMapaMental
