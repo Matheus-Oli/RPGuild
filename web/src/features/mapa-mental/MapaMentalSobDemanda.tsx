@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 
-// O Mind Elixir só é baixado ao abrir um mapa mental, fora do pacote principal.
+// O React Flow só é baixado ao abrir um mapa mental, fora do pacote principal.
 const MapaMentalPage = lazy(() =>
   import('./MapaMentalPage').then((m) => ({ default: m.MapaMentalPage })),
 )

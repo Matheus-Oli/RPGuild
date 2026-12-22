@@ -20,7 +20,7 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     private static readonly Dictionary<string, string[]> EventosDoHub = new()
     {
         [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted"],
-        [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "DocumentChanged"],
+        [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "MindMapCursorMoved", "DocumentChanged"],
     };
 
     private static readonly TimeSpan EsperaPadrao = TimeSpan.FromSeconds(5);
@@ -121,6 +121,12 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     /// Chama o LeaveCampaign do hub de campanha.
     /// </summary>
     public Task SairDaCampanhaAsync(Guid campanhaId) => _conexao.InvokeAsync("LeaveCampaign", campanhaId);
+
+    /// <summary>
+    /// Chama o MoveMindMapCursor do hub de campanha.
+    /// </summary>
+    public Task MoverPonteiroAsync(Guid campanhaId, Guid mapaId, double x, double y) =>
+        _conexao.InvokeAsync("MoveMindMapCursor", campanhaId, mapaId, x, y);
 
     /// <summary>
     /// Esquece os eventos já recebidos, para o próximo passo do teste só enxergar os novos.

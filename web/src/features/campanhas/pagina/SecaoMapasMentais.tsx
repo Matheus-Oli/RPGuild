@@ -9,7 +9,7 @@ import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
 function Cartao({ campanhaId, mapa }: { campanhaId: string; mapa: MapaMentalNaLista }) {
-  const itens = mapa.nodeCount - 1
+  const itens = mapa.nodeCount
   return (
     <li>
       <Link to={`/campanhas/${campanhaId}/mapas-mentais/${mapa.id}`} className="mm-cartao">
@@ -34,9 +34,11 @@ function Cartao({ campanhaId, mapa }: { campanhaId: string; mapa: MapaMentalNaLi
             ))}
           </span>
         ) : (
-          <span className="text-muted-foreground">Ainda vazio. Abra para começar.</span>
+          <span className="text-muted-foreground">
+            {itens > 1 ? 'Só desenhos por enquanto.' : 'Ainda vazio. Abra para começar.'}
+          </span>
         )}
-        {itens > 0 && (
+        {mapa.branches.length > 0 && (
           <span className="mt-auto text-[15px] leading-5 text-muted-foreground tabular-nums">
             {itens} {itens === 1 ? 'item' : 'itens'}
           </span>

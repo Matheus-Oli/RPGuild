@@ -26,7 +26,7 @@ import { avisar } from '@/lib/avisos'
 import { TIPOS_DE_IMAGEM } from '@/lib/recortarImagem'
 import { problemaDaImagem } from '../documentos/regras'
 import { Comentarios } from './Comentarios'
-import type { EditorDoMapa } from './EditorDoMapa'
+import type { EditorDoQuadro } from './EditorDoQuadro'
 import {
   documentosDaArvore,
   lerLink,
@@ -42,7 +42,7 @@ export type AbaDoItem = 'detalhes' | 'comentarios'
 const PAUSA_PARA_GRAVAR_MS = 1500
 
 interface PartesDoItem {
-  editor: EditorDoMapa
+  editor: EditorDoQuadro
   no: NoDoMapaMental
   podeEditar: boolean
 }
@@ -283,6 +283,7 @@ export function PainelDoItem({
   campanhaId,
   mapaId,
   comentarios,
+  aoCobrir,
 }: PartesDoItem & {
   aba: AbaDoItem
   aoMudarAba: (aba: AbaDoItem) => void
@@ -291,11 +292,13 @@ export function PainelDoItem({
   campanhaId: string
   mapaId: string
   comentarios: ComentarioDoMapaMental[]
+  /** O painel abriu ou trocou de item: tira o item de baixo dele. */
+  aoCobrir: (id: string, painel: DOMRect) => void
 }) {
   const painel = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (painel.current) editor.mostrarItem(no.id, painel.current.getBoundingClientRect())
-  }, [editor, no.id])
+    if (painel.current) aoCobrir(no.id, painel.current.getBoundingClientRect())
+  }, [aoCobrir, no.id])
 
   const abas = [
     { id: 'detalhes', nome: 'Detalhes' },
@@ -308,7 +311,7 @@ export function PainelDoItem({
     <aside
       ref={painel}
       className="mm-lateral"
-      aria-label={`Item ${no.text}`}
+      aria-label={no.text ? `Item ${no.text}` : 'Item'}
       onKeyDown={(e) => e.key === 'Escape' && onFechar()}
     >
       <div className="mm-lateral-topo">
@@ -336,7 +339,7 @@ export function PainelDoItem({
         aria-labelledby={`mm-aba-${aba}`}
         className="mm-lateral-corpo"
       >
-        <p className="mm-lateral-item">{no.text}</p>
+        {no.text && <p className="mm-lateral-item">{no.text}</p>}
         {aba === 'comentarios' ? (
           <Comentarios
             key={no.id}
@@ -356,10 +359,13 @@ export function PainelDoItem({
               <h2 className="mm-rotulo">Link</h2>
               <LinkDoItem editor={editor} no={no} podeEditar={podeEditar} campanhaId={campanhaId} />
             </section>
-            <section>
-              <h2 className="mm-rotulo">Imagem</h2>
-              <Imagem editor={editor} no={no} podeEditar={podeEditar} />
-            </section>
+            {/* O desenho e a moldura não têm onde mostrar uma imagem. */}
+            {no.type !== 'drawing' && no.type !== 'frame' && (
+              <section>
+                <h2 className="mm-rotulo">Imagem</h2>
+                <Imagem editor={editor} no={no} podeEditar={podeEditar} />
+              </section>
+            )}
           </div>
         )}
       </div>

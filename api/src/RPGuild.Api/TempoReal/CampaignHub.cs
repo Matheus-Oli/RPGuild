@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using RPGuild.Api.Http;
@@ -49,6 +50,7 @@ public sealed class CampaignHub(
         public const string CampaignItemsChanged = nameof(CampaignItemsChanged);
         public const string MusicChanged = nameof(MusicChanged);
         public const string MindMapChanged = nameof(MindMapChanged);
+        public const string MindMapCursorMoved = nameof(MindMapCursorMoved);
     }
 
     /// <summary>
@@ -136,6 +138,23 @@ public sealed class CampaignHub(
     }
 
     /// <summary>
+    /// O ponteiro de quem está com um mapa mental aberto, para os outros verem ao vivo. Nada é gravado, e o front manda
+    /// poucas vezes por segundo: em vez de ir ao banco, confere só se esta conexão entrou na campanha (JoinCampaign).
+    /// </summary>
+    /// <param name="x">Null (com y) quando o ponteiro saiu do mapa.</param>
+    public Task MoveMindMapCursor(Guid campanhaId, Guid mapaId, double? x, double? y)
+    {
+        var userId = Context.User!.Id();
+        if (!conexoes.Esta(campanhaId, userId, Context.ConnectionId))
+        {
+            return Task.CompletedTask;
+        }
+
+        return Clients.OthersInGroup(GruposDaCampanha.Todos(campanhaId)).SendAsync(
+            Eventos.MindMapCursorMoved, new PonteiroNoMapaMental(campanhaId, mapaId, userId, x, y), Context.ConnectionAborted);
+    }
+
+    /// <summary>
     /// O SignalR já tira a conexão dos grupos; aqui ela sai também das anotações, e as bandejas que ela deixou vazias para
     /// o usuário mandam o TrayPresenceChanged.
     /// </summary>
@@ -149,3 +168,10 @@ public sealed class CampaignHub(
         await base.OnDisconnectedAsync(exception);
     }
 }
+
+public sealed record PonteiroNoMapaMental(
+    [property: JsonPropertyName("campaignId")] Guid CampanhaId,
+    [property: JsonPropertyName("mindMapId")] Guid MapaId,
+    [property: JsonPropertyName("userId")] Guid UserId,
+    [property: JsonPropertyName("x")] double? X,
+    [property: JsonPropertyName("y")] double? Y);

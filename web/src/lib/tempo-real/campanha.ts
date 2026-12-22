@@ -107,6 +107,14 @@ export interface EventosDaCampanha {
     action: 'created' | 'updated' | 'deleted' | 'content' | 'comments'
     change: MudancaDoMapaMental | null
   }
+  /** O ponteiro de outra pessoa num mapa mental (`x` e `y` null: saiu do mapa). */
+  MindMapCursorMoved: {
+    campaignId: string
+    mindMapId: string
+    userId: string
+    x: number | null
+    y: number | null
+  }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -137,6 +145,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'CampaignItemsChanged',
   'MusicChanged',
   'MindMapChanged',
+  'MindMapCursorMoved',
 ]
 
 type Ouvinte = (payload: never) => void
@@ -278,6 +287,18 @@ function fechar(campanhaId: string) {
   abertas.delete(campanhaId)
   if (abertas.size === 0) desconectar()
   else if (conexao) sairDoGrupo(conexao, campanhaId)
+}
+
+/** Conta aos outros onde está o ponteiro num mapa mental (null: saiu). Perder um aviso não importa. */
+export function moverPonteiro(
+  campanhaId: string,
+  mapaId: string,
+  ponto: { x: number; y: number } | null,
+) {
+  if (conexao?.state !== HubConnectionState.Connected) return
+  conexao
+    .send('MoveMindMapCursor', campanhaId, mapaId, ponto?.x ?? null, ponto?.y ?? null)
+    .catch((erro: unknown) => logar('não mandou o ponteiro', erro))
 }
 
 /**

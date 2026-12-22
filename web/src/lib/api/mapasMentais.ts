@@ -3,24 +3,37 @@ import { useEventoDaCampanha, useReconexaoDaCampanha } from '@/lib/tempo-real/ca
 import { chaveDaCampanha } from './campanhas'
 import { api } from './client'
 
-/** O item central, que todo mapa mental tem e ninguém apaga. */
+/** O card com o nome do mapa, que todo mapa novo traz. */
 export const RAIZ = 'root'
 
+export type TipoDeNo = 'card' | 'text' | 'shape' | 'drawing' | 'frame' | 'comment'
+
+/** Um item do quadro. */
 export interface NoDoMapaMental {
   id: string
-  /** Null só na raiz. */
-  parentId: string | null
-  /** A posição entre os irmãos (fracionada, menor primeiro). */
+  type: TipoDeNo
+  /** O canto de cima à esquerda, no espaço do quadro. */
+  x: number
+  y: number
+  /** Quem fica por cima (o maior). Fracionada. */
   order: number
   text: string
-  /** 0 (esquerda) ou 1 (direita), só nos filhos da raiz. */
-  side: 0 | 1 | null
+  /** Null: do tamanho do texto. */
+  width: number | null
+  /** A menor altura: o item cresce se o texto precisar. Null: do tamanho do texto. */
+  height: number | null
   /** A chave da cor (ver `cores.ts`). Null: sem cor. */
   color: string | null
   note: string | null
   /** http(s), ou o caminho de uma ficha ou documento da campanha no site. */
   link: string | null
   image: ImagemDoMapaMental | null
+  /** Só no `shape`: a chave da forma (ver `formas.ts`). */
+  shape: string | null
+  /** Da letra no `text` e do traço no `drawing`, de 0 a 3. */
+  size: number | null
+  /** Só no `drawing`: "x y x y ...", dentro da largura e da altura do item. */
+  points: string | null
 }
 
 export interface ImagemDoMapaMental {
@@ -31,20 +44,17 @@ export interface ImagemDoMapaMental {
   height: number
 }
 
-interface Ponto {
-  x: number
-  y: number
-}
-
-/** Uma seta entre dois itens quaisquer. */
+/** Uma linha entre dois itens quaisquer. */
 export interface LigacaoDoMapaMental {
   id: string
   from: string
   to: string
   label: string
+  /** Seta nas duas pontas. */
   bidirectional: boolean
-  delta1: Ponto | null
-  delta2: Ponto | null
+  /** Sem seta nenhuma. */
+  plain: boolean
+  color: string | null
 }
 
 /** O cartão da lista (`GET /api/campaigns/{id}/mind-maps`). */
@@ -54,7 +64,7 @@ export interface MapaMentalNaLista {
   /** Travado pelo mestre: os jogadores só leem. */
   locked: boolean
   nodeCount: number
-  /** Os textos dos primeiros ramos. */
+  /** Os textos dos primeiros itens. */
   branches: string[]
   updatedAt: string
 }

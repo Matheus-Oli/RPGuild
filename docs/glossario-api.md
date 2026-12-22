@@ -289,6 +289,9 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Versão | `MudadoEm`, `AutorNome`, `QuantosNos` | `changedAt`, `authorName`, `nodeCount` |
 | Rota | — (novo) | `/api/campaigns/{id}/mind-maps` |
 | Evento | — (novo) | `MindMapChanged` |
+| Item do quadro | `Tipo`, `X`, `Y`, `Ordem`, `Largura`, `Altura`, `Forma`, `Tamanho`, `Pontos` | `type`, `x`, `y`, `order`, `width`, `height`, `shape`, `size`, `points` |
+| Tipos de item | `Card`, `Texto`, `Forma`, `Desenho`, `Moldura`, `Comentario` | `card`, `text`, `shape`, `drawing`, `frame`, `comment` |
+| Ponteiro ao vivo | — (novo) | `MoveMindMapCursor`, `MindMapCursorMoved` |
 
 ## Valores fixos
 
