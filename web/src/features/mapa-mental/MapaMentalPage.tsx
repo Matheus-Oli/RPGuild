@@ -21,7 +21,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { Pagina } from '@/components/comum/Pagina'
+import { BotaoDeSom } from '@/components/layout/BotaoDeSom'
 import { Button } from '@/components/ui/button'
+import { mesaNoMenu, useMesaNaTela } from '@/features/musica/estado'
+import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { useCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import {
@@ -180,6 +183,7 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
   const [travando, setTravando] = useState(false)
   const mestre = campanha.role === 'gm'
   const podeEditar = mestre || !mapa.locked
+  const comMusica = useMesaNaTela((s) => mesaNoMenu(s.mesa))
 
   const comEditor = (fazer: (e: EditorDoMapa) => void) => {
     if (editor.current) fazer(editor.current)
@@ -267,6 +271,8 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
           {podeEditar ? TEXTO_DA_GRAVACAO[estado.gravacao] : 'Só leitura'}
         </span>
         <div className="ml-auto flex flex-none gap-1">
+          {/* A tela cheia cobre o menu do site, onde fica o controle da música da mesa. */}
+          {comMusica && <BotaoDeSom cor="var(--tinta)" compacto />}
           {podeEditar && (
             <Botao icone={Pencil} rotulo="Renomear" onClick={() => setRenomeando(true)} />
           )}
@@ -333,7 +339,12 @@ export function MapaMentalPage() {
 
   // Uma busca de novo que falhou não tira da tela o mapa que já está aberto.
   if (mapa.data && campanha.data)
-    return <Tela key={mapaId} mapa={mapa.data} campanha={campanha.data} />
+    return (
+      <>
+        <Tela key={mapaId} mapa={mapa.data} campanha={campanha.data} />
+        <MusicaDaMesa campanhaId={campanhaId} />
+      </>
+    )
 
   const erro = mapa.error ?? campanha.error
   if (!erro) return <Pagina>{null}</Pagina>

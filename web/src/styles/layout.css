@@ -113,7 +113,7 @@
 }
 
 .som:hover svg line {
-  stroke: var(--sub);
+  stroke: var(--sub, currentColor);
 }
 
 .som.tocando svg line {
