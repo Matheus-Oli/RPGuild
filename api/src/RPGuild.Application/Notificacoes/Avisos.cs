@@ -36,8 +36,14 @@ public sealed record ContaExcluida() : Aviso(TiposDeNotificacao.ContaExcluida);
 public sealed record AmizadeRecebida([property: JsonPropertyName("friendRequestId")] Guid PedidoId, Guid DeUserId, string DeNome, string DeNick)
     : Aviso(TiposDeNotificacao.AmizadeRecebida);
 
-/// <summary>Nº 6, para quem enviou o pedido, com quem aceitou.</summary>
-public sealed record AmizadeAceita(Guid UserId, string Nome, string Nick) : Aviso(TiposDeNotificacao.AmizadeAceita);
+/// <summary>Nº 6, para quem enviou o pedido (ou criou o link de amizade), com quem aceitou.</summary>
+/// <param name="PeloLink">Aceitou abrindo o link de convite. Só é gravado quando é true.</param>
+public sealed record AmizadeAceita(
+    Guid UserId,
+    string Nome,
+    string Nick,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool PeloLink = false)
+    : Aviso(TiposDeNotificacao.AmizadeAceita);
 
 /// <summary>Nº 7, para quem enviou o pedido, com quem recusou.</summary>
 public sealed record AmizadeRecusada(Guid UserId, string Nome, string Nick) : Aviso(TiposDeNotificacao.AmizadeRecusada);
@@ -72,7 +78,10 @@ public sealed record ConviteRecebido(Guid ConviteId, Guid CampanhaId, string Cam
 public sealed record ConviteAceito(Guid ConviteId, Guid CampanhaId, string CampanhaNome, Guid UserId, string Nome, string Nick)
     : Aviso(TiposDeNotificacao.ConviteAceito);
 
-/// <summary>Nº 13, para os outros jogadores (nem quem entrou, nem o mestre), com quem entrou.</summary>
+/// <summary>
+/// Nº 13, para os outros jogadores, com quem entrou. O mestre só recebe quando a pessoa entrou pelo link (no convite, ele
+/// recebe o nº 10).
+/// </summary>
 public sealed record JogadorEntrou(Guid CampanhaId, string CampanhaNome, Guid UserId, string Nome, string Nick)
     : Aviso(TiposDeNotificacao.JogadorEntrou);
 

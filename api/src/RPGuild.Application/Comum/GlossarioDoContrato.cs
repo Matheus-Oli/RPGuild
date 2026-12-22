@@ -137,6 +137,14 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Convite"] = "invite",
         ["InicioAntigo"] = "previousStart",
 
+        // Links de convite
+        ["Codigo"] = "code",
+        ["ExpiraEm"] = "expiresAt",
+        ["Situacao"] = "status",
+        ["Pessoa"] = "person",
+        ["TotalDeJogadores"] = "playerCount",
+        ["PeloLink"] = "viaLink",
+
         // Fichas
         ["Anotacoes"] = "notes",
         ["Npc"] = "isNpc",

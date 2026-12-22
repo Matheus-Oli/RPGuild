@@ -72,9 +72,11 @@ A v1 entrega o produto completo (sem cortes) com um único sistema: **D&D 5e reg
 
 - Quem cria a campanha é o mestre (owner_id); não existe campo separado de mestre.
 
-- Só amigos podem ser convidados. Os convites da criação só disparam depois que a campanha é criada.
+- Só amigos podem ser convidados pelo nome. Quem não é amigo entra pelo link de convite. Os convites da criação só disparam depois que a campanha é criada.
 
 - O convite (e-mail ou link) leva ao card do convite; nada é aceito automaticamente. Só o usuário convidado e logado vê aceitar/recusar.
+
+- Link de convite (22/12/2026): o mestre gera o da campanha e qualquer pessoa gera o de amizade. Quem abre precisa ter conta, confirma e entra na hora, sem aprovação. Vale 7 dias, sem limite de usos; dá para trocar ou desativar.
 
 - Exclusão da campanha: digitar o nome da campanha e dar OK, depois digitar "desejo excluir a campanha" e dar OK.
 
@@ -190,6 +192,8 @@ O menu tem Home, Campanhas, Taberna e Agenda, mais o sininho e o avatar redondo 
 - **Campanhas** — selecionar uma campanha existente ou criar nova (sistema, nome, descrição, capa, banner, convidados com adicionar/remover antes de criar).
 
 - **Card do convite** (/convites/{id}) — dados da campanha; aceitar/recusar só para o convidado logado.
+
+- **Link de convite** (/convite/{codigo}) — quem convida e, na campanha, os dados dela; um botão para virar amigo ou entrar. Sem login, pede para entrar ou criar conta e volta.
 
 - **Página da campanha**, de cima para baixo:
 
@@ -447,6 +451,10 @@ GET /campaign-invites/{id} (card; exige login; flag podeResponder)
 POST /campaign-invites/{id}/accept
 POST /campaign-invites/{id}/decline
 DELETE /campaign-invites/{id} (mestre cancela)
+GET, POST e DELETE /campaigns/{id}/invite-link (link da campanha; só o mestre) → {link} · {code, createdAt, expiresAt}
+GET, POST e DELETE /friends/invite-link (meu link de amizade)
+GET /invite-links/{code} (o que quem abre vê; exige login)
+POST /invite-links/{code}/accept (vira amigo ou jogador na hora)
 ```
 
 Quem não é mestre nem jogador da campanha recebe 404; jogador numa ação de mestre recebe 403. Nenhuma resposta tem e-mail.

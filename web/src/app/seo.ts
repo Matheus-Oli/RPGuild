@@ -59,7 +59,7 @@ const PAGINAS_PRIVADAS: [RegExp, string][] = [
   [/^\/confirmar-email\/?$/, 'Confirmar e-mail'],
   [/^\/perfil(\/|$)/, 'Perfil'],
   [/^\/campanhas(\/|$)/, 'Campanhas'],
-  [/^\/convites\//, 'Convite'],
+  [/^\/convites?\//, 'Convite'],
   [/^\/taberna\/?$/, 'Taberna'],
   [/^\/agenda\/?$/, 'Agenda'],
 ]

@@ -13,5 +13,6 @@
 /campanhas          /app 200
 /campanhas/*        /app 200
 /convites/*         /app 200
+/convite/*          /app 200
 /taberna            /app 200
 /agenda             /app 200

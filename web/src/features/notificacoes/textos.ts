@@ -69,7 +69,10 @@ const TIPOS: Record<string, Montador> = {
   }),
   friend_request_accepted: (d) => ({
     categoria: 'amigo',
-    partes: [n(pessoa(d, 'name', 'nick')), t(' aceitou seu pedido de amizade.')],
+    partes: [
+      n(pessoa(d, 'name', 'nick')),
+      t(d.viaLink === true ? ' aceitou seu link de amizade.' : ' aceitou seu pedido de amizade.'),
+    ],
     acao: verTaberna,
   }),
   friend_request_declined: (d) => ({

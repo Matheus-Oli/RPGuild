@@ -22,6 +22,9 @@ public static class ErrosDaTaberna
     public static readonly Erro PedidoRecebidoPendente = new(
         TipoErro.Conflito, "Pedido recebido", "Essa pessoa já te enviou um pedido. Aceite na sua lista.");
 
+    public static readonly Erro PedidoCruzado = new(
+        TipoErro.Conflito, "Tente de novo", "A amizade de vocês acabou de mudar. Confira e tente de novo.");
+
     public static readonly Erro AmizadeNaoEncontrada = new(
         TipoErro.NaoEncontrado, "Amizade não encontrada", "Vocês não são amigos.");
 

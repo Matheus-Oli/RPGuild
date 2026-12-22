@@ -12,6 +12,11 @@ const AgendaSobDemanda = lazy(() =>
 const ConvitePage = lazy(() =>
   import('@/features/campanhas/convite/ConvitePage').then((m) => ({ default: m.ConvitePage })),
 )
+const LinkDeConvitePage = lazy(() =>
+  import('@/features/links-de-convite/LinkDeConvitePage').then((m) => ({
+    default: m.LinkDeConvitePage,
+  })),
+)
 const CampanhasPage = lazy(() =>
   import('@/features/campanhas/grade/CampanhasPage').then((m) => ({ default: m.CampanhasPage })),
 )
@@ -142,6 +147,7 @@ export const router = createBrowserRouter([
         path: '/convites/:id',
         element: <ConvitePage />,
       },
+      { path: '/convite/:codigo', element: <LinkDeConvitePage /> },
       {
         path: '/taberna',
         element: (

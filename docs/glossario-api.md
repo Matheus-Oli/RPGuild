@@ -148,6 +148,9 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Extensão do 400 de convite (campanha e sessão) | `convidados` (`[{userId, motivo}]`) | `invitees` (`[{userId, reason}]`) |
 | `MemberChanged` | `membro` | `member` |
 | `InvitesChanged` | `convite` | `invite` |
+| Link de convite | `Codigo`, `ExpiraEm` | `code`, `expiresAt` |
+| `GET /invite-links/{code}` | `Situacao`, `Pessoa`, `TotalDeJogadores` | `status`, `person`, `playerCount` |
+| Aviso `friend_request_accepted` | `PeloLink` | `viaLink` |
 
 ## Fichas
 
