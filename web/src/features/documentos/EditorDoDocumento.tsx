@@ -464,21 +464,27 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
             {visibilidade === 'private' && jogadores.length > 0 && (
               <div role="group" aria-labelledby="d-quem-ve" className="dv-quem-ve">
                 <span id="d-quem-ve">Quem mais vê</span>
-                {jogadores.map((p) => (
-                  <button
-                    key={p.userId}
-                    type="button"
-                    className="dv-pessoa"
-                    aria-pressed={quemVe.includes(p.userId)}
-                    onClick={() => alternarQuemVe(p.userId)}
-                  >
-                    <Avatar nome={p.name} url={p.avatarUrl} className="size-7 text-xs text-tinta" />
-                    <span>{p.name}</span>
-                    {quemVe.includes(p.userId) && (
-                      <Check aria-hidden="true" size={16} strokeWidth={2} className="flex-none" />
-                    )}
-                  </button>
-                ))}
+                <div className="dv-pessoas">
+                  {jogadores.map((p) => (
+                    <button
+                      key={p.userId}
+                      type="button"
+                      className="dv-pessoa"
+                      aria-pressed={quemVe.includes(p.userId)}
+                      onClick={() => alternarQuemVe(p.userId)}
+                    >
+                      <Avatar
+                        nome={p.name}
+                        url={p.avatarUrl}
+                        className="size-7 text-xs text-tinta"
+                      />
+                      <span>{p.name}</span>
+                      {quemVe.includes(p.userId) && (
+                        <Check aria-hidden="true" size={16} strokeWidth={2} className="flex-none" />
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             <span className="dv-ajuda">
