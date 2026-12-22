@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ImageUp } from 'lucide-react'
-import { useId, useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { EditorDeImagem } from '@/components/comum/EditorDeImagem'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ import {
 } from '@/lib/prepararImagemDoMapa'
 import type { AreaDaImagem } from '@/lib/recortarImagem'
 import { pathDaUrl } from '../imagens'
+import { LinhaDeChave } from './LinhaDeRegra'
 import { ModalConfirmar } from './ModalConfirmar'
 
 type Etapa = 'parado' | 'preparando' | 'enviando' | 'salvando'
@@ -26,13 +27,12 @@ const TEXTO_DA_ETAPA: Record<Exclude<Etapa, 'parado'>, string> = {
 }
 
 /**
- * MAPA (só o mestre): o interruptor Mostrar mapa e a imagem. Cada mudança salva na hora. Desligar
+ * MAPA (só o mestre): o interruptor e a imagem. Cada mudança salva na hora. Desligar
  * só esconde a seção (a imagem e os alfinetes ficam guardados); trocar a imagem remove os alfinetes.
  */
 export function ConfiguracoesDoMapa({ campanhaId }: { campanhaId: string }) {
   const queryClient = useQueryClient()
   const { data: mapa } = useMapa(campanhaId)
-  const rotuloId = useId()
   const input = useRef<HTMLInputElement>(null)
   const [etapa, setEtapa] = useState<Etapa>('parado')
   const [erro, setErro] = useState<string | null>(null)
@@ -102,25 +102,14 @@ export function ConfiguracoesDoMapa({ campanhaId }: { campanhaId: string }) {
   }
 
   return (
-    <div className="cartao flex flex-col gap-3 p-6 max-lg:p-[18px]">
-      <span className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">MAPA</span>
-      <div className="cf-regra">
-        <span className="cf-regra-texto" id={rotuloId}>
-          Mostrar mapa
-        </span>
-        <button
-          type="button"
-          role="switch"
-          className="cf-chave"
-          aria-checked={ligado}
-          aria-labelledby={rotuloId}
-          disabled={ocupado}
-          onClick={() => void alternar()}
-        />
-      </div>
-      <p className="m-0 text-[15px] leading-5 text-muted-foreground">
-        Desligado, a seção Mapa some para todos, mas a imagem e os alfinetes ficam guardados.
-      </p>
+    <div className="cartao cf-grupo flex flex-col gap-3 pb-5!">
+      <LinhaDeChave
+        rotulo="Mapa"
+        resumo="A imagem do mapa com alfinetes. Desligar só esconde a seção; nada se perde."
+        ligada={ligado}
+        ocupado={ocupado}
+        onAlternar={() => void alternar()}
+      />
 
       {mapa?.imageUrl && (
         <img src={mapa.imageUrl} alt="Imagem atual do mapa" className="mp-miniatura" />

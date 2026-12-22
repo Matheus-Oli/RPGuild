@@ -134,7 +134,7 @@ interface SecaoVisaoGeralProps {
   meuId: string | undefined
   aberta: boolean
   onAlternar: (id: IdDaSecao) => void
-  /** Abre o modal de Configurações (o EDITAR do mestre). */
+  /** Abre os Dados, nas Configurações (o EDITAR do mestre). */
   onEditar: () => void
   /** Abre o modal de marcar sessão (o mestre, quando não há próxima). */
   onMarcarSessao: () => void

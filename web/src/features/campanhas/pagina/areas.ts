@@ -1,7 +1,16 @@
-import { Armchair, FileText, Map, Music, Network, Users, type LucideIcon } from 'lucide-react'
+import {
+  Armchair,
+  FileText,
+  Map,
+  Music,
+  Network,
+  Settings,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import type { IdDaSecao } from './secoes'
 
-export type IdDaArea = 'mesa' | 'mapa' | 'mental' | 'documentos' | 'grupo' | 'musica'
+export type IdDaArea = 'mesa' | 'mapa' | 'mental' | 'documentos' | 'grupo' | 'musica' | 'config'
 
 export interface AreaDaCampanha {
   id: IdDaArea
@@ -29,6 +38,13 @@ export const AREAS: AreaDaCampanha[] = [
     secoes: ['jogadores', 'fichas', 'itens', 'veiculos'],
   },
   { id: 'musica', titulo: 'Música', icone: Music, secoes: ['musicas'] },
+  // Só para o mestre. Mostra uma parte por vez; no celular é uma tela cheia, fora da barra de baixo.
+  {
+    id: 'config',
+    titulo: 'Configurações',
+    icone: Settings,
+    secoes: ['cf-dados', 'cf-secoes', 'cf-regras', 'cf-jogadores', 'cf-excluir'],
+  },
 ]
 
 export const areaDaSecao = (id: IdDaSecao): IdDaArea =>

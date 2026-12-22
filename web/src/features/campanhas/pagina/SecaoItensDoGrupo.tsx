@@ -814,7 +814,7 @@ function Bau({
 // ---------------------------------------------------------------- a seção
 
 /**
- * ITENS DO GRUPO (opcional, o mestre liga em Regras da mesa). D&D: os itens que o mestre deixa para
+ * ITENS DO GRUPO (opcional, o mestre liga em Configurações, Seções). D&D: os itens que o mestre deixa para
  * os jogadores pegarem. Fabula Ultima: o estoque de materiais, os pedidos de fabricação e o baú de
  * tecnosferas, cada parte com a regra dela ligada. O jogador vê só o baú e os próprios pedidos.
  */

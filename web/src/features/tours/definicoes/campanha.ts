@@ -60,7 +60,7 @@ export const tourDaCampanhaDoMestre: Tour = {
     secao('documentos', 'Documentos', 'Diário, anotações e materiais da campanha, num lugar só.'),
     engrenagem(
       'Configurações',
-      'Nome, descrição, capa e banner, regras da mesa, jogadores e excluir a campanha ficam aqui.',
+      'Nome, capa e banner, as seções que aparecem, as regras da mesa, os jogadores e excluir a campanha ficam aqui.',
     ),
     {
       alvo: 'bandeja',

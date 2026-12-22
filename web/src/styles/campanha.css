@@ -1386,20 +1386,174 @@ section.sec {
 
 .cf-regra {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 0;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 12px 0;
+}
+
+.cf-regra.flex-col {
+  align-items: stretch;
 }
 
 .cf-regra + .cf-regra {
   border-top: 1px solid rgb(var(--tinta-rgb) / 0.15);
 }
 
-/* Fase de desenvolvimento (Call of Cthulhu): abaixo dos interruptores, com os botões à direita. */
-.cf-fase {
+/* Um grupo de regras (ou de seções): o cartão com as linhas dentro. */
+.cf-grupo {
+  padding: 6px 22px;
+}
+
+.cf-grupo-cab {
+  display: flex;
   flex-wrap: wrap;
-  margin-top: 4px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 12px 0 8px;
+  border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+}
+
+.cf-grupo-titulo {
+  margin: 0;
+  font-family: var(--font-cinzel);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.cf-grupo-conta {
+  color: var(--muted-foreground);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* O "i" segue a última palavra do nome, mesmo quando ele quebra a linha. */
+.cf-regra-nome {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cf-regra-nome .tt-i {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.cf-regra-resumo {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* As partes das Configurações: só com o menu lateral recolhido, que não mostra os atalhos. */
+.cf-partes {
+  display: none;
+}
+
+body:has(.camp-lat.recolhida) .cf-partes {
+  display: flex;
+}
+
+/* Celular: as Configurações em tela cheia, abaixo dos modais (70) e acima da barra. */
+.cf-tela {
+  position: fixed;
+  inset: 0;
+  z-index: 66;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+  background: var(--background);
+  color: var(--tinta);
+  animation: campRamos 0.25s var(--ease-saida);
+}
+
+html:has(.cf-tela) {
+  overflow: hidden;
+}
+
+/* Os avisos do site aparecem por cima dela. */
+html:has(.cf-tela) .aviso-flutuante {
+  z-index: 67;
+}
+
+.cf-tela-topo {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 60px;
+  margin: 0 -16px 8px;
+  padding: 4px 16px 4px 8px;
+  background: var(--background);
+}
+
+.cf-tela-voltar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.cf-tela-titulo {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-cinzel);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  outline: none;
+}
+
+.cf-tela-li + .cf-tela-li {
   border-top: 1px solid rgb(var(--tinta-rgb) / 0.15);
+}
+
+.cf-tela-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cf-tela-item > svg {
+  flex: none;
+  color: var(--azul-escuro);
+}
+
+.cf-tela-voltar:focus-visible,
+.cf-tela-item:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: -2px;
+}
+
+/* Fase de desenvolvimento (Call of Cthulhu): um cartão com os botões à direita. */
+.cf-fase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block: 16px;
 }
 
 .cf-fase-bt {

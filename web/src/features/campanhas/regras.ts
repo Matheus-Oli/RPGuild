@@ -17,8 +17,8 @@ export const esquemaDaDescricao = z
 /** Descrição vazia vai como null. */
 export const descricaoParaApi = (texto: string) => (texto.trim() ? texto.trim() : null)
 
-/** Sem acento e em minúsculas, para buscar por nome ou nick. */
-const normalizar = (texto: string) =>
+/** Sem acento e em minúsculas, para buscar. */
+export const semAcento = (texto: string) =>
   texto
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
@@ -26,7 +26,7 @@ const normalizar = (texto: string) =>
 
 /** A pessoa bate com a busca pelo nome ou pelo nick (com ou sem @). */
 export function bateComABusca(pessoa: Pessoa, busca: string): boolean {
-  const termo = normalizar(busca.trim().replace(/^@/, ''))
+  const termo = semAcento(busca.trim().replace(/^@/, ''))
   if (!termo) return true
-  return normalizar(pessoa.name).includes(termo) || normalizar(pessoa.nick).includes(termo)
+  return semAcento(pessoa.name).includes(termo) || semAcento(pessoa.nick).includes(termo)
 }

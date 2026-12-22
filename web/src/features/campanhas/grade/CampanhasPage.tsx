@@ -5,8 +5,9 @@ import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
-import { useGrade, useMeusConvites, type MeuConvite } from '@/lib/api/campanhas'
+import { useCampanha, useGrade, useMeusConvites, type MeuConvite } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
+import { ModalSaida } from '../pagina/ModalSaida'
 import { CardDaCampanha } from './CardDaCampanha'
 import { ModalNovaCampanha } from './ModalNovaCampanha'
 import { useOrdemDaGrade } from './useOrdemDaGrade'
@@ -34,12 +35,29 @@ function AvisoDeConvite({ convite, atraso }: { convite: MeuConvite; atraso: numb
   )
 }
 
+/** O "Sair da campanha" do jogador, sem entrar nela (busca o pedido que já existe). */
+function SairPelaGrade({
+  id,
+  aberto,
+  onFechar,
+}: {
+  id: string
+  aberto: boolean
+  onFechar: () => void
+}) {
+  const campanha = useCampanha(id)
+  return <ModalSaida aberto={aberto} onFechar={onFechar} detalhe={campanha.data} />
+}
+
 export function CampanhasPage() {
   const { usuario } = useUsuario()
   const grade = useGrade()
   const convites = useMeusConvites()
   const { itens, refDaGrade, alca } = useOrdemDaGrade(grade.data)
   const [novaAberta, setNovaAberta] = useState(false)
+  /** A campanha do "Sair da campanha"; fica ao fechar, para o modal sumir com o conteúdo. */
+  const [saindoDe, setSaindoDe] = useState<string | null>(null)
+  const [saidaAberta, setSaidaAberta] = useState(false)
 
   const vazia = grade.data?.length === 0
   const abrirNova = () => setNovaAberta(true)
@@ -112,12 +130,24 @@ export function CampanhasPage() {
                 arrastando={item.arrastando}
                 atraso={80 + i * 80}
                 alca={alca(item.card.id)}
+                onSair={() => {
+                  setSaindoDe(item.card.id)
+                  setSaidaAberta(true)
+                }}
               />
             ),
           )}
         </div>
       )}
 
+      {saindoDe && (
+        <SairPelaGrade
+          key={saindoDe}
+          id={saindoDe}
+          aberto={saidaAberta}
+          onFechar={() => setSaidaAberta(false)}
+        />
+      )}
       <ModalNovaCampanha aberto={novaAberta} onFechar={() => setNovaAberta(false)} />
     </Pagina>
   )
