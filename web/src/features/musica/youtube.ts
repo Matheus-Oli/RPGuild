@@ -18,7 +18,7 @@ interface OpcoesDoPlayer {
   host: string
   width: string
   height: string
-  videoId?: string
+  videoId: string
   playerVars: Record<string, string | number>
   events: {
     onReady?: () => void
@@ -61,13 +61,14 @@ function carregarApi(): Promise<ApiDoYoutube> {
 }
 
 /**
- * Cria o player dentro de `lugar`. Devolve como desfazer (serve também antes de a API chegar). O
- * vídeo fica sempre à vista e com pelo menos 200 x 200 px: é regra do YouTube, que também não deixa
- * separar o áudio nem pôr nada na frente do player.
+ * Cria o player dentro de `lugar`, já com um vídeo (sem ele, a API recusa: "Invalid video id").
+ * Devolve como desfazer (serve também antes de a API chegar). O vídeo fica sempre à vista e com pelo
+ * menos 200 x 200 px: é regra do YouTube, que também não deixa separar o áudio nem pôr nada na
+ * frente do player.
  */
 export function criarPlayer(
   lugar: HTMLElement,
-  videoId: string | undefined,
+  videoId: string,
   eventos: {
     aoFicarPronto: (player: PlayerDoYoutube) => void
     aoMudar?: (estado: number) => void
@@ -77,8 +78,8 @@ export function criarPlayer(
 ): () => void {
   let ativo = true
   let player: PlayerDoYoutube | null = null
-  carregarApi().then(
-    (YT) => {
+  carregarApi()
+    .then((YT) => {
       if (!ativo) return
       // A API troca este elemento pelo iframe.
       const alvo = document.createElement('div')
@@ -97,13 +98,15 @@ export function criarPlayer(
         },
       })
       player = criado
-    },
-    () =>
-      ativo &&
-      eventos.aoFalhar(
-        'O YouTube não carregou. Confira a conexão ou se um bloqueador está impedindo.',
-      ),
-  )
+    })
+    .catch(
+      // Também pega um erro da API ao criar o player, para a janela nunca ficar preta sem explicação.
+      () =>
+        ativo &&
+        eventos.aoFalhar(
+          'O YouTube não carregou. Confira a conexão ou se um bloqueador está impedindo.',
+        ),
+    )
   return () => {
     ativo = false
     player?.destroy()

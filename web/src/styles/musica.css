@@ -212,6 +212,16 @@ body:has(.bj-flutuante, .jc-flutuante) .yt-janela {
   display: flex;
   align-items: center;
   padding: 3px 4px 3px 12px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+/* Arrastando: o vídeo não rouba o ponteiro. */
+body.yt-arrastando .yt-cab {
+  cursor: grabbing;
+}
+body.yt-arrastando iframe {
+  pointer-events: none;
 }
 .yt-nome {
   flex: auto;
