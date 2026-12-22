@@ -11,6 +11,7 @@ using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Mapas;
+using RPGuild.Application.Musicas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
@@ -79,6 +80,8 @@ public static class DependencyInjection
         services.AddScoped<BauService>();
         services.AddScoped<EventosDosItensDaCampanha>();
         services.AddScoped<ItensDaCampanhaService>();
+        services.AddScoped<EventosDasMusicas>();
+        services.AddScoped<MusicaService>();
         services.AddScoped<EventosDeVeiculos>();
         services.AddScoped<VeiculoService>();
         services.AddScoped<FabricacaoService>();

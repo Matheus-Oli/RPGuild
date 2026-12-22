@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
+import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { useCelular } from '@/features/agenda/useCelular'
@@ -470,6 +471,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                 comMapa={comMapa}
                 onAbrir={abrirJanela}
               />
+              <MusicaDaMesa campanhaId={campanha.id} />
             </BotoesFlutuantes>
             {janelaMontada && (
               <JanelaDaCampanha

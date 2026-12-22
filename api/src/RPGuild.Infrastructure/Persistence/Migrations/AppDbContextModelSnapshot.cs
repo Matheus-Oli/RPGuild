@@ -1058,6 +1058,90 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Musicas.MusicaDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Arquivo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("file");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DuracaoMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("TamanhoBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_music_tracks");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_music_tracks_campaign_id");
+
+                    b.ToTable("campaign_music_tracks", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Musicas.TocadorDaCampanha", b =>
+                {
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("IniciadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid?>("MusicaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("track_id");
+
+                    b.Property<int>("PosicaoMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("position_ms");
+
+                    b.Property<string>("Repeticao")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("repeat");
+
+                    b.Property<bool>("Tocando")
+                        .HasColumnType("boolean")
+                        .HasColumnName("playing");
+
+                    b.Property<int>("Versao")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("CampaignId")
+                        .HasName("pk_campaign_music_player");
+
+                    b.HasIndex("MusicaId")
+                        .HasDatabaseName("ix_campaign_music_player_track_id");
+
+                    b.ToTable("campaign_music_player", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2065,6 +2149,32 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_crafting_requests_users_requester_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Musicas.MusicaDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_music_tracks_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Musicas.TocadorDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithOne()
+                        .HasForeignKey("RPGuild.Domain.Musicas.TocadorDaCampanha", "CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_music_player_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Domain.Musicas.MusicaDaCampanha", null)
+                        .WithMany()
+                        .HasForeignKey("MusicaId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_campaign_music_player_campaign_music_tracks_track_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>

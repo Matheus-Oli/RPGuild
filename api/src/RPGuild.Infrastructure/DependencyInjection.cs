@@ -18,6 +18,7 @@ using RPGuild.Application.Contas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Mapas;
+using RPGuild.Application.Musicas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
@@ -37,6 +38,7 @@ using RPGuild.Infrastructure.Documentos;
 using RPGuild.Infrastructure.Fichas;
 using RPGuild.Infrastructure.Identity;
 using RPGuild.Infrastructure.Mapas;
+using RPGuild.Infrastructure.Musicas;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
 using RPGuild.Infrastructure.Rolagens;
@@ -134,6 +136,9 @@ public static class DependencyInjection
         services.AddScoped<IBauRepository, BauRepository>();
         services.AddScoped<IItensDaCampanhaRepository, ItensDaCampanhaRepository>();
         services.AddScoped<IVeiculoRepository, VeiculoRepository>();
+        services.AddScoped<IMusicaRepository, MusicaRepository>();
+        services.AddSingleton(MusicasOptions.Ler(configuration));
+        services.AddSingleton<IArquivosDeMusica, ArquivosDeMusicaNoDisco>();
 
         var jwt = JwtOptions.Ler(configuration);
         services.AddSingleton(jwt);

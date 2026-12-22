@@ -18,6 +18,8 @@ COPY src/ src/
 COPY seed/dnd/ seed/dnd/
 RUN dotnet publish src/RPGuild.Api/RPGuild.Api.csproj \
     -c Release -a $TARGETARCH --no-restore -o /app/publish /p:UseAppHost=false
+# Pasta vazia que vira /data/musicas na imagem final (lá não há RUN, para não emular a outra arquitetura).
+RUN mkdir -p /vazia
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
@@ -37,6 +39,9 @@ ENV ASPNETCORE_ENVIRONMENT=Production \
 
 COPY --from=build /app/publish .
 COPY --chmod=755 healthcheck.sh /usr/local/bin/healthcheck.sh
+# Músicas das campanhas: o volume do Compose nasce com o dono desta pasta, o usuário "app" (1654), que grava nele.
+COPY --from=build --chown=1654:1654 /vazia/ /data/musicas/
+ENV Musicas__Pasta=/data/musicas
 
 # A imagem já traz o usuário "app" (sem privilégios).
 USER $APP_UID

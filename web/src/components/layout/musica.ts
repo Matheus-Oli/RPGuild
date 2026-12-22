@@ -23,12 +23,15 @@ interface MusicaState {
   pedidoDePlay: number
   alternar: () => void
   setTocando: (tocando: boolean) => void
+  /** A música da mesa de uma campanha está tocando: a trilha do site pausa enquanto isso. */
+  mesaTocando: boolean
 }
 
 export const useMusica = create<MusicaState>()((set, get) => ({
   ligada: lerMemoriaDaMusica().on === true,
   tocando: false,
   pedidoDePlay: 0,
+  mesaTocando: false,
   alternar: () => {
     const { ligada: estava, tocando, pedidoDePlay } = get()
     if (estava && !tocando) {

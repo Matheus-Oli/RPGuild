@@ -1,0 +1,144 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEventoDaCampanha, useReconexaoDaCampanha } from '@/lib/tempo-real/campanha'
+import { api, renovarSessao } from './client'
+import { API_URL } from './config'
+import { chaveDaCampanha } from './campanhas'
+import { ApiError, lerProblema } from './problem'
+import { useSessao } from './session'
+
+/** Uma música da campanha. `url` é relativa ao site e não precisa de login. */
+export interface Musica {
+  id: string
+  name: string
+  url: string
+  durationMs: number
+  sizeBytes: number
+}
+
+/** `one`: repete a música; `all`: segue a lista e volta ao começo. */
+export type Repeticao = 'one' | 'all'
+
+/**
+ * O tocador da mesa, igual para todos. Tocando, a música estava em `positionMs` no instante
+ * `startedAt` (hora do servidor); pausada, parou em `positionMs`.
+ */
+export interface Tocador {
+  track: Musica | null
+  playing: boolean
+  positionMs: number
+  startedAt: string
+  repeat: Repeticao
+  version: number
+}
+
+/** `GET /api/campaigns/{id}/music`. A lista (`tracks`) só vem para o mestre. */
+export interface MusicasDaCampanha {
+  canControl: boolean
+  tracks: Musica[]
+  player: Tocador
+  usedBytes: number
+  limitBytes: number
+  maxFileBytes: number
+  serverNow: string
+}
+
+/** O `MusicChanged` do hub. */
+export interface MusicaMudou {
+  campaignId: string
+  player: Tocador
+  tracksChanged: boolean
+}
+
+export const chaveDasMusicas = (campanhaId: string) =>
+  [...chaveDaCampanha(campanhaId), 'musicas'] as const
+
+/**
+ * Quanto o relógio do servidor está à frente do deste navegador (ms), medido na última resposta:
+ * com ele, todos calculam o mesmo ponto da música.
+ */
+let diferencaDoRelogio = 0
+export const agoraNoServidor = () => Date.now() + diferencaDoRelogio
+
+/** O ponto da música agora (ms), pelo estado do tocador. */
+export function pontoAtual(t: Tocador): number {
+  const duracao = t.track?.durationMs ?? 0
+  if (!t.track || !t.playing) return Math.min(t.positionMs, duracao)
+  const total = t.positionMs + Math.max(0, agoraNoServidor() - new Date(t.startedAt).getTime())
+  return t.repeat === 'one' ? total % duracao : Math.min(total, duracao)
+}
+
+/**
+ * As músicas e o tocador da campanha, ao vivo: o `MusicChanged` troca o tocador na hora (e, se a
+ * lista mudou, busca de novo); a volta da conexão também busca. Use numa tela que abre a campanha no
+ * hub.
+ */
+export function useMusicas(campanhaId: string) {
+  const queryClient = useQueryClient()
+  const chave = chaveDasMusicas(campanhaId)
+  useEventoDaCampanha('MusicChanged', ({ campaignId, player, tracksChanged }) => {
+    if (campaignId !== campanhaId) return
+    queryClient.setQueryData<MusicasDaCampanha>(chave, (d) => (d ? { ...d, player } : d))
+    if (tracksChanged) void queryClient.invalidateQueries({ queryKey: chave })
+  })
+  useReconexaoDaCampanha(() => void queryClient.invalidateQueries({ queryKey: chave }))
+  return useQuery({
+    queryKey: chave,
+    queryFn: async ({ signal }) => {
+      const antes = Date.now()
+      const r = await api<MusicasDaCampanha>(`/api/campaigns/${campanhaId}/music`, { signal })
+      // A resposta saiu do servidor por volta do meio da ida e volta.
+      diferencaDoRelogio = new Date(r.serverNow).getTime() - (antes + Date.now()) / 2
+      return r
+    },
+  })
+}
+
+/**
+ * Sobe a música (o corpo é o próprio arquivo). Fica fora do `api()` porque o corpo não é JSON; o
+ * 401 renova a sessão uma vez, como lá.
+ */
+export async function enviarMusica(
+  campanhaId: string,
+  arquivo: File,
+  nome: string,
+  duracaoMs: number,
+): Promise<Musica> {
+  const query = new URLSearchParams({ name: nome, durationMs: String(Math.round(duracaoMs)) })
+  const enviar = () =>
+    fetch(`${API_URL}/api/campaigns/${campanhaId}/music/tracks?${query.toString()}`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': arquivo.type || 'application/octet-stream',
+        Authorization: `Bearer ${useSessao.getState().accessToken ?? ''}`,
+      },
+      body: arquivo,
+      credentials: 'include',
+    })
+  let resposta = await enviar()
+  if (resposta.status === 401 && (await renovarSessao())) resposta = await enviar()
+  if (!resposta.ok) throw new ApiError(await lerProblema(resposta))
+  return (await resposta.json()) as Musica
+}
+
+export const renomearMusica = (campanhaId: string, musicaId: string, name: string) =>
+  api<Musica>(`/api/campaigns/${campanhaId}/music/tracks/${musicaId}`, {
+    method: 'PUT',
+    body: { name },
+  })
+
+export const apagarMusica = (campanhaId: string, musicaId: string) =>
+  api<void>(`/api/campaigns/${campanhaId}/music/tracks/${musicaId}`, { method: 'DELETE' })
+
+/** Só o mestre. `positionMs` vazio: continua de onde estava (mesma música) ou começa do início. */
+export const controlarTocador = (
+  campanhaId: string,
+  pedido: { trackId: string | null; playing: boolean; positionMs?: number; repeat: Repeticao },
+) => api<Tocador>(`/api/campaigns/${campanhaId}/music/player`, { method: 'PUT', body: pedido })
+
+/** A música da `version` acabou: segue a lista (vale o primeiro navegador que avisar). */
+export const avancarTocador = (campanhaId: string, version: number) =>
+  api<Tocador>(`/api/campaigns/${campanhaId}/music/player/advance`, {
+    method: 'POST',
+    body: { version },
+  })

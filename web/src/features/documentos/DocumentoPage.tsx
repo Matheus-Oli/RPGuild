@@ -1,5 +1,7 @@
 import { useParams } from 'react-router'
+import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
 import { Pagina } from '@/components/comum/Pagina'
+import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { useCampanha } from '@/lib/api/campanhas'
 import { useDocumento } from '@/lib/api/documentos'
 import { isApiError } from '@/lib/api/problem'
@@ -24,7 +26,14 @@ export function DocumentoPage() {
     // O documento é de outra campanha: para este caminho, ele não existe.
     if (documento.data.campaignId !== campanhaId)
       return <DocumentoIndisponivel campanhaId={campanhaId} />
-    return <EditorDoDocumento key={documentoId} inicial={documento.data} campanha={campanha.data} />
+    return (
+      <>
+        <EditorDoDocumento key={documentoId} inicial={documento.data} campanha={campanha.data} />
+        <BotoesFlutuantes>
+          <MusicaDaMesa campanhaId={campanhaId} />
+        </BotoesFlutuantes>
+      </>
+    )
   }
 
   return <Pagina>{null}</Pagina>

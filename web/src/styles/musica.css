@@ -1,0 +1,194 @@
+/*
+ * Música da mesa: a pílula flutuante (todos), o volume e a seção Músicas do mestre.
+ */
+
+.mu-pilha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mu-fab {
+  max-width: min(260px, calc(100vw - 32px));
+}
+.mu-fab-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.mu-fab.bloqueado {
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  border-color: transparent;
+}
+.mu-fab.mudo .mu-ondas {
+  opacity: 0.45;
+}
+.mu-ondas {
+  display: inline-flex;
+}
+.mu-ondas.tocando {
+  animation: mu-pulso 1.6s ease-in-out infinite;
+}
+@keyframes mu-pulso {
+  50% {
+    transform: scale(1.18) rotate(-6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mu-ondas.tocando {
+    animation: none;
+  }
+}
+
+.mu-painel {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 12px 14px 14px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  border-radius: 18px;
+  background: var(--papiro);
+  box-shadow: 0 10px 28px rgb(var(--sombra-rgb) / 0.22);
+}
+.mu-painel-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mu-painel-titulo {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.mu-nome {
+  overflow-wrap: anywhere;
+}
+
+.mu-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+}
+.mu-volume .mu-barra {
+  flex: auto;
+}
+
+.mu-barra {
+  height: 24px;
+  margin: 0;
+  accent-color: var(--azul-escuro);
+  cursor: pointer;
+}
+
+.mu-icone {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.mu-icone:hover {
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+.mu-icone.perigo {
+  color: var(--vinho);
+}
+.mu-icone:focus-visible,
+.mu-tocar:focus-visible,
+.mu-alternar:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.mu-agora {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--folha);
+}
+.mu-agora.vazio {
+  border-style: dashed;
+  background: transparent;
+}
+.mu-progresso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.mu-progresso .mu-barra {
+  flex: auto;
+  min-width: 0;
+}
+
+.mu-alternar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tinta);
+  font-size: 14px;
+  cursor: pointer;
+}
+.mu-alternar.ligado {
+  border-color: var(--azul-escuro);
+  background: rgb(var(--azul-escuro-rgb) / 0.12);
+  color: var(--azul-escuro);
+  font-weight: 600;
+}
+
+.mu-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.mu-linha.atual {
+  border-color: var(--azul-escuro);
+  background: rgb(var(--azul-escuro-rgb) / 0.06);
+}
+.mu-tocar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  cursor: pointer;
+}
+.mu-tocar:hover {
+  filter: brightness(1.15);
+}

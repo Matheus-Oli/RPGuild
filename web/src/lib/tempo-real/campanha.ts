@@ -6,6 +6,7 @@ import {
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
 import type { Membro, OpcoesDeRegras, Pessoa, Sistema } from '@/lib/api/campanhas'
+import type { MusicaMudou } from '@/lib/api/musicas'
 import type { AlvoDoConflito, ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
 import { API_URL } from '@/lib/api/config'
 import { useSessao } from '@/lib/api/session'
@@ -96,6 +97,8 @@ export interface EventosDaCampanha {
     itemId: string
     action: 'created' | 'updated' | 'deleted'
   }
+  /** O tocador da mesa mudou (o estado novo vem inteiro); com `tracksChanged`, a lista também. */
+  MusicChanged: MusicaMudou
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -124,6 +127,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'TechnospheresChanged',
   'VehiclesChanged',
   'CampaignItemsChanged',
+  'MusicChanged',
 ]
 
 type Ouvinte = (payload: never) => void

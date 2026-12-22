@@ -1020,6 +1020,31 @@ Clock: `{id, name, type: "progress" | "threat", sections (4 a 12), filled, visib
 
 **Tempo real:** `ClockChanged` `{campaignId, clockId, action: created | updated | advanced | deleted | reordered}`, sem os dados. Vai para o grupo da campanha se o Clock estava ou ficou visível; escondido, só para o mestre.
 
+## Músicas da campanha
+
+O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha ou documento dela) aberta ouvem a mesma música, no mesmo ponto. Vale para todos os sistemas. Decisões do Matheus (22/12/2026): os arquivos ficam **no disco da VM**, fora do Supabase (o tráfego grátis de lá, 5 GB por mês, não aguenta áudio); **só o mestre** envia e controla; **20 MB por música e 200 MB por campanha**. O volume e o mudo são de cada navegador e não passam pela API.
+
+| Endpoint | Quem | Corpo | Respostas |
+| --- | --- | --- | --- |
+| `GET /api/campaigns/{id}/music` | membros | — | 200 `{canControl, tracks, player, usedBytes, limitBytes, maxFileBytes, serverNow}` · 404 |
+| `POST /api/campaigns/{id}/music/tracks?name=&durationMs=` | mestre | o próprio arquivo (corpo cru) | 201 música · 400 · 403 · 404 · 409 `music_campaign_full` · 503 |
+| `PUT /api/campaigns/{id}/music/tracks/{trackId}` | mestre | `{name}` | 200 música · 400 · 403 · 404 |
+| `DELETE /api/campaigns/{id}/music/tracks/{trackId}` | mestre | — | 204 · 403 · 404 |
+| `PUT /api/campaigns/{id}/music/player` | mestre | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404 |
+| `POST /api/campaigns/{id}/music/player/advance` | membros | `{version}` | 200 tocador · 404 |
+| `GET /api/music/{arquivo}` | qualquer um (sem login) | — | 200/206 áudio (com Range) · 404 |
+
+- Música: `{id, name, url, durationMs, sizeBytes}`. Tocador: `{track, playing, positionMs, startedAt, repeat, version}`. Tocando, a música estava em `positionMs` no instante `startedAt`; o front calcula o ponto atual com o `serverNow` (diferença de relógio) e acerta o áudio a cada 5 s. Os jogadores recebem `tracks` vazio e `usedBytes` 0: só veem o que toca.
+- **Envio:** a API recebe o arquivo em fluxo (nada inteiro na memória) e reconhece o formato pelos primeiros bytes (MP3, OGG, M4A, WAV); o tipo do navegador não conta. A duração vem do front (lida pelo navegador; de 1 s a 6 h). O limite da campanha é conferido de novo no fim, com a linha do tocador travada. O disco precisa ficar com 3 GB livres; abaixo disso, 503.
+- **Arquivo:** `{guid aleatório}.{ext}` na pasta `Musicas:Pasta` (na imagem Docker, `/data/musicas`, num volume). O nome aleatório é o segredo da URL, como as imagens públicas do bucket. Cache de um ano (o arquivo nunca muda).
+- **Seguir a lista:** quando a música acaba, qualquer membro avisa (`advance` com a versão em que ela tocava); vale o primeiro aviso, e só se a música já devia ter acabado (2 s de folga).
+- **Mesa vazia:** com ninguém na campanha por mais de 5 minutos, a música é pausada no ponto em que a última pessoa saiu, na próxima entrada (`JoinCampaign` ou `GET`).
+- Apagar a música que toca para a mesa; excluir a campanha apaga os arquivos dela.
+
+**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migration `MusicasDaCampanha`), FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
+
+**Tempo real:** `MusicChanged` `{campaignId, player, tracksChanged}` para o grupo da campanha, com o tocador inteiro (todos trocam de música sem buscar de novo); `tracksChanged` diz à tela do mestre que a lista mudou.
+
 ## Conteúdo D&D (seed)
 
 O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).

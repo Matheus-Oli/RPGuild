@@ -12,6 +12,7 @@ using RPGuild.Domain.Conteudo;
 using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.Mapas;
+using RPGuild.Domain.Musicas;
 using RPGuild.Domain.Notificacoes;
 using RPGuild.Domain.Rolagens;
 using RPGuild.Domain.SaidaDePlayer;
@@ -75,6 +76,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<EsferaDoBau> EsferasDoBau => Set<EsferaDoBau>();
 
     public DbSet<ItemDaCampanha> ItensDaCampanha => Set<ItemDaCampanha>();
+
+    public DbSet<MusicaDaCampanha> MusicasDaCampanha => Set<MusicaDaCampanha>();
+
+    public DbSet<TocadorDaCampanha> TocadoresDaCampanha => Set<TocadorDaCampanha>();
 
     public DbSet<VeiculoDoGrupo> VeiculosDoGrupo => Set<VeiculoDoGrupo>();
 

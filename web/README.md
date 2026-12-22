@@ -512,6 +512,13 @@ Paleta papiro do `docs/estado-atual.md` ("Identidade visual"): fundo em gradient
 
 Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos títulos, EB Garamond 400 a 700 no texto e Cinzel nos subtítulos das seções.
 
+## Música da mesa
+
+- `lib/api/musicas.ts`: tipos, `useMusicas` (ao vivo pelo `MusicChanged`), envio (corpo cru, fora do `api()`), controle e `pontoAtual` (o ponto da música pelo relógio do servidor).
+- `features/musica/MusicaDaMesa.tsx`: o áudio (fora do DOM) e a pílula nos `BotoesFlutuantes` da campanha, da ficha e do documento. Acerta o ponto a cada mudança e a cada 5 s; no fim da música, avisa a API para seguir a lista. Liga `mesaTocando` no estado da trilha do site, que pausa enquanto isso.
+- `features/musica/volume.ts` e `ControleDeVolume.tsx`: volume e mudo de cada pessoa (`localStorage` `rpguild-musica-da-mesa`).
+- `features/campanhas/pagina/SecaoMusicas.tsx`: a seção do mestre (a duração é lida pelo navegador antes de enviar).
+
 ## Mídias
 
 - Hero: `public/video/hero.webm` e `hero.mp4`, convertidos do GIF original (que fica fora do Git, em `web/_originais/`).

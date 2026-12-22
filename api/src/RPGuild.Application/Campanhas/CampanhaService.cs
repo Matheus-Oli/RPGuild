@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Documentos;
+using RPGuild.Application.Musicas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.Sessoes;
@@ -25,6 +26,8 @@ public sealed class CampanhaService(
     ImagensDosDocumentos imagensDosDocumentos,
     AtividadesDaCampanha atividades,
     IStorageService storage,
+    IMusicaRepository musicas,
+    IArquivosDeMusica arquivosDeMusica,
     INotificador notificador,
     EventosDaCampanha eventos,
     ITransacao transacao,
@@ -212,11 +215,17 @@ public sealed class CampanhaService(
             .SelectMany(imagensDosDocumentos.Paths)
             .ToHashSet();
         var imagemDoMapa = await mapa.ImagemAsync(campanhaId, cancellationToken);
+        var musicasDaCampanha = await musicas.ListarAsync(campanhaId, cancellationToken);
 
         campanhas.Remover(campanha);
         await campanhas.SalvarAlteracoesAsync(cancellationToken);
 
         await ApagarImagensAsync([campanha.CapaPath, campanha.BannerPath, imagemDoMapa], cancellationToken);
+        foreach (var musica in musicasDaCampanha)
+        {
+            arquivosDeMusica.Apagar(musica.Arquivo);
+        }
+
         await imagensDosDocumentos.ApagarSemUsoAsync(imagensDosDocumentosDaCampanha, cancellationToken);
         foreach (var jogador in guardada.Jogadores)
         {

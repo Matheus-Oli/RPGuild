@@ -49,6 +49,8 @@ import { temItensDoGrupo } from './itensDoGrupo'
 import { SecaoItensDoGrupo } from './SecaoItensDoGrupo'
 import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
+import { SecaoMusicas } from './SecaoMusicas'
+import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { SecaoClocks } from './SecaoClocks'
 import { SecaoVeiculos } from './SecaoVeiculos'
 import { SecaoRolagens } from './SecaoRolagens'
@@ -266,6 +268,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
           (s) =>
             (s.id !== 'mapa' || mapaNaTela) &&
             (s.id !== 'itens' || itensDoGrupo) &&
+            (s.id !== 'musicas' || mestre) &&
             (s.id !== 'clocks' || fu) &&
             (s.id !== 'veiculos' || fu),
         )}
@@ -327,6 +330,13 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             onAlternar={secoes.alternar}
           />
         )}
+        {mestre && (
+          <SecaoMusicas
+            detalhe={detalhe}
+            aberta={secoes.aberta('musicas')}
+            onAlternar={secoes.alternar}
+          />
+        )}
         {fu && (
           <SecaoClocks
             detalhe={detalhe}
@@ -355,6 +365,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
       <BarraDaCampanha atual={secoes.atual} irPara={secoes.irPara} />
       <BotoesFlutuantes>
         <BotaoDaBandeja campanha={detalhe} />
+        <MusicaDaMesa campanhaId={detalhe.id} />
       </BotoesFlutuantes>
       {bandejaAberta && (
         <PainelDaBandeja campanha={detalhe} como={celular ? 'gaveta' : 'flutuante'} />

@@ -185,6 +185,15 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 - **Item da campanha (D&D):** o mestre deixa o item disponível (`campaign_items`, `GET/POST/PUT/DELETE /api/campaigns/{id}/items`, evento `CampaignItemsChanged`); cada jogador pega uma cópia pela aba "Do mestre" do Adicionar item, quantas vezes quiser. A cópia leva `fromGm` (marca "mestre") e não muda quando o original é editado ou apagado.
 - **Seção "Itens do grupo"** na página da campanha, entre Mapa e Relógios, **opcional**: o mestre liga em Regras da mesa (`optionalRules` `groupItems`, só D&D e FU). D&D: itens da campanha. FU: estoque de materiais (só o mestre), pedidos de fabricação (mestre aprova ou recusa; jogador vê e cancela os dele) e baú de tecnosferas (mestre passa para qualquer ficha; jogador pega para a própria), cada parte com a regra dela ligada. Recolher material e devolver esfera ao baú continuam na ficha.
 
+## Músicas da mesa (22/12/2026)
+
+Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivos **no disco da VM** (volume `rpguild_musicas`, sem backup; copiar ao trocar de VM, veja docs/deploy.md), **só o mestre** envia e controla, **20 MB por música e 200 MB por campanha**.
+
+- Seção **Músicas** na página da campanha, só para o mestre: enviar (MP3, OGG, M4A, WAV), renomear, apagar, tocar para a mesa, pausar, parar, próxima, mudar o ponto e "Repetir esta música" (desligado, segue a lista).
+- Todos com a campanha, uma ficha ou um documento dela aberto ouvem a mesma música, no mesmo ponto; quem entra no meio pega o ponto certo. Uma pílula com o nome da música aparece nos botões flutuantes enquanto toca, com **mudo e volume de cada pessoa** (salvos no navegador). Se o navegador segurar o som, a pílula pede um toque.
+- A trilha de fundo do site pausa enquanto a música da mesa toca. Com a campanha vazia por 5 minutos, a música pausa.
+- API e regras em `api/README.md` ("Músicas da campanha").
+
 ## Nova feature v1: exclusão de conta (02/12/2026)
 
 - A pessoa exclui a própria conta no Perfil (Zona de perigo), com a senha atual e o botão de segurar.
