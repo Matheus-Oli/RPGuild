@@ -1,5 +1,11 @@
-import { useId } from 'react'
-import { CORES_PRONTAS, coresDaEscolha, useCorDosDados, type CoresDoDado } from '@/lib/corDosDados'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  CORES_PRONTAS,
+  coresDaEscolha,
+  useCorDosDados,
+  type CoresDoDado,
+  type EscolhaDaCor,
+} from '@/lib/corDosDados'
 import { cn } from '@/lib/utils'
 
 /** Uma amostra do dado: o corpo, a aresta e o número na cor dele. */
@@ -20,6 +26,54 @@ function Amostra({ cores, className }: { cores: CoresDoDado; className?: string 
   )
 }
 
+/** Quanto esperar a pessoa parar de arrastar a cor antes de gravar na conta. */
+const ESPERA_PARA_GRAVAR = 500
+
+/**
+ * A escolha com a cor livre em rascunho: arrastar o seletor dispara uma mudança por movimento, então
+ * a cor aparece na hora e só vai para a API quando a pessoa para (ou ao fechar o painel). Uma cor
+ * pronta grava logo e descarta o rascunho.
+ */
+function useEscolhaComEspera() {
+  const { escolha, escolher } = useCorDosDados()
+  const [rascunho, setRascunho] = useState<string | null>(null)
+  const pendente = useRef<string | null>(null)
+  const gravar = useRef(escolher)
+  useEffect(() => {
+    gravar.current = escolher
+  }, [escolher])
+
+  const gravarPendente = useCallback(() => {
+    const cor = pendente.current
+    pendente.current = null
+    if (cor !== null) gravar.current({ tipo: 'livre', cor })
+  }, [])
+
+  useEffect(() => {
+    if (rascunho === null) return
+    const espera = setTimeout(() => {
+      gravarPendente()
+      setRascunho(null)
+    }, ESPERA_PARA_GRAVAR)
+    return () => clearTimeout(espera)
+  }, [rascunho, gravarPendente])
+
+  useEffect(() => gravarPendente, [gravarPendente])
+
+  return {
+    escolha: rascunho === null ? escolha : ({ tipo: 'livre', cor: rascunho } as const),
+    escolher: (nova: EscolhaDaCor) => {
+      pendente.current = null
+      setRascunho(null)
+      escolher(nova)
+    },
+    arrastar: (cor: string) => {
+      pendente.current = cor
+      setRascunho(cor)
+    },
+  }
+}
+
 /**
  * A cor dos dados 3D: os conjuntos prontos e "Personalizada" (o corpo na cor escolhida; os números
  * contrastam sozinhos). Rádios de verdade, então as setas do teclado trocam a cor. Só a própria
@@ -27,7 +81,7 @@ function Amostra({ cores, className }: { cores: CoresDoDado; className?: string 
  */
 export function EscolhaDaCorDosDados({ className }: { className?: string }) {
   const nome = useId()
-  const { escolha, escolher } = useCorDosDados()
+  const { escolha, escolher, arrastar } = useEscolhaComEspera()
   const livre = escolha.tipo === 'livre' ? escolha.cor : '#8a5a2b'
 
   return (
@@ -62,11 +116,7 @@ export function EscolhaDaCorDosDados({ className }: { className?: string }) {
       {escolha.tipo === 'livre' && (
         <label className="cd-seletor">
           <span>Cor do dado</span>
-          <input
-            type="color"
-            value={escolha.cor}
-            onChange={(e) => escolher({ tipo: 'livre', cor: e.target.value })}
-          />
+          <input type="color" value={escolha.cor} onChange={(e) => arrastar(e.target.value)} />
         </label>
       )}
     </fieldset>
