@@ -12,7 +12,7 @@ namespace RPGuild.Application.Fichas;
 /// Fichas da campanha. O dono vê, edita e exclui; o mestre só vê as dos jogadores (nas dele, as de NPC, é o dono).
 /// Para qualquer outra pessoa a ficha "não existe" (404).
 /// </summary>
-public sealed class FichaService(
+public sealed partial class FichaService(
     IFichaRepository fichas,
     AcessoACampanha acessos,
     IStorageService storage,
@@ -82,6 +82,188 @@ public sealed class FichaService(
     }
 
     /// <summary>
+    /// Os aliados de quem chama na campanha: as fichas de jogadores de outras pessoas (só ids e nomes), para escolher o
+    /// alvo de uma Atividade de Acampamento (Fabula Ultima, passo 14).
+    /// </summary>
+    public async Task<Resultado<AliadoResponse[]>> AliadosAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var lista = await fichas.ListarDaCampanhaAsync(campanhaId, acesso.Valor!.OwnerId, null, cancellationToken);
+        return lista
+            .Where(f => !f.Npc && f.Dono.Id != userId)
+            .Select(f => new AliadoResponse(f.Id, f.Nome, f.Dono.Nome))
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Os NPCs que o mestre deixou "em cena" para o jogador Estudar (Fabula Ultima, passo 18): só id, nome, retrato e a
+    /// época do estudo. A ficha do NPC continua sendo só do mestre; o que o resultado libera vem da rolagem.
+    /// </summary>
+    public async Task<Resultado<AlvoDeEstudoResponse[]>> AlvosDeEstudoAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        var lista = await fichas.ListarDaCampanhaAsync(campanhaId, mestreId, null, cancellationToken);
+        var alvos = new List<AlvoDeEstudoResponse>();
+        foreach (var npc in lista.Where(f => f.Npc))
+        {
+            if (await fichas.BuscarAsync(npc.Id, cancellationToken) is { } guardada && Rolagens.EstudoDeNpc.PodeEstudar(guardada.Ficha.Dados))
+            {
+                alvos.Add(new AlvoDeEstudoResponse(npc.Id, npc.Nome, Url(npc.RetratoPath), Rolagens.EstudoDeNpc.Epoca(guardada.Ficha.Dados)));
+            }
+        }
+
+        return alvos.ToArray();
+    }
+
+    /// <summary>
+    /// Fabula Ultima, passo 18: o Villain entra em cena (ou escalona em cena) e cada ficha de jogador da campanha ganha 1
+    /// Ponto de Fabula (livro, p. 102–103). Só o mestre. É a única porta para mexer nos Pontos de Fabula de outra ficha:
+    /// soma <c>data.fabulaPoints</c> (padrão 3, teto 999) e nada mais. Cada dono e o mestre recebem CharacterUpdated.
+    /// </summary>
+    public async Task<Resultado<VilaoEntrouResponse>> VilaoEntraEmCenaAsync(
+        Guid userId, Guid campanhaId, VilaoEntraRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        if (userId != mestreId)
+        {
+            return ErrosDeFicha.SoOMestreNoVilao;
+        }
+
+        var quantos = Math.Clamp(request.Count ?? 1, 1, 3);
+        var ids = (await fichas.ListarDaCampanhaAsync(campanhaId, mestreId, null, cancellationToken))
+            .Where(f => !f.Npc)
+            .Select(f => f.Id)
+            .ToList();
+        var avisos = new List<(Ficha Ficha, JsonElement Patch)>();
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                foreach (var id in ids)
+                {
+                    if (await fichas.BuscarParaAlterarAsync(id, cancellationToken) is not { } guardada)
+                    {
+                        continue;
+                    }
+
+                    var ficha = guardada.Ficha;
+                    var dados = JsonNode.Parse(ficha.Dados)!.AsObject();
+                    if (dados["system"]?.GetValue<string>() != "fu" || dados["kind"]?.GetValue<string>() == "npc")
+                    {
+                        continue;
+                    }
+
+                    var atuais = dados["fabulaPoints"] is { } pontos && pontos.GetValueKind() == JsonValueKind.Number ? pontos.GetValue<int>() : 3;
+                    var novo = Math.Min(999, atuais + quantos);
+                    dados["fabulaPoints"] = novo;
+                    ficha.Atualizar(ficha.Nome, ficha.RetratoPath, dados.ToJsonString(RegrasDeFicha.Json), ficha.Anotacoes, relogio.GetUtcNow());
+                    var corpo = new JsonObject { ["data"] = new JsonObject { ["fabulaPoints"] = novo } };
+                    avisos.Add((ficha, JsonDocument.Parse(corpo.ToJsonString(RegrasDeFicha.Json)).RootElement.Clone()));
+                }
+
+                await fichas.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        foreach (var (ficha, patch) in avisos)
+        {
+            await eventos.FichaAtualizadaAsync(ficha, mestreId, patch, cancellationToken);
+        }
+
+        return new VilaoEntrouResponse(avisos.Count);
+    }
+
+    /// <summary>
+    /// Um membro da campanha dá o benefício de uma Atividade de Acampamento à ficha de Fabula Ultima de um aliado: o
+    /// benefício entra em <c>data.camp.active</c> dele, sem mexer em mais nada (a ficha de quem recebe não é editável por
+    /// outro jogador; esta é a única porta). O dono e o mestre recebem CharacterUpdated.
+    /// </summary>
+    public async Task<Resultado<Vazio>> ReceberBeneficioDeAcampamentoAsync(
+        Guid userId, Guid fichaId, BeneficioDeAcampamentoRequest request, CancellationToken cancellationToken)
+    {
+        if (!BeneficiosDeAcampamento.Valido(request))
+        {
+            return ErrosDeFicha.BeneficioInvalido;
+        }
+
+        Erro? erro = null;
+        FichaGuardada? guardada = null;
+        JsonElement patch = default;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
+                if (guardada is null || !(await acessos.DeMembroAsync(userId, guardada.Ficha.CampaignId, cancellationToken)).Sucesso)
+                {
+                    erro = ErrosDeFicha.FichaNaoEncontrada;
+                    return;
+                }
+
+                var ficha = guardada.Ficha;
+                var dados = JsonNode.Parse(ficha.Dados)!.AsObject();
+                if (ficha.OwnerId == guardada.MestreId || dados["system"]?.GetValue<string>() != "fu")
+                {
+                    erro = ErrosDeFicha.FichaNaoAceitaBeneficio;
+                    return;
+                }
+
+                var camp = dados["camp"] as JsonObject ?? [];
+                var ativos = camp["active"] as JsonArray ?? [];
+                if (ativos.Count >= BeneficiosDeAcampamento.Maximo)
+                {
+                    erro = ErrosDeFicha.BeneficioInvalido;
+                    return;
+                }
+
+                ativos.Add(new JsonObject
+                {
+                    ["id"] = Guid.NewGuid().ToString(),
+                    ["activity"] = request.Activity,
+                    ["from"] = request.From.Trim(),
+                    ["note"] = (request.Note ?? string.Empty).Trim(),
+                    ["used"] = false,
+                });
+                camp["active"] = ativos;
+                dados["camp"] = camp;
+                if (RegrasDeFicha.Tamanho(dados) + RegrasDeFicha.Tamanho(JsonNode.Parse(ficha.Anotacoes)!.AsObject()) > RegrasDeFicha.DadosTamanhoMaximo)
+                {
+                    erro = ErrosDeFicha.DadosGrandesDemais;
+                    return;
+                }
+
+                ficha.Atualizar(ficha.Nome, ficha.RetratoPath, dados.ToJsonString(RegrasDeFicha.Json), ficha.Anotacoes, relogio.GetUtcNow());
+                await fichas.SalvarAlteracoesAsync(cancellationToken);
+                var corpo = new JsonObject { ["data"] = new JsonObject { ["camp"] = new JsonObject { ["active"] = ativos.DeepClone() } } };
+                patch = JsonDocument.Parse(corpo.ToJsonString(RegrasDeFicha.Json)).RootElement.Clone();
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        await eventos.FichaAtualizadaAsync(guardada!.Ficha, guardada.MestreId, patch, cancellationToken);
+        return Vazio.Valor;
+    }
+
+    /// <summary>
     /// JSON Merge Patch com qualquer subconjunto de nome, retratoPath, dados e anotacoes. Em dados e anotacoes o merge é
     /// recursivo e null apaga a chave; null no campo inteiro deixa {}. O limite de 512 KB vale para o resultado.
     /// Retrato trocado ou removido é apagado do storage. Depois de gravar, o dono e o mestre recebem CharacterUpdated.
@@ -101,7 +283,10 @@ public sealed class FichaService(
             async () =>
             {
                 guardada = await fichas.BuscarParaAlterarAsync(fichaId, cancellationToken);
-                erro = guardada is null ? ErrosDeFicha.FichaNaoEncontrada : ErroDeAlteracao(guardada, userId);
+                erro = guardada is null ? ErrosDeFicha.FichaNaoEncontrada
+                    : (SoOsStatus(patch) || SoOsItensDoFabulaUltima(patch, guardada.Ficha.Dados) || CamposDoMestre.SoOsDoMestre(patch, guardada.Ficha.Dados))
+                        && guardada.MestreId == userId ? null
+                    : ErroDeAlteracao(guardada, userId);
                 if (erro is not null)
                 {
                     return;
@@ -183,6 +368,54 @@ public sealed class FichaService(
         guardada.Ficha.OwnerId == userId ? null
         : guardada.MestreId == userId ? ErrosDeFicha.SoODono
         : ErrosDeFicha.FichaNaoEncontrada;
+
+    /// <summary>
+    /// O mestre pode ligar e desligar os status da ficha de um jogador (Fabula Ultima, passo 1): um patch só com
+    /// <c>data.statuses</c>, e cada status um booleano. Qualquer outra chave continua sendo só do dono.
+    /// </summary>
+    private static bool SoOsStatus(JsonElement patch) =>
+        patch.EnumerateObject().Count() == 1
+        && patch.TryGetProperty("data", out var dados)
+        && dados.ValueKind == JsonValueKind.Object
+        && dados.EnumerateObject().Count() == 1
+        && dados.TryGetProperty("statuses", out var status)
+        && status.ValueKind == JsonValueKind.Object
+        && status.EnumerateObject().Any()
+        && status.EnumerateObject().All(s => s.Value.ValueKind is JsonValueKind.True or JsonValueKind.False);
+
+    /// <summary>
+    /// O mestre pode pôr itens (como Rare Items) no inventário da ficha de Fabula Ultima de um jogador (passo 7): um
+    /// patch só com <c>data.inventory.items</c>, uma lista de objetos. Zenit, equipamento e o resto continuam do dono.
+    /// </summary>
+    private static bool SoOsItensDoFabulaUltima(JsonElement patch, string dadosGuardados)
+    {
+        if (patch.EnumerateObject().Count() != 1
+            || !patch.TryGetProperty("data", out var dados)
+            || dados.ValueKind != JsonValueKind.Object
+            || dados.EnumerateObject().Count() != 1
+            || !dados.TryGetProperty("inventory", out var inventario)
+            || inventario.ValueKind != JsonValueKind.Object
+            || inventario.EnumerateObject().Count() != 1
+            || !inventario.TryGetProperty("items", out var itens)
+            || itens.ValueKind != JsonValueKind.Array
+            || !itens.EnumerateArray().All(i => i.ValueKind == JsonValueKind.Object))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var guardados = JsonDocument.Parse(dadosGuardados);
+            return guardados.RootElement.ValueKind == JsonValueKind.Object
+                && guardados.RootElement.TryGetProperty("system", out var sistema)
+                && sistema.ValueKind == JsonValueKind.String
+                && sistema.GetString() == "fu";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
 
     // A forma do patch, antes de buscar a ficha: o mesmo 400 que o FluentValidation daria num corpo comum.
     private static Erro? ValidarPatch(Guid userId, JsonElement patch)

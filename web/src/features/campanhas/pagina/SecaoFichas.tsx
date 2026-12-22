@@ -1,5 +1,5 @@
 import { ChevronRight, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
 import { ModalNovaFicha } from '@/features/fichas/ModalNovaFicha'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
@@ -11,6 +11,13 @@ import { Abas, CampoDeBusca } from './Abas'
 import { moverLuz } from './luz'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
+
+/** O Bestiário pronto do Fabula Ultima (passo 19): carrega só quando o mestre abre. */
+const Bestiario = lazy(() =>
+  import('@/features/fichas/sistemas/fu/bestiario/Bestiario').then((m) => ({
+    default: m.Bestiario,
+  })),
+)
 
 type AbaDeFichas = 'minhas' | 'outras'
 
@@ -75,6 +82,8 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
   const [aba, setAba] = useState<AbaDeFichas>('minhas')
   const [busca, setBusca] = useState('')
   const [criando, setCriando] = useState(false)
+  const [bestiario, setBestiario] = useState(false)
+  const temBestiario = mestre && detalhe.system.slug === 'fu'
 
   const todas = fichas.data ?? []
   const minhas = mestre ? todas.filter((f) => f.owner.userId === meuId) : todas
@@ -104,6 +113,16 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
           />
         ) : (
           <span />
+        )}
+        {temBestiario && (
+          <button
+            type="button"
+            className="fu-botao"
+            aria-haspopup="dialog"
+            onClick={() => setBestiario(true)}
+          >
+            Bestiário
+          </button>
         )}
         <CampoDeBusca
           id="fx-busca"
@@ -159,6 +178,11 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
         </div>
       )}
       <ModalNovaFicha campanha={detalhe} aberto={criando} onFechar={() => setCriando(false)} />
+      {temBestiario && bestiario && (
+        <Suspense fallback={null}>
+          <Bestiario campanha={detalhe} aberto onFechar={() => setBestiario(false)} />
+        </Suspense>
+      )}
     </Secao>
   )
 }

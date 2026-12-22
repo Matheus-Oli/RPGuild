@@ -12,26 +12,23 @@ import { REGRA, temRegra } from '@/features/fichas/sistemas/coc/regrasDaMesa'
 import { useOpcoesDeRegras } from '@/lib/api/campanhas'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
+import { BotaoAplicarNoClock } from './AplicarNoClock'
 import { BotaoRevelar } from './BotaoRevelar'
+import { fonteDaRolagem, fontesDoPedido } from './clockFu'
 import { Faces } from './Faces'
 import { useMinimizada } from './estado'
 import { TituloMinimizavel } from './TituloMinimizavel'
-import {
-  classeDoNivel,
-  comNivel,
-  NOME_CURTO_DO_NIVEL,
-  nivelDaRolagem,
-  resultadoDoOposto,
-  textoDoNivel,
-} from './niveis'
+import { comNivel, NOME_CURTO_DO_NIVEL, resultadoDoOposto } from './niveis'
+import { ehPedidoFu, empatouNoOposto, resultadoDoPedidoFu, textoDaResposta } from './pedidoFu'
+import { resultadoDaRolagem } from './resultado'
 import { formulaDaRolagem, naturalDaRolagem, quantosDados, testeDaRolagem } from './regras'
 
-function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
+function LinhaDaRolagem({ rolagem, clocksDe }: { rolagem: Rolagem; clocksDe?: string }) {
   const etiqueta = etiquetaDaVisibilidade(rolagem)
   // A rolagem escondida, para quem não pode ver, vem sem valores: nada de número inventado.
   const sem = semValores(rolagem)
   const natural = sem ? null : naturalDaRolagem(rolagem)
-  const nivel = sem ? null : nivelDaRolagem(rolagem)
+  const resultado = sem ? null : resultadoDaRolagem(rolagem)
   return (
     <li className={cn('bj-h', escondidaDaMesa(rolagem) && 'oculta')}>
       <Avatar nome={rolagem.author.name} url={rolagem.author.avatarUrl} className="bj-h-av" />
@@ -58,11 +55,18 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
           {' · '}
           <time dateTime={rolagem.createdAt}>{quandoFoi(rolagem.createdAt)}</time>
         </small>
-        {nivel && (
-          <small className={cn('bj-h-nivel', classeDoNivel(nivel))}>{textoDoNivel(rolagem)}</small>
+        {resultado && (
+          <small className={cn('bj-h-nivel', resultado.classe)}>{resultado.texto}</small>
         )}
         {!sem && rolagem.check?.pushNote && (
           <small className="bj-h-nota">“{rolagem.check.pushNote}”</small>
+        )}
+        {clocksDe && !sem && (
+          <BotaoAplicarNoClock
+            campanhaId={clocksDe}
+            fontes={[fonteDaRolagem(rolagem)].filter((f) => f !== null)}
+            className="bj-h-clock"
+          />
         )}
       </div>
       <span
@@ -87,20 +91,27 @@ function LinhaDaRolagem({ rolagem }: { rolagem: Rolagem }) {
 function LinhaDoPedido({
   pedido,
   lutaSemVencedor,
+  aoRepetir,
+  clocksDe,
 }: {
   pedido: PedidoDeTeste
   lutaSemVencedor: boolean
+  aoRepetir?: (pedido: PedidoDeTeste) => void
+  clocksDe?: string
 }) {
+  const fu = ehPedidoFu(pedido)
   const resultados = pedido.targets
     .map((t) => {
       const valor = t.roll ? (t.roll.total ?? '?') : '—'
       const c = t.roll?.check
+      if (fu && t.roll)
+        return `${t.name} ${textoDaResposta(pedido, t.userId, t.roll, t.success) ?? '?'}`
       return comNivel(c)
         ? `${t.name} ${valor} ${NOME_CURTO_DO_NIVEL[c.level]}`
         : `${t.name} ${valor}`
     })
     .join(' · ')
-  const oposto = resultadoDoOposto(pedido, { lutaSemVencedor })
+  const oposto = fu ? resultadoDoPedidoFu(pedido) : resultadoDoOposto(pedido, { lutaSemVencedor })
   return (
     <li className="bj-h bj-h-pedido">
       <div>
@@ -110,6 +121,18 @@ function LinhaDoPedido({
           {pedido.check.opposed && ` × ${pedido.check.opposed.label}`} — {resultados}
           {oposto && ` · ${oposto}`}
         </div>
+        {aoRepetir && empatouNoOposto(pedido) && (
+          <button type="button" className="bj-link" onClick={() => aoRepetir(pedido)}>
+            Pedir de novo
+          </button>
+        )}
+        {clocksDe && fu && (
+          <BotaoAplicarNoClock
+            campanhaId={clocksDe}
+            fontes={fontesDoPedido(pedido)}
+            className="bj-h-clock"
+          />
+        )}
         {pedido.closedAt && (
           <small>
             <time dateTime={pedido.closedAt}>{quandoFoi(pedido.closedAt)}</time>
@@ -121,7 +144,18 @@ function LinhaDoPedido({
 }
 
 /** "Últimas rolagens da mesa": o histórico curto da bandeja, sem animação. */
-export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
+export function FeedDaBandeja({
+  campanhaId,
+  aoRepetir,
+  clocks,
+}: {
+  campanhaId: string
+  /** Só o mestre: pede de novo um Opposed do Fabula Ultima que empatou. */
+  aoRepetir?: (pedido: PedidoDeTeste) => void
+  /** Fabula Ultima, só o mestre: o "Aplicar num Clock" nos Checks. */
+  clocks?: boolean
+}) {
+  const clocksDe = clocks ? campanhaId : undefined
   const feed = useFeedDaBandeja(campanhaId, true)
   const lutaSemVencedor = temRegra(useOpcoesDeRegras(campanhaId), REGRA.lutaSemVencedor)
   const itens = feed.data ?? []
@@ -135,12 +169,14 @@ export function FeedDaBandeja({ campanhaId }: { campanhaId: string }) {
       <ul id={listaId} aria-label="Últimas rolagens da mesa" hidden={minimizado}>
         {itens.map((item) =>
           item.type === 'roll' ? (
-            <LinhaDaRolagem key={item.roll.id} rolagem={item.roll} />
+            <LinhaDaRolagem key={item.roll.id} rolagem={item.roll} clocksDe={clocksDe} />
           ) : (
             <LinhaDoPedido
               key={`p-${item.rollRequest.id}`}
               pedido={item.rollRequest}
               lutaSemVencedor={lutaSemVencedor}
+              aoRepetir={aoRepetir}
+              clocksDe={clocksDe}
             />
           ),
         )}

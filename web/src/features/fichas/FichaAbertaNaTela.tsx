@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
+import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { useCelular } from '@/features/agenda/useCelular'
@@ -47,7 +48,9 @@ import { linkDasFichas } from './regras'
 import type { Mudanca } from './remendo'
 import { definicaoDoSistema } from './sistemas/registro'
 import type { DefinicaoDeSistema } from './sistemas/tipos'
-import type { AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
+import { BotoesDoD100, type AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
+import { BotoesDoFu, type AcoesDoFu } from '@/features/rolagens/AcoesDoFu'
+import type { Rolagem } from '@/lib/api/rolagens'
 import { useLayoutDaFicha } from './useLayoutDaFicha'
 import { useSalvamentoAutomatico, type EstadoDoSalvamento } from './useSalvamentoAutomatico'
 
@@ -106,6 +109,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
   const [excluindo, setExcluindo] = useState(false)
   const excluiuAqui = useRef(false)
   const navigate = useNavigate()
+  const tituloRef = useTextoQueCabe<HTMLHeadingElement>(16)
   const organizarRef = useTextoQueCabe<HTMLButtonElement>()
   const minimizarRef = useTextoQueCabe<HTMLButtonElement>()
   const restaurarRef = useTextoQueCabe<HTMLButtonElement>()
@@ -136,6 +140,15 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             : mudanca) as Record<string, unknown>,
         }))
       },
+      mestre: campanha.role === 'gm',
+      mudarComoMestre: (mudanca: Mudanca<unknown>) => {
+        if (campanha.role !== 'gm') return
+        mudar((atual) => ({
+          data: (typeof mudanca === 'function'
+            ? mudanca(def.lerDados(atual.data))
+            : mudanca) as Record<string, unknown>,
+        }))
+      },
       mudarNotas: (mudanca) => {
         if (!ficha.canEdit) return
         mudar((atual) => ({
@@ -146,7 +159,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
         }))
       },
     }
-  }, [def, dados, ficha, mudar])
+  }, [def, dados, ficha, mudar, campanha.role])
 
   const rolagens = useRolagensNaFicha(ficha, campanha, {
     def: (def as DefinicaoDeSistema<unknown> | null) ?? null,
@@ -169,16 +182,34 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
           gastarSorte: rolagens.gastarSorte,
         }
       : undefined
+  /** Fabula Ultima: invocar Trait e Bond (só personagem de jogador tem Fabula Points). */
+  const acoesDoFu: AcoesDoFu | undefined =
+    def?.invocacoes &&
+    dados !== undefined &&
+    ficha.canEdit &&
+    (def.invocacoes.valem ? def.invocacoes.valem(dados, ficha.isNpc) : !ficha.isNpc)
+      ? {
+          ...def.invocacoes.ler(dados),
+          invocarTrait: rolagens.invocarTrait,
+          invocarBond: rolagens.invocarBond,
+          anotarOportunidade: rolagens.anotarOportunidade,
+        }
+      : undefined
+  const acoesDaRolagem = acoesDoD100
+    ? (r: Rolagem) => <BotoesDoD100 rolagem={r} acoes={acoesDoD100} />
+    : acoesDoFu
+      ? (r: Rolagem) => <BotoesDoFu rolagem={r} acoes={acoesDoFu} />
+      : undefined
   const conteudoDasRolagens = {
     fichaId: ficha.id,
     podeRolar: rolarNaFicha.podeRolar,
     mestre,
     modo,
     aoMudarModo: setModo,
-    d100,
+    rolagem: def?.rolagem,
     extras: rolagens.extras,
     aoMudarExtras: rolagens.setExtras,
-    acoes: acoesDoD100,
+    acoes: acoesDaRolagem,
     escondida,
     aoMudarEscondida: setEscondida,
   }
@@ -235,7 +266,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             {campanha.name}
           </Link>
           <div className="fx-nome-linha">
-            <h1>{ficha.name}</h1>
+            <h1 ref={tituloRef}>{ficha.name}</h1>
             {ficha.isNpc && (
               <span className="npc-selo">
                 <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC
@@ -261,7 +292,12 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             </ContextoDaFicha.Provider>
           )}
           {!ficha.canEdit && (
-            <span className="fx-pq">Ficha de {ficha.owner.name}. Só o dono edita.</span>
+            <span className="fx-pq">
+              Ficha de {ficha.owner.name}.{' '}
+              {campanha.role === 'gm' && ['dnd2024', 'coc', 'fu'].includes(campanha.system.slug)
+                ? 'Você muda PV, nível, XP e dinheiro; o resto, só o dono.'
+                : 'Só o dono edita.'}
+            </span>
           )}
         </div>
         <div className="fx-acoes">
@@ -437,6 +473,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                 onAbrir={abrirJanela}
               />
             </BotoesFlutuantes>
+            <MusicaDaMesa campanhaId={campanha.id} />
             {janelaMontada && (
               <JanelaDaCampanha
                 campanha={campanha}
@@ -447,7 +484,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             )}
 
             <DadosNaTela ref={destino} />
-            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} acoes={acoesDoD100} />
+            <AlertaDaRolagem rolagem={alerta} onFechar={fecharAlerta} acoes={acoesDaRolagem} />
 
             {ficha.canEdit && (
               <ModalEditarPersonagem

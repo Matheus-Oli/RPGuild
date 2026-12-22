@@ -1,0 +1,46 @@
+using System.Text.Json.Serialization;
+
+namespace RPGuild.Application.Musicas;
+
+/// <param name="Url">Relativa ao site ("/api/music/{arquivo}"), sem login: o elemento de áudio não manda header.</param>
+public sealed record MusicaResponse(
+    [property: JsonPropertyName("id")] Guid Id,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("url")] string Url,
+    [property: JsonPropertyName("durationMs")] int DuracaoMs,
+    [property: JsonPropertyName("sizeBytes")] long TamanhoBytes);
+
+/// <param name="PosicaoMs">O ponto da música em <paramref name="IniciadaEm"/> (tocando) ou onde ela parou.</param>
+/// <param name="Repeticao">"one" (repete a música) ou "all" (segue a lista).</param>
+public sealed record TocadorResponse(
+    [property: JsonPropertyName("track")] MusicaResponse? Musica,
+    [property: JsonPropertyName("playing")] bool Tocando,
+    [property: JsonPropertyName("positionMs")] int PosicaoMs,
+    [property: JsonPropertyName("startedAt")] DateTimeOffset IniciadaEm,
+    [property: JsonPropertyName("repeat")] string Repeticao,
+    [property: JsonPropertyName("version")] int Versao);
+
+/// <param name="Musicas">A lista inteira só para o mestre; para o jogador vem vazia (o nome de uma faixa pode entregar a
+/// cena).</param>
+/// <param name="AgoraNoServidor">Para o navegador acertar a diferença entre o relógio dele e o do servidor.</param>
+public sealed record MusicasDaCampanhaResponse(
+    [property: JsonPropertyName("canControl")] bool PodeControlar,
+    [property: JsonPropertyName("tracks")] IReadOnlyList<MusicaResponse> Musicas,
+    [property: JsonPropertyName("player")] TocadorResponse Tocador,
+    [property: JsonPropertyName("usedBytes")] long UsadoBytes,
+    [property: JsonPropertyName("limitBytes")] long LimiteBytes,
+    [property: JsonPropertyName("maxFileBytes")] long MaximoPorArquivoBytes,
+    [property: JsonPropertyName("serverNow")] DateTimeOffset AgoraNoServidor);
+
+public sealed record RenomearMusicaRequest([property: JsonPropertyName("name")] string? Nome);
+
+/// <param name="MusicaId">Null para parar e tirar a música.</param>
+/// <param name="PosicaoMs">Null: continua do ponto atual se é a mesma música, ou começa do início.</param>
+public sealed record ControlarTocadorRequest(
+    [property: JsonPropertyName("trackId")] Guid? MusicaId,
+    [property: JsonPropertyName("playing")] bool Tocando,
+    [property: JsonPropertyName("positionMs")] int? PosicaoMs,
+    [property: JsonPropertyName("repeat")] string? Repeticao);
+
+/// <param name="Versao">A versão do tocador em que a música acabou.</param>
+public sealed record AvancarTocadorRequest([property: JsonPropertyName("version")] int Versao);

@@ -6,7 +6,9 @@ import {
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
 import type { Membro, OpcoesDeRegras, Pessoa, Sistema } from '@/lib/api/campanhas'
-import type { ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
+import type { MusicaMudou } from '@/lib/api/musicas'
+import type { MudancaDoMapaMental } from '@/lib/api/mapasMentais'
+import type { AlvoDoConflito, ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
 import { API_URL } from '@/lib/api/config'
 import { useSessao } from '@/lib/api/session'
 import { esperaDaTentativa, tokenAtual } from './comum'
@@ -58,6 +60,53 @@ export interface EventosDaCampanha {
   TrayPresenceChanged: { campaignId: string; users: Pessoa[] }
   TrayModeChanged: { campaignId: string; mode: ModoDaBandeja }
   RollRequestChanged: { rollRequest: PedidoDeTeste }
+  /** Fabula Ultima: os alvos do conflito mudaram (sem as defesas escondidas, para os jogadores). */
+  TrayTargetsChanged: { campaignId: string; targets: AlvoDoConflito[] }
+  /** Fabula Ultima: um Clock mudou (`clockId` null ao reordenar); a tela busca os Clocks de novo. */
+  ClockChanged: {
+    campaignId: string
+    clockId: string | null
+    action: 'created' | 'updated' | 'advanced' | 'deleted' | 'reordered'
+  }
+  /** Fabula Ultima: o estoque de materiais da campanha mudou; a tela busca de novo. */
+  MaterialsChanged: {
+    campaignId: string
+    materialId: string | null
+    action: 'created' | 'updated' | 'deleted' | 'moved'
+  }
+  /** Fabula Ultima: um pedido de fabricação mudou; a tela busca de novo (o mestre vê todos, o jogador os dele). */
+  CraftingRequestChanged: {
+    campaignId: string
+    pedidoId: string
+    action: 'created' | 'approved' | 'rejected' | 'canceled'
+  }
+  /** Fabula Ultima: um Veículo de Grupo (ou o estado dele na batalha) mudou; a tela busca de novo. */
+  VehiclesChanged: {
+    campaignId: string
+    vehicleId: string
+    action: 'created' | 'updated' | 'deleted' | 'battle'
+  }
+  /** Fabula Ultima: o baú de tecnosferas da campanha mudou; a tela busca de novo. */
+  TechnospheresChanged: {
+    campaignId: string
+    esferaId: string | null
+    action: 'created' | 'updated' | 'deleted' | 'moved'
+  }
+  /** D&D: um item que o mestre deixou disponível na campanha mudou; a tela busca de novo. */
+  CampaignItemsChanged: {
+    campaignId: string
+    itemId: string
+    action: 'created' | 'updated' | 'deleted'
+  }
+  /** O tocador da mesa mudou (o estado novo vem inteiro); com `tracksChanged`, a lista também. */
+  MusicChanged: MusicaMudou
+  /** Um mapa mental mudou; no `content`, `change` traz os itens, para aplicar sem buscar de novo. */
+  MindMapChanged: {
+    campaignId: string
+    mindMapId: string
+    action: 'created' | 'updated' | 'deleted' | 'content' | 'comments'
+    change: MudancaDoMapaMental | null
+  }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -79,6 +128,15 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'TrayPresenceChanged',
   'TrayModeChanged',
   'RollRequestChanged',
+  'TrayTargetsChanged',
+  'ClockChanged',
+  'MaterialsChanged',
+  'CraftingRequestChanged',
+  'TechnospheresChanged',
+  'VehiclesChanged',
+  'CampaignItemsChanged',
+  'MusicChanged',
+  'MindMapChanged',
 ]
 
 type Ouvinte = (payload: never) => void

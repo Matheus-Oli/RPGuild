@@ -1,0 +1,977 @@
+/* Ficha de Fabula Ultima (features/fichas/sistemas/fu). Usa as peças da ficha do D&D (ft, fx-row,
+   fx-tiles, hp-barra...) e acrescenta só o que é do sistema. Sem tema próprio: visual padrão. */
+
+@layer components {
+  /* ---------- Traits e nível ---------- */
+  .fu-traits {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-nivel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-tiles2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* ---------- atributos ---------- */
+  .fu-attrs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fu-attr {
+    gap: 6px;
+    padding: 8px 4px;
+  }
+  .fu-dado {
+    font-family: var(--font-cinzel);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 32px;
+  }
+  .fu-dado[data-baixo] {
+    color: var(--vinho);
+  }
+  .fu-base {
+    justify-content: center;
+  }
+
+  /* ---------- Checks (o campo da DL também aparece na bandeja) ---------- */
+  .fu-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fu-par {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .fu-par-bt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .fu-par-bt b {
+    font-family: var(--font-cinzel);
+    font-size: 20px;
+    line-height: 24px;
+  }
+  .fu-par-bt[aria-pressed='true'] {
+    border-color: var(--azul-escuro);
+    background: rgb(var(--tinta-rgb) / 0.08);
+    box-shadow: inset 0 0 0 1px var(--azul-escuro);
+  }
+  .fu-par-bt:focus-visible {
+    outline: 2px solid var(--azul-escuro);
+    outline-offset: 2px;
+  }
+  .fu-dl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-dl-num {
+    width: 58px;
+    height: 30px;
+    padding: 0 4px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.55);
+    border-radius: 10px;
+    background: var(--papiro);
+    font-size: 14px;
+    text-align: center;
+  }
+  .fu-dl-num:focus-visible {
+    outline: 2px solid var(--azul-escuro);
+    outline-offset: 1px;
+  }
+  /* Linha de formulário com botão: o que não cabe desce, em vez de espremer o botão. */
+  .fx-row:has(> .fu-botao),
+  .fx-row:has(> .esc-botoes),
+  .fu-skill:has(> .fu-botao) {
+    flex-wrap: wrap;
+  }
+  .fu-botao.fu-rolar {
+    min-height: 38px;
+    font-size: 15px;
+  }
+  .fu-botao.fu-rolar:not(:disabled) {
+    background: var(--azul-escuro);
+    color: var(--papiro);
+  }
+  .fu-freq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-freq-bt {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 4px 6px;
+    text-align: left;
+  }
+  .fu-freq-bt b {
+    flex: none;
+    font-size: 13px;
+  }
+
+  /* ---------- status ---------- */
+  .fu-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fu-status-bt {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 12px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--tinta-rgb) / 0.75);
+    font: inherit;
+    font-size: 14px;
+    line-height: 28px;
+    cursor: pointer;
+  }
+  .fu-status-attr {
+    font-size: 11px;
+    color: rgb(var(--tinta-rgb) / 0.55);
+  }
+  .fu-status-bt[aria-pressed='true'] {
+    border-color: var(--vinho);
+    background: rgb(var(--vinho-rgb) / 0.12);
+    color: var(--vinho);
+    font-weight: 600;
+  }
+  .fu-status-bt[aria-pressed='true'] .fu-status-attr {
+    color: var(--vinho);
+  }
+  .fu-status-bt:disabled {
+    cursor: default;
+  }
+
+  /* ---------- HP, MP e IP ---------- */
+  .fu-medidas {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .fu-medida {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-medida-nome {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-crisis {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--terracota);
+    color: var(--folha);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    line-height: 18px;
+  }
+  .fu-lembretes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--terracota);
+    list-style: none;
+  }
+  .fu-medida-num {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .fu-atual {
+    width: 72px;
+    font-family: var(--font-cinzel);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 34px;
+    text-align: center;
+  }
+  .fu-de {
+    font-family: var(--font-cinzel);
+    font-size: 18px;
+    color: rgb(var(--tinta-rgb) / 0.7);
+  }
+  .fu-medida-bt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fu-quantia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-quantia .ed {
+    width: 64px;
+    height: 30px;
+    text-align: center;
+    font-weight: 700;
+  }
+  .fu-botao {
+    min-height: 30px;
+    padding: 3px 12px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--azul-escuro);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .fu-botao:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .fu-botao-ativo {
+    background: var(--azul-escuro);
+    color: var(--papiro, #fff);
+  }
+  .fu-botao-perigo {
+    border-color: var(--vinho);
+    color: var(--vinho);
+  }
+
+  /* ---------- Fabula Points ---------- */
+  .fu-fabula {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .fu-fabula-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-regras {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fu-regras p {
+    margin: 0;
+  }
+  ul.fu-regras {
+    padding-left: 16px;
+    list-style: disc;
+  }
+  .fu-marciais {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .fu-marcial {
+    font-size: 14px;
+    color: rgb(var(--tinta-rgb) / 0.5);
+  }
+  .fu-marcial[data-sim] {
+    color: rgb(var(--tinta-rgb));
+    font-weight: 600;
+  }
+  .fu-fabula-num {
+    width: 72px;
+    font-size: 32px;
+    line-height: 38px;
+  }
+
+  /* ---------- Bonds ---------- */
+  .fu-bonds {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fu-bond {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .fu-bond-topo {
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-bond-nome {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .fu-forca {
+    flex: none;
+    font-family: var(--font-cinzel);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .fu-emocoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  /* ---------- Classes e Heroic Skills ---------- */
+  .fu-classes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fu-classes-soma[data-aviso] {
+    color: var(--vinho);
+  }
+  .fu-classe {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .fu-classe-nova {
+    padding: 8px 10px;
+    border: 1px dashed rgb(var(--tinta-rgb) / 0.35);
+    border-radius: 10px;
+  }
+  .fu-classe-topo {
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-classe-nome {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-family: var(--font-cinzel);
+    font-size: 16px;
+  }
+  .fu-classe-livre,
+  .fu-skill-livre {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .fu-classe-nivel,
+  .fu-sl {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-cinzel);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .fu-classe-num {
+    width: 40px;
+    text-align: center;
+  }
+  .fu-skills {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-skill,
+  .fu-heroica {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-skill-nome {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .fu-sl-bt {
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .fu-sl-bt:focus-visible {
+    outline: 2px solid var(--azul-escuro);
+    outline-offset: 2px;
+  }
+  .fu-heroicas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-heroicas-titulo {
+    margin: 4px 0 0;
+    font-family: var(--font-cinzel);
+    font-size: 15px;
+  }
+  .fu-heroica-nota {
+    flex: 2 1 auto;
+    min-width: 0;
+  }
+  .fu-motor {
+    flex: none;
+    padding: 0 6px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  /* ---------- equipamento, ataques e inventário (passo 6) ---------- */
+  .fu-equip,
+  .fu-ataques,
+  .fu-inventario {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-zenit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-zenit .fx-val {
+    width: 110px;
+  }
+  .fu-espacos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+  }
+  .fu-espaco {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .fu-aviso-pq {
+    color: var(--vinho);
+  }
+  .fu-mochila,
+  .fu-armas,
+  .fu-itens-ip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+    border-radius: 10px;
+  }
+  .fu-item-topo {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .fu-item-nome {
+    flex: 1 1 140px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .fu-equipado {
+    padding: 0 6px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .fu-raro {
+    padding: 0 6px;
+    border: 1px solid var(--ouro-claro);
+    color: var(--ouro-texto);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    font-style: italic;
+    white-space: nowrap;
+  }
+  .fu-arma-quality {
+    grid-column: 1 / -1;
+  }
+  .fu-item-editar {
+    align-self: flex-start;
+  }
+  .fu-livre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+  }
+  .fu-num {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fu-num input {
+    width: 64px;
+  }
+  .fu-marcar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .fu-adicionar-itens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fu-alvo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-alvo .fu-dl-num {
+    width: 140px;
+  }
+  .fu-arma {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto auto auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+  }
+  .fu-arma-nome {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .fu-item-ip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-item-ip-nome {
+    display: flex;
+    flex: 1 1 120px;
+    align-items: center;
+    gap: 4px;
+  }
+  .fu-uso {
+    padding: 6px 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 10px;
+    background: rgb(var(--tinta-rgb) / 0.06);
+    font-size: 14px;
+  }
+  .fu-recarga {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ---------- Feitiços, Rituals e Arcanos (passo 8) ---------- */
+  .fu-feiticos,
+  .fu-rituais,
+  .fu-arcanos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-feitico-novo {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fu-lista-feiticos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-feitico {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) auto auto auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+  }
+  .fu-feitico-acoes {
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .fu-ofensivo {
+    margin-left: 6px;
+    padding: 0 6px;
+    border: 1px solid var(--vinho);
+    border-radius: 6px;
+    color: var(--vinho);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .fu-feitico-livre,
+  .fu-lancar {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-feitico-livre .ed {
+    width: 140px;
+  }
+  .fu-feitico-livre .ed.num,
+  .fu-feitico-livre label .ed {
+    width: 56px;
+  }
+  .fu-feitico-livre .fu-feitico-notas {
+    flex: 1 1 220px;
+    width: auto;
+  }
+  .fu-lancar {
+    padding: 8px 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+    border-radius: 10px;
+    background: rgb(var(--tinta-rgb) / 0.04);
+  }
+  .fu-lancar-fim {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fu-pilula[aria-pressed='true'] {
+    background: var(--azul-escuro);
+    color: var(--papiro);
+  }
+  .fu-ingrediente {
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .fu-arcano {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+  }
+  .fu-arcano-invocado {
+    padding: 6px 8px;
+    border: 1px solid var(--azul-escuro);
+    border-radius: 10px;
+  }
+  .fu-arcano-topo {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .fu-arcano-topo .fu-feitico-acoes {
+    margin-left: auto;
+  }
+
+  @container (max-width: 460px) {
+    .fu-heroica {
+      flex-wrap: wrap;
+    }
+    .fu-freq {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fu-attrs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fu-espacos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .fu-arma,
+    .fu-feitico {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  /* ---------- Conflito (passo 9) ---------- */
+  .fu-conflito,
+  .fu-afinidades,
+  .fu-descanso {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-conflito {
+    gap: 12px;
+  }
+  .fu-conflito-bt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fu-botao[aria-pressed='true'] {
+    background: rgb(var(--azul-escuro-rgb) / 0.12);
+  }
+  .fu-estado,
+  .fu-guard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--azul-escuro);
+    background: rgb(var(--tinta-rgb) / 0.04);
+  }
+  .fu-guard,
+  .fu-estado-crisis {
+    display: block;
+    border-left-color: var(--terracota);
+  }
+  .fu-estado-zero,
+  .fu-estado-fim {
+    border-left-color: var(--vinho);
+    background: rgb(var(--vinho-rgb) / 0.08);
+  }
+  .fu-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-chip {
+    padding: 0 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 24px;
+  }
+  .fu-chip-vulnerable {
+    border-color: var(--vinho);
+    color: var(--vinho);
+  }
+  .fu-chip-absorb,
+  .fu-chip-immune {
+    border-color: var(--azul-escuro);
+    color: var(--azul-escuro);
+    font-weight: 600;
+  }
+  .fu-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fu-acao {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* ---------- Assistente de criação (passo 11) ---------- */
+  .fu-cr-trait {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-cr-trait + .fu-cr-trait {
+    margin-top: 10px;
+  }
+  .bj-link.fu-cr-ideias-bt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+  }
+  .fu-temas {
+    flex-wrap: wrap;
+  }
+  .fu-cr-ideias {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+  .fu-cr-ideia {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .fu-cr-ideia-txt {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .fu-cr-ideia-bts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-cr-ideia-final {
+    margin: 4px 0 0;
+    font-style: italic;
+  }
+  .fu-cr-ideia-acoes {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fu-cr-atributos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .fu-cr-atributo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fu-cr-nivel input {
+    max-width: 120px;
+  }
+  .cr-numero[data-aviso] b {
+    color: var(--vinho);
+  }
+  @media (max-width: 560px) {
+    .fu-cr-atributos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* ---------- Projects, Gadgets, serviços e transporte (passo 12) ---------- */
+  .fu-projects,
+  .fu-gadgets,
+  .fu-project {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fu-project {
+    padding: 8px 10px;
+    border: 1px solid rgb(var(--tinta-rgb) / 0.25);
+    border-radius: 12px;
+  }
+  .fu-project-topo {
+    gap: 8px;
+  }
+  .fu-project-nome {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .fu-project-tabelas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-project-escolha,
+  .fu-project-ingrediente,
+  .fu-project-defeito,
+  .fu-gadget {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .fu-project-conta {
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgb(var(--tinta-rgb) / 0.06);
+    font-size: 14px;
+  }
+  .fu-project-pagar,
+  .fu-project-ajudantes {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fu-project-progresso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .fu-project-barra {
+    flex: 1 1 100%;
+    height: 8px;
+  }
+  .fu-project-dia {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fu-project-dia-campos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .fu-gadget-nome {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .fu-guia {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .fu-guia > summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .fu-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .fu-tabela th,
+  .fu-tabela td {
+    padding: 3px 6px;
+    border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.15);
+    text-align: left;
+    vertical-align: top;
+  }
+}

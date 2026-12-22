@@ -36,6 +36,13 @@ public interface IBandejaTempoReal
     /// </summary>
     Task PedidoMudouAsync(
         Guid campanhaId, Guid mestreId, PedidoDeTesteMudouEvento completo, PedidoDeTesteMudouEvento semCd, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// <paramref name="completo"/> para o grupo do mestre; <paramref name="semDefesas"/> (sem as defesas escondidas) para as
+    /// outras conexões do grupo da campanha.
+    /// </summary>
+    Task AlvosMudaramAsync(
+        Guid campanhaId, Guid mestreId, AlvosDoConflitoEvento completo, AlvosDoConflitoEvento semDefesas, CancellationToken cancellationToken);
 }
 
 /// <param name="Usuarios">Quem está com a bandeja aberta agora.</param>
@@ -76,6 +83,16 @@ public sealed class EventosDaBandeja(
                 mestreId,
                 new PedidoDeTesteMudouEvento(respostas.Pedido(pedido, completo: true)),
                 new PedidoDeTesteMudouEvento(respostas.Pedido(pedido, completo: false)),
+                cancellationToken));
+
+    public Task AlvosMudaramAsync(Guid campanhaId, Guid mestreId, IReadOnlyList<AlvoDoConflito> alvos, CancellationToken cancellationToken) =>
+        EmpurrarAsync(
+            "TrayTargetsChanged",
+            () => tempoReal.AlvosMudaramAsync(
+                campanhaId,
+                mestreId,
+                new AlvosDoConflitoEvento(campanhaId, alvos),
+                new AlvosDoConflitoEvento(campanhaId, RegrasDosAlvos.ParaQuemVe(alvos, completo: false)),
                 cancellationToken));
 
     /// <summary>

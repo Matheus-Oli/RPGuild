@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using RPGuild.Application.Musicas;
 using RPGuild.Application.Rolagens;
 
 namespace RPGuild.Api.TempoReal;
@@ -9,8 +10,10 @@ namespace RPGuild.Api.TempoReal;
 /// backplane, e um reinício derruba as conexões junto. Preenchido pelo <see cref="CampaignHub"/> (JoinCampaign,
 /// LeaveCampaign, OpenTray, CloseTray e desconexão).
 /// </summary>
-public sealed class ConexoesNaCampanha : IPresencaNaBandeja
+public sealed class ConexoesNaCampanha(TimeProvider relogio) : IPresencaNaBandeja, IPresencaNaCampanha
 {
+    private readonly DateTimeOffset desdeQueSubiu = relogio.GetUtcNow();
+    private readonly ConcurrentDictionary<Guid, DateTimeOffset> ultimaSaida = new();
     private readonly ConcurrentDictionary<(Guid CampanhaId, Guid UserId), ConcurrentDictionary<string, byte>> porMembro = new();
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<(Guid CampanhaId, Guid UserId), byte>> porConexao = new();
 
@@ -31,6 +34,7 @@ public sealed class ConexoesNaCampanha : IPresencaNaBandeja
         if (porMembro.TryGetValue((campanhaId, userId), out var conexoes))
         {
             conexoes.TryRemove(connectionId, out _);
+            ultimaSaida[campanhaId] = relogio.GetUtcNow();
         }
 
         if (porConexao.TryGetValue(connectionId, out var campanhas))
@@ -44,6 +48,14 @@ public sealed class ConexoesNaCampanha : IPresencaNaBandeja
     /// </summary>
     public IReadOnlyList<string> Conexoes(Guid campanhaId, Guid userId) =>
         porMembro.TryGetValue((campanhaId, userId), out var conexoes) ? [.. conexoes.Keys] : [];
+
+    /// <summary>
+    /// Sem registro de ninguém (a API acabou de subir), conta desde a subida: quem estava reconecta em segundos.
+    /// </summary>
+    public DateTimeOffset? VaziaDesde(Guid campanhaId) =>
+        porMembro.Any(m => m.Key.CampanhaId == campanhaId && !m.Value.IsEmpty)
+            ? null
+            : ultimaSaida.GetValueOrDefault(campanhaId, desdeQueSubiu);
 
     /// <summary>
     /// Devolve se o usuário passou a estar na bandeja (era a primeira conexão dele com ela aberta).
@@ -125,6 +137,7 @@ public sealed class ConexoesNaCampanha : IPresencaNaBandeja
                 if (porMembro.TryGetValue(membro, out var conexoes))
                 {
                     conexoes.TryRemove(connectionId, out _);
+                    ultimaSaida[membro.CampanhaId] = relogio.GetUtcNow();
                 }
             }
         }
@@ -148,6 +161,7 @@ public sealed class ConexoesNaCampanha : IPresencaNaBandeja
         HashSet<string> retiradas = [];
         if (porMembro.TryRemove((campanhaId, userId), out var conexoes))
         {
+            ultimaSaida[campanhaId] = relogio.GetUtcNow();
             foreach (var connectionId in conexoes.Keys)
             {
                 if (porConexao.TryGetValue(connectionId, out var campanhas))

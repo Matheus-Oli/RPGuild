@@ -1,0 +1,701 @@
+/* Os mapas mentais da campanha: os cartões da seção e a tela cheia (Mind Elixir). */
+
+:root {
+  --mm-raiz: #1c3a69;
+  --mm-azul: #315b85;
+  --mm-verde: #2f6a40;
+  --mm-ouro: #8a5f14;
+  --mm-terracota: #a0432a;
+  --mm-vinho: #7a1212;
+  --mm-sobre-cor: #fff;
+  --mm-ligacao: var(--terracota);
+}
+
+.dark {
+  --mm-raiz: #a0bee2;
+  --mm-azul: #84a8cf;
+  --mm-verde: #78be8c;
+  --mm-ouro: #d6ac5c;
+  --mm-terracota: #e28a68;
+  --mm-vinho: #e27a6c;
+  --mm-sobre-cor: #14100c;
+}
+
+/* ---- A seção ---- */
+
+.mm-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-cartao {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 120px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--folha);
+  color: var(--tinta);
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.mm-cartao:hover {
+  border-color: var(--azul-escuro);
+}
+
+.mm-cartao:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.mm-cartao-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mm-ramos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mm-ramo {
+  max-width: 100%;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- A tela cheia ---- */
+
+/* Por cima do menu e do rodapé do site, por baixo dos modais (70). */
+.mm-tela {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  background: var(--papiro);
+}
+
+html:has(.mm-tela) {
+  overflow: hidden;
+}
+
+html:has(.mm-tela) .aviso-flutuante {
+  z-index: 75;
+  bottom: 84px;
+}
+
+/* O Mind Elixir fixa a posição (relative) e a altura (100%) do elemento dele. */
+.mm-mapa {
+  flex: 1;
+  min-width: 0;
+}
+
+/* As barras flutuam sobre o mapa, que ocupa a tela toda e recebe o toque entre elas. */
+.mm-topo,
+.mm-pe {
+  position: absolute;
+  inset-inline: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mm-topo {
+  top: 12px;
+}
+
+.mm-pe {
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.mm-painel {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--folha);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+  pointer-events: auto;
+}
+
+.mm-nome {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-cinzel);
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mm-nome button {
+  max-width: 100%;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+
+.mm-nome button:hover {
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+
+.mm-gravacao {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 6px;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+
+.mm-aviso {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--folha);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.mm-aviso button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--azul-escuro);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ---- Em volta do item selecionado ---- */
+
+.mm-do-item {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mm-ferramentas,
+.mm-mais {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.mm-ferramentas {
+  flex-direction: column;
+}
+
+.mm-mais {
+  display: flex;
+  align-items: center;
+}
+
+.mm-mais button {
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* O dedo precisa de mais espaço que o desenho. */
+.mm-mais button::after {
+  position: absolute;
+  inset: -9px;
+  content: '';
+}
+
+.mm-mais button:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.mm-dica {
+  position: absolute;
+  left: 36px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.mm-dica kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+@media (width < 1024px) {
+  .mm-dica {
+    display: none;
+  }
+}
+
+.mm-botao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mm-botao:hover:not(:disabled) {
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+
+.mm-botao[aria-expanded='true'] {
+  background: rgb(var(--tinta-rgb) / 0.1);
+}
+
+.mm-botao[aria-pressed='true'] {
+  background: var(--azul-escuro);
+  color: var(--papiro);
+}
+
+.mm-botao:disabled,
+.mm-cor:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mm-botao:focus-visible,
+.mm-cor:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.mm-divisor {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 6px;
+  background: var(--border);
+}
+
+.mm-cores {
+  display: flex;
+  gap: 10px;
+  padding: 8px 8px 10px;
+}
+
+.mm-zoom {
+  min-width: 58px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-cor {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.mm-cor.sem {
+  background: linear-gradient(
+    135deg,
+    transparent 46%,
+    var(--vinho) 46%,
+    var(--vinho) 54%,
+    transparent 54%
+  );
+}
+
+.mm-cor[aria-pressed='true'] {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+/* ---- O Mind Elixir com a cara do site ---- */
+
+.mm-mapa.map-container,
+.mm-mapa .map-container {
+  font-family: inherit;
+  font-size: 17px;
+}
+
+.mm-mapa .me-tpc {
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+/* O resumo depende da posição dos itens, que muda com várias pessoas editando. */
+.mm-mapa #cm-summary {
+  display: none;
+}
+
+.mm-mapa .context-menu .key {
+  background: rgb(var(--tinta-rgb) / 0.1);
+  color: inherit;
+}
+
+.mm-mapa .svg-label {
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.mm-mapa .me-tpc > img {
+  margin: 3px 0 6px;
+  border-radius: 8px;
+}
+
+.mm-mapa .me-tpc > .tags {
+  display: inline-flex;
+  gap: 8px;
+  margin-inline-start: 8px;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.mm-mapa .tags .mm-selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  line-height: 18px;
+}
+
+.mm-selo::before {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--mm-icone) center / contain no-repeat;
+  content: '';
+}
+
+.mm-selo.nota {
+  --mm-icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9z'/%3E%3Cpath d='M15 3v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E");
+}
+
+.mm-selo.link {
+  --mm-icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E");
+}
+
+.mm-selo.comentarios {
+  --mm-icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+}
+
+/* ---- O painel do item e o histórico ---- */
+
+.mm-lateral {
+  position: absolute;
+  top: 74px;
+  right: 12px;
+  bottom: 74px;
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 350px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--folha);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.mm-lateral-topo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mm-fechar {
+  position: static;
+  flex: none;
+}
+
+.mm-lateral-titulo {
+  margin: 0;
+  font-family: var(--font-cinzel);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.mm-lateral-corpo {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mm-lateral-item {
+  margin: 0 0 16px;
+  font-size: 19px;
+  line-height: 25px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.mm-rotulo {
+  margin: 0 0 6px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.mm-nota {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.mm-nada {
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted-foreground);
+}
+
+.mm-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mm-link a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.mm-link a:hover {
+  border-color: var(--azul-escuro);
+}
+
+.mm-link a svg {
+  flex: none;
+}
+
+.mm-link a span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mm-imagem {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 320px;
+  border-radius: 12px;
+}
+
+.mm-comentarios,
+.mm-lista-de-versoes {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-comentarios li {
+  position: relative;
+  padding: 10px 40px 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mm-comentarios .mm-botao {
+  position: absolute;
+  top: 2px;
+  right: -8px;
+}
+
+.mm-comentario-de {
+  margin: 0 0 2px;
+  overflow-wrap: anywhere;
+}
+
+.mm-comentario-de time {
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+
+.mm-historico {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 350px;
+  background: var(--papiro);
+}
+
+.mm-previa {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mm-versoes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--folha);
+}
+
+.mm-lista-de-versoes {
+  gap: 6px;
+}
+
+.mm-versao {
+  display: grid;
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.mm-versao span {
+  font-size: 15px;
+}
+
+.mm-versao:hover {
+  border-color: var(--azul-escuro);
+}
+
+.mm-versao[aria-pressed='true'] {
+  border-color: var(--azul-escuro);
+  background: var(--azul-escuro);
+  color: var(--papiro);
+}
+
+.mm-versao:focus-visible,
+.mm-link a:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.mm-lista-de-versoes + .mm-nada {
+  margin-top: 14px;
+}
+
+.mm-versoes-pe {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+
+@media (width < 1024px) {
+  .mm-lateral {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: 55dvh;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .mm-lateral .mm-lateral-corpo {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .mm-historico {
+    grid-template: minmax(0, 1fr) minmax(0, 50dvh) / minmax(0, 1fr);
+  }
+
+  .mm-versoes {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+
+/* As duas barras de baixo lado a lado nos celulares estreitos (a pinça dá zoom sem os botões). */
+@media (width < 400px) {
+  .mm-pe .mm-divisor,
+  .mm-pe .mm-zoom ~ .mm-botao:not(:last-child),
+  .mm-pe .mm-botao:has(+ .mm-zoom) {
+    display: none;
+  }
+}

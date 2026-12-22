@@ -10,6 +10,9 @@ services:
     # Sem "ports": a API só é alcançada pelo Caddy, pela rede do Compose.
     expose:
       - "8080"
+    volumes:
+      # Músicas que os mestres enviam. Só existem aqui: ao trocar de VM, copie este volume (docs/deploy.md).
+      - musicas:/data/musicas
     logging:
       driver: json-file
       options:
@@ -42,5 +45,6 @@ services:
         max-file: "3"
 
 volumes:
+  musicas:
   caddy_data:
   caddy_config:

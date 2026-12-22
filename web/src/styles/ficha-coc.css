@@ -180,14 +180,15 @@
     gap: 6px;
   }
   .coc-estado {
-    height: 28px;
-    padding: 0 10px;
+    min-height: 28px;
+    padding: 3px 10px;
     border: 1px solid rgb(var(--tinta-rgb) / 0.25);
     border-radius: 999px;
     background: transparent;
     color: rgb(var(--tinta-rgb) / 0.75);
     font: inherit;
     font-size: 14px;
+    line-height: 1.2;
     cursor: pointer;
   }
   .coc-estado[aria-pressed='true'] {
@@ -201,25 +202,28 @@
   }
   .coc-dano {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 8px;
   }
   .coc-dano-qtd {
+    flex: none;
     width: 84px;
     height: 30px;
     text-align: center;
     font-weight: 700;
   }
   .coc-botao {
-    height: 30px;
-    padding: 0 12px;
+    min-height: 30px;
+    padding: 3px 12px;
     border: 1px solid var(--azul-escuro);
     border-radius: 8px;
     background: transparent;
     color: var(--azul-escuro);
     font: inherit;
     font-size: 13px;
+    line-height: 1.25;
     font-weight: 700;
     letter-spacing: 0.08em;
     cursor: pointer;
@@ -290,6 +294,13 @@
     .coc-carac {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .coc-outra-nome {
+      flex-wrap: wrap;
+      gap: 0 6px;
+    }
+    .coc-outra-nome .ed {
+      flex-basis: 110px;
+    }
   }
 
   /* ---------- saúde e sanidade (passo 4) ---------- */
@@ -304,6 +315,7 @@
   }
   .coc-cuidados .bj-link {
     height: auto;
+    min-height: 0;
     padding: 0;
     font-size: 14px;
   }
@@ -443,7 +455,7 @@
     font-size: 10px;
   }
   .coc-arma-campo .ed {
-    width: 72px;
+    width: 84px;
   }
   .coc-feitico .coc-arma-campo .ed {
     width: 52px;

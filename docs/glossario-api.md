@@ -268,6 +268,26 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Chamado | `Personagem` | `characterName` |
 | Evento (Call of Cthulhu) | — (novo) | `RollUpdated` |
 
+## Clocks (Fabula Ultima)
+
+| Onde | Antigo (C#) | JSON |
+| --- | --- | --- |
+| Clock | `Nome`, `Tipo`, `Secoes`, `Preenchidas`, `VisivelParaJogadores`, `Ordem` | `name`, `type`, `sections`, `filled`, `visibleToPlayers`, `position` |
+| `POST /clocks/{clockId}/advance` | `Delta` | `delta` |
+| `PUT /clocks/order` | `ClockIds` | `clockIds` |
+| Evento | — (novo) | `ClockChanged` (`{campaignId, clockId, action}`) |
+
+## Mapas mentais
+
+| Onde | C# | JSON |
+| --- | --- | --- |
+| Mapa mental | `Nome`, `Travado`, `Versao`, `Nos`, `Ligacoes`, `Apagados` | `name`, `locked`, `version`, `nodes`, `links`, `removed` |
+| Item | `Nota`, `Link`, `Imagem` (`Url`, `Largura`, `Altura`) | `note`, `link`, `image` (`url`, `width`, `height`) |
+| Comentário | `NoId`, `AutorNome`, `Texto`, `CriadoEm` | `nodeId`, `authorName`, `text`, `createdAt` |
+| Versão | `MudadoEm`, `AutorNome`, `QuantosNos` | `changedAt`, `authorName`, `nodeCount` |
+| Rota | — (novo) | `/api/campaigns/{id}/mind-maps` |
+| Evento | — (novo) | `MindMapChanged` |
+
 ## Valores fixos
 
 | Onde | Antigo | Novo |

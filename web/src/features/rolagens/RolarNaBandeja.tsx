@@ -1,7 +1,7 @@
 import { EyeOff, Lock, Minus } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { extrasDoD100, resolverTeste } from '@/features/fichas/rolagens/modo'
+import { extrasDoD100, formulaDoTeste, resolverTeste } from '@/features/fichas/rolagens/modo'
 import { useCriticos } from '@/features/fichas/sistemas/dnd2024/uso/criticos'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
 import {
@@ -13,8 +13,12 @@ import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { remendarFicha, useFicha, useFichas } from '@/lib/api/fichas'
 import type { ModoDaRolagem, Rolagem, RolagemPelaBandeja } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
+import { AlvosDoConflitoFu } from './AlvosDoConflitoFu'
+import { CampoDaDL } from './CampoDaDL'
 import { CampoDaPerda } from './CampoDaPerda'
+import { lerDL, SITUACIONAIS } from './checkFu'
 import { formulaValida, perdaDeSanidadeValida } from './formula'
+import { PedirCheckDoFu } from './PedirCheckDoFu'
 import { PedirTeste } from './PedirTeste'
 import { PedirTesteDoD100 } from './PedirTesteDoD100'
 import { useBandeja, useMinimizada } from './estado'
@@ -47,6 +51,9 @@ const GRUPOS_DO_D100: Grupo[] = [
   { id: 'atributos', nome: 'Características', categorias: ['ability'] },
   { id: 'outros', nome: 'Sorte e Sanidade', categorias: ['luck', 'sanity', 'other'] },
 ]
+
+/** Fabula Ultima: os dez pares de atributos. */
+const GRUPOS_DO_FU: Grupo[] = [{ id: 'checks', nome: 'Testes', categorias: ['fu_check'] }]
 
 const LADOS = [4, 6, 8, 10, 12, 20, 100] as const
 type Lado = (typeof LADOS)[number]
@@ -88,7 +95,8 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const mestre = campanha.role === 'gm'
   const bandeja = campanha.tray ?? BANDEJA_LIVRE
   const def = definicaoDoSistema(campanha.system.slug)
-  const GRUPOS = def?.rolagem === 'd100' ? GRUPOS_DO_D100 : GRUPOS_DO_D20
+  const GRUPOS =
+    def?.rolagem === 'd100' ? GRUPOS_DO_D100 : def?.rolagem === 'fu' ? GRUPOS_DO_FU : GRUPOS_DO_D20
   const [aba, setAba] = useState<'ficha' | 'livre' | 'pedido'>('ficha')
   // Um pedido pronto (perda de Sanidade da criatura) abre a aba do pedido.
   const temPedidoPronto = useBandeja((s) => !!s.pedidoPronto)
@@ -130,10 +138,15 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const [testeId, setTesteId] = useState<string | null>(null)
   const teste = doGrupo.find((t) => idDoTeste(t) === testeId) ?? null
   const [modo, setModo] = useState<ModoDaRolagem>('normal')
-  /** Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo). */
+  /**
+   * Call of Cthulhu: dados de bônus (positivo) ou de penalidade (negativo). Fabula Ultima: o
+   * modificador situacional.
+   */
   const [extras, setExtras] = useState(0)
   /** Call of Cthulhu: a perda do teste de Sanidade ("1/1d6"); vazio = sem perda. */
   const [perda, setPerda] = useState('')
+  /** Fabula Ultima: a Difficulty Level do Check; vazia = sem DL. */
+  const [dl, setDl] = useState('')
 
   // Dados livres.
   const [dados, setDados] = useState(SEM_DADOS)
@@ -165,7 +178,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         setErro('A perda de Sanidade precisa ser sucesso/fracasso, como 1/1d6.')
         return
       }
-      const check = checkDoTeste({ ...teste, perdaDeSanidade: perda })
+      const check = checkDoTeste({ ...teste, perdaDeSanidade: perda, dl: lerDL(dl) })
       const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check, teste.combate)
       if (aviso) {
         setErro(aviso)
@@ -175,7 +188,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       corpo = {
         characterId: fichaEscolhida,
         description: resolvido.descricao,
-        formula: teste.formula,
+        formula: formulaDoTeste(teste, extras),
         mode: resolvido.mode,
         visibility,
         ...(check
@@ -188,11 +201,12 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       // O mestre com a ficha de um jogador: a API não aceita o `characterId` dela, então vai como
       // rolagem sem ficha, com o bônus e o nome do personagem na descrição.
       const resolvido = resolverTeste(teste, modo)
-      // No Call of Cthulhu vai o valor da perícia, para o nível de sucesso aparecer.
-      const check = teste.alvo != null ? checkDoTeste(teste) : null
+      // No Call of Cthulhu e no Fabula Ultima vai o teste, para o nível ou o HR aparecer.
+      const check =
+        teste.alvo != null || teste.atributos ? checkDoTeste({ ...teste, dl: lerDL(dl) }) : null
       corpo = {
         description: `${resolvido.descricao} · ${escolhida.name}`,
-        formula: teste.formula,
+        formula: formulaDoTeste(teste, extras),
         mode: resolvido.mode,
         visibility,
         ...(check ? { check } : {}),
@@ -216,7 +230,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
             teste.aoRolar?.(r)
             const remendo =
               fichaPropria && dados !== undefined
-                ? def?.depoisDeRolar?.(dados, r, { oposto })
+                ? def?.depoisDeRolar?.(dados, r, { oposto, npc: escolhida.isNpc })
                 : null
             if (remendo)
               void remendarFicha(fichaEscolhida, { data: remendo as Record<string, unknown> })
@@ -224,7 +238,8 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         : undefined
     if (await enviar(corpo, depois)) {
       if (aba === 'ficha' && teste?.usaD20) setModo('normal')
-      if (aba === 'ficha' && teste?.alvo != null) setExtras(0)
+      if (aba === 'ficha' && (teste?.alvo != null || teste?.atributos)) setExtras(0)
+      if (aba === 'ficha' && teste?.atributos) setDl('')
       if (aba === 'ficha' && teste?.categoria === 'sanity') setPerda('')
       setOculta(false)
     }
@@ -283,6 +298,11 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
       {aba === 'pedido' ? (
         def?.rolagem === 'd100' ? (
           <PedirTesteDoD100 campanha={campanha} meuId={meuId} />
+        ) : def?.rolagem === 'fu' ? (
+          <>
+            <PedirCheckDoFu campanha={campanha} meuId={meuId} />
+            <AlvosDoConflitoFu campanha={campanha} />
+          </>
         ) : (
           <PedirTeste campanha={campanha} />
         )
@@ -387,6 +407,26 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
                       </button>
                     ))}
                   </div>
+                )}
+                {teste?.atributos && (
+                  <>
+                    <CampoDaDL valor={dl} aoMudar={setDl} />
+                    <div className="bj-modo" role="group" aria-label="Modificador situacional">
+                      {SITUACIONAIS.map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          className={m.id < 0 ? 'm-d' : m.id > 0 ? 'm-v' : 'm-n'}
+                          title={m.titulo}
+                          aria-label={m.titulo}
+                          aria-pressed={extras === m.id}
+                          onClick={() => setExtras(m.id)}
+                        >
+                          {m.rotulo}
+                        </button>
+                      ))}
+                    </div>
+                  </>
                 )}
                 {teste?.usaD20 && (
                   <div className="bj-modo" role="group" aria-label="Próxima rolagem de d20">

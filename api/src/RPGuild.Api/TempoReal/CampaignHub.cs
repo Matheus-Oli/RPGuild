@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using RPGuild.Api.Http;
 using RPGuild.Application.Campanhas;
+using RPGuild.Application.Musicas;
 using RPGuild.Application.Rolagens;
 
 namespace RPGuild.Api.TempoReal;
@@ -13,7 +14,8 @@ namespace RPGuild.Api.TempoReal;
 /// saber quem está com a bandeja aberta.
 /// </summary>
 [Authorize]
-public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha conexoes, EventosDaBandeja eventosDaBandeja) : Hub
+public sealed class CampaignHub(
+    AcessoACampanha acessos, ConexoesNaCampanha conexoes, EventosDaBandeja eventosDaBandeja, MusicaService musicas) : Hub
 {
     public const string Rota = "/hubs/campaign";
 
@@ -38,6 +40,15 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
         public const string TrayPresenceChanged = nameof(TrayPresenceChanged);
         public const string TrayModeChanged = nameof(TrayModeChanged);
         public const string RollRequestChanged = nameof(RollRequestChanged);
+        public const string TrayTargetsChanged = nameof(TrayTargetsChanged);
+        public const string ClockChanged = nameof(ClockChanged);
+        public const string MaterialsChanged = nameof(MaterialsChanged);
+        public const string CraftingRequestChanged = nameof(CraftingRequestChanged);
+        public const string TechnospheresChanged = nameof(TechnospheresChanged);
+        public const string VehiclesChanged = nameof(VehiclesChanged);
+        public const string CampaignItemsChanged = nameof(CampaignItemsChanged);
+        public const string MusicChanged = nameof(MusicChanged);
+        public const string MindMapChanged = nameof(MindMapChanged);
     }
 
     /// <summary>
@@ -53,6 +64,8 @@ public sealed class CampaignHub(AcessoACampanha acessos, ConexoesNaCampanha cone
             throw new HubException(ErrosDeCampanha.CampanhaNaoEncontrada.Titulo);
         }
 
+        // Antes de contar esta conexão: com a mesa vazia há um tempo, a música que ficou tocando é pausada.
+        await musicas.PausarSeVaziaAsync(campanhaId, Context.ConnectionAborted);
         await Groups.AddToGroupAsync(Context.ConnectionId, GruposDaCampanha.Todos(campanhaId), Context.ConnectionAborted);
         if (acesso.Valor!.OwnerId == userId)
         {

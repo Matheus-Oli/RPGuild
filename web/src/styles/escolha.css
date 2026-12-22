@@ -28,11 +28,18 @@
       border-color 0.15s ease;
   }
 
-  .esc-botao:hover:not(:disabled) {
+  .esc-botao:hover:not(
+      :disabled,
+      [aria-checked='true'],
+      [aria-pressed='true'],
+      [aria-selected='true']
+    ) {
     background: rgb(var(--papiro-escuro-rgb) / 0.45);
   }
 
-  .esc-botao[aria-checked='true'] {
+  .esc-botao[aria-checked='true'],
+  .esc-botao[aria-pressed='true'],
+  .esc-botao[aria-selected='true'] {
     border-color: var(--azul-escuro);
     background: var(--azul-escuro);
     /* O papiro é claro no tema claro e escuro no escuro: sempre contrasta com o azul. */
@@ -77,6 +84,10 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
+  }
+
+  .esc-gatilho svg {
+    flex: none;
   }
 
   .esc-gatilho:hover:not(:disabled) {

@@ -106,7 +106,7 @@ export function PassoAtributos(p: PropsDoPasso) {
       </Bloco>
 
       <Bloco titulo="Atributos">
-        <table className="cr-atributos">
+        <table className="cr-atributos cr-atributos-dnd">
           <thead>
             <tr>
               <th>Atributo</th>

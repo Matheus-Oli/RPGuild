@@ -1,4 +1,7 @@
 import { Star } from 'lucide-react'
+import type { DadosCoc } from '../dados'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
+import { useMudarComoMestre } from '../../../componentes/edicao'
 import { useState } from 'react'
 import {
   AbasDoCard,
@@ -18,19 +21,22 @@ import { useCoc, useEpoca } from '../useCoc'
 
 export function Financas() {
   const { dados, mudarDados } = useCoc()
+  const mudarMestre = useMudarComoMestre<DadosCoc>()
   const epoca = useEpoca()
   const nc = valorDaPericia(dados, 'creditRating')
   const f = financas(nc, epoca)
   const campo = (chave: 'spendingLevel' | 'cash' | 'assets', rotulo: string, sugestao: string) => (
     <div className="fx-def coc-fin">
       <span className="lb">{rotulo}</span>
-      <CampoDeTexto
-        rotulo={rotulo}
-        placeholder={sugestao}
-        valor={dados.finances[chave]}
-        maxLength={80}
-        aoMudar={(v) => mudarDados({ finances: { [chave]: v } })}
-      />
+      <EdicaoDoMestre>
+        <CampoDeTexto
+          rotulo={rotulo}
+          placeholder={sugestao}
+          valor={dados.finances[chave]}
+          maxLength={80}
+          aoMudar={(v) => mudarMestre({ finances: { [chave]: v } })}
+        />
+      </EdicaoDoMestre>
       <span className="fx-pq">Pela tabela: {sugestao}</span>
     </div>
   )

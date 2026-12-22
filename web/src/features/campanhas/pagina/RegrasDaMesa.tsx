@@ -15,9 +15,23 @@ import {
   formaDeGerar,
   FORMAS_DE_GERAR,
   REGRA,
-  temRegra,
   type RegraOpcional,
 } from '@/features/fichas/sistemas/coc/regrasDaMesa'
+import { REGRAS_DO_FU } from '@/features/fichas/sistemas/fu/regrasDaMesa'
+import { REGRA_ITENS_DO_GRUPO } from './itensDoGrupo'
+import { REGRA_MAPAS_MENTAIS } from './mapasMentais'
+import { Escolha } from '@/components/comum/Escolha'
+import { CLASSES } from '@/features/fichas/sistemas/fu/classes'
+import {
+  CLASSES_RECOMENDADAS,
+  classeExtraDaMesa,
+  comClasseExtra,
+  comModoDeTecnosferas,
+  DICA_DO_MODO,
+  MODOS_DE_TECNOSFERAS,
+  modoDaMesa,
+  ROTULO_DO_MODO,
+} from '@/features/fichas/sistemas/fu/techno/tecnosferas'
 
 interface RegrasDaMesaProps {
   campanhaId: string
@@ -81,6 +95,27 @@ const REGRAS_DO_COC: { chave: RegraOpcional; rotulo: string; dica: string }[] = 
     dica: 'No combate pedido, quando quem ataca e quem contra-ataca falham, os dois causam dano (em vez de ninguém). Não vale na esquiva nem em armas de fogo. Livro, p. 125–126.',
   },
 ]
+
+/** A seção Itens do grupo na página da campanha (opcional, só no D&D e no Fabula Ultima). */
+const SECAO_ITENS_DO_GRUPO = {
+  chave: REGRA_ITENS_DO_GRUPO,
+  rotulo: 'Seção "Itens do grupo" na campanha',
+  dica: 'Mostra na página da campanha a seção Itens do grupo. No D&D: os itens que você deixa para os jogadores pegarem pela aba "Do mestre" da ficha. No Fabula Ultima: o estoque de materiais, os pedidos de fabricação e o baú de tecnosferas (cada parte com a regra dela ligada). Desligar só esconde a seção; nada se perde.',
+}
+
+/** A seção Mapas mentais na página da campanha (opcional, em todos os sistemas). */
+const SECAO_MAPAS_MENTAIS = {
+  chave: REGRA_MAPAS_MENTAIS,
+  rotulo: 'Seção "Mapas mentais" na campanha',
+  dica: 'Mostra na página da campanha a seção Mapas mentais: a mesa inteira monta os mapas junto, ao vivo. Você pode travar um mapa para os jogadores só lerem. Desligar só esconde a seção; nada se perde.',
+}
+
+/** As regras opcionais de cada sistema (chaves em `optionalRules`). */
+const REGRAS_OPCIONAIS: Record<string, { chave: string; rotulo: string; dica: string }[]> = {
+  dnd2024: [SECAO_MAPAS_MENTAIS, SECAO_ITENS_DO_GRUPO],
+  coc: [...REGRAS_DO_COC, SECAO_MAPAS_MENTAIS],
+  fu: [...REGRAS_DO_FU, SECAO_MAPAS_MENTAIS, SECAO_ITENS_DO_GRUPO],
+}
 
 const EPOCAS: { id: Epoca; rotulo: string }[] = [
   { id: '1920s', rotulo: 'Anos 1920' },
@@ -164,33 +199,90 @@ export function RegrasDaMesa({ campanhaId, sistema, opcoes }: RegrasDaMesaProps)
             </div>
           </div>
         )}
-        {sistema === 'coc' &&
-          REGRAS_DO_COC.map((r) => {
-            const ligada = temRegra(opcoes, r.chave)
-            return (
-              <div key={r.chave} className="cf-regra">
-                <span className="cf-regra-texto" id={`${prefixo}-${r.chave}`}>
-                  {r.rotulo}
-                  <DicaInfo texto={r.dica} />
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  className="cf-chave"
-                  aria-checked={ligada}
-                  aria-labelledby={`${prefixo}-${r.chave}`}
-                  disabled={salvando}
-                  onClick={() =>
-                    void salvar({
-                      optionalRules: ligada
-                        ? opcoes.optionalRules.filter((x) => x !== r.chave)
-                        : [...opcoes.optionalRules, r.chave],
-                    })
-                  }
+        {sistema === 'fu' && (
+          <>
+            <div className="cf-regra">
+              <span className="cf-regra-texto" id={`${prefixo}-tecnosferas`}>
+                Tecnosferas (Atlas Techno Fantasy)
+                <DicaInfo
+                  texto={`Como a mesa usa as Tecnosferas. ${MODOS_DE_TECNOSFERAS.map((m) => `${ROTULO_DO_MODO[m]}: ${DICA_DO_MODO[m]}`).join(' ')}`}
                 />
+              </span>
+              <div role="group" aria-labelledby={`${prefixo}-tecnosferas`} className="bj-chips">
+                {MODOS_DE_TECNOSFERAS.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="bj-chip"
+                    title={DICA_DO_MODO[m]}
+                    aria-pressed={modoDaMesa(opcoes.optionalRules) === m}
+                    disabled={salvando}
+                    onClick={() =>
+                      modoDaMesa(opcoes.optionalRules) !== m &&
+                      void salvar({ optionalRules: comModoDeTecnosferas(opcoes.optionalRules, m) })
+                    }
+                  >
+                    {ROTULO_DO_MODO[m]}
+                  </button>
+                ))}
               </div>
-            )
-          })}
+            </div>
+            {modoDaMesa(opcoes.optionalRules) !== 'off' &&
+              modoDaMesa(opcoes.optionalRules) !== 'hoplo' && (
+                <div className="cf-regra">
+                  <span className="cf-regra-texto">
+                    Classe a mais nas mnemosferas
+                    <DicaInfo
+                      texto={`As mnemosferas usam ${CLASSES_RECOMENDADAS.length} classes recomendadas pelo livro. Aqui você libera mais uma (o livro deixa o Arcanista de fora de propósito).`}
+                    />
+                  </span>
+                  <Escolha
+                    rotulo="Classe a mais nas mnemosferas"
+                    compacta
+                    valor={classeExtraDaMesa(opcoes.optionalRules) ?? ''}
+                    opcoes={[
+                      { valor: '', rotulo: 'Nenhuma' },
+                      ...CLASSES.filter((c) => !CLASSES_RECOMENDADAS.includes(c.id)).map((c) => ({
+                        valor: c.id,
+                        rotulo: c.nome,
+                      })),
+                    ]}
+                    aoMudar={(v) =>
+                      void salvar({
+                        optionalRules: comClasseExtra(opcoes.optionalRules, v || null),
+                      })
+                    }
+                  />
+                </div>
+              )}
+          </>
+        )}
+        {(REGRAS_OPCIONAIS[sistema] ?? []).map((r) => {
+          const ligada = opcoes.optionalRules.includes(r.chave)
+          return (
+            <div key={r.chave} className="cf-regra">
+              <span className="cf-regra-texto" id={`${prefixo}-${r.chave}`}>
+                {r.rotulo}
+                <DicaInfo texto={r.dica} />
+              </span>
+              <button
+                type="button"
+                role="switch"
+                className="cf-chave"
+                aria-checked={ligada}
+                aria-labelledby={`${prefixo}-${r.chave}`}
+                disabled={salvando}
+                onClick={() =>
+                  void salvar({
+                    optionalRules: ligada
+                      ? opcoes.optionalRules.filter((x) => x !== r.chave)
+                      : [...opcoes.optionalRules, r.chave],
+                  })
+                }
+              />
+            </div>
+          )
+        })}
         {REGRAS.filter(
           (r) => !r.sistemas || (r.sistemas as readonly string[]).includes(sistema),
         ).map((r) => (

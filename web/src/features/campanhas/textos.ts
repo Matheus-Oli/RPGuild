@@ -7,6 +7,7 @@ const SIGLAS: Record<string, string> = {
   t20: 'Tormenta 20',
   coc: 'Call of Cthulhu',
   deadlands: 'Deadlands',
+  fu: 'Fabula Ultima',
 }
 
 export function siglaDoSistema(sistema: Sistema): string {

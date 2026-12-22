@@ -1,3 +1,4 @@
+import { comSituacional } from '@/features/rolagens/checkFu'
 import type { ModoDaRolagem } from '@/lib/api/rolagens'
 import type { TesteDaFicha } from '../sistemas/tipos'
 
@@ -65,6 +66,12 @@ export function extrasDoD100(
 export const totalDeExtras = (teste: Pick<TesteDaFicha, 'extrasDoTeste'>, extras: number) =>
   Math.max(-2, Math.min(2, extras + (teste.extrasDoTeste ?? 0)))
 
+/** A fórmula que vai para a API: no Check do Fabula Ultima, com o modificador situacional. */
+export const formulaDoTeste = (
+  teste: Pick<TesteDaFicha, 'formula' | 'atributos'>,
+  extras: number,
+) => (teste.atributos ? comSituacional(teste.formula, extras) : teste.formula)
+
 /** "1 dado de bônus", "2 dados de penalidade"; vazio sem eles. */
 export function textoDosExtras(extras: number) {
   if (!extras) return ''
@@ -80,6 +87,8 @@ export function textoDosExtras(extras: number) {
 export function tituloDoTeste(teste: TesteDaFicha, seletor: ModoDaRolagem, extras = 0) {
   const r = resolverTeste(teste, seletor)
   const d100 = teste.alvo != null ? textoDosExtras(totalDeExtras(teste, extras)) : ''
-  const linha = [`Rolar ${teste.formula}`, d100, r.resumo, r.falha].filter(Boolean).join(' · ')
+  const linha = [`Rolar ${formulaDoTeste(teste, extras)}`, d100, r.resumo, r.falha]
+    .filter(Boolean)
+    .join(' · ')
   return [linha, ...(teste.detalhes ?? [])].join('\n')
 }

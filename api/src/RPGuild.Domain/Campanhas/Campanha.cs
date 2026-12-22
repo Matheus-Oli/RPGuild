@@ -119,6 +119,12 @@ public sealed class Campanha
     /// </summary>
     public OpcoesDeRegras OpcoesDeRegras { get; private set; } = OpcoesDeRegras.Padrao;
 
+    /// <summary>
+    /// Fabula Ultima: os alvos do conflito que o mestre cadastrou na bandeja (nome, Defense, Magic Defense e se ficam
+    /// escondidas), como texto do JSONB. Não é edição da campanha: o updated_at não anda.
+    /// </summary>
+    public string AlvosDoConflito { get; private set; } = "[]";
+
     public static Campanha Criar(
         Guid mestreId,
         int sistemaId,
@@ -170,6 +176,20 @@ public sealed class Campanha
         }
 
         OpcoesDeRegras = opcoes;
+        return true;
+    }
+
+    /// <summary>
+    /// Devolve se os alvos mudaram.
+    /// </summary>
+    public bool TrocarAlvosDoConflito(string json)
+    {
+        if (json == AlvosDoConflito)
+        {
+            return false;
+        }
+
+        AlvosDoConflito = json;
         return true;
     }
 

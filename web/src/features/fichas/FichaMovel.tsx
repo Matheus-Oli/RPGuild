@@ -12,6 +12,8 @@ interface FichaMovelProps {
   aoMudar: (layout: LayoutDoCelular) => void
 }
 
+const semOcultos = () => [] as string[]
+
 const mover = (lista: string[], de: number, para: number) => {
   const nova = [...lista]
   const [id] = nova.splice(de, 1)
@@ -30,7 +32,9 @@ export function FichaMovel({ def, salvo, organizando, aoMudar }: FichaMovelProps
   const cartoes = useRef(new Map<string, HTMLElement>())
   const [arrastando, setArrastando] = useState<string | null>(null)
 
-  const ids = ordem[aba] ?? []
+  const usarOcultos = def.useCardsOcultos ?? semOcultos
+  const ocultos = usarOcultos()
+  const ids = (ordem[aba] ?? []).filter((id) => !ocultos.includes(id))
   const guardar = (tabs: Record<string, string[]>, collapsed = recolhidos) =>
     aoMudar({ tabs, collapsed })
   const reordenar = (de: number, para: number) => guardar({ ...ordem, [aba]: mover(ids, de, para) })

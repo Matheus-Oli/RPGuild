@@ -98,6 +98,9 @@ public static class ErrosDeRolagem
     public static readonly Erro EscondidaDesligada = new(
         TipoErro.Proibido, "Rolagens escondidas desligadas", "O mestre desligou as rolagens escondidas nesta campanha.");
 
+    public static readonly Erro FichaDoAlvoForaDaCampanha = new(
+        TipoErro.Validacao, "Ficha do alvo", "A ficha de um alvo do conflito precisa ser desta campanha.");
+
     public static readonly Erro NaoEncontrada = new(
         TipoErro.NaoEncontrado, "Rolagem não encontrada", "A rolagem não existe nesta campanha (ou já passou dos 7 dias).");
 
@@ -126,6 +129,41 @@ public static class ErrosDeRolagem
     /// </summary>
     public static Erro NaoDaParaGastarSorte(string motivo) =>
         ComCodigo(TipoErro.Conflito, "Não dá para gastar Sorte", motivo, "cannot_spend_luck");
+
+    public static readonly Erro FormulaDoCheck = ComCodigo(
+        TipoErro.Validacao,
+        "Fórmula do teste",
+        "O teste do Fabula Ultima rola exatamente dois dados de atributo (d6 a d12), com ou sem modificador, como 1d8+1d10+2.",
+        "fu_check_formula");
+
+    public static readonly Erro NpcNaoEstudavel = ComCodigo(
+        TipoErro.Validacao,
+        "NPC não pode ser estudado",
+        "A ficha não é de um NPC do mestre que esteja em cena. Peça ao mestre para deixá-lo em cena.",
+        "npc_not_studyable");
+
+    public static readonly Erro AlvoNaoEncontrado = ComCodigo(
+        TipoErro.Validacao,
+        "Alvo não encontrado",
+        "O alvo não está entre os alvos do conflito da bandeja. Atualize a lista ou digite a Defesa.",
+        "target_not_found");
+
+    public static readonly Erro AlvoSemDefesaMagica = ComCodigo(
+        TipoErro.Validacao,
+        "Alvo sem Defesa Mágica",
+        "A arma mira a Defesa Mágica, e o mestre não cadastrou a Defesa Mágica deste alvo. Peça ao mestre ou digite a Defesa Mágica.",
+        "target_without_magic_defense");
+
+    /// <summary>
+    /// Fabula Ultima: não dá para invocar o Trait ou o Bond nesta rolagem (o motivo vai no detalhe).
+    /// </summary>
+    public static Erro NaoDaParaInvocar(string motivo) => ComCodigo(TipoErro.Conflito, "Não dá para invocar", motivo, "cannot_invoke");
+
+    /// <summary>
+    /// Fabula Ultima: não dá para anotar a Opportunity nesta rolagem (o motivo vai no detalhe).
+    /// </summary>
+    public static Erro NaoDaParaAnotarOportunidade(string motivo) =>
+        ComCodigo(TipoErro.Conflito, "Não dá para anotar a oportunidade", motivo, "cannot_choose_opportunity");
 
     /// <param name="posicao">1 = primeiro caractere da fórmula enviada; o tamanho dela + 1 = o fim.</param>
     public static Erro Formula(int posicao, string motivo) => new(

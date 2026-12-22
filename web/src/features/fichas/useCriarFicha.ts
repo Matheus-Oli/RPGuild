@@ -27,12 +27,16 @@ export function useCriarFicha(campanha: DetalheDaCampanha, aoCriar: () => void) 
   const [erro, setErro] = useState<string | null>(null)
   const [criando, setCriando] = useState(false)
 
-  /** `estadoDaNavegacao` vai no `state` da navegação para a ficha (ex.: o nível alvo do assistente). */
+  /**
+   * `estadoDaNavegacao` vai no `state` da navegação para a ficha (ex.: o nível alvo do assistente);
+   * `notas`, o `notes` inicial (a aba Anotações).
+   */
   const criar = async (
     nome: string,
     retrato: ImagemNoForm,
     dados: unknown,
     estadoDaNavegacao?: unknown,
+    notas?: Record<string, unknown>,
   ) => {
     const doNome = erroDoNome(nome)
     setErroNoNome(doNome)
@@ -46,7 +50,12 @@ export function useCriarFicha(campanha: DetalheDaCampanha, aoCriar: () => void) 
         ...((dados ?? {}) as Record<string, unknown>),
         system: campanha.system.slug,
       }
-      const ficha = await criarFicha(campanha.id, { name: nome.trim(), portraitPath, data })
+      const ficha = await criarFicha(campanha.id, {
+        name: nome.trim(),
+        portraitPath,
+        data,
+        ...(notas ? { notes: notas } : {}),
+      })
       void queryClient.invalidateQueries({ queryKey: chaveDasFichas(campanha.id) })
       aoCriar()
       await navigate(`/campanhas/${campanha.id}/fichas/${ficha.id}`, { state: estadoDaNavegacao })

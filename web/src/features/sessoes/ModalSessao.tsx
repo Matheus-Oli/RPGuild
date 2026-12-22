@@ -344,7 +344,7 @@ function Formulario({
         />
       </Campo>
 
-      <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.8fr)_minmax(0,1.3fr)] gap-3 max-sm:grid-cols-1">
+      <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
         <Campo id="ms-data" rotulo="Data" erro={errors.date?.message}>
           <Entrada id="ms-data" type="date" invalido={!!errors.date} {...register('date')} />
         </Campo>
@@ -362,7 +362,7 @@ function Formulario({
               step={1}
               aria-label="Horas"
               invalido={!!errors.durationH}
-              className="min-w-0 flex-1 px-2.5 text-center"
+              className="w-16 flex-none px-2 text-center"
               {...register('durationH')}
             />
             <span aria-hidden="true" className="text-muted-foreground">

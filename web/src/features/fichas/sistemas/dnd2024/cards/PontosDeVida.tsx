@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils'
 import { CampoNumerico } from '../../../componentes/campos'
 import { Contador } from '../../../componentes/Contador'
 import { useEdicao } from '../../../componentes/edicao'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
+import { useMudarComoMestre } from '../../../componentes/edicao'
 import { Rolavel } from '../../../componentes/Rolavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
 import { comSinal, corDoPV, dadosDeVida } from '../calculos'
@@ -220,6 +222,7 @@ function BarraDeVida({
 
 export function PontosDeVida() {
   const { dados, mudarDados } = useDnd()
+  const mudarPV = useMudarComoMestre<DadosDnd2024>()
   const n = useNumeros()
   const { current, temp } = dados.hp
   const max = n.pvMaximo.valor
@@ -270,13 +273,15 @@ export function PontosDeVida() {
         <div className="hp-mini">
           <label>
             Atual
-            <CampoNumerico
-              rotulo="PV atual"
-              valor={current}
-              min={0}
-              max={max}
-              aoMudar={(v) => mudarDados({ hp: { current: v } })}
-            />
+            <EdicaoDoMestre>
+              <CampoNumerico
+                rotulo="PV atual"
+                valor={current}
+                min={0}
+                max={max}
+                aoMudar={(v) => mudarPV({ hp: { current: v } })}
+              />
+            </EdicaoDoMestre>
           </label>
           <label>
             <span>
@@ -289,13 +294,15 @@ export function PontosDeVida() {
           </label>
           <label>
             Temp.
-            <CampoNumerico
-              rotulo="PV temporários"
-              valor={temp}
-              min={0}
-              max={9999}
-              aoMudar={(v) => mudarDados({ hp: { temp: v } })}
-            />
+            <EdicaoDoMestre>
+              <CampoNumerico
+                rotulo="PV temporários"
+                valor={temp}
+                min={0}
+                max={9999}
+                aoMudar={(v) => mudarPV({ hp: { temp: v } })}
+              />
+            </EdicaoDoMestre>
           </label>
         </div>
         {/* Um por dado: o total sai dos níveis das classes com aquele dado. */}

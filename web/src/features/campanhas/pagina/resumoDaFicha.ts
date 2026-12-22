@@ -16,6 +16,13 @@ import {
   pvMaximo as pvMaximoCoc,
   sanidadeAtual,
 } from '@/features/fichas/sistemas/coc/regras'
+import { lerDados as lerDadosFu } from '@/features/fichas/sistemas/fu/dados'
+import {
+  atualDa,
+  corDaBarra as corDaBarraFu,
+  emCrisis,
+  maximoDa,
+} from '@/features/fichas/sistemas/fu/regras'
 
 /** O que o card do jogador mostra da ficha dele (só o mestre vê). */
 export interface ResumoDaFicha {
@@ -49,8 +56,9 @@ export function useResumoDaFicha(ficha: Ficha | undefined, sistema: string): Res
     () => (sistema === 'coc' && ficha ? resumoCoc(ficha) : null),
     [ficha, sistema],
   )
+  const fu = useMemo(() => (sistema === 'fu' && ficha ? resumoFu(ficha) : null), [ficha, sistema])
   const dnd = useResumoDnd(ficha, sistema)
-  return sistema === 'coc' ? coc : dnd
+  return sistema === 'coc' ? coc : sistema === 'fu' ? fu : dnd
 }
 
 /** O estado mais grave da ficha (morto, morrendo, insanidades...), para o mestre ver de longe. */
@@ -86,6 +94,28 @@ function resumoCoc(ficha: Ficha): ResumoDaFicha | null {
         `SAN ${sanidadeAtual(d)}`,
         estadoMaisGrave(d),
       ]
+        .filter(Boolean)
+        .join(' · '),
+    }
+  } catch {
+    return null
+  }
+}
+
+/** Identity, nível e HP de uma ficha de Fabula Ultima (com "Crisis" quando estiver). */
+function resumoFu(ficha: Ficha): ResumoDaFicha | null {
+  try {
+    const d = lerDadosFu(ficha.data)
+    const pvMaximo = maximoDa(d, 'hp')
+    const pvAtual = atualDa(d, 'hp')
+    return {
+      classe: d.traits.identity.trim(),
+      nivel: d.level,
+      pvAtual,
+      pvMaximo,
+      pvPct: pvMaximo > 0 ? Math.min(100, Math.max(0, (pvAtual / pvMaximo) * 100)) : 0,
+      pvCor: corDaBarraFu(pvAtual, pvMaximo),
+      linha: [d.traits.identity.trim(), `Nível ${d.level}`, emCrisis(d) ? 'Crise' : '']
         .filter(Boolean)
         .join(' · '),
     }

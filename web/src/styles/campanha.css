@@ -1,4 +1,4 @@
-/* Página da campanha: hero, abas das seções (PC) e barra de baixo (celular), seções recolhíveis, jogadores e configurações. */
+/* Página da campanha: hero, menu lateral (PC) e barra de baixo (celular), seções recolhíveis, jogadores e configurações. */
 
 @layer components {
   .rotulo-cartao {
@@ -147,179 +147,314 @@
 }
 
 /*
- * Abas das seções (PC): logo abaixo do banner e, ao rolar, uma pílula centralizada 12px abaixo do
- * menu do site, no estilo dele. Só a pílula recebe cliques: o conteúdo passa por trás e aparece dos
- * lados. A faixa e a pílula têm a mesma altura (52px), para a página não pular na troca.
+ * Menu lateral da campanha. PC: uma barra da altura da tela, colada na borda esquerda; o site inteiro
+ * anda para a direita dela. Celular: uma barra fixa embaixo.
  */
-.camp-abas {
-  position: sticky;
-  top: 96px;
-  z-index: 20;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.camp-abas-in {
-  pointer-events: auto;
+.camp-corpo {
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: 24px;
   width: 100%;
   max-width: 1400px;
-  height: 52px;
-  padding: 0 32px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  animation: campFaixa 0.2s ease both;
+  min-height: calc(100dvh - 72px);
+  margin: 0 auto;
+  padding: 32px 32px 96px;
 }
 
-.camp-abas.grudada .camp-abas-in {
-  width: max-content;
-  max-width: calc(100vw - 48px);
-  padding: 0 6px;
-  border-color: var(--pilula-borda);
-  background: var(--pilula-fundo);
-  backdrop-filter: var(--pilula-blur);
-  -webkit-backdrop-filter: var(--pilula-blur);
-  box-shadow: 0 8px 24px rgb(var(--sombra-rgb) / 0.12);
-  animation-name: campPilula;
-}
-
-.camp-abas.grudada .camp-abas-acoes {
-  display: none;
-}
-
-@keyframes campFaixa {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes campPilula {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-}
-
-.camp-abas-lista {
+.camp-lat {
+  /* A linha dos ramos desce do meio do ícone da área (24px de margem + metade dos 24px do ícone). */
+  --tronco: 36px;
+  --linha: rgb(var(--tinta-rgb) / 0.18);
+  --realce: rgb(from var(--azul-escuro) r g b / 0.1);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 41;
+  box-sizing: border-box;
   display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
+  flex-direction: column;
+  width: 296px;
+  border-right: 1px solid var(--border);
+  background: var(--papiro);
+  color: var(--tinta);
+  overflow: hidden;
+  transition: width 0.25s var(--ease-saida);
+}
+
+.camp-lat.recolhida {
+  width: 80px;
+}
+
+.camp-lat-topo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px 0 14px;
+}
+
+.camp-lat-voltar,
+.camp-lat-recolher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.72);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.camp-lat-voltar {
+  padding: 0 12px 0 10px;
+}
+
+.camp-lat-recolher {
+  color: var(--azul-escuro);
+}
+
+.camp-lat-voltar:hover,
+.camp-lat-recolher:hover {
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+.camp-lat.recolhida .camp-lat-topo {
+  flex-direction: column;
   gap: 4px;
+  padding: 16px 0 0;
+}
+
+.camp-lat.recolhida .camp-lat-voltar {
+  padding: 0;
+}
+
+.camp-lat-nome {
+  flex: none;
+  margin: 8px 24px 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-cinzel);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.camp-lat-meio {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.camp-painel-lista,
+.camp-ramos {
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.camp-aba {
-  position: relative;
+/* De borda a borda: a área aberta tem fundo e um traço na divisa com o conteúdo. */
+.camp-painel-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 12px;
-  color: rgb(var(--tinta-rgb) / 0.72);
-  text-decoration: none;
-  white-space: nowrap;
-  font-size: 15px;
-  font-weight: 500;
-  transition: color 0.25s ease;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 60px;
+  padding: 0 20px 0 24px;
+  border: 0;
+  border-right: 3px solid transparent;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.78);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.camp-aba::after {
+.camp-painel-item > svg:first-child,
+.camp-ramo-link > svg {
+  flex: none;
+  color: var(--azul-escuro);
+}
+
+.camp-painel-item:hover,
+.camp-ramo-link:hover {
+  color: var(--azul-escuro);
+}
+
+.camp-painel-item.ativa {
+  border-right-color: var(--azul-escuro);
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+.camp-lat.recolhida .camp-painel-item {
+  position: relative;
+  justify-content: center;
+  gap: 0;
+  /* O traço da direita ocupa 3px: compensa, para o ícone ficar no meio. */
+  padding: 0 0 0 3px;
+}
+
+.camp-painel-seta {
+  flex: none;
+  transition: rotate 0.25s var(--ease-saida);
+}
+
+.camp-painel-seta.aberta {
+  rotate: 180deg;
+}
+
+.camp-novidade {
+  flex: none;
+  margin-left: auto;
+  color: var(--vinho);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.camp-novidade-ponto {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--vinho);
+}
+
+/* Só com os ícones, o ponto fica no canto do ícone. */
+.camp-lat.recolhida .camp-novidade-ponto {
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 10px);
+}
+
+.camp-ramos {
+  padding: 4px 0 8px;
+  animation: campRamos 0.25s var(--ease-saida);
+}
+
+@keyframes campRamos {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+.camp-ramo {
+  position: relative;
+  padding-left: 60px;
+}
+
+/* O tronco passa reto por cada ramo, menos no último, e a curva entra nele. */
+.camp-ramo:not(:last-child)::before,
+.camp-ramo::after {
   content: '';
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: var(--tronco);
+  pointer-events: none;
+}
+
+.camp-ramo:not(:last-child)::before {
+  top: 0;
   bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--azul-escuro);
-  transform: scaleX(0);
-  transition: transform 0.35s var(--ease-mola);
+  border-left: 1px solid var(--linha);
 }
 
-.camp-aba:hover {
-  color: var(--tinta);
+.camp-ramo::after {
+  top: 0;
+  width: 14px;
+  height: 50%;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--linha);
+  border-left: 1px solid var(--linha);
+  border-bottom-left-radius: 8px;
 }
 
-.camp-aba.ativa {
+.camp-ramo.caminho::before,
+.camp-ramo.ativo::after {
+  z-index: 1;
+  border-color: var(--azul-escuro);
+}
+
+.camp-ramo-ponta {
+  position: absolute;
+  top: calc(50% - 6.5px);
+  left: calc(var(--tronco) + 7px);
+  z-index: 1;
+  color: var(--azul-escuro);
+}
+
+.camp-ramo-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px 0 14px;
+  color: rgb(var(--tinta-rgb) / 0.78);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.camp-ramo.ativo .camp-ramo-link {
+  background: var(--realce);
   color: var(--azul-escuro);
   font-weight: 600;
 }
 
-.camp-aba.ativa::after {
-  transform: scaleX(1);
-}
-
-/* Na pílula, as abas são pílulas internas: a ativa com fundo, como a aba atual do menu do site. */
-.camp-abas.grudada .camp-aba {
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  transition:
-    color 0.25s ease,
-    background-color 0.25s ease;
-}
-
-.camp-abas.grudada .camp-aba::after {
-  display: none;
-}
-
-.camp-abas.grudada .camp-aba.ativa {
-  background: var(--pilula-indicador);
-}
-
-.camp-aba:focus-visible,
-.camp-barra-item:focus-visible {
+.camp-painel-item:focus-visible,
+.camp-ramo-link:focus-visible,
+.camp-lat-voltar:focus-visible,
+.camp-lat-recolher:focus-visible,
+.camp-barra-item:focus-visible,
+.camp-lista-item:focus-visible {
   outline: 2px solid var(--azul-escuro);
   outline-offset: -2px;
-  border-radius: 10px;
 }
 
-.camp-abas-mini {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: rgb(var(--tinta-rgb) / 0.6);
-  font: inherit;
-  font-size: 13px;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.camp-abas-mini:hover {
-  color: var(--azul-escuro);
-}
-
-/* Barra de baixo (só no celular): ícone e nome das seções, acima do conteúdo e abaixo da bandeja e dos modais. */
+/* Celular: barra fixa embaixo e a lista de seções que sobe acima dela. */
 :root {
-  --altura-barra-camp: 62px;
+  --altura-barra-camp: 64px;
+}
+
+.camp-celular {
+  --realce: rgb(from var(--azul-escuro) r g b / 0.1);
 }
 
 .camp-barra {
   position: fixed;
-  left: 0;
   right: 0;
   bottom: 0;
+  left: 0;
   z-index: 28;
-  display: none;
-  justify-content: space-around;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--border);
   background: var(--papiro);
-  box-shadow: 0 -6px 16px -12px rgb(var(--sombra-rgb) / 0.35);
   transition:
     transform 0.25s ease,
     visibility 0s linear 0s;
+}
+
+/* Com a lista aberta, a barra fica por cima do fundo escuro, junto dela. */
+.camp-barra.com-lista {
+  z-index: 69;
 }
 
 .camp-barra.escondida {
@@ -336,38 +471,197 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-  max-width: 96px;
-  height: 50px;
-  border-radius: 12px;
-  color: rgb(var(--tinta-rgb) / 0.62);
-  text-decoration: none;
-  font-size: 11px;
-  font-weight: 700;
+  height: var(--altura-barra-camp);
+  margin-top: -1px;
+  padding: 0;
+  border: 0;
+  border-top: 3px solid transparent;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.72);
+  font: inherit;
+  /* Acompanha a tela: o nome mais comprido cabe na largura igual de todos. */
+  font-size: clamp(9.5px, 2.95vw, 12px);
+  font-weight: 600;
   line-height: 14px;
-  letter-spacing: 0.02em;
   white-space: nowrap;
+  cursor: pointer;
   transition:
     color 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .camp-barra-item.ativa {
+  border-top-color: var(--azul-escuro);
+  background: var(--realce);
   color: var(--azul-escuro);
-  background: rgb(var(--papiro-escuro-rgb) / 0.45);
-  font-weight: 800;
+}
+
+.camp-barra-item .camp-novidade-ponto {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+}
+
+.camp-lista-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 67;
+  background: rgb(var(--sombra-rgb) / 0.55);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+
+.camp-lista-fundo.aberta {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+
+.camp-lista {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--altura-barra-camp) + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 68;
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: 8px 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--papiro);
+  color: var(--tinta);
+  outline: none;
+  transition: translate 0.2s var(--ease-saida);
+  animation: campLista 0.3s var(--ease-saida);
+}
+
+.camp-lista[data-state='closed'] {
+  animation: campListaSai 0.2s ease forwards;
+}
+
+@keyframes campLista {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes campListaSai {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.camp-lista-topo {
+  touch-action: none;
+}
+
+.camp-lista-alca {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgb(var(--tinta-rgb) / 0.25);
+}
+
+.camp-lista-titulo {
+  margin: 0;
+  padding: 12px 20px;
+  color: var(--azul-escuro);
+  font-family: var(--font-cinzel);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.camp-lista-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 20px;
+  border-top: 1px solid rgb(var(--tinta-rgb) / 0.1);
+  color: rgb(var(--tinta-rgb) / 0.82);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.camp-lista-item > svg {
+  flex: none;
+  color: var(--azul-escuro);
+}
+
+.camp-lista-item.ativa {
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+@media (min-width: 1024px) {
+  .camp-celular {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  body:has(.camp-lat) {
+    padding-left: 296px;
+    transition: padding-left 0.25s var(--ease-saida);
+  }
+
+  body:has(.camp-lat.recolhida) {
+    padding-left: 80px;
+  }
+
+  body:has(.camp-lat) .botao-do-tour {
+    left: 312px;
+  }
+
+  body:has(.camp-lat.recolhida) .botao-do-tour {
+    left: 96px;
+  }
+
+  /* O voltar fica no alto da barra, sempre à vista. */
+  .camp-hero .voltar-camp {
+    display: none;
+  }
+
+  .camp-hero.baixo {
+    height: calc(112px + var(--menu));
+  }
+
+  .camp-hero.baixo h1 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  .camp-hero.baixo > div:last-child {
+    padding-bottom: 20px;
+  }
+}
+
+/* Com a barra, a engrenagem só cabe ao lado do menu do site em telas bem largas. */
+@media (min-width: 1280px) and (max-width: 1607.98px) {
+  .camp-hero .engrenagem-camp {
+    top: calc(var(--menu) + 24px);
+    right: 32px;
+  }
 }
 
 @media (max-width: 1023.98px) {
-  .camp-barra {
-    display: flex;
+  .camp-lat {
+    display: none;
   }
 
-  /* No celular o menu da campanha é só a barra de baixo. Este arquivo fica fora de @layer, então o
-     `display: flex` de .camp-abas venceria o `max-lg:hidden` do Tailwind: esconde aqui. */
-  .camp-abas {
-    display: none;
+  .camp-corpo {
+    padding: 4px 16px 56px;
+    scroll-margin-top: 72px;
   }
 
   /* O fim da página (e o rodapé) não fica escondido atrás da barra. */
@@ -375,17 +669,17 @@
     padding-bottom: calc(var(--altura-barra-camp) + env(safe-area-inset-bottom));
   }
 
-  /* Bandeja (direita) e Tour (esquerda) sobem para logo acima da barra. */
+  /* Bandeja (direita) e Tour (esquerda) ficam logo acima da barra. */
   body:has(.camp-barra:not(.escondida)) .botoes-flutuantes,
   body:has(.camp-barra:not(.escondida)) .botao-do-tour {
     bottom: calc(var(--altura-barra-camp) + 12px + env(safe-area-inset-bottom));
   }
 }
 
-/* Seções recolhíveis. No PC, a rolagem para abaixo do menu do site (84px), da folga (12px), da
-   pílula das abas (52px) e de mais 12px; `section.sec` vence o `[data-tour]` do tour.css. */
+/* Seções recolhíveis. No PC, a rolagem para abaixo do menu do site (84px) e da folga (12px);
+   `section.sec` vence o `[data-tour]` do tour.css. */
 section.sec {
-  scroll-margin-top: 160px;
+  scroll-margin-top: 96px;
 }
 
 .sec {
@@ -1067,16 +1361,19 @@ section.sec {
 
 @media (prefers-reduced-motion: reduce) {
   .cf-ok,
-  .camp-abas-in {
+  .camp-lista,
+  .camp-ramos {
     animation: none;
   }
 
   .engrenagem-camp,
-  .camp-aba,
-  .camp-aba::after,
+  .camp-lat,
+  body:has(.camp-lat),
+  .camp-painel-item,
+  .camp-painel-seta,
   .camp-barra,
-  .camp-barra.escondida,
   .camp-barra-item,
+  .camp-lista-fundo,
   .sec-corpo,
   .sec-corpo-in,
   .jg-painel,

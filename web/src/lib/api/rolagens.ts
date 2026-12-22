@@ -64,7 +64,101 @@ export interface TesteRolado extends TesteDaRolagem {
   sanityLoss?: PerdaDeSanidade
   /** A dificuldade do teste rolado pela ficha (alcance da arma, primeira conjuração). */
   difficulty?: Dificuldade
+  /** Fabula Ultima (`type: "fu_check"`): os dois atributos, na ordem dos dados. */
+  attributes?: string[]
+  /** Fabula Ultima: a Difficulty Level, se houver. */
+  dl?: number
+  /** Fabula Ultima: o High Roll (o maior dos dois dados). */
+  highRoll?: number
+  critical?: boolean
+  fumble?: boolean
+  /** Fabula Ultima, com `dl`: se passou (já com o Bond). */
+  passed?: boolean
+  /** Fabula Ultima, Support Check de um Group Check: a força do Bond do apoio com o líder. */
+  leaderBond?: number
+  /** Fabula Ultima: o Trait invocado para fazer esta rolagem, e quais dados foram refeitos. */
+  trait?: { trait: TraitDoCheck; name: string | null; dice: number[] }
+  /** Fabula Ultima: o Bond invocado (a força já está no total). */
+  bond?: { name: string | null; strength: number }
+  /** Fabula Ultima, Critical: a Opportunity escolhida (id da lista do livro, p. 41) e a nota. */
+  opportunity?: { choice: string; notes: string | null }
+  /** Fabula Ultima, Estudar um NPC (passo 18): o NPC e a faixa do resultado (0 nada, 1 = 7+, 2 = 10+, 3 = 13+). */
+  study?: { npcId: string; name: string; tier: number; omnidex?: boolean }
+  rerolledFrom?: string
+  /** Outra rolagem substituiu esta (Trait invocado). */
+  rerolledBy?: string
+  /** Fabula Ultima, ataque: a arma, o "n" do dano e o dano gravado (HR + n, nunca abaixo de 0). */
+  weapon?: {
+    name: string
+    damage: number
+    damageType: TipoDeDano
+    total: number
+    /** Arma Magical (Rare Item): o alvo era a Magic Defense. */
+    magic?: boolean
+    /** Ataque com duas armas (p. 69): o HR conta 0 no dano. */
+    noHighRoll?: boolean
+    /** Arcano da Espada fundido: o dano não tem tipo (Affinities não contam). */
+    untyped?: boolean
+  }
+  /**
+   * Fabula Ultima, ataque contra um alvo do conflito. `hidden`: a Defense dele é escondida, e a
+   * rolagem não traz a `dl` (só o `passed`).
+   */
+  attackTarget?: { id: string; name: string; hidden: boolean }
+  /** Fabula Ultima, feitiço ofensivo (Magic Check): o nome e, se causa dano, o "n" e o dano gravado. */
+  spell?: { name: string; damage?: number; damageType?: TipoDeDano; total?: number }
+  /**
+   * Fabula Ultima, feitiço ofensivo contra alvos do conflito: quem foi atingido. `magicDefense` não vem
+   * quando o alvo é escondido.
+   */
+  spellTargets?: {
+    id: string
+    name: string
+    hidden: boolean
+    magicDefense?: number
+    hit: boolean
+  }[]
 }
+
+/** Fabula Ultima: os tipos de dano (livro, p. 92). */
+export type TipoDeDano =
+  'physical' | 'air' | 'bolt' | 'dark' | 'earth' | 'fire' | 'ice' | 'light' | 'poison'
+
+/**
+ * Fabula Ultima: um alvo do conflito, que o mestre cadastra na bandeja. `defense` e `magicDefense`
+ * vêm null para os jogadores quando o alvo é escondido.
+ */
+export interface AlvoDoConflito {
+  id: string
+  name: string
+  defense: number | null
+  magicDefense: number | null
+  hidden: boolean
+  /** A ficha da campanha que o alvo representa (Fabula Ultima: os efeitos automáticos chegam a ela). */
+  characterId?: string | null
+}
+
+/** Troca a lista inteira dos alvos do conflito (só o mestre): `PUT /api/campaigns/{id}/tray/targets`. */
+export function trocarAlvosDoConflito(
+  campanhaId: string,
+  targets: {
+    id?: string
+    name: string
+    defense: number
+    magicDefense: number | null
+    hidden: boolean
+    characterId?: string | null
+  }[],
+) {
+  return api<{ targets: AlvoDoConflito[] }>(`/api/campaigns/${campanhaId}/tray/targets`, {
+    method: 'PUT',
+    body: { targets },
+  })
+}
+
+/** Fabula Ultima: os Traits que dá para invocar. */
+/** `extra` = o quarto Traço do Villain (NPC; passo 18). */
+export type TraitDoCheck = 'identity' | 'theme' | 'origin' | 'extra'
 
 /** Call of Cthulhu: a perda de Sanidade rolada junto do teste. */
 export interface PerdaDeSanidade {
@@ -180,6 +274,8 @@ export interface Bandeja {
   mode: ModoDaBandeja
   openBy: Pessoa[]
   rollRequest: PedidoDeTeste | null
+  /** Fabula Ultima: os alvos do conflito (vazio fora do conflito e nos outros sistemas). */
+  targets?: AlvoDoConflito[]
 }
 
 /** Troca o modo da bandeja (só o mestre): `PUT /api/campaigns/{id}/tray`. */
@@ -206,6 +302,17 @@ export interface TesteDoPedido extends TesteDaRolagem {
    * escolhe com o que rola (o atacante, luta ou arma; o defensor, Esquivar ou contra-atacar).
    */
   combat?: PapelNoCombate
+  /**
+   * Fabula Ultima (`type: "fu_check"`): a Difficulty Level, que todos veem. Sem ela e sem oposto, é
+   * um Open Check. No Group Check, vale para o líder (os apoios rolam contra 10).
+   */
+  dl?: number
+  /** Fabula Ultima: Group Check, com o líder; os outros chamados são os apoios. */
+  group?: { leaderId: string }
+  /** Fabula Ultima: a Iniciativa do conflito (Group Check de DEX + INS). */
+  initiative?: boolean
+  /** Fabula Ultima: a DL vai na `dc`, que só o mestre vê. */
+  hiddenDl?: boolean
 }
 
 /** O papel do lado chamado no combate pedido pelo mestre. */
@@ -244,6 +351,33 @@ export interface TesteEnviado extends TesteDaRolagem {
   intTarget?: number
   /** Com o valor: a dificuldade (fica gravada; o alerta mostra se passou). */
   difficulty?: Dificuldade
+  /** Fabula Ultima: os dois atributos do Check e a Difficulty Level (opcional). */
+  attributes?: string[]
+  dl?: number
+  /** Fabula Ultima, resposta de um apoio no Group Check: a força do Bond com o líder (1 a 3). */
+  leaderBond?: number
+  /**
+   * Fabula Ultima, ataque: a arma, o "n" do dano (já com os bônus da ficha) e o tipo. `magic`: arma
+   * Magical (Rare Item), que mira a Magic Defense do alvo do conflito.
+   */
+  weapon?: {
+    name: string
+    damage: number
+    damageType: TipoDeDano
+    magic?: boolean
+    /** Ataque com duas armas (p. 69): o HR conta 0 no dano. */
+    noHighRoll?: boolean
+    /** Arcano da Espada fundido: o dano não tem tipo (Affinities não contam). */
+    untyped?: boolean
+  }
+  /** Fabula Ultima, ataque: um alvo do conflito (a Defense vem dele; não vai junto da `dl`). */
+  targetId?: string
+  /** Fabula Ultima, feitiço ofensivo: o nome e, se causa dano, o "n" (HR + n) e o tipo. */
+  spell?: { name: string; damage?: number; damageType?: TipoDeDano }
+  /** Fabula Ultima, feitiço ofensivo: alvos do conflito (não vai junto da `dl`). */
+  targetIds?: string[]
+  /** Fabula Ultima, Estudar um NPC (chave `study`, INS + INS, sem `dl`): a ficha do NPC em cena. */
+  studyNpc?: string
 }
 
 /** O que só o Call of Cthulhu manda: dados de bônus e de penalidade e o forçar. */
@@ -366,6 +500,88 @@ export function gastarSorte(campanhaId: string, rolagemId: string, points: numbe
     method: 'POST',
     body: { points },
   })
+}
+
+/**
+ * Fabula Ultima: quem rolou invoca um Trait e rola de novo os dados escolhidos (`POST
+ * .../rolls/{id}/trait`). Devolve a rolagem nova; o Fabula Point quem desconta é a ficha.
+ */
+export function invocarTrait(
+  campanhaId: string,
+  rolagemId: string,
+  corpo: { trait: TraitDoCheck; name?: string; dice: number[] },
+) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/trait`, {
+    method: 'POST',
+    body: corpo,
+  })
+}
+
+/**
+ * Fabula Ultima: quem rolou soma a força de um Bond ao total (`POST .../rolls/{id}/bond`), uma vez
+ * por Check. O Fabula Point quem desconta é a ficha.
+ */
+export function invocarBond(
+  campanhaId: string,
+  rolagemId: string,
+  corpo: { name?: string; strength: number },
+) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/bond`, {
+    method: 'POST',
+    body: corpo,
+  })
+}
+
+/**
+ * Fabula Ultima: quem tirou o Critical anota a Opportunity escolhida (`POST .../rolls/{id}/opportunity`);
+ * dá para trocar enquanto o Check não for rolado de novo.
+ */
+export function anotarOportunidade(
+  campanhaId: string,
+  rolagemId: string,
+  corpo: { choice: string; notes?: string },
+) {
+  return api<Rolagem>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/opportunity`, {
+    method: 'POST',
+    body: corpo,
+  })
+}
+
+/** O que o Estudo de uma rolagem libera da ficha do NPC (`GET .../rolls/{id}/study`; cada faixa soma à anterior). */
+export interface NpcEstudado {
+  npcId: string
+  name: string
+  tier: number
+  rank?: 'soldier' | 'elite' | 'champion'
+  species?: string
+  hpMax?: number
+  mpMax?: number
+  traits?: string[]
+  attributes?: Record<'dex' | 'ins' | 'mig' | 'wlp', number>
+  defense?: number
+  magicDefense?: number
+  affinities?: Record<string, 'vulnerable' | 'resistant' | 'immune' | 'absorb'>
+  attacks?: {
+    name: string
+    attributes: [string, string]
+    accuracy: number
+    damage: number
+    damageType: string
+    ranged: boolean
+    notes: string
+  }[]
+  spells?: {
+    name: string
+    cost: number
+    target: string
+    damage: number | null
+    damageType: string
+    effect: string
+  }[]
+}
+
+export function buscarEstudo(campanhaId: string, rolagemId: string) {
+  return api<NpcEstudado>(`/api/campaigns/${campanhaId}/rolls/${rolagemId}/study`)
 }
 
 /** Os dados lançados de uma rolagem, na ordem, com os lados de cada um. */

@@ -151,6 +151,9 @@ e Parapsicólogo). Sem mudança na API.
 
 - Rolagem das características: `POST /rolls` sem ficha, `3d6` (FOR, CON, DES, APA, POD), `2d6` (TAM,
   INT, EDU) e `3d6` (Sorte), na ordem; o front faz × 5 e (2d6 + 6) × 5. Uma vez só.
+- Troca de valores: depois de rolar, o jogador clica em dois valores dos mesmos dados e eles trocam de
+  lugar (FOR, CON, DES, APA e POD entre si; TAM, INT e EDU entre si; a Sorte não troca). Trocar zera os
+  pontos que a idade tira, para escolher de novo.
 - Idade 15 a 90, tabela da p. 32: 15–19 tira 5 de FOR/TAM e 5 de EDU e rola a Sorte de novo (fica a
   maior); 20–39, 1 melhoria; 40+, 2 a 4 melhorias, tira 5/10/20/40/80 de FOR/CON/DES (o jogador
   escolhe de onde) e 5/10/15/20/25 de APA. Melhoria: d100 maior que a EDU atual soma 1d10 (teto 99).

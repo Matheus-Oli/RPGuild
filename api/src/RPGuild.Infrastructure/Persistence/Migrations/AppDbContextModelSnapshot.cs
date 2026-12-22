@@ -17,7 +17,7 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
@@ -174,6 +174,13 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<string>("AlvosDoConflito")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("conflict_targets")
+                        .HasDefaultValueSql("'[]'::jsonb");
 
                     b.Property<string>("BannerPath")
                         .HasMaxLength(500)
@@ -400,6 +407,75 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                             Ativo = false,
                             Nome = "Deadlands",
                             Slug = "deadlands"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Ativo = true,
+                            Nome = "Fabula Ultima",
+                            Slug = "fu"
+                        });
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Clocks.ClockDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<int>("Preenchidas")
+                        .HasColumnType("integer")
+                        .HasColumnName("filled");
+
+                    b.Property<int>("Secoes")
+                        .HasColumnType("integer")
+                        .HasColumnName("sections");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<bool>("VisivelParaJogadores")
+                        .HasColumnType("boolean")
+                        .HasColumnName("visible_to_players");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_clocks");
+
+                    b.HasIndex("CampaignId", "Ordem")
+                        .HasDatabaseName("ix_campaign_clocks_campaign_id_position");
+
+                    b.ToTable("campaign_clocks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_clocks_filled", "filled >= 0 AND filled <= sections");
+
+                            t.HasCheckConstraint("ck_campaign_clocks_sections", "sections >= 4 AND sections <= 12");
+
+                            t.HasCheckConstraint("ck_campaign_clocks_type", "type IN ('progress', 'threat')");
                         });
                 });
 
@@ -721,6 +797,44 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("character_layouts", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.ItensDaCampanha.ItemDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_items");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_items_campaign_id");
+
+                    b.ToTable("campaign_items", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Mapas.AlfineteNoMapa", b =>
                 {
                     b.Property<Guid>("Id")
@@ -790,6 +904,378 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasName("pk_campaign_maps");
 
                     b.ToTable("campaign_maps", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.ComentarioDoMapaMental", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AutorNome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("author_name");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("MapaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("mind_map_id");
+
+                    b.Property<string>("NoId")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("node_id");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_mind_map_comments");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_campaign_mind_map_comments_user_id");
+
+                    b.HasIndex("MapaId", "CreatedAt")
+                        .HasDatabaseName("ix_campaign_mind_map_comments_mind_map_id_created_at");
+
+                    b.ToTable("campaign_mind_map_comments", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.MapaMental", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<bool>("Travado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("locked");
+
+                    b.Property<string>("UltimoEditorNome")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("last_editor_name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("Versao")
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_mind_maps");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_mind_maps_campaign_id");
+
+                    b.ToTable("campaign_mind_maps", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.VersaoDoMapaMental", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AutorNome")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("author_name");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("MapaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("mind_map_id");
+
+                    b.Property<DateTimeOffset>("MudadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_mind_map_versions");
+
+                    b.HasIndex("MapaId", "CreatedAt")
+                        .HasDatabaseName("ix_campaign_mind_map_versions_mind_map_id_created_at");
+
+                    b.ToTable("campaign_mind_map_versions", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Materiais.MaterialDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Nota")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("ValorUnitario")
+                        .HasColumnType("integer")
+                        .HasColumnName("unit_value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_materials");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_materials_campaign_id");
+
+                    b.ToTable("campaign_materials", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_materials_quantity", "quantity >= 0 AND quantity <= 999");
+
+                            t.HasCheckConstraint("ck_campaign_materials_unit_value", "unit_value >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Materiais.PedidoDeFabricacao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Custo")
+                        .HasColumnType("integer")
+                        .HasColumnName("cost");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Itens")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("items");
+
+                    b.Property<string>("Materiais")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("materials");
+
+                    b.Property<string>("NomeDoItem")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("item_name");
+
+                    b.Property<string>("Nota")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("NotaDaDecisao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("decision_note");
+
+                    b.Property<string>("NotaDoArtesao")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("crafter_note");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requester_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Taxa")
+                        .HasColumnType("integer")
+                        .HasColumnName("fee");
+
+                    b.Property<string>("TipoDeArtesao")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("crafter_kind");
+
+                    b.HasKey("Id")
+                        .HasName("pk_crafting_requests");
+
+                    b.HasIndex("RequesterId")
+                        .HasDatabaseName("ix_crafting_requests_requester_id");
+
+                    b.HasIndex("CampaignId", "CreatedAt")
+                        .HasDatabaseName("ix_crafting_requests_campaign_id_created_at");
+
+                    b.HasIndex("CharacterId", "Status")
+                        .HasDatabaseName("ix_crafting_requests_character_id_status");
+
+                    b.ToTable("crafting_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_crafting_requests_crafter_kind", "crafter_kind IN ('npc', 'artifact', 'pc')");
+
+                            t.HasCheckConstraint("ck_crafting_requests_status", "status IN ('pending', 'approved', 'rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Musicas.MusicaDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Arquivo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("file");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("DuracaoMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("TamanhoBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_music_tracks");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_music_tracks_campaign_id");
+
+                    b.ToTable("campaign_music_tracks", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Musicas.TocadorDaCampanha", b =>
+                {
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("IniciadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid?>("MusicaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("track_id");
+
+                    b.Property<int>("PosicaoMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("position_ms");
+
+                    b.Property<string>("Repeticao")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("repeat");
+
+                    b.Property<bool>("Tocando")
+                        .HasColumnType("boolean")
+                        .HasColumnName("playing");
+
+                    b.Property<int>("Versao")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("CampaignId")
+                        .HasName("pk_campaign_music_player");
+
+                    b.HasIndex("MusicaId")
+                        .HasDatabaseName("ix_campaign_music_player_track_id");
+
+                    b.ToTable("campaign_music_player", (string)null);
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>
@@ -1248,6 +1734,53 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("friendships", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Tecnosferas.EsferaDoBau", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_technospheres");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_technospheres_campaign_id");
+
+                    b.ToTable("campaign_technospheres", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_campaign_technospheres_kind", "kind IN ('mnemosphere', 'hoplosphere')");
+                        });
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Tours.TourVisto", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1271,6 +1804,49 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasName("pk_user_tours");
 
                     b.ToTable("user_tours", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Veiculos.VeiculoDoGrupo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Batalha")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("battle");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Dados")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_vehicles");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_vehicles_campaign_id");
+
+                    b.ToTable("campaign_vehicles", (string)null);
                 });
 
             modelBuilder.Entity("RPGuild.Infrastructure.Identity.ApplicationUser", b =>
@@ -1530,6 +2106,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_campaign_user_order_users_user_id");
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Clocks.ClockDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_clocks_campaigns_campaign_id");
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Contas.RefreshToken", b =>
                 {
                     b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
@@ -1630,6 +2216,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_character_layouts_users_user_id");
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.ItensDaCampanha.ItemDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_items_campaigns_campaign_id");
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Mapas.AlfineteNoMapa", b =>
                 {
                     b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
@@ -1655,6 +2251,102 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_maps_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.ComentarioDoMapaMental", b =>
+                {
+                    b.HasOne("RPGuild.Domain.MapasMentais.MapaMental", null)
+                        .WithMany()
+                        .HasForeignKey("MapaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_mind_map_comments_mind_map_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_campaign_mind_map_comments_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.MapaMental", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_mind_maps_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.VersaoDoMapaMental", b =>
+                {
+                    b.HasOne("RPGuild.Domain.MapasMentais.MapaMental", null)
+                        .WithMany()
+                        .HasForeignKey("MapaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_mind_map_versions_mind_map_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Materiais.MaterialDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_materials_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Materiais.PedidoDeFabricacao", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_crafting_requests_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Domain.Fichas.Ficha", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_crafting_requests_characters_character_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_crafting_requests_users_requester_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Musicas.MusicaDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_music_tracks_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Musicas.TocadorDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithOne()
+                        .HasForeignKey("RPGuild.Domain.Musicas.TocadorDaCampanha", "CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_music_player_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Domain.Musicas.MusicaDaCampanha", null)
+                        .WithMany()
+                        .HasForeignKey("MusicaId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_campaign_music_player_campaign_music_tracks_track_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>
@@ -1807,6 +2499,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_friendships_users_requester_id");
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Tecnosferas.EsferaDoBau", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_technospheres_campaigns_campaign_id");
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Tours.TourVisto", b =>
                 {
                     b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
@@ -1815,6 +2517,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_tours_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Veiculos.VeiculoDoGrupo", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_vehicles_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Rolagens.PedidoDeTeste", b =>

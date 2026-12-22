@@ -85,6 +85,26 @@ export function posicoesDoPC(def: Definicao, salvo?: LayoutDoPC): PosicaoDoCard[
   })
 }
 
+/** Abaixo desta largura (px) a grade do PC usa `posicoesEstreitas`: tela de 1024 com o painel aberto. */
+export const LARGURA_ESTREITA = 760
+
+/**
+ * As mesmas posições em duas colunas iguais, para quando a grade fica estreita demais: um card de 3
+ * colunas teria 150 px e o texto dele não caberia. Só muda o que aparece; o layout salvo fica igual.
+ */
+export function posicoesEstreitas(posicoes: PosicaoDoCard[]): PosicaoDoCard[] {
+  const meia = COLUNAS / 2
+  const fim = [0, 0]
+  return [...posicoes]
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+    .map((p) => {
+      const coluna = p.x + p.w / 2 <= meia ? 0 : 1
+      const y = fim[coluna]
+      fim[coluna] += p.h
+      return { ...p, x: coluna * meia, y, w: meia }
+    })
+}
+
 /** A ordem dos cards de cada aba: a salva, sem os que saíram, e os novos no fim. */
 export function ordemDasAbas(def: Definicao, salvo?: LayoutDoCelular): Record<string, string[]> {
   return Object.fromEntries(

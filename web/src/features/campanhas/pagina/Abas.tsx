@@ -53,7 +53,7 @@ interface CampoDeBuscaProps {
 /** O campo "Filtrar por…" das seções (o ícone da lupa à esquerda). */
 export function CampoDeBusca({ id, rotulo, placeholder, valor, onMudar }: CampoDeBuscaProps) {
   return (
-    <div className="relative min-w-60 flex-[0_1_320px] max-lg:flex-auto">
+    <div className="relative min-w-[min(100%,290px)] flex-[0_1_320px] max-lg:flex-auto">
       <label htmlFor={id} className="sr-only">
         {rotulo}
       </label>

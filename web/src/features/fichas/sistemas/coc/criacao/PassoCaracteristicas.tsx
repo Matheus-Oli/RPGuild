@@ -10,6 +10,7 @@ import { NOME_DA_CARACTERISTICA } from '../textos'
 import {
   COMPRA_MAXIMA,
   COMPRA_MINIMA,
+  comTroca,
   eduComMelhorias,
   faixaDaIdade,
   FAIXAS_DE_IDADE,
@@ -18,6 +19,7 @@ import {
   IDADE_MAXIMA,
   IDADE_MINIMA,
   ORDEM_DA_ROLAGEM,
+  podeTrocar,
   PONTOS_PARA_COMPRAR,
   reducaoDevida,
   roladosDaForma,
@@ -37,7 +39,7 @@ const nomeDa = (c: ChaveRolada) =>
   c === 'luck' ? { sigla: 'SORTE', nome: 'Sorte' } : NOME_DA_CARACTERISTICA[c]
 
 /** Um botão que rola uma vez no servidor, com o erro embaixo. */
-function BotaoDeRolar({ rotulo, rolar }: { rotulo: string; rolar: () => Promise<void> }) {
+export function BotaoDeRolar({ rotulo, rolar }: { rotulo: string; rolar: () => Promise<void> }) {
   const [rolando, setRolando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const clicar = async () => {
@@ -75,8 +77,22 @@ export function PassoCaracteristicas(p: PropsDoPasso) {
   return <Rolar {...p} />
 }
 
-/** A tabela das características geradas (os dados, quando houve). */
-function TabelaDosGerados({ rolados }: { rolados: Rolados }) {
+/**
+ * A tabela das características roladas. Clicar num valor e depois em outro dos mesmos dados troca os
+ * dois de lugar; clicar de novo no mesmo desiste.
+ */
+function TabelaDosGerados({
+  rolados,
+  aoTrocar,
+}: {
+  rolados: Rolados
+  aoTrocar: (a: ChaveRolada, b: ChaveRolada) => void
+}) {
+  const [marcada, setMarcada] = useState<ChaveRolada | null>(null)
+  const clicar = (c: ChaveRolada) => {
+    if (marcada && marcada !== c) aoTrocar(marcada, c)
+    setMarcada(marcada ? null : c)
+  }
   return (
     <table className="cr-atributos">
       <thead>
@@ -102,7 +118,28 @@ function TabelaDosGerados({ rolados }: { rolados: Rolados }) {
                   ? `(${dados.join(' + ')}${dados.length === 2 ? ' + 6' : ''}) × 5`
                   : '—'}
               </td>
-              <td className="cr-final">{v}</td>
+              <td className="cr-final">
+                {c === 'luck' ? (
+                  v
+                ) : (
+                  <span className="esc-compacta">
+                    <button
+                      type="button"
+                      className="esc-botao"
+                      aria-pressed={marcada === c}
+                      aria-label={
+                        marcada && marcada !== c
+                          ? `Trocar ${nomeDa(marcada).nome} (${rolados.valores[marcada]}) com ${nomeDa(c).nome} (${v})`
+                          : `${nomeDa(c).nome}: ${v}, escolher para trocar`
+                      }
+                      disabled={!!marcada && marcada !== c && !podeTrocar(marcada, c)}
+                      onClick={() => clicar(c)}
+                    >
+                      {v}
+                    </button>
+                  </span>
+                )}
+              </td>
               <td>{metade(v)}</td>
               <td>{quinto(v)}</td>
             </tr>
@@ -313,7 +350,19 @@ function Rolar({ estado, mudar, campanhaId }: PropsDoPasso) {
       {!estado.rolados ? (
         <BotaoDeRolar rotulo="Rolar as características" rolar={rolar} />
       ) : (
-        <TabelaDosGerados rolados={estado.rolados} />
+        <>
+          <p className="fx-pq">
+            Para trocar dois valores de lugar, clique em um e depois no outro. FOR, CON, DES, APA e
+            POD trocam entre si; TAM, INT e EDU também. A Sorte fica como saiu.
+          </p>
+          <TabelaDosGerados
+            rolados={estado.rolados}
+            aoTrocar={(a, b) =>
+              // Os pontos que a idade tira dependem dos valores: trocar pede para escolher de novo.
+              mudar({ rolados: comTroca(estado.rolados!, a, b), reducoes: {} })
+            }
+          />
+        </>
       )}
     </Bloco>
   )

@@ -14,6 +14,9 @@ export function MusicaDeFundo() {
   const ligada = useMusica((s) => s.ligada)
   const setTocando = useMusica((s) => s.setTocando)
   const pedidoDePlay = useMusica((s) => s.pedidoDePlay)
+  const mesaTocando = useMusica((s) => s.mesaTocando)
+  // Com a música da mesa tocando, a trilha do site espera (e volta sozinha depois).
+  const deveTocar = ligada && !mesaTocando
 
   // Volta para onde a música parou e vai guardando o ponto (no máximo 1 vez por segundo).
   useEffect(() => {
@@ -52,7 +55,7 @@ export function MusicaDeFundo() {
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
-    if (!ligada) {
+    if (!deveTocar) {
       audio.pause()
       return
     }
@@ -61,7 +64,8 @@ export function MusicaDeFundo() {
     // da resposta do play, para o primeiro clique nunca se perder.
     let ativo = true
     const destravar = (ev: Event) => {
-      if (!ativo || !useMusica.getState().ligada) return soltar()
+      const { ligada: aindaLigada, mesaTocando: daMesa } = useMusica.getState()
+      if (!ativo || !aindaLigada || daMesa) return soltar()
       // o clique no próprio botão de som já pede o play (pedidoDePlay)
       if (ev.target instanceof Element && ev.target.closest('.som')) return
       // nem todo evento libera o áudio (ex.: pointerdown no toque); se falhar, espera o próximo
@@ -78,10 +82,11 @@ export function MusicaDeFundo() {
       ativo = false
       soltar()
     }
-  }, [ligada])
+  }, [deveTocar])
 
   useEffect(() => {
-    if (pedidoDePlay) void audioRef.current?.play().catch(() => {})
+    if (pedidoDePlay && !useMusica.getState().mesaTocando)
+      void audioRef.current?.play().catch(() => {})
   }, [pedidoDePlay])
 
   return (

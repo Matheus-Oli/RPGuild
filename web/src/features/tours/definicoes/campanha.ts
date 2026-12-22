@@ -1,23 +1,18 @@
-import { acharAlvo, esperar } from '../dom'
+import { pedirSecao, type IdDaSecao } from '@/features/campanhas/pagina/secoes'
+import { esperar } from '../dom'
 import type { PassoDoTour, Tour } from '../tipos'
 
-/** Abre a seção se ela estiver recolhida (o título abre e fecha a seção). */
-function abrirSecao(alvo: string): () => Promise<void> {
-  return async () => {
-    const secao = acharAlvo(alvo)
-    const titulo = secao?.querySelector<HTMLElement>(
-      ':scope > div:first-child button[aria-expanded="false"]',
-    )
-    if (!titulo) return
-    titulo.click()
-    await esperar(350)
-  }
+/** Um passo que destaca uma seção da página da campanha, na área do menu em que ela estiver. */
+function secao(id: IdDaSecao, titulo: string, texto: string): PassoDoTour {
+  return { alvo: `campanha-${id}`, titulo, texto, alto: true, preparar: irParaSecao(id) }
 }
 
-/** Um passo que destaca uma seção da página da campanha (o `data-tour` é `campanha-<seção>`). */
-function secao(id: string, titulo: string, texto: string): PassoDoTour {
-  const alvo = `campanha-${id}`
-  return { alvo, titulo, texto, alto: true, preparar: abrirSecao(alvo) }
+/** Troca de área, se precisar, e abre a seção; espera ela abrir e a rolagem assentar. */
+function irParaSecao(id: IdDaSecao): () => Promise<void> {
+  return async () => {
+    pedirSecao(id)
+    await esperar(350)
+  }
 }
 
 /** A engrenagem do banner: Configurações (mestre) ou Sair da campanha (jogador). */
@@ -25,9 +20,11 @@ const engrenagem = (titulo: string, texto: string): PassoDoTour => ({
   alvo: 'campanha-engrenagem',
   titulo,
   texto,
+  // Volta para a Mesa, para o tour não terminar na última seção visitada.
+  preparar: irParaSecao('visao'),
 })
 
-/** As abas das seções (PC) ou a barra de baixo (celular): o `data-tour` é o mesmo nas duas. */
+/** O menu lateral (PC) ou a barra de baixo (celular): o `data-tour` é o mesmo nas duas. */
 const menuDaCampanha = (texto: string, textoNoCelular: string): PassoDoTour => ({
   alvo: 'campanha-menu',
   titulo: 'Seções da campanha',
@@ -38,16 +35,11 @@ const menuDaCampanha = (texto: string, textoNoCelular: string): PassoDoTour => (
 /** Campanha vista pelo mestre. */
 export const tourDaCampanhaDoMestre: Tour = {
   id: 'campaign_gm',
-  version: 3,
+  version: 4,
   steps: [
     menuDaCampanha(
-      'Pule direto para qualquer parte: jogadores, visão geral, sessões, fichas, documentos e rolagens. As abas ficam no topo enquanto você rola, e dá para abrir ou recolher tudo no fim delas.',
-      'Pule direto para os jogadores, as sessões, as fichas e os documentos por esta barra. A visão geral e as rolagens ficam na página, é só rolar.',
-    ),
-    secao(
-      'jogadores',
-      'Jogadores',
-      'Quem está na mesa. Clique em um jogador para ver os detalhes ou convide alguém novo.',
+      'Tudo da campanha está neste menu. Mesa e Grupo abrem mais opções: clique de novo para esconder. O botão no alto recolhe o menu e deixa só os ícones.',
+      'Tudo da campanha está nesta barra. Mesa e Grupo abrem uma lista com mais opções.',
     ),
     secao(
       'visao',
@@ -55,6 +47,11 @@ export const tourDaCampanhaDoMestre: Tour = {
       'Resumo da última sessão e o que aconteceu de novo na campanha.',
     ),
     secao('sessoes', 'Sessões', 'Marque a próxima sessão e acompanhe quem confirmou presença.'),
+    secao(
+      'jogadores',
+      'Jogadores',
+      'Quem está na mesa. Clique em um jogador para ver os detalhes ou convide alguém novo.',
+    ),
     secao(
       'fichas',
       'Fichas dos NPCs',
@@ -79,11 +76,11 @@ export const tourDaCampanhaDoMestre: Tour = {
 /** Campanha vista pelo jogador. */
 export const tourDaCampanhaDoJogador: Tour = {
   id: 'campaign_player',
-  version: 3,
+  version: 4,
   steps: [
     menuDaCampanha(
-      'Pule direto para qualquer parte da campanha por estas abas. Elas ficam no topo enquanto você rola.',
-      'Pule direto para os jogadores, as sessões, as fichas e os documentos por esta barra.',
+      'Tudo da campanha está neste menu. Mesa e Grupo abrem mais opções: clique de novo para esconder. O botão no alto recolhe o menu e deixa só os ícones.',
+      'Tudo da campanha está nesta barra. Mesa e Grupo abrem uma lista com mais opções.',
     ),
     secao(
       'visao',

@@ -25,4 +25,12 @@ public sealed class HubBandejaTempoReal(IHubContext<CampaignHub> hub, ConexoesNa
         await hub.Clients.GroupExcept(GruposDaCampanha.Todos(campanhaId), conexoes.Conexoes(campanhaId, mestreId))
             .SendAsync(CampaignHub.Eventos.RollRequestChanged, semCd, cancellationToken);
     }
+
+    public async Task AlvosMudaramAsync(
+        Guid campanhaId, Guid mestreId, AlvosDoConflitoEvento completo, AlvosDoConflitoEvento semDefesas, CancellationToken cancellationToken)
+    {
+        await hub.Clients.Group(GruposDaCampanha.Mestre(campanhaId)).SendAsync(CampaignHub.Eventos.TrayTargetsChanged, completo, cancellationToken);
+        await hub.Clients.GroupExcept(GruposDaCampanha.Todos(campanhaId), conexoes.Conexoes(campanhaId, mestreId))
+            .SendAsync(CampaignHub.Eventos.TrayTargetsChanged, semDefesas, cancellationToken);
+    }
 }

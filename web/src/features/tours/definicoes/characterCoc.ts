@@ -1,32 +1,5 @@
-import { acharAlvo, esperar, esperarAlvo, estaVisivel } from '../dom'
+import { irAteOAlvo, irParaAPrimeiraAba } from '../dom'
 import type { Tour } from '../tipos'
-
-const abasDoCelular = () => [
-  ...document.querySelectorAll<HTMLElement>('[data-tour="ficha-abas"] [role="tab"]'),
-]
-
-/**
- * No celular, troca de aba até o alvo aparecer (as abas do investigador e as da ficha simplificada
- * de NPC são outras). No PC não há abas: não faz nada. Sem o alvo em nenhuma aba, o passo é pulado.
- */
-const irAteOAlvo = (alvo: string) => async () => {
-  if (estaVisivel(acharAlvo(alvo))) return
-  for (const aba of abasDoCelular()) {
-    if (aba.getAttribute('aria-selected') !== 'true') {
-      aba.click()
-      await esperar(80)
-    }
-    if (await esperarAlvo(alvo, 250)) return
-  }
-}
-
-/** No celular, volta para a primeira aba (é nela que está o "i" do passo das dicas). */
-async function irParaAPrimeiraAba() {
-  const aba = abasDoCelular()[0]
-  if (!aba || aba.getAttribute('aria-selected') === 'true') return
-  aba.click()
-  await esperar(80)
-}
 
 const ID = 'character_coc'
 /** Suba junto nas duas fichas: as duas usam o mesmo id na API. */

@@ -2,11 +2,18 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RPGuild.Domain.Campanhas;
+using RPGuild.Domain.Clocks;
+using RPGuild.Domain.Materiais;
+using RPGuild.Domain.ItensDaCampanha;
+using RPGuild.Domain.MapasMentais;
+using RPGuild.Domain.Tecnosferas;
+using RPGuild.Domain.Veiculos;
 using RPGuild.Domain.Contas;
 using RPGuild.Domain.Conteudo;
 using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.Mapas;
+using RPGuild.Domain.Musicas;
 using RPGuild.Domain.Notificacoes;
 using RPGuild.Domain.Rolagens;
 using RPGuild.Domain.SaidaDePlayer;
@@ -62,6 +69,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<MapaDaCampanha> MapasDeCampanha => Set<MapaDaCampanha>();
 
     public DbSet<AlfineteNoMapa> AlfinetesNoMapa => Set<AlfineteNoMapa>();
+
+    public DbSet<ClockDaCampanha> ClocksDeCampanha => Set<ClockDaCampanha>();
+
+    public DbSet<MaterialDaCampanha> MateriaisDeCampanha => Set<MaterialDaCampanha>();
+
+    public DbSet<EsferaDoBau> EsferasDoBau => Set<EsferaDoBau>();
+
+    public DbSet<ItemDaCampanha> ItensDaCampanha => Set<ItemDaCampanha>();
+
+    public DbSet<MusicaDaCampanha> MusicasDaCampanha => Set<MusicaDaCampanha>();
+
+    public DbSet<TocadorDaCampanha> TocadoresDaCampanha => Set<TocadorDaCampanha>();
+
+    public DbSet<MapaMental> MapasMentais => Set<MapaMental>();
+
+    public DbSet<VersaoDoMapaMental> VersoesDosMapasMentais => Set<VersaoDoMapaMental>();
+
+    public DbSet<ComentarioDoMapaMental> ComentariosDosMapasMentais => Set<ComentarioDoMapaMental>();
+
+    public DbSet<VeiculoDoGrupo> VeiculosDoGrupo => Set<VeiculoDoGrupo>();
+
+    public DbSet<PedidoDeFabricacao> PedidosDeFabricacao => Set<PedidoDeFabricacao>();
 
     public DbSet<TourVisto> ToursVistos => Set<TourVisto>();
 

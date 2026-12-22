@@ -108,10 +108,57 @@ public sealed class RolagemService(
             return campanha.ModoBandeja == ModoDaBandeja.Pausada ? ErrosDaBandeja.BandejaPausada : ErrosDaBandeja.ForaDoPedido;
         }
 
+        AlvoDoConflito? alvoDoAtaque = null;
+        if (request.Teste?.AlvoId is { } alvoId)
+        {
+            alvoDoAtaque = RegrasDosAlvos.Achar(campanha, alvoId);
+            if (alvoDoAtaque is null)
+            {
+                return ErrosDeRolagem.AlvoNaoEncontrado;
+            }
+
+            if (request.Teste.Arma?.Magica == true && alvoDoAtaque.DefesaMagica is null)
+            {
+                return ErrosDeRolagem.AlvoSemDefesaMagica;
+            }
+        }
+
+        List<AlvoDoConflito>? alvosDoFeitico = null;
+        if (request.Teste?.AlvosIds is { } alvosIds)
+        {
+            alvosDoFeitico = [];
+            foreach (var id in alvosIds)
+            {
+                if (RegrasDosAlvos.Achar(campanha, id) is not { } alvo)
+                {
+                    return ErrosDeRolagem.AlvoNaoEncontrado;
+                }
+
+                if (alvo.DefesaMagica is null)
+                {
+                    return ErrosDeRolagem.AlvoSemDefesaMagica;
+                }
+
+                alvosDoFeitico.Add(alvo);
+            }
+        }
+
         var formula = FormulaDeDados.Interpretar(request.Formula, modo, request.DadosDeBonus ?? 0, request.DadosDePenalidade ?? 0);
         if (!formula.Sucesso)
         {
             return formula.Erro!;
+        }
+
+        // Estudar um NPC (passo 18): a ficha precisa ser de um NPC do mestre, desta campanha, e estar em cena.
+        FichaParaRolar? npcEstudado = null;
+        if (request.Teste?.EstudoDe is { } npcId)
+        {
+            npcEstudado = await rolagens.FichaAsync(npcId, cancellationToken);
+            if (npcEstudado is null || npcEstudado.CampanhaId != campanhaId || npcEstudado.DonoId != mestreId
+                || !EstudoDeNpc.PodeEstudar(npcEstudado.Dados))
+            {
+                return ErrosDeRolagem.NpcNaoEstudavel;
+            }
         }
 
         var rolada = formula.Valor!.Rolar(dados);
@@ -120,13 +167,25 @@ public sealed class RolagemService(
             return rolada.Erro!;
         }
 
-        var teste = TesteComNivel(request, rolada.Valor!, dados);
+        if (request.Teste?.Atributos is not null && !CheckDoFabulaUltima.FormulaValida(formula.Valor.Final))
+        {
+            return ErrosDeRolagem.FormulaDoCheck;
+        }
+
+        var teste = TesteComNivel(request, rolada.Valor!, dados, alvoDoAtaque, alvosDoFeitico);
         if (!teste.Sucesso)
         {
             return teste.Erro!;
         }
 
         var testeRolado = teste.Valor;
+        if (npcEstudado is not null && testeRolado is not null)
+        {
+            testeRolado = testeRolado with
+            {
+                Estudo = EstudoComOmnidex(npcEstudado, ficha, rolada.Valor!.Total, testeRolado.Fumble == true),
+            };
+        }
 
         Erro? erro = null;
         Rolagem? rolagem = null;
@@ -487,6 +546,340 @@ public sealed class RolagemService(
     }
 
     /// <summary>
+    /// Fabula Ultima, invocar um Trait: quem rolou o Check rola de novo um ou os dois dados, quantas vezes quiser (a ficha
+    /// desconta 1 Fabula Point por vez). Cada vez é uma rolagem nova, ligada à anterior, com a mesma fórmula, a mesma
+    /// Difficulty Level, a mesma visibilidade e o Bond já invocado; a anterior fica no histórico, marcada. Não vale depois
+    /// de um Fumble nem numa rolagem já substituída. Segue o modo da bandeja como o forçar, e toma o lugar da anterior na
+    /// resposta ao pedido.
+    /// </summary>
+    public async Task<Resultado<RolagemCriadaResponse>> InvocarTraitAsync(
+        Guid userId, Guid campanhaId, Guid rolagemId, InvocarTraitRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var campanha = acesso.Valor!;
+        var mestreId = campanha.OwnerId;
+        Erro? erro = null;
+        Rolagem? anterior = null;
+        Rolagem? nova = null;
+        PedidoDeTeste? pedido = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                anterior = await rolagens.ParaAlterarAsync(rolagemId, cancellationToken);
+                erro = ErroAoInvocar(anterior, campanhaId, userId, mestreId);
+                if (erro is not null)
+                {
+                    return;
+                }
+
+                if (anterior!.PedidoId is { } pedidoId)
+                {
+                    pedido = await rolagens.PedidoParaAlterarAsync(pedidoId, cancellationToken);
+                }
+                else if (userId != mestreId && campanha.ModoBandeja != ModoDaBandeja.Livre)
+                {
+                    erro = campanha.ModoBandeja == ModoDaBandeja.Pausada ? ErrosDaBandeja.BandejaPausada : ErrosDaBandeja.ForaDoPedido;
+                    return;
+                }
+
+                var teste = LerTeste(anterior)!;
+                var antes = ValoresDosDados(anterior);
+                var rolada = FormulaDeDados.Interpretar(anterior.FormulaFinal, ModoDaRolagem.Normal).Valor!
+                    .Rolar(new CheckDoFabulaUltima.DadosRefeitos(antes, request.Dados.ToHashSet(), dados)).Valor!;
+                var total = rolada.Total + (teste.Bond?.Forca ?? 0);
+                var novoTeste = CheckDoFabulaUltima.ComResultado(
+                    teste with
+                    {
+                        Trait = new TraitInvocadoResponse(request.Trait, TextoOuNulo(request.Nome), [.. request.Dados.Order()]),
+                        RefeitaDe = anterior.Id,
+                        Oportunidade = null,
+                    },
+                    CheckDoFabulaUltima.Valores(rolada),
+                    total,
+                    DefesaEscondida(campanha, teste),
+                    MagicasEscondidas(campanha, teste));
+
+                nova = Rolagem.Criar(
+                    campanhaId,
+                    userId,
+                    anterior.CharacterId,
+                    anterior.PersonagemNome,
+                    OrigemDaRolagem.Ficha,
+                    anterior.Descricao,
+                    anterior.Formula,
+                    anterior.FormulaFinal,
+                    ModoDaRolagem.Normal,
+                    anterior.Revelada ? VisibilidadeDaRolagem.Publica : anterior.Visibilidade,
+                    JsonSerializer.Serialize(novoTeste, RegrasDeRolagem.Json),
+                    anterior.PedidoId,
+                    JsonSerializer.Serialize(MarcarRefeitos(rolada.Resultados, antes, request.Dados), RegrasDeRolagem.Json),
+                    total,
+                    relogio.GetUtcNow());
+                await rolagens.AdicionarAsync(nova, cancellationToken);
+                anterior.TrocarTeste(JsonSerializer.Serialize(teste with { RefeitaPor = nova.Id }, RegrasDeRolagem.Json));
+                pedido?.TrocarResposta(userId, anterior.Id, nova.Id);
+                await rolagens.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        var guardada = new RolagemGuardada(nova!, await rolagens.PessoaAsync(userId, cancellationToken));
+        var corDoDado = guardada.Autor.CorDoDado;
+        var completa = new RolagemCriadaResponse(respostas.Rolagem(guardada, completa: true), corDoDado);
+        var paraABandeja = nova!.Visibilidade == VisibilidadeDaRolagem.Publica
+            ? completa
+            : new RolagemCriadaResponse(respostas.Rolagem(guardada, completa: false), corDoDado);
+        var paraOMestre = RespostasDasRolagens.PodeVerOsValores(nova, mestreId, mestreId) ? completa : paraABandeja;
+        await eventos.RolagemCriadaAsync(campanhaId, userId, mestreId, completa, paraOMestre, paraABandeja, cancellationToken);
+        await AvisarAlteradaAsync(anterior!, mestreId, cancellationToken);
+        if (pedido is not null)
+        {
+            await eventosDaBandeja.PedidoMudouAsync(campanhaId, mestreId, await rolagens.GuardadoAsync(pedido, cancellationToken), cancellationToken);
+        }
+
+        return completa;
+    }
+
+    /// <summary>
+    /// Fabula Ultima, invocar um Bond: quem rolou o Check soma a força do Bond ao total, uma vez por Check (contando as
+    /// rolagens refeitas com um Trait). Não vale depois de um Fumble, que falha de qualquer jeito. O total e o "passou"
+    /// mudam para todos (RollUpdated); o Fabula Point quem desconta é a ficha.
+    /// </summary>
+    public async Task<Resultado<RolagemResponse>> InvocarBondAsync(
+        Guid userId, Guid campanhaId, Guid rolagemId, InvocarBondRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var campanha = acesso.Valor!;
+        var mestreId = campanha.OwnerId;
+        Erro? erro = null;
+        Rolagem? rolagem = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                rolagem = await rolagens.ParaAlterarAsync(rolagemId, cancellationToken);
+                erro = ErroAoInvocar(rolagem, campanhaId, userId, mestreId);
+                if (erro is not null)
+                {
+                    return;
+                }
+
+                var teste = LerTeste(rolagem!)!;
+                if (teste.Bond is not null)
+                {
+                    erro = ErrosDeRolagem.NaoDaParaInvocar("Só um Laço por teste.");
+                    return;
+                }
+
+                rolagem!.SomarAoTotal(request.Forca);
+                var novo = CheckDoFabulaUltima.ComResultado(
+                    teste with { Bond = new BondInvocadoResponse(TextoOuNulo(request.Nome), request.Forca) },
+                    ValoresDosDados(rolagem),
+                    rolagem.Total,
+                    DefesaEscondida(campanha, teste),
+                    MagicasEscondidas(campanha, teste));
+                rolagem.TrocarTeste(JsonSerializer.Serialize(novo, RegrasDeRolagem.Json));
+                await rolagens.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        var completa = await AvisarAlteradaAsync(rolagem!, mestreId, cancellationToken);
+        if (rolagem!.PedidoId is { } pedidoId && await rolagens.PedidoAsync(pedidoId, cancellationToken) is { } pedido)
+        {
+            await eventosDaBandeja.PedidoMudouAsync(campanhaId, mestreId, await rolagens.GuardadoAsync(pedido, cancellationToken), cancellationToken);
+        }
+
+        return completa;
+    }
+
+    /// <summary>
+    /// Fabula Ultima, Critical Success: quem rolou anota a Opportunity escolhida (p. 41). Pode trocar enquanto o Check
+    /// for o mais recente (não rolado de novo com um Trait). Todos veem no histórico (RollUpdated).
+    /// </summary>
+    public async Task<Resultado<RolagemResponse>> AnotarOportunidadeAsync(
+        Guid userId, Guid campanhaId, Guid rolagemId, AnotarOportunidadeRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var campanha = acesso.Valor!;
+        var mestreId = campanha.OwnerId;
+        Erro? erro = null;
+        Rolagem? rolagem = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                rolagem = await rolagens.ParaAlterarAsync(rolagemId, cancellationToken);
+                if (rolagem is null || rolagem.CampaignId != campanhaId || rolagem.CreatedAt < Desde())
+                {
+                    erro = ErrosDeRolagem.NaoEncontrada;
+                    return;
+                }
+
+                if (rolagem.UserId != userId)
+                {
+                    erro = RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId)
+                        ? ErrosDeRolagem.NaoDaParaAnotarOportunidade("Só quem rolou anota a oportunidade.")
+                        : ErrosDeRolagem.NaoEncontrada;
+                    return;
+                }
+
+                var teste = LerTeste(rolagem);
+                var motivo = teste?.Atributos is null
+                    ? "Só um teste do Fabula Ultima tem oportunidade."
+                    : teste.Critical != true
+                        ? "Só o sucesso crítico dá uma oportunidade."
+                        : teste.RefeitaPor is not null
+                            ? "Este teste já foi rolado de novo. Use a rolagem mais recente."
+                            : null;
+                if (motivo is not null)
+                {
+                    erro = ErrosDeRolagem.NaoDaParaAnotarOportunidade(motivo);
+                    return;
+                }
+
+                var novo = teste! with { Oportunidade = new OportunidadeEscolhidaResponse(request.Escolha, TextoOuNulo(request.Nota)) };
+                rolagem.TrocarTeste(JsonSerializer.Serialize(novo, RegrasDeRolagem.Json));
+                await rolagens.SalvarAlteracoesAsync(cancellationToken);
+            },
+            cancellationToken);
+
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        return await AvisarAlteradaAsync(rolagem!, mestreId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Fabula Ultima, Estudar um NPC (passo 18): o que o resultado de uma rolagem de Estudo libera da ficha do NPC (faixas
+    /// 7+, 10+ e 13+, p. 319). Só quem rolou e o mestre leem; a ficha do NPC em si continua sendo só do mestre. O NPC
+    /// que sumiu da campanha dá 404.
+    /// </summary>
+    public async Task<Resultado<JsonElement>> EstudoAsync(
+        Guid userId, Guid campanhaId, Guid rolagemId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var mestreId = acesso.Valor!.OwnerId;
+        Rolagem? rolagem = null;
+        await transacao.ExecutarAsync(
+            async () => rolagem = await rolagens.ParaAlterarAsync(rolagemId, cancellationToken),
+            cancellationToken);
+        if (rolagem is null || rolagem.CampaignId != campanhaId || rolagem.CreatedAt < Desde()
+            || !RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId))
+        {
+            return ErrosDeRolagem.NaoEncontrada;
+        }
+
+        if (LerTeste(rolagem)?.Estudo is not { } estudo
+            || await rolagens.FichaAsync(estudo.NpcId, cancellationToken) is not { } npc
+            || npc.CampanhaId != campanhaId)
+        {
+            return ErrosDeRolagem.NaoEncontrada;
+        }
+
+        return JsonSerializer.SerializeToElement(EstudoDeNpc.Revelar(npc.Id, npc.Nome, npc.Dados, estudo.Faixa));
+    }
+
+    /// <summary>
+    /// O que vale para o Trait e para o Bond: um Check do Fabula Ultima desta campanha, dos últimos 7 dias, de quem
+    /// invoca, feito com uma ficha, que não é Fumble nem foi substituído por outra rolagem.
+    /// </summary>
+    private Erro? ErroAoInvocar(Rolagem? rolagem, Guid campanhaId, Guid userId, Guid mestreId)
+    {
+        if (rolagem is null || rolagem.CampaignId != campanhaId || rolagem.CreatedAt < Desde())
+        {
+            return ErrosDeRolagem.NaoEncontrada;
+        }
+
+        if (rolagem.UserId != userId)
+        {
+            return RespostasDasRolagens.PodeVerOsValores(rolagem, userId, mestreId)
+                ? ErrosDeRolagem.NaoDaParaInvocar("Só quem rolou invoca Traços e Laços na própria rolagem.")
+                : ErrosDeRolagem.NaoEncontrada;
+        }
+
+        var teste = LerTeste(rolagem);
+        var motivo = teste?.Atributos is null || rolagem.CharacterId is null
+            ? "Só dá para invocar num teste do Fabula Ultima feito com a ficha."
+            : teste.Fumble == true
+                ? "Depois de um Fumble não dá para invocar."
+                : teste.RefeitaPor is not null
+                    ? "Este teste já foi rolado de novo. Use a rolagem mais recente."
+                    : null;
+        return motivo is null ? null : ErrosDeRolagem.NaoDaParaInvocar(motivo);
+    }
+
+    /// <summary>
+    /// Os valores dos dados gravados na rolagem, na ordem da fórmula.
+    /// </summary>
+    private static List<int> ValoresDosDados(Rolagem rolagem)
+    {
+        using var resultados = JsonDocument.Parse(rolagem.Resultados);
+        return
+        [
+            .. resultados.RootElement.EnumerateArray()
+                .Where(termo => termo.TryGetProperty("dice", out _))
+                .SelectMany(termo => termo.GetProperty("dice").EnumerateArray())
+                .Select(dado => dado.GetProperty("value").GetInt32()),
+        ];
+    }
+
+    /// <summary>
+    /// Marca como rerrolados os dados refeitos, com o valor de antes (cada termo do Check tem um dado só).
+    /// </summary>
+    private static IReadOnlyList<object> MarcarRefeitos(
+        IReadOnlyList<object> resultados, IReadOnlyList<int> antes, IReadOnlyList<int> refeitos)
+    {
+        var marcados = new List<object>();
+        var indice = 0;
+        foreach (var termo in resultados)
+        {
+            if (termo is not TermoRolado rolado)
+            {
+                marcados.Add(termo);
+                continue;
+            }
+
+            marcados.Add(refeitos.Contains(indice)
+                ? rolado with { Dados = [rolado.Dados[0] with { Rerrolado = true, ValorAntes = antes[indice] }] }
+                : rolado);
+            indice++;
+        }
+
+        return marcados;
+    }
+
+    private static string? TextoOuNulo(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+
+    /// <summary>
     /// O RollUpdated de uma rolagem que mudou depois de criada (Sorte gasta, ou forçada), com a mesma divisão do
     /// RollCreated: os valores só para quem pode vê-los. Devolve a versão completa.
     /// </summary>
@@ -502,6 +895,28 @@ public sealed class RolagemService(
         return completa;
     }
 
+    /// <summary>
+    /// Ataque contra um alvo de Defense escondida: a Defense dele agora (a Magic Defense, com arma Magical; null se ele
+    /// saiu da lista ou não é o caso).
+    /// </summary>
+    private static int? DefesaEscondida(Campanha campanha, TesteDaRolagemResponse teste) =>
+        teste.AlvoDoAtaque is { Escondida: true } alvo && RegrasDosAlvos.Achar(campanha, alvo.Id) is { } atual
+            ? RegrasDosAlvos.DefesaContra(atual, teste.Arma?.Magica == true)
+            : null;
+
+    /// <summary>
+    /// Feitiço com alvos escondidos: a Magic Defense de cada um agora (os que saíram da lista ficam de fora).
+    /// </summary>
+    private static Dictionary<Guid, int>? MagicasEscondidas(Campanha campanha, TesteDaRolagemResponse teste) =>
+        teste.AlvosDoFeitico is { } alvos
+            ? MagicasEscondidas([.. alvos.Where(a => a.Escondida).Select(a => RegrasDosAlvos.Achar(campanha, a.Id)).OfType<AlvoDoConflito>()])
+            : null;
+
+    private static Dictionary<Guid, int>? MagicasEscondidas(IEnumerable<AlvoDoConflito>? alvos) =>
+        alvos?
+            .Where(a => a.Escondida && a.DefesaMagica is not null)
+            .ToDictionary(a => a.Id, a => a.DefesaMagica!.Value);
+
     private static TesteDaRolagemResponse? LerTeste(Rolagem rolagem) =>
         rolagem.Teste is null ? null : JsonSerializer.Deserialize<TesteDaRolagemResponse>(rolagem.Teste, RegrasDeRolagem.Json);
 
@@ -509,7 +924,8 @@ public sealed class RolagemService(
     /// O teste como vai ser gravado. Com valor (Call of Cthulhu), a fórmula precisa ser um 1d100 sozinho, e o nível de
     /// sucesso sai do d100 que ficou (o mesmo cálculo do front).
     /// </summary>
-    private static Resultado<TesteDaRolagemResponse?> TesteComNivel(RolarRequest request, FormulaRolada rolada, IDados dados)
+    private static Resultado<TesteDaRolagemResponse?> TesteComNivel(
+        RolarRequest request, FormulaRolada rolada, IDados dados, AlvoDoConflito? alvoDoAtaque, IReadOnlyList<AlvoDoConflito>? alvosDoFeitico)
     {
         if (request.Teste is not { } enviado)
         {
@@ -517,6 +933,38 @@ public sealed class RolagemService(
         }
 
         var teste = new TesteDaRolagemResponse(enviado.Tipo.Trim(), enviado.Chave.Trim());
+        if (enviado.Atributos is { } atributos)
+        {
+            var magica = enviado.Arma?.Magica == true;
+            // Contra um alvo do conflito, a Defense dele é a Difficulty Level; escondida, ela não fica gravada.
+            return CheckDoFabulaUltima.ComResultado(
+                teste with
+                {
+                    Atributos = atributos,
+                    DificuldadeNumerica = alvoDoAtaque is null
+                        ? enviado.DificuldadeNumerica
+                        : alvoDoAtaque.Escondida ? null : RegrasDosAlvos.DefesaContra(alvoDoAtaque, magica),
+                    BondComOLider = enviado.BondComOLider,
+                    Arma = enviado.Arma is { } arma
+                        ? new ArmaDoAtaqueResponse(
+                            arma.Nome.Trim(), arma.Dano, arma.TipoDeDano, 0, magica ? true : null,
+                            arma.SemHighRoll == true ? true : null, arma.SemTipo == true ? true : null)
+                        : null,
+                    AlvoDoAtaque = alvoDoAtaque is null ? null : new AlvoDoAtaqueResponse(alvoDoAtaque.Id, alvoDoAtaque.Nome, alvoDoAtaque.Escondida),
+                    Feitico = enviado.Feitico is { } feitico
+                        ? new FeiticoDoCheckResponse(feitico.Nome.Trim(), feitico.Dano, feitico.TipoDeDano)
+                        : null,
+                    // Escondida, a Magic Defense não fica gravada (só o "atingido").
+                    AlvosDoFeitico = alvosDoFeitico?
+                        .Select(a => new AlvoDoFeiticoResponse(a.Id, a.Nome, a.Escondida, a.Escondida ? null : a.DefesaMagica, false))
+                        .ToList(),
+                },
+                CheckDoFabulaUltima.Valores(rolada),
+                rolada.Total,
+                alvoDoAtaque is null ? null : RegrasDosAlvos.DefesaContra(alvoDoAtaque, magica),
+                MagicasEscondidas(alvosDoFeitico));
+        }
+
         if (enviado.Alvo is not { } alvo)
         {
             return teste;
@@ -621,6 +1069,22 @@ public sealed class RolagemService(
             return ErrosDaBandeja.TesteDiferente;
         }
 
+        // Fabula Ultima: a Difficulty Level da resposta é a do pedido (Open e Opposed, nenhuma). No Group Check, o apoio
+        // rola contra 10 e pode levar o Bond com o líder; o líder rola sem ela (o card soma os apoios e compara) e só
+        // depois de todos os apoios.
+        if (doPedido.Tipo == CheckDoFabulaUltima.Tipo)
+        {
+            var lider = doPedido.Grupo?.LiderId;
+            var apoio = lider is { } id && id != userId;
+            var dl = apoio ? CheckDoFabulaUltima.DificuldadeDoApoio : lider is null ? doPedido.DificuldadeNumerica : null;
+            if (teste.DificuldadeNumerica != dl || (teste.BondComOLider is not null && !apoio))
+            {
+                return ErrosDaBandeja.TesteDiferente;
+            }
+
+            return lider == userId && pedido.Chamados.Any(c => c.UserId != userId && !c.Rolou) ? ErrosDaBandeja.LiderEspera : null;
+        }
+
         // Teste de Sanidade pedido com a perda: a resposta rola a mesma perda.
         if (doPedido.PerdaDeSanidade is { } perda && teste.Perda?.Formula != perda)
         {
@@ -665,5 +1129,11 @@ public sealed class RolagemService(
         }
 
         return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(meiaNoite, fuso), TimeSpan.Zero);
+    }
+
+    private static EstudoDaRolagemResponse EstudoComOmnidex(FichaParaRolar npc, FichaParaRolar? quemEstuda, int total, bool fumble)
+    {
+        var omnidex = quemEstuda is not null && EstudoDeNpc.TemOmnidex(quemEstuda.Dados);
+        return new EstudoDaRolagemResponse(npc.Id, npc.Nome, EstudoDeNpc.Faixa(total, fumble, omnidex), omnidex);
     }
 }

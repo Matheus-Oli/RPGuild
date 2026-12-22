@@ -24,6 +24,8 @@ import {
   passou,
   resultadoDoOposto,
 } from './niveis'
+import { CardDoPedidoFu } from './CardDoPedidoFu'
+import { ehPedidoFu } from './pedidoFu'
 import { BANDEJA_LIVRE, bonusDoTeste } from './regras'
 import { useEnviarPelaBandeja } from './useEnviarPelaBandeja'
 
@@ -49,7 +51,15 @@ const semCatalogo = () => undefined
  * rola o seu teste; o mestre, com um NPC; o card diz quem venceu). Quem responde pode pôr dados de
  * bônus ou de penalidade.
  */
-export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
+export function CardDoPedido(props: CardDoPedidoProps) {
+  const pedido = (props.campanha.tray ?? BANDEJA_LIVRE).rollRequest
+  // O Fabula Ultima tem o card próprio (Opposed, Group, Iniciativa).
+  if (pedido?.status === 'open' && ehPedidoFu(pedido))
+    return <CardDoPedidoFu key={pedido.id} {...props} pedido={pedido} />
+  return <CardDoPedidoComum {...props} />
+}
+
+function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const queryClient = useQueryClient()
   const mestre = campanha.role === 'gm'
   const pedido = (campanha.tray ?? BANDEJA_LIVRE).rollRequest
@@ -142,7 +152,8 @@ export function CardDoPedido({ campanha, meuId, fichaId }: CardDoPedidoProps) {
       },
       (r) => {
         teste.aoRolar?.(r)
-        const remendo = dados !== undefined ? def?.depoisDeRolar?.(dados, r, { oposto }) : null
+        const remendo =
+          dados !== undefined ? def?.depoisDeRolar?.(dados, r, { oposto, npc: minha.isNpc }) : null
         if (remendo) void remendarFicha(fichaQueRolou, { data: remendo as Record<string, unknown> })
       },
     ).then((ok) => ok && setExtras(0))

@@ -48,6 +48,24 @@ public sealed record RolarRequest(
 /// junto.</param>
 /// <param name="Dificuldade">Call of Cthulhu, com valor: a dificuldade do teste ("regular", "hard" ou "extreme"), como o
 /// alcance de uma arma de fogo ou a primeira conjuração de um feitiço. Fica gravada, e o front mostra se passou.</param>
+/// <param name="Atributos">Fabula Ultima, só no tipo <c>fu_check</c> (e obrigatório nele): os dois atributos do Check
+/// ("dex", "ins", "mig" ou "wlp"; pode repetir). A fórmula precisa ser de dois dados de d6 a d12, com ou sem
+/// modificador.</param>
+/// <param name="DificuldadeNumerica">Fabula Ultima, opcional: a Difficulty Level (1 a 99). Com ela, o servidor grava se
+/// passou.</param>
+/// <param name="BondComOLider">Fabula Ultima, só no Support Check de um Group Check pedido pelo mestre: a força (1 a 3) do
+/// Bond do apoio com o líder. O card do pedido soma a maior entre os apoios que passaram.</param>
+/// <param name="Arma">Fabula Ultima, ataque (Accuracy Check): a arma, o "n" do dano (HR + n, já com os bônus da ficha) e
+/// o tipo. O servidor grava o dano com o HR sorteado.</param>
+/// <param name="AlvoId">Fabula Ultima, ataque: um dos alvos do conflito da bandeja. O servidor usa a Defense dele como a
+/// Difficulty Level (e, se ela é escondida, não a grava: só o "passou"). Não se junta com a <c>dl</c>.</param>
+/// <param name="Feitico">Fabula Ultima, feitiço ofensivo (Magic Check, passo 8): o nome e, se causa dano, o "n" (HR + n)
+/// e o tipo. O servidor grava o dano com o HR sorteado.</param>
+/// <param name="EstudoDe">Fabula Ultima, passo 18: a ficha de NPC estudada (chave <c>study</c>, Check de INS + INS sem
+/// <c>dl</c>). O servidor grava a faixa do resultado (7+, 10+, 13+) em <c>study</c>; o que cada faixa revela vem de
+/// <c>GET /api/campaigns/{id}/rolls/{rollId}/study</c>.</param>
+/// <param name="AlvosIds">Fabula Ultima, feitiço ofensivo: um ou mais alvos do conflito. Um Magic Check só para todos
+/// (p. 116): o servidor marca, para cada um, se a Magic Defense dele foi alcançada. Não se junta com a <c>dl</c>.</param>
 public sealed record TesteDaRolagemRequest(
     string Tipo,
     string Chave,
@@ -55,7 +73,38 @@ public sealed record TesteDaRolagemRequest(
     [property: JsonPropertyName("second")] SegundoTesteRequest? Segundo = null,
     [property: JsonPropertyName("sanityLoss")] string? PerdaDeSanidade = null,
     [property: JsonPropertyName("intTarget")] int? AlvoDeInt = null,
-    [property: JsonPropertyName("difficulty")] string? Dificuldade = null);
+    [property: JsonPropertyName("difficulty")] string? Dificuldade = null,
+    [property: JsonPropertyName("attributes")] IReadOnlyList<string>? Atributos = null,
+    [property: JsonPropertyName("dl")] int? DificuldadeNumerica = null,
+    [property: JsonPropertyName("leaderBond")] int? BondComOLider = null,
+    [property: JsonPropertyName("weapon")] ArmaDoAtaqueRequest? Arma = null,
+    [property: JsonPropertyName("targetId")] Guid? AlvoId = null,
+    [property: JsonPropertyName("spell")] FeiticoDoCheckRequest? Feitico = null,
+    [property: JsonPropertyName("targetIds")] IReadOnlyList<Guid>? AlvosIds = null,
+    [property: JsonPropertyName("studyNpc")] Guid? EstudoDe = null);
+
+/// <param name="Nome">O nome do feitiço ("Ignis").</param>
+/// <param name="Dano">O "n" do dano (HR + n), já com os bônus da ficha; null se o feitiço não causa dano.</param>
+/// <param name="TipoDeDano">Com o dano: o tipo, como na arma.</param>
+public sealed record FeiticoDoCheckRequest(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage")] int? Dano = null,
+    [property: JsonPropertyName("damageType")] string? TipoDeDano = null);
+
+/// <param name="Nome">O nome da arma ("Rapier").</param>
+/// <param name="Dano">O "n" do dano (HR + n), já com os bônus da ficha.</param>
+/// <param name="TipoDeDano">"physical", "air", "bolt", "dark", "earth", "fire", "ice", "light" ou "poison".</param>
+/// <param name="Magica">Rare Item com a Quality Magical (passo 7): contra um alvo do conflito, vale a Magic Defense dele,
+/// não a Defense.</param>
+/// <param name="SemHighRoll">Ataque com duas armas (livro básico, p. 69): o HR conta 0 no dano.</param>
+/// <param name="SemTipo">Arcano da Espada fundido (livro básico, p. 181): o dano não tem tipo e as Affinities não contam.</param>
+public sealed record ArmaDoAtaqueRequest(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage")] int Dano,
+    [property: JsonPropertyName("damageType")] string TipoDeDano,
+    [property: JsonPropertyName("magic")] bool? Magica = null,
+    [property: JsonPropertyName("noHighRoll")] bool? SemHighRoll = null,
+    [property: JsonPropertyName("untyped")] bool? SemTipo = null);
 
 /// <param name="Chave">A chave da segunda perícia.</param>
 /// <param name="Rotulo">O nome dela ("Consertos Mecânicos").</param>
@@ -115,6 +164,84 @@ public sealed class RolarRequestValidator : AbstractValidator<RolarRequest>
                 .WithMessage($"A INT vai de 0 a {NivelDeSucesso.ValorMaximo}.")
                 .Must((r, inteligencia) => inteligencia is null || r.Teste!.PerdaDeSanidade is not null)
                 .WithMessage("A INT só vai junto da perda de Sanidade.");
+            RuleFor(r => r.Teste!.Atributos)
+                .Must((r, atributos) => (atributos is not null) == (r.Teste!.Tipo?.Trim() == CheckDoFabulaUltima.Tipo))
+                .WithMessage($"Os atributos vão só (e sempre) no tipo \"{CheckDoFabulaUltima.Tipo}\".")
+                .Must(atributos => atributos is null || (atributos.Count == 2 && atributos.All(a => CheckDoFabulaUltima.Atributos.Contains(a))))
+                .WithMessage("O teste usa dois atributos: \"dex\", \"ins\", \"mig\" ou \"wlp\".")
+                .Must((r, atributos) => atributos is null || r.Teste!.Alvo is null)
+                .WithMessage("O teste do Fabula Ultima não leva o valor do d100 (target).");
+            RuleFor(r => r.Teste!.DificuldadeNumerica)
+                .InclusiveBetween(1, CheckDoFabulaUltima.DificuldadeMaxima)
+                .WithMessage($"O nível de dificuldade vai de 1 a {CheckDoFabulaUltima.DificuldadeMaxima}.")
+                .Must((r, dl) => dl is null || r.Teste!.Atributos is not null)
+                .WithMessage("O nível de dificuldade só vale num teste do Fabula Ultima.");
+            RuleFor(r => r.Teste!.BondComOLider)
+                .InclusiveBetween(1, CheckDoFabulaUltima.ForcaMaximaDoBond)
+                .WithMessage($"A força do Laço com o líder vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.")
+                .Must((r, bond) => bond is null || r.Teste!.Atributos is not null)
+                .WithMessage("O Laço com o líder só vale num teste do Fabula Ultima.")
+                .Must((r, bond) => bond is null || r.PedidoId is not null)
+                .WithMessage("O Laço com o líder só vale na resposta a um teste em grupo.");
+            RuleFor(r => r.Teste!.EstudoDe)
+                .Must((r, npc) => npc is null || (r.Teste!.Atributos is { Count: 2 } a && a.All(x => x == "ins")))
+                .WithMessage("Estudar um NPC é um teste de AST + AST.")
+                .Must((r, npc) => npc is null || r.Teste!.Chave?.Trim() == EstudoDeNpc.Chave)
+                .WithMessage($"Estudar um NPC usa a chave \"{EstudoDeNpc.Chave}\".")
+                .Must((r, npc) => npc is null || (r.Teste!.DificuldadeNumerica is null && r.Teste.Arma is null && r.Teste.Feitico is null && r.Teste.AlvoId is null))
+                .WithMessage("Estudar um NPC é um teste aberto: sem nível de dificuldade, arma, feitiço ou alvo.");
+            When(r => r.Teste!.Arma is not null, () =>
+            {
+                RuleFor(r => r.Teste!.Atributos)
+                    .NotNull().WithMessage("A arma só vale num teste do Fabula Ultima (teste de Precisão).");
+                RuleFor(r => r.Teste!.Arma!.Nome)
+                    .Must(nome => !string.IsNullOrWhiteSpace(nome)).WithMessage("Informe o nome da arma.")
+                    .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+                    .WithMessage($"O nome da arma pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+                RuleFor(r => r.Teste!.Arma!.Dano)
+                    .InclusiveBetween(-CheckDoFabulaUltima.DanoMaximo, CheckDoFabulaUltima.DanoMaximo)
+                    .WithMessage($"O dano da arma vai de −{CheckDoFabulaUltima.DanoMaximo} a {CheckDoFabulaUltima.DanoMaximo}.");
+                RuleFor(r => r.Teste!.Arma!.TipoDeDano)
+                    .Must(tipo => CheckDoFabulaUltima.TiposDeDano.Contains(tipo))
+                    .WithMessage("O tipo de dano precisa ser \"physical\", \"air\", \"bolt\", \"dark\", \"earth\", \"fire\", \"ice\", \"light\" ou \"poison\".");
+            });
+            When(r => r.Teste!.Feitico is not null, () =>
+            {
+                RuleFor(r => r.Teste!.Atributos)
+                    .NotNull().WithMessage("O feitiço só vale num teste do Fabula Ultima (teste de Magia).");
+                RuleFor(r => r.Teste!.Arma)
+                    .Null().WithMessage("O teste é de arma ou de feitiço, não dos dois.");
+                RuleFor(r => r.Teste!.Feitico!.Nome)
+                    .Must(nome => !string.IsNullOrWhiteSpace(nome)).WithMessage("Informe o nome do feitiço.")
+                    .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+                    .WithMessage($"O nome do feitiço pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+                RuleFor(r => r.Teste!.Feitico!.Dano)
+                    .InclusiveBetween(-CheckDoFabulaUltima.DanoMaximo, CheckDoFabulaUltima.DanoMaximo)
+                    .WithMessage($"O dano do feitiço vai de −{CheckDoFabulaUltima.DanoMaximo} a {CheckDoFabulaUltima.DanoMaximo}.");
+                RuleFor(r => r.Teste!.Feitico!.TipoDeDano)
+                    .Must((r, tipo) => (tipo is null) == (r.Teste!.Feitico!.Dano is null))
+                    .WithMessage("O tipo de dano vai junto (e só junto) do dano do feitiço.")
+                    .Must(tipo => tipo is null || CheckDoFabulaUltima.TiposDeDano.Contains(tipo))
+                    .WithMessage("O tipo de dano precisa ser \"physical\", \"air\", \"bolt\", \"dark\", \"earth\", \"fire\", \"ice\", \"light\" ou \"poison\".");
+            });
+            RuleFor(r => r.Teste!.AlvosIds)
+                .Must((r, alvos) => alvos is null || r.Teste!.Feitico is not null)
+                .WithMessage("Os alvos do conflito (targetIds) só valem num feitiço ofensivo.")
+                .Must(alvos => alvos is null || (alvos.Count >= 1 && alvos.Count <= RegrasDosAlvos.Maximo))
+                .WithMessage($"O feitiço leva de 1 a {RegrasDosAlvos.Maximo} alvos.")
+                .Must(alvos => alvos is null || alvos.Distinct().Count() == alvos.Count)
+                .WithMessage("O mesmo alvo veio duas vezes.")
+                .Must((r, alvos) => alvos is null || r.Teste!.DificuldadeNumerica is null)
+                .WithMessage("Com os alvos do conflito, a Defesa Mágica vem deles: não mande o dl.")
+                .Must((r, alvos) => alvos is null || r.PedidoId is null)
+                .WithMessage("Os alvos do conflito não valem na resposta a um pedido de teste.");
+            RuleFor(r => r.Teste!.AlvoId)
+                .Must((r, alvo) => alvo is null || r.Teste!.Arma is not null)
+                .WithMessage("O alvo do conflito só vale num ataque (com a arma).")
+                .Must((r, alvo) => alvo is null || r.Teste!.DificuldadeNumerica is null)
+                .WithMessage("Com o alvo do conflito, a Defesa vem dele: não mande o dl.")
+                .Must((r, alvo) => alvo is null || r.PedidoId is null)
+                .WithMessage("O alvo do conflito não vale na resposta a um pedido de teste.");
             When(r => r.Teste!.Segundo is not null, () =>
             {
                 RuleFor(r => r.Teste!.Segundo!.Tipo).CampoDoTeste("tipo");
@@ -159,6 +286,73 @@ public sealed class GastarSorteRequestValidator : AbstractValidator<GastarSorteR
         RuleFor(r => r.Pontos)
             .InclusiveBetween(1, 99)
             .WithMessage("Gaste de 1 a 99 pontos de Sorte.");
+    }
+}
+
+/// <param name="Trait">"identity", "theme" ou "origin".</param>
+/// <param name="Nome">O texto do Trait na ficha (opcional, até 80 caracteres): aparece no histórico.</param>
+/// <param name="Dados">Quais dados rolar de novo, pela posição na fórmula: [0], [1] ou [0, 1].</param>
+public sealed record InvocarTraitRequest(
+    [property: JsonPropertyName("trait")] string Trait,
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("dice")] IReadOnlyList<int> Dados);
+
+public sealed class InvocarTraitRequestValidator : AbstractValidator<InvocarTraitRequest>
+{
+    public InvocarTraitRequestValidator()
+    {
+        RuleFor(r => r.Trait)
+            .Must(trait => CheckDoFabulaUltima.Traits.Contains(trait))
+            .WithMessage("O Traço precisa ser \"identity\", \"theme\", \"origin\" ou \"extra\" (o quarto Traço do vilão).");
+        RuleFor(r => r.Nome)
+            .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+            .WithMessage($"O texto do Traço pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+        RuleFor(r => r.Dados)
+            .Must(dados => dados is { Count: 1 or 2 } && dados.All(d => d is 0 or 1) && dados.Distinct().Count() == dados.Count)
+            .WithMessage("Escolha um ou os dois dados para rolar de novo: [0], [1] ou [0, 1].");
+    }
+}
+
+/// <param name="Nome">Com quem é o Bond (opcional, até 80 caracteres): aparece no histórico.</param>
+/// <param name="Forca">A força do Bond (1 a 3), somada ao resultado.</param>
+public sealed record InvocarBondRequest(
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("strength")] int Forca);
+
+public sealed class InvocarBondRequestValidator : AbstractValidator<InvocarBondRequest>
+{
+    public InvocarBondRequestValidator()
+    {
+        RuleFor(r => r.Nome)
+            .Must(nome => nome is null || nome.Trim().Length <= CheckDoFabulaUltima.NomeTamanhoMaximo)
+            .WithMessage($"O nome do Laço pode ter no máximo {CheckDoFabulaUltima.NomeTamanhoMaximo} caracteres.");
+        RuleFor(r => r.Forca)
+            .InclusiveBetween(1, CheckDoFabulaUltima.ForcaMaximaDoBond)
+            .WithMessage($"A força do Laço vai de 1 a {CheckDoFabulaUltima.ForcaMaximaDoBond}.");
+    }
+}
+
+/// <param name="Escolha">Uma das Opportunities do livro (p. 41) ou "other".</param>
+/// <param name="Nota">O detalhe (opcional, até 200 caracteres; obrigatório em "other"): quem ficou com o status, o
+/// Clock, o Bond...</param>
+public sealed record AnotarOportunidadeRequest(
+    [property: JsonPropertyName("choice")] string Escolha,
+    [property: JsonPropertyName("notes")] string? Nota);
+
+public sealed class AnotarOportunidadeRequestValidator : AbstractValidator<AnotarOportunidadeRequest>
+{
+    public AnotarOportunidadeRequestValidator()
+    {
+        RuleFor(r => r.Escolha)
+            .Must(escolha => CheckDoFabulaUltima.Oportunidades.Contains(escolha))
+            .WithMessage("Escolha uma das Opportunities do livro ou \"other\".");
+        RuleFor(r => r.Nota)
+            .Must(nota => nota is null || nota.Trim().Length <= CheckDoFabulaUltima.NotaDaOportunidadeTamanhoMaximo)
+            .WithMessage($"A nota pode ter no máximo {CheckDoFabulaUltima.NotaDaOportunidadeTamanhoMaximo} caracteres.");
+        RuleFor(r => r.Nota)
+            .Must(nota => !string.IsNullOrWhiteSpace(nota))
+            .When(r => r.Escolha == "other")
+            .WithMessage("Conte qual foi a reviravolta.");
     }
 }
 
@@ -274,6 +468,18 @@ public sealed class PainelDeRolagensRequestValidator : AbstractValidator<PainelD
 /// <param name="SorteGasta">Pontos de Sorte gastos depois de rolar.</param>
 /// <param name="NivelAntesDaSorte">O nível antes de gastar Sorte.</param>
 /// <param name="Perda">Teste de Sanidade com a perda: quanto perdeu (e o teste de INT, se perdeu 5 ou mais).</param>
+/// <param name="Atributos">Fabula Ultima: os dois atributos do Check, na ordem dos dados.</param>
+/// <param name="DificuldadeNumerica">Fabula Ultima: a Difficulty Level, se houver.</param>
+/// <param name="HighRoll">Fabula Ultima: o maior dos dois dados.</param>
+/// <param name="Critical">Fabula Ultima: dois dados iguais, 6 ou mais.</param>
+/// <param name="Fumble">Fabula Ultima: os dois dados em 1.</param>
+/// <param name="Passou">Fabula Ultima, com Difficulty Level: se passou.</param>
+/// <param name="BondComOLider">Fabula Ultima, Support Check de um Group Check: a força do Bond do apoio com o líder.</param>
+/// <param name="Trait">Fabula Ultima: o Trait invocado para fazer esta rolagem a partir de outra.</param>
+/// <param name="Bond">Fabula Ultima: o Bond invocado (a força já está no total).</param>
+/// <param name="RefeitaDe">Fabula Ultima: a rolagem que esta substitui (Trait invocado).</param>
+/// <param name="RefeitaPor">Fabula Ultima: a rolagem que substituiu esta.</param>
+/// <param name="Oportunidade">Fabula Ultima, Critical: a Opportunity que quem rolou escolheu.</param>
 public sealed record TesteDaRolagemResponse(
     string Tipo,
     string Chave,
@@ -287,13 +493,98 @@ public sealed record TesteDaRolagemResponse(
     [property: JsonPropertyName("luckSpent"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SorteGasta = null,
     [property: JsonPropertyName("levelBeforeLuck"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? NivelAntesDaSorte = null,
     [property: JsonPropertyName("sanityLoss"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PerdaDeSanidadeResponse? Perda = null,
-    [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null)
+    [property: JsonPropertyName("difficulty"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Dificuldade = null,
+    [property: JsonPropertyName("attributes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Atributos = null,
+    [property: JsonPropertyName("dl"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? DificuldadeNumerica = null,
+    [property: JsonPropertyName("highRoll"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? HighRoll = null,
+    [property: JsonPropertyName("critical"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Critical = null,
+    [property: JsonPropertyName("fumble"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Fumble = null,
+    [property: JsonPropertyName("passed"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Passou = null,
+    [property: JsonPropertyName("leaderBond"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? BondComOLider = null,
+    [property: JsonPropertyName("trait"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TraitInvocadoResponse? Trait = null,
+    [property: JsonPropertyName("bond"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BondInvocadoResponse? Bond = null,
+    [property: JsonPropertyName("rerolledFrom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaDe = null,
+    [property: JsonPropertyName("rerolledBy"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? RefeitaPor = null,
+    [property: JsonPropertyName("weapon"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArmaDoAtaqueResponse? Arma = null,
+    [property: JsonPropertyName("attackTarget"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AlvoDoAtaqueResponse? AlvoDoAtaque = null,
+    [property: JsonPropertyName("spell"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FeiticoDoCheckResponse? Feitico = null,
+    [property: JsonPropertyName("spellTargets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<AlvoDoFeiticoResponse>? AlvosDoFeitico = null,
+    [property: JsonPropertyName("opportunity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OportunidadeEscolhidaResponse? Oportunidade = null,
+    [property: JsonPropertyName("study"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] EstudoDaRolagemResponse? Estudo = null)
 {
     /// <summary>
     /// Sem o valor, o nível, a Sorte e o texto do forçar: o que sobra para quem não vê os valores.
     /// </summary>
-    public TesteDaRolagemResponse SemValores() => new(Tipo, Chave, Forcada: Forcada, ForcadaDe: ForcadaDe, ForcadaPor: ForcadaPor);
+    public TesteDaRolagemResponse SemValores() => new(
+        Tipo, Chave, Forcada: Forcada, ForcadaDe: ForcadaDe, ForcadaPor: ForcadaPor, RefeitaDe: RefeitaDe, RefeitaPor: RefeitaPor);
 }
+
+/// <summary>
+/// Fabula Ultima, Estudar um NPC: qual NPC e a faixa do resultado (0 = nada, 1 = 7+, 2 = 10+, 3 = 13+).
+/// </summary>
+/// <param name="Omnidex">Quem estudou tinha o Omnidex equipado (Atlas Techno Fantasy, p. 85): 12 ou menos vale 13.</param>
+public sealed record EstudoDaRolagemResponse(
+    [property: JsonPropertyName("npcId")] Guid NpcId,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("tier")] int Faixa,
+    [property: JsonPropertyName("omnidex"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Omnidex = false);
+
+/// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0).</param>
+/// <param name="Magica">A arma mira a Magic Defense (Quality Magical); null quando não.</param>
+/// <param name="SemHighRoll">Ataque com duas armas: o total é só o <c>damage</c> (HR 0).</param>
+/// <param name="SemTipo">O dano não tem tipo (Arcano da Espada): as Affinities não contam.</param>
+public sealed record ArmaDoAtaqueResponse(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage")] int Dano,
+    [property: JsonPropertyName("damageType")] string TipoDeDano,
+    [property: JsonPropertyName("total")] int Total,
+    [property: JsonPropertyName("magic"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Magica = null,
+    [property: JsonPropertyName("noHighRoll"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SemHighRoll = null,
+    [property: JsonPropertyName("untyped"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SemTipo = null);
+
+/// <param name="Dano">O "n" (HR + n); null se o feitiço não causa dano.</param>
+/// <param name="Total">O dano: HR + <c>damage</c> (nunca abaixo de 0); null sem dano.</param>
+public sealed record FeiticoDoCheckResponse(
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("damage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Dano = null,
+    [property: JsonPropertyName("damageType"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TipoDeDano = null,
+    [property: JsonPropertyName("total"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Total = null);
+
+/// <summary>
+/// Um alvo do feitiço ofensivo: se foi atingido (Magic Defense igual ou menor que o total; Critical atinge todos, Fumble
+/// nenhum).
+/// </summary>
+/// <param name="DefesaMagica">A Magic Defense usada; null se o alvo é escondido (a rolagem não a grava).</param>
+public sealed record AlvoDoFeiticoResponse(
+    [property: JsonPropertyName("id")] Guid Id,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("hidden")] bool Escondida,
+    [property: JsonPropertyName("magicDefense"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? DefesaMagica,
+    [property: JsonPropertyName("hit")] bool Atingido);
+
+/// <param name="Escondida">A Defense do alvo é escondida: a rolagem não a grava, só o "passou".</param>
+public sealed record AlvoDoAtaqueResponse(
+    [property: JsonPropertyName("id")] Guid Id,
+    [property: JsonPropertyName("name")] string Nome,
+    [property: JsonPropertyName("hidden")] bool Escondida);
+
+/// <param name="Trait">"identity", "theme" ou "origin".</param>
+/// <param name="Nome">O texto do Trait na hora, ou null.</param>
+/// <param name="Dados">As posições dos dados rolados de novo.</param>
+public sealed record TraitInvocadoResponse(
+    [property: JsonPropertyName("trait")] string Trait,
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("dice")] IReadOnlyList<int> Dados);
+
+/// <param name="Escolha">Uma das Opportunities do livro (p. 41) ou "other".</param>
+/// <param name="Nota">O detalhe escrito, ou null.</param>
+public sealed record OportunidadeEscolhidaResponse(
+    [property: JsonPropertyName("choice")] string Escolha,
+    [property: JsonPropertyName("notes")] string? Nota);
+
+public sealed record BondInvocadoResponse(
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("strength")] int Forca);
 
 public sealed record SegundoTesteResponse(
     string Tipo,
@@ -361,7 +652,7 @@ public sealed record RolagemGuardada(Rolagem Rolagem, PessoaGuardada Autor);
 /// <summary>
 /// O que a rolagem precisa saber da ficha.
 /// </summary>
-public sealed record FichaParaRolar(Guid Id, Guid CampanhaId, Guid DonoId, Guid MestreId, string Nome);
+public sealed record FichaParaRolar(Guid Id, Guid CampanhaId, Guid DonoId, Guid MestreId, string Nome, string Dados = "{}");
 
 /// <summary>
 /// Filtros das listas de rolagens. Todos opcionais, menos o início do período (os 7 dias).

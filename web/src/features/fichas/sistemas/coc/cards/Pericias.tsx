@@ -188,6 +188,7 @@ export function OutrasPericias() {
               <span className="fx-nome coc-outra-nome">
                 {comGrupo && <span className="coc-grupo">{NOME_DO_GRUPO[o.group]}</span>}
                 <CampoDeTexto
+                  caber
                   rotulo={
                     comGrupo ? `Especialização de ${NOME_DO_GRUPO[o.group]}` : 'Nome da perícia'
                   }

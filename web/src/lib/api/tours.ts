@@ -9,6 +9,7 @@ import { useSessao } from './session'
 export type NomeDoTour =
   | 'character'
   | 'character_coc'
+  | 'character_fu'
   | 'campaign_gm'
   | 'campaign_player'
   | 'schedule'

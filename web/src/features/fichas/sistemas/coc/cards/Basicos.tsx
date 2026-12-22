@@ -1,4 +1,7 @@
 import { CampoNumerico } from '../../../componentes/campos'
+import type { DadosCoc } from '../dados'
+import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
+import { useMudarComoMestre } from '../../../componentes/edicao'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { BotaoDeRolar, Rolavel } from '../../../componentes/Rolavel'
 import { CARACTERISTICAS } from '../dados'
@@ -49,7 +52,8 @@ export function Caracteristicas() {
 }
 
 export function SorteEMagia() {
-  const { dados, mudarDados } = useCoc()
+  const { dados } = useCoc()
+  const mudarMestre = useMudarComoMestre<DadosCoc>()
   const sorte = trio(dados.luck.current)
   const pm = pmAtual(dados)
   return (
@@ -58,27 +62,31 @@ export function SorteEMagia() {
         <span className="lb">
           Sorte <BotaoDeRolar teste={testeDeSorte(dados)} />
         </span>
-        <CampoNumerico
-          className="fx-val"
-          rotulo="Sorte"
-          valor={sorte.valor}
-          min={0}
-          max={99}
-          aoMudar={(v) => mudarDados({ luck: { current: v } })}
-        />
+        <EdicaoDoMestre>
+          <CampoNumerico
+            className="fx-val"
+            rotulo="Sorte"
+            valor={sorte.valor}
+            min={0}
+            max={99}
+            aoMudar={(v) => mudarMestre({ luck: { current: v } })}
+          />
+        </EdicaoDoMestre>
         <MetadeEQuinto t={sorte} />
       </div>
       <div className="ft">
         <span className="lb">Pontos de Magia</span>
         <span className="coc-medidor-num num">
-          <CampoNumerico
-            className="fx-val coc-pm"
-            rotulo="Pontos de Magia atuais"
-            valor={pm}
-            min={0}
-            max={999}
-            aoMudar={(v) => mudarDados({ magic: { current: v } })}
-          />
+          <EdicaoDoMestre>
+            <CampoNumerico
+              className="fx-val coc-pm"
+              rotulo="Pontos de Magia atuais"
+              valor={pm}
+              min={0}
+              max={999}
+              aoMudar={(v) => mudarMestre({ magic: { current: v } })}
+            />
+          </EdicaoDoMestre>
           <span className="coc-de">/ {pmMaximo(dados)}</span>
         </span>
       </div>

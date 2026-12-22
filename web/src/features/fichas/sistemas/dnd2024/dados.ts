@@ -148,6 +148,8 @@ const itemDoInventario = item({
   notes: texto(),
   equipped: simNao(),
   attuned: simNao(),
+  /** Veio dos itens da campanha (aba "Do mestre"): a linha mostra "mestre". */
+  fromGm: opcional(z.boolean()),
 })
 
 const classe = z.object({
@@ -297,6 +299,8 @@ export const esquema = z.object({
    * O que cada "Subir de nível" acrescentou (prompt 8), em ordem: o "Desfazer último nível"
    * desempilha o último e reverte exatamente aquilo. Os níveis da criação não têm registro.
    */
+  /** Subidas de nível que o mestre liberou e o jogador ainda não fez (cada "Subir de nível" gasta uma). */
+  levelUpsGranted: inteiro(0, 19, 0),
   levelUps: lista(
     z.object({
       /** O nível total depois de subir. */

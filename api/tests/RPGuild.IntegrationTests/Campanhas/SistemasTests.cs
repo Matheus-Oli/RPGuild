@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using RPGuild.IntegrationTests.Infra;
 
@@ -14,7 +14,7 @@ public sealed class SistemasTests(PostgresFixture postgres) : IDisposable
     public void Dispose() => _factory.Dispose();
 
     [Fact]
-    public async Task ListarSistemas_Logado_DevolveOsCincoComSoODnd2024Ativo()
+    public async Task ListarSistemas_Logado_DevolveOsSeisComDnd2024CocEFabulaUltimaAtivos()
     {
         // Arrange
         var logado = await _factory.CriarUsuarioELogarAsync();
@@ -31,6 +31,7 @@ public sealed class SistemasTests(PostgresFixture postgres) : IDisposable
             new SistemaDisponivelResponse("t20", "Tormenta 20", false),
             new SistemaDisponivelResponse("coc", "Call of Cthulhu", true),
             new SistemaDisponivelResponse("deadlands", "Deadlands", false),
+            new SistemaDisponivelResponse("fu", "Fabula Ultima", true),
         ]);
     }
 

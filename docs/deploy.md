@@ -140,9 +140,23 @@ As variáveis de memória do .NET (`DOTNET_gcServer=0`, `DOTNET_gcConcurrent=0`,
 
 `VM_HOST`, `VM_USER`, `VM_SSH_KEY`. O login no GHCR usa o `GITHUB_TOKEN` do próprio workflow.
 
+### Músicas das campanhas
+
+As músicas que os mestres enviam ficam **só na VM**, no volume Docker `rpguild_musicas` (montado em `/data/musicas` na API). Não há cópia de segurança. Ao trocar de VM (ex.: para a Ampere), copie o volume antes de apagar a antiga:
+
+```bash
+# na VM antiga
+docker run --rm -v rpguild_musicas:/m -v "$PWD":/b alpine tar czf /b/musicas.tgz -C /m .
+# copie musicas.tgz para a nova e, lá, depois do primeiro "up -d":
+docker run --rm -v rpguild_musicas:/m -v "$PWD":/b alpine tar xzf /b/musicas.tgz -C /m
+```
+
+Espaço: até 200 MB por campanha; a API recusa envios com menos de 3 GB livres no disco. Ver o uso: `docker system df -v | grep musicas`.
+
 ## Riscos conhecidos
 
 - **WebSocket pelo Pages Function:** o proxy repassa o upgrade, mas se a plataforma não o completar, o SignalR cai sozinho para Server-Sent Events e depois para **long polling** (o front não força transporte). Tudo continua funcionando, com mais requisições.
 - **Cota das Pages Functions:** cada chamada a `/api` e `/hubs` conta nas 100 mil requisições por dia do plano grátis. Long polling gasta muito mais. Se a cota apertar, a saída é um domínio próprio na frente da VM (sem mudar a API).
+- **Músicas pelo Pages Function:** o áudio (`/api/music/...`) também passa pelo proxy. Cada música baixa em poucas requisições e o navegador guarda o arquivo, então o peso na cota é pequeno; o tráfego sai da VM (Oracle: 10 TB por mês grátis).
 - **Memória da VM de 1 GB:** API (600 MB) + Caddy (128 MB) + sistema ficam justos. Por isso a swap de 2 GB, o GC enxuto e o Hangfire com 2 workers. Acompanhe com `docker stats`.
 - **IP real:** o Caddy só confia no `X-Forwarded-For` de IPs da Cloudflare (lista fixa no `Caddyfile`). Se a Cloudflare mudar as faixas, atualize a lista.

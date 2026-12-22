@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { isApiError } from '@/lib/api/problem'
 import { usePerfilDeUsuario } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
+import { useTextoQueCabe } from '@/features/fichas/componentes/useTextoQueCabe'
 import { BotaoDeAmizade } from './BotaoDeAmizade'
 
 /** Perfil de outro usuário (`/perfil/:nick`), aberto pelos membros da campanha ou pela Taberna. */
@@ -14,6 +15,7 @@ export function PerfilDeUsuarioPage() {
   const { nick = '' } = useParams()
   const navigate = useNavigate()
   const perfil = usePerfilDeUsuario(nick)
+  const tituloRef = useTextoQueCabe<HTMLHeadingElement>(16)
 
   if (perfil.isPending) return <Pagina>{null}</Pagina>
 
@@ -60,7 +62,10 @@ export function PerfilDeUsuarioPage() {
             className="size-24 border-[3px] border-papiro text-2xl shadow-[0_0_0_2px_var(--azul-escuro)]"
           />
           <div className="flex min-w-0 flex-auto flex-col gap-1">
-            <h1 className="m-0 font-display text-[30px] leading-9 font-bold break-words">
+            <h1
+              ref={tituloRef}
+              className="m-0 font-display text-[30px] leading-[1.2] font-bold break-words"
+            >
               {p.name}
             </h1>
             <span className="text-lg text-muted-foreground">@{p.nick}</span>

@@ -27,7 +27,7 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
     public Task<FichaParaRolar?> FichaAsync(Guid fichaId, CancellationToken cancellationToken) =>
         db.Fichas.AsNoTracking()
             .Where(f => f.Id == fichaId)
-            .Join(db.Campanhas, f => f.CampaignId, c => c.Id, (f, c) => new FichaParaRolar(f.Id, f.CampaignId, f.OwnerId, c.OwnerId, f.Nome))
+            .Join(db.Campanhas, f => f.CampaignId, c => c.Id, (f, c) => new FichaParaRolar(f.Id, f.CampaignId, f.OwnerId, c.OwnerId, f.Nome, f.Dados))
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task<PessoaGuardada> PessoaAsync(Guid userId, CancellationToken cancellationToken) =>

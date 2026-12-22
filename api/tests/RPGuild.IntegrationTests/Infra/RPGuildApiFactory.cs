@@ -42,6 +42,11 @@ public sealed class RPGuildApiFactory(
     /// </summary>
     public string ConnectionString => connectionString;
 
+    /// <summary>
+    /// Onde a API desta factory grava as músicas.
+    /// </summary>
+    public string PastaDasMusicas { get; } = Path.Combine(Path.GetTempPath(), "rpguild-testes-musicas");
+
     public RPGuildApiFactory(
         PostgresFixture postgres,
         TimeProvider? relogio = null,
@@ -71,6 +76,7 @@ public sealed class RPGuildApiFactory(
         builder.UseSetting("Supabase:Url", "https://supabase.rpguild.invalid");
         builder.UseSetting("Supabase:ServiceKey", "nao-usada");
         builder.UseSetting("Supabase:Bucket", "imagens");
+        builder.UseSetting("Musicas:Pasta", PastaDasMusicas);
         builder.UseSetting("Hangfire:Habilitado", usarHangfire ? "true" : "false");
         // O seed do Conteúdo D&D não roda nos testes (o ambiente Testing já desliga; aqui fica explícito).
         builder.UseSetting("ConteudoDnd:Carregar", "false");

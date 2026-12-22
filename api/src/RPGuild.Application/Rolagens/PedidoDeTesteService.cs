@@ -75,7 +75,11 @@ public sealed class PedidoDeTesteService(
             t.Segundo is { } segundo ? new TesteSimplesDoPedido(segundo.Tipo, segundo.Chave.Trim(), segundo.Rotulo.Trim()) : null,
             t.Oposto is { } lado ? new LadoOpostoDoPedido(lado.UserId, lado.Tipo, lado.Chave.Trim(), lado.Rotulo.Trim()) : null,
             PerdaDeSanidade.Normalizar(t.PerdaDeSanidade),
-            t.Combate);
+            t.Combate,
+            t.DificuldadeNumerica,
+            t.Grupo,
+            t.Iniciativa is true ? true : null,
+            t.DlEscondida is true ? true : null);
         var pedido = PedidoDeTeste.Criar(
             campanhaId, userId, JsonSerializer.Serialize(teste, RegrasDeRolagem.Json), request.Cd, chamados, relogio.GetUtcNow(), request.Cego ?? false);
         await rolagens.AdicionarAsync(pedido, cancellationToken);

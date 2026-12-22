@@ -39,7 +39,10 @@ export function conferirBandeja(
     : null
   const testeCerto = papel
     ? combate === 'luta' || (papel === 'defender' && combate === 'esquiva')
-    : esperado?.type === check?.type && esperado?.key === check?.key
+    : // O ataque e o feitiço do Fabula Ultima não respondem a pedido: o Check pedido é outro.
+      !(check && ('weapon' in check || 'spell' in check)) &&
+      esperado?.type === check?.type &&
+      esperado?.key === check?.key
   const chamado =
     !!check &&
     pedido?.status === 'open' &&

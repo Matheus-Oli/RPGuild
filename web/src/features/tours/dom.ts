@@ -41,3 +41,29 @@ export const modalAberto = () => document.querySelector('.cv-fundo.aberta') !== 
 
 /** A bandeja da mesa está aberta (`PainelDaBandeja`): o tour não abre sozinho junto com ela. */
 export const bandejaAberta = () => document.getElementById('bandeja-da-mesa') !== null
+
+const abasDoCelular = () => [
+  ...document.querySelectorAll<HTMLElement>('[data-tour="ficha-abas"] [role="tab"]'),
+]
+
+/**
+ * No celular, troca de aba até o alvo aparecer (cada ficha e cada variante tem as suas abas). No PC não há abas: não faz nada. Sem o alvo em nenhuma aba, o passo é pulado.
+ */
+export const irAteOAlvo = (alvo: string) => async () => {
+  if (estaVisivel(acharAlvo(alvo))) return
+  for (const aba of abasDoCelular()) {
+    if (aba.getAttribute('aria-selected') !== 'true') {
+      aba.click()
+      await esperar(80)
+    }
+    if (await esperarAlvo(alvo, 250)) return
+  }
+}
+
+/** No celular, volta para a primeira aba (é nela que está o "i" do passo das dicas). */
+export async function irParaAPrimeiraAba() {
+  const aba = abasDoCelular()[0]
+  if (!aba || aba.getAttribute('aria-selected') === 'true') return
+  aba.click()
+  await esperar(80)
+}

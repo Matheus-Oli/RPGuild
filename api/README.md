@@ -31,14 +31,14 @@ Api ──────────────► Application ──► Domain
  └──► Infrastructure ───┴─────────────┘
 ```
 
-| Projeto | Referencia |
-| --- | --- |
-| Api | Application, Infrastructure |
-| Application | Domain |
-| Infrastructure | Application, Domain |
-| Domain | nenhum projeto |
-| UnitTests | Domain, Application, Infrastructure (só para os testes de arquitetura) |
-| IntegrationTests | Api, Infrastructure |
+| Projeto          | Referencia                                                             |
+| ---------------- | ---------------------------------------------------------------------- |
+| Api              | Application, Infrastructure                                            |
+| Application      | Domain                                                                 |
+| Infrastructure   | Application, Domain                                                    |
+| Domain           | nenhum projeto                                                         |
+| UnitTests        | Domain, Application, Infrastructure (só para os testes de arquitetura) |
+| IntegrationTests | Api, Infrastructure                                                    |
 
 - O Domain não conhece nenhuma outra camada nem frameworks.
 - A Application define as interfaces; a Infrastructure as implementa.
@@ -119,17 +119,17 @@ O contrato da API é em inglês; o código C#, o banco (tabelas e colunas) e as 
 
 ASP.NET Identity (sem roles) para usuários e senhas, JWT para o access token e refresh token próprio, guardado no banco. Swagger em `/swagger` (só em Development), com o botão **Authorize** para colar o access token.
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `POST /api/auth/register` | `{name, nick, email, password}` | 201 `{id, name, nick, email}` |
-| `POST /api/auth/login` | `{email, password}` | 200 `{accessToken, expiresAt}` + cookie `rpguild_refresh` |
-| `POST /api/auth/google` | `{idToken}` | 200 `{accessToken, expiresAt}` + cookie (conta ligada ou com o mesmo e-mail) · 200 `{needsNick: true, signupToken, name, email}` (sem conta) · 401 token inválido ou e-mail não verificado · 409 e-mail ligado a outra conta Google · 503 sem `Google:ClientId` |
-| `POST /api/auth/google/complete` | `{signupToken, nick, name}` | 200 `{accessToken, expiresAt}` + cookie · 400 nick ou nome fora da regra · 401 token de cadastro inválido ou vencido ("Tempo esgotado") · 409 nick em uso, e-mail em uso ou Google já cadastrado · 503 |
-| `POST /api/auth/refresh` | cookie | 200 `{accessToken, expiresAt}` + cookie novo |
-| `POST /api/auth/logout` | cookie | 204, revoga o refresh e apaga o cookie |
-| `GET /api/auth/nick-available?nick=` | — | 200 `{available}` · 400 nick fora da regra (erro em `nick`) |
-| `POST /api/auth/forgot-password` | `{email}` | 204 sempre; manda o link por e-mail só se o e-mail tem conta |
-| `POST /api/auth/reset-password` | `{token, newPassword}` | 204 · 400 se o token for inválido, usado ou vencido, ou se a senha não seguir a política |
+| Endpoint                             | Entrada                         | Saída                                                                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/register`            | `{name, nick, email, password}` | 201 `{id, name, nick, email}`                                                                                                                                                                                                                                   |
+| `POST /api/auth/login`               | `{email, password}`             | 200 `{accessToken, expiresAt}` + cookie `rpguild_refresh`                                                                                                                                                                                                       |
+| `POST /api/auth/google`              | `{idToken}`                     | 200 `{accessToken, expiresAt}` + cookie (conta ligada ou com o mesmo e-mail) · 200 `{needsNick: true, signupToken, name, email}` (sem conta) · 401 token inválido ou e-mail não verificado · 409 e-mail ligado a outra conta Google · 503 sem `Google:ClientId` |
+| `POST /api/auth/google/complete`     | `{signupToken, nick, name}`     | 200 `{accessToken, expiresAt}` + cookie · 400 nick ou nome fora da regra · 401 token de cadastro inválido ou vencido ("Tempo esgotado") · 409 nick em uso, e-mail em uso ou Google já cadastrado · 503                                                          |
+| `POST /api/auth/refresh`             | cookie                          | 200 `{accessToken, expiresAt}` + cookie novo                                                                                                                                                                                                                    |
+| `POST /api/auth/logout`              | cookie                          | 204, revoga o refresh e apaga o cookie                                                                                                                                                                                                                          |
+| `GET /api/auth/nick-available?nick=` | —                               | 200 `{available}` · 400 nick fora da regra (erro em `nick`)                                                                                                                                                                                                     |
+| `POST /api/auth/forgot-password`     | `{email}`                       | 204 sempre; manda o link por e-mail só se o e-mail tem conta                                                                                                                                                                                                    |
+| `POST /api/auth/reset-password`      | `{token, newPassword}`          | 204 · 400 se o token for inválido, usado ou vencido, ou se a senha não seguir a política                                                                                                                                                                        |
 
 Os endpoints do próprio usuário (`/api/me`) estão em [Perfil](#perfil).
 
@@ -174,15 +174,15 @@ No front, as chamadas a `/api/auth/*` precisam de `credentials: "include"` para 
 
 **Configuração**
 
-| Chave | Para quê | Dev (`appsettings.Development.json`) | Produção (variável de ambiente) |
-| --- | --- | --- | --- |
-| `Jwt:Key` | Chave HS256, mínimo 32 bytes | chave fixa de dev | `Jwt__Key` (obrigatória; sem ela a API não sobe) |
-| `Jwt:Issuer` | Emissor do token | `rpguild-api` | `Jwt__Issuer` |
-| `Jwt:Audience` | Público do token | `rpguild-web` | `Jwt__Audience` |
-| `Cors:Origins` | Origens do front (com `AllowCredentials`). **Só em Development**: em produção o Pages repassa `/api` e o front fica no mesmo endereço, sem CORS | `http://localhost:5173` | não se usa |
-| `Database:MigrateOnStartup` | Aplica as migrations do EF ao subir a API | `false` | `Database__MigrateOnStartup=true` |
-| `Front:BaseUrl` | Base dos links nos e-mails (obrigatória; sem ela a API não sobe) | `http://localhost:5173` | `Front__BaseUrl` |
-| `Google:ClientId` | Client ID OAuth ("Aplicativo da Web") do Google, o mesmo do `VITE_GOOGLE_CLIENT_ID` do front. **Opcional:** sem ele, `/api/auth/google*` responde 503 | `.env` (`Google__ClientId`) | `Google__ClientId` |
+| Chave                       | Para quê                                                                                                                                              | Dev (`appsettings.Development.json`) | Produção (variável de ambiente)                  |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------ |
+| `Jwt:Key`                   | Chave HS256, mínimo 32 bytes                                                                                                                          | chave fixa de dev                    | `Jwt__Key` (obrigatória; sem ela a API não sobe) |
+| `Jwt:Issuer`                | Emissor do token                                                                                                                                      | `rpguild-api`                        | `Jwt__Issuer`                                    |
+| `Jwt:Audience`              | Público do token                                                                                                                                      | `rpguild-web`                        | `Jwt__Audience`                                  |
+| `Cors:Origins`              | Origens do front (com `AllowCredentials`). **Só em Development**: em produção o Pages repassa `/api` e o front fica no mesmo endereço, sem CORS       | `http://localhost:5173`              | não se usa                                       |
+| `Database:MigrateOnStartup` | Aplica as migrations do EF ao subir a API                                                                                                             | `false`                              | `Database__MigrateOnStartup=true`                |
+| `Front:BaseUrl`             | Base dos links nos e-mails (obrigatória; sem ela a API não sobe)                                                                                      | `http://localhost:5173`              | `Front__BaseUrl`                                 |
+| `Google:ClientId`           | Client ID OAuth ("Aplicativo da Web") do Google, o mesmo do `VITE_GOOGLE_CLIENT_ID` do front. **Opcional:** sem ele, `/api/auth/google*` responde 503 | `.env` (`Google__ClientId`)          | `Google__ClientId`                               |
 
 Nos testes, a `RPGuildApiFactory` define uma chave própria e aceita um `TimeProvider` (por exemplo `FakeTimeProvider`) para controlar o relógio. O helper `CriarUsuarioELogarAsync()` devolve o access token e o cookie de refresh; `LogarAsync(usuario)` abre outra sessão do mesmo usuário e `SessaoContinuaAsync(cookie)` diz se uma sessão ainda renova. O `PedirRedefinicaoAsync()` devolve o token de redefinição que veio no e-mail, e o `PedirTrocaDeEmailAsync(logado)`, o token de troca de e-mail.
 
@@ -190,16 +190,16 @@ Nos testes, a `RPGuildApiFactory` define uma chave própria e aceita um `TimePro
 
 Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `confirm`, que é anônimo porque o link chega por e-mail.
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `GET /api/me` | — | 200 `{id, name, nick, email, avatarPath, avatarUrl, preferences: {diceColor, trayColor}, hasPassword, hasGoogle}` |
-| `PUT /api/me` | `{name, nick, avatarPath?}` | 200 com o perfil · 400 avatar fora da pasta do usuário · 409 nick em uso |
-| `PUT /api/me/preferences` | `{diceColor, trayColor}` | 200 `{diceColor, trayColor}` · 400 formato inválido |
-| `PUT /api/me/email` | `{newEmail, password}` | 202 e manda a confirmação para o novo endereço · 400 senha incorreta ou mesmo e-mail · 409 e-mail em uso · 423 conta bloqueada |
-| `POST /api/me/email/confirm` | `{token}` (anônimo; Bearer opcional) | 204 · 400 token inválido, usado ou vencido · 409 e-mail tomado depois do pedido |
-| `PUT /api/me/password` | `{currentPassword, newPassword}` | 204 · 400 senha atual incorreta, nova fora da política ou conta sem senha · 423 conta bloqueada |
-| `POST /api/me/password/set` | `{newPassword}` | 204 · 400 fora da política · 409 a conta já tem senha |
-| `DELETE /api/me` | `{password}` ou, na conta sem senha, `{idToken}` | 204 e apaga o cookie de refresh · 400 senha incorreta ou confirmação do Google inválida · 409 mestre de campanha (extensão `campaigns: [{id, name}]`) · 423 conta bloqueada · 503 conta sem senha e sem `Google:ClientId` |
+| Endpoint                     | Entrada                                          | Saída                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/me`                | —                                                | 200 `{id, name, nick, email, avatarPath, avatarUrl, preferences: {diceColor, trayColor}, hasPassword, hasGoogle}`                                                                                                         |
+| `PUT /api/me`                | `{name, nick, avatarPath?}`                      | 200 com o perfil · 400 avatar fora da pasta do usuário · 409 nick em uso                                                                                                                                                  |
+| `PUT /api/me/preferences`    | `{diceColor, trayColor}`                         | 200 `{diceColor, trayColor}` · 400 formato inválido                                                                                                                                                                       |
+| `PUT /api/me/email`          | `{newEmail, password}`                           | 202 e manda a confirmação para o novo endereço · 400 senha incorreta ou mesmo e-mail · 409 e-mail em uso · 423 conta bloqueada                                                                                            |
+| `POST /api/me/email/confirm` | `{token}` (anônimo; Bearer opcional)             | 204 · 400 token inválido, usado ou vencido · 409 e-mail tomado depois do pedido                                                                                                                                           |
+| `PUT /api/me/password`       | `{currentPassword, newPassword}`                 | 204 · 400 senha atual incorreta, nova fora da política ou conta sem senha · 423 conta bloqueada                                                                                                                           |
+| `POST /api/me/password/set`  | `{newPassword}`                                  | 204 · 400 fora da política · 409 a conta já tem senha                                                                                                                                                                     |
+| `DELETE /api/me`             | `{password}` ou, na conta sem senha, `{idToken}` | 204 e apaga o cookie de refresh · 400 senha incorreta ou confirmação do Google inválida · 409 mestre de campanha (extensão `campaigns: [{id, name}]`) · 423 conta bloqueada · 503 conta sem senha e sem `Google:ClientId` |
 
 **Nome, nick e avatar (`PUT /api/me`)**
 
@@ -251,12 +251,12 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 
 Tours guiados da interface. O back só guarda **qual versão de cada tour o usuário já viu**; o conteúdo do tour fica no front. Os dois endpoints exigem `Authorization: Bearer` (401 sem token).
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `GET /api/me/tours` | — | 200 `[{tour, version, seenAt}]` |
+| Endpoint                   | Entrada     | Saída                                                 |
+| -------------------------- | ----------- | ----------------------------------------------------- |
+| `GET /api/me/tours`        | —           | 200 `[{tour, version, seenAt}]`                       |
 | `PUT /api/me/tours/{tour}` | `{version}` | 204 · 400 tour fora da lista ou `version` menor que 1 |
 
-**Lista fixa:** `character`, `character_coc` (ficha do Call of Cthulhu), `campaign_gm`, `campaign_player`, `schedule` e `floating_windows` (a dica das janelas flutuantes), em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
+**Lista fixa:** `character`, `character_coc` (ficha do Call of Cthulhu), `character_fu` (ficha do Fabula Ultima), `campaign_gm`, `campaign_player`, `schedule` e `floating_windows` (a dica das janelas flutuantes), em `RPGuild.Domain.Tours.Tour`. O nome é comparado exatamente, com a caixa (`Ficha` dá 400). Tour novo entra no código, não no banco.
 
 **Regras**
 
@@ -269,20 +269,21 @@ Tours guiados da interface. O back só guarda **qual versão de cada tour o usu�
 
 ## Uploads
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
+| Endpoint                 | Entrada                        | Saída                                                                                      |
+| ------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------ |
 | `POST /api/uploads/sign` | `{type, contentType}` (Bearer) | 200 `{uploadUrl, path, publicUrl}` · 400 tipo não suportado ou `contentType` fora da lista |
 
 Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não recebe o arquivo: ela gera uma URL assinada e o front sobe direto no Storage.
 
 **Fluxo**
 
-1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) e `document` (imagem dentro de um [documento](#documentos)). Outro tipo responde 400 ("ainda não suportado").
+1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)) e `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)). Outro tipo responde 400 ("ainda não suportado").
 2. `contentType` permitido (o mesmo para todos os tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
    - avatar: `avatars/{userId}/{guid}.{ext}`;
    - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload;
    - retrato: `characters/{userId}/{guid}.{ext}`, também na pasta de quem sobe;
    - documento: `documents/{userId}/{guid}.{ext}`, na pasta de quem sobe.
+   - mapa mental: `mindmaps/{userId}/{guid}.{ext}`, na pasta de quem sobe.
 3. A resposta traz a `uploadUrl` (assinada, com `?token=`; o Supabase a deixa valer por 2 horas), o `path` e a `publicUrl`.
 4. O front sobe o arquivo com `PUT` na `uploadUrl`, corpo binário e `Content-Type` do arquivo. Não precisa de chave nem de Bearer: o token da URL autoriza só aquele path.
 5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) no `POST`/`PUT` da campanha (`coverPath`, `bannerPath`) ou no `POST`/`PATCH` da ficha (`portraitPath`). A imagem antiga é apagada do bucket nessa hora. A imagem de documento não vai por path: vai no conteúdo do documento, pela `publicUrl` (veja [Imagens](#documentos)).
@@ -291,21 +292,21 @@ Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não rece
 
 **Implementação:** `IStorageService` (Application) com `CriarUrlDeUploadAsync`, `ObterUrlPublica` e `ApagarAsync`. O `SupabaseStorageService` (Infrastructure) usa a API REST do Storage com `HttpClient`, sem SDK:
 
-| Operação | Requisição |
-| --- | --- |
+| Operação               | Requisição                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
 | URL assinada de upload | `POST {Url}/storage/v1/object/upload/sign/{bucket}/{path}` → `{url}` relativa a `/storage/v1` |
-| URL pública | `{Url}/storage/v1/object/public/{bucket}/{path}` (sem chamada) |
-| Exclusão | `DELETE {Url}/storage/v1/object/{bucket}` com `{"prefixes": [path]}` |
+| URL pública            | `{Url}/storage/v1/object/public/{bucket}/{path}` (sem chamada)                                |
+| Exclusão               | `DELETE {Url}/storage/v1/object/{bucket}` com `{"prefixes": [path]}`                          |
 
 A chave é do formato novo (`sb_secret_...`), que não é JWT: ela vai **só** no header `apikey`. No `Authorization: Bearer` o Supabase tenta ler como JWT e rejeita. O `HttpClient` tem os headers redigidos no log.
 
 **Configuração**
 
-| Chave | Valor | Dev | Produção |
-| --- | --- | --- | --- |
-| `Supabase:Url` | base do projeto, `https://<projeto>.supabase.co` (sem `/rest/v1` nem `/storage/v1`) | `.env` | `Supabase__Url` |
-| `Supabase:ServiceKey` | secret key do projeto (`sb_secret_...`) | `.env` | `Supabase__ServiceKey` |
-| `Supabase:Bucket` | `imagens` (público) | `.env` | `Supabase__Bucket` |
+| Chave                 | Valor                                                                               | Dev    | Produção               |
+| --------------------- | ----------------------------------------------------------------------------------- | ------ | ---------------------- |
+| `Supabase:Url`        | base do projeto, `https://<projeto>.supabase.co` (sem `/rest/v1` nem `/storage/v1`) | `.env` | `Supabase__Url`        |
+| `Supabase:ServiceKey` | secret key do projeto (`sb_secret_...`)                                             | `.env` | `Supabase__ServiceKey` |
+| `Supabase:Bucket`     | `imagens` (público)                                                                 | `.env` | `Supabase__Bucket`     |
 
 - Sem `Supabase:Url`, `Supabase:ServiceKey` ou `Supabase:Bucket` (ou com uma `Url` que não é absoluta), a API **não sobe**, e a mensagem diz quais chaves faltam. Vale também para o `dotnet ef`, como no e-mail.
 - A `ServiceKey` **nunca** vai para o front, para o log ou para arquivo versionado. No `.env.example` as chaves ficam vazias.
@@ -315,15 +316,15 @@ A chave é do formato novo (`sb_secret_...`), que não é JWT: ela vai **só** n
 
 Amizades entre usuários. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `GET /api/friends` | — | 200 `[{userId, name, nick, avatarUrl, campaignsInCommon, friendsSince}]` |
-| `GET /api/friends/requests` | — | 200 `{received: [{id, from, createdAt}], sent: [{id, to, createdAt}]}` |
-| `POST /api/friends/requests` | `{emailOrNick}` | 201 `{id, to, createdAt}` · 400 vazio, inválido ou para si mesmo · 404 ninguém com esse e-mail ou nick · 409 já amigos ou pedido pendente |
-| `POST /api/friends/requests/{id}/accept` | — | 204 · 404 pedido inexistente ou que não é para mim · 409 não está pendente |
-| `POST /api/friends/requests/{id}/decline` | — | 204 · 404 · 409 (mesmas regras do aceite) |
-| `DELETE /api/friends/requests/{id}` | — | 204 (cancela o pedido enviado) · 404 inexistente ou não é meu · 409 não está pendente |
-| `DELETE /api/friends/{userId}` | — | 204 (desfaz a amizade) · 404 se não são amigos |
+| Endpoint                                  | Entrada         | Saída                                                                                                                                     |
+| ----------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/friends`                        | —               | 200 `[{userId, name, nick, avatarUrl, campaignsInCommon, friendsSince}]`                                                                  |
+| `GET /api/friends/requests`               | —               | 200 `{received: [{id, from, createdAt}], sent: [{id, to, createdAt}]}`                                                                    |
+| `POST /api/friends/requests`              | `{emailOrNick}` | 201 `{id, to, createdAt}` · 400 vazio, inválido ou para si mesmo · 404 ninguém com esse e-mail ou nick · 409 já amigos ou pedido pendente |
+| `POST /api/friends/requests/{id}/accept`  | —               | 204 · 404 pedido inexistente ou que não é para mim · 409 não está pendente                                                                |
+| `POST /api/friends/requests/{id}/decline` | —               | 204 · 404 · 409 (mesmas regras do aceite)                                                                                                 |
+| `DELETE /api/friends/requests/{id}`       | —               | 204 (cancela o pedido enviado) · 404 inexistente ou não é meu · 409 não está pendente                                                     |
+| `DELETE /api/friends/{userId}`            | —               | 204 (desfaz a amizade) · 404 se não são amigos                                                                                            |
 
 `from` e `to` são `{userId, name, nick, avatarUrl}`.
 
@@ -358,8 +359,8 @@ Nos testes, `TabernaDeTeste` cria vários usuários logados (`CriarUsuariosLogad
 
 ### Perfil de outro usuário
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
+| Endpoint                | Entrada    | Saída                                                                                                                                                                                  |
+| ----------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/users/{nick}` | — (Bearer) | 200 `{userId, name, nick, avatarUrl, memberSince, campaignsInCommon: [{id, name}], friendship: {status, requestId, friendsSince}}` · 404 ninguém com esse nick (ou nick fora da regra) |
 
 - Qualquer usuário logado vê o perfil de qualquer outro, pelo nick (sem diferenciar caixa). Nunca leva e-mail.
@@ -371,18 +372,24 @@ Nos testes, `TabernaDeTeste` cria vários usuários logados (`CriarUsuariosLogad
 
 Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `GET /api/systems` | — | 200 `[{slug, name, isActive}]` |
-| `POST /api/campaigns` | `{name, description?, system, coverPath?, bannerPath?, invitees?}` | 201 detalhe · 400 |
-| `GET /api/campaigns` | — | 200 `[card]`, na ordem da grade do usuário |
-| `PUT /api/campaigns/order` | `{campaignIds[]}` | 204 · 400 |
-| `GET /api/campaigns/{id}` | — | 200 detalhe · 404 |
-| `GET /api/campaigns/{id}/members` | — | 200 `[member]` · 404 |
-| `PUT /api/campaigns/{id}` | `{name, description?, coverPath?, bannerPath?}` | 200 detalhe · 400 · 403 · 404 |
-| `PUT /api/campaigns/{id}/rule-options` | `{allowRolledAbilities, allowRolledHp, optionalRules}` | 200 detalhe · 400 · 403 · 404 |
-| `PUT /api/campaigns/{id}/development-phase` | `{open}` (Call of Cthulhu) | 200 detalhe · 400 · 403 · 404 |
-| `DELETE /api/campaigns/{id}` | `{confirmName, confirmPhrase}` | 204 · 400 · 403 · 404 |
+| Endpoint                                    | Entrada                                                            | Saída                                      |
+| ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------ |
+| `GET /api/systems`                          | —                                                                  | 200 `[{slug, name, isActive}]`             |
+| `POST /api/campaigns`                       | `{name, description?, system, coverPath?, bannerPath?, invitees?}` | 201 detalhe · 400                          |
+| `GET /api/campaigns`                        | —                                                                  | 200 `[card]`, na ordem da grade do usuário |
+| `PUT /api/campaigns/order`                  | `{campaignIds[]}`                                                  | 204 · 400                                  |
+| `GET /api/campaigns/{id}`                   | —                                                                  | 200 detalhe · 404                          |
+| `GET /api/campaigns/{id}/members`           | —                                                                  | 200 `[member]` · 404                       |
+| `PUT /api/campaigns/{id}`                   | `{name, description?, coverPath?, bannerPath?}`                    | 200 detalhe · 400 · 403 · 404              |
+| `PUT /api/campaigns/{id}/rule-options`      | `{allowRolledAbilities, allowRolledHp, optionalRules}`             | 200 detalhe · 400 · 403 · 404              |
+| `PUT /api/campaigns/{id}/development-phase` | `{open}` (Call of Cthulhu)                                         | 200 detalhe · 400 · 403 · 404              |
+| `DELETE /api/campaigns/{id}`                | `{confirmName, confirmPhrase}`                                     | 204 · 400 · 403 · 404                      |
+
+**Materiais e fabricação (Fabula Ultima, passo 15).** Tabelas `campaign_materials` e `crafting_requests` (migration `MateriaisEFabricacao`; FK cascade para `campaigns` e, nos pedidos, para `characters`). Tempo real no `CampaignHub`: `MaterialsChanged` `{campaignId, materialId, action: created | updated | deleted | moved}` e `CraftingRequestChanged` `{campaignId, pedidoId, action: created | approved | rejected | canceled}`, só ids, para o grupo da campanha. A regra opcional `fu.materials` só liga a tela: a API não confere.
+
+**Baú de tecnosferas (Fabula Ultima, passo 16).** Tabela `campaign_technospheres` (migration `TecnosferasDoBau`; FK cascade para `campaigns`; `kind` mnemosphere ou hoplosphere, `payload` jsonb até 4 KB; no máximo 200 por campanha). O mestre cria, edita e apaga; mestre e jogador passam esferas entre o baú e `data.technospheres` da ficha (o mestre, em qualquer ficha de jogador; o jogador, só na própria; ficha de NPC não vale). Tempo real: `TechnospheresChanged` `{campaignId, esferaId, action: created | updated | deleted | moved}`, só ids. Campanha de outro sistema: 409 `materials_only_fu`. A regra da mesa (`fu.technospheres.*`) só liga a tela: a API não confere.
+
+**Veículos de Grupo (Fabula Ultima, passo 17).** Tabela `campaign_vehicles` (migration `VeiculosDoGrupo`; FK cascade para `campaigns`; `data` jsonb até 32 KB com a ficha de NPC e `battle` jsonb até 4 KB com `active`, `crew`, `hp`, `mp`, `statuses`, `surrendered`). Até 5 por campanha, nível de 5 a 60; só em campanhas de Fabula Ultima. Qualquer membro cria e edita (o nível guardado não muda na edição); o mestre atualiza no porto (`dock`: nível = maior nível entre as fichas dos jogadores), liga o modo veículo (zera a batalha) e apaga. Cada jogador declara o papel da própria ficha (`crew` ou `solo`); o mestre declara por qualquer um. Eventos SignalR `VehiclesChanged`.
 
 **Formatos** (nenhum tem e-mail)
 
@@ -396,6 +403,7 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 - **Regras da mesa** (`PUT /campaigns/{id}/rule-options`): só o mestre (jogador 403; quem não participa, 404). Os dois booleanos são obrigatórios; `optionalRules` é obrigatória (pode ser `[]`), com até 20 textos não vazios de até 50 caracteres, sem repetir (400 com a chave do campo, ex.: `optionalRules[1]`). Nenhuma regra opcional é conhecida ainda, então os valores **não são conferidos contra uma lista**: só são gravados (com `trim`). Não mexe no `updated_at`, não gera o aviso nº 17 e não passa pelo `PUT /campaigns/{id}`, que continua sem esse campo. Se algo mudou, manda `RuleOptionsChanged` ao grupo da campanha.
 - **Fase de desenvolvimento** (`PUT /campaigns/{id}/development-phase`, Call of Cthulhu): só o mestre. `open: true` grava a hora atual em `ruleOptions.developmentPhase` (abrir de novo começa outra fase); `false` volta a `null`. `open` é obrigatório (400). Preserva o resto das regras (o `PUT .../rule-options` também preserva a fase) e manda `RuleOptionsChanged`. Cada ficha guarda a fase que já fez; quem rola é a ficha, pelo front.
 - **Padrão do Call of Cthulhu:** campanha nova de CoC nasce com `optionalRules: ["coc.spendLuck", "coc.recoverLuck"]`. As outras chaves do CoC (`coc.skillCap75`, `coc.mythosHardened`, `coc.luckConscious`, `coc.fightingBothHit`, `coc.chars.*`) só o front lê. A única que o servidor impõe é `coc.spendLuck`: sem ela, `POST .../luck` responde 409 `cannot_spend_luck`.
+- **Fabula Ultima:** a chave `fu.rareItemsAtCreation` (Rare Items no assistente de criação) só o front lê; campanha nova de Fabula Ultima nasce sem regra opcional ligada.
 - **O servidor não impõe as opções.** `POST /rolls` não sabe que uma rolagem livre é "de atributos" ou "de PV"; quem esconde o 4d6 na criação e o "Rolar" ao subir de nível é o front, a partir de `ruleOptions`. O que já foi rolado (fichas existentes, `hpByLevel`) não muda quando uma opção desliga.
 - **Migration:** a `AddOpcoesDeRegrasDaCampanha` roda sozinha na subida da API em produção (`Database__MigrateOnStartup=true`); o valor padrão do JSONB deixa as campanhas existentes com tudo desligado, sem NULL.
 - **Membro:** `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}`. O mestre vem primeiro, com `joinedAt` = criação da campanha e `attendance: null`; depois os jogadores, na ordem em que entraram (`joined_at`), com `attendance: {attended, total}`.
@@ -404,15 +412,15 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
 **Campos das sessões** (calculados pela porta `ISessoesDaCampanha`, implementada pelo `SessaoRepository`). Sessão **jogada** = passada (`start + duracao <= agora`) e não cancelada.
 
-| Campo | Valor |
-| --- | --- |
-| `nextSession` (card) | a próxima sessão agendada que ainda não passou: `{id, title, start, end}`, ou null |
+| Campo                   | Valor                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nextSession` (card)    | a próxima sessão agendada que ainda não passou: `{id, title, start, end}`, ou null                                                                      |
 | `nextSession` (detalhe) | `{id, title, start, end, durationMin, responseCounts: {going, maybe, notGoing, pending}, invitees: [{userId, name, nick, avatarUrl, status}]}`, ou null |
-| `stats.sessionsPlayed` | quantas sessões jogadas |
-| `stats.hoursPlayed` | soma das durações das sessões jogadas, em horas, com 1 casa decimal |
-| `lastSession` | a última sessão jogada: `{sessionId, title, start, summary}` (`summary` pode ser null), ou null |
-| `recentActivity` | as 10 últimas atividades, da mais nova para a mais antiga (veja abaixo) |
-| `attendance` (membro) | `total` = sessões jogadas em que o jogador foi convidado; `attended` = dessas, as com resposta `going` |
+| `stats.sessionsPlayed`  | quantas sessões jogadas                                                                                                                                 |
+| `stats.hoursPlayed`     | soma das durações das sessões jogadas, em horas, com 1 casa decimal                                                                                     |
+| `lastSession`           | a última sessão jogada: `{sessionId, title, start, summary}` (`summary` pode ser null), ou null                                                         |
+| `recentActivity`        | as 10 últimas atividades, da mais nova para a mais antiga (veja abaixo)                                                                                 |
+| `attendance` (membro)   | `total` = sessões jogadas em que o jogador foi convidado; `attended` = dessas, as com resposta `going`                                                  |
 
 Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocumentosDaCampanha`, implementada pelo `DocumentoRepository`. Ainda com `TODO`: `character` do membro (`null`, `TODO(content-dnd)`).
 
@@ -421,19 +429,19 @@ Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocument
 - Só ações públicas da mesa, gravadas na mesma transação da ação.
 - Item: `{id, type, author: {userId, name, nick, avatarUrl}, data, createdAt}`. O nome e o nick do autor são os de quando aconteceu (snapshot em `data.author`, que não volta em `data`); o avatar é o de agora. O front monta a frase. Se o autor excluiu a conta, a atividade fica, com `userId` e `avatarUrl` null.
 
-| Tipo | Quando | `data` |
-| --- | --- | --- |
-| `session_scheduled` | criação da sessão | `{sessionId, title, start}` |
-| `session_rescheduled` | mudou o início | `{sessionId, title, previousStart, start}` |
-| `session_canceled` | cancelamento | `{sessionId, title, start}` |
-| `document_published` | o documento fica público pela primeira vez | `{documentId, title}` |
+| Tipo                  | Quando                                     | `data`                                     |
+| --------------------- | ------------------------------------------ | ------------------------------------------ |
+| `session_scheduled`   | criação da sessão                          | `{sessionId, title, start}`                |
+| `session_rescheduled` | mudou o início                             | `{sessionId, title, previousStart, start}` |
+| `session_canceled`    | cancelamento                               | `{sessionId, title, start}`                |
+| `document_published`  | o documento fica público pela primeira vez | `{documentId, title}`                      |
 
 **Regras**
 
 1. Quem cria é o mestre (`owner_id`). Os jogadores ficam em `campaign_members`; o mestre não entra lá. Não há limite de jogadores. Por enquanto ninguém entra como jogador pela API: quem cria a linha é o aceite do convite (parte 2).
 2. Nome obrigatório, até 80 caracteres (sem os espaços das pontas); descrição opcional, até 2000.
-3. `system` é o slug de um sistema **ativo** (`dnd2024` e `coc`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
-4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos). O `coc` foi ativado na migration `CallOfCthulhuETemaDoSistema`.
+3. `system` é o slug de um sistema **ativo** (`dnd2024`, `coc` e `fu`). Inativo ou inexistente dá 400. **O sistema não muda depois de criada:** o `PUT` nem tem o campo (se vier, é ignorado).
+4. `game_systems` tem o seed na migration `AddCampanhas`: `dnd2024` (ativo), `ordem2`, `t20`, `coc` e `deadlands` (inativos). O `coc` foi ativado na migration `CallOfCthulhuETemaDoSistema`; o `fu` (Fabula Ultima, id 6) entrou ativo na migration `FabulaUltimaAtivo` (especificação em `docs/fabula-ultima/especificacao.md`).
 
 **Acesso** (`AcessoACampanha`, reaproveitável pelos próximos módulos)
 
@@ -468,16 +476,16 @@ Os campos de documentos (`stats.documents` e `journal`) vêm da porta `IDocument
 
 **Convites**
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `POST /api/campaigns` | `invitees?: [userId]` junto com o resto | 201 detalhe · 400 (nada é criado) |
-| `POST /api/campaigns/{id}/invites` | `{userIds[]}` | 201 `[{id, invitee, createdAt}]` · 400 · 403 · 404 · 409 |
-| `GET /api/campaigns/{id}/invites` | — | 200 `[{id, invitee: {userId, name, nick, avatarUrl}, createdAt}]` · 403 · 404 |
-| `GET /api/campaign-invites` | — | 200 `[{id, campaign: {id, name, system: {slug, name}, coverUrl}, gm: {...}, createdAt}]` |
-| `GET /api/campaign-invites/{id}` | — | 200 card · 404 |
-| `POST /api/campaign-invites/{id}/accept` | — | 204 · 404 · 409 |
-| `POST /api/campaign-invites/{id}/decline` | — | 204 · 404 · 409 |
-| `DELETE /api/campaign-invites/{id}` | — | 204 · 403 · 404 · 409 |
+| Endpoint                                  | Entrada                                 | Saída                                                                                    |
+| ----------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `POST /api/campaigns`                     | `invitees?: [userId]` junto com o resto | 201 detalhe · 400 (nada é criado)                                                        |
+| `POST /api/campaigns/{id}/invites`        | `{userIds[]}`                           | 201 `[{id, invitee, createdAt}]` · 400 · 403 · 404 · 409                                 |
+| `GET /api/campaigns/{id}/invites`         | —                                       | 200 `[{id, invitee: {userId, name, nick, avatarUrl}, createdAt}]` · 403 · 404            |
+| `GET /api/campaign-invites`               | —                                       | 200 `[{id, campaign: {id, name, system: {slug, name}, coverUrl}, gm: {...}, createdAt}]` |
+| `GET /api/campaign-invites/{id}`          | —                                       | 200 card · 404                                                                           |
+| `POST /api/campaign-invites/{id}/accept`  | —                                       | 204 · 404 · 409                                                                          |
+| `POST /api/campaign-invites/{id}/decline` | —                                       | 204 · 404 · 409                                                                          |
+| `DELETE /api/campaign-invites/{id}`       | —                                       | 204 · 403 · 404 · 409                                                                    |
 
 1. **Quem pode ser convidado:** só amigos do mestre (amizade aceita na Taberna). Cada usuário da lista é conferido e recebe um motivo:
    - `not_friend` e `gm` (o próprio mestre) dão **400**;
@@ -513,16 +521,46 @@ Nos testes, `CampanhasDeTeste` cria campanhas pela API (`CriarCampanhaAsync`, `C
 
 Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `GET /api/campaigns/{id}/characters` | — | 200 `[item]` (mestre: todas; jogador: só as dele) · 404 |
-| `POST /api/campaigns/{id}/characters` | `{name, portraitPath?, data?, notes?}` | 201 ficha · 400 · 404 |
-| `GET /api/characters/{id}` | — | 200 ficha · 404 |
-| `PATCH /api/characters/{id}` | JSON Merge Patch (`application/merge-patch+json`) | 200 ficha · 400 · 403 · 404 · 415 |
-| `DELETE /api/characters/{id}` | `{confirmName, confirmPhrase}` | 204 · 400 · 403 · 404 |
-| `GET /api/characters/{id}/layout` | — | 200 `{layout}` (`null` se nunca salvou) · 404 |
-| `PUT /api/characters/{id}/layout` | `{layout}` | 204 · 400 · 404 |
-| `DELETE /api/characters/{id}/layout` | — | 204 (mesmo sem layout salvo) · 404 |
+| Endpoint                                                         | Entrada                                                                                                         | Saída                                                                                                                                                                                                                                                                                            |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/campaigns/{id}/characters`                             | —                                                                                                               | 200 `[item]` (mestre: todas; jogador: só as dele) · 404                                                                                                                                                                                                                                          |
+| `POST /api/campaigns/{id}/characters`                            | `{name, portraitPath?, data?, notes?}`                                                                          | 201 ficha · 400 · 404                                                                                                                                                                                                                                                                            |
+| `GET /api/characters/{id}`                                       | —                                                                                                               | 200 ficha · 404                                                                                                                                                                                                                                                                                  |
+| `PATCH /api/characters/{id}`                                     | JSON Merge Patch (`application/merge-patch+json`)                                                               | 200 ficha · 400 · 403 · 404 · 415                                                                                                                                                                                                                                                                |
+| `DELETE /api/characters/{id}`                                    | `{confirmName, confirmPhrase}`                                                                                  | 204 · 400 · 403 · 404                                                                                                                                                                                                                                                                            |
+| `GET /api/characters/{id}/layout`                                | —                                                                                                               | 200 `{layout}` (`null` se nunca salvou) · 404                                                                                                                                                                                                                                                    |
+| `PUT /api/characters/{id}/layout`                                | `{layout}`                                                                                                      | 204 · 400 · 404                                                                                                                                                                                                                                                                                  |
+| `GET /api/campaigns/{id}/camp-allies`                            | —                                                                                                               | 200 `[{fichaId, nome, donoNome}]`: fichas de jogadores de outras pessoas, só ids e nomes (Fabula Ultima, Atividades de Acampamento) · 404                                                                                                                                                        |
+| `POST /api/characters/{id}/camp-benefits`                        | `{activity, from, note?}`                                                                                       | 204: grava o benefício em `data.camp.active` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, atividade da lista da API, até 40 benefícios) · 400 · 404                                                                                                       |
+| `GET /api/campaigns/{id}/zero-partners`                          | —                                                                                                               | 200 `[{fichaId, nome, donoNome, relogio}]`: fichas de jogador de Fabula Ultima de outras pessoas e o Relógio Zero de cada uma (Poderes Zero Combinados, Atlas High Fantasy p. 131) · 404                                                                                                         |
+| `POST /api/characters/{id}/zero-combined`                        | `{partnerId}`                                                                                                   | 204: efeito zero de dupla; só o dono da ficha, com os dois Relógios Zero em 4 ou mais, zera `data.zeroPower.clock` nas duas fichas · 400 · 403 · 404 · 409                                                                                                                                       |
+| `POST /api/characters/{id}/delicacies`                           | `{from, level, overMax, effects: [{effect, option?}]}`                                                         | 204: grava a iguaria do Gourmet em `data.recipes.received` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, 1 a 6 efeitos de 1 a 12, até 10 iguarias) · 400 · 404 |
+| `GET /api/campaigns/{id}/materials`                              | —                                                                                                               | 200 `[{id, name, unitValue, quantity, note, updatedAt}]`: o estoque de materiais da campanha (qualquer membro; Fabula Ultima, senão 409 `materials_only_fu`) · 404                                                                                                                               |
+| `POST /api/campaigns/{id}/materials`                             | `{name, unitValue, quantity, note}`                                                                             | 201 (só o mestre) · 400 · 403 · 404 · 409                                                                                                                                                                                                                                                        |
+| `PUT /api/campaigns/{id}/materials/{materialId}`                 | `{name, unitValue, quantity, note}`                                                                             | 200 (só o mestre) · 400 · 403 · 404 · 409                                                                                                                                                                                                                                                        |
+| `DELETE /api/campaigns/{id}/materials/{materialId}`              | —                                                                                                               | 204 (só o mestre) · 403 · 404 · 409                                                                                                                                                                                                                                                              |
+| `POST /api/campaigns/{id}/materials/{materialId}/give`           | `{characterId, quantity}`                                                                                       | 204: o mestre passa unidades do estoque para a ficha de um jogador (soma ao material de mesmo nome e valor em `data.materials`; CharacterUpdated) · 400 · 403 · 404 · 409 (estoque insuficiente)                                                                                                 |
+| `POST /api/campaigns/{id}/materials/take`                        | `{characterId, materialId, quantity}`                                                                           | 204: o mestre recolhe unidades de um material da ficha (`materialId` = id na ficha) para o estoque · 400 · 403 · 404 · 409                                                                                                                                                                       |
+| `GET /api/campaigns/{id}/crafting-requests`                      | —                                                                                                               | 200 `[{id, characterId, characterName, ownerName, itemName, cost, crafterKind, crafterNote, fee, materials[], items[], note, status, decisionNote, createdAt, decidedAt}]`: o mestre vê todos (100 mais novos); o jogador, os dele (50) · 404 · 409                                              |
+| `POST /api/characters/{id}/crafting-requests`                    | `{crafterKind: npc\|artifact\|pc, crafterNote, materials: [{id, quantity}], items: [item do inventário], note}` | 201 (só o dono da ficha de jogador; não mexe na ficha). Confere: materiais na ficha com a quantidade, valor dos materiais ≥ custo do primeiro item, zenit ≥ taxa (10% do custo para `npc`), até 10 pedidos pendentes · 400 · 403 · 404 · 409                                                     |
+| `GET /api/campaigns/{id}/technospheres`                          | —                                                                                                               | 200 `[{id, kind, name, data, updatedAt}]`: o baú (qualquer membro; Fabula Ultima, senão 409) · 404                                                                                                                                                                                               |
+| `POST /api/campaigns/{id}/technospheres`                         | `{kind, name, data}`                                                                                            | 201 (só o mestre; mnemosfera: `data = {classCatalog, skills[], heroic, notes}`; hoplosfera: `{catalog, notes}`) · 400 · 403 · 404 · 409                                                                                                                                                          |
+| `PUT /api/campaigns/{id}/technospheres/{sphereId}`               | `{kind, name, data}`                                                                                            | 200 (só o mestre; o `kind` não muda) · 400 · 403 · 404 · 409                                                                                                                                                                                                                                     |
+| `DELETE /api/campaigns/{id}/technospheres/{sphereId}`            | —                                                                                                               | 204 (só o mestre) · 403 · 404 · 409                                                                                                                                                                                                                                                              |
+| `POST /api/campaigns/{id}/technospheres/{sphereId}/take`         | `{characterId}`                                                                                                 | 204: do baú para `data.technospheres` da ficha, com id novo (mestre: qualquer ficha de jogador; jogador: só a própria; CharacterUpdated) · 400 · 403 · 404 · 409 (ficha cheia)                                                                                                                   |
+| `POST /api/campaigns/{id}/technospheres/store`                   | `{characterId, sphereId}`                                                                                       | 204: da ficha para o baú (tira também dos encaixes e das integradas; mesmo critério de quem pode) · 400 · 403 · 404 · 409 (baú cheio)                                                                                                                                                            |
+| `GET /api/campaigns/{id}/vehicles`                               | —                                                                                                               |
+| `POST /api/campaigns/{id}/vehicles`                              | `{name, data}`                                                                                                  |
+| `PUT /api/campaigns/{id}/vehicles/{vehicleId}`                   | `{name, data}`                                                                                                  |
+| `POST /api/campaigns/{id}/vehicles/{vehicleId}/dock`             | — (mestre)                                                                                                      |
+| `DELETE /api/campaigns/{id}/vehicles/{vehicleId}`                | — (mestre)                                                                                                      |
+| `PUT /api/campaigns/{id}/vehicles/{vehicleId}/battle/mode`       | `{active}` (mestre)                                                                                             |
+| `PUT /api/campaigns/{id}/vehicles/{vehicleId}/battle/crew`       | `{characterId, role: crew\|solo\|null}`                                                                         |
+| `PUT /api/campaigns/{id}/vehicles/{vehicleId}/battle/state`      | `{state: {hp?, mp?, statuses?, surrendered?}}`                                                                  |
+| `POST /api/campaigns/{id}/crafting-requests/{requestId}/approve` | —                                                                                                               | 204 (só o mestre): confere tudo de novo, tira os materiais usados (por inteiro) e a taxa de `data.inventory.zenit`, põe o item em `data.inventory.items` com a nota "Fabricado com ..." (CharacterUpdated) · 403 · 404 · 409 (pedido já decidido, ou a ficha não tem mais o material ou o zenit) |
+| `POST /api/campaigns/{id}/crafting-requests/{requestId}/reject`  | `{note?}`                                                                                                       | 204 (só o mestre) · 403 · 404 · 409                                                                                                                                                                                                                                                              |
+| `DELETE /api/campaigns/{id}/crafting-requests/{requestId}`       | —                                                                                                               | 204: o dono cancela o pedido pendente (vira `rejected` com a nota "Cancelado pelo jogador.") · 404 · 409                                                                                                                                                                                         |
+| `DELETE /api/characters/{id}/layout`                             | —                                                                                                               | 204 (mesmo sem layout salvo) · 404                                                                                                                                                                                                                                                               |
 
 **Formatos** (nenhum tem e-mail)
 
@@ -535,7 +573,7 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 
 1. Qualquer membro (mestre ou jogador) cria fichas, sem limite por usuário; quem cria é o dono.
 2. **NPC** é a ficha cujo dono é o mestre da campanha. Não há coluna: a resposta traz `isNpc`.
-3. O **dono** vê, edita e exclui. O **mestre só vê** as fichas dos jogadores: `PATCH` ou `DELETE` nelas dá 403. Nas fichas dele (NPCs), o mestre é o dono.
+3. O **dono** vê, edita e exclui. O **mestre só vê** as fichas dos jogadores: `PATCH` ou `DELETE` nelas dá 403. Exceções, só com o corpo exato: `{"data": {"statuses": {<status>: true|false}}}` (ele liga e desliga os status do Fabula Ultima) e, numa ficha de Fabula Ultima (`data.system` = `fu`), `{"data": {"inventory": {"items": [...]}}}` (ele dá Rare Items ao jogador, passo 7); com qualquer outra chave junto, 403. Nas fichas dele (NPCs), o mestre é o dono.
 4. Outro jogador, ou quem não é da campanha, recebe 404: a ficha "não existe". A lista de uma campanha da qual o usuário não participa também dá 404.
 
 **Regras**
@@ -591,16 +629,16 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 
 Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `POST /api/campaigns/{id}/sessions` | `{title, description?, summary?, start, durationMin, invitees: [userId]}` | 201 sessão · 400 · 403 · 404 |
-| `GET /api/campaigns/{id}/sessions?upcoming=true\|false` | — | 200 `[sessão]` · 404 |
-| `GET /api/sessions?from=&to=` | — | 200 `[sessão]` (agenda) · 400 |
-| `GET /api/sessions/{id}` | — | 200 sessão (inclusive cancelada) · 404 |
-| `PUT /api/sessions/{id}` | `{title, description?, summary?, start, durationMin}` | 200 sessão · 400 · 403 · 404 · 409 cancelada |
-| `PUT /api/sessions/{id}/invitees` | `{userIds[]}` (a nova lista completa; pode ser vazia) | 200 sessão · 400 · 403 · 404 · 409 cancelada ou corrida |
-| `POST /api/sessions/{id}/cancel` | — | 204 · 403 · 404 · 409 já cancelada |
-| `PATCH /api/sessions/{id}/invite` | `{status: "going"\|"not_going"\|"maybe", reason?}` | 200 sessão · 400 · 403 não convidado · 404 · 409 cancelada ou passada |
+| Endpoint                                                | Entrada                                                                   | Saída                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `POST /api/campaigns/{id}/sessions`                     | `{title, description?, summary?, start, durationMin, invitees: [userId]}` | 201 sessão · 400 · 403 · 404                                          |
+| `GET /api/campaigns/{id}/sessions?upcoming=true\|false` | —                                                                         | 200 `[sessão]` · 404                                                  |
+| `GET /api/sessions?from=&to=`                           | —                                                                         | 200 `[sessão]` (agenda) · 400                                         |
+| `GET /api/sessions/{id}`                                | —                                                                         | 200 sessão (inclusive cancelada) · 404                                |
+| `PUT /api/sessions/{id}`                                | `{title, description?, summary?, start, durationMin}`                     | 200 sessão · 400 · 403 · 404 · 409 cancelada                          |
+| `PUT /api/sessions/{id}/invitees`                       | `{userIds[]}` (a nova lista completa; pode ser vazia)                     | 200 sessão · 400 · 403 · 404 · 409 cancelada ou corrida               |
+| `POST /api/sessions/{id}/cancel`                        | —                                                                         | 204 · 403 · 404 · 409 já cancelada                                    |
+| `PATCH /api/sessions/{id}/invite`                       | `{status: "going"\|"not_going"\|"maybe", reason?}`                        | 200 sessão · 400 · 403 não convidado · 404 · 409 cancelada ou passada |
 
 **Formato da sessão** (o mesmo no detalhe e nas listas, calculado para quem pede; nenhum leva e-mail):
 
@@ -651,15 +689,15 @@ Sessões de jogo da campanha e a agenda. Todos os endpoints exigem `Authorizatio
 
 **Avisos** (pelo `INotificador`; veja [Notificações](#notificações)). Nenhum aviso sai para sessão passada, menos o nº 21.
 
-| Nº | Quando | Para quem |
-| --- | --- | --- |
-| 19 | criação e entrada no `PUT /invitees` | quem foi convidado |
-| 20 | mudou o título, o início ou a duração (mudar só o recado ou o resumo não avisa) | os convidados |
-| 21 | cancelamento | os convidados |
-| 22 | saída no `PUT /invitees` | quem saiu |
-| 23 | resposta que mudou o status ou o motivo | o mestre |
-| 24 e 25 | lembretes de 24h e 1h antes | os convidados com `going` ou `maybe` na hora do envio |
-| 26 | a sessão passou a conflitar com outra do usuário: convidado na criação ou no `PUT /invitees`; mestre e convidados quando muda o início ou a duração (só os conflitos novos) | o próprio usuário, um aviso por sessão em conflito |
+| Nº      | Quando                                                                                                                                                                      | Para quem                                             |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 19      | criação e entrada no `PUT /invitees`                                                                                                                                        | quem foi convidado                                    |
+| 20      | mudou o título, o início ou a duração (mudar só o recado ou o resumo não avisa)                                                                                             | os convidados                                         |
+| 21      | cancelamento                                                                                                                                                                | os convidados                                         |
+| 22      | saída no `PUT /invitees`                                                                                                                                                    | quem saiu                                             |
+| 23      | resposta que mudou o status ou o motivo                                                                                                                                     | o mestre                                              |
+| 24 e 25 | lembretes de 24h e 1h antes                                                                                                                                                 | os convidados com `going` ou `maybe` na hora do envio |
+| 26      | a sessão passou a conflitar com outra do usuário: convidado na criação ou no `PUT /invitees`; mestre e convidados quando muda o início ou a duração (só os conflitos novos) | o próprio usuário, um aviso por sessão em conflito    |
 
 Os e-mails da agenda escrevem a data no fuso de `Agenda:FusoHorario`, no formato "domingo, 29/11 às 20h (3 h)", e levam o link `{Front:BaseUrl}/agenda?sessao={id}`.
 
@@ -678,22 +716,22 @@ Os e-mails da agenda escrevem a data no fuso de `Agenda:FusoHorario`, no formato
 
 **Configuração**
 
-| Chave | Para quê | Padrão |
-| --- | --- | --- |
+| Chave                | Para quê                                                                                                            | Padrão                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | `Agenda:FusoHorario` | Fuso (id IANA) da data e hora nos e-mails da agenda. O banco guarda tudo em UTC. Fuso desconhecido: a API não sobe. | `America/Sao_Paulo` (`appsettings.json`) |
 
 ## Saída de player
 
 O jogador pede para sair (e pode cancelar o pedido); o mestre recusa ou remove. **Só o mestre remove**, com ou sem pedido, decidindo o destino de cada ficha. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
-| Endpoint | Quem | Entrada | Saída |
-| --- | --- | --- | --- |
-| `POST /api/campaigns/{id}/leave-requests` | jogador | `{message?}` (o corpo é opcional) | 201 `{id, message, createdAt}` · 400 · 403 mestre · 404 · 409 já tem pendente |
-| `GET /api/campaigns/{id}/leave-requests` | mestre | — | 200 `[{id, player: {userId, name, nick, avatarUrl}, message, createdAt}]` · 403 · 404 |
-| `DELETE /api/campaigns/{id}/leave-requests/{rid}` | o jogador do pedido | — | 204 · 403 mestre · 404 (outro jogador, ou pedido de outra campanha) · 409 não pendente |
-| `POST /api/campaigns/{id}/leave-requests/{rid}/decline` | mestre | `{reason?}` (o corpo é opcional) | 204 · 400 · 403 · 404 · 409 não pendente |
-| `GET /api/campaigns/{id}/members/{userId}/removal-preview` | mestre | — | 200 prévia · 400 o próprio mestre · 403 · 404 não é jogador |
-| `POST /api/campaigns/{id}/members/{userId}/removal` | mestre | `{characters: [{id, action: "npc" \| "delete"}], documents: "transfer" \| "delete"}` | 204 · 400 · 403 · 404 · 409 as fichas mudaram |
+| Endpoint                                                   | Quem                | Entrada                                                                              | Saída                                                                                  |
+| ---------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `POST /api/campaigns/{id}/leave-requests`                  | jogador             | `{message?}` (o corpo é opcional)                                                    | 201 `{id, message, createdAt}` · 400 · 403 mestre · 404 · 409 já tem pendente          |
+| `GET /api/campaigns/{id}/leave-requests`                   | mestre              | —                                                                                    | 200 `[{id, player: {userId, name, nick, avatarUrl}, message, createdAt}]` · 403 · 404  |
+| `DELETE /api/campaigns/{id}/leave-requests/{rid}`          | o jogador do pedido | —                                                                                    | 204 · 403 mestre · 404 (outro jogador, ou pedido de outra campanha) · 409 não pendente |
+| `POST /api/campaigns/{id}/leave-requests/{rid}/decline`    | mestre              | `{reason?}` (o corpo é opcional)                                                     | 204 · 400 · 403 · 404 · 409 não pendente                                               |
+| `GET /api/campaigns/{id}/members/{userId}/removal-preview` | mestre              | —                                                                                    | 200 prévia · 400 o próprio mestre · 403 · 404 não é jogador                            |
+| `POST /api/campaigns/{id}/members/{userId}/removal`        | mestre              | `{characters: [{id, action: "npc" \| "delete"}], documents: "transfer" \| "delete"}` | 204 · 400 · 403 · 404 · 409 as fichas mudaram                                          |
 
 **Formatos** (nenhum tem e-mail)
 
@@ -738,11 +776,11 @@ Depois de confirmar: os retratos das fichas excluídas e, no `delete`, as imagen
 
 **Avisos** (pelo `INotificador`, com os nomes de quando aconteceu em `data`; veja [Notificações](#notificações)). Os outros jogadores não recebem aviso, só o tempo real.
 
-| Nº | Tipo | Quando | Para quem | E-mail |
-| --- | --- | --- | --- | --- |
-| 14 | `saida_solicitada` | pedido criado | o mestre | com o link `{Front:BaseUrl}/campanhas/{id}` |
-| 15 | `leave_request_answered` | pedido recusado (`result: "declined"`, com o motivo se houver) ou aprovado na remoção (`result: "approved"`) | o jogador | recusado: com o link da campanha; aprovado: sem link |
-| 16 | `removed_from_campaign` | remoção sem pedido pendente | o jogador | sem link |
+| Nº  | Tipo                     | Quando                                                                                                       | Para quem | E-mail                                               |
+| --- | ------------------------ | ------------------------------------------------------------------------------------------------------------ | --------- | ---------------------------------------------------- |
+| 14  | `saida_solicitada`       | pedido criado                                                                                                | o mestre  | com o link `{Front:BaseUrl}/campanhas/{id}`          |
+| 15  | `leave_request_answered` | pedido recusado (`result: "declined"`, com o motivo se houver) ou aprovado na remoção (`result: "approved"`) | o jogador | recusado: com o link da campanha; aprovado: sem link |
+| 16  | `removed_from_campaign`  | remoção sem pedido pendente                                                                                  | o jogador | sem link                                             |
 
 Na remoção sai o nº 15 (aprovada) **ou** o nº 16, nunca os dois.
 
@@ -758,18 +796,18 @@ Regras no `SaidaDePlayerService`; repositório `SaidaRepository` (que também im
 
 Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `GET /api/campaigns/{id}/documents/tree` | — | 200 árvore · 404 |
-| `POST /api/campaigns/{id}/folders` | `{name, parentId?}` | 201 `{id, name, parentId}` · 400 · 404 |
-| `PUT /api/folders/{id}` | `{name}` | 200 `{id, name, parentId}` · 400 · 403 · 404 |
-| `DELETE /api/folders/{id}` | — | 204 · 403 · 404 |
-| `POST /api/campaigns/{id}/documents` | `{title, folderId?}` | 201 documento · 400 · 404 |
-| `GET /api/documents/{id}` | — | 200 documento · 404 |
-| `PUT /api/documents/{id}` | `{title, content, visibility: "private" \| "public", folderId?}` | 200 documento · 400 · 403 · 404 |
-| `DELETE /api/documents/{id}` | — | 204 · 403 · 404 |
-| `POST /api/campaigns/{id}/documents/move` | `{item: {type: "folder" \| "document", id}, destination: parentId \| null, before: {type, id} \| null}` | 204 · 400 · 403 · 404 |
-| `PUT /api/documents/{id}/journal` | `{marked: true \| false}` | 200 documento · 400 · 403 · 404 · 409 |
+| Endpoint                                  | Entrada                                                                                                 | Saída                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `GET /api/campaigns/{id}/documents/tree`  | —                                                                                                       | 200 árvore · 404                             |
+| `POST /api/campaigns/{id}/folders`        | `{name, parentId?}`                                                                                     | 201 `{id, name, parentId}` · 400 · 404       |
+| `PUT /api/folders/{id}`                   | `{name}`                                                                                                | 200 `{id, name, parentId}` · 400 · 403 · 404 |
+| `DELETE /api/folders/{id}`                | —                                                                                                       | 204 · 403 · 404                              |
+| `POST /api/campaigns/{id}/documents`      | `{title, folderId?}`                                                                                    | 201 documento · 400 · 404                    |
+| `GET /api/documents/{id}`                 | —                                                                                                       | 200 documento · 404                          |
+| `PUT /api/documents/{id}`                 | `{title, content, visibility: "private" \| "public", folderId?}`                                        | 200 documento · 400 · 403 · 404              |
+| `DELETE /api/documents/{id}`              | —                                                                                                       | 204 · 403 · 404                              |
+| `POST /api/campaigns/{id}/documents/move` | `{item: {type: "folder" \| "document", id}, destination: parentId \| null, before: {type, id} \| null}` | 204 · 400 · 403 · 404                        |
+| `PUT /api/documents/{id}/journal`         | `{marked: true \| false}`                                                                               | 200 documento · 400 · 403 · 404 · 409        |
 
 **Formatos** (nenhum tem e-mail)
 
@@ -819,10 +857,10 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 
 **Avisos** (pelo `INotificador`, só sininho; veja [Notificações](#notificações)), para todos os membros menos o autor:
 
-| Nº | Tipo | Quando |
-| --- | --- | --- |
-| 28 | `document_published` | o documento fica público pela primeira vez (`publicado_em` era null). Grava `aviso_edicao_em`. |
-| 29 | `document_updated` | ao salvar um documento público que já tinha sido publicado, se `title` ou `content` mudaram e `aviso_edicao_em` é null ou tem mais de 1 hora. Grava `aviso_edicao_em`. |
+| Nº  | Tipo                 | Quando                                                                                                                                                                 |
+| --- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 28  | `document_published` | o documento fica público pela primeira vez (`publicado_em` era null). Grava `aviso_edicao_em`.                                                                         |
+| 29  | `document_updated`   | ao salvar um documento público que já tinha sido publicado, se `title` ou `content` mudaram e `aviso_edicao_em` é null ou tem mais de 1 hora. Grava `aviso_edicao_em`. |
 
 - Voltar para privado não avisa. Ficar público de novo depois de já publicado segue a regra do 29 (sem mudança de título ou conteúdo, não avisa).
 - O conteúdo é comparado pelo valor do JSON (o JSONB devolve as chaves em outra ordem).
@@ -831,13 +869,13 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 
 **Tempo real:** `DocumentChanged` no `CampaignHub` (veja [CampaignHub](#campaignhub)).
 
-| Ação | `action` | Para quem |
-| --- | --- | --- |
-| criar pasta, renomear, mover, excluir | `created`, `updated`, `moved`, `deleted` | o dono e o mestre |
-| criar documento | `created` | o dono e o mestre (nasce privado) |
-| salvar, mover, excluir documento | `updated`, `moved`, `deleted` | o grupo da campanha se era público antes ou ficou público depois; senão, o dono e o mestre |
-| marcar ou desmarcar diário | `updated` (para o marcado e para o que perdeu a marca) | o grupo da campanha |
-| excluir pasta com documentos públicos dentro | além do evento da pasta, `deleted` de cada documento público | o grupo da campanha |
+| Ação                                         | `action`                                                     | Para quem                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| criar pasta, renomear, mover, excluir        | `created`, `updated`, `moved`, `deleted`                     | o dono e o mestre                                                                          |
+| criar documento                              | `created`                                                    | o dono e o mestre (nasce privado)                                                          |
+| salvar, mover, excluir documento             | `updated`, `moved`, `deleted`                                | o grupo da campanha se era público antes ou ficou público depois; senão, o dono e o mestre |
+| marcar ou desmarcar diário                   | `updated` (para o marcado e para o que perdeu a marca)       | o grupo da campanha                                                                        |
+| excluir pasta com documentos públicos dentro | além do evento da pasta, `deleted` de cada documento público | o grupo da campanha                                                                        |
 
 Regras em `PastaService`, `DocumentoService` e `ArvoreDeDocumentos`; quem vê e quem mexe em `AcessoAosDocumentos`; imagens em `ImagensDosDocumentos`; repositório `DocumentoRepository` (que também implementa a porta `IDocumentosDaCampanha` do detalhe e da exclusão da campanha).
 
@@ -845,17 +883,21 @@ Regras em `PastaService`, `DocumentoService` e `ArvoreDeDocumentos`; quem vê e 
 
 Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator`), e a bandeja da mesa (quem está com ela aberta, modo, espera e pedido de teste). Ninguém edita nem apaga uma rolagem: só a limpeza automática de 7 dias. Todos os endpoints exigem `Authorization: Bearer` (401 sem token), e **todas as listas só mostram os últimos 7 dias**.
 
-| Endpoint | Quem | Entrada | Saída |
-| --- | --- | --- | --- |
-| `POST /api/campaigns/{id}/rolls` | membros | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, difficulty?, second?, sanityLoss?, intTarget?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
-| `POST /api/campaigns/{id}/rolls/{rollId}/luck` | quem rolou | `{points}` (Call of Cthulhu; a mesa precisa usar `coc.spendLuck`) | 200 rolagem · 400 · 404 · 409 `cannot_spend_luck` |
-| `GET /api/characters/{id}/rolls?cursor=&limit=` | dono da ficha e mestre | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
-| `GET /api/campaigns/{id}/rolls/feed?limit=` | membros | — | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404 |
-| `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | — | 200 `{items: [roll], nextCursor}` · 400 · 404 |
-| `PUT /api/campaigns/{id}/tray` | mestre | `{mode: "free" \| "only_on_request" \| "paused"}` | 200 `{mode}` · 400 · 403 · 404 |
-| `POST /api/campaigns/{id}/roll-requests` | mestre | `{check: {type, key, label, difficulty?, second?, opposed?, combat?, sanityLoss?}, userIds[], dc?}` | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto |
-| `POST /api/campaigns/{id}/roll-requests/{rid}/close` | mestre | — | 204 · 403 · 404 · 409 já encerrado |
-| `GET /api/campaigns/{id}/roll-requests/current` | membros | — | 200 pedido aberto, ou `null` · 404 |
+| Endpoint                                                                                | Quem                                         | Entrada                                                                                                                                                                                                                                   | Saída                                                                              |
+| --------------------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `POST /api/campaigns/{id}/rolls`                                                        | membros                                      | `{characterId?, source: "character" \| "tray", description?, formula, mode?, visibility?, check?: {type, key, target?, difficulty?, second?, sanityLoss?, intTarget?}, rollRequestId?, bonusDice?, penaltyDice?, pushedFrom?, pushNote?}` | 201 rolagem, com `diceColor` (sempre com os valores) · 400 · 403 · 404 · 409 · 429 |
+| `POST /api/campaigns/{id}/rolls/{rollId}/luck`                                          | quem rolou                                   | `{points}` (Call of Cthulhu; a mesa precisa usar `coc.spendLuck`)                                                                                                                                                                         | 200 rolagem · 400 · 404 · 409 `cannot_spend_luck`                                  |
+| `POST /api/campaigns/{id}/rolls/{rollId}/trait`                                         | quem rolou                                   | `{trait: identity, theme ou origin, name?, dice: [0, 1]}` (Fabula Ultima)                                                                                                                                                                 | 201 rolagem nova · 400 · 403 · 404 · 409 `cannot_invoke` · 429                     |
+| `POST /api/campaigns/{id}/rolls/{rollId}/bond`                                          | quem rolou                                   | `{name?, strength: 1 a 3}` (Fabula Ultima)                                                                                                                                                                                                | 200 rolagem · 400 · 404 · 409 `cannot_invoke`                                      |
+| `POST /api/campaigns/{id}/rolls/{rollId}/opportunity`                                   | quem rolou                                   | `{choice, notes?}` (Fabula Ultima, só no Critical)                                                                                                                                                                                        | 200 rolagem · 400 · 404 · 409 `cannot_choose_opportunity`                          |
+| `GET /api/characters/{id}/rolls?cursor=&limit=`                                         | dono da ficha e mestre                       | —                                                                                                                                                                                                                                         | 200 `{items: [roll], nextCursor}` · 400 · 404                                      |
+| `GET /api/campaigns/{id}/rolls/feed?limit=`                                             | membros                                      | —                                                                                                                                                                                                                                         | 200 `[{type: "roll", roll} \| {type: "roll_request", rollRequest}]` · 400 · 404    |
+| `GET /api/campaigns/{id}/rolls?cursor=&limit=&characterId=&userId=&free=&search=&date=` | membros (mestre: todas; jogador: só as dele) | —                                                                                                                                                                                                                                         | 200 `{items: [roll], nextCursor}` · 400 · 404                                      |
+| `PUT /api/campaigns/{id}/tray`                                                          | mestre                                       | `{mode: "free" \| "only_on_request" \| "paused"}`                                                                                                                                                                                         | 200 `{mode}` · 400 · 403 · 404                                                     |
+| `PUT /api/campaigns/{id}/tray/targets`                                                  | mestre                                       | `{targets: [{id?, name, defense, magicDefense?, hidden}]}` (Fabula Ultima, até 20; lista vazia limpa)                                                                                                                                     | 200 `{targets}` · 400 · 403 · 404                                                  |
+| `POST /api/campaigns/{id}/roll-requests`                                                | mestre                                       | `{check: {type, key, label, difficulty?, second?, opposed?, combat?, sanityLoss?, dl?, group?, initiative?}, userIds[], dc?}`                                                                                                             | 201 pedido · 400 · 403 · 404 · 409 já tem um aberto                                |
+| `POST /api/campaigns/{id}/roll-requests/{rid}/close`                                    | mestre                                       | —                                                                                                                                                                                                                                         | 204 · 403 · 404 · 409 já encerrado                                                 |
+| `GET /api/campaigns/{id}/roll-requests/current`                                         | membros                                      | —                                                                                                                                                                                                                                         | 200 pedido aberto, ou `null` · 404                                                 |
 
 **Formatos** (nenhum tem e-mail)
 
@@ -916,7 +958,19 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 6. **Chamado:** `roll` ganha `check` (o teste da rolagem, com `target` e `level`, com a mesma regra do `total`) e `characterName` (a ficha com que rolou). Para quem não vê os valores, o `check` da rolagem vem só com `type`, `key` e as marcas de forçar.
 7. **Perda de Sanidade** (passo 4): `check.sanityLoss` ("1/1d6": sucesso/fracasso, cada lado um número ou uma fórmula; até 40) só num teste `sanity` com `target`, e `check.intTarget` (a INT, opcional). O servidor rola o lado do nível (desastre: o máximo do fracasso) e grava em `check.sanityLoss: {formula, applied, amount, dice, max?, intCheck?}`; com perda de 5 ou mais e `intTarget`, rola também o teste de INT (`intCheck: {target, rolled, level}`). Formato inválido: 400. O pedido aceita `check.sanityLoss` (só `sanity` simples); a resposta precisa trazer a mesma perda (senão 400 `check_mismatch`). A ficha quem desconta é o front.
 8. **Combate** (passo 5): `check.difficulty` (`regular`, `hard`, `extreme`) no `POST /rolls`, só com `target`; o nível é o normal, e o front diz se passou na dificuldade. No pedido oposto, `check.combat` (`attacker` ou `defender`: o papel do lado chamado) marca o combate; cada lado responde com `skill` ou `attack`, com `target`. Ataque (`attack`) não se força (409 `cannot_push`); Sorte pode.
-8. Sem migration: tudo isso vive no JSONB `teste` das rolagens e dos pedidos.
+9. Sem migration: tudo isso vive no JSONB `teste` das rolagens e dos pedidos.
+
+**Fabula Ultima (Check)** (passo 2; detalhes em `docs/fabula-ultima/especificacao.md`)
+
+1. **Check:** `check: {type: "fu_check", key, attributes: [a, b], dl?}`. A fórmula tem exatamente dois dados de d6 a d12 e, se houver, um modificador (400 `fu_check_formula`). O servidor grava `highRoll`, `critical`, `fumble` e, com `dl` (1 a 99), `passed` (`CheckDoFabulaUltima`, as mesmas contas de `web/src/features/rolagens/checkFu.ts`).
+2. **Invocar Trait** (`POST .../trait`): rola de novo os dados de `dice` (0, 1 ou os dois) e cria outra rolagem, com `trait` e `rerolledFrom`; a anterior ganha `rerolledBy` (evento `RollUpdated`). DL, modificador e Bond continuam. Se a anterior respondia a um pedido, a nova passa a ser a resposta. Segue o modo da bandeja.
+3. **Invocar Bond** (`POST .../bond`): soma `strength` ao `total`, refaz o `passed` e grava `bond`, uma vez por Check (evento `RollUpdated`).
+4. **409 `cannot_invoke`**, com o motivo: depois de um Fumble, rolagem de outra pessoa, sem ficha, já rolada de novo, com mais de 7 dias, ou segundo Bond. Os Fabula Points quem muda é a ficha.
+5. **Pedido do mestre** (passo 3): `check.type: "fu_check"`, `key` com os dois atributos na ordem do livro (`dex+ins`) e, conforme o tipo: `dl` (1 a 99, todos veem; sem ela e sem oposto é um Open Check), `opposed` (o outro lado rola o mesmo Check, sem `dl`), `group: {leaderId}` (Group Check; o líder é um dos `userIds`, com pelo menos um apoio) e `initiative: true` (Group Check de `dex+ins` com `dl` = a maior Initiative dos adversários; pode ter só o líder). Com `hiddenDl: true`, a DL vai na `dc` (só o mestre vê; sem `dl`) e o `success` do mestre segue o Check (Critical passa, Fumble falha; no Group Check, null). Sem `hiddenDl`, a `dc` não vale no Fabula Ultima.
+6. **Resposta ao pedido:** a `dl` da rolagem tem de ser a do pedido; no Group Check, `10` para o apoio e nenhuma para o líder (o front soma os apoios e compara). Só o apoio manda `leaderBond` (1 a 3, a força do Bond dele com o líder; fora da resposta a um Group Check, 400). Fora disso, 400 `check_mismatch`. O líder que rola antes de todos os apoios recebe 409 `leader_waits`.
+7. **Ataque e alvos do conflito** (passo 6): `check.weapon: {name, damage (−999 a 999), damageType}` grava o dano; a resposta traz `weapon.total` = HR + damage (nunca abaixo de 0; refeito ao invocar Trait). `check.targetId` (exige `weapon`, sem `dl` e sem `rollRequestId`) usa a Defense do alvo como DL; alvo escondido: a rolagem não grava a `dl` e só traz `passed` e `attackTarget: {id, name, hidden}` (Trait e Bond recalculam lendo o alvo de novo). Alvo que não existe: 400 `target_not_found`. Com `weapon.magic: true` (Rare Item com a Quality Magical, passo 7), vale a Magic Defense do alvo; alvo sem Magic Defense: 400 `target_without_magic_defense`; a resposta traz `weapon.magic`. Os alvos ficam em `campaigns.conflict_targets` (JSONB, migration `AlvosDoConflitoFu`), vêm em `tray.targets` do detalhe (sem as defesas escondidas para os jogadores) e mudam com o evento `TrayTargetsChanged` (`{campaignId, targets}`, completo só para o mestre).
+8. **Feitiço ofensivo e Magic Check** (passo 8): `check.spell: {name, damage?, damageType?}` (só no `fu_check`, não junto da `weapon`; `damage` e `damageType` vão juntos) grava o dano: a resposta traz `spell.total` = HR + damage. `check.targetIds` (1 a 20 alvos do conflito, sem repetir; exige `spell`, sem `dl` e sem `rollRequestId`): um Magic Check só para todos, e a resposta traz `spellTargets: [{id, name, hidden, magicDefense?, hit}]` (atingido com Magic Defense igual ou menor que o total; Critical atinge todos, Fumble nenhum; escondido sem `magicDefense`; Trait e Bond refazem o `hit`). Alvo que não existe: 400 `target_not_found`; sem Magic Defense: 400 `target_without_magic_defense`. Sem `targetIds`, a `dl` opcional é a Magic Defense digitada. Sem migration.
+9. **Opportunity do Critical** (passo 9): `POST .../opportunity` com `{choice, notes?}` grava `check.opportunity` (evento `RollUpdated`). `choice` é um dos ids de `CheckDoFabulaUltima.Oportunidades` (`afflict`, `assess`, `bond`, `unmask`, `favor`, `information`, `lost-item`, `faux-pas`, `progress`, `plot-twist`, `advantage`, `other`); `notes` até 200 caracteres, obrigatória em `other`. Só quem rolou, só num Check do Fabula Ultima com Critical que não foi rolado de novo pelo Trait (409 `cannot_choose_opportunity`); dá para trocar. O Trait que rola de novo não leva a Opportunity. Sem migration.
 
 **Listas**
 
@@ -932,12 +986,12 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 **Tempo real** (no `CampaignHub`, só depois de gravar; falha ao empurrar só vira log)
 
-| Evento | Quando | Para quem | Payload |
-| --- | --- | --- | --- |
-| `RollCreated` | rolagem gravada | quem rolou (`Clients.User`), o mestre (`campaign:{id}:mestre`, e as conexões dele com a bandeja aberta fora desse grupo) e `campaign:{id}:bandeja` | a rolagem, com `diceColor` (a cor atual do dado de quem rolou, ou `null`); completa para quem rolou e para o mestre, mascarada na oculta para os jogadores da bandeja |
-| `TrayPresenceChanged` | a lista de quem está com a bandeja aberta mudou (abrir, fechar, desconectar, remoção) | `campaign:{id}` | `{campaignId, users: [{userId, name, nick, avatarUrl}]}` |
-| `TrayModeChanged` | `PUT /tray` que mudou o modo | `campaign:{id}` | `{campaignId, mode}` |
-| `RollRequestChanged` | pedido criado, respondido ou encerrado (pelo mestre, sozinho ou na remoção) | completo para `campaign:{id}:mestre`; sem `dc`/`success` para as outras conexões de `campaign:{id}` | `{rollRequest}` |
+| Evento                | Quando                                                                                | Para quem                                                                                                                                          | Payload                                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RollCreated`         | rolagem gravada                                                                       | quem rolou (`Clients.User`), o mestre (`campaign:{id}:mestre`, e as conexões dele com a bandeja aberta fora desse grupo) e `campaign:{id}:bandeja` | a rolagem, com `diceColor` (a cor atual do dado de quem rolou, ou `null`); completa para quem rolou e para o mestre, mascarada na oculta para os jogadores da bandeja |
+| `TrayPresenceChanged` | a lista de quem está com a bandeja aberta mudou (abrir, fechar, desconectar, remoção) | `campaign:{id}`                                                                                                                                    | `{campaignId, users: [{userId, name, nick, avatarUrl}]}`                                                                                                              |
+| `TrayModeChanged`     | `PUT /tray` que mudou o modo                                                          | `campaign:{id}`                                                                                                                                    | `{campaignId, mode}`                                                                                                                                                  |
+| `RollRequestChanged`  | pedido criado, respondido ou encerrado (pelo mestre, sozinho ou na remoção)           | completo para `campaign:{id}:mestre`; sem `dc`/`success` para as outras conexões de `campaign:{id}`                                                | `{rollRequest}`                                                                                                                                                       |
 
 - **Ninguém recebe a mesma rolagem duas vezes:** quem rolou recebe só pelo `Clients.User`, e as conexões dele e do mestre ficam de fora do envio para a bandeja (`GroupExcept`). O mestre não recebe a versão sem CD do pedido.
 - Emissão em `EventosDasRolagens` (porta `IRolagemTempoReal`, implementada por `HubRolagemTempoReal`) e `EventosDaBandeja` (porta `IBandejaTempoReal`, implementada por `HubBandejaTempoReal`). A presença vem da porta `IPresencaNaBandeja`, implementada pela `ConexoesNaCampanha`.
@@ -948,37 +1002,112 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 Regras no `RolagemService`, `PedidoDeTesteService` e `BandejaService` (que implementa a porta `IBandejaDaCampanha` do detalhe da campanha); respostas e ocultação no `RespostasDasRolagens`; repositório `RolagemRepository`.
 
+## Clocks (Fabula Ultima)
+
+Clocks compartilhados da campanha (passo 10). Só em campanha de Fabula Ultima (409 `clocks_only_fu`). Todos os endpoints exigem `Authorization: Bearer`; os de escrita devolvem a lista inteira, na ordem.
+
+| Endpoint                                            | Quem                                | Corpo                                      | Respostas                   |
+| --------------------------------------------------- | ----------------------------------- | ------------------------------------------ | --------------------------- |
+| `GET /api/campaigns/{id}/clocks`                    | membros (jogador só vê os visíveis) | —                                          | 200 lista · 404             |
+| `POST /api/campaigns/{id}/clocks`                   | mestre                              | `{name, type, sections, visibleToPlayers}` | 201 lista · 400 · 403 · 409 |
+| `PUT /api/campaigns/{id}/clocks/{clockId}`          | mestre                              | `{name, type, sections, visibleToPlayers}` | 200 lista · 400 · 403 · 404 |
+| `POST /api/campaigns/{id}/clocks/{clockId}/advance` | mestre                              | `{delta}` (−12 a 12, sem 0)                | 200 lista · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/clocks/order`              | mestre                              | `{clockIds}` (todos, na ordem nova)        | 200 lista · 400 · 403       |
+| `DELETE /api/campaigns/{id}/clocks/{clockId}`       | mestre                              | —                                          | 204 · 403 · 404             |
+
+Clock: `{id, name, type: "progress" | "threat", sections (4 a 12), filled, visibleToPlayers, position}`. O avanço para em 0 e no total; editar o total corta as preenchidas. Escrita com `SELECT ... FOR UPDATE` na linha.
+
+**Modelo:** tabela `campaign_clocks` (migration `ClocksDaCampanha`), FK cascade para `campaigns`, checks em `sections`, `filled` e `type`, índice em (`campaign_id`, `position`).
+
+**Tempo real:** `ClockChanged` `{campaignId, clockId, action: created | updated | advanced | deleted | reordered}`, sem os dados. Vai para o grupo da campanha se o Clock estava ou ficou visível; escondido, só para o mestre.
+
+## Músicas da campanha
+
+O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha ou documento dela) aberta ouvem a mesma música, no mesmo ponto. Vale para todos os sistemas. Decisões do Matheus (22/12/2026): os arquivos ficam **no disco da VM**, fora do Supabase (o tráfego grátis de lá, 5 GB por mês, não aguenta áudio); **só o mestre** envia e controla; **20 MB por música e 200 MB por campanha**. O volume e o mudo são de cada navegador e não passam pela API.
+
+| Endpoint | Quem | Corpo | Respostas |
+| --- | --- | --- | --- |
+| `GET /api/campaigns/{id}/music` | membros | — | 200 `{canControl, tracks, player, usedBytes, limitBytes, maxFileBytes, serverNow}` · 404 |
+| `POST /api/campaigns/{id}/music/tracks?name=&durationMs=` | mestre | o próprio arquivo (corpo cru) | 201 música · 400 · 403 · 404 · 409 `music_campaign_full` · 503 |
+| `PUT /api/campaigns/{id}/music/tracks/{trackId}` | mestre | `{name}` | 200 música · 400 · 403 · 404 |
+| `DELETE /api/campaigns/{id}/music/tracks/{trackId}` | mestre | — | 204 · 403 · 404 |
+| `PUT /api/campaigns/{id}/music/player` | mestre | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404 |
+| `POST /api/campaigns/{id}/music/player/advance` | membros | `{version}` | 200 tocador · 404 |
+| `GET /api/music/{arquivo}` | qualquer um (sem login) | — | 200/206 áudio (com Range) · 404 |
+
+- Música: `{id, name, url, durationMs, sizeBytes}`. Tocador: `{track, playing, positionMs, startedAt, repeat, version}`. Tocando, a música estava em `positionMs` no instante `startedAt`; o front calcula o ponto atual com o `serverNow` (diferença de relógio) e acerta o áudio a cada 5 s. Os jogadores recebem `tracks` vazio e `usedBytes` 0: só veem o que toca.
+- **Envio:** a API recebe o arquivo em fluxo (nada inteiro na memória) e reconhece o formato pelos primeiros bytes (MP3, OGG, M4A, WAV); o tipo do navegador não conta. A duração vem do front (lida pelo navegador; de 1 s a 6 h). O limite da campanha é conferido de novo no fim, com a linha do tocador travada. O disco precisa ficar com 3 GB livres; abaixo disso, 503.
+- **Arquivo:** `{guid aleatório}.{ext}` na pasta `Musicas:Pasta` (na imagem Docker, `/data/musicas`, num volume). O nome aleatório é o segredo da URL, como as imagens públicas do bucket. Cache de um ano (o arquivo nunca muda).
+- **Seguir a lista:** quando a música acaba, qualquer membro avisa (`advance` com a versão em que ela tocava); vale o primeiro aviso, e só se a música já devia ter acabado (2 s de folga).
+- **Mesa vazia:** com ninguém na campanha por mais de 5 minutos, a música é pausada no ponto em que a última pessoa saiu, na próxima entrada (`JoinCampaign` ou `GET`).
+- Apagar a música que toca para a mesa; excluir a campanha apaga os arquivos dela.
+
+**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migration `MusicasDaCampanha`), FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
+
+**Tempo real:** `MusicChanged` `{campaignId, player, tracksChanged}` para o grupo da campanha, com o tocador inteiro (todos trocam de música sem buscar de novo); `tracksChanged` diz à tela do mestre que a lista mudou.
+
+## Mapas mentais
+
+Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, renomeia e edita; o mestre trava, destrava e apaga. Travado, só o mestre muda. A regra da mesa `mindMaps` só liga a seção: a API não confere.
+
+| Endpoint                                            | Quem    | Corpo                                    | Resposta                    |
+| --------------------------------------------------- | ------- | ---------------------------------------- | --------------------------- |
+| `GET /api/campaigns/{id}/mind-maps`                 | membros | —                                        | 200 lista, sem o conteúdo   |
+| `GET /api/campaigns/{id}/mind-maps/{mapId}`         | membros | —                                        | 200 com `nodes` e `links` · 404 |
+| `POST /api/campaigns/{id}/mind-maps`                | membros | `{name}`                                 | 201                         |
+| `PATCH /api/campaigns/{id}/mind-maps/{mapId}`       | membros | `{name?, locked?}` (`locked`, só mestre) | 200 · 403                   |
+| `POST /api/campaigns/{id}/mind-maps/{mapId}/changes` | membros | só o que mudou: `{nodes, links, removed}` | 200 · 403 `mind_map_locked` |
+| `DELETE /api/campaigns/{id}/mind-maps/{mapId}`      | mestre  | —                                        | 204 · 403                   |
+| `GET .../mind-maps/{mapId}/comments`                | membros | —                                        | 200 lista, do mais antigo ao mais novo |
+| `POST .../mind-maps/{mapId}/comments`               | membros | `{nodeId, text}`                         | 201 · 403 `mind_map_locked` |
+| `DELETE .../mind-maps/{mapId}/comments/{commentId}` | autor ou mestre | —                                | 204 · 403                   |
+| `GET .../mind-maps/{mapId}/versions`                | membros | —                                        | 200 lista `{id, changedAt, authorName, nodeCount}` |
+| `GET .../mind-maps/{mapId}/versions/{versionId}`    | membros | —                                        | 200 com `nodes` e `links`   |
+| `POST .../mind-maps/{mapId}/versions/{versionId}/restore` | membros | —                                  | 200, como o `changes` · 403 `mind_map_locked` |
+
+**Itens:** além do texto, da cor e do lado, um item pode ter `note` (até 4000 caracteres), `link` (http, https ou o caminho de uma ficha ou documento no site) e `image` `{url, width, height}`. A imagem só entra pelo [upload](#uploads) de tipo `mindmap`; um endereço de fora responde 400. Ela fica no storage enquanto o mapa existir, porque o desfazer e as versões podem trazer o item de volta, e sai com o mapa ou com a campanha se nenhum outro mapa a usar.
+
+**Comentários:** por item, até 1000 caracteres e 500 por mapa. Travado, o jogador só lê.
+
+**Histórico:** o servidor guarda como o mapa estava a cada 5 minutos de edição e antes de apagar 5 itens ou mais de uma vez, até 40 versões por mapa (as mais antigas saem). Voltar para uma versão guarda antes o estado atual e segue para a mesa como uma edição comum.
+
+**Edição junta:** a tela manda só os itens e campos que mudaram, e o servidor junta com o que está salvo (`ConteudoDoMapaMental`), com `SELECT ... FOR UPDATE` na linha. Itens diferentes não brigam; no mesmo campo do mesmo item, vale o último. Quem edita um item apagado por outro não o traz de volta, e um item movido para um pai que não existe mais volta para o pai antigo. Limites: 1000 itens, 300 ligações e 500 caracteres por texto.
+
+**Modelo:** tabela `campaign_mind_maps` (migration `MapasMentais`), FK cascade para `campaigns`, conteúdo em jsonb (até 1.000.000 de caracteres) e `version`, que sobe a cada mudança. `campaign_mind_map_versions` e `campaign_mind_map_comments` (migration `HistoricoEComentariosDosMapasMentais`), FK cascade para o mapa.
+
+**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo. `action`: `created`, `updated`, `deleted`, `content` ou `comments`.
+
 ## Conteúdo D&D (seed)
 
 O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
 
 **Arquivos**
 
-| Pasta | O quê |
-| --- | --- |
-| `seed/dnd/2024/*.json` | Registros do SRD 5.2.1 (`origin: "2024"`), um array por arquivo (ex.: `condicoes.json`) |
-| `seed/dnd/legacy/*.json` | Registros do SRD 5.1 (`origin: "legacy"`) |
+| Pasta                                  | O quê                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seed/dnd/2024/*.json`                 | Registros do SRD 5.2.1 (`origin: "2024"`), um array por arquivo (ex.: `condicoes.json`)                                                           |
+| `seed/dnd/legacy/*.json`               | Registros do SRD 5.1 (`origin: "legacy"`)                                                                                                         |
 | `seed/dnd/_schemas/<tipo>.schema.json` | JSON Schema de cada tipo (seção 5 da especificação) e `common.schema.json` (envelope, `effects`, `grants`…). **Só documentação**: a carga não usa |
 
 **Seed completo** (opção B, 11 lotes): 1.825 registros 2024 e 42 Legacy. O Legacy só traz o que não tem equivalente no 2024 e é jogado com as regras e o equipamento do 2024.
 
-| Origem | Arquivo | Tipo | Registros |
-| --- | --- | --- | --- |
-| 2024 | `atributos`, `pericias`, `condicoes`, `tipos-de-dano`, `idiomas`, `propriedades-de-armas`, `maestrias`, `escolas-de-magia`, `tendencias`, `tipos-de-criatura`, `tamanhos`, `raridades`, `acoes` | referência (13 tipos) | 145 |
-| 2024 | `regras` | `rule` | 128 |
-| 2024 | `tabelas` | `table` | 19 |
-| 2024 | `equipamento` | `equipment` | 239 |
-| 2024 | `especies` / `subespecies` | `species` / `subspecies` | 9 / 24 |
-| 2024 | `antecedentes` | `background` | 4 |
-| 2024 | `talentos` | `feat` | 17 |
-| 2024 | `classes` / `subclasses` / `caracteristicas` | `class` / `subclass` / `feature` | 12 / 12 / 270 |
-| 2024 | `magias` | `spell` | 339 |
-| 2024 | `itens-magicos` | `magicItem` | 277 |
-| 2024 | `monstros` | `monster` | 330 |
-| legacy | `racas` / `subracas` | `species` / `subspecies` | 4 / 2 |
-| legacy | `equipamento` | `equipment` | 26 |
-| legacy | `itens-magicos` | `magicItem` | 1 |
-| legacy | `monstros` | `monster` | 9 |
+| Origem | Arquivo                                                                                                                                                                                         | Tipo                             | Registros     |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------- |
+| 2024   | `atributos`, `pericias`, `condicoes`, `tipos-de-dano`, `idiomas`, `propriedades-de-armas`, `maestrias`, `escolas-de-magia`, `tendencias`, `tipos-de-criatura`, `tamanhos`, `raridades`, `acoes` | referência (13 tipos)            | 145           |
+| 2024   | `regras`                                                                                                                                                                                        | `rule`                           | 128           |
+| 2024   | `tabelas`                                                                                                                                                                                       | `table`                          | 19            |
+| 2024   | `equipamento`                                                                                                                                                                                   | `equipment`                      | 239           |
+| 2024   | `especies` / `subespecies`                                                                                                                                                                      | `species` / `subspecies`         | 9 / 24        |
+| 2024   | `antecedentes`                                                                                                                                                                                  | `background`                     | 4             |
+| 2024   | `talentos`                                                                                                                                                                                      | `feat`                           | 17            |
+| 2024   | `classes` / `subclasses` / `caracteristicas`                                                                                                                                                    | `class` / `subclass` / `feature` | 12 / 12 / 270 |
+| 2024   | `magias`                                                                                                                                                                                        | `spell`                          | 339           |
+| 2024   | `itens-magicos`                                                                                                                                                                                 | `magicItem`                      | 277           |
+| 2024   | `monstros`                                                                                                                                                                                      | `monster`                        | 330           |
+| legacy | `racas` / `subracas`                                                                                                                                                                            | `species` / `subspecies`         | 4 / 2         |
+| legacy | `equipamento`                                                                                                                                                                                   | `equipment`                      | 26            |
+| legacy | `itens-magicos`                                                                                                                                                                                 | `magicItem`                      | 1             |
+| legacy | `monstros`                                                                                                                                                                                      | `monster`                        | 9             |
 
 O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e do publish (`<app>/seed/dnd`), e o `Dockerfile` copia a pasta para a imagem (`/app/seed/dnd`).
 
@@ -986,10 +1115,10 @@ O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e d
 
 **Configuração**
 
-| Chave | Para quê | Padrão |
-| --- | --- | --- |
-| `ConteudoDnd:Carregar` | Carrega o seed na subida | `true`; `false` no ambiente Testing (a `RPGuildApiFactory` também desliga) |
-| `ConteudoDnd:Pasta` | Pasta com `2024/` e `legacy/`. Relativa ao diretório da aplicação, ou absoluta | `seed/dnd` (vale no `dotnet run` e no Docker) |
+| Chave                  | Para quê                                                                       | Padrão                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `ConteudoDnd:Carregar` | Carrega o seed na subida                                                       | `true`; `false` no ambiente Testing (a `RPGuildApiFactory` também desliga) |
+| `ConteudoDnd:Pasta`    | Pasta com `2024/` e `legacy/`. Relativa ao diretório da aplicação, ou absoluta | `seed/dnd` (vale no `dotnet run` e no Docker)                              |
 
 **Carga** (`CargaDoSeed`, na subida, depois das migrations quando `Database:MigrateOnStartup` está ligado)
 
@@ -1017,15 +1146,15 @@ O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e d
 
 **Log** (categoria `RPGuild.Application.Conteudo.CargaDoSeed`, sempre com o prefixo "Conteúdo D&D:")
 
-| Nível | Mensagem |
-| --- | --- |
-| Information | `seed carregado de <pasta>: N inseridos, N atualizados, N iguais, N avisos.` |
-| Warning | `conteúdo mudou sem subir a version em <tipo> <slug> (<origem>); não gravado.` |
-| Warning | `version do arquivo (X) menor que a do banco (Y) em <tipo> <slug> (<origem>); não gravado.` |
-| Warning | `<tipo> <slug> (<origem>) está no banco, mas sumiu dos arquivos; mantido.` |
-| Warning | `a tabela system_content ainda não existe (migration pendente?); seed não carregado.` |
-| Error | `seed com N erro(s); nada foi gravado.` e uma linha por erro: `<arquivo> › <slug>: <problema>` |
-| Error | `a carga do seed falhou e nada foi gravado.` (exceção, ex.: banco fora) |
+| Nível       | Mensagem                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| Information | `seed carregado de <pasta>: N inseridos, N atualizados, N iguais, N avisos.`                   |
+| Warning     | `conteúdo mudou sem subir a version em <tipo> <slug> (<origem>); não gravado.`                 |
+| Warning     | `version do arquivo (X) menor que a do banco (Y) em <tipo> <slug> (<origem>); não gravado.`    |
+| Warning     | `<tipo> <slug> (<origem>) está no banco, mas sumiu dos arquivos; mantido.`                     |
+| Warning     | `a tabela system_content ainda não existe (migration pendente?); seed não carregado.`          |
+| Error       | `seed com N erro(s); nada foi gravado.` e uma linha por erro: `<arquivo> › <slug>: <problema>` |
+| Error       | `a carga do seed falhou e nada foi gravado.` (exceção, ex.: banco fora)                        |
 
 **Testes:** a carga não roda nos testes de integração (`ConteudoDnd:Carregar=false`), e o Respawn não limpa `system_content`.
 
@@ -1039,11 +1168,11 @@ O `RPGuild.Api.csproj` copia `seed/dnd/{2024,legacy}` para o output do build e d
 
 Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar campanha). 401 sem token. Regras no `CatalogoService`, consultas no `CatalogoRepository`, controller `SystemContentController`.
 
-| Endpoint | Entrada | Saída |
-| --- | --- | --- |
-| `GET /api/systems/{systemSlug}/content` | query: `type` (obrigatório), `origin?` (`2024` \| `legacy`; sem ele, as duas), `q?`, filtros do tipo | 200 `[item leve]` · 304 · 400 · 404 |
-| `GET /api/systems/{systemSlug}/content/{type}/{origin}/{slug}` | — | 200 `{type, slug, origin, name, version, data}` · 304 · 400 · 404 |
-| `POST /api/systems/{systemSlug}/content/batch` | `{refs: [{type, slug, origin}]}` (até **500**) | 200 `{items: [registro completo], notFound: [refs]}` · 304 · 400 · 404 |
+| Endpoint                                                       | Entrada                                                                                              | Saída                                                                  |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `GET /api/systems/{systemSlug}/content`                        | query: `type` (obrigatório), `origin?` (`2024` \| `legacy`; sem ele, as duas), `q?`, filtros do tipo | 200 `[item leve]` · 304 · 400 · 404                                    |
+| `GET /api/systems/{systemSlug}/content/{type}/{origin}/{slug}` | —                                                                                                    | 200 `{type, slug, origin, name, version, data}` · 304 · 400 · 404      |
+| `POST /api/systems/{systemSlug}/content/batch`                 | `{refs: [{type, slug, origin}]}` (até **500**)                                                       | 200 `{items: [registro completo], notFound: [refs]}` · 304 · 400 · 404 |
 
 **Listagem:** sem paginação, um tipo por chamada, ordenada pelo nome sem acento (`lower(unaccent(nome))`, depois origem e slug). Item leve: `type`, `slug`, `origin`, `name`, `originalName`, `version`, `summary` (`data.summary` ou null) e os campos de filtro do tipo (abaixo). Tamanho aproximado: spell 91 KB (339), monster 73 KB (339), magicItem 60 KB (278), equipment 54 KB (265), sem compressão.
 
@@ -1051,14 +1180,14 @@ Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar camp
 
 **Filtros** (lidos de `data`; filtro de outro tipo é 400):
 
-| Tipo | Filtro | Campo | Volta no item |
-| --- | --- | --- | --- |
-| `spell` | `level`, `school`, `class` | `level`, `school`, `classes` (o slug da classe está na lista) | `level`, `school`, `classes` |
-| `equipment` | `kind` | `kind` | `kind` |
-| `magicItem` | `rarity` | `rarity`: o texto, ou uma das variantes de `byVariant`; `rarity=varies` acha os `"varies"` e todos os `byVariant` | `rarity` (texto ou `{byVariant}`) |
-| `monster` | `cr`, `creatureType` | `cr` (texto: `"1/4"`, `"17"`), `creatureType` | `cr`, `creatureType` |
-| `feat` | `category` | `category` | `category` |
-| `feature` | `class` | `owner.class` (a classe dona; as características de subclasse também) | `ownerClass` |
+| Tipo        | Filtro                     | Campo                                                                                                             | Volta no item                     |
+| ----------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `spell`     | `level`, `school`, `class` | `level`, `school`, `classes` (o slug da classe está na lista)                                                     | `level`, `school`, `classes`      |
+| `equipment` | `kind`                     | `kind`                                                                                                            | `kind`                            |
+| `magicItem` | `rarity`                   | `rarity`: o texto, ou uma das variantes de `byVariant`; `rarity=varies` acha os `"varies"` e todos os `byVariant` | `rarity` (texto ou `{byVariant}`) |
+| `monster`   | `cr`, `creatureType`       | `cr` (texto: `"1/4"`, `"17"`), `creatureType`                                                                     | `cr`, `creatureType`              |
+| `feat`      | `category`                 | `category`                                                                                                        | `category`                        |
+| `feature`   | `class`                    | `owner.class` (a classe dona; as características de subclasse também)                                             | `ownerClass`                      |
 
 **Lote:** referências repetidas contam uma vez; `items` vêm na ordem das refs e `notFound` traz as que não existem. É só leitura: POST só por causa do corpo.
 
@@ -1076,37 +1205,37 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 
 **Matriz** (`MatrizDeNotificacoes`, o único lugar com os canais):
 
-| Tipo | Nº | Sininho | E-mail | Para quem | `data` |
-| --- | --- | --- | --- | --- | --- |
-| `welcome` | 1 | sim | fila | o próprio usuário | `{}` |
-| `password_reset` | 2 | — | **direto** | o próprio usuário | — |
-| `password_changed` | 3 | — | fila | o próprio usuário | — |
-| `email_changed` | 4 | — | fila | o e-mail **antigo** | — |
-| `email_confirmation` | — | — | **direto** | o e-mail novo | — |
-| `account_deleted` | — | — | fila | o endereço que a conta tinha, depois de excluída | — |
-| `friend_request_received` | 5 | sim | fila | destinatário do pedido | `{friendRequestId, fromUserId, fromName, fromNick}` |
-| `friend_request_accepted` | 6 | sim | — | quem enviou o pedido | `{userId, name, nick}` |
-| `friend_request_declined` | 7 | sim | — | quem enviou o pedido | `{userId, name, nick}` |
-| `invite_received` | 9 | sim | fila | o convidado | `{inviteId, campaignId, campaignName, gmName, gmNick}` |
-| `invite_accepted` | 10 | sim | — | o mestre | `{inviteId, campaignId, campaignName, userId, name, nick}` |
-| `invite_declined` | 11 | sim | — | o mestre | `{inviteId, campaignId, campaignName, userId, name, nick}` |
-| `invite_canceled` | 12 | sim | — | o convidado (cancelado pelo mestre, amizade desfeita ou campanha excluída) | `{campaignId, campaignName}` |
-| `player_joined` | 13 | sim | fila | os outros jogadores | `{campaignId, campaignName, userId, name, nick}` |
-| `leave_requested` | 14 | sim | fila | o mestre | `{leaveRequestId, campaignId, campaignName, userId, name, nick, message}` |
-| `leave_request_answered` | 15 | sim | fila | o jogador do pedido | `{leaveRequestId, campaignId, campaignName, result: "approved" \| "declined", reason}` (`reason` só na recusa, e pode ser null) |
-| `removed_from_campaign` | 16 | sim | fila | o jogador removido sem pedido | `{campaignId, campaignName, gmName}` |
-| `campaign_updated` | 17 | sim | — | os jogadores (não o mestre) | `{campaignId, campaignName}` |
-| `campaign_deleted` | 18 | sim | fila | os jogadores (não o mestre) | `{campaignName, gmName}` |
-| `session_invite` | 19 | sim | fila | o convidado | `{sessionId, title, campaignId, campaignName, gmName, gmNick, start, durationMin}` |
-| `session_updated` | 20 | sim | fila | os convidados | `{sessionId, title, campaignId, campaignName, start, durationMin}` |
-| `session_canceled` | 21 | sim | fila | os convidados | `{sessionId, title, campaignId, campaignName, start, durationMin}` |
-| `session_uninvited` | 22 | sim | fila | quem saiu da lista | `{sessionId, title, campaignId, campaignName, start, durationMin}` |
-| `session_response` | 23 | sim | fila | o mestre | `{sessionId, title, campaignId, campaignName, start, durationMin, userId, name, nick, status, reason}` |
-| `session_reminder_24h` | 24 | — | fila | convidados com vou/talvez | — |
-| `session_reminder_1h` | 25 | — | fila | convidados com vou/talvez | — |
-| `document_published` | 28 | sim | — | os membros, menos o autor | `{documentId, title, campaignId, campaignName, name, nick}` (`name` e `nick` do autor) |
-| `document_updated` | 29 | sim | — | os membros, menos o autor | `{documentId, title, campaignId, campaignName, name, nick}` |
-| `session_conflict` | 26 | sim | — | o próprio usuário | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
+| Tipo                      | Nº  | Sininho | E-mail     | Para quem                                                                  | `data`                                                                                                                                                                                              |
+| ------------------------- | --- | ------- | ---------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `welcome`                 | 1   | sim     | fila       | o próprio usuário                                                          | `{}`                                                                                                                                                                                                |
+| `password_reset`          | 2   | —       | **direto** | o próprio usuário                                                          | —                                                                                                                                                                                                   |
+| `password_changed`        | 3   | —       | fila       | o próprio usuário                                                          | —                                                                                                                                                                                                   |
+| `email_changed`           | 4   | —       | fila       | o e-mail **antigo**                                                        | —                                                                                                                                                                                                   |
+| `email_confirmation`      | —   | —       | **direto** | o e-mail novo                                                              | —                                                                                                                                                                                                   |
+| `account_deleted`         | —   | —       | fila       | o endereço que a conta tinha, depois de excluída                           | —                                                                                                                                                                                                   |
+| `friend_request_received` | 5   | sim     | fila       | destinatário do pedido                                                     | `{friendRequestId, fromUserId, fromName, fromNick}`                                                                                                                                                 |
+| `friend_request_accepted` | 6   | sim     | —          | quem enviou o pedido                                                       | `{userId, name, nick}`                                                                                                                                                                              |
+| `friend_request_declined` | 7   | sim     | —          | quem enviou o pedido                                                       | `{userId, name, nick}`                                                                                                                                                                              |
+| `invite_received`         | 9   | sim     | fila       | o convidado                                                                | `{inviteId, campaignId, campaignName, gmName, gmNick}`                                                                                                                                              |
+| `invite_accepted`         | 10  | sim     | —          | o mestre                                                                   | `{inviteId, campaignId, campaignName, userId, name, nick}`                                                                                                                                          |
+| `invite_declined`         | 11  | sim     | —          | o mestre                                                                   | `{inviteId, campaignId, campaignName, userId, name, nick}`                                                                                                                                          |
+| `invite_canceled`         | 12  | sim     | —          | o convidado (cancelado pelo mestre, amizade desfeita ou campanha excluída) | `{campaignId, campaignName}`                                                                                                                                                                        |
+| `player_joined`           | 13  | sim     | fila       | os outros jogadores                                                        | `{campaignId, campaignName, userId, name, nick}`                                                                                                                                                    |
+| `leave_requested`         | 14  | sim     | fila       | o mestre                                                                   | `{leaveRequestId, campaignId, campaignName, userId, name, nick, message}`                                                                                                                           |
+| `leave_request_answered`  | 15  | sim     | fila       | o jogador do pedido                                                        | `{leaveRequestId, campaignId, campaignName, result: "approved" \| "declined", reason}` (`reason` só na recusa, e pode ser null)                                                                     |
+| `removed_from_campaign`   | 16  | sim     | fila       | o jogador removido sem pedido                                              | `{campaignId, campaignName, gmName}`                                                                                                                                                                |
+| `campaign_updated`        | 17  | sim     | —          | os jogadores (não o mestre)                                                | `{campaignId, campaignName}`                                                                                                                                                                        |
+| `campaign_deleted`        | 18  | sim     | fila       | os jogadores (não o mestre)                                                | `{campaignName, gmName}`                                                                                                                                                                            |
+| `session_invite`          | 19  | sim     | fila       | o convidado                                                                | `{sessionId, title, campaignId, campaignName, gmName, gmNick, start, durationMin}`                                                                                                                  |
+| `session_updated`         | 20  | sim     | fila       | os convidados                                                              | `{sessionId, title, campaignId, campaignName, start, durationMin}`                                                                                                                                  |
+| `session_canceled`        | 21  | sim     | fila       | os convidados                                                              | `{sessionId, title, campaignId, campaignName, start, durationMin}`                                                                                                                                  |
+| `session_uninvited`       | 22  | sim     | fila       | quem saiu da lista                                                         | `{sessionId, title, campaignId, campaignName, start, durationMin}`                                                                                                                                  |
+| `session_response`        | 23  | sim     | fila       | o mestre                                                                   | `{sessionId, title, campaignId, campaignName, start, durationMin, userId, name, nick, status, reason}`                                                                                              |
+| `session_reminder_24h`    | 24  | —       | fila       | convidados com vou/talvez                                                  | —                                                                                                                                                                                                   |
+| `session_reminder_1h`     | 25  | —       | fila       | convidados com vou/talvez                                                  | —                                                                                                                                                                                                   |
+| `document_published`      | 28  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}` (`name` e `nick` do autor)                                                                                                              |
+| `document_updated`        | 29  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
+| `session_conflict`        | 26  | sim     | —          | o próprio usuário                                                          | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.
 - O front monta o texto: a API guarda e devolve só `type` e `data`. Os `data` levam os ids e os nomes **de quando a notificação foi criada** (não são atualizados se a pessoa mudar o nome ou o nick).
@@ -1114,13 +1243,13 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 
 **Endpoints** (todos com Bearer, 401 sem token; cada usuário só vê as dele, e a de outro usuário dá 404, sem revelar que existe):
 
-| Endpoint | Saída |
-| --- | --- |
+| Endpoint                                        | Saída                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `GET /api/notifications?unread=&cursor=&limit=` | 200 `{items: [{id, type, data, isRead, createdAt}], nextCursor}` · 400 cursor ou limite inválido |
-| `GET /api/notifications/unread-count` | 200 `{total}` |
-| `POST /api/notifications/{id}/read` | 204 (idempotente) · 404 |
-| `POST /api/notifications/read-all` | 204 |
-| `DELETE /api/notifications/{id}` | 204 · 404 |
+| `GET /api/notifications/unread-count`           | 200 `{total}`                                                                                    |
+| `POST /api/notifications/{id}/read`             | 204 (idempotente) · 404                                                                          |
+| `POST /api/notifications/read-all`              | 204                                                                                              |
+| `DELETE /api/notifications/{id}`                | 204 · 404                                                                                        |
 
 **Paginação** (`GET /api/notifications`)
 
@@ -1152,13 +1281,13 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 
 **Eventos** (payload em camelCase; saem só **depois** de gravar no banco):
 
-| Evento | Quando | Payload |
-| --- | --- | --- |
-| `NotificationCreated` | o serviço central grava uma notificação no sininho | o item no mesmo formato do `GET /api/notifications`: `{id, type, data, isRead, createdAt}` |
-| `UnreadCount` | depois de criar, ler, ler todas ou apagar | `{total}` (recontado no banco) |
-| `NotificationRead` | `POST /api/notifications/{id}/read` que mudou o estado | `{id}` |
-| `NotificationsReadAll` | `POST /api/notifications/read-all` | `{}` |
-| `NotificationDeleted` | `DELETE /api/notifications/{id}` | `{id}` |
+| Evento                 | Quando                                                 | Payload                                                                                    |
+| ---------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `NotificationCreated`  | o serviço central grava uma notificação no sininho     | o item no mesmo formato do `GET /api/notifications`: `{id, type, data, isRead, createdAt}` |
+| `UnreadCount`          | depois de criar, ler, ler todas ou apagar              | `{total}` (recontado no banco)                                                             |
+| `NotificationRead`     | `POST /api/notifications/{id}/read` que mudou o estado | `{id}`                                                                                     |
+| `NotificationsReadAll` | `POST /api/notifications/read-all`                     | `{}`                                                                                       |
+| `NotificationDeleted`  | `DELETE /api/notifications/{id}`                       | `{id}`                                                                                     |
 
 - Ler de novo uma notificação já lida não manda nada: nem `NotificationRead` nem `UnreadCount`.
 - Ação na notificação de outro usuário (404) não manda nada para ninguém.
@@ -1170,31 +1299,33 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 
 **O front entra no grupo ao abrir a campanha e sai ao fechar.** Sem `JoinCampaign`, a conexão não recebe nada da campanha.
 
-| Método (o cliente chama) | O que faz |
-| --- | --- |
-| `JoinCampaign(campaignId)` | Só o mestre ou um jogador, conferido a cada chamada. Põe a conexão no grupo `campaign:{id}` e, se for o mestre, também no `campaign:{id}:mestre`. Quem não participa, ou campanha inexistente, recebe `HubException` com a mensagem genérica "Campanha não encontrada" (não revela que a campanha existe). |
-| `LeaveCampaign(campaignId)` | Tira a conexão dos dois grupos. Não dá erro se ela não estava neles. |
-| `OpenTray(campaignId)` | Abre a bandeja: a mesma checagem do `JoinCampaign` (e a mesma `HubException`), e a conexão entra no grupo `campaign:{id}:bandeja`. Se era a primeira conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`. |
-| `CloseTray(campaignId)` | Tira a conexão do grupo da bandeja. Não dá erro se ela não estava nele. Se era a última conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`. |
+| Método (o cliente chama)    | O que faz                                                                                                                                                                                                                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `JoinCampaign(campaignId)`  | Só o mestre ou um jogador, conferido a cada chamada. Põe a conexão no grupo `campaign:{id}` e, se for o mestre, também no `campaign:{id}:mestre`. Quem não participa, ou campanha inexistente, recebe `HubException` com a mensagem genérica "Campanha não encontrada" (não revela que a campanha existe). |
+| `LeaveCampaign(campaignId)` | Tira a conexão dos dois grupos. Não dá erro se ela não estava neles.                                                                                                                                                                                                                                       |
+| `OpenTray(campaignId)`      | Abre a bandeja: a mesma checagem do `JoinCampaign` (e a mesma `HubException`), e a conexão entra no grupo `campaign:{id}:bandeja`. Se era a primeira conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`.                                                                                 |
+| `CloseTray(campaignId)`     | Tira a conexão do grupo da bandeja. Não dá erro se ela não estava nele. Se era a última conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`.                                                                                                                                              |
 
 - Os grupos são por conexão: cada aba (ou aparelho) entra no seu. Os nomes ficam em `GruposDaCampanha` (`Todos(id)`, `Mestre(id)` e `Bandeja(id)`).
 - Depois de reconectar (por exemplo, com o token novo do refresh), o front chama `JoinCampaign` de novo: a conexão nova não está em grupo nenhum.
 
 **Eventos** (payload em camelCase; saem só **depois** de gravar no banco; nenhum leva e-mail):
 
-| Evento | Quando | Para quem | Payload |
-| --- | --- | --- | --- |
-| `MemberChanged` | aceite de convite (o jogador entrou) ou remoção (saiu) | `campaign:{id}` | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
-| `CampaignUpdated` | `PUT /campaigns/{id}` que mudou algo | `campaign:{id}` | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos) |
-| `RuleOptionsChanged` | `PUT /campaigns/{id}/rule-options` que mudou algo, ou `PUT .../development-phase` | `campaign:{id}` | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}}` |
-| `CampaignDeleted` | `DELETE /campaigns/{id}` | `campaign:{id}` | `{campaignId, campaignName}` |
-| `CharacterUpdated` | `PATCH /characters/{id}` com sucesso | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles) | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado |
-| `CharacterDeleted` | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre | `{characterId, campaignId}` |
-| `InvitesChanged` | convite criado (na criação da campanha ou depois), aceito, recusado ou cancelado (inclusive pela amizade desfeita) | só `campaign:{id}:mestre` | `{campaignId, action: "created" \| "accepted" \| "declined" \| "canceled", invite: {id, status, invitee: {userId, name, nick, avatarUrl}, createdAt}}` |
-| `SessionChanged` | sessão criada, alterada (algo mudou), convidados mudaram (inclusive na remoção do jogador, para cada sessão futura de que ele saiu), cancelada ou resposta que mudou algo | `campaign:{id}` | `{sessionId, campaignId, type: "created" \| "updated" \| "invitees" \| "canceled" \| "response"}`; o front busca a sessão de novo |
-| `DocumentChanged` | pasta ou documento criado, alterado, movido ou excluído; diário marcado ou desmarcado; documentos do jogador na remoção | pasta, ou documento privado antes e depois da ação: o dono (`Clients.User`) e `campaign:{id}:mestre`; documento público antes ou depois: `campaign:{id}` | `{campaignId, ownerId, itemType: "folder" \| "document", itemId, action: "created" \| "updated" \| "moved" \| "deleted"}`, sem título nem conteúdo; o front busca de novo |
-| `RollCreated` · `TrayPresenceChanged` · `TrayModeChanged` · `RollRequestChanged` | rolagens e bandeja | veja [Rolagens](#rolagens) | veja [Rolagens](#rolagens) |
-| `LeaveRequestChanged` | pedido de saída criado, cancelado, recusado ou aprovado (na remoção) | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`) | `{campaignId, requestId, type: "created" \| "canceled" \| "declined" \| "approved"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo |
+| Evento                                                                           | Quando                                                                                                                                                                    | Para quem                                                                                                                                                | Payload                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MemberChanged`                                                                  | aceite de convite (o jogador entrou) ou remoção (saiu)                                                                                                                    | `campaign:{id}`                                                                                                                                          | `{campaignId, type: "joined" \| "left", member}`, com `member` no formato do `GET /campaigns/{id}/members`: `{userId, name, nick, avatarUrl, role, joinedAt, character, attendance, lastRoll}` (`lastRoll` sempre null) |
+| `CampaignUpdated`                                                                | `PUT /campaigns/{id}` que mudou algo                                                                                                                                      | `campaign:{id}`                                                                                                                                          | `{id, name, description, system: {slug, name}, coverUrl, bannerUrl}`, sem `role` (o evento é igual para todos)                                                                                                          |
+| `RuleOptionsChanged`                                                             | `PUT /campaigns/{id}/rule-options` que mudou algo, ou `PUT .../development-phase`                                                                                         | `campaign:{id}`                                                                                                                                          | `{campaignId, ruleOptions: {allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}}`                                                                                                                     |
+| `CampaignDeleted`                                                                | `DELETE /campaigns/{id}`                                                                                                                                                  | `campaign:{id}`                                                                                                                                          | `{campaignId, campaignName}`                                                                                                                                                                                            |
+| `CharacterUpdated`                                                               | `PATCH /characters/{id}` com sucesso                                                                                                                                      | só o dono da ficha e o mestre (`Clients.Users`, todas as conexões deles)                                                                                 | `{characterId, campaignId, patch, updatedAt}`, com `patch` exatamente o merge patch aplicado                                                                                                                            |
+| `CharacterDeleted`                                                               | `DELETE /characters/{id}`; na remoção do jogador, cada ficha excluída                                                                                                     | só o dono da ficha e o mestre (`Clients.Users`); na remoção, só o mestre                                                                                 | `{characterId, campaignId}`                                                                                                                                                                                             |
+| `InvitesChanged`                                                                 | convite criado (na criação da campanha ou depois), aceito, recusado ou cancelado (inclusive pela amizade desfeita)                                                        | só `campaign:{id}:mestre`                                                                                                                                | `{campaignId, action: "created" \| "accepted" \| "declined" \| "canceled", invite: {id, status, invitee: {userId, name, nick, avatarUrl}, createdAt}}`                                                                  |
+| `SessionChanged`                                                                 | sessão criada, alterada (algo mudou), convidados mudaram (inclusive na remoção do jogador, para cada sessão futura de que ele saiu), cancelada ou resposta que mudou algo | `campaign:{id}`                                                                                                                                          | `{sessionId, campaignId, type: "created" \| "updated" \| "invitees" \| "canceled" \| "response"}`; o front busca a sessão de novo                                                                                       |
+| `DocumentChanged`                                                                | pasta ou documento criado, alterado, movido ou excluído; diário marcado ou desmarcado; documentos do jogador na remoção                                                   | pasta, ou documento privado antes e depois da ação: o dono (`Clients.User`) e `campaign:{id}:mestre`; documento público antes ou depois: `campaign:{id}` | `{campaignId, ownerId, itemType: "folder" \| "document", itemId, action: "created" \| "updated" \| "moved" \| "deleted"}`, sem título nem conteúdo; o front busca de novo                                               |
+| `RollCreated` · `TrayPresenceChanged` · `TrayModeChanged` · `RollRequestChanged` | rolagens e bandeja                                                                                                                                                        | veja [Rolagens](#rolagens)                                                                                                                               | veja [Rolagens](#rolagens)                                                                                                                                                                                              |
+| `LeaveRequestChanged`                                                            | pedido de saída criado, cancelado, recusado ou aprovado (na remoção)                                                                                                      | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`)                                          | `{campaignId, requestId, type: "created" \| "canceled" \| "declined" \| "approved"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo                                                                     |
+| `ClockChanged`                                                                   | Clock criado, editado, avançado, reordenado ou apagado (Fabula Ultima)                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
+| `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado, comentado ou apagado | `campaign:{id}` | `{campaignId, mindMapId, action, change}`: veja [Mapas mentais](#mapas-mentais) |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.
@@ -1234,13 +1365,13 @@ E-mails em texto simples, em PT-BR, enviados por SMTP com MailKit (`SmtpEmailSen
 
 **Configuração**
 
-| Chave | Valor | Onde |
-| --- | --- | --- |
-| `Email:Host` · `Email:Port` · `Email:UseStartTls` | `smtp.gmail.com` · `587` · `true` | `appsettings.json` |
-| `Email:RemetenteNome` | `RPGuild` | `appsettings.json` |
-| `Email:Usuario` | o endereço Gmail que envia | `.env` (dev) / `Email__Usuario` (produção) |
-| `Email:Senha` | a senha de app | `.env` (dev) / `Email__Senha` (produção) |
-| `Email:RemetenteEmail` | o endereço do remetente (o mesmo Gmail) | `.env` (dev) / `Email__RemetenteEmail` (produção) |
+| Chave                                             | Valor                                   | Onde                                              |
+| ------------------------------------------------- | --------------------------------------- | ------------------------------------------------- |
+| `Email:Host` · `Email:Port` · `Email:UseStartTls` | `smtp.gmail.com` · `587` · `true`       | `appsettings.json`                                |
+| `Email:RemetenteNome`                             | `RPGuild`                               | `appsettings.json`                                |
+| `Email:Usuario`                                   | o endereço Gmail que envia              | `.env` (dev) / `Email__Usuario` (produção)        |
+| `Email:Senha`                                     | a senha de app                          | `.env` (dev) / `Email__Senha` (produção)          |
+| `Email:RemetenteEmail`                            | o endereço do remetente (o mesmo Gmail) | `.env` (dev) / `Email__RemetenteEmail` (produção) |
 
 Em dev, as credenciais ficam no `.env` da raiz do monorepo, que está no `.gitignore`. Copie do `.env.example` e preencha `Email__Usuario`, `Email__Senha` e `Email__RemetenteEmail`. A API carrega o `.env` com o DotNetEnv **só em Development**. As variáveis de ambiente valem mais que o `.env`: ele só preenche o que o ambiente não definiu e não altera as variáveis do processo. Em produção, tudo vem de variáveis de ambiente. Nenhuma credencial vai para arquivo versionado.
 
