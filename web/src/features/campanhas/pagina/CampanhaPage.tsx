@@ -42,7 +42,9 @@ import { Etiqueta, FundoDaCampanha } from '../comum'
 import { siglaDoSistema } from '../textos'
 import { ModalConfiguracoes, ModalSaida } from './ModaisDoBanner'
 import { ModalRemocao } from './ModalRemocao'
-import { AbasDaCampanha, BarraDaCampanha } from './NavegacaoDaCampanha'
+import { AREAS } from './areas'
+import { GavetaDaCampanha, MenuLateral } from './MenuLateral'
+import { EmBreve, Secao } from './Secao'
 import { SecaoDocumentos } from './SecaoDocumentos'
 import { SecaoFichas } from './SecaoFichas'
 import { temItensDoGrupo } from './itensDoGrupo'
@@ -56,7 +58,7 @@ import { SecaoVeiculos } from './SecaoVeiculos'
 import { SecaoRolagens } from './SecaoRolagens'
 import { SecaoSessoes } from './SecaoSessoes'
 import { SecaoVisaoGeral } from './SecaoVisaoGeral'
-import { SECOES, useSecoes } from './secoes'
+import { ID_DO_CONTEUDO, useSecoes, type IdDaSecao } from './secoes'
 
 /**
  * O tempo real da página: dados da campanha, entrada e saída de jogadores, convites e o que muda a
@@ -255,6 +257,22 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     setRemovendo(jogador)
     setRemoverAberto(true)
   }
+  // O que esta campanha tem e esta pessoa vê; a área sem nenhuma seção some do menu.
+  const existe = (id: IdDaSecao) =>
+    (id !== 'mapa' || mestre || !!mapaNaTela) &&
+    (id !== 'itens' || itensDoGrupo) &&
+    (id !== 'musicas' || mestre) &&
+    ((id !== 'clocks' && id !== 'veiculos') || fu)
+  const areas = AREAS.map((a) => ({ ...a, secoes: a.secoes.filter(existe) })).filter(
+    (a) => a.secoes.length > 0,
+  )
+  const menu = {
+    areas,
+    area: secoes.area,
+    atual: secoes.atual,
+    irParaArea: secoes.irParaArea,
+    irPara: secoes.irPara,
+  }
   const bandejaAberta = useBandejaDaTela(detalhe.id).aberta
   const celular = useCelular()
   useFecharBandejaAoSair(detalhe.id)
@@ -263,106 +281,129 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   return (
     <>
       <Hero detalhe={detalhe} onEngrenagem={() => setEngrenagemAberta(true)} />
-      <AbasDaCampanha
-        secoes={SECOES.filter(
-          (s) =>
-            (s.id !== 'mapa' || mapaNaTela) &&
-            (s.id !== 'itens' || itensDoGrupo) &&
-            (s.id !== 'musicas' || mestre) &&
-            (s.id !== 'clocks' || fu) &&
-            (s.id !== 'veiculos' || fu),
-        )}
-        atual={secoes.atual}
-        irPara={secoes.irPara}
-        abrirTudo={secoes.abrirTudo}
-        recolherTudo={secoes.recolherTudo}
-      />
-      <div className="mx-auto box-border w-full max-w-[1400px] flex-auto px-8 pt-8 pb-24 max-lg:px-4 max-lg:pt-1 max-lg:pb-14">
-        <SecaoJogadores
-          detalhe={detalhe}
-          membros={membros.data}
-          erroNosMembros={membros.isError}
-          aberta={secoes.aberta('jogadores')}
-          onAlternar={secoes.alternar}
-          onRemover={removerJogador}
-          meuId={usuario?.id}
-        />
-        <SecaoVisaoGeral
-          detalhe={detalhe}
-          meuId={usuario?.id}
-          aberta={secoes.aberta('visao')}
-          onAlternar={secoes.alternar}
-          onEditar={() => setEngrenagemAberta(true)}
-          onMarcarSessao={marcarSessao}
-        />
-        <SecaoSessoes
-          detalhe={detalhe}
-          aberta={secoes.aberta('sessoes')}
-          onAlternar={secoes.alternar}
-          onMarcar={marcarSessao}
-          onEditar={editarSessao}
-        />
-        <SecaoFichas
-          detalhe={detalhe}
-          meuId={usuario?.id}
-          aberta={secoes.aberta('fichas')}
-          onAlternar={secoes.alternar}
-        />
-        <SecaoDocumentos
-          detalhe={detalhe}
-          aberta={secoes.aberta('documentos')}
-          onAlternar={secoes.alternar}
-        />
-        {mapaNaTela && (
-          <SecaoMapa
-            detalhe={detalhe}
-            mapa={mapaNaTela}
-            meuId={usuario?.id}
-            aberta={secoes.aberta('mapa')}
-            onAlternar={secoes.alternar}
-          />
-        )}
-        {itensDoGrupo && (
-          <SecaoItensDoGrupo
-            detalhe={detalhe}
-            meuId={usuario?.id}
-            aberta={secoes.aberta('itens')}
-            onAlternar={secoes.alternar}
-          />
-        )}
-        {mestre && (
-          <SecaoMusicas
-            detalhe={detalhe}
-            aberta={secoes.aberta('musicas')}
-            onAlternar={secoes.alternar}
-          />
-        )}
-        {fu && (
-          <SecaoClocks
-            detalhe={detalhe}
-            aberta={secoes.aberta('clocks')}
-            onAlternar={secoes.alternar}
-          />
-        )}
-        {fu && (
-          <SecaoVeiculos
-            detalhe={detalhe}
-            aberta={secoes.aberta('veiculos')}
-            onAlternar={secoes.alternar}
-          />
-        )}
-        <SecaoRolagens
-          detalhe={detalhe}
-          meuId={usuario?.id}
-          aberta={secoes.aberta('rolagens')}
-          onAlternar={secoes.alternar}
-        />
+      <GavetaDaCampanha nome={detalhe.name} {...menu} />
+      <div id={ID_DO_CONTEUDO} className="camp-corpo">
+        <MenuLateral {...menu} />
+        {/* A chave refaz a entrada das seções a cada troca de área. */}
+        <div key={secoes.area} className="min-w-0">
+          {secoes.area === 'mesa' && (
+            <>
+              <SecaoVisaoGeral
+                detalhe={detalhe}
+                meuId={usuario?.id}
+                aberta={secoes.aberta('visao')}
+                onAlternar={secoes.alternar}
+                onEditar={() => setEngrenagemAberta(true)}
+                onMarcarSessao={marcarSessao}
+              />
+              <SecaoSessoes
+                detalhe={detalhe}
+                aberta={secoes.aberta('sessoes')}
+                onAlternar={secoes.alternar}
+                onMarcar={marcarSessao}
+                onEditar={editarSessao}
+              />
+              <SecaoRolagens
+                detalhe={detalhe}
+                meuId={usuario?.id}
+                aberta={secoes.aberta('rolagens')}
+                onAlternar={secoes.alternar}
+              />
+              {fu && (
+                <SecaoClocks
+                  detalhe={detalhe}
+                  aberta={secoes.aberta('clocks')}
+                  onAlternar={secoes.alternar}
+                />
+              )}
+            </>
+          )}
+          {secoes.area === 'mapa' &&
+            (mapaNaTela ? (
+              <SecaoMapa
+                detalhe={detalhe}
+                mapa={mapaNaTela}
+                meuId={usuario?.id}
+                aberta={secoes.aberta('mapa')}
+                onAlternar={secoes.alternar}
+              />
+            ) : (
+              <Secao
+                id="mapa"
+                titulo="Mapa"
+                aberta={secoes.aberta('mapa')}
+                onAlternar={secoes.alternar}
+              >
+                <p className="m-0 text-muted-foreground">
+                  Esta campanha ainda não tem mapa. Envie a imagem e ligue o mapa em Configurações,
+                  na engrenagem do banner.
+                </p>
+              </Secao>
+            ))}
+          {secoes.area === 'mental' && (
+            <Secao
+              id="mental"
+              titulo="Mapa mental"
+              aberta={secoes.aberta('mental')}
+              onAlternar={secoes.alternar}
+            >
+              <EmBreve texto="O mapa mental da campanha vai ficar aqui, ocupando este espaço todo." />
+            </Secao>
+          )}
+          {secoes.area === 'documentos' && (
+            <SecaoDocumentos
+              detalhe={detalhe}
+              aberta={secoes.aberta('documentos')}
+              onAlternar={secoes.alternar}
+            />
+          )}
+          {secoes.area === 'grupo' && (
+            <>
+              <SecaoJogadores
+                detalhe={detalhe}
+                membros={membros.data}
+                erroNosMembros={membros.isError}
+                aberta={secoes.aberta('jogadores')}
+                onAlternar={secoes.alternar}
+                onRemover={removerJogador}
+                meuId={usuario?.id}
+              />
+              <SecaoFichas
+                detalhe={detalhe}
+                meuId={usuario?.id}
+                aberta={secoes.aberta('fichas')}
+                onAlternar={secoes.alternar}
+              />
+              {itensDoGrupo && (
+                <SecaoItensDoGrupo
+                  detalhe={detalhe}
+                  meuId={usuario?.id}
+                  aberta={secoes.aberta('itens')}
+                  onAlternar={secoes.alternar}
+                />
+              )}
+              {fu && (
+                <SecaoVeiculos
+                  detalhe={detalhe}
+                  aberta={secoes.aberta('veiculos')}
+                  onAlternar={secoes.alternar}
+                />
+              )}
+            </>
+          )}
+          {secoes.area === 'musica' && mestre && (
+            <SecaoMusicas
+              detalhe={detalhe}
+              aberta={secoes.aberta('musicas')}
+              onAlternar={secoes.alternar}
+            />
+          )}
+        </div>
       </div>
       <TourDaTela
         tour={mestre ? tourDaCampanhaDoMestre : tourDaCampanhaDoJogador}
         pronto={!membros.isPending}
       />
-      <BarraDaCampanha atual={secoes.atual} irPara={secoes.irPara} />
       <BotoesFlutuantes>
         <BotaoDaBandeja campanha={detalhe} />
         <MusicaDaMesa campanhaId={detalhe.id} />
