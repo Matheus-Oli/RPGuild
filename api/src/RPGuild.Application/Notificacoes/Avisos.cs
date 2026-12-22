@@ -150,3 +150,8 @@ public sealed record DocumentoPublicado(Guid DocumentoId, string Titulo, Guid Ca
 /// <param name="Nome">O autor.</param>
 public sealed record DocumentoEditado(Guid DocumentoId, string Titulo, Guid CampanhaId, string CampanhaNome, string Nome, string Nick)
     : Aviso(TiposDeNotificacao.DocumentoEditado);
+
+/// <summary>Para o jogador que o dono acabou de escolher para ver um documento privado.</summary>
+/// <param name="Nome">O autor.</param>
+public sealed record DocumentoCompartilhado(Guid DocumentoId, string Titulo, Guid CampanhaId, string CampanhaNome, string Nome, string Nick)
+    : Aviso(TiposDeNotificacao.DocumentoCompartilhado);

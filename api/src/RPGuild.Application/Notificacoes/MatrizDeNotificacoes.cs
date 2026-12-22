@@ -34,6 +34,7 @@ public static class TiposDeNotificacao
     public const string LembreteDe1h = "session_reminder_1h";
     public const string DocumentoPublicado = "document_published";
     public const string DocumentoEditado = "document_updated";
+    public const string DocumentoCompartilhado = "document_shared";
 }
 
 public enum EnvioPorEmail
@@ -90,6 +91,7 @@ public static class MatrizDeNotificacoes
         [TiposDeNotificacao.LembreteDe1h] = new(Sininho: false, EnvioPorEmail.Fila),
         [TiposDeNotificacao.DocumentoPublicado] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.DocumentoEditado] = new(Sininho: true, EnvioPorEmail.Nenhum),
+        [TiposDeNotificacao.DocumentoCompartilhado] = new(Sininho: true, EnvioPorEmail.Nenhum),
     };
 
     public static CanaisDaNotificacao CanaisDe(string tipo) =>

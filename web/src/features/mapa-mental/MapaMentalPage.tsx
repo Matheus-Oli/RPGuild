@@ -43,7 +43,6 @@ import {
   useEventoDaCampanha,
   useReconexaoDaCampanha,
 } from '@/lib/tempo-real/campanha'
-import { ModalConfirmar } from '../campanhas/pagina/ModalConfirmar'
 import { ancoraDaSecao } from '../campanhas/pagina/secoes'
 import { BalaoDeComentario } from './BalaoDeComentario'
 import { BarraDeFerramentas } from './BarraDeFerramentas'
@@ -55,6 +54,7 @@ import { FerramentasDaSelecao } from './FerramentasDaSelecao'
 import { FOLGA_DAS_BARRAS, TAMANHO_DO_BALAO, type Ponto } from './geometria'
 import { HistoricoDoMapa } from './HistoricoDoMapa'
 import { ModalDoMapaMental } from './ModalDoMapaMental'
+import { ModalExcluirMapa } from './ModalExcluirMapa'
 import { PainelDoItem, type AbaDoItem } from './PainelDoItem'
 import { Ponteiros } from './Ponteiros'
 import { Quadro } from './Quadro'
@@ -470,16 +470,10 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
           onFechar={() => setRenomeando(false)}
         />
       )}
-      <ModalConfirmar
+      <ModalExcluirMapa
         aberto={excluindo}
         onFechar={() => setExcluindo(false)}
-        titulo="Excluir mapa mental"
-        texto={
-          <>
-            O mapa <b>{mapa.name}</b> some para todos da mesa. Não dá para desfazer.
-          </>
-        }
-        rotulo="EXCLUIR MAPA"
+        nome={mapa.name}
         onConfirmar={() => apagarMapaMental(campanha.id, mapa.id)}
       />
     </div>

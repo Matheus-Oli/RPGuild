@@ -396,7 +396,7 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 - **Card:** `{id, name, system: {slug, name}, role: "gm"|"player", coverUrl, gm: {userId, name, nick, avatarUrl}, players: [{userId, name, nick, avatarUrl}], nextSession}`. `role` é o de quem pediu; os jogadores vêm na ordem em que entraram. `nextSession`: `{id, title, start, end}` ou null.
 - **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest`, `tray` e `ruleOptions`.
 - `journal`: o documento marcado como diário da campanha, `{id, title}`, ou null. É o link "Ler o diário da campanha". Veja [Documentos](#documentos).
-- `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
+- `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele, os públicos dos outros e os privados compartilhados com ele.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
 - `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
@@ -787,7 +787,7 @@ Na remoção sai o nº 15 (aprovada) **ou** o nº 16, nunca os dois.
 **Tempo real** (no `CampaignHub`, só depois de gravar; veja [CampaignHub](#campaignhub))
 
 - `LeaveRequestChanged` `{campaignId, requestId, type}` com `type` `created`, `canceled`, `declined` ou `approved`, para o grupo `campaign:{id}:mestre` e para o próprio jogador (`Clients.User`).
-- Na remoção, nesta ordem: `MemberChanged` com `type: "left"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "approved" (se havia pedido), as conexões do jogador saem dos grupos da campanha (inclusive o da bandeja), `TrayPresenceChanged` (se ele estava com a bandeja aberta), `SessionChanged` "invitees" para cada sessão futura de que ele saiu, `RollRequestChanged` (se ele estava no pedido de teste aberto), `CharacterDeleted` (só para o mestre) para cada ficha excluída e o `DocumentChanged` dos documentos: a pasta nova do mestre ("created", se nasceu) e cada documento do jogador ("moved" com `ownerId` = mestre no `transfer`, "deleted" no `delete`), para o grupo `campaign:{id}` se o documento era público, senão só para o mestre.
+- Na remoção, nesta ordem: `MemberChanged` com `type: "left"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "approved" (se havia pedido), as conexões do jogador saem dos grupos da campanha (inclusive o da bandeja), `TrayPresenceChanged` (se ele estava com a bandeja aberta), `SessionChanged` "invitees" para cada sessão futura de que ele saiu, `RollRequestChanged` (se ele estava no pedido de teste aberto), `CharacterDeleted` (só para o mestre) para cada ficha excluída e o `DocumentChanged` dos documentos: a pasta nova do mestre ("created", se nasceu) e cada documento do jogador ("moved" com `ownerId` = mestre no `transfer`, "deleted" no `delete`), para o grupo `campaign:{id}` se o documento era público, senão só para o mestre e os jogadores com quem estava compartilhado.
 - A emissão fica no `EventosDaSaida`, com a porta `ISaidaTempoReal` (implementada por `HubSaidaTempoReal`). Uma falha ao empurrar só vira log, como nos outros eventos.
 
 Regras no `SaidaDePlayerService`; repositório `SaidaRepository` (que também implementa a porta `IPedidosDeSaidaDaCampanha` do detalhe da campanha).
@@ -804,7 +804,7 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 | `DELETE /api/folders/{id}`                | —                                                                                                       | 204 · 403 · 404                              |
 | `POST /api/campaigns/{id}/documents`      | `{title, folderId?}`                                                                                    | 201 documento · 400 · 404                    |
 | `GET /api/documents/{id}`                 | —                                                                                                       | 200 documento · 404                          |
-| `PUT /api/documents/{id}`                 | `{title, content, visibility: "private" \| "public", folderId?}`                                        | 200 documento · 400 · 403 · 404              |
+| `PUT /api/documents/{id}`                 | `{title, content, visibility: "private" \| "public", folderId?, viewerIds?}`                            | 200 documento · 400 · 403 · 404              |
 | `DELETE /api/documents/{id}`              | —                                                                                                       | 204 · 403 · 404                              |
 | `POST /api/campaigns/{id}/documents/move` | `{item: {type: "folder" \| "document", id}, destination: parentId \| null, before: {type, id} \| null}` | 204 · 400 · 403 · 404                        |
 | `PUT /api/documents/{id}/journal`         | `{marked: true \| false}`                                                                               | 200 documento · 400 · 403 · 404 · 409        |
@@ -812,27 +812,28 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 **Formatos** (nenhum tem e-mail)
 
 - **Árvore:** `{mine: [nó], others: [{owner: {userId, name, nick, avatarUrl, role: "gm" | "player"}, documents: [nó from document]}]}`.
-  - Nó de pasta: `{type: "folder", id, name, items: [nó]}`; nó de documento: `{type: "document", id, title, visibility, updatedAt}`.
+  - Nó de pasta: `{type: "folder", id, name, items: [nó]}`; nó de documento: `{type: "document", id, title, visibility, shared, updatedAt}`. `shared`: privado, mas com jogadores escolhidos pelo dono.
   - `mine` vem em árvore, na ordem manual.
-  - `others`, para o mestre: os documentos dos jogadores (privados e públicos); para o jogador: os públicos dos outros (mestre e jogadores). Sem pastas, agrupados por dono: o mestre primeiro, depois os jogadores na ordem em que entraram; grupo sem documento não aparece; em cada grupo, do atualizado mais recentemente para o mais antigo.
-- **Documento:** `{id, campaignId, title, content, visibility, isJournal, folder: {id, name} | null, breadcrumb: [{id, name}] | null, owner: {userId, name, nick, avatarUrl}, canEdit, createdAt, updatedAt}`. `folder` e `breadcrumb` (as pastas da raiz até a do documento; `[]` na raiz) só vêm para o dono; para os outros, os dois são null. `canEdit` é true só para o dono.
+  - `others`, para o mestre: os documentos dos jogadores (privados e públicos); para o jogador: os públicos dos outros (mestre e jogadores) e os privados compartilhados com ele. Sem pastas, agrupados por dono: o mestre primeiro, depois os jogadores na ordem em que entraram; grupo sem documento não aparece; em cada grupo, do atualizado mais recentemente para o mais antigo.
+- **Documento:** `{id, campaignId, title, content, visibility, isJournal, folder: {id, name} | null, breadcrumb: [{id, name}] | null, owner: {userId, name, nick, avatarUrl}, viewerIds: [userId] | null, canEdit, createdAt, updatedAt}`. `viewerIds` (os jogadores que também veem o privado) só vem para o dono e o mestre; para os outros, null. `folder` e `breadcrumb` (as pastas da raiz até a do documento; `[]` na raiz) só vêm para o dono; para os outros, os dois são null. `canEdit` é true só para o dono.
 
-**Modelo** (migrations `AddDocumentos` e `AddDiarioEAvisosDeDocumento`)
+**Modelo** (migrations `AddDocumentos`, `AddDiarioEAvisosDeDocumento` e `QuemVeODocumentoPrivado`)
 
 - `folders`: `id`, `campaign_id` (FK cascade), `owner_id` (FK **restrict**, como em `characters`), `parent_id` (FK para `folders`, cascade; null = raiz), `nome` (até 80), `posicao`, `created_at`, `updated_at`. Índice `(campaign_id, owner_id)`.
-- `documents`: `id`, `campaign_id` (FK cascade), `owner_id` (FK restrict), `folder_id` (FK cascade; null = raiz), `titulo` (até 120), `conteudo` JSONB, `visibilidade` (`private`/`public`), `posicao`, `publicado_em` (a primeira vez que ficou público; nunca volta a null), `aviso_edicao_em` (o último aviso nº 28 ou 29), `diario` (bool), `created_at`, `updated_at`. Índice `(campaign_id, owner_id)` e o único parcial `ix_documents_diario` em `(campaign_id)` com `diario`.
+- `documents`: `id`, `campaign_id` (FK cascade), `owner_id` (FK restrict), `folder_id` (FK cascade; null = raiz), `titulo` (até 120), `conteudo` JSONB, `visibilidade` (`private`/`public`), `visivel_para` (`uuid[]`, sem FK: os jogadores que também veem o privado), `posicao`, `publicado_em` (a primeira vez que ficou público; nunca volta a null), `aviso_edicao_em` (o último aviso nº 28 ou 29), `diario` (bool), `created_at`, `updated_at`. Índice `(campaign_id, owner_id)` e o único parcial `ix_documents_diario` em `(campaign_id)` com `diario`.
 - O `owner_id` restrict: pastas e documentos só trocam de dono ou somem pela decisão do mestre na [saída de player](#saída-de-player).
 
 **Regras**
 
 1. Cada usuário (mestre ou jogador) tem a própria árvore na campanha. Só o dono cria, edita, move e exclui.
-2. **O mestre só vê:** ele vê tudo dos jogadores (documentos privados e públicos e as pastas), mas não altera (403). O jogador vê os próprios e os documentos públicos dos outros, sem as pastas deles; tentar alterar um público de outro dá 403. Qualquer outro caso, e quem não é membro, dá 404.
+2. **O mestre só vê:** ele vê tudo dos jogadores (documentos privados e públicos e as pastas), mas não altera (403). O jogador vê os próprios, os documentos públicos dos outros e os privados compartilhados com ele, sem as pastas deles; tentar alterar um desses dá 403. Qualquer outro caso, e quem não é membro, dá 404.
 3. **No máximo 2 níveis de pastas:** a pasta fica na raiz ou dentro de uma pasta da raiz. Criar ou mover passando disso dá 400 ("Aqui não cabe mais um nível de pastas"), inclusive mover para dentro de outra uma pasta que já tem subpastas. Pasta para dentro dela mesma (ou de uma filha) dá 400.
 4. `parentId`, `folderId` e `destination` precisam ser uma pasta do próprio usuário na mesma campanha (400).
 5. Documento novo nasce privado, com `content` = `{"type":"doc","content":[]}`.
 6. `content` é o JSON do TipTap: um objeto com `"type":"doc"`, até 1 MB serializado (400).
 7. Salvar é `PUT` do documento inteiro; vale a última gravação. Dois `PUT` ao mesmo tempo gravam um depois do outro (`SELECT ... FOR UPDATE`).
 8. Excluir a pasta apaga tudo dentro (subpastas e documentos, em cascata) e as imagens desses documentos.
+9. **Quem vê o privado** (`viewerIds` no `PUT`): o dono, o mestre (sempre) e os jogadores que o dono escolher, só para ler. Só o dono muda a lista; `[]` deixa só o dono e o mestre, e sem o campo (ou null) ela fica como está. Id que não é de um jogador atual da campanha é ignorado. Num documento público a lista fica vazia, e voltar para privado não a devolve. O jogador removido sai de todas as listas da campanha (se voltar, não vê o que era compartilhado antes), e o documento integrado ao mestre na saída do dono perde a lista.
 
 **Ordem manual**
 
@@ -862,6 +863,7 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 | 28  | `document_published` | o documento fica público pela primeira vez (`publicado_em` era null). Grava `aviso_edicao_em`.                                                                         |
 | 29  | `document_updated`   | ao salvar um documento público que já tinha sido publicado, se `title` ou `content` mudaram e `aviso_edicao_em` é null ou tem mais de 1 hora. Grava `aviso_edicao_em`. |
 
+- `document_shared` (sem número na matriz original): só para os jogadores que acabaram de entrar em `viewerIds`. Editar um privado compartilhado não avisa.
 - Voltar para privado não avisa. Ficar público de novo depois de já publicado segue a regra do 29 (sem mudança de título ou conteúdo, não avisa).
 - O conteúdo é comparado pelo valor do JSON (o JSONB devolve as chaves em outra ordem).
 
@@ -873,9 +875,9 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 | -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | criar pasta, renomear, mover, excluir        | `created`, `updated`, `moved`, `deleted`                     | o dono e o mestre                                                                          |
 | criar documento                              | `created`                                                    | o dono e o mestre (nasce privado)                                                          |
-| salvar, mover, excluir documento             | `updated`, `moved`, `deleted`                                | o grupo da campanha se era público antes ou ficou público depois; senão, o dono e o mestre |
+| salvar, mover, excluir documento                               | `updated`, `moved`, `deleted`                                   | o grupo da campanha se era público antes ou ficou público depois; senão, o dono, o mestre e os jogadores que o viam antes ou passaram a ver |
 | marcar ou desmarcar diário                   | `updated` (para o marcado e para o que perdeu a marca)       | o grupo da campanha                                                                        |
-| excluir pasta com documentos públicos dentro | além do evento da pasta, `deleted` de cada documento público | o grupo da campanha                                                                        |
+| excluir pasta com documentos públicos ou compartilhados dentro | além do evento da pasta, `deleted` de cada um desses documentos | o grupo da campanha                                                                                                                         |
 
 Regras em `PastaService`, `DocumentoService` e `ArvoreDeDocumentos`; quem vê e quem mexe em `AcessoAosDocumentos`; imagens em `ImagensDosDocumentos`; repositório `DocumentoRepository` (que também implementa a porta `IDocumentosDaCampanha` do detalhe e da exclusão da campanha).
 
@@ -1205,7 +1207,7 @@ Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar camp
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
 
-- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `ContaExcluida`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado` e `DocumentoEditado`.
+- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `ContaExcluida`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado`, `DocumentoEditado` e `DocumentoCompartilhado`.
 - O `emailDestino` é para quando o e-mail não vai para o endereço atual do usuário: o antigo no nº 4 e o novo na confirmação.
 - `NotificarSemContaAsync(aviso, nome, email)` é para quem não tem mais conta: manda só o e-mail (se a matriz manda), com o nome e o endereço guardados antes. Usado na exclusão da conta.
 
@@ -1241,6 +1243,7 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `session_reminder_1h`     | 25  | —       | fila       | convidados com vou/talvez                                                  | —                                                                                                                                                                                                   |
 | `document_published`      | 28  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}` (`name` e `nick` do autor)                                                                                                              |
 | `document_updated`        | 29  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
+| `document_shared`         | —   | sim     | —          | o jogador que o dono acabou de escolher para ver um documento privado      | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
 | `session_conflict`        | 26  | sim     | —          | o próprio usuário                                                          | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.

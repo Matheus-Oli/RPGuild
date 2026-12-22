@@ -19,6 +19,7 @@ public enum AvisoDoDocumento
 /// <summary>
 /// Documento de um usuário numa campanha, na raiz (<see cref="FolderId"/> null) ou numa pasta dele. O
 /// <see cref="Conteudo"/> é o JSON do TipTap ({"type":"doc",...}), guardado como texto do JSONB. Nasce privado e vazio.
+/// Privado, só o dono e o mestre veem, mais os jogadores que o dono escolher (<see cref="VisivelPara"/>).
 /// Um documento público do mestre pode ser o diário da campanha (no máximo um por campanha).
 /// </summary>
 public sealed class Documento
@@ -48,6 +49,11 @@ public sealed class Documento
     public string Conteudo { get; private set; } = ConteudoVazio;
 
     public VisibilidadeDoDocumento Visibilidade { get; private set; }
+
+    /// <summary>
+    /// Os jogadores que também veem o documento privado, além do dono e do mestre. Sempre vazio num documento público.
+    /// </summary>
+    public List<Guid> VisivelPara { get; private set; } = [];
 
     public int Posicao { get; private set; }
 
@@ -116,6 +122,18 @@ public sealed class Documento
     }
 
     /// <summary>
+    /// Troca os jogadores que veem o documento privado (já conferidos como jogadores da campanha) e devolve os que
+    /// entraram agora. Público, a lista fica vazia: todos já veem.
+    /// </summary>
+    public IReadOnlyList<Guid> Compartilhar(IEnumerable<Guid> jogadores)
+    {
+        List<Guid> nova = EhPublico ? [] : [.. jogadores.Where(id => id != OwnerId).Distinct()];
+        List<Guid> entraram = [.. nova.Except(VisivelPara)];
+        VisivelPara = nova;
+        return entraram;
+    }
+
+    /// <summary>
     /// Marca ou desmarca como diário da campanha. Quem pode (o mestre, num documento público dele) já foi conferido.
     /// </summary>
     public void MarcarComoDiario(bool marcado) => Diario = marcado;
@@ -129,6 +147,7 @@ public sealed class Documento
         FolderId = pastaId;
         Posicao = posicao;
         Visibilidade = VisibilidadeDoDocumento.Privada;
+        VisivelPara = [];
         Diario = false;
     }
 

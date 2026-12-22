@@ -2,7 +2,29 @@ import type { NoDaArvore } from '@/lib/api/documentos'
 import { LIMITE_DA_IMAGEM } from '@/lib/api/uploads'
 import { TIPOS_DE_IMAGEM } from '@/lib/recortarImagem'
 
-export const TEXTO_DO_PRIVADO = 'Privado: só você e o mestre veem.'
+const listar = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
+
+/** Quem vê o documento privado, para o dono. `nomes`: os jogadores que ele escolheu. */
+export function textoDoPrivado(donoEhMestre: boolean, nomes: string[]): string {
+  const base = donoEhMestre ? ['você'] : ['você', 'o mestre']
+  if (nomes.length === 0)
+    return `Privado: só ${listar.format(base)} ${donoEhMestre ? 'vê' : 'veem'}.`
+  const novos = 'Quem você adiciona recebe um aviso no sininho.'
+  return `Privado: ${listar.format([...base, ...nomes])} veem. ${novos}`
+}
+
+/** Na leitura: por que quem não é o dono vê este documento privado. */
+export function textoDoPrivadoNaLeitura(souMestre: boolean, nomes: string[]): string {
+  if (!souMestre) return 'Privado: compartilhado com você.'
+  return nomes.length === 0
+    ? 'Privado: só o autor e você veem.'
+    : `Privado: ${listar.format(['o autor', 'você', ...nomes])} veem.`
+}
+
+/** As duas listas têm as mesmas pessoas, em qualquer ordem. */
+export const mesmasPessoas = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((id) => b.includes(id))
+
 export const TEXTO_DO_PUBLICO =
   'Público: todos da campanha podem ler. Eles recebem um aviso no sininho.'
 

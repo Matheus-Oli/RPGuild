@@ -282,11 +282,28 @@
   display: inline-block;
   color: transparent;
   -webkit-text-stroke: 1.2px rgb(var(--claro-rgb) / 0.42);
-  transition: -webkit-text-stroke-color 0.3s ease;
+  transition:
+    translate 0.45s var(--ease-mola),
+    -webkit-text-stroke-color 0.3s ease;
 }
 
 .marca:hover .letra {
   -webkit-text-stroke-color: rgb(var(--terracota-rgb) / 0.95);
+}
+
+/* A letra sob o mouse sobe e as vizinhas acompanham, cada vez menos. Só com mouse: no toque fica parada. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .marca .letra:hover {
+    translate: 0 -0.2em;
+  }
+  .marca .letra:hover + .letra,
+  .marca .letra:has(+ .letra:hover) {
+    translate: 0 -0.12em;
+  }
+  .marca .letra:hover + .letra + .letra,
+  .marca .letra:has(+ .letra + .letra:hover) {
+    translate: 0 -0.03em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

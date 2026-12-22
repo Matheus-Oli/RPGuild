@@ -199,7 +199,7 @@ Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivo
 ## Menu lateral da campanha (22/12/2026)
 
 - Decisão do Matheus: no PC, menu lateral no estilo dos dashboards (referência: Hospital Questiona), colado à esquerda e recolhível; no celular, barra fixa embaixo com lista que sobe na Mesa e no Grupo. O menu do site não muda, e a engrenagem continua no banner.
-- A página mostra uma área por vez (Mesa, Mapa, Mapa mental, Documentos, Grupo e Música). O tour da campanha foi refeito (versão 4). Funcionamento em `web/README.md`.
+- A página mostra uma área por vez (Mesa, Grupo, Documentos, Mapa mental, Música e Mapa). O tour da campanha foi refeito (versão 4). Funcionamento em `web/README.md`.
 
 ## Mapa mental da mesa (22/12/2026)
 
@@ -207,7 +207,7 @@ Decisões do Matheus, na branch `feature/fabula-ultima` (PR 54):
 
 - **Todos editam, e o mestre pode travar:** travado, os jogadores só leem e o mestre continua editando. Só o mestre apaga um mapa.
 - **Vários por campanha**, em lista com nome, e todos veem todos.
-- **Seção opcional** depois do Mapa, nos três sistemas (`optionalRules` `mindMaps`), que abre em tela cheia. Desligar só esconde: os mapas continuam salvos.
+- **Seção opcional** depois de Documentos, nos três sistemas (`optionalRules` `mindMaps`), que abre em tela cheia. Desligar só esconde: os mapas continuam salvos.
 - **No jeito do MindMeister** (pedido de 22/12): ferramentas em volta do item, nota, link (site, ficha ou documento) e imagem nos itens, comentários por item e histórico de versões com prévia e volta.
 - **Quadro livre, no jeito do Miro** (pedido de 22/12, no lugar da árvore): cards soltos em qualquer lugar, ligações com cor, nome e setas, formas, texto solto, desenho à mão, molduras, balões de comentário em qualquer ponto, grade no fundo e o cursor dos outros ao vivo. Os mapas antigos viram quadros sozinhos, com o mesmo desenho.
 - Feito com o React Flow (MIT). Funcionamento em `api/README.md` e `web/README.md`, nas seções "Mapas mentais".

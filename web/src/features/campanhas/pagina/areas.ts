@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import type { IdDaSecao } from './secoes'
 
-export type IdDaArea = 'mesa' | 'mapa' | 'mental' | 'documentos' | 'grupo' | 'musica' | 'config'
+export type IdDaArea = 'mesa' | 'grupo' | 'documentos' | 'mental' | 'musica' | 'mapa' | 'config'
 
 export interface AreaDaCampanha {
   id: IdDaArea
@@ -20,7 +20,7 @@ export interface AreaDaCampanha {
   secoes: IdDaSecao[]
 }
 
-/** As áreas do menu lateral. A página mostra uma por vez. */
+/** As áreas do menu lateral e da barra do celular, na ordem em que aparecem. A página mostra uma por vez. */
 export const AREAS: AreaDaCampanha[] = [
   {
     id: 'mesa',
@@ -28,16 +28,16 @@ export const AREAS: AreaDaCampanha[] = [
     icone: Armchair,
     secoes: ['visao', 'sessoes', 'rolagens', 'clocks'],
   },
-  { id: 'mapa', titulo: 'Mapa', icone: Map, secoes: ['mapa'] },
-  { id: 'mental', titulo: 'Mapa mental', icone: Network, secoes: ['mapas-mentais'] },
-  { id: 'documentos', titulo: 'Documentos', icone: FileText, secoes: ['documentos'] },
   {
     id: 'grupo',
     titulo: 'Grupo',
     icone: Users,
     secoes: ['jogadores', 'fichas', 'itens', 'veiculos'],
   },
+  { id: 'documentos', titulo: 'Documentos', icone: FileText, secoes: ['documentos'] },
+  { id: 'mental', titulo: 'Mapa mental', icone: Network, secoes: ['mapas-mentais'] },
   { id: 'musica', titulo: 'Música', icone: Music, secoes: ['musicas'] },
+  { id: 'mapa', titulo: 'Mapa', icone: Map, secoes: ['mapa'] },
   // Só para o mestre. Mostra uma parte por vez; no celular é uma tela cheia, fora da barra de baixo.
   {
     id: 'config',

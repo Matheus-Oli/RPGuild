@@ -19,7 +19,7 @@ import { type AlvoDaExclusao } from './regrasDeDocumentos'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
-type AbaDeDocumentos = 'meus' | 'publicos'
+type AbaDeDocumentos = 'meus' | 'outros'
 
 const semAcento = (texto: string) =>
   texto
@@ -130,7 +130,7 @@ export function SecaoDocumentos({ detalhe, aberta, onAlternar }: SecaoDocumentos
 
 /**
  * Documentos da campanha: a árvore própria (pastas, arrastar e soltar) e os documentos públicos
- * dos outros (o mestre vê também os privados dos jogadores). Vai na seção da página da campanha e
+ * dos outros, mais os compartilhados com quem vê (o mestre vê também os privados dos jogadores). Vai na seção da página da campanha e
  * na janela de documentos da ficha.
  */
 export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha }) {
@@ -180,7 +180,7 @@ export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha 
           rotulo="Filtrar documentos"
           abas={[
             { id: 'meus', rotulo: 'Meus documentos', contagem: totalDeDocumentos(meus) },
-            { id: 'publicos', rotulo: 'Documentos públicos', contagem: nOutros },
+            { id: 'outros', rotulo: 'Dos outros', contagem: nOutros },
           ]}
           atual={aba}
           onTrocar={(id) => {
@@ -228,7 +228,7 @@ export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha 
         </>
       )}
 
-      {arvore.data && aba === 'publicos' && (
+      {arvore.data && aba === 'outros' && (
         <>
           {gruposVisiveis.length > 0 && (
             <DocumentosDosOutros
@@ -244,7 +244,7 @@ export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha 
               <br />
               {mestre
                 ? 'Os documentos dos jogadores aparecem aqui.'
-                : 'Os documentos que os outros tornarem públicos aparecem aqui.'}
+                : 'Os documentos públicos dos outros, e os que compartilharem com você, aparecem aqui.'}
             </div>
           )}
         </>
