@@ -1,4 +1,4 @@
-import { Pause, Play, SkipForward, X } from 'lucide-react'
+import { Pause, Play, SkipForward, TvMinimalPlay, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { mensagemDoErro } from '@/lib/api/formulario'
@@ -6,6 +6,7 @@ import { controlarTocador } from '@/lib/api/musicas'
 import { avisar } from '@/lib/avisos'
 import { ControleDeVolume } from './ControleDeVolume'
 import type { MesaNaTela } from './estado'
+import { useJanelaDoYoutube } from './janela'
 
 /**
  * O popup do botão de som do menu quando a mesa tem música: o nome, o mudo e o volume (só desta
@@ -27,6 +28,7 @@ export function PainelDaMesa({
   const [posicao, setPosicao] = useState<{ top: number; right: number } | null>(null)
   const { tocador, podeControlar, musicas, campanhaId, bloqueado } = mesa
   const musica = tocador.track
+  const { fechada, setFechada } = useJanelaDoYoutube()
 
   useLayoutEffect(() => {
     const medir = () => {
@@ -96,6 +98,12 @@ export function PainelDaMesa({
         <small className="text-muted-foreground">
           O navegador segurou o som: clique em qualquer lugar da página para ouvir.
         </small>
+      )}
+      {musica.youtubeId && tocador.playing && fechada && (
+        <button type="button" className="mu-alternar" onClick={() => setFechada(false)}>
+          <TvMinimalPlay aria-hidden="true" size={15} strokeWidth={1.8} />
+          Abrir o vídeo para ouvir
+        </button>
       )}
       {podeControlar && (
         <div className="flex flex-wrap gap-2">

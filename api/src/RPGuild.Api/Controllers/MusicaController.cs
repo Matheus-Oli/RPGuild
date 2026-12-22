@@ -45,6 +45,22 @@ public sealed class MusicaController(MusicaService musicas) : ControllerBase
     }
 
     /// <summary>
+    /// Só o mestre. Põe um vídeo do YouTube na lista (só o id; toca pelo player do YouTube em cada navegador).
+    /// </summary>
+    [HttpPost("tracks/youtube")]
+    [ProducesResponseType<MusicaResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AdicionarDoYoutube(
+        Guid campaignId, AdicionarDoYoutubeRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await musicas.AdicionarDoYoutubeAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, m => StatusCode(StatusCodes.Status201Created, m));
+    }
+
+    /// <summary>
     /// Só o mestre.
     /// </summary>
     [HttpPut("tracks/{trackId:guid}")]

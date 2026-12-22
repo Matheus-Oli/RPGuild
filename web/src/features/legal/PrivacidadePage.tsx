@@ -55,6 +55,19 @@ export function PrivacidadePage() {
           anúncio nem de rastreamento.
         </p>
 
+        <h2>Vídeos do YouTube</h2>
+        <p>
+          O mestre pode tocar músicas do YouTube para a mesa. Quando uma delas toca (ou quando o
+          mestre confere um link), o seu navegador carrega o player do YouTube, que usa os serviços
+          de API do YouTube, e o Google recebe dados como o seu endereço IP e pode guardar dados no
+          seu navegador. Usamos o modo de privacidade reforçada do player e não mandamos ao YouTube
+          quem você é no RPGuild. Quem fecha a janelinha do vídeo para de carregá-lo. Veja a{' '}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">
+            Política de Privacidade do Google
+          </a>
+          .
+        </p>
+
         <h2>Quem vê o que você cria</h2>
         <ul>
           <li>As fichas são privadas: só o dono da ficha e o mestre da campanha veem.</li>

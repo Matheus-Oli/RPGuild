@@ -170,3 +170,76 @@
 .mu-tocar:hover {
   filter: brightness(1.15);
 }
+
+/* A janelinha do YouTube, logo acima dos botões do canto (Bandeja ou Tour). O vídeo tem pelo menos
+   200 x 200 px e nada na frente: é regra do YouTube. Os avisos ficam embaixo dele. */
+.yt-janela {
+  position: fixed;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 64;
+  width: min(356px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  border-radius: 14px;
+  background: var(--papiro);
+  box-shadow: 0 10px 28px rgb(var(--sombra-rgb) / 0.3);
+}
+.yt-janela.pequena {
+  width: 202px;
+}
+.yt-janela.direita {
+  right: calc(16px + env(safe-area-inset-right));
+}
+.yt-janela.esquerda {
+  left: calc(16px + env(safe-area-inset-left));
+}
+/* Com a bandeja ou a janela da campanha aberta no canto direito, o vídeo vai para o outro lado. */
+body:has(.bj-flutuante, .jc-flutuante) .yt-janela {
+  right: auto;
+  left: calc(16px + env(safe-area-inset-left));
+}
+@media (max-width: 1023.98px) {
+  /* Dois botões empilhados (Rolagens e Bandeja, na ficha). */
+  body:has(.botoes-flutuantes > :nth-child(2)) .yt-janela.direita {
+    bottom: calc(126px + env(safe-area-inset-bottom));
+  }
+  /* Acima da barra da campanha e do botão que fica sobre ela. */
+  body:has(.camp-barra:not(.escondida)) .yt-janela {
+    bottom: calc(var(--altura-barra-camp) + 68px + env(safe-area-inset-bottom));
+  }
+}
+.yt-cab {
+  display: flex;
+  align-items: center;
+  padding: 3px 4px 3px 12px;
+}
+.yt-nome {
+  flex: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.yt-video {
+  height: 200px;
+  background: #000;
+}
+.yt-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.yt-previa {
+  height: 236px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.yt-aviso {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 18px;
+}

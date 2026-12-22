@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMusica } from '@/components/layout/musica'
 import {
   avancarTocador,
@@ -11,24 +11,19 @@ import {
   type Tocador,
 } from '@/lib/api/musicas'
 import { useMesaNaTela } from './estado'
+import { useJanelaDoYoutube } from './janela'
+import { JanelaDoYoutube } from './JanelaDoYoutube'
+import { CONFERIR_A_CADA_MS, EVENTOS_DE_INTERACAO, TOLERANCIA_S } from './tempo'
 import { useVolumeDaMesa } from './volume'
 
-/** Eventos que contam como interação para o navegador liberar o áudio. */
-const EVENTOS_DE_INTERACAO = ['pointerdown', 'click', 'keydown', 'touchend'] as const
-
 const SEM_MUSICAS: Musica[] = []
-
-/** Diferença tolerada entre o ponto do áudio e o da mesa antes de pular (s). */
-const TOLERANCIA_S = 1.5
-
-/** De quanto em quanto tempo o ponto é conferido enquanto toca (ms). */
-const CONFERIR_A_CADA_MS = 5000
 
 /**
  * Toca a música da mesa no mesmo ponto para todos com a campanha aberta. Não tem interface: o
  * ponto vem do estado do tocador e do relógio do servidor; a cada mudança (e a cada poucos
  * segundos) o áudio é acertado. Seguindo a lista, quem chega ao fim avisa o servidor, que troca
- * para a próxima. Devolve o que a pílula mostra.
+ * para a próxima. Um vídeo do YouTube toca na `JanelaDoYoutube`; aqui fica só o aviso de fim, que
+ * vale também com a janela fechada. Devolve o que a pílula mostra.
  */
 function useTocadorDaMesa(campanhaId: string) {
   const queryClient = useQueryClient()
@@ -66,12 +61,37 @@ function useTocadorDaMesa(campanhaId: string) {
     audio.muted = mudo
   }, [volume, mudo])
 
+  const avancar = useCallback(
+    (versao: number) => {
+      if (avisouFim.current === versao) return
+      avisouFim.current = versao
+      avancarTocador(campanhaId, versao)
+        .then((player) =>
+          queryClient.setQueryData<MusicasDaCampanha>(chaveDasMusicas(campanhaId), (d) =>
+            d && player.version >= d.player.version ? { ...d, player } : d,
+          ),
+        )
+        .catch(() => {})
+    },
+    [campanhaId, queryClient],
+  )
+
+  useEffect(() => {
+    const t = tocador
+    if (!t?.track?.youtubeId || !t.playing || t.repeat !== 'all') return
+    const duracao = t.track.durationMs
+    const id = window.setInterval(() => {
+      if (pontoAtual(t) >= duracao) avancar(t.version)
+    }, CONFERIR_A_CADA_MS)
+    return () => window.clearInterval(id)
+  }, [tocador, avancar])
+
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
     const t = tocador
     useMusica.setState({ mesaTocando: !!t?.track && t.playing })
-    if (!t?.track) {
+    if (!t?.track?.url) {
       audio.pause()
       audio.removeAttribute('src')
       delete audio.dataset.url
@@ -82,18 +102,6 @@ function useTocadorDaMesa(campanhaId: string) {
     if (audio.dataset.url !== t.track.url) {
       audio.src = t.track.url
       audio.dataset.url = t.track.url
-    }
-
-    const avancar = (versao: number) => {
-      if (avisouFim.current === versao) return
-      avisouFim.current = versao
-      avancarTocador(campanhaId, versao)
-        .then((player) =>
-          queryClient.setQueryData<MusicasDaCampanha>(chaveDasMusicas(campanhaId), (d) =>
-            d && player.version >= d.player.version ? { ...d, player } : d,
-          ),
-        )
-        .catch(() => {})
     }
 
     const acertar = () => {
@@ -150,12 +158,14 @@ function useTocadorDaMesa(campanhaId: string) {
       audio.removeEventListener('loadedmetadata', acertar)
       audio.removeEventListener('ended', aoTerminar)
     }
-  }, [tocador, campanhaId, queryClient])
+  }, [tocador, avancar])
 
   const bloqueado = !!tocador?.playing && bloqueadoNa === tocador.version
   return {
     tocador,
     bloqueado,
+    setBloqueadoNa,
+    avancar,
     podeControlar: musicas.data?.canControl ?? false,
     musicas: musicas.data?.tracks ?? SEM_MUSICAS,
   }
@@ -163,11 +173,13 @@ function useTocadorDaMesa(campanhaId: string) {
 
 /**
  * A música da mesa: toca para quem está com a campanha (ou uma ficha ou um documento dela) aberta.
- * Não desenha nada: o controle (nome, mudo, volume e, para o mestre, pausar e próxima) fica no
- * botão de som do menu do site, que lê o `useMesaNaTela`.
+ * Só desenha a janelinha do vídeo, quando a música é do YouTube: o controle (nome, mudo, volume e,
+ * para o mestre, pausar e próxima) fica no botão de som do menu do site, que lê o `useMesaNaTela`.
  */
 export function MusicaDaMesa({ campanhaId }: { campanhaId: string }) {
-  const { tocador, bloqueado, podeControlar, musicas } = useTocadorDaMesa(campanhaId)
+  const { tocador, bloqueado, setBloqueadoNa, avancar, podeControlar, musicas } =
+    useTocadorDaMesa(campanhaId)
+  const fechada = useJanelaDoYoutube((s) => s.fechada)
 
   useEffect(() => {
     useMesaNaTela.setState({
@@ -177,5 +189,15 @@ export function MusicaDaMesa({ campanhaId }: { campanhaId: string }) {
 
   useEffect(() => () => useMesaNaTela.setState({ mesa: null }), [])
 
-  return null
+  const musica = tocador?.track
+  if (!musica?.youtubeId || !tocador?.playing || fechada) return null
+  return (
+    <JanelaDoYoutube
+      tocador={tocador}
+      musica={{ ...musica, youtubeId: musica.youtubeId }}
+      bloqueado={bloqueado}
+      onBloqueado={setBloqueadoNa}
+      onAcabou={avancar}
+    />
+  )
 }
