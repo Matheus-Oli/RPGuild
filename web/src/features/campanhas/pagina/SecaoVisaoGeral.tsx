@@ -167,7 +167,13 @@ export function SecaoVisaoGeral({
     >
       <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)] items-stretch gap-6 max-lg:grid-cols-1 max-lg:gap-4">
         <div className="flex flex-col gap-6 max-lg:gap-4">
-          <div className="cartao flex flex-col gap-[18px] p-7 max-lg:p-5">
+          {/* Sozinho na coluna, o cartão da descrição ocupa a altura toda, como o da direita. */}
+          <div
+            className={cn(
+              'cartao flex flex-col gap-[18px] p-7 max-lg:p-5',
+              !lastSession && !journal && 'flex-auto',
+            )}
+          >
             {detalhe.description ? (
               <p className="m-0 text-[19px] leading-[30px] break-words whitespace-pre-line max-lg:text-[17px] max-lg:leading-[27px]">
                 {detalhe.description}
