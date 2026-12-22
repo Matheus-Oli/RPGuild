@@ -277,6 +277,14 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `PUT /clocks/order` | `ClockIds` | `clockIds` |
 | Evento | — (novo) | `ClockChanged` (`{campaignId, clockId, action}`) |
 
+## Mapas mentais
+
+| Onde | C# | JSON |
+| --- | --- | --- |
+| Mapa mental | `Nome`, `Travado`, `Versao`, `Nos`, `Ligacoes`, `Apagados` | `name`, `locked`, `version`, `nodes`, `links`, `removed` |
+| Rota | — (novo) | `/api/campaigns/{id}/mind-maps` |
+| Evento | — (novo) | `MindMapChanged` |
+
 ## Valores fixos
 
 | Onde | Antigo | Novo |

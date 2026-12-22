@@ -51,6 +51,8 @@ import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
 import { SecaoMusicas } from './SecaoMusicas'
 import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
+import { temMapasMentais } from './mapasMentais'
+import { SecaoMapasMentais } from './SecaoMapasMentais'
 import { SecaoClocks } from './SecaoClocks'
 import { SecaoVeiculos } from './SecaoVeiculos'
 import { SecaoRolagens } from './SecaoRolagens'
@@ -236,6 +238,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const mapa = useMapa(detalhe.id).data
   const fu = detalhe.system.slug === 'fu'
   const itensDoGrupo = temItensDoGrupo(detalhe)
+  const mapasMentais = temMapasMentais(detalhe)
   const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
   const [engrenagemAberta, setEngrenagemAberta] = useState(false)
   const [sessaoAberta, setSessaoAberta] = useState(false)
@@ -267,6 +270,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         secoes={SECOES.filter(
           (s) =>
             (s.id !== 'mapa' || mapaNaTela) &&
+            (s.id !== 'mapas-mentais' || mapasMentais) &&
             (s.id !== 'itens' || itensDoGrupo) &&
             (s.id !== 'musicas' || mestre) &&
             (s.id !== 'clocks' || fu) &&
@@ -319,6 +323,13 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
             mapa={mapaNaTela}
             meuId={usuario?.id}
             aberta={secoes.aberta('mapa')}
+            onAlternar={secoes.alternar}
+          />
+        )}
+        {mapasMentais && (
+          <SecaoMapasMentais
+            detalhe={detalhe}
+            aberta={secoes.aberta('mapas-mentais')}
             onAlternar={secoes.alternar}
           />
         )}

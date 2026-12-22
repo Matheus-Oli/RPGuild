@@ -7,6 +7,7 @@ import {
 import { useEffect, useRef } from 'react'
 import type { Membro, OpcoesDeRegras, Pessoa, Sistema } from '@/lib/api/campanhas'
 import type { MusicaMudou } from '@/lib/api/musicas'
+import type { MudancaDoMapaMental } from '@/lib/api/mapasMentais'
 import type { AlvoDoConflito, ModoDaBandeja, PedidoDeTeste, Rolagem } from '@/lib/api/rolagens'
 import { API_URL } from '@/lib/api/config'
 import { useSessao } from '@/lib/api/session'
@@ -99,6 +100,13 @@ export interface EventosDaCampanha {
   }
   /** O tocador da mesa mudou (o estado novo vem inteiro); com `tracksChanged`, a lista também. */
   MusicChanged: MusicaMudou
+  /** Um mapa mental mudou; no `content`, `change` traz os itens, para aplicar sem buscar de novo. */
+  MindMapChanged: {
+    campaignId: string
+    mindMapId: string
+    action: 'created' | 'updated' | 'deleted' | 'content'
+    change: MudancaDoMapaMental | null
+  }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -128,6 +136,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'VehiclesChanged',
   'CampaignItemsChanged',
   'MusicChanged',
+  'MindMapChanged',
 ]
 
 type Ouvinte = (payload: never) => void

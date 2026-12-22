@@ -1045,6 +1045,25 @@ O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha o
 
 **Tempo real:** `MusicChanged` `{campaignId, player, tracksChanged}` para o grupo da campanha, com o tocador inteiro (todos trocam de música sem buscar de novo); `tracksChanged` diz à tela do mestre que a lista mudou.
 
+## Mapas mentais
+
+Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, renomeia e edita; o mestre trava, destrava e apaga. Travado, só o mestre muda. A regra da mesa `mindMaps` só liga a seção: a API não confere.
+
+| Endpoint                                            | Quem    | Corpo                                    | Resposta                    |
+| --------------------------------------------------- | ------- | ---------------------------------------- | --------------------------- |
+| `GET /api/campaigns/{id}/mind-maps`                 | membros | —                                        | 200 lista, sem o conteúdo   |
+| `GET /api/campaigns/{id}/mind-maps/{mapId}`         | membros | —                                        | 200 com `nodes` e `links` · 404 |
+| `POST /api/campaigns/{id}/mind-maps`                | membros | `{name}`                                 | 201                         |
+| `PATCH /api/campaigns/{id}/mind-maps/{mapId}`       | membros | `{name?, locked?}` (`locked`, só mestre) | 200 · 403                   |
+| `POST /api/campaigns/{id}/mind-maps/{mapId}/changes` | membros | só o que mudou: `{nodes, links, removed}` | 200 · 403 `mind_map_locked` |
+| `DELETE /api/campaigns/{id}/mind-maps/{mapId}`      | mestre  | —                                        | 204 · 403                   |
+
+**Edição junta:** a tela manda só os itens e campos que mudaram, e o servidor junta com o que está salvo (`ConteudoDoMapaMental`), com `SELECT ... FOR UPDATE` na linha. Itens diferentes não brigam; no mesmo campo do mesmo item, vale o último. Quem edita um item apagado por outro não o traz de volta, e um item movido para um pai que não existe mais volta para o pai antigo. Limites: 1000 itens, 300 ligações e 500 caracteres por texto.
+
+**Modelo:** tabela `campaign_mind_maps` (migration `MapasMentais`), FK cascade para `campaigns`, conteúdo em jsonb e `version`, que sobe a cada mudança.
+
+**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo.
+
 ## Conteúdo D&D (seed)
 
 O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
@@ -1293,6 +1312,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `RollCreated` · `TrayPresenceChanged` · `TrayModeChanged` · `RollRequestChanged` | rolagens e bandeja                                                                                                                                                        | veja [Rolagens](#rolagens)                                                                                                                               | veja [Rolagens](#rolagens)                                                                                                                                                                                              |
 | `LeaveRequestChanged`                                                            | pedido de saída criado, cancelado, recusado ou aprovado (na remoção)                                                                                                      | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`)                                          | `{campaignId, requestId, type: "created" \| "canceled" \| "declined" \| "approved"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo                                                                     |
 | `ClockChanged`                                                                   | Clock criado, editado, avançado, reordenado ou apagado (Fabula Ultima)                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
+| `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado ou apagado                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.

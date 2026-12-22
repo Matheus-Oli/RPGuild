@@ -906,6 +906,52 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("campaign_maps", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.MapaMental", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<bool>("Travado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("locked");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<long>("Versao")
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_mind_maps");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_mind_maps_campaign_id");
+
+                    b.ToTable("campaign_mind_maps", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Materiais.MaterialDaCampanha", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2115,6 +2161,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_maps_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.MapasMentais.MapaMental", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_mind_maps_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Materiais.MaterialDaCampanha", b =>

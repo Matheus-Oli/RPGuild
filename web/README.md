@@ -526,6 +526,12 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - Dados 3D: `src/components/comum/Dados3D.tsx` usa a `@3d-dice/dice-box-threejs` (three.js + cannon-es) e rola com o resultado já definido (`rolar('2d20@14,7')`). Com `segurar('2d20')` os dados ficam girando no centro até o `rolar`, que os lança de onde estão (com `{ forca, escala }` opcionais: a `escala` troca o tamanho dos dados naquela rolagem, geometria e corpo físico juntos). A cor segue a escolha da pessoa (`useCorDosDados`) e muda sem recriar a caixa. A biblioteca só é baixada quando os dados aparecem na tela (na ficha, só na primeira rolagem: `DadosNaTela`). Os sons dela ficam em `public/dados/` (só os do tema da RPGuild: feltro, plástico e moeda); para outro tema, copie os arquivos de `node_modules/@3d-dice/dice-box-threejs/public/`.
 - Livro 3D (Documentos, na Início): `src/features/inicio/LivroDaMesa.tsx` + `livro/CenaDoLivro.tsx`, com React Three Fiber e drei (carregados sob demanda, só quando a seção chega perto da tela). Capa, contracapa e lombada são a arte em `public/img/inicio/livro/` (WebP, 2:3); as faces de dentro são desenhadas em canvas a partir do array `PAGINAS` de `livro/paginas.ts`. O livro tem um miolo grosso (as páginas que não viram); a capa abre e as duas folhas viram com curva (ossos ao longo da largura). Clique na metade direita avança, na esquerda volta, e as setas do teclado e os botões abaixo fazem o mesmo. Arrastar gira o livro (na horizontal mostra lombada e bordas, na vertical tomba e mostra a contracapa; no toque só a horizontal); ao virar a página ele volta de frente.
 
+## Mapas mentais
+
+- Seção "Mapas mentais" (`SecaoMapasMentais`, logo depois do Mapa), ligada pelo mestre em Regras da mesa (`optionalRules` `mindMaps`), nos três sistemas. A tela cheia fica em `/campanhas/:id/mapas-mentais/:mapaId` e só é baixada ao abrir.
+- O desenho é do [Mind Elixir](https://github.com/SSShooter/mind-elixir-core) (MIT), dentro de `features/mapa-mental/EditorDoMapa.ts`. `conteudo.ts` compara o que está na tela com o que está salvo e devolve só a diferença; as mudanças dos outros entram por baixo do que ainda não foi enviado. Desfazer vale só para as próprias ações.
+- API em `lib/api/mapasMentais.ts`, ao vivo pelo evento `MindMapChanged`. Ramos recolhidos ficam só na tela de cada um.
+
 ## Fabula Ultima: Atlas Natural Fantasy (passo 14)
 
 - Classes em `fu/classes/` (`floralist`, `gourmet`, `invoker`, `merchant`) e 21 Heroic Skills em `fu/heroicas.ts` (`livro: 'natural-fantasy'`; `NOME_DO_ATLAS` em `classes/tipos.ts`).

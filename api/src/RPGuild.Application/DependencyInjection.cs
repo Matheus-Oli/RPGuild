@@ -4,6 +4,7 @@ using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
 using RPGuild.Application.Materiais;
 using RPGuild.Application.ItensDaCampanha;
+using RPGuild.Application.MapasMentais;
 using RPGuild.Application.Tecnosferas;
 using RPGuild.Application.Veiculos;
 using RPGuild.Application.Contas;
@@ -82,6 +83,8 @@ public static class DependencyInjection
         services.AddScoped<ItensDaCampanhaService>();
         services.AddScoped<EventosDasMusicas>();
         services.AddScoped<MusicaService>();
+        services.AddScoped<EventosDosMapasMentais>();
+        services.AddScoped<MapaMentalService>();
         services.AddScoped<EventosDeVeiculos>();
         services.AddScoped<VeiculoService>();
         services.AddScoped<FabricacaoService>();

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Map,
   Music,
+  Network,
   Package,
   Rocket,
   ScrollText,
@@ -23,6 +24,7 @@ export type IdDaSecao =
   | 'fichas'
   | 'documentos'
   | 'mapa'
+  | 'mapas-mentais'
   | 'itens'
   | 'musicas'
   | 'clocks'
@@ -44,6 +46,8 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'documentos', titulo: 'Documentos', icone: FileText },
   // Só aparece com o mapa ligado e com imagem.
   { id: 'mapa', titulo: 'Mapa', icone: Map },
+  // Só com a seção ligada pelo mestre em Regras da mesa.
+  { id: 'mapas-mentais', titulo: 'Mapas mentais', icone: Network },
   // Só no D&D e no Fabula Ultima, com a seção ligada pelo mestre em Regras da mesa.
   { id: 'itens', titulo: 'Itens do grupo', icone: Package },
   // Só para o mestre (os jogadores controlam o volume pela pílula da música).

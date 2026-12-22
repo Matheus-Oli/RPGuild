@@ -47,6 +47,11 @@ const DocumentoSobDemanda = lazy(() =>
     default: m.DocumentoSobDemanda,
   })),
 )
+const MapaMentalSobDemanda = lazy(() =>
+  import('@/features/mapa-mental/MapaMentalSobDemanda').then((m) => ({
+    default: m.MapaMentalSobDemanda,
+  })),
+)
 const FichaSobDemanda = lazy(() =>
   import('@/features/fichas/FichaSobDemanda').then((m) => ({ default: m.FichaSobDemanda })),
 )
@@ -114,6 +119,14 @@ export const router = createBrowserRouter([
         element: (
           <ExigeLogin titulo="Documento" texto={TEXTO_CAMPANHAS}>
             <DocumentoSobDemanda />
+          </ExigeLogin>
+        ),
+      },
+      {
+        path: '/campanhas/:id/mapas-mentais/:mapaId',
+        element: (
+          <ExigeLogin titulo="Mapa mental" texto={TEXTO_CAMPANHAS}>
+            <MapaMentalSobDemanda />
           </ExigeLogin>
         ),
       },
