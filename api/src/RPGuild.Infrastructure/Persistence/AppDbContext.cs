@@ -10,6 +10,7 @@ using RPGuild.Domain.Tecnosferas;
 using RPGuild.Domain.Veiculos;
 using RPGuild.Domain.Contas;
 using RPGuild.Domain.Conteudo;
+using RPGuild.Domain.Conversas;
 using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.LinksDeConvite;
@@ -32,6 +33,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<Amizade> Amizades => Set<Amizade>();
 
     public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
+
+    public DbSet<Conversa> Conversas => Set<Conversa>();
+
+    public DbSet<ParticipanteDaConversa> ParticipantesDasConversas => Set<ParticipanteDaConversa>();
+
+    public DbSet<MensagemDaConversa> MensagensDasConversas => Set<MensagemDaConversa>();
 
     public DbSet<SistemaDeJogo> SistemasDeJogo => Set<SistemaDeJogo>();
 

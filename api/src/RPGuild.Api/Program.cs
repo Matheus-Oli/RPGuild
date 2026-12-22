@@ -20,6 +20,7 @@ using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Musicas;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
@@ -64,6 +65,7 @@ builder.Services.AddSignalR()
     .AddJsonProtocol(options => options.PayloadSerializerOptions.PropertyNamingPolicy = GlossarioDoContrato.Instancia);
 builder.Services.AddSingleton<IUserIdProvider, UsuarioPeloSub>();
 builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>();
+builder.Services.AddSingleton<IConversasTempoReal, HubConversasTempoReal>();
 builder.Services.AddSingleton<ICampanhaTempoReal, HubCampanhaTempoReal>();
 builder.Services.AddSingleton<IFichaTempoReal, HubFichaTempoReal>();
 builder.Services.AddSingleton<IDocumentoTempoReal, HubDocumentoTempoReal>();
@@ -174,6 +176,8 @@ if (hangfireHabilitado)
     var jobsRecorrentes = app.Services.GetRequiredService<IRecurringJobManager>();
     jobsRecorrentes.AddOrUpdate<LimpezaDeNotificacoes>(
         LimpezaDeNotificacoes.IdDoJob, job => job.ExecutarAsync(CancellationToken.None), Cron.Daily());
+    jobsRecorrentes.AddOrUpdate<LimpezaDeMensagens>(
+        LimpezaDeMensagens.IdDoJob, job => job.ExecutarAsync(CancellationToken.None), Cron.Daily());
     jobsRecorrentes.AddOrUpdate<LimpezaDeRolagens>(
         LimpezaDeRolagens.IdDoJob,
         job => job.ExecutarAsync(CancellationToken.None),

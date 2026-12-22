@@ -19,7 +19,8 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     // Os eventos que cada hub empurra: a conexão escuta todos os do hub em que entrou.
     private static readonly Dictionary<string, string[]> EventosDoHub = new()
     {
-        [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted"],
+        [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted",
+            "ConversationMessage", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping"],
         [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "MindMapCursorMoved", "DocumentChanged"],
     };
 
@@ -127,6 +128,11 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     /// </summary>
     public Task MoverPonteiroAsync(Guid campanhaId, Guid mapaId, double x, double y) =>
         _conexao.InvokeAsync("MoveMindMapCursor", campanhaId, mapaId, x, y);
+
+    /// <summary>
+    /// Chama o Typing do hub de notificações.
+    /// </summary>
+    public Task DigitarAsync(Guid conversaId) => _conexao.InvokeAsync("Typing", conversaId);
 
     /// <summary>
     /// Esquece os eventos já recebidos, para o próximo passo do teste só enxergar os novos.

@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { BotaoDeSegurar } from '@/components/comum/BotaoDeSegurar'
 import { Button } from '@/components/ui/button'
+import { BotaoDeMensagem } from '@/features/mensagens/BotaoDeMensagem'
 import {
   aceitarPedido,
   cancelarPedido,
@@ -16,6 +17,7 @@ import {
   type PedidoRecebido,
   type Pedidos,
 } from '@/lib/api/taberna'
+import { chaveDasConversas } from '@/lib/api/conversas'
 import { avisar } from '@/lib/avisos'
 import { quandoFoi } from '@/lib/datas'
 import { LinhaDaTaberna } from './LinhaDaTaberna'
@@ -140,6 +142,8 @@ export function LinhaDeAmigo({ amigo, atraso }: { amigo: Amigo; atraso: number }
         queryClient.setQueryData<Amigo[]>(chaveDosAmigos, (lista) =>
           lista?.filter((a) => a.userId !== amigo.userId),
         )
+        // A conversa com a pessoa fica só para leitura.
+        void queryClient.invalidateQueries({ queryKey: chaveDasConversas })
         avisar(`${amigo.name} foi removido da Taberna.`)
       },
     ).then((foi) => {
@@ -154,18 +158,21 @@ export function LinhaDeAmigo({ amigo, atraso }: { amigo: Amigo; atraso: number }
       pessoa={amigo}
       detalhe={`@${amigo.nick} · ${campanhasEmComum(amigo.campaignsInCommon)}`}
       acoes={
-        <BotaoDeSegurar
-          key={tentativa}
-          rotulo={
-            <>
-              <span className="hidden lg:inline">SEGURE PARA REMOVER</span>
-              <span className="lg:hidden">REMOVER</span>
-            </>
-          }
-          rotuloFeito="REMOVIDO"
-          descricao={`Segure para remover ${amigo.name}`}
-          onConcluir={remover}
-        />
+        <>
+          <BotaoDeMensagem userId={amigo.userId} size="linha" className="h-11" />
+          <BotaoDeSegurar
+            key={tentativa}
+            rotulo={
+              <>
+                <span className="hidden lg:inline">SEGURE PARA REMOVER</span>
+                <span className="lg:hidden">REMOVER</span>
+              </>
+            }
+            rotuloFeito="REMOVIDO"
+            descricao={`Segure para remover ${amigo.name}`}
+            onConcluir={remover}
+          />
+        </>
       }
     />
   )

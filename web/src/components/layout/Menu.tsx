@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
+import { BotaoDeMensagens } from './BotaoDeMensagens'
 import { BotaoDePerfil } from './BotaoDePerfil'
 import { BotaoDeSom } from './BotaoDeSom'
 import { BotaoDeTema } from './BotaoDeTema'
@@ -146,6 +147,7 @@ export function Menu() {
         <div className="flex flex-1 basis-0 items-center justify-end gap-1">
           <BotaoDeSom cor={cores.som} />
           <BotaoDeTema cor={cores.som} />
+          <BotaoDeMensagens />
           <Sininho />
           <BotaoDePerfil />
         </div>
@@ -182,6 +184,7 @@ export function Menu() {
         >
           <BotaoDeSom cor={cores.som} compacto />
           <BotaoDeTema cor={cores.som} compacto />
+          <BotaoDeMensagens />
           <Sininho celular />
         </div>
         <MenuCelular aberto={menuAberto} setAberto={setMenuAberto} ativa={ativa} />

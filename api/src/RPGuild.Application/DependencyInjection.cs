@@ -9,6 +9,7 @@ using RPGuild.Application.Tecnosferas;
 using RPGuild.Application.Veiculos;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Conteudo;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.LinksDeConvite;
@@ -73,6 +74,9 @@ public static class DependencyInjection
         services.AddScoped<EventosDoSininho>();
         services.AddScoped<NotificacoesService>();
         services.AddScoped<LimpezaDeNotificacoes>();
+        services.AddScoped<EventosDasConversas>();
+        services.AddScoped<ConversaService>();
+        services.AddScoped<LimpezaDeMensagens>();
         services.AddScoped<TourService>();
         services.AddScoped<MapaService>();
         services.AddScoped<EventosDosClocks>();

@@ -61,6 +61,7 @@ const PAGINAS_PRIVADAS: [RegExp, string][] = [
   [/^\/campanhas(\/|$)/, 'Campanhas'],
   [/^\/convites?\//, 'Convite'],
   [/^\/taberna\/?$/, 'Taberna'],
+  [/^\/mensagens(\/|$)/, 'Mensagens'],
   [/^\/agenda\/?$/, 'Agenda'],
 ]
 

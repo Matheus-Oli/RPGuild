@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useSeo } from '@/app/useSeo'
 import { AvisoFlutuante } from '@/components/comum/AvisoFlutuante'
 import { useMigrarCorDoNavegador } from '@/lib/corDosDados'
@@ -11,6 +11,8 @@ import { Rodape } from './Rodape'
 export function SiteLayout() {
   useMigrarCorDoNavegador()
   useSeo()
+  // O chat ocupa a tela inteira, com a rolagem dentro da conversa: sem o rodapé embaixo.
+  const noChat = useLocation().pathname.startsWith('/mensagens')
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <Menu />
@@ -19,7 +21,7 @@ export function SiteLayout() {
           <Outlet />
         </Suspense>
       </div>
-      <Rodape />
+      {!noChat && <Rodape />}
       <MusicaDeFundo />
       <AvisoFlutuante />
       <ScrollRestoration />

@@ -282,6 +282,15 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `PUT /clocks/order` | `ClockIds` | `clockIds` |
 | Evento | — (novo) | `ClockChanged` (`{campaignId, clockId, action}`) |
 
+## Conversas
+
+| Onde | C# | JSON |
+| --- | --- | --- |
+| Mensagem | `Texto` | `text` |
+| Grupo | `Membros` | `members` |
+| Rota | — (novo) | `/api/conversations` |
+| Eventos | — (novo) | `ConversationMessage`, `ConversationMessageDeleted`, `ConversationRead`, `ConversationTyping`, `ConversationChanged` |
+
 ## Mapas mentais
 
 | Onde | C# | JSON |

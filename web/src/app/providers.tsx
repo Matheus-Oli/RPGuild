@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useCampanhasAoVivo } from '@/lib/api/campanhas'
 import { renovarSessao } from '@/lib/api/client'
+import { useConversasAoVivo } from '@/lib/api/conversas'
 import { useNotificacoesAoVivo } from '@/lib/api/notificacoes'
 import { isApiError } from '@/lib/api/problem'
 import { useTabernaAoVivo } from '@/lib/api/taberna'
@@ -32,11 +33,12 @@ function RestaurarSessao() {
 
 /**
  * A conexão de tempo real (NotificationHub), aberta enquanto a pessoa está logada, e quem ouve
- * os eventos fora das telas (o sininho, as listas da Taberna e a grade de campanhas no cache).
+ * os eventos fora das telas (o sininho, as conversas, as listas da Taberna e a grade de campanhas no cache).
  */
 function TempoReal() {
   useConexaoDoSininho()
   useNotificacoesAoVivo()
+  useConversasAoVivo()
   useTabernaAoVivo()
   useCampanhasAoVivo()
   return null

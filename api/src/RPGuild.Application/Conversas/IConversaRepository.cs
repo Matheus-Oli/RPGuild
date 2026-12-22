@@ -1,0 +1,81 @@
+using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Taberna;
+using RPGuild.Domain.Conversas;
+
+namespace RPGuild.Application.Conversas;
+
+public interface IConversaRepository
+{
+    /// <summary>
+    /// As conversas da pessoa, a de atividade mais recente primeiro. Sem as de dois que ainda não têm mensagem.
+    /// Com <paramref name="conversaId"/>, só ela (e aí mesmo vazia).
+    /// </summary>
+    Task<IReadOnlyList<ConversaDaLista>> ListarAsync(Guid userId, Guid? conversaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A conversa, se a pessoa participa dela; senão, null.
+    /// </summary>
+    Task<Conversa?> BuscarAsync(Guid conversaId, Guid userId, CancellationToken cancellationToken);
+
+    Task<Conversa?> BuscarDoParAsync(Guid a, Guid b, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Quem está na conversa, por ordem de entrada.
+    /// </summary>
+    Task<IReadOnlyList<ParticipanteDaConversa>> ParticipantesAsync(Guid conversaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// As mensagens a partir de <paramref name="desde"/> (a entrada da pessoa), das mais novas para as mais antigas.
+    /// </summary>
+    Task<IReadOnlyList<MensagemDaLista>> MensagensAsync(
+        Guid conversaId, DateTimeOffset desde, CursorDeNotificacoes? apos, int quantidade, CancellationToken cancellationToken);
+
+    Task<MensagemDaConversa?> BuscarMensagemAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken);
+
+    Task<int> ContarDoAutorAsync(Guid conversaId, Guid autorId, DateTimeOffset desde, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Dos ids dados, os que são amigos da pessoa.
+    /// </summary>
+    Task<IReadOnlySet<Guid>> AmigosEntreAsync(Guid userId, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Guid>> IdsDosGruposAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga as conversas de dois da pessoa, com as mensagens. Devolve com quem elas eram.
+    /// </summary>
+    Task<IReadOnlyList<(Guid ConversaId, Guid Outro)>> ApagarAsDeDoisAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Apaga, de todas as conversas, as mensagens criadas antes do instante.
+    /// </summary>
+    Task ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken);
+
+    void Adicionar(Conversa conversa);
+
+    void Adicionar(ParticipanteDaConversa participante);
+
+    void Adicionar(MensagemDaConversa mensagem);
+
+    void Remover(Conversa conversa);
+
+    void Remover(ParticipanteDaConversa participante);
+
+    /// <summary>
+    /// Devolve false (e esquece o que ia gravar) se a mesma coisa acabou de ser gravada por outra requisição: a conversa do par ou o
+    /// mesmo membro no grupo.
+    /// </summary>
+    Task<bool> SalvarAsync(CancellationToken cancellationToken);
+}
+
+public sealed record MembroDaLista(PessoaDaLista Pessoa, DateTimeOffset? LidaAte);
+
+public sealed record MensagemDaLista(MensagemDaConversa Mensagem, PessoaDaLista Autor);
+
+public sealed record ConversaDaLista(
+    Conversa Conversa,
+    ParticipanteDaConversa Eu,
+    IReadOnlyList<MembroDaLista> Membros,
+    MensagemDaLista? Ultima,
+    int NaoLidas,
+    bool SaoAmigos);

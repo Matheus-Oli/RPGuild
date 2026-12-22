@@ -6,6 +6,7 @@ import {
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
 import { API_URL } from '@/lib/api/config'
+import type { Mensagem } from '@/lib/api/conversas'
 import { useSessao } from '@/lib/api/session'
 import { esperaDaTentativa, tokenAtual } from './comum'
 
@@ -26,6 +27,13 @@ export interface EventosDoSininho {
   NotificationRead: { id: string }
   NotificationsReadAll: Record<string, never>
   NotificationDeleted: { id: string }
+  /** Chat privado: mensagem nova (também para as outras abas de quem escreveu). */
+  ConversationMessage: { conversationId: string; message: Mensagem }
+  ConversationMessageDeleted: { conversationId: string; messageId: string }
+  ConversationRead: { conversationId: string; userId: string; readUntil: string }
+  /** `deleted` também chega para quem saiu ou foi tirado do grupo. */
+  ConversationChanged: { conversationId: string; action: 'created' | 'updated' | 'deleted' }
+  ConversationTyping: { conversationId: string; userId: string }
 }
 
 export type NomeDoEvento = keyof EventosDoSininho
@@ -36,6 +44,11 @@ const EVENTOS: NomeDoEvento[] = [
   'NotificationRead',
   'NotificationsReadAll',
   'NotificationDeleted',
+  'ConversationMessage',
+  'ConversationMessageDeleted',
+  'ConversationRead',
+  'ConversationChanged',
+  'ConversationTyping',
 ]
 
 type Ouvinte = (payload: never) => void
@@ -43,6 +56,11 @@ const ouvintes = new Map<NomeDoEvento, Set<Ouvinte>>()
 
 let conexao: HubConnection | null = null
 let novaTentativa = 0
+
+/** Quem quer saber que a conexão voltou (eventos podem ter se perdido no meio). */
+const aoReconectar = new Set<() => void>()
+/** Já houve uma conexão nesta aba: a próxima (refresh do token, reconexão) é uma volta. */
+let jaConectou = false
 
 /** Falha de conexão não quebra a tela: só aparece no console em desenvolvimento. */
 function logar(mensagem: string, erro?: unknown) {
@@ -70,12 +88,16 @@ function criarConexao(): HubConnection {
       })
     })
   }
+  nova.onreconnected(() => aoReconectar.forEach((ouvir) => ouvir()))
   return nova
 }
 
 async function iniciar(alvo: HubConnection, tentativa = 0): Promise<void> {
   try {
     await alvo.start()
+    if (conexao !== alvo) return
+    if (jaConectou) aoReconectar.forEach((ouvir) => ouvir())
+    jaConectou = true
   } catch (erro) {
     // Se a conexão foi trocada ou fechada no meio (logout, token novo), não tenta de novo.
     if (conexao !== alvo) return
@@ -118,6 +140,31 @@ export function useConexaoDoSininho() {
     conectar()
     return desconectar
   }, [logado, accessToken])
+}
+
+/** Conta aos outros da conversa que a pessoa está escrevendo. Perder um aviso não importa. */
+export function avisarQueEstaDigitando(conversaId: string) {
+  if (conexao?.state !== HubConnectionState.Connected) return
+  conexao
+    .send('Typing', conversaId)
+    .catch((erro: unknown) => logar('não avisou que está digitando', erro))
+}
+
+/** Chama `callback` quando a conexão volta: quem ouve busca de novo o que pode ter perdido. */
+export function useReconexaoDoSininho(callback: () => void) {
+  const atual = useRef(callback)
+
+  useEffect(() => {
+    atual.current = callback
+  }, [callback])
+
+  useEffect(() => {
+    const ouvir = () => atual.current()
+    aoReconectar.add(ouvir)
+    return () => {
+      aoReconectar.delete(ouvir)
+    }
+  }, [])
 }
 
 /**

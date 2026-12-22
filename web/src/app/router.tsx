@@ -57,6 +57,9 @@ const MapaMentalSobDemanda = lazy(() =>
     default: m.MapaMentalSobDemanda,
   })),
 )
+const MensagensPage = lazy(() =>
+  import('@/features/mensagens/MensagensPage').then((m) => ({ default: m.MensagensPage })),
+)
 const FichaSobDemanda = lazy(() =>
   import('@/features/fichas/FichaSobDemanda').then((m) => ({ default: m.FichaSobDemanda })),
 )
@@ -156,6 +159,18 @@ export const router = createBrowserRouter([
             texto="Os seus amigos ficam guardados na sua conta. Entre para ver a sua Taberna."
           >
             <TabernaPage />
+          </ExigeLogin>
+        ),
+      },
+      // `novo-grupo` ou o id da conversa; com `/grupo`, a administração do grupo.
+      {
+        path: '/mensagens/:id?/:painel?',
+        element: (
+          <ExigeLogin
+            titulo="Mensagens"
+            texto="As suas conversas ficam guardadas na sua conta. Entre para falar com os seus amigos."
+          >
+            <MensagensPage />
           </ExigeLogin>
         ),
       },
