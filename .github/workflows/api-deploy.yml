@@ -72,7 +72,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_deploy "$VM_USER@$VM_HOST" 'mkdir -p ~/rpguild'
           # O .env fica só na VM e não está em /deploy: nunca é sobrescrito.
-          scp -i ~/.ssh/id_deploy deploy/docker-compose.prod.yml deploy/Caddyfile deploy/.env.example deploy/setup-vm.sh \
+          scp -i ~/.ssh/id_deploy deploy/docker-compose.prod.yml deploy/Caddyfile deploy/.env.example deploy/setup-vm.sh deploy/backup.sh deploy/restaurar.sh \
             "$VM_USER@$VM_HOST:rpguild/"
 
       - name: Atualiza os contêineres

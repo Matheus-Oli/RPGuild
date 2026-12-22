@@ -11,7 +11,7 @@ services:
     expose:
       - "8080"
     volumes:
-      # Músicas que os mestres enviam. Só existem aqui: ao trocar de VM, copie este volume (docs/deploy.md).
+      # Músicas que os mestres enviam. Cópia diária pelo backup.sh; ao trocar de VM, copie este volume (docs/deploy.md).
       - musicas:/data/musicas
     logging:
       driver: json-file
