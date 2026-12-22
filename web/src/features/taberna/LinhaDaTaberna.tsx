@@ -118,12 +118,12 @@ export function LinhaDaTaberna({
         onPointerMove={mover}
         onPointerUp={soltar}
         onPointerCancel={desistir}
-        className="arrastavel relative flex items-center gap-3.5 bg-papiro px-5 py-3.5"
+        className="arrastavel relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 bg-papiro px-5 py-3.5"
       >
         <Link to={linkDoPerfil(pessoa.nick)} tabIndex={-1} aria-hidden="true">
           <Avatar nome={pessoa.name || pessoa.nick} url={pessoa.avatarUrl} />
         </Link>
-        <div className="min-w-0 flex-auto">
+        <div className="min-w-0 flex-[1_1_130px]">
           <Link
             to={linkDoPerfil(pessoa.nick)}
             className="block truncate font-semibold text-tinta no-underline hover:underline"
@@ -132,7 +132,7 @@ export function LinhaDaTaberna({
           </Link>
           <div className="text-[15px] leading-5 text-muted-foreground">{detalhe}</div>
         </div>
-        {acoes}
+        <div className="ml-auto flex shrink-0 gap-3.5">{acoes}</div>
       </div>
     </li>
   )

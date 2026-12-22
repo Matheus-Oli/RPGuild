@@ -95,8 +95,14 @@
     outline: 2px solid var(--azul-escuro);
     outline-offset: 1px;
   }
+  /* Linha de formulário com botão: o que não cabe desce, em vez de espremer o botão. */
+  .fx-row:has(> .fu-botao),
+  .fx-row:has(> .esc-botoes),
+  .fu-skill:has(> .fu-botao) {
+    flex-wrap: wrap;
+  }
   .fu-botao.fu-rolar {
-    height: 38px;
+    min-height: 38px;
     font-size: 15px;
   }
   .fu-botao.fu-rolar:not(:disabled) {
@@ -135,7 +141,7 @@
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
-    height: 30px;
+    min-height: 30px;
     padding: 0 12px;
     border: 1px solid rgb(var(--tinta-rgb) / 0.25);
     border-radius: 999px;
@@ -232,14 +238,15 @@
     font-weight: 700;
   }
   .fu-botao {
-    height: 30px;
-    padding: 0 12px;
+    min-height: 30px;
+    padding: 3px 12px;
     border: 1px solid var(--azul-escuro);
     border-radius: 8px;
     background: transparent;
     color: var(--azul-escuro);
     font: inherit;
     font-size: 13px;
+    line-height: 1.25;
     font-weight: 700;
     cursor: pointer;
   }
@@ -504,6 +511,7 @@
   .fu-item-nome {
     flex: 1 1 140px;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .fu-equipado {
     padding: 0 6px;

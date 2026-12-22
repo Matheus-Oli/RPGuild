@@ -80,6 +80,10 @@
     cursor: pointer;
   }
 
+  .esc-gatilho svg {
+    flex: none;
+  }
+
   .esc-gatilho:hover:not(:disabled) {
     border-color: var(--tinta);
   }

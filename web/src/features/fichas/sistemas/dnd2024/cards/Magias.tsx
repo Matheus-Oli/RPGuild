@@ -319,6 +319,7 @@ export function Magias() {
                     <span className="fx-dano num">{m.damage}</span>
                   ) : (
                     <CampoDeTexto
+                      caber
                       className="fx-dano num"
                       rotulo={`Dano ou cura de ${m.name}`}
                       placeholder="8d6"

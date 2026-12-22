@@ -100,6 +100,7 @@
   }
   .ct-creditos .bj-link {
     height: auto;
+    min-height: 0;
     padding: 0;
     font-size: inherit;
   }

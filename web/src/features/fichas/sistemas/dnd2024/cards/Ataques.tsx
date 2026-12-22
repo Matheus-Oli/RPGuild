@@ -184,6 +184,7 @@ export function Ataques() {
                   </span>
                 </div>
                 <CampoDeTexto
+                  caber
                   rotulo={`Alcance de ${a.name || 'ataque'}`}
                   placeholder="1,5 m"
                   valor={a.range}
@@ -203,6 +204,7 @@ export function Ataques() {
                 <div className="fx-tab-nome">
                   <span className="fx-com-dado">
                     <CampoDeTexto
+                      caber
                       className="fx-dano"
                       rotulo={`Dano de ${a.name || 'ataque'}`}
                       placeholder="1d8+3"
