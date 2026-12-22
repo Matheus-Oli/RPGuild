@@ -25,6 +25,7 @@ import {
   resultadoDoOposto,
 } from './niveis'
 import { CardDoPedidoFu } from './CardDoPedidoFu'
+import { TIPO_LIVRE } from './dadosLivres'
 import { ehPedidoFu } from './pedidoFu'
 import { BANDEJA_LIVRE, bonusDoTeste } from './regras'
 import { useEnviarPelaBandeja } from './useEnviarPelaBandeja'
@@ -50,6 +51,9 @@ const semCatalogo = () => undefined
  * dificuldade; o combinado (uma rolagem, duas perícias, com o nível em cada) e o oposto (cada lado
  * rola o seu teste; o mestre, com um NPC; o card diz quem venceu). Quem responde pode pôr dados de
  * bônus ou de penalidade.
+ *
+ * Nos dados livres (qualquer sistema), o título é a fórmula, e quem foi chamado rola sem precisar de
+ * ficha.
  */
 export function CardDoPedido(props: CardDoPedidoProps) {
   const pedido = (props.campanha.tray ?? BANDEJA_LIVRE).rollRequest
@@ -65,6 +69,7 @@ function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const pedido = (campanha.tray ?? BANDEJA_LIVRE).rollRequest
   const eu = pedido?.targets.find((t) => t.userId === meuId)
   const pendente = !!eu && !eu.roll
+  const livre = pedido?.check.type === TIPO_LIVRE
 
   // A ficha com que o chamado responde: a aberta na tela, se for dele; senão, a primeira dele.
   const fichas = useFichas(campanha.id)
@@ -74,7 +79,7 @@ function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   const minha =
     minhas.find((f) => f.id === npcId) ?? minhas.find((f) => f.id === fichaId) ?? minhas[0] ?? null
   const [extras, setExtras] = useState(0)
-  const ficha = useFicha(pendente && minha ? minha.id : '')
+  const ficha = useFicha(pendente && !livre && minha ? minha.id : '')
   const def = definicaoDoSistema(campanha.system.slug)
   const opcoesDeRegras = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
   const lidos = useMemo(
@@ -113,6 +118,18 @@ function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
   if (!pedido || pedido.status !== 'open') return null
 
   const responder = () => {
+    if (livre) {
+      const { type, key } = pedido.check
+      void enviar({
+        description: 'Dados livres',
+        formula: key,
+        mode: 'normal',
+        visibility: 'public',
+        check: { type, key },
+        rollRequestId: pedido.id,
+      })
+      return
+    }
     if (!teste || !minha || !esperado) return
     const resolvido = resolverTeste(teste, 'normal')
     // Teste de Sanidade pedido com a perda: a resposta leva a mesma perda (o servidor a rola junto).
@@ -210,7 +227,9 @@ function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
                   ? 'O mestre pediu um teste oposto'
                   : pedido.check.second
                     ? 'O mestre pediu um teste combinado'
-                    : 'O mestre pediu'}
+                    : livre
+                      ? 'O mestre pediu dados livres'
+                      : 'O mestre pediu'}
           </small>
           <b>{titulo}</b>
         </div>
@@ -357,7 +376,7 @@ function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
         </p>
       )}
       {pendente &&
-        (!minha ? (
+        (!minha && !livre ? (
           <p className="bj-vazio">
             {mestre
               ? 'Crie uma ficha de NPC para rolar o seu lado do teste.'
@@ -367,14 +386,16 @@ function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
           <Button
             type="button"
             className="bj-rolar"
-            disabled={!teste || rolando || aguardando}
+            disabled={(!teste && !livre) || rolando || aguardando}
             onClick={responder}
           >
             {aguardando
               ? `AGUARDE ${segundos}s`
-              : teste
-                ? `ROLAR ${teste.label.toUpperCase()} (${bonusDoTeste(teste)})`
-                : 'CARREGANDO A FICHA…'}
+              : livre
+                ? `ROLAR ${pedido.check.label.toUpperCase()}`
+                : teste
+                  ? `ROLAR ${teste.label.toUpperCase()} (${bonusDoTeste(teste)})`
+                  : 'CARREGANDO A FICHA…'}
           </Button>
         ))}
       {erro && (

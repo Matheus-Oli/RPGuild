@@ -1,4 +1,4 @@
-import { EyeOff, Lock, Minus } from 'lucide-react'
+import { EyeOff, Lock } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { extrasDoD100, formulaDoTeste, resolverTeste } from '@/features/fichas/rolagens/modo'
@@ -17,11 +17,13 @@ import { AlvosDoConflitoFu } from './AlvosDoConflitoFu'
 import { CampoDaDL } from './CampoDaDL'
 import { CampoDaPerda } from './CampoDaPerda'
 import { lerDL, SITUACIONAIS } from './checkFu'
-import { formulaValida, perdaDeSanidadeValida } from './formula'
+import { TIPO_LIVRE, useDadosLivres } from './dadosLivres'
+import { perdaDeSanidadeValida } from './formula'
 import { PedirCheckDoFu } from './PedirCheckDoFu'
 import { PedirTeste } from './PedirTeste'
 import { PedirTesteDoD100 } from './PedirTesteDoD100'
 import { useBandeja, useMinimizada } from './estado'
+import { SeletorDeDados } from './SeletorDeDados'
 import { TituloMinimizavel } from './TituloMinimizavel'
 import { EXTRAS_DA_BANDEJA } from './niveis'
 import {
@@ -32,8 +34,6 @@ import {
   textoDoBloqueio,
 } from './regras'
 import { useEnviarPelaBandeja } from './useEnviarPelaBandeja'
-
-const MAXIMO_DE_DADOS_LIVRES = 12
 
 type Grupo = { id: string; nome: string; categorias: CategoriaDoTeste[] }
 
@@ -55,10 +55,6 @@ const GRUPOS_DO_D100: Grupo[] = [
 /** Fabula Ultima: os dez pares de atributos. */
 const GRUPOS_DO_FU: Grupo[] = [{ id: 'checks', nome: 'Testes', categorias: ['fu_check'] }]
 
-const LADOS = [4, 6, 8, 10, 12, 20, 100] as const
-type Lado = (typeof LADOS)[number]
-const SEM_DADOS = Object.fromEntries(LADOS.map((l) => [l, 0])) as Record<Lado, number>
-
 const MODOS: { id: ModoDaRolagem; rotulo: string; classe: string }[] = [
   { id: 'normal', rotulo: 'NORMAL', classe: 'm-n' },
   { id: 'advantage', rotulo: 'VANTAGEM', classe: 'm-v' },
@@ -66,14 +62,6 @@ const MODOS: { id: ModoDaRolagem; rotulo: string; classe: string }[] = [
 ]
 
 const idDoTeste = (t: TesteDaFicha) => `${t.categoria}:${t.key}`
-
-/** A fórmula dos dados livres: "2d6+1d20+3". */
-function formulaLivre(dados: Record<Lado, number>, modificador: number) {
-  const termos = LADOS.filter((l) => dados[l] > 0).map((l) => `${dados[l]}d${l}`)
-  if (!termos.length) return ''
-  const mod = modificador ? `${modificador > 0 ? '+' : '-'}${Math.abs(modificador)}` : ''
-  return termos.join('+') + mod
-}
 
 interface RolarNaBandejaProps {
   campanha: DetalheDaCampanha
@@ -149,20 +137,10 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
   const [dl, setDl] = useState('')
 
   // Dados livres.
-  const [dados, setDados] = useState(SEM_DADOS)
-  const [modificador, setModificador] = useState('')
-  const totalDeDados = LADOS.reduce((s, l) => s + dados[l], 0)
-  const mod = Number.parseInt(modificador.replace('−', '-'), 10) || 0
-  const formula = formulaLivre(dados, mod)
-  const livreValida = !!formula && formulaValida(formula)
+  const livres = useDadosLivres()
+  const { formula } = livres
 
-  const pronto = aba === 'ficha' ? !!teste : livreValida
-
-  const mudarDado = (lado: Lado, passo: 1 | -1) =>
-    setDados((d) => {
-      if (passo > 0 && totalDeDados >= MAXIMO_DE_DADOS_LIVRES) return d
-      return { ...d, [lado]: Math.max(0, d[lado] + passo) }
-    })
+  const pronto = aba === 'ficha' ? !!teste : livres.valida
 
   const rolar = async () => {
     if (!pronto || aguardando || rolando) return
@@ -213,12 +191,19 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         ...extrasDoD100(teste, extras),
       }
     } else {
-      const { aviso } = conferirBandeja(bandeja, meuId, mestre, null)
+      // Os dados que o mestre pediu, montados aqui: valem como a resposta ao pedido.
+      const check = { type: TIPO_LIVRE, key: formula }
+      const { aviso, rollRequestId } = conferirBandeja(bandeja, meuId, mestre, check)
       if (aviso) {
         setErro(aviso)
         return
       }
-      corpo = { formula, mode: 'normal', visibility }
+      corpo = {
+        formula,
+        mode: 'normal',
+        visibility,
+        ...(rollRequestId ? { description: 'Dados livres', check, rollRequestId } : {}),
+      }
     }
 
     // Depois de cair: o que o teste faz (o crítico do D&D) e a marca de melhoria do sistema.
@@ -449,69 +434,7 @@ export function RolarNaBandeja({ campanha, meuId }: RolarNaBandejaProps) {
         </div>
       ) : (
         <div className="bj-bloco" role="tabpanel" aria-label="Dados livres">
-          <div className="bj-dados">
-            {LADOS.map((l) => (
-              <span key={l} className="bj-d-w">
-                <button
-                  type="button"
-                  className="bj-d"
-                  aria-label={`Adicionar d${l}${dados[l] ? ` (${dados[l]} no total)` : ''}`}
-                  title="Clique para adicionar · botão direito para tirar"
-                  disabled={totalDeDados >= MAXIMO_DE_DADOS_LIVRES}
-                  onClick={() => mudarDado(l, 1)}
-                  onContextMenu={(e) => {
-                    e.preventDefault()
-                    mudarDado(l, -1)
-                  }}
-                >
-                  d{l}
-                  {dados[l] > 0 && (
-                    <span className="bj-d-n num" aria-hidden="true">
-                      {dados[l]}
-                    </span>
-                  )}
-                </button>
-                {dados[l] > 0 && (
-                  <button
-                    type="button"
-                    className="bj-d-tirar"
-                    aria-label={`Tirar um d${l}`}
-                    onClick={() => mudarDado(l, -1)}
-                  >
-                    <Minus aria-hidden="true" size={12} strokeWidth={2.4} />
-                  </button>
-                )}
-              </span>
-            ))}
-          </div>
-          <div className="bj-linha">
-            <label className="lb" htmlFor="bj-mod">
-              Modificador
-            </label>
-            <input
-              id="bj-mod"
-              className="bj-mod num"
-              inputMode="numeric"
-              placeholder="+0"
-              maxLength={4}
-              value={modificador}
-              onChange={(e) => setModificador(e.target.value.replace(/[^0-9+\-−]/g, ''))}
-            />
-            <span className="bj-pq">
-              {totalDeDados}/{MAXIMO_DE_DADOS_LIVRES} dados
-            </span>
-            <button
-              type="button"
-              className="bj-link"
-              style={{ marginLeft: 'auto' }}
-              onClick={() => {
-                setDados(SEM_DADOS)
-                setModificador('')
-              }}
-            >
-              Limpar
-            </button>
-          </div>
+          <SeletorDeDados livres={livres} />
         </div>
       )}
 

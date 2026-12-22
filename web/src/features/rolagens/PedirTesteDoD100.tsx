@@ -17,11 +17,13 @@ import {
 import { isApiError } from '@/lib/api/problem'
 import { pedirTeste, type Dificuldade, type TesteDoPedido } from '@/lib/api/rolagens'
 import { CampoDaPerda } from './CampoDaPerda'
+import { TIPO_LIVRE, useDadosLivres } from './dadosLivres'
 import { useBandeja, type PedidoPronto } from './estado'
 import { perdaDeSanidadeValida } from './formula'
 import { NOME_DA_DIFICULDADE } from './niveis'
 import { OrdemDeCombate } from './OrdemDeCombate'
 import { BANDEJA_LIVRE } from './regras'
+import { SeletorDeDados } from './SeletorDeDados'
 
 const GRUPOS: { id: string; nome: string; categorias: CategoriaDoTeste[] }[] = [
   { id: 'skill', nome: 'Perícias', categorias: ['skill'] },
@@ -29,7 +31,7 @@ const GRUPOS: { id: string; nome: string; categorias: CategoriaDoTeste[] }[] = [
   { id: 'outros', nome: 'Sorte e Sanidade', categorias: ['luck', 'sanity'] },
 ]
 
-type Tipo = 'simples' | 'combinado' | 'oposto' | 'combate'
+type Tipo = 'simples' | 'combinado' | 'oposto' | 'combate' | 'livre'
 
 const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
   { id: 'simples', nome: 'Simples', dica: 'Cada chamado rola o teste.' },
@@ -47,6 +49,11 @@ const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
     id: 'combate',
     nome: 'Combate',
     dica: 'Corpo a corpo: quem ataca rola luta ou arma; quem defende escolhe Esquivar ou contra-atacar. O card diz quem acertou.',
+  },
+  {
+    id: 'livre',
+    nome: 'Dados livres',
+    dica: 'Cada chamado rola os dados que você montar, sem perícia nem dificuldade.',
   },
 ]
 
@@ -128,8 +135,8 @@ function EscolhaDoTeste({
  * "Pedir teste" do Call of Cthulhu (só o mestre): o teste (perícia, característica, Sorte ou
  * Sanidade), a dificuldade (Normal, Difícil ou Extremo, que todos veem) e quem rola. No combinado,
  * uma segunda perícia comparada com a mesma rolagem; no oposto, um chamado de cada lado (o outro
- * lado pode ser o próprio mestre, com uma ficha de NPC) e o teste de cada um. Um pedido aberto por
- * vez.
+ * lado pode ser o próprio mestre, com uma ficha de NPC) e o teste de cada um; nos dados livres, só a
+ * fórmula. Um pedido aberto por vez.
  */
 export function PedirTesteDoD100({
   campanha,
@@ -165,6 +172,7 @@ export function PedirTesteDoD100({
   const [defensor, setDefensor] = useState<string | null>(null)
   const [dificuldade, setDificuldade] = useState<Dificuldade>('regular')
   const [cego, setCego] = useState(false)
+  const livres = useDadosLivres()
   /** Teste de Sanidade: a perda ("1/1d6"); vazio = sem perda. */
   const [perda, setPerda] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -196,13 +204,15 @@ export function PedirTesteDoD100({
   const pronto =
     tipo === 'combate'
       ? combateValido
-      : !!teste &&
-        !perdaInvalida &&
-        (tipo === 'simples'
-          ? chamados.length > 0
-          : tipo === 'combinado'
-            ? chamados.length > 0 && !!segundo && segundoId !== testeId
-            : !!ladoA && !!ladoB && ladoA !== ladoB && !!oposto)
+      : tipo === 'livre'
+        ? livres.valida && chamados.length > 0
+        : !!teste &&
+          !perdaInvalida &&
+          (tipo === 'simples'
+            ? chamados.length > 0
+            : tipo === 'combinado'
+              ? chamados.length > 0 && !!segundo && segundoId !== testeId
+              : !!ladoA && !!ladoB && ladoA !== ladoB && !!oposto)
 
   if (aberto?.status === 'open')
     return (
@@ -260,11 +270,15 @@ export function PedirTesteDoD100({
       }
       return
     }
-    if (!teste) return
+    if (tipo !== 'livre' && !teste) return
     setEnviando(true)
     setErro(null)
-    const check: TesteDoPedido = { type: teste.categoria, key: teste.key, label: teste.label }
-    if (tipo !== 'oposto' && dificuldade !== 'regular') check.difficulty = dificuldade
+    const check: TesteDoPedido =
+      tipo === 'livre' || !teste
+        ? { type: TIPO_LIVRE, key: livres.formula, label: livres.formula }
+        : { type: teste.categoria, key: teste.key, label: teste.label }
+    if (tipo !== 'livre' && tipo !== 'oposto' && dificuldade !== 'regular')
+      check.difficulty = dificuldade
     if (comPerda && perda.trim()) check.sanityLoss = perda.trim()
     if (tipo === 'combinado' && segundo)
       check.second = { type: segundo.categoria, key: segundo.key, label: segundo.label }
@@ -292,6 +306,7 @@ export function PedirTesteDoD100({
       setDificuldade('regular')
       setCego(false)
       setPerda('')
+      livres.limpar()
     } catch (e) {
       setErro(erroAoPedir(e))
       if (isApiError(e) && e.status === 409)
@@ -314,13 +329,17 @@ export function PedirTesteDoD100({
       ? combateValido
         ? `PEDIR COMBATE: ${nomeDe(atacante)} ataca ${nomeDe(defensor)}`.toUpperCase()
         : 'ESCOLHA QUEM ATACA E QUEM DEFENDE'
-      : !teste
-        ? 'ESCOLHA O TESTE'
-        : tipo === 'combinado' && segundo
-          ? `PEDIR ${teste.label} + ${segundo.label}`.toUpperCase()
-          : tipo === 'oposto' && oposto
-            ? `PEDIR ${teste.label} × ${oposto.label}`.toUpperCase()
-            : `PEDIR ${teste.label.toUpperCase()}`
+      : tipo === 'livre'
+        ? livres.valida
+          ? `PEDIR ${livres.formula.toUpperCase()}`
+          : 'ESCOLHA OS DADOS'
+        : !teste
+          ? 'ESCOLHA O TESTE'
+          : tipo === 'combinado' && segundo
+            ? `PEDIR ${teste.label} + ${segundo.label}`.toUpperCase()
+            : tipo === 'oposto' && oposto
+              ? `PEDIR ${teste.label} × ${oposto.label}`.toUpperCase()
+              : `PEDIR ${teste.label.toUpperCase()}`
   // O outro lado do oposto: os jogadores e o próprio mestre (com um NPC).
   const ladosB = [
     ...jogadores.filter((j) => j.userId !== ladoA).map((j) => ({ id: j.userId, nome: j.name })),
@@ -386,6 +405,8 @@ export function PedirTesteDoD100({
           </p>
           <OrdemDeCombate campanhaId={campanha.id} />
         </>
+      ) : tipo === 'livre' ? (
+        <SeletorDeDados livres={livres} />
       ) : (
         <>
           <span className="lb">{tipo === 'oposto' ? 'Teste de quem é chamado' : 'Teste'}</span>
@@ -501,20 +522,24 @@ export function PedirTesteDoD100({
             />
           )}
 
-          <span className="lb">Dificuldade · todos veem</span>
-          <div className="bj-chips" role="group" aria-label="Dificuldade">
-            {DIFICULDADES.map((d) => (
-              <button
-                key={d}
-                type="button"
-                className="bj-chip"
-                aria-pressed={dificuldade === d}
-                onClick={() => setDificuldade(d)}
-              >
-                {NOME_DA_DIFICULDADE[d]}
-              </button>
-            ))}
-          </div>
+          {tipo !== 'livre' && (
+            <>
+              <span className="lb">Dificuldade · todos veem</span>
+              <div className="bj-chips" role="group" aria-label="Dificuldade">
+                {DIFICULDADES.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    className="bj-chip"
+                    aria-pressed={dificuldade === d}
+                    onClick={() => setDificuldade(d)}
+                  >
+                    {NOME_DA_DIFICULDADE[d]}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </>
       )}
 

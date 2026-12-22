@@ -13,10 +13,15 @@ import { isApiError } from '@/lib/api/problem'
 import { pedirTeste, type TesteDoPedido } from '@/lib/api/rolagens'
 import { CampoDaDL } from './CampoDaDL'
 import { lerDL } from './checkFu'
+import { TIPO_LIVRE, useDadosLivres } from './dadosLivres'
 import { DL_DO_APOIO, type TipoDoPedidoFu } from './pedidoFu'
 import { BANDEJA_LIVRE } from './regras'
+import { SeletorDeDados } from './SeletorDeDados'
 
-const TIPOS: { id: TipoDoPedidoFu; nome: string; dica: string }[] = [
+/** Os tipos do pedido e os dados livres (que não são um Check: o card é o comum). */
+type Tipo = TipoDoPedidoFu | 'livre'
+
+const TIPOS: { id: Tipo; nome: string; dica: string }[] = [
   {
     id: 'simples',
     nome: 'Teste',
@@ -42,6 +47,11 @@ const TIPOS: { id: TipoDoPedidoFu; nome: string; dica: string }[] = [
     nome: 'Iniciativa',
     dica: 'Teste em grupo de DES + AST contra a maior Iniciativa entre os adversários. Todos somam o modificador de Iniciativa.',
   },
+  {
+    id: 'livre',
+    nome: 'Dados livres',
+    dica: 'Cada chamado rola os dados que você montar, sem atributos nem nível de dificuldade.',
+  },
 ]
 
 /** O par da Iniciativa do conflito (p. 61). */
@@ -60,7 +70,7 @@ function erroAoPedir(erro: unknown): string {
  * "Pedir teste" do Fabula Ultima (só o mestre): o Check (um dos dez pares de atributos), o tipo
  * (com Difficulty Level, Open, Opposed, Group ou a Iniciativa do conflito) e quem rola. No
  * Opposed, um chamado de cada lado (o outro pode ser o próprio mestre, com uma ficha de NPC); no
- * Group e na Iniciativa, o líder. Um pedido aberto por vez.
+ * Group e na Iniciativa, o líder. Nos dados livres, só a fórmula. Um pedido aberto por vez.
  */
 export function PedirCheckDoFu({
   campanha,
@@ -79,7 +89,7 @@ export function PedirCheckDoFu({
     () => (def ? def.testes(def.dadosIniciais()).filter((t) => t.categoria === 'fu_check') : []),
     [def],
   )
-  const [tipo, setTipo] = useState<TipoDoPedidoFu>('simples')
+  const [tipo, setTipo] = useState<Tipo>('simples')
   const [chave, setChave] = useState<string | null>(null)
   const [dl, setDl] = useState('10')
   const [iniciativa, setIniciativa] = useState('')
@@ -89,6 +99,7 @@ export function PedirCheckDoFu({
   const [ladoB, setLadoB] = useState<string | null>(null)
   const [lider, setLider] = useState<string | null>(null)
   const [cego, setCego] = useState(false)
+  const livres = useDadosLivres()
   /** A DL só o mestre vê (vai na `dc`). */
   const [escondida, setEscondida] = useState(false)
   const [enviando, setEnviando] = useState(false)
@@ -102,16 +113,18 @@ export function PedirCheckDoFu({
   const dlLida = lerDL(dl)
   const iniciativaLida = lerDL(iniciativa)
   const pronto =
-    !!par &&
-    (tipo === 'simples'
-      ? chamados.length > 0 && dlLida != null
-      : tipo === 'aberto'
-        ? chamados.length > 0
-        : tipo === 'oposto'
-          ? !!ladoA && !!ladoB && ladoA !== ladoB
-          : tipo === 'grupo'
-            ? liderValido && chamados.length >= 2 && dlLida != null
-            : liderValido && iniciativaLida != null)
+    tipo === 'livre'
+      ? livres.valida && chamados.length > 0
+      : !!par &&
+        (tipo === 'simples'
+          ? chamados.length > 0 && dlLida != null
+          : tipo === 'aberto'
+            ? chamados.length > 0
+            : tipo === 'oposto'
+              ? !!ladoA && !!ladoB && ladoA !== ladoB
+              : tipo === 'grupo'
+                ? liderValido && chamados.length >= 2 && dlLida != null
+                : liderValido && iniciativaLida != null)
 
   if (aberto?.status === 'open')
     return (
@@ -124,13 +137,16 @@ export function PedirCheckDoFu({
     )
 
   const pedir = async () => {
-    if (!pronto || !par || enviando) return
+    if (!pronto || enviando || (tipo !== 'livre' && !par)) return
     setEnviando(true)
     setErro(null)
-    const check: TesteDoPedido = { type: 'fu_check', key: par.key, label: par.label }
+    const check: TesteDoPedido =
+      tipo === 'livre' || !par
+        ? { type: TIPO_LIVRE, key: livres.formula, label: livres.formula }
+        : { type: 'fu_check', key: par.key, label: par.label }
     let userIds = chamados.map((j) => j.userId)
     if (tipo === 'simples' && dlLida != null) check.dl = dlLida
-    if (tipo === 'oposto' && ladoA && ladoB) {
+    if (tipo === 'oposto' && par && ladoA && ladoB) {
       check.opposed = { type: 'fu_check', key: par.key, label: par.label, userId: ladoB }
       userIds = [ladoA]
     }
@@ -143,7 +159,8 @@ export function PedirCheckDoFu({
       }
     }
     // DL escondida: vai na `dc`, que só o mestre recebe.
-    const dc = escondida && tipo !== 'aberto' && tipo !== 'oposto' ? check.dl : undefined
+    const dc =
+      escondida && tipo !== 'aberto' && tipo !== 'oposto' && tipo !== 'livre' ? check.dl : undefined
     if (dc != null) {
       delete check.dl
       check.hiddenDl = true
@@ -163,6 +180,7 @@ export function PedirCheckDoFu({
       setLadoB(null)
       setLider(null)
       setIniciativa('')
+      livres.limpar()
       setCego(false)
     } catch (e) {
       setErro(erroAoPedir(e))
@@ -176,11 +194,16 @@ export function PedirCheckDoFu({
   }
 
   const nomeDoTipo = TIPOS.find((t) => t.id === tipo)?.nome ?? ''
-  const rotuloDoBotao = !par
-    ? 'ESCOLHA O TESTE'
-    : tipo === 'iniciativa'
-      ? 'PEDIR A INICIATIVA'
-      : `PEDIR ${tipo === 'simples' ? '' : `${nomeDoTipo} `}${par.label}`.toUpperCase()
+  const rotuloDoBotao =
+    tipo === 'livre'
+      ? livres.valida
+        ? `PEDIR ${livres.formula.toUpperCase()}`
+        : 'ESCOLHA OS DADOS'
+      : !par
+        ? 'ESCOLHA O TESTE'
+        : tipo === 'iniciativa'
+          ? 'PEDIR A INICIATIVA'
+          : `PEDIR ${tipo === 'simples' ? '' : `${nomeDoTipo} `}${par.label}`.toUpperCase()
   // O outro lado do Opposed: os jogadores e o próprio mestre (com um NPC).
   const ladosB = [
     ...jogadores.filter((j) => j.userId !== ladoA).map((j) => ({ id: j.userId, nome: j.name })),
@@ -211,7 +234,8 @@ export function PedirCheckDoFu({
       </div>
       <p className="bj-vazio">{TIPOS.find((t) => t.id === tipo)?.dica}</p>
 
-      {tipo !== 'iniciativa' && (
+      {tipo === 'livre' && <SeletorDeDados livres={livres} />}
+      {tipo !== 'iniciativa' && tipo !== 'livre' && (
         <>
           <span className="lb">Teste (dois atributos)</span>
           <div className="bj-testes" role="group" aria-label="Teste pedido">

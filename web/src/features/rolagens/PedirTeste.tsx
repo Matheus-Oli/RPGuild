@@ -12,13 +12,18 @@ import {
 } from '@/lib/api/campanhas'
 import { isApiError } from '@/lib/api/problem'
 import { pedirTeste } from '@/lib/api/rolagens'
+import { TIPO_LIVRE, useDadosLivres } from './dadosLivres'
 import { BANDEJA_LIVRE } from './regras'
+import { SeletorDeDados } from './SeletorDeDados'
 
-const GRUPOS: { id: CategoriaDoTeste; nome: string }[] = [
+type Grupo = CategoriaDoTeste | 'livre'
+
+const GRUPOS: { id: Grupo; nome: string }[] = [
   { id: 'skill', nome: 'Perícias' },
   { id: 'ability', nome: 'Atributos' },
   { id: 'saving_throw', nome: 'Salvaguardas' },
   { id: 'initiative', nome: 'Iniciativa' },
+  { id: 'livre', nome: 'Dados livres' },
 ]
 
 /** O texto do erro ao pedir: 409 (já tem um aberto), 400 (jogador recusado) ou o da API. */
@@ -32,7 +37,7 @@ function erroAoPedir(erro: unknown): string {
 
 /**
  * "Pedir teste" (só o mestre): o teste (perícia, atributo, salvaguarda ou iniciativa, com a
- * `key` e o `label` do sistema), quem rola (todos os jogadores, para começar) e, se quiser, a CD
+ * `key` e o `label` do sistema) ou dados livres (a fórmula), quem rola (todos os jogadores, para começar) e, se quiser, a CD
  * que só ele vê. No teste cego, nem ele vê os resultados até cada um revelar (ex.: esconderijo). Um
  * pedido aberto por vez: com um aberto, mostra o aviso no lugar do formulário.
  */
@@ -50,21 +55,31 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
         : [],
     [def],
   )
-  const [grupo, setGrupo] = useState<CategoriaDoTeste>('skill')
+  const [grupo, setGrupo] = useState<Grupo>('skill')
   const [testeId, setTesteId] = useState<string | null>(null)
   /** Começam todos marcados: guarda só quem o mestre desmarcou. */
   const [fora, setFora] = useState<Set<string>>(() => new Set())
   const [cd, setCd] = useState('')
   const [cego, setCego] = useState(false)
+  const livres = useDadosLivres()
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
   const doGrupo = testes.filter((t) => t.categoria === grupo)
-  const teste = testes.find((t) => `${t.categoria}:${t.key}` === testeId) ?? null
+  const doSistema = testes.find((t) => `${t.categoria}:${t.key}` === testeId)
+  /** O `check` do pedido: o teste do sistema ou a fórmula dos dados livres. */
+  const check =
+    grupo === 'livre'
+      ? livres.valida
+        ? { type: TIPO_LIVRE, key: livres.formula, label: livres.formula }
+        : null
+      : doSistema
+        ? { type: doSistema.categoria, key: doSistema.key, label: doSistema.label }
+        : null
   const chamados = jogadores.filter((j) => !fora.has(j.userId))
   const valorDaCd = cd ? Number.parseInt(cd, 10) : null
   const cdValida = valorDaCd === null || (valorDaCd >= 1 && valorDaCd <= 99)
-  const pronto = !!teste && chamados.length > 0 && cdValida
+  const pronto = !!check && chamados.length > 0 && cdValida
 
   if (aberto?.status === 'open')
     return (
@@ -80,12 +95,12 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
     return <p className="bj-vazio">Este sistema ainda não tem testes para pedir no RPGuild.</p>
 
   const pedir = async () => {
-    if (!pronto || enviando || !teste) return
+    if (!pronto || enviando || !check) return
     setEnviando(true)
     setErro(null)
     try {
       const pedido = await pedirTeste(campanha.id, {
-        check: { type: teste.categoria, key: teste.key, label: teste.label },
+        check,
         userIds: chamados.map((j) => j.userId),
         ...(valorDaCd !== null ? { dc: valorDaCd } : {}),
         ...(cego ? { blind: true } : {}),
@@ -94,6 +109,7 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
         c?.tray ? { ...c, tray: { ...c.tray, rollRequest: pedido } } : c,
       )
       setTesteId(null)
+      livres.limpar()
       setCd('')
       setCego(false)
     } catch (e) {
@@ -126,22 +142,26 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
           </button>
         ))}
       </div>
-      <div className="bj-testes" role="group" aria-label="Teste pedido">
-        {doGrupo.map((t) => {
-          const id = `${t.categoria}:${t.key}`
-          return (
-            <button
-              key={id}
-              type="button"
-              className="bj-teste"
-              aria-pressed={testeId === id}
-              onClick={() => setTesteId(id)}
-            >
-              <span>{t.label}</span>
-            </button>
-          )
-        })}
-      </div>
+      {grupo === 'livre' ? (
+        <SeletorDeDados livres={livres} />
+      ) : (
+        <div className="bj-testes" role="group" aria-label="Teste pedido">
+          {doGrupo.map((t) => {
+            const id = `${t.categoria}:${t.key}`
+            return (
+              <button
+                key={id}
+                type="button"
+                className="bj-teste"
+                aria-pressed={testeId === id}
+                onClick={() => setTesteId(id)}
+              >
+                <span>{t.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       <span className="lb">Quem rola</span>
       {membros.isPending ? (
@@ -216,7 +236,11 @@ export function PedirTeste({ campanha }: { campanha: DetalheDaCampanha }) {
         disabled={!pronto || enviando}
         onClick={() => void pedir()}
       >
-        {teste ? `PEDIR ${teste.label.toUpperCase()}` : 'ESCOLHA O TESTE'}
+        {check
+          ? `PEDIR ${check.label.toUpperCase()}`
+          : grupo === 'livre'
+            ? 'ESCOLHA OS DADOS'
+            : 'ESCOLHA O TESTE'}
       </Button>
     </div>
   )
