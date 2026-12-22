@@ -1,5 +1,5 @@
 /*
- * Música da mesa: a pílula flutuante (todos), o volume e a seção Músicas do mestre.
+ * Música da mesa: o painel do menu (todos), o volume e a seção Músicas do mestre.
  */
 
 /* O botão de som do menu, quando controla a música da mesa: uma nota azul no canto. */
@@ -93,27 +93,124 @@
   outline-offset: 2px;
 }
 
-.mu-agora {
+/* A lista e o player do mestre: lado a lado quando cabe; no estreito, o player vem primeiro. */
+.mu-area {
+  container-type: inline-size;
+}
+.mu-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.mu-tocador {
   display: flex;
+  order: -1;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--folha);
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
 }
-.mu-agora.vazio {
-  border-style: dashed;
-  background: transparent;
+@container (min-width: 720px) {
+  .mu-grade {
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
+    align-items: start;
+  }
+  .mu-tocador {
+    position: sticky;
+    top: 96px;
+    order: 0;
+  }
 }
-.mu-progresso {
+.mu-titulo {
+  font-size: 21px;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+.mu-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.mu-estado::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(var(--tinta-rgb) / 0.4);
+}
+.mu-estado.tocando::before {
+  background: var(--azul);
+}
+
+/* A onda: as barras são o desenho e o input, transparente por cima, é quem recebe o arraste. */
+.mu-onda {
+  position: relative;
+  height: 56px;
+  border-radius: 8px;
+}
+.mu-onda:has(input:focus-visible) {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 3px;
+}
+.mu-onda-barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+.mu-onda-barras span {
+  flex: 1 1 0;
+  height: var(--altura);
+  border-radius: 2px;
+  background: rgb(var(--tinta-rgb) / 0.26);
+  transform-origin: bottom;
+}
+.mu-onda-barras .tocada {
+  background: var(--azul-escuro);
+}
+.mu-onda input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mu-controles {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 14px;
+  justify-content: center;
+  gap: 8px;
 }
-.mu-progresso .mu-barra {
-  flex: auto;
+.mu-controles .mu-icone {
+  width: 40px;
+  height: 40px;
+}
+.mu-icone:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.mu-icone.ligado {
+  background: rgb(var(--azul-escuro-rgb) / 0.14);
+  color: var(--azul-escuro);
+}
+.mu-seu-volume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.mu-seu-volume .mu-volume {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.mu-seu-volume .mu-barra {
   min-width: 0;
 }
 
@@ -169,6 +266,72 @@
 }
 .mu-tocar:hover {
   filter: brightness(1.15);
+}
+.mu-tocar.grande {
+  width: 52px;
+  height: 52px;
+}
+.mu-selo {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+/* A música que toca mostra as barrinhas; com o mouse ou o foco, o botão vira o de pausar. */
+.mu-equalizador {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.mu-equalizador i {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentcolor;
+  transform-origin: bottom;
+}
+.mu-equalizador i:nth-child(1) {
+  scale: 1 0.5;
+}
+.mu-equalizador i:nth-child(3) {
+  scale: 1 0.7;
+}
+.mu-tocar.tocando > svg,
+.mu-tocar.tocando:is(:hover, :focus-visible) > .mu-equalizador {
+  display: none;
+}
+.mu-tocar.tocando:is(:hover, :focus-visible) > svg {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mu-onda.tocando span {
+    animation: muPulsa 1.6s ease-in-out var(--atraso) infinite alternate;
+  }
+  .mu-equalizador i {
+    animation: muPulsa 0.7s ease-in-out infinite alternate;
+  }
+  .mu-equalizador i:nth-child(2) {
+    animation-delay: -0.4s;
+  }
+  .mu-equalizador i:nth-child(3) {
+    animation-delay: -0.2s;
+  }
+  .mu-equalizador i:nth-child(4) {
+    animation-delay: -0.6s;
+  }
+}
+@keyframes muPulsa {
+  from {
+    transform: scaleY(0.72);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 
 /* A janelinha do YouTube, logo acima dos botões do canto (Bandeja ou Tour). O vídeo tem pelo menos
