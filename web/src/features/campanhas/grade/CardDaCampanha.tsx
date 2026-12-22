@@ -7,6 +7,9 @@ import { cn } from '@/lib/utils'
 import { Etiqueta, FilaDeAvatares, FundoDaCampanha } from '../comum'
 import { papelNaDica, siglaDoSistema } from '../textos'
 
+/** O mestre e mais 5 jogadores; o resto da mesa vira "+N". */
+const MAXIMO_NA_FILA = 6
+
 interface CardDaCampanhaProps {
   card: Card
   meuId: string | undefined
@@ -57,7 +60,7 @@ export function CardDaCampanha({ card, meuId, arrastando, atraso, alca }: CardDa
             <Etiqueta tom={mestre ? 'mestre' : 'jogador'}>{mestre ? 'MESTRE' : 'JOGADOR'}</Etiqueta>
           </div>
           <span className="text-[22px] leading-7 font-bold break-words">{card.name}</span>
-          <FilaDeAvatares itens={mesa} />
+          <FilaDeAvatares itens={mesa} maximo={MAXIMO_NA_FILA} />
           {card.nextSession && (
             <span className="flex items-center gap-2 text-[15px] text-muted-foreground tabular-nums">
               <CalendarDays aria-hidden="true" size={16} strokeWidth={1.6} />
