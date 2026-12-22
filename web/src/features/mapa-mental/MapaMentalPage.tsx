@@ -1,5 +1,5 @@
-import 'mind-elixir/style.css'
 import { useQueryClient } from '@tanstack/react-query'
+import { ReactFlowProvider, useReactFlow, useViewportStore } from '@xyflow/react'
 import {
   ArrowLeft,
   CloudCheck,
@@ -16,7 +16,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { Pagina } from '@/components/comum/Pagina'
@@ -45,13 +45,22 @@ import {
 } from '@/lib/tempo-real/campanha'
 import { ModalConfirmar } from '../campanhas/pagina/ModalConfirmar'
 import { ancoraDaSecao } from '../campanhas/pagina/secoes'
+import { BalaoDeComentario } from './BalaoDeComentario'
+import { BarraDeFerramentas } from './BarraDeFerramentas'
 import { Botao } from './Botao'
-import { EditorDoMapa, ESTADO_INICIAL } from './EditorDoMapa'
+import type { Selo } from './contexto'
+import { EditorDoQuadro } from './EditorDoQuadro'
 import { linkServe } from './extras'
-import { FerramentasDoItem } from './FerramentasDoItem'
+import { FerramentasDaSelecao } from './FerramentasDaSelecao'
+import { FOLGA_DAS_BARRAS, TAMANHO_DO_BALAO, type Ponto } from './geometria'
 import { HistoricoDoMapa } from './HistoricoDoMapa'
 import { ModalDoMapaMental } from './ModalDoMapaMental'
 import { PainelDoItem, type AbaDoItem } from './PainelDoItem'
+import { Ponteiros } from './Ponteiros'
+import { Quadro } from './Quadro'
+import { useMandarPonteiro } from './useMandarPonteiro'
+import type { Ferramenta, Pincel } from './useCriarNoQuadro'
+import { useTeclasDoQuadro } from './useTeclasDoQuadro'
 
 const voltarPara = (campanhaId: string) =>
   `/campanhas/${campanhaId}#${ancoraDaSecao('mapas-mentais')}`
@@ -63,12 +72,22 @@ const GRAVACAO = {
   leitura: { icone: Eye, texto: 'Só leitura' },
 } as const
 
+/** Com menos que isto livre à esquerda, o painel está embaixo, e não do lado (px). */
+const FOLGA_DO_LADO = 100
+const PINCEL_INICIAL: Pincel = { forma: 'retangulo', cor: null, grossura: 1 }
+
 function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanha }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const lugar = useRef<HTMLDivElement>(null)
-  const [editor, setEditor] = useState<EditorDoMapa | null>(null)
-  const [estado, setEstado] = useState(ESTADO_INICIAL)
+  const { fitView, zoomIn, zoomOut, zoomTo, getViewport, setViewport } = useReactFlow()
+  const zoom = useViewportStore((v) => Math.round(v.transform[2] * 100))
+  const [ferramenta, setFerramenta] = useState<Ferramenta>('mover')
+  const [ligandoDe, setLigandoDe] = useState<string | null>(null)
+  /** O ponto de um comentário novo, que só vai para o quadro com o primeiro texto. */
+  const [novoComentario, setNovoComentario] = useState<Ponto | null>(null)
+  const fixado = useRef<string | null>(null)
+  const [comRascunho, setComRascunho] = useState(false)
+  const [pincel, setPincel] = useState(PINCEL_INICIAL)
   const [renomeando, setRenomeando] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
   const [travando, setTravando] = useState(false)
@@ -87,45 +106,27 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
   )
 
   // O editor nasce uma vez com o mapa que chegou; daí em diante, as mudanças entram pelos métodos.
-  const inicial = useRef({ mapa, podeEditar })
-  useEffect(() => {
-    const novo = new EditorDoMapa(
-      lugar.current!,
-      inicial.current.mapa,
-      inicial.current.podeEditar,
-      {
-        aoMudar: (estado) => {
-          setEstado(estado)
-          // O painel aberto acompanha o item selecionado.
-          const [id, ...outros] = estado.selecionados
-          if (id && !outros.length) setPainel((p) => (p && p.id !== id ? { ...p, id } : p))
-        },
+  const [editor] = useState(
+    () =>
+      new EditorDoQuadro(mapa, podeEditar, {
         aoRecusar: (erro) => {
           avisar(mensagemDoErro(erro), 'erro')
           recarregar()
         },
         recarregar,
-        aoAbrirSelo: (id, selo) => {
-          const link = novo.link(id)
-          if (selo !== 'link') setPainel({ id, aba: selo === 'nota' ? 'detalhes' : 'comentarios' })
-          else if (link && linkServe(link)) window.open(link, '_blank', 'noopener')
-        },
-      },
-    )
-    setEditor(novo)
+      }),
+  )
+  const estado = useSyncExternalStore(editor.assinar, editor.ver)
+  useEffect(() => {
     const avisarAoSair = (e: BeforeUnloadEvent) => {
-      if (novo.faltaGravar) e.preventDefault()
+      if (editor.faltaGravar()) e.preventDefault()
     }
     window.addEventListener('beforeunload', avisarAoSair)
-    return () => {
-      window.removeEventListener('beforeunload', avisarAoSair)
-      setEditor(null)
-      novo.destruir()
-    }
-  }, [recarregar])
+    return () => window.removeEventListener('beforeunload', avisarAoSair)
+  }, [editor])
 
-  useEffect(() => editor?.receberInteiro(mapa), [editor, mapa])
-  useEffect(() => editor?.permitirEditar(podeEditar), [editor, podeEditar])
+  useEffect(() => editor.receberInteiro(mapa), [editor, mapa])
+  useEffect(() => editor.permitirEditar(podeEditar), [editor, podeEditar])
 
   const comentarios = useComentarios(campanha.id, mapa.id).data
   const porItem = useMemo(() => {
@@ -133,14 +134,19 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
     comentarios?.forEach((c) => itens.set(c.nodeId, [...(itens.get(c.nodeId) ?? []), c]))
     return itens
   }, [comentarios])
-  useEffect(
-    () => editor?.contarComentarios(new Map([...porItem].map(([id, c]) => [id, c.length]))),
-    [editor, porItem],
+  const quantosPorItem = useMemo(
+    () => new Map([...porItem].map(([id, c]) => [id, c.length])),
+    [porItem],
+  )
+
+  const autores = useMemo(
+    () => new Map([...porItem].map(([id, [c]]) => [id, { nome: c.authorName, userId: c.userId }])),
+    [porItem],
   )
 
   useEventoDaCampanha('MindMapChanged', ({ mindMapId, action, change }) => {
     if (mindMapId !== mapa.id) return
-    if (change) editor?.receber(change)
+    if (change) editor.receber(change)
     else if (action === 'deleted') {
       if (!mestre) avisar(`O mestre excluiu o mapa mental ${mapa.name}.`)
       void navigate(voltarPara(campanha.id))
@@ -156,8 +162,69 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
   }
 
   const gravacao = GRAVACAO[podeEditar ? estado.gravacao : 'leitura']
-  const noDoPainel = painel && estado.conteudo.nos.get(painel.id)
-  const selecionou = estado.selecionados.length > 0 || estado.ligacaoSelecionada
+  // O painel aberto acompanha o item selecionado.
+  const idUnico = estado.selecionados.size === 1 ? [...estado.selecionados][0] : null
+  const noDoItemUnico = idUnico ? estado.conteudo.nos.get(idUnico) : undefined
+  const noDoPainel = painel && estado.conteudo.nos.get(idUnico ?? painel.id)
+  const balaoAberto =
+    noDoItemUnico?.type === 'comment' && !estado.emTransito.size ? noDoItemUnico : null
+  const vazio = estado.conteudo.nos.size <= 1
+  const mandarPonteiro = useMandarPonteiro(campanha.id, mapa.id)
+
+  const escolher = useCallback((f: Ferramenta) => {
+    setFerramenta(f)
+    setNovoComentario(null)
+    setLigandoDe(null)
+  }, [])
+  // O mestre travou no meio: a ferramenta que estava na mão não vale mais.
+  const naMao = podeEditar ? ferramenta : 'mover'
+  useTeclasDoQuadro({ editor, podeEditar, ligado: !historico, aoEscolher: escolher })
+
+  const abrirSelo = useCallback(
+    (id: string, selo: Selo) => {
+      const link = editor.ver().conteudo.nos.get(id)?.link
+      if (selo !== 'link') setPainel({ id, aba: selo === 'nota' ? 'detalhes' : 'comentarios' })
+      else if (link && linkServe(link)) window.open(link, '_blank', 'noopener')
+    },
+    [editor],
+  )
+
+  /** O painel fica do lado (PC) ou embaixo (celular): o item vai para o meio do que sobrou. */
+  const tirarDeBaixo = useCallback(
+    (id: string, coberto: DOMRect) => {
+      const caixa = editor.caixa(id)
+      if (!caixa) return
+      const { x, y, zoom } = getViewport()
+      const [esquerda, cima] = [caixa.x * zoom + x, caixa.y * zoom + y]
+      const [largura, altura] = [caixa.width * zoom, caixa.height * zoom]
+      const cobre =
+        esquerda + largura > coberto.left &&
+        esquerda < coberto.right &&
+        cima + altura > coberto.top &&
+        cima < coberto.bottom
+      if (!cobre) return
+      const doLado = coberto.left > FOLGA_DO_LADO
+      const meioX = doLado ? coberto.left / 2 : window.innerWidth / 2
+      const meioY = doLado ? cima + altura / 2 : coberto.top / 2
+      void setViewport(
+        { x: x + meioX - esquerda - largura / 2, y: y + meioY - cima - altura / 2, zoom },
+        { duration: 300 },
+      )
+    },
+    [editor, getViewport, setViewport],
+  )
+
+  /** Põe o balão no quadro e espera a API ter ele, para o comentário poder entrar. */
+  const fixarComentario = async ({ x, y }: Ponto) => {
+    // O balão que ficou de uma tentativa que falhou no meio serve.
+    const antes = fixado.current
+    const id =
+      antes && editor.ver().conteudo.nos.has(antes)
+        ? antes
+        : editor.criar({ type: 'comment', x, y: y - TAMANHO_DO_BALAO })
+    fixado.current = id
+    return (await editor.gravado(id)) ? id : null
+  }
 
   const alternarTrava = async () => {
     setTravando(true)
@@ -172,12 +239,82 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
 
   return (
     <div className="mm-tela">
-      <div ref={lugar} className="mm-mapa" aria-label={`Mapa mental ${mapa.name}`} />
-      {editor && podeEditar && selecionou && !estado.ligando && (
-        <FerramentasDoItem
+      <Quadro
+        editor={editor}
+        podeEditar={podeEditar}
+        comentarios={quantosPorItem}
+        ferramenta={naMao}
+        pincel={pincel}
+        ligandoDe={ligandoDe}
+        aoTocarParaLigar={(id) => {
+          if (!ligandoDe) return setLigandoDe(id)
+          editor.ligar(ligandoDe, id)
+          escolher('mover')
+        }}
+        aoCriar={() => setFerramenta('mover')}
+        autores={autores}
+        aoComentar={(onde) => {
+          editor.selecionar([])
+          setComRascunho(false)
+          setNovoComentario(onde)
+          fixado.current = null
+        }}
+        // Um texto já começado não se perde por um toque fora.
+        aoTocarNoQuadro={() => !comRascunho && setNovoComentario(null)}
+        aoAbrirSelo={abrirSelo}
+        aoMoverPonteiro={mandarPonteiro}
+        rotulo={`Mapa mental ${mapa.name}`}
+      >
+        <Ponteiros campanhaId={campanha.id} mapaId={mapa.id} />
+      </Quadro>
+      {(naMao === 'mover' || naMao === 'selecionar') && (
+        <FerramentasDaSelecao
+          // A cor aberta de um item não continua aberta no próximo.
+          key={[...estado.selecionados, ...estado.ligacoesSelecionadas].join()}
           editor={editor}
           estado={estado}
+          podeEditar={podeEditar}
           abrirPainel={(id, aba) => setPainel({ id, aba })}
+          aoLigar={(id) => {
+            setFerramenta('ligar')
+            setLigandoDe(id)
+          }}
+        />
+      )}
+      {(novoComentario || balaoAberto) && (
+        <BalaoDeComentario
+          key={balaoAberto && !novoComentario ? `balao-${balaoAberto.id}` : 'balao-novo'}
+          onde={novoComentario ?? { x: balaoAberto!.x, y: balaoAberto!.y + TAMANHO_DO_BALAO }}
+          novo={!!novoComentario}
+          podeEditar={podeEditar}
+          aoFechar={() => {
+            setNovoComentario(null)
+            editor.selecionar([])
+          }}
+          aoApagar={balaoAberto ? () => editor.apagar(balaoAberto.id) : undefined}
+          partes={{
+            campanhaId: campanha.id,
+            mapaId: mapa.id,
+            mestre,
+            podeComentar: podeEditar,
+            comentarios: (!novoComentario && balaoAberto && porItem.get(balaoAberto.id)) || [],
+            itemId: novoComentario ? () => fixarComentario(novoComentario) : balaoAberto!.id,
+            aoEscrever: setComRascunho,
+            aoComentar: () => setNovoComentario(null),
+            aoApagar: (id) => {
+              // Sem nenhum comentário, o balão não serve para mais nada.
+              const sobrou = balaoAberto && porItem.get(balaoAberto.id)?.some((c) => c.id !== id)
+              if (balaoAberto && !sobrou) editor.apagar(balaoAberto.id)
+            },
+          }}
+        />
+      )}
+      {podeEditar && (
+        <BarraDeFerramentas
+          ferramenta={naMao}
+          aoEscolher={escolher}
+          pincel={pincel}
+          aoMudarPincel={setPincel}
         />
       )}
       <header className="mm-topo">
@@ -234,12 +371,26 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
           enquanto, só dá para ler.
         </p>
       )}
-      {estado.ligando && (
+      {naMao === 'comentario' && (
         <p className="mm-aviso">
-          Clique no outro item para ligar os dois.
-          <button type="button" onClick={() => editor?.ligar()}>
+          Toque onde o comentário vai ficar.
+          <button type="button" onClick={() => escolher('mover')}>
             Cancelar
           </button>
+        </p>
+      )}
+      {naMao === 'ligar' && (
+        <p className="mm-aviso">
+          {ligandoDe ? 'Agora toque no outro item.' : 'Toque no item de onde a ligação sai.'}
+          <button type="button" onClick={() => escolher('mover')}>
+            Cancelar
+          </button>
+        </p>
+      )}
+      {podeEditar && vazio && naMao === 'mover' && !estado.selecionados.size && (
+        <p className="mm-aviso">
+          <span className="max-lg:hidden">Clique duas vezes no quadro para criar um card.</span>
+          <span className="lg:hidden">Escolha uma ferramenta e toque no quadro.</span>
         </p>
       )}
       <div className="mm-pe" onPointerDown={(e) => e.preventDefault()}>
@@ -250,13 +401,13 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
                 icone={Undo2}
                 rotulo="Desfazer (Ctrl+Z)"
                 disabled={!estado.podeDesfazer}
-                onClick={() => editor?.desfazer()}
+                onClick={editor.desfazer}
               />
               <Botao
                 icone={Redo2}
                 rotulo="Refazer (Ctrl+Y)"
                 disabled={!estado.podeRefazer}
-                onClick={() => editor?.refazer()}
+                onClick={editor.refazer}
               />
             </>
           )}
@@ -270,35 +421,40 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
           />
         </div>
         <div className="mm-painel ml-auto" role="toolbar" aria-label="Zoom">
-          <Botao icone={Minus} rotulo="Diminuir" onClick={() => editor?.aproximar(-0.2)} />
+          <Botao icone={Minus} rotulo="Diminuir" onClick={() => void zoomOut({ duration: 150 })} />
           <button
             type="button"
             className="mm-botao mm-zoom"
             title="Voltar para 100%"
-            onClick={() => editor?.tamanhoReal()}
+            onClick={() => void zoomTo(1, { duration: 150 })}
           >
-            {estado.zoom}%
+            {zoom}%
           </button>
-          <Botao icone={Plus} rotulo="Aumentar" onClick={() => editor?.aproximar(0.2)} />
+          <Botao icone={Plus} rotulo="Aumentar" onClick={() => void zoomIn({ duration: 150 })} />
           <span className="mm-divisor" />
-          <Botao icone={Maximize} rotulo="Ver o mapa inteiro" onClick={() => editor?.ajustar()} />
+          <Botao
+            icone={Maximize}
+            rotulo="Ver o mapa inteiro"
+            onClick={() => void fitView({ padding: FOLGA_DAS_BARRAS, maxZoom: 1, duration: 300 })}
+          />
         </div>
       </div>
-      {editor && painel && noDoPainel && (
+      {painel && noDoPainel && noDoPainel.type !== 'comment' && (
         <PainelDoItem
           editor={editor}
           no={noDoPainel}
           aba={painel.aba}
-          aoMudarAba={(aba) => setPainel({ ...painel, aba })}
+          aoMudarAba={(aba) => setPainel({ id: noDoPainel.id, aba })}
           onFechar={() => setPainel(null)}
           podeEditar={podeEditar}
           mestre={mestre}
           campanhaId={campanha.id}
           mapaId={mapa.id}
-          comentarios={porItem.get(painel.id) ?? []}
+          comentarios={porItem.get(noDoPainel.id) ?? []}
+          aoCobrir={tirarDeBaixo}
         />
       )}
-      {editor && historico && (
+      {historico && (
         <HistoricoDoMapa
           mapa={mapa}
           atual={estado.conteudo}
@@ -341,7 +497,9 @@ export function MapaMentalPage() {
   if (mapa.data && campanha.data)
     return (
       <>
-        <Tela key={mapaId} mapa={mapa.data} campanha={campanha.data} />
+        <ReactFlowProvider key={mapaId}>
+          <Tela mapa={mapa.data} campanha={campanha.data} />
+        </ReactFlowProvider>
         <MusicaDaMesa campanhaId={campanhaId} />
       </>
     )

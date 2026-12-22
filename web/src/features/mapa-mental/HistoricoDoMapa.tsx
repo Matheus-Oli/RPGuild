@@ -1,5 +1,5 @@
-import MindElixir from 'mind-elixir'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ReactFlowProvider } from '@xyflow/react'
+import { useMemo, useState } from 'react'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { mensagemDoErro } from '@/lib/api/formulario'
@@ -13,39 +13,31 @@ import {
 } from '@/lib/api/mapasMentais'
 import { avisar } from '@/lib/avisos'
 import { diaDoMes, hora } from '@/lib/datas'
-import { conteudoDe, paraMindElixir, type Conteudo } from './conteudo'
-import { TEMA } from './tema'
+import { conteudoDe, type Conteudo } from './conteudo'
+import { EditorDoQuadro } from './EditorDoQuadro'
+import { Quadro } from './Quadro'
 
 const quando = (v: VersaoDoMapaMental) =>
   `${diaDoMes(v.changedAt)} às ${hora(new Date(v.changedAt))}`
 const itens = (n: number) => (n === 1 ? '1 item' : `${n} itens`)
 
+const nada = () => undefined
+
 /** Um mapa só para olhar: arrasta e dá zoom, sem mexer em nada. */
-function Previa({ conteudo, nome }: { conteudo: Conteudo; nome: string }) {
-  const lugar = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    let saiu = false
-    const mind = new MindElixir({
-      el: lugar.current!,
-      direction: MindElixir.SIDE,
-      editable: false,
-      toolBar: false,
-      contextMenu: false,
-      scaleMin: 0.2,
-      scaleMax: 2,
-      theme: TEMA,
-    })
-    void mind.init(paraMindElixir(conteudo)).then((erro) => {
-      if (erro || saiu) return
-      mind.scaleFit()
-      mind.toCenter()
-    })
-    return () => {
-      saiu = true
-      mind.destroy()
+function Previa({ mapa, conteudo, nome }: { mapa: MapaMental; conteudo: Conteudo; nome: string }) {
+  const [editor] = useState(() => {
+    const parado = {
+      ...mapa,
+      nodes: [...conteudo.nos.values()],
+      links: [...conteudo.ligacoes.values()],
     }
-  }, [conteudo])
-  return <div ref={lugar} className="mm-mapa" aria-label={nome} />
+    return new EditorDoQuadro(parado, false, { aoRecusar: nada, recarregar: nada })
+  })
+  return (
+    <ReactFlowProvider>
+      <Quadro editor={editor} rotulo={nome} />
+    </ReactFlowProvider>
+  )
 }
 
 /** As versões guardadas do mapa, com a prévia de cada uma, e o botão de voltar para ela. */
@@ -95,6 +87,7 @@ export function HistoricoDoMapa({
         {conteudo ? (
           <Previa
             key={escolhida?.id ?? 'agora'}
+            mapa={mapa}
             conteudo={conteudo}
             nome={escolhida ? `Versão de ${quando(escolhida)}` : 'O mapa de agora'}
           />

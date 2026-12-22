@@ -358,7 +358,7 @@ public sealed class MapaMentalService(
         return await mapas.LerAsync(campanhaId, mapaId, cancellationToken) is { } mapa ? mapa : ErrosDoMapaMental.NaoEncontrado;
     }
 
-    // Chame antes de mudar o conteúdo: guarda como o mapa está agora. Um mapa só com a raiz não vale uma versão.
+    // Chame antes de mudar o conteúdo: guarda como o mapa está agora. Um mapa só com o card do nome não vale uma versão.
     private async Task GuardarVersaoAsync(MapaMental mapa, bool mesmoRecente, CancellationToken cancellationToken)
     {
         if (ConteudoDoMapaMental.Ler(mapa.Conteudo).Nos.Count <= 1)
@@ -386,7 +386,7 @@ public sealed class MapaMentalService(
     {
         var conteudo = ConteudoDoMapaMental.Ler(m.Conteudo);
         return new(
-            m.Id, m.Nome, m.Travado, conteudo.Nos.Count, [.. conteudo.FilhosDaRaiz().Take(RamosNoCartao).Select(n => n.Texto)], m.UpdatedAt);
+            m.Id, m.Nome, m.Travado, conteudo.Nos.Count, [.. conteudo.PrimeirosTextos().Take(RamosNoCartao)], m.UpdatedAt);
     }
 
     private static MapaMentalResponse Resposta(MapaMental m)

@@ -29,6 +29,9 @@ public sealed class ConexoesNaCampanha(TimeProvider relogio) : IPresencaNaBandej
         porConexao.GetOrAdd(connectionId, _ => new())[(campanhaId, userId)] = 0;
     }
 
+    public bool Esta(Guid campanhaId, Guid userId, string connectionId) =>
+        porMembro.TryGetValue((campanhaId, userId), out var conexoes) && conexoes.ContainsKey(connectionId);
+
     public void Saiu(Guid campanhaId, Guid userId, string connectionId)
     {
         if (porMembro.TryGetValue((campanhaId, userId), out var conexoes))

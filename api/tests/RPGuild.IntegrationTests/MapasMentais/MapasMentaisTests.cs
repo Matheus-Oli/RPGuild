@@ -16,7 +16,7 @@ public sealed class MapasMentaisTests(PostgresFixture postgres) : IDisposable
 
     private static string Mapas(Guid campanhaId) => $"/api/campaigns/{campanhaId}/mind-maps";
 
-    private static object NoNovo(string id, string texto) => new { id, parentId = "root", order = 1.0, text = texto };
+    private static object NoNovo(string id, string texto) => new { id, type = "card", x = 10.0, y = 20.0, order = 1.0, text = texto };
 
     private async Task<(UsuarioLogado Mestre, UsuarioLogado Jogador, Guid CampanhaId)> MesaAsync()
     {
@@ -85,6 +85,28 @@ public sealed class MapasMentaisTests(PostgresFixture postgres) : IDisposable
         // Assert
         var evento = await doMestre.EsperarAsync("MindMapChanged", e => e.GetProperty("action").GetString() == "content");
         evento.GetProperty("change").GetProperty("nodes")[0].GetProperty("text").GetString().ShouldBe("Culto");
+    }
+
+    [Fact]
+    public async Task Ponteiro_ChegaNosOutrosDaMesaESoDeQuemEntrou()
+    {
+        // Arrange
+        var (mestre, jogador, campanhaId) = await MesaAsync();
+        var mapaId = Guid.NewGuid();
+        await using var doMestre = await _factory.EntrarNaCampanhaAsync(mestre, campanhaId);
+        await using var doJogador = await _factory.EntrarNaCampanhaAsync(jogador, campanhaId);
+        await using var semEntrar = await ConexaoNoHub.AbrirAsync(_factory, jogador.AccessToken, ConexaoNoHub.RotaDaCampanha);
+
+        // Act
+        await semEntrar.MoverPonteiroAsync(campanhaId, mapaId, 1.0, 1.0);
+        await doJogador.MoverPonteiroAsync(campanhaId, mapaId, 12.5, -3.0);
+
+        // Assert
+        var evento = await doMestre.EsperarAsync("MindMapCursorMoved");
+        evento.GetProperty("userId").GetGuid().ShouldBe(jogador.Id);
+        evento.GetProperty("mindMapId").GetGuid().ShouldBe(mapaId);
+        evento.GetProperty("x").GetDouble().ShouldBe(12.5, "só chega o de quem entrou na campanha");
+        doJogador.Recebidos.ShouldNotContain(e => e.Evento == "MindMapCursorMoved");
     }
 
     [Fact]
@@ -269,7 +291,9 @@ public sealed class MapasMentaisTests(PostgresFixture postgres) : IDisposable
     private static object ComImagem(string id, string url) => new
     {
         id,
-        parentId = "root",
+        type = "card",
+        x = 0.0,
+        y = 0.0,
         order = 1.0,
         text = id,
         note = $"Nota de {id}",
