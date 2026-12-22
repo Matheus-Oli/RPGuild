@@ -72,7 +72,7 @@ export function Rodape() {
 
       <Marca />
 
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[rgb(var(--papiro-rgb)/0.18)] pt-5 text-sm leading-[22px] text-[rgb(var(--papiro-rgb)/0.62)] lg:flex-row lg:flex-wrap lg:justify-between lg:gap-3 lg:text-[15px]">
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-2 border-t border-[rgb(var(--claro-rgb)/0.18)] pt-5 text-sm leading-[22px] text-[rgb(var(--claro-rgb)/0.62)] lg:flex-row lg:flex-wrap lg:justify-between lg:gap-3 lg:text-[15px]">
         <span className="flex flex-wrap gap-x-4 gap-y-1">
           <span>© 2026 RPGuild</span>
           <Link to="/privacidade" className="rodape-link">
