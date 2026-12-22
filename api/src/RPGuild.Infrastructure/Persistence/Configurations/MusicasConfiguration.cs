@@ -14,7 +14,8 @@ public sealed class MusicaDaCampanhaConfiguration : IEntityTypeConfiguration<Mus
         builder.HasKey(m => m.Id);
         builder.Property(m => m.Id).ValueGeneratedNever();
         builder.Property(m => m.Nome).HasColumnName("name").HasMaxLength(MusicaDaCampanha.NomeTamanhoMaximo).IsRequired();
-        builder.Property(m => m.Arquivo).HasColumnName("file").HasMaxLength(MusicaDaCampanha.ArquivoTamanhoMaximo).IsRequired();
+        builder.Property(m => m.Arquivo).HasColumnName("file").HasMaxLength(MusicaDaCampanha.ArquivoTamanhoMaximo);
+        builder.Property(m => m.YoutubeId).HasColumnName("youtube_id").HasMaxLength(MusicaDaCampanha.YoutubeIdTamanho);
         builder.Property(m => m.TamanhoBytes).HasColumnName("size_bytes");
         builder.Property(m => m.DuracaoMs).HasColumnName("duration_ms");
 

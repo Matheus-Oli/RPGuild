@@ -1,5 +1,6 @@
 import { useCallback, useId, useRef, useState } from 'react'
 import { mesaNoMenu, useMesaNaTela } from '@/features/musica/estado'
+import { useJanelaDoYoutube } from '@/features/musica/janela'
 import { PainelDaMesa } from '@/features/musica/PainelDaMesa'
 import { useVolumeDaMesa } from '@/features/musica/volume'
 import { cn } from '@/lib/utils'
@@ -28,13 +29,17 @@ export function BotaoDeSom({ cor, compacto = false }: { cor: string; compacto?: 
   const alternar = useMusica((s) => s.alternar)
   const mesa = useMesaNaTela((s) => s.mesa)
   const mudo = useVolumeDaMesa((s) => s.mudo)
+  const janelaFechada = useJanelaDoYoutube((s) => s.fechada)
   const [aberto, setAberto] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
   const painelId = useId()
   const fechar = useCallback(() => setAberto(false), [])
 
   const daMesa = mesaNoMenu(mesa) ? mesa : null
-  const tocando = daMesa ? daMesa.tocador.playing && !daMesa.bloqueado && !mudo : tocandoOSite
+  const videoFechado = janelaFechada && !!daMesa?.tocador.track?.youtubeId
+  const tocando = daMesa
+    ? daMesa.tocador.playing && !daMesa.bloqueado && !mudo && !videoFechado
+    : tocandoOSite
   const nome = daMesa?.tocador.track?.name
 
   return (
@@ -50,7 +55,7 @@ export function BotaoDeSom({ cor, compacto = false }: { cor: string; compacto?: 
         )}
         aria-label={
           daMesa
-            ? `Música da mesa: ${nome}${daMesa.bloqueado ? ' (clique para ouvir)' : mudo ? ' (mutada)' : ''}`
+            ? `Música da mesa: ${nome}${daMesa.bloqueado ? ' (clique para ouvir)' : videoFechado ? ' (vídeo fechado)' : mudo ? ' (mutada)' : ''}`
             : ligada
               ? 'Desligar música'
               : 'Ligar música'

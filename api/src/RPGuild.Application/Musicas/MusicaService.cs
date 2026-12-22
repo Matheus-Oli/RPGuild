@@ -134,6 +134,47 @@ public sealed class MusicaService(
         return Resposta(musica);
     }
 
+    /// <summary>
+    /// Guarda um vídeo do YouTube na lista. Só o id: cada navegador toca pelo player do YouTube.
+    /// </summary>
+    public async Task<Resultado<MusicaResponse>> AdicionarDoYoutubeAsync(
+        Guid userId, Guid campanhaId, AdicionarDoYoutubeRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        MusicaDaCampanha? musica = null;
+        TocadorResponse? estado = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                var agora = relogio.GetUtcNow();
+                var tocador = await musicas.TocadorParaAlterarAsync(campanhaId, agora, cancellationToken);
+                var lista = await musicas.ListarAsync(campanhaId, cancellationToken);
+                if (lista.Count(m => m.YoutubeId is not null) >= RegrasDasMusicas.MaximoDeVideos)
+                {
+                    return;
+                }
+
+                var nova = MusicaDaCampanha.DoYoutube(campanhaId, request.Nome!.Trim(), request.VideoId!, request.DuracaoMs, agora);
+                await musicas.AdicionarAsync(nova, cancellationToken);
+                await musicas.SalvarAlteracoesAsync(cancellationToken);
+                estado = Resposta(tocador, lista);
+                musica = nova;
+            },
+            cancellationToken);
+        if (musica is null)
+        {
+            return ErrosDasMusicas.MuitosVideos;
+        }
+
+        await eventos.MudouAsync(campanhaId, estado!, listaMudou: true, cancellationToken);
+        return Resposta(musica);
+    }
+
     public async Task<Resultado<MusicaResponse>> RenomearAsync(
         Guid userId, Guid campanhaId, Guid musicaId, RenomearMusicaRequest request, CancellationToken cancellationToken)
     {
@@ -170,7 +211,7 @@ public sealed class MusicaService(
             return acesso.Erro!;
         }
 
-        string? arquivo = null;
+        MusicaDaCampanha? apagada = null;
         TocadorResponse? estado = null;
         await transacao.ExecutarAsync(
             async () =>
@@ -190,16 +231,20 @@ public sealed class MusicaService(
 
                 musicas.Remover(musica);
                 await musicas.SalvarAlteracoesAsync(cancellationToken);
-                arquivo = musica.Arquivo;
+                apagada = musica;
                 estado = Resposta(tocador, await musicas.ListarAsync(campanhaId, cancellationToken));
             },
             cancellationToken);
-        if (arquivo is null)
+        if (apagada is null)
         {
             return ErrosDasMusicas.MusicaNaoEncontrada;
         }
 
-        arquivos.Apagar(arquivo);
+        if (apagada.Arquivo is { } arquivo)
+        {
+            arquivos.Apagar(arquivo);
+        }
+
         await eventos.MudouAsync(campanhaId, estado!, listaMudou: true, cancellationToken);
         return Vazio.Valor;
     }
@@ -324,7 +369,7 @@ public sealed class MusicaService(
     }
 
     private static MusicaResponse Resposta(MusicaDaCampanha m) =>
-        new(m.Id, m.Nome, $"/api/music/{m.Arquivo}", m.DuracaoMs, m.TamanhoBytes);
+        new(m.Id, m.Nome, m.Arquivo is null ? null : $"/api/music/{m.Arquivo}", m.YoutubeId, m.DuracaoMs, m.TamanhoBytes);
 
     private static TocadorResponse Resposta(TocadorDaCampanha? t, IReadOnlyList<MusicaDaCampanha> lista) =>
         t is null

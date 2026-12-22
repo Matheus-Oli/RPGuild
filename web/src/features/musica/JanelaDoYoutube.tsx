@@ -1,0 +1,175 @@
+import { ArrowLeft, ArrowRight, Maximize2, Minimize2, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { pontoAtual, type Musica, type Tocador } from '@/lib/api/musicas'
+import { cn } from '@/lib/utils'
+import { useJanelaDoYoutube } from './janela'
+import { CONFERIR_A_CADA_MS, EVENTOS_DE_INTERACAO, FOLGA_DO_FIM_MS, TOLERANCIA_S } from './tempo'
+import { useVolumeDaMesa } from './volume'
+import { criarPlayer, ESTADO, type PlayerDoYoutube } from './youtube'
+
+/**
+ * A música da mesa quando ela é um vídeo do YouTube: o player oficial numa janelinha no canto, no
+ * mesmo ponto para todos. Só existe enquanto toca. O YouTube exige o vídeo à vista, então não dá
+ * para esconder e continuar ouvindo: dá para encolher, trocar de lado ou fechar (para o som só desta
+ * pessoa).
+ */
+export function JanelaDoYoutube({
+  tocador,
+  musica,
+  bloqueado,
+  onBloqueado,
+  onAcabou,
+}: {
+  tocador: Tocador
+  musica: Musica & { youtubeId: string }
+  bloqueado: boolean
+  onBloqueado: (versao: number | null) => void
+  onAcabou: (versao: number) => void
+}) {
+  const lugar = useRef<HTMLDivElement>(null)
+  const [player, setPlayer] = useState<PlayerDoYoutube | null>(null)
+  /** O vídeo que falhou e por quê (`id` vazio: o próprio YouTube não carregou). */
+  const [falha, setFalha] = useState<{ id: string | null; texto: string } | null>(null)
+  const { lado, pequena, trocarDeLado, alternarTamanho, setFechada } = useJanelaDoYoutube()
+  const { volume, mudo } = useVolumeDaMesa()
+
+  const atual = useRef({ tocador, onBloqueado, onAcabou })
+  useEffect(() => {
+    atual.current = { tocador, onBloqueado, onAcabou }
+  })
+  /** O id carregado no player, para uma mudança de ponto não carregar o vídeo de novo. */
+  const carregado = useRef<string | null>(null)
+
+  useEffect(() => {
+    let criado: PlayerDoYoutube | null = null
+    const desfazer = criarPlayer(lugar.current!, undefined, {
+      aoFicarPronto: (p) => {
+        criado = p
+        setPlayer(p)
+      },
+      aoMudar: (estado) => {
+        if (!criado) return
+        const { tocador: t, onAcabou: acabou, onBloqueado: bloquear } = atual.current
+        if (estado === ESTADO.tocando) {
+          bloquear(null)
+          setFalha(null)
+          acertar(criado, t)
+        } else if (estado === ESTADO.acabou && t.track) {
+          if (t.repeat === 'one') {
+            criado.seekTo(0, true)
+            criado.playVideo()
+          } else if (pontoAtual(t) >= t.track.durationMs - FOLGA_DO_FIM_MS) {
+            acabou(t.version)
+          } else {
+            acertar(criado, t)
+            criado.playVideo()
+          }
+        }
+      },
+      aoFalhar: (texto) => setFalha({ id: carregado.current, texto }),
+      aoSerBloqueado: () => atual.current.onBloqueado(atual.current.tocador.version),
+    })
+    return () => {
+      desfazer()
+      carregado.current = null
+      setPlayer(null)
+    }
+  }, [])
+
+  // Antes do efeito que carrega o vídeo, para ele já começar no volume da pessoa.
+  useEffect(() => {
+    if (!player) return
+    player.setVolume(Math.round(volume * 100))
+    if (mudo) player.mute()
+    else player.unMute()
+  }, [player, volume, mudo])
+
+  useEffect(() => {
+    if (!player) return
+    if (carregado.current !== musica.youtubeId) {
+      carregado.current = musica.youtubeId
+      player.loadVideoById({
+        videoId: musica.youtubeId,
+        startSeconds: pontoAtual(tocador) / 1000,
+      })
+    } else {
+      acertar(player, tocador)
+      player.playVideo()
+    }
+    // Quem pausou clicando no próprio vídeo continua pausado: só acerta quem está tocando.
+    const id = window.setInterval(() => {
+      if (player.getPlayerState() === ESTADO.tocando) acertar(player, tocador)
+    }, CONFERIR_A_CADA_MS)
+    return () => window.clearInterval(id)
+  }, [player, tocador, musica.youtubeId])
+
+  // O navegador segurou o play: a primeira interação na página libera.
+  useEffect(() => {
+    if (!player || !bloqueado) return
+    const destravar = () => player.playVideo()
+    EVENTOS_DE_INTERACAO.forEach((ev) => window.addEventListener(ev, destravar, true))
+    return () =>
+      EVENTOS_DE_INTERACAO.forEach((ev) => window.removeEventListener(ev, destravar, true))
+  }, [player, bloqueado])
+
+  const textoDaFalha = falha && (!falha.id || falha.id === musica.youtubeId) ? falha.texto : null
+  const Seta = lado === 'direita' ? ArrowLeft : ArrowRight
+  const Tamanho = pequena ? Maximize2 : Minimize2
+
+  return createPortal(
+    <section
+      className={cn('yt-janela', lado, pequena && 'pequena')}
+      aria-label={`Vídeo da música da mesa: ${musica.name}`}
+    >
+      <div className="yt-cab">
+        <span className="yt-nome">{pequena ? 'YouTube' : musica.name}</span>
+        <button
+          type="button"
+          className="mu-icone"
+          aria-label={lado === 'direita' ? 'Levar para a esquerda' : 'Levar para a direita'}
+          title={lado === 'direita' ? 'Levar para a esquerda' : 'Levar para a direita'}
+          onClick={trocarDeLado}
+        >
+          <Seta aria-hidden="true" size={16} strokeWidth={1.8} />
+        </button>
+        <button
+          type="button"
+          className="mu-icone"
+          aria-label={pequena ? 'Aumentar o vídeo' : 'Encolher o vídeo'}
+          title={pequena ? 'Aumentar' : 'Encolher (a música continua)'}
+          onClick={alternarTamanho}
+        >
+          <Tamanho aria-hidden="true" size={15} strokeWidth={1.8} />
+        </button>
+        <button
+          type="button"
+          className="mu-icone"
+          aria-label="Fechar o vídeo e parar o som só para você"
+          title="Fechar (para o som só para você)"
+          onClick={() => setFechada(true)}
+        >
+          <X aria-hidden="true" size={16} strokeWidth={1.8} />
+        </button>
+      </div>
+      <div ref={lugar} className="yt-video" />
+      {(textoDaFalha || bloqueado) && (
+        <p className="yt-aviso" role="status">
+          {textoDaFalha ?? 'O navegador segurou o som: clique no vídeo para ouvir.'}
+        </p>
+      )}
+    </section>,
+    document.body,
+  )
+}
+
+/** Leva o vídeo para o ponto da mesa, se ele se afastou. */
+function acertar(player: PlayerDoYoutube, t: Tocador) {
+  if (!t.track) return
+  const ponto = pontoAtual(t) / 1000
+  const duracao = t.track.durationMs / 1000
+  let diferenca = Math.abs(player.getCurrentTime() - ponto)
+  // Repetindo, o fim e o começo são vizinhos: a duração do YouTube vem arredondada em segundos.
+  if (t.repeat === 'one') diferenca = Math.min(diferenca, Math.abs(duracao - diferenca))
+  if (diferenca > TOLERANCIA_S) player.seekTo(ponto, true)
+}

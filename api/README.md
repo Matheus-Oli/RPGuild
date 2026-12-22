@@ -534,7 +534,7 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 | `POST /api/characters/{id}/camp-benefits`                        | `{activity, from, note?}`                                                                                       | 204: grava o benefício em `data.camp.active` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, atividade da lista da API, até 40 benefícios) · 400 · 404                                                                                                       |
 | `GET /api/campaigns/{id}/zero-partners`                          | —                                                                                                               | 200 `[{fichaId, nome, donoNome, relogio}]`: fichas de jogador de Fabula Ultima de outras pessoas e o Relógio Zero de cada uma (Poderes Zero Combinados, Atlas High Fantasy p. 131) · 404                                                                                                         |
 | `POST /api/characters/{id}/zero-combined`                        | `{partnerId}`                                                                                                   | 204: efeito zero de dupla; só o dono da ficha, com os dois Relógios Zero em 4 ou mais, zera `data.zeroPower.clock` nas duas fichas · 400 · 403 · 404 · 409                                                                                                                                       |
-| `POST /api/characters/{id}/delicacies`                           | `{from, level, overMax, effects: [{effect, option?}]}`                                                          | 204: grava a iguaria do Gourmet em `data.recipes.received` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, 1 a 6 efeitos de 1 a 12, até 10 iguarias) · 400 · 404                                                                                             |
+| `POST /api/characters/{id}/delicacies`                           | `{from, level, overMax, effects: [{effect, option?}]}`                                                         | 204: grava a iguaria do Gourmet em `data.recipes.received` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, 1 a 6 efeitos de 1 a 12, até 10 iguarias) · 400 · 404 |
 | `GET /api/campaigns/{id}/materials`                              | —                                                                                                               | 200 `[{id, name, unitValue, quantity, note, updatedAt}]`: o estoque de materiais da campanha (qualquer membro; Fabula Ultima, senão 409 `materials_only_fu`) · 404                                                                                                                               |
 | `POST /api/campaigns/{id}/materials`                             | `{name, unitValue, quantity, note}`                                                                             | 201 (só o mestre) · 400 · 403 · 404 · 409                                                                                                                                                                                                                                                        |
 | `PUT /api/campaigns/{id}/materials/{materialId}`                 | `{name, unitValue, quantity, note}`                                                                             | 200 (só o mestre) · 400 · 403 · 404 · 409                                                                                                                                                                                                                                                        |
@@ -871,12 +871,12 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 
 **Tempo real:** `DocumentChanged` no `CampaignHub` (veja [CampaignHub](#campaignhub)).
 
-| Ação                                                           | `action`                                                        | Para quem                                                                                                                                   |
-| -------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| criar pasta, renomear, mover, excluir                          | `created`, `updated`, `moved`, `deleted`                        | o dono e o mestre                                                                                                                           |
-| criar documento                                                | `created`                                                       | o dono e o mestre (nasce privado)                                                                                                           |
+| Ação                                         | `action`                                                     | Para quem                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| criar pasta, renomear, mover, excluir        | `created`, `updated`, `moved`, `deleted`                     | o dono e o mestre                                                                          |
+| criar documento                              | `created`                                                    | o dono e o mestre (nasce privado)                                                          |
 | salvar, mover, excluir documento                               | `updated`, `moved`, `deleted`                                   | o grupo da campanha se era público antes ou ficou público depois; senão, o dono, o mestre e os jogadores que o viam antes ou passaram a ver |
-| marcar ou desmarcar diário                                     | `updated` (para o marcado e para o que perdeu a marca)          | o grupo da campanha                                                                                                                         |
+| marcar ou desmarcar diário                   | `updated` (para o marcado e para o que perdeu a marca)       | o grupo da campanha                                                                        |
 | excluir pasta com documentos públicos ou compartilhados dentro | além do evento da pasta, `deleted` de cada um desses documentos | o grupo da campanha                                                                                                                         |
 
 Regras em `PastaService`, `DocumentoService` e `ArvoreDeDocumentos`; quem vê e quem mexe em `AcessoAosDocumentos`; imagens em `ImagensDosDocumentos`; repositório `DocumentoRepository` (que também implementa a porta `IDocumentosDaCampanha` do detalhe e da exclusão da campanha).
@@ -1027,24 +1027,26 @@ Clock: `{id, name, type: "progress" | "threat", sections (4 a 12), filled, visib
 
 O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha ou documento dela) aberta ouvem a mesma música, no mesmo ponto. Vale para todos os sistemas. Decisões do Matheus (22/12/2026): os arquivos ficam **no disco da VM**, fora do Supabase (o tráfego grátis de lá, 5 GB por mês, não aguenta áudio); **só o mestre** envia e controla; **20 MB por música e 200 MB por campanha**. O volume e o mudo são de cada navegador e não passam pela API.
 
-| Endpoint                                                  | Quem                    | Corpo                                                     | Respostas                                                                                |
-| --------------------------------------------------------- | ----------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `GET /api/campaigns/{id}/music`                           | membros                 | —                                                         | 200 `{canControl, tracks, player, usedBytes, limitBytes, maxFileBytes, serverNow}` · 404 |
-| `POST /api/campaigns/{id}/music/tracks?name=&durationMs=` | mestre                  | o próprio arquivo (corpo cru)                             | 201 música · 400 · 403 · 404 · 409 `music_campaign_full` · 503                           |
-| `PUT /api/campaigns/{id}/music/tracks/{trackId}`          | mestre                  | `{name}`                                                  | 200 música · 400 · 403 · 404                                                             |
-| `DELETE /api/campaigns/{id}/music/tracks/{trackId}`       | mestre                  | —                                                         | 204 · 403 · 404                                                                          |
-| `PUT /api/campaigns/{id}/music/player`                    | mestre                  | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404                                                            |
-| `POST /api/campaigns/{id}/music/player/advance`           | membros                 | `{version}`                                               | 200 tocador · 404                                                                        |
-| `GET /api/music/{arquivo}`                                | qualquer um (sem login) | —                                                         | 200/206 áudio (com Range) · 404                                                          |
+| Endpoint | Quem | Corpo | Respostas |
+| --- | --- | --- | --- |
+| `GET /api/campaigns/{id}/music` | membros | — | 200 `{canControl, tracks, player, usedBytes, limitBytes, maxFileBytes, serverNow}` · 404 |
+| `POST /api/campaigns/{id}/music/tracks?name=&durationMs=` | mestre | o próprio arquivo (corpo cru) | 201 música · 400 · 403 · 404 · 409 `music_campaign_full` · 503 |
+| `POST /api/campaigns/{id}/music/tracks/youtube` | mestre | `{videoId, name, durationMs}` | 201 música · 400 · 403 · 404 · 409 `music_youtube_full` |
+| `PUT /api/campaigns/{id}/music/tracks/{trackId}` | mestre | `{name}` | 200 música · 400 · 403 · 404 |
+| `DELETE /api/campaigns/{id}/music/tracks/{trackId}` | mestre | — | 204 · 403 · 404 |
+| `PUT /api/campaigns/{id}/music/player` | mestre | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404 |
+| `POST /api/campaigns/{id}/music/player/advance` | membros | `{version}` | 200 tocador · 404 |
+| `GET /api/music/{arquivo}` | qualquer um (sem login) | — | 200/206 áudio (com Range) · 404 |
 
-- Música: `{id, name, url, durationMs, sizeBytes}`. Tocador: `{track, playing, positionMs, startedAt, repeat, version}`. Tocando, a música estava em `positionMs` no instante `startedAt`; o front calcula o ponto atual com o `serverNow` (diferença de relógio) e acerta o áudio a cada 5 s. Os jogadores recebem `tracks` vazio e `usedBytes` 0: só veem o que toca.
+- Música: `{id, name, url, youtubeId, durationMs, sizeBytes}` (arquivo enviado tem `url`; vídeo do YouTube tem `youtubeId`). Tocador: `{track, playing, positionMs, startedAt, repeat, version}`. Tocando, a música estava em `positionMs` no instante `startedAt`; o front calcula o ponto atual com o `serverNow` (diferença de relógio) e acerta o áudio a cada 5 s. Os jogadores recebem `tracks` vazio e `usedBytes` 0: só veem o que toca.
 - **Envio:** a API recebe o arquivo em fluxo (nada inteiro na memória) e reconhece o formato pelos primeiros bytes (MP3, OGG, M4A, WAV); o tipo do navegador não conta. A duração vem do front (lida pelo navegador; de 1 s a 6 h). O limite da campanha é conferido de novo no fim, com a linha do tocador travada. O disco precisa ficar com 3 GB livres; abaixo disso, 503.
 - **Arquivo:** `{guid aleatório}.{ext}` na pasta `Musicas:Pasta` (na imagem Docker, `/data/musicas`, num volume). O nome aleatório é o segredo da URL, como as imagens públicas do bucket. Cache de um ano (o arquivo nunca muda).
+- **YouTube:** a API guarda só o id do vídeo, o nome e a duração (lidos pelo player no navegador do mestre); não baixa nem repassa nada do YouTube, porque os termos deles proíbem. Não conta nos 200 MB; até 200 vídeos por campanha.
 - **Seguir a lista:** quando a música acaba, qualquer membro avisa (`advance` com a versão em que ela tocava); vale o primeiro aviso, e só se a música já devia ter acabado (2 s de folga).
 - **Mesa vazia:** com ninguém na campanha por mais de 5 minutos, a música é pausada no ponto em que a última pessoa saiu, na próxima entrada (`JoinCampaign` ou `GET`).
 - Apagar a música que toca para a mesa; excluir a campanha apaga os arquivos dela.
 
-**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migration `MusicasDaCampanha`), FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
+**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migrations `MusicasDaCampanha` e `MusicasDoYoutube`), FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
 
 **Tempo real:** `MusicChanged` `{campaignId, player, tracksChanged}` para o grupo da campanha, com o tocador inteiro (todos trocam de música sem buscar de novo); `tracksChanged` diz à tela do mestre que a lista mudou.
 
@@ -1052,20 +1054,20 @@ O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha o
 
 Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, renomeia e edita; o mestre trava, destrava e apaga. Travado, só o mestre muda. A regra da mesa `mindMaps` só liga a seção: a API não confere.
 
-| Endpoint                                                  | Quem            | Corpo                                     | Resposta                                           |
-| --------------------------------------------------------- | --------------- | ----------------------------------------- | -------------------------------------------------- |
-| `GET /api/campaigns/{id}/mind-maps`                       | membros         | —                                         | 200 lista, sem o conteúdo                          |
-| `GET /api/campaigns/{id}/mind-maps/{mapId}`               | membros         | —                                         | 200 com `nodes` e `links` · 404                    |
-| `POST /api/campaigns/{id}/mind-maps`                      | membros         | `{name}`                                  | 201                                                |
-| `PATCH /api/campaigns/{id}/mind-maps/{mapId}`             | membros         | `{name?, locked?}` (`locked`, só mestre)  | 200 · 403                                          |
-| `POST /api/campaigns/{id}/mind-maps/{mapId}/changes`      | membros         | só o que mudou: `{nodes, links, removed}` | 200 · 403 `mind_map_locked`                        |
-| `DELETE /api/campaigns/{id}/mind-maps/{mapId}`            | mestre          | —                                         | 204 · 403                                          |
-| `GET .../mind-maps/{mapId}/comments`                      | membros         | —                                         | 200 lista, do mais antigo ao mais novo             |
-| `POST .../mind-maps/{mapId}/comments`                     | membros         | `{nodeId, text}`                          | 201 · 403 `mind_map_locked`                        |
-| `DELETE .../mind-maps/{mapId}/comments/{commentId}`       | autor ou mestre | —                                         | 204 · 403                                          |
-| `GET .../mind-maps/{mapId}/versions`                      | membros         | —                                         | 200 lista `{id, changedAt, authorName, nodeCount}` |
-| `GET .../mind-maps/{mapId}/versions/{versionId}`          | membros         | —                                         | 200 com `nodes` e `links`                          |
-| `POST .../mind-maps/{mapId}/versions/{versionId}/restore` | membros         | —                                         | 200, como o `changes` · 403 `mind_map_locked`      |
+| Endpoint                                            | Quem    | Corpo                                    | Resposta                    |
+| --------------------------------------------------- | ------- | ---------------------------------------- | --------------------------- |
+| `GET /api/campaigns/{id}/mind-maps`                 | membros | —                                        | 200 lista, sem o conteúdo   |
+| `GET /api/campaigns/{id}/mind-maps/{mapId}`         | membros | —                                        | 200 com `nodes` e `links` · 404 |
+| `POST /api/campaigns/{id}/mind-maps`                | membros | `{name}`                                 | 201                         |
+| `PATCH /api/campaigns/{id}/mind-maps/{mapId}`       | membros | `{name?, locked?}` (`locked`, só mestre) | 200 · 403                   |
+| `POST /api/campaigns/{id}/mind-maps/{mapId}/changes` | membros | só o que mudou: `{nodes, links, removed}` | 200 · 403 `mind_map_locked` |
+| `DELETE /api/campaigns/{id}/mind-maps/{mapId}`      | mestre  | —                                        | 204 · 403                   |
+| `GET .../mind-maps/{mapId}/comments`                | membros | —                                        | 200 lista, do mais antigo ao mais novo |
+| `POST .../mind-maps/{mapId}/comments`               | membros | `{nodeId, text}`                         | 201 · 403 `mind_map_locked` |
+| `DELETE .../mind-maps/{mapId}/comments/{commentId}` | autor ou mestre | —                                | 204 · 403                   |
+| `GET .../mind-maps/{mapId}/versions`                | membros | —                                        | 200 lista `{id, changedAt, authorName, nodeCount}` |
+| `GET .../mind-maps/{mapId}/versions/{versionId}`    | membros | —                                        | 200 com `nodes` e `links`   |
+| `POST .../mind-maps/{mapId}/versions/{versionId}/restore` | membros | —                                  | 200, como o `changes` · 403 `mind_map_locked` |
 
 **Quadro livre:** cada item (`nodes`) tem lugar próprio, `x` e `y`, e um `type`: `card`, `text` (texto solto), `shape` (forma, com a chave em `shape`), `drawing` (traço à mão, em `points`: `"x y x y ..."`), `frame` (moldura) ou `comment` (um balão de comentário solto; a conversa são os comentários dele). `width` e `height` nulos querem dizer "do tamanho do texto"; `order` diz quem fica por cima; `size`, de 0 a 3, é o tamanho da letra ou a grossura do traço. As ligações (`links`) unem dois itens quaisquer, com `label`, `color`, `plain` (sem seta) e `bidirectional` (seta nas duas pontas). Apagar um item apaga só ele e as ligações dele.
 

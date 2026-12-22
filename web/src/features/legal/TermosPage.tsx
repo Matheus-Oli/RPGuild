@@ -30,6 +30,16 @@ export function TermosPage() {
           terceiros (imagens, textos, mapas) sem permissão de quem tem os direitos.
         </p>
 
+        <h2>Vídeos do YouTube</h2>
+        <p>
+          As músicas do YouTube tocam pelo player do próprio YouTube. Ao usá-las, você também
+          concorda com os{' '}
+          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">
+            Termos de Serviço do YouTube
+          </a>
+          .
+        </p>
+
         <h2>Campanhas</h2>
         <p>
           O mestre é o responsável pela campanha que cria: quem é convidado, o que fica público para
