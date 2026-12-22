@@ -38,12 +38,14 @@ export function JanelaDoYoutube({
   useEffect(() => {
     atual.current = { tocador, onBloqueado, onAcabou }
   })
+  /** O vídeo com que o player nasce; os seguintes entram pelo `loadVideoById`. */
+  const primeiro = useRef(musica.youtubeId)
   /** O id carregado no player, para uma mudança de ponto não carregar o vídeo de novo. */
   const carregado = useRef<string | null>(null)
 
   useEffect(() => {
     let criado: PlayerDoYoutube | null = null
-    const desfazer = criarPlayer(lugar.current!, undefined, {
+    const desfazer = criarPlayer(lugar.current!, primeiro.current, {
       aoFicarPronto: (p) => {
         criado = p
         setPlayer(p)
