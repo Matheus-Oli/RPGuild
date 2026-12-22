@@ -15,9 +15,15 @@ public interface IDocumentoTempoReal
     Task ParaOGrupoAsync(Guid campanhaId, DocumentoMudouEvento evento, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Para o dono (todas as conexões dele) e o grupo do mestre da campanha.
+    /// Para o dono e os jogadores escolhidos por ele (todas as conexões deles) e o grupo do mestre da campanha.
     /// </summary>
-    Task ParaODonoEOMestreAsync(Guid campanhaId, Guid donoId, Guid mestreId, DocumentoMudouEvento evento, CancellationToken cancellationToken);
+    Task ParaQuemVeAsync(
+        Guid campanhaId,
+        Guid donoId,
+        IReadOnlyCollection<Guid> visivelPara,
+        Guid mestreId,
+        DocumentoMudouEvento evento,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -37,7 +43,7 @@ public static class AcoesNoDocumento
 
 /// <summary>
 /// Ponto único de emissão do DocumentChanged. Chame só depois de gravar no banco. Pasta, ou documento privado antes e
-/// depois da ação: só o dono e o mestre. Documento público antes ou depois: o grupo da campanha. Uma falha ao empurrar é
+/// depois da ação: só o dono, o mestre e os jogadores que o viam antes ou passaram a ver. Documento público antes ou depois: o grupo da campanha. Uma falha ao empurrar é
 /// registrada e não quebra a requisição.
 /// </summary>
 public sealed class EventosDosDocumentos(IDocumentoTempoReal tempoReal, ILogger<EventosDosDocumentos> logger)
@@ -45,37 +51,53 @@ public sealed class EventosDosDocumentos(IDocumentoTempoReal tempoReal, ILogger<
     public Task PastaAsync(Pasta pasta, Guid mestreId, string acao, CancellationToken cancellationToken) =>
         EmpurrarAsync(
             acao,
-            () => tempoReal.ParaODonoEOMestreAsync(
+            () => tempoReal.ParaQuemVeAsync(
                 pasta.CampaignId,
                 pasta.OwnerId,
+                visivelPara: [],
                 mestreId,
                 new DocumentoMudouEvento(pasta.CampaignId, pasta.OwnerId, RegrasDeDocumento.TipoPasta, pasta.Id, acao),
                 cancellationToken));
 
     /// <param name="publico">Se o documento era público antes ou ficou público depois da ação.</param>
+    /// <param name="visivelPara">Os jogadores com quem estava compartilhado antes ou ficou depois da ação.</param>
     public Task DocumentoAsync(
-        Guid campanhaId, Guid donoId, Guid documentoId, bool publico, Guid mestreId, string acao, CancellationToken cancellationToken)
+        Guid campanhaId,
+        Guid donoId,
+        Guid documentoId,
+        bool publico,
+        IReadOnlyCollection<Guid> visivelPara,
+        Guid mestreId,
+        string acao,
+        CancellationToken cancellationToken)
     {
         var evento = new DocumentoMudouEvento(campanhaId, donoId, RegrasDeDocumento.TipoDocumento, documentoId, acao);
         return EmpurrarAsync(
             acao,
             () => publico
                 ? tempoReal.ParaOGrupoAsync(campanhaId, evento, cancellationToken)
-                : tempoReal.ParaODonoEOMestreAsync(campanhaId, donoId, mestreId, evento, cancellationToken));
+                : tempoReal.ParaQuemVeAsync(campanhaId, donoId, visivelPara, mestreId, evento, cancellationToken));
     }
 
     /// <summary>
-    /// Na remoção do jogador, que já saiu da campanha: documento privado vai só para o mestre.
+    /// Na remoção do jogador, que já saiu da campanha: documento privado vai só para o mestre e para quem o via.
     /// </summary>
     public Task DocumentoNaSaidaAsync(
-        Guid campanhaId, Guid donoId, Guid documentoId, bool publico, Guid mestreId, string acao, CancellationToken cancellationToken)
+        Guid campanhaId,
+        Guid donoId,
+        Guid documentoId,
+        bool publico,
+        IReadOnlyCollection<Guid> visivelPara,
+        Guid mestreId,
+        string acao,
+        CancellationToken cancellationToken)
     {
         var evento = new DocumentoMudouEvento(campanhaId, donoId, RegrasDeDocumento.TipoDocumento, documentoId, acao);
         return EmpurrarAsync(
             acao,
             () => publico
                 ? tempoReal.ParaOGrupoAsync(campanhaId, evento, cancellationToken)
-                : tempoReal.ParaODonoEOMestreAsync(campanhaId, mestreId, mestreId, evento, cancellationToken));
+                : tempoReal.ParaQuemVeAsync(campanhaId, mestreId, visivelPara, mestreId, evento, cancellationToken));
     }
 
     private async Task EmpurrarAsync(string acao, Func<Task> empurrar)

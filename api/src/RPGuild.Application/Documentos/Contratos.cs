@@ -20,7 +20,10 @@ public sealed record CriarDocumentoRequest(string Titulo, Guid? FolderId);
 /// pública de um upload do tipo "document".</param>
 /// <param name="Visibilidade">"private" ou "public".</param>
 /// <param name="FolderId">null = raiz. Mudou de pasta, vai para o fim dela.</param>
-public sealed record SalvarDocumentoRequest(string Titulo, JsonElement? Conteudo, string Visibilidade, Guid? FolderId);
+/// <param name="VisivelPara">Os jogadores que também veem o documento privado; [] = só o dono e o mestre; null = fica como
+/// está. Quem não é jogador da campanha é ignorado, e num documento público a lista fica vazia.</param>
+public sealed record SalvarDocumentoRequest(
+    string Titulo, JsonElement? Conteudo, string Visibilidade, Guid? FolderId, IReadOnlyList<Guid>? VisivelPara = null);
 
 /// <param name="Marcado">true marca como diário da campanha (desmarcando o anterior); false desmarca.</param>
 public sealed record MarcarDiarioRequest(bool? Marcado);
@@ -39,6 +42,8 @@ public sealed record PastaResumoResponse(Guid Id, string Nome);
 /// <param name="Diario">Se é o diário da campanha.</param>
 /// <param name="Pasta">A pasta onde o documento está. Só para o dono (para os outros, null).</param>
 /// <param name="Caminho">As pastas da raiz até a do documento ([] na raiz). Só para o dono (para os outros, null).</param>
+/// <param name="VisivelPara">Os jogadores que também veem o documento privado. Só para o dono e o mestre (para os outros,
+/// null).</param>
 /// <param name="PodeEditar">Só o dono edita, move e exclui.</param>
 public sealed record DocumentoResponse(
     Guid Id,
@@ -50,6 +55,7 @@ public sealed record DocumentoResponse(
     PastaResumoResponse? Pasta,
     IReadOnlyList<PastaResumoResponse>? Caminho,
     PessoaDaCampanhaResponse Dono,
+    IReadOnlyList<Guid>? VisivelPara,
     bool PodeEditar,
     DateTimeOffset CriadoEm,
     DateTimeOffset AtualizadoEm);
@@ -61,7 +67,8 @@ public abstract record NoDaArvoreResponse(Guid Id);
 
 public sealed record PastaNaArvoreResponse(Guid Id, string Nome, IReadOnlyList<NoDaArvoreResponse> Itens) : NoDaArvoreResponse(Id);
 
-public sealed record DocumentoNaArvoreResponse(Guid Id, string Titulo, string Visibilidade, DateTimeOffset AtualizadoEm)
+/// <param name="Compartilhado">Privado, mas com jogadores escolhidos pelo dono.</param>
+public sealed record DocumentoNaArvoreResponse(Guid Id, string Titulo, string Visibilidade, bool Compartilhado, DateTimeOffset AtualizadoEm)
     : NoDaArvoreResponse(Id);
 
 /// <param name="Papel">"gm" ou "player".</param>
@@ -71,7 +78,8 @@ public sealed record DonoDosDocumentosResponse(Guid UserId, string Nome, string 
 public sealed record DocumentosDeOutroResponse(DonoDosDocumentosResponse Dono, IReadOnlyList<NoDaArvoreResponse> Documentos);
 
 /// <param name="Meus">A árvore de quem pede, na ordem manual.</param>
-/// <param name="Outros">Mestre: os documentos dos jogadores. Jogador: os públicos dos outros. Mestre primeiro, depois os
+/// <param name="Outros">Mestre: os documentos dos jogadores. Jogador: os públicos dos outros e os
+/// privados compartilhados com ele. Mestre primeiro, depois os
 /// jogadores na ordem em que entraram; quem não tem documento não aparece.</param>
 public sealed record ArvoreDeDocumentosResponse(IReadOnlyList<NoDaArvoreResponse> Meus, IReadOnlyList<DocumentosDeOutroResponse> Outros);
 
@@ -79,12 +87,13 @@ public sealed record ArvoreDeDocumentosResponse(IReadOnlyList<NoDaArvoreResponse
 /// Um documento na árvore ou na lista, sem o conteúdo.
 /// </summary>
 public sealed record DocumentoNaLista(
-    Guid Id, Guid OwnerId, Guid? FolderId, string Titulo, VisibilidadeDoDocumento Visibilidade, int Posicao, DateTimeOffset CriadoEm, DateTimeOffset AtualizadoEm);
+    Guid Id, Guid OwnerId, Guid? FolderId, string Titulo, VisibilidadeDoDocumento Visibilidade, bool Compartilhado, int Posicao,
+    DateTimeOffset CriadoEm, DateTimeOffset AtualizadoEm);
 
 /// <summary>
 /// Um documento que uma exclusão leva junto: para os eventos e as imagens.
 /// </summary>
-public sealed record DocumentoApagado(Guid Id, Guid OwnerId, bool Publico, string Conteudo);
+public sealed record DocumentoApagado(Guid Id, Guid OwnerId, bool Publico, IReadOnlyList<Guid> VisivelPara, string Conteudo);
 
 /// <summary>
 /// Uma pasta ou um documento de um nível da árvore, na ordem guardada.

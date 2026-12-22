@@ -176,6 +176,8 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         // Documentos
         ["Conteudo"] = "content",
         ["Visibilidade"] = "visibility",
+        ["VisivelPara"] = "viewerIds",
+        ["Compartilhado"] = "shared",
         ["Pasta"] = "folder",
         ["Caminho"] = "breadcrumb",
         ["Marcado"] = "marked",

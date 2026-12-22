@@ -64,8 +64,8 @@ public sealed class DocumentoService(
         }
 
         await eventos.DocumentoAsync(
-            campanhaId, userId, documento!.Id, publico: false, acesso.Valor!.OwnerId, AcoesNoDocumento.Criado, cancellationToken);
-        return await RespostaAsync(documento, userId, cancellationToken);
+            campanhaId, userId, documento!.Id, publico: false, visivelPara: [], acesso.Valor!.OwnerId, AcoesNoDocumento.Criado, cancellationToken);
+        return await RespostaAsync(documento, userId, acesso.Valor!.OwnerId, cancellationToken);
     }
 
     public async Task<Resultado<DocumentoResponse>> DetalheAsync(Guid userId, Guid documentoId, CancellationToken cancellationToken)
@@ -82,7 +82,7 @@ public sealed class DocumentoService(
             return ErrosDeDocumento.DocumentoNaoEncontrado;
         }
 
-        return await RespostaAsync(documento, userId, cancellationToken);
+        return await RespostaAsync(documento, userId, acesso.Valor!.OwnerId, cancellationToken);
     }
 
     /// <summary>
@@ -90,6 +90,8 @@ public sealed class DocumentoService(
     /// documento); as que saíram do conteúdo são apagadas do storage depois do commit, se nenhum documento ainda usa.
     /// Ficar público pela primeira vez grava a atividade documento_publicado na mesma transação e manda o aviso nº 28;
     /// editar um público já publicado manda o nº 29 (no máximo um por hora). Ficar privado tira a marca de diário.
+    /// A lista de quem vê o privado aceita só jogadores atuais da campanha (os outros ids são ignorados: alguém pode ter
+    /// saído com a página aberta), e quem entra nela recebe o aviso document_shared.
     /// O request já chega validado (título, visibilidade e o conteúdo com "type":"doc" e até 1 MB).
     /// </summary>
     public async Task<Resultado<DocumentoResponse>> SalvarAsync(
@@ -100,6 +102,8 @@ public sealed class DocumentoService(
         Campanha? campanha = null;
         PessoaGuardada? autor = null;
         var eraPublico = false;
+        IReadOnlyCollection<Guid> viam = [];
+        IReadOnlyList<Guid> entraram = [];
         var aviso = AvisoDoDocumento.Nenhum;
         IReadOnlySet<string> removidas = new HashSet<string>();
         await transacao.ExecutarAsync(
@@ -160,7 +164,13 @@ public sealed class DocumentoService(
                     RegrasDeDocumento.Visibilidade(request.Visibilidade)!.Value,
                     relogio.GetUtcNow());
 
-                if (aviso != AvisoDoDocumento.Nenhum)
+                viam = documento.VisivelPara;
+                var jogadores = documento.EhPublico || request.VisivelPara is null
+                    ? null
+                    : (await campanhas.BuscarComPessoasAsync(campanha.Id, cancellationToken))?.Jogadores.Select(j => j.Pessoa.Id);
+                entraram = documento.Compartilhar(jogadores?.Intersect(request.VisivelPara!) ?? viam);
+
+                if (aviso != AvisoDoDocumento.Nenhum || entraram.Count > 0)
                 {
                     autor = await documentos.PessoaAsync(documento.OwnerId, cancellationToken);
                 }
@@ -190,15 +200,24 @@ public sealed class DocumentoService(
             await AvisarMembrosAsync(documento!, campanha!, autor!, aviso, cancellationToken);
         }
 
+        foreach (var jogador in entraram)
+        {
+            await notificador.NotificarAsync(
+                jogador,
+                new DocumentoCompartilhado(documento!.Id, documento.Titulo, campanha!.Id, campanha.Nome, autor!.Nome, autor.Nick),
+                cancellationToken);
+        }
+
         await eventos.DocumentoAsync(
             documento!.CampaignId,
             documento.OwnerId,
             documento.Id,
             publico: eraPublico || documento.EhPublico,
+            visivelPara: [.. viam.Union(documento.VisivelPara)],
             campanha!.OwnerId,
             AcoesNoDocumento.Alterado,
             cancellationToken);
-        return await RespostaAsync(documento, userId, cancellationToken);
+        return await RespostaAsync(documento, userId, campanha.OwnerId, cancellationToken);
     }
 
     /// <summary>
@@ -228,6 +247,7 @@ public sealed class DocumentoService(
             documento.OwnerId,
             documento.Id,
             documento.EhPublico,
+            documento.VisivelPara,
             paraAlterar.Valor!.OwnerId,
             AcoesNoDocumento.Excluido,
             cancellationToken);
@@ -297,10 +317,10 @@ public sealed class DocumentoService(
         foreach (var mudou in mudaram)
         {
             await eventos.DocumentoAsync(
-                mudou.CampaignId, mudou.OwnerId, mudou.Id, publico: true, mestreId, AcoesNoDocumento.Alterado, cancellationToken);
+                mudou.CampaignId, mudou.OwnerId, mudou.Id, publico: true, visivelPara: [], mestreId, AcoesNoDocumento.Alterado, cancellationToken);
         }
 
-        return await RespostaAsync(documento, userId, cancellationToken);
+        return await RespostaAsync(documento, userId, mestreId, cancellationToken);
     }
 
     // Nº 28 ou 29 para todos os membros, menos o autor.
@@ -340,7 +360,7 @@ public sealed class DocumentoService(
         return acesso.Valor;
     }
 
-    private async Task<DocumentoResponse> RespostaAsync(Documento documento, Guid userId, CancellationToken cancellationToken)
+    private async Task<DocumentoResponse> RespostaAsync(Documento documento, Guid userId, Guid mestreId, CancellationToken cancellationToken)
     {
         var ehDono = documento.OwnerId == userId;
         var caminho = ehDono ? await CaminhoAsync(documento.FolderId, cancellationToken) : null;
@@ -356,6 +376,7 @@ public sealed class DocumentoService(
             caminho?.LastOrDefault(),
             caminho,
             new PessoaDaCampanhaResponse(dono.Id, dono.Nome, dono.Nick, dono.AvatarPath is null ? null : storage.ObterUrlPublica(dono.AvatarPath)),
+            ehDono || userId == mestreId ? documento.VisivelPara : null,
             PodeEditar: ehDono,
             documento.CreatedAt,
             documento.UpdatedAt);
