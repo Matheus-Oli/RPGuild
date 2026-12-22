@@ -14,7 +14,10 @@ interface ModalProps extends Omit<ComponentProps<'div'>, 'role'> {
 }
 
 /** Os modais abertos, do de baixo para o de cima: o Esc fecha só o de cima. */
-const abertos: object[] = []
+const abertos: { camada: number }[] = []
+
+/** O `z-index` do primeiro modal (o mesmo de `.cv-fundo`); cada um aberto por cima sobe um. */
+const CAMADA_BASE = 70
 
 /**
  * Modal do protótipo (fundo escuro, cartão de papiro que cresce ao abrir). Fecha com Esc e com
@@ -23,6 +26,8 @@ const abertos: object[] = []
  * portal no `body`: dentro de uma seção com `translate` ou `overflow` (as da campanha), o fundo
  * `fixed` ficaria preso nela em vez de cobrir a página. Um modal aberto por cima de outro (ex.:
  * Excluir campanha, dentro das Configurações) fecha sozinho com o Esc e mantém a página travada.
+ * Quem abriu por último fica na frente: a ordem no `body` não serve, porque um modal montado junto
+ * com o que o contém (o editor de imagem da "Nova campanha") entra antes dele e ficaria atrás.
  */
 export function Modal({
   aberto,
@@ -33,6 +38,7 @@ export function Modal({
   className,
   ...props
 }: ModalProps) {
+  const fundo = useRef<HTMLDivElement>(null)
   const painel = useRef<HTMLDivElement>(null)
   const fechar = useRef(onFechar)
   /** O toque começou no fundo: só então o clique no fundo fecha (ver `onClick` do fundo). */
@@ -46,8 +52,10 @@ export function Modal({
     if (!aberto) return
     const antes = document.activeElement as HTMLElement | null
     const raiz = document.documentElement
-    const eu = {}
+    const eu = { camada: (abertos.at(-1)?.camada ?? CAMADA_BASE - 1) + 1 }
     abertos.push(eu)
+    // Não volta ao fechar: o modal some na frente, com a transição.
+    if (fundo.current) fundo.current.style.zIndex = String(eu.camada)
     raiz.classList.add('travado')
     const tecla = (e: KeyboardEvent) =>
       e.key === 'Escape' && abertos.at(-1) === eu && fechar.current()
@@ -70,6 +78,7 @@ export function Modal({
 
   return createPortal(
     <div
+      ref={fundo}
       className={cn('cv-fundo', aberto && 'aberta')}
       onPointerDown={(e) => {
         comecouNoFundo.current = e.target === e.currentTarget
