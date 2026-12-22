@@ -387,6 +387,22 @@ html:has(.mm-tela) .aviso-flutuante {
   overflow-wrap: anywhere;
 }
 
+/* Escrevendo, a caixa fica no lugar do texto, dentro do item (ver `escreverNoItem`). */
+.mm-mapa .me-tpc > #input-box {
+  position: static;
+  display: inline-block;
+  min-width: 2px;
+  max-width: 100%;
+  background: none;
+  color: inherit;
+  outline: none;
+  cursor: text;
+}
+
+.mm-mapa .me-tpc > #input-box + .text {
+  display: none;
+}
+
 /* O resumo depende da posição dos itens, que muda com várias pessoas editando. */
 .mm-mapa #cm-summary {
   display: none;

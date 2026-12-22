@@ -222,7 +222,8 @@ export class EditorDoMapa {
     this.pronto = true
     const { bus } = this.mind
     bus.addListener('operation', (op) => {
-      if (op.name !== 'beginEdit') this.lerDaTela()
+      if (op.name === 'beginEdit') this.escreverNoItem(op.target.id)
+      else this.lerDaTela()
     })
     bus.addListener('selectNodes', () => {
       this.fecharLigacao()
@@ -358,6 +359,27 @@ export class EditorDoMapa {
   }
 
   // ---- O que a pessoa faz ----
+
+  /**
+   * A biblioteca escreve numa caixa solta por cima do item, que fica com o tamanho antigo por baixo.
+   * Aqui a caixa entra no lugar do texto, e o próprio item cresce e encolhe com o que se escreve.
+   */
+  private escreverNoItem(id: string) {
+    const item = this.achar(id)
+    // O aviso vem com a caixa já no quadro e antes do foco: mudar de lugar depois a fecharia.
+    const caixa = this.mind.nodes.lastElementChild
+    if (!item || !(caixa instanceof HTMLElement)) return
+    caixa.style.cssText = ''
+    item.insertBefore(caixa, item.text)
+    const acompanhar = () => {
+      if (this.destruido) return
+      this.mind.linkDiv()
+      this.segurarRaiz()
+    }
+    caixa.addEventListener('input', acompanhar)
+    // Sem mudar nada, a biblioteca não refaz as linhas ao fechar.
+    caixa.addEventListener('blur', () => requestAnimationFrame(acompanhar))
+  }
 
   private lerDaTela() {
     this.segurarRaiz()
