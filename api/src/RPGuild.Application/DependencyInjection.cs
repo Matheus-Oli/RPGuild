@@ -11,6 +11,7 @@ using RPGuild.Application.Contas;
 using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
+using RPGuild.Application.LinksDeConvite;
 using RPGuild.Application.Mapas;
 using RPGuild.Application.Musicas;
 using RPGuild.Application.Notificacoes;
@@ -40,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<EventosDaCampanha>();
         services.AddScoped<ConviteService>();
         services.AddScoped<IConvitesEntreAmigos>(sp => sp.GetRequiredService<ConviteService>());
+        services.AddScoped<LinkDeConviteService>();
         services.AddScoped<CampanhaService>();
         services.AddScoped<EventosDaFicha>();
         services.AddScoped<FichaService>();

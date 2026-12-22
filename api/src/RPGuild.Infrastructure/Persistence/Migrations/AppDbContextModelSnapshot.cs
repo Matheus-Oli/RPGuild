@@ -843,6 +843,53 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("campaign_items", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.LinksDeConvite.LinkDeConvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_invite_links");
+
+                    b.HasIndex("CampaignId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invite_links_campaign_id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invite_links_code");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invite_links_amizade")
+                        .HasFilter("campaign_id IS NULL");
+
+                    b.ToTable("invite_links", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Mapas.AlfineteNoMapa", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2236,6 +2283,22 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_items_campaigns_campaign_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.LinksDeConvite.LinkDeConvite", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_invite_links_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_invite_links_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Mapas.AlfineteNoMapa", b =>

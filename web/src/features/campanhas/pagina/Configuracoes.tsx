@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha, Membro, Pessoa } from '@/lib/api/campanhas'
+import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
 import { usePedidosDeSaida } from '@/lib/api/saida'
 import { AREAS } from './areas'
 import { JogadoresNaMesa, SolicitacoesDeSaida } from './CartoesDoMestre'
@@ -53,6 +54,12 @@ function Parte({
       return (
         <>
           <SolicitacoesDeSaida campanhaId={detalhe.id} onAprovar={onRemover} />
+          <div className="cartao flex flex-col gap-2.5 p-6 max-lg:p-[18px]">
+            <span className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">
+              CONVITE POR LINK
+            </span>
+            <LinkDeConvite campanhaId={detalhe.id} />
+          </div>
           <JogadoresNaMesa membros={membros} onRemover={onRemover} />
         </>
       )

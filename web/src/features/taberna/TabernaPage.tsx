@@ -12,6 +12,7 @@ import {
   type Pedidos,
 } from '@/lib/api/taberna'
 import { avisar } from '@/lib/avisos'
+import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
 import { FormDoPedido } from './FormDoPedido'
 import { LinhaVazia } from './LinhaDaTaberna'
 import { LinhaDeAmigo, LinhaEnviada, LinhaRecebida } from './Linhas'
@@ -83,6 +84,16 @@ export function TabernaPage() {
         onFechar={() => setFormAberto(false)}
         onEnviado={aoEnviar}
       />
+
+      <section
+        aria-labelledby="tb-link"
+        className="mb-8 flex flex-col gap-2.5 rounded-[18px] border bg-papiro p-6 max-lg:p-[18px]"
+      >
+        <h2 id="tb-link" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+          Seu link de amizade
+        </h2>
+        <LinkDeConvite />
+      </section>
 
       <div className="mb-8 grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-7 lg:mb-10 lg:gap-6">
         <SecaoRecolhivel

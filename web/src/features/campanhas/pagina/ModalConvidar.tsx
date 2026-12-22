@@ -19,6 +19,7 @@ import {
 import { isApiError } from '@/lib/api/problem'
 import { useAmigos } from '@/lib/api/taberna'
 import { cn } from '@/lib/utils'
+import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
 import { bateComABusca } from '../regras'
 
 interface ModalConvidarProps {
@@ -114,7 +115,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
             Convidar para a mesa
           </h2>
           <span className="text-[15px] leading-5 text-muted-foreground">
-            Suas conexões da Taberna. O convite chega no sininho e por e-mail.
+            Mande um link para qualquer pessoa ou convide as suas conexões da Taberna.
           </span>
         </div>
         <FecharModal
@@ -123,6 +124,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
         />
       </div>
       <div className="flex-none px-6 pt-4 pb-3 max-lg:px-[18px]">
+        {aberto && <LinkDeConvite campanhaId={campanhaId} className="mb-4 border-b pb-4" />}
         <label htmlFor="cx-busca" className="sr-only">
           Buscar conexão
         </label>
@@ -211,7 +213,9 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
             <span className="font-semibold text-tinta">
               {busca.trim() ? `Nenhum amigo chamado “${busca.trim()}”` : 'Ninguém encontrado'}
             </span>
-            <span className="text-[15px]">Só dá para convidar quem já é sua conexão.</span>
+            <span className="text-[15px]">
+              Para quem não é sua conexão, mande o link de convite.
+            </span>
             <Link to="/taberna" className="font-semibold text-azul-escuro">
               Adicionar conexões na Taberna
             </Link>

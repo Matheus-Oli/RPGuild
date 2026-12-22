@@ -517,6 +517,28 @@ Nos testes, `ConvitesDeTeste` cria um mestre com amigos (`CriarMestreComAmigosAs
 
 Nos testes, `CampanhasDeTeste` cria campanhas pela API (`CriarCampanhaAsync`, `CriarUsuarioComCampanhasAsync`), põe um jogador direto no banco com a campanha no início da grade dele (`AdicionarJogadorAsync`, como o aceite do convite vai fazer) e lê a grade e as linhas da campanha no banco (`OrdemNoBancoAsync`, `LinhasDaCampanhaAsync`).
 
+## Links de convite
+
+Link para mandar em qualquer lugar (`{site}/convite/{code}`), no estilo do Discord. Todos os endpoints exigem login: quem não tem conta cria uma e volta para o convite.
+
+| Endpoint                                 | Entrada | Saída                                                                                                                                                        |
+| ---------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/friends/invite-link`           | —       | 200 `{link: {code, createdAt, expiresAt} \| null}`: o link de amizade do próprio usuário                                                                     |
+| `POST /api/friends/invite-link`          | —       | 201 `{code, createdAt, expiresAt}`                                                                                                                           |
+| `DELETE /api/friends/invite-link`        | —       | 204, também sem link                                                                                                                                         |
+| `/api/campaigns/{id}/invite-link`        | —       | os mesmos três, para a campanha. Só o mestre: jogador 403, quem não participa 404                                                                            |
+| `GET /api/invite-links/{code}`           | —       | 200 `{type: friend \| campaign, status: open \| own \| already_in, person, campaign, playerCount, expiresAt}` · 404                                          |
+| `POST /api/invite-links/{code}/accept`   | —       | 204 · 404 · 409 (link próprio, já amigo ou já na campanha)                                                                                                   |
+
+1. **Entra direto:** quem confirma vira amigo ou jogador na hora, sem aprovação. Na campanha, não precisa ser amigo do mestre.
+2. **Validade fixa de 7 dias**, sem limite de usos. Há no máximo um link por pessoa e um por campanha: gerar outro troca o código, e o antigo para de funcionar.
+3. Código inexistente, trocado, desativado ou vencido dá o **mesmo 404**. O código tem 12 caracteres sorteados pelo `RandomNumberGenerator`.
+4. Antes de entrar, a pessoa vê a campanha, o mestre e **quantos** jogadores há (`playerCount`), nunca quem são.
+5. **Amizade:** um pedido entre os dois, pendente ou recusado, vira amizade. O dono do link recebe o aviso nº 6 com `viaLink: true`.
+6. **Campanha:** um convite pendente da pessoa conta como aceito. O mestre e os outros jogadores recebem o aviso nº 13.
+7. Remover um jogador ou um amigo não mexe no link: com o link ativo, a pessoa pode voltar por ele.
+8. Tabela `invite_links` (migration `LinksDeConvite`), apagada junto com a conta ou a campanha.
+
 ## Fichas
 
 Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: Bearer` (401 sem token).

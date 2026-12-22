@@ -12,6 +12,7 @@ using RPGuild.Domain.Contas;
 using RPGuild.Domain.Conteudo;
 using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
+using RPGuild.Domain.LinksDeConvite;
 using RPGuild.Domain.Mapas;
 using RPGuild.Domain.Musicas;
 using RPGuild.Domain.Notificacoes;
@@ -41,6 +42,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<PosicaoNaGrade> OrdemDasCampanhas => Set<PosicaoNaGrade>();
 
     public DbSet<ConviteDeCampanha> ConvitesDeCampanha => Set<ConviteDeCampanha>();
+
+    public DbSet<LinkDeConvite> LinksDeConvite => Set<LinkDeConvite>();
 
     public DbSet<AtividadeDaCampanha> AtividadesDeCampanha => Set<AtividadeDaCampanha>();
 

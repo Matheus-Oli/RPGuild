@@ -1,5 +1,6 @@
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.LinksDeConvite;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Application.Uploads;
@@ -212,8 +213,47 @@ public sealed class ConviteService(
             return ErrosDeConvite.ConviteNaoPendente;
         }
 
-        await AvisarEntradaAsync(convite.Valor!, cancellationToken);
+        await AvisarEntradaAsync(convite.Valor!.CampaignId, userId, conviteId, cancellationToken);
         await ConviteMudouAsync(convite.Valor!, AcoesDeConvite.Aceito, cancellationToken);
+        return Vazio.Valor;
+    }
+
+    /// <summary>
+    /// Quem abriu o link da campanha confirmou: vira jogador na hora, sem precisar ser amigo do mestre. Um convite pendente
+    /// que a pessoa tinha conta como aceito. O mestre e os outros jogadores recebem o aviso nº 13.
+    /// </summary>
+    public async Task<Resultado<Vazio>> EntrarPeloLinkAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
+    {
+        if (await campanhas.EhJogadorAsync(campanhaId, userId, cancellationToken))
+        {
+            return ErrosDeLink.JaEstaNaCampanha;
+        }
+
+        var agora = relogio.GetUtcNow();
+        var pendente = (await convites.PendentesDaCampanhaAsync(campanhaId, cancellationToken)).SingleOrDefault(c => c.UserId == userId);
+        try
+        {
+            await transacao.ExecutarAsync(
+                async () =>
+                {
+                    pendente?.Aceitar(agora);
+                    await campanhas.AdicionarJogadorAsync(new MembroDaCampanha(campanhaId, userId, agora), cancellationToken);
+                    await convites.SalvarAlteracoesAsync(cancellationToken);
+                    await grade.ColocarNoInicioAsync(userId, campanhaId, cancellationToken);
+                },
+                cancellationToken);
+        }
+        catch (JogadorJaNaCampanhaException)
+        {
+            return ErrosDeLink.JaEstaNaCampanha;
+        }
+
+        await AvisarEntradaAsync(campanhaId, userId, conviteId: null, cancellationToken);
+        if (pendente is not null)
+        {
+            await ConviteMudouAsync(pendente, AcoesDeConvite.Aceito, cancellationToken);
+        }
+
         return Vazio.Valor;
     }
 
@@ -338,19 +378,21 @@ public sealed class ConviteService(
             new ConviteDoEvento(convite.Id, convite.Status.Texto(), await PessoaAsync(convite.UserId, cancellationToken), convite.CreatedAt),
             cancellationToken);
 
-    // Com os nomes de agora: a campanha, o mestre e quem entrou (como ficou gravado).
-    private async Task AvisarEntradaAsync(ConviteDeCampanha convite, CancellationToken cancellationToken)
+    // Com os nomes de agora: a campanha, o mestre e quem entrou (como ficou gravado). Sem convite, a entrada foi pelo link.
+    private async Task AvisarEntradaAsync(Guid campanhaId, Guid userId, Guid? conviteId, CancellationToken cancellationToken)
     {
-        var campanha = await campanhas.BuscarComPessoasAsync(convite.CampaignId, cancellationToken);
-        if (campanha?.Jogadores.SingleOrDefault(j => j.Pessoa.Id == convite.UserId) is not { } entrou)
+        var campanha = await campanhas.BuscarComPessoasAsync(campanhaId, cancellationToken);
+        if (campanha?.Jogadores.SingleOrDefault(j => j.Pessoa.Id == userId) is not { } entrou)
         {
             return;
         }
 
         var quem = entrou.Pessoa;
         var nome = campanha.Campanha.Nome;
-        await notificador.NotificarAsync(
-            campanha.Campanha.OwnerId, new ConviteAceito(convite.Id, campanha.Campanha.Id, nome, quem.Id, quem.Nome, quem.Nick), cancellationToken);
+        Aviso paraOMestre = conviteId is { } id
+            ? new ConviteAceito(id, campanhaId, nome, quem.Id, quem.Nome, quem.Nick)
+            : new JogadorEntrou(campanhaId, nome, quem.Id, quem.Nome, quem.Nick);
+        await notificador.NotificarAsync(campanha.Campanha.OwnerId, paraOMestre, cancellationToken);
 
         foreach (var jogador in campanha.Jogadores.Where(j => j.Pessoa.Id != quem.Id))
         {

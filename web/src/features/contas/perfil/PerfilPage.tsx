@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   Dices,
   KeyRound,
+  Link2,
   LogOut,
   Mail,
   UserRound,
@@ -18,6 +19,8 @@ import { useUsuario, type Perfil } from '@/lib/api/me'
 import { reduzMovimento } from '@/lib/movimento'
 import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
 import { cn } from '@/lib/utils'
+import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
+import { SecaoDoPerfil } from './SecaoDoPerfil'
 import { SecaoDosDados } from './SecaoDosDados'
 import { SecaoEmail } from './SecaoEmail'
 import { SecaoPerfilPublico } from './SecaoPerfilPublico'
@@ -26,6 +29,7 @@ import { SecaoZonaDePerigo } from './SecaoZonaDePerigo'
 
 const SECOES: { id: string; rotulo: string; icone: LucideIcon }[] = [
   { id: 'perfil', rotulo: 'Perfil público', icone: UserRound },
+  { id: 'link', rotulo: 'Link de amizade', icone: Link2 },
   { id: 'email', rotulo: 'E-mail', icone: Mail },
   { id: 'senha', rotulo: 'Senha e segurança', icone: KeyRound },
   { id: 'dados', rotulo: 'Dados e bandeja', icone: Dices },
@@ -102,6 +106,13 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
         </nav>
         <div className="flex min-w-0 flex-col gap-7">
           <SecaoPerfilPublico usuario={usuario} />
+          <SecaoDoPerfil
+            id="link"
+            titulo="Link de amizade"
+            subtitulo="Para virar amigo de alguém sem precisar buscar o nick."
+          >
+            <LinkDeConvite />
+          </SecaoDoPerfil>
           <SecaoEmail usuario={usuario} />
           <SecaoSenha key={String(usuario.hasPassword)} usuario={usuario} />
           <SecaoDosDados />

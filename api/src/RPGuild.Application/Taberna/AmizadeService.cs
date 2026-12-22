@@ -119,6 +119,46 @@ public sealed class AmizadeService(
             cancellationToken);
 
     /// <summary>
+    /// Quem abriu o link de amizade de <paramref name="donoId"/> confirmou: os dois viram amigos na hora, haja ou não um
+    /// pedido entre eles (pendente ou recusado). O dono do link recebe o aviso nº 6.
+    /// </summary>
+    public async Task<Resultado<Vazio>> AceitarPeloLinkAsync(Guid userId, Guid donoId, CancellationToken cancellationToken)
+    {
+        var agora = relogio.GetUtcNow();
+        var amizade = await amizades.BuscarDoParAsync(donoId, userId, cancellationToken);
+        switch (amizade?.Status)
+        {
+            case null:
+                amizade = Amizade.Pedir(donoId, userId, agora);
+                await amizades.AdicionarAsync(amizade, cancellationToken);
+                break;
+            case StatusDaAmizade.Aceita:
+                return ErrosDaTaberna.JaSaoAmigos;
+            case StatusDaAmizade.Recusada:
+                amizade.Reenviar(donoId, userId, agora);
+                break;
+        }
+
+        amizade.Aceitar(agora);
+        try
+        {
+            await amizades.SalvarAlteracoesAsync(cancellationToken);
+        }
+        catch (ParDeAmizadeJaExisteException)
+        {
+            // Um pedido entre os dois (ou outro clique neste link) entrou ao mesmo tempo: a tela busca de novo.
+            return ErrosDaTaberna.PedidoCruzado;
+        }
+
+        if (await identity.BuscarPerfilAsync(userId, cancellationToken) is { } quem)
+        {
+            await notificador.NotificarAsync(donoId, new AmizadeAceita(quem.Id, quem.Nome, quem.Nick, PeloLink: true), cancellationToken);
+        }
+
+        return Vazio.Valor;
+    }
+
+    /// <summary>
     /// Só quem enviou cancela, e só enquanto está pendente. O pedido é apagado.
     /// </summary>
     public async Task<Resultado<Vazio>> CancelarAsync(Guid userId, Guid pedidoId, CancellationToken cancellationToken)
