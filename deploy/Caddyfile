@@ -21,6 +21,11 @@
 	# o long polling e o SSE (plano B do SignalR) sem atraso.
 	reverse_proxy api:8080 {
 		flush_interval -1
+		# Na publicação o contêiner da API é trocado e fica um tempo sem aceitar conexão. Em vez de responder
+		# 502 na hora, segura o pedido e tenta de novo por até 20 s. Só vale para a conexão que não abriu
+		# (o pedido nem chegou à API), então um POST nunca é feito duas vezes.
+		lb_try_duration 20s
+		lb_try_interval 500ms
 		# Um só IP, o do cliente real (ou o da conexão, se ela não vier da Cloudflare): é o que o ASP.NET lê.
 		header_up X-Forwarded-For {client_ip}
 	}

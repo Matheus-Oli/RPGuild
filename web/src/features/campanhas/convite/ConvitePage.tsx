@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Info, LogIn, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
+import { CartaoForaDoAr } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
@@ -18,6 +19,7 @@ import {
 } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
+import { useErroDeQueda } from '@/lib/api/useErroDeQueda'
 import { avisar } from '@/lib/avisos'
 import { quandoFoi } from '@/lib/datas'
 import { iniciais } from '@/lib/pessoas'
@@ -219,7 +221,9 @@ export function ConvitePage() {
   const { pathname } = useLocation()
   const card = useCardDoConvite(id, status === 'logado')
 
-  let conteudo: ReactNode = null
+  const queda = useErroDeQueda(card.error)
+
+  let conteudo: ReactNode = <CartaoForaDoAr />
   if (status === 'anonimo') {
     conteudo = (
       <Cartao imagem={null} titulo={<TituloSimples />}>
@@ -240,7 +244,7 @@ export function ConvitePage() {
         </Botoes>
       </Cartao>
     )
-  } else if (card.isError) {
+  } else if (card.isError && !queda) {
     conteudo =
       isApiError(card.error) && card.error.status === 404 ? (
         <EstadoVazio

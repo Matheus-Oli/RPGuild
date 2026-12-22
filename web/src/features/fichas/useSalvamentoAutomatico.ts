@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { chaveDaFicha, remendarFicha, type Ficha, type RemendoDaFicha } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
 import { avisar } from '@/lib/avisos'
+import { aoServidorVoltar } from '@/lib/servidor'
 import { aplicarRemendo, juntarRemendos } from './remendo'
 
 /** Mudanças do mesmo intervalo viram um PATCH só. */
@@ -16,7 +17,8 @@ export type EstadoDoSalvamento = 'parado' | 'salvando' | 'salvo' | 'erro'
  * `PATCH` (merge patch) só com o que mudou. Um `PATCH` por vez: o que chegar no meio espera.
  *
  * - 400 (ex.: passou de 512 KB): aviso com o texto da API e a mudança some da tela.
- * - Outra falha: as mudanças ficam guardadas e o indicador oferece "Tentar de novo".
+ * - Outra falha: as mudanças ficam guardadas e o indicador oferece "Tentar de novo";
+ *   se a API estava fora do ar, elas vão sozinhas quando ela volta.
  * - Sair da página com mudança na fila manda o `PATCH` na hora; fechar a aba mostra o aviso nativo.
  */
 export function useSalvamentoAutomatico(fichaId: string) {
@@ -72,6 +74,8 @@ export function useSalvamentoAutomatico(fichaId: string) {
   useEffect(() => {
     enviarRef.current = enviar
   }, [enviar])
+
+  useEffect(() => aoServidorVoltar(() => enviarRef.current()), [])
 
   const mudar = useCallback(
     (remendo: RemendoDaFicha | ((atual: Ficha) => RemendoDaFicha)) => {

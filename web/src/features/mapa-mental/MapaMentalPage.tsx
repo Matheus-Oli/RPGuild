@@ -19,6 +19,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
+import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { BotaoDeSom } from '@/components/layout/BotaoDeSom'
 import { Button } from '@/components/ui/button'
@@ -37,6 +38,7 @@ import {
   type MapaMental,
 } from '@/lib/api/mapasMentais'
 import { isApiError } from '@/lib/api/problem'
+import { useErroDeQueda } from '@/lib/api/useErroDeQueda'
 import { avisar } from '@/lib/avisos'
 import {
   useCampanhaAoVivo,
@@ -487,6 +489,9 @@ export function MapaMentalPage() {
   const mapa = useMapaMental(campanhaId, mapaId)
   useCampanhaAoVivo(campanhaId)
 
+  const erro = mapa.error ?? campanha.error
+  const queda = useErroDeQueda(erro)
+
   // Uma busca de novo que falhou não tira da tela o mapa que já está aberto.
   if (mapa.data && campanha.data)
     return (
@@ -498,8 +503,7 @@ export function MapaMentalPage() {
       </>
     )
 
-  const erro = mapa.error ?? campanha.error
-  if (!erro) return <Pagina>{null}</Pagina>
+  if (!erro || queda) return <PaginaEmEspera />
   const naoExiste = isApiError(erro) && erro.status === 404
   return (
     <Pagina>

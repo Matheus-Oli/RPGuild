@@ -1,3 +1,4 @@
+import { buscarNaApi, respostaDeForaDoAr } from '@/lib/servidor'
 import { API_URL } from './config'
 import { ApiError, lerProblema } from './problem'
 import { useSessao } from './session'
@@ -26,14 +27,17 @@ let refreshEmAndamento: Promise<boolean> | null = null
  * Renova a sessão pelo cookie HttpOnly (`POST /api/auth/refresh`).
  * Só um refresh por vez: chamadas simultâneas esperam o mesmo. Isso importa porque a API
  * rotaciona o refresh token e trata um token reaproveitado como roubo (derruba a sessão).
+ * Com a API fora do ar, lança o erro e a sessão fica como está: a pessoa não é deslogada por isso.
  */
 export function renovarSessao(): Promise<boolean> {
   refreshEmAndamento ??= (async () => {
     try {
-      const resposta = await fetch(`${API_URL}/api/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include',
-      })
+      const resposta = await buscarNaApi(
+        `${API_URL}/api/auth/refresh`,
+        { method: 'POST', credentials: 'include' },
+        true,
+      )
+      if (respostaDeForaDoAr(resposta)) throw new ApiError(await lerProblema(resposta))
       if (!resposta.ok) {
         useSessao.getState().sair()
         return false
@@ -41,9 +45,6 @@ export function renovarSessao(): Promise<boolean> {
       const token = (await resposta.json()) as TokenResponse
       useSessao.getState().entrar(token.accessToken, token.expiresAt)
       return true
-    } catch {
-      useSessao.getState().sair()
-      return false
     } finally {
       refreshEmAndamento = null
     }
@@ -58,13 +59,17 @@ async function enviar(caminho: string, opcoes: OpcoesDaRequisicao): Promise<Resp
   const token = useSessao.getState().accessToken
   if (auth && token) headers.set('Authorization', `Bearer ${token}`)
 
-  return fetch(`${API_URL}${caminho}`, {
-    method,
-    headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
-    credentials: 'include',
-    signal,
-  })
+  return buscarNaApi(
+    `${API_URL}${caminho}`,
+    {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'include',
+      signal,
+    },
+    method === 'GET',
+  )
 }
 
 /**

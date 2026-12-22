@@ -1,11 +1,13 @@
 import { useParams } from 'react-router'
 import { Link } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
+import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { useCampanha } from '@/lib/api/campanhas'
 import { useFicha } from '@/lib/api/fichas'
 import { isApiError } from '@/lib/api/problem'
+import { useErroDeQueda } from '@/lib/api/useErroDeQueda'
 import { FichaAbertaNaTela } from './FichaAbertaNaTela'
 import { linkDasFichas } from './regras'
 
@@ -39,7 +41,12 @@ export function FichaPage() {
   const campanha = useCampanha(campanhaId)
 
   const erro = ficha.error ?? campanha.error
-  if (erro) return <FichaIndisponivel campanhaId={campanhaId} falhou={!semAcesso(erro)} />
+  const queda = useErroDeQueda(erro)
+  // Uma busca de novo que falhou não tira da tela a ficha que já está aberta.
+  const aberta = ficha.data && campanha.data
+  if (queda && !aberta) return <PaginaEmEspera />
+  if (erro && (semAcesso(erro) || !aberta))
+    return <FichaIndisponivel campanhaId={campanhaId} falhou={!semAcesso(erro)} />
 
   if (ficha.data && campanha.data) {
     // A ficha é de outra campanha: para este caminho, ela não existe.
@@ -47,5 +54,5 @@ export function FichaPage() {
     return <FichaAbertaNaTela key={fichaId} ficha={ficha.data} campanha={campanha.data} />
   }
 
-  return <Pagina>{null}</Pagina>
+  return <PaginaEmEspera />
 }

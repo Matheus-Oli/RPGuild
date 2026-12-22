@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEventoDaCampanha, useReconexaoDaCampanha } from '@/lib/tempo-real/campanha'
+import { buscarNaApi } from '@/lib/servidor'
 import { api, renovarSessao } from './client'
 import { API_URL } from './config'
 import { chaveDaCampanha } from './campanhas'
@@ -109,7 +110,7 @@ export async function enviarMusica(
 ): Promise<Musica> {
   const query = new URLSearchParams({ name: nome, durationMs: String(Math.round(duracaoMs)) })
   const enviar = () =>
-    fetch(`${API_URL}/api/campaigns/${campanhaId}/music/tracks?${query.toString()}`, {
+    buscarNaApi(`${API_URL}/api/campaigns/${campanhaId}/music/tracks?${query.toString()}`, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
