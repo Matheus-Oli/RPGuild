@@ -69,7 +69,7 @@ public sealed class PedidoDeTesteService(
         var t = request.Teste;
         var teste = new TesteDoPedidoResponse(
             t.Tipo,
-            t.Chave.Trim(),
+            t.Tipo == RegrasDaBandeja.TipoLivre ? RegrasDaBandeja.FormulaLivre(t.Chave)! : t.Chave.Trim(),
             t.Rotulo.Trim(),
             t.Dificuldade,
             t.Segundo is { } segundo ? new TesteSimplesDoPedido(segundo.Tipo, segundo.Chave.Trim(), segundo.Rotulo.Trim()) : null,

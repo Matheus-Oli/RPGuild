@@ -93,7 +93,8 @@ public sealed class RolagemService(
 
         if (request.PedidoId is not null)
         {
-            if (ficha is null)
+            // Os dados livres não usam nada da ficha: quem ainda não tem uma também responde.
+            if (ficha is null && request.Teste?.Tipo.Trim() != RegrasDaBandeja.TipoLivre)
             {
                 return ErrosDaBandeja.PedidoSemFicha;
             }
@@ -197,7 +198,7 @@ public sealed class RolagemService(
                 if (request.PedidoId is { } pedidoId)
                 {
                     pedido = await rolagens.PedidoParaAlterarAsync(pedidoId, cancellationToken);
-                    erro = ErroNaResposta(pedido, campanhaId, userId, testeRolado);
+                    erro = ErroNaResposta(pedido, campanhaId, userId, testeRolado, formula.Valor.Final);
                     if (erro is not null)
                     {
                         return;
@@ -1028,7 +1029,8 @@ public sealed class RolagemService(
     /// <summary>
     /// A resposta a um pedido: aberto, desta campanha, com quem rola chamado e ainda sem rolagem, e do mesmo teste.
     /// </summary>
-    private static Erro? ErroNaResposta(PedidoDeTeste? pedido, Guid campanhaId, Guid userId, TesteDaRolagemResponse? teste)
+    private static Erro? ErroNaResposta(
+        PedidoDeTeste? pedido, Guid campanhaId, Guid userId, TesteDaRolagemResponse? teste, string formulaFinal)
     {
         if (pedido is null || pedido.CampaignId != campanhaId)
         {
@@ -1067,6 +1069,12 @@ public sealed class RolagemService(
         if (teste is null || teste.Tipo != tipo || teste.Chave != chave)
         {
             return ErrosDaBandeja.TesteDiferente;
+        }
+
+        // Dados livres: a chave é a fórmula, e a rolagem precisa ser dela (sem vantagem nem dados de bônus).
+        if (tipo == RegrasDaBandeja.TipoLivre)
+        {
+            return formulaFinal == chave ? null : ErrosDaBandeja.TesteDiferente;
         }
 
         // Fabula Ultima: a Difficulty Level da resposta é a do pedido (Open e Opposed, nenhuma). No Group Check, o apoio

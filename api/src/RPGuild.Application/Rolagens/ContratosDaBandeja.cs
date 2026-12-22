@@ -20,8 +20,9 @@ public sealed class MudarModoDaBandejaRequestValidator : AbstractValidator<Mudar
 
 public sealed record ModoDaBandejaResponse(string Modo);
 
-/// <param name="Tipo">"skill", "ability", "saving_throw" ou "initiative"; no Call of Cthulhu também "luck" e "sanity".</param>
-/// <param name="Chave">Ex.: "percepcao". A resposta precisa vir com o mesmo tipo e chave.</param>
+/// <param name="Tipo">"skill", "ability", "saving_throw" ou "initiative"; no Call of Cthulhu também "luck" e "sanity"; em
+/// qualquer sistema, "free" (dados livres).</param>
+/// <param name="Chave">Ex.: "percepcao"; em "free", a fórmula ("2d6+3"). A resposta precisa vir com o mesmo tipo e chave.</param>
 /// <param name="Rotulo">O que aparece no card: "Percepção".</param>
 /// <param name="Dificuldade">Call of Cthulhu: "regular", "hard" ou "extreme" (todos veem). Não se junta com a CD.</param>
 /// <param name="Segundo">Call of Cthulhu, teste combinado: a segunda perícia, comparada com a mesma rolagem.</param>
@@ -102,6 +103,13 @@ public sealed class CriarPedidoDeTesteRequestValidator : AbstractValidator<Criar
                 .WithMessage("O combate é um teste oposto: informe o outro lado.")
                 .Must(teste => teste.Tipo != CheckDoFabulaUltima.Tipo || ChaveDoCheckValida(teste.Chave))
                 .WithMessage("No teste do Fabula Ultima, a chave são dois atributos, como \"dex+ins\".")
+                .Must(teste => teste.Tipo != RegrasDaBandeja.TipoLivre || RegrasDaBandeja.FormulaLivre(teste.Chave) is not null)
+                .WithMessage("Nos dados livres, a chave é a fórmula com os dados, como \"2d6+3\".")
+                .Must(teste => teste.Tipo != RegrasDaBandeja.TipoLivre
+                    || (teste.Dificuldade is null && teste.Segundo is null && teste.Oposto is null))
+                .WithMessage("Os dados livres não levam dificuldade, segunda perícia nem oposto.")
+                .Must(teste => teste.Segundo?.Tipo != RegrasDaBandeja.TipoLivre && teste.Oposto?.Tipo != RegrasDaBandeja.TipoLivre)
+                .WithMessage("Os dados livres não valem no teste combinado nem no oposto.")
                 .Must(teste => teste.Tipo != CheckDoFabulaUltima.Tipo
                     || (teste.Dificuldade is null && teste.Segundo is null && teste.PerdaDeSanidade is null && teste.Combate is null))
                 .WithMessage("O teste do Fabula Ultima não leva a dificuldade, o combinado, a perda de Sanidade nem o combate do Call of Cthulhu.")
@@ -175,7 +183,7 @@ internal static class RegrasDoTesteDoPedido
 {
     public static IRuleBuilderOptions<T, string> TipoDoTeste<T>(this IRuleBuilder<T, string> regra) => regra
         .Must(tipo => RegrasDaBandeja.TiposDeTeste.Contains(tipo))
-        .WithMessage("O tipo do teste precisa ser \"skill\", \"ability\", \"saving_throw\", \"initiative\", \"luck\", \"sanity\" ou \"fu_check\".");
+        .WithMessage("O tipo do teste precisa ser \"skill\", \"ability\", \"saving_throw\", \"initiative\", \"luck\", \"sanity\", \"fu_check\" ou \"free\".");
 
     public static IRuleBuilderOptions<T, string> ChaveDoTeste<T>(this IRuleBuilder<T, string> regra) => regra
         .Must(chave => !string.IsNullOrWhiteSpace(chave)).WithMessage("Informe a chave do teste.")

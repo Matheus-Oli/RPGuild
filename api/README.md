@@ -957,7 +957,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 
 1. Só membros (404 para os outros). Com `characterId`: ficha de outra campanha, 404; ficha de outra pessoa, 403 (o jogador rola só com as dele; o mestre, só com as dele, os NPCs). Sem `characterId`: rolagem livre, de qualquer membro, por `character` ou `tray`.
 2. `visibility`: `public` (padrão) ou `gm_hidden`, só do mestre (403) e só com `source: "tray"` (400). `secret` não existe nesta versão (400).
-3. **Resposta a um pedido** (`rollRequestId`): precisa de `characterId` (400 `character_required`) e é sempre pública (400 `roll_request_must_be_public`). Veja abaixo.
+3. **Resposta a um pedido** (`rollRequestId`): precisa de `characterId` (400 `character_required`; só o pedido de dados livres dispensa) e é sempre pública (400 `roll_request_must_be_public`). Veja abaixo.
 4. **Modo da bandeja** (vale para `character` e `tray`, com ficha ou livre; **o mestre nunca é barrado**): em `free`, todos rolam; em `only_on_request` e `paused`, o jogador só rola respondendo a um pedido aberto em que foi chamado. Fora disso, **409** com a extensão `code`: `tray_paused` ou `not_requested`.
 5. Fórmula (400, acima).
 6. Na transação: o pedido (travado com `SELECT ... FOR UPDATE`) e a espera (abaixo).
@@ -971,6 +971,7 @@ Rolagens de dados da campanha, **sorteadas no servidor** (`RandomNumberGenerator
 3. **Responder:** `POST /rolls` com `rollRequestId`, valendo em qualquer modo e por `character` ou `tray` (a espera continua valendo na bandeja). Pedido de outra campanha: 404. Senão, com `code`: encerrado, 409 `roll_request_closed`; quem rola não foi chamado (inclusive o mestre), 409 `not_targeted`; já rolou, 409 `already_rolled`; `check` diferente do pedido (tipo e chave), 400 `check_mismatch`.
 4. Ao gravar a rolagem, o `roll_id` do chamado é preenchido; quando **todos os chamados rolaram, o pedido encerra sozinho na mesma transação**.
 5. **Encerrar** (`close`): só o mestre; já encerrado, 409.
+6. **Dados livres** (qualquer sistema): `check.type: "free"`, com a fórmula na `key` (`2d6+3`; vale a notação da fórmula, com pelo menos um dado). Aceita `dc` e `blind`; não aceita `difficulty`, `second` nem `opposed`. A resposta manda o mesmo `check` e a mesma `formula` (outra, ou com vantagem ou dados de bônus: 400 `check_mismatch`), com ou sem `characterId`.
 
 **Call of Cthulhu (d100)** (passo 2; detalhes em `docs/call-of-cthulhu/especificacao.md`)
 

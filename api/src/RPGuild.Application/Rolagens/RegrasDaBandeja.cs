@@ -15,7 +15,21 @@ public static class RegrasDaBandeja
     public const int CdMinima = 1;
     public const int CdMaxima = 99;
 
-    public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative", "luck", "sanity", CheckDoFabulaUltima.Tipo];
+    public static readonly string[] TiposDeTeste = ["skill", "ability", "saving_throw", "initiative", "luck", "sanity", CheckDoFabulaUltima.Tipo, TipoLivre];
+
+    /// <summary>
+    /// Dados livres pedidos pelo mestre, em qualquer sistema: a chave do teste é a própria fórmula ("2d6+3").
+    /// </summary>
+    public const string TipoLivre = "free";
+
+    /// <summary>
+    /// A chave de um pedido de dados livres: a fórmula sem espaços e em minúsculas, ou null se ela não vale ou não tem dado.
+    /// </summary>
+    public static string? FormulaLivre(string? chave) =>
+        chave is not null && FormulaDeDados.Interpretar(chave, ModoDaRolagem.Normal) is { Sucesso: true, Valor: { } formula }
+            && formula.Final.Contains('d')
+                ? formula.Final
+                : null;
 
     /// <summary>
     /// Call of Cthulhu: o papel do lado chamado no teste oposto de combate.
