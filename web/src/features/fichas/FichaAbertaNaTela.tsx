@@ -399,7 +399,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                   <b className="fm-nome">{ficha.name}</b>
                   <def.TopoDoCelular />
                 </div>
-                {def.FaixaDoTopo && <def.FaixaDoTopo />}
+                {def.SempreAVista && <def.SempreAVista />}
               </div>
             )}
 
@@ -451,7 +451,6 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
               ) : (
                 <div className="fx-com-painel">
                   <div className="fx-principal">
-                    {def.FaixaDoTopo && <def.FaixaDoTopo />}
                     <GradeDaFicha
                       def={def}
                       salvo={layout.salvo.desktop}
@@ -459,7 +458,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                       aoMudar={layout.mudarPC}
                     />
                   </div>
-                  <PainelDeRolagens {...conteudoDasRolagens} />
+                  <div className="fx-lateral">
+                    <PainelDeRolagens {...conteudoDasRolagens} />
+                    {def.SempreAVista && <def.SempreAVista />}
+                  </div>
                   {bandejaAberta && (
                     <PainelDaBandeja campanha={campanha} como="flutuante" fichaId={ficha.id} />
                   )}

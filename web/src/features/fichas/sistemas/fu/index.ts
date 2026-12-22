@@ -47,7 +47,7 @@ import { Bonds } from './cards/Bonds'
 import { Checks } from './cards/Checks'
 import { Arcanos, Feiticos, Rituais } from './cards/Feiticos'
 import { Classes } from './cards/Classes'
-import { Clocks, FaixaDoTopo } from './cards/Clocks'
+import { Clocks, SempreAVista } from './cards/Clocks'
 import { AcoesDoConflito, Conflito } from './cards/Conflito'
 import { Ataques, Equipamento } from './cards/Equipamento'
 import { Inventario } from './cards/Inventario'
@@ -547,7 +547,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
     { id: 'anotacoes', rotulo: 'Anotações', cards: ['anotacoes'] },
   ],
   TopoDoCelular,
-  FaixaDoTopo,
+  SempreAVista,
   variante: (d) => (d.kind === 'npc' ? NPC : null),
   // "Cavaleiro sem rainha · nível 5".
   resumo: (d) =>

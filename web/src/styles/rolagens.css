@@ -74,19 +74,28 @@
     flex: 1 1 auto;
     min-width: 0;
   }
-  .rf-painel {
+  /* A coluna da direita: Rolagens e, abaixo, o que o sistema deixa à vista (`SempreAVista`). */
+  .fx-lateral {
     flex: 0 0 320px;
+    min-width: 0;
     position: sticky;
     top: 100px;
     display: flex;
     flex-direction: column;
+    gap: 12px;
     max-height: calc(100vh - 120px);
+  }
+  .fx-lateral:has(> .rf-painel.recolhido) {
+    flex-basis: 58px;
+  }
+  .rf-painel {
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     border: 1px solid rgb(var(--tinta-rgb) / 0.16);
     border-radius: 10px;
     background: var(--papiro);
-  }
-  .rf-painel.recolhido {
-    flex-basis: 58px;
   }
   .rf-painel-cab {
     display: flex;
