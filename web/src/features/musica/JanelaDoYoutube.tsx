@@ -5,13 +5,14 @@ import { pontoAtual, type Musica, type Tocador } from '@/lib/api/musicas'
 import { cn } from '@/lib/utils'
 import { useJanelaDoYoutube } from './janela'
 import { CONFERIR_A_CADA_MS, EVENTOS_DE_INTERACAO, FOLGA_DO_FIM_MS, TOLERANCIA_S } from './tempo'
+import { useMoverJanela } from './useMoverJanela'
 import { useVolumeDaMesa } from './volume'
 import { criarPlayer, ESTADO, type PlayerDoYoutube } from './youtube'
 
 /**
  * A música da mesa quando ela é um vídeo do YouTube: o player oficial numa janelinha no canto, no
  * mesmo ponto para todos. Só existe enquanto toca. O YouTube exige o vídeo à vista, então não dá
- * para esconder e continuar ouvindo: dá para encolher, trocar de lado ou fechar (para o som só desta
+ * para esconder e continuar ouvindo: dá para arrastar, encolher ou fechar (para o som só desta
  * pessoa).
  */
 export function JanelaDoYoutube({
@@ -31,7 +32,8 @@ export function JanelaDoYoutube({
   const [player, setPlayer] = useState<PlayerDoYoutube | null>(null)
   /** O vídeo que falhou e por quê (`id` vazio: o próprio YouTube não carregou). */
   const [falha, setFalha] = useState<{ id: string | null; texto: string } | null>(null)
-  const { lado, pequena, trocarDeLado, alternarTamanho, setFechada } = useJanelaDoYoutube()
+  const { lado, pequena, irParaOCanto, alternarTamanho, setFechada } = useJanelaDoYoutube()
+  const { ref: janela, estilo, outroCanto, eventos } = useMoverJanela()
   const { volume, mudo } = useVolumeDaMesa()
 
   const atual = useRef({ tocador, onBloqueado, onAcabou })
@@ -116,22 +118,25 @@ export function JanelaDoYoutube({
   }, [player, bloqueado])
 
   const textoDaFalha = falha && (!falha.id || falha.id === musica.youtubeId) ? falha.texto : null
-  const Seta = lado === 'direita' ? ArrowLeft : ArrowRight
+  const Seta = outroCanto === 'esquerda' ? ArrowLeft : ArrowRight
+  const rotuloDaSeta = `Levar para o canto da ${outroCanto}`
   const Tamanho = pequena ? Maximize2 : Minimize2
 
   return createPortal(
     <section
+      ref={janela}
+      style={estilo}
       className={cn('yt-janela', lado, pequena && 'pequena')}
       aria-label={`Vídeo da música da mesa: ${musica.name}`}
     >
-      <div className="yt-cab">
+      <div className="yt-cab" title="Arraste para mover" {...eventos}>
         <span className="yt-nome">{pequena ? 'YouTube' : musica.name}</span>
         <button
           type="button"
           className="mu-icone"
-          aria-label={lado === 'direita' ? 'Levar para a esquerda' : 'Levar para a direita'}
-          title={lado === 'direita' ? 'Levar para a esquerda' : 'Levar para a direita'}
-          onClick={trocarDeLado}
+          aria-label={rotuloDaSeta}
+          title={rotuloDaSeta}
+          onClick={() => irParaOCanto(outroCanto)}
         >
           <Seta aria-hidden="true" size={16} strokeWidth={1.8} />
         </button>
