@@ -180,13 +180,17 @@
  * antes dos botões flutuantes para eles não cobrirem os relógios.
  */
 .fx-lateral:has(> .ck-faixa) {
-  max-height: calc(100vh - 232px);
+  max-height: var(--livre);
+}
+/* O histórico de Rolagens cede o espaço; o painel nunca some. */
+.fx-lateral:has(> .ck-faixa) > .rf-painel:not(.recolhido) {
+  min-height: 180px;
 }
 .ck-faixa {
   display: flex;
   flex: none;
   flex-direction: column;
-  max-height: 34vh;
+  max-height: min(34vh, calc(var(--livre, 100vh) - 192px));
   border: 1px solid rgb(var(--tinta-rgb) / 0.16);
   border-radius: 10px;
   background: var(--papiro);

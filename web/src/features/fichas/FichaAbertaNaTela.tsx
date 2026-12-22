@@ -31,6 +31,7 @@ import type { Ficha } from '@/lib/api/fichas'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { useTextoQueCabe } from './componentes/useTextoQueCabe'
+import { ColunaLateral } from './ColunaLateral'
 import { ContextoDaFicha, type FichaAberta } from './contexto'
 import { FichaMovel } from './FichaMovel'
 import { GradeDaFicha } from './GradeDaFicha'
@@ -458,10 +459,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                       aoMudar={layout.mudarPC}
                     />
                   </div>
-                  <div className="fx-lateral">
+                  <ColunaLateral>
                     <PainelDeRolagens {...conteudoDasRolagens} />
                     {def.SempreAVista && <def.SempreAVista />}
-                  </div>
+                  </ColunaLateral>
                   {bandejaAberta && (
                     <PainelDaBandeja campanha={campanha} como="flutuante" fichaId={ficha.id} />
                   )}
