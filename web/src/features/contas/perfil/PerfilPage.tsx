@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
+import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
@@ -127,7 +128,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
 export function PerfilPage() {
   const { status, usuario } = useUsuario()
 
-  if (status === 'verificando') return <Pagina>{null}</Pagina>
+  if (status === 'verificando') return <PaginaEmEspera />
   if (status === 'logado' && usuario) return <PerfilLogado key={usuario.id} usuario={usuario} />
 
   return (

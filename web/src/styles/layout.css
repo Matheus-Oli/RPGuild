@@ -328,3 +328,8 @@
     transform: none;
   }
 }
+
+/* Com o aviso de servidor fora do ar no lugar da página, a faixa do alto repetiria o texto. */
+html:has(.cartao-fora-do-ar) .faixa-fora-do-ar {
+  display: none;
+}

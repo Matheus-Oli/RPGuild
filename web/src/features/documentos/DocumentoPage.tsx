@@ -1,9 +1,10 @@
 import { useParams } from 'react-router'
-import { Pagina } from '@/components/comum/Pagina'
+import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { useCampanha } from '@/lib/api/campanhas'
 import { useDocumento } from '@/lib/api/documentos'
 import { isApiError } from '@/lib/api/problem'
+import { useErroDeQueda } from '@/lib/api/useErroDeQueda'
 import { useCampanhaAoVivo } from '@/lib/tempo-real/campanha'
 import { DocumentoIndisponivel } from './DocumentoIndisponivel'
 import { EditorDoDocumento } from './EditorDoDocumento'
@@ -19,7 +20,12 @@ export function DocumentoPage() {
   useCampanhaAoVivo(campanhaId)
 
   const erro = documento.error ?? campanha.error
-  if (erro) return <DocumentoIndisponivel campanhaId={campanhaId} falhou={!semAcesso(erro)} />
+  const queda = useErroDeQueda(erro)
+  // Uma busca de novo que falhou não tira da tela o documento (nem o texto ainda não salvo).
+  const aberto = documento.data && campanha.data
+  if (queda && !aberto) return <PaginaEmEspera />
+  if (erro && (semAcesso(erro) || !aberto))
+    return <DocumentoIndisponivel campanhaId={campanhaId} falhou={!semAcesso(erro)} />
 
   if (documento.data && campanha.data) {
     // O documento é de outra campanha: para este caminho, ele não existe.
@@ -33,5 +39,5 @@ export function DocumentoPage() {
     )
   }
 
-  return <Pagina>{null}</Pagina>
+  return <PaginaEmEspera />
 }

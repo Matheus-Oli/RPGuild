@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { useHero } from '@/components/layout/hero'
+import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import FadeContent from '@/components/reactbits/FadeContent'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,7 @@ import {
 } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
+import { useErroDeQueda } from '@/lib/api/useErroDeQueda'
 import { chaveDoDocumento, chaveDosDocumentos } from '@/lib/api/documentos'
 import { chaveDaFicha, chaveDasFichas } from '@/lib/api/fichas'
 import { chaveDoMapa, useMapa } from '@/lib/api/mapa'
@@ -513,8 +515,11 @@ export function CampanhaPage() {
   const campanha = useCampanha(id)
   useCampanhaNaTela(id, usuario?.id)
 
+  const queda = useErroDeQueda(campanha.error)
+
   if (campanha.data) return <Campanha key={id} detalhe={campanha.data} />
 
+  if (queda) return <PaginaEmEspera />
   if (campanha.isError) {
     const naoExiste = isApiError(campanha.error) && campanha.error.status === 404
     return (
@@ -536,5 +541,5 @@ export function CampanhaPage() {
     )
   }
 
-  return <Pagina>{null}</Pagina>
+  return <PaginaEmEspera />
 }

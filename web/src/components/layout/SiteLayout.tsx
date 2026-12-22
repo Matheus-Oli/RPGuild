@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useSeo } from '@/app/useSeo'
 import { AvisoFlutuante } from '@/components/comum/AvisoFlutuante'
+import { FaixaForaDoAr } from '@/components/comum/ForaDoAr'
 import { useMigrarCorDoNavegador } from '@/lib/corDosDados'
 import { Menu } from './Menu'
 import { MusicaDeFundo } from './MusicaDeFundo'
@@ -24,6 +25,7 @@ export function SiteLayout() {
       {!noChat && <Rodape />}
       <MusicaDeFundo />
       <AvisoFlutuante />
+      <FaixaForaDoAr />
       <ScrollRestoration />
     </div>
   )

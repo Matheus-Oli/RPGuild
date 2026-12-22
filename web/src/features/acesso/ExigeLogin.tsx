@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
+import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
@@ -18,7 +19,7 @@ export function ExigeLogin({ titulo, texto, children }: ExigeLoginProps) {
   const { status } = useUsuario()
   const { pathname, search } = useLocation()
 
-  if (status === 'verificando') return <Pagina>{null}</Pagina>
+  if (status === 'verificando') return <PaginaEmEspera />
   if (status === 'logado') return <>{children}</>
 
   return (

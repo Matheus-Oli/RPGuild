@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
+import { CartaoForaDoAr } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,7 @@ import {
 } from '@/lib/api/linksDeConvite'
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
+import { useErroDeQueda } from '@/lib/api/useErroDeQueda'
 import { chaveDaTaberna } from '@/lib/api/taberna'
 import { linkDoPerfil } from '@/lib/api/usuarios'
 import { avisar } from '@/lib/avisos'
@@ -218,12 +220,14 @@ export function LinkDeConvitePage() {
   const { pathname } = useLocation()
   const convite = useConviteDoLink(codigo, status === 'logado')
 
-  let conteudo: ReactNode = null
+  const queda = useErroDeQueda(convite.error)
+
+  let conteudo: ReactNode = <CartaoForaDoAr />
   if (status === 'anonimo') {
     conteudo = <PrecisaDeConta caminho={pathname} />
   } else if (convite.data) {
     conteudo = <Convite key={codigo} codigo={codigo} convite={convite.data} />
-  } else if (convite.isError) {
+  } else if (convite.isError && !queda) {
     const invalido = isApiError(convite.error) && convite.error.status === 404
     conteudo = (
       <EstadoVazio

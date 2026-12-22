@@ -13,7 +13,7 @@ npm i
 npm run dev            # http://localhost:5173
 ```
 
-A API (`/api`) precisa estar rodando para a sessão funcionar (veja `api/README.md`). Sem ela, o site abre normalmente, como deslogado.
+A API (`/api`) precisa estar rodando para a sessão funcionar (veja `api/README.md`). Sem ela, as páginas públicas abrem e o site mostra o aviso de servidor fora do ar até ela responder (`src/lib/servidor.ts` e `src/components/comum/ForaDoAr.tsx`).
 
 O front chama `/api/...` e `/hubs/...` no próprio endereço (URLs relativas), em desenvolvimento e em produção:
 
