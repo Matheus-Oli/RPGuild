@@ -227,7 +227,10 @@ public sealed class CampanhaService(
         await ApagarImagensAsync([campanha.CapaPath, campanha.BannerPath, imagemDoMapa], cancellationToken);
         foreach (var musica in musicasDaCampanha)
         {
-            arquivosDeMusica.Apagar(musica.Arquivo);
+            if (musica.Arquivo is { } arquivo)
+            {
+                arquivosDeMusica.Apagar(arquivo);
+            }
         }
 
         await imagensDosMapasMentais.ApagarSemUsoAsync(imagensDosMapas, cancellationToken);

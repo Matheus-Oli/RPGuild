@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FluentValidation;
 using RPGuild.Application.Comum;
 using RPGuild.Domain.Musicas;
@@ -8,6 +9,12 @@ public static class RegrasDasMusicas
 {
     public const long MaximoPorArquivo = 20 * 1024 * 1024;
     public const long MaximoPorCampanha = 200 * 1024 * 1024;
+
+    /// <summary>
+    /// Os vídeos do YouTube não ocupam o disco, mas a lista não cresce sem fim.
+    /// </summary>
+    public const int MaximoDeVideos = 200;
+
     public const int DuracaoMinimaMs = 1000;
     public const int DuracaoMaximaMs = 6 * 60 * 60 * 1000;
 
@@ -104,8 +111,34 @@ public static class ErrosDasMusicas
         "As músicas da campanha podem somar até 200 MB. Apague alguma para enviar esta.",
         new Dictionary<string, object> { ["code"] = "music_campaign_full" });
 
+    public static readonly Erro MuitosVideos = new(
+        TipoErro.Conflito,
+        "Vídeos demais na campanha",
+        $"A campanha pode ter até {RegrasDasMusicas.MaximoDeVideos} músicas do YouTube. Apague alguma para adicionar esta.",
+        new Dictionary<string, object> { ["code"] = "music_youtube_full" });
+
     public static readonly Erro SemEspacoNoServidor = new(
         TipoErro.Indisponivel, "Envio indisponível", "O RPGuild está sem espaço para músicas agora. Tente mais tarde.");
+}
+
+public sealed partial class AdicionarDoYoutubeRequestValidator : AbstractValidator<AdicionarDoYoutubeRequest>
+{
+    public AdicionarDoYoutubeRequestValidator()
+    {
+        RuleFor(r => r.VideoId)
+            .Must(id => id is not null && IdDoVideo().IsMatch(id)).WithMessage("O link do YouTube é inválido.");
+        RuleFor(r => r.Nome)
+            .Cascade(CascadeMode.Stop)
+            .Must(n => !string.IsNullOrWhiteSpace(n)).WithMessage("Dê um nome à música.")
+            .MaximumLength(MusicaDaCampanha.NomeTamanhoMaximo)
+            .WithMessage($"O nome pode ter no máximo {MusicaDaCampanha.NomeTamanhoMaximo} caracteres.");
+        RuleFor(r => r.DuracaoMs)
+            .InclusiveBetween(RegrasDasMusicas.DuracaoMinimaMs, RegrasDasMusicas.DuracaoMaximaMs)
+            .WithMessage("O vídeo precisa ter até 6 horas e não pode ser uma transmissão ao vivo.");
+    }
+
+    [GeneratedRegex(@"\A[A-Za-z0-9_-]{11}\z")]
+    private static partial Regex IdDoVideo();
 }
 
 public sealed class RenomearMusicaRequestValidator : AbstractValidator<RenomearMusicaRequest>
