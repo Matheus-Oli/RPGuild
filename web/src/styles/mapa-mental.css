@@ -140,6 +140,69 @@ html:has(.mm-tela) .aviso-flutuante {
 
 .mm-topo {
   top: 12px;
+  /* As dicas dos avatares abrem para baixo, por cima do aviso. */
+  z-index: 4;
+}
+
+.mm-topo > :first-child {
+  margin-right: auto;
+}
+
+/* Quem está no mapa: a fila de avatares da campanha, menor, sem um cobrir o outro (as iniciais e o
+   anel aparecem inteiros) e com a dica para baixo. */
+.mm-presentes {
+  flex: none;
+  height: 50px;
+  padding: 0 10px;
+}
+
+.mm-presentes .at-fila {
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+}
+
+.mm-presentes .at {
+  margin: 0;
+  border-radius: 50%;
+}
+
+.mm-presentes .at:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 3px;
+}
+
+.mm-presentes .at-av {
+  width: 34px;
+  height: 34px;
+  border-color: var(--folha);
+}
+
+/* Presa na direita do avatar: o último da fila pode estar no canto da tela. */
+.mm-presentes .at-tip {
+  top: calc(100% + 10px);
+  right: -6px;
+  bottom: auto;
+  left: auto;
+  width: max-content;
+  max-width: 220px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  transform: translateY(-20px) scale(0.6);
+}
+
+.mm-presentes .at:is(:hover, :focus-visible) .at-tip {
+  opacity: 1;
+  transform: none;
+}
+
+/* No toque: o foco do toque não é :focus-visible. */
+@media (hover: none) {
+  .mm-presentes .at:focus .at-tip {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .mm-pe {
@@ -285,6 +348,35 @@ html:has(.mm-tela) .aviso-flutuante {
 }
 
 @media (width < 1024px) {
+  /* Na linha de baixo do topo, que já está cheio com o nome e os botões. */
+  .mm-presentes {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    height: 42px;
+    padding: 0 8px;
+  }
+
+  .mm-presentes .at-av {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  /* A dica sai do começo da fila, e não do avatar: assim ela cabe na tela. */
+  .mm-presentes .at {
+    position: static;
+  }
+
+  .mm-presentes .at-tip {
+    right: auto;
+    left: 0;
+  }
+
+  .mm-topo:has(.mm-presentes) ~ .mm-aviso {
+    top: 120px;
+  }
+
   .mm-caixa-de-ferramentas {
     top: auto;
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 58px);

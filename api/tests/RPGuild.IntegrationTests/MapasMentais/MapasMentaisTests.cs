@@ -110,6 +110,49 @@ public sealed class MapasMentaisTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
+    public async Task Presenca_VariasAbasContamUmaVezESaiQuandoAUltimaFecha()
+    {
+        // Arrange
+        var (mestre, jogador, campanhaId) = await MesaAsync();
+        var mapaId = Guid.NewGuid();
+        await using var doMestre = await _factory.EntrarNaCampanhaAsync(mestre, campanhaId);
+        await using var aba1 = await _factory.EntrarNaCampanhaAsync(jogador, campanhaId);
+        var aba2 = await _factory.EntrarNaCampanhaAsync(jogador, campanhaId);
+        await using var semEntrar = await ConexaoNoHub.AbrirAsync(_factory, jogador.AccessToken, ConexaoNoHub.RotaDaCampanha);
+        Guid[] Quem() => [.. doMestre.Recebidos.Last(e => e.Evento == "MindMapPresenceChanged").Payload
+            .GetProperty("userIds").EnumerateArray().Select(u => u.GetGuid())];
+        int Avisos() => doMestre.Recebidos.Count(e => e.Evento == "MindMapPresenceChanged");
+        async Task EsperarAvisosAsync(int quantos)
+        {
+            for (var i = 0; i < 100 && Avisos() < quantos; i++)
+            {
+                await Task.Delay(50);
+            }
+
+            Avisos().ShouldBe(quantos);
+        }
+
+        // Act e Assert
+        await semEntrar.AbrirMapaMentalAsync(campanhaId, mapaId);
+        await doMestre.AbrirMapaMentalAsync(campanhaId, mapaId);
+        await EsperarAvisosAsync(1);
+        Quem().ShouldBe([mestre.Id], "quem não entrou na campanha não conta");
+
+        await aba1.AbrirMapaMentalAsync(campanhaId, mapaId);
+        await aba2.AbrirMapaMentalAsync(campanhaId, mapaId);
+        await EsperarAvisosAsync(3);
+        Quem().ShouldBe([mestre.Id, jogador.Id], ignoreOrder: true);
+
+        await aba1.FecharMapaMentalAsync();
+        await EsperarAvisosAsync(4);
+        Quem().ShouldBe([mestre.Id, jogador.Id], ignoreOrder: true);
+
+        await aba2.DisposeAsync();
+        await EsperarAvisosAsync(5);
+        Quem().ShouldBe([mestre.Id]);
+    }
+
+    [Fact]
     public async Task Travado_SoOMestreMuda()
     {
         // Arrange

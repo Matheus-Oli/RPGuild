@@ -66,9 +66,17 @@ export interface AvatarNaFila {
 
 /**
  * Avatares sobrepostos com a dica de nome ao passar o mouse. Com `maximo`, quem passa dele vira um
- * "+N" no fim, com os nomes na dica.
+ * "+N" no fim, com os nomes na dica. Com `focavel`, a dica também abre no toque e no Tab.
  */
-export function FilaDeAvatares({ itens, maximo }: { itens: AvatarNaFila[]; maximo?: number }) {
+export function FilaDeAvatares({
+  itens,
+  maximo,
+  focavel,
+}: {
+  itens: AvatarNaFila[]
+  maximo?: number
+  focavel?: boolean
+}) {
   const visiveis = itens.slice(0, maximo)
   const resto = itens.slice(visiveis.length)
   const nomesDoResto = resto.map(({ pessoa }) => pessoa.name).join(', ')
@@ -79,6 +87,7 @@ export function FilaDeAvatares({ itens, maximo }: { itens: AvatarNaFila[]; maxim
         <span
           key={pessoa.userId}
           className="at"
+          tabIndex={focavel ? 0 : undefined}
           onPointerMove={inclinarDica}
           onPointerLeave={endireitarDica}
         >
@@ -100,7 +109,12 @@ export function FilaDeAvatares({ itens, maximo }: { itens: AvatarNaFila[]; maxim
         </span>
       ))}
       {resto.length > 0 && (
-        <span className="at" onPointerMove={inclinarDica} onPointerLeave={endireitarDica}>
+        <span
+          className="at"
+          tabIndex={focavel ? 0 : undefined}
+          onPointerMove={inclinarDica}
+          onPointerLeave={endireitarDica}
+        >
           <span className="at-tip at-tip-nomes" role="tooltip">
             <i>{nomesDoResto}</i>
           </span>

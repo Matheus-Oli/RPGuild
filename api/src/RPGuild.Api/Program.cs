@@ -80,6 +80,7 @@ builder.Services.AddSingleton<IItensDaCampanhaTempoReal, HubItensDaCampanhaTempo
 builder.Services.AddSingleton<IMusicaTempoReal, HubMusicaTempoReal>();
 builder.Services.AddSingleton<IMapasMentaisTempoReal, HubMapasMentaisTempoReal>();
 builder.Services.AddSingleton<ConexoesNaCampanha>();
+builder.Services.AddSingleton<PresencaNosMapasMentais>();
 builder.Services.AddSingleton<IPresencaNaCampanha>(sp => sp.GetRequiredService<ConexoesNaCampanha>());
 builder.Services.AddSingleton<IPresencaNaBandeja>(sp => sp.GetRequiredService<ConexoesNaCampanha>());
 builder.Services.AddSingleton<ISaidaTempoReal, HubSaidaTempoReal>();

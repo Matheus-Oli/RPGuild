@@ -6,9 +6,11 @@ namespace RPGuild.Api.TempoReal;
 
 /// <summary>
 /// O tempo real da saída de player no <see cref="CampaignHub"/>: o LeaveRequestChanged para o mestre e o jogador, e a
-/// retirada das conexões do jogador removido dos grupos da campanha (inclusive o da bandeja). Payload em camelCase (JSON do SignalR).
+/// retirada das conexões do jogador removido dos grupos da campanha (inclusive o da bandeja) e dos
+/// mapas mentais abertos. Payload em camelCase (JSON do SignalR).
 /// </summary>
-public sealed class HubSaidaTempoReal(IHubContext<CampaignHub> hub, ConexoesNaCampanha conexoes) : ISaidaTempoReal
+public sealed class HubSaidaTempoReal(
+    IHubContext<CampaignHub> hub, ConexoesNaCampanha conexoes, PresencaNosMapasMentais nosMapasMentais) : ISaidaTempoReal
 {
     public async Task PedidoDeSaidaMudouAsync(Guid jogadorId, PedidoDeSaidaMudouEvento evento, CancellationToken cancellationToken)
     {
@@ -24,6 +26,12 @@ public sealed class HubSaidaTempoReal(IHubContext<CampaignHub> hub, ConexoesNaCa
             await hub.Groups.RemoveFromGroupAsync(connectionId, GruposDaCampanha.Todos(campanhaId), cancellationToken);
             await hub.Groups.RemoveFromGroupAsync(connectionId, GruposDaCampanha.Mestre(campanhaId), cancellationToken);
             await hub.Groups.RemoveFromGroupAsync(connectionId, GruposDaCampanha.Bandeja(campanhaId), cancellationToken);
+        }
+
+        foreach (var mapa in nosMapasMentais.Retirar(campanhaId, userId))
+        {
+            await hub.Clients.Group(GruposDaCampanha.Todos(campanhaId)).SendAsync(
+                CampaignHub.Eventos.MindMapPresenceChanged, PresencaNoMapaMental.De(mapa, nosMapasMentais), cancellationToken);
         }
     }
 }

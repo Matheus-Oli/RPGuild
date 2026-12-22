@@ -21,7 +21,7 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     {
         [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted",
             "ConversationMessage", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping"],
-        [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "MindMapCursorMoved", "DocumentChanged"],
+        [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "MindMapCursorMoved", "MindMapPresenceChanged", "DocumentChanged"],
     };
 
     private static readonly TimeSpan EsperaPadrao = TimeSpan.FromSeconds(5);
@@ -128,6 +128,16 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     /// </summary>
     public Task MoverPonteiroAsync(Guid campanhaId, Guid mapaId, double x, double y) =>
         _conexao.InvokeAsync("MoveMindMapCursor", campanhaId, mapaId, x, y);
+
+    /// <summary>
+    /// Chama o OpenMindMap do hub de campanha.
+    /// </summary>
+    public Task AbrirMapaMentalAsync(Guid campanhaId, Guid mapaId) => _conexao.InvokeAsync("OpenMindMap", campanhaId, mapaId);
+
+    /// <summary>
+    /// Chama o CloseMindMap do hub de campanha.
+    /// </summary>
+    public Task FecharMapaMentalAsync() => _conexao.InvokeAsync("CloseMindMap");
 
     /// <summary>
     /// Chama o Typing do hub de notificações.

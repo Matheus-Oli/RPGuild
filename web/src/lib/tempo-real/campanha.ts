@@ -115,6 +115,8 @@ export interface EventosDaCampanha {
     x: number | null
     y: number | null
   }
+  /** Quem está com um mapa mental aberto mudou: vem a lista inteira, cada pessoa uma vez. */
+  MindMapPresenceChanged: { campaignId: string; mindMapId: string; userIds: string[] }
 }
 
 export type NomeDoEventoDaCampanha = keyof EventosDaCampanha
@@ -146,6 +148,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'MusicChanged',
   'MindMapChanged',
   'MindMapCursorMoved',
+  'MindMapPresenceChanged',
 ]
 
 type Ouvinte = (payload: never) => void
@@ -156,6 +159,9 @@ const abertas = new Map<string, number>()
 
 /** As campanhas com a bandeja da mesa aberta nesta aba. */
 const bandejas = new Set<string>()
+
+/** O mapa mental aberto nesta aba. */
+let mapaAberto: { campanhaId: string; mapaId: string } | null = null
 
 let conexao: HubConnection | null = null
 let novaTentativa = 0
@@ -186,6 +192,8 @@ function entrarNoGrupo(alvo: HubConnection, campanhaId: string) {
   alvo
     .invoke('JoinCampaign', campanhaId)
     .catch((erro: unknown) => logar(`não entrou na campanha ${campanhaId}`, erro))
+  // O hub só aceita o mapa de quem já entrou na campanha.
+  if (mapaAberto?.campanhaId === campanhaId) abrirMapaNoHub(alvo, campanhaId, mapaAberto.mapaId)
 }
 
 function sairDoGrupo(alvo: HubConnection, campanhaId: string) {
@@ -204,6 +212,18 @@ function abrirBandejaNoHub(alvo: HubConnection, campanhaId: string) {
 function fecharBandejaNoHub(alvo: HubConnection, campanhaId: string) {
   if (alvo.state !== HubConnectionState.Connected) return
   alvo.invoke('CloseTray', campanhaId).catch((erro: unknown) => logar('erro ao fechar', erro))
+}
+
+function abrirMapaNoHub(alvo: HubConnection, campanhaId: string, mapaId: string) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo
+    .invoke('OpenMindMap', campanhaId, mapaId)
+    .catch((erro: unknown) => logar(`não abriu o mapa mental ${mapaId}`, erro))
+}
+
+function fecharMapaNoHub(alvo: HubConnection) {
+  if (alvo.state !== HubConnectionState.Connected) return
+  alvo.invoke('CloseMindMap').catch((erro: unknown) => logar('erro ao fechar o mapa', erro))
 }
 
 function entrarEmTodas(alvo: HubConnection) {
@@ -335,6 +355,24 @@ export function useBandejaAoVivoNoHub(campanhaId: string, aberta: boolean) {
       if (conexao) fecharBandejaNoHub(conexao, campanhaId)
     }
   }, [campanhaId, aberta, accessToken])
+}
+
+/**
+ * Conta à mesa que este mapa mental está aberto nesta aba enquanto o componente estiver montado, e
+ * de novo a cada reconexão. Use junto com `useCampanhaAoVivo` da mesma campanha.
+ */
+export function useMapaAbertoNoHub(campanhaId: string, mapaId: string) {
+  const accessToken = useSessao((s) => s.accessToken)
+
+  useEffect(() => {
+    if (!accessToken) return
+    mapaAberto = { campanhaId, mapaId }
+    if (conexao) abrirMapaNoHub(conexao, campanhaId, mapaId)
+    return () => {
+      mapaAberto = null
+      if (conexao) fecharMapaNoHub(conexao)
+    }
+  }, [campanhaId, mapaId, accessToken])
 }
 
 /**

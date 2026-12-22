@@ -28,6 +28,9 @@ const FOLGA_DO_ITEM = 34
 const FOLGA_DA_TELA = 10
 /** As barras de cima e de baixo. */
 const TOPO_OCUPADO = 68
+/** No celular, os avatares de quem está no mapa ficam numa segunda linha. */
+const TOPO_OCUPADO_NO_CELULAR = 118
+const CELULAR = 1024
 const PE_OCUPADO = 72
 
 type Aberta = 'cor' | 'forma' | 'tamanho' | 'setas' | 'mais'
@@ -85,12 +88,9 @@ export function FerramentasDaSelecao({
     const emCima = caixa.y * zoom + vy - el.offsetHeight - FOLGA_DO_ITEM
     const embaixo = (caixa.y + caixa.height) * zoom + vy + FOLGA_DO_ITEM
     const ultimo = altura - el.offsetHeight - PE_OCUPADO
+    const topo = largura < CELULAR ? TOPO_OCUPADO_NO_CELULAR : TOPO_OCUPADO
     const y =
-      emCima >= TOPO_OCUPADO
-        ? Math.min(emCima, ultimo)
-        : embaixo <= ultimo
-          ? Math.max(embaixo, TOPO_OCUPADO)
-          : TOPO_OCUPADO
+      emCima >= topo ? Math.min(emCima, ultimo) : embaixo <= ultimo ? Math.max(embaixo, topo) : topo
     el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`
   })
 
