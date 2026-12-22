@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { ImagePlus } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { TIPOS_DE_IMAGEM } from '@/lib/recortarImagem'
 import { Botao } from './Botao'
 import { FERRAMENTAS } from './ferramentas'
 import { EscolherCor, EscolherForma, EscolherTamanho } from './Escolhas'
@@ -10,12 +12,17 @@ export function BarraDeFerramentas({
   aoEscolher,
   pincel,
   aoMudarPincel,
+  enviandoFoto,
+  aoEscolherFoto,
 }: {
   ferramenta: Ferramenta
   aoEscolher: (f: Ferramenta) => void
   pincel: Pincel
   aoMudarPincel: (p: Pincel) => void
+  enviandoFoto: boolean
+  aoEscolherFoto: (arquivo: File) => void
 }) {
+  const arquivo = useRef<HTMLInputElement>(null)
   const [fechado, setFechado] = useState(false)
   const temOpcoes = ferramenta === 'forma' || ferramenta === 'desenho'
   return (
@@ -33,6 +40,24 @@ export function BarraDeFerramentas({
             }}
           />
         ))}
+        <Botao
+          icone={ImagePlus}
+          rotulo={enviandoFoto ? 'Enviando a foto…' : 'Foto'}
+          disabled={enviandoFoto}
+          onClick={() => arquivo.current?.click()}
+        />
+        <input
+          ref={arquivo}
+          type="file"
+          accept={TIPOS_DE_IMAGEM.join(',')}
+          className="hidden"
+          tabIndex={-1}
+          onChange={(e) => {
+            const escolhida = e.target.files?.[0]
+            e.target.value = ''
+            if (escolhida) aoEscolherFoto(escolhida)
+          }}
+        />
       </div>
       {temOpcoes && !fechado && (
         <div className="mm-painel mm-opcoes">

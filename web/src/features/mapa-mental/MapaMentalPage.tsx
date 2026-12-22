@@ -51,7 +51,7 @@ import { BarraDeFerramentas } from './BarraDeFerramentas'
 import { Botao } from './Botao'
 import type { Selo } from './contexto'
 import { EditorDoQuadro } from './EditorDoQuadro'
-import { linkServe } from './extras'
+import { linkServe, subirFotoDoItem } from './extras'
 import { FerramentasDaSelecao } from './FerramentasDaSelecao'
 import { FOLGA_DAS_BARRAS, TAMANHO_DO_BALAO, type Ponto } from './geometria'
 import { HistoricoDoMapa } from './HistoricoDoMapa'
@@ -77,12 +77,15 @@ const GRAVACAO = {
 
 /** Com menos que isto livre à esquerda, o painel está embaixo, e não do lado (px). */
 const FOLGA_DO_LADO = 100
+/** O card que nasce de uma foto (no espaço do quadro). */
+const LARGURA_DA_FOTO = 280
 const PINCEL_INICIAL: Pincel = { forma: 'retangulo', cor: null, grossura: 1 }
 
 function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanha }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const { fitView, zoomIn, zoomOut, zoomTo, getViewport, setViewport } = useReactFlow()
+  const { fitView, zoomIn, zoomOut, zoomTo, getViewport, setViewport, screenToFlowPosition } =
+    useReactFlow()
   const zoom = useViewportStore((v) => Math.round(v.transform[2] * 100))
   const [ferramenta, setFerramenta] = useState<Ferramenta>('mover')
   const [ligandoDe, setLigandoDe] = useState<string | null>(null)
@@ -93,6 +96,7 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
   const [pincel, setPincel] = useState(PINCEL_INICIAL)
   const [renomeando, setRenomeando] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
+  const [enviandoFoto, setEnviandoFoto] = useState(false)
   const [travando, setTravando] = useState(false)
   const [painel, setPainel] = useState<{ id: string; aba: AbaDoItem } | null>(null)
   const [historico, setHistorico] = useState(false)
@@ -229,6 +233,19 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
     return (await editor.gravado(id)) ? id : null
   }
 
+  /** A foto escolhida na barra vira um card no meio do que está à vista. */
+  const porFoto = async (arquivo: File) => {
+    escolher('mover')
+    setEnviandoFoto(true)
+    const image = await subirFotoDoItem(arquivo)
+    setEnviandoFoto(false)
+    if (!image) return
+    const meio = screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+    const width = LARGURA_DA_FOTO
+    const altura = (width * image.height) / image.width
+    editor.criar({ type: 'card', x: meio.x - width / 2, y: meio.y - altura / 2, width, image })
+  }
+
   const alternarTrava = async () => {
     setTravando(true)
     try {
@@ -318,6 +335,8 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
           aoEscolher={escolher}
           pincel={pincel}
           aoMudarPincel={setPincel}
+          enviandoFoto={enviandoFoto}
+          aoEscolherFoto={(arquivo) => void porFoto(arquivo)}
         />
       )}
       <header className="mm-topo">

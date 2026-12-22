@@ -71,6 +71,14 @@ public sealed class MensagemDaConversaConfiguration : IEntityTypeConfiguration<M
         builder.Property(m => m.Texto).HasColumnName("text").HasMaxLength(MensagemDaConversa.TextoTamanhoMaximo).IsRequired();
         builder.Property(m => m.ApagadaEm).HasColumnName("deleted_at");
 
+        builder.OwnsOne(m => m.Foto, foto =>
+        {
+            foto.Property(f => f.Path).HasColumnName("image_path").HasMaxLength(200).IsRequired();
+            foto.Property(f => f.Largura).HasColumnName("image_width");
+            foto.Property(f => f.Altura).HasColumnName("image_height");
+            foto.HasIndex(f => f.Path).HasDatabaseName("ix_conversation_messages_image_path");
+        });
+
         // A página da conversa (as mais novas primeiro) e a contagem das não lidas.
         builder.HasIndex(m => new { m.ConversaId, m.CreatedAt, m.Id }).IsDescending(false, true, true);
 
