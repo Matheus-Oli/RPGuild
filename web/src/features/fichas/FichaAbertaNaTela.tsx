@@ -109,6 +109,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
   const [excluindo, setExcluindo] = useState(false)
   const excluiuAqui = useRef(false)
   const navigate = useNavigate()
+  const tituloRef = useTextoQueCabe<HTMLHeadingElement>(16)
   const organizarRef = useTextoQueCabe<HTMLButtonElement>()
   const minimizarRef = useTextoQueCabe<HTMLButtonElement>()
   const restaurarRef = useTextoQueCabe<HTMLButtonElement>()
@@ -265,7 +266,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
             {campanha.name}
           </Link>
           <div className="fx-nome-linha">
-            <h1>{ficha.name}</h1>
+            <h1 ref={tituloRef}>{ficha.name}</h1>
             {ficha.isNpc && (
               <span className="npc-selo">
                 <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC

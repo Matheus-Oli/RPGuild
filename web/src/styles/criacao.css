@@ -261,6 +261,7 @@
     align-items: center;
     gap: 5px;
     height: 28px;
+    min-height: 0;
     font-size: 14px;
   }
   .cr-fixo {
@@ -476,6 +477,7 @@
   }
   .bj-link.cr-livre {
     height: auto;
+    min-height: 0;
     padding: 0 4px;
     font-size: 14px;
   }
@@ -591,6 +593,33 @@
     }
     .cr-atributos thead th {
       letter-spacing: 0.04em;
+    }
+    /* D&D: os valores da base ganham uma linha só deles, embaixo do nome do atributo. */
+    .cr-atributos-dnd :is(thead, tbody) {
+      display: block;
+    }
+    .cr-atributos-dnd tr {
+      display: grid;
+      grid-template-columns: minmax(84px, 1fr) 88px 42px 38px;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.1);
+    }
+    .cr-atributos-dnd :is(th, td) {
+      border-bottom: 0;
+    }
+    .cr-atributos-dnd thead th {
+      padding-inline: 2px;
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+    .cr-atributos-dnd thead th:nth-child(2) {
+      display: none;
+    }
+    .cr-atributos-dnd tbody td:nth-child(2) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      text-align: left;
     }
     /* Os dados de cada característica não cabem ao lado de metade e quinto: ficam no PC. */
     .cr-atributos .cr-dados {

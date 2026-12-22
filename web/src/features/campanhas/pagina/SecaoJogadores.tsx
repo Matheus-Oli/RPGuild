@@ -192,10 +192,10 @@ function PainelDoJogador({
                   </span>
                   {resposta && cor && (
                     <span
-                      className="mt-1 inline-flex h-7 items-center gap-2 self-start rounded-full border px-3 text-sm font-semibold"
+                      className="mt-1 inline-flex min-h-7 items-center gap-2 self-start rounded-full border px-3 py-0.5 text-sm leading-5 font-semibold"
                       style={{ borderColor: cor, color: cor }}
                     >
-                      <span className="size-2 rounded-full" style={{ background: cor }} />
+                      <span className="size-2 flex-none rounded-full" style={{ background: cor }} />
                       {RESPOSTA_LONGA[resposta]}
                     </span>
                   )}

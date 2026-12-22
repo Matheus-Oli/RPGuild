@@ -552,7 +552,10 @@
 }
 .bj-rolar {
   width: 100%;
-  height: 48px;
+  height: auto;
+  min-height: 48px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- últimas rolagens ---------- */

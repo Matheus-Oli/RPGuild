@@ -81,10 +81,10 @@ export function BotaoDeAmizade({ nick, amizade, className }: BotaoDeAmizadeProps
         variant="perigo"
         className={className}
         disabled={ocupado}
-        title="Cancelar o pedido de amizade"
+        title="Pedido de amizade enviado. Clique para cancelar."
         onClick={() => void agir(() => cancelarPedido(id), 'Pedido de amizade cancelado.')}
       >
-        <Clock aria-hidden="true" size={15} strokeWidth={2} /> PEDIDO ENVIADO · CANCELAR
+        <Clock aria-hidden="true" size={15} strokeWidth={2} /> CANCELAR PEDIDO
       </Button>
     )
   }

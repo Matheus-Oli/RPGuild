@@ -160,7 +160,7 @@ export function SecaoPerfilPublico({ usuario }: { usuario: Perfil }) {
           {errors.root?.message && (
             <AvisoDoFormulario tipo="erro">{errors.root.message}</AvisoDoFormulario>
           )}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-5 max-[360px]:gap-3">
             <button
               type="button"
               onClick={seletor.abrir}

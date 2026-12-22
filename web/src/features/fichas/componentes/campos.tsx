@@ -1,6 +1,7 @@
 import { useState, type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 import { useEdicao } from './edicao'
+import { useTextoQueCabe } from './useTextoQueCabe'
 
 function lerNumero(texto: string, decimal: boolean): number | null {
   const limpo = texto.trim().replace(/\s/g, '').replace('−', '-').replace(/^\+/, '')
@@ -40,10 +41,11 @@ export function CampoNumerico({
 }: CampoNumericoProps) {
   const editavel = useEdicao()
   const [rascunho, setRascunho] = useState<string | null>(null)
+  const cabe = useTextoQueCabe<HTMLElement>()
 
   if (!editavel)
     return (
-      <span className={cn('ed ed-ro', className)} aria-label={rotulo}>
+      <span ref={cabe} className={cn('ed ed-ro', className)} aria-label={rotulo}>
         {mostrarNumero(valor, decimal)}
       </span>
     )
@@ -60,6 +62,7 @@ export function CampoNumerico({
   return (
     <input
       {...props}
+      ref={cabe}
       className={cn('ed', className)}
       inputMode={decimal ? 'decimal' : 'numeric'}
       aria-label={rotulo}
@@ -79,11 +82,21 @@ interface CampoDeTextoProps extends Omit<ComponentProps<'input'>, 'value' | 'onC
   valor: string
   aoMudar: (valor: string) => void
   rotulo: string
+  /** O texto diminui para caber no campo (dano, alcance), em vez de ganhar reticências. */
+  caber?: boolean
 }
 
 /** Texto editável no próprio lugar (salva sozinho enquanto digita). */
-export function CampoDeTexto({ valor, aoMudar, rotulo, className, ...props }: CampoDeTextoProps) {
+export function CampoDeTexto({
+  valor,
+  aoMudar,
+  rotulo,
+  caber = false,
+  className,
+  ...props
+}: CampoDeTextoProps) {
   const editavel = useEdicao()
+  const cabe = useTextoQueCabe<HTMLInputElement>()
   if (!editavel)
     return (
       <span className={cn('ed ed-ro', className)} aria-label={rotulo}>
@@ -93,6 +106,7 @@ export function CampoDeTexto({ valor, aoMudar, rotulo, className, ...props }: Ca
   return (
     <input
       {...props}
+      ref={caber ? cabe : undefined}
       className={cn('ed', className)}
       aria-label={rotulo}
       value={valor}

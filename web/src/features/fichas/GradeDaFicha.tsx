@@ -3,7 +3,14 @@ import ReactGridLayout, { useContainerWidth, type Layout } from 'react-grid-layo
 import 'react-grid-layout/css/styles.css'
 import { cn } from '@/lib/utils'
 import { CartaoDaFicha } from './CartaoDaFicha'
-import { COLUNAS, posicoesDoPC, recolhidosValidos, type LayoutDoPC } from './layout'
+import {
+  COLUNAS,
+  LARGURA_ESTREITA,
+  posicoesDoPC,
+  posicoesEstreitas,
+  recolhidosValidos,
+  type LayoutDoPC,
+} from './layout'
 import type { QualquerSistema } from './sistemas/registro'
 
 interface GradeDaFichaProps {
@@ -26,11 +33,13 @@ export function GradeDaFicha({ def, salvo, organizando, aoMudar }: GradeDaFichaP
   )
   const recolhidos = useMemo(() => recolhidosValidos(def, salvo?.collapsed), [def, salvo])
 
-  const layout: Layout = posicoes.map((p) => {
+  // Organizando, a grade é a de verdade: o que a pessoa arrasta é o que fica salvo.
+  const estreita = mounted && width < LARGURA_ESTREITA && !organizando
+  const layout: Layout = (estreita ? posicoesEstreitas(posicoes) : posicoes).map((p) => {
     const card = def.cards.find((c) => c.id === p.i)
     return recolhidos.includes(p.i)
       ? { ...p, h: 1, minH: 1, isResizable: false }
-      : { ...p, minW: card?.minimo.w, minH: card?.minimo.h }
+      : { ...p, minW: estreita ? undefined : card?.minimo.w, minH: card?.minimo.h }
   })
 
   // Card recolhido ocupa 1 linha na grade, mas guarda a altura de aberto.
@@ -48,7 +57,7 @@ export function GradeDaFicha({ def, salvo, organizando, aoMudar }: GradeDaFichaP
 
   const alternar = (id: string) =>
     guardar(
-      layout,
+      posicoes,
       recolhidos.includes(id) ? recolhidos.filter((r) => r !== id) : [...recolhidos, id],
     )
 
