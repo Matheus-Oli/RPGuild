@@ -1,6 +1,9 @@
-import { Menu, X } from 'lucide-react'
+import { ArrowLeft, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
+import { gravarJson, lerJson } from '@/lib/armazenamento'
 import { cn } from '@/lib/utils'
 import type { AreaDaCampanha, IdDaArea } from './areas'
 import { ancoraDaSecao, SECOES, type IdDaSecao } from './secoes'
@@ -15,7 +18,14 @@ interface MenuLateralProps {
   irPara: (id: IdDaSecao) => void
 }
 
-function Itens({ areas, area, atual, irParaArea, irPara }: MenuLateralProps) {
+function Itens({
+  areas,
+  area,
+  atual,
+  irParaArea,
+  irPara,
+  soIcones = false,
+}: MenuLateralProps & { soIcones?: boolean }) {
   return (
     <ul className="camp-lat-lista">
       {areas.map(({ id, titulo, icone: Icone, secoes }) => {
@@ -26,13 +36,14 @@ function Itens({ areas, area, atual, irParaArea, irPara }: MenuLateralProps) {
               type="button"
               className={cn('camp-lat-item', ativa && 'ativa')}
               aria-current={ativa ? 'page' : undefined}
+              title={soIcones ? titulo : undefined}
               onClick={() => irParaArea(id)}
             >
               <Icone aria-hidden="true" size={20} strokeWidth={1.7} />
-              {titulo}
+              <span className={cn(soIcones && 'sr-only')}>{titulo}</span>
             </button>
             {/* Com mais de uma seção, a área aberta mostra os atalhos para cada uma. */}
-            {ativa && secoes.length > 1 && (
+            {ativa && !soIcones && secoes.length > 1 && (
               <ul className="camp-lat-sub">
                 {secoes.map((s) => (
                   <li key={s}>
@@ -58,12 +69,65 @@ function Itens({ areas, area, atual, irParaArea, irPara }: MenuLateralProps) {
   )
 }
 
-/** PC: a coluna fixa à esquerda do conteúdo, abaixo do banner e do menu do site. */
-export function MenuLateral(props: MenuLateralProps) {
-  return (
-    <nav aria-label="Seções da campanha" className="camp-lat" data-tour="campanha-menu">
-      <Itens {...props} />
-    </nav>
+/** Abaixo disto o menu do site não cabe ao lado da barra inteira: ela fica só com os ícones. */
+const ESTREITO = '(max-width: 1279.98px)'
+const CHAVE_RECOLHIDO = 'rpguild-menu-da-campanha-recolhido'
+
+function useTelaEstreita() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const media = window.matchMedia(ESTREITO)
+      media.addEventListener('change', avisar)
+      return () => media.removeEventListener('change', avisar)
+    },
+    () => window.matchMedia(ESTREITO).matches,
+    () => false,
+  )
+}
+
+/**
+ * PC: a barra colada na borda esquerda, da altura da tela, como a de um painel. O site inteiro (menu,
+ * banner, conteúdo e rodapé) anda para a direita dela. Recolhe para só os ícones, e o navegador
+ * lembra a escolha.
+ */
+export function MenuLateral({ nome, ...props }: MenuLateralProps & { nome: string }) {
+  const estreita = useTelaEstreita()
+  const [recolhido, setRecolhido] = useState(() => lerJson(CHAVE_RECOLHIDO, false))
+  const soIcones = estreita || recolhido
+  const Alternar = recolhido ? PanelLeftOpen : PanelLeftClose
+  const rotulo = recolhido ? 'Expandir menu' : 'Recolher menu'
+
+  return createPortal(
+    <aside className={cn('camp-lat', soIcones && 'recolhida')}>
+      <Link
+        to="/campanhas"
+        className="camp-lat-item camp-lat-voltar"
+        title={soIcones ? 'Voltar para Campanhas' : undefined}
+      >
+        <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.7} />
+        <span className={cn(soIcones && 'sr-only')}>Campanhas</span>
+      </Link>
+      {!soIcones && <p className="camp-lat-nome">{nome}</p>}
+      <nav aria-label="Seções da campanha" className="camp-lat-meio" data-tour="campanha-menu">
+        <Itens {...props} soIcones={soIcones} />
+      </nav>
+      {!estreita && (
+        <button
+          type="button"
+          className="camp-lat-item camp-lat-recolher"
+          title={soIcones ? rotulo : undefined}
+          aria-expanded={!recolhido}
+          onClick={() => {
+            gravarJson(CHAVE_RECOLHIDO, !recolhido)
+            setRecolhido(!recolhido)
+          }}
+        >
+          <Alternar aria-hidden="true" size={20} strokeWidth={1.7} />
+          <span className={cn(soIcones && 'sr-only')}>{rotulo}</span>
+        </button>
+      )}
+    </aside>,
+    document.body,
   )
 }
 

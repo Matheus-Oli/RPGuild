@@ -26,6 +26,7 @@ import { chaveDasRolagens } from '@/lib/api/rolagens'
 import { chaveDosPedidosDeSaida } from '@/lib/api/saida'
 import { chaveDasSessoes, type Sessao } from '@/lib/api/sessoes'
 import { avisar } from '@/lib/avisos'
+import { cn } from '@/lib/utils'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
 import { useCelular } from '@/features/agenda/useCelular'
@@ -194,11 +195,24 @@ function useBannerSobOMenu() {
   return ref
 }
 
-function Hero({ detalhe, onEngrenagem }: { detalhe: DetalheDaCampanha; onEngrenagem: () => void }) {
+function Hero({
+  detalhe,
+  baixo,
+  onEngrenagem,
+}: {
+  detalhe: DetalheDaCampanha
+  /** No PC, fora da Mesa o banner é só uma faixa, para o conteúdo da área começar no alto. */
+  baixo: boolean
+  onEngrenagem: () => void
+}) {
   const mestre = detalhe.role === 'gm'
   const banner = useBannerSobOMenu()
   return (
-    <FundoDaCampanha ref={banner} url={detalhe.bannerUrl} className="camp-hero">
+    <FundoDaCampanha
+      ref={banner}
+      url={detalhe.bannerUrl}
+      className={cn('camp-hero', baixo && 'baixo')}
+    >
       <div aria-hidden="true" className="camp-hero-sombra" />
       <Link to="/campanhas" className="voltar-camp" title="Voltar para Campanhas">
         <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.8} />
@@ -280,10 +294,14 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
 
   return (
     <>
-      <Hero detalhe={detalhe} onEngrenagem={() => setEngrenagemAberta(true)} />
+      <Hero
+        detalhe={detalhe}
+        baixo={secoes.area !== 'mesa'}
+        onEngrenagem={() => setEngrenagemAberta(true)}
+      />
       <GavetaDaCampanha nome={detalhe.name} {...menu} />
       <div id={ID_DO_CONTEUDO} className="camp-corpo">
-        <MenuLateral {...menu} />
+        <MenuLateral nome={detalhe.name} {...menu} />
         {/* A chave refaz a entrada das seções a cada troca de área. */}
         <div key={secoes.area} className="min-w-0">
           {secoes.area === 'mesa' && (

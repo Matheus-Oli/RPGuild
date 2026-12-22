@@ -96,7 +96,9 @@ export function useSecoes() {
 
   const irParaArea = useCallback((id: IdDaArea) => {
     setArea(id)
-    rolarAte(ID_DO_CONTEUDO)
+    // No PC a barra está sempre à vista e a área abre do topo; no celular, desce até o conteúdo.
+    if (window.matchMedia('(min-width: 1024px)').matches) window.scrollTo({ top: 0 })
+    else rolarAte(ID_DO_CONTEUDO)
   }, [])
 
   const irPara = useCallback((id: IdDaSecao) => {

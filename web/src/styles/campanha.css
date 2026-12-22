@@ -147,34 +147,72 @@
 }
 
 /*
- * Menu lateral da campanha. PC: coluna fixa à esquerda, que para abaixo do menu do site (84px) e de
- * 12px de folga. Celular: uma faixa com o ☰, que abre a mesma lista numa gaveta à esquerda.
+ * Menu lateral da campanha. PC: uma barra da altura da tela, colada na borda esquerda; o site inteiro
+ * anda para a direita dela. Celular: uma faixa com o ☰, que abre a mesma lista numa gaveta à esquerda.
  */
 .camp-corpo {
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  align-items: start;
-  gap: 40px;
   width: 100%;
   max-width: 1400px;
-  /* Uma área curta também rola até o topo, para o menu não mudar de lugar na troca. */
-  min-height: calc(100dvh - 64px);
+  min-height: calc(100dvh - 72px);
   margin: 0 auto;
   padding: 32px 32px 96px;
-  scroll-margin-top: 64px;
 }
 
 .camp-lat {
-  position: sticky;
-  top: 96px;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 41;
   box-sizing: border-box;
-  max-height: calc(100dvh - 120px);
-  overflow-y: auto;
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 248px;
+  padding: 20px 12px 12px;
+  border-right: 1px solid var(--border);
   background: var(--papiro);
+  color: var(--tinta);
+  transition: width 0.25s var(--ease-saida);
+}
+
+.camp-lat.recolhida {
+  width: 72px;
+}
+
+.camp-lat-voltar {
+  flex: none;
+  text-decoration: none;
+}
+
+.camp-lat-nome {
+  flex: none;
+  margin: 12px 12px 8px;
+  overflow-wrap: anywhere;
+  font-family: var(--font-cinzel);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.camp-lat-meio {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.camp-lat.recolhida .camp-lat-meio {
+  margin-top: 8px;
+}
+
+.camp-lat.recolhida .camp-lat-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.camp-lat-recolher {
+  flex: none;
 }
 
 .camp-lat-lista,
@@ -362,10 +400,48 @@
   cursor: pointer;
 }
 
-/* PC: o botão do Tour sai do canto esquerdo, onde cobriria o menu, e vai para o começo do conteúdo. */
 @media (min-width: 1024px) {
+  body:has(.camp-lat) {
+    padding-left: 248px;
+    transition: padding-left 0.25s var(--ease-saida);
+  }
+
+  body:has(.camp-lat.recolhida) {
+    padding-left: 72px;
+  }
+
   body:has(.camp-lat) .botao-do-tour {
-    left: calc(max(0px, (100vw - 1400px) / 2) + 296px);
+    left: 264px;
+  }
+
+  body:has(.camp-lat.recolhida) .botao-do-tour {
+    left: 88px;
+  }
+
+  /* O voltar fica no alto da barra, sempre à vista. */
+  .camp-hero .voltar-camp {
+    display: none;
+  }
+
+  .camp-hero.baixo {
+    height: calc(112px + var(--menu));
+  }
+
+  .camp-hero.baixo h1 {
+    font-size: 32px;
+    line-height: 40px;
+  }
+
+  .camp-hero.baixo > div:last-child {
+    padding-bottom: 20px;
+  }
+}
+
+/* Com a barra, a engrenagem só cabe ao lado do menu do site em telas bem largas. */
+@media (min-width: 1280px) and (max-width: 1559.98px) {
+  .camp-hero .engrenagem-camp {
+    top: calc(var(--menu) + 24px);
+    right: 32px;
   }
 }
 
@@ -379,8 +455,6 @@
   }
 
   .camp-corpo {
-    display: block;
-    min-height: calc(100dvh - 72px);
     padding: 4px 16px 88px;
     scroll-margin-top: 126px;
   }
@@ -1077,6 +1151,8 @@ section.sec {
   }
 
   .engrenagem-camp,
+  .camp-lat,
+  body:has(.camp-lat),
   .camp-lat-item,
   .sec-corpo,
   .sec-corpo-in,
