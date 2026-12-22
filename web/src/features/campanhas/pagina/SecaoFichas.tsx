@@ -1,6 +1,8 @@
 import { ChevronRight, Plus } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { useCelular } from '@/features/agenda/useCelular'
 import { ModalNovaFicha } from '@/features/fichas/ModalNovaFicha'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFichas, type FichaDaLista } from '@/lib/api/fichas'
@@ -84,6 +86,14 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
   const [criando, setCriando] = useState(false)
   const [bestiario, setBestiario] = useState(false)
   const temBestiario = mestre && detalhe.system.slug === 'fu'
+  const celular = useCelular()
+  // No celular o campo divide a linha com o Bestiário, e o texto comprido seria cortado.
+  const dica =
+    temBestiario && celular
+      ? 'Filtrar'
+      : mestre
+        ? 'Filtrar por nome ou jogador'
+        : 'Filtrar por nome'
 
   const todas = fichas.data ?? []
   const minhas = mestre ? todas.filter((f) => f.owner.userId === meuId) : todas
@@ -114,23 +124,26 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
         ) : (
           <span />
         )}
-        {temBestiario && (
-          <button
-            type="button"
-            className="fu-botao"
-            aria-haspopup="dialog"
-            onClick={() => setBestiario(true)}
-          >
-            Bestiário
-          </button>
-        )}
-        <CampoDeBusca
-          id="fx-busca"
-          rotulo="Filtrar fichas"
-          placeholder={mestre ? 'Filtrar por nome ou jogador' : 'Filtrar por nome'}
-          valor={busca}
-          onMudar={setBusca}
-        />
+        <div className="flex min-w-0 items-center gap-2 max-lg:w-full">
+          <CampoDeBusca
+            id="fx-busca"
+            className="min-w-0 lg:w-80"
+            rotulo="Filtrar fichas"
+            placeholder={dica}
+            valor={busca}
+            onMudar={setBusca}
+          />
+          {temBestiario && (
+            <Button
+              type="button"
+              className="shrink-0 max-sm:px-4"
+              aria-haspopup="dialog"
+              onClick={() => setBestiario(true)}
+            >
+              Bestiário
+            </Button>
+          )}
+        </div>
       </div>
 
       {fichas.isError && !fichas.data && (

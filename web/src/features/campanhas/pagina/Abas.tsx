@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react'
 import { Entrada } from '@/components/comum/Campos'
+import { cn } from '@/lib/utils'
 
 export interface AbaDaSecao<Id extends string> {
   id: Id
@@ -48,12 +49,26 @@ interface CampoDeBuscaProps {
   placeholder: string
   valor: string
   onMudar: (valor: string) => void
+  /** Ajuste da largura quando o campo divide a linha com outra coisa. */
+  className?: string
 }
 
 /** O campo "Filtrar por…" das seções (o ícone da lupa à esquerda). */
-export function CampoDeBusca({ id, rotulo, placeholder, valor, onMudar }: CampoDeBuscaProps) {
+export function CampoDeBusca({
+  id,
+  rotulo,
+  placeholder,
+  valor,
+  onMudar,
+  className,
+}: CampoDeBuscaProps) {
   return (
-    <div className="relative min-w-[min(100%,290px)] flex-[0_1_320px] max-lg:flex-auto">
+    <div
+      className={cn(
+        'relative min-w-[min(100%,290px)] flex-[0_1_320px] max-lg:flex-auto',
+        className,
+      )}
+    >
       <label htmlFor={id} className="sr-only">
         {rotulo}
       </label>
