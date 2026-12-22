@@ -9,13 +9,15 @@ public static class TiposDeUpload
     public const string Documento = "document";
     public const string Mapa = "map";
     public const string MapaMental = "mindmap";
+    public const string Mensagem = "message";
 
-    public static bool EhSuportado(string? tipo) => tipo is Avatar or Capa or Banner or Retrato or Documento or Mapa or MapaMental;
+    public static bool EhSuportado(string? tipo) =>
+        tipo is Avatar or Capa or Banner or Retrato or Documento or Mapa or MapaMental or Mensagem;
 
     /// <summary>
     /// O path de um upload novo, na pasta do usuário: avatars/ para o avatar, campaigns/ para capa e banner,
     /// characters/ para o retrato da ficha, documents/ para as imagens dos documentos, maps/ para a imagem do mapa da
-    /// campanha, mindmaps/ para as imagens dos mapas mentais.
+    /// campanha, mindmaps/ para as imagens dos mapas mentais, messages/ para as fotos das conversas.
     /// </summary>
     public static string GerarPath(string tipo, Guid userId, string contentType) => tipo switch
     {
@@ -25,6 +27,7 @@ public static class TiposDeUpload
         Documento => CaminhoDeImagemDeDocumento.Gerar(userId, contentType),
         Mapa => CaminhoDeMapa.Gerar(userId, contentType),
         MapaMental => CaminhoDeImagemDeMapaMental.Gerar(userId, contentType),
+        Mensagem => CaminhoDeFotoDeMensagem.Gerar(userId, contentType),
         _ => throw new ArgumentException($"Tipo de upload não suportado: {tipo}.", nameof(tipo)),
     };
 }

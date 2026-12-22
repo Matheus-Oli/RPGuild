@@ -286,7 +286,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 
 | Onde | C# | JSON |
 | --- | --- | --- |
-| Mensagem | `Texto` | `text` |
+| Mensagem | `Texto`, `Foto` (`Path` ou `Url`, `Largura`, `Altura`) | `text`, `image` (`path` ou `url`, `width`, `height`) |
 | Grupo | `Membros` | `members` |
 | Rota | — (novo) | `/api/conversations` |
 | Eventos | — (novo) | `ConversationMessage`, `ConversationMessageDeleted`, `ConversationRead`, `ConversationTyping`, `ConversationChanged` |

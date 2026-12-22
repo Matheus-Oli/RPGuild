@@ -157,8 +157,35 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
         return [.. outros.Select(o => (o.ConversaId, o.UserId))];
     }
 
-    public Task ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken) =>
-        db.MensagensDasConversas.Where(m => m.CreatedAt < limite).ExecuteDeleteAsync(cancellationToken);
+    public async Task<IReadOnlyList<string>> ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken)
+    {
+        var velhas = db.MensagensDasConversas.Where(m => m.CreatedAt < limite);
+        var fotos = await PathsAsync(velhas, cancellationToken);
+        await velhas.ExecuteDeleteAsync(cancellationToken);
+        return fotos;
+    }
+
+    public Task<IReadOnlyList<string>> FotosDaConversaAsync(Guid conversaId, CancellationToken cancellationToken) =>
+        PathsAsync(db.MensagensDasConversas.Where(m => m.ConversaId == conversaId), cancellationToken);
+
+    public Task<IReadOnlyList<string>> FotosDaContaAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        // As conversas que vão embora com ela: as de dois e os grupos sem mais ninguém.
+        var somem = db.Conversas.Where(c =>
+            db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId == userId)
+            && (c.ChaveDoPar != null || !db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId != userId)));
+        return PathsAsync(
+            db.MensagensDasConversas.Where(m => m.AutorId == userId || somem.Any(c => c.Id == m.ConversaId)), cancellationToken);
+    }
+
+    public async Task<IReadOnlySet<string>> FotosEmUsoAsync(IReadOnlyCollection<string> paths, CancellationToken cancellationToken) =>
+        await db.MensagensDasConversas
+            .Where(m => m.Foto != null && paths.Contains(m.Foto.Path))
+            .Select(m => m.Foto!.Path)
+            .ToHashSetAsync(cancellationToken);
+
+    private static async Task<IReadOnlyList<string>> PathsAsync(IQueryable<MensagemDaConversa> mensagens, CancellationToken cancellationToken) =>
+        await mensagens.Where(m => m.Foto != null).Select(m => m.Foto!.Path).ToListAsync(cancellationToken);
 
     public void Adicionar(Conversa conversa) => db.Conversas.Add(conversa);
 

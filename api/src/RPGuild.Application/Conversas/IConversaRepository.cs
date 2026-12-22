@@ -47,9 +47,25 @@ public interface IConversaRepository
     Task<IReadOnlyList<(Guid ConversaId, Guid Outro)>> ApagarAsDeDoisAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Apaga, de todas as conversas, as mensagens criadas antes do instante.
+    /// Apaga, de todas as conversas, as mensagens criadas antes do instante. Devolve os paths das fotos delas.
     /// </summary>
-    Task ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken);
+    Task<IReadOnlyList<string>> ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os paths das fotos da conversa.
+    /// </summary>
+    Task<IReadOnlyList<string>> FotosDaConversaAsync(Guid conversaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os paths das fotos que somem com a conta: as que a pessoa mandou, as das conversas de dois dela e as dos grupos em que só
+    /// ela sobrou.
+    /// </summary>
+    Task<IReadOnlyList<string>> FotosDaContaAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Dos paths dados, os que alguma mensagem ainda usa.
+    /// </summary>
+    Task<IReadOnlySet<string>> FotosEmUsoAsync(IReadOnlyCollection<string> paths, CancellationToken cancellationToken);
 
     void Adicionar(Conversa conversa);
 
