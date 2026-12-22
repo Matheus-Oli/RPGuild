@@ -164,3 +164,18 @@ public sealed record DocumentoEditado(Guid DocumentoId, string Titulo, Guid Camp
 /// <param name="Nome">O autor.</param>
 public sealed record DocumentoCompartilhado(Guid DocumentoId, string Titulo, Guid CampanhaId, string CampanhaNome, string Nome, string Nick)
     : Aviso(TiposDeNotificacao.DocumentoCompartilhado);
+
+/// <summary>Para quem tem mensagem não lida numa conversa privada: um aviso por conversa, até a pessoa ler.</summary>
+/// <param name="GrupoNome">Null na conversa de dois.</param>
+/// <param name="Nome">Quem escreveu a que gerou o aviso.</param>
+public sealed record MensagemRecebida(
+    [property: JsonPropertyName(MensagemRecebida.ChaveDaConversa)] Guid ConversaId,
+    [property: JsonPropertyName("groupName")] string? GrupoNome,
+    Guid UserId,
+    string Nome,
+    string Nick)
+    : Aviso(TiposDeNotificacao.MensagemRecebida)
+{
+    /// <summary>Por ela o aviso é achado de novo quando a pessoa lê a conversa.</summary>
+    public const string ChaveDaConversa = "conversationId";
+}

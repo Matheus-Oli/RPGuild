@@ -35,6 +35,7 @@ public static class TiposDeNotificacao
     public const string DocumentoPublicado = "document_published";
     public const string DocumentoEditado = "document_updated";
     public const string DocumentoCompartilhado = "document_shared";
+    public const string MensagemRecebida = "conversation_message";
 }
 
 public enum EnvioPorEmail
@@ -92,6 +93,7 @@ public static class MatrizDeNotificacoes
         [TiposDeNotificacao.DocumentoPublicado] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.DocumentoEditado] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.DocumentoCompartilhado] = new(Sininho: true, EnvioPorEmail.Nenhum),
+        [TiposDeNotificacao.MensagemRecebida] = new(Sininho: true, EnvioPorEmail.Nenhum),
     };
 
     public static CanaisDaNotificacao CanaisDe(string tipo) =>

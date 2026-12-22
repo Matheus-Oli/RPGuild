@@ -270,6 +270,27 @@
   }
 }
 
+/* Convite para ligar os avisos no aparelho */
+
+.ms-convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(var(--azul-escuro-rgb) / 0.1);
+}
+
+.ms-convite p {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 15px;
+  line-height: 21px;
+}
+
 /* Botões pequenos */
 
 .ms-icone {

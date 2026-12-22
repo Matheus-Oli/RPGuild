@@ -118,6 +118,15 @@ public static class DependencyInjection
         services.AddScoped<IAmizadeRepository, AmizadeRepository>();
         services.AddScoped<IConversaRepository, ConversaRepository>();
         services.AddScoped<INotificacaoRepository, NotificacaoRepository>();
+        services.AddScoped<IAssinaturaDePushRepository, AssinaturaDePushRepository>();
+        services.AddSingleton<IEnvioDePush, EnvioDeWebPush>();
+        services.AddHttpClient(EnvioDeWebPush.HttpClientName, http => http.Timeout = TimeSpan.FromSeconds(10))
+            // Sem redirecionamento: o endereço foi conferido, o destino de um redirecionamento não.
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
+            // O endereço do aparelho não vai para o log.
+            .RemoveAllLoggers();
+        services.AddSingleton<FilaDeAvisosDeMensagem>();
+        services.AddSingleton<IFilaDeAvisosDeMensagem>(sp => sp.GetRequiredService<FilaDeAvisosDeMensagem>());
         services.AddScoped<ISistemasRepository, SistemasRepository>();
         services.AddScoped<ICampanhaRepository, CampanhaRepository>();
         services.AddScoped<ICampanhasEmComum, CampanhaRepository>();

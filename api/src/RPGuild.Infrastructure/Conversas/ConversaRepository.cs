@@ -116,6 +116,13 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     public Task<MensagemDaConversa?> BuscarMensagemAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken) =>
         db.MensagensDasConversas.SingleOrDefaultAsync(m => m.Id == mensagemId && m.ConversaId == conversaId, cancellationToken);
 
+    public Task<MensagemDaConversa?> UltimaDeTextoAsync(Guid conversaId, CancellationToken cancellationToken) =>
+        db.MensagensDasConversas
+            .AsNoTracking()
+            .Where(m => m.ConversaId == conversaId && m.Tipo == TipoDaMensagem.Texto && m.ApagadaEm == null)
+            .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public Task<int> ContarDoAutorAsync(Guid conversaId, Guid autorId, DateTimeOffset desde, CancellationToken cancellationToken) =>
         db.MensagensDasConversas.CountAsync(
             m => m.ConversaId == conversaId && m.CreatedAt > desde && m.AutorId == autorId && m.Tipo == TipoDaMensagem.Texto, cancellationToken);

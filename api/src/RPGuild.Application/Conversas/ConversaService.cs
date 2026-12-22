@@ -16,6 +16,8 @@ public sealed class ConversaService(
     IIdentityService identity,
     IStorageService storage,
     EventosDasConversas eventos,
+    AvisosDeMensagem avisos,
+    IFilaDeAvisosDeMensagem filaDeAvisos,
     TimeProvider relogio)
 {
     /// <summary>Quantas mensagens a pessoa manda na mesma conversa dentro da <see cref="Janela"/>.</summary>
@@ -190,6 +192,7 @@ public sealed class ConversaService(
 
         await eventos.MudouAsync([membroId], conversaId, EventosDasConversas.Excluida, cancellationToken);
         await eventos.MudouAsync(ficam, conversaId, EventosDasConversas.Atualizada, cancellationToken);
+        await avisos.LimparAsync([membroId], conversaId, cancellationToken);
         return Vazio.Valor;
     }
 
@@ -205,6 +208,7 @@ public sealed class ConversaService(
         conversas.Remover(grupo.Valor!);
         await conversas.SalvarAsync(cancellationToken);
         await eventos.MudouAsync(Ids(membros), conversaId, EventosDasConversas.Excluida, cancellationToken);
+        await avisos.LimparAsync(Ids(membros), conversaId, cancellationToken);
         return Vazio.Valor;
     }
 
@@ -268,6 +272,7 @@ public sealed class ConversaService(
 
         var resposta = Resposta(new MensagemDaLista(mensagem, new PessoaDaLista(autor.Id, autor.Nome, autor.Nick, autor.AvatarPath)));
         await eventos.MensagemAsync(Ids(membros), conversaId, resposta, cancellationToken);
+        filaDeAvisos.Enfileirar(conversaId, mensagem.Id);
         return resposta;
     }
 
@@ -324,6 +329,8 @@ public sealed class ConversaService(
             await conversas.SalvarAsync(cancellationToken);
             await eventos.LidaAsync(Ids(membros), conversaId, userId, ate, cancellationToken);
         }
+
+        await avisos.LimparAsync([userId], conversaId, cancellationToken);
 
         return Vazio.Valor;
     }

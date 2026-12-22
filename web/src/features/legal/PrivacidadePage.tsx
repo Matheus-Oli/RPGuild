@@ -38,6 +38,12 @@ export function PrivacidadePage() {
             grupos. Elas são apagadas do servidor depois de um ano, e você pode apagar as suas antes
             disso.
           </li>
+          <li>
+            <strong>Avisos no aparelho:</strong> se você ligar os avisos de mensagem nova, guardamos
+            o endereço que o seu navegador cria para recebê-los. O aviso passa pelo serviço do
+            navegador (Google, Apple, Mozilla ou Microsoft) criptografado, e só o seu aparelho
+            consegue ler. Ao desligar os avisos ou sair da conta, o endereço é apagado.
+          </li>
         </ul>
         <p>
           Usamos esses dados só para o RPGuild funcionar: entrar na conta, mostrar as suas mesas,

@@ -209,6 +209,7 @@ Decisões do Matheus:
 - **Texto, emojis e links**, sem envio de arquivo.
 - **1 a 1 e grupos de amigos.**
 - **As mensagens são apagadas depois de 1 ano.**
+- **Mensagem nova avisa no sininho e no aparelho** (notificação do navegador, para quem ligar), sem e-mail.
 
 O chat da campanha fica para depois. Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 
