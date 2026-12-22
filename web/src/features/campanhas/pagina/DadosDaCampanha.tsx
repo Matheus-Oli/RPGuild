@@ -1,29 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { Camera, Check, Lock, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Camera, Check, Lock } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { AreaDeTexto, AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
+import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Button } from '@/components/ui/button'
 import {
   chaveDaCampanha,
   chaveDaGrade,
   editarCampanha,
   type DetalheDaCampanha,
-  type Membro,
-  type Pessoa,
 } from '@/lib/api/campanhas'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
+import { useSaidaProtegida } from '@/lib/useSaidaProtegida'
 import { cn } from '@/lib/utils'
 import { FundoDaCampanha } from '../comum'
 import { BANNER, CAPA, pathParaSalvar, type ImagemNoForm } from '../imagens'
 import { descricaoParaApi, esquemaDaDescricao, esquemaDoNome } from '../regras'
 import { siglaDoSistema } from '../textos'
 import { usePreviaDaImagem, useSeletorDeImagem } from '../useSeletorDeImagem'
-import { JogadoresNaMesa, SolicitacoesDeSaida } from './CartoesDoMestre'
-import { ConfiguracoesDoMapa } from './ConfiguracoesDoMapa'
-import { RegrasDaMesa } from './RegrasDaMesa'
 
 const esquema = z.object({ name: esquemaDoNome, description: esquemaDaDescricao })
 
@@ -31,25 +28,11 @@ type Dados = z.infer<typeof esquema>
 
 const SALVA: ImagemNoForm = { tipo: 'salva' }
 
-interface ConteudoDasConfiguracoesProps {
-  detalhe: DetalheDaCampanha
-  membros: Membro[] | undefined
-  /** Abre o fluxo de remoção do jogador. */
-  onRemover: (jogador: Pessoa) => void
-  /** Abre o "Excluir campanha". */
-  onExcluir: () => void
-  /** Avisa quando passa a ter (ou deixa de ter) nome, descrição, capa ou banner sem salvar. */
-  aoMudarSujo: (sujo: boolean) => void
-}
-
-/** Configurações (só o mestre): dados da campanha, imagens, regras, mapa, jogadores e excluir. */
-export function ConteudoDasConfiguracoes({
-  detalhe,
-  membros,
-  onRemover,
-  onExcluir,
-  aoMudarSujo,
-}: ConteudoDasConfiguracoesProps) {
+/**
+ * DADOS (só o mestre): nome, descrição, capa e banner. Sair da parte ou da página sem salvar
+ * pergunta antes.
+ */
+export function DadosDaCampanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const queryClient = useQueryClient()
   const [capa, setCapa] = useState<ImagemNoForm>(SALVA)
   const [banner, setBanner] = useState<ImagemNoForm>(SALVA)
@@ -77,7 +60,9 @@ export function ConteudoDasConfiguracoes({
   const erroDaImagem = seletorDoBanner.erro ?? seletorDaCapa.erro
 
   const sujo = isDirty || capa.tipo !== 'salva' || banner.tipo !== 'salva'
-  useEffect(() => aoMudarSujo(sujo), [sujo, aoMudarSujo])
+  /** Salvou pela pergunta de saída: a navegação segue antes de o formulário ficar limpo na tela. */
+  const liberado = useRef(false)
+  const saida = useSaidaProtegida(sujo, liberado, true)
 
   const descartar = () => {
     reset()
@@ -105,28 +90,39 @@ export function ConteudoDasConfiguracoes({
       setCapa(SALVA)
       setBanner(SALVA)
       setSalvo(true)
+      return true
     } catch (erro) {
       setErroGeral(aplicarErrosDaApi(erro, setError, ['name', 'description']))
+      return false
     }
   }
 
+  /** "Salvar" na pergunta de saída: se algo não passar, fica na tela com o erro à vista. */
+  const salvarESair = async () => {
+    let salvou = false
+    await handleSubmit(async (dados) => {
+      salvou = await salvar(dados)
+    })()
+    if (!salvou) {
+      saida.reset?.()
+      return
+    }
+    liberado.current = true
+    saida.proceed?.()
+  }
+
   return (
-    <div className="flex flex-col gap-6 max-lg:gap-4">
+    <>
       <form
         noValidate
-        onSubmit={handleSubmit(salvar)}
+        onSubmit={handleSubmit(async (dados) => void (await salvar(dados)))}
         onChange={() => setSalvo(false)}
         className="cartao flex flex-col gap-[18px] p-6 max-lg:p-[18px]"
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">
-            DADOS DA CAMPANHA
-          </span>
-          <span className="cf-sistema max-lg:hidden">
-            <Lock aria-hidden="true" size={13} strokeWidth={1.8} />
-            {siglaDoSistema(detalhe.system)} · o sistema não muda depois de criada
-          </span>
-        </div>
+        <span className="cf-sistema">
+          <Lock aria-hidden="true" size={13} strokeWidth={1.8} />
+          {siglaDoSistema(detalhe.system)} · o sistema não muda depois de criada
+        </span>
 
         {seletorDoBanner.elemento}
         {seletorDaCapa.elemento}
@@ -191,7 +187,7 @@ export function ConteudoDasConfiguracoes({
           <div>
             <div className="cf-salvar-in">
               <span className="text-muted-foreground">Você tem alterações não salvas.</span>
-              <span className="flex gap-2">
+              <span className="flex flex-wrap gap-2">
                 <Button type="button" size="linha" onClick={descartar} disabled={isSubmitting}>
                   DESCARTAR
                 </Button>
@@ -209,32 +205,15 @@ export function ConteudoDasConfiguracoes({
           </span>
         )}
       </form>
-
-      <div className="flex flex-col gap-6 max-lg:gap-4">
-        <RegrasDaMesa
-          campanhaId={detalhe.id}
-          sistema={detalhe.system.slug}
-          opcoes={detalhe.ruleOptions}
-        />
-        <ConfiguracoesDoMapa campanhaId={detalhe.id} />
-        <JogadoresNaMesa membros={membros} onRemover={onRemover} />
-        <SolicitacoesDeSaida campanhaId={detalhe.id} onAprovar={onRemover} />
-      </div>
-
-      <div className="cf-perigo">
-        <span className="cf-perigo-ico">
-          <Trash2 aria-hidden="true" size={22} strokeWidth={1.6} />
-        </span>
-        <div className="min-w-0 flex-[1_1_260px]">
-          <div className="font-semibold">Excluir campanha</div>
-          <div className="text-[15px] leading-5 text-muted-foreground">
-            Apaga fichas, documentos, sessões e rolagens de todos. Não dá para desfazer.
-          </div>
-        </div>
-        <Button type="button" variant="perigo" className="max-lg:w-full" onClick={onExcluir}>
-          <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} /> EXCLUIR CAMPANHA
-        </Button>
-      </div>
-    </div>
+      <ModalSalvarAlteracoes
+        aberto={saida.state === 'blocked'}
+        pergunta="Salvar as alterações?"
+        texto="Você mudou os dados da campanha e ainda não salvou. Se sair agora sem salvar, as mudanças se perdem."
+        salvando={isSubmitting}
+        onContinuar={() => saida.reset?.()}
+        onDescartar={() => saida.proceed?.()}
+        onSalvar={() => void salvarESair()}
+      />
+    </>
   )
 }

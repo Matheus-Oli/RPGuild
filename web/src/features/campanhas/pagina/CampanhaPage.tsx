@@ -41,7 +41,8 @@ import {
 } from '@/features/tours/definicoes/campanha'
 import { Etiqueta, FundoDaCampanha } from '../comum'
 import { siglaDoSistema } from '../textos'
-import { ModalConfiguracoes, ModalSaida } from './ModaisDoBanner'
+import { PaginaDeConfiguracoes, TelaDeConfiguracoes } from './Configuracoes'
+import { ModalSaida } from './ModalSaida'
 import { ModalRemocao } from './ModalRemocao'
 import { AREAS } from './areas'
 import { BarraDaCampanha } from './BarraDaCampanha'
@@ -62,7 +63,7 @@ import { SecaoVeiculos } from './SecaoVeiculos'
 import { SecaoRolagens } from './SecaoRolagens'
 import { SecaoSessoes } from './SecaoSessoes'
 import { SecaoVisaoGeral } from './SecaoVisaoGeral'
-import { ID_DO_CONTEUDO, useSecoes, type IdDaSecao } from './secoes'
+import { ID_DO_CONTEUDO, useSecoes, type IdDaSecao, type ParteDasConfiguracoes } from './secoes'
 
 /**
  * O tempo real da página: dados da campanha, entrada e saída de jogadores, convites e o que muda a
@@ -247,17 +248,26 @@ function Hero({
   )
 }
 
+/** Leva o mestre à parte das Configurações onde se liga a seção. */
+function AbrirSecoes({ onClick }: { onClick: () => void }) {
+  return (
+    <Button type="button" size="linha" className="self-start" onClick={onClick}>
+      <Settings aria-hidden="true" size={15} strokeWidth={1.8} /> ABRIR CONFIGURAÇÕES
+    </Button>
+  )
+}
+
 function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const { usuario } = useUsuario()
   const membros = useMembros(detalhe.id)
   const mestre = detalhe.role === 'gm'
-  const secoes = useSecoes()
+  const secoes = useSecoes(mestre)
   const mapa = useMapa(detalhe.id).data
   const fu = detalhe.system.slug === 'fu'
   const itensDoGrupo = temItensDoGrupo(detalhe)
   const mapasMentais = temMapasMentais(detalhe)
   const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
-  const [engrenagemAberta, setEngrenagemAberta] = useState(false)
+  const [saidaAberta, setSaidaAberta] = useState(false)
   const [sessaoAberta, setSessaoAberta] = useState(false)
   const [sessaoEmEdicao, setSessaoEmEdicao] = useState<Sessao | null>(null)
   const [removendo, setRemovendo] = useState<Pessoa | null>(null)
@@ -282,6 +292,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     (id !== 'mapas-mentais' || mestre || mapasMentais) &&
     (id !== 'itens' || itensDoGrupo) &&
     (id !== 'musicas' || mestre) &&
+    (!id.startsWith('cf-') || mestre) &&
     ((id !== 'clocks' && id !== 'veiculos') || fu)
   const areas = AREAS.map((a) => ({ ...a, secoes: a.secoes.filter(existe) })).filter(
     (a) => a.secoes.length > 0,
@@ -296,6 +307,9 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   }
   const bandejaAberta = useBandejaDaTela(detalhe.id).aberta
   const celular = useCelular()
+  const configurando = secoes.area === 'config'
+  // No celular as Configurações cobrem a tela, com a área de antes por baixo.
+  const area = celular ? secoes.areaDaPagina : secoes.area
   useFecharBandejaAoSair(detalhe.id)
   useBandejaAoVivo(detalhe.id)
 
@@ -303,22 +317,27 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     <>
       <Hero
         detalhe={detalhe}
-        baixo={secoes.area !== 'mesa'}
-        onEngrenagem={() => setEngrenagemAberta(true)}
+        baixo={area !== 'mesa'}
+        onEngrenagem={() => (mestre ? secoes.abrirConfiguracoes() : setSaidaAberta(true))}
       />
       <div id={ID_DO_CONTEUDO} className="camp-corpo">
         <MenuLateral nome={detalhe.name} {...menu} />
-        <BarraDaCampanha {...menu} />
+        {/* As Configurações abrem pela engrenagem: não cabem mais itens na barra. */}
+        <BarraDaCampanha
+          {...menu}
+          areas={areas.filter((a) => a.id !== 'config')}
+          escondida={configurando}
+        />
         {/* A chave refaz a entrada das seções a cada troca de área. */}
-        <div key={secoes.area} className="min-w-0">
-          {secoes.area === 'mesa' && (
+        <div key={area} className="min-w-0">
+          {area === 'mesa' && (
             <>
               <SecaoVisaoGeral
                 detalhe={detalhe}
                 meuId={usuario?.id}
                 aberta={secoes.aberta('visao')}
                 onAlternar={secoes.alternar}
-                onEditar={() => setEngrenagemAberta(true)}
+                onEditar={() => secoes.irPara('cf-dados')}
                 onMarcarSessao={marcarSessao}
               />
               <SecaoSessoes
@@ -343,7 +362,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
               )}
             </>
           )}
-          {secoes.area === 'mapa' &&
+          {area === 'mapa' &&
             (mapaNaTela ? (
               <SecaoMapa
                 detalhe={detalhe}
@@ -360,12 +379,12 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
                 onAlternar={secoes.alternar}
               >
                 <p className="m-0 text-muted-foreground">
-                  Esta campanha ainda não tem mapa. Envie a imagem e ligue o mapa em Configurações,
-                  na engrenagem do banner.
+                  Esta campanha ainda não tem mapa. Envie a imagem e ligue o mapa em Configurações.
                 </p>
+                <AbrirSecoes onClick={() => secoes.irPara('cf-secoes')} />
               </Secao>
             ))}
-          {secoes.area === 'mental' &&
+          {area === 'mental' &&
             (mapasMentais ? (
               <SecaoMapasMentais
                 detalhe={detalhe}
@@ -380,19 +399,19 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
                 onAlternar={secoes.alternar}
               >
                 <p className="m-0 text-muted-foreground">
-                  Os mapas mentais estão desligados nesta campanha. Ligue nas Regras da mesa, em
-                  Configurações, na engrenagem do banner.
+                  Os mapas mentais estão desligados nesta campanha. Ligue em Configurações.
                 </p>
+                <AbrirSecoes onClick={() => secoes.irPara('cf-secoes')} />
               </Secao>
             ))}
-          {secoes.area === 'documentos' && (
+          {area === 'documentos' && (
             <SecaoDocumentos
               detalhe={detalhe}
               aberta={secoes.aberta('documentos')}
               onAlternar={secoes.alternar}
             />
           )}
-          {secoes.area === 'grupo' && (
+          {area === 'grupo' && (
             <>
               <SecaoJogadores
                 detalhe={detalhe}
@@ -426,18 +445,37 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
               )}
             </>
           )}
-          {secoes.area === 'musica' && mestre && (
+          {area === 'musica' && mestre && (
             <SecaoMusicas
               detalhe={detalhe}
               aberta={secoes.aberta('musicas')}
               onAlternar={secoes.alternar}
             />
           )}
+          {area === 'config' && (
+            <PaginaDeConfiguracoes
+              parte={secoes.atual as ParteDasConfiguracoes}
+              irPara={secoes.irPara}
+              detalhe={detalhe}
+              membros={membros.data}
+              onRemover={removerJogador}
+            />
+          )}
         </div>
       </div>
+      {celular && configurando && (
+        <TelaDeConfiguracoes
+          parte={secoes.parte}
+          irPara={secoes.irPara}
+          detalhe={detalhe}
+          membros={membros.data}
+          onRemover={removerJogador}
+        />
+      )}
       <TourDaTela
         tour={mestre ? tourDaCampanhaDoMestre : tourDaCampanhaDoJogador}
         pronto={!membros.isPending}
+        bloqueado={configurando}
       />
       <BotoesFlutuantes>
         <BotaoDaBandeja campanha={detalhe} />
@@ -446,21 +484,8 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
       {bandejaAberta && (
         <PainelDaBandeja campanha={detalhe} como={celular ? 'gaveta' : 'flutuante'} />
       )}
-      {/* Antes do Remover jogador: o modal dele abre por cima das Configurações. */}
-      {mestre ? (
-        <ModalConfiguracoes
-          aberto={engrenagemAberta}
-          onFechar={() => setEngrenagemAberta(false)}
-          detalhe={detalhe}
-          membros={membros.data}
-          onRemover={removerJogador}
-        />
-      ) : (
-        <ModalSaida
-          aberto={engrenagemAberta}
-          onFechar={() => setEngrenagemAberta(false)}
-          detalhe={detalhe}
-        />
+      {!mestre && (
+        <ModalSaida aberto={saidaAberta} onFechar={() => setSaidaAberta(false)} detalhe={detalhe} />
       )}
       {mestre && (
         <>

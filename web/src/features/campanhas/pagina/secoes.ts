@@ -1,25 +1,35 @@
 import {
+  BookOpen,
   CalendarDays,
   Clock,
   Dices,
   FileText,
   LayoutDashboard,
+  LayoutGrid,
   Map,
   Music,
   Network,
   Package,
+  PencilLine,
   Rocket,
   ScrollText,
+  Trash2,
+  UserCog,
   Users,
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { reduzMovimento } from '@/lib/movimento'
 import { AREAS, areaDaSecao, type IdDaArea } from './areas'
 import { useNovidades } from './novidades'
 
+/** As partes das Configurações (só o mestre). */
+export type ParteDasConfiguracoes =
+  'cf-dados' | 'cf-secoes' | 'cf-regras' | 'cf-jogadores' | 'cf-excluir'
+
 export type IdDaSecao =
+  | ParteDasConfiguracoes
   | 'jogadores'
   | 'visao'
   | 'sessoes'
@@ -48,9 +58,9 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'documentos', titulo: 'Documentos', icone: FileText },
   // Só aparece com o mapa ligado e com imagem.
   { id: 'mapa', titulo: 'Mapa', icone: Map },
-  // Só com a seção ligada pelo mestre em Regras da mesa.
+  // Só com a seção ligada pelo mestre em Configurações, Seções.
   { id: 'mapas-mentais', titulo: 'Mapas mentais', icone: Network },
-  // Só no D&D e no Fabula Ultima, com a seção ligada pelo mestre em Regras da mesa.
+  // Só no D&D e no Fabula Ultima, com a seção ligada pelo mestre em Configurações, Seções.
   { id: 'itens', titulo: 'Itens do grupo', icone: Package },
   // Só para o mestre (os jogadores controlam o volume pela pílula da música).
   { id: 'musicas', titulo: 'Músicas', icone: Music },
@@ -59,10 +69,20 @@ export const SECOES: SecaoDoMenu[] = [
   // Só nas campanhas de Fabula Ultima.
   { id: 'veiculos', titulo: 'Veículos', icone: Rocket },
   { id: 'rolagens', titulo: 'Rolagens', icone: Dices },
+  { id: 'cf-dados', titulo: 'Dados', icone: PencilLine },
+  { id: 'cf-secoes', titulo: 'Seções', icone: LayoutGrid },
+  { id: 'cf-regras', titulo: 'Regras da mesa', icone: BookOpen },
+  { id: 'cf-jogadores', titulo: 'Jogadores', icone: UserCog },
+  { id: 'cf-excluir', titulo: 'Excluir', icone: Trash2 },
 ]
 
 /** O id do elemento da seção na página (o mesmo do protótipo). */
 export const ancoraDaSecao = (id: IdDaSecao) => `sec-${id}`
+
+/** O endereço das Configurações sem escolher a parte: no PC abre em Dados; no celular, na lista. */
+export const HASH_DAS_CONFIGURACOES = '#sec-cf'
+
+const PARTES = AREAS.find((a) => a.id === 'config')!.secoes as ParteDasConfiguracoes[]
 
 /** Rola até o elemento depois que a área nova já está na página. */
 function rolarAte(idDoElemento: string) {
@@ -72,6 +92,10 @@ function rolarAte(idDoElemento: string) {
       ?.scrollIntoView({ behavior: reduzMovimento() ? 'auto' : 'smooth', block: 'start' }),
   )
 }
+
+const ehParte = (id: IdDaSecao): id is ParteDasConfiguracoes => (PARTES as IdDaSecao[]).includes(id)
+
+const telaDePc = () => window.matchMedia('(min-width: 1024px)').matches
 
 const PEDIDO = 'campanha:ir-para'
 
@@ -85,8 +109,14 @@ export const ID_DO_CONTEUDO = 'campanha-conteudo'
 /**
  * Qual área do menu lateral está aberta, quais seções estão recolhidas (todas abertas ao entrar),
  * ir até uma seção (trocando de área e abrindo-a) e qual está na tela agora, para o menu marcar.
+ * As Configurações (só o mestre) ficam no endereço (`#sec-cf-regras`): dá para abrir de fora, o
+ * voltar do navegador funciona e a saída com mudança não salva pode ser barrada.
  */
-export function useSecoes() {
+export function useSecoes(mestre: boolean) {
+  const { hash } = useLocation()
+  const navigate = useNavigate()
+  const parte = PARTES.find((p) => `#${ancoraDaSecao(p)}` === hash)
+  const emConfig = mestre && (!!parte || hash === HASH_DAS_CONFIGURACOES)
   const [area, setArea] = useState<IdDaArea>('mesa')
   const [fechadas, setFechadas] = useState<Set<IdDaSecao>>(() => new Set())
   const [atual, setAtual] = useState<IdDaSecao>('visao')
@@ -103,21 +133,45 @@ export function useSecoes() {
     [],
   )
 
+  const abrirConfiguracoes = useCallback(
+    (qual?: ParteDasConfiguracoes) =>
+      void navigate(
+        { hash: qual ? ancoraDaSecao(qual) : HASH_DAS_CONFIGURACOES },
+        // `daqui`: dá para fechar voltando no histórico.
+        { state: { daqui: true }, preventScrollReset: !telaDePc() },
+      ),
+    [navigate],
+  )
+
+  const fecharConfiguracoes = useCallback(() => {
+    if (emConfig) void navigate({ hash: '' }, { preventScrollReset: true })
+  }, [emConfig, navigate])
+
   const irParaArea = useCallback(
     (id: IdDaArea, semAtalhos = false) => {
+      if (id === 'config') {
+        abrirConfiguracoes()
+        return
+      }
+      fecharConfiguracoes()
       setArea(id)
       // Numa área com atalhos no menu, a novidade só conta como vista ao ir até ela.
       const { secoes } = AREAS.find((a) => a.id === id)!
       if (semAtalhos || secoes.length === 1) secoes.forEach(marcarVista)
       // No PC a barra está sempre à vista e a área abre do topo; no celular, desce até o conteúdo.
-      if (window.matchMedia('(min-width: 1024px)').matches) window.scrollTo({ top: 0 })
+      if (telaDePc()) window.scrollTo({ top: 0 })
       else rolarAte(ID_DO_CONTEUDO)
     },
-    [marcarVista],
+    [marcarVista, abrirConfiguracoes, fecharConfiguracoes],
   )
 
   const irPara = useCallback(
     (id: IdDaSecao) => {
+      if (ehParte(id)) {
+        abrirConfiguracoes(id)
+        return
+      }
+      fecharConfiguracoes()
       setFechadas((f) => {
         if (!f.has(id)) return f
         const nova = new Set(f)
@@ -129,7 +183,7 @@ export function useSecoes() {
       marcarVista(id)
       rolarAte(ancoraDaSecao(id))
     },
-    [marcarVista],
+    [marcarVista, abrirConfiguracoes, fecharConfiguracoes],
   )
 
   // A seção atual é a última da área cujo topo já passou da faixa de cima da tela (o que fica sob o
@@ -151,9 +205,8 @@ export function useSecoes() {
   }, [area])
 
   // Chegou com a âncora de uma seção (ex.: "#sec-documentos", na volta de um documento): vai até ela.
-  const { hash } = useLocation()
   useEffect(() => {
-    const secao = SECOES.find((s) => `#${ancoraDaSecao(s.id)}` === hash)
+    const secao = SECOES.find((s) => !ehParte(s.id) && `#${ancoraDaSecao(s.id)}` === hash)
     if (!secao) return
     const quadro = requestAnimationFrame(() => irPara(secao.id))
     return () => cancelAnimationFrame(quadro)
@@ -166,12 +219,17 @@ export function useSecoes() {
   }, [irPara])
 
   return {
-    area,
+    area: emConfig ? ('config' as const) : area,
+    /** A área por baixo das Configurações (no celular elas cobrem a página). */
+    areaDaPagina: area,
+    /** A parte das Configurações escolhida; sem ela, o celular mostra a lista. */
+    parte,
+    abrirConfiguracoes,
     irParaArea,
     aberta: (id: IdDaSecao) => !fechadas.has(id),
     alternar,
     irPara,
-    atual,
+    atual: emConfig ? (parte ?? 'cf-dados') : atual,
     ehNova,
   }
 }

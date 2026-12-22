@@ -253,7 +253,8 @@
   }
 }
 
-.camp-alca {
+.camp-alca,
+.camp-engrenagem {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -275,8 +276,17 @@
     background-color 0.2s ease;
 }
 
+.camp-engrenagem {
+  right: 52px;
+  padding: 0;
+  cursor: pointer;
+  touch-action: auto;
+}
+
 .camp-alca:hover,
-.camp-alca:focus-visible {
+.camp-alca:focus-visible,
+.camp-engrenagem:hover,
+.camp-engrenagem:focus-visible {
   opacity: 1;
   background: var(--branco);
 }

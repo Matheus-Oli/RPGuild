@@ -1,10 +1,11 @@
-import { CalendarDays, GripVertical } from 'lucide-react'
+import { CalendarDays, GripVertical, Settings } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Link } from 'react-router'
 import type { CardDaCampanha as Card } from '@/lib/api/campanhas'
 import { diaEHora } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { Etiqueta, FilaDeAvatares, FundoDaCampanha } from '../comum'
+import { HASH_DAS_CONFIGURACOES } from '../pagina/secoes'
 import { papelNaDica, siglaDoSistema } from '../textos'
 
 /** O mestre e mais 5 jogadores; o resto da mesa vira "+N". */
@@ -16,10 +17,19 @@ interface CardDaCampanhaProps {
   arrastando: boolean
   atraso: number
   alca: Omit<ComponentProps<'button'>, 'type'>
+  /** Jogador: a engrenagem abre o "Sair da campanha" ali mesmo. */
+  onSair: () => void
 }
 
 /** Card da grade: capa, sistema, papel, nome, mesa e próxima sessão. */
-export function CardDaCampanha({ card, meuId, arrastando, atraso, alca }: CardDaCampanhaProps) {
+export function CardDaCampanha({
+  card,
+  meuId,
+  arrastando,
+  atraso,
+  alca,
+  onSair,
+}: CardDaCampanhaProps) {
   const mestre = card.role === 'gm'
   const mesa = [
     { pessoa: card.gm, detalhe: papelNaDica('gm', card.gm.userId === meuId), mestre: true },
@@ -44,6 +54,29 @@ export function CardDaCampanha({ card, meuId, arrastando, atraso, alca }: CardDa
       >
         <GripVertical aria-hidden="true" size={18} strokeWidth={1.8} />
       </button>
+      {mestre ? (
+        <Link
+          to={`/campanhas/${card.id}${HASH_DAS_CONFIGURACOES}`}
+          state={{ daqui: true }}
+          draggable={false}
+          className="camp-engrenagem"
+          aria-label={`Configurações de ${card.name}`}
+          title="Configurações"
+        >
+          <Settings aria-hidden="true" size={18} strokeWidth={1.8} />
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className="camp-engrenagem"
+          aria-label={`Sair de ${card.name}`}
+          title="Sair da campanha"
+          aria-haspopup="dialog"
+          onClick={onSair}
+        >
+          <Settings aria-hidden="true" size={18} strokeWidth={1.8} />
+        </button>
+      )}
       <Link
         to={`/campanhas/${card.id}`}
         draggable={false}

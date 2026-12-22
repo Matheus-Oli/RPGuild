@@ -162,7 +162,7 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
                 url={a.avatarUrl}
                 className="cx-card-av size-[72px] border-[3px] border-papiro text-xl font-bold"
               />
-              <span className="flex min-w-0 flex-col items-center text-center leading-[21px]">
+              <span className="flex w-full min-w-0 flex-col items-center text-center leading-[21px]">
                 <b className="max-w-full truncate" title={a.name}>
                   {a.name}
                 </b>

@@ -44,8 +44,12 @@ export function BarraDaCampanha({
   irParaArea,
   irPara,
   ehNova,
-}: MenuDaCampanhaProps) {
-  const digitando = useDigitando()
+  escondida,
+}: MenuDaCampanhaProps & {
+  /** Uma tela cheia cobre a página. */
+  escondida: boolean
+}) {
+  const digitando = useDigitando() || escondida
   const barra = useRef<HTMLElement>(null)
   const [listaDe, setListaDe] = useState<IdDaArea | null>(null)
   const inicioDoToque = useRef(0)
