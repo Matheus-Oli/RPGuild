@@ -175,7 +175,172 @@
   margin-top: 4px;
 }
 
+/*
+ * Os relógios à vista na ficha. No PC, um painel abaixo do ROLAGENS, no mesmo estilo; a coluna acaba
+ * antes dos botões flutuantes para eles não cobrirem os relógios.
+ */
+.fx-lateral:has(> .ck-faixa) {
+  max-height: var(--livre);
+}
+/* O histórico de Rolagens cede o espaço; o painel nunca some. */
+.fx-lateral:has(> .ck-faixa) > .rf-painel:not(.recolhido) {
+  min-height: 180px;
+}
+.ck-faixa {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  max-height: min(34vh, calc(var(--livre, 100vh) - 192px));
+  border: 1px solid rgb(var(--tinta-rgb) / 0.16);
+  border-radius: 10px;
+  background: var(--papiro);
+}
+.ck-faixa-bt {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.ck-faixa-tit {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ck-faixa-bt .num {
+  color: var(--muted-foreground);
+}
+.ck-faixa-bt svg {
+  margin-left: auto;
+}
+.ck-faixa-bt:focus-visible,
+.ck-faixa-lista:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: -2px;
+}
+.ck-faixa-lista {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px 8px;
+  overflow-y: auto;
+  border-top: 1px solid rgb(var(--tinta-rgb) / 0.16);
+  list-style: none;
+}
+.ck-faixa-lista[hidden] {
+  display: none;
+}
+.ck-mini {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 0;
+  font-size: 16px;
+  line-height: 20px;
+}
+.ck-mini + .ck-mini {
+  border-top: 1px solid rgb(var(--tinta-rgb) / 0.1);
+}
+.ck-mini .ck-relogio {
+  width: 38px;
+  height: 38px;
+}
+.ck-mini > svg:last-child {
+  flex: none;
+}
+.ck-mini-nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* ROLAGENS recolhido: a coluna estreita mostra só o relógio e a conta (o nome fica na dica). */
+.rf-painel.recolhido + .ck-faixa .ck-faixa-tit,
+.rf-painel.recolhido + .ck-faixa .ck-mini-nome {
+  display: none;
+}
+.rf-painel.recolhido + .ck-faixa .ck-faixa-bt {
+  justify-content: center;
+  padding: 0;
+}
+.rf-painel.recolhido + .ck-faixa .ck-faixa-bt svg {
+  margin-left: 0;
+}
+.rf-painel.recolhido + .ck-faixa .ck-faixa-lista {
+  padding: 0 0 8px;
+}
+.rf-painel.recolhido + .ck-faixa .ck-mini {
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+}
+
 @media (max-width: 1023px) {
+  /* Dentro do topo fixo do celular: uma linha embaixo do PV, que rola para o lado. */
+  .fm-topo:has(.ck-faixa) {
+    flex-wrap: wrap;
+  }
+  .fm-topo .fm-topo-in {
+    flex-basis: 0;
+  }
+  .ck-faixa {
+    flex: 1 1 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    max-height: none;
+    padding: 4px 0 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .ck-faixa-bt {
+    gap: 6px;
+    min-height: 36px;
+    padding: 0;
+  }
+  .ck-faixa-tit {
+    font-size: inherit;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .ck-faixa-lista {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    overflow: auto hidden;
+    border: 0;
+  }
+  .ck-mini,
+  .ck-mini + .ck-mini {
+    gap: 6px;
+    max-width: 220px;
+    min-height: 36px;
+    padding: 2px 12px 2px 4px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--folha);
+    font-size: 15px;
+    line-height: 18px;
+  }
+  .ck-mini .ck-relogio {
+    width: 32px;
+    height: 32px;
+  }
   .ck-lista {
     grid-template-columns: minmax(0, 1fr);
   }
