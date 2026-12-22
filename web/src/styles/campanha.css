@@ -1,4 +1,4 @@
-/* Página da campanha: hero, menu lateral (PC) e gaveta (celular), seções recolhíveis, jogadores e configurações. */
+/* Página da campanha: hero, menu lateral (PC) e barra de baixo (celular), seções recolhíveis, jogadores e configurações. */
 
 @layer components {
   .rotulo-cartao {
@@ -148,7 +148,7 @@
 
 /*
  * Menu lateral da campanha. PC: uma barra da altura da tela, colada na borda esquerda; o site inteiro
- * anda para a direita dela. Celular: uma faixa com o ☰, que abre a mesma lista numa gaveta à esquerda.
+ * anda para a direita dela. Celular: uma barra fixa embaixo.
  */
 .camp-corpo {
   box-sizing: border-box;
@@ -172,7 +172,7 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: 272px;
+  width: 296px;
   border-right: 1px solid var(--border);
   background: var(--papiro);
   color: var(--tinta);
@@ -302,6 +302,7 @@
 }
 
 .camp-lat.recolhida .camp-painel-item {
+  position: relative;
   justify-content: center;
   gap: 0;
   /* O traço da direita ocupa 3px: compensa, para o ícone ficar no meio. */
@@ -315,6 +316,29 @@
 
 .camp-painel-seta.aberta {
   rotate: 180deg;
+}
+
+.camp-novidade {
+  flex: none;
+  margin-left: auto;
+  color: var(--vinho);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.camp-novidade-ponto {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--vinho);
+}
+
+/* Só com os ícones, o ponto fica no canto do ícone. */
+.camp-lat.recolhida .camp-novidade-ponto {
+  position: absolute;
+  top: 16px;
+  left: calc(50% + 10px);
 }
 
 .camp-ramos {
@@ -394,198 +418,199 @@
   font-weight: 600;
 }
 
-.camp-lat-lista,
-.camp-lat-sub {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.camp-lat-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: rgb(var(--tinta-rgb) / 0.78);
-  font: inherit;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.camp-lat-item:hover {
-  background: rgb(var(--papiro-escuro-rgb) / 0.45);
-  color: var(--tinta);
-}
-
-.camp-lat-item.ativa {
-  background: var(--pilula-indicador);
-  color: var(--azul-escuro);
-  font-weight: 600;
-}
-
-/* Alinhado ao texto do item de cima (12px + ícone de 20px + 12px). */
-.camp-lat-sub {
-  padding: 2px 0 8px;
-}
-
-.camp-lat-subitem {
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 12px 0 44px;
-  border-radius: 10px;
-  color: rgb(var(--tinta-rgb) / 0.72);
-  font-size: 15px;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.camp-lat-subitem:hover {
-  color: var(--tinta);
-}
-
-.camp-lat-subitem.ativa {
-  color: var(--azul-escuro);
-  font-weight: 600;
-}
-
-.camp-lat-item:focus-visible,
 .camp-painel-item:focus-visible,
 .camp-ramo-link:focus-visible,
 .camp-lat-voltar:focus-visible,
 .camp-lat-recolher:focus-visible,
-.camp-lat-subitem:focus-visible,
-.camp-faixa-btn:focus-visible,
-.camp-gaveta-fechar:focus-visible {
+.camp-barra-item:focus-visible,
+.camp-lista-item:focus-visible {
   outline: 2px solid var(--azul-escuro);
   outline-offset: -2px;
 }
 
-.camp-faixa {
-  position: sticky;
-  top: 72px;
-  z-index: 20;
-  display: none;
-  padding: 10px 16px 0;
-  pointer-events: none;
+/* Celular: barra fixa embaixo e a lista de seções que sobe acima dela. */
+:root {
+  --altura-barra-camp: 64px;
 }
 
-.camp-faixa-btn {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 44px;
-  padding: 0 18px 0 14px;
-  border: 1px solid var(--pilula-borda);
-  border-radius: 999px;
-  background: var(--pilula-fundo);
-  backdrop-filter: var(--pilula-blur);
-  -webkit-backdrop-filter: var(--pilula-blur);
-  color: var(--tinta);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+.camp-celular {
+  --realce: rgb(from var(--azul-escuro) r g b / 0.1);
 }
 
-.camp-gaveta-fundo {
+.camp-barra {
   position: fixed;
-  inset: 0;
-  z-index: 70;
-  background: rgb(var(--sombra-rgb) / 0.55);
-  animation: campFundo 0.25s ease;
-}
-
-.camp-gaveta {
-  position: fixed;
-  top: 0;
+  right: 0;
   bottom: 0;
   left: 0;
-  z-index: 71;
-  box-sizing: border-box;
-  width: 300px;
-  max-width: 85vw;
+  z-index: 28;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background: var(--papiro);
+  transition:
+    transform 0.25s ease,
+    visibility 0s linear 0s;
+}
+
+/* Com a lista aberta, a barra fica por cima do fundo escuro, junto dela. */
+.camp-barra.com-lista {
+  z-index: 69;
+}
+
+.camp-barra.escondida {
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+
+.camp-barra-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--altura-barra-camp);
+  margin-top: -1px;
+  padding: 0 4px;
+  border: 0;
+  border-top: 3px solid transparent;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.72);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.camp-barra-item.ativa {
+  border-top-color: var(--azul-escuro);
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+.camp-barra-item .camp-novidade-ponto {
+  position: absolute;
+  top: -2px;
+  right: -5px;
+}
+
+.camp-lista-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 67;
+  background: rgb(var(--sombra-rgb) / 0.55);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+
+.camp-lista-fundo.aberta {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+
+.camp-lista {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--altura-barra-camp) + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 68;
+  max-height: 70dvh;
   overflow-y: auto;
-  padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
-  border-right: 1px solid var(--border);
+  padding: 8px 0;
+  border-radius: 18px 18px 0 0;
   background: var(--papiro);
   color: var(--tinta);
-  animation: campGaveta 0.35s var(--ease-saida);
+  outline: none;
+  transition: translate 0.2s var(--ease-saida);
+  animation: campLista 0.3s var(--ease-saida);
 }
 
-.camp-gaveta-fundo[data-state='closed'] {
-  animation: campFundo 0.2s ease reverse forwards;
+.camp-lista[data-state='closed'] {
+  animation: campListaSai 0.2s ease forwards;
 }
 
-.camp-gaveta[data-state='closed'] {
-  animation: campGavetaSai 0.2s ease forwards;
-}
-
-@keyframes campFundo {
+@keyframes campLista {
   from {
-    opacity: 0;
+    transform: translateY(100%);
   }
 }
 
-@keyframes campGaveta {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes campGavetaSai {
+@keyframes campListaSai {
   to {
-    transform: translateX(-100%);
+    transform: translateY(100%);
   }
 }
 
-.camp-gaveta-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 0 12px 12px;
+.camp-lista-topo {
+  touch-action: none;
 }
 
-.camp-gaveta-nome {
-  min-width: 0;
+.camp-lista-alca {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgb(var(--tinta-rgb) / 0.25);
+}
+
+.camp-lista-titulo {
   margin: 0;
-  overflow-wrap: anywhere;
+  padding: 12px 20px;
+  color: var(--azul-escuro);
   font-family: var(--font-cinzel);
   font-size: 18px;
   font-weight: 700;
   line-height: 24px;
 }
 
-.camp-gaveta-fechar {
+.camp-lista-item {
   display: flex;
-  flex: none;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 20px;
+  border-top: 1px solid rgb(var(--tinta-rgb) / 0.1);
+  color: rgb(var(--tinta-rgb) / 0.82);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.camp-lista-item > svg {
+  flex: none;
+  color: var(--azul-escuro);
+}
+
+.camp-lista-item.ativa {
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+@media (min-width: 1024px) {
+  .camp-celular {
+    display: none;
+  }
 }
 
 @media (min-width: 1024px) {
   body:has(.camp-lat) {
-    padding-left: 272px;
+    padding-left: 296px;
     transition: padding-left 0.25s var(--ease-saida);
   }
 
@@ -594,7 +619,7 @@
   }
 
   body:has(.camp-lat) .botao-do-tour {
-    left: 288px;
+    left: 312px;
   }
 
   body:has(.camp-lat.recolhida) .botao-do-tour {
@@ -621,7 +646,7 @@
 }
 
 /* Com a barra, a engrenagem só cabe ao lado do menu do site em telas bem largas. */
-@media (min-width: 1280px) and (max-width: 1583.98px) {
+@media (min-width: 1280px) and (max-width: 1607.98px) {
   .camp-hero .engrenagem-camp {
     top: calc(var(--menu) + 24px);
     right: 32px;
@@ -629,17 +654,24 @@
 }
 
 @media (max-width: 1023.98px) {
-  .camp-faixa {
-    display: block;
-  }
-
   .camp-lat {
     display: none;
   }
 
   .camp-corpo {
-    padding: 4px 16px 88px;
-    scroll-margin-top: 126px;
+    padding: 4px 16px 56px;
+    scroll-margin-top: 72px;
+  }
+
+  /* O fim da página (e o rodapé) não fica escondido atrás da barra. */
+  body:has(.camp-barra) {
+    padding-bottom: calc(var(--altura-barra-camp) + env(safe-area-inset-bottom));
+  }
+
+  /* Bandeja (direita) e Tour (esquerda) ficam logo acima da barra. */
+  body:has(.camp-barra:not(.escondida)) .botoes-flutuantes,
+  body:has(.camp-barra:not(.escondida)) .botao-do-tour {
+    bottom: calc(var(--altura-barra-camp) + 12px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1249,7 +1281,7 @@ section.sec {
   }
 
   section.sec {
-    scroll-margin-top: 134px;
+    scroll-margin-top: 84px;
   }
 
   .sec:first-child {
@@ -1328,8 +1360,7 @@ section.sec {
 
 @media (prefers-reduced-motion: reduce) {
   .cf-ok,
-  .camp-gaveta,
-  .camp-gaveta-fundo,
+  .camp-lista,
   .camp-ramos {
     animation: none;
   }
@@ -1339,7 +1370,9 @@ section.sec {
   body:has(.camp-lat),
   .camp-painel-item,
   .camp-painel-seta,
-  .camp-lat-item,
+  .camp-barra,
+  .camp-barra-item,
+  .camp-lista-fundo,
   .sec-corpo,
   .sec-corpo-in,
   .jg-painel,

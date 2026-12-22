@@ -24,7 +24,7 @@ const engrenagem = (titulo: string, texto: string): PassoDoTour => ({
   preparar: irParaSecao('visao'),
 })
 
-/** O menu lateral (PC) ou o botão que abre a gaveta (celular): o `data-tour` é o mesmo nas duas. */
+/** O menu lateral (PC) ou a barra de baixo (celular): o `data-tour` é o mesmo nas duas. */
 const menuDaCampanha = (texto: string, textoNoCelular: string): PassoDoTour => ({
   alvo: 'campanha-menu',
   titulo: 'Seções da campanha',
@@ -39,7 +39,7 @@ export const tourDaCampanhaDoMestre: Tour = {
   steps: [
     menuDaCampanha(
       'Tudo da campanha está neste menu. Mesa e Grupo abrem mais opções: clique de novo para esconder. O botão no alto recolhe o menu e deixa só os ícones.',
-      'Tudo da campanha está neste menu. Toque aqui para trocar de seção.',
+      'Tudo da campanha está nesta barra. Mesa e Grupo abrem uma lista com mais opções.',
     ),
     secao(
       'visao',
@@ -80,7 +80,7 @@ export const tourDaCampanhaDoJogador: Tour = {
   steps: [
     menuDaCampanha(
       'Tudo da campanha está neste menu. Mesa e Grupo abrem mais opções: clique de novo para esconder. O botão no alto recolhe o menu e deixa só os ícones.',
-      'Tudo da campanha está neste menu. Toque aqui para trocar de seção.',
+      'Tudo da campanha está nesta barra. Mesa e Grupo abrem uma lista com mais opções.',
     ),
     secao(
       'visao',

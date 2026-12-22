@@ -44,7 +44,8 @@ import { siglaDoSistema } from '../textos'
 import { ModalConfiguracoes, ModalSaida } from './ModaisDoBanner'
 import { ModalRemocao } from './ModalRemocao'
 import { AREAS } from './areas'
-import { GavetaDaCampanha, MenuLateral } from './MenuLateral'
+import { BarraDaCampanha } from './BarraDaCampanha'
+import { MenuLateral } from './MenuLateral'
 import { Secao } from './Secao'
 import { SecaoDocumentos } from './SecaoDocumentos'
 import { SecaoFichas } from './SecaoFichas'
@@ -291,6 +292,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     atual: secoes.atual,
     irParaArea: secoes.irParaArea,
     irPara: secoes.irPara,
+    ehNova: secoes.ehNova,
   }
   const bandejaAberta = useBandejaDaTela(detalhe.id).aberta
   const celular = useCelular()
@@ -304,9 +306,9 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         baixo={secoes.area !== 'mesa'}
         onEngrenagem={() => setEngrenagemAberta(true)}
       />
-      <GavetaDaCampanha nome={detalhe.name} {...menu} />
       <div id={ID_DO_CONTEUDO} className="camp-corpo">
         <MenuLateral nome={detalhe.name} {...menu} />
+        <BarraDaCampanha {...menu} />
         {/* A chave refaz a entrada das seções a cada troca de área. */}
         <div key={secoes.area} className="min-w-0">
           {secoes.area === 'mesa' && (

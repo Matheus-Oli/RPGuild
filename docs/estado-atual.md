@@ -196,7 +196,7 @@ Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivo
 
 ## Menu lateral da campanha (22/12/2026)
 
-- Decisão do Matheus: no PC, menu lateral no estilo dos dashboards (referência: Hospital Questiona), colado à esquerda e recolhível; no celular, ☰ e gaveta. O menu do site não muda, e a engrenagem continua no banner.
+- Decisão do Matheus: no PC, menu lateral no estilo dos dashboards (referência: Hospital Questiona), colado à esquerda e recolhível; no celular, barra fixa embaixo com lista que sobe na Mesa e no Grupo. O menu do site não muda, e a engrenagem continua no banner.
 - A página mostra uma área por vez (Mesa, Mapa, Mapa mental, Documentos, Grupo e Música). O tour da campanha foi refeito (versão 4). Funcionamento em `web/README.md`.
 
 ## Mapa mental da mesa (22/12/2026)

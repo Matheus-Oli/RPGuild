@@ -1,13 +1,4 @@
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronRight,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  X,
-} from 'lucide-react'
-import { Dialog } from 'radix-ui'
+import { ArrowLeft, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
@@ -16,59 +7,20 @@ import { cn } from '@/lib/utils'
 import type { AreaDaCampanha, IdDaArea } from './areas'
 import { ancoraDaSecao, SECOES, type IdDaSecao } from './secoes'
 
-interface MenuLateralProps {
+export interface MenuDaCampanhaProps {
   /** As áreas que esta pessoa vê, já sem as seções que a campanha não tem. */
   areas: AreaDaCampanha[]
   area: IdDaArea
   /** A seção que está na tela, dentro da área aberta. */
   atual: IdDaSecao
-  irParaArea: (id: IdDaArea) => void
+  /** `semAtalhos`: o menu está só com os ícones, então as seções da área não aparecem nele. */
+  irParaArea: (id: IdDaArea, semAtalhos?: boolean) => void
   irPara: (id: IdDaSecao) => void
+  /** A seção é novidade e a pessoa ainda não abriu. */
+  ehNova: (id: IdDaSecao) => boolean
 }
 
-/** A lista da gaveta do celular. */
-function Itens({ areas, area, atual, irParaArea, irPara }: MenuLateralProps) {
-  return (
-    <ul className="camp-lat-lista">
-      {areas.map(({ id, titulo, icone: Icone, secoes }) => {
-        const ativa = id === area
-        return (
-          <li key={id}>
-            <button
-              type="button"
-              className={cn('camp-lat-item', ativa && 'ativa')}
-              aria-current={ativa ? 'page' : undefined}
-              onClick={() => irParaArea(id)}
-            >
-              <Icone aria-hidden="true" size={20} strokeWidth={1.7} />
-              {titulo}
-            </button>
-            {/* Com mais de uma seção, a área aberta mostra os atalhos para cada uma. */}
-            {ativa && secoes.length > 1 && (
-              <ul className="camp-lat-sub">
-                {secoes.map((s) => (
-                  <li key={s}>
-                    <a
-                      href={`#${ancoraDaSecao(s)}`}
-                      className={cn('camp-lat-subitem', atual === s && 'ativa')}
-                      aria-current={atual === s ? 'location' : undefined}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        irPara(s)
-                      }}
-                    >
-                      {SECOES.find((x) => x.id === s)!.titulo}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
+export const Selo = () => <span className="camp-novidade">Novidade!</span>
 
 /** Abaixo disto o menu do site não cabe ao lado da barra inteira: ela fica só com os ícones. */
 const ESTREITO = '(max-width: 1279.98px)'
@@ -91,10 +43,12 @@ function Ramos({
   secoes,
   atual,
   irPara,
+  ehNova,
 }: {
   secoes: IdDaSecao[]
   atual: IdDaSecao
   irPara: (id: IdDaSecao) => void
+  ehNova: (id: IdDaSecao) => boolean
 }) {
   const ondeEsta = secoes.indexOf(atual)
   return (
@@ -116,6 +70,7 @@ function Ramos({
             >
               <Icone aria-hidden="true" size={20} strokeWidth={1.7} />
               {titulo}
+              {ehNova(id) && <Selo />}
             </a>
           </li>
         )
@@ -136,7 +91,8 @@ export function MenuLateral({
   atual,
   irParaArea,
   irPara,
-}: MenuLateralProps & { nome: string }) {
+  ehNova,
+}: MenuDaCampanhaProps & { nome: string }) {
   const estreita = useTelaEstreita()
   const [recolhido, setRecolhido] = useState(() => lerJson(CHAVE_RECOLHIDO, false))
   /** Clicar na área que já está aberta esconde os atalhos dela; trocar de área mostra de novo. */
@@ -175,6 +131,8 @@ export function MenuLateral({
             const ativa = id === area
             const temRamos = !soIcones && secoes.length > 1
             const aberta = temRamos && ativa && !semRamos
+            // Com os atalhos à vista, o selo fica no atalho, e não na área.
+            const nova = !aberta && secoes.some(ehNova)
             return (
               <li key={id}>
                 <button
@@ -182,18 +140,19 @@ export function MenuLateral({
                   className={cn('camp-painel-item', ativa && 'ativa')}
                   aria-current={ativa ? 'page' : undefined}
                   aria-expanded={temRamos ? aberta : undefined}
-                  title={soIcones ? titulo : undefined}
+                  title={soIcones ? (nova ? `${titulo} (novidade)` : titulo) : undefined}
                   onClick={() => {
                     if (ativa && temRamos) {
                       setSemRamos(!semRamos)
                       return
                     }
                     setSemRamos(false)
-                    irParaArea(id)
+                    irParaArea(id, soIcones)
                   }}
                 >
                   <Icone aria-hidden="true" size={24} strokeWidth={1.6} />
                   <span className={cn('flex-auto', soIcones && 'sr-only')}>{titulo}</span>
+                  {nova && (soIcones ? <span className="camp-novidade-ponto" /> : <Selo />)}
                   {temRamos && (
                     <ChevronDown
                       aria-hidden="true"
@@ -203,7 +162,7 @@ export function MenuLateral({
                     />
                   )}
                 </button>
-                {aberta && <Ramos secoes={secoes} atual={atual} irPara={irPara} />}
+                {aberta && <Ramos secoes={secoes} atual={atual} irPara={irPara} ehNova={ehNova} />}
               </li>
             )
           })}
@@ -211,57 +170,5 @@ export function MenuLateral({
       </nav>
     </aside>,
     document.body,
-  )
-}
-
-/** Celular: a faixa com o ☰ e o nome da área, que abre o mesmo menu numa gaveta à esquerda. */
-export function GavetaDaCampanha({
-  nome,
-  ...props
-}: MenuLateralProps & {
-  /** O nome da campanha, no topo da gaveta. */
-  nome: string
-}) {
-  const [aberta, setAberta] = useState(false)
-  const atual = props.areas.find((a) => a.id === props.area)
-  return (
-    <Dialog.Root open={aberta} onOpenChange={setAberta}>
-      <div className="camp-faixa">
-        <Dialog.Trigger className="camp-faixa-btn" data-tour="campanha-menu">
-          <Menu aria-hidden="true" size={20} strokeWidth={1.8} />
-          <span className="sr-only">Abrir as seções da campanha. Agora em:</span>
-          {atual?.titulo}
-        </Dialog.Trigger>
-      </div>
-      <Dialog.Portal>
-        <Dialog.Overlay className="camp-gaveta-fundo" />
-        <Dialog.Content
-          className="camp-gaveta"
-          aria-describedby={undefined}
-          // Ao escolher, quem rola a página é o menu: devolver o foco ao ☰ puxaria a tela de volta.
-          onCloseAutoFocus={(e) => e.preventDefault()}
-        >
-          <div className="camp-gaveta-topo">
-            <Dialog.Title className="camp-gaveta-nome">{nome}</Dialog.Title>
-            <Dialog.Close className="camp-gaveta-fechar" aria-label="Fechar">
-              <X aria-hidden="true" size={20} strokeWidth={1.8} />
-            </Dialog.Close>
-          </div>
-          <nav aria-label="Seções da campanha">
-            <Itens
-              {...props}
-              irParaArea={(id) => {
-                setAberta(false)
-                props.irParaArea(id)
-              }}
-              irPara={(id) => {
-                setAberta(false)
-                props.irPara(id)
-              }}
-            />
-          </nav>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
   )
 }

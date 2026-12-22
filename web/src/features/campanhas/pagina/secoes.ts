@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
 import { reduzMovimento } from '@/lib/movimento'
 import { AREAS, areaDaSecao, type IdDaArea } from './areas'
+import { useNovidades } from './novidades'
 
 export type IdDaSecao =
   | 'jogadores'
@@ -89,6 +90,7 @@ export function useSecoes() {
   const [area, setArea] = useState<IdDaArea>('mesa')
   const [fechadas, setFechadas] = useState<Set<IdDaSecao>>(() => new Set())
   const [atual, setAtual] = useState<IdDaSecao>('visao')
+  const { ehNova, marcarVista } = useNovidades()
 
   const alternar = useCallback(
     (id: IdDaSecao) =>
@@ -101,24 +103,34 @@ export function useSecoes() {
     [],
   )
 
-  const irParaArea = useCallback((id: IdDaArea) => {
-    setArea(id)
-    // No PC a barra está sempre à vista e a área abre do topo; no celular, desce até o conteúdo.
-    if (window.matchMedia('(min-width: 1024px)').matches) window.scrollTo({ top: 0 })
-    else rolarAte(ID_DO_CONTEUDO)
-  }, [])
+  const irParaArea = useCallback(
+    (id: IdDaArea, semAtalhos = false) => {
+      setArea(id)
+      // Numa área com atalhos no menu, a novidade só conta como vista ao ir até ela.
+      const { secoes } = AREAS.find((a) => a.id === id)!
+      if (semAtalhos || secoes.length === 1) secoes.forEach(marcarVista)
+      // No PC a barra está sempre à vista e a área abre do topo; no celular, desce até o conteúdo.
+      if (window.matchMedia('(min-width: 1024px)').matches) window.scrollTo({ top: 0 })
+      else rolarAte(ID_DO_CONTEUDO)
+    },
+    [marcarVista],
+  )
 
-  const irPara = useCallback((id: IdDaSecao) => {
-    setFechadas((f) => {
-      if (!f.has(id)) return f
-      const nova = new Set(f)
-      nova.delete(id)
-      return nova
-    })
-    setArea(areaDaSecao(id))
-    setAtual(id)
-    rolarAte(ancoraDaSecao(id))
-  }, [])
+  const irPara = useCallback(
+    (id: IdDaSecao) => {
+      setFechadas((f) => {
+        if (!f.has(id)) return f
+        const nova = new Set(f)
+        nova.delete(id)
+        return nova
+      })
+      setArea(areaDaSecao(id))
+      setAtual(id)
+      marcarVista(id)
+      rolarAte(ancoraDaSecao(id))
+    },
+    [marcarVista],
+  )
 
   // A seção atual é a última da área cujo topo já passou da faixa de cima da tela (o que fica sob o
   // menu do site, que é o `scroll-margin-top` da seção, e uma folga).
@@ -160,5 +172,6 @@ export function useSecoes() {
     alternar,
     irPara,
     atual,
+    ehNova,
   }
 }
