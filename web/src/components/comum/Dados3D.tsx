@@ -39,6 +39,12 @@ interface Dados3DProps {
   /** Tamanho dos dados (1 = padrão da biblioteca); cada rolagem pode trocar (`rolar`). */
   escala?: number
   /**
+   * Largura do contêiner (px) em que os dados têm o tamanho da `escala`. Num contêiner mais largo,
+   * a cena inteira amplia junto (dados, paredes e arremesso), na mesma proporção; num mais estreito,
+   * nada muda. Sem ela, os dados têm sempre o mesmo tamanho em px.
+   */
+  larguraBase?: number
+  /**
    * Contorno da área (ex.: o hexágono de uma bandeja), em frações de 0 a 1 do contêiner,
    * no sentido horário a partir do topo. Os dados batem nessas paredes e o desenho é
    * recortado nele (clip-path), então nada passa da borda.
@@ -92,8 +98,17 @@ interface CaixaInterna {
   clearDice(): void
   world: { addBody(c: CorpoFisico): void; removeBody(c: CorpoFisico): void }
   box_body: { leftWall?: CorpoFisico }
-  display: { containerWidth: number; containerHeight: number }
+  container: HTMLElement
+  display: {
+    /** Tamanho do mundo. */
+    containerWidth: number
+    containerHeight: number
+    /** Metade do contêiner na tela: a biblioteca desenha e calcula a força do arremesso com ela. */
+    currentWidth: number
+    currentHeight: number
+  }
   makeWorldBox(): void
+  setDimensions(mundo?: { x: number; y: number }): void
   getNotationVectors(...args: unknown[]): { vectors: Vetor[] } | null
 }
 
@@ -204,11 +219,12 @@ export function Dados3D({
   limite,
   folga = 0.07,
   escala = 1,
+  larguraBase,
 }: Dados3DProps) {
   const id = `dados-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const contemRef = useRef<HTMLDivElement>(null)
   const caixaRef = useRef<Promise<DiceBox> | null>(null)
-  const configRef = useRef({ sons, volume, forca, limite, folga, escala })
+  const configRef = useRef({ sons, volume, forca, limite, folga, escala, larguraBase })
   /** O `baseScale` da biblioteca ao iniciar: a `escala` multiplica ele. */
   const baseRef = useRef<number | null>(null)
   const limparRef = useRef<(() => void) | null>(null)
@@ -219,14 +235,14 @@ export function Dados3D({
   const pedidoRef = useRef(0)
 
   useEffect(() => {
-    configRef.current = { sons, volume, forca, limite, folga, escala }
+    configRef.current = { sons, volume, forca, limite, folga, escala, larguraBase }
     // Ligar e desligar o som depois de iniciada: a biblioteca não toca com volume 0.
     void caixaRef.current
       ?.then((caixa) => {
         ;(caixa as unknown as { volume: number }).volume = sons ? volume : 0
       })
       .catch(() => {})
-  }, [sons, volume, forca, limite, folga, escala])
+  }, [sons, volume, forca, limite, folga, escala, larguraBase])
 
   // A cor escolhida pela pessoa (Perfil ou bandeja) é a padrão: vale para o que não traz cor própria
   // (a Início e os dados segurados). Cada rolagem pode trazer a cor de quem rolou (`rolar`). A cor
@@ -281,6 +297,18 @@ export function Dados3D({
         montarCaixa()
         const lim = configRef.current.limite
         if (lim) paredesDoLimite(interna, lim, configRef.current.folga, paredes)
+      }
+      // Com `larguraBase`, o mundo para de crescer nela e a câmera amplia o desenho: os dados na
+      // mesa, os que estão rolando e os próximos acompanham o contêiner, com a mesma física.
+      const medir = interna.setDimensions.bind(interna)
+      interna.setDimensions = () => {
+        const { clientWidth: w, clientHeight: h } = interna.container
+        const base = configRef.current.larguraBase
+        const ampliacao = base ? Math.max(1, w / base) : 1
+        medir({ x: w / ampliacao, y: h / ampliacao })
+        // o arremesso usa estas medidas: no tamanho do mundo, a força não cresce com o desenho
+        interna.display.currentWidth /= ampliacao
+        interna.display.currentHeight /= ampliacao
       }
       // A biblioteca lança os dados dos cantos do retângulo; com limite, eles nascem dentro dele
       // (aproximados do centro até caberem, com folga), para não começarem atrás de uma parede.

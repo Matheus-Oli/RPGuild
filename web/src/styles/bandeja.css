@@ -218,6 +218,7 @@
 /* ---------- pote ---------- */
 .bj-mesa {
   position: relative;
+  container-type: inline-size;
   width: 100%;
   max-width: 400px;
   margin: 0 auto;
@@ -239,19 +240,22 @@
 .bj-res {
   position: absolute;
   left: 50%;
-  bottom: 7%;
+  bottom: 3%;
   translate: -50% 0;
-  max-width: 86%;
+  /* Nome comprido quebra a linha (a faixa cresce para cima) e a letra diminui no pote
+     pequeno: o resultado nunca é cortado e os dados continuam à vista. */
+  width: max-content;
+  max-width: 94%;
   box-sizing: border-box;
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 5px 12px;
+  border-radius: 16px;
   background: rgb(var(--sombra-rgb) / 0.78);
   color: var(--claro);
-  font-size: 15px;
-  line-height: 20px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: clamp(12px, 4.7cqw, 15px);
+  line-height: 1.33;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
@@ -259,7 +263,7 @@
   opacity: 0;
 }
 .bj-res b {
-  font-size: 17px;
+  font-size: 1.13em;
 }
 .bj-res .vinte {
   color: #e0c48f;
