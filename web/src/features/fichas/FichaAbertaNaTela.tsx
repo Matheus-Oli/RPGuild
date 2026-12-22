@@ -471,8 +471,8 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                 comMapa={comMapa}
                 onAbrir={abrirJanela}
               />
-              <MusicaDaMesa campanhaId={campanha.id} />
             </BotoesFlutuantes>
+            <MusicaDaMesa campanhaId={campanha.id} />
             {janelaMontada && (
               <JanelaDaCampanha
                 campanha={campanha}

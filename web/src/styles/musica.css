@@ -2,54 +2,28 @@
  * Música da mesa: a pílula flutuante (todos), o volume e a seção Músicas do mestre.
  */
 
-.mu-pilha {
+/* O botão de som do menu, quando controla a música da mesa: uma nota azul no canto. */
+.som.da-mesa {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  pointer-events: none;
 }
-
-.mu-fab {
-  max-width: min(260px, calc(100vw - 32px));
+.som.da-mesa::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--azul);
+  box-shadow: 0 0 0 2px rgb(var(--papiro-rgb) / 0.8);
 }
-.mu-fab-txt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-.mu-fab.bloqueado {
-  background: var(--azul-escuro);
-  color: var(--papiro);
-  border-color: transparent;
-}
-.mu-fab.mudo .mu-ondas {
-  opacity: 0.45;
-}
-.mu-ondas {
-  display: inline-flex;
-}
-.mu-ondas.tocando {
-  animation: mu-pulso 1.6s ease-in-out infinite;
-}
-@keyframes mu-pulso {
-  50% {
-    transform: scale(1.18) rotate(-6deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mu-ondas.tocando {
-    animation: none;
-  }
+.som.da-mesa.bloqueado::after {
+  background: var(--terracota);
 }
 
 .mu-painel {
-  pointer-events: auto;
+  position: fixed;
+  z-index: 63;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -143,6 +117,10 @@
   min-width: 0;
 }
 
+.mu-alternar:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .mu-alternar {
   display: inline-flex;
   align-items: center;

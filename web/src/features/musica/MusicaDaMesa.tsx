@@ -1,21 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Music, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMusica } from '@/components/layout/musica'
 import {
   avancarTocador,
   chaveDasMusicas,
   pontoAtual,
   useMusicas,
+  type Musica,
   type MusicasDaCampanha,
   type Tocador,
 } from '@/lib/api/musicas'
-import { cn } from '@/lib/utils'
-import { ControleDeVolume } from './ControleDeVolume'
+import { useMesaNaTela } from './estado'
 import { useVolumeDaMesa } from './volume'
 
 /** Eventos que contam como interação para o navegador liberar o áudio. */
 const EVENTOS_DE_INTERACAO = ['pointerdown', 'click', 'keydown', 'touchend'] as const
+
+const SEM_MUSICAS: Musica[] = []
 
 /** Diferença tolerada entre o ponto do áudio e o da mesa antes de pular (s). */
 const TOLERANCIA_S = 1.5
@@ -152,90 +153,29 @@ function useTocadorDaMesa(campanhaId: string) {
   }, [tocador, campanhaId, queryClient])
 
   const bloqueado = !!tocador?.playing && bloqueadoNa === tocador.version
-  return { tocador, bloqueado, podeControlar: musicas.data?.canControl ?? false }
+  return {
+    tocador,
+    bloqueado,
+    podeControlar: musicas.data?.canControl ?? false,
+    musicas: musicas.data?.tracks ?? SEM_MUSICAS,
+  }
 }
 
 /**
- * A música da mesa: toca para quem está com a campanha (ou uma ficha dela) aberta e mostra uma
- * pílula na pilha de botões flutuantes enquanto há música, com o nome, o mudo e o volume (só desta
- * pessoa). Vai dentro de `BotoesFlutuantes`.
+ * A música da mesa: toca para quem está com a campanha (ou uma ficha ou um documento dela) aberta.
+ * Não desenha nada: o controle (nome, mudo, volume e, para o mestre, pausar e próxima) fica no
+ * botão de som do menu do site, que lê o `useMesaNaTela`.
  */
 export function MusicaDaMesa({ campanhaId }: { campanhaId: string }) {
-  const { tocador, bloqueado } = useTocadorDaMesa(campanhaId)
-  const [aberta, setAberta] = useState(false)
-  const painelId = useId()
-  const painel = useRef<HTMLDivElement>(null)
-  const botao = useRef<HTMLButtonElement>(null)
-  const mudo = useVolumeDaMesa((s) => s.mudo)
+  const { tocador, bloqueado, podeControlar, musicas } = useTocadorDaMesa(campanhaId)
 
-  // Clicar fora ou Esc fecha.
   useEffect(() => {
-    if (!aberta) return
-    const fora = (e: PointerEvent) => {
-      const alvo = e.target as Node
-      if (painel.current?.contains(alvo) || botao.current?.contains(alvo)) return
-      setAberta(false)
-    }
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      setAberta(false)
-      botao.current?.focus({ preventScroll: true })
-    }
-    document.addEventListener('pointerdown', fora)
-    document.addEventListener('keydown', tecla)
-    return () => {
-      document.removeEventListener('pointerdown', fora)
-      document.removeEventListener('keydown', tecla)
-    }
-  }, [aberta])
+    useMesaNaTela.setState({
+      mesa: tocador ? { campanhaId, tocador, bloqueado, podeControlar, musicas } : null,
+    })
+  }, [campanhaId, tocador, bloqueado, podeControlar, musicas])
 
-  if (!tocador?.track || !tocador.playing) return null
-  const nome = tocador.track.name
+  useEffect(() => () => useMesaNaTela.setState({ mesa: null }), [])
 
-  return (
-    <div className="mu-pilha">
-      {aberta && (
-        <div
-          ref={painel}
-          id={painelId}
-          className="mu-painel"
-          role="group"
-          aria-label="Música da mesa"
-        >
-          <div className="mu-painel-cab">
-            <span className="mu-painel-titulo">Tocando na mesa</span>
-            <button
-              type="button"
-              className="mu-icone"
-              aria-label="Fechar"
-              onClick={() => setAberta(false)}
-            >
-              <X aria-hidden="true" size={16} strokeWidth={1.8} />
-            </button>
-          </div>
-          <b className="mu-nome">{nome}</b>
-          <ControleDeVolume />
-          <small className="text-muted-foreground">O volume e o mudo valem só para você.</small>
-        </div>
-      )}
-      <button
-        ref={botao}
-        type="button"
-        className={cn('botao-flutuante mu-fab', bloqueado && 'bloqueado', mudo && 'mudo')}
-        aria-expanded={aberta}
-        aria-controls={painelId}
-        aria-label={
-          bloqueado
-            ? `Música da mesa: ${nome}. Toque para ouvir.`
-            : `Música da mesa: ${nome}${mudo ? ' (mutada)' : ''}`
-        }
-        onClick={() => setAberta((a) => !a)}
-      >
-        <span className={cn('mu-ondas', !bloqueado && !mudo && 'tocando')} aria-hidden="true">
-          <Music size={16} strokeWidth={1.9} />
-        </span>
-        <span className="mu-fab-txt">{bloqueado ? 'Toque para ouvir' : nome}</span>
-      </button>
-    </div>
-  )
+  return null
 }

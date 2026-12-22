@@ -190,9 +190,23 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivos **no disco da VM** (volume `rpguild_musicas`, sem backup; copiar ao trocar de VM, veja docs/deploy.md), **só o mestre** envia e controla, **20 MB por música e 200 MB por campanha**.
 
 - Seção **Músicas** na página da campanha, só para o mestre: enviar (MP3, OGG, M4A, WAV), renomear, apagar, tocar para a mesa, pausar, parar, próxima, mudar o ponto e "Repetir esta música" (desligado, segue a lista).
-- Todos com a campanha, uma ficha ou um documento dela aberto ouvem a mesma música, no mesmo ponto; quem entra no meio pega o ponto certo. Uma pílula com o nome da música aparece nos botões flutuantes enquanto toca, com **mudo e volume de cada pessoa** (salvos no navegador). Se o navegador segurar o som, a pílula pede um toque.
+- Todos com a campanha, uma ficha ou um documento dela aberto ouvem a mesma música, no mesmo ponto; quem entra no meio pega o ponto certo. O controle fica **no botão de som do menu do topo** (decisão do Matheus, para não somar botões flutuantes): com música na mesa, ele ganha um ponto azul e abre um popup com o nome, **mudo e volume de cada pessoa** (salvos no navegador) e, para o mestre, pausar e próxima. Se o navegador segurar o som, o ponto fica laranja e o popup pede um clique na página.
 - A trilha de fundo do site pausa enquanto a música da mesa toca. Com a campanha vazia por 5 minutos, a música pausa.
 - API e regras em `api/README.md` ("Músicas da campanha").
+
+## Menu lateral da campanha (22/12/2026)
+
+- Decisão do Matheus: no PC, menu lateral no estilo dos dashboards (referência: Hospital Questiona), colado à esquerda e recolhível; no celular, ☰ e gaveta. O menu do site não muda, e a engrenagem continua no banner.
+- A página mostra uma área por vez (Mesa, Mapa, Mapa mental, Documentos, Grupo e Música). O tour da campanha foi refeito (versão 4). Funcionamento em `web/README.md`.
+
+## Mapa mental da mesa (22/12/2026)
+
+Decisões do Matheus, na branch `feature/fabula-ultima` (PR 54):
+
+- **Todos editam, e o mestre pode travar:** travado, os jogadores só leem e o mestre continua editando. Só o mestre apaga um mapa.
+- **Vários por campanha**, em lista com nome, e todos veem todos.
+- **Seção opcional** depois do Mapa, nos três sistemas (`optionalRules` `mindMaps`), que abre em tela cheia. Desligar só esconde: os mapas continuam salvos.
+- Feito com o Mind Elixir (MIT). Funcionamento em `api/README.md` e `web/README.md`, nas seções "Mapas mentais".
 
 ## Nova feature v1: exclusão de conta (02/12/2026)
 

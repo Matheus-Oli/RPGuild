@@ -20,7 +20,7 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     private static readonly Dictionary<string, string[]> EventosDoHub = new()
     {
         [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted"],
-        [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged"],
+        [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged"],
     };
 
     private static readonly TimeSpan EsperaPadrao = TimeSpan.FromSeconds(5);

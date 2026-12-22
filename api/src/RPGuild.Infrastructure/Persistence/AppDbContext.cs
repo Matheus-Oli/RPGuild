@@ -5,6 +5,7 @@ using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Clocks;
 using RPGuild.Domain.Materiais;
 using RPGuild.Domain.ItensDaCampanha;
+using RPGuild.Domain.MapasMentais;
 using RPGuild.Domain.Tecnosferas;
 using RPGuild.Domain.Veiculos;
 using RPGuild.Domain.Contas;
@@ -80,6 +81,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<MusicaDaCampanha> MusicasDaCampanha => Set<MusicaDaCampanha>();
 
     public DbSet<TocadorDaCampanha> TocadoresDaCampanha => Set<TocadorDaCampanha>();
+
+    public DbSet<MapaMental> MapasMentais => Set<MapaMental>();
 
     public DbSet<VeiculoDoGrupo> VeiculosDoGrupo => Set<VeiculoDoGrupo>();
 

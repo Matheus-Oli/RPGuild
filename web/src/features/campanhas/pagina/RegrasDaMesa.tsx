@@ -19,6 +19,7 @@ import {
 } from '@/features/fichas/sistemas/coc/regrasDaMesa'
 import { REGRAS_DO_FU } from '@/features/fichas/sistemas/fu/regrasDaMesa'
 import { REGRA_ITENS_DO_GRUPO } from './itensDoGrupo'
+import { REGRA_MAPAS_MENTAIS } from './mapasMentais'
 import { Escolha } from '@/components/comum/Escolha'
 import { CLASSES } from '@/features/fichas/sistemas/fu/classes'
 import {
@@ -102,11 +103,18 @@ const SECAO_ITENS_DO_GRUPO = {
   dica: 'Mostra na página da campanha a seção Itens do grupo. No D&D: os itens que você deixa para os jogadores pegarem pela aba "Do mestre" da ficha. No Fabula Ultima: o estoque de materiais, os pedidos de fabricação e o baú de tecnosferas (cada parte com a regra dela ligada). Desligar só esconde a seção; nada se perde.',
 }
 
+/** A seção Mapas mentais na página da campanha (opcional, em todos os sistemas). */
+const SECAO_MAPAS_MENTAIS = {
+  chave: REGRA_MAPAS_MENTAIS,
+  rotulo: 'Seção "Mapas mentais" na campanha',
+  dica: 'Mostra na página da campanha a seção Mapas mentais: a mesa inteira monta os mapas junto, ao vivo. Você pode travar um mapa para os jogadores só lerem. Desligar só esconde a seção; nada se perde.',
+}
+
 /** As regras opcionais de cada sistema (chaves em `optionalRules`). */
 const REGRAS_OPCIONAIS: Record<string, { chave: string; rotulo: string; dica: string }[]> = {
-  dnd2024: [SECAO_ITENS_DO_GRUPO],
-  coc: REGRAS_DO_COC,
-  fu: [...REGRAS_DO_FU, SECAO_ITENS_DO_GRUPO],
+  dnd2024: [SECAO_MAPAS_MENTAIS, SECAO_ITENS_DO_GRUPO],
+  coc: [...REGRAS_DO_COC, SECAO_MAPAS_MENTAIS],
+  fu: [...REGRAS_DO_FU, SECAO_MAPAS_MENTAIS, SECAO_ITENS_DO_GRUPO],
 }
 
 const EPOCAS: { id: Epoca; rotulo: string }[] = [

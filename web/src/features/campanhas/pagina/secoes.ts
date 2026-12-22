@@ -25,7 +25,7 @@ export type IdDaSecao =
   | 'fichas'
   | 'documentos'
   | 'mapa'
-  | 'mental'
+  | 'mapas-mentais'
   | 'itens'
   | 'musicas'
   | 'clocks'
@@ -47,7 +47,8 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'documentos', titulo: 'Documentos', icone: FileText },
   // Só aparece com o mapa ligado e com imagem.
   { id: 'mapa', titulo: 'Mapa', icone: Map },
-  { id: 'mental', titulo: 'Mapa mental', icone: Network },
+  // Só com a seção ligada pelo mestre em Regras da mesa.
+  { id: 'mapas-mentais', titulo: 'Mapas mentais', icone: Network },
   // Só no D&D e no Fabula Ultima, com a seção ligada pelo mestre em Regras da mesa.
   { id: 'itens', titulo: 'Itens do grupo', icone: Package },
   // Só para o mestre (os jogadores controlam o volume pela pílula da música).
@@ -70,6 +71,12 @@ function rolarAte(idDoElemento: string) {
       ?.scrollIntoView({ behavior: reduzMovimento() ? 'auto' : 'smooth', block: 'start' }),
   )
 }
+
+const PEDIDO = 'campanha:ir-para'
+
+/** Abre uma seção de fora da página, trocando de área se precisar (o tour usa). */
+export const pedirSecao = (id: IdDaSecao) =>
+  window.dispatchEvent(new CustomEvent<IdDaSecao>(PEDIDO, { detail: id }))
 
 /** O id do bloco com o menu lateral e o conteúdo, para onde a troca de área rola. */
 export const ID_DO_CONTEUDO = 'campanha-conteudo'
@@ -139,6 +146,12 @@ export function useSecoes() {
     const quadro = requestAnimationFrame(() => irPara(secao.id))
     return () => cancelAnimationFrame(quadro)
   }, [hash, irPara])
+
+  useEffect(() => {
+    const ouvir = (e: Event) => irPara((e as CustomEvent<IdDaSecao>).detail)
+    window.addEventListener(PEDIDO, ouvir)
+    return () => window.removeEventListener(PEDIDO, ouvir)
+  }, [irPara])
 
   return {
     area,

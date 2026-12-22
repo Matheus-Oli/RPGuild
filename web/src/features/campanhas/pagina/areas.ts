@@ -20,7 +20,7 @@ export const AREAS: AreaDaCampanha[] = [
     secoes: ['visao', 'sessoes', 'rolagens', 'clocks'],
   },
   { id: 'mapa', titulo: 'Mapa', icone: Map, secoes: ['mapa'] },
-  { id: 'mental', titulo: 'Mapa mental', icone: Network, secoes: ['mental'] },
+  { id: 'mental', titulo: 'Mapa mental', icone: Network, secoes: ['mapas-mentais'] },
   { id: 'documentos', titulo: 'Documentos', icone: FileText, secoes: ['documentos'] },
   {
     id: 'grupo',

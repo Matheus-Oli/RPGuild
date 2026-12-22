@@ -45,7 +45,7 @@ import { ModalConfiguracoes, ModalSaida } from './ModaisDoBanner'
 import { ModalRemocao } from './ModalRemocao'
 import { AREAS } from './areas'
 import { GavetaDaCampanha, MenuLateral } from './MenuLateral'
-import { EmBreve, Secao } from './Secao'
+import { Secao } from './Secao'
 import { SecaoDocumentos } from './SecaoDocumentos'
 import { SecaoFichas } from './SecaoFichas'
 import { temItensDoGrupo } from './itensDoGrupo'
@@ -54,6 +54,8 @@ import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
 import { SecaoMusicas } from './SecaoMusicas'
 import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
+import { temMapasMentais } from './mapasMentais'
+import { SecaoMapasMentais } from './SecaoMapasMentais'
 import { SecaoClocks } from './SecaoClocks'
 import { SecaoVeiculos } from './SecaoVeiculos'
 import { SecaoRolagens } from './SecaoRolagens'
@@ -252,6 +254,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const mapa = useMapa(detalhe.id).data
   const fu = detalhe.system.slug === 'fu'
   const itensDoGrupo = temItensDoGrupo(detalhe)
+  const mapasMentais = temMapasMentais(detalhe)
   const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
   const [engrenagemAberta, setEngrenagemAberta] = useState(false)
   const [sessaoAberta, setSessaoAberta] = useState(false)
@@ -271,9 +274,11 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     setRemovendo(jogador)
     setRemoverAberto(true)
   }
-  // O que esta campanha tem e esta pessoa vê; a área sem nenhuma seção some do menu.
+  // O que esta campanha tem e esta pessoa vê (desligados, os mapas aparecem só para o mestre, que é
+  // quem pode ligar); a área sem nenhuma seção some do menu.
   const existe = (id: IdDaSecao) =>
     (id !== 'mapa' || mestre || !!mapaNaTela) &&
+    (id !== 'mapas-mentais' || mestre || mapasMentais) &&
     (id !== 'itens' || itensDoGrupo) &&
     (id !== 'musicas' || mestre) &&
     ((id !== 'clocks' && id !== 'veiculos') || fu)
@@ -358,16 +363,26 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
                 </p>
               </Secao>
             ))}
-          {secoes.area === 'mental' && (
-            <Secao
-              id="mental"
-              titulo="Mapa mental"
-              aberta={secoes.aberta('mental')}
-              onAlternar={secoes.alternar}
-            >
-              <EmBreve texto="O mapa mental da campanha vai ficar aqui, ocupando este espaço todo." />
-            </Secao>
-          )}
+          {secoes.area === 'mental' &&
+            (mapasMentais ? (
+              <SecaoMapasMentais
+                detalhe={detalhe}
+                aberta={secoes.aberta('mapas-mentais')}
+                onAlternar={secoes.alternar}
+              />
+            ) : (
+              <Secao
+                id="mapas-mentais"
+                titulo="Mapas mentais"
+                aberta={secoes.aberta('mapas-mentais')}
+                onAlternar={secoes.alternar}
+              >
+                <p className="m-0 text-muted-foreground">
+                  Os mapas mentais estão desligados nesta campanha. Ligue nas Regras da mesa, em
+                  Configurações, na engrenagem do banner.
+                </p>
+              </Secao>
+            ))}
           {secoes.area === 'documentos' && (
             <SecaoDocumentos
               detalhe={detalhe}
@@ -424,8 +439,8 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
       />
       <BotoesFlutuantes>
         <BotaoDaBandeja campanha={detalhe} />
-        <MusicaDaMesa campanhaId={detalhe.id} />
       </BotoesFlutuantes>
+      <MusicaDaMesa campanhaId={detalhe.id} />
       {bandejaAberta && (
         <PainelDaBandeja campanha={detalhe} como={celular ? 'gaveta' : 'flutuante'} />
       )}
