@@ -33,6 +33,11 @@ export function PrivacidadePage() {
             <strong>Conteúdo que você cria:</strong> campanhas, fichas, documentos, sessões da
             agenda, rolagens de dados, amizades e as suas preferências (como a cor dos dados).
           </li>
+          <li>
+            <strong>Mensagens privadas:</strong> o que você escreve nas conversas com amigos e nos
+            grupos. Elas são apagadas do servidor depois de um ano, e você pode apagar as suas antes
+            disso.
+          </li>
         </ul>
         <p>
           Usamos esses dados só para o RPGuild funcionar: entrar na conta, mostrar as suas mesas,
@@ -78,6 +83,10 @@ export function PrivacidadePage() {
           <li>
             Seu perfil (nome, nick, avatar e o mês em que você entrou no RPGuild) pode ser visto por
             qualquer pessoa com conta no RPGuild. O seu e-mail nunca aparece para outras pessoas.
+          </li>
+          <li>
+            As mensagens privadas aparecem só para quem participa da conversa. Elas não são
+            criptografadas de ponta a ponta.
           </li>
           <li>No seu perfil, cada pessoa vê só as campanhas que vocês dois dividem.</li>
         </ul>

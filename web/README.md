@@ -151,6 +151,17 @@ novo_tipo: (d) => ({
 
 `n()` é o trecho em negrito (pessoas, campanhas, sessões, documentos) e `t()` o texto normal; `texto(d, chave)` lê um campo do `data` sem quebrar se ele faltar. Tipo que o front ainda não conhece aparece como "Nova notificação", sem botão.
 
+## Mensagens
+
+Conversas entre amigos e em grupo, em `/mensagens/:id?/:painel?` (`src/features/mensagens/`), com o ícone no menu (`src/components/layout/BotaoDeMensagens.tsx`). No PC, a lista fica ao lado da conversa; no celular, uma tela por vez. `/mensagens/novo-grupo` e o painel `grupo` são telas da própria página, sem popup.
+
+- **Dados e envio:** `src/lib/api/conversas.ts`. O envio aparece na hora; se falhar, a mensagem fica em vermelho com "Tentar de novo" e "Descartar". As mensagens antigas carregam ao rolar para cima.
+- **Tempo real:** a mesma conexão do sininho (`src/lib/tempo-real/sininho.ts`). Ao reconectar, a lista e a conversa aberta são buscadas de novo.
+- **Não lidas:** número no ícone e somado ao título da aba. A conversa só conta como lida com a janela em foco.
+- **Som:** curto, gerado no navegador (`src/lib/somDasMensagens.ts`), com o botão de desligar no topo da lista; a escolha fica no navegador.
+- **Atalhos:** botão Mensagem no perfil de um amigo e na lista de amigos da Taberna.
+- A área das mensagens é `column-reverse`: o zero da rolagem é o fim da conversa.
+
 ## Campanhas
 
 Em `src/features/campanhas/`, iguais ao protótipo no PC e no celular. Dados com TanStack Query em `src/lib/api/campanhas.ts`: a grade em `['campanhas', 'grade']`, os meus convites em `['campanhas', 'convites']`, o detalhe em `['campanha', id]` e, debaixo dele, `['campanha', id, 'membros']` e `['campanha', id, 'convites']`. `useCampanhasAoVivo()` (nos providers) recarrega a grade e os convites quando chega pelo sininho um aviso de convite, entrada, saída, edição, exclusão ou sessão.

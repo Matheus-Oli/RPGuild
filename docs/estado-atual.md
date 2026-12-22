@@ -201,6 +201,17 @@ Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivo
 - Decisão do Matheus: no PC, menu lateral no estilo dos dashboards (referência: Hospital Questiona), colado à esquerda e recolhível; no celular, barra fixa embaixo com lista que sobe na Mesa e no Grupo. O menu do site não muda, e a engrenagem continua no banner.
 - A página mostra uma área por vez (Mesa, Grupo, Documentos, Mapa mental, Música e Mapa). O tour da campanha foi refeito (versão 4). Funcionamento em `web/README.md`.
 
+## Chat privado (22/12/2026)
+
+Decisões do Matheus:
+
+- **Página própria** (Mensagens), com ícone no topo do site, e acesso também pelo perfil do amigo.
+- **Texto, emojis e links**, sem envio de arquivo.
+- **1 a 1 e grupos de amigos.**
+- **As mensagens são apagadas depois de 1 ano.**
+
+O chat da campanha fica para depois. Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
+
 ## Mapa mental da mesa (22/12/2026)
 
 Decisões do Matheus, na branch `feature/fabula-ultima` (PR 54):

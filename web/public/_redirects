@@ -15,3 +15,5 @@
 /convites/*         /app 200
 /taberna            /app 200
 /agenda             /app 200
+/mensagens          /app 200
+/mensagens/*        /app 200

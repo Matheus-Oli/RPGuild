@@ -8,6 +8,7 @@ import { isApiError } from '@/lib/api/problem'
 import { usePerfilDeUsuario } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
 import { useTextoQueCabe } from '@/features/fichas/componentes/useTextoQueCabe'
+import { BotaoDeMensagem } from '@/features/mensagens/BotaoDeMensagem'
 import { BotaoDeAmizade } from './BotaoDeAmizade'
 
 /** Perfil de outro usuário (`/perfil/:nick`), aberto pelos membros da campanha ou pela Taberna. */
@@ -76,7 +77,10 @@ export function PerfilDeUsuarioPage() {
                 : ''}
             </span>
           </div>
-          <BotaoDeAmizade nick={p.nick} amizade={p.friendship} />
+          <div className="flex flex-wrap items-center gap-3">
+            <BotaoDeAmizade nick={p.nick} amizade={p.friendship} className="self-center" />
+            {p.friendship.status === 'friends' && <BotaoDeMensagem userId={p.userId} />}
+          </div>
         </div>
 
         <div className="flex flex-col gap-3">

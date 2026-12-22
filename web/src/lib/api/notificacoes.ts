@@ -9,6 +9,7 @@ import { useEffect } from 'react'
 import { avisar } from '@/lib/avisos'
 import { useEventoDoSininho, type Notificacao } from '@/lib/tempo-real/sininho'
 import { api } from './client'
+import { useMensagensNaoLidas } from './conversas'
 import { ERRO_DE_CONEXAO } from './formulario'
 import { isApiError } from './problem'
 import { useSessao } from './session'
@@ -160,11 +161,12 @@ const TITULO_COM_CONTADOR = /^\(\d+\)\s*/
 
 /**
  * O sininho em tempo real, montado nos providers: o contador (também no título da aba, "(3)
- * RPGuild") e a lista em cache. Ler ou apagar numa aba tira a notificação das outras.
+ * RPGuild", somado às mensagens privadas não lidas) e a lista em cache. Ler ou apagar numa aba tira a notificação das outras.
  */
 export function useNotificacoesAoVivo() {
   const queryClient = useQueryClient()
   const naoLidas = useNaoLidas()
+  const total = naoLidas + useMensagensNaoLidas()
 
   useEventoDoSininho('UnreadCount', ({ total }) => {
     queryClient.setQueryData<number>(chaveDaContagem, total)
@@ -186,6 +188,6 @@ export function useNotificacoesAoVivo() {
 
   useEffect(() => {
     const base = document.title.replace(TITULO_COM_CONTADOR, '')
-    document.title = naoLidas > 0 ? `(${naoLidas}) ${base}` : base
-  }, [naoLidas])
+    document.title = total > 0 ? `(${total}) ${base}` : base
+  }, [total])
 }

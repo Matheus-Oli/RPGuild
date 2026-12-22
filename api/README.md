@@ -19,7 +19,7 @@ api/
     RPGuild.IntegrationTests/  Testes de integração: API via WebApplicationFactory + Postgres (Testcontainers)
 ```
 
-Application e Domain são organizados por módulo: `Contas`, `Taberna`, `Campanhas`, `Fichas`, `Rolagens`, `Sessoes`, `SaidaDePlayer`, `Documentos`, `Notificacoes` e `Conteudo`.
+Application e Domain são organizados por módulo: `Contas`, `Taberna`, `Campanhas`, `Fichas`, `Rolagens`, `Sessoes`, `SaidaDePlayer`, `Documentos`, `Notificacoes`, `Conversas` e `Conteudo`.
 
 ## Regra de dependência
 
@@ -1271,11 +1271,37 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 
 Nos testes, `NotificacoesDeTeste` grava notificações direto no banco, com o `created_at` controlável (`CriarNotificacaoAsync`), e lê as do usuário (`NotificacoesNoBancoAsync`).
 
+## Conversas
+
+Mensagens privadas entre amigos (1 a 1) e em grupo, em `/api/conversations`. Tudo exige login. **Só quem participa lê:** para qualquer outra pessoa a conversa não existe (404), nas rotas e no tempo real.
+
+| Rota                                              | O que faz                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /`                                           | as conversas da pessoa, com a última mensagem e o total de não lidas                                   |
+| `GET /{id}`                                       | uma conversa                                                                                           |
+| `POST /direct` `{userId}`                         | abre a conversa com um amigo, ou devolve a que já existe                                               |
+| `POST /groups`                                    | cria o grupo, com nome e amigos de quem cria                                                           |
+| `PUT /{id}` · `DELETE /{id}`                      | renomeia e exclui o grupo (só o dono)                                                                  |
+| `POST /{id}/members` · `DELETE /{id}/members/{userId}` | o dono põe amigos dele e tira gente; qualquer um tira a si mesmo (sair)                           |
+| `GET /{id}/messages`                              | as mensagens, da mais nova para a mais antiga, por cursor (30 por página, até 50)                      |
+| `POST /{id}/messages` `{text}`                    | envia (até 2000 caracteres)                                                                            |
+| `DELETE /{id}/messages/{messageId}`               | apaga para todos a própria mensagem: o texto sai do banco e fica o aviso de mensagem apagada           |
+| `POST /{id}/read`                                 | marca como lida até uma mensagem                                                                       |
+
+- **Amizade:** no 1 a 1, só amigos escrevem. Se a amizade acabar, o histórico continua legível e o envio é recusado; refeita a amizade, a mesma conversa volta. No grupo, a amizade só conta para pôr alguém.
+- **Grupo:** até 20 pessoas e nome de até 60 caracteres. Quem entra só vê as mensagens dali em diante. Se o dono sai, passa a ser quem está há mais tempo; quando sai o último, o grupo é apagado. Criar, renomear, entrar, sair e ser tirado viram mensagens do sistema.
+- **Limite:** 15 mensagens a cada 10 s por pessoa em cada conversa; acima disso, 429.
+- **Guarda de 1 ano:** o job `limpeza-de-mensagens` apaga as mais antigas (veja [Jobs](#jobs-hangfire)).
+- **Exclusão da conta:** as conversas 1 a 1 da pessoa são apagadas, e ela sai dos grupos pela mesma regra do dono.
+- As mensagens não criam notificação no sininho nem e-mail, e o texto nunca vai para o log. Não há criptografia de ponta a ponta.
+
+**Tempo real:** eventos do `NotificationHub`, só para quem participa: `ConversationMessage` `{conversationId, message}`, `ConversationMessageDeleted` `{conversationId, messageId}`, `ConversationRead` `{conversationId, userId, readUntil}`, `ConversationTyping` `{conversationId, userId}` e `ConversationChanged` `{conversationId, action: "created" | "updated" | "deleted"}` (`deleted` também para quem saiu ou foi tirado). A emissão fica no `EventosDasConversas`, com a porta `IConversasTempoReal`; falha ao empurrar só vira log.
+
 ## Tempo real
 
 SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[Authorize]` e a mesma autenticação:
 
-- `NotificationHub`, em **`/hubs/notifications`**: o sininho. O cliente não chama nenhum método; o hub só empurra os eventos para o usuário.
+- `NotificationHub`, em **`/hubs/notifications`**: o sininho. O hub empurra os eventos do sininho e das conversas para o usuário. O único método que o cliente chama é o `Typing(conversationId)` (veja [Conversas](#conversas)).
 - `CampaignHub`, em **`/hubs/campaign`**: o que muda numa campanha aberta. Veja [CampaignHub](#campaignhub).
 
 **Autenticação**
@@ -1359,7 +1385,7 @@ Hangfire (`Hangfire.AspNetCore` + `Hangfire.PostgreSql`) com storage no mesmo Po
 - **Fila de e-mail** (`IFilaDeEmail`, implementada por `HangfireFilaDeEmail`): a requisição só enfileira e o job `EnvioDeEmailJob` envia. Se o envio falhar, o job loga o assunto e o destinatário mascarado (`MascaraDeEmail`, como no envio direto, sem o corpo) e deixa a exceção subir para o Hangfire tentar de novo (tentativas automáticas padrão). A mensagem inteira fica gravada nos argumentos do job, com o destinatário em claro, e aparece no painel.
 - **Exceções com token:** `password_reset` e `email_confirmation` **não passam pela fila**, porque o token não pode ficar nas tabelas do Hangfire. Eles saem na hora pelo `EnvioDeEmail`; se falhar, loga mascarado e não quebra (veja [E-mail](#e-mail)).
 - **Lembretes de sessão:** `LembreteDeSessaoJob`, agendado (Scheduled) para 24h e 1h antes de cada sessão pelo `IAgendadorDeLembretes`. Veja [Sessões](#sessões).
-- **Limpeza:** o job recorrente diário `limpeza-de-notificacoes` (`LimpezaDeNotificacoes`) apaga as notificações com `created_at` de mais de **90 dias**, lidas ou não. O `limpeza-de-rolagens` (`LimpezaDeRolagens`), às 04:00 no fuso de `Agenda:FusoHorario`, apaga em lotes os pedidos de teste e as rolagens com mais de **7 dias** (veja [Rolagens](#rolagens)). Os dois são registrados no `Program`.
+- **Limpeza:** o job recorrente diário `limpeza-de-notificacoes` (`LimpezaDeNotificacoes`) apaga as notificações com `created_at` de mais de **90 dias**, lidas ou não. O `limpeza-de-rolagens` (`LimpezaDeRolagens`), às 04:00 no fuso de `Agenda:FusoHorario`, apaga em lotes os pedidos de teste e as rolagens com mais de **7 dias** (veja [Rolagens](#rolagens)). O `limpeza-de-mensagens` (`LimpezaDeMensagens`), diário, apaga as mensagens das conversas com mais de **1 ano**. Os três são registrados no `Program`.
 - **Painel** em `/hangfire`, **só em Development** (e, pelo padrão do Hangfire, só para requisições locais). Em produção o painel não é mapeado.
 - **Liga/desliga:** o Hangfire sobe em todos os ambientes, menos no `Testing`. A chave `Hangfire:Habilitado` força um ou outro.
 - **Testes:** no `Testing`, a `RPGuildApiFactory` usa uma `FakeFilaDeEmail`, que "executa o job" na hora para o `FakeEmailSender` e engole a falha, como um job faria. Com `usarHangfire: true`, a factory sobe o Hangfire de verdade no container; os testes da fila (`FilaHangfireTests`) usam isso para conferir os jobs gravados.
