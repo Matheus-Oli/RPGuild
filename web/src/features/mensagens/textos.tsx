@@ -37,7 +37,7 @@ export function resumoDaConversa(c: Conversa, meuId: string): string {
   if (m.type !== 'text') return textoDoAcontecimento(m, meuId)
   const texto = m.isDeleted ? 'Mensagem apagada' : m.text
   if (m.author.userId === meuId) return `Você: ${texto}`
-  return c.type === 'group' ? `${primeiroNome(m.author.name)}: ${texto}` : texto
+  return c.type !== 'direct' ? `${primeiroNome(m.author.name)}: ${texto}` : texto
 }
 
 /** A hora, se foi hoje; "Ontem"; ou o dia. */

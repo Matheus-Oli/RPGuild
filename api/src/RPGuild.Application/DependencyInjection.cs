@@ -76,6 +76,7 @@ public static class DependencyInjection
         services.AddScoped<LimpezaDeNotificacoes>();
         services.AddScoped<EventosDasConversas>();
         services.AddScoped<ConversaService>();
+        services.AddScoped<ChatDaCampanha>();
         services.AddScoped<LimpezaDeMensagens>();
         services.AddScoped<TourService>();
         services.AddScoped<MapaService>();

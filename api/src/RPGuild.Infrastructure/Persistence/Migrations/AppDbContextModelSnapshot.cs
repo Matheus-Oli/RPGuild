@@ -595,6 +595,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("activity_at");
 
+                    b.Property<Guid?>("CampanhaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
                     b.Property<string>("ChaveDoPar")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -615,6 +619,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_conversations");
+
+                    b.HasIndex("CampanhaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_conversations_campaign_id");
 
                     b.HasIndex("ChaveDoPar")
                         .IsUnique()
@@ -2312,6 +2320,12 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("RPGuild.Domain.Conversas.Conversa", b =>
                 {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampanhaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_conversations_campaigns_campaign_id");
+
                     b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")

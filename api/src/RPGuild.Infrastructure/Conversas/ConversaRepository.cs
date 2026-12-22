@@ -3,6 +3,7 @@ using Npgsql;
 using RPGuild.Application.Conversas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Taberna;
+using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Conversas;
 using RPGuild.Domain.Taberna;
 using RPGuild.Infrastructure.Persistence;
@@ -17,12 +18,15 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             from p in db.ParticipantesDasConversas
             where p.UserId == userId && (conversaId == null || p.ConversaId == conversaId)
             join c in db.Conversas on p.ConversaId equals c.Id
-            where conversaId != null || c.ChaveDoPar == null || db.MensagensDasConversas.Any(m => m.ConversaId == c.Id)
+            join campanha in db.Campanhas on c.CampanhaId equals (Guid?)campanha.Id into campanhas
+            from campanha in campanhas.DefaultIfEmpty()
+            where conversaId != null || (c.ChaveDoPar == null && c.CampanhaId == null) || db.MensagensDasConversas.Any(m => m.ConversaId == c.Id)
             orderby c.AtividadeEm descending, c.Id descending
             select new
             {
                 Conversa = c,
                 Eu = p,
+                Campanha = campanha,
                 Ultima = db.MensagensDasConversas
                     .Where(m => m.ConversaId == c.Id && m.CreatedAt >= p.EntrouEm)
                     .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
@@ -37,6 +41,8 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             })
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+        // As regras da mesa são um JSON convertido: o filtro do chat desligado é aqui, e não no banco.
+        minhas.RemoveAll(c => c.Campanha is not null && c.Campanha.OpcoesDeRegras.TemRegra(OpcoesDeRegras.SemChat));
         if (minhas.Count == 0)
         {
             return [];
@@ -59,7 +65,7 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             .Select(u => new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath))
             .ToDictionaryAsync(p => p.Id, cancellationToken);
 
-        var outros = minhas.Where(c => !c.Conversa.EhGrupo)
+        var outros = minhas.Where(c => c.Conversa.ChaveDoPar is not null)
             .SelectMany(c => membros[c.Conversa.Id].Select(m => m.Pessoa.Id))
             .Where(id => id != userId)
             .ToList();
@@ -73,7 +79,8 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
                 [.. membros[c.Conversa.Id]],
                 c.Ultima is not null && pessoas.TryGetValue(c.Ultima.AutorId, out var autor) ? new MensagemDaLista(c.Ultima, autor) : null,
                 c.NaoLidas,
-                !c.Conversa.EhGrupo && membros[c.Conversa.Id].Any(m => amigos.Contains(m.Pessoa.Id)))),
+                c.Conversa.ChaveDoPar is not null && membros[c.Conversa.Id].Any(m => amigos.Contains(m.Pessoa.Id)),
+                c.Campanha?.Nome)),
         ];
     }
 
@@ -85,6 +92,15 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     {
         var chave = Conversa.ChaveDe(a, b);
         return db.Conversas.SingleOrDefaultAsync(c => c.ChaveDoPar == chave, cancellationToken);
+    }
+
+    public Task<Conversa?> BuscarDaCampanhaAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        db.Conversas.SingleOrDefaultAsync(c => c.CampanhaId == campanhaId, cancellationToken);
+
+    public async Task<bool> ChatLigadoAsync(Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var regras = await db.Campanhas.Where(c => c.Id == campanhaId).Select(c => c.OpcoesDeRegras).SingleOrDefaultAsync(cancellationToken);
+        return regras is not null && !regras.TemRegra(OpcoesDeRegras.SemChat);
     }
 
     public async Task<IReadOnlyList<ParticipanteDaConversa>> ParticipantesAsync(Guid conversaId, CancellationToken cancellationToken) =>
@@ -139,7 +155,7 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             from p in db.ParticipantesDasConversas
             where p.UserId == userId
             join c in db.Conversas on p.ConversaId equals c.Id
-            where c.ChaveDoPar == null
+            where c.ChaveDoPar == null && c.CampanhaId == null
             select c.Id)
             .ToListAsync(cancellationToken);
 

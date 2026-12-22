@@ -1296,12 +1296,13 @@ Nos testes, `NotificacoesDeTeste` grava notificações direto no banco, com o `c
 
 ## Conversas
 
-Mensagens privadas entre amigos (1 a 1) e em grupo, em `/api/conversations`. Tudo exige login. **Só quem participa lê:** para qualquer outra pessoa a conversa não existe (404), nas rotas e no tempo real.
+Mensagens privadas entre amigos (1 a 1), em grupo e no chat de cada campanha, em `/api/conversations`. Tudo exige login. **Só quem participa lê:** para qualquer outra pessoa a conversa não existe (404), nas rotas e no tempo real.
 
 | Rota                                              | O que faz                                                                                              |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `GET /`                                           | as conversas da pessoa, com a última mensagem e o total de não lidas                                   |
 | `GET /{id}`                                       | uma conversa                                                                                           |
+| `GET /campaigns/{campaignId}`                     | o chat da campanha, mesmo ainda sem mensagens; 404 com ele desligado                                   |
 | `POST /direct` `{userId}`                         | abre a conversa com um amigo, ou devolve a que já existe                                               |
 | `POST /groups`                                    | cria o grupo, com nome e amigos de quem cria                                                           |
 | `PUT /{id}` · `DELETE /{id}`                      | renomeia e exclui o grupo (só o dono)                                                                  |
@@ -1313,6 +1314,7 @@ Mensagens privadas entre amigos (1 a 1) e em grupo, em `/api/conversations`. Tud
 
 - **Amizade:** no 1 a 1, só amigos escrevem. Se a amizade acabar, o histórico continua legível e o envio é recusado; refeita a amizade, a mesma conversa volta. No grupo, a amizade só conta para pôr alguém.
 - **Grupo:** até 20 pessoas e nome de até 60 caracteres. Quem entra só vê as mensagens dali em diante. Se o dono sai, passa a ser quem está há mais tempo; quando sai o último, o grupo é apagado. Criar, renomear, entrar, sair e ser tirado viram mensagens do sistema.
+- **Chat da campanha** (`type: "campaign"`, com `campaignId` e o nome da campanha): uma conversa por campanha, criada com ela. Participam o mestre e os jogadores: a entrada e a saída são gravadas junto com as da campanha (`CampanhaRepository` e `SaidaRepository`), e ninguém administra pelas rotas de grupo (404). Quem entra lê tudo desde o começo, sem contar como não lido. Só vai para a lista depois da primeira mensagem. A regra da mesa `chatOff` em `optionalRules` desliga: some da lista e o envio dá 403, mas as mensagens ficam. Excluir a campanha apaga o chat.
 - **Limite:** 15 mensagens a cada 10 s por pessoa em cada conversa; acima disso, 429.
 - **Guarda de 1 ano:** o job `limpeza-de-mensagens` apaga as mais antigas (veja [Jobs](#jobs-hangfire)).
 - **Exclusão da conta:** as conversas 1 a 1 da pessoa são apagadas, e ela sai dos grupos pela mesma regra do dono.

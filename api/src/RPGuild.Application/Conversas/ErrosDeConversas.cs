@@ -15,6 +15,9 @@ public static class ErrosDeConversas
     public static readonly Erro NaoSaoAmigos = new(
         TipoErro.Proibido, "Vocês não são amigos", "Só dá para mandar mensagem para quem está na sua Taberna.");
 
+    public static readonly Erro ChatDesligado = new(
+        TipoErro.Proibido, "Chat desligado", "O mestre desligou o chat desta campanha.");
+
     public static readonly Erro SoAmigosNoGrupo = new(
         TipoErro.Proibido, "Só amigos no grupo", "Você só pode colocar no grupo quem está na sua Taberna.");
 

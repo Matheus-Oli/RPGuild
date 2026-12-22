@@ -794,3 +794,30 @@
   gap: 12px;
   margin-top: 12px;
 }
+
+/* O chat dentro da página da campanha: uma caixa da altura da tela, embaixo da faixa do banner. */
+.ms-campanha {
+  max-width: none;
+  /* Sem o menu do site (72px), a barra de baixo, as folgas e a faixa da Bandeja e do Tour (56px),
+     que flutuam e tapariam a caixa de escrever. */
+  height: calc(
+    100dvh - 72px - var(--altura-barra-camp) - 24px - 56px - env(safe-area-inset-bottom)
+  );
+  margin: 12px 0 0;
+  scroll-margin-top: 84px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: rgb(var(--papiro-rgb) / 0.88);
+}
+
+@media (width >= 1024px) {
+  .ms-campanha {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    /* Menu (84px), faixa do banner (112px), a folga de cima (32px) e a faixa da Bandeja e do Tour. */
+    height: calc(100dvh - 84px - 112px - 32px - 76px);
+    margin: 0;
+    scroll-margin-top: 96px;
+  }
+}

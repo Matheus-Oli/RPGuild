@@ -288,6 +288,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | --- | --- | --- |
 | Mensagem | `Texto` | `text` |
 | Grupo | `Membros` | `members` |
+| Chat da campanha | `CampanhaId` | `campaignId` |
 | Rota | — (novo) | `/api/conversations` |
 | Eventos | — (novo) | `ConversationMessage`, `ConversationMessageDeleted`, `ConversationRead`, `ConversationTyping`, `ConversationChanged` |
 

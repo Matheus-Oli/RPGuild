@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   Map,
+  MessageCircle,
   Music,
   Network,
   Package,
@@ -34,6 +35,7 @@ export type IdDaSecao =
   | 'visao'
   | 'sessoes'
   | 'fichas'
+  | 'chat'
   | 'documentos'
   | 'mapa'
   | 'mapas-mentais'
@@ -55,6 +57,7 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'visao', titulo: 'Visão geral', icone: LayoutDashboard },
   { id: 'sessoes', titulo: 'Próximas sessões', icone: CalendarDays },
   { id: 'fichas', titulo: 'Fichas', icone: ScrollText },
+  { id: 'chat', titulo: 'Chat', icone: MessageCircle },
   { id: 'documentos', titulo: 'Documentos', icone: FileText },
   // Só aparece com o mapa ligado e com imagem.
   { id: 'mapa', titulo: 'Mapa', icone: Map },

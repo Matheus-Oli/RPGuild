@@ -8,7 +8,7 @@ using RPGuild.Domain.Conversas;
 namespace RPGuild.Application.Conversas;
 
 /// <summary>
-/// As conversas privadas (/api/conversations). Tudo parte da participação de quem chama: para os outros, a conversa
+/// As conversas (/api/conversations): privadas, de grupo e o chat de cada campanha. Tudo parte da participação de quem chama: para os outros, a conversa
 /// "não existe" (404). No grupo, cada um só vê as mensagens desde que entrou.
 /// </summary>
 public sealed class ConversaService(
@@ -31,6 +31,14 @@ public sealed class ConversaService(
         var encontrada = await conversas.ListarAsync(userId, conversaId, cancellationToken);
         return encontrada.Count == 0 ? ErrosDeConversas.ConversaNaoEncontrada : Resposta(encontrada[0]);
     }
+
+    /// <summary>
+    /// O chat da campanha, para o mestre e os jogadores, mesmo sem mensagens. Desligado pelo mestre, não existe (404).
+    /// </summary>
+    public async Task<Resultado<ConversaResponse>> DaCampanhaAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken) =>
+        await conversas.BuscarDaCampanhaAsync(campanhaId, cancellationToken) is { } chat
+            ? await ObterAsync(userId, chat.Id, cancellationToken)
+            : ErrosDeConversas.ConversaNaoEncontrada;
 
     /// <summary>
     /// A conversa com essa pessoa, criada agora se ainda não existe. Criar exige amizade; abrir a que já existe, não.
@@ -244,7 +252,7 @@ public sealed class ConversaService(
         var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
         if (!await PodeEscreverAsync(conversa, membros, userId, cancellationToken))
         {
-            return ErrosDeConversas.NaoSaoAmigos;
+            return conversa.CampanhaId is null ? ErrosDeConversas.NaoSaoAmigos : ErrosDeConversas.ChatDesligado;
         }
 
         var agora = relogio.GetUtcNow();
@@ -418,8 +426,10 @@ public sealed class ConversaService(
 
     private async Task<bool> PodeEscreverAsync(
         Conversa conversa, IReadOnlyList<ParticipanteDaConversa> membros, Guid userId, CancellationToken cancellationToken) =>
-        conversa.EhGrupo
-        || (membros.FirstOrDefault(m => m.UserId != userId) is { } outro && await SaoAmigosAsync(userId, outro.UserId, cancellationToken));
+        conversa.CampanhaId is { } campanhaId
+            ? await conversas.ChatLigadoAsync(campanhaId, cancellationToken)
+            : conversa.EhGrupo
+                || (membros.FirstOrDefault(m => m.UserId != userId) is { } outro && await SaoAmigosAsync(userId, outro.UserId, cancellationToken));
 
     private async Task<bool> SaoAmigosAsync(Guid userId, Guid outro, CancellationToken cancellationToken) =>
         (await conversas.AmigosEntreAsync(userId, [outro], cancellationToken)).Count > 0;
@@ -428,14 +438,15 @@ public sealed class ConversaService(
 
     private ConversaResponse Resposta(ConversaDaLista c) => new(
         c.Conversa.Id,
-        c.Conversa.EhGrupo ? "group" : "direct",
-        c.Conversa.Nome,
+        c.Conversa.CampanhaId is not null ? "campaign" : c.Conversa.EhGrupo ? "group" : "direct",
+        c.NomeDaCampanha ?? c.Conversa.Nome,
         c.Conversa.OwnerId,
+        c.Conversa.CampanhaId,
         [.. c.Membros.Select(m => new MembroDaConversaResponse(m.Pessoa.Id, m.Pessoa.Nome, m.Pessoa.Nick, Avatar(m.Pessoa), m.LidaAte))],
         c.Ultima is null ? null : Resposta(c.Ultima),
         c.NaoLidas,
         c.Conversa.EhGrupo && c.Eu.LidaAte is null,
-        c.Conversa.EhGrupo || c.SaoAmigos,
+        c.Conversa.ChaveDoPar is null || c.SaoAmigos,
         c.Conversa.AtividadeEm);
 
     private MensagemResponse Resposta(MensagemDaLista m) => new(

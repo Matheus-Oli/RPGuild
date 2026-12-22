@@ -159,6 +159,7 @@ Conversas entre amigos e em grupo, em `/mensagens/:id?/:painel?` (`src/features/
 - **Tempo real:** a mesma conexão do sininho (`src/lib/tempo-real/sininho.ts`). Ao reconectar, a lista e a conversa aberta são buscadas de novo.
 - **Não lidas:** número no ícone e somado ao título da aba. A conversa só conta como lida com a janela em foco.
 - **Som:** curto, gerado no navegador (`src/lib/somDasMensagens.ts`), com o botão de desligar no topo da lista; a escolha fica no navegador.
+- **Chat da campanha:** a mesma conversa aparece na lista e na área Chat da página da campanha (`src/features/campanhas/pagina/SecaoChat.tsx`), com as não lidas no menu lateral e na barra do celular. A chave `chatOff` das regras da mesa desliga (`pagina/chat.ts`).
 - **Atalhos:** botão Mensagem no perfil de um amigo e na lista de amigos da Taberna.
 - A área das mensagens é `column-reverse`: o zero da rolagem é o fim da conversa.
 

@@ -2,17 +2,31 @@ using Microsoft.EntityFrameworkCore;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Taberna;
 using RPGuild.Domain.Campanhas;
+using RPGuild.Domain.Conversas;
 using RPGuild.Infrastructure.Persistence;
 
 namespace RPGuild.Infrastructure.Campanhas;
 
 public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, ICampanhasEmComum
 {
-    public async Task AdicionarAsync(Campanha campanha, CancellationToken cancellationToken) =>
+    public async Task AdicionarAsync(Campanha campanha, CancellationToken cancellationToken)
+    {
         await db.Campanhas.AddAsync(campanha, cancellationToken);
 
-    public async Task AdicionarJogadorAsync(MembroDaCampanha membro, CancellationToken cancellationToken) =>
+        var chat = Conversa.DaCampanha(campanha.Id, campanha.CreatedAt);
+        db.Conversas.Add(chat);
+        db.ParticipantesDasConversas.Add(ParticipanteDaConversa.EntrarNaCampanha(chat, campanha.OwnerId, campanha.CreatedAt));
+    }
+
+    public async Task AdicionarJogadorAsync(MembroDaCampanha membro, CancellationToken cancellationToken)
+    {
         await db.MembrosDeCampanha.AddAsync(membro, cancellationToken);
+
+        if (await db.Conversas.SingleOrDefaultAsync(c => c.CampanhaId == membro.CampaignId, cancellationToken) is { } chat)
+        {
+            db.ParticipantesDasConversas.Add(ParticipanteDaConversa.EntrarNaCampanha(chat, membro.UserId, membro.JoinedAt));
+        }
+    }
 
     public Task<Campanha?> BuscarPorIdAsync(Guid campanhaId, CancellationToken cancellationToken) =>
         db.Campanhas.SingleOrDefaultAsync(c => c.Id == campanhaId, cancellationToken);

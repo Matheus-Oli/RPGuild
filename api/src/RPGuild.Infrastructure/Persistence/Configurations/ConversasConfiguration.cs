@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Conversas;
 using RPGuild.Infrastructure.Identity;
 
@@ -15,11 +16,20 @@ public sealed class ConversaConfiguration : IEntityTypeConfiguration<Conversa>
         builder.Property(c => c.Id).ValueGeneratedNever();
         builder.Property(c => c.Nome).HasColumnName("name").HasMaxLength(Conversa.NomeTamanhoMaximo);
         builder.Property(c => c.ChaveDoPar).HasColumnName("pair_key").HasMaxLength(64);
+        builder.Property(c => c.CampanhaId).HasColumnName("campaign_id");
         builder.Property(c => c.AtividadeEm).HasColumnName("activity_at");
         builder.Ignore(c => c.EhGrupo);
 
         // Uma conversa só por par de amigos (os grupos têm a chave nula, que não entra na conta).
         builder.HasIndex(c => c.ChaveDoPar).IsUnique();
+
+        // Um chat por campanha, apagado junto com ela.
+        builder.HasIndex(c => c.CampanhaId).IsUnique();
+        builder.HasOne<Campanha>()
+            .WithMany()
+            .HasForeignKey(c => c.CampanhaId)
+            .HasConstraintName("fk_conversations_campaigns_campaign_id")
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Quem apaga a conta já passou o grupo adiante; o set null é só a rede de segurança.
         builder.HasOne<ApplicationUser>()
@@ -32,6 +42,11 @@ public sealed class ConversaConfiguration : IEntityTypeConfiguration<Conversa>
 
 public sealed class ParticipanteDaConversaConfiguration : IEntityTypeConfiguration<ParticipanteDaConversa>
 {
+    /// <summary>
+    /// Nome da PK (conversation_id, user_id), dado pela convenção snake_case.
+    /// </summary>
+    public const string ChavePrimaria = "pk_conversation_members";
+
     public void Configure(EntityTypeBuilder<ParticipanteDaConversa> builder)
     {
         builder.ToTable("conversation_members");

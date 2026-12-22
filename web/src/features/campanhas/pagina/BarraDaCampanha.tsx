@@ -3,12 +3,15 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import type { IdDaArea } from './areas'
-import { Selo, type MenuDaCampanhaProps } from './MenuLateral'
+import { ContaDoChat, Selo, type MenuDaCampanhaProps } from './MenuLateral'
 import { ancoraDaSecao, SECOES } from './secoes'
 
 /** Campo que abre o teclado virtual: com ele em foco, a barra sai do caminho. */
 const CAMPO_DE_TEXTO =
   'input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=reset],[type=range],[type=color],[type=file]),textarea,select,[contenteditable]:not([contenteditable=false])'
+
+/** Acima disto, a barra usa os nomes curtos: os inteiros não cabem na largura de cada item. */
+const ITENS_COM_NOME_INTEIRO = 6
 
 /** Quanto arrastar a lista para baixo até ela fechar. */
 const ARRASTO_QUE_FECHA = 60
@@ -44,6 +47,7 @@ export function BarraDaCampanha({
   irParaArea,
   irPara,
   ehNova,
+  naoLidas,
   escondida,
 }: MenuDaCampanhaProps & {
   /** Uma tela cheia cobre a página. */
@@ -126,8 +130,10 @@ export function BarraDaCampanha({
         inert={digitando}
         data-tour="campanha-menu"
       >
-        {areas.map(({ id, titulo, icone: Icone, secoes }) => {
+        {areas.map(({ id, titulo, curto, icone: Icone, secoes }) => {
           const temLista = secoes.length > 1
+          const conta = id === 'chat' ? naoLidas : 0
+          const nome = areas.length > ITENS_COM_NOME_INTEIRO ? (curto ?? titulo) : titulo
           return (
             <button
               key={id}
@@ -147,13 +153,14 @@ export function BarraDaCampanha({
             >
               <span className="relative flex">
                 <Icone aria-hidden="true" size={24} strokeWidth={1.6} />
-                {secoes.some(ehNova) && (
+                {conta > 0 && <ContaDoChat total={conta} />}
+                {!conta && secoes.some(ehNova) && (
                   <span className="camp-novidade-ponto">
                     <span className="sr-only">Novidade:</span>
                   </span>
                 )}
               </span>
-              <span>{titulo}</span>
+              <span>{nome}</span>
             </button>
           )
         })}
