@@ -282,6 +282,9 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Onde | C# | JSON |
 | --- | --- | --- |
 | Mapa mental | `Nome`, `Travado`, `Versao`, `Nos`, `Ligacoes`, `Apagados` | `name`, `locked`, `version`, `nodes`, `links`, `removed` |
+| Item | `Nota`, `Link`, `Imagem` (`Url`, `Largura`, `Altura`) | `note`, `link`, `image` (`url`, `width`, `height`) |
+| Comentário | `NoId`, `AutorNome`, `Texto`, `CriadoEm` | `nodeId`, `authorName`, `text`, `createdAt` |
+| Versão | `MudadoEm`, `AutorNome`, `QuantosNos` | `changedAt`, `authorName`, `nodeCount` |
 | Rota | — (novo) | `/api/campaigns/{id}/mind-maps` |
 | Evento | — (novo) | `MindMapChanged` |
 

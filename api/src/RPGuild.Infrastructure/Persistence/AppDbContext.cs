@@ -84,6 +84,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<MapaMental> MapasMentais => Set<MapaMental>();
 
+    public DbSet<VersaoDoMapaMental> VersoesDosMapasMentais => Set<VersaoDoMapaMental>();
+
+    public DbSet<ComentarioDoMapaMental> ComentariosDosMapasMentais => Set<ComentarioDoMapaMental>();
+
     public DbSet<VeiculoDoGrupo> VeiculosDoGrupo => Set<VeiculoDoGrupo>();
 
     public DbSet<PedidoDeFabricacao> PedidosDeFabricacao => Set<PedidoDeFabricacao>();

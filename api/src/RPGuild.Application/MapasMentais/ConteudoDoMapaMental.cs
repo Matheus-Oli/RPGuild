@@ -11,6 +11,8 @@ public sealed class ConteudoDoMapaMental
 {
     public const string RaizId = "root";
 
+    private static readonly JsonSerializerOptions SemNulos = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
+
     private readonly Dictionary<string, NoDoMapaMental> _nos;
     private readonly Dictionary<string, LigacaoDoMapaMental> _ligacoes;
 
@@ -32,7 +34,9 @@ public sealed class ConteudoDoMapaMental
         return new(guardado.Nos, guardado.Ligacoes);
     }
 
-    public string ParaJson() => JsonSerializer.Serialize(new Guardado([.. _nos.Values], [.. _ligacoes.Values]));
+    public string ParaJson() => JsonSerializer.Serialize(new Guardado([.. _nos.Values], [.. _ligacoes.Values]), SemNulos);
+
+    public bool Tem(string noId) => _nos.ContainsKey(noId);
 
     public IReadOnlyList<NoDoMapaMental> FilhosDaRaiz() =>
         [.. _nos.Values.Where(n => n.PaiId == RaizId).OrderBy(n => n.Ordem).ThenBy(n => n.Id, StringComparer.Ordinal)];
@@ -51,7 +55,7 @@ public sealed class ConteudoDoMapaMental
         foreach (var no in nos)
         {
             _nos[no.Id] = no.Id == RaizId
-                ? new(RaizId, null, 0, no.Texto, Cor: no.Cor)
+                ? no with { PaiId = null, Ordem = 0, Lado = null }
                 : no with { Lado = no.PaiId == RaizId ? no.Lado : null };
         }
 
@@ -84,6 +88,15 @@ public sealed class ConteudoDoMapaMental
             [.. ligacoes.Select(l => l.Id).Distinct().Where(_ligacoes.ContainsKey).Select(id => _ligacoes[id])],
             [.. sumiram]);
     }
+
+    /// <summary>
+    /// Deixa o mapa como o outro conteúdo (uma versão antiga) e devolve o que mudou.
+    /// </summary>
+    public (List<NoDoMapaMental> Nos, List<LigacaoDoMapaMental> Ligacoes, List<string> Apagados) VoltarPara(ConteudoDoMapaMental outro) =>
+        Mudar(
+            [.. outro.Nos],
+            [.. outro.Ligacoes],
+            [.. _nos.Keys.Where(id => !outro._nos.ContainsKey(id)), .. _ligacoes.Keys.Where(id => !outro._ligacoes.ContainsKey(id))]);
 
     private void VoltarParaOPaiDeAntes(IEnumerable<NoDoMapaMental> nos, Dictionary<string, NoDoMapaMental> nosAntes)
     {

@@ -11,12 +11,39 @@ public static partial class RegrasDoMapaMental
     public const int MaximoDeNos = 1000;
     public const int MaximoDeLigacoes = 300;
     public const int TextoTamanhoMaximo = 500;
+    public const int NotaTamanhoMaximo = 4000;
+    public const int LinkTamanhoMaximo = 2000;
+    public const int MaximoDeComentarios = 500;
+    public const int MaximoDeVersoes = 40;
+
+    /// <summary>
+    /// Do conteúdo guardado, em caracteres: as notas de 1000 itens passariam de 4 MB.
+    /// </summary>
+    public const int ConteudoTamanhoMaximo = 1_000_000;
+
+    /// <summary>
+    /// Uma versão a cada tanto tempo de edição, ou antes de apagar muita coisa de uma vez.
+    /// </summary>
+    public static readonly TimeSpan IntervaloEntreVersoes = TimeSpan.FromMinutes(5);
+    public const int MuitosApagados = 5;
 
     /// <summary>
     /// Ids criados no front (o do Mind Elixir ou um UUID).
     /// </summary>
     [GeneratedRegex("^[A-Za-z0-9_-]{1,40}$")]
     public static partial Regex Id();
+
+    [GeneratedRegex("^/campanhas/[0-9a-f-]{36}/(fichas|documentos)/[0-9a-f-]{36}$")]
+    private static partial Regex LinkDoSite();
+
+    /// <summary>
+    /// Só http, https ou uma ficha ou documento do site: nada de "javascript:".
+    /// </summary>
+    public static bool LinkServe(string link) =>
+        link.Length <= LinkTamanhoMaximo
+        && (LinkDoSite().IsMatch(link)
+            || (Uri.TryCreate(link, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                && link.StartsWith("http", StringComparison.OrdinalIgnoreCase)));
 
     [GeneratedRegex("^[a-z]{1,20}$")]
     public static partial Regex Cor();
@@ -43,6 +70,27 @@ public static class ErrosDoMapaMental
         TipoErro.Conflito,
         "Mapa grande demais",
         $"O mapa mental pode ter até {RegrasDoMapaMental.MaximoDeNos} itens e {RegrasDoMapaMental.MaximoDeLigacoes} ligações.");
+
+    public static readonly Erro PesadoDemais = new(
+        TipoErro.Conflito, "Mapa grande demais", "O mapa mental tem texto demais. Apague ou encurte algumas notas.");
+
+    public static readonly Erro ImagemDeFora = new(
+        TipoErro.Validacao, "Imagem inválida", "Envie a imagem pelo site.");
+
+    public static readonly Erro ItemNaoEncontrado = new(
+        TipoErro.NaoEncontrado, "Item não encontrado", "Alguém apagou este item do mapa.");
+
+    public static readonly Erro ComentarioNaoEncontrado = new(
+        TipoErro.NaoEncontrado, "Comentário não encontrado", "O comentário não existe mais.");
+
+    public static readonly Erro ComentarioDeOutro = new(
+        TipoErro.Proibido, "Comentário de outra pessoa", "Só o autor ou o mestre apaga o comentário.");
+
+    public static readonly Erro ComentariosDemais = new(
+        TipoErro.Conflito, "Comentários demais", $"O mapa mental já tem {RegrasDoMapaMental.MaximoDeComentarios} comentários, o máximo.");
+
+    public static readonly Erro VersaoNaoEncontrada = new(
+        TipoErro.NaoEncontrado, "Versão não encontrada", "Esta versão do mapa mental não existe mais.");
 }
 
 public sealed class CriarMapaMentalRequestValidator : AbstractValidator<CriarMapaMentalRequest>
@@ -70,6 +118,19 @@ public sealed class EditarMapaMentalRequestValidator : AbstractValidator<EditarM
     }
 }
 
+public sealed class ComentarRequestValidator : AbstractValidator<ComentarRequest>
+{
+    public ComentarRequestValidator()
+    {
+        RuleFor(r => r.NoId).NotEmpty().WithMessage("Informe o item.");
+        RuleFor(r => r.Texto)
+            .Cascade(CascadeMode.Stop)
+            .Must(t => !string.IsNullOrWhiteSpace(t) && !t.Contains('\0')).WithMessage("Escreva o comentário.")
+            .MaximumLength(ComentarioDoMapaMental.TextoTamanhoMaximo)
+            .WithMessage($"O comentário pode ter no máximo {ComentarioDoMapaMental.TextoTamanhoMaximo} caracteres.");
+    }
+}
+
 public sealed class MudarMapaMentalRequestValidator : AbstractValidator<MudarMapaMentalRequest>
 {
     public MudarMapaMentalRequestValidator()
@@ -94,7 +155,10 @@ public sealed class MudarMapaMentalRequestValidator : AbstractValidator<MudarMap
         && !string.IsNullOrWhiteSpace(n.Texto)
         && TextoServe(n.Texto)
         && (n.Lado is null or 0 or 1)
-        && (n.Cor is null || RegrasDoMapaMental.Cor().IsMatch(n.Cor));
+        && (n.Cor is null || RegrasDoMapaMental.Cor().IsMatch(n.Cor))
+        && (n.Nota is null || (n.Nota.Length <= RegrasDoMapaMental.NotaTamanhoMaximo && !n.Nota.Contains('\0')))
+        && (n.Link is null || RegrasDoMapaMental.LinkServe(n.Link))
+        && (n.Imagem is null || (n.Imagem.Url is not null && n.Imagem.Largura is > 0 and <= 20_000 && n.Imagem.Altura is > 0 and <= 20_000));
 
     private static bool Serve(LigacaoDoMapaMental? l) =>
         l is not null

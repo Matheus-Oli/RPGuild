@@ -104,7 +104,7 @@ export interface EventosDaCampanha {
   MindMapChanged: {
     campaignId: string
     mindMapId: string
-    action: 'created' | 'updated' | 'deleted' | 'content'
+    action: 'created' | 'updated' | 'deleted' | 'content' | 'comments'
     change: MudancaDoMapaMental | null
   }
 }

@@ -57,16 +57,7 @@ public static class CaminhoDeImagemDeDocumento
     /// O path no bucket de uma URL pública de imagem de documento, ou null se a URL não é do storage (ou não é da pasta
     /// documents/). <paramref name="urlPublica"/> monta a URL pública de um path (IStorageService.ObterUrlPublica).
     /// </summary>
-    public static string? PathDaUrl(string url, Func<string, string> urlPublica)
-    {
-        var prefixo = urlPublica($"{Pasta.Nome}/");
-        if (!url.StartsWith(prefixo, StringComparison.Ordinal) || url.Contains('?') || url.Contains('#'))
-        {
-            return null;
-        }
-
-        return $"{Pasta.Nome}/{string.Join('/', url[prefixo.Length..].Split('/').Select(Uri.UnescapeDataString))}";
-    }
+    public static string? PathDaUrl(string url, Func<string, string> urlPublica) => Pasta.PathDaUrl(url, urlPublica);
 }
 
 /// <summary>
@@ -82,12 +73,23 @@ public static class CaminhoDeMapa
 }
 
 /// <summary>
+/// Onde ficam as imagens dos itens dos mapas mentais no bucket: mindmaps/{userId}/{guid}.{ext}. Como a do documento, vai
+/// no conteúdo pela URL pública.
+/// </summary>
+public static class CaminhoDeImagemDeMapaMental
+{
+    private static readonly PastaDoUsuario Pasta = new("mindmaps");
+
+    public static string Gerar(Guid userId, string contentType) => Pasta.Gerar(userId, contentType);
+
+    public static string? PathDaUrl(string url, Func<string, string> urlPublica) => Pasta.PathDaUrl(url, urlPublica);
+}
+
+/// <summary>
 /// Uma pasta por usuário dentro de uma pasta do bucket ({pasta}/{userId}/{guid}.{ext}).
 /// </summary>
 internal sealed class PastaDoUsuario(string pasta)
 {
-    public string Nome => pasta;
-
     public string Gerar(Guid userId, string contentType) =>
         $"{Prefixo(userId)}{Guid.NewGuid()}.{TiposDeImagem.Extensao(contentType)}";
 
@@ -103,6 +105,20 @@ internal sealed class PastaDoUsuario(string pasta)
         return resto.Length > 0
             && !resto.Contains('\\')
             && resto.Split('/').All(segmento => segmento is not ("" or "." or ".."));
+    }
+
+    /// <summary>
+    /// O path de uma URL pública desta pasta, ou null se ela é de outro lugar.
+    /// </summary>
+    public string? PathDaUrl(string url, Func<string, string> urlPublica)
+    {
+        var prefixo = urlPublica($"{pasta}/");
+        if (!url.StartsWith(prefixo, StringComparison.Ordinal) || url.Contains('?') || url.Contains('#'))
+        {
+            return null;
+        }
+
+        return $"{pasta}/{string.Join('/', url[prefixo.Length..].Split('/').Select(Uri.UnescapeDataString))}";
     }
 
     private string Prefixo(Guid userId) => $"{pasta}/{userId}/";

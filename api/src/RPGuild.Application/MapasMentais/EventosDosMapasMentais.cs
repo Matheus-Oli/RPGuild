@@ -11,7 +11,7 @@ public interface IMapasMentaisTempoReal
     Task MapaMudouAsync(MapaMentalMudouEvento evento, CancellationToken cancellationToken);
 }
 
-/// <param name="Acao">"created", "updated" (nome ou trava), "deleted" ou "content".</param>
+/// <param name="Acao">"created", "updated" (nome ou trava), "deleted", "content" ou "comments".</param>
 /// <param name="Mudanca">Só no "content": o que mudou, para as telas abertas aplicarem sem buscar de novo.</param>
 public sealed record MapaMentalMudouEvento(
     [property: JsonPropertyName("campaignId")] Guid CampanhaId,

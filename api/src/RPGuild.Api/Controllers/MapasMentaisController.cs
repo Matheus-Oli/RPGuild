@@ -95,4 +95,86 @@ public sealed class MapasMentaisController(MapaMentalService mapas) : Controller
         var resultado = await mapas.ApagarAsync(User.Id(), campaignId, mindMapId, cancellationToken);
         return this.ParaResposta(resultado, _ => NoContent());
     }
+
+    /// <summary>
+    /// As versões guardadas, da mais nova à mais antiga.
+    /// </summary>
+    [HttpGet("{mindMapId:guid}/versions")]
+    [ProducesResponseType<IReadOnlyList<VersaoNaListaResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Versoes(
+        Guid campaignId, Guid mindMapId, CancellationToken cancellationToken)
+    {
+        var resultado = await mapas.VersoesAsync(User.Id(), campaignId, mindMapId, cancellationToken);
+        return this.ParaResposta(resultado, v => Ok(v));
+    }
+
+    /// <summary>
+    /// Uma versão inteira, para ver antes de voltar.
+    /// </summary>
+    [HttpGet("{mindMapId:guid}/versions/{versionId:guid}")]
+    [ProducesResponseType<VersaoResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Versao(
+        Guid campaignId, Guid mindMapId, Guid versionId, CancellationToken cancellationToken)
+    {
+        var resultado = await mapas.VersaoAsync(User.Id(), campaignId, mindMapId, versionId, cancellationToken);
+        return this.ParaResposta(resultado, v => Ok(v));
+    }
+
+    /// <summary>
+    /// O mapa volta a ser como na versão; o estado de agora fica guardado como outra.
+    /// </summary>
+    [HttpPost("{mindMapId:guid}/versions/{versionId:guid}/restore")]
+    [ProducesResponseType<MudancaDoMapaMental>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> VoltarPara(
+        Guid campaignId, Guid mindMapId, Guid versionId, CancellationToken cancellationToken)
+    {
+        var resultado = await mapas.VoltarParaAsync(User.Id(), campaignId, mindMapId, versionId, cancellationToken);
+        return this.ParaResposta(resultado, m => Ok(m));
+    }
+
+    /// <summary>
+    /// Os comentários de todos os itens, do mais antigo ao mais novo.
+    /// </summary>
+    [HttpGet("{mindMapId:guid}/comments")]
+    [ProducesResponseType<IReadOnlyList<ComentarioResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Comentarios(
+        Guid campaignId, Guid mindMapId, CancellationToken cancellationToken)
+    {
+        var resultado = await mapas.ComentariosAsync(User.Id(), campaignId, mindMapId, cancellationToken);
+        return this.ParaResposta(resultado, c => Ok(c));
+    }
+
+    /// <summary>
+    /// Comenta num item.
+    /// </summary>
+    [HttpPost("{mindMapId:guid}/comments")]
+    [ProducesResponseType<ComentarioResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Comentar(
+        Guid campaignId, Guid mindMapId, ComentarRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await mapas.ComentarAsync(User.Id(), campaignId, mindMapId, request, cancellationToken);
+        return this.ParaResposta(resultado, c => StatusCode(StatusCodes.Status201Created, c));
+    }
+
+    /// <summary>
+    /// O autor ou o mestre.
+    /// </summary>
+    [HttpDelete("{mindMapId:guid}/comments/{commentId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ApagarComentario(
+        Guid campaignId, Guid mindMapId, Guid commentId, CancellationToken cancellationToken)
+    {
+        var resultado = await mapas.ApagarComentarioAsync(User.Id(), campaignId, mindMapId, commentId, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
 }

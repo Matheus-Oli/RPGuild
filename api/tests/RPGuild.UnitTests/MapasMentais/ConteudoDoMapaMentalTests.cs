@@ -125,6 +125,34 @@ public class ConteudoDoMapaMentalTests
         new MudarMapaMentalRequestValidator().Validate(request).IsValid.ShouldBeFalse();
     }
 
+    [Fact]
+    public void VoltarPara_DeixaComoAVersaoEDizOQueMudou()
+    {
+        var versao = Mapa(No("a") with { Nota = "segredo" }, No("b", "a"));
+        var mapa = ConteudoDoMapaMental.Ler(versao.ParaJson());
+        mapa.Mudar([No("b"), No("c", "b"), No("a", "c")], [new("l", "b", "c", "")], []);
+
+        var (_, _, apagados) = mapa.VoltarPara(versao);
+
+        mapa.Nos.ShouldBe(versao.Nos, ignoreOrder: true);
+        mapa.Ligacoes.ShouldBeEmpty();
+        apagados.ShouldBe(["c", "l"], ignoreOrder: true);
+    }
+
+    [Theory]
+    [InlineData("https://www.exemplo.com/a?b=c", true)]
+    [InlineData("/campanhas/0193a7a0-0000-7000-8000-000000000000/fichas/0193a7a0-0000-7000-8000-000000000001", true)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("data:text/html,x", false)]
+    [InlineData("//exemplo.com", false)]
+    [InlineData("/configuracoes", false)]
+    public void Validador_SoAceitaLinkSeguro(string link, bool serve)
+    {
+        var request = new MudarMapaMentalRequest([No("a") with { Link = link }], null, null);
+
+        new MudarMapaMentalRequestValidator().Validate(request).IsValid.ShouldBe(serve);
+    }
+
     private static NoDoMapaMental No(string id, string pai = Raiz) => new(id, pai, 1, id);
 
     private static ConteudoDoMapaMental Mapa(params NoDoMapaMental[] nos)

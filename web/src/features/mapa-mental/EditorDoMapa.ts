@@ -1,12 +1,15 @@
 import MindElixir, { type NodeObj, type Topic } from 'mind-elixir'
 import {
   mudarMapaMental,
+  NOTA_MAXIMA,
   RAIZ,
   type MapaMental,
   type MudancaDoMapaMental,
+  type NoDoMapaMental,
 } from '@/lib/api/mapasMentais'
 import { isApiError } from '@/lib/api/problem'
 import {
+  aparencia,
   aplicar,
   aplicarDaApi,
   conteudoDe,
@@ -17,8 +20,10 @@ import {
   vazia,
   type Conteudo,
   type Diferenca,
+  type ExtrasDoItem,
 } from './conteudo'
-import { estiloDaCor } from './cores'
+import { linkServe } from './extras'
+import { TEMA } from './tema'
 
 export interface EstadoDoEditor {
   /** `salvo`, `salvando`, ou `sem-conexao` (tentando de novo). */
@@ -36,7 +41,15 @@ export interface EstadoDoEditor {
   vazio: boolean
   /** Em %. */
   zoom: number
+  /** O conteúdo como está na tela, com o que ainda não foi gravado. */
+  conteudo: Conteudo
 }
+
+/** Os selos do item que abrem alguma coisa. */
+export type Selo = 'nota' | 'link' | 'comentarios'
+const SELOS: Selo[] = ['nota', 'link', 'comentarios']
+/** Quanto o dedo pode errar o selo (px). */
+const FOLGA_DO_SELO = 6
 
 export type Lado = 'esquerda' | 'direita'
 
@@ -51,6 +64,7 @@ export const ESTADO_INICIAL: EstadoDoEditor = {
   ligando: false,
   vazio: false,
   zoom: 100,
+  conteudo: { nos: new Map(), ligacoes: new Map() },
 }
 
 const TEXTOS_DO_MENU = {
@@ -85,22 +99,40 @@ const TECLAS = new Set([
 ])
 const TECLAS_COM_CTRL = new Set(['Enter', '=', '-', '0', 'c', 'x', 'v'])
 
+/** Com menos que isto livre à esquerda, o painel está embaixo, e não do lado (px). */
+const FOLGA_DO_LADO = 100
 const PASSOS_NO_HISTORICO = 100
 const ESPERA_DO_CLIQUE_DUPLO_MS = 300
 const ESPERA_MAXIMA_MS = 15_000
 /** No celular, um mapa grande abre legível, no meio, em vez de inteiro e minúsculo. */
 const MENOR_ZOOM_AO_ABRIR = 0.7
 
-/** O item colado pode vir de fora: só o texto, a cor e os filhos entram (nada de HTML pronto). */
+const texto = (v: unknown) => (typeof v === 'string' && v ? v : null)
+
+/** O item colado pode vir de fora: só o que o site conhece entra (nada de HTML pronto). */
 function limparColado(obj: NodeObj) {
   const permitidos = new Set(['id', 'topic', 'metadata', 'children', 'expanded', 'parent'])
   for (const chave of Object.keys(obj)) {
     if (!permitidos.has(chave)) delete (obj as unknown as Record<string, unknown>)[chave]
   }
   obj.topic = String(obj.topic ?? '')
-  const cor = (obj.metadata as { cor?: unknown } | undefined)?.cor
-  obj.metadata = { cor: typeof cor === 'string' ? cor : null }
-  obj.style = estiloDaCor(obj.metadata.cor)
+  const extras = (obj.metadata ?? {}) as Partial<Record<keyof ExtrasDoItem, unknown>>
+  const link = texto(extras.link)
+  const imagem = extras.imagem as Partial<ExtrasDoItem['imagem']>
+  const limpos: ExtrasDoItem = {
+    cor: texto(extras.cor),
+    nota: texto(extras.nota)?.slice(0, NOTA_MAXIMA) ?? null,
+    link: link && linkServe(link) ? link : null,
+    imagem:
+      imagem &&
+      /^https?:.*\/mindmaps\//.test(String(imagem.url)) &&
+      Number(imagem.width) > 0 &&
+      Number(imagem.height) > 0
+        ? { url: imagem.url!, width: Number(imagem.width), height: Number(imagem.height) }
+        : null,
+  }
+  obj.metadata = limpos
+  Object.assign(obj, aparencia(limpos))
   obj.children?.forEach(limparColado)
 }
 
@@ -115,6 +147,7 @@ export class EditorDoMapa {
   private readonly aoMudar: (estado: EstadoDoEditor) => void
   private readonly aoRecusar: (erro: unknown) => void
   private readonly recarregar: () => void
+  private readonly aoAbrirSelo: (id: string, selo: Selo) => void
 
   /** O último conteúdo confirmado pela API, e a versão dele. */
   private servidor: Conteudo
@@ -128,6 +161,8 @@ export class EditorDoMapa {
   private pendentes: (() => void)[] = []
   private desfeitos: { ida: Diferenca; volta: Diferenca }[] = []
   private feitos: { ida: Diferenca; volta: Diferenca }[] = []
+  /** Quantos comentários cada item tem. */
+  private comentarios: ReadonlyMap<string, number> = new Map()
   private estado = ESTADO_INICIAL
   private falhas = 0
   private novaTentativa = 0
@@ -147,12 +182,14 @@ export class EditorDoMapa {
       aoMudar: (estado: EstadoDoEditor) => void
       aoRecusar: (erro: unknown) => void
       recarregar: () => void
+      aoAbrirSelo: (id: string, selo: Selo) => void
     },
   ) {
     this.mapa = mapa
     this.aoMudar = ouvintes.aoMudar
     this.aoRecusar = ouvintes.aoRecusar
     this.recarregar = ouvintes.recarregar
+    this.aoAbrirSelo = ouvintes.aoAbrirSelo
     this.servidor = this.local = this.naTela = conteudoDe(mapa)
     this.versao = mapa.version
 
@@ -174,32 +211,13 @@ export class EditorDoMapa {
           return true
         },
       },
-      theme: {
-        name: 'RPGuild',
-        palette: ['azul', 'terracota', 'verde', 'ouro', 'vinho'].map((c) => `var(--mm-${c})`),
-        cssVar: {
-          '--main-color': 'var(--tinta)',
-          '--main-bgcolor': 'var(--folha)',
-          '--main-bgcolor-transparent': 'var(--folha)',
-          '--color': 'var(--tinta)',
-          '--bgcolor': 'var(--papiro)',
-          '--root-color': 'var(--mm-sobre-cor)',
-          '--root-bgcolor': 'var(--mm-raiz)',
-          '--root-border-color': 'transparent',
-          '--selected': 'var(--azul-escuro)',
-          '--accent-color': 'var(--azul-escuro)',
-          '--panel-color': 'var(--tinta)',
-          '--panel-bgcolor': 'var(--folha)',
-          '--panel-border-color': 'var(--border)',
-          '--topic-padding': '3px 8px',
-        },
-      },
+      theme: TEMA,
     })
     void this.iniciar(el)
   }
 
   private async iniciar(el: HTMLElement) {
-    const erro = await this.mind.init(paraMindElixir(this.local, new Set()))
+    const erro = await this.mind.init(paraMindElixir(this.local))
     if (erro || this.destruido) return
     this.pronto = true
     const { bus } = this.mind
@@ -244,14 +262,32 @@ export class EditorDoMapa {
       signal,
       capture: true,
     })
+    el.addEventListener('click', (e) => this.clicar(e), { signal })
     this.rodarPendentes()
     this.ajustar(MENOR_ZOOM_AO_ABRIR)
+    this.avisar()
   }
 
   destruir() {
     this.destruido = true
     this.desligar.abort()
     this.mind.destroy()
+  }
+
+  /** Os selos não recebem o toque (o item todo se arrasta): acha pelo lugar do clique. */
+  private clicar(e: MouseEvent) {
+    const item = (e.target as Element).closest<Topic>('.me-tpc')
+    if (!item || this.ligandoDe || e.detail > 1) return
+    for (const el of item.querySelectorAll('.mm-selo')) {
+      const c = el.getBoundingClientRect()
+      const acertou =
+        e.clientX >= c.left - FOLGA_DO_SELO &&
+        e.clientX <= c.right + FOLGA_DO_SELO &&
+        e.clientY >= c.top - FOLGA_DO_SELO &&
+        e.clientY <= c.bottom + FOLGA_DO_SELO
+      const selo = SELOS.find((s) => el.classList.contains(s))
+      if (acertou && selo) return this.aoAbrirSelo(item.nodeObj.id, selo)
+    }
   }
 
   /** Há mudança que a API ainda não confirmou. */
@@ -377,6 +413,44 @@ export class EditorDoMapa {
     }
     this.registrar({ ...this.local, nos })
     this.desenhar()
+  }
+
+  link(id: string) {
+    return this.local.nos.get(id)?.link ?? null
+  }
+
+  mudarItem(id: string, mudou: Partial<Pick<NoDoMapaMental, 'note' | 'link' | 'image'>>) {
+    const no = this.local.nos.get(id)
+    if (no)
+      this.registrar({ ...this.local, nos: new Map(this.local.nos).set(id, { ...no, ...mudou }) })
+  }
+
+  contarComentarios(comentarios: ReadonlyMap<string, number>) {
+    this.comentarios = comentarios
+    this.quandoDer(() => this.desenhar(true, true))
+  }
+
+  /** Tira o item de baixo do painel que abriu por cima do mapa. */
+  mostrarItem(id: string, painel: DOMRect) {
+    if (!this.pronto) return
+    const { map } = this.mind
+    // Mede onde o mapa vai parar, e não o meio de uma animação.
+    map.style.transition = 'none'
+    const item = this.achar(id)?.getBoundingClientRect()
+    if (!item) return
+    const cobre =
+      item.right > painel.left &&
+      item.left < painel.right &&
+      item.bottom > painel.top &&
+      item.top < painel.bottom
+    if (!cobre) return
+    // O painel fica do lado (PC) ou embaixo (celular): o item vai para o meio do que sobrou.
+    const doLado = painel.left > FOLGA_DO_LADO
+    const x = doLado ? painel.left / 2 : window.innerWidth / 2
+    const y = doLado ? (item.top + item.bottom) / 2 : painel.top / 2
+    map.style.transition = 'transform 0.3s'
+    window.setTimeout(() => (map.style.transition = 'none'), 300)
+    this.empurrar(x - (item.left + item.right) / 2, y - (item.top + item.bottom) / 2)
   }
 
   /** Sem `lado`, um item da raiz vai para o lado com menos ramos. */
@@ -565,14 +639,14 @@ export class EditorDoMapa {
 
   // ---- A tela ----
 
-  private desenhar(sempreConferir = false) {
+  private desenhar(sempreConferir = false, forcar = false) {
     if (this.destruido) return
     if (!sempreConferir && this.local === this.naTela) return
-    if (vazia(diferenca(this.naTela, this.local)) && !this.textoDiferenteNaTela()) return
+    if (!forcar && vazia(diferenca(this.naTela, this.local)) && !this.textoDiferenteNaTela()) return
     const { mind } = this
     const selecionados = mind.currentNodes.map((t) => t.nodeObj.id)
     const seta = mind.currentArrow?.arrowObj.id
-    mind.diffRefresh(paraMindElixir(this.local, this.recolhidos()))
+    mind.diffRefresh(paraMindElixir(this.local, this.recolhidos(), this.comentarios))
     this.segurarRaiz()
     this.naTela = this.local
     const itens = selecionados.map((id) => this.achar(id)).filter((t) => t !== null)
@@ -605,7 +679,7 @@ export class EditorDoMapa {
    * outro lado, e a tela de ninguém pula quando outra pessoa mexe.
    */
   private segurarRaiz() {
-    const { map, scaleVal: escala } = this.mind
+    const { scaleVal: escala } = this.mind
     const antes = this.raiz
     const agora = this.medirRaiz()
     this.raiz = agora
@@ -614,8 +688,14 @@ export class EditorDoMapa {
     const dx = (agora.x - antes.x) * escala + (agora.origemX - antes.origemX) * (1 - escala)
     const dy = (agora.y - antes.y) * escala + (agora.origemY - antes.origemY) * (1 - escala)
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return
+    this.empurrar(-dx, -dy)
+  }
+
+  /** O `move` da biblioteca não deixa o meio da tela sair de cima do mapa. */
+  private empurrar(dx: number, dy: number) {
+    const { map, scaleVal: escala } = this.mind
     const { e, f } = new DOMMatrix(map.style.transform)
-    map.style.transform = `translate3d(${e - dx}px, ${f - dy}px, 0) scale(${escala})`
+    map.style.transform = `translate3d(${e + dx}px, ${f + dy}px, 0) scale(${escala})`
   }
 
   /** Os ramos fechados só nesta tela: não vão para a API. */
@@ -661,6 +741,7 @@ export class EditorDoMapa {
       podeRefazer: this.desfeitos.length > 0,
       vazio: this.local.nos.size <= 1,
       zoom: Math.round(this.mind.scaleVal * 100),
+      conteudo: this.local,
     }
     this.aoMudar(this.estado)
   }

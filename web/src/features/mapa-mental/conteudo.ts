@@ -2,6 +2,7 @@ import type { MindElixirData, NodeObj } from 'mind-elixir'
 import {
   RAIZ,
   TEXTO_MAXIMO,
+  type ImagemDoMapaMental,
   type LigacaoDoMapaMental,
   type MudancaDoMapaMental,
   type NoDoMapaMental,
@@ -168,15 +169,65 @@ function filhosPorPai(c: Conteudo) {
   return filhos
 }
 
-/** O conteúdo no formato do Mind Elixir. `recolhidos`: os ramos fechados só nesta tela. */
-export function paraMindElixir(c: Conteudo, recolhidos: Set<string>) {
+/** O que o item tem além do texto, guardado no `metadata` do Mind Elixir: vai junto ao copiar. */
+export interface ExtrasDoItem {
+  cor: string | null
+  nota: string | null
+  link: string | null
+  imagem: ImagemDoMapaMental | null
+}
+
+export const extrasDe = (no: NoDoMapaMental): ExtrasDoItem => ({
+  cor: no.color,
+  nota: no.note,
+  link: no.link,
+  imagem: no.image,
+})
+
+/** O maior tamanho da imagem dentro do item (px). */
+const IMAGEM_NO_ITEM = { largura: 180, altura: 140 }
+
+/** O desenho do item: a cor, a imagem e os selos (o clique neles é achado pela classe). */
+export function aparencia(e: ExtrasDoItem, comentarios = 0): Partial<NodeObj> {
+  const tags = [
+    ...(e.nota ? [{ text: '', className: 'mm-selo nota' }] : []),
+    ...(e.link ? [{ text: '', className: 'mm-selo link' }] : []),
+    ...(comentarios ? [{ text: String(comentarios), className: 'mm-selo comentarios' }] : []),
+  ]
+  const imagem = e.imagem
+  const escala =
+    imagem &&
+    Math.min(1, IMAGEM_NO_ITEM.largura / imagem.width, IMAGEM_NO_ITEM.altura / imagem.height)
+  return {
+    style: estiloDaCor(e.cor),
+    ...(tags.length && { tags }),
+    ...(imagem &&
+      escala && {
+        image: {
+          url: imagem.url,
+          width: Math.max(1, Math.round(imagem.width * escala)),
+          height: Math.max(1, Math.round(imagem.height * escala)),
+        },
+      }),
+  }
+}
+
+/**
+ * O conteúdo no formato do Mind Elixir. `recolhidos`: os ramos fechados só nesta tela;
+ * `comentarios`: quantos cada item tem.
+ */
+export function paraMindElixir(
+  c: Conteudo,
+  recolhidos: ReadonlySet<string> = new Set(),
+  comentarios: ReadonlyMap<string, number> = new Map(),
+) {
   const filhos = filhosPorPai(c)
   const montar = (no: NoDoMapaMental): NodeObj => ({
     id: no.id,
     topic: no.text,
     expanded: !recolhidos.has(no.id),
-    style: estiloDaCor(no.color),
-    metadata: { cor: no.color },
+    ...aparencia(extrasDe(no), comentarios.get(no.id)),
+    metadata: extrasDe(no),
     ...(no.side === null ? {} : { direction: no.side }),
     children: (filhos.get(no.id) ?? []).map(montar),
   })
@@ -249,13 +300,17 @@ export function doMindElixir(
 ): Conteudo {
   const nos = new Map<string, NoDoMapaMental>()
   const ler = (obj: NodeObj, parentId: string | null, order: number) => {
+    const extras = obj.metadata as Partial<ExtrasDoItem> | undefined
     nos.set(obj.id, {
       id: obj.id,
       parentId,
       order,
       text: obj.topic.trim().slice(0, TEXTO_MAXIMO) || (antes.nos.get(obj.id)?.text ?? 'Novo item'),
       side: parentId === RAIZ && obj.direction !== undefined ? obj.direction : null,
-      color: (obj.metadata as { cor?: string | null } | undefined)?.cor ?? null,
+      color: extras?.cor ?? null,
+      note: extras?.nota ?? null,
+      link: extras?.link ?? null,
+      image: extras?.imagem ?? null,
     })
     const filhos = obj.children ?? []
     const ordens = ordenar(

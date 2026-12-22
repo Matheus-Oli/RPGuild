@@ -1,5 +1,6 @@
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Contas;
 using RPGuild.Domain.MapasMentais;
 
 namespace RPGuild.Application.MapasMentais;
@@ -12,6 +13,8 @@ public sealed class MapaMentalService(
     IMapaMentalRepository mapas,
     AcessoACampanha acessos,
     EventosDosMapasMentais eventos,
+    ImagensDosMapasMentais imagens,
+    IIdentityService identity,
     ITransacao transacao,
     TimeProvider relogio)
 {
@@ -32,14 +35,8 @@ public sealed class MapaMentalService(
     public async Task<Resultado<MapaMentalResponse>> LerAsync(
         Guid userId, Guid campanhaId, Guid mapaId, CancellationToken cancellationToken)
     {
-        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
-        if (!acesso.Sucesso)
-        {
-            return acesso.Erro!;
-        }
-
-        var mapa = await mapas.LerAsync(campanhaId, mapaId, cancellationToken);
-        return mapa is null ? ErrosDoMapaMental.NaoEncontrado : Resposta(mapa);
+        var mapa = await LerMapaAsync(userId, campanhaId, mapaId, cancellationToken);
+        return mapa.Sucesso ? Resposta(mapa.Valor!) : mapa.Erro!;
     }
 
     public async Task<Resultado<MapaMentalResponse>> CriarAsync(
@@ -57,7 +54,7 @@ public sealed class MapaMentalService(
         }
 
         var nome = request.Nome!.Trim();
-        var mapa = MapaMental.Criar(campanhaId, nome, ConteudoDoMapaMental.Novo(nome).ParaJson(), relogio.GetUtcNow());
+        var mapa = MapaMental.Criar(campanhaId, nome, ConteudoDoMapaMental.Novo(nome).ParaJson(), await NomeAsync(userId, cancellationToken), relogio.GetUtcNow());
         await mapas.AdicionarAsync(mapa, cancellationToken);
         await mapas.SalvarAlteracoesAsync(cancellationToken);
         await eventos.MudouAsync(campanhaId, mapa.Id, "created", null, cancellationToken);
@@ -75,7 +72,7 @@ public sealed class MapaMentalService(
             {
                 if (request.Travado is not null && !mestre)
                 {
-                    return ErrosDoMapaMental.SoOMestreTrava;
+                    return Pronto<MapaMentalNaListaResponse>(ErrosDoMapaMental.SoOMestreTrava);
                 }
 
                 if (request.Nome is not null)
@@ -84,7 +81,7 @@ public sealed class MapaMentalService(
                 }
 
                 mapa.Travar(request.Travado ?? mapa.Travado);
-                return NaLista(mapa);
+                return Pronto<MapaMentalNaListaResponse>(NaLista(mapa));
             },
             cancellationToken);
         if (resultado.Sucesso)
@@ -101,11 +98,16 @@ public sealed class MapaMentalService(
     public async Task<Resultado<MudancaDoMapaMental>> MudarConteudoAsync(
         Guid userId, Guid campanhaId, Guid mapaId, MudarMapaMentalRequest request, CancellationToken cancellationToken)
     {
+        if (!imagens.SaoDoSite(request.Nos ?? []))
+        {
+            return ErrosDoMapaMental.ImagemDeFora;
+        }
+
         var resultado = await AlterarAsync<MudancaDoMapaMental>(
             userId,
             campanhaId,
             mapaId,
-            (mapa, _) =>
+            async (mapa, _) =>
             {
                 var conteudo = ConteudoDoMapaMental.Ler(mapa.Conteudo);
                 var (nos, ligacoes, apagados) = conteudo.Mudar(request.Nos ?? [], request.Ligacoes ?? [], request.Apagados ?? []);
@@ -114,13 +116,165 @@ public sealed class MapaMentalService(
                     return ErrosDoMapaMental.GrandeDemais;
                 }
 
-                mapa.MudarConteudo(conteudo.ParaJson(), relogio.GetUtcNow());
+                var json = conteudo.ParaJson();
+                if (json.Length > RegrasDoMapaMental.ConteudoTamanhoMaximo)
+                {
+                    return ErrosDoMapaMental.PesadoDemais;
+                }
+
+                await GuardarVersaoAsync(mapa, apagados.Count >= RegrasDoMapaMental.MuitosApagados, cancellationToken);
+                mapa.MudarConteudo(json, await NomeAsync(userId, cancellationToken), relogio.GetUtcNow());
                 return new MudancaDoMapaMental(mapa.Versao, nos, ligacoes, apagados);
             },
             cancellationToken);
         if (resultado.Sucesso)
         {
             await eventos.MudouAsync(campanhaId, mapaId, "content", resultado.Valor, cancellationToken);
+        }
+
+        return resultado;
+    }
+
+    public async Task<Resultado<List<VersaoNaListaResponse>>> VersoesAsync(
+        Guid userId, Guid campanhaId, Guid mapaId, CancellationToken cancellationToken)
+    {
+        var mapa = await LerMapaAsync(userId, campanhaId, mapaId, cancellationToken);
+        return mapa.Sucesso
+            ? (await mapas.VersoesAsync(mapaId, cancellationToken))
+                .Select(v => new VersaoNaListaResponse(v.Id, v.MudadoEm, v.AutorNome, ConteudoDoMapaMental.Ler(v.Conteudo).Nos.Count))
+                .ToList()
+            : mapa.Erro!;
+    }
+
+    public async Task<Resultado<VersaoResponse>> VersaoAsync(
+        Guid userId, Guid campanhaId, Guid mapaId, Guid versaoId, CancellationToken cancellationToken)
+    {
+        var mapa = await LerMapaAsync(userId, campanhaId, mapaId, cancellationToken);
+        if (!mapa.Sucesso)
+        {
+            return mapa.Erro!;
+        }
+
+        var versao = await mapas.VersaoAsync(mapaId, versaoId, cancellationToken);
+        if (versao is null)
+        {
+            return ErrosDoMapaMental.VersaoNaoEncontrada;
+        }
+
+        var conteudo = ConteudoDoMapaMental.Ler(versao.Conteudo);
+        return new VersaoResponse(versao.Id, [.. conteudo.Nos], [.. conteudo.Ligacoes]);
+    }
+
+    /// <summary>
+    /// O mapa volta a ser como na versão. O estado de agora vira uma versão também: dá para voltar atrás.
+    /// </summary>
+    public async Task<Resultado<MudancaDoMapaMental>> VoltarParaAsync(
+        Guid userId, Guid campanhaId, Guid mapaId, Guid versaoId, CancellationToken cancellationToken)
+    {
+        var resultado = await AlterarAsync<MudancaDoMapaMental>(
+            userId,
+            campanhaId,
+            mapaId,
+            async (mapa, _) =>
+            {
+                var versao = await mapas.VersaoAsync(mapaId, versaoId, cancellationToken);
+                if (versao is null)
+                {
+                    return ErrosDoMapaMental.VersaoNaoEncontrada;
+                }
+
+                await GuardarVersaoAsync(mapa, mesmoRecente: true, cancellationToken);
+                var conteudo = ConteudoDoMapaMental.Ler(mapa.Conteudo);
+                var (nos, ligacoes, apagados) = conteudo.VoltarPara(ConteudoDoMapaMental.Ler(versao.Conteudo));
+                mapa.MudarConteudo(conteudo.ParaJson(), await NomeAsync(userId, cancellationToken), relogio.GetUtcNow());
+                return new MudancaDoMapaMental(mapa.Versao, nos, ligacoes, apagados);
+            },
+            cancellationToken);
+        if (resultado.Sucesso)
+        {
+            await eventos.MudouAsync(campanhaId, mapaId, "content", resultado.Valor, cancellationToken);
+        }
+
+        return resultado;
+    }
+
+    public async Task<Resultado<List<ComentarioResponse>>> ComentariosAsync(
+        Guid userId, Guid campanhaId, Guid mapaId, CancellationToken cancellationToken)
+    {
+        var mapa = await LerMapaAsync(userId, campanhaId, mapaId, cancellationToken);
+        return mapa.Sucesso
+            ? (await mapas.ComentariosAsync(mapaId, cancellationToken)).Select(Resposta).ToList()
+            : mapa.Erro!;
+    }
+
+    public async Task<Resultado<ComentarioResponse>> ComentarAsync(
+        Guid userId, Guid campanhaId, Guid mapaId, ComentarRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await AlterarAsync<ComentarioResponse>(
+            userId,
+            campanhaId,
+            mapaId,
+            async (mapa, _) =>
+            {
+                if (!ConteudoDoMapaMental.Ler(mapa.Conteudo).Tem(request.NoId!))
+                {
+                    return ErrosDoMapaMental.ItemNaoEncontrado;
+                }
+
+                if (await mapas.ContarComentariosAsync(mapaId, cancellationToken) >= RegrasDoMapaMental.MaximoDeComentarios)
+                {
+                    return ErrosDoMapaMental.ComentariosDemais;
+                }
+
+                var comentario = ComentarioDoMapaMental.Criar(
+                    mapaId,
+                    request.NoId!,
+                    userId,
+                    await NomeAsync(userId, cancellationToken) ?? string.Empty,
+                    request.Texto!.Trim(),
+                    relogio.GetUtcNow());
+                mapas.Adicionar(comentario);
+                return Resposta(comentario);
+            },
+            cancellationToken);
+        if (resultado.Sucesso)
+        {
+            await eventos.MudouAsync(campanhaId, mapaId, "comments", null, cancellationToken);
+        }
+
+        return resultado;
+    }
+
+    /// <summary>
+    /// O autor ou o mestre.
+    /// </summary>
+    public async Task<Resultado<Vazio>> ApagarComentarioAsync(
+        Guid userId, Guid campanhaId, Guid mapaId, Guid comentarioId, CancellationToken cancellationToken)
+    {
+        var resultado = await AlterarAsync<Vazio>(
+            userId,
+            campanhaId,
+            mapaId,
+            async (_, mestre) =>
+            {
+                var comentario = await mapas.ComentarioAsync(mapaId, comentarioId, cancellationToken);
+                if (comentario is null)
+                {
+                    return ErrosDoMapaMental.ComentarioNaoEncontrado;
+                }
+
+                if (!mestre && comentario.UserId != userId)
+                {
+                    return ErrosDoMapaMental.ComentarioDeOutro;
+                }
+
+                mapas.Remover(comentario);
+                return Vazio.Valor;
+            },
+            cancellationToken);
+        if (resultado.Sucesso)
+        {
+            await eventos.MudouAsync(campanhaId, mapaId, "comments", null, cancellationToken);
         }
 
         return resultado;
@@ -137,6 +291,7 @@ public sealed class MapaMentalService(
             return acesso.Erro!;
         }
 
+        var imagensDoMapa = await imagens.PathsAsync(campanhaId, mapaId, cancellationToken);
         var resultado = await AlterarAsync<Vazio>(
             userId,
             campanhaId,
@@ -144,11 +299,12 @@ public sealed class MapaMentalService(
             (mapa, _) =>
             {
                 mapas.Remover(mapa);
-                return Vazio.Valor;
+                return Pronto<Vazio>(Vazio.Valor);
             },
             cancellationToken);
         if (resultado.Sucesso)
         {
+            await imagens.ApagarSemUsoAsync(imagensDoMapa, cancellationToken);
             await eventos.MudouAsync(campanhaId, mapaId, "deleted", null, cancellationToken);
         }
 
@@ -160,7 +316,7 @@ public sealed class MapaMentalService(
         Guid userId,
         Guid campanhaId,
         Guid mapaId,
-        Func<MapaMental, bool, Resultado<T>> mudar,
+        Func<MapaMental, bool, Task<Resultado<T>>> mudar,
         CancellationToken cancellationToken)
     {
         var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
@@ -180,7 +336,7 @@ public sealed class MapaMentalService(
                     return;
                 }
 
-                resultado = mapa.Travado && !mestre ? ErrosDoMapaMental.Travado : mudar(mapa, mestre);
+                resultado = mapa.Travado && !mestre ? ErrosDoMapaMental.Travado : await mudar(mapa, mestre);
                 if (resultado.Sucesso)
                 {
                     await mapas.SalvarAlteracoesAsync(cancellationToken);
@@ -189,6 +345,42 @@ public sealed class MapaMentalService(
             cancellationToken);
         return resultado;
     }
+
+    private async Task<Resultado<MapaMental>> LerMapaAsync(
+        Guid userId, Guid campanhaId, Guid mapaId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        return await mapas.LerAsync(campanhaId, mapaId, cancellationToken) is { } mapa ? mapa : ErrosDoMapaMental.NaoEncontrado;
+    }
+
+    // Chame antes de mudar o conteúdo: guarda como o mapa está agora. Um mapa só com a raiz não vale uma versão.
+    private async Task GuardarVersaoAsync(MapaMental mapa, bool mesmoRecente, CancellationToken cancellationToken)
+    {
+        if (ConteudoDoMapaMental.Ler(mapa.Conteudo).Nos.Count <= 1)
+        {
+            return;
+        }
+
+        var agora = relogio.GetUtcNow();
+        var ultima = await mapas.UltimaVersaoEmAsync(mapa.Id, cancellationToken);
+        if (mesmoRecente || ultima is null || agora - ultima >= RegrasDoMapaMental.IntervaloEntreVersoes)
+        {
+            await mapas.GuardarVersaoAsync(VersaoDoMapaMental.De(mapa, agora), RegrasDoMapaMental.MaximoDeVersoes, cancellationToken);
+        }
+    }
+
+    private async Task<string?> NomeAsync(Guid userId, CancellationToken cancellationToken) =>
+        (await identity.BuscarPerfilAsync(userId, cancellationToken))?.Nome;
+
+    private static Task<Resultado<T>> Pronto<T>(Resultado<T> resultado) => Task.FromResult(resultado);
+
+    private static ComentarioResponse Resposta(ComentarioDoMapaMental c) =>
+        new(c.Id, c.NoId, c.UserId, c.AutorNome, c.Texto, c.CreatedAt);
 
     private static MapaMentalNaListaResponse NaLista(MapaMental m)
     {

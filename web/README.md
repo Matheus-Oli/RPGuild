@@ -531,6 +531,7 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - Seção "Mapas mentais" (`SecaoMapasMentais`, na área Mapa mental), ligada pelo mestre em Regras da mesa (`optionalRules` `mindMaps`), nos três sistemas. A tela cheia fica em `/campanhas/:id/mapas-mentais/:mapaId` e só é baixada ao abrir.
 - O desenho é do [Mind Elixir](https://github.com/SSShooter/mind-elixir-core) (MIT), dentro de `features/mapa-mental/EditorDoMapa.ts`. `conteudo.ts` compara o que está na tela com o que está salvo e devolve só a diferença; as mudanças dos outros entram por baixo do que ainda não foi enviado. Desfazer vale só para as próprias ações.
 - A tela segue o jeito do MindMeister: o mapa ocupa tudo, com barras flutuantes nos cantos, e `FerramentasDoItem.tsx` põe as ferramentas em cima do item selecionado e o "+" ao lado dele (na raiz, um de cada lado). A posição é conferida a cada quadro (`caixaDaSelecao`), e a barra passa para baixo do item quando cobriria outros.
+- Nota, link, imagem e comentários ficam no `PainelDoItem` (do lado no PC, embaixo no celular), que acompanha a seleção. No desenho, viram selos (`aparencia`, em `conteudo.ts`); tocar no selo da nota ou dos comentários abre o painel, e no do link, a página. `HistoricoDoMapa` mostra a prévia de cada versão antes de voltar.
 - API em `lib/api/mapasMentais.ts`, ao vivo pelo evento `MindMapChanged`. Ramos recolhidos ficam só na tela de cada um.
 
 ## Fabula Ultima: Atlas Natural Fantasy (passo 14)

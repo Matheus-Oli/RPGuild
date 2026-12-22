@@ -277,12 +277,13 @@ Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não rece
 
 **Fluxo**
 
-1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) e `document` (imagem dentro de um [documento](#documentos)). Outro tipo responde 400 ("ainda não suportado").
+1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)) e `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)). Outro tipo responde 400 ("ainda não suportado").
 2. `contentType` permitido (o mesmo para todos os tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
    - avatar: `avatars/{userId}/{guid}.{ext}`;
    - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload;
    - retrato: `characters/{userId}/{guid}.{ext}`, também na pasta de quem sobe;
    - documento: `documents/{userId}/{guid}.{ext}`, na pasta de quem sobe.
+   - mapa mental: `mindmaps/{userId}/{guid}.{ext}`, na pasta de quem sobe.
 3. A resposta traz a `uploadUrl` (assinada, com `?token=`; o Supabase a deixa valer por 2 horas), o `path` e a `publicUrl`.
 4. O front sobe o arquivo com `PUT` na `uploadUrl`, corpo binário e `Content-Type` do arquivo. Não precisa de chave nem de Bearer: o token da URL autoriza só aquele path.
 5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) no `POST`/`PUT` da campanha (`coverPath`, `bannerPath`) ou no `POST`/`PATCH` da ficha (`portraitPath`). A imagem antiga é apagada do bucket nessa hora. A imagem de documento não vai por path: vai no conteúdo do documento, pela `publicUrl` (veja [Imagens](#documentos)).
@@ -1057,12 +1058,24 @@ Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, reno
 | `PATCH /api/campaigns/{id}/mind-maps/{mapId}`       | membros | `{name?, locked?}` (`locked`, só mestre) | 200 · 403                   |
 | `POST /api/campaigns/{id}/mind-maps/{mapId}/changes` | membros | só o que mudou: `{nodes, links, removed}` | 200 · 403 `mind_map_locked` |
 | `DELETE /api/campaigns/{id}/mind-maps/{mapId}`      | mestre  | —                                        | 204 · 403                   |
+| `GET .../mind-maps/{mapId}/comments`                | membros | —                                        | 200 lista, do mais antigo ao mais novo |
+| `POST .../mind-maps/{mapId}/comments`               | membros | `{nodeId, text}`                         | 201 · 403 `mind_map_locked` |
+| `DELETE .../mind-maps/{mapId}/comments/{commentId}` | autor ou mestre | —                                | 204 · 403                   |
+| `GET .../mind-maps/{mapId}/versions`                | membros | —                                        | 200 lista `{id, changedAt, authorName, nodeCount}` |
+| `GET .../mind-maps/{mapId}/versions/{versionId}`    | membros | —                                        | 200 com `nodes` e `links`   |
+| `POST .../mind-maps/{mapId}/versions/{versionId}/restore` | membros | —                                  | 200, como o `changes` · 403 `mind_map_locked` |
+
+**Itens:** além do texto, da cor e do lado, um item pode ter `note` (até 4000 caracteres), `link` (http, https ou o caminho de uma ficha ou documento no site) e `image` `{url, width, height}`. A imagem só entra pelo [upload](#uploads) de tipo `mindmap`; um endereço de fora responde 400. Ela fica no storage enquanto o mapa existir, porque o desfazer e as versões podem trazer o item de volta, e sai com o mapa ou com a campanha se nenhum outro mapa a usar.
+
+**Comentários:** por item, até 1000 caracteres e 500 por mapa. Travado, o jogador só lê.
+
+**Histórico:** o servidor guarda como o mapa estava a cada 5 minutos de edição e antes de apagar 5 itens ou mais de uma vez, até 40 versões por mapa (as mais antigas saem). Voltar para uma versão guarda antes o estado atual e segue para a mesa como uma edição comum.
 
 **Edição junta:** a tela manda só os itens e campos que mudaram, e o servidor junta com o que está salvo (`ConteudoDoMapaMental`), com `SELECT ... FOR UPDATE` na linha. Itens diferentes não brigam; no mesmo campo do mesmo item, vale o último. Quem edita um item apagado por outro não o traz de volta, e um item movido para um pai que não existe mais volta para o pai antigo. Limites: 1000 itens, 300 ligações e 500 caracteres por texto.
 
-**Modelo:** tabela `campaign_mind_maps` (migration `MapasMentais`), FK cascade para `campaigns`, conteúdo em jsonb e `version`, que sobe a cada mudança.
+**Modelo:** tabela `campaign_mind_maps` (migration `MapasMentais`), FK cascade para `campaigns`, conteúdo em jsonb (até 1.000.000 de caracteres) e `version`, que sobe a cada mudança. `campaign_mind_map_versions` e `campaign_mind_map_comments` (migration `HistoricoEComentariosDosMapasMentais`), FK cascade para o mapa.
 
-**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo.
+**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo. `action`: `created`, `updated`, `deleted`, `content` ou `comments`.
 
 ## Conteúdo D&D (seed)
 
@@ -1312,7 +1325,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `RollCreated` · `TrayPresenceChanged` · `TrayModeChanged` · `RollRequestChanged` | rolagens e bandeja                                                                                                                                                        | veja [Rolagens](#rolagens)                                                                                                                               | veja [Rolagens](#rolagens)                                                                                                                                                                                              |
 | `LeaveRequestChanged`                                                            | pedido de saída criado, cancelado, recusado ou aprovado (na remoção)                                                                                                      | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`)                                          | `{campaignId, requestId, type: "created" \| "canceled" \| "declined" \| "approved"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo                                                                     |
 | `ClockChanged`                                                                   | Clock criado, editado, avançado, reordenado ou apagado (Fabula Ultima)                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
-| `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado ou apagado                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
+| `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado, comentado ou apagado | `campaign:{id}` | `{campaignId, mindMapId, action, change}`: veja [Mapas mentais](#mapas-mentais) |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.

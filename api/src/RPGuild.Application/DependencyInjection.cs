@@ -84,6 +84,7 @@ public static class DependencyInjection
         services.AddScoped<EventosDasMusicas>();
         services.AddScoped<MusicaService>();
         services.AddScoped<EventosDosMapasMentais>();
+        services.AddScoped<ImagensDosMapasMentais>();
         services.AddScoped<MapaMentalService>();
         services.AddScoped<EventosDeVeiculos>();
         services.AddScoped<VeiculoService>();

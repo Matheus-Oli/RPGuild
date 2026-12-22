@@ -1,9 +1,19 @@
-import { ListPlus, PaintBucket, Plus, Spline, Trash2, Type } from 'lucide-react'
+import {
+  ListPlus,
+  MessageSquare,
+  NotebookPen,
+  PaintBucket,
+  Plus,
+  Spline,
+  Trash2,
+  Type,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Botao } from './Botao'
 import { CORES } from './cores'
 import type { EditorDoMapa, EstadoDoEditor } from './EditorDoMapa'
+import type { AbaDoItem } from './PainelDoItem'
 
 /** Distância até o item e até a borda da tela (px). */
 const FOLGA = 10
@@ -25,9 +35,11 @@ const esconder = (el: HTMLElement | null) => {
 export function FerramentasDoItem({
   editor,
   estado,
+  abrirPainel,
 }: {
   editor: EditorDoMapa
   estado: EstadoDoEditor
+  abrirPainel: (id: string, aba: AbaDoItem) => void
 }) {
   const barra = useRef<HTMLDivElement>(null)
   const maisNaEsquerda = useRef<HTMLDivElement>(null)
@@ -121,6 +133,20 @@ export function FerramentasDoItem({
               rotulo="Adicionar ao lado (Enter)"
               onClick={editor.adicionarAoLado}
             />
+          )}
+          {umSo && (
+            <>
+              <Botao
+                icone={NotebookPen}
+                rotulo="Nota, link e imagem"
+                onClick={() => abrirPainel(estado.selecionados[0], 'detalhes')}
+              />
+              <Botao
+                icone={MessageSquare}
+                rotulo="Comentários"
+                onClick={() => abrirPainel(estado.selecionados[0], 'comentarios')}
+              />
+            </>
           )}
           {!estado.soRaiz && (
             <>
