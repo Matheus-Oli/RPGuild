@@ -2,11 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace RPGuild.Application.Musicas;
 
-/// <param name="Url">Relativa ao site ("/api/music/{arquivo}"), sem login: o elemento de áudio não manda header.</param>
+/// <param name="Url">Relativa ao site ("/api/music/{arquivo}"), sem login: o elemento de áudio não manda header. Null num
+/// vídeo do YouTube.</param>
+/// <param name="YoutubeId">O id do vídeo, para o player do YouTube. Null num arquivo enviado.</param>
 public sealed record MusicaResponse(
     [property: JsonPropertyName("id")] Guid Id,
     [property: JsonPropertyName("name")] string Nome,
-    [property: JsonPropertyName("url")] string Url,
+    [property: JsonPropertyName("url")] string? Url,
+    [property: JsonPropertyName("youtubeId")] string? YoutubeId,
     [property: JsonPropertyName("durationMs")] int DuracaoMs,
     [property: JsonPropertyName("sizeBytes")] long TamanhoBytes);
 
@@ -31,6 +34,12 @@ public sealed record MusicasDaCampanhaResponse(
     [property: JsonPropertyName("limitBytes")] long LimiteBytes,
     [property: JsonPropertyName("maxFileBytes")] long MaximoPorArquivoBytes,
     [property: JsonPropertyName("serverNow")] DateTimeOffset AgoraNoServidor);
+
+/// <param name="DuracaoMs">Lida pelo player do YouTube no navegador do mestre.</param>
+public sealed record AdicionarDoYoutubeRequest(
+    [property: JsonPropertyName("videoId")] string? VideoId,
+    [property: JsonPropertyName("name")] string? Nome,
+    [property: JsonPropertyName("durationMs")] int DuracaoMs);
 
 public sealed record RenomearMusicaRequest([property: JsonPropertyName("name")] string? Nome);
 

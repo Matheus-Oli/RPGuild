@@ -349,6 +349,76 @@ public sealed class MusicaTests(PostgresFixture postgres) : IDisposable
         (await VerAsync(mestre, campanha.Id)).GetProperty("tracks")[0].GetProperty("name").GetString().ShouldBe("Floresta");
     }
 
+    private async Task<HttpResponseMessage> AdicionarVideoAsync(
+        UsuarioLogado logado, Guid campanhaId, string? videoId = "dQw4w9WgXcQ", string? nome = "Tempestade", int duracaoMs = 60_000)
+    {
+        using var cliente = _factory.CriarClienteAutenticado(logado.AccessToken);
+        return await cliente.PostAsJsonAsync(
+            $"{Musicas(campanhaId)}/tracks/youtube", new { videoId, name = nome, durationMs = duracaoMs });
+    }
+
+    [Fact]
+    public async Task Youtube_Mestre_EntraNaListaTocaEApaga()
+    {
+        // Arrange
+        var (mestre, jogador) = await _factory.CriarDoisUsuariosLogadosAsync();
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+        await _factory.AdicionarJogadorAsync(campanha.Id, jogador);
+        await EnviarOkAsync(mestre, campanha.Id);
+
+        // Act
+        var resposta = await AdicionarVideoAsync(mestre, campanha.Id, nome: " Tempestade ");
+
+        // Assert
+        resposta.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var video = await resposta.Content.ReadFromJsonAsync<JsonElement>();
+        var id = video.GetProperty("id").GetGuid();
+        video.GetProperty("name").GetString().ShouldBe("Tempestade");
+        video.GetProperty("youtubeId").GetString().ShouldBe("dQw4w9WgXcQ");
+        video.GetProperty("url").ValueKind.ShouldBe(JsonValueKind.Null);
+
+        var lista = await VerAsync(mestre, campanha.Id);
+        lista.GetProperty("tracks").GetArrayLength().ShouldBe(2);
+        lista.GetProperty("tracks")[0].GetProperty("youtubeId").ValueKind.ShouldBe(JsonValueKind.Null);
+        lista.GetProperty("usedBytes").GetInt64().ShouldBe(4096);
+
+        (await ControlarAsync(mestre, campanha.Id, new { trackId = id, playing = true, repeat = "all" })).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await VerAsync(jogador, campanha.Id)).GetProperty("player").GetProperty("track").GetProperty("youtubeId").GetString()
+            .ShouldBe("dQw4w9WgXcQ");
+
+        (await _factory.DeleteAsync(mestre, $"{Musicas(campanha.Id)}/tracks/{id}")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await VerAsync(mestre, campanha.Id)).GetProperty("tracks").GetArrayLength().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Youtube_Jogador_Retorna403()
+    {
+        // Arrange
+        var (mestre, jogador) = await _factory.CriarDoisUsuariosLogadosAsync();
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+        await _factory.AdicionarJogadorAsync(campanha.Id, jogador);
+
+        // Act / Assert
+        (await AdicionarVideoAsync(jogador, campanha.Id)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Theory]
+    [InlineData(null, "Tempestade", 60_000)]
+    [InlineData("curto", "Tempestade", 60_000)]
+    [InlineData("dQw4w9WgXc\"", "Tempestade", 60_000)]
+    [InlineData("dQw4w9WgXcQ", " ", 60_000)]
+    [InlineData("dQw4w9WgXcQ", "Tempestade", 0)]
+    public async Task Youtube_DadosInvalidos_Retorna400(string? videoId, string nome, int duracaoMs)
+    {
+        // Arrange
+        var mestre = await _factory.CriarUsuarioELogarAsync();
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+
+        // Act / Assert
+        (await AdicionarVideoAsync(mestre, campanha.Id, videoId, nome, duracaoMs)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await VerAsync(mestre, campanha.Id)).GetProperty("tracks").GetArrayLength().ShouldBe(0);
+    }
+
     [Fact]
     public async Task ExcluirCampanha_ApagaOsArquivosDasMusicas()
     {
@@ -357,6 +427,7 @@ public sealed class MusicaTests(PostgresFixture postgres) : IDisposable
         var campanha = await _factory.CriarCampanhaAsync(mestre);
         var url = (await EnviarOkAsync(mestre, campanha.Id)).GetProperty("url").GetString()!;
         var arquivo = Path.Combine(_factory.PastaDasMusicas, url["/api/music/".Length..]);
+        (await AdicionarVideoAsync(mestre, campanha.Id)).StatusCode.ShouldBe(HttpStatusCode.Created);
 
         // Act
         (await _factory.ExcluirAsync(mestre, campanha.Id, campanha.Nome, Frase)).StatusCode.ShouldBe(HttpStatusCode.NoContent);

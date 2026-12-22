@@ -192,6 +192,7 @@ Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivo
 - Seção **Músicas** na página da campanha, só para o mestre: enviar (MP3, OGG, M4A, WAV), renomear, apagar, tocar para a mesa, pausar, parar, próxima, mudar o ponto e "Repetir esta música" (desligado, segue a lista).
 - Todos com a campanha, uma ficha ou um documento dela aberto ouvem a mesma música, no mesmo ponto; quem entra no meio pega o ponto certo. O controle fica **no botão de som do menu do topo** (decisão do Matheus, para não somar botões flutuantes): com música na mesa, ele ganha um ponto azul e abre um popup com o nome, **mudo e volume de cada pessoa** (salvos no navegador) e, para o mestre, pausar e próxima. Se o navegador segurar o som, o ponto fica laranja e o popup pede um clique na página.
 - A trilha de fundo do site pausa enquanto a música da mesa toca. Com a campanha vazia por 5 minutos, a música pausa.
+- **Link do YouTube** (22/12/2026): o mestre cola o link e o vídeo entra na mesma lista. Toca pelo player oficial numa **janelinha no canto** (escolha do Matheus), que cada um troca de lado, encolhe (200 x 200 px, o mínimo do YouTube) ou fecha. Baixar o áudio ou tocar escondido é proibido pelos termos do YouTube. Não dá para playlist, transmissão ao vivo nem vídeo cujo dono bloqueia a incorporação.
 - API e regras em `api/README.md` ("Músicas da campanha").
 
 ## Menu lateral da campanha (22/12/2026)

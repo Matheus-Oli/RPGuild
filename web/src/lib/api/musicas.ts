@@ -6,11 +6,15 @@ import { chaveDaCampanha } from './campanhas'
 import { ApiError, lerProblema } from './problem'
 import { useSessao } from './session'
 
-/** Uma música da campanha. `url` é relativa ao site e não precisa de login. */
+/**
+ * Uma música da campanha: um arquivo enviado (`url`, relativa ao site e sem login) ou um vídeo do
+ * YouTube (`youtubeId`, tocado pelo player do YouTube).
+ */
 export interface Musica {
   id: string
   name: string
-  url: string
+  url: string | null
+  youtubeId: string | null
   durationMs: number
   sizeBytes: number
 }
@@ -120,6 +124,13 @@ export async function enviarMusica(
   if (!resposta.ok) throw new ApiError(await lerProblema(resposta))
   return (await resposta.json()) as Musica
 }
+
+/** Põe um vídeo do YouTube na lista. O título e a duração vêm do player, no navegador do mestre. */
+export const adicionarDoYoutube = (
+  campanhaId: string,
+  video: { videoId: string; name: string; durationMs: number },
+) =>
+  api<Musica>(`/api/campaigns/${campanhaId}/music/tracks/youtube`, { method: 'POST', body: video })
 
 export const renomearMusica = (campanhaId: string, musicaId: string, name: string) =>
   api<Musica>(`/api/campaigns/${campanhaId}/music/tracks/${musicaId}`, {

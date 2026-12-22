@@ -1,4 +1,14 @@
-import { Pause, Pencil, Play, Repeat1, SkipForward, Square, Trash2, Upload } from 'lucide-react'
+import {
+  Link,
+  Pause,
+  Pencil,
+  Play,
+  Repeat1,
+  SkipForward,
+  Square,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
@@ -20,6 +30,7 @@ import { cn } from '@/lib/utils'
 import { ControleDeVolume } from '@/features/musica/ControleDeVolume'
 import { megas, tempo } from '@/features/musica/tempo'
 import { ModalConfirmar } from './ModalConfirmar'
+import { ModalDoYoutube } from './ModalDoYoutube'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
@@ -272,7 +283,7 @@ function LinhaDaMusica({
         <span className="flex min-w-0 flex-auto flex-col">
           <b className="break-words">{musica.name}</b>
           <span className="text-sm text-muted-foreground tabular-nums">
-            {tempo(musica.durationMs)} · {megas(musica.sizeBytes)}
+            {tempo(musica.durationMs)} · {musica.youtubeId ? 'YouTube' : megas(musica.sizeBytes)}
           </span>
         </span>
       )}
@@ -332,6 +343,7 @@ export function SecaoMusicas({
   const musicas = useMusicas(detalhe.id)
   const entrada = useRef<HTMLInputElement>(null)
   const [enviando, setEnviando] = useState<string | null>(null)
+  const [doYoutube, setDoYoutube] = useState(false)
   const dados = musicas.data
   const lista = dados?.tracks ?? []
 
@@ -397,6 +409,15 @@ export function SecaoMusicas({
             <Upload aria-hidden="true" size={15} strokeWidth={1.8} />
             {enviando ? 'ENVIANDO…' : 'ENVIAR MÚSICA'}
           </Button>
+          <Button type="button" size="linha" disabled={!dados} onClick={() => setDoYoutube(true)}>
+            <Link aria-hidden="true" size={15} strokeWidth={1.8} />
+            LINK DO YOUTUBE
+          </Button>
+          <ModalDoYoutube
+            campanhaId={detalhe.id}
+            aberto={doYoutube}
+            onFechar={() => setDoYoutube(false)}
+          />
         </>
       }
     >
@@ -431,13 +452,13 @@ export function SecaoMusicas({
           ) : (
             <p className="m-0 text-muted-foreground">
               Nenhuma música ainda. Envie arquivos MP3, OGG, M4A ou WAV de até{' '}
-              {megas(dados.maxFileBytes)}: o que você tocar aqui sai para todos que estiverem com a
-              campanha ou uma ficha aberta, no mesmo ponto.
+              {megas(dados.maxFileBytes)} ou cole um link do YouTube: o que você tocar aqui sai para
+              todos que estiverem com a campanha ou uma ficha aberta, no mesmo ponto.
             </p>
           )}
           <p className="m-0 text-sm text-muted-foreground tabular-nums">
-            {megas(dados.usedBytes)} de {megas(dados.limitBytes)} usados. Cada jogador controla o
-            próprio volume e pode mutar.
+            {megas(dados.usedBytes)} de {megas(dados.limitBytes)} usados (os links do YouTube não
+            contam). Cada jogador controla o próprio volume e pode mutar.
           </p>
         </div>
       )}

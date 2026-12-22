@@ -1201,7 +1201,6 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("Arquivo")
-                        .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)")
                         .HasColumnName("file");
@@ -1227,6 +1226,11 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.Property<long>("TamanhoBytes")
                         .HasColumnType("bigint")
                         .HasColumnName("size_bytes");
+
+                    b.Property<string>("YoutubeId")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("youtube_id");
 
                     b.HasKey("Id")
                         .HasName("pk_campaign_music_tracks");
