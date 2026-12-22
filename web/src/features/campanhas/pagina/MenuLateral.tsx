@@ -1,4 +1,12 @@
-import { ArrowLeft, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
@@ -18,14 +26,8 @@ interface MenuLateralProps {
   irPara: (id: IdDaSecao) => void
 }
 
-function Itens({
-  areas,
-  area,
-  atual,
-  irParaArea,
-  irPara,
-  soIcones = false,
-}: MenuLateralProps & { soIcones?: boolean }) {
+/** A lista da gaveta do celular. */
+function Itens({ areas, area, atual, irParaArea, irPara }: MenuLateralProps) {
   return (
     <ul className="camp-lat-lista">
       {areas.map(({ id, titulo, icone: Icone, secoes }) => {
@@ -36,14 +38,13 @@ function Itens({
               type="button"
               className={cn('camp-lat-item', ativa && 'ativa')}
               aria-current={ativa ? 'page' : undefined}
-              title={soIcones ? titulo : undefined}
               onClick={() => irParaArea(id)}
             >
               <Icone aria-hidden="true" size={20} strokeWidth={1.7} />
-              <span className={cn(soIcones && 'sr-only')}>{titulo}</span>
+              {titulo}
             </button>
             {/* Com mais de uma seção, a área aberta mostra os atalhos para cada uma. */}
-            {ativa && !soIcones && secoes.length > 1 && (
+            {ativa && secoes.length > 1 && (
               <ul className="camp-lat-sub">
                 {secoes.map((s) => (
                   <li key={s}>
@@ -85,47 +86,129 @@ function useTelaEstreita() {
   )
 }
 
+/** Os atalhos da área aberta, ligados a ela por uma linha que acompanha a seção na tela. */
+function Ramos({
+  secoes,
+  atual,
+  irPara,
+}: {
+  secoes: IdDaSecao[]
+  atual: IdDaSecao
+  irPara: (id: IdDaSecao) => void
+}) {
+  const ondeEsta = secoes.indexOf(atual)
+  return (
+    <ul className="camp-ramos">
+      {secoes.map((id, i) => {
+        const { titulo, icone: Icone } = SECOES.find((s) => s.id === id)!
+        const ativa = i === ondeEsta
+        return (
+          <li key={id} className={cn('camp-ramo', ativa && 'ativo', i < ondeEsta && 'caminho')}>
+            {ativa && <ChevronRight aria-hidden="true" size={12} className="camp-ramo-ponta" />}
+            <a
+              href={`#${ancoraDaSecao(id)}`}
+              className="camp-ramo-link"
+              aria-current={ativa ? 'location' : undefined}
+              onClick={(e) => {
+                e.preventDefault()
+                irPara(id)
+              }}
+            >
+              <Icone aria-hidden="true" size={20} strokeWidth={1.7} />
+              {titulo}
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 /**
  * PC: a barra colada na borda esquerda, da altura da tela, como a de um painel. O site inteiro (menu,
  * banner, conteúdo e rodapé) anda para a direita dela. Recolhe para só os ícones, e o navegador
  * lembra a escolha.
  */
-export function MenuLateral({ nome, ...props }: MenuLateralProps & { nome: string }) {
+export function MenuLateral({
+  nome,
+  areas,
+  area,
+  atual,
+  irParaArea,
+  irPara,
+}: MenuLateralProps & { nome: string }) {
   const estreita = useTelaEstreita()
   const [recolhido, setRecolhido] = useState(() => lerJson(CHAVE_RECOLHIDO, false))
+  /** Clicar na área que já está aberta esconde os atalhos dela; trocar de área mostra de novo. */
+  const [semRamos, setSemRamos] = useState(false)
   const soIcones = estreita || recolhido
   const Alternar = recolhido ? PanelLeftOpen : PanelLeftClose
   const rotulo = recolhido ? 'Expandir menu' : 'Recolher menu'
 
   return createPortal(
     <aside className={cn('camp-lat', soIcones && 'recolhida')}>
-      <Link
-        to="/campanhas"
-        className="camp-lat-item camp-lat-voltar"
-        title={soIcones ? 'Voltar para Campanhas' : undefined}
-      >
-        <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.7} />
-        <span className={cn(soIcones && 'sr-only')}>Campanhas</span>
-      </Link>
+      <div className="camp-lat-topo">
+        <Link to="/campanhas" className="camp-lat-voltar" title="Voltar para Campanhas">
+          <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.8} />
+          <span className={cn(soIcones && 'sr-only')}>Campanhas</span>
+        </Link>
+        {!estreita && (
+          <button
+            type="button"
+            className="camp-lat-recolher"
+            title={rotulo}
+            aria-label={rotulo}
+            aria-expanded={!recolhido}
+            onClick={() => {
+              gravarJson(CHAVE_RECOLHIDO, !recolhido)
+              setRecolhido(!recolhido)
+            }}
+          >
+            <Alternar aria-hidden="true" size={22} strokeWidth={1.7} />
+          </button>
+        )}
+      </div>
       {!soIcones && <p className="camp-lat-nome">{nome}</p>}
       <nav aria-label="Seções da campanha" className="camp-lat-meio" data-tour="campanha-menu">
-        <Itens {...props} soIcones={soIcones} />
+        <ul className="camp-painel-lista">
+          {areas.map(({ id, titulo, icone: Icone, secoes }) => {
+            const ativa = id === area
+            const temRamos = !soIcones && secoes.length > 1
+            const aberta = temRamos && ativa && !semRamos
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  className={cn('camp-painel-item', ativa && 'ativa')}
+                  aria-current={ativa ? 'page' : undefined}
+                  aria-expanded={temRamos ? aberta : undefined}
+                  title={soIcones ? titulo : undefined}
+                  onClick={() => {
+                    if (ativa && temRamos) {
+                      setSemRamos(!semRamos)
+                      return
+                    }
+                    setSemRamos(false)
+                    irParaArea(id)
+                  }}
+                >
+                  <Icone aria-hidden="true" size={24} strokeWidth={1.6} />
+                  <span className={cn('flex-auto', soIcones && 'sr-only')}>{titulo}</span>
+                  {temRamos && (
+                    <ChevronDown
+                      aria-hidden="true"
+                      size={18}
+                      strokeWidth={2}
+                      className={cn('camp-painel-seta', aberta && 'aberta')}
+                    />
+                  )}
+                </button>
+                {aberta && <Ramos secoes={secoes} atual={atual} irPara={irPara} />}
+              </li>
+            )
+          })}
+        </ul>
       </nav>
-      {!estreita && (
-        <button
-          type="button"
-          className="camp-lat-item camp-lat-recolher"
-          title={soIcones ? rotulo : undefined}
-          aria-expanded={!recolhido}
-          onClick={() => {
-            gravarJson(CHAVE_RECOLHIDO, !recolhido)
-            setRecolhido(!recolhido)
-          }}
-        >
-          <Alternar aria-hidden="true" size={20} strokeWidth={1.7} />
-          <span className={cn(soIcones && 'sr-only')}>{rotulo}</span>
-        </button>
-      )}
     </aside>,
     document.body,
   )

@@ -160,6 +160,10 @@
 }
 
 .camp-lat {
+  /* A linha dos ramos desce do meio do ícone da área (24px de margem + metade dos 24px do ícone). */
+  --tronco: 36px;
+  --linha: rgb(var(--tinta-rgb) / 0.18);
+  --realce: rgb(from var(--azul-escuro) r g b / 0.1);
   position: fixed;
   top: 0;
   bottom: 0;
@@ -168,51 +172,226 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: 248px;
-  padding: 20px 12px 12px;
+  width: 272px;
   border-right: 1px solid var(--border);
   background: var(--papiro);
   color: var(--tinta);
+  overflow: hidden;
   transition: width 0.25s var(--ease-saida);
 }
 
 .camp-lat.recolhida {
-  width: 72px;
+  width: 80px;
+}
+
+.camp-lat-topo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px 0 14px;
+}
+
+.camp-lat-voltar,
+.camp-lat-recolher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.72);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .camp-lat-voltar {
-  flex: none;
-  text-decoration: none;
+  padding: 0 12px 0 10px;
+}
+
+.camp-lat-recolher {
+  color: var(--azul-escuro);
+}
+
+.camp-lat-voltar:hover,
+.camp-lat-recolher:hover {
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+.camp-lat.recolhida .camp-lat-topo {
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 0 0;
+}
+
+.camp-lat.recolhida .camp-lat-voltar {
+  padding: 0;
 }
 
 .camp-lat-nome {
   flex: none;
-  margin: 12px 12px 8px;
+  margin: 8px 24px 0;
   overflow-wrap: anywhere;
   font-family: var(--font-cinzel);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 24px;
+  line-height: 26px;
 }
 
 .camp-lat-meio {
   flex: 1 1 auto;
   min-height: 0;
+  margin-top: 20px;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
-.camp-lat.recolhida .camp-lat-meio {
-  margin-top: 8px;
-}
-
-.camp-lat.recolhida .camp-lat-item {
-  justify-content: center;
+.camp-painel-lista,
+.camp-ramos {
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
-.camp-lat-recolher {
+/* De borda a borda: a área aberta tem fundo e um traço na divisa com o conteúdo. */
+.camp-painel-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 60px;
+  padding: 0 20px 0 24px;
+  border: 0;
+  border-right: 3px solid transparent;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.78);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.camp-painel-item > svg:first-child,
+.camp-ramo-link > svg {
   flex: none;
+  color: var(--azul-escuro);
+}
+
+.camp-painel-item:hover,
+.camp-ramo-link:hover {
+  color: var(--azul-escuro);
+}
+
+.camp-painel-item.ativa {
+  border-right-color: var(--azul-escuro);
+  background: var(--realce);
+  color: var(--azul-escuro);
+}
+
+.camp-lat.recolhida .camp-painel-item {
+  justify-content: center;
+  gap: 0;
+  /* O traço da direita ocupa 3px: compensa, para o ícone ficar no meio. */
+  padding: 0 0 0 3px;
+}
+
+.camp-painel-seta {
+  flex: none;
+  transition: rotate 0.25s var(--ease-saida);
+}
+
+.camp-painel-seta.aberta {
+  rotate: 180deg;
+}
+
+.camp-ramos {
+  padding: 4px 0 8px;
+  animation: campRamos 0.25s var(--ease-saida);
+}
+
+@keyframes campRamos {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+.camp-ramo {
+  position: relative;
+  padding-left: 60px;
+}
+
+/* O tronco passa reto por cada ramo, menos no último, e a curva entra nele. */
+.camp-ramo:not(:last-child)::before,
+.camp-ramo::after {
+  content: '';
+  position: absolute;
+  left: var(--tronco);
+  pointer-events: none;
+}
+
+.camp-ramo:not(:last-child)::before {
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--linha);
+}
+
+.camp-ramo::after {
+  top: 0;
+  width: 14px;
+  height: 50%;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--linha);
+  border-left: 1px solid var(--linha);
+  border-bottom-left-radius: 8px;
+}
+
+.camp-ramo.caminho::before,
+.camp-ramo.ativo::after {
+  z-index: 1;
+  border-color: var(--azul-escuro);
+}
+
+.camp-ramo-ponta {
+  position: absolute;
+  top: calc(50% - 6.5px);
+  left: calc(var(--tronco) + 7px);
+  z-index: 1;
+  color: var(--azul-escuro);
+}
+
+.camp-ramo-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px 0 14px;
+  color: rgb(var(--tinta-rgb) / 0.78);
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.camp-ramo.ativo .camp-ramo-link {
+  background: var(--realce);
+  color: var(--azul-escuro);
+  font-weight: 600;
 }
 
 .camp-lat-lista,
@@ -283,6 +462,10 @@
 }
 
 .camp-lat-item:focus-visible,
+.camp-painel-item:focus-visible,
+.camp-ramo-link:focus-visible,
+.camp-lat-voltar:focus-visible,
+.camp-lat-recolher:focus-visible,
 .camp-lat-subitem:focus-visible,
 .camp-faixa-btn:focus-visible,
 .camp-gaveta-fechar:focus-visible {
@@ -402,20 +585,20 @@
 
 @media (min-width: 1024px) {
   body:has(.camp-lat) {
-    padding-left: 248px;
+    padding-left: 272px;
     transition: padding-left 0.25s var(--ease-saida);
   }
 
   body:has(.camp-lat.recolhida) {
-    padding-left: 72px;
+    padding-left: 80px;
   }
 
   body:has(.camp-lat) .botao-do-tour {
-    left: 264px;
+    left: 288px;
   }
 
   body:has(.camp-lat.recolhida) .botao-do-tour {
-    left: 88px;
+    left: 96px;
   }
 
   /* O voltar fica no alto da barra, sempre à vista. */
@@ -438,7 +621,7 @@
 }
 
 /* Com a barra, a engrenagem só cabe ao lado do menu do site em telas bem largas. */
-@media (min-width: 1280px) and (max-width: 1559.98px) {
+@media (min-width: 1280px) and (max-width: 1583.98px) {
   .camp-hero .engrenagem-camp {
     top: calc(var(--menu) + 24px);
     right: 32px;
@@ -1146,13 +1329,16 @@ section.sec {
 @media (prefers-reduced-motion: reduce) {
   .cf-ok,
   .camp-gaveta,
-  .camp-gaveta-fundo {
+  .camp-gaveta-fundo,
+  .camp-ramos {
     animation: none;
   }
 
   .engrenagem-camp,
   .camp-lat,
   body:has(.camp-lat),
+  .camp-painel-item,
+  .camp-painel-seta,
   .camp-lat-item,
   .sec-corpo,
   .sec-corpo-in,
