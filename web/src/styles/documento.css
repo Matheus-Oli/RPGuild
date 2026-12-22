@@ -195,8 +195,41 @@
   gap: 8px;
   align-items: center;
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--tinta-rgb) / 0.35) transparent;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  --antes: 0px;
+  --depois: 0px;
+}
+
+.dv-pessoas::-webkit-scrollbar {
+  display: none;
+}
+
+.dv-pessoas.mais-antes {
+  --antes: 32px;
+}
+
+.dv-pessoas.mais-depois {
+  --depois: 32px;
+}
+
+.dv-pessoas.mais-antes,
+.dv-pessoas.mais-depois {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--antes) calc(100% - var(--depois)),
+    transparent
+  );
+}
+
+.dv-pessoas.arrastando {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.dv-pessoas.arrastando .dv-pessoa {
+  pointer-events: none;
 }
 
 .dv-pessoa {

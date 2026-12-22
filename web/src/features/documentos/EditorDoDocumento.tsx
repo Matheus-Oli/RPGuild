@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { EditorContent } from '@tiptap/react'
-import { BookMarked, Check, ChevronLeft, Eye, Lock, Trash2 } from 'lucide-react'
+import { BookMarked, ChevronLeft, Eye, Lock, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
@@ -34,6 +34,7 @@ import { BarraDoEditor } from './BarraDoEditor'
 import { Dica } from './Dica'
 import { DocumentoIndisponivel } from './DocumentoIndisponivel'
 import { ModalExcluirDocumento, ModalLink } from './ModaisDoDocumento'
+import { QuemMaisVe } from './QuemMaisVe'
 import {
   linkDosDocumentos,
   mesmasPessoas,
@@ -462,30 +463,7 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
               </div>
             </div>
             {visibilidade === 'private' && jogadores.length > 0 && (
-              <div role="group" aria-labelledby="d-quem-ve" className="dv-quem-ve">
-                <span id="d-quem-ve">Quem mais vê</span>
-                <div className="dv-pessoas">
-                  {jogadores.map((p) => (
-                    <button
-                      key={p.userId}
-                      type="button"
-                      className="dv-pessoa"
-                      aria-pressed={quemVe.includes(p.userId)}
-                      onClick={() => alternarQuemVe(p.userId)}
-                    >
-                      <Avatar
-                        nome={p.name}
-                        url={p.avatarUrl}
-                        className="size-7 text-xs text-tinta"
-                      />
-                      <span>{p.name}</span>
-                      {quemVe.includes(p.userId) && (
-                        <Check aria-hidden="true" size={16} strokeWidth={2} className="flex-none" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <QuemMaisVe jogadores={jogadores} escolhidos={quemVe} aoAlternar={alternarQuemVe} />
             )}
             <span className="dv-ajuda">
               {visibilidade === 'public'
