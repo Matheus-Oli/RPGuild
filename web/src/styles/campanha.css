@@ -467,7 +467,7 @@
 
 .camp-barra-item {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -475,13 +475,14 @@
   min-width: 0;
   height: var(--altura-barra-camp);
   margin-top: -1px;
-  padding: 0 4px;
+  padding: 0;
   border: 0;
   border-top: 3px solid transparent;
   background: transparent;
   color: rgb(var(--tinta-rgb) / 0.72);
   font: inherit;
-  font-size: 12px;
+  /* Acompanha a tela: o nome mais comprido cabe na largura igual de todos. */
+  font-size: clamp(9.5px, 2.95vw, 12px);
   font-weight: 600;
   line-height: 14px;
   white-space: nowrap;
