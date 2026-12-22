@@ -365,8 +365,8 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
       <BarraDaCampanha atual={secoes.atual} irPara={secoes.irPara} />
       <BotoesFlutuantes>
         <BotaoDaBandeja campanha={detalhe} />
-        <MusicaDaMesa campanhaId={detalhe.id} />
       </BotoesFlutuantes>
+      <MusicaDaMesa campanhaId={detalhe.id} />
       {bandejaAberta && (
         <PainelDaBandeja campanha={detalhe} como={celular ? 'gaveta' : 'flutuante'} />
       )}

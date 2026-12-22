@@ -1,5 +1,4 @@
 import { useParams } from 'react-router'
-import { BotoesFlutuantes } from '@/components/comum/BotoesFlutuantes'
 import { Pagina } from '@/components/comum/Pagina'
 import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { useCampanha } from '@/lib/api/campanhas'
@@ -29,9 +28,7 @@ export function DocumentoPage() {
     return (
       <>
         <EditorDoDocumento key={documentoId} inicial={documento.data} campanha={campanha.data} />
-        <BotoesFlutuantes>
-          <MusicaDaMesa campanhaId={campanhaId} />
-        </BotoesFlutuantes>
+        <MusicaDaMesa campanhaId={campanhaId} />
       </>
     )
   }
