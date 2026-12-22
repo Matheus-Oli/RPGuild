@@ -399,6 +399,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                   <b className="fm-nome">{ficha.name}</b>
                   <def.TopoDoCelular />
                 </div>
+                {def.FaixaDoTopo && <def.FaixaDoTopo />}
               </div>
             )}
 
@@ -450,6 +451,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
               ) : (
                 <div className="fx-com-painel">
                   <div className="fx-principal">
+                    {def.FaixaDoTopo && <def.FaixaDoTopo />}
                     <GradeDaFicha
                       def={def}
                       salvo={layout.salvo.desktop}

@@ -57,7 +57,7 @@ const clocks: PassoDoTour = {
   alvo: 'fu-clocks',
   titulo: 'Relógios',
   texto:
-    'Os relógios da campanha, os mesmos em todas as fichas. O mestre cria e preenche as seções; todos veem mudar na hora.',
+    'Os relógios da campanha, os mesmos em todas as fichas. O mestre cria e preenche as seções; todos veem mudar na hora. Eles também ficam numa faixa no topo da ficha, que você pode recolher.',
   preparar: irAteOAlvo('fu-clocks'),
 }
 

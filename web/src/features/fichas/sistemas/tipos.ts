@@ -246,6 +246,8 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   abas: AbaDoCelular[]
   /** O topo fixo do celular (retrato e nome ficam com a página). */
   TopoDoCelular: ComponentType
+  /** Uma faixa que fica à vista ao rolar: acima da grade no PC e dentro do topo fixo no celular. */
+  FaixaDoTopo?: ComponentType
   /** O tour da ficha deste sistema (sem ele, vale o tour `character`, do D&D). */
   tour?: Tour
   /** A linha abaixo do nome no cabeçalho (ex.: "Elfo · Patrulheiro 5"). */

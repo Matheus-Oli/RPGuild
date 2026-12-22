@@ -175,7 +175,124 @@
   margin-top: 4px;
 }
 
+/* A faixa da ficha: os relógios pequenos, sempre à vista ao rolar. */
+.ck-faixa {
+  position: sticky;
+  top: 88px;
+  z-index: 15;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.16);
+  border-radius: 16px;
+  background: var(--papiro);
+  box-shadow: 0 8px 20px rgb(var(--sombra-rgb) / 0.12);
+}
+.ck-faixa.recolhida {
+  width: fit-content;
+  padding: 2px 12px;
+}
+.ck-faixa-bt {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ck-faixa-bt .num {
+  color: var(--muted-foreground);
+}
+.ck-faixa-bt:focus-visible,
+.ck-faixa-lista:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+.ck-faixa-lista {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  max-height: 124px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.ck-faixa-lista[hidden] {
+  display: none;
+}
+.ck-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 280px;
+  min-height: 36px;
+  padding: 2px 12px 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--folha);
+  font-size: 15px;
+  line-height: 18px;
+}
+.ck-mini.cheio {
+  border-color: var(--ouro-claro);
+  box-shadow: inset 0 0 0 1px var(--ouro-claro);
+}
+.ck-mini .ck-relogio {
+  width: 32px;
+  height: 32px;
+}
+.ck-mini svg:last-child {
+  flex: none;
+}
+.ck-mini-nome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1023px) {
+  /* Dentro do topo fixo do celular: uma linha embaixo do PV, que rola para o lado. */
+  .fm-topo:has(.ck-faixa) {
+    flex-wrap: wrap;
+  }
+  .fm-topo .fm-topo-in {
+    flex-basis: 0;
+  }
+  .ck-faixa,
+  .ck-faixa.recolhida {
+    position: static;
+    flex: 1 1 100%;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 4px 0 0;
+    border: 0;
+    border-top: 1px solid rgb(var(--tinta-rgb) / 0.12);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .ck-faixa-lista {
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow: auto hidden;
+  }
+  .ck-mini {
+    flex: none;
+    max-width: 220px;
+  }
   .ck-lista {
     grid-template-columns: minmax(0, 1fr);
   }

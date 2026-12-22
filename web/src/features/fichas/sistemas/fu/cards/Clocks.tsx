@@ -1,3 +1,4 @@
+import { FaixaDeClocks } from '@/features/campanhas/clocks/FaixaDeClocks'
 import { ListaDeClocks } from '@/features/campanhas/clocks/ListaDeClocks'
 import { useClocks } from '@/lib/api/clocks'
 import { useFu } from '../useFu'
@@ -22,4 +23,10 @@ export function Clocks() {
       </p>
     )
   return <ListaDeClocks campanhaId={ficha.campaignId} clocks={lista} mestre={mestre} compacta />
+}
+
+/** Os mesmos Clocks na faixa que fica à vista ao rolar a ficha. */
+export function FaixaDoTopo() {
+  const { ficha } = useFu()
+  return <FaixaDeClocks campanhaId={ficha.campaignId} />
 }
