@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "RPGuild",
+  "short_name": "RPGuild",
+  "description": "Campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar.",
+  "lang": "pt-BR",
+  "start_url": "/taberna",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e7dcd0",
+  "theme_color": "#e7dcd0",
+  "icons": [
+    { "src": "/img/app/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/app/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/img/app/icone-mascara-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <!-- Instalar no celular: o Android lê o manifest; o iPhone, o apple-touch-icon e o título abaixo. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/img/app/icone-iphone-180.png" />
+    <meta name="apple-mobile-web-app-title" content="RPGuild" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#e7dcd0" />
     <!-- Título, descrição, robots, canonical e og:title/og:description/og:url mudam por página:
