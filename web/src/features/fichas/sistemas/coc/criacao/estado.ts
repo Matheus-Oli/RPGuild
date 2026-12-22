@@ -52,6 +52,22 @@ export interface Rolados {
   dados: Record<ChaveRolada, number[]>
 }
 
+/**
+ * Dois valores rolados podem trocar de lugar quando saíram dos mesmos dados: FOR, CON, DES, APA e
+ * POD (3d6) entre si, e TAM, INT e EDU (2d6 + 6) entre si. A Sorte fica como saiu.
+ */
+export const podeTrocar = (a: ChaveRolada, b: ChaveRolada) =>
+  a !== b && a !== 'luck' && b !== 'luck' && COM_2D6.includes(a) === COM_2D6.includes(b)
+
+/** Os rolados com os valores (e os dados) de duas características trocados. */
+export function comTroca(r: Rolados, a: ChaveRolada, b: ChaveRolada): Rolados {
+  if (!podeTrocar(a, b)) return r
+  return {
+    valores: { ...r.valores, [a]: r.valores[b], [b]: r.valores[a] },
+    dados: { ...r.dados, [a]: r.dados[b], [b]: r.dados[a] },
+  }
+}
+
 /** As rolagens da idade: a segunda Sorte (15 a 19 anos) e as melhorias de EDU (d100 e d10). */
 export interface RolagensDaIdade {
   faixa: string
