@@ -551,6 +551,7 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - Arrastar uma moldura leva o que está dentro dela, e arrastar um item leva os balões de comentário presos nele (`levarOQueEstaDentro`).
 - `BalaoDeComentario`: a ferramenta de comentar abre a conversa onde a pessoa tocar. O item do tipo `comment` só nasce com o primeiro comentário e some com o último.
 - `Ponteiros` mostra o cursor dos outros ao vivo (`useMandarPonteiro` manda o seu, no máximo a cada 80 ms).
+- `Presentes` mostra os avatares de quem está com o mapa aberto, com o anel na cor do cursor (`useMapaAbertoNoHub` e o evento `MindMapPresenceChanged`). No PC fica no topo; no celular, na linha de baixo dele.
 - Nota, link, imagem e comentários ficam no `PainelDoItem` (do lado no PC, embaixo no celular), que acompanha a seleção. No quadro, viram selos; tocar no selo da nota ou dos comentários abre o painel, e no do link, a página. `HistoricoDoMapa` mostra a prévia de cada versão antes de voltar.
 - API em `lib/api/mapasMentais.ts`, ao vivo pelo evento `MindMapChanged`.
 

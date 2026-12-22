@@ -1105,7 +1105,7 @@ Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, reno
 
 **Modelo:** tabela `campaign_mind_maps` (migration `MapasMentais`), FK cascade para `campaigns`, conteúdo em jsonb (até 1.200.000 caracteres) e `version`, que sobe a cada mudança. `campaign_mind_map_versions` e `campaign_mind_map_comments` (migration `HistoricoEComentariosDosMapasMentais`), FK cascade para o mapa.
 
-**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo. `action`: `created`, `updated`, `deleted`, `content` ou `comments`. O ponteiro de cada pessoa vai pelo hub (`MoveMindMapCursor` e `MindMapCursorMoved`), só para os outros, e não é guardado.
+**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo. `action`: `created`, `updated`, `deleted`, `content` ou `comments`. O ponteiro de cada pessoa vai pelo hub (`MoveMindMapCursor` e `MindMapCursorMoved`), só para os outros, e não é guardado. Quem está com o mapa aberto também (`OpenMindMap`, `CloseMindMap` e `MindMapPresenceChanged`).
 
 ## Conteúdo D&D (seed)
 
@@ -1363,6 +1363,8 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `OpenTray(campaignId)`      | Abre a bandeja: a mesma checagem do `JoinCampaign` (e a mesma `HubException`), e a conexão entra no grupo `campaign:{id}:bandeja`. Se era a primeira conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`.                                                                                 |
 | `CloseTray(campaignId)`     | Tira a conexão do grupo da bandeja. Não dá erro se ela não estava nele. Se era a última conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`.                                                                                                                                              |
 | `MoveMindMapCursor(campaignId, mindMapId, x, y)` | Conta aos outros onde está o ponteiro no mapa mental (`x` e `y` nulos: saiu). Só vale para a conexão que já fez o `JoinCampaign`; das outras, é ignorado. |
+| `OpenMindMap(campaignId, mindMapId)` | Conta que esta conexão está com o mapa mental aberto (um por conexão) e manda o `MindMapPresenceChanged`. Só vale depois do `JoinCampaign`, como o `MoveMindMapCursor`. |
+| `CloseMindMap()` | Conta que ela fechou o mapa. Não dá erro se não havia nenhum aberto. Cair a conexão faz o mesmo. |
 
 - Os grupos são por conexão: cada aba (ou aparelho) entra no seu. Os nomes ficam em `GruposDaCampanha` (`Todos(id)`, `Mestre(id)` e `Bandeja(id)`).
 - Depois de reconectar (por exemplo, com o token novo do refresh), o front chama `JoinCampaign` de novo: a conexão nova não está em grupo nenhum.
@@ -1385,6 +1387,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `ClockChanged`                                                                   | Clock criado, editado, avançado, reordenado ou apagado (Fabula Ultima)                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
 | `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado, comentado ou apagado | `campaign:{id}` | `{campaignId, mindMapId, action, change}`: veja [Mapas mentais](#mapas-mentais) |
 | `MindMapCursorMoved` | o ponteiro de alguém andou num mapa mental | os outros de `campaign:{id}` | `{campaignId, mindMapId, userId, x, y}` (`x` e `y` nulos: saiu) |
+| `MindMapPresenceChanged` | alguém abriu ou fechou um mapa mental, caiu ou foi removido da campanha | `campaign:{id}` | `{campaignId, mindMapId, userIds}`: todos os que estão nele agora, cada pessoa uma vez |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.

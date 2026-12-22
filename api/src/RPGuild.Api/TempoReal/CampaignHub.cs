@@ -16,7 +16,11 @@ namespace RPGuild.Api.TempoReal;
 /// </summary>
 [Authorize]
 public sealed class CampaignHub(
-    AcessoACampanha acessos, ConexoesNaCampanha conexoes, EventosDaBandeja eventosDaBandeja, MusicaService musicas) : Hub
+    AcessoACampanha acessos,
+    ConexoesNaCampanha conexoes,
+    PresencaNosMapasMentais nosMapasMentais,
+    EventosDaBandeja eventosDaBandeja,
+    MusicaService musicas) : Hub
 {
     public const string Rota = "/hubs/campaign";
 
@@ -51,6 +55,7 @@ public sealed class CampaignHub(
         public const string MusicChanged = nameof(MusicChanged);
         public const string MindMapChanged = nameof(MindMapChanged);
         public const string MindMapCursorMoved = nameof(MindMapCursorMoved);
+        public const string MindMapPresenceChanged = nameof(MindMapPresenceChanged);
     }
 
     /// <summary>
@@ -138,6 +143,45 @@ public sealed class CampaignHub(
     }
 
     /// <summary>
+    /// Esta conexão abriu um mapa mental: sai o MindMapPresenceChanged com quem está nele. Como no ponteiro, confere só
+    /// se a conexão entrou na campanha (JoinCampaign). O evento sai mesmo se a pessoa já estava em outra aba, porque é
+    /// por ele que a aba nova recebe a lista.
+    /// </summary>
+    public async Task OpenMindMap(Guid campanhaId, Guid mapaId)
+    {
+        var userId = Context.User!.Id();
+        if (!conexoes.Esta(campanhaId, userId, Context.ConnectionId))
+        {
+            return;
+        }
+
+        var mapa = new MapaAberto(campanhaId, mapaId);
+        var antes = nosMapasMentais.Fechou(Context.ConnectionId);
+        nosMapasMentais.Abriu(mapa, userId, Context.ConnectionId);
+        if (antes is not null && antes != mapa)
+        {
+            await PresencaNoMapaMudouAsync(antes);
+        }
+
+        await PresencaNoMapaMudouAsync(mapa);
+    }
+
+    /// <summary>
+    /// Esta conexão fechou o mapa mental que estava com aberto. Sem erro se não era nenhum.
+    /// </summary>
+    public async Task CloseMindMap()
+    {
+        if (nosMapasMentais.Fechou(Context.ConnectionId) is { } mapa)
+        {
+            await PresencaNoMapaMudouAsync(mapa);
+        }
+    }
+
+    private Task PresencaNoMapaMudouAsync(MapaAberto mapa) =>
+        Clients.Group(GruposDaCampanha.Todos(mapa.CampanhaId)).SendAsync(
+            Eventos.MindMapPresenceChanged, PresencaNoMapaMental.De(mapa, nosMapasMentais), CancellationToken.None);
+
+    /// <summary>
     /// O ponteiro de quem está com um mapa mental aberto, para os outros verem ao vivo. Nada é gravado, e o front manda
     /// poucas vezes por segundo: em vez de ir ao banco, confere só se esta conexão entrou na campanha (JoinCampaign).
     /// </summary>
@@ -156,7 +200,7 @@ public sealed class CampaignHub(
 
     /// <summary>
     /// O SignalR já tira a conexão dos grupos; aqui ela sai também das anotações, e as bandejas que ela deixou vazias para
-    /// o usuário mandam o TrayPresenceChanged.
+    /// o usuário mandam o TrayPresenceChanged. O mapa mental que ela estava com aberto manda o MindMapPresenceChanged.
     /// </summary>
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
@@ -165,6 +209,7 @@ public sealed class CampaignHub(
             await eventosDaBandeja.PresencaMudouAsync(campanhaId, CancellationToken.None);
         }
 
+        await CloseMindMap();
         await base.OnDisconnectedAsync(exception);
     }
 }
@@ -175,3 +220,13 @@ public sealed record PonteiroNoMapaMental(
     [property: JsonPropertyName("userId")] Guid UserId,
     [property: JsonPropertyName("x")] double? X,
     [property: JsonPropertyName("y")] double? Y);
+
+/// <param name="UserIds">Quem está com o mapa aberto agora, cada pessoa uma vez.</param>
+public sealed record PresencaNoMapaMental(
+    [property: JsonPropertyName("campaignId")] Guid CampanhaId,
+    [property: JsonPropertyName("mindMapId")] Guid MapaId,
+    [property: JsonPropertyName("userIds")] IReadOnlyList<Guid> UserIds)
+{
+    public static PresencaNoMapaMental De(MapaAberto mapa, PresencaNosMapasMentais presenca) =>
+        new(mapa.CampanhaId, mapa.MapaId, presenca.Usuarios(mapa));
+}

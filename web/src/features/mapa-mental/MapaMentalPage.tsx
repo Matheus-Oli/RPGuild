@@ -57,6 +57,7 @@ import { ModalDoMapaMental } from './ModalDoMapaMental'
 import { ModalExcluirMapa } from './ModalExcluirMapa'
 import { PainelDoItem, type AbaDoItem } from './PainelDoItem'
 import { Ponteiros } from './Ponteiros'
+import { Presentes } from './Presentes'
 import { Quadro } from './Quadro'
 import { useMandarPonteiro } from './useMandarPonteiro'
 import type { Ferramenta, Pincel } from './useCriarNoQuadro'
@@ -343,8 +344,9 @@ function Tela({ mapa, campanha }: { mapa: MapaMental; campanha: DetalheDaCampanh
             </span>
           </span>
         </div>
+        <Presentes campanha={campanha} mapaId={mapa.id} />
         {(mestre || comMusica) && (
-          <div className="mm-painel ml-auto flex-none">
+          <div className="mm-painel flex-none">
             {/* A tela cheia cobre o menu do site, onde fica o controle da música da mesa. */}
             {comMusica && <BotaoDeSom cor="var(--tinta)" compacto />}
             {mestre && (
