@@ -15,7 +15,8 @@ interface TextoEmTrechosProps extends HTMLAttributes<HTMLSpanElement> {
 
 /**
  * Texto montado letra a letra, com cor por trecho (frase do hero e marca do rodapé).
- * Estático: nada segue o cursor. O texto aparece com fade, nada de letra por letra.
+ * Estático: a reação ao mouse da marca do rodapé é só CSS (`.marca`).
+ * O texto aparece com fade, nada de letra por letra.
  */
 export function TextoEmTrechos({ trechos, classeDaLetra = '', ...props }: TextoEmTrechosProps) {
   let indice = 0
