@@ -34,12 +34,15 @@ import { BarraDoEditor } from './BarraDoEditor'
 import { Dica } from './Dica'
 import { DocumentoIndisponivel } from './DocumentoIndisponivel'
 import { ModalExcluirDocumento, ModalLink } from './ModaisDoDocumento'
+import { QuemMaisVe } from './QuemMaisVe'
 import {
   linkDosDocumentos,
+  mesmasPessoas,
   pastasDaArvore,
   problemaDaImagem,
-  TEXTO_DO_PRIVADO,
   TEXTO_DO_PUBLICO,
+  textoDoPrivado,
+  textoDoPrivadoNaLeitura,
   textoDoSalvo,
 } from './regras'
 import { useEditorDoDocumento } from './useEditorDoDocumento'
@@ -80,6 +83,7 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
   const [base, setBase] = useState(inicial)
   const [titulo, setTitulo] = useState(inicial.title)
   const [visibilidade, setVisibilidade] = useState<Visibilidade>(inicial.visibility)
+  const [quemVe, setQuemVe] = useState<string[]>(inicial.viewerIds ?? [])
   const [pastaId, setPastaId] = useState(inicial.folder?.id ?? '')
   const [conteudoMudou, setConteudoMudou] = useState(false)
   const [salvando, setSalvando] = useState(false)
@@ -101,6 +105,7 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
     (conteudoMudou ||
       titulo !== base.title ||
       visibilidade !== base.visibility ||
+      (visibilidade === 'private' && !mesmasPessoas(quemVe, base.viewerIds ?? [])) ||
       pastaId !== (base.folder?.id ?? ''))
 
   const editor = useEditorDoDocumento({
@@ -141,6 +146,7 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
     setBase(doc)
     setTitulo(doc.title)
     setVisibilidade(doc.visibility)
+    setQuemVe(doc.viewerIds ?? [])
     setPastaId(doc.folder?.id ?? '')
     setConteudoMudou(false)
     setOutraAba(false)
@@ -209,11 +215,13 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
         content: editor.getJSON() as ConteudoDoDocumento,
         visibility: visibilidade,
         folderId: pastaId || null,
+        viewerIds: visibilidade === 'private' ? quemVe : [],
       })
       queryClient.setQueryData(chaveDoDocumento(id), doc)
       setBase(doc)
       setTitulo(doc.title)
       setVisibilidade(doc.visibility)
+      setQuemVe(doc.viewerIds ?? [])
       setPastaId(doc.folder?.id ?? '')
       // O que foi digitado enquanto a gravação ia e voltava continua não salvo.
       setConteudoMudou(versao.current !== versaoSalva)
@@ -245,7 +253,12 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
     return () => window.removeEventListener('keydown', tecla)
   }, [editavel])
 
-  const ehDiarioPossivel = editavel && campanha.role === 'gm'
+  const souMestre = campanha.role === 'gm'
+  const ehDiarioPossivel = editavel && souMestre
+  const jogadores = campanha.players.filter((p) => p.userId !== base.owner.userId)
+  const nomesDeQuemVe = jogadores.filter((p) => quemVe.includes(p.userId)).map((p) => p.name)
+  const alternarQuemVe = (id: string) =>
+    setQuemVe((v) => (v.includes(id) ? v.filter((outro) => outro !== id) : [...v, id]))
   const diarioLiberado = base.visibility === 'public' && visibilidade === 'public'
 
   const alternarDiario = async () => {
@@ -379,7 +392,7 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
               </div>
               <div className="dv-controles">
                 <div role="group" aria-label="Visibilidade" className="flex gap-2">
-                  <Dica texto="Só você e o mestre">
+                  <Dica texto="Só quem você escolher">
                     <button
                       type="button"
                       className="dv-opcao"
@@ -449,8 +462,13 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
                 </Button>
               </div>
             </div>
+            {visibilidade === 'private' && jogadores.length > 0 && (
+              <QuemMaisVe jogadores={jogadores} escolhidos={quemVe} aoAlternar={alternarQuemVe} />
+            )}
             <span className="dv-ajuda">
-              {visibilidade === 'public' ? TEXTO_DO_PUBLICO : TEXTO_DO_PRIVADO}
+              {visibilidade === 'public'
+                ? TEXTO_DO_PUBLICO
+                : textoDoPrivado(souMestre, nomesDeQuemVe)}
             </span>
             {outraAba && (
               <p role="status" className="dv-alerta">
@@ -459,16 +477,21 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
             )}
           </>
         ) : (
-          <div className="dv-cabecalho">
-            <h1 className="dv-titulo dv-titulo-leitura">{base.title}</h1>
-            <div className="dv-autor">
-              <Avatar nome={base.owner.name} url={base.owner.avatarUrl} />
-              <span className="flex flex-col leading-5">
-                <span className="text-[15px] text-muted-foreground">Escrito por</span>
-                <b>{base.owner.name}</b>
-              </span>
+          <>
+            <div className="dv-cabecalho">
+              <h1 className="dv-titulo dv-titulo-leitura">{base.title}</h1>
+              <div className="dv-autor">
+                <Avatar nome={base.owner.name} url={base.owner.avatarUrl} />
+                <span className="flex flex-col leading-5">
+                  <span className="text-[15px] text-muted-foreground">Escrito por</span>
+                  <b>{base.owner.name}</b>
+                </span>
+              </div>
             </div>
-          </div>
+            {base.visibility === 'private' && (
+              <span className="dv-ajuda">{textoDoPrivadoNaLeitura(souMestre, nomesDeQuemVe)}</span>
+            )}
+          </>
         )}
 
         <div className="flex flex-col gap-2.5">

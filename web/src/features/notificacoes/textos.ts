@@ -253,6 +253,18 @@ const TIPOS: Record<string, Montador> = {
     ],
     acao: lerDocumento(d),
   }),
+  document_shared: (d) => ({
+    categoria: 'doc',
+    partes: [
+      n(pessoa(d, 'name', 'nick')),
+      t(' compartilhou '),
+      n(texto(d, 'title')),
+      t(' com você em '),
+      n(texto(d, 'campaignName')),
+      t('.'),
+    ],
+    acao: lerDocumento(d),
+  }),
   document_updated: (d) => ({
     categoria: 'doc',
     partes: [

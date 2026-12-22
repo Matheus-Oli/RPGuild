@@ -65,6 +65,10 @@ public sealed class DocumentoConfiguration : IEntityTypeConfiguration<Documento>
             .HasMaxLength(10)
             .IsRequired();
 
+        // uuid[], sem FK: a remoção do jogador (e a exclusão da conta, que passa por ela) tira o id das listas. O default
+        // preenche os documentos que já existiam.
+        builder.Property(d => d.VisivelPara).HasDefaultValueSql("'{}'::uuid[]").IsRequired();
+
         builder.HasIndex(d => new { d.CampaignId, d.OwnerId });
 
         builder.HasIndex(d => d.CampaignId)

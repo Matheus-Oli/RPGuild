@@ -58,10 +58,11 @@ public interface IDocumentoRepository
     Task<IReadOnlyList<Pasta>> PastasDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Documentos da campanha destes donos (só os públicos, se pedido), sem o conteúdo.
+    /// Documentos da campanha destes donos, sem o conteúdo. Com <paramref name="vistosPor"/>, só os que esse jogador vê:
+    /// os públicos e os privados compartilhados com ele.
     /// </summary>
     Task<IReadOnlyList<DocumentoNaLista>> DocumentosDosDonosAsync(
-        Guid campanhaId, IReadOnlyCollection<Guid> donoIds, bool soPublicos, CancellationToken cancellationToken);
+        Guid campanhaId, IReadOnlyCollection<Guid> donoIds, Guid? vistosPor, CancellationToken cancellationToken);
 
     /// <summary>
     /// Os documentos da pasta e das subpastas dela (o que a exclusão da pasta leva junto).
@@ -72,6 +73,12 @@ public interface IDocumentoRepository
     /// Os documentos do dono na campanha, rastreados (podem ser alterados e salvos).
     /// </summary>
     Task<IReadOnlyList<Documento>> DocumentosDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Tira o jogador das listas de quem vê os documentos privados da campanha (direto no banco): se ele voltar um dia,
+    /// não volta a ver o que foi compartilhado antes.
+    /// </summary>
+    Task PararDeCompartilharComAsync(Guid campanhaId, Guid jogadorId, CancellationToken cancellationToken);
 
     Task<int> ContarDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);
 

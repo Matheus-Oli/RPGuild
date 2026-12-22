@@ -81,8 +81,9 @@ public sealed class PastaService(
 
     /// <summary>
     /// Apaga a pasta com tudo dentro (subpastas e documentos, em cascata). As imagens desses documentos são apagadas do
-    /// storage depois do commit, se nenhum outro documento usa. Além do evento da pasta, cada documento público que estava
-    /// dentro sai com um DocumentChanged "deleted" para o grupo (os outros jogadores não veem a pasta).
+    /// storage depois do commit, se nenhum outro documento usa. Além do evento da pasta, cada documento público ou
+    /// compartilhado que estava dentro sai com um DocumentChanged "deleted" para quem o via (os outros jogadores não veem
+    /// a pasta).
     /// </summary>
     public async Task<Resultado<Vazio>> ExcluirAsync(Guid userId, Guid pastaId, CancellationToken cancellationToken)
     {
@@ -117,10 +118,10 @@ public sealed class PastaService(
 
         await imagens.ApagarSemUsoAsync(paths, cancellationToken);
         await eventos.PastaAsync(pasta, mestre.Valor, AcoesNoDocumento.Excluido, cancellationToken);
-        foreach (var publico in apagados.Where(d => d.Publico))
+        foreach (var visto in apagados.Where(d => d.Publico || d.VisivelPara.Count > 0))
         {
             await eventos.DocumentoAsync(
-                pasta.CampaignId, publico.OwnerId, publico.Id, publico: true, mestre.Valor, AcoesNoDocumento.Excluido, cancellationToken);
+                pasta.CampaignId, visto.OwnerId, visto.Id, visto.Publico, visto.VisivelPara, mestre.Valor, AcoesNoDocumento.Excluido, cancellationToken);
         }
 
         return Vazio.Valor;

@@ -150,7 +150,7 @@ function LinkDoItem({ editor, no, podeEditar, campanhaId }: PartesDoItem & { cam
       valor: linkDoDocumento(campanhaId, d.id),
       rotulo: d.title,
       grupo: 'Documentos',
-      detalhe: d.visibility === 'private' ? 'privado' : undefined,
+      detalhe: d.shared ? 'compartilhado' : d.visibility === 'private' ? 'privado' : undefined,
     })),
   ]
   return (

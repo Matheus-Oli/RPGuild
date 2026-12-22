@@ -10,6 +10,8 @@ export interface NoDeDocumento {
   id: string
   title: string
   visibility: Visibilidade
+  /** Privado, mas com jogadores escolhidos pelo dono. */
+  shared: boolean
   updatedAt: string
 }
 
@@ -26,7 +28,7 @@ export type NoDaArvore = NoDePasta | NoDeDocumento
 export interface ArvoreDeDocumentos {
   /** Os meus, em árvore e na ordem manual. */
   mine: NoDaArvore[]
-  /** Os dos outros, sem pastas e agrupados por dono (mestre: os dos jogadores; jogador: os públicos). */
+  /** Os dos outros, sem pastas e agrupados por dono (mestre: os dos jogadores; jogador: os públicos e os compartilhados com ele). */
   others: { owner: Pessoa & { role: Papel }; documents: NoDeDocumento[] }[]
 }
 
@@ -45,6 +47,8 @@ export interface Documento {
   /** As pastas da raiz até a do documento (`[]` na raiz). */
   breadcrumb: { id: string; name: string }[] | null
   owner: Pessoa
+  /** Os jogadores que também veem o documento privado. Só para o dono e o mestre (para os outros, null). */
+  viewerIds: string[] | null
   /** Só o dono edita. */
   canEdit: boolean
   createdAt: string
@@ -56,6 +60,8 @@ export interface DadosDoDocumento {
   content: ConteudoDoDocumento
   visibility: Visibilidade
   folderId: string | null
+  /** Vale só no privado; no público a API esvazia a lista. */
+  viewerIds: string[]
 }
 
 export interface ItemMovido {

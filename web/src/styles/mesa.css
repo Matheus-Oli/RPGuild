@@ -390,6 +390,11 @@
   background: rgb(var(--tinta-rgb) / 0.07);
 }
 
+.dc-tag.compartilhado {
+  color: var(--terracota);
+  background: rgb(var(--terracota-rgb) / 0.12);
+}
+
 .dc-tag.diario {
   color: var(--vinho);
   background: rgb(var(--vinho-rgb) / 0.1);
