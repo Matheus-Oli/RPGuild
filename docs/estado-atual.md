@@ -207,7 +207,8 @@ Decisões do Matheus, na branch `feature/fabula-ultima` (PR 54):
 - **Vários por campanha**, em lista com nome, e todos veem todos.
 - **Seção opcional** depois do Mapa, nos três sistemas (`optionalRules` `mindMaps`), que abre em tela cheia. Desligar só esconde: os mapas continuam salvos.
 - **No jeito do MindMeister** (pedido de 22/12): ferramentas em volta do item, nota, link (site, ficha ou documento) e imagem nos itens, comentários por item e histórico de versões com prévia e volta.
-- Feito com o Mind Elixir (MIT). Funcionamento em `api/README.md` e `web/README.md`, nas seções "Mapas mentais".
+- **Quadro livre, no jeito do Miro** (pedido de 22/12, no lugar da árvore): cards soltos em qualquer lugar, ligações com cor, nome e setas, formas, texto solto, desenho à mão, molduras, balões de comentário em qualquer ponto, grade no fundo e o cursor dos outros ao vivo. Os mapas antigos viram quadros sozinhos, com o mesmo desenho.
+- Feito com o React Flow (MIT). Funcionamento em `api/README.md` e `web/README.md`, nas seções "Mapas mentais".
 
 ## Nova feature v1: exclusão de conta (02/12/2026)
 

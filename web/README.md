@@ -529,10 +529,14 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 ## Mapas mentais
 
 - Seção "Mapas mentais" (`SecaoMapasMentais`, na área Mapa mental), ligada pelo mestre em Regras da mesa (`optionalRules` `mindMaps`), nos três sistemas. A tela cheia fica em `/campanhas/:id/mapas-mentais/:mapaId` e só é baixada ao abrir.
-- O desenho é do [Mind Elixir](https://github.com/SSShooter/mind-elixir-core) (MIT), dentro de `features/mapa-mental/EditorDoMapa.ts`. `conteudo.ts` compara o que está na tela com o que está salvo e devolve só a diferença; as mudanças dos outros entram por baixo do que ainda não foi enviado. Desfazer vale só para as próprias ações.
-- A tela segue o jeito do MindMeister: o mapa ocupa tudo, com barras flutuantes nos cantos, e `FerramentasDoItem.tsx` põe as ferramentas em cima do item selecionado e o "+" ao lado dele (na raiz, um de cada lado). A posição é conferida a cada quadro (`caixaDaSelecao`), e a barra passa para baixo do item quando cobriria outros.
-- Nota, link, imagem e comentários ficam no `PainelDoItem` (do lado no PC, embaixo no celular), que acompanha a seleção. No desenho, viram selos (`aparencia`, em `conteudo.ts`); tocar no selo da nota ou dos comentários abre o painel, e no do link, a página. `HistoricoDoMapa` mostra a prévia de cada versão antes de voltar.
-- API em `lib/api/mapasMentais.ts`, ao vivo pelo evento `MindMapChanged`. Ramos recolhidos ficam só na tela de cada um.
+- É um quadro livre, no jeito do Miro: cards, textos, formas, desenhos à mão, molduras e balões de comentário em qualquer lugar. A tela é do [React Flow](https://reactflow.dev) (`@xyflow/react`, MIT; o crédito no pé fica à vista, como a licença gratuita pede), em `features/mapa-mental/Quadro.tsx`, com os itens em `itens.tsx` e as linhas em `LigacaoDoQuadro.tsx`.
+- O estado mora fora do React, no `EditorDoQuadro.ts` (`assinar` e `ver`): seleção, arrasto, gravação e desfazer. `conteudo.ts` compara o que está na tela com o que está salvo e manda só a diferença; as mudanças dos outros entram por baixo do que ainda não foi enviado. Desfazer vale só para as próprias ações.
+- `BarraDeFerramentas` fica do lado no PC e embaixo no celular; `useCriarNoQuadro` faz os gestos que criam (clicar põe, arrastar escolhe o tamanho). `FerramentasDaSelecao` segue o que está selecionado. Os atalhos estão em `useTeclasDoQuadro` e as letras das ferramentas, em `ferramentas.ts`.
+- Arrastar uma moldura leva o que está dentro dela, e arrastar um item leva os balões de comentário presos nele (`levarOQueEstaDentro`).
+- `BalaoDeComentario`: a ferramenta de comentar abre a conversa onde a pessoa tocar. O item do tipo `comment` só nasce com o primeiro comentário e some com o último.
+- `Ponteiros` mostra o cursor dos outros ao vivo (`useMandarPonteiro` manda o seu, no máximo a cada 80 ms).
+- Nota, link, imagem e comentários ficam no `PainelDoItem` (do lado no PC, embaixo no celular), que acompanha a seleção. No quadro, viram selos; tocar no selo da nota ou dos comentários abre o painel, e no do link, a página. `HistoricoDoMapa` mostra a prévia de cada versão antes de voltar.
+- API em `lib/api/mapasMentais.ts`, ao vivo pelo evento `MindMapChanged`.
 
 ## Fabula Ultima: Atlas Natural Fantasy (passo 14)
 

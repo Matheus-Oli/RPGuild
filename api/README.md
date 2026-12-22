@@ -1065,17 +1065,21 @@ Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, reno
 | `GET .../mind-maps/{mapId}/versions/{versionId}`    | membros | —                                        | 200 com `nodes` e `links`   |
 | `POST .../mind-maps/{mapId}/versions/{versionId}/restore` | membros | —                                  | 200, como o `changes` · 403 `mind_map_locked` |
 
-**Itens:** além do texto, da cor e do lado, um item pode ter `note` (até 4000 caracteres), `link` (http, https ou o caminho de uma ficha ou documento no site) e `image` `{url, width, height}`. A imagem só entra pelo [upload](#uploads) de tipo `mindmap`; um endereço de fora responde 400. Ela fica no storage enquanto o mapa existir, porque o desfazer e as versões podem trazer o item de volta, e sai com o mapa ou com a campanha se nenhum outro mapa a usar.
+**Quadro livre:** cada item (`nodes`) tem lugar próprio, `x` e `y`, e um `type`: `card`, `text` (texto solto), `shape` (forma, com a chave em `shape`), `drawing` (traço à mão, em `points`: `"x y x y ..."`), `frame` (moldura) ou `comment` (um balão de comentário solto; a conversa são os comentários dele). `width` e `height` nulos querem dizer "do tamanho do texto"; `order` diz quem fica por cima; `size`, de 0 a 3, é o tamanho da letra ou a grossura do traço. As ligações (`links`) unem dois itens quaisquer, com `label`, `color`, `plain` (sem seta) e `bidirectional` (seta nas duas pontas). Apagar um item apaga só ele e as ligações dele.
+
+**Mapas de antes do quadro:** eram uma árvore (`parentId`). `MapaMentalEmArvore` os converte ao ler, com o mesmo desenho, e o formato novo só é gravado na primeira mudança. Não há migration. As versões antigas do histórico passam pelo mesmo caminho.
+
+**Extras de um item:** `note` (até 4000 caracteres), `link` (http, https ou o caminho de uma ficha ou documento no site) e `image` `{url, width, height}`. A imagem só entra pelo [upload](#uploads) de tipo `mindmap`; um endereço de fora responde 400. Ela fica no storage enquanto o mapa existir, porque o desfazer e as versões podem trazer o item de volta, e sai com o mapa ou com a campanha se nenhum outro mapa a usar.
 
 **Comentários:** por item, até 1000 caracteres e 500 por mapa. Travado, o jogador só lê.
 
 **Histórico:** o servidor guarda como o mapa estava a cada 5 minutos de edição e antes de apagar 5 itens ou mais de uma vez, até 40 versões por mapa (as mais antigas saem). Voltar para uma versão guarda antes o estado atual e segue para a mesa como uma edição comum.
 
-**Edição junta:** a tela manda só os itens e campos que mudaram, e o servidor junta com o que está salvo (`ConteudoDoMapaMental`), com `SELECT ... FOR UPDATE` na linha. Itens diferentes não brigam; no mesmo campo do mesmo item, vale o último. Quem edita um item apagado por outro não o traz de volta, e um item movido para um pai que não existe mais volta para o pai antigo. Limites: 1000 itens, 300 ligações e 500 caracteres por texto.
+**Edição junta:** a tela manda só os itens e campos que mudaram, e o servidor junta com o que está salvo (`ConteudoDoMapaMental`), com `SELECT ... FOR UPDATE` na linha. Itens diferentes não brigam; no mesmo campo do mesmo item, vale o último. Uma ligação que perdeu uma das pontas não entra. Limites: 1000 itens, 2000 ligações, 500 caracteres por texto e 12.000 por traço.
 
-**Modelo:** tabela `campaign_mind_maps` (migration `MapasMentais`), FK cascade para `campaigns`, conteúdo em jsonb (até 1.000.000 de caracteres) e `version`, que sobe a cada mudança. `campaign_mind_map_versions` e `campaign_mind_map_comments` (migration `HistoricoEComentariosDosMapasMentais`), FK cascade para o mapa.
+**Modelo:** tabela `campaign_mind_maps` (migration `MapasMentais`), FK cascade para `campaigns`, conteúdo em jsonb (até 1.200.000 caracteres) e `version`, que sobe a cada mudança. `campaign_mind_map_versions` e `campaign_mind_map_comments` (migration `HistoricoEComentariosDosMapasMentais`), FK cascade para o mapa.
 
-**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo. `action`: `created`, `updated`, `deleted`, `content` ou `comments`.
+**Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo. `action`: `created`, `updated`, `deleted`, `content` ou `comments`. O ponteiro de cada pessoa vai pelo hub (`MoveMindMapCursor` e `MindMapCursorMoved`), só para os outros, e não é guardado.
 
 ## Conteúdo D&D (seed)
 
@@ -1305,6 +1309,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `LeaveCampaign(campaignId)` | Tira a conexão dos dois grupos. Não dá erro se ela não estava neles.                                                                                                                                                                                                                                       |
 | `OpenTray(campaignId)`      | Abre a bandeja: a mesma checagem do `JoinCampaign` (e a mesma `HubException`), e a conexão entra no grupo `campaign:{id}:bandeja`. Se era a primeira conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`.                                                                                 |
 | `CloseTray(campaignId)`     | Tira a conexão do grupo da bandeja. Não dá erro se ela não estava nele. Se era a última conexão do usuário com a bandeja aberta, sai o `TrayPresenceChanged`.                                                                                                                                              |
+| `MoveMindMapCursor(campaignId, mindMapId, x, y)` | Conta aos outros onde está o ponteiro no mapa mental (`x` e `y` nulos: saiu). Só vale para a conexão que já fez o `JoinCampaign`; das outras, é ignorado. |
 
 - Os grupos são por conexão: cada aba (ou aparelho) entra no seu. Os nomes ficam em `GruposDaCampanha` (`Todos(id)`, `Mestre(id)` e `Bandeja(id)`).
 - Depois de reconectar (por exemplo, com o token novo do refresh), o front chama `JoinCampaign` de novo: a conexão nova não está em grupo nenhum.
@@ -1326,6 +1331,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `LeaveRequestChanged`                                                            | pedido de saída criado, cancelado, recusado ou aprovado (na remoção)                                                                                                      | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`)                                          | `{campaignId, requestId, type: "created" \| "canceled" \| "declined" \| "approved"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo                                                                     |
 | `ClockChanged`                                                                   | Clock criado, editado, avançado, reordenado ou apagado (Fabula Ultima)                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
 | `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado, comentado ou apagado | `campaign:{id}` | `{campaignId, mindMapId, action, change}`: veja [Mapas mentais](#mapas-mentais) |
+| `MindMapCursorMoved` | o ponteiro de alguém andou num mapa mental | os outros de `campaign:{id}` | `{campaignId, mindMapId, userId, x, y}` (`x` e `y` nulos: saiu) |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.

@@ -19,79 +19,6 @@ public class ConteudoDoMapaMentalTests
     }
 
     [Fact]
-    public void Mudar_ApagandoUmNo_ApagaORamoEAsLigacoes()
-    {
-        var mapa = Mapa(No("a"), No("b", "a"), No("c", "b"), No("d"));
-        mapa.Mudar([], [new("l", "c", "d", "")], []);
-
-        var (_, _, apagados) = mapa.Mudar([], [], ["a"]);
-
-        Ids(mapa).ShouldBe(["d", Raiz]);
-        mapa.Ligacoes.ShouldBeEmpty();
-        apagados.Order().ShouldBe(["a", "b", "c", "l"]);
-    }
-
-    [Fact]
-    public void Mudar_NoCujoPaiOutraPessoaApagou_NaoEntraEAvisa()
-    {
-        var mapa = Mapa(No("a"));
-        mapa.Mudar([], [], ["a"]);
-
-        var (nos, _, apagados) = mapa.Mudar([No("b", "a")], [], []);
-
-        nos.ShouldBeEmpty();
-        apagados.ShouldBe(["b"]);
-        Ids(mapa).ShouldBe([Raiz]);
-    }
-
-    [Fact]
-    public void Mudar_MovendoParaUmPaiQueOutraPessoaApagou_FicaOndeEstava()
-    {
-        var mapa = Mapa(No("a"), No("b"));
-        mapa.Mudar([], [], ["a"]);
-
-        var (nos, _, apagados) = mapa.Mudar([No("b", "a")], [], []);
-
-        nos.Single().PaiId.ShouldBe(Raiz);
-        apagados.ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void Mudar_TirandoOFilhoDoRamoApagado_GuardaOFilho()
-    {
-        var mapa = Mapa(No("a"), No("b", "a"));
-
-        mapa.Mudar([No("b")], [], ["a"]);
-
-        Ids(mapa).ShouldBe(["b", Raiz]);
-    }
-
-    [Fact]
-    public void Mudar_QueFechariaUmCiclo_VoltaParaOPaiDeAntesSemPerderNada()
-    {
-        var mapa = Mapa(No("a"), No("b"));
-        mapa.Mudar([No("a", "b")], [], []);
-
-        var (nos, _, apagados) = mapa.Mudar([No("b", "a") with { Texto = "novo" }], [], []);
-
-        Ids(mapa).ShouldBe(["a", "b", Raiz]);
-        nos.Single().PaiId.ShouldBe(Raiz);
-        nos.Single().Texto.ShouldBe("novo");
-        apagados.ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void Mudar_ARaiz_NuncaSomeNemGanhaPai()
-    {
-        var mapa = Mapa(No("a"));
-
-        mapa.Mudar([new(Raiz, null, 5, "Outro nome")], [], [Raiz]);
-
-        Ids(mapa).ShouldBe(["a", Raiz]);
-        mapa.Nos.Single(n => n.Id == Raiz).ShouldBe(new NoDoMapaMental(Raiz, null, 0, "Outro nome"));
-    }
-
-    [Fact]
     public void Mudar_LigacaoSemUmaDasPontas_NaoEntra()
     {
         var mapa = Mapa(No("a"));
@@ -103,10 +30,26 @@ public class ConteudoDoMapaMentalTests
     }
 
     [Fact]
+    public void Mudar_ApagandoUmNo_ApagaSoEleEAsLigacoesDele()
+    {
+        var mapa = Mapa(No("a"), No("b"), No("c"));
+        mapa.Mudar([], [new("l", "a", "b", ""), new("m", "b", "c", "")], []);
+
+        var (_, _, apagados) = mapa.Mudar([], [], ["a"]);
+
+        Ids(mapa).ShouldBe(["b", "c", Raiz]);
+        mapa.Ligacoes.Single().Id.ShouldBe("m");
+        apagados.Order().ShouldBe(["a", "l"]);
+    }
+
+    [Fact]
     public void ParaJson_ELer_DaoOMesmoConteudo()
     {
-        var mapa = Mapa(No("a") with { Lado = 1, Cor = "vinho", Texto = "Ação" });
-        mapa.Mudar([], [new("l", "a", Raiz, "leva a", true, new(1.5, -2), new(0, 3))], []);
+        var mapa = Mapa(
+            No("a") with { Cor = "vinho", Texto = "Ação", Largura = 200, Altura = 90.5 },
+            No("b") with { Tipo = TiposDeNo.Desenho, Texto = "", Largura = 40, Altura = 20, Tamanho = 2, Pontos = "0 0 40 20.5" },
+            No("c") with { Tipo = TiposDeNo.Forma, Forma = "losango" });
+        mapa.Mudar([], [new("l", "a", Raiz, "leva a", true), new("m", "a", "c", "", SemSeta: true, Cor: "azul")], []);
 
         var lido = ConteudoDoMapaMental.Ler(mapa.ParaJson());
 
@@ -114,23 +57,75 @@ public class ConteudoDoMapaMentalTests
         lido.Ligacoes.ShouldBe(mapa.Ligacoes, ignoreOrder: true);
     }
 
-    [Theory]
-    [InlineData("<b>", "texto", null)]
-    [InlineData("a", "   ", null)]
-    [InlineData("a", "texto", "url(javascript:x)")]
-    public void Validador_RecusaIdTextoOuCorInvalidos(string id, string texto, string? cor)
+    [Fact]
+    public void Ler_MapaAntigoEmArvore_ViraQuadroSemPerderNada()
     {
-        var request = new MudarMapaMentalRequest([new(id, Raiz, 1, texto, Cor: cor)], null, null);
+        const string antigo = """
+            {"nodes":[
+              {"id":"root","order":0,"text":"Mapa"},
+              {"id":"d1","parentId":"root","order":1,"text":"Culto","side":1,"color":"vinho","note":"segredo","link":"https://exemplo.com/"},
+              {"id":"d2","parentId":"root","order":2,"text":"Porto","side":1},
+              {"id":"e1","parentId":"root","order":3,"text":"Aliados","side":0},
+              {"id":"n1","parentId":"d1","order":1,"text":"Líder","image":{"url":"u","width":300,"height":200}},
+              {"id":"n2","parentId":"d1","order":2,"text":"Templo"}],
+             "links":[{"id":"l","from":"n1","to":"d2","label":"mora em","bidirectional":true,"delta1":{"x":0,"y":-70}}]}
+            """;
 
-        new MudarMapaMentalRequestValidator().Validate(request).IsValid.ShouldBeFalse();
+        var mapa = ConteudoDoMapaMental.Ler(antigo);
+
+        var nos = mapa.Nos.ToDictionary(n => n.Id);
+        Ids(mapa).ShouldBe(["d1", "d2", "e1", "n1", "n2", Raiz]);
+        (nos["d1"].Cor, nos["d1"].Nota, nos["d1"].Link).ShouldBe(("vinho", "segredo", "https://exemplo.com/"));
+        nos["n1"].Imagem.ShouldBe(new ImagemDoMapaMental("u", 300, 200));
+
+        // Cada "filho de" virou uma linha sem seta, e a ligação que já havia continua com as setas.
+        mapa.Ligacoes.Where(l => l.SemSeta).Select(l => (l.De, l.Para)).ShouldBe(
+            [(Raiz, "d1"), (Raiz, "d2"), (Raiz, "e1"), ("d1", "n1"), ("d1", "n2")], ignoreOrder: true);
+        mapa.Ligacoes.Single(l => l.Id == "l").ShouldBe(new LigacaoDoMapaMental("l", "n1", "d2", "mora em", true));
+
+        // Os dois lados, os filhos mais longe que o pai, e ninguém por cima de ninguém.
+        nos["e1"].X.ShouldBeLessThan(nos[Raiz].X);
+        nos["d1"].X.ShouldBeGreaterThan(nos[Raiz].X);
+        nos["n1"].X.ShouldBeGreaterThan(nos["d1"].X + nos["d1"].Largura!.Value);
+        (nos["n2"].Y - nos["n1"].Y).ShouldBeGreaterThan(140);
+        nos["d2"].Y.ShouldBeGreaterThan(nos["n2"].Y);
+        mapa.PrimeirosTextos().Take(3).ShouldBe(["Culto", "Porto", "Aliados"], ignoreOrder: true);
+
+        // Ler de novo dá o mesmo resultado, e o convertido passa na validação de uma edição.
+        ConteudoDoMapaMental.Ler(antigo).Nos.ShouldBe(mapa.Nos);
+        ConteudoDoMapaMental.Ler(mapa.ParaJson()).Nos.ShouldBe(mapa.Nos);
+        Valida(new MudarMapaMentalRequest([.. mapa.Nos], [.. mapa.Ligacoes], null)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Validador_RecusaItensInvalidos()
+    {
+        var desenho = No("a") with { Tipo = TiposDeNo.Desenho, Largura = 10, Altura = 10, Pontos = "0 0 10 10" };
+
+        Valida(No("a") with { Texto = "" }).ShouldBeTrue();
+        Valida(No("a") with { Tipo = TiposDeNo.Forma, Forma = "circulo" }).ShouldBeTrue();
+        Valida(desenho).ShouldBeTrue();
+        Valida(No("a") with { Tipo = TiposDeNo.Comentario, Texto = "" }).ShouldBeTrue();
+
+        Valida(No("<b>")).ShouldBeFalse();
+        Valida(No("a") with { Cor = "url(javascript:x)" }).ShouldBeFalse();
+        Valida(No("a") with { Tipo = "video" }).ShouldBeFalse();
+        Valida(No("a") with { Tipo = null! }).ShouldBeFalse();
+        Valida(No("a") with { Tipo = TiposDeNo.Forma }).ShouldBeFalse();
+        Valida(No("a") with { X = double.NaN }).ShouldBeFalse();
+        Valida(No("a") with { Largura = -1 }).ShouldBeFalse();
+        Valida(No("a") with { Pontos = "0 0 1 1" }).ShouldBeFalse();
+        Valida(desenho with { Pontos = "0 0 1" }).ShouldBeFalse();
+        Valida(desenho with { Pontos = "M0 0<script>" }).ShouldBeFalse();
+        Valida(desenho with { Largura = null }).ShouldBeFalse();
     }
 
     [Fact]
     public void VoltarPara_DeixaComoAVersaoEDizOQueMudou()
     {
-        var versao = Mapa(No("a") with { Nota = "segredo" }, No("b", "a"));
+        var versao = Mapa(No("a") with { Nota = "segredo" }, No("b"));
         var mapa = ConteudoDoMapaMental.Ler(versao.ParaJson());
-        mapa.Mudar([No("b"), No("c", "b"), No("a", "c")], [new("l", "b", "c", "")], []);
+        mapa.Mudar([No("b") with { X = 50 }, No("c")], [new("l", "b", "c", "")], ["a"]);
 
         var (_, _, apagados) = mapa.VoltarPara(versao);
 
@@ -148,12 +143,14 @@ public class ConteudoDoMapaMentalTests
     [InlineData("/configuracoes", false)]
     public void Validador_SoAceitaLinkSeguro(string link, bool serve)
     {
-        var request = new MudarMapaMentalRequest([No("a") with { Link = link }], null, null);
-
-        new MudarMapaMentalRequestValidator().Validate(request).IsValid.ShouldBe(serve);
+        Valida(No("a") with { Link = link }).ShouldBe(serve);
     }
 
-    private static NoDoMapaMental No(string id, string pai = Raiz) => new(id, pai, 1, id);
+    private static NoDoMapaMental No(string id) => new(id, TiposDeNo.Card, 0, 0, 1, id);
+
+    private static bool Valida(NoDoMapaMental no) => Valida(new MudarMapaMentalRequest([no], null, null));
+
+    private static bool Valida(MudarMapaMentalRequest request) => new MudarMapaMentalRequestValidator().Validate(request).IsValid;
 
     private static ConteudoDoMapaMental Mapa(params NoDoMapaMental[] nos)
     {

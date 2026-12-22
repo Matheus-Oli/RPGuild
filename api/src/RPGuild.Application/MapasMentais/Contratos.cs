@@ -2,22 +2,52 @@ using System.Text.Json.Serialization;
 
 namespace RPGuild.Application.MapasMentais;
 
-/// <param name="PaiId">Null só na raiz.</param>
-/// <param name="Ordem">A posição entre os irmãos (menor primeiro). Fracionada, para inserir no meio sem mexer nos outros.</param>
-/// <param name="Lado">0 (esquerda) ou 1 (direita) da raiz. Só nos filhos dela.</param>
+/// <summary>
+/// O que cada item do quadro é.
+/// </summary>
+public static class TiposDeNo
+{
+    public const string Card = "card";
+    public const string Texto = "text";
+    public const string Forma = "shape";
+    public const string Desenho = "drawing";
+    public const string Moldura = "frame";
+
+    /// <summary>
+    /// Um balão de comentário solto no quadro: a conversa são os comentários dele.
+    /// </summary>
+    public const string Comentario = "comment";
+
+    public static readonly IReadOnlySet<string> Todos = new HashSet<string> { Card, Texto, Forma, Desenho, Moldura, Comentario };
+}
+
+/// <param name="Tipo">Um dos <see cref="TiposDeNo"/>.</param>
+/// <param name="X">O canto de cima à esquerda, no espaço do quadro.</param>
+/// <param name="Ordem">Quem fica por cima (o maior). Fracionada, para inserir no meio sem mexer nos outros.</param>
+/// <param name="Largura">Null: do tamanho do texto.</param>
+/// <param name="Altura">A menor altura: o item cresce se o texto precisar. Null: do tamanho do texto.</param>
+/// <param name="Cor">A chave da cor do item (o front traduz para o tema claro e o escuro). Null: sem cor.</param>
 /// <param name="Nota">Texto livre, aberto ao clicar no selo do item.</param>
 /// <param name="Link">http(s), ou o caminho de uma ficha ou documento no site.</param>
-/// <param name="Cor">A chave da cor do nó (o front traduz para o tema claro e o escuro). Null: sem cor.</param>
+/// <param name="Forma">Só no tipo "shape": a chave do desenho (o front conhece as formas).</param>
+/// <param name="Tamanho">Da letra no "text" e do traço no "drawing", de 0 a 3.</param>
+/// <param name="Pontos">Só no "drawing": "x y x y ...", dentro da largura e da altura do item.</param>
 public sealed record NoDoMapaMental(
     [property: JsonPropertyName("id")] string Id,
-    [property: JsonPropertyName("parentId")] string? PaiId,
+    [property: JsonPropertyName("type")] string Tipo,
+    [property: JsonPropertyName("x")] double X,
+    [property: JsonPropertyName("y")] double Y,
     [property: JsonPropertyName("order")] double Ordem,
     [property: JsonPropertyName("text")] string Texto,
-    [property: JsonPropertyName("side")] int? Lado = null,
+    [property: JsonPropertyName("width")] double? Largura = null,
+    [property: JsonPropertyName("height")] double? Altura = null,
     [property: JsonPropertyName("color")] string? Cor = null,
     [property: JsonPropertyName("note")] string? Nota = null,
     [property: JsonPropertyName("link")] string? Link = null,
-    [property: JsonPropertyName("image")] ImagemDoMapaMental? Imagem = null);
+    [property: JsonPropertyName("image")] ImagemDoMapaMental? Imagem = null,
+    [property: JsonPropertyName("shape")] string? Forma = null,
+    [property: JsonPropertyName("size")] int? Tamanho = null,
+    [property: JsonPropertyName("points")] string? Pontos = null);
 
 /// <param name="Url">A publicUrl do upload de tipo "mindmap".</param>
 /// <param name="Largura">O tamanho original, para a tela reservar o lugar antes de carregar.</param>
@@ -26,23 +56,17 @@ public sealed record ImagemDoMapaMental(
     [property: JsonPropertyName("width")] int Largura,
     [property: JsonPropertyName("height")] int Altura);
 
-public sealed record PontoDaLigacao(
-    [property: JsonPropertyName("x")] double X,
-    [property: JsonPropertyName("y")] double Y);
-
 /// <summary>
-/// Uma seta entre dois nós quaisquer.
+/// Uma linha entre dois itens quaisquer, com a seta no fim (ou nas duas pontas, ou em nenhuma).
 /// </summary>
-/// <param name="Curva1">O ponto de controle da curva, a partir do início.</param>
-/// <param name="Curva2">O ponto de controle da curva, a partir do fim.</param>
 public sealed record LigacaoDoMapaMental(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("from")] string De,
     [property: JsonPropertyName("to")] string Para,
     [property: JsonPropertyName("label")] string Rotulo,
     [property: JsonPropertyName("bidirectional")] bool NosDoisSentidos = false,
-    [property: JsonPropertyName("delta1")] PontoDaLigacao? Curva1 = null,
-    [property: JsonPropertyName("delta2")] PontoDaLigacao? Curva2 = null);
+    [property: JsonPropertyName("plain")] bool SemSeta = false,
+    [property: JsonPropertyName("color")] string? Cor = null);
 
 public sealed record CriarMapaMentalRequest([property: JsonPropertyName("name")] string? Nome);
 
@@ -52,7 +76,7 @@ public sealed record EditarMapaMentalRequest(
     [property: JsonPropertyName("locked")] bool? Travado);
 
 /// <summary>
-/// O que mudou: os nós e as ligações novos ou alterados (inteiros) e os ids dos apagados. Apagar um nó apaga o ramo.
+/// O que mudou: os nós e as ligações novos ou alterados (inteiros) e os ids dos apagados. Apagar um nó apaga as ligações dele.
 /// </summary>
 public sealed record MudarMapaMentalRequest(
     [property: JsonPropertyName("nodes")] IReadOnlyList<NoDoMapaMental>? Nos,
@@ -84,7 +108,7 @@ public sealed record ComentarioResponse(
     [property: JsonPropertyName("text")] string Texto,
     [property: JsonPropertyName("createdAt")] DateTimeOffset CriadoEm);
 
-/// <param name="Ramos">Os textos dos primeiros filhos da raiz, para o cartão da lista.</param>
+/// <param name="Ramos">Os textos dos primeiros itens, para o cartão da lista.</param>
 public sealed record MapaMentalNaListaResponse(
     [property: JsonPropertyName("id")] Guid Id,
     [property: JsonPropertyName("name")] string Nome,
@@ -103,7 +127,7 @@ public sealed record MapaMentalResponse(
     [property: JsonPropertyName("links")] IReadOnlyList<LigacaoDoMapaMental> Ligacoes);
 
 /// <summary>
-/// O que a mudança fez de verdade no mapa (o ramo apagado junto, o nó que perdeu o pai...). Vale a partir da versão anterior.
+/// O que a mudança fez de verdade no mapa (a ligação apagada junto com o item...). Vale a partir da versão anterior.
 /// </summary>
 public sealed record MudancaDoMapaMental(
     [property: JsonPropertyName("version")] long Versao,

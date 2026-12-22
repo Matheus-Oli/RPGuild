@@ -19,13 +19,27 @@ export function Comentarios({
   campanhaId,
   mapaId,
   itemId,
+  vazio = 'Ninguém comentou este item ainda.',
+  focar = false,
+  aoEscrever,
+  aoComentar,
+  aoApagar,
   comentarios,
   podeComentar,
   mestre,
 }: {
   campanhaId: string
   mapaId: string
-  itemId: string
+  /** O item, ou quem o cria na hora do primeiro comentário (null: não deu). */
+  itemId: string | (() => Promise<string | null>)
+  vazio?: string
+  focar?: boolean
+  /** Tem ou não texto ainda não enviado. */
+  aoEscrever?: (tem: boolean) => void
+  /** O comentário foi gravado. */
+  aoComentar?: () => void
+  /** Um comentário foi apagado. */
+  aoApagar?: (id: string) => void
   comentarios: ComentarioDoMapaMental[]
   podeComentar: boolean
   mestre: boolean
@@ -34,6 +48,11 @@ export function Comentarios({
   const { usuario } = useUsuario()
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
+
+  const mudarTexto = (novo: string) => {
+    setTexto(novo)
+    aoEscrever?.(novo.trim() !== '')
+  }
 
   const fazer = async (acao: () => Promise<unknown>) => {
     setEnviando(true)
@@ -52,7 +71,14 @@ export function Comentarios({
   const enviar = async (e?: FormEvent) => {
     e?.preventDefault()
     if (enviando || !texto.trim()) return
-    if (await fazer(() => comentar(campanhaId, mapaId, itemId, texto.trim()))) setTexto('')
+    const foi = await fazer(async () => {
+      const item = typeof itemId === 'string' ? itemId : await itemId()
+      if (item === null) throw new Error('O item não foi criado.')
+      return comentar(campanhaId, mapaId, item, texto.trim())
+    })
+    if (!foi) return
+    mudarTexto('')
+    aoComentar?.()
   }
 
   return (
@@ -72,7 +98,11 @@ export function Comentarios({
                   title="Apagar comentário"
                   aria-label={`Apagar comentário de ${c.authorName}`}
                   disabled={enviando}
-                  onClick={() => void fazer(() => apagarComentario(campanhaId, mapaId, c.id))}
+                  onClick={() =>
+                    void fazer(() => apagarComentario(campanhaId, mapaId, c.id)).then(
+                      (foi) => foi && aoApagar?.(c.id),
+                    )
+                  }
                 >
                   <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} />
                 </button>
@@ -81,7 +111,7 @@ export function Comentarios({
           ))}
         </ul>
       ) : (
-        <p className="mm-nada">Ninguém comentou este item ainda.</p>
+        vazio && <p className="mm-nada">{vazio}</p>
       )}
       {podeComentar && (
         <form className="grid justify-items-end gap-2" onSubmit={(e) => void enviar(e)}>
@@ -91,7 +121,8 @@ export function Comentarios({
             className="min-h-[76px]"
             value={texto}
             maxLength={COMENTARIO_MAXIMO}
-            onChange={(e) => setTexto(e.target.value)}
+            autoFocus={focar}
+            onChange={(e) => mudarTexto(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void enviar()
             }}

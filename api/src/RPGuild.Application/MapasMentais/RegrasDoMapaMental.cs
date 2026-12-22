@@ -9,17 +9,20 @@ public static partial class RegrasDoMapaMental
 {
     public const int MaximoNaCampanha = 30;
     public const int MaximoDeNos = 1000;
-    public const int MaximoDeLigacoes = 300;
+    public const int MaximoDeLigacoes = 2000;
     public const int TextoTamanhoMaximo = 500;
     public const int NotaTamanhoMaximo = 4000;
     public const int LinkTamanhoMaximo = 2000;
     public const int MaximoDeComentarios = 500;
     public const int MaximoDeVersoes = 40;
+    public const int PontosTamanhoMaximo = 12_000;
+    public const double LugarMaisLonge = 1_000_000;
+    public const double LadoMaximo = 20_000;
 
     /// <summary>
     /// Do conteúdo guardado, em caracteres: as notas de 1000 itens passariam de 4 MB.
     /// </summary>
-    public const int ConteudoTamanhoMaximo = 1_000_000;
+    public const int ConteudoTamanhoMaximo = 1_200_000;
 
     /// <summary>
     /// Uma versão a cada tanto tempo de edição, ou antes de apagar muita coisa de uma vez.
@@ -28,9 +31,9 @@ public static partial class RegrasDoMapaMental
     public const int MuitosApagados = 5;
 
     /// <summary>
-    /// Ids criados no front (o do Mind Elixir ou um UUID).
+    /// Ids criados no front (um UUID; os antigos, do Mind Elixir).
     /// </summary>
-    [GeneratedRegex("^[A-Za-z0-9_-]{1,40}$")]
+    [GeneratedRegex("^[A-Za-z0-9_-]{1,42}$")]
     public static partial Regex Id();
 
     [GeneratedRegex("^/campanhas/[0-9a-f-]{36}/(fichas|documentos)/[0-9a-f-]{36}$")]
@@ -45,8 +48,17 @@ public static partial class RegrasDoMapaMental
             || (Uri.TryCreate(link, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
                 && link.StartsWith("http", StringComparison.OrdinalIgnoreCase)));
 
+    /// <summary>
+    /// A chave de uma cor ou de uma forma.
+    /// </summary>
     [GeneratedRegex("^[a-z]{1,20}$")]
-    public static partial Regex Cor();
+    public static partial Regex Chave();
+
+    /// <summary>
+    /// "x y x y ...", com no máximo uma casa decimal.
+    /// </summary>
+    [GeneratedRegex(@"^\d{1,5}(\.\d)? \d{1,5}(\.\d)?( \d{1,5}(\.\d)? \d{1,5}(\.\d)?)*$")]
+    public static partial Regex Pontos();
 }
 
 public static class ErrosDoMapaMental
@@ -72,7 +84,7 @@ public static class ErrosDoMapaMental
         $"O mapa mental pode ter até {RegrasDoMapaMental.MaximoDeNos} itens e {RegrasDoMapaMental.MaximoDeLigacoes} ligações.");
 
     public static readonly Erro PesadoDemais = new(
-        TipoErro.Conflito, "Mapa grande demais", "O mapa mental tem texto demais. Apague ou encurte algumas notas.");
+        TipoErro.Conflito, "Mapa grande demais", "O mapa mental tem texto ou desenho demais. Apague alguns desenhos ou encurte as notas.");
 
     public static readonly Erro ImagemDeFora = new(
         TipoErro.Validacao, "Imagem inválida", "Envie a imagem pelo site.");
@@ -150,26 +162,35 @@ public sealed class MudarMapaMentalRequestValidator : AbstractValidator<MudarMap
     private static bool Serve(NoDoMapaMental? n) =>
         n is not null
         && IdServe(n.Id)
-        && (n.Id == ConteudoDoMapaMental.RaizId ? n.PaiId is null : IdServe(n.PaiId))
+        && n.Tipo is not null && TiposDeNo.Todos.Contains(n.Tipo)
+        && LugarServe(n.X) && LugarServe(n.Y)
         && double.IsFinite(n.Ordem)
-        && !string.IsNullOrWhiteSpace(n.Texto)
-        && TextoServe(n.Texto)
-        && (n.Lado is null or 0 or 1)
-        && (n.Cor is null || RegrasDoMapaMental.Cor().IsMatch(n.Cor))
+        && n.Texto is not null && TextoServe(n.Texto)
+        && LadoServe(n.Largura) && LadoServe(n.Altura)
+        && ChaveServe(n.Cor)
         && (n.Nota is null || (n.Nota.Length <= RegrasDoMapaMental.NotaTamanhoMaximo && !n.Nota.Contains('\0')))
         && (n.Link is null || RegrasDoMapaMental.LinkServe(n.Link))
-        && (n.Imagem is null || (n.Imagem.Url is not null && n.Imagem.Largura is > 0 and <= 20_000 && n.Imagem.Altura is > 0 and <= 20_000));
+        && (n.Imagem is null || (n.Imagem.Url is not null && n.Imagem.Largura is > 0 and <= 20_000 && n.Imagem.Altura is > 0 and <= 20_000))
+        && (n.Tipo == TiposDeNo.Forma ? n.Forma is not null && ChaveServe(n.Forma) : n.Forma is null)
+        && (n.Tamanho is null or (>= 0 and <= 3))
+        && (n.Tipo == TiposDeNo.Desenho
+            ? n is { Largura: not null, Altura: not null, Pontos.Length: <= RegrasDoMapaMental.PontosTamanhoMaximo } && RegrasDoMapaMental.Pontos().IsMatch(n.Pontos)
+            : n.Pontos is null);
 
     private static bool Serve(LigacaoDoMapaMental? l) =>
         l is not null
         && IdServe(l.Id) && IdServe(l.De) && IdServe(l.Para)
         && l.Rotulo is not null && TextoServe(l.Rotulo)
-        && PontoServe(l.Curva1) && PontoServe(l.Curva2);
+        && ChaveServe(l.Cor);
+
+    private static bool LugarServe(double v) => double.IsFinite(v) && Math.Abs(v) <= RegrasDoMapaMental.LugarMaisLonge;
+
+    private static bool LadoServe(double? v) => v is null or (> 0 and <= RegrasDoMapaMental.LadoMaximo);
+
+    private static bool ChaveServe(string? chave) => chave is null || RegrasDoMapaMental.Chave().IsMatch(chave);
 
     private static bool IdServe(string? id) => id is not null && RegrasDoMapaMental.Id().IsMatch(id);
 
     // O jsonb do Postgres não guarda o caractere nulo.
     private static bool TextoServe(string texto) => texto.Length <= RegrasDoMapaMental.TextoTamanhoMaximo && !texto.Contains('\0');
-
-    private static bool PontoServe(PontoDaLigacao? p) => p is null || (double.IsFinite(p.X) && double.IsFinite(p.Y));
 }
