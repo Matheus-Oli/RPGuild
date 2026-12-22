@@ -103,6 +103,10 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["ConflitoComInicio"] = "conflictWithStart",
         ["ConflitoComDuracaoMin"] = "conflictWithDurationMin",
 
+        // Conversas (chat privado)
+        ["Texto"] = "text",
+        ["Membros"] = "members",
+
         // Campanhas e convites (inclusive as chaves de dados das atividades)
         ["Ativo"] = "isActive",
         ["ProximaSessao"] = "nextSession",

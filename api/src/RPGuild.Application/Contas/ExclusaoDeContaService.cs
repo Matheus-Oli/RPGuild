@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
@@ -17,6 +18,7 @@ public sealed class ExclusaoDeContaService(
     ICampanhaRepository campanhas,
     SaidaDePlayerService saidas,
     ISessaoRepository sessoes,
+    ConversaService conversas,
     ITransacao transacao,
     IStorageService storage,
     INotificador notificador,
@@ -64,6 +66,8 @@ public sealed class ExclusaoDeContaService(
                 // Os convites de sessão são restrict: os das sessões passadas (e os das campanhas de que ela já tinha
                 // saído) ficariam presos ao usuário.
                 await sessoes.RemoverTodosOsConvitesAsync(userId, cancellationToken);
+                // As conversas de dois somem para os dois lados, e os grupos dela passam adiante.
+                depois.Add(await conversas.TirarNaExclusaoDaContaAsync(userId, cancellationToken));
                 await identity.ExcluirAsync(userId, cancellationToken);
             },
             cancellationToken);
