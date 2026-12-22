@@ -12,6 +12,11 @@ import { escalaDosDados, naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } fro
 
 /** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
 const ESCALA_NO_POTE = 0.75
+/**
+ * Largura (px) da área dos dados na bandeja do PC no tamanho em que ela abre. Ampliando a bandeja,
+ * os dados crescem na mesma proporção a partir daqui.
+ */
+const LARGURA_DOS_DADOS = 278
 
 /** Na fila, no máximo isso esperando; as que chegam depois vão direto para o histórico. */
 const MAXIMO_NA_FILA = 3
@@ -154,6 +159,7 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
         ref={dados}
         className={cn('bj-dados3d', borrado && 'borrado')}
         limite={FELTRO}
+        larguraBase={LARGURA_DOS_DADOS}
         sons={sons}
       />
       <div className="bj-res" role="status" aria-live="polite">
