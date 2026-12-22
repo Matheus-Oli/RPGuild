@@ -20,7 +20,7 @@ public sealed class ArvoreDeDocumentos(
 {
     /// <summary>
     /// "Meus": a árvore de quem pede. "Outros": para o mestre, os documentos dos jogadores (privados e públicos); para o
-    /// jogador, os públicos dos outros (mestre e jogadores). Sem as pastas dos outros.
+    /// jogador, os públicos dos outros (mestre e jogadores) e os privados compartilhados com ele. Sem as pastas dos outros.
     /// </summary>
     public async Task<Resultado<ArvoreDeDocumentosResponse>> ArvoreAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)
     {
@@ -35,7 +35,7 @@ public sealed class ArvoreDeDocumentos(
         var ehMestre = campanha.Mestre.Id == userId;
 
         var pastas = await documentos.PastasDoDonoAsync(campanhaId, userId, cancellationToken);
-        var meus = await documentos.DocumentosDosDonosAsync(campanhaId, [userId], soPublicos: false, cancellationToken);
+        var meus = await documentos.DocumentosDosDonosAsync(campanhaId, [userId], vistosPor: null, cancellationToken);
 
         // Mestre primeiro, depois os jogadores na ordem em que entraram.
         var donos = (ehMestre ? [] : new[] { (Pessoa: campanha.Mestre, Papel: PapeisNaCampanha.Mestre) })
@@ -43,7 +43,7 @@ public sealed class ArvoreDeDocumentos(
             .Where(d => d.Pessoa.Id != userId)
             .ToList();
         var deOutros = (await documentos.DocumentosDosDonosAsync(
-                campanhaId, [.. donos.Select(d => d.Pessoa.Id)], soPublicos: !ehMestre, cancellationToken))
+                campanhaId, [.. donos.Select(d => d.Pessoa.Id)], vistosPor: ehMestre ? null : userId, cancellationToken))
             .ToLookup(d => d.OwnerId);
 
         var outros = donos
@@ -86,7 +86,7 @@ public sealed class ArvoreDeDocumentos(
                 break;
             case Documento documento:
                 await eventos.DocumentoAsync(
-                    campanhaId, documento.OwnerId, documento.Id, documento.EhPublico, mestreId, AcoesNoDocumento.Movido, cancellationToken);
+                    campanhaId, documento.OwnerId, documento.Id, documento.EhPublico, documento.VisivelPara, mestreId, AcoesNoDocumento.Movido, cancellationToken);
                 break;
             default:
                 return movido.Erro!;
@@ -184,7 +184,7 @@ public sealed class ArvoreDeDocumentos(
     ];
 
     private static NoDaArvoreResponse No(DocumentoNaLista documento) =>
-        new DocumentoNaArvoreResponse(documento.Id, documento.Titulo, documento.Visibilidade.Texto(), documento.AtualizadoEm);
+        new DocumentoNaArvoreResponse(documento.Id, documento.Titulo, documento.Visibilidade.Texto(), documento.Compartilhado, documento.AtualizadoEm);
 
     private string? Url(string? path) => path is null ? null : storage.ObterUrlPublica(path);
 }

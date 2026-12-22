@@ -197,6 +197,8 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `POST`/`PUT /documents` | `folderId` | igual |
 | `PUT /documents/{id}` | `conteudo` | `content` (o conteúdo continua livre) |
 | Documento, nó da árvore | `visibilidade` | `visibility` |
+| Documento | `visivelPara` | `viewerIds` |
+| Nó da árvore | `compartilhado` | `shared` |
 | Documento | `diario` (bool) | `isJournal` |
 | Documento | `pasta` | `folder` |
 | Documento | `caminho` | `breadcrumb` |

@@ -100,22 +100,30 @@ public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository,
         await db.Pastas.AsNoTracking().Where(p => p.CampaignId == campanhaId && p.OwnerId == donoId).ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<DocumentoNaLista>> DocumentosDosDonosAsync(
-        Guid campanhaId, IReadOnlyCollection<Guid> donoIds, bool soPublicos, CancellationToken cancellationToken) =>
+        Guid campanhaId, IReadOnlyCollection<Guid> donoIds, Guid? vistosPor, CancellationToken cancellationToken) =>
         await db.Documentos.AsNoTracking()
             .Where(d => d.CampaignId == campanhaId
                 && donoIds.Contains(d.OwnerId)
-                && (!soPublicos || d.Visibilidade == VisibilidadeDoDocumento.Publica))
-            .Select(d => new DocumentoNaLista(d.Id, d.OwnerId, d.FolderId, d.Titulo, d.Visibilidade, d.Posicao, d.CreatedAt, d.UpdatedAt))
+                && (vistosPor == null || d.Visibilidade == VisibilidadeDoDocumento.Publica || d.VisivelPara.Contains(vistosPor.Value)))
+            .Select(d => new DocumentoNaLista(d.Id, d.OwnerId, d.FolderId, d.Titulo, d.Visibilidade, d.VisivelPara.Count > 0, d.Posicao, d.CreatedAt, d.UpdatedAt))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<DocumentoApagado>> DocumentosDaPastaAsync(Guid pastaId, CancellationToken cancellationToken) =>
         await db.Documentos.AsNoTracking()
             .Where(d => d.FolderId == pastaId || db.Pastas.Any(p => p.Id == d.FolderId && p.ParentId == pastaId))
-            .Select(d => new DocumentoApagado(d.Id, d.OwnerId, d.Visibilidade == VisibilidadeDoDocumento.Publica, d.Conteudo))
+            .Select(d => new DocumentoApagado(d.Id, d.OwnerId, d.Visibilidade == VisibilidadeDoDocumento.Publica, d.VisivelPara, d.Conteudo))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Documento>> DocumentosDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
         await db.Documentos.Where(d => d.CampaignId == campanhaId && d.OwnerId == donoId).ToListAsync(cancellationToken);
+
+    public async Task PararDeCompartilharComAsync(Guid campanhaId, Guid jogadorId, CancellationToken cancellationToken) =>
+        await db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE documents SET visivel_para = array_remove(visivel_para, {jogadorId})
+            WHERE campaign_id = {campanhaId} AND {jogadorId} = ANY(visivel_para)
+            """,
+            cancellationToken);
 
     public Task<int> ContarDoDonoAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
         db.Documentos.CountAsync(d => d.CampaignId == campanhaId && d.OwnerId == donoId, cancellationToken);
@@ -140,7 +148,10 @@ public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository,
 
     public Task<int> ContarVisiveisAsync(Guid campanhaId, Guid userId, bool ehMestre, CancellationToken cancellationToken) =>
         db.Documentos.CountAsync(
-            d => d.CampaignId == campanhaId && (ehMestre || d.OwnerId == userId || d.Visibilidade == VisibilidadeDoDocumento.Publica),
+            d => d.CampaignId == campanhaId && (ehMestre
+                    || d.OwnerId == userId
+                    || d.Visibilidade == VisibilidadeDoDocumento.Publica
+                    || d.VisivelPara.Contains(userId)),
             cancellationToken);
 
     public async Task<IReadOnlyList<string>> ConteudosAsync(Guid campanhaId, CancellationToken cancellationToken) =>

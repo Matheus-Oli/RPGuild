@@ -38,14 +38,18 @@ import {
   type AlvoDaExclusao,
 } from './regrasDeDocumentos'
 
-/** A etiqueta de um documento: "Diário", "Público" ou "Privado". */
+/** A etiqueta de um documento: "Diário", "Público", "Compartilhado" (privado com escolhidos) ou "Privado". */
 export function EtiquetasDoDocumento({ doc, diario }: { doc: NoDeDocumento; diario: boolean }) {
+  const [classe, rotulo] =
+    doc.visibility === 'public'
+      ? ['publico', 'Público']
+      : doc.shared
+        ? ['compartilhado', 'Compartilhado']
+        : ['privado', 'Privado']
   return (
     <>
       {diario && <span className="dc-tag diario">Diário</span>}
-      <span className={cn('dc-tag', doc.visibility === 'public' ? 'publico' : 'privado')}>
-        {doc.visibility === 'public' ? 'Público' : 'Privado'}
-      </span>
+      <span className={cn('dc-tag', classe)}>{rotulo}</span>
     </>
   )
 }

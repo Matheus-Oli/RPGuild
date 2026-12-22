@@ -376,12 +376,14 @@ public sealed class SaidaDePlayerService(
 
     // Dentro da transação da remoção. Integrar: se ele tem documentos, nasce uma pasta do mestre na raiz (no fim do nível)
     // e todos vão direto para ela, na ordem da árvore dele, privados e fora do diário; as imagens ficam onde estão. Excluir:
-    // os documentos somem, e as imagens deles ficam para apagar depois do commit. Nos dois casos as pastas dele somem.
+    // os documentos somem, e as imagens deles ficam para apagar depois do commit. Nos dois casos as pastas dele somem, e ele
+    // sai das listas de quem vê os documentos privados dos outros.
     private async Task<DocumentosNaSaida> TirarDocumentosAsync(
         Guid campanhaId, Guid mestreId, PessoaGuardada jogador, string destino, DateTimeOffset agora, CancellationToken cancellationToken)
     {
         var dele = await documentos.DocumentosDoDonoAsync(campanhaId, jogador.Id, cancellationToken);
-        List<(Guid Id, bool EraPublico)> afetados = [.. dele.Select(d => (d.Id, d.EhPublico))];
+        List<DocumentoAfetado> afetados = [.. dele.Select(d => new DocumentoAfetado(d.Id, d.EhPublico, d.VisivelPara))];
+        await documentos.PararDeCompartilharComAsync(campanhaId, jogador.Id, cancellationToken);
         if (destino == DestinosDosDocumentos.Excluir)
         {
             var imagens = dele.SelectMany(d => imagensDosDocumentos.Paths(d.Conteudo)).ToHashSet();
@@ -412,7 +414,7 @@ public sealed class SaidaDePlayerService(
     }
 
     // Depois do commit: a pasta nova do mestre e cada documento do jogador ("moved" ao integrar, "deleted" ao excluir).
-    // O que era público vai para o grupo; o privado, só para o mestre (o jogador já saiu da campanha).
+    // O que era público vai para o grupo; o privado, só para o mestre e para quem o via (o jogador já saiu da campanha).
     private async Task EmpurrarDocumentosAsync(
         Guid campanhaId, Guid mestreId, Guid jogadorId, string destino, DocumentosNaSaida docs, CancellationToken cancellationToken)
     {
@@ -422,13 +424,14 @@ public sealed class SaidaDePlayerService(
         }
 
         var integrados = destino == DestinosDosDocumentos.Integrar;
-        foreach (var (id, eraPublico) in docs.Afetados)
+        foreach (var (id, eraPublico, visivelPara) in docs.Afetados)
         {
             await eventosDosDocumentos.DocumentoNaSaidaAsync(
                 campanhaId,
                 integrados ? mestreId : jogadorId,
                 id,
                 eraPublico,
+                visivelPara,
                 mestreId,
                 integrados ? AcoesNoDocumento.Movido : AcoesNoDocumento.Excluido,
                 cancellationToken);
@@ -523,6 +526,8 @@ internal sealed record SaidaFeita(
     Func<CancellationToken, Task> DepoisDoPedidoDeTeste);
 
 /// <param name="PastaDoMestre">A pasta "Documentos - ex player {nick}", se foi criada.</param>
-/// <param name="Afetados">Os documentos do jogador e se cada um era público antes da remoção.</param>
+/// <param name="Afetados">Os documentos do jogador com quem via cada um antes da remoção.</param>
 /// <param name="Imagens">As imagens dos documentos excluídos, para apagar depois do commit.</param>
-internal sealed record DocumentosNaSaida(Pasta? PastaDoMestre, IReadOnlyList<(Guid Id, bool EraPublico)> Afetados, IReadOnlySet<string> Imagens);
+internal sealed record DocumentosNaSaida(Pasta? PastaDoMestre, IReadOnlyList<DocumentoAfetado> Afetados, IReadOnlySet<string> Imagens);
+
+internal sealed record DocumentoAfetado(Guid Id, bool EraPublico, IReadOnlyList<Guid> VisivelPara);

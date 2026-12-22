@@ -175,6 +175,54 @@
   cursor: pointer;
 }
 
+/* As pessoas que também veem o documento privado: cresce com o nome, sem cortar. */
+.dv-quem-ve {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dv-quem-ve > span {
+  font-weight: 600;
+}
+
+.dv-pessoa {
+  max-width: 100%;
+  min-height: 40px;
+  padding: 5px 14px 5px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.55);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dv-pessoa > span:last-of-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dv-pessoa:hover {
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
+}
+
+.dv-pessoa[aria-pressed='true'] {
+  border-color: var(--azul-escuro);
+  background: var(--azul-escuro);
+  color: var(--papiro);
+}
+
 .dv-ajuda {
   font-size: 15px;
   line-height: 20px;

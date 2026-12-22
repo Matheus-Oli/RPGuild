@@ -396,7 +396,7 @@ Todos os endpoints exigem `Authorization: Bearer` (401 sem token).
 - **Card:** `{id, name, system: {slug, name}, role: "gm"|"player", coverUrl, gm: {userId, name, nick, avatarUrl}, players: [{userId, name, nick, avatarUrl}], nextSession}`. `role` é o de quem pediu; os jogadores vêm na ordem em que entraram. `nextSession`: `{id, title, start, end}` ou null.
 - **Detalhe:** os campos do card, mais `description`, `bannerUrl`, `createdAt`, `stats: {sessionsPlayed, hoursPlayed, documents}`, `lastSession`, `journal`, `recentActivity`, `myLeaveRequest`, `tray` e `ruleOptions`.
 - `journal`: o documento marcado como diário da campanha, `{id, title}`, ou null. É o link "Ler o diário da campanha". Veja [Documentos](#documentos).
-- `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele mais os públicos dos outros.
+- `stats.documents`: os documentos que quem pede vê. Mestre: todos os da campanha; jogador: os dele, os públicos dos outros e os privados compartilhados com ele.
 - `myLeaveRequest`: o pedido de saída pendente de quem pediu, `{id, message, createdAt}`, ou null (sempre null para o mestre). Alimenta o "Pedido enviado" e o botão de cancelar do jogador. Veja [Saída de player](#saída-de-player).
 - `tray`: `{mode, openBy: [{userId, name, nick, avatarUrl}], rollRequest}`, com o modo da bandeja, quem está com ela aberta agora e o pedido de teste aberto (ou null; a CD só para o mestre). Vem da porta `IBandejaDaCampanha`. Veja [Rolagens](#rolagens).
 - `ruleOptions`: `{allowRolledAbilities, allowRolledHp, optionalRules, developmentPhase}`, as regras da mesa, para qualquer membro (o card da grade não leva). Tudo desligado (`false`, `false`, `[]`) é o padrão, inclusive nas campanhas que já existiam. Fica na coluna JSONB `rule_options` de `campaigns` (`NOT NULL`, com valor padrão na migration `AddOpcoesDeRegrasDaCampanha`).
@@ -534,7 +534,7 @@ Fichas de personagem de uma campanha. Todos os endpoints exigem `Authorization: 
 | `POST /api/characters/{id}/camp-benefits`                        | `{activity, from, note?}`                                                                                       | 204: grava o benefício em `data.camp.active` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, atividade da lista da API, até 40 benefícios) · 400 · 404                                                                                                       |
 | `GET /api/campaigns/{id}/zero-partners`                          | —                                                                                                               | 200 `[{fichaId, nome, donoNome, relogio}]`: fichas de jogador de Fabula Ultima de outras pessoas e o Relógio Zero de cada uma (Poderes Zero Combinados, Atlas High Fantasy p. 131) · 404                                                                                                         |
 | `POST /api/characters/{id}/zero-combined`                        | `{partnerId}`                                                                                                   | 204: efeito zero de dupla; só o dono da ficha, com os dois Relógios Zero em 4 ou mais, zera `data.zeroPower.clock` nas duas fichas · 400 · 403 · 404 · 409                                                                                                                                       |
-| `POST /api/characters/{id}/delicacies`                           | `{from, level, overMax, effects: [{effect, option?}]}`                                                         | 204: grava a iguaria do Gourmet em `data.recipes.received` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, 1 a 6 efeitos de 1 a 12, até 10 iguarias) · 400 · 404 |
+| `POST /api/characters/{id}/delicacies`                           | `{from, level, overMax, effects: [{effect, option?}]}`                                                          | 204: grava a iguaria do Gourmet em `data.recipes.received` da ficha do aliado (só membro da mesma campanha, ficha de jogador de Fabula Ultima, 1 a 6 efeitos de 1 a 12, até 10 iguarias) · 400 · 404                                                                                             |
 | `GET /api/campaigns/{id}/materials`                              | —                                                                                                               | 200 `[{id, name, unitValue, quantity, note, updatedAt}]`: o estoque de materiais da campanha (qualquer membro; Fabula Ultima, senão 409 `materials_only_fu`) · 404                                                                                                                               |
 | `POST /api/campaigns/{id}/materials`                             | `{name, unitValue, quantity, note}`                                                                             | 201 (só o mestre) · 400 · 403 · 404 · 409                                                                                                                                                                                                                                                        |
 | `PUT /api/campaigns/{id}/materials/{materialId}`                 | `{name, unitValue, quantity, note}`                                                                             | 200 (só o mestre) · 400 · 403 · 404 · 409                                                                                                                                                                                                                                                        |
@@ -787,7 +787,7 @@ Na remoção sai o nº 15 (aprovada) **ou** o nº 16, nunca os dois.
 **Tempo real** (no `CampaignHub`, só depois de gravar; veja [CampaignHub](#campaignhub))
 
 - `LeaveRequestChanged` `{campaignId, requestId, type}` com `type` `created`, `canceled`, `declined` ou `approved`, para o grupo `campaign:{id}:mestre` e para o próprio jogador (`Clients.User`).
-- Na remoção, nesta ordem: `MemberChanged` com `type: "left"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "approved" (se havia pedido), as conexões do jogador saem dos grupos da campanha (inclusive o da bandeja), `TrayPresenceChanged` (se ele estava com a bandeja aberta), `SessionChanged` "invitees" para cada sessão futura de que ele saiu, `RollRequestChanged` (se ele estava no pedido de teste aberto), `CharacterDeleted` (só para o mestre) para cada ficha excluída e o `DocumentChanged` dos documentos: a pasta nova do mestre ("created", se nasceu) e cada documento do jogador ("moved" com `ownerId` = mestre no `transfer`, "deleted" no `delete`), para o grupo `campaign:{id}` se o documento era público, senão só para o mestre.
+- Na remoção, nesta ordem: `MemberChanged` com `type: "left"` no grupo `campaign:{id}` (o jogador ainda recebe), `LeaveRequestChanged` "approved" (se havia pedido), as conexões do jogador saem dos grupos da campanha (inclusive o da bandeja), `TrayPresenceChanged` (se ele estava com a bandeja aberta), `SessionChanged` "invitees" para cada sessão futura de que ele saiu, `RollRequestChanged` (se ele estava no pedido de teste aberto), `CharacterDeleted` (só para o mestre) para cada ficha excluída e o `DocumentChanged` dos documentos: a pasta nova do mestre ("created", se nasceu) e cada documento do jogador ("moved" com `ownerId` = mestre no `transfer`, "deleted" no `delete`), para o grupo `campaign:{id}` se o documento era público, senão só para o mestre e os jogadores com quem estava compartilhado.
 - A emissão fica no `EventosDaSaida`, com a porta `ISaidaTempoReal` (implementada por `HubSaidaTempoReal`). Uma falha ao empurrar só vira log, como nos outros eventos.
 
 Regras no `SaidaDePlayerService`; repositório `SaidaRepository` (que também implementa a porta `IPedidosDeSaidaDaCampanha` do detalhe da campanha).
@@ -804,7 +804,7 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 | `DELETE /api/folders/{id}`                | —                                                                                                       | 204 · 403 · 404                              |
 | `POST /api/campaigns/{id}/documents`      | `{title, folderId?}`                                                                                    | 201 documento · 400 · 404                    |
 | `GET /api/documents/{id}`                 | —                                                                                                       | 200 documento · 404                          |
-| `PUT /api/documents/{id}`                 | `{title, content, visibility: "private" \| "public", folderId?}`                                        | 200 documento · 400 · 403 · 404              |
+| `PUT /api/documents/{id}`                 | `{title, content, visibility: "private" \| "public", folderId?, viewerIds?}`                            | 200 documento · 400 · 403 · 404              |
 | `DELETE /api/documents/{id}`              | —                                                                                                       | 204 · 403 · 404                              |
 | `POST /api/campaigns/{id}/documents/move` | `{item: {type: "folder" \| "document", id}, destination: parentId \| null, before: {type, id} \| null}` | 204 · 400 · 403 · 404                        |
 | `PUT /api/documents/{id}/journal`         | `{marked: true \| false}`                                                                               | 200 documento · 400 · 403 · 404 · 409        |
@@ -812,27 +812,28 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 **Formatos** (nenhum tem e-mail)
 
 - **Árvore:** `{mine: [nó], others: [{owner: {userId, name, nick, avatarUrl, role: "gm" | "player"}, documents: [nó from document]}]}`.
-  - Nó de pasta: `{type: "folder", id, name, items: [nó]}`; nó de documento: `{type: "document", id, title, visibility, updatedAt}`.
+  - Nó de pasta: `{type: "folder", id, name, items: [nó]}`; nó de documento: `{type: "document", id, title, visibility, shared, updatedAt}`. `shared`: privado, mas com jogadores escolhidos pelo dono.
   - `mine` vem em árvore, na ordem manual.
-  - `others`, para o mestre: os documentos dos jogadores (privados e públicos); para o jogador: os públicos dos outros (mestre e jogadores). Sem pastas, agrupados por dono: o mestre primeiro, depois os jogadores na ordem em que entraram; grupo sem documento não aparece; em cada grupo, do atualizado mais recentemente para o mais antigo.
-- **Documento:** `{id, campaignId, title, content, visibility, isJournal, folder: {id, name} | null, breadcrumb: [{id, name}] | null, owner: {userId, name, nick, avatarUrl}, canEdit, createdAt, updatedAt}`. `folder` e `breadcrumb` (as pastas da raiz até a do documento; `[]` na raiz) só vêm para o dono; para os outros, os dois são null. `canEdit` é true só para o dono.
+  - `others`, para o mestre: os documentos dos jogadores (privados e públicos); para o jogador: os públicos dos outros (mestre e jogadores) e os privados compartilhados com ele. Sem pastas, agrupados por dono: o mestre primeiro, depois os jogadores na ordem em que entraram; grupo sem documento não aparece; em cada grupo, do atualizado mais recentemente para o mais antigo.
+- **Documento:** `{id, campaignId, title, content, visibility, isJournal, folder: {id, name} | null, breadcrumb: [{id, name}] | null, owner: {userId, name, nick, avatarUrl}, viewerIds: [userId] | null, canEdit, createdAt, updatedAt}`. `viewerIds` (os jogadores que também veem o privado) só vem para o dono e o mestre; para os outros, null. `folder` e `breadcrumb` (as pastas da raiz até a do documento; `[]` na raiz) só vêm para o dono; para os outros, os dois são null. `canEdit` é true só para o dono.
 
-**Modelo** (migrations `AddDocumentos` e `AddDiarioEAvisosDeDocumento`)
+**Modelo** (migrations `AddDocumentos`, `AddDiarioEAvisosDeDocumento` e `QuemVeODocumentoPrivado`)
 
 - `folders`: `id`, `campaign_id` (FK cascade), `owner_id` (FK **restrict**, como em `characters`), `parent_id` (FK para `folders`, cascade; null = raiz), `nome` (até 80), `posicao`, `created_at`, `updated_at`. Índice `(campaign_id, owner_id)`.
-- `documents`: `id`, `campaign_id` (FK cascade), `owner_id` (FK restrict), `folder_id` (FK cascade; null = raiz), `titulo` (até 120), `conteudo` JSONB, `visibilidade` (`private`/`public`), `posicao`, `publicado_em` (a primeira vez que ficou público; nunca volta a null), `aviso_edicao_em` (o último aviso nº 28 ou 29), `diario` (bool), `created_at`, `updated_at`. Índice `(campaign_id, owner_id)` e o único parcial `ix_documents_diario` em `(campaign_id)` com `diario`.
+- `documents`: `id`, `campaign_id` (FK cascade), `owner_id` (FK restrict), `folder_id` (FK cascade; null = raiz), `titulo` (até 120), `conteudo` JSONB, `visibilidade` (`private`/`public`), `visivel_para` (`uuid[]`, sem FK: os jogadores que também veem o privado), `posicao`, `publicado_em` (a primeira vez que ficou público; nunca volta a null), `aviso_edicao_em` (o último aviso nº 28 ou 29), `diario` (bool), `created_at`, `updated_at`. Índice `(campaign_id, owner_id)` e o único parcial `ix_documents_diario` em `(campaign_id)` com `diario`.
 - O `owner_id` restrict: pastas e documentos só trocam de dono ou somem pela decisão do mestre na [saída de player](#saída-de-player).
 
 **Regras**
 
 1. Cada usuário (mestre ou jogador) tem a própria árvore na campanha. Só o dono cria, edita, move e exclui.
-2. **O mestre só vê:** ele vê tudo dos jogadores (documentos privados e públicos e as pastas), mas não altera (403). O jogador vê os próprios e os documentos públicos dos outros, sem as pastas deles; tentar alterar um público de outro dá 403. Qualquer outro caso, e quem não é membro, dá 404.
+2. **O mestre só vê:** ele vê tudo dos jogadores (documentos privados e públicos e as pastas), mas não altera (403). O jogador vê os próprios, os documentos públicos dos outros e os privados compartilhados com ele, sem as pastas deles; tentar alterar um desses dá 403. Qualquer outro caso, e quem não é membro, dá 404.
 3. **No máximo 2 níveis de pastas:** a pasta fica na raiz ou dentro de uma pasta da raiz. Criar ou mover passando disso dá 400 ("Aqui não cabe mais um nível de pastas"), inclusive mover para dentro de outra uma pasta que já tem subpastas. Pasta para dentro dela mesma (ou de uma filha) dá 400.
 4. `parentId`, `folderId` e `destination` precisam ser uma pasta do próprio usuário na mesma campanha (400).
 5. Documento novo nasce privado, com `content` = `{"type":"doc","content":[]}`.
 6. `content` é o JSON do TipTap: um objeto com `"type":"doc"`, até 1 MB serializado (400).
 7. Salvar é `PUT` do documento inteiro; vale a última gravação. Dois `PUT` ao mesmo tempo gravam um depois do outro (`SELECT ... FOR UPDATE`).
 8. Excluir a pasta apaga tudo dentro (subpastas e documentos, em cascata) e as imagens desses documentos.
+9. **Quem vê o privado** (`viewerIds` no `PUT`): o dono, o mestre (sempre) e os jogadores que o dono escolher, só para ler. Só o dono muda a lista; `[]` deixa só o dono e o mestre, e sem o campo (ou null) ela fica como está. Id que não é de um jogador atual da campanha é ignorado. Num documento público a lista fica vazia, e voltar para privado não a devolve. O jogador removido sai de todas as listas da campanha (se voltar, não vê o que era compartilhado antes), e o documento integrado ao mestre na saída do dono perde a lista.
 
 **Ordem manual**
 
@@ -862,6 +863,7 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 | 28  | `document_published` | o documento fica público pela primeira vez (`publicado_em` era null). Grava `aviso_edicao_em`.                                                                         |
 | 29  | `document_updated`   | ao salvar um documento público que já tinha sido publicado, se `title` ou `content` mudaram e `aviso_edicao_em` é null ou tem mais de 1 hora. Grava `aviso_edicao_em`. |
 
+- `document_shared` (sem número na matriz original): só para os jogadores que acabaram de entrar em `viewerIds`. Editar um privado compartilhado não avisa.
 - Voltar para privado não avisa. Ficar público de novo depois de já publicado segue a regra do 29 (sem mudança de título ou conteúdo, não avisa).
 - O conteúdo é comparado pelo valor do JSON (o JSONB devolve as chaves em outra ordem).
 
@@ -869,13 +871,13 @@ Pastas e documentos de texto rico (TipTap) de cada usuário dentro da campanha. 
 
 **Tempo real:** `DocumentChanged` no `CampaignHub` (veja [CampaignHub](#campaignhub)).
 
-| Ação                                         | `action`                                                     | Para quem                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| criar pasta, renomear, mover, excluir        | `created`, `updated`, `moved`, `deleted`                     | o dono e o mestre                                                                          |
-| criar documento                              | `created`                                                    | o dono e o mestre (nasce privado)                                                          |
-| salvar, mover, excluir documento             | `updated`, `moved`, `deleted`                                | o grupo da campanha se era público antes ou ficou público depois; senão, o dono e o mestre |
-| marcar ou desmarcar diário                   | `updated` (para o marcado e para o que perdeu a marca)       | o grupo da campanha                                                                        |
-| excluir pasta com documentos públicos dentro | além do evento da pasta, `deleted` de cada documento público | o grupo da campanha                                                                        |
+| Ação                                                           | `action`                                                        | Para quem                                                                                                                                   |
+| -------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| criar pasta, renomear, mover, excluir                          | `created`, `updated`, `moved`, `deleted`                        | o dono e o mestre                                                                                                                           |
+| criar documento                                                | `created`                                                       | o dono e o mestre (nasce privado)                                                                                                           |
+| salvar, mover, excluir documento                               | `updated`, `moved`, `deleted`                                   | o grupo da campanha se era público antes ou ficou público depois; senão, o dono, o mestre e os jogadores que o viam antes ou passaram a ver |
+| marcar ou desmarcar diário                                     | `updated` (para o marcado e para o que perdeu a marca)          | o grupo da campanha                                                                                                                         |
+| excluir pasta com documentos públicos ou compartilhados dentro | além do evento da pasta, `deleted` de cada um desses documentos | o grupo da campanha                                                                                                                         |
 
 Regras em `PastaService`, `DocumentoService` e `ArvoreDeDocumentos`; quem vê e quem mexe em `AcessoAosDocumentos`; imagens em `ImagensDosDocumentos`; repositório `DocumentoRepository` (que também implementa a porta `IDocumentosDaCampanha` do detalhe e da exclusão da campanha).
 
@@ -1025,15 +1027,15 @@ Clock: `{id, name, type: "progress" | "threat", sections (4 a 12), filled, visib
 
 O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha ou documento dela) aberta ouvem a mesma música, no mesmo ponto. Vale para todos os sistemas. Decisões do Matheus (22/12/2026): os arquivos ficam **no disco da VM**, fora do Supabase (o tráfego grátis de lá, 5 GB por mês, não aguenta áudio); **só o mestre** envia e controla; **20 MB por música e 200 MB por campanha**. O volume e o mudo são de cada navegador e não passam pela API.
 
-| Endpoint | Quem | Corpo | Respostas |
-| --- | --- | --- | --- |
-| `GET /api/campaigns/{id}/music` | membros | — | 200 `{canControl, tracks, player, usedBytes, limitBytes, maxFileBytes, serverNow}` · 404 |
-| `POST /api/campaigns/{id}/music/tracks?name=&durationMs=` | mestre | o próprio arquivo (corpo cru) | 201 música · 400 · 403 · 404 · 409 `music_campaign_full` · 503 |
-| `PUT /api/campaigns/{id}/music/tracks/{trackId}` | mestre | `{name}` | 200 música · 400 · 403 · 404 |
-| `DELETE /api/campaigns/{id}/music/tracks/{trackId}` | mestre | — | 204 · 403 · 404 |
-| `PUT /api/campaigns/{id}/music/player` | mestre | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404 |
-| `POST /api/campaigns/{id}/music/player/advance` | membros | `{version}` | 200 tocador · 404 |
-| `GET /api/music/{arquivo}` | qualquer um (sem login) | — | 200/206 áudio (com Range) · 404 |
+| Endpoint                                                  | Quem                    | Corpo                                                     | Respostas                                                                                |
+| --------------------------------------------------------- | ----------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `GET /api/campaigns/{id}/music`                           | membros                 | —                                                         | 200 `{canControl, tracks, player, usedBytes, limitBytes, maxFileBytes, serverNow}` · 404 |
+| `POST /api/campaigns/{id}/music/tracks?name=&durationMs=` | mestre                  | o próprio arquivo (corpo cru)                             | 201 música · 400 · 403 · 404 · 409 `music_campaign_full` · 503                           |
+| `PUT /api/campaigns/{id}/music/tracks/{trackId}`          | mestre                  | `{name}`                                                  | 200 música · 400 · 403 · 404                                                             |
+| `DELETE /api/campaigns/{id}/music/tracks/{trackId}`       | mestre                  | —                                                         | 204 · 403 · 404                                                                          |
+| `PUT /api/campaigns/{id}/music/player`                    | mestre                  | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404                                                            |
+| `POST /api/campaigns/{id}/music/player/advance`           | membros                 | `{version}`                                               | 200 tocador · 404                                                                        |
+| `GET /api/music/{arquivo}`                                | qualquer um (sem login) | —                                                         | 200/206 áudio (com Range) · 404                                                          |
 
 - Música: `{id, name, url, durationMs, sizeBytes}`. Tocador: `{track, playing, positionMs, startedAt, repeat, version}`. Tocando, a música estava em `positionMs` no instante `startedAt`; o front calcula o ponto atual com o `serverNow` (diferença de relógio) e acerta o áudio a cada 5 s. Os jogadores recebem `tracks` vazio e `usedBytes` 0: só veem o que toca.
 - **Envio:** a API recebe o arquivo em fluxo (nada inteiro na memória) e reconhece o formato pelos primeiros bytes (MP3, OGG, M4A, WAV); o tipo do navegador não conta. A duração vem do front (lida pelo navegador; de 1 s a 6 h). O limite da campanha é conferido de novo no fim, com a linha do tocador travada. O disco precisa ficar com 3 GB livres; abaixo disso, 503.
@@ -1050,20 +1052,20 @@ O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha o
 
 Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, renomeia e edita; o mestre trava, destrava e apaga. Travado, só o mestre muda. A regra da mesa `mindMaps` só liga a seção: a API não confere.
 
-| Endpoint                                            | Quem    | Corpo                                    | Resposta                    |
-| --------------------------------------------------- | ------- | ---------------------------------------- | --------------------------- |
-| `GET /api/campaigns/{id}/mind-maps`                 | membros | —                                        | 200 lista, sem o conteúdo   |
-| `GET /api/campaigns/{id}/mind-maps/{mapId}`         | membros | —                                        | 200 com `nodes` e `links` · 404 |
-| `POST /api/campaigns/{id}/mind-maps`                | membros | `{name}`                                 | 201                         |
-| `PATCH /api/campaigns/{id}/mind-maps/{mapId}`       | membros | `{name?, locked?}` (`locked`, só mestre) | 200 · 403                   |
-| `POST /api/campaigns/{id}/mind-maps/{mapId}/changes` | membros | só o que mudou: `{nodes, links, removed}` | 200 · 403 `mind_map_locked` |
-| `DELETE /api/campaigns/{id}/mind-maps/{mapId}`      | mestre  | —                                        | 204 · 403                   |
-| `GET .../mind-maps/{mapId}/comments`                | membros | —                                        | 200 lista, do mais antigo ao mais novo |
-| `POST .../mind-maps/{mapId}/comments`               | membros | `{nodeId, text}`                         | 201 · 403 `mind_map_locked` |
-| `DELETE .../mind-maps/{mapId}/comments/{commentId}` | autor ou mestre | —                                | 204 · 403                   |
-| `GET .../mind-maps/{mapId}/versions`                | membros | —                                        | 200 lista `{id, changedAt, authorName, nodeCount}` |
-| `GET .../mind-maps/{mapId}/versions/{versionId}`    | membros | —                                        | 200 com `nodes` e `links`   |
-| `POST .../mind-maps/{mapId}/versions/{versionId}/restore` | membros | —                                  | 200, como o `changes` · 403 `mind_map_locked` |
+| Endpoint                                                  | Quem            | Corpo                                     | Resposta                                           |
+| --------------------------------------------------------- | --------------- | ----------------------------------------- | -------------------------------------------------- |
+| `GET /api/campaigns/{id}/mind-maps`                       | membros         | —                                         | 200 lista, sem o conteúdo                          |
+| `GET /api/campaigns/{id}/mind-maps/{mapId}`               | membros         | —                                         | 200 com `nodes` e `links` · 404                    |
+| `POST /api/campaigns/{id}/mind-maps`                      | membros         | `{name}`                                  | 201                                                |
+| `PATCH /api/campaigns/{id}/mind-maps/{mapId}`             | membros         | `{name?, locked?}` (`locked`, só mestre)  | 200 · 403                                          |
+| `POST /api/campaigns/{id}/mind-maps/{mapId}/changes`      | membros         | só o que mudou: `{nodes, links, removed}` | 200 · 403 `mind_map_locked`                        |
+| `DELETE /api/campaigns/{id}/mind-maps/{mapId}`            | mestre          | —                                         | 204 · 403                                          |
+| `GET .../mind-maps/{mapId}/comments`                      | membros         | —                                         | 200 lista, do mais antigo ao mais novo             |
+| `POST .../mind-maps/{mapId}/comments`                     | membros         | `{nodeId, text}`                          | 201 · 403 `mind_map_locked`                        |
+| `DELETE .../mind-maps/{mapId}/comments/{commentId}`       | autor ou mestre | —                                         | 204 · 403                                          |
+| `GET .../mind-maps/{mapId}/versions`                      | membros         | —                                         | 200 lista `{id, changedAt, authorName, nodeCount}` |
+| `GET .../mind-maps/{mapId}/versions/{versionId}`          | membros         | —                                         | 200 com `nodes` e `links`                          |
+| `POST .../mind-maps/{mapId}/versions/{versionId}/restore` | membros         | —                                         | 200, como o `changes` · 403 `mind_map_locked`      |
 
 **Itens:** além do texto, da cor e do lado, um item pode ter `note` (até 4000 caracteres), `link` (http, https ou o caminho de uma ficha ou documento no site) e `image` `{url, width, height}`. A imagem só entra pelo [upload](#uploads) de tipo `mindmap`; um endereço de fora responde 400. Ela fica no storage enquanto o mapa existir, porque o desfazer e as versões podem trazer o item de volta, e sai com o mapa ou com a campanha se nenhum outro mapa a usar.
 
@@ -1199,7 +1201,7 @@ Qualquer usuário autenticado lê (o conteúdo é SRD, público; sem checar camp
 
 Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso, emailDestino?)`), decide os canais de cada tipo, grava o sininho e manda o e-mail. Contas, Taberna e Campanhas só chamam esse serviço; ninguém mais manda e-mail direto.
 
-- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `ContaExcluida`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado` e `DocumentoEditado`.
+- Cada tipo é um record (`Aviso`): `BoasVindas`, `RedefinicaoDeSenha(link)`, `SenhaAlterada`, `EmailAlterado(newEmail)`, `ConfirmacaoDeEmail(link)`, `ContaExcluida`, `AmizadeRecebida(...)`, `AmizadeAceita(...)`, `AmizadeRecusada(...)`, `ConviteRecebido(...)`, `ConviteAceito(...)`, `ConviteRecusado(...)`, `ConviteCancelado(...)`, `JogadorEntrou(...)`, `SaidaSolicitada(...)`, `SaidaRespondida(...)`, `RemovidoDaCampanha(...)`, `CampanhaEditada(...)`, `CampanhaExcluida(...)` e os da agenda: `ConvidadoParaSessao`, `SessaoAlterada`, `SessaoCancelada`, `RemovidoDaSessao`, `RespostaDeSessao`, `ConflitoDeHorario`, `LembreteDe24h` e `LembreteDe1h`, e os de documentos: `DocumentoPublicado`, `DocumentoEditado` e `DocumentoCompartilhado`.
 - O `emailDestino` é para quando o e-mail não vai para o endereço atual do usuário: o antigo no nº 4 e o novo na confirmação.
 - `NotificarSemContaAsync(aviso, nome, email)` é para quem não tem mais conta: manda só o e-mail (se a matriz manda), com o nome e o endereço guardados antes. Usado na exclusão da conta.
 
@@ -1235,6 +1237,7 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `session_reminder_1h`     | 25  | —       | fila       | convidados com vou/talvez                                                  | —                                                                                                                                                                                                   |
 | `document_published`      | 28  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}` (`name` e `nick` do autor)                                                                                                              |
 | `document_updated`        | 29  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
+| `document_shared`         | —   | sim     | —          | o jogador que o dono acabou de escolher para ver um documento privado      | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
 | `session_conflict`        | 26  | sim     | —          | o próprio usuário                                                          | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.
@@ -1325,7 +1328,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `RollCreated` · `TrayPresenceChanged` · `TrayModeChanged` · `RollRequestChanged` | rolagens e bandeja                                                                                                                                                        | veja [Rolagens](#rolagens)                                                                                                                               | veja [Rolagens](#rolagens)                                                                                                                                                                                              |
 | `LeaveRequestChanged`                                                            | pedido de saída criado, cancelado, recusado ou aprovado (na remoção)                                                                                                      | `campaign:{id}:mestre` e o jogador do pedido (`Clients.User`, todas as conexões dele, mesmo sem `JoinCampaign`)                                          | `{campaignId, requestId, type: "created" \| "canceled" \| "declined" \| "approved"}`; o front busca a lista (mestre) ou o detalhe (jogador) de novo                                                                     |
 | `ClockChanged`                                                                   | Clock criado, editado, avançado, reordenado ou apagado (Fabula Ultima)                                                                                                    | `campaign:{id}` se visível antes ou depois; senão só o mestre                                                                                            | `{campaignId, clockId, action}`                                                                                                                                                                                         |
-| `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado, comentado ou apagado | `campaign:{id}` | `{campaignId, mindMapId, action, change}`: veja [Mapas mentais](#mapas-mentais) |
+| `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado, comentado ou apagado                                                                                         | `campaign:{id}`                                                                                                                                          | `{campaignId, mindMapId, action, change}`: veja [Mapas mentais](#mapas-mentais)                                                                                                                                         |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.
