@@ -93,7 +93,9 @@ export function PainelDaMesa({
           <X aria-hidden="true" size={16} strokeWidth={1.8} />
         </button>
       </div>
-      <b className="mu-nome">{musica.name}</b>
+      <b className="mu-corta" title={musica.name}>
+        {musica.name}
+      </b>
       {bloqueado && (
         <small className="text-muted-foreground">
           O navegador segurou o som: clique em qualquer lugar da página para ouvir.

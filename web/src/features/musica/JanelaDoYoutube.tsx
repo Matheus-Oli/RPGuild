@@ -143,7 +143,9 @@ export function JanelaDoYoutube({
       aria-label={`Vídeo da música da mesa: ${musica.name}`}
     >
       <div className="yt-cab" title="Arraste para mover" {...eventos}>
-        <span className="yt-nome">{pequena ? 'YouTube' : musica.name}</span>
+        <span className="yt-nome mu-corta" title={musica.name}>
+          {pequena ? 'YouTube' : musica.name}
+        </span>
         <button
           type="button"
           className="mu-icone"
