@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './client'
-import type { Apresentacao } from './me'
+import { comApresentacao, type Apresentacao } from './me'
 import { chaveDaTaberna, useAmigos, usePedidos } from './taberna'
 
 /** Como está a amizade com a outra pessoa. */
@@ -35,7 +35,9 @@ export function usePerfilDeUsuario(nick: string) {
   return useQuery({
     queryKey: chaveDoUsuario(nick),
     queryFn: ({ signal }) =>
-      api<PerfilDeUsuario>(`/api/users/${encodeURIComponent(nick)}`, { signal }),
+      api<PerfilDeUsuario>(`/api/users/${encodeURIComponent(nick)}`, { signal }).then(
+        comApresentacao,
+      ),
   })
 }
 

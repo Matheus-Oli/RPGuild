@@ -1,5 +1,5 @@
 import { api, type TokenResponse } from './client'
-import type { Apresentacao, Perfil } from './me'
+import { comApresentacao, type Apresentacao, type Perfil } from './me'
 import { enviarImagem } from './uploads'
 
 /** `POST /api/auth/register` */
@@ -89,7 +89,7 @@ export function confirmarEmail(token: string): Promise<void> {
 export function atualizarPerfil(
   dados: { name: string; nick: string; avatarPath: string | null } & Apresentacao,
 ): Promise<Perfil> {
-  return api<Perfil>('/api/me', { method: 'PUT', body: dados })
+  return api<Perfil>('/api/me', { method: 'PUT', body: dados }).then(comApresentacao)
 }
 
 export function pedirTrocaDeEmail(newEmail: string, password: string): Promise<void> {

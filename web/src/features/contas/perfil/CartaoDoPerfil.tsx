@@ -61,9 +61,11 @@ export function CartaoDoPerfil({ pessoa, meu, acoes, rodape }: CartaoDoPerfilPro
         <span className="max-w-full text-[17px] break-words text-muted-foreground">
           @{pessoa.nick}
         </span>
-        <span className="text-[15px] leading-5 text-muted-foreground">
-          No RPGuild desde {mesEAno(pessoa.memberSince)}
-        </span>
+        {pessoa.memberSince && (
+          <span className="text-[15px] leading-5 text-muted-foreground">
+            No RPGuild desde {mesEAno(pessoa.memberSince)}
+          </span>
+        )}
       </div>
       {acoes}
       <dl className="m-0 flex flex-auto flex-col">

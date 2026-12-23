@@ -29,6 +29,17 @@ export interface Perfil extends Apresentacao {
   hasGoogle: boolean
 }
 
+/**
+ * A apresentação, vazia quando a API ainda não a manda: o site e a API sobem em deploys separados,
+ * e a prévia de uma branch usa a API que está no ar.
+ */
+export const comApresentacao = <T extends Apresentacao>(pessoa: T): T => ({
+  ...pessoa,
+  bio: pessoa.bio ?? null,
+  playsAs: pessoa.playsAs ?? null,
+  favoriteSystems: pessoa.favoriteSystems ?? [],
+})
+
 export const chaveDoPerfil = ['me'] as const
 
 /**
@@ -40,7 +51,7 @@ export function useUsuario() {
   const logado = statusDaSessao === 'logado'
   const perfil = useQuery({
     queryKey: chaveDoPerfil,
-    queryFn: ({ signal }) => api<Perfil>('/api/me', { signal }),
+    queryFn: ({ signal }) => api<Perfil>('/api/me', { signal }).then(comApresentacao),
     enabled: logado,
     staleTime: 5 * 60 * 1000,
   })
