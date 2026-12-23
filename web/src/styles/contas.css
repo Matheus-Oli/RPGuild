@@ -9,7 +9,10 @@
   color: rgb(var(--tinta-rgb) / 0.55);
 }
 
+/* No canto da tela, por cima da bandeja e da janela da campanha (60). O AvisoFlutuante.tsx sobe o
+   aviso quando já tem um botão ou uma barra ali. */
 .aviso-flutuante {
+  bottom: calc(16px + env(safe-area-inset-bottom));
   animation: avisoEntra 0.45s var(--ease-saida) both;
 }
 
