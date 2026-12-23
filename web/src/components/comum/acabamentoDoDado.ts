@@ -1,0 +1,415 @@
+import {
+  misturar,
+  type CoresDoDado,
+  type MaterialDoDado,
+  type TexturaDoDado,
+} from '@/lib/corDosDados'
+
+/*
+ * Texturas e materiais dos dados 3D, por cima da @3d-dice/dice-box-threejs. A biblioteca só tem os
+ * materiais básicos (plástico e madeira aqui); metal, translúcido, neon e perolado são montados
+ * neste arquivo sobre os dela.
+ */
+
+/** Uma textura na forma da biblioteca. */
+interface TexturaDaBiblioteca {
+  name: string
+  /** Como a imagem entra sobre a cor do dado (`globalCompositeOperation`). */
+  composite: string
+  source?: string
+  source_bump?: string
+  material?: string
+}
+
+/** As partes do three.js (empacotado na biblioteca) que este arquivo usa. */
+interface Textura {
+  image: HTMLCanvasElement
+  mapping: number
+  encoding: number
+  needsUpdate: boolean
+  constructor: new (imagem: HTMLCanvasElement) => Textura
+}
+interface Cor {
+  set(cor: string): void
+}
+interface Material {
+  map: Textura
+  color: Cor
+  emissive: Cor
+  emissiveMap: Textura | null
+  emissiveIntensity: number
+  alphaMap: Textura | null
+  envMap: Textura | null
+  envMapIntensity: number
+  metalness: number
+  metalnessMap: Textura | null
+  roughness: number
+  shininess: number
+  specular: Cor
+  opacity: number
+  side: number
+  clone(): Material
+}
+interface Malha {
+  geometry: unknown
+  material: Material[]
+  renderOrder: number
+  add(filha: Malha): void
+  constructor: new (geometria: unknown, material: Material[]) => Malha
+}
+
+interface TipoDeDado {
+  shape: string
+  /** Os números de cada material (0 são as arestas); no d4, uma lista por rotação. */
+  labels: unknown[]
+}
+interface Fabrica {
+  baseScale: number
+  colordata: { name: string }
+  dice_material: string
+  dice_texture_rand: TexturaDaBiblioteca
+  materials_cache: object
+  applyColorSet(conjunto: object): void
+  create(tipo: string): Malha | null
+  createMaterials(
+    tipo: TipoDeDado,
+    tamanho: number,
+    margem: number,
+    cache?: boolean,
+    rotacao?: number,
+  ): Material[]
+  createTextMaterial(
+    tipo: TipoDeDado,
+    textos: unknown[],
+    indice: number,
+    tamanho: number,
+    margem: number,
+    textura: TexturaDaBiblioteca,
+    numeros: string,
+    contorno: string,
+    corpo: string,
+    cache: boolean,
+  ): { composite: Textura }
+}
+export interface CaixaComAcabamento {
+  DiceFactory: Fabrica
+  DiceColors: { getTexture(id: string): TexturaDaBiblioteca }
+}
+
+/** A textura na biblioteca: o arquivo em `public/dados/textures/`, o relevo e como entra na cor. */
+const ARQUIVOS_DAS_TEXTURAS: Record<
+  TexturaDoDado,
+  { arquivo?: string; relevo?: string; composicao?: string }
+> = {
+  lisa: {},
+  marble: { arquivo: 'marble' },
+  wood: { arquivo: 'wood', relevo: 'wood' },
+  ice: { arquivo: 'ice', relevo: 'ice', composicao: 'destination-in' },
+  water: { arquivo: 'water', relevo: 'water', composicao: 'destination-in' },
+  stainedglass: { arquivo: 'stainedglass', relevo: 'stainedglass-bump' },
+  lizard: { arquivo: 'lizard', relevo: 'lizard' },
+  tiger: { arquivo: 'tiger', relevo: 'tiger' },
+  // feita para o site: as da biblioteca escurecem ou clareiam demais a cor do dado
+  'glitter-rpguild': { arquivo: 'glitter-rpguild', composicao: 'source-over' },
+  glitter: { arquivo: 'glitter', relevo: 'glitter-bump' },
+  'glitter-alpha': { arquivo: 'glitter-alpha', composicao: 'destination-in' },
+  stars: { arquivo: 'stars', relevo: 'stars' },
+  astral: { arquivo: 'astral', relevo: 'stars' },
+  clouds: { arquivo: 'cloudy.alt', relevo: 'cloudy.alt' },
+  mist: { arquivo: 'cloudy', relevo: 'cloudy.alt', composicao: 'destination-in' },
+  fire: { arquivo: 'fire', relevo: 'fire' },
+  paper: { arquivo: 'paper', relevo: 'paper-bump' },
+  speckles: { arquivo: 'speckles', relevo: 'speckles' },
+  metal: { arquivo: 'metal', relevo: 'metal-bump' },
+  leopard: { arquivo: 'leopard', relevo: 'leopard' },
+  cheetah: { arquivo: 'cheetah', relevo: 'cheetah' },
+  dragon: { arquivo: 'dragon', relevo: 'dragon-bump' },
+  feather: { arquivo: 'feather', relevo: 'feather-bump' },
+  skulls: { arquivo: 'skulls', relevo: 'skulls' },
+}
+
+const SEM_TEXTURA: TexturaDaBiblioteca = {
+  name: 'none',
+  composite: 'source-over',
+  material: 'none',
+}
+
+const arquivo = (nome?: string) => (nome ? `textures/${nome}.webp` : '')
+
+function texturaDaBiblioteca(id: string): TexturaDaBiblioteca {
+  const t = ARQUIVOS_DAS_TEXTURAS[id as TexturaDoDado]
+  // Sempre um objeto novo: a biblioteca escreve nele.
+  if (!t?.arquivo) return { ...SEM_TEXTURA }
+  return {
+    name: id,
+    composite: t.composicao ?? 'multiply',
+    source: arquivo(t.arquivo),
+    source_bump: arquivo(t.relevo),
+    material: 'none',
+  }
+}
+
+/** O material da biblioteca em que cada um se apoia ('none' é o plástico dela). */
+const BASE: Record<MaterialDoDado, string> = {
+  plastico: 'none',
+  madeira: 'wood',
+  metal: 'metal',
+  translucido: 'none',
+  neon: 'none',
+  perolado: 'metal',
+}
+
+/**
+ * O conjunto de cores na forma da biblioteca. Ela guarda cada conjunto pelo nome, então o nome leva
+ * tudo: outra cor, textura ou material é outro conjunto. O material vai no fim do nome, e não em
+ * `material`, porque com ele a biblioteca pede os sons daquele material (o site só tem os do plástico).
+ */
+export const conjuntoDeCores = (cores: CoresDoDado) => {
+  const { background, foreground, outline, edge, textura = 'lisa', material = 'plastico' } = cores
+  return {
+    name: ['rpguild', background, foreground, outline, edge, textura, material].join('|'),
+    background,
+    foreground,
+    outline,
+    edge,
+    texture: textura,
+    material: 'none' as const,
+  }
+}
+
+const materialDaFabrica = (fabrica: Fabrica) =>
+  fabrica.colordata.name.split('|').pop() as MaterialDoDado
+
+/** O brilho em volta do dado Neon, um `filter` de CSS; os outros não têm. */
+export const halo = (cores: CoresDoDado) =>
+  cores.material === 'neon' ? `drop-shadow(0 0 10px ${cores.foreground})` : undefined
+
+/* Constantes do three.js. */
+const COSTAS = 1
+const REFLEXO_EM_VOLTA = 303
+const SRGB = 3001
+
+/** Um cenário desenhado num canvas, para o dado refletir. */
+function cenario(Classe: Textura['constructor'], pintar: (c: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 1024
+  canvas.height = 512
+  const c = canvas.getContext('2d')
+  if (c) pintar(c)
+  const textura = new Classe(canvas)
+  textura.mapping = REFLEXO_EM_VOLTA
+  textura.encoding = SRGB
+  textura.needsUpdate = true
+  return textura
+}
+
+function pintarFaixas(
+  c: CanvasRenderingContext2D,
+  [x, y]: [number, number],
+  faixas: [number, string][],
+) {
+  const g = c.createLinearGradient(0, 0, x, y)
+  faixas.forEach(([onde, cor]) => g.addColorStop(onde, cor))
+  c.fillStyle = g
+  c.fillRect(0, 0, 1024, 512)
+}
+
+/** Estúdio com luzes altas: o reflexo do metal. */
+function pintarEstudio(c: CanvasRenderingContext2D) {
+  pintarFaixas(
+    c,
+    [0, 512],
+    [
+      [0, '#ffffff'],
+      [0.2, '#cfd6e0'],
+      [0.42, '#77808e'],
+      [0.5, '#23262c'],
+      [0.7, '#8d8478'],
+      [1, '#4a443d'],
+    ],
+  )
+  c.fillStyle = '#ffffff'
+  for (const x of [60, 300, 560, 830]) c.fillRect(x, 60, 90, 230)
+}
+
+/** Tons claros que mudam de lado a lado: o brilho da pérola. */
+function pintarPerola(c: CanvasRenderingContext2D) {
+  const tons = [
+    '#ffd9ea',
+    '#d9f3ff',
+    '#e9ffe0',
+    '#fff3cf',
+    '#e6d8ff',
+    '#cfeaff',
+    '#ffd6e6',
+    '#dcffe9',
+  ]
+  pintarFaixas(
+    c,
+    [1024, 512],
+    [...tons, tons[0]].map((cor, i) => [i / tons.length, cor]),
+  )
+  pintarFaixas(
+    c,
+    [0, 512],
+    [
+      [0, 'rgba(255,255,255,.7)'],
+      [0.5, 'rgba(255,255,255,0)'],
+      [1, 'rgba(60,40,80,.55)'],
+    ],
+  )
+}
+
+/**
+ * Quantos conjuntos de cores a caixa guarda prontos. Cada face é um canvas de 512 px: sem limite,
+ * uma mesa cheia (ou trocar muito de cor) comeria a memória do celular.
+ */
+const CONJUNTOS_GUARDADOS = 6
+
+/**
+ * Ensina a caixa a usar as texturas e os materiais do site (`conjuntoDeCores`). Chamar logo depois
+ * de criar a caixa, antes de iniciar.
+ */
+export function prepararAcabamentos(caixa: CaixaComAcabamento) {
+  const fabrica = caixa.DiceFactory
+  caixa.DiceColors.getTexture = texturaDaBiblioteca
+
+  /** As faces extras (máscaras e lado de trás), que a biblioteca não guarda. */
+  const extras = new Map<string, Textura>()
+  const guardados = new Set<string>()
+
+  const aplicar = fabrica.applyColorSet.bind(fabrica)
+  fabrica.applyColorSet = (conjunto) => {
+    aplicar(conjunto)
+    if (guardados.size >= CONJUNTOS_GUARDADOS && !guardados.has(fabrica.colordata.name)) {
+      guardados.clear()
+      extras.clear()
+      fabrica.materials_cache = {}
+    }
+    guardados.add(fabrica.colordata.name)
+    fabrica.dice_material = BASE[materialDaFabrica(fabrica)] ?? 'none'
+  }
+
+  let estudio: Textura | undefined
+  let perola: Textura | undefined
+  /** As faces de trás de cada lista de materiais translúcidos. */
+  const costas = new WeakMap<Material[], Material[]>()
+
+  const criar = fabrica.createMaterials.bind(fabrica)
+  fabrica.createMaterials = (tipo, tamanho, margem, cache = true, rotacao = 0) => {
+    const faces = criar(tipo, tamanho, margem, cache, rotacao)
+    const material = materialDaFabrica(fabrica)
+    if (material === 'plastico' || material === 'madeira') return faces
+
+    const { 1: corpo, 2: numeros, 3: contorno } = fabrica.colordata.name.split('|')
+    const d4 = tipo.shape === 'd4'
+    const textos = d4 ? (tipo.labels[rotacao] as unknown[]) : tipo.labels
+    /** A mesma face da biblioteca, com outras cores (para máscaras e para o lado de trás). */
+    const face = (
+      i: number,
+      corDosNumeros: string,
+      corDoContorno: string,
+      corDoCorpo: string,
+      textura = SEM_TEXTURA,
+    ) => {
+      const chave = [
+        fabrica.colordata.name,
+        d4 ? JSON.stringify(textos[i]) : tipo.shape + String(textos[i]) + i,
+        corDosNumeros,
+        corDoCorpo,
+        textura.name,
+      ].join()
+      let pronta = extras.get(chave)
+      if (!pronta) {
+        pronta = fabrica.createTextMaterial(
+          tipo,
+          textos,
+          i,
+          d4 ? fabrica.baseScale / 2 : tamanho,
+          d4 ? fabrica.baseScale * 2 : margem,
+          textura,
+          corDosNumeros,
+          corDoContorno,
+          corDoCorpo,
+          false,
+        ).composite
+        extras.set(chave, pronta)
+      }
+      return pronta
+    }
+
+    if (material === 'metal' || material === 'perolado') {
+      const Classe = faces[0].map.constructor
+      const reflexo =
+        material === 'metal'
+          ? (estudio ??= cenario(Classe, pintarEstudio))
+          : (perola ??= cenario(Classe, pintarPerola))
+      faces.forEach((m, i) => {
+        m.envMap = reflexo
+        m.color.set('#ffffff')
+        if (material === 'perolado') {
+          m.metalness = 0.55
+          m.roughness = 0.28
+          m.envMapIntensity = 1.15
+          return
+        }
+        m.metalness = 1
+        m.roughness = 0.16
+        m.envMapIntensity = 1.5
+        // os números não refletem, para continuarem legíveis
+        if (i) m.metalnessMap = face(i, '#000000', '#000000', '#ffffff')
+      })
+      return faces
+    }
+
+    if (material === 'neon') {
+      faces.forEach((m, i) => {
+        m.emissive.set(i ? '#ffffff' : numeros)
+        m.emissiveIntensity = i ? 1.6 : 1.5
+        if (i) m.emissiveMap = face(i, numeros, '#000000', '#000000')
+      })
+      return faces
+    }
+
+    // Translúcido: a face da frente deixa passar parte da luz (menos nos números) e a de trás é
+    // outra malha, desenhada antes, com os números apagados.
+    const tras = faces.map((m, i) => {
+      const t = m.clone()
+      t.side = COSTAS
+      t.opacity = 0.95
+      const textura = i ? fabrica.dice_texture_rand : SEM_TEXTURA
+      t.map = face(i, misturar(corpo, numeros, 0.3), misturar(corpo, contorno, 0.3), corpo, textura)
+      t.emissive.set(corpo)
+      t.emissiveIntensity = 0.35
+      return t
+    })
+    faces.forEach((m, i) => {
+      m.alphaMap = face(i, '#ffffff', '#ffffff', i ? '#b8b8b8' : '#808080')
+      m.shininess = 140
+      // brilho fraco: com branco, a face de cima (a do resultado) estoura e o número some
+      m.specular.set('#333333')
+      m.emissive.set('#ffffff')
+      m.emissiveMap = m.map
+      m.emissiveIntensity = 0.45
+    })
+    costas.set(faces, tras)
+    return faces
+  }
+
+  const montar = fabrica.create.bind(fabrica)
+  fabrica.create = (tipo) => {
+    const dado = montar(tipo)
+    if (!dado || !costas.has(dado.material)) return dado
+    const tras = new dado.constructor(dado.geometry, dado.material)
+    // A biblioteca troca a geometria (e, no d4, os materiais) do dado para ele mostrar o resultado
+    // sorteado: o lado de trás acompanha.
+    Object.defineProperties(tras, {
+      geometry: { get: () => dado.geometry },
+      material: { get: () => costas.get(dado.material) ?? dado.material },
+    })
+    tras.renderOrder = 1
+    dado.renderOrder = 2
+    dado.add(tras)
+    return dado
+  }
+}

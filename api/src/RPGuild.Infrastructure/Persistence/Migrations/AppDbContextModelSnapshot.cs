@@ -2113,6 +2113,11 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("avatar_path");
 
+                    b.Property<string>("Bio")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("bio");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text")
@@ -2124,13 +2129,23 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnName("cor_da_bandeja");
 
                     b.Property<string>("CorDoDado")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
                         .HasColumnName("cor_do_dado");
+
+                    b.Property<string>("CostumaJogarComo")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("costuma_jogar_como");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<string>("DadoPersonalizado")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("dado_personalizado");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -2202,6 +2217,13 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text")
                         .HasColumnName("security_stamp");
+
+                    b.PrimitiveCollection<string[]>("SistemasFavoritos")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("sistemas_favoritos")
+                        .HasDefaultValueSql("'{}'");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean")

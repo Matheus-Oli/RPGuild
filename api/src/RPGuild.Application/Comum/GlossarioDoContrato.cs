@@ -69,6 +69,9 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["Preferencias"] = "preferences",
         ["CorDoDado"] = "diceColor",
         ["CorDaBandeja"] = "trayColor",
+        ["DadoPersonalizado"] = "customDice",
+        ["CostumaJogarComo"] = "playsAs",
+        ["SistemasFavoritos"] = "favoriteSystems",
 
         // Tours
         ["Versao"] = "version",

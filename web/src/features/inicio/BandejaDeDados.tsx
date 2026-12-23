@@ -1,5 +1,5 @@
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
-import { FELTRO, useImagemDaBandeja } from '@/components/comum/bandejaDeDados'
+import { useBandejaEscolhida } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { reduzMovimento } from '@/lib/movimento'
 
@@ -48,7 +48,8 @@ function aviso(fase: Fase, [a, b]: [number, number]) {
  * vem do servidor).
  */
 export function BandejaDeDados() {
-  const imagem = useImagemDaBandeja()
+  const bandeja = useBandejaEscolhida()
+  const { formato } = bandeja
   const dadosRef = useRef<Dados3DHandle>(null)
   const [fase, setFase] = useState<Fase>('parado')
   const [resultado, setResultado] = useState<[number, number]>([20, 20])
@@ -92,17 +93,20 @@ export function BandejaDeDados() {
     >
       <div className="[container-type:inline-size] relative w-full max-w-[340px] md:max-w-[500px]">
         <img
-          src={imagem.src}
-          alt="Bandeja de dados hexagonal com forro vermelho"
+          src={bandeja.src}
+          alt={`Bandeja de dados (${formato.nome.toLowerCase()}, ${bandeja.nome.toLowerCase()})`}
           loading="lazy"
-          width={1059}
-          height={884}
+          width={formato.largura}
+          height={formato.altura}
+          style={{ aspectRatio: `${formato.largura} / ${formato.altura}` }}
           className="bandeja-img block h-auto w-full"
         />
         <Dados3D
           ref={dadosRef}
           className="bandeja-dados"
-          limite={FELTRO}
+          limite={formato.contorno}
+          folga={formato.folga}
+          reducao={formato.reducao}
           forca={FORCA}
           escala={celular ? ESCALA_NO_CELULAR : 1}
         />

@@ -13,14 +13,31 @@ public class ApplicationUser : IdentityUser<Guid>
     public string? AvatarPath { get; set; }
 
     /// <summary>
-    /// Id de cor pronta ou hexadecimal #RRGGBB em minúsculas; null = o padrão do front.
+    /// Id de um dado pronto ou um dado personalizado (ver RegrasDePreferencias); null = o padrão do front.
     /// </summary>
     public string? CorDoDado { get; set; }
 
     /// <summary>
-    /// Um dos valores de RegrasDePreferencias.CoresDaBandeja; null = a bandeja original.
+    /// Um dos valores de RegrasDePreferencias.CoresDaBandeja; null = a bandeja padrão do front.
     /// </summary>
     public string? CorDaBandeja { get; set; }
+
+    /// <summary>
+    /// O último dado personalizado, para a pessoa voltar a ele depois de usar outro.
+    /// </summary>
+    public string? DadoPersonalizado { get; set; }
+
+    public string? Bio { get; set; }
+
+    /// <summary>
+    /// Um dos valores de RegrasDePerfil.Papeis, ou null.
+    /// </summary>
+    public string? CostumaJogarComo { get; set; }
+
+    /// <summary>
+    /// Slugs dos sistemas favoritos, na ordem escolhida.
+    /// </summary>
+    public string[] SistemasFavoritos { get; set; } = [];
 
     /// <summary>
     /// E-mail novo pedido em PUT /api/me/email, esperando a confirmação no próprio endereço.

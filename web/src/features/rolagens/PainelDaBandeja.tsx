@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Dices, Palette, Volume2, VolumeX, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { Link } from 'react-router'
 import { createPortal } from 'react-dom'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
@@ -259,9 +260,12 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
         </button>
         {corAberta && (
           <div id={corId} ref={corRef} className="bj-cor">
-            <span className="lb">Cor dos dados · todos na mesa veem</span>
+            <span className="lb">Seu dado · todos na mesa veem</span>
             <EscolhaDaCorDosDados />
-            <span className="lb">Cor da bandeja · só você vê</span>
+            <Link to="/perfil" className="bj-link">
+              Personalizar no Perfil
+            </Link>
+            <span className="lb">Sua bandeja · na mesa, só você vê</span>
             <EscolhaDaCorDaBandeja />
           </div>
         )}

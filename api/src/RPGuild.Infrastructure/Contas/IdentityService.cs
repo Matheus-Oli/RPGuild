@@ -196,7 +196,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
     }
 
     public async Task<Resultado<PerfilAtualizado>> AtualizarPerfilAsync(
-        Guid userId, string nome, Nick nick, string? avatarPath, CancellationToken cancellationToken)
+        Guid userId, string nome, Nick nick, string? avatarPath, ApresentacaoDoPerfil apresentacao, CancellationToken cancellationToken)
     {
         var usuario = await userManager.FindByIdAsync(userId.ToString());
         if (usuario is null)
@@ -214,6 +214,9 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         usuario.Nick = nick.Valor;
         usuario.NickNormalizado = nick.Normalizado;
         usuario.AvatarPath = avatarPath;
+        usuario.Bio = apresentacao.Bio;
+        usuario.CostumaJogarComo = apresentacao.CostumaJogarComo;
+        usuario.SistemasFavoritos = [.. apresentacao.SistemasFavoritos];
 
         IdentityResult resultado;
         try
@@ -246,6 +249,10 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
 
         usuario.CorDoDado = corDoDado;
         usuario.CorDaBandeja = corDaBandeja;
+        if (RegrasDePreferencias.EhDadoPersonalizado(corDoDado))
+        {
+            usuario.DadoPersonalizado = corDoDado;
+        }
 
         var resultado = await userManager.UpdateAsync(usuario);
         if (!resultado.Succeeded)
@@ -253,7 +260,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
         }
 
-        return new PreferenciasResponse(usuario.CorDoDado, usuario.CorDaBandeja);
+        return new PreferenciasResponse(usuario.CorDoDado, usuario.CorDaBandeja, usuario.DadoPersonalizado);
     }
 
     public async Task<Resultado<DadosDeTrocaDeEmail>> PedirTrocaDeEmailAsync(
@@ -423,9 +430,11 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
         userManager.Users
             .Where(filtro)
             .Select(u => new DadosDoPerfil(
-                u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash != null, u.GoogleSubject, u.CreatedAt))
+                u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash != null, u.GoogleSubject, u.CreatedAt,
+                u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos)))
             .SingleOrDefaultAsync(cancellationToken);
 
     private static DadosDoPerfil Dados(ApplicationUser u) =>
-        new(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash is not null, u.GoogleSubject, u.CreatedAt);
+        new(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash is not null, u.GoogleSubject, u.CreatedAt,
+            u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos));
 }

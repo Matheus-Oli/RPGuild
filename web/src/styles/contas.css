@@ -27,30 +27,85 @@
   }
 }
 
-/* Navegação das seções do Perfil: a seção atual fica com o botão azul. */
-.pf-nav {
-  color: inherit;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+/* Ação em texto do Perfil (Editar, Trocar, Cancelar): sem fundo, com a altura de um toque. */
+.pf-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--azul-escuro);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.pf-link.perigo {
+  color: var(--vinho);
+}
+.pf-link:hover {
+  text-decoration: underline;
 }
 
-.pf-nav:not(.specular):hover {
-  background: rgb(var(--papiro-escuro-rgb) / 0.45);
-  color: inherit;
+/* As grades do Perfil: bandejas e dados em fileiras iguais. */
+.pf-bandejas .cd-paleta {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-
-.specular.pf-nav {
-  background: rgb(var(--azul-rgb) / 0.92);
-  color: var(--papiro);
-  font-family: inherit;
-  letter-spacing: normal;
-  justify-content: flex-start;
+.pf-bandejas .cd-paleta + .cd-paleta,
+.pf-dados .cd-paleta,
+.pf-materiais {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-
-.specular.pf-nav:hover {
-  background: rgb(var(--azul-rgb) / 1);
-  color: var(--texto-realce);
+.pf-materiais {
+  display: grid;
+  gap: 6px;
+}
+.pf-materiais .cd-opcao {
+  padding-inline: 1px;
+}
+/* Duas fileiras que rolam para o lado. O `relative` prende os rádios escondidos na grade: sem ele,
+   os que estão fora da vista alargam a página. */
+.pf-texturas {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: calc((100% - 18px) / 3.35);
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--tinta-rgb) / 0.4) transparent;
+}
+@media (width >= 640px) {
+  .pf-bandejas .cd-paleta + .cd-paleta {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pf-dados .cd-paleta {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .pf-texturas {
+    grid-auto-columns: calc((100% - 24px) / 4.35);
+  }
+}
+@media (width >= 1280px) {
+  .pf-bandejas .cd-paleta,
+  .pf-bandejas .cd-paleta + .cd-paleta {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .pf-dados .cd-paleta {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+  .pf-materiais {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.pf-previa {
+  width: 192px;
 }
 
 .pf-avatar-capa {
@@ -70,41 +125,7 @@
   transition: background-color 0.3s ease;
 }
 
-.pf-sanfona {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s var(--ease-saida);
-}
-
-.pf-sanfona.aberta {
-  grid-template-rows: 1fr;
-}
-
-.pf-sanfona > div {
-  overflow: hidden;
-  min-height: 0;
-}
-
-.pf-barra-salvar {
-  translate: -50% 160%;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    translate 0.45s var(--ease-saida),
-    opacity 0.3s ease;
-}
-
-.pf-barra-salvar.ativa {
-  translate: -50% 0;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.pf-descartar:hover {
-  background: rgb(var(--papiro-rgb) / 0.12);
-}
-
-/* Botão de segurar da Zona de perigo: enche da esquerda para a direita enquanto segura. */
+/* Botão de segurar: enche da esquerda para a direita enquanto segura. */
 .hb {
   position: relative;
   overflow: hidden;
@@ -236,10 +257,6 @@
 @media (prefers-reduced-motion: reduce) {
   .aviso-flutuante {
     animation: none;
-  }
-  .pf-sanfona,
-  .pf-barra-salvar {
-    transition: none;
   }
   .hb-onda {
     display: none;

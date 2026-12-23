@@ -68,7 +68,9 @@ Aparecem em vários módulos: cada um está listado só aqui.
 | `PUT /me/email` | `novoEmail` | `newEmail` |
 | `PUT /me/password` | `atual` / `nova` | `currentPassword` / `newPassword` |
 | `GET /me`, `PUT /me`, register (resposta) | `email` | igual |
-| `GET /me` (resposta) | — (novo) | `preferences` (`{diceColor, trayColor}`) |
+| `GET /me` (resposta) | — (novo) | `preferences` (`{diceColor, trayColor, customDice}`) |
+| `GET /me`, `PUT /me`, `GET /users/{nick}` | — (novo) | `bio`, `playsAs`, `favoriteSystems`, `memberSince` |
+| `GET /users/{nick}` | — (novo) | `diceColor`, `trayColor` |
 | `PUT /me/preferences` | — (novo) | `diceColor`, `trayColor` |
 | `GET /me` (resposta) | — (novo) | `hasPassword`, `hasGoogle` |
 | `POST /auth/google`, `DELETE /me` | — (novo) | `idToken` |

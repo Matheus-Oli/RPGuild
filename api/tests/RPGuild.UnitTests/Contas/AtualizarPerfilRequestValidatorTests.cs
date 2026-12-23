@@ -75,4 +75,45 @@ public class AtualizarPerfilRequestValidatorTests
         // Assert
         resultado.ShouldHaveValidationErrorFor(r => r.AvatarPath);
     }
+
+    [Fact]
+    public void Validate_ApresentacaoValida_NaoTemErros()
+    {
+        // Act
+        var resultado = _validator.TestValidate(
+            Valido with { Bio = new string('a', 300), CostumaJogarComo = "both", SistemasFavoritos = ["dnd2024", "coc"] });
+
+        // Assert
+        resultado.ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Fact]
+    public void Validate_BioComMaisDe300Caracteres_TemErroEmBio()
+    {
+        // Act
+        var resultado = _validator.TestValidate(Valido with { Bio = new string('a', 301) });
+
+        // Assert
+        resultado.ShouldHaveValidationErrorFor(r => r.Bio);
+    }
+
+    [Fact]
+    public void Validate_PapelDesconhecido_TemErroEmCostumaJogarComo()
+    {
+        // Act
+        var resultado = _validator.TestValidate(Valido with { CostumaJogarComo = "mestre" });
+
+        // Assert
+        resultado.ShouldHaveValidationErrorFor(r => r.CostumaJogarComo);
+    }
+
+    [Fact]
+    public void Validate_SistemaForaDoFormato_TemErroEmSistemasFavoritos()
+    {
+        // Act
+        var resultado = _validator.TestValidate(Valido with { SistemasFavoritos = ["dnd2024", "D&D 2024"] });
+
+        // Assert
+        resultado.ShouldHaveValidationErrorFor(r => r.SistemasFavoritos);
+    }
 }

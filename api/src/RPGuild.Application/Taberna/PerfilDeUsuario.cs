@@ -33,6 +33,8 @@ public sealed record AmizadeComUsuarioResponse(
 /// <summary>
 /// Perfil de outro usuário (<c>GET /api/users/{nick}</c>). Nunca leva e-mail.
 /// </summary>
+/// <param name="CorDoDado">O dado que a pessoa usa, ou null (o padrão do front).</param>
+/// <param name="CorDaBandeja">A bandeja que a pessoa usa, ou null (a padrão do front).</param>
 /// <param name="CampanhasEmComum">As campanhas que quem vê e o dono do perfil dividem.</param>
 public sealed record PerfilDeUsuarioResponse(
     Guid UserId,
@@ -40,5 +42,10 @@ public sealed record PerfilDeUsuarioResponse(
     string Nick,
     string? AvatarUrl,
     DateTimeOffset NoRpguildDesde,
+    string? Bio,
+    string? CostumaJogarComo,
+    IReadOnlyList<string> SistemasFavoritos,
+    string? CorDoDado,
+    string? CorDaBandeja,
     IReadOnlyList<CampanhaEmComumResponse> CampanhasEmComum,
     AmizadeComUsuarioResponse Amizade);

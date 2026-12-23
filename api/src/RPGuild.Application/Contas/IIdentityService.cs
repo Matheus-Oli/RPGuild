@@ -59,13 +59,13 @@ public interface IIdentityService
     Task<Resultado<UsuarioResponse>> TrocarSenhaAsync(Guid userId, string atual, string nova, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Troca nome, nick e avatar. Erros: nick em uso por outro usuário, ou usuário que não existe mais.
+    /// Troca nome, nick, avatar e a apresentação. Erros: nick em uso por outro usuário, ou usuário que não existe mais.
     /// </summary>
     Task<Resultado<PerfilAtualizado>> AtualizarPerfilAsync(
-        Guid userId, string nome, Nick nick, string? avatarPath, CancellationToken cancellationToken);
+        Guid userId, string nome, Nick nick, string? avatarPath, ApresentacaoDoPerfil apresentacao, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Troca as duas preferências de cor (null = o padrão). Erro: usuário que não existe mais.
+    /// Troca as duas preferências (null = o padrão) e guarda o dado personalizado, se for um. Erro: usuário que não existe mais.
     /// </summary>
     Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
         Guid userId, string? corDoDado, string? corDaBandeja, CancellationToken cancellationToken);

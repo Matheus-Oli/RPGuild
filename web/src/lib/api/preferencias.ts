@@ -2,19 +2,42 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import { chaveDoPerfil, useUsuario, type Perfil } from './me'
 
-/** As cores da bandeja que a API aceita (`trayColor`); null é a bandeja original. */
-export type CorDaBandeja = 'blue' | 'white' | 'gold' | 'black' | 'pink' | 'purple' | 'green' | 'red'
+/** As bandejas que a API aceita (`trayColor`): as cores do hexágono e as da estrela (`star-`). */
+export type CorDaBandeja =
+  | 'blue'
+  | 'white'
+  | 'gold'
+  | 'black'
+  | 'pink'
+  | 'purple'
+  | 'green'
+  | 'red'
+  | 'star-yellow'
+  | 'star-black'
+  | 'star-white'
+  | 'star-blue'
+  | 'star-red'
+  | 'star-green'
 
 /**
- * `preferences` do `GET /api/me` e corpo do `PUT /api/me/preferences`. `diceColor` é o id de uma cor
- * pronta ou um hexadecimal `#rrggbb`; null em qualquer campo é o padrão.
+ * Corpo do `PUT /api/me/preferences`. `diceColor` é o id de um dado pronto ou o texto de um
+ * personalizado (`escolhaDoTexto`, em `corDosDados.ts`); null em qualquer campo é o padrão.
  */
-export interface Preferencias {
+export interface EscolhasDaPessoa {
   diceColor: string | null
   trayColor: string | null
 }
 
-const SEM_PREFERENCIAS: Preferencias = { diceColor: null, trayColor: null }
+/** `preferences` do `GET /api/me`. */
+export interface Preferencias extends EscolhasDaPessoa {
+  /** O último dado personalizado, que a API guarda sozinha para dar para voltar a ele. */
+  customDice: string | null
+}
+
+const SEM_PREFERENCIAS: Preferencias = { diceColor: null, trayColor: null, customDice: null }
+
+/** Um dado personalizado começa pela cor em hexadecimal; um pronto, pelo id. */
+const ehPersonalizado = (diceColor: string | null) => !!diceColor?.startsWith('#')
 
 /** As preferências de quem está logado (o padrão enquanto carrega ou sem sessão). */
 export function usePreferencias(): Preferencias {
@@ -29,13 +52,23 @@ export function usePreferencias(): Preferencias {
 export function useSalvarPreferencias() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (novas: Preferencias) =>
+    mutationFn: (novas: EscolhasDaPessoa) =>
       api<Preferencias>('/api/me/preferences', { method: 'PUT', body: novas }),
     onMutate: async (novas) => {
       await queryClient.cancelQueries({ queryKey: chaveDoPerfil })
       const antes = queryClient.getQueryData<Perfil>(chaveDoPerfil)
       queryClient.setQueryData<Perfil>(chaveDoPerfil, (perfil) =>
-        perfil ? { ...perfil, preferences: novas } : perfil,
+        perfil
+          ? {
+              ...perfil,
+              preferences: {
+                ...novas,
+                customDice: ehPersonalizado(novas.diceColor)
+                  ? novas.diceColor
+                  : perfil.preferences.customDice,
+              },
+            }
+          : perfil,
       )
       return { antes }
     },

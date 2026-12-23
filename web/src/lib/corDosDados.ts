@@ -13,7 +13,56 @@ export interface CoresDoDado {
   outline: string
   /** Arestas. */
   edge: string
+  /** Desenho por cima do corpo (sem ela, a Lisa). */
+  textura?: TexturaDoDado
+  /** Como o dado reflete ou deixa passar a luz (sem ele, o plástico). */
+  material?: MaterialDoDado
 }
+
+/**
+ * As texturas, na ordem da tela. O id vai no `diceColor`: não renomear nem tirar um que já foi para
+ * a produção. O arquivo de cada uma fica em `ARQUIVOS_DAS_TEXTURAS` (`acabamentoDoDado.ts`).
+ */
+export const TEXTURAS = [
+  { id: 'lisa', nome: 'Lisa' },
+  { id: 'marble', nome: 'Mármore' },
+  { id: 'wood', nome: 'Madeira' },
+  { id: 'ice', nome: 'Gelo' },
+  { id: 'water', nome: 'Água' },
+  { id: 'stainedglass', nome: 'Vitral' },
+  { id: 'lizard', nome: 'Escamas' },
+  { id: 'tiger', nome: 'Tigre' },
+  { id: 'glitter-rpguild', nome: 'Glitter' },
+  { id: 'glitter', nome: 'Glitter escuro' },
+  { id: 'glitter-alpha', nome: 'Glitter claro' },
+  { id: 'stars', nome: 'Estrelas' },
+  { id: 'astral', nome: 'Astral' },
+  { id: 'clouds', nome: 'Nuvens' },
+  { id: 'mist', nome: 'Névoa' },
+  { id: 'fire', nome: 'Fogo' },
+  { id: 'paper', nome: 'Papel' },
+  { id: 'speckles', nome: 'Pintas' },
+  { id: 'metal', nome: 'Aço' },
+  { id: 'leopard', nome: 'Leopardo' },
+  { id: 'cheetah', nome: 'Guepardo' },
+  { id: 'dragon', nome: 'Dragão' },
+  { id: 'feather', nome: 'Penas' },
+  { id: 'skulls', nome: 'Caveiras' },
+] as const
+
+export type TexturaDoDado = (typeof TEXTURAS)[number]['id']
+
+/** Os materiais, na ordem da tela (o id também vai no `diceColor`). */
+export const MATERIAIS = [
+  { id: 'plastico', nome: 'Plástico' },
+  { id: 'madeira', nome: 'Madeira' },
+  { id: 'metal', nome: 'Metal' },
+  { id: 'translucido', nome: 'Translúcido' },
+  { id: 'neon', nome: 'Neon' },
+  { id: 'perolado', nome: 'Perolado' },
+] as const
+
+export type MaterialDoDado = (typeof MATERIAIS)[number]['id']
 
 export interface CorPronta extends CoresDoDado {
   id: string
@@ -88,18 +137,29 @@ export const CORES_PRONTAS: CorPronta[] = [
   },
 ]
 
-export type EscolhaDaCor = { tipo: 'pronta'; id: string } | { tipo: 'livre'; cor: string }
+/** Um dado montado pela pessoa. */
+export interface DadoLivre {
+  tipo: 'livre'
+  /** A cor do dado (no Neon, a cor que acende). */
+  cor: string
+  numeros: string
+  textura: TexturaDoDado
+  material: MaterialDoDado
+}
+
+export type EscolhaDaCor = { tipo: 'pronta'; id: string } | DadoLivre
 
 const HEX = /^#[0-9a-f]{6}$/i
 
 /** "#rrggbb" → [r, g, b] de 0 a 255. */
 const canais = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
 
-/** "#rrggbb" multiplicado por `fator` (abaixo de 1 escurece). */
-function escurecer(hex: string, fator: number) {
+/** "#rrggbb" a caminho de `outra`: 0 é a própria, 1 é a outra. */
+export function misturar(hex: string, outra: string, quanto: number) {
+  const destino = canais(outra)
   return `#${canais(hex)
-    .map((c) =>
-      Math.round(c * fator)
+    .map((c, i) =>
+      Math.round(c + (destino[i] - c) * quanto)
         .toString(16)
         .padStart(2, '0'),
     )
@@ -115,58 +175,122 @@ function luminancia(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** Cor livre: o corpo é a cor escolhida; números claros ou escuros, o que contrastar mais. */
-export function coresDaCorLivre(cor: string): CoresDoDado {
-  const escuro = luminancia(cor) > 0.22
+const NUMERO_CLARO = '#f6efe2'
+const NUMERO_ESCURO = '#1b140c'
+
+/** Números claros ou escuros, o que contrastar mais com o dado. */
+export const numerosQueContrastam = (cor: string) =>
+  luminancia(cor) > 0.22 ? NUMERO_ESCURO : NUMERO_CLARO
+
+/** O corpo de todo dado Neon: a cor escolhida fica nos números e nas arestas. */
+const CORPO_DO_NEON = '#17141c'
+
+/** Dado da pessoa: o contorno é o oposto dos números, então eles se leem em qualquer cor. */
+export function coresDoDadoLivre({
+  cor,
+  numeros,
+  textura,
+  material,
+}: Omit<DadoLivre, 'tipo'>): CoresDoDado {
+  if (material === 'neon') {
+    return {
+      background: CORPO_DO_NEON,
+      foreground: cor,
+      outline: CORPO_DO_NEON,
+      edge: cor,
+      textura,
+      material,
+    }
+  }
   return {
     background: cor,
-    foreground: escuro ? '#1b140c' : '#f6efe2',
-    outline: escuro ? '#f6efe2' : '#120d08',
-    edge: escurecer(cor, 0.78),
+    foreground: numeros,
+    outline: luminancia(numeros) > 0.22 ? '#120d08' : NUMERO_CLARO,
+    edge: misturar(cor, '#000000', 0.22),
+    textura,
+    material,
   }
 }
 
-/** As cores do dado para uma escolha (escolha inválida ou desconhecida: o dourado). */
+/** As cores do dado para uma escolha (id desconhecido: o dourado). */
 export function coresDaEscolha(escolha: EscolhaDaCor): CoresDoDado {
-  if (escolha.tipo === 'livre' && HEX.test(escolha.cor)) return coresDaCorLivre(escolha.cor)
-  const pronta =
-    escolha.tipo === 'pronta' ? CORES_PRONTAS.find((c) => c.id === escolha.id) : undefined
-  return pronta ?? CORES_PRONTAS[0]
+  if (escolha.tipo === 'livre') return coresDoDadoLivre(escolha)
+  return CORES_PRONTAS.find((c) => c.id === escolha.id) ?? CORES_PRONTAS[0]
 }
 
-/** O texto que a API guarda (`diceColor`) → a escolha. Null, id desconhecido ou hexadecimal inválido: o padrão. */
+/** A cor que representa o dado fora dele (a borda do alfinete no mapa). */
+export function corPrincipal(texto: string) {
+  const escolha = escolhaDoTexto(texto)
+  return escolha.tipo === 'livre' ? escolha.cor : coresDaEscolha(escolha).background
+}
+
+/**
+ * O texto que a API guarda (`diceColor`) → a escolha: o id de um dado pronto, `#rrggbb` (só a cor,
+ * de antes da personalização) ou `#dado/#números/textura/material`. O que não dá para entender vira
+ * o padrão; textura ou material desconhecido (de uma versão mais nova do site), o mais simples.
+ */
 export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
-  if (texto && HEX.test(texto)) return { tipo: 'livre', cor: texto.toLowerCase() }
-  if (texto && CORES_PRONTAS.some((c) => c.id === texto)) return { tipo: 'pronta', id: texto }
-  return PADRAO
+  if (!texto) return PADRAO
+  if (CORES_PRONTAS.some((c) => c.id === texto)) return { tipo: 'pronta', id: texto }
+  const [cor, numeros, textura, material] = texto.split('/')
+  if (!HEX.test(cor)) return PADRAO
+  return {
+    tipo: 'livre',
+    cor: cor.toLowerCase(),
+    numeros: numeros && HEX.test(numeros) ? numeros.toLowerCase() : numerosQueContrastam(cor),
+    textura: TEXTURAS.find((t) => t.id === textura)?.id ?? 'lisa',
+    material: MATERIAIS.find((m) => m.id === material)?.id ?? 'plastico',
+  }
 }
 
-/** A escolha → o texto da API: o id da pronta ou o hexadecimal em minúsculas. */
+/** A escolha → o texto da API. */
 export const textoDaEscolha = (escolha: EscolhaDaCor) =>
-  escolha.tipo === 'pronta' ? escolha.id : escolha.cor.toLowerCase()
+  escolha.tipo === 'pronta'
+    ? escolha.id
+    : [escolha.cor, escolha.numeros, escolha.textura, escolha.material].join('/').toLowerCase()
 
 /** As cores do dado para o `diceColor` de uma rolagem ou das preferências. */
 export const coresDoTexto = (texto: string | null | undefined) =>
   coresDaEscolha(escolhaDoTexto(texto))
+
+/** O nome do dado para mostrar: o da cor pronta ou "Personalizado". */
+export function nomeDoDado(escolha: EscolhaDaCor) {
+  if (escolha.tipo === 'livre') return 'Personalizado'
+  return (CORES_PRONTAS.find((c) => c.id === escolha.id) ?? CORES_PRONTAS[0]).nome
+}
 
 const PADRAO: EscolhaDaCor = { tipo: 'pronta', id: CORES_PRONTAS[0].id }
 
 /** A chave onde a escolha ficava, quando era só do navegador (migrada para o back). */
 const CHAVE_ANTIGA = 'rpguild-cor-dados'
 
+/** De onde a pessoa começa a montar o primeiro dado dela. */
+const DADO_INICIAL: DadoLivre = {
+  tipo: 'livre',
+  cor: '#2e6f73',
+  numeros: '#f3d48a',
+  textura: 'marble',
+  material: 'plastico',
+}
+
 /**
- * A cor dos dados 3D de cada pessoa (a Início, a tela da ficha e o pote da bandeja), guardada na
- * conta (`PUT /api/me/preferences`). Sem sessão ou enquanto carrega, vale o padrão.
+ * O dado 3D de cada pessoa (a Início, a tela da ficha e o pote da bandeja), guardado na conta
+ * (`PUT /api/me/preferences`). Sem sessão ou enquanto carrega, vale o padrão. `meuDado` é o último
+ * que a pessoa personalizou: a API guarda mesmo que ela troque por um pronto ou copie o de alguém.
  */
 export function useCorDosDados() {
-  const { diceColor, trayColor } = usePreferencias()
+  const { diceColor, trayColor, customDice } = usePreferencias()
   const { mutate } = useSalvarPreferencias()
   const escolha = useMemo(() => escolhaDoTexto(diceColor), [diceColor])
   const escolher = useCallback(
     (nova: EscolhaDaCor) => mutate({ diceColor: textoDaEscolha(nova), trayColor }),
     [mutate, trayColor],
   )
-  return { escolha, escolher }
+  const meuDado = useMemo(() => {
+    const guardado = customDice ? escolhaDoTexto(customDice) : PADRAO
+    return guardado.tipo === 'livre' ? guardado : DADO_INICIAL
+  }, [customDice])
+  return { escolha, escolher, meuDado, temDadoGuardado: !!customDice }
 }
 
 /** Já tentou migrar nesta aba (a migração é uma vez só). */

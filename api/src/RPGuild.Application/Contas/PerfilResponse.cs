@@ -12,4 +12,8 @@ public sealed record PerfilResponse(
     string? AvatarUrl,
     PreferenciasResponse Preferencias,
     bool TemSenha,
-    bool TemGoogle);
+    bool TemGoogle,
+    DateTimeOffset NoRpguildDesde,
+    string? Bio,
+    string? CostumaJogarComo,
+    IReadOnlyList<string> SistemasFavoritos);

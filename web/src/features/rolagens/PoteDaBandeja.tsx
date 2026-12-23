@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
-import { FELTRO, useImagemDaBandeja } from '@/components/comum/bandejaDeDados'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useBandejaEscolhida } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { coresDoTexto } from '@/lib/corDosDados'
 import { chaveDoFeedDaBandeja, semValores, type ItemDoFeed, type Rolagem } from '@/lib/api/rolagens'
@@ -44,7 +44,8 @@ interface NaFila {
 export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   const queryClient = useQueryClient()
   const sons = useSomDosDados((s) => s.ligado)
-  const imagem = useImagemDaBandeja()
+  const bandeja = useBandejaEscolhida()
+  const { formato } = bandeja
   const dados = useRef<Dados3DHandle>(null)
   const fila = useRef<NaFila[]>([])
   const vistas = useRef(new Map<string, Promise<void>>())
@@ -147,18 +148,23 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   const natural = atual && !oculta ? naturalDaRolagem(atual) : null
   const resultado = atual && !oculta ? resultadoDaRolagem(atual) : null
   return (
-    <div className="bj-mesa">
+    <div
+      className="bj-mesa"
+      style={{ '--bandeja-proporcao': formato.largura / formato.altura } as CSSProperties}
+    >
       <img
-        src={imagem.src}
-        alt="Bandeja de dados hexagonal com forro vermelho"
-        width={imagem.largura}
-        height={imagem.altura}
+        src={bandeja.src}
+        alt={`Bandeja de dados (${formato.nome.toLowerCase()}, ${bandeja.nome.toLowerCase()})`}
+        width={formato.largura}
+        height={formato.altura}
         draggable={false}
       />
       <Dados3D
         ref={dados}
         className={cn('bj-dados3d', borrado && 'borrado')}
-        limite={FELTRO}
+        limite={formato.contorno}
+        folga={formato.folga}
+        reducao={formato.reducao}
         larguraBase={LARGURA_DOS_DADOS}
         sons={sons}
       />

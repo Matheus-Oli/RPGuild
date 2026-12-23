@@ -441,7 +441,7 @@
     drop-shadow(0 0 1.5px var(--azul-escuro));
 }
 
-/* Área dos dados: a caixa do feltro. O recorte e as paredes no hexágono vêm do componente (FELTRO). */
+/* Área dos dados: a caixa do feltro. O recorte e as paredes vêm do componente (o formato da bandeja). */
 .bandeja-dados {
   inset: 7.1% 6% 7% 6%;
 }
