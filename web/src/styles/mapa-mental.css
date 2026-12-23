@@ -116,7 +116,6 @@ html:has(.mm-tela) {
 
 html:has(.mm-tela) .aviso-flutuante {
   z-index: 75;
-  bottom: 84px;
 }
 
 .mm-mapa {
