@@ -48,6 +48,9 @@ public sealed class SaidaRepository(AppDbContext db) : ISaidaRepository, IPedido
     {
         await db.OrdemDasCampanhas.Where(p => p.UserId == userId && p.CampaignId == campanhaId).ExecuteDeleteAsync(cancellationToken);
         await db.MembrosDeCampanha.Where(m => m.CampaignId == campanhaId && m.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        await db.ParticipantesDasConversas
+            .Where(p => p.UserId == userId && db.Conversas.Any(c => c.Id == p.ConversaId && c.CampanhaId == campanhaId))
+            .ExecuteDeleteAsync(cancellationToken);
     }
 
     public async Task SalvarAlteracoesAsync(CancellationToken cancellationToken)

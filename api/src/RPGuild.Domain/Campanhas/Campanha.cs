@@ -62,6 +62,11 @@ public sealed record OpcoesDeRegras(
     public const string RecuperarSorte = "coc.recoverLuck";
 
     /// <summary>
+    /// O chat da campanha vem ligado; a chave presente é o mestre que desligou. As mensagens continuam guardadas.
+    /// </summary>
+    public const string SemChat = "chatOff";
+
+    /// <summary>
     /// O padrão de uma campanha nova do sistema: no Call of Cthulhu, gastar e recuperar Sorte vêm ligadas.
     /// </summary>
     public static OpcoesDeRegras PadraoDoSistema(string slug) =>

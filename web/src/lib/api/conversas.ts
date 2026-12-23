@@ -47,10 +47,12 @@ export interface MembroDaConversa extends Pessoa {
 /** `GET /api/conversations` */
 export interface Conversa {
   id: string
-  type: 'direct' | 'group'
-  /** Só o grupo tem nome. */
+  type: 'direct' | 'group' | 'campaign'
+  /** O nome do grupo ou da campanha. */
   name: string | null
   ownerId: string | null
+  /** No chat da mesa, a campanha dele. */
+  campaignId: string | null
   members: MembroDaConversa[]
   lastMessage: Mensagem | null
   unread: number
@@ -106,6 +108,31 @@ export function useConversa(id: string) {
     carregando: lista.isPending || (!daLista && avulsa.isPending),
     erro: avulsa.error,
   }
+}
+
+/**
+ * O id do chat da campanha: o da lista ou, se ele ainda não tem mensagem (e por isso não está lá), o
+ * buscado.
+ */
+export function useChatDaCampanha(campanhaId: string) {
+  const queryClient = useQueryClient()
+  const lista = useConversas()
+  const daLista = lista.data?.find((c) => c.campaignId === campanhaId)
+  const avulsa = useQuery({
+    queryKey: [...chaveDasConversas, 'campanha', campanhaId],
+    queryFn: async ({ signal }) => {
+      const conversa = await api<Conversa>(`${RAIZ}/campaigns/${campanhaId}`, { signal })
+      queryClient.setQueryData(chaveDaConversa(conversa.id), conversa)
+      return conversa.id
+    },
+    enabled: !lista.isPending && !daLista,
+  })
+  return { id: daLista?.id ?? avulsa.data, erro: avulsa.isError, tentarDeNovo: avulsa.refetch }
+}
+
+/** Mensagens não lidas do chat de uma campanha. */
+export function useNaoLidasDaCampanha(campanhaId: string): number {
+  return useConversas().data?.find((c) => c.campaignId === campanhaId)?.unread ?? 0
 }
 
 /** Mensagens não lidas de todas as conversas, mais os grupos novos. */

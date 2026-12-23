@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.MapasMentais;
 using RPGuild.Application.Musicas;
@@ -32,6 +33,7 @@ public sealed class CampanhaService(
     ImagensDosMapasMentais imagensDosMapasMentais,
     INotificador notificador,
     EventosDaCampanha eventos,
+    ChatDaCampanha chat,
     ITransacao transacao,
     TimeProvider relogio,
     ILogger<CampanhaService> logger)
@@ -128,6 +130,8 @@ public sealed class CampanhaService(
                     Url(campanha.CapaPath),
                     Url(campanha.BannerPath)),
                 cancellationToken);
+            // O chat leva o nome da campanha.
+            await chat.AvisarMudancaAsync(campanhaId, cancellationToken);
         }
 
         return await DetalheAsync(editada, userId, cancellationToken);
@@ -147,6 +151,7 @@ public sealed class CampanhaService(
         }
 
         var campanha = acesso.Valor!;
+        var semChat = campanha.OpcoesDeRegras.TemRegra(OpcoesDeRegras.SemChat);
         var mudou = campanha.MudarOpcoesDeRegras(
             new OpcoesDeRegras(
                 request.PermitirAtributosRolados!.Value,
@@ -159,6 +164,10 @@ public sealed class CampanhaService(
         {
             await campanhas.SalvarAlteracoesAsync(cancellationToken);
             await eventos.OpcoesDeRegrasMudaramAsync(campanhaId, OpcoesDeRegrasResponse.De(campanha.OpcoesDeRegras), cancellationToken);
+            if (semChat != campanha.OpcoesDeRegras.TemRegra(OpcoesDeRegras.SemChat))
+            {
+                await chat.AvisarMudancaAsync(campanhaId, cancellationToken);
+            }
         }
 
         return await DetalheAsync(await RecarregarAsync(campanhaId, cancellationToken), userId, cancellationToken);
@@ -221,6 +230,8 @@ public sealed class CampanhaService(
 
         var imagensDosMapas = await imagensDosMapasMentais.PathsAsync(campanhaId, null, cancellationToken);
 
+        var depoisDoChat = await chat.PrepararExclusaoAsync(campanhaId, cancellationToken);
+
         campanhas.Remover(campanha);
         await campanhas.SalvarAlteracoesAsync(cancellationToken);
 
@@ -247,6 +258,7 @@ public sealed class CampanhaService(
         }
 
         await eventos.CampanhaExcluidaAsync(campanha.Id, campanha.Nome, cancellationToken);
+        await depoisDoChat(cancellationToken);
 
         return Vazio.Valor;
     }

@@ -121,8 +121,8 @@ public sealed record MensagemResponse(
 public sealed record FotoDaMensagemResponse(
     string Url, [property: JsonPropertyName("width")] int Largura, [property: JsonPropertyName("height")] int Altura);
 
-/// <param name="Tipo">"direct" (dois amigos) ou "group".</param>
-/// <param name="Nome">O nome do grupo; null na conversa de dois.</param>
+/// <param name="Tipo">"direct" (dois amigos), "group" ou "campaign" (o chat da mesa).</param>
+/// <param name="Nome">O nome do grupo ou da campanha; null na conversa de dois.</param>
 /// <param name="NaoLidas">Mensagens de texto dos outros ainda não lidas.</param>
 /// <param name="Nova">Um grupo em que a pessoa foi posta e que ela ainda não abriu.</param>
 /// <param name="PodeEscrever">Na conversa de dois, só enquanto são amigos.</param>
@@ -131,6 +131,7 @@ public sealed record ConversaResponse(
     string Tipo,
     string? Nome,
     Guid? OwnerId,
+    [property: JsonPropertyName("campaignId")] Guid? CampanhaId,
     IReadOnlyList<MembroDaConversaResponse> Membros,
     [property: JsonPropertyName("lastMessage")] MensagemResponse? UltimaMensagem,
     int NaoLidas,

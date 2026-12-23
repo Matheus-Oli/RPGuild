@@ -3,7 +3,7 @@ import { gravarJson, lerJson } from '@/lib/armazenamento'
 import type { IdDaSecao } from './secoes'
 
 /** As seções com o selo "Novidade!" no menu. Tire daqui quando deixarem de ser novas. */
-const NOVIDADES: IdDaSecao[] = ['mapas-mentais', 'itens', 'musicas']
+const NOVIDADES: IdDaSecao[] = ['chat', 'mapas-mentais', 'itens', 'musicas']
 
 const CHAVE = 'rpguild-novidades-vistas'
 

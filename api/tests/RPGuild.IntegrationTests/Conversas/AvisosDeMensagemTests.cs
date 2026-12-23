@@ -3,9 +3,12 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using RPGuild.Application.Campanhas;
 using RPGuild.Application.Conversas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Domain.Notificacoes;
+using RPGuild.IntegrationTests.Campanhas;
+using RPGuild.IntegrationTests.Campanhas.Convites;
 using RPGuild.IntegrationTests.Infra;
 using RPGuild.IntegrationTests.Taberna;
 
@@ -142,6 +145,66 @@ public sealed class AvisosDeMensagemTests : IDisposable
             a, HttpMethod.Post, $"{Raiz}/{grupo}/messages", new { image = new { path = foto.GetProperty("path").GetString(), width = 800, height = 600 } });
         await AvisarAsync(grupo, mensagem.GetProperty("id").GetGuid());
         _push.Enviados.ShouldHaveSingleItem().Aviso.Texto.ShouldBe("Mandou uma foto");
+    }
+
+    [Fact]
+    public async Task ChatDaCampanha_DizONomeDela_EDesligadoNaoAvisaETiraOAviso()
+    {
+        var (mestre, amigos) = await _factory.CriarMestreComAmigosAsync(1);
+        var jogador = amigos[0];
+        var campanha = await _factory.CriarCampanhaAsync(mestre, "A Mina Perdida");
+        var convite = (await _factory.ConvidarComSucessoAsync(mestre, campanha.Id, jogador)).ShouldHaveSingleItem();
+        (await _factory.AceitarAsync(jogador, convite.Id)).IsSuccessStatusCode.ShouldBeTrue();
+        var chat = (await (await _factory.GetAsync(mestre, $"{Raiz}/campaigns/{campanha.Id}")).Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+        await LigarAsync(jogador, "j1");
+
+        await AvisarAsync(chat, await EscreverAsync(mestre, chat, "sexta às 20h"));
+
+        (await SininhoAsync(jogador)).ShouldHaveSingleItem().GetProperty("data").GetProperty("groupName").GetString().ShouldBe("A Mina Perdida");
+        _push.Enviados.ShouldHaveSingleItem().Aviso.Titulo.ShouldEndWith(" em A Mina Perdida");
+
+        // Escrita antes de o mestre desligar, avisada depois.
+        var ultima = await EscreverAsync(mestre, chat, "ou sábado");
+        await ChamarAsync(mestre, HttpMethod.Put, $"/api/campaigns/{campanha.Id}/rule-options", new
+        {
+            allowRolledAbilities = false,
+            allowRolledHp = false,
+            optionalRules = new[] { "chatOff" },
+        });
+        (await SininhoAsync(jogador)).ShouldBeEmpty();
+        await AvisarAsync(chat, ultima);
+        (await SininhoAsync(jogador)).ShouldBeEmpty();
+        _push.Enviados.Count.ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChatDaCampanha_RemovidoOuCampanhaExcluida_TiraOAviso(bool excluir)
+    {
+        var (mestre, amigos) = await _factory.CriarMestreComAmigosAsync(1);
+        var jogador = amigos[0];
+        var campanha = await _factory.CriarCampanhaAsync(mestre, "Curta");
+        var convite = (await _factory.ConvidarComSucessoAsync(mestre, campanha.Id, jogador)).ShouldHaveSingleItem();
+        (await _factory.AceitarAsync(jogador, convite.Id)).IsSuccessStatusCode.ShouldBeTrue();
+        var chat = (await (await _factory.GetAsync(mestre, $"{Raiz}/campaigns/{campanha.Id}")).Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+        await AvisarAsync(chat, await EscreverAsync(mestre, chat, "oi"));
+        (await SininhoAsync(jogador)).ShouldHaveSingleItem();
+
+        if (excluir)
+        {
+            (await _factory.ExcluirAsync(mestre, campanha.Id, "Curta", ConfirmacaoDeExclusao.Frase)).IsSuccessStatusCode.ShouldBeTrue();
+        }
+        else
+        {
+            await ChamarAsync(
+                mestre, HttpMethod.Post, $"/api/campaigns/{campanha.Id}/members/{jogador.Id}/removal",
+                new { characters = Array.Empty<object>(), documents = "delete" });
+        }
+
+        (await SininhoAsync(jogador)).ShouldBeEmpty();
     }
 
     [Fact]

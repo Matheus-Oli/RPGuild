@@ -1,7 +1,8 @@
 namespace RPGuild.Domain.Conversas;
 
 /// <summary>
-/// Conversa privada: entre dois amigos (com <see cref="ChaveDoPar"/>) ou num grupo de amigos (com nome e dono).
+/// Conversa: entre dois amigos (com <see cref="ChaveDoPar"/>), num grupo de amigos (com nome e dono) ou a da mesa de uma
+/// campanha (com <see cref="CampanhaId"/>), em que participam o mestre e os jogadores.
 /// </summary>
 public sealed class Conversa
 {
@@ -23,16 +24,19 @@ public sealed class Conversa
     public Guid? OwnerId { get; private set; }
 
     /// <summary>
-    /// Os dois ids em ordem fixa: única no banco, então cada par tem uma conversa só. Null no grupo.
+    /// Os dois ids em ordem fixa: única no banco, então cada par tem uma conversa só. Null nas outras.
     /// </summary>
     public string? ChaveDoPar { get; private set; }
+
+    /// <summary>A campanha de que este é o chat (uma conversa por campanha). Null nas outras.</summary>
+    public Guid? CampanhaId { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
     /// <summary>A última mensagem (ou a criação): a ordem da lista.</summary>
     public DateTimeOffset AtividadeEm { get; private set; }
 
-    public bool EhGrupo => ChaveDoPar is null;
+    public bool EhGrupo => ChaveDoPar is null && CampanhaId is null;
 
     public static Conversa EntreDois(Guid a, Guid b, DateTimeOffset agora) => new()
     {
@@ -47,6 +51,14 @@ public sealed class Conversa
         Id = Guid.CreateVersion7(agora),
         Nome = nome,
         OwnerId = dono,
+        CreatedAt = agora,
+        AtividadeEm = agora,
+    };
+
+    public static Conversa DaCampanha(Guid campanhaId, DateTimeOffset agora) => new()
+    {
+        Id = Guid.CreateVersion7(agora),
+        CampanhaId = campanhaId,
         CreatedAt = agora,
         AtividadeEm = agora,
     };

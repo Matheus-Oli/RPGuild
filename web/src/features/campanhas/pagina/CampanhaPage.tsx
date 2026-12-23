@@ -21,6 +21,7 @@ import {
 import { useUsuario } from '@/lib/api/me'
 import { isApiError } from '@/lib/api/problem'
 import { useErroDeQueda } from '@/lib/api/useErroDeQueda'
+import { useNaoLidasDaCampanha } from '@/lib/api/conversas'
 import { chaveDoDocumento, chaveDosDocumentos } from '@/lib/api/documentos'
 import { chaveDaFicha, chaveDasFichas } from '@/lib/api/fichas'
 import { chaveDoMapa, useMapa } from '@/lib/api/mapa'
@@ -60,6 +61,8 @@ import { SecaoMusicas } from './SecaoMusicas'
 import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { temMapasMentais } from './mapasMentais'
 import { SecaoMapasMentais } from './SecaoMapasMentais'
+import { temChat } from './chat'
+import { SecaoChat } from './SecaoChat'
 import { SecaoClocks } from './SecaoClocks'
 import { SecaoVeiculos } from './SecaoVeiculos'
 import { SecaoRolagens } from './SecaoRolagens'
@@ -267,6 +270,8 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const mapa = useMapa(detalhe.id).data
   const fu = detalhe.system.slug === 'fu'
   const itensDoGrupo = temItensDoGrupo(detalhe)
+  const chat = temChat(detalhe)
+  const naoLidas = useNaoLidasDaCampanha(detalhe.id)
   const mapasMentais = temMapasMentais(detalhe)
   const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
   const [saidaAberta, setSaidaAberta] = useState(false)
@@ -292,6 +297,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const existe = (id: IdDaSecao) =>
     (id !== 'mapa' || mestre || !!mapaNaTela) &&
     (id !== 'mapas-mentais' || mestre || mapasMentais) &&
+    (id !== 'chat' || chat) &&
     (id !== 'itens' || itensDoGrupo) &&
     (id !== 'musicas' || mestre) &&
     (!id.startsWith('cf-') || mestre) &&
@@ -306,6 +312,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     irParaArea: secoes.irParaArea,
     irPara: secoes.irPara,
     ehNova: secoes.ehNova,
+    naoLidas,
   }
   const bandejaAberta = useBandejaDaTela(detalhe.id).aberta
   const celular = useCelular()
@@ -405,6 +412,12 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
                 </p>
                 <AbrirSecoes onClick={() => secoes.irPara('cf-secoes')} />
               </Secao>
+            ))}
+          {area === 'chat' &&
+            (chat ? (
+              usuario && <SecaoChat campanhaId={detalhe.id} meuId={usuario.id} />
+            ) : (
+              <p className="py-8 text-muted-foreground">O chat desta campanha está desligado.</p>
             ))}
           {area === 'documentos' && (
             <SecaoDocumentos

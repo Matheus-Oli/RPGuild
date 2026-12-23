@@ -160,6 +160,7 @@ Conversas entre amigos e em grupo, em `/mensagens/:id?/:painel?` (`src/features/
 - **Tempo real:** a mesma conexão do sininho (`src/lib/tempo-real/sininho.ts`). Ao reconectar, a lista e a conversa aberta são buscadas de novo.
 - **Não lidas:** número no ícone. No sininho entra um aviso por conversa, que some ao ler. A conversa só conta como lida com a janela em foco.
 - **Som:** curto, gerado no navegador (`src/lib/somDasMensagens.ts`), com o botão de desligar no topo da lista; a escolha fica no navegador.
+- **Chat da campanha:** a mesma conversa aparece na lista e na área Chat da página da campanha (`src/features/campanhas/pagina/SecaoChat.tsx`), com as não lidas no menu lateral e na barra do celular. A chave `chatOff` das regras da mesa desliga (`pagina/chat.ts`).
 - **Avisos no aparelho:** `src/lib/avisosNoAparelho.ts` liga e desliga (botão do sino no topo da lista, e um convite que dá para dispensar); `public/sw.js` mostra o aviso e, no toque, abre a conversa sem recarregar a página. O service worker só cuida disso: não há cache. Sair da conta desliga. No iPhone e no iPad, só funciona com o site na Tela de Início (por isso o `manifest.webmanifest`), e o convite explica como.
 - **Atalhos:** botão Mensagem no perfil de um amigo e na lista de amigos da Taberna.
 - A área das mensagens é `column-reverse`: o zero da rolagem é o fim da conversa.

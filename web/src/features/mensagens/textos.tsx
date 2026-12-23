@@ -39,7 +39,7 @@ export function resumoDaConversa(c: Conversa, meuId: string): string {
     ? 'Mensagem apagada'
     : [m.image && 'Foto', m.text].filter(Boolean).join(': ')
   if (m.author.userId === meuId) return `Você: ${texto}`
-  return c.type === 'group' ? `${primeiroNome(m.author.name)}: ${texto}` : texto
+  return c.type !== 'direct' ? `${primeiroNome(m.author.name)}: ${texto}` : texto
 }
 
 /** A hora, se foi hoje; "Ontem"; ou o dia. */

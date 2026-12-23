@@ -16,6 +16,7 @@ import {
   type ModoDeTecnosferas,
 } from '@/features/fichas/sistemas/fu/techno/tecnosferas'
 import { semAcento } from '../regras'
+import { REGRA_SEM_CHAT } from './chat'
 import { REGRA_ITENS_DO_GRUPO } from './itensDoGrupo'
 import { REGRA_MAPAS_MENTAIS } from './mapasMentais'
 
@@ -34,6 +35,8 @@ interface Base {
 
 export interface RegraDeChave extends Base {
   tipo: 'chave'
+  /** Vem ligada: a chave presente em `optionalRules` é a mesa que desligou. */
+  aoContrario?: boolean
 }
 
 export interface RegraDePilulas extends Base {
@@ -58,7 +61,9 @@ export const contaComoRegra = (r: RegraDaMesa) => r.tipo === 'chave' || r.deslig
 
 export function regraLigada(r: RegraDaMesa, opcoes: OpcoesDeRegras): boolean {
   if (r.tipo === 'pilulas') return r.desligada !== undefined && r.valor(opcoes) !== r.desligada
-  return ehCampo(r.chave) ? opcoes[r.chave] : opcoes.optionalRules.includes(r.chave)
+  return ehCampo(r.chave)
+    ? opcoes[r.chave]
+    : opcoes.optionalRules.includes(r.chave) !== !!r.aoContrario
 }
 
 /** O que muda na campanha ao apertar o interruptor. */
@@ -245,6 +250,15 @@ export function regraBateComABusca(busca: string, titulo: string, regra: Omit<Ba
 }
 
 /** As seções opcionais da página da campanha (o Mapa tem o próprio cartão, com a imagem). */
+const CHAT: RegraDeChave = {
+  tipo: 'chave',
+  aoContrario: true,
+  chave: REGRA_SEM_CHAT,
+  rotulo: 'Chat da campanha',
+  resumo: 'A conversa da mesa inteira, aqui e na página Mensagens.',
+  dica: 'Só você e os jogadores leem. Quem entra depois vê a conversa desde o começo. Desligar esconde o chat para todos; as mensagens voltam ao ligar de novo.',
+}
+
 const MAPAS_MENTAIS: RegraDeChave = {
   tipo: 'chave',
   chave: REGRA_MAPAS_MENTAIS,
@@ -271,4 +285,4 @@ const ITENS_DO_GRUPO: Record<string, RegraDeChave> = {
 }
 
 export const secoesOpcionais = (sistema: string): RegraDeChave[] =>
-  ITENS_DO_GRUPO[sistema] ? [MAPAS_MENTAIS, ITENS_DO_GRUPO[sistema]] : [MAPAS_MENTAIS]
+  ITENS_DO_GRUPO[sistema] ? [CHAT, MAPAS_MENTAIS, ITENS_DO_GRUPO[sistema]] : [CHAT, MAPAS_MENTAIS]

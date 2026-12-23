@@ -334,6 +334,43 @@
   background: var(--vinho);
 }
 
+/* Mensagens não lidas do chat. */
+.camp-conta {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 22px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--vinho);
+  color: var(--papiro);
+  font-size: 13px;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.camp-lat.recolhida .camp-conta,
+.camp-barra-item .camp-conta {
+  position: absolute;
+  min-width: 18px;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.camp-lat.recolhida .camp-conta {
+  top: 10px;
+  left: calc(50% + 4px);
+}
+
+.camp-barra-item .camp-conta {
+  top: -5px;
+  left: 14px;
+}
+
 /* Só com os ícones, o ponto fica no canto do ícone. */
 .camp-lat.recolhida .camp-novidade-ponto {
   position: absolute;

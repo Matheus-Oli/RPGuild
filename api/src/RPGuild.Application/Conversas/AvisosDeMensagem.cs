@@ -48,25 +48,28 @@ public sealed class AvisosDeMensagem(
             .Select(m => m.UserId)
             .ToList();
         if (faltaLer.Count == 0
-            || await conversas.BuscarAsync(conversaId, faltaLer[0], cancellationToken) is not { } conversa
+            // Com o chat da campanha desligado, a conversa não vem.
+            || await conversas.ListarAsync(faltaLer[0], conversaId, cancellationToken) is not [var conversa]
             || await identity.BuscarPerfilAsync(mensagem.AutorId, cancellationToken) is not { } autor)
         {
             return;
         }
 
+        // Null só na conversa de dois.
+        var nome = conversa.NomeDaCampanha ?? conversa.Conversa.Nome;
         var jaAvisados = (await notificacoes.NaoLidasDaConversaAsync(faltaLer, conversaId, cancellationToken))
             .Select(n => n.UserId)
             .ToHashSet();
         foreach (var userId in faltaLer.Where(id => !jaAvisados.Contains(id)))
         {
             await notificador.NotificarAsync(
-                userId, new MensagemRecebida(conversaId, conversa.Nome, autor.Id, autor.Nome, autor.Nick), cancellationToken);
+                userId, new MensagemRecebida(conversaId, nome, autor.Id, autor.Nome, autor.Nick), cancellationToken);
         }
 
         var aparelhos = await assinaturas.ListarAsync(faltaLer, cancellationToken);
         if (aparelhos.Count > 0)
         {
-            var titulo = conversa.EhGrupo ? $"{autor.Nome} em {conversa.Nome}" : autor.Nome;
+            var titulo = nome is null ? autor.Nome : $"{autor.Nome} em {nome}";
             var aviso = new AvisoNoAparelho(titulo, TextoDoAviso(mensagem), $"/mensagens/{conversaId}", conversaId);
             var mortas = await push.EnviarAsync(aparelhos, aviso, cancellationToken);
             await assinaturas.ApagarAsync(mortas, cancellationToken);

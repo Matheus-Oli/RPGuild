@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
 using RPGuild.Application.Notificacoes;
@@ -33,6 +34,7 @@ public sealed class SaidaDePlayerService(
     INotificador notificador,
     EventosDaSaida eventos,
     EventosDaCampanha eventosDaCampanha,
+    ChatDaCampanha chat,
     EventosDaFicha eventosDaFicha,
     EventosDosDocumentos eventosDosDocumentos,
     PedidoDeTesteService pedidosDeTeste,
@@ -346,6 +348,7 @@ public sealed class SaidaDePlayerService(
         // O MemberChanged sai antes de tirar as conexões dele dos grupos: ele também recebe e fecha a campanha.
         await eventosDaCampanha.JogadorSaiuAsync(
             campanha.Id, MembroDaCampanhaResponse.De(jogador.Pessoa, PapeisNaCampanha.Jogador, jogador.EntrouEm, presenca, ultimaRolagem: null, Url), cancellationToken);
+        await chat.AvisarMudancaAsync(campanha.Id, cancellationToken, saiu: jogadorId);
         if (feita.Pedido is not null)
         {
             await eventos.PedidoMudouAsync(feita.Pedido, TiposDeMudancaDoPedido.Aprovado, cancellationToken);

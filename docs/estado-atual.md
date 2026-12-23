@@ -212,7 +212,13 @@ Decisões do Matheus:
 - **As mensagens são apagadas depois de 1 ano.**
 - **Mensagem nova avisa no sininho e no aparelho** (notificação do navegador, para quem ligar), sem e-mail.
 
-O chat da campanha fica para depois. Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
+**Chat da campanha** (22/12/2026), decisões do Matheus:
+
+- Aparece no menu da campanha e também na página Mensagens.
+- Vem ligado; o mestre desliga em Configurações, Seções, sem perder as mensagens.
+- Quem entra na campanha depois lê todo o histórico (até 1 ano, como no chat privado).
+
+Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 
 ## Mapa mental da mesa (22/12/2026)
 

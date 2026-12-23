@@ -3,6 +3,7 @@ using Microsoft.Extensions.Time.Testing;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Campanhas;
@@ -60,6 +61,21 @@ public class ConviteServiceTests
             Substitute.For<IStorageService>(),
             Substitute.For<INotificador>(),
             new EventosDaCampanha(Substitute.For<ICampanhaTempoReal>(), NullLogger<EventosDaCampanha>.Instance),
+            new ChatDaCampanha(
+                Substitute.For<IConversaRepository>(),
+                new EventosDasConversas(Substitute.For<IConversasTempoReal>(), NullLogger<EventosDasConversas>.Instance),
+                new AvisosDeMensagem(
+                    Substitute.For<IConversaRepository>(),
+                    Substitute.For<INotificacaoRepository>(),
+                    Substitute.For<INotificador>(),
+                    new EventosDoSininho(
+                        Substitute.For<INotificacoesTempoReal>(), Substitute.For<INotificacaoRepository>(), NullLogger<EventosDoSininho>.Instance),
+                    Substitute.For<IAssinaturaDePushRepository>(),
+                    Substitute.For<IEnvioDePush>(),
+                    identity,
+                    new FakeTimeProvider(Agora)),
+                new FotosDasConversas(
+                    Substitute.For<IConversaRepository>(), Substitute.For<IStorageService>(), NullLogger<FotosDasConversas>.Instance)),
             new FakeTimeProvider(Agora));
     }
 

@@ -7,7 +7,8 @@ namespace RPGuild.Application.Conversas;
 public interface IConversaRepository
 {
     /// <summary>
-    /// As conversas da pessoa, a de atividade mais recente primeiro. Sem as de dois que ainda não têm mensagem.
+    /// As conversas da pessoa, a de atividade mais recente primeiro. Sem as de dois e as de campanha que ainda não têm
+    /// mensagem, e sem as das campanhas com o chat desligado.
     /// Com <paramref name="conversaId"/>, só ela (e aí mesmo vazia).
     /// </summary>
     Task<IReadOnlyList<ConversaDaLista>> ListarAsync(Guid userId, Guid? conversaId, CancellationToken cancellationToken);
@@ -18,6 +19,13 @@ public interface IConversaRepository
     Task<Conversa?> BuscarAsync(Guid conversaId, Guid userId, CancellationToken cancellationToken);
 
     Task<Conversa?> BuscarDoParAsync(Guid a, Guid b, CancellationToken cancellationToken);
+
+    Task<Conversa?> BuscarDaCampanhaAsync(Guid campanhaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// O mestre não desligou o chat nas regras da mesa.
+    /// </summary>
+    Task<bool> ChatLigadoAsync(Guid campanhaId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Quem está na conversa, por ordem de entrada.
@@ -99,4 +107,5 @@ public sealed record ConversaDaLista(
     IReadOnlyList<MembroDaLista> Membros,
     MensagemDaLista? Ultima,
     int NaoLidas,
-    bool SaoAmigos);
+    bool SaoAmigos,
+    string? NomeDaCampanha);

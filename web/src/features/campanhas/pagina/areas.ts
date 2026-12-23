@@ -2,6 +2,7 @@ import {
   Armchair,
   FileText,
   Map,
+  MessageCircle,
   Music,
   Network,
   Settings,
@@ -10,11 +11,14 @@ import {
 } from 'lucide-react'
 import type { IdDaSecao } from './secoes'
 
-export type IdDaArea = 'mesa' | 'grupo' | 'documentos' | 'mental' | 'musica' | 'mapa' | 'config'
+export type IdDaArea =
+  'mesa' | 'grupo' | 'chat' | 'documentos' | 'mental' | 'musica' | 'mapa' | 'config'
 
 export interface AreaDaCampanha {
   id: IdDaArea
   titulo: string
+  /** Na barra do celular, quando ela tem itens demais para o nome inteiro. */
+  curto?: string
   icone: LucideIcon
   /** As seções que a área mostra, de cima para baixo. */
   secoes: IdDaSecao[]
@@ -34,8 +38,22 @@ export const AREAS: AreaDaCampanha[] = [
     icone: Users,
     secoes: ['jogadores', 'fichas', 'itens', 'veiculos'],
   },
-  { id: 'documentos', titulo: 'Documentos', icone: FileText, secoes: ['documentos'] },
-  { id: 'mental', titulo: 'Mapa mental', icone: Network, secoes: ['mapas-mentais'] },
+  // Só com o chat ligado (ele vem ligado; o mestre desliga em Configurações, Seções).
+  { id: 'chat', titulo: 'Chat', icone: MessageCircle, secoes: ['chat'] },
+  {
+    id: 'documentos',
+    titulo: 'Documentos',
+    curto: 'Docs',
+    icone: FileText,
+    secoes: ['documentos'],
+  },
+  {
+    id: 'mental',
+    titulo: 'Mapa mental',
+    curto: 'Mental',
+    icone: Network,
+    secoes: ['mapas-mentais'],
+  },
   { id: 'musica', titulo: 'Música', icone: Music, secoes: ['musicas'] },
   { id: 'mapa', titulo: 'Mapa', icone: Map, secoes: ['mapa'] },
   // Só para o mestre. Mostra uma parte por vez; no celular é uma tela cheia, fora da barra de baixo.
