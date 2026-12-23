@@ -38,6 +38,8 @@ interface Dados3DProps {
   forca?: number
   /** Tamanho dos dados (1 = padrão da biblioteca); cada rolagem pode trocar (`rolar`). */
   escala?: number
+  /** Multiplica o tamanho de todos os dados: menor nas áreas em que cabe menos dado (a estrela). */
+  reducao?: number
   /**
    * Largura do contêiner (px) em que os dados têm o tamanho da `escala`. Num contêiner mais largo,
    * a cena inteira amplia junto (dados, paredes e arremesso), na mesma proporção; num mais estreito,
@@ -46,7 +48,7 @@ interface Dados3DProps {
   larguraBase?: number
   /**
    * Contorno da área (ex.: o hexágono de uma bandeja), em frações de 0 a 1 do contêiner,
-   * no sentido horário a partir do topo. Os dados batem nessas paredes e o desenho é
+   * no sentido horário a partir do topo; pode ter reentrâncias. Os dados batem nessas paredes e o desenho é
    * recortado nele (clip-path), então nada passa da borda.
    */
   limite?: [number, number][]
@@ -64,15 +66,44 @@ interface Vetor3 {
   y: number
   z: number
 }
+interface VetorFisico extends Vetor3 {
+  set(x: number, y: number, z: number): void
+  constructor: new (x?: number, y?: number, z?: number) => VetorFisico
+}
+interface Rotacao {
+  setFromVectors(de: Vetor3, para: Vetor3): void
+  vmult(v: Vetor3, saida: Vetor3): Vetor3
+}
 interface CorpoFisico {
-  position: Vetor3 & {
-    set(x: number, y: number, z: number): void
-    constructor: new (x?: number, y?: number, z?: number) => Vetor3
-  }
-  quaternion: { setFromVectors(de: Vetor3, para: Vetor3): void }
-  shapes: { constructor: new () => unknown }[]
+  position: VetorFisico
+  quaternion: Rotacao
+  shapes: { constructor: new () => unknown; vertices: Vetor3[]; boundingSphereRadius: number }[]
   material: unknown
   constructor: new (opcoes: object) => CorpoFisico
+}
+/** Um ponto de contato: a normal (`ni`) e o ponto em relação ao centro de cada corpo. */
+interface Contato {
+  ni: VetorFisico
+  ri: VetorFisico
+  rj: VetorFisico
+}
+/** A parte do cannon-es que acha os contatos entre dois corpos. */
+interface Colisoes {
+  result: Contato[]
+  createContactEquation(...args: unknown[]): Contato
+  planeConvex: (
+    plano: unknown,
+    dado: { vertices: Vetor3[] },
+    posPlano: Vetor3,
+    posDado: Vetor3,
+    rotPlano: Rotacao,
+    rotDado: Rotacao,
+    corpoPlano: CorpoFisico,
+    corpoDado: CorpoFisico,
+    formaPlano: unknown,
+    formaDado: unknown,
+    soTestar?: boolean,
+  ) => boolean | void
 }
 interface Malha {
   position: Vetor3 & { set(x: number, y: number, z: number): void }
@@ -83,6 +114,12 @@ interface Malha {
 interface Vetor {
   pos: Vetor3
   axis: Vetor3 & { a: number }
+  velocity: Vetor3
+}
+interface DadoNaMesa {
+  body: CorpoFisico
+  /** Os valores lidos no fim da simulação. */
+  result: unknown[]
 }
 interface CaixaInterna {
   scene: { add(m: Malha): void; remove(m: Malha): void }
@@ -96,7 +133,11 @@ interface CaixaInterna {
   }
   strength: number
   clearDice(): void
-  world: { addBody(c: CorpoFisico): void; removeBody(c: CorpoFisico): void }
+  world: {
+    addBody(c: CorpoFisico): void
+    removeBody(c: CorpoFisico): void
+    narrowphase: Colisoes
+  }
   box_body: { leftWall?: CorpoFisico }
   container: HTMLElement
   display: {
@@ -110,6 +151,11 @@ interface CaixaInterna {
   makeWorldBox(): void
   setDimensions(mundo?: { x: number; y: number }): void
   getNotationVectors(...args: unknown[]): { vectors: Vetor[] } | null
+  notationVectors?: { vectors: Vetor[] }
+  diceList: DadoNaMesa[]
+  /** Com `dado`, recoloca o mesmo dado no começo do arremesso. */
+  spawnDice(vetor: Vetor, dado?: DadoNaMesa): void
+  simulateThrow(): void
 }
 
 /** "2d20+1d6" → ["d20", "d20", "d6"] */
@@ -144,6 +190,57 @@ function limiteNoMundo(caixa: CaixaInterna, limite: [number, number][]) {
   return limite.map(([fx, fy]) => ({ x: (2 * fx - 1) * W, y: (1 - 2 * fy) * H }))
 }
 
+interface Ponto {
+  x: number
+  y: number
+}
+/** Um lado do limite: de `a` a `b`, com a normal (`nx`, `ny`) apontando para dentro. */
+interface Lado {
+  a: Ponto
+  b: Ponto
+  nx: number
+  ny: number
+}
+
+/** Os lados do polígono (em qualquer sentido), cada um `recuo` mais para dentro. */
+function ladosParaDentro(pontos: Ponto[], recuo: number): Lado[] {
+  const n = pontos.length
+  const area = pontos.reduce((soma, p, i) => {
+    const q = pontos[(i + 1) % n]
+    return soma + p.x * q.y - q.x * p.y
+  }, 0)
+  const sentido = Math.sign(area)
+  const retas = pontos.map((a, i) => {
+    const b = pontos[(i + 1) % n]
+    const tam = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    const dx = (b.x - a.x) / tam
+    const dy = (b.y - a.y) / tam
+    const nx = -dy * sentido
+    const ny = dx * sentido
+    return { x: a.x + nx * recuo, y: a.y + ny * recuo, dx, dy, nx, ny }
+  })
+  // os cantos novos são onde cada reta cruza a anterior
+  const cantos = retas.map((reta, i) => {
+    const antes = retas[(i + n - 1) % n]
+    const det = antes.dx * reta.dy - antes.dy * reta.dx
+    if (Math.abs(det) < 1e-6) return { x: reta.x, y: reta.y }
+    const t = ((reta.x - antes.x) * reta.dy - (reta.y - antes.y) * reta.dx) / det
+    return { x: antes.x + antes.dx * t, y: antes.y + antes.dy * t }
+  })
+  return retas.map(({ nx, ny }, i) => ({ a: cantos[i], b: cantos[(i + 1) % n], nx, ny }))
+}
+
+function distanciaAoLado(x: number, y: number, { a, b }: Lado) {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const t = ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)
+  const k = Math.min(1, Math.max(0, t))
+  return Math.hypot(x - a.x - dx * k, y - a.y - dy * k)
+}
+
+/** Em que parede está cada corpo do limite. */
+type Paredes = Map<CorpoFisico, { lado: Lado; lados: Lado[]; cantos: Ponto[] }>
+
 /**
  * Acrescenta uma parede (plano do cannon-es) em cada lado do polígono. No mundo da biblioteca,
  * o contêiner vai de -largura a +largura em x e de +altura (topo) a -altura em y.
@@ -152,39 +249,143 @@ function paredesDoLimite(
   caixa: CaixaInterna,
   limite: [number, number][],
   folga: number,
-  antigas: CorpoFisico[],
+  paredes: Paredes,
 ) {
-  antigas.splice(0).forEach((p) => caixa.world.removeBody(p))
+  paredes.forEach((_, corpo) => caixa.world.removeBody(corpo))
+  paredes.clear()
   const molde = caixa.box_body.leftWall
   if (!molde || limite.length < 3) return
   const Vec3 = molde.position.constructor
   const Plano = molde.shapes[0].constructor
   const Corpo = molde.constructor
-  const pontos = limiteNoMundo(caixa, limite)
-  const centro = pontos.reduce(
-    (s, p) => ({ x: s.x + p.x / pontos.length, y: s.y + p.y / pontos.length }),
-    { x: 0, y: 0 },
-  )
-  pontos.forEach((a, i) => {
-    const b = pontos[(i + 1) % pontos.length]
-    let nx = -(b.y - a.y)
-    let ny = b.x - a.x
-    const tam = Math.hypot(nx, ny) || 1
-    nx /= tam
-    ny /= tam
-    // a normal aponta para dentro da área
-    if (nx * (centro.x - a.x) + ny * (centro.y - a.y) < 0) {
-      nx = -nx
-      ny = -ny
-    }
-    const parede = new Corpo({ mass: 0, shape: new Plano(), material: molde.material })
-    parede.quaternion.setFromVectors(new Vec3(0, 0, 1), new Vec3(nx, ny, 0))
-    // a parede anda para dentro; o contêiner mede 2W × 2H no mundo
-    const recuo = folga * (caixa.display.containerWidth + caixa.display.containerHeight)
-    parede.position.set(a.x + nx * recuo, a.y + ny * recuo, 0)
-    caixa.world.addBody(parede)
-    antigas.push(parede)
+  // a parede anda para dentro; o contêiner mede 2W × 2H no mundo
+  const recuo = folga * (caixa.display.containerWidth + caixa.display.containerHeight)
+  const lados = ladosParaDentro(limiteNoMundo(caixa, limite), recuo)
+  const cantos = lados.map((l) => l.a)
+  lados.forEach((lado) => {
+    const corpo = new Corpo({ mass: 0, shape: new Plano(), material: molde.material })
+    corpo.quaternion.setFromVectors(new Vec3(0, 0, 1), new Vec3(lado.nx, lado.ny, 0))
+    corpo.position.set(lado.a.x, lado.a.y, 0)
+    caixa.world.addBody(corpo)
+    paredes.set(corpo, { lado, lados, cantos })
   })
+}
+
+/**
+ * Um plano não tem fim: num contorno com reentrâncias (a estrela), a continuação de cada lado
+ * cortaria a bandeja e os dados bateriam no nada. Aqui a parede só segura a ponta do dado que saiu
+ * do contorno por aquele lado, então vale para qualquer formato.
+ */
+function pararNoContorno(colisoes: Colisoes, paredes: Paredes) {
+  const original = colisoes.planeConvex.bind(colisoes)
+  colisoes.planeConvex = (...args) => {
+    const [
+      plano,
+      dado,
+      ,
+      posDado,
+      ,
+      rotDado,
+      corpoPlano,
+      corpoDado,
+      formaPlano,
+      formaDado,
+      soTestar,
+    ] = args
+    const parede = paredes.get(corpoPlano)
+    if (!parede) return original(...args)
+    const { lado, lados, cantos } = parede
+    const Vec3 = corpoPlano.position.constructor
+    const ponta = new Vec3()
+    for (const vertice of dado.vertices) {
+      rotDado.vmult(vertice, ponta)
+      const x = ponta.x + posDado.x
+      const y = ponta.y + posDado.y
+      const z = ponta.z + posDado.z
+      const fundo = (x - lado.a.x) * lado.nx + (y - lado.a.y) * lado.ny
+      if (fundo > 0 || dentro(x, y, cantos)) continue
+      const distancia = distanciaAoLado(x, y, lado)
+      if (lados.some((outro) => distanciaAoLado(x, y, outro) < distancia - 1e-3)) continue
+      if (soTestar) return true
+      const contato = colisoes.createContactEquation(
+        corpoPlano,
+        corpoDado,
+        plano,
+        dado,
+        formaPlano,
+        formaDado,
+      )
+      contato.ni.set(lado.nx, lado.ny, 0)
+      contato.ri.set(
+        x - fundo * lado.nx - corpoPlano.position.x,
+        y - fundo * lado.ny - corpoPlano.position.y,
+        z - corpoPlano.position.z,
+      )
+      contato.rj.set(x - corpoDado.position.x, y - corpoDado.position.y, z - corpoDado.position.z)
+      // sem atrito na parede: o dado escorrega até o feltro em vez de parar encostado nela
+      colisoes.result.push(contato)
+    }
+  }
+}
+
+/** Quantas vezes o arremesso é sorteado de novo, e por quanto tempo, para os dados pararem no feltro. */
+const MAXIMO_DE_SORTEIOS = 12
+const TEMPO_DOS_SORTEIOS_MS = 120
+
+/** Quantos dados pararam inclinados ou em cima de outro (sem uma face apoiada no feltro). */
+function malApoiados(dados: DadoNaMesa[]) {
+  const ponta = { x: 0, y: 0, z: 0 }
+  return dados.filter(({ body }) => {
+    const forma = body.shapes[0]
+    const noChao = forma.vertices.filter((v) => {
+      body.quaternion.vmult(v, ponta)
+      return ponta.z + body.position.z < forma.boundingSphereRadius * 0.12
+    })
+    return noChao.length < 3
+  }).length
+}
+
+/**
+ * A biblioteca simula o arremesso antes de mostrar. Numa área apertada (a ponta da estrela) sobra
+ * dado inclinado ou empilhado, difícil de ler: aí o arremesso muda um pouco e é simulado de novo, e
+ * fica o melhor. O resultado não muda: quem define os valores é a notação.
+ */
+function assentarDados(caixa: CaixaInterna) {
+  const simular = caixa.simulateThrow.bind(caixa)
+  caixa.simulateThrow = () => {
+    simular()
+    const vetores = caixa.notationVectors?.vectors
+    const dados = caixa.diceList
+    if (!vetores || vetores.length !== dados.length) return
+    const guardar = () => ({
+      erros: malApoiados(dados),
+      velocidades: vetores.map((v) => ({ ...v.velocity })),
+      valores: dados.map((d) => d.result),
+    })
+    let melhor = guardar()
+    const originais = melhor.velocidades
+    const inicio = performance.now()
+    for (let i = 1; i < MAXIMO_DE_SORTEIOS && melhor.erros; i++) {
+      if (performance.now() - inicio > TEMPO_DOS_SORTEIOS_MS) break
+      vetores.forEach((v, k) => {
+        const angulo = (Math.random() - 0.5) * 1.6
+        const forca = 0.7 + Math.random() * 0.6
+        const { x, y } = originais[k]
+        v.velocity.x = (x * Math.cos(angulo) - y * Math.sin(angulo)) * forca
+        v.velocity.y = (x * Math.sin(angulo) + y * Math.cos(angulo)) * forca
+        dados[k].result = []
+        caixa.spawnDice(v, dados[k])
+      })
+      simular()
+      const tentativa = guardar()
+      if (tentativa.erros < melhor.erros) melhor = tentativa
+    }
+    // a biblioteca recomeça a partir dos vetores: a animação repete a simulação escolhida
+    vetores.forEach((v, k) => {
+      Object.assign(v.velocity, melhor.velocidades[k])
+      dados[k].result = melhor.valores[k]
+    })
+  }
 }
 
 /** Tema da RPGuild: mesa de feltro e luz quente; a cor do dado é a escolhida pela pessoa. */
@@ -219,12 +420,13 @@ export function Dados3D({
   limite,
   folga = 0.07,
   escala = 1,
+  reducao = 1,
   larguraBase,
 }: Dados3DProps) {
   const id = `dados-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
   const contemRef = useRef<HTMLDivElement>(null)
   const caixaRef = useRef<Promise<DiceBox> | null>(null)
-  const configRef = useRef({ sons, volume, forca, limite, folga, escala, larguraBase })
+  const configRef = useRef({ sons, volume, forca, limite, folga, escala, reducao, larguraBase })
   /** O `baseScale` da biblioteca ao iniciar: a `escala` multiplica ele. */
   const baseRef = useRef<number | null>(null)
   const limparRef = useRef<(() => void) | null>(null)
@@ -233,16 +435,37 @@ export function Dados3D({
   /** Onde os dados segurados estavam ao soltar: a próxima rolagem sai dali. */
   const lancamentoRef = useRef<DadoSeguro[] | null>(null)
   const pedidoRef = useRef(0)
+  /** A última rolagem: trocar as paredes no meio dela mudaria o resultado que os dados mostram. */
+  const rolandoRef = useRef<Promise<unknown> | undefined>(undefined)
+  const limiteRef = useRef(limite)
 
   useEffect(() => {
-    configRef.current = { sons, volume, forca, limite, folga, escala, larguraBase }
+    configRef.current = { sons, volume, forca, limite, folga, escala, reducao, larguraBase }
     // Ligar e desligar o som depois de iniciada: a biblioteca não toca com volume 0.
     void caixaRef.current
       ?.then((caixa) => {
         ;(caixa as unknown as { volume: number }).volume = sons ? volume : 0
       })
       .catch(() => {})
-  }, [sons, volume, forca, limite, folga, escala, larguraBase])
+  }, [sons, volume, forca, limite, folga, escala, reducao, larguraBase])
+
+  // Outro formato de bandeja: quando os dados pararem, saem da mesa e a caixa é medida e montada de novo.
+  useEffect(() => {
+    if (limiteRef.current === limite) return
+    limiteRef.current = limite
+    const remontar = async () => {
+      const caixa = (await caixaRef.current) as unknown as CaixaInterna | null
+      let ultima: Promise<unknown> | undefined
+      while (ultima !== rolandoRef.current) {
+        ultima = rolandoRef.current
+        await ultima?.catch(() => {})
+      }
+      if (!caixa || limiteRef.current !== limite) return
+      caixa.clearDice()
+      caixa.setDimensions()
+    }
+    void remontar().catch(() => {})
+  }, [limite])
 
   // A cor escolhida pela pessoa (Perfil ou bandeja) é a padrão: vale para o que não traz cor própria
   // (a Início e os dados segurados). Cada rolagem pode trazer a cor de quem rolou (`rolar`). A cor
@@ -268,10 +491,10 @@ export function Dados3D({
    * Troca o tamanho dos dados: a biblioteca cria a geometria (e o corpo físico) de cada tipo com o
    * `baseScale` e guarda em cache, então o cache é limpo quando o tamanho muda.
    */
-  const ajustarTamanho = (caixa: CaixaInterna, fator: number) => {
+  const ajustarTamanho = (caixa: CaixaInterna, escala: number) => {
     const fabrica = caixa.DiceFactory
     baseRef.current ??= fabrica.baseScale
-    const novo = baseRef.current * fator
+    const novo = baseRef.current * escala * configRef.current.reducao
     if (Math.abs(fabrica.baseScale - novo) < 0.5) return
     fabrica.baseScale = novo
     fabrica.geometries = {}
@@ -292,7 +515,9 @@ export function Dados3D({
       // Paredes do limite: refeitas toda vez que a biblioteca remonta a caixa (ao redimensionar).
       const interna = caixa as unknown as CaixaInterna
       const montarCaixa = interna.makeWorldBox.bind(interna)
-      const paredes: CorpoFisico[] = []
+      const paredes: Paredes = new Map()
+      pararNoContorno(interna.world.narrowphase, paredes)
+      assentarDados(interna)
       interna.makeWorldBox = () => {
         montarCaixa()
         const lim = configRef.current.limite
@@ -408,7 +633,9 @@ export function Dados3D({
       const interna = caixa as unknown as CaixaInterna
       interna.strength = opcoes?.forca ?? configRef.current.forca
       ajustarTamanho(interna, opcoes?.escala ?? configRef.current.escala)
-      const resultado = await caixa.roll(notacao)
+      const rolagem = caixa.roll(notacao)
+      rolandoRef.current = rolagem
+      const resultado = await rolagem
       if (!resultado) throw new Error(`Notação de dados inválida: ${notacao}`)
       return resultado
     },

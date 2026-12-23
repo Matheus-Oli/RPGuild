@@ -213,7 +213,7 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 1. Guardadas em `users.cor_do_dado` e `users.cor_da_bandeja` (texto, nulas). Quem já existia fica com `null`, que significa "o padrão do front". O `PUT /api/me` não mexe nelas.
 2. O `PUT` **substitui as duas**: os dois campos vêm sempre no corpo e cada um aceita `null` (volta ao padrão). A resposta é `{diceColor, trayColor}` como ficou gravado; o `GET /api/me` devolve o mesmo par em `preferences`.
 3. `diceColor` é um texto único: o id de uma cor pronta (slug: minúsculas, dígitos, `-` e `_`, de 1 a 32 caracteres) **ou** uma cor personalizada em hexadecimal `#RRGGBB`. O back só valida o formato (não conhece a lista de prontas) e grava o hexadecimal em minúsculas.
-4. `trayColor` é um destes valores: `blue`, `white`, `black`, `pink`, `purple`, `red`; `null` é a bandeja original.
+4. `trayColor` é um destes valores: `blue`, `white`, `gold`, `black`, `pink`, `purple`, `green`, `red` (hexágono), `star-yellow`, `star-black`, `star-white`, `star-blue`, `star-red`, `star-green` (estrela); `null` é a padrão do front (a hexagonal vermelha).
 5. Formato inválido dá 400 (ProblemDetails com o erro em `errors.diceColor` ou `errors.trayColor`).
 6. Excluir a conta não tem tratamento extra: as colunas ficam no próprio usuário. A migration é `AddPreferenciasDeCor`.
 

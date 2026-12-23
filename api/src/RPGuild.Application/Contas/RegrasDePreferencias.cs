@@ -6,7 +6,14 @@ public static partial class RegrasDePreferencias
 {
     public const int CorDoDadoTamanhoMaximo = 32;
 
-    public static readonly IReadOnlyList<string> CoresDaBandeja = ["blue", "white", "gold", "black", "pink", "purple", "green", "red"];
+    /// <summary>
+    /// As cores da bandeja hexagonal e, com o prefixo "star-", as da estrela.
+    /// </summary>
+    public static readonly IReadOnlyList<string> CoresDaBandeja =
+    [
+        "blue", "white", "gold", "black", "pink", "purple", "green", "red",
+        "star-yellow", "star-black", "star-white", "star-blue", "star-red", "star-green"
+    ];
 
     public const int CorDaBandejaTamanhoMaximo = 16;
 

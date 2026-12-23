@@ -2,8 +2,22 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import { chaveDoPerfil, useUsuario, type Perfil } from './me'
 
-/** As cores da bandeja que a API aceita (`trayColor`); null é a bandeja original. */
-export type CorDaBandeja = 'blue' | 'white' | 'gold' | 'black' | 'pink' | 'purple' | 'green' | 'red'
+/** As bandejas que a API aceita (`trayColor`): as cores do hexágono e as da estrela (`star-`). */
+export type CorDaBandeja =
+  | 'blue'
+  | 'white'
+  | 'gold'
+  | 'black'
+  | 'pink'
+  | 'purple'
+  | 'green'
+  | 'red'
+  | 'star-yellow'
+  | 'star-black'
+  | 'star-white'
+  | 'star-blue'
+  | 'star-red'
+  | 'star-green'
 
 /**
  * `preferences` do `GET /api/me` e corpo do `PUT /api/me/preferences`. `diceColor` é o id de uma cor

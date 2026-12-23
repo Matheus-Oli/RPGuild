@@ -144,9 +144,10 @@
   padding: 10px 14px 12px;
   border-bottom: 1px solid rgb(var(--tinta-rgb) / 0.12);
 }
-/* O pote encolhe em telas baixas para sobrar espaço para o resto (a imagem é 1059×884). */
+/* O pote encolhe em telas baixas para sobrar espaço para o resto. A proporção vem do formato da
+   bandeja (PoteDaBandeja). */
 .bj-fixo .bj-mesa {
-  max-width: min(400px, calc(32dvh * 1.198));
+  max-width: min(400px, calc(32dvh * var(--bandeja-proporcao)));
 }
 /* Rola dentro de uma AreaDeRolagem (a barra fina do tema). */
 .bj-corpo {
@@ -223,10 +224,12 @@
   max-width: 400px;
   margin: 0 auto;
 }
+/* A proporção vale antes de a imagem carregar: a área dos dados é medida na troca de formato. */
 .bj-mesa img {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: var(--bandeja-proporcao);
   pointer-events: none;
   user-select: none;
 }
@@ -1074,7 +1077,7 @@
   width: min(400px, calc(100% - 16px));
   max-height: min(60dvh, 400px);
 }
-/* O pote ocupa a coluna sem passar da altura nem da largura (a imagem é 1059×884). */
+/* O pote ocupa a coluna sem passar da altura nem da largura. */
 .bj-palco {
   min-height: 0;
   container-type: size;
@@ -1085,7 +1088,7 @@
   border-right: 1px solid rgb(var(--tinta-rgb) / 0.12);
 }
 .bj-palco .bj-mesa {
-  width: min(100cqw, 100cqh * 1.198);
+  width: min(100cqw, 100cqh * var(--bandeja-proporcao));
   max-width: none;
   margin: 0;
 }

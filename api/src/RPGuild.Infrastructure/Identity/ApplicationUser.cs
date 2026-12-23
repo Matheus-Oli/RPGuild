@@ -18,7 +18,7 @@ public class ApplicationUser : IdentityUser<Guid>
     public string? CorDoDado { get; set; }
 
     /// <summary>
-    /// Um dos valores de RegrasDePreferencias.CoresDaBandeja; null = a bandeja original.
+    /// Um dos valores de RegrasDePreferencias.CoresDaBandeja; null = a bandeja padrão do front.
     /// </summary>
     public string? CorDaBandeja { get; set; }
 
