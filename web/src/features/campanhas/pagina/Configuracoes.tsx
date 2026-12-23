@@ -124,7 +124,7 @@ export function PaginaDeConfiguracoes({
           </button>
         ))}
       </nav>
-      <div key={parte} className="camp-entra flex max-w-[960px] flex-col gap-5">
+      <div key={parte} className="camp-entra flex flex-col gap-5">
         <div>
           <h2 className="m-0 font-cinzel text-[26px] leading-[34px] font-bold">{TITULO[parte]}</h2>
           {TEXTO[parte] && <p className="mt-1 mb-0 text-muted-foreground">{TEXTO[parte]}</p>}
