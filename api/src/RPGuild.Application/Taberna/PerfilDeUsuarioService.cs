@@ -7,8 +7,8 @@ using RPGuild.Domain.Taberna;
 namespace RPGuild.Application.Taberna;
 
 /// <summary>
-/// Perfil de outro usuário, aberto pela campanha ou pela Taberna. Qualquer usuário logado vê nome, nick, avatar e a
-/// data de entrada; as campanhas em comum e a amizade são as de quem está vendo.
+/// Perfil de outro usuário, aberto pela campanha ou pela Taberna. Qualquer usuário logado vê nome, nick, avatar, a
+/// data de entrada, a apresentação, o dado e a bandeja; as campanhas em comum e a amizade são as de quem está vendo.
 /// </summary>
 public sealed class PerfilDeUsuarioService(
     IIdentityService identity,
@@ -31,12 +31,18 @@ public sealed class PerfilDeUsuarioService(
             ? new AmizadeComUsuarioResponse(SituacaoDaAmizade.Eu, null, null)
             : Situacao(await amizades.BuscarDoParAsync(userId, dono.Id, cancellationToken), userId);
 
+        var apresentacao = dono.Apresentacao ?? ApresentacaoDoPerfil.Vazia;
         return new PerfilDeUsuarioResponse(
             dono.Id,
             dono.Nome,
             dono.Nick,
             dono.AvatarPath is null ? null : storage.ObterUrlPublica(dono.AvatarPath),
             dono.CriadoEm,
+            apresentacao.Bio,
+            apresentacao.CostumaJogarComo,
+            apresentacao.SistemasFavoritos,
+            dono.CorDoDado,
+            dono.CorDaBandeja,
             emComum,
             amizade);
     }

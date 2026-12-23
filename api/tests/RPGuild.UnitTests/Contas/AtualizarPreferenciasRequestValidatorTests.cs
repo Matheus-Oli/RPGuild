@@ -1,0 +1,52 @@
+using FluentValidation.TestHelper;
+using RPGuild.Application.Contas;
+
+namespace RPGuild.UnitTests.Contas;
+
+public class AtualizarPreferenciasRequestValidatorTests
+{
+    private readonly AtualizarPreferenciasRequestValidator _validator = new();
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("dourado")]
+    [InlineData("#2e6f73")]
+    [InlineData("#2E6F73/#F3D48A/marmore/neon")]
+    public void Validate_DadoValido_NaoTemErros(string? dado)
+    {
+        // Act
+        var resultado = _validator.TestValidate(new AtualizarPreferenciasRequest(dado, null));
+
+        // Assert
+        resultado.ShouldNotHaveAnyValidationErrors();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Dourado")]
+    [InlineData("#2e6f7")]
+    [InlineData("#2e6f73/#f3d48a")]
+    [InlineData("#2e6f73/#f3d48a/marmore/neon/x")]
+    [InlineData("#2e6f73/#f3d48a/<b>/neon")]
+    public void Validate_DadoForaDoFormato_TemErroEmCorDoDado(string dado)
+    {
+        // Act
+        var resultado = _validator.TestValidate(new AtualizarPreferenciasRequest(dado, null));
+
+        // Assert
+        resultado.ShouldHaveValidationErrorFor(r => r.CorDoDado);
+    }
+
+    [Theory]
+    [InlineData("red", true)]
+    [InlineData("star-green", true)]
+    [InlineData("star-pink", false)]
+    public void Validate_CorDaBandeja_AceitaSoAsDaLista(string cor, bool valida)
+    {
+        // Act
+        var resultado = _validator.TestValidate(new AtualizarPreferenciasRequest(null, cor));
+
+        // Assert
+        resultado.IsValid.ShouldBe(valida);
+    }
+}

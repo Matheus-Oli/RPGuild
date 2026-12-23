@@ -19,6 +19,10 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
         builder.Property(u => u.AvatarPath).HasMaxLength(RegrasDeConta.AvatarPathTamanhoMaximo);
         builder.Property(u => u.CorDoDado).HasMaxLength(RegrasDePreferencias.CorDoDadoTamanhoMaximo);
         builder.Property(u => u.CorDaBandeja).HasMaxLength(RegrasDePreferencias.CorDaBandejaTamanhoMaximo);
+        builder.Property(u => u.DadoPersonalizado).HasMaxLength(RegrasDePreferencias.CorDoDadoTamanhoMaximo);
+        builder.Property(u => u.Bio).HasMaxLength(RegrasDePerfil.BioTamanhoMaximo);
+        builder.Property(u => u.CostumaJogarComo).HasMaxLength(RegrasDePerfil.PapelTamanhoMaximo);
+        builder.Property(u => u.SistemasFavoritos).HasDefaultValueSql("'{}'");
         builder.Property(u => u.EmailPendente).HasMaxLength(RegrasDeConta.EmailTamanhoMaximo);
         builder.Property(u => u.GoogleSubject).HasMaxLength(RegrasDeConta.GoogleSubjectTamanhoMaximo);
 

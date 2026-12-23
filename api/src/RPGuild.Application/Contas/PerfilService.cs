@@ -30,7 +30,7 @@ public sealed class PerfilService(
         }
 
         var atualizado = await identity.AtualizarPerfilAsync(
-            userId, request.Nome.Trim(), Nick.Criar(request.Nick), request.AvatarPath, cancellationToken);
+            userId, request.Nome.Trim(), Nick.Criar(request.Nick), request.AvatarPath, Apresentacao(request), cancellationToken);
         if (!atualizado.Sucesso)
         {
             return atualizado.Erro!;
@@ -122,16 +122,27 @@ public sealed class PerfilService(
         return Vazio.Valor;
     }
 
-    private PerfilResponse Resposta(DadosDoPerfil perfil) => new(
+    private static ApresentacaoDoPerfil Apresentacao(AtualizarPerfilRequest request) => new(
+        string.IsNullOrWhiteSpace(request.Bio) ? null : request.Bio.Trim(),
+        request.CostumaJogarComo,
+        [.. (request.SistemasFavoritos ?? []).Distinct()]);
+
+    private PerfilResponse Resposta(DadosDoPerfil perfil) => Resposta(perfil, perfil.Apresentacao ?? ApresentacaoDoPerfil.Vazia);
+
+    private PerfilResponse Resposta(DadosDoPerfil perfil, ApresentacaoDoPerfil apresentacao) => new(
         perfil.Id,
         perfil.Nome,
         perfil.Nick,
         perfil.Email,
         perfil.AvatarPath,
         perfil.AvatarPath is null ? null : storage.ObterUrlPublica(perfil.AvatarPath),
-        new PreferenciasResponse(perfil.CorDoDado, perfil.CorDaBandeja),
+        new PreferenciasResponse(perfil.CorDoDado, perfil.CorDaBandeja, perfil.DadoPersonalizado),
         perfil.TemSenha,
-        perfil.GoogleSubject is not null);
+        perfil.GoogleSubject is not null,
+        perfil.CriadoEm,
+        apresentacao.Bio,
+        apresentacao.CostumaJogarComo,
+        apresentacao.SistemasFavoritos);
 
     private async Task ApagarAvatarAntigoAsync(string path, CancellationToken cancellationToken)
     {

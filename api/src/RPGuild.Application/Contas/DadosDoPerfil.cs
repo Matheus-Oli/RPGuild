@@ -16,4 +16,6 @@ public sealed record DadosDoPerfil(
     string? CorDaBandeja = null,
     bool TemSenha = true,
     string? GoogleSubject = null,
-    DateTimeOffset CriadoEm = default);
+    DateTimeOffset CriadoEm = default,
+    string? DadoPersonalizado = null,
+    ApresentacaoDoPerfil? Apresentacao = null);
