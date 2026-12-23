@@ -954,7 +954,7 @@ function EfeitosDeDupla({ ativo, cheio }: { ativo: boolean; cheio: boolean }) {
               <CampoDeTexto
                 className="fu-skill-livre"
                 rotulo={`Nome do efeito com ${p.partnerName}`}
-                placeholder="Nome (ex.: Fatiador de Balas)"
+                placeholder="Nome (ex.: Golpe em dupla)"
                 valor={p.name}
                 maxLength={60}
                 aoMudar={(name) => mudarPar(p.id, { name })}

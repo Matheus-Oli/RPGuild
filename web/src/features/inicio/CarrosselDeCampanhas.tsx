@@ -11,25 +11,25 @@ interface CampanhaDeExemplo {
 
 const CAMPANHAS: CampanhaDeExemplo[] = [
   {
-    titulo: 'As Ruínas de Valdrak',
+    titulo: 'As Ruínas Antigas',
     sistema: 'D&D 2024',
-    capa: '/img/inicio/capa-ruinas-de-valdrak.webp',
+    capa: '/img/inicio/capa-ruinas-antigas.webp',
     posicao: 'center 60%',
-    jogadores: ['RL', 'MU', '+3'],
+    jogadores: ['AN', 'PE', '+3'],
   },
   {
     titulo: 'A Torre Rachada',
     sistema: 'Ordem Paranormal',
     capa: '/img/inicio/capa-torre-rachada.webp',
     posicao: 'center 40%',
-    jogadores: ['AL', 'SE', '+2'],
+    jogadores: ['BR', 'CL', '+2'],
   },
   {
     titulo: 'Noite em Neon',
     sistema: 'Cyberpunk RED',
     capa: '/img/inicio/capa-noite-em-neon.webp',
     posicao: 'center 35%',
-    jogadores: ['TH', 'BR', '+4'],
+    jogadores: ['JU', 'RA', '+4'],
   },
 ]
 

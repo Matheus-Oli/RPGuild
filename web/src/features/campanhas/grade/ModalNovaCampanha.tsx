@@ -174,7 +174,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
             <Campo id="nc-nome" rotulo="Nome" erro={errors.name?.message}>
               <Entrada
                 id="nc-nome"
-                placeholder="As Ruínas de Valdrak"
+                placeholder="Ex.: A vila abandonada"
                 autoComplete="off"
                 invalido={!!errors.name}
                 {...register('name')}

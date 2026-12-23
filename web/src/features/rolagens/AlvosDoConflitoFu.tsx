@@ -168,7 +168,7 @@ export function AlvosDoConflitoFu({ campanha }: { campanha: DetalheDaCampanha })
         <input
           className="ed"
           aria-label="Nome do alvo"
-          placeholder="Nome (ex.: Lobo)"
+          placeholder="Nome (ex.: Bandido)"
           maxLength={80}
           value={nome}
           onChange={(e) => setNome(e.target.value)}

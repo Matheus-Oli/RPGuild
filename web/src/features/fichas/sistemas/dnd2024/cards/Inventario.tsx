@@ -224,7 +224,7 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
               <input
                 data-autofoco
                 value={form.name}
-                placeholder="Ex.: Espada do pai de Rowan"
+                placeholder="Ex.: Espada da família"
                 autoComplete="off"
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
