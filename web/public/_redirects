@@ -13,6 +13,7 @@
 /campanhas          /app 200
 /campanhas/*        /app 200
 /convites/*         /app 200
+# Em produção quem responde /convite/* é functions/convite/[codigo].js (prévia do convite); isto é a reserva.
 /convite/*          /app 200
 /taberna            /app 200
 /agenda             /app 200

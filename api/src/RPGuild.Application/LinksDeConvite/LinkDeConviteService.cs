@@ -125,6 +125,28 @@ public sealed class LinkDeConviteService(
     }
 
     /// <summary>
+    /// O mínimo para a prévia do link, sem login: quem busca é o robô do WhatsApp, do Discord etc.
+    /// </summary>
+    public async Task<Resultado<PreviaDoLinkResponse>> PreviaAsync(string codigo, CancellationToken cancellationToken)
+    {
+        if (await ValidoAsync(codigo, cancellationToken) is not { } link)
+        {
+            return ErrosDeLink.LinkInvalido;
+        }
+
+        if (link.CampaignId is { } campanhaId)
+        {
+            return await campanhas.BuscarComPessoasAsync(campanhaId, cancellationToken) is { Campanha: var campanha, Mestre: var mestre }
+                ? new PreviaDoLinkResponse(TiposDeLink.Campanha, mestre.Nome, campanha.Nome, Url(campanha.BannerPath ?? campanha.CapaPath))
+                : ErrosDeLink.LinkInvalido;
+        }
+
+        return await identity.BuscarPerfilAsync(link.UserId, cancellationToken) is { } dono
+            ? new PreviaDoLinkResponse(TiposDeLink.Amizade, dono.Nome, CampanhaNome: null, Url(dono.AvatarPath))
+            : ErrosDeLink.LinkInvalido;
+    }
+
+    /// <summary>
     /// Confirma: vira amigo ou jogador na hora.
     /// </summary>
     public async Task<Resultado<Vazio>> AceitarAsync(Guid userId, string codigo, CancellationToken cancellationToken)

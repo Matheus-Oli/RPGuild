@@ -225,6 +225,29 @@ public sealed class LinksDeConviteTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
+    public async Task Previa_SemConta_MostraSoQuemConvidaEACampanha()
+    {
+        var mestre = (await _factory.CriarUsuariosLogadosAsync(1))[0];
+        var campanha = await _factory.CriarCampanhaAsync(mestre, nome: "A Mina Perdida");
+        var daCampanha = await GerarAsync(_factory, mestre, DaCampanha(campanha.Id));
+        var deAmizade = await GerarAsync(_factory, mestre, DeAmizade);
+        using var anonimo = _factory.CriarCliente();
+
+        var previa = await JsonAsync(await anonimo.GetAsync($"{Link(daCampanha)}/preview"));
+        previa.EnumerateObject().Select(p => p.Name).ShouldBe(["type", "name", "campaignName", "imageUrl"]);
+        previa.GetProperty("type").GetString().ShouldBe("campaign");
+        previa.GetProperty("name").GetString().ShouldBe(mestre.Dados.Nome);
+        previa.GetProperty("campaignName").GetString().ShouldBe("A Mina Perdida");
+
+        var amizade = await JsonAsync(await anonimo.GetAsync($"{Link(deAmizade)}/preview"));
+        amizade.GetProperty("type").GetString().ShouldBe("friend");
+        amizade.GetProperty("campaignName").ValueKind.ShouldBe(JsonValueKind.Null);
+
+        (await _factory.DeleteAsync(mestre, DeAmizade)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await anonimo.GetAsync($"{Link(deAmizade)}/preview")).DeveSerProblema(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task SemConta_Retorna401()
     {
         var dono = (await _factory.CriarUsuariosLogadosAsync(1))[0];

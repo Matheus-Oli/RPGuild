@@ -521,7 +521,7 @@ Nos testes, `CampanhasDeTeste` cria campanhas pela API (`CriarCampanhaAsync`, `C
 
 ## Links de convite
 
-Link para mandar em qualquer lugar (`{site}/convite/{code}`), no estilo do Discord. Todos os endpoints exigem login: quem não tem conta cria uma e volta para o convite.
+Link para mandar em qualquer lugar (`{site}/convite/{code}`), no estilo do Discord. Tudo exige login, menos a prévia: quem não tem conta cria uma e volta para o convite.
 
 | Endpoint                                 | Entrada | Saída                                                                                                                                                        |
 | ---------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -530,6 +530,7 @@ Link para mandar em qualquer lugar (`{site}/convite/{code}`), no estilo do Disco
 | `DELETE /api/friends/invite-link`        | —       | 204, também sem link                                                                                                                                         |
 | `/api/campaigns/{id}/invite-link`        | —       | os mesmos três, para a campanha. Só o mestre: jogador 403, quem não participa 404                                                                            |
 | `GET /api/invite-links/{code}`           | —       | 200 `{type: friend \| campaign, status: open \| own \| already_in, person, campaign, playerCount, expiresAt}` · 404                                          |
+| `GET /api/invite-links/{code}/preview`   | —       | **sem login** · 200 `{type, name, campaignName, imageUrl}` · 404                                                                                             |
 | `POST /api/invite-links/{code}/accept`   | —       | 204 · 404 · 409 (link próprio, já amigo ou já na campanha)                                                                                                   |
 
 1. **Entra direto:** quem confirma vira amigo ou jogador na hora, sem aprovação. Na campanha, não precisa ser amigo do mestre.
@@ -539,7 +540,8 @@ Link para mandar em qualquer lugar (`{site}/convite/{code}`), no estilo do Disco
 5. **Amizade:** um pedido entre os dois, pendente ou recusado, vira amizade. O dono do link recebe o aviso nº 6 com `viaLink: true`.
 6. **Campanha:** um convite pendente da pessoa conta como aceito. O mestre e os outros jogadores recebem o aviso nº 13.
 7. Remover um jogador ou um amigo não mexe no link: com o link ativo, a pessoa pode voltar por ele.
-8. Tabela `invite_links` (migration `LinksDeConvite`), apagada junto com a conta ou a campanha.
+8. **Prévia** (WhatsApp, Discord etc.): o `preview` é público e só diz quem convida, o nome da campanha e a imagem (banner ou capa; na amizade, o avatar). Quem monta as tags é a Pages Function `web/functions/convite/[codigo].js`.
+9. Tabela `invite_links` (migration `LinksDeConvite`), apagada junto com a conta ou a campanha.
 
 ## Fichas
 

@@ -53,6 +53,16 @@ public sealed class InviteLinksController(LinkDeConviteService links) : Controll
     public async Task<IActionResult> Abrir(string code, CancellationToken cancellationToken) =>
         this.ParaResposta(await links.AbrirAsync(User.Id(), code, cancellationToken), Ok);
 
+    /// <summary>
+    /// Sem login: a Pages Function do site monta com isto a prévia do link (web/functions/convite).
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet(Aberto + "/preview")]
+    [ProducesResponseType<PreviaDoLinkResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Previa(string code, CancellationToken cancellationToken) =>
+        this.ParaResposta(await links.PreviaAsync(code, cancellationToken), Ok);
+
     [HttpPost(Aberto + "/accept")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
