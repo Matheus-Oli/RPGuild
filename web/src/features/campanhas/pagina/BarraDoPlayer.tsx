@@ -1,5 +1,5 @@
 import { Blend, Pause, Play, Repeat1, SkipBack, SkipForward, Square } from 'lucide-react'
-import { useEffect, useId, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { CapaDaMusica } from '@/features/musica/CapaDaMusica'
 import { ControleDeVolume } from '@/features/musica/ControleDeVolume'
 import { useSonsPorCima } from '@/features/musica/sonsPorCima'
@@ -62,11 +62,14 @@ export function BarraDoPlayer({
   tocador: t,
   lista,
   controle,
+  children,
 }: {
   campanhaId: string
   tocador: Tocador
   lista: Musica[]
   controle: ControleDoTocador
+  /** A prévia do mestre, no alto da barra. */
+  children?: ReactNode
 }) {
   const { aplicar, mandar, andar, tocarOuPausar } = controle
   const [transicaoAberta, setTransicaoAberta] = useState(false)
@@ -86,6 +89,7 @@ export function BarraDoPlayer({
           />
         </div>
       )}
+      {children}
       <PorCima campanhaId={campanhaId} sons={sons} aplicar={aplicar} />
       <div className="mu-player-musica">
         {musica && <CapaDaMusica />}

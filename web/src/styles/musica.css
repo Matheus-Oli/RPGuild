@@ -332,7 +332,7 @@
   }
 }
 
-@container (max-width: 330px) {
+@container (max-width: 400px) {
   .mu-linha .mu-capa {
     display: none;
   }
@@ -419,6 +419,13 @@
   gap: 6px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
+}
+.mu-previa-video {
+  width: min(100%, 356px);
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 8px;
 }
 .mu-por-cima ul {
   display: grid;

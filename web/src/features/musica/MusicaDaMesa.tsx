@@ -15,6 +15,7 @@ import { useJanelaDoYoutube } from './janela'
 import { JanelaDoYoutube } from './JanelaDoYoutube'
 import { MesaDeAudio } from './mesaDeAudio'
 import { CONFERIR_A_CADA_MS, EVENTOS_DE_INTERACAO, TOLERANCIA_S } from './tempo'
+import { usePrevia } from './previa'
 import { SonsPorCima, useSonsPorCima } from './sonsPorCima'
 import { antecedenciaDaProxima, faltaParaComecar, ganhoDaMusica, passagem } from './transicao'
 import { useVideoDaMesa } from './video'
@@ -52,6 +53,7 @@ function useTocadorDaMesa(campanhaId: string) {
   const sonsRef = useRef<SonsPorCima | null>(null)
   const sons = useSonsPorCima(tocador)
   const { volume, mudo } = useVolumeDaMesa()
+  const ouvindoSo = usePrevia((s) => s.ouvindo)
 
   useEffect(() => {
     atual.current = tocador
@@ -74,9 +76,9 @@ function useTocadorDaMesa(campanhaId: string) {
   }, [])
 
   useEffect(() => {
-    mesaRef.current?.mudarVolume(volume, mudo)
-    sonsRef.current?.mudarVolume(volume, mudo)
-  }, [volume, mudo])
+    mesaRef.current?.mudarVolume(volume, mudo || ouvindoSo)
+    sonsRef.current?.mudarVolume(volume, mudo || ouvindoSo)
+  }, [volume, mudo, ouvindoSo])
 
   useEffect(() => {
     const porCima = sonsRef.current
@@ -92,7 +94,7 @@ function useTocadorDaMesa(campanhaId: string) {
     }
   }, [sons])
 
-  const tocandoAlgo = (!!tocador?.track && tocador.playing) || sons.length > 0
+  const tocandoAlgo = (!!tocador?.track && tocador.playing) || sons.length > 0 || ouvindoSo
   useEffect(() => useMusica.setState({ mesaTocando: tocandoAlgo }), [tocandoAlgo])
 
   const avancar = useCallback(

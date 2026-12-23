@@ -1,4 +1,14 @@
-import { Layers, Link, Pause, Pencil, Play, Trash2, Upload, Volume2 } from 'lucide-react'
+import {
+  Headphones,
+  Layers,
+  Link,
+  Pause,
+  Pencil,
+  Play,
+  Trash2,
+  Upload,
+  Volume2,
+} from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
@@ -26,6 +36,7 @@ import { ModalConfirmar } from './ModalConfirmar'
 import { ModalDoYoutube } from './ModalDoYoutube'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
+import { PreviaDaMusica } from './PreviaDaMusica'
 import { useControleDoTocador, type ControleDoTocador } from './useControleDoTocador'
 
 const TIPOS_ACEITOS = '.mp3,.ogg,.oga,.opus,.m4a,.wav,audio/mpeg,audio/ogg,audio/mp4,audio/wav'
@@ -63,12 +74,17 @@ function LinhaDaMusica({
   controle,
   musica,
   tocador,
+  ouvindo,
+  onOuvir,
 }: {
   campanhaId: string
   numero: number
   controle: ControleDoTocador
   musica: Musica
   tocador: Tocador
+  /** O mestre ouve esta, só ele. */
+  ouvindo: boolean
+  onOuvir: (id: string | null) => void
 }) {
   const [editando, setEditando] = useState(false)
   const [nome, setNome] = useState(musica.name)
@@ -95,7 +111,11 @@ function LinhaDaMusica({
         className="mu-numero"
         aria-label={tocandoEsta ? `Pausar ${musica.name}` : `Tocar ${musica.name} para a mesa`}
         title={tocandoEsta ? 'Pausar' : 'Tocar para a mesa'}
-        onClick={() => void controle.mandar({ trackId: musica.id, playing: !tocandoEsta })}
+        onClick={() => {
+          // Quem põe na mesa quer ouvir a mesa.
+          onOuvir(null)
+          void controle.mandar({ trackId: musica.id, playing: !tocandoEsta })
+        }}
       >
         {tocandoEsta ? (
           <Volume2 className="em-repouso" aria-hidden="true" size={17} strokeWidth={1.9} />
@@ -153,6 +173,16 @@ function LinhaDaMusica({
             </span>
           </span>
           <span className="mu-linha-acoes">
+            <button
+              type="button"
+              className={cn('mu-icone', ouvindo && 'ligado')}
+              aria-pressed={ouvindo}
+              aria-label={`Ouvir ${musica.name} só você`}
+              title={ouvindo ? 'Parar de ouvir' : 'Ouvir só você'}
+              onClick={() => onOuvir(ouvindo ? null : musica.id)}
+            >
+              <Headphones aria-hidden="true" size={16} strokeWidth={1.8} />
+            </button>
             {!musica.youtubeId && (!atual || porCima) && (
               <button
                 type="button"
@@ -232,6 +262,8 @@ export function SecaoMusicas({
   const lista = dados?.tracks ?? []
   const controle = useControleDoTocador(detalhe.id, dados)
   const [busca, setBusca] = useState('')
+  const [previaId, setPreviaId] = useState<string | null>(null)
+  const previa = lista.find((m) => m.id === previaId)
   const termo = semAcento(busca.trim())
   const achadas = lista.filter((m) => semAcento(m.name).includes(termo))
 
@@ -391,6 +423,8 @@ export function SecaoMusicas({
                   controle={controle}
                   musica={m}
                   tocador={dados.player}
+                  ouvindo={m.id === previaId}
+                  onOuvir={setPreviaId}
                 />
               ))}
             </ol>
@@ -400,7 +434,19 @@ export function SecaoMusicas({
             tocador={dados.player}
             lista={lista}
             controle={controle}
-          />
+          >
+            {previa && (
+              <PreviaDaMusica
+                key={previa.id}
+                musica={previa}
+                onParar={() => setPreviaId(null)}
+                onTocar={() => {
+                  setPreviaId(null)
+                  void controle.mandar({ trackId: previa.id, playing: true, positionMs: 0 })
+                }}
+              />
+            )}
+          </BarraDoPlayer>
         </div>
       )}
     </Secao>
