@@ -71,6 +71,7 @@ Aparecem em vários módulos: cada um está listado só aqui.
 | `GET /me` (resposta) | — (novo) | `preferences` (`{diceColor, trayColor, customDice}`) |
 | `GET /me`, `PUT /me`, `GET /users/{nick}` | — (novo) | `bio`, `playsAs`, `favoriteSystems`, `memberSince` |
 | `GET /users/{nick}` | — (novo) | `diceColor`, `trayColor` |
+| `GET /users/{nick}/roll-stats` | — (novo) | `system` (`{slug, name}`), `total`, `criticals`, `fumbles` |
 | `PUT /me/preferences` | — (novo) | `diceColor`, `trayColor` |
 | `GET /me` (resposta) | — (novo) | `hasPassword`, `hasGoogle` |
 | `POST /auth/google`, `DELETE /me` | — (novo) | `idToken` |
