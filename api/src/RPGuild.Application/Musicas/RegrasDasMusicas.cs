@@ -164,3 +164,15 @@ public sealed class ControlarTocadorRequestValidator : AbstractValidator<Control
             .WithMessage("A repetição é \"one\" ou \"all\".");
     }
 }
+
+public sealed class MudarTransicaoRequestValidator : AbstractValidator<MudarTransicaoRequest>
+{
+    public MudarTransicaoRequestValidator()
+    {
+        RuleFor(r => r.Tipo)
+            .Must(t => t is TocadorDaCampanha.TransicaoCruzar or TocadorDaCampanha.TransicaoSumir or TocadorDaCampanha.TransicaoCorte)
+            .WithMessage("A transição é \"cross\", \"fade\" ou \"cut\".");
+        RuleFor(r => r.DuracaoMs)
+            .InclusiveBetween(0, TocadorDaCampanha.TransicaoMaximaMs).WithMessage("A transição pode ter de 0 a 10 segundos.");
+    }
+}

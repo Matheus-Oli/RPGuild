@@ -1439,6 +1439,20 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("playing");
 
+                    b.Property<string>("Transicao")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasDefaultValue("cross")
+                        .HasColumnName("transition");
+
+                    b.Property<int>("TransicaoMs")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(2500)
+                        .HasColumnName("transition_ms");
+
                     b.Property<int>("Versao")
                         .HasColumnType("integer")
                         .HasColumnName("version");

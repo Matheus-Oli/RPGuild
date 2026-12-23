@@ -289,6 +289,61 @@ public sealed class MusicaTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
+    public async Task MudarTransicao_Mestre_ValeParaTodosENaoMexeNaMusicaQueToca()
+    {
+        // Arrange
+        var (mestre, jogador) = await _factory.CriarDoisUsuariosLogadosAsync();
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+        await _factory.AdicionarJogadorAsync(campanha.Id, jogador);
+        var musica = (await EnviarOkAsync(mestre, campanha.Id)).GetProperty("id").GetGuid();
+        await ControlarAsync(mestre, campanha.Id, new { trackId = musica, playing = true, positionMs = 1000, repeat = "all" });
+        var antes = (await VerAsync(jogador, campanha.Id)).GetProperty("player");
+        using var doMestre = _factory.CriarClienteAutenticado(mestre.AccessToken);
+        using var doJogador = _factory.CriarClienteAutenticado(jogador.AccessToken);
+        var url = $"{Musicas(campanha.Id)}/player/transition";
+
+        // Act
+        var ok = await doMestre.PutAsJsonAsync(url, new { type = "fade", durationMs = 4000 });
+        var negado = await doJogador.PutAsJsonAsync(url, new { type = "cut", durationMs = 0 });
+        var tipoErrado = await doMestre.PutAsJsonAsync(url, new { type = "x", durationMs = 0 });
+        var longa = await doMestre.PutAsJsonAsync(url, new { type = "fade", durationMs = 10_001 });
+
+        // Assert
+        ok.StatusCode.ShouldBe(HttpStatusCode.OK);
+        negado.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        tipoErrado.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        longa.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        antes.GetProperty("transition").GetString().ShouldBe("cross");
+        antes.GetProperty("transitionMs").GetInt32().ShouldBe(2500);
+        var depois = (await VerAsync(jogador, campanha.Id)).GetProperty("player");
+        depois.GetProperty("transition").GetString().ShouldBe("fade");
+        depois.GetProperty("transitionMs").GetInt32().ShouldBe(4000);
+        depois.GetProperty("track").GetProperty("id").GetGuid().ShouldBe(musica);
+        depois.GetProperty("startedAt").GetDateTimeOffset().ShouldBe(antes.GetProperty("startedAt").GetDateTimeOffset());
+    }
+
+    [Fact]
+    public async Task Avancar_Cruzando_AceitaAntesDoFim()
+    {
+        // Arrange
+        var mestre = await _factory.CriarUsuarioELogarAsync();
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+        var primeira = (await EnviarOkAsync(mestre, campanha.Id, "Primeira")).GetProperty("id").GetGuid();
+        var segunda = (await EnviarOkAsync(mestre, campanha.Id, "Segunda")).GetProperty("id").GetGuid();
+        using var cliente = _factory.CriarClienteAutenticado(mestre.AccessToken);
+        await cliente.PutAsJsonAsync($"{Musicas(campanha.Id)}/player/transition", new { type = "cross", durationMs = 10_000 });
+        var tocando = await (await ControlarAsync(
+            mestre, campanha.Id, new { trackId = primeira, playing = true, positionMs = 50_000, repeat = "all" })).Content.ReadFromJsonAsync<JsonElement>();
+
+        // Act
+        var r = await (await cliente.PostAsJsonAsync(
+            $"{Musicas(campanha.Id)}/player/advance", new { version = tocando.GetProperty("version").GetInt32() })).Content.ReadFromJsonAsync<JsonElement>();
+
+        // Assert
+        r.GetProperty("track").GetProperty("id").GetGuid().ShouldBe(segunda);
+    }
+
+    [Fact]
     public async Task Avancar_MusicaAindaNoMeio_NaoMuda()
     {
         // Arrange
