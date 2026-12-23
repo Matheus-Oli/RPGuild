@@ -210,6 +210,22 @@
   color: inherit;
 }
 
+/* O nome "RPGuild" (menu e cartão do Perfil): o contorno ganha cor perto do mouse */
+.letreiro-cor {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    circle 46px at var(--letreiro-x, 50%) var(--letreiro-y, 50%),
+    #000 0%,
+    rgb(0 0 0 / 0.55) 45%,
+    transparent 100%
+  );
+}
+.letreiro.ativo .letreiro-cor {
+  opacity: 1;
+}
+
 /* Links do menu (PC) */
 .nav-a {
   position: relative;

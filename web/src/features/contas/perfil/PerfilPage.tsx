@@ -1,4 +1,4 @@
-import { Info, Pencil, ShieldCheck } from 'lucide-react'
+import { FileText, Info, Pencil, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { EscolhaDaCorDaBandeja } from '@/components/comum/EscolhaDaCorDaBandeja'
@@ -6,11 +6,11 @@ import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
-import { Marca } from '@/components/layout/Logo'
 import { Button } from '@/components/ui/button'
 import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
 import { useUsuario, type Perfil } from '@/lib/api/me'
 import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
+import { cn } from '@/lib/utils'
 import { CartaoDoPerfil } from './CartaoDoPerfil'
 import { Conta } from './Conta'
 import { Dados } from './Dados'
@@ -45,15 +45,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
                 >
                   <Pencil aria-hidden="true" size={15} strokeWidth={2} /> Editar
                 </button>
-                <CartaoDoPerfil
-                  pessoa={usuario}
-                  meu
-                  rodape={
-                    <div className="flex justify-center border-t pt-6 pb-1">
-                      <Marca />
-                    </div>
-                  }
-                />
+                <CartaoDoPerfil pessoa={usuario} meu />
               </>
             )}
           </section>
@@ -78,30 +70,32 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
             onAbrir={() => setPersonalizando(true)}
             onFechar={() => setPersonalizando(false)}
           />
-          <div className="grid flex-auto gap-5 md:grid-cols-2">
+          <div className={cn('grid flex-auto gap-5', !personalizando && 'md:grid-cols-2')}>
             {!personalizando && <Conta usuario={usuario} />}
-            <div className={personalizando ? 'contents' : 'flex min-w-0 flex-col gap-5'}>
-              <Grupo titulo="Convite de amizade" className="flex-auto">
-                <div className="border-t pt-3">
-                  <LinkDeConvite />
-                </div>
-              </Grupo>
-              <Grupo titulo="Sobre o site" className="flex-auto">
-                <div className="flex flex-wrap gap-x-6 gap-y-1 border-t pt-3">
-                  <Link to="/privacidade" className="pf-link">
-                    <ShieldCheck aria-hidden="true" size={16} /> Privacidade
-                  </Link>
-                  <Link to="/termos" className="pf-link">
-                    Termos de uso
-                  </Link>
-                  <Link to="/creditos" className="pf-link">
-                    <Info aria-hidden="true" size={16} /> Créditos
-                  </Link>
-                </div>
-              </Grupo>
-            </div>
+            <Grupo titulo="Convite de amizade">
+              <div className="border-t pt-3">
+                <LinkDeConvite />
+              </div>
+            </Grupo>
           </div>
         </div>
+        <section
+          aria-label="Sobre o site"
+          className="order-last flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-[18px] border bg-papiro px-5 py-4 lg:col-span-2 lg:px-6"
+        >
+          <h2 className="m-0 font-cinzel text-[19px] leading-7 font-bold">Sobre o site</h2>
+          <div className="flex flex-wrap gap-x-6 gap-y-1">
+            <Link to="/privacidade" className="pf-link">
+              <ShieldCheck aria-hidden="true" size={16} /> Privacidade
+            </Link>
+            <Link to="/termos" className="pf-link">
+              <FileText aria-hidden="true" size={16} /> Termos de uso
+            </Link>
+            <Link to="/creditos" className="pf-link">
+              <Info aria-hidden="true" size={16} /> Créditos
+            </Link>
+          </div>
+        </section>
       </div>
     </Pagina>
   )

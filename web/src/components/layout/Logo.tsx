@@ -1,4 +1,4 @@
-import { useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, type CSSProperties, type MouseEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
@@ -59,45 +59,80 @@ export function Logo({ cor, compacto = false, className }: LogoProps) {
         alt=""
         className={compacto ? 'h-[35px] w-[30px]' : 'h-10 w-[34px]'}
       />
-      <span
-        className={cn('mk relative ml-2.5 block', compacto ? 'h-5' : 'h-6')}
-        aria-hidden="true"
+      <Letreiro
+        className={cn('mk ml-2.5', compacto ? 'h-5' : 'h-6')}
         style={{ color: cor, transition: 'color .35s ease' }}
-      >
-        <Letreiro />
-      </span>
+      />
     </a>
   )
 }
 
-/** O nome do site em contorno, na altura de quem o contém. */
-function Letreiro() {
+/** Quanto antes de encostar no nome a cor começa a aparecer, em pixels. */
+const PERTO = 14
+
+const TEXTO = {
+  x: 2,
+  y: 50,
+  fontFamily: "'Cinzel Decorative', Cinzel, serif",
+  fontWeight: 700,
+  fontSize: 52,
+  fill: 'transparent',
+} as const
+
+/** O nome do site em contorno; perto do mouse, o contorno ganha cor (`.letreiro` no layout.css). */
+function Letreiro({ className, style }: { className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const mover = (e: PointerEvent) => {
+      const el = ref.current
+      const r = el?.getBoundingClientRect()
+      if (!el || !r?.width || e.pointerType === 'touch') return
+      const perto =
+        e.clientX >= r.left - PERTO &&
+        e.clientX <= r.right + PERTO &&
+        e.clientY >= r.top - PERTO &&
+        e.clientY <= r.bottom + PERTO
+      el.classList.toggle('ativo', perto)
+      if (!perto) return
+      el.style.setProperty('--letreiro-x', `${(e.clientX - r.left).toFixed(0)}px`)
+      el.style.setProperty('--letreiro-y', `${(e.clientY - r.top).toFixed(0)}px`)
+    }
+    window.addEventListener('pointermove', mover, { passive: true })
+    return () => window.removeEventListener('pointermove', mover)
+  }, [])
+
   return (
-    <svg viewBox="0 0 250 64" className="block h-full w-auto overflow-visible">
-      <text
-        x="2"
-        y="50"
-        fontFamily="'Cinzel Decorative', Cinzel, serif"
-        fontWeight="700"
-        fontSize="52"
-        fill="transparent"
-        stroke="currentColor"
-        strokeWidth="1.6"
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className={cn('letreiro relative block', className)}
+      style={style}
+    >
+      <svg viewBox="0 0 250 64" className="block h-full w-auto overflow-visible">
+        <text {...TEXTO} stroke="currentColor" strokeWidth="1.6">
+          RPGuild
+        </text>
+      </svg>
+      <svg
+        viewBox="0 0 250 64"
+        className="letreiro-cor absolute inset-0 block h-full w-auto overflow-visible"
       >
-        RPGuild
-      </text>
-    </svg>
+        <text {...TEXTO} strokeWidth="2.6">
+          <tspan stroke="#b04a2d">RPG</tspan>
+          <tspan stroke="#3f74ad">uild</tspan>
+        </text>
+      </svg>
+    </span>
   )
 }
 
-/** O símbolo e o nome, parados (o pé do cartão do Perfil). */
+/** O símbolo e o nome, sem link (o pé do cartão do Perfil), com a mesma animação do menu. */
 export function Marca() {
   return (
-    <span role="img" aria-label="RPGuild" className="flex items-center gap-2.5">
-      <img src="/img/logo.png" alt="" className="h-10 w-[34px]" />
-      <span className="block h-7">
-        <Letreiro />
-      </span>
+    <span role="img" aria-label="RPGuild" className="flex items-center gap-3">
+      <img src="/img/logo.png" alt="" className="h-[52px] w-[44px]" />
+      <Letreiro className="h-9" />
     </span>
   )
 }

@@ -11,7 +11,7 @@ export function Preferencias({ meuId }: { meuId: string }) {
   const { tema, alternar } = useTema()
   return (
     <Grupo titulo="Preferências">
-      <div className="flex flex-col gap-3 border-t pt-3.5">
+      <div className="flex flex-col">
         {avisos.estado !== 'indisponivel' && (
           <Chave
             rotulo="Avisos de mensagem"
@@ -40,7 +40,7 @@ function Chave({
 }) {
   const id = useId()
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex min-h-12 items-center justify-between gap-3 border-t">
       <span id={id}>{rotulo}</span>
       <button
         type="button"
