@@ -2,10 +2,12 @@ import { Blend, Pause, Play, Repeat1, SkipBack, SkipForward, Square } from 'luci
 import { useEffect, useId, useState, type CSSProperties } from 'react'
 import { CapaDaMusica } from '@/features/musica/CapaDaMusica'
 import { ControleDeVolume } from '@/features/musica/ControleDeVolume'
+import { useSonsPorCima } from '@/features/musica/sonsPorCima'
 import { tempo } from '@/features/musica/tempo'
 import { useArraste } from '@/features/musica/useArraste'
 import { mudarTransicao, pontoAtual, type Musica, type Tocador } from '@/lib/api/musicas'
 import { cn } from '@/lib/utils'
+import { PorCima } from './PorCima'
 import { TransicaoDasMusicas } from './TransicaoDasMusicas'
 import type { ControleDoTocador } from './useControleDoTocador'
 
@@ -70,6 +72,7 @@ export function BarraDoPlayer({
   const [transicaoAberta, setTransicaoAberta] = useState(false)
   const idDaTransicao = useId()
   const musica = t.track
+  const sons = useSonsPorCima(t)
   const repetindo = t.repeat === 'one'
 
   return (
@@ -83,6 +86,7 @@ export function BarraDoPlayer({
           />
         </div>
       )}
+      <PorCima campanhaId={campanhaId} sons={sons} aplicar={aplicar} />
       <div className="mu-player-musica">
         {musica && <CapaDaMusica />}
         <span className="min-w-0">

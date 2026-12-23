@@ -38,9 +38,11 @@ export function BotaoDeSom({ cor, compacto = false }: { cor: string; compacto?: 
   const daMesa = mesaNoMenu(mesa) ? mesa : null
   const videoFechado = janelaFechada && !!daMesa?.tocador.track?.youtubeId
   const tocando = daMesa
-    ? daMesa.tocador.playing && !daMesa.bloqueado && !mudo && !videoFechado
+    ? ((daMesa.tocador.playing && !videoFechado) || daMesa.sons.length > 0) &&
+      !daMesa.bloqueado &&
+      !mudo
     : tocandoOSite
-  const nome = daMesa?.tocador.track?.name
+  const nome = daMesa?.tocador.track?.name ?? daMesa?.sons.map((s) => s.track.name).join(', ')
 
   return (
     <>

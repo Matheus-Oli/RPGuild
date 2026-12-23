@@ -117,6 +117,15 @@ public static class ErrosDasMusicas
         $"A campanha pode ter até {RegrasDasMusicas.MaximoDeVideos} músicas do YouTube. Apague alguma para adicionar esta.",
         new Dictionary<string, object> { ["code"] = "music_youtube_full" });
 
+    public static readonly Erro VideoPorCima = new(
+        TipoErro.Validacao, "Vídeo não toca por cima", "Um vídeo do YouTube só toca como música principal.");
+
+    public static readonly Erro MuitosSonsPorCima = new(
+        TipoErro.Conflito,
+        "Sons demais por cima",
+        $"Podem tocar até {SomPorCima.MaximoPorVez} sons por cima ao mesmo tempo. Pare algum para tocar este.",
+        new Dictionary<string, object> { ["code"] = "music_layers_full" });
+
     public static readonly Erro SemEspacoNoServidor = new(
         TipoErro.Indisponivel, "Envio indisponível", "O RPGuild está sem espaço para músicas agora. Tente mais tarde.");
 }
@@ -174,5 +183,14 @@ public sealed class MudarTransicaoRequestValidator : AbstractValidator<MudarTran
             .WithMessage("A transição é \"cross\", \"fade\" ou \"cut\".");
         RuleFor(r => r.DuracaoMs)
             .InclusiveBetween(0, TocadorDaCampanha.TransicaoMaximaMs).WithMessage("A transição pode ter de 0 a 10 segundos.");
+    }
+}
+
+public sealed class TocarPorCimaRequestValidator : AbstractValidator<TocarPorCimaRequest>
+{
+    public TocarPorCimaRequestValidator()
+    {
+        RuleFor(r => r.Volume)
+            .InclusiveBetween(0, SomPorCima.VolumeMaximo).WithMessage("O volume vai de 0 a 100.");
     }
 }

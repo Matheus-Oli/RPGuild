@@ -1,4 +1,4 @@
-import { Link, Pause, Pencil, Play, Trash2, Upload, Volume2 } from 'lucide-react'
+import { Layers, Link, Pause, Pencil, Play, Trash2, Upload, Volume2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,9 @@ import { mensagemDoErro } from '@/lib/api/formulario'
 import {
   apagarMusica,
   enviarMusica,
+  pararPorCima,
   renomearMusica,
+  tocarPorCima,
   useMusicas,
   type Musica,
   type Tocador,
@@ -15,6 +17,7 @@ import {
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
 import { CapaDaMusica } from '@/features/musica/CapaDaMusica'
+import { useSonsPorCima } from '@/features/musica/sonsPorCima'
 import { megas, tempo } from '@/features/musica/tempo'
 import { semAcento } from '../regras'
 import { CampoDeBusca } from './Abas'
@@ -72,6 +75,7 @@ function LinhaDaMusica({
   const [apagando, setApagando] = useState(false)
   const atual = tocador.track?.id === musica.id
   const tocandoEsta = atual && tocador.playing
+  const porCima = useSonsPorCima(tocador).some((s) => s.track.id === musica.id)
 
   const salvar = async () => {
     const limpo = nome.trim()
@@ -149,6 +153,24 @@ function LinhaDaMusica({
             </span>
           </span>
           <span className="mu-linha-acoes">
+            {!musica.youtubeId && (!atual || porCima) && (
+              <button
+                type="button"
+                className={cn('mu-icone', porCima && 'ligado')}
+                aria-pressed={porCima}
+                aria-label={`Tocar ${musica.name} por cima`}
+                title={porCima ? 'Parar de tocar por cima' : 'Tocar por cima da principal'}
+                onClick={() =>
+                  void controle.aplicar(
+                    porCima
+                      ? pararPorCima(campanhaId, musica.id)
+                      : tocarPorCima(campanhaId, musica.id, { volume: 60, loop: true }),
+                  )
+                }
+              >
+                <Layers aria-hidden="true" size={16} strokeWidth={1.8} />
+              </button>
+            )}
             <button
               type="button"
               className="mu-icone"

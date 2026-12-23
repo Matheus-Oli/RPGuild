@@ -1060,6 +1060,9 @@ O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha o
 | `DELETE /api/campaigns/{id}/music/tracks/{trackId}` | mestre | — | 204 · 403 · 404 |
 | `PUT /api/campaigns/{id}/music/player` | mestre | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404 |
 | `PUT /api/campaigns/{id}/music/player/transition` | mestre | `{type: "cross" \| "fade" \| "cut", durationMs}` (0 a 10000) | 200 tocador · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/music/player/layers/{trackId}` | mestre | `{volume, loop}` (0 a 100) | 200 tocador · 400 · 403 · 404 · 409 `music_layers_full` |
+| `DELETE /api/campaigns/{id}/music/player/layers/{trackId}` | mestre | — | 200 tocador · 403 · 404 |
+| `DELETE /api/campaigns/{id}/music/player` | mestre | — | 200 tocador (tudo parado) · 403 · 404 |
 | `POST /api/campaigns/{id}/music/player/advance` | membros | `{version}` | 200 tocador · 404 |
 | `GET /api/music/{arquivo}` | qualquer um (sem login) | — | 200/206 áudio (com Range) · 404 |
 
@@ -1069,10 +1072,11 @@ O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha o
 - **YouTube:** a API guarda só o id do vídeo, o nome e a duração (lidos pelo player no navegador do mestre); não baixa nem repassa nada do YouTube, porque os termos deles proíbem. Não conta nos 200 MB; até 200 vídeos por campanha.
 - **Seguir a lista:** quando a música acaba, qualquer membro avisa (`advance` com a versão em que ela tocava); vale o primeiro aviso, e só se a música já devia ter acabado (2 s de folga).
 - **Transição:** uma por campanha (padrão: `cross`, 2,5 s). `cross` cruza as duas músicas, e o `advance` vale antes do fim, pela duração da transição (no máximo metade da música); `fade` some com uma e só então entra a outra, metade do tempo para cada; `cut` é o corte seco. Com um vídeo do YouTube no meio, `cross` age como `fade` (há um player só na tela). Quando uma espera a outra sumir, o `startedAt` da nova vem uns segundos no futuro. O volume quem muda é o front (`web/src/features/musica/transicao.ts`).
+- **Sons por cima:** `player.layers` traz até 4 `{track, volume, loop, startedAt}` que tocam junto com a principal, ou sem ela. Só arquivos (vídeo do YouTube dá 400). O `PUT` começa o som ou muda volume e repetição sem voltar ao começo. Sem repetir, o som que chegou ao fim pode continuar no estado até a próxima mudança; o front o ignora.
 - **Mesa vazia:** com ninguém na campanha por mais de 5 minutos, a música é pausada no ponto em que a última pessoa saiu, na próxima entrada (`JoinCampaign` ou `GET`).
 - Apagar a música que toca para a mesa; excluir a campanha apaga os arquivos dela.
 
-**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migrations `MusicasDaCampanha`, `MusicasDoYoutube` e `TransicaoDasMusicas`), FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
+**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migrations `MusicasDaCampanha`, `MusicasDoYoutube`, `TransicaoDasMusicas` e `SonsPorCimaDaMusica`), com os sons por cima em jsonb na coluna `layers`, FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
 
 **Tempo real:** `MusicChanged` `{campaignId, player, tracksChanged}` para o grupo da campanha, com o tocador inteiro (todos trocam de música sem buscar de novo); `tracksChanged` diz à tela do mestre que a lista mudou.
 

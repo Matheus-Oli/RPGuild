@@ -23,6 +23,14 @@ export interface Musica {
 /** `one`: repete a música; `all`: segue a lista e volta ao começo. */
 export type Repeticao = 'one' | 'all'
 
+/** Um som por cima da principal. `volume` (0 a 100) é o equilíbrio do mestre, igual para todos. */
+export interface SomPorCima {
+  track: Musica
+  volume: number
+  loop: boolean
+  startedAt: string
+}
+
 /** `cross`: cruza as duas; `fade`: uma some e a outra entra; `cut`: corte seco. */
 export type Transicao = 'cross' | 'fade' | 'cut'
 
@@ -40,6 +48,7 @@ export interface Tocador {
   transition: Transicao
   /** A duração da troca inteira, de 0 a 10 s. */
   transitionMs: number
+  layers: SomPorCima[]
   version: number
 }
 
@@ -154,6 +163,24 @@ export const controlarTocador = (
   campanhaId: string,
   pedido: { trackId: string | null; playing: boolean; positionMs?: number; repeat: Repeticao },
 ) => api<Tocador>(`/api/campaigns/${campanhaId}/music/player`, { method: 'PUT', body: pedido })
+
+/** Só o mestre: toca um som por cima, ou muda o volume e a repetição do que já toca. */
+export const tocarPorCima = (
+  campanhaId: string,
+  musicaId: string,
+  pedido: { volume: number; loop: boolean },
+) =>
+  api<Tocador>(`/api/campaigns/${campanhaId}/music/player/layers/${musicaId}`, {
+    method: 'PUT',
+    body: pedido,
+  })
+
+export const pararPorCima = (campanhaId: string, musicaId: string) =>
+  api<Tocador>(`/api/campaigns/${campanhaId}/music/player/layers/${musicaId}`, { method: 'DELETE' })
+
+/** Só o mestre: silêncio, para a principal e os sons por cima. */
+export const pararTudo = (campanhaId: string) =>
+  api<Tocador>(`/api/campaigns/${campanhaId}/music/player`, { method: 'DELETE' })
 
 /** Só o mestre: como uma música dá lugar à outra, na campanha toda. */
 export const mudarTransicao = (campanhaId: string, type: Transicao, durationMs: number) =>

@@ -15,6 +15,7 @@ import { useJanelaDoYoutube } from './janela'
 import { JanelaDoYoutube } from './JanelaDoYoutube'
 import { MesaDeAudio } from './mesaDeAudio'
 import { CONFERIR_A_CADA_MS, EVENTOS_DE_INTERACAO, TOLERANCIA_S } from './tempo'
+import { SonsPorCima, useSonsPorCima } from './sonsPorCima'
 import { antecedenciaDaProxima, faltaParaComecar, ganhoDaMusica, passagem } from './transicao'
 import { useVideoDaMesa } from './video'
 import { useVolumeDaMesa } from './volume'
@@ -30,9 +31,10 @@ const FOLGA_DO_COMECO_MS = 30
 /**
  * Toca a música da mesa no mesmo ponto para todos com a campanha aberta. Não tem interface: o
  * ponto vem do estado do tocador e do relógio do servidor; a cada mudança (e a cada poucos
- * segundos) o áudio é acertado. Na troca, a transição da campanha diz como uma dá lugar à outra. Seguindo a lista, quem chega ao fim avisa o servidor, que troca
- * para a próxima. Um vídeo do YouTube toca na `JanelaDoYoutube`; aqui fica só o aviso de fim, que
- * vale também com a janela fechada. Devolve o que a pílula mostra.
+ * segundos) o áudio é acertado. Na troca, a transição da campanha diz como uma dá lugar à outra.
+ * Seguindo a lista, quem chega ao fim avisa o servidor, que troca para a próxima. Um vídeo do
+ * YouTube toca na `JanelaDoYoutube`; aqui fica só o aviso de fim, que vale também com a janela
+ * fechada. Os sons por cima da principal ficam com `SonsPorCima`. Devolve o que a pílula mostra.
  */
 function useTocadorDaMesa(campanhaId: string) {
   const queryClient = useQueryClient()
@@ -46,6 +48,9 @@ function useTocadorDaMesa(campanhaId: string) {
   const avisouFim = useRef(-1)
   // A versão do tocador em que o navegador segurou o play (vale só enquanto ela é a atual).
   const [bloqueadoNa, setBloqueadoNa] = useState<number | null>(null)
+  const [sonsBloqueados, setSonsBloqueados] = useState(false)
+  const sonsRef = useRef<SonsPorCima | null>(null)
+  const sons = useSonsPorCima(tocador)
   const { volume, mudo } = useVolumeDaMesa()
 
   useEffect(() => {
@@ -55,16 +60,40 @@ function useTocadorDaMesa(campanhaId: string) {
   useEffect(() => {
     const mesa = new MesaDeAudio()
     mesaRef.current = mesa
+    const porCima = new SonsPorCima(setSonsBloqueados)
+    sonsRef.current = porCima
     return () => {
       mesa.desligar()
       mesaRef.current = null
+      porCima.desligar()
+      sonsRef.current = null
       anterior.current = undefined
       useMusica.setState({ mesaTocando: false })
       useVideoDaMesa.setState({ video: null })
     }
   }, [])
 
-  useEffect(() => mesaRef.current?.mudarVolume(volume, mudo), [volume, mudo])
+  useEffect(() => {
+    mesaRef.current?.mudarVolume(volume, mudo)
+    sonsRef.current?.mudarVolume(volume, mudo)
+  }, [volume, mudo])
+
+  useEffect(() => {
+    const porCima = sonsRef.current
+    if (!porCima) return
+    porCima.mudar(sons)
+    if (!sons.length) return
+    const conferir = () => porCima.conferir()
+    const id = window.setInterval(conferir, CONFERIR_A_CADA_MS)
+    EVENTOS_DE_INTERACAO.forEach((ev) => window.addEventListener(ev, conferir, true))
+    return () => {
+      window.clearInterval(id)
+      EVENTOS_DE_INTERACAO.forEach((ev) => window.removeEventListener(ev, conferir, true))
+    }
+  }, [sons])
+
+  const tocandoAlgo = (!!tocador?.track && tocador.playing) || sons.length > 0
+  useEffect(() => useMusica.setState({ mesaTocando: tocandoAlgo }), [tocandoAlgo])
 
   const avancar = useCallback(
     (versao: number) => {
@@ -134,7 +163,6 @@ function useTocadorDaMesa(campanhaId: string) {
     const t = tocador
     const troca = t && passagem(anterior.current, t)
     anterior.current = t
-    useMusica.setState({ mesaTocando: !!t?.track && t.playing })
     if (troca) mesa.trocar(troca.saidaMs)
     if (!t?.track?.url) {
       mesa.esvaziar()
@@ -225,9 +253,10 @@ function useTocadorDaMesa(campanhaId: string) {
     }
   }, [tocador, avancar])
 
-  const bloqueado = !!tocador?.playing && bloqueadoNa === tocador.version
+  const bloqueado = (!!tocador?.playing && bloqueadoNa === tocador.version) || sonsBloqueados
   return {
     tocador,
+    sons,
     bloqueado,
     setBloqueadoNa,
     avancar,
@@ -242,15 +271,15 @@ function useTocadorDaMesa(campanhaId: string) {
  * para o mestre, pausar e próxima) fica no botão de som do menu do site, que lê o `useMesaNaTela`.
  */
 export function MusicaDaMesa({ campanhaId }: { campanhaId: string }) {
-  const { tocador, bloqueado, setBloqueadoNa, avancar, podeControlar, musicas } =
+  const { tocador, sons, bloqueado, setBloqueadoNa, avancar, podeControlar, musicas } =
     useTocadorDaMesa(campanhaId)
   const fechada = useJanelaDoYoutube((s) => s.fechada)
 
   useEffect(() => {
     useMesaNaTela.setState({
-      mesa: tocador ? { campanhaId, tocador, bloqueado, podeControlar, musicas } : null,
+      mesa: tocador ? { campanhaId, tocador, sons, bloqueado, podeControlar, musicas } : null,
     })
-  }, [campanhaId, tocador, bloqueado, podeControlar, musicas])
+  }, [campanhaId, tocador, sons, bloqueado, podeControlar, musicas])
 
   useEffect(() => () => useMesaNaTela.setState({ mesa: null }), [])
 

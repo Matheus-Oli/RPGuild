@@ -75,6 +75,11 @@ public sealed class TocadorDaCampanha
     public int TransicaoMs { get; private set; } = TransicaoPadraoMs;
 
     /// <summary>
+    /// O que toca por cima da principal, na ordem em que entrou.
+    /// </summary>
+    public IReadOnlyList<SomPorCima> PorCima { get; private set; } = [];
+
+    /// <summary>
     /// O ponto da música agora. Repetindo uma, dá a volta; seguindo a lista, para no fim.
     /// </summary>
     public int PosicaoEm(DateTimeOffset agora, int duracaoMs)
@@ -95,6 +100,12 @@ public sealed class TocadorDaCampanha
         PosicaoMs = musicaId is null ? 0 : posicaoMs;
         Repeticao = repeticao;
         IniciadaEm = agora;
+        Versao++;
+    }
+
+    public void MudarPorCima(IReadOnlyList<SomPorCima> sons)
+    {
+        PorCima = sons;
         Versao++;
     }
 

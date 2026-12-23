@@ -408,6 +408,36 @@
 .mu-icone.ligado {
   color: var(--azul-escuro);
 }
+.mu-alternar.perigo {
+  justify-content: center;
+  color: var(--vinho);
+}
+.mu-por-cima {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.mu-por-cima ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mu-por-cima li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  max-width: 420px;
+}
+.mu-por-cima .mu-fina {
+  grid-column: 1 / -1;
+  width: 100%;
+}
 .mu-transicao {
   display: flex;
   flex-direction: column;
