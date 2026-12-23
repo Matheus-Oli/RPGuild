@@ -1,22 +1,21 @@
-import { ArrowLeft, Swords } from 'lucide-react'
+import { ArrowLeft, Check, Swords } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
-import { Avatar } from '@/components/comum/Avatar'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { isApiError } from '@/lib/api/problem'
 import { usePerfilDeUsuario } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
-import { useTextoQueCabe } from '@/features/fichas/componentes/useTextoQueCabe'
+import { CartaoDoPerfil } from '@/features/contas/perfil/CartaoDoPerfil'
 import { BotaoDeMensagem } from '@/features/mensagens/BotaoDeMensagem'
 import { BotaoDeAmizade } from './BotaoDeAmizade'
+import { DadoEBandeja } from './DadoEBandeja'
 
 /** Perfil de outro usuário (`/perfil/:nick`), aberto pelos membros da campanha ou pela Taberna. */
 export function PerfilDeUsuarioPage() {
   const { nick = '' } = useParams()
   const navigate = useNavigate()
   const perfil = usePerfilDeUsuario(nick)
-  const tituloRef = useTextoQueCabe<HTMLHeadingElement>(16)
 
   if (perfil.isPending) return <Pagina>{null}</Pagina>
 
@@ -44,6 +43,7 @@ export function PerfilDeUsuarioPage() {
   const p = perfil.data
   // O próprio perfil abre a tela de edição.
   if (p.friendship.status === 'self') return <Navigate to="/perfil" replace />
+  const amigos = p.friendship.status === 'friends'
 
   return (
     <Pagina>
@@ -55,55 +55,64 @@ export function PerfilDeUsuarioPage() {
         <ArrowLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar
       </button>
 
-      <section className="mx-auto flex max-w-[760px] flex-col gap-8">
-        <div className="flex flex-wrap items-center gap-5 border-b pb-7">
-          <Avatar
-            nome={p.name || p.nick}
-            url={p.avatarUrl}
-            className="size-24 border-[3px] border-papiro text-2xl shadow-[0_0_0_2px_var(--azul-escuro)]"
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+        <section
+          aria-label={`Perfil de ${p.name}`}
+          className="flex min-w-0 flex-col rounded-[18px] border bg-papiro p-5 lg:p-7"
+        >
+          <CartaoDoPerfil
+            pessoa={p}
+            acoes={
+              <div className="flex flex-col gap-2 pb-6">
+                {amigos && <BotaoDeMensagem userId={p.userId} className="w-full" />}
+                {amigos ? (
+                  <span className="flex min-h-9 flex-wrap items-center justify-center gap-1.5 text-center font-semibold text-azul-escuro">
+                    <Check aria-hidden="true" size={16} strokeWidth={2.4} />
+                    {p.friendship.friendsSince
+                      ? `Amigos desde ${mesEAno(p.friendship.friendsSince)}`
+                      : 'Vocês são amigos'}
+                  </span>
+                ) : (
+                  <BotaoDeAmizade nick={p.nick} amizade={p.friendship} className="h-11 w-full" />
+                )}
+              </div>
+            }
           />
-          <div className="flex min-w-0 flex-auto flex-col gap-1">
-            <h1
-              ref={tituloRef}
-              className="m-0 font-display text-[30px] leading-[1.2] font-bold break-words"
-            >
-              {p.name}
-            </h1>
-            <span className="text-lg text-muted-foreground">@{p.nick}</span>
-            <span className="text-[15px] text-muted-foreground">
-              No RPGuild desde {mesEAno(p.memberSince)}
-              {p.friendship.status === 'friends' && p.friendship.friendsSince
-                ? ` · amigos desde ${mesEAno(p.friendship.friendsSince)}`
-                : ''}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <BotaoDeAmizade nick={p.nick} amizade={p.friendship} className="self-center" />
-            {p.friendship.status === 'friends' && <BotaoDeMensagem userId={p.userId} />}
-          </div>
+        </section>
+        <div className="flex min-w-0 flex-col gap-5">
+          <DadoEBandeja perfil={p} />
+          <section
+            aria-labelledby="pu-campanhas"
+            className="flex flex-col gap-3 rounded-[18px] border bg-papiro p-5 lg:p-6"
+          >
+            <h2 id="pu-campanhas" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+              Campanhas em comum
+            </h2>
+            {p.campaignsInCommon.length === 0 ? (
+              <p className="m-0 text-muted-foreground">Vocês ainda não jogam juntos.</p>
+            ) : (
+              <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2 p-0 md:grid-cols-2">
+                {p.campaignsInCommon.map((c) => (
+                  <li key={c.id} className="min-w-0">
+                    <Link
+                      to={`/campanhas/${c.id}`}
+                      className="flex items-center gap-2.5 rounded-[12px] border px-4 py-3 font-semibold text-tinta no-underline hover:border-azul-escuro"
+                    >
+                      <Swords
+                        aria-hidden="true"
+                        size={17}
+                        strokeWidth={1.8}
+                        className="flex-none"
+                      />
+                      <span className="min-w-0 truncate">{c.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
-
-        <div className="flex flex-col gap-3">
-          <h2 className="m-0 font-display text-xl font-bold">Campanhas em comum</h2>
-          {p.campaignsInCommon.length === 0 ? (
-            <p className="m-0 text-muted-foreground">Vocês ainda não jogam juntos.</p>
-          ) : (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {p.campaignsInCommon.map((c) => (
-                <li key={c.id}>
-                  <Link
-                    to={`/campanhas/${c.id}`}
-                    className="flex items-center gap-2.5 rounded-[12px] border bg-papiro px-4 py-3 font-semibold text-tinta no-underline hover:border-azul-escuro"
-                  >
-                    <Swords aria-hidden="true" size={17} strokeWidth={1.8} className="flex-none" />
-                    <span className="min-w-0 truncate">{c.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
+      </div>
     </Pagina>
   )
 }

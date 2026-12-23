@@ -3,6 +3,12 @@ import type DiceBox from '@3d-dice/dice-box-threejs'
 import type { ResultadoDaDiceBox } from '@3d-dice/dice-box-threejs'
 import { coresDaEscolha, useCorDosDados, type CoresDoDado } from '@/lib/corDosDados'
 import { cn } from '@/lib/utils'
+import {
+  conjuntoDeCores,
+  halo,
+  prepararAcabamentos,
+  type CaixaComAcabamento,
+} from './acabamentoDoDado'
 
 export type ResultadoDosDados = ResultadoDaDiceBox
 
@@ -398,17 +404,6 @@ const TEMA = {
 } as const
 
 /**
- * O conjunto de cores na forma da biblioteca. Ela guarda cada conjunto pelo nome, então o nome
- * leva as cores: outra cor é outro conjunto.
- */
-const conjuntoDeCores = (cores: CoresDoDado) => ({
-  name: `rpguild-${cores.background}-${cores.foreground}-${cores.outline}-${cores.edge}`,
-  ...cores,
-  texture: 'none',
-  material: 'none' as const,
-})
-
-/**
  * Dados 3D (three.js + cannon-es, via @3d-dice/dice-box-threejs) que caem no resultado
  * que o servidor sorteou. A biblioteca só é baixada quando o componente aparece na tela
  * (ou na primeira rolagem). O canvas é transparente e ocupa o contêiner.
@@ -480,6 +475,7 @@ export function Dados3D({
   const aplicarCores = async (caixa: DiceBox, cores: CoresDoDado) => {
     if (conjuntoDeCores(cores).name === conjuntoDeCores(coresRef.current).name) return
     coresRef.current = cores
+    if (caixa.renderer) caixa.renderer.domElement.style.filter = halo(cores) ?? ''
     await (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
       theme_customColorset: conjuntoDeCores(cores),
     })
@@ -514,6 +510,7 @@ export function Dados3D({
         ...TEMA,
         theme_customColorset: conjuntoDeCores(coresRef.current),
       })
+      prepararAcabamentos(caixa as unknown as CaixaComAcabamento)
       // Paredes do limite: refeitas toda vez que a biblioteca remonta a caixa (ao redimensionar).
       const interna = caixa as unknown as CaixaInterna
       const montarCaixa = interna.makeWorldBox.bind(interna)
@@ -630,6 +627,7 @@ export function Dados3D({
         }
       }
       await inicio
+      if (caixa.renderer) caixa.renderer.domElement.style.filter = halo(coresRef.current) ?? ''
       return caixa
     })()
     return caixaRef.current

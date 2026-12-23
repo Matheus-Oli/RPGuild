@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './client'
+import type { Apresentacao } from './me'
 import { chaveDaTaberna, useAmigos, usePedidos } from './taberna'
 
 /** Como está a amizade com a outra pessoa. */
@@ -13,12 +14,15 @@ export interface AmizadeComUsuario {
 }
 
 /** `GET /api/users/{nick}`: perfil de outro usuário. Nunca tem e-mail. */
-export interface PerfilDeUsuario {
+export interface PerfilDeUsuario extends Apresentacao {
   userId: string
   name: string
   nick: string
   avatarUrl: string | null
   memberSince: string
+  /** O dado e a bandeja que a pessoa usa (null é o padrão), para ver e copiar. */
+  diceColor: string | null
+  trayColor: string | null
   campaignsInCommon: { id: string; name: string }[]
   friendship: AmizadeComUsuario
 }

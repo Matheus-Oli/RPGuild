@@ -406,7 +406,7 @@ POST /auth/reset-password {token, newPassword}
 ```
 GET /me
 PUT /me {name, nick, avatarPath}
-PUT /me/preferences {diceColor, trayColor} → {diceColor, trayColor}   (GET /me traz preferences)
+PUT /me/preferences {diceColor, trayColor} → {diceColor, trayColor, customDice}   (GET /me traz preferences)
 PUT /me/email {newEmail, password}
 POST /me/email/confirm {token}
 PUT /me/password {currentPassword, newPassword}

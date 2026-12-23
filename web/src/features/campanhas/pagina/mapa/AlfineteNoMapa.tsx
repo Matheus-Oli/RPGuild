@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react'
 import type { Alfinete } from '@/lib/api/mapa'
+import { corPrincipal } from '@/lib/corDosDados'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
 
@@ -86,7 +87,8 @@ export function AlfineteNoMapa({
   }
 
   const { x, y } = arrasto ?? alfinete
-  const cor = alfinete.owner.diceColor ?? COR_PADRAO
+  const { diceColor } = alfinete.owner
+  const cor = diceColor ? corPrincipal(diceColor) : COR_PADRAO
   const estilo = {
     left: `${x * 100}%`,
     top: `${y * 100}%`,

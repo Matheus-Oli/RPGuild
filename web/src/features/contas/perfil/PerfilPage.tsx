@@ -1,123 +1,106 @@
-import {
-  AlertTriangle,
-  Dices,
-  KeyRound,
-  Link2,
-  LogOut,
-  Mail,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react'
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Info, Pencil, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { EscolhaDaCorDaBandeja } from '@/components/comum/EscolhaDaCorDaBandeja'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
+import { Marca } from '@/components/layout/Logo'
 import { Button } from '@/components/ui/button'
-import { useSair } from '@/lib/api/auth'
-import { useUsuario, type Perfil } from '@/lib/api/me'
-import { reduzMovimento } from '@/lib/movimento'
-import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
-import { cn } from '@/lib/utils'
 import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
-import { SecaoDoPerfil } from './SecaoDoPerfil'
-import { SecaoDosDados } from './SecaoDosDados'
-import { SecaoEmail } from './SecaoEmail'
-import { SecaoPerfilPublico } from './SecaoPerfilPublico'
-import { SecaoSenha } from './SecaoSenha'
-import { SecaoZonaDePerigo } from './SecaoZonaDePerigo'
-
-const SECOES: { id: string; rotulo: string; icone: LucideIcon }[] = [
-  { id: 'perfil', rotulo: 'Perfil público', icone: UserRound },
-  { id: 'link', rotulo: 'Link de amizade', icone: Link2 },
-  { id: 'email', rotulo: 'E-mail', icone: Mail },
-  { id: 'senha', rotulo: 'Senha e segurança', icone: KeyRound },
-  { id: 'dados', rotulo: 'Dados e bandeja', icone: Dices },
-  { id: 'perigo', rotulo: 'Zona de perigo', icone: AlertTriangle },
-]
-
-/** Depois de um clique na navegação, o scroll suave não muda a seção marcada. */
-const TRAVA_DO_CLIQUE_MS = 900
-
-/** A seção marcada na navegação: a última cujo topo passou de 45% da tela. */
-function useSecaoAtual() {
-  const [atual, setAtual] = useState(SECOES[0].id)
-  const travadoAte = useRef(0)
-
-  useEffect(() => {
-    const espiar = () => {
-      if (performance.now() < travadoAte.current) return
-      let secao = SECOES[0].id
-      for (const { id } of SECOES) {
-        const el = document.getElementById(id)
-        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) secao = id
-      }
-      setAtual(secao)
-    }
-    window.addEventListener('scroll', espiar, { passive: true })
-    return () => window.removeEventListener('scroll', espiar)
-  }, [])
-
-  const ir = (id: string) => (e: MouseEvent) => {
-    e.preventDefault()
-    document.getElementById(id)?.scrollIntoView({
-      behavior: reduzMovimento() ? 'auto' : 'smooth',
-      block: 'start',
-    })
-    travadoAte.current = performance.now() + TRAVA_DO_CLIQUE_MS
-    setAtual(id)
-  }
-
-  return { atual, ir }
-}
+import { useUsuario, type Perfil } from '@/lib/api/me'
+import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
+import { CartaoDoPerfil } from './CartaoDoPerfil'
+import { Conta } from './Conta'
+import { Dados } from './Dados'
+import { EditarPerfil } from './EditarPerfil'
+import { Grupo } from './Grupo'
+import { Preferencias } from './Preferencias'
 
 function PerfilLogado({ usuario }: { usuario: Perfil }) {
-  const sair = useSair()
-  const { atual, ir } = useSecaoAtual()
+  const [editando, setEditando] = useState(false)
+  const [personalizando, setPersonalizando] = useState(false)
 
   return (
     <Pagina>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b pb-6">
+      <div className="mb-6">
         <TituloDaPagina>Perfil</TituloDaPagina>
-        <Button type="button" variant="perigo" onClick={() => void sair()}>
-          <LogOut aria-hidden="true" size={16} strokeWidth={2} /> SAIR
-        </Button>
       </div>
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <nav
-          aria-label="Seções do perfil"
-          className="sticky top-[108px] hidden flex-col gap-1 lg:flex"
-        >
-          {SECOES.map(({ id, rotulo, icone: Icone }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              onClick={ir(id)}
-              aria-current={atual === id ? 'true' : undefined}
-              className={cn(
-                'pf-nav flex h-11 items-center gap-2.5 rounded-[14px] px-4 font-semibold no-underline',
-                atual === id && 'specular',
-              )}
-            >
-              <Icone aria-hidden="true" size={18} strokeWidth={1.8} />
-              {rotulo}
-            </a>
-          ))}
-        </nav>
-        <div className="flex min-w-0 flex-col gap-7">
-          <SecaoPerfilPublico usuario={usuario} />
-          <SecaoDoPerfil
-            id="link"
-            titulo="Link de amizade"
-            subtitulo="Para virar amigo de alguém sem precisar buscar o nick."
+      {/* No celular as duas colunas viram uma só, e as Preferências descem para o fim (`order-last`). */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="contents min-w-0 flex-col gap-5 lg:flex">
+          <section
+            aria-label="Meu perfil"
+            className="relative flex min-w-0 flex-auto flex-col rounded-[18px] border bg-papiro p-5 lg:p-7"
           >
-            <LinkDeConvite />
-          </SecaoDoPerfil>
-          <SecaoEmail usuario={usuario} />
-          <SecaoSenha key={String(usuario.hasPassword)} usuario={usuario} />
-          <SecaoDosDados />
-          <SecaoZonaDePerigo key={String(usuario.hasPassword)} usuario={usuario} />
+            {editando ? (
+              <EditarPerfil usuario={usuario} onFechar={() => setEditando(false)} />
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setEditando(true)}
+                  className="pf-link absolute top-4 right-5"
+                >
+                  <Pencil aria-hidden="true" size={15} strokeWidth={2} /> Editar
+                </button>
+                <CartaoDoPerfil
+                  pessoa={usuario}
+                  meu
+                  rodape={
+                    <div className="flex justify-center border-t pt-6 pb-1">
+                      <Marca />
+                    </div>
+                  }
+                />
+              </>
+            )}
+          </section>
+          <div className="order-last flex min-w-0 flex-col gap-5">
+            <Preferencias meuId={usuario.id} />
+            {personalizando && <Conta usuario={usuario} />}
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <section
+            aria-labelledby="pf-bandejas"
+            className="flex flex-col gap-3 rounded-[18px] border bg-papiro p-5 lg:p-6"
+          >
+            <h2 id="pf-bandejas" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+              Bandejas
+            </h2>
+            <EscolhaDaCorDaBandeja className="pf-bandejas" />
+          </section>
+          <Dados
+            aberto={personalizando}
+            onAbrir={() => setPersonalizando(true)}
+            onFechar={() => setPersonalizando(false)}
+          />
+          <div className="grid flex-auto gap-5 md:grid-cols-2">
+            {!personalizando && <Conta usuario={usuario} />}
+            <div className={personalizando ? 'contents' : 'flex min-w-0 flex-col gap-5'}>
+              <Grupo titulo="Convite de amizade" className="flex-auto">
+                <div className="border-t pt-3">
+                  <LinkDeConvite />
+                </div>
+              </Grupo>
+              <Grupo titulo="Sobre o site" className="flex-auto">
+                <div className="flex flex-wrap gap-x-6 gap-y-1 border-t pt-3">
+                  <Link to="/privacidade" className="pf-link">
+                    <ShieldCheck aria-hidden="true" size={16} /> Privacidade
+                  </Link>
+                  <Link to="/termos" className="pf-link">
+                    Termos de uso
+                  </Link>
+                  <Link to="/creditos" className="pf-link">
+                    <Info aria-hidden="true" size={16} /> Créditos
+                  </Link>
+                </div>
+              </Grupo>
+            </div>
+          </div>
         </div>
       </div>
     </Pagina>

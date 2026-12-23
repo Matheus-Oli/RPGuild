@@ -19,7 +19,8 @@ export function PrivacidadePage() {
         <h2>Que dados guardamos</h2>
         <ul>
           <li>
-            <strong>Conta:</strong> nome, nick e e-mail.
+            <strong>Conta:</strong> nome, nick e e-mail e, se você preencher, o texto sobre você,
+            como costuma jogar e seus sistemas favoritos.
           </li>
           <li>
             <strong>Senha:</strong> guardada só como hash (uma versão embaralhada que não dá para
@@ -87,8 +88,10 @@ export function PrivacidadePage() {
             cada um compartilha (por exemplo, um documento público da campanha).
           </li>
           <li>
-            Seu perfil (nome, nick, avatar e o mês em que você entrou no RPGuild) pode ser visto por
-            qualquer pessoa com conta no RPGuild. O seu e-mail nunca aparece para outras pessoas.
+            Seu perfil (nome, nick, avatar, o mês em que você entrou no RPGuild, o que você contar
+            sobre você, como costuma jogar, seus sistemas favoritos, seu dado e sua bandeja) pode
+            ser visto por qualquer pessoa com conta no RPGuild. O seu e-mail nunca aparece para
+            outras pessoas.
           </li>
           <li>
             As mensagens privadas aparecem só para quem participa da conversa. Elas não são

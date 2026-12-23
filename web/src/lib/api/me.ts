@@ -3,14 +3,26 @@ import { api } from './client'
 import type { Preferencias } from './preferencias'
 import { useSessao } from './session'
 
+/** Como a pessoa costuma jogar: mestre, jogador ou os dois. */
+export type ComoJoga = 'gm' | 'player' | 'both'
+
+/** O que a pessoa conta sobre si; aparece para quem abre o perfil dela. */
+export interface Apresentacao {
+  bio: string | null
+  playsAs: ComoJoga | null
+  /** Os slugs de `/api/systems`. */
+  favoriteSystems: string[]
+}
+
 /** `GET /api/me` */
-export interface Perfil {
+export interface Perfil extends Apresentacao {
   id: string
   name: string
   nick: string
   email: string
   avatarPath: string | null
   avatarUrl: string | null
+  memberSince: string
   preferences: Preferencias
   /** false na conta criada pelo Google que ainda não definiu senha. */
   hasPassword: boolean

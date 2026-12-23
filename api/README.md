@@ -192,9 +192,9 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 
 | Endpoint                     | Entrada                                          | Saída                                                                                                                                                                                                                     |
 | ---------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/me`                | —                                                | 200 `{id, name, nick, email, avatarPath, avatarUrl, preferences: {diceColor, trayColor}, hasPassword, hasGoogle}`                                                                                                         |
-| `PUT /api/me`                | `{name, nick, avatarPath?}`                      | 200 com o perfil · 400 avatar fora da pasta do usuário · 409 nick em uso                                                                                                                                                  |
-| `PUT /api/me/preferences`    | `{diceColor, trayColor}`                         | 200 `{diceColor, trayColor}` · 400 formato inválido                                                                                                                                                                       |
+| `GET /api/me`                | —                                                | 200 `{id, name, nick, email, avatarPath, avatarUrl, memberSince, bio, playsAs, favoriteSystems, preferences: {diceColor, trayColor, customDice}, hasPassword, hasGoogle}`                                                                                                         |
+| `PUT /api/me`                | `{name, nick, avatarPath?, bio?, playsAs?, favoriteSystems?}`                    | 200 com o perfil · 400 avatar fora da pasta do usuário · 409 nick em uso                                                                                                                                                  |
+| `PUT /api/me/preferences`    | `{diceColor, trayColor}`                         | 200 `{diceColor, trayColor, customDice}` · 400 formato inválido                                                                                                                                                                       |
 | `PUT /api/me/email`          | `{newEmail, password}`                           | 202 e manda a confirmação para o novo endereço · 400 senha incorreta ou mesmo e-mail · 409 e-mail em uso · 423 conta bloqueada                                                                                            |
 | `POST /api/me/email/confirm` | `{token}` (anônimo; Bearer opcional)             | 204 · 400 token inválido, usado ou vencido · 409 e-mail tomado depois do pedido                                                                                                                                           |
 | `PUT /api/me/password`       | `{currentPassword, newPassword}`                 | 204 · 400 senha atual incorreta, nova fora da política ou conta sem senha · 423 conta bloqueada                                                                                                                           |
@@ -207,15 +207,16 @@ Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `con
 2. `avatarPath` é o `path` devolvido pelo [`POST /api/uploads/sign`](#uploads). Só vale um path dentro da pasta do próprio usuário (`avatars/{userId}/...`, sem `..`, `.`, `\` ou segmentos vazios); senão, 400. `null` remove o avatar.
 3. **Ao trocar ou remover o avatar, o arquivo antigo é apagado do bucket**, depois de salvar o perfil. Se a exclusão falhar, a falha vai para o log (`Warning`, com o path) e a requisição segue com 200; o arquivo fica órfão no bucket.
 4. `avatarUrl` é a URL pública do avatar (bucket público), montada a partir do `avatarPath`; `null` sem avatar.
+5. **Apresentação**, tudo opcional: `bio` (até 300 caracteres), `playsAs` (`gm`, `player` ou `both`) e `favoriteSystems` (até 10 slugs de `/api/systems`). O `PUT` substitui os três: o que não vier fica vazio. Quem abre o perfil vê (`GET /api/users/{nick}`).
 
 **Preferências de cor (`PUT /api/me/preferences`)**
 
 1. Guardadas em `users.cor_do_dado` e `users.cor_da_bandeja` (texto, nulas). Quem já existia fica com `null`, que significa "o padrão do front". O `PUT /api/me` não mexe nelas.
-2. O `PUT` **substitui as duas**: os dois campos vêm sempre no corpo e cada um aceita `null` (volta ao padrão). A resposta é `{diceColor, trayColor}` como ficou gravado; o `GET /api/me` devolve o mesmo par em `preferences`.
-3. `diceColor` é um texto único: o id de uma cor pronta (slug: minúsculas, dígitos, `-` e `_`, de 1 a 32 caracteres) **ou** uma cor personalizada em hexadecimal `#RRGGBB`. O back só valida o formato (não conhece a lista de prontas) e grava o hexadecimal em minúsculas.
+2. O `PUT` **substitui as duas**: os dois campos vêm sempre no corpo e cada um aceita `null` (volta ao padrão). A resposta é `{diceColor, trayColor, customDice}` como ficou gravado; o `GET /api/me` devolve o mesmo em `preferences`.
+3. `diceColor` é um texto único: o id de um dado pronto (slug: minúsculas, dígitos, `-` e `_`, de 1 a 32 caracteres), uma cor `#RRGGBB` **ou** um dado personalizado, `#RRGGBB/#RRGGBB/textura/material` (cor do dado e dos números). O back só valida o formato (não conhece as listas do front) e grava em minúsculas. `customDice` é o último `diceColor` que começou com `#`: a API guarda sozinha, para a pessoa voltar a ele depois de usar um pronto ou copiar o de alguém.
 4. `trayColor` é um destes valores: `blue`, `white`, `gold`, `black`, `pink`, `purple`, `green`, `red` (hexágono), `star-yellow`, `star-black`, `star-white`, `star-blue`, `star-red`, `star-green` (estrela); `null` é a padrão do front (a hexagonal vermelha).
 5. Formato inválido dá 400 (ProblemDetails com o erro em `errors.diceColor` ou `errors.trayColor`).
-6. Excluir a conta não tem tratamento extra: as colunas ficam no próprio usuário. A migration é `AddPreferenciasDeCor`.
+6. Excluir a conta não tem tratamento extra: as colunas ficam no próprio usuário. As migrations são `AddPreferenciasDeCor` e `PerfilNovo` (o dado personalizado e a apresentação).
 
 **Troca de e-mail**
 
@@ -362,7 +363,7 @@ Nos testes, `TabernaDeTeste` cria vários usuários logados (`CriarUsuariosLogad
 
 | Endpoint                | Entrada    | Saída                                                                                                                                                                                  |
 | ----------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/users/{nick}` | — (Bearer) | 200 `{userId, name, nick, avatarUrl, memberSince, campaignsInCommon: [{id, name}], friendship: {status, requestId, friendsSince}}` · 404 ninguém com esse nick (ou nick fora da regra) |
+| `GET /api/users/{nick}` | — (Bearer) | 200 `{userId, name, nick, avatarUrl, memberSince, bio, playsAs, favoriteSystems, diceColor, trayColor, campaignsInCommon: [{id, name}], friendship: {status, requestId, friendsSince}}` · 404 ninguém com esse nick (ou nick fora da regra) |
 
 - Qualquer usuário logado vê o perfil de qualquer outro, pelo nick (sem diferenciar caixa). Nunca leva e-mail.
 - `memberSince` é a criação da conta. `campaignsInCommon` são as campanhas em que quem vê e o dono participam (mestre ou jogador), em ordem alfabética, pela porta `ICampanhasEmComum.ListarAsync`.

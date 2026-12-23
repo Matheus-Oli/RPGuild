@@ -20,15 +20,24 @@ export type CorDaBandeja =
   | 'star-green'
 
 /**
- * `preferences` do `GET /api/me` e corpo do `PUT /api/me/preferences`. `diceColor` é o id de uma cor
- * pronta ou um hexadecimal `#rrggbb`; null em qualquer campo é o padrão.
+ * Corpo do `PUT /api/me/preferences`. `diceColor` é o id de um dado pronto ou o texto de um
+ * personalizado (`escolhaDoTexto`, em `corDosDados.ts`); null em qualquer campo é o padrão.
  */
-export interface Preferencias {
+export interface EscolhasDaPessoa {
   diceColor: string | null
   trayColor: string | null
 }
 
-const SEM_PREFERENCIAS: Preferencias = { diceColor: null, trayColor: null }
+/** `preferences` do `GET /api/me`. */
+export interface Preferencias extends EscolhasDaPessoa {
+  /** O último dado personalizado, que a API guarda sozinha para dar para voltar a ele. */
+  customDice: string | null
+}
+
+const SEM_PREFERENCIAS: Preferencias = { diceColor: null, trayColor: null, customDice: null }
+
+/** Um dado personalizado começa pela cor em hexadecimal; um pronto, pelo id. */
+const ehPersonalizado = (diceColor: string | null) => !!diceColor?.startsWith('#')
 
 /** As preferências de quem está logado (o padrão enquanto carrega ou sem sessão). */
 export function usePreferencias(): Preferencias {
@@ -43,13 +52,23 @@ export function usePreferencias(): Preferencias {
 export function useSalvarPreferencias() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (novas: Preferencias) =>
+    mutationFn: (novas: EscolhasDaPessoa) =>
       api<Preferencias>('/api/me/preferences', { method: 'PUT', body: novas }),
     onMutate: async (novas) => {
       await queryClient.cancelQueries({ queryKey: chaveDoPerfil })
       const antes = queryClient.getQueryData<Perfil>(chaveDoPerfil)
       queryClient.setQueryData<Perfil>(chaveDoPerfil, (perfil) =>
-        perfil ? { ...perfil, preferences: novas } : perfil,
+        perfil
+          ? {
+              ...perfil,
+              preferences: {
+                ...novas,
+                customDice: ehPersonalizado(novas.diceColor)
+                  ? novas.diceColor
+                  : perfil.preferences.customDice,
+              },
+            }
+          : perfil,
       )
       return { antes }
     },

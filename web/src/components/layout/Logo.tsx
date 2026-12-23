@@ -64,21 +64,40 @@ export function Logo({ cor, compacto = false, className }: LogoProps) {
         aria-hidden="true"
         style={{ color: cor, transition: 'color .35s ease' }}
       >
-        <svg viewBox="0 0 250 64" className="block h-full w-auto overflow-visible">
-          <text
-            x="2"
-            y="50"
-            fontFamily="'Cinzel Decorative', Cinzel, serif"
-            fontWeight="700"
-            fontSize="52"
-            fill="transparent"
-            stroke="currentColor"
-            strokeWidth="1.6"
-          >
-            RPGuild
-          </text>
-        </svg>
+        <Letreiro />
       </span>
     </a>
+  )
+}
+
+/** O nome do site em contorno, na altura de quem o contém. */
+function Letreiro() {
+  return (
+    <svg viewBox="0 0 250 64" className="block h-full w-auto overflow-visible">
+      <text
+        x="2"
+        y="50"
+        fontFamily="'Cinzel Decorative', Cinzel, serif"
+        fontWeight="700"
+        fontSize="52"
+        fill="transparent"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      >
+        RPGuild
+      </text>
+    </svg>
+  )
+}
+
+/** O símbolo e o nome, parados (o pé do cartão do Perfil). */
+export function Marca() {
+  return (
+    <span role="img" aria-label="RPGuild" className="flex items-center gap-2.5">
+      <img src="/img/logo.png" alt="" className="h-10 w-[34px]" />
+      <span className="block h-7">
+        <Letreiro />
+      </span>
+    </span>
   )
 }

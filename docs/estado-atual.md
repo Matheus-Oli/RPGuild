@@ -236,7 +236,7 @@ Decisões do Matheus, na branch `feature/fabula-ultima` (PR 54):
 
 ## Nova feature v1: exclusão de conta (02/12/2026)
 
-- A pessoa exclui a própria conta no Perfil (Zona de perigo), com a senha atual e o botão de segurar.
+- A pessoa exclui a própria conta no Perfil (Conta), com a senha atual e o botão de segurar.
 - **Bloqueada para quem é mestre de alguma campanha:** a API responde 409 com as campanhas, e elas precisam ser excluídas antes (não há transferência de campanha).
 - **Apaga tudo da pessoa:** ela sai de cada campanha em que joga como numa remoção com fichas e documentos excluídos; somem também convites de sessão, amizades e pedidos, notificações, tours, rolagens, sessões abertas e o avatar. Chega um e-mail "sua conta foi excluída".
 - **As atividades das campanhas ficam**, com o nome gravado no snapshot; o autor sai sem `userId`.
