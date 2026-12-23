@@ -6,12 +6,15 @@ services:
     container_name: rpguild-api
     restart: unless-stopped
     env_file: .env
+    # Sem um init, o .NET roda como PID 1 e, se cair ao subir (ex.: banco fora do ar), pode ficar preso a 100% de CPU
+    # sem encerrar, e o "restart" nunca age.
+    init: true
     mem_limit: 600m
     # Sem "ports": a API só é alcançada pelo Caddy, pela rede do Compose.
     expose:
       - "8080"
     volumes:
-      # Músicas que os mestres enviam. Só existem aqui: ao trocar de VM, copie este volume (docs/deploy.md).
+      # Músicas que os mestres enviam. Cópia diária pelo backup.sh; ao trocar de VM, copie este volume (docs/deploy.md).
       - musicas:/data/musicas
     logging:
       driver: json-file

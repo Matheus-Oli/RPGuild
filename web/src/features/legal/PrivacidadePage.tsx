@@ -127,6 +127,11 @@ export function PrivacidadePage() {
           outras pessoas (como &quot;sessão agendada&quot;) continua mostrando o nome que você
           usava.
         </p>
+        <p>
+          Todo dia guardamos uma cópia de segurança do banco de dados e das músicas das campanhas,
+          na Oracle Cloud, para recuperar o RPGuild se algo der errado. Um dado apagado sai também
+          dessas cópias em até 90 dias.
+        </p>
 
         <h2>Mudanças nesta política</h2>
         <p>Se esta política mudar, avisamos no site e atualizamos a data no topo desta página.</p>

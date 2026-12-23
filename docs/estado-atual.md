@@ -188,7 +188,7 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 
 ## Músicas da mesa (22/12/2026)
 
-Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivos **no disco da VM** (volume `rpguild_musicas`, sem backup; copiar ao trocar de VM, veja docs/deploy.md), **só o mestre** envia e controla, **20 MB por música e 200 MB por campanha**.
+Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivos **no disco da VM** (volume `rpguild_musicas`; backup diário desde 22/12/2026, veja docs/deploy.md, seção Backup), **só o mestre** envia e controla, **20 MB por música e 200 MB por campanha**.
 
 - Seção **Músicas** na página da campanha, só para o mestre: enviar (MP3, OGG, M4A, WAV), renomear, apagar, tocar para a mesa, pausar, parar, próxima, mudar o ponto e "Repetir esta música" (desligado, segue a lista).
 - Visual (22/12/2026): no jeito do Spotify, com as cores do site, a pedido do Matheus. Capa e nome da campanha no topo, lista numerada com busca e a barra do player embaixo (no PC, ela acompanha a rolagem). O primeiro visual, baseado numa imagem de outro artista, foi trocado: não voltar a ele.

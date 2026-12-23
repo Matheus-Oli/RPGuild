@@ -111,6 +111,7 @@ Depois do primeiro deploy, em **Packages → rpguild-api → Package settings**,
 | `DUCKDNS_SUBDOMAIN` | sim | Nome do subdomínio no DuckDNS (cron) |
 | `DUCKDNS_TOKEN` | sim | Token do DuckDNS (cron) |
 | `API_TAG` | não | Tag da imagem (padrão `latest`) |
+| `BACKUP_URL` | não | Link só de gravação do bucket de backup ([Backup](#backup)). Vazio: sem backup |
 | `ASPNETCORE_ENVIRONMENT` | não | `Production` (padrão da imagem) |
 | `Database__MigrateOnStartup` | sim | `true` em produção: aplica as migrations ao subir |
 | `Logging__LogLevel__Default` | não | Nível de log (padrão `Information`) |
@@ -142,7 +143,7 @@ As variáveis de memória do .NET (`DOTNET_gcServer=0`, `DOTNET_gcConcurrent=0`,
 
 ### Músicas das campanhas
 
-As músicas que os mestres enviam ficam **só na VM**, no volume Docker `rpguild_musicas` (montado em `/data/musicas` na API). Não há cópia de segurança. Ao trocar de VM (ex.: para a Ampere), copie o volume antes de apagar a antiga:
+As músicas que os mestres enviam ficam **só na VM**, no volume Docker `rpguild_musicas` (montado em `/data/musicas` na API). O [backup diário](#backup) manda uma cópia para fora da VM. Ao trocar de VM (ex.: para a Ampere), copie o volume antes de apagar a antiga:
 
 ```bash
 # na VM antiga
@@ -152,6 +153,59 @@ docker run --rm -v rpguild_musicas:/m -v "$PWD":/b alpine tar xzf /b/musicas.tgz
 ```
 
 Espaço: até 200 MB por campanha; a API recusa envios com menos de 3 GB livres no disco. Ver o uso: `docker system df -v | grep musicas`.
+
+### Backup
+
+O `deploy/backup.sh` roda todo dia às 07:30 UTC (04:30 em Brasília) pelo cron da VM e manda as cópias para um bucket **privado** do Object Storage da Oracle. Numa conta Pay As You Go, os 10 GB Standard são grátis e o que passar é **cobrado**; os tetos abaixo mantêm tudo dentro disso.
+
+| O quê | Pasta no bucket | Guardado por |
+| --- | --- | --- |
+| Banco, todo dia (`pg_dump` dos schemas `public` e `hangfire`) | `banco/diario/` | 30 dias |
+| Banco, a primeira cópia de cada mês | `banco/mensal/` | 90 dias |
+| Músicas: só as novas; as antigas são reenviadas a cada 30 dias | `musicas/` | 90 dias depois do último envio |
+
+- O plano grátis do Supabase não faz backup, por isso a cópia do banco também sai daqui.
+- **Peso:** um contêiner por vez, com no máximo 192 MB, meia CPU e envio a 5 MB/s.
+- **Falha:** o script manda um e-mail para a conta do `Email__Usuario`. Log: `tail ~/rpguild/backup.log`. Se a VM inteira cair, não há e-mail.
+- **Limite:** até 6 GB de músicas e 90 MB por cópia do banco. Acima disso, o script não envia o excedente e avisa por e-mail. Os tetos supõem que o bucket só guarda este backup, com o versionamento desligado e as regras de limpeza ativas.
+- **Fora do backup:** as imagens (Supabase Storage) e o `.env` da VM.
+
+#### Configurar (uma vez)
+
+1. Oracle → **Storage → Buckets → Create bucket**: nome `rpguild-backup`, tier Standard, visibilidade **privada**, sem versionamento.
+2. **Identity → Policies → Create policy**, no compartimento raiz, para o bucket poder apagar as cópias antigas (troque o compartimento se o bucket não estiver na raiz):
+
+   ```
+   Allow service objectstorage-sa-saopaulo-1 to manage object-family in tenancy
+   ```
+
+3. No bucket, **Lifecycle policy rules**, três regras de **Delete** para objetos, com filtro por prefixo: `banco/diario/` com 30 dias, `banco/mensal/` com 90 dias e `musicas/` com 90 dias.
+4. No bucket, **Pre-authenticated requests → Create**: alvo **Bucket**, acesso **Permit object writes** (só gravação, sem listagem) e validade longa. O link aparece **uma vez** e vale como senha.
+5. Na VM, ponha o link em `BACKUP_URL` no `~/rpguild/.env`, rode `bash ~/rpguild/setup-vm.sh` (instala o cron) e teste com `bash ~/rpguild/backup.sh`.
+
+Quando o link vencer, o backup falha e o e-mail avisa: crie outro e troque no `.env`.
+
+#### Restaurar o banco
+
+1. Baixe o `.dump` pelo painel da Oracle (bucket → `banco/diario/`).
+2. Tenha um banco **vazio**: um projeto novo no Supabase (**Session pooler**, porta 5432) ou um Postgres 17 local para só consultar. O script recusa um banco que já tenha tabelas, então nunca mexe na produção.
+3. Numa máquina com Docker (caracteres especiais da senha precisam de URL encoding):
+
+   ```bash
+   RESTAURAR_PARA='postgresql://usuario:senha@host:5432/postgres' bash restaurar.sh banco rpguild-AAAAMMDD.dump
+   ```
+
+4. Para voltar a produção, troque a `ConnectionStrings__Default` no `.env` e suba com `docker compose -f docker-compose.prod.yml up -d`. Os lembretes agendados voltam junto: os que já venceram podem ser enviados na subida.
+
+#### Restaurar as músicas
+
+Crie no bucket um link temporário de **leitura com listagem** (validade de um dia) e, na VM, depois do primeiro `up -d`:
+
+```bash
+LINK_DE_LEITURA='https://objectstorage...' bash ~/rpguild/restaurar.sh musicas
+```
+
+As que já estão no volume não são trocadas.
 
 ## Riscos conhecidos
 

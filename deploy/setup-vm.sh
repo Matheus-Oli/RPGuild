@@ -200,5 +200,23 @@ else
   echo "Cron instalado (a cada 5 minutos)."
 fi
 
+# ---------- Backup diário do banco e das músicas ----------
+passo "Backup (cron)"
+for arquivo in backup.sh restaurar.sh; do
+  # No primeiro setup os arquivos podem não ter vindo junto: o deploy do GitHub também os copia.
+  if [[ -f "$(dirname "$0")/$arquivo" && ! "$(dirname "$0")/$arquivo" -ef "$PASTA/$arquivo" ]]; then
+    cp "$(dirname "$0")/$arquivo" "$PASTA/$arquivo"
+  fi
+done
+# 07:30 no relógio da VM (UTC), 04:30 em Brasília. Sem BACKUP_URL no .env, o script só avisa no log e sai.
+LINHA_BACKUP="30 7 * * * bash $PASTA/backup.sh >> $PASTA/backup.log 2>&1"
+ATUAL="$(crontab -l 2>/dev/null || true)"
+if grep -qF "$PASTA/backup.sh" <<<"$ATUAL"; then
+  echo "Cron já instalado."
+else
+  { [[ -n "$ATUAL" ]] && echo "$ATUAL"; echo "$LINHA_BACKUP"; } | crontab -
+  echo "Cron instalado (todo dia às 07:30 do relógio da VM)."
+fi
+
 passo "Pronto"
 echo "Próximos passos: preencha $PASTA/.env, confira o DuckDNS (tail $PASTA/duckdns.log) e faça o primeiro deploy pelo GitHub."
