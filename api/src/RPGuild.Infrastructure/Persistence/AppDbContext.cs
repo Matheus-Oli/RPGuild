@@ -34,6 +34,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
 
+    public DbSet<AssinaturaDePush> AssinaturasDePush => Set<AssinaturaDePush>();
+
     public DbSet<Conversa> Conversas => Set<Conversa>();
 
     public DbSet<ParticipanteDaConversa> ParticipantesDasConversas => Set<ParticipanteDaConversa>();

@@ -36,6 +36,18 @@ public sealed class NotificacaoRepository(AppDbContext db) : INotificacaoReposit
     public Task<Notificacao?> BuscarDoUsuarioAsync(Guid id, Guid userId, CancellationToken cancellationToken) =>
         db.Notificacoes.SingleOrDefaultAsync(n => n.Id == id && n.UserId == userId, cancellationToken);
 
+    public async Task<IReadOnlyList<Notificacao>> NaoLidasDaConversaAsync(
+        IReadOnlyCollection<Guid> userIds, Guid conversaId, CancellationToken cancellationToken)
+    {
+        var daConversa = $$"""{"{{MensagemRecebida.ChaveDaConversa}}":"{{conversaId}}"}""";
+        return await db.Notificacoes
+            .Where(n => userIds.Contains(n.UserId)
+                && n.LidaEm == null
+                && n.Tipo == TiposDeNotificacao.MensagemRecebida
+                && EF.Functions.JsonContains(n.Dados, daConversa))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task MarcarTodasComoLidasAsync(Guid userId, DateTimeOffset agora, CancellationToken cancellationToken) =>
         db.Notificacoes
             .Where(n => n.UserId == userId && n.LidaEm == null)

@@ -17,6 +17,12 @@ public interface INotificacaoRepository
     /// </summary>
     Task<Notificacao?> BuscarDoUsuarioAsync(Guid id, Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Os avisos de mensagem ainda não lidos dessas pessoas sobre essa conversa.
+    /// </summary>
+    Task<IReadOnlyList<Notificacao>> NaoLidasDaConversaAsync(
+        IReadOnlyCollection<Guid> userIds, Guid conversaId, CancellationToken cancellationToken);
+
     Task MarcarTodasComoLidasAsync(Guid userId, DateTimeOffset agora, CancellationToken cancellationToken);
 
     void Remover(Notificacao notificacao);

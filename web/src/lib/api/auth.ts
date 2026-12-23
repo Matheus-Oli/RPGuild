@@ -1,11 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
+import { desligarAvisos } from '@/lib/avisosNoAparelho'
 import { api, type TokenResponse } from './client'
 import { useSessao } from './session'
 
 /** Encerra a sessão na API (revoga o refresh e apaga o cookie) e limpa o token da memória. */
 export async function sairDaConta(): Promise<void> {
+  // Antes do logout: a API só apaga a assinatura de quem está logado.
+  await desligarAvisos().catch(() => undefined)
   try {
     await api<void>('/api/auth/logout', { method: 'POST', auth: false })
   } catch {

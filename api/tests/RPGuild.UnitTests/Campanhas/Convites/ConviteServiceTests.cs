@@ -64,6 +64,16 @@ public class ConviteServiceTests
             new ChatDaCampanha(
                 Substitute.For<IConversaRepository>(),
                 new EventosDasConversas(Substitute.For<IConversasTempoReal>(), NullLogger<EventosDasConversas>.Instance),
+                new AvisosDeMensagem(
+                    Substitute.For<IConversaRepository>(),
+                    Substitute.For<INotificacaoRepository>(),
+                    Substitute.For<INotificador>(),
+                    new EventosDoSininho(
+                        Substitute.For<INotificacoesTempoReal>(), Substitute.For<INotificacaoRepository>(), NullLogger<EventosDoSininho>.Instance),
+                    Substitute.For<IAssinaturaDePushRepository>(),
+                    Substitute.For<IEnvioDePush>(),
+                    identity,
+                    new FakeTimeProvider(Agora)),
                 new FotosDasConversas(
                     Substitute.For<IConversaRepository>(), Substitute.For<IStorageService>(), NullLogger<FotosDasConversas>.Instance)),
             new FakeTimeProvider(Agora));

@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useSeo } from '@/app/useSeo'
 import { AvisoFlutuante } from '@/components/comum/AvisoFlutuante'
 import { FaixaForaDoAr } from '@/components/comum/ForaDoAr'
+import { useAbrirPeloAviso } from '@/lib/avisosNoAparelho'
 import { useMigrarCorDoNavegador } from '@/lib/corDosDados'
 import { Menu } from './Menu'
 import { MusicaDeFundo } from './MusicaDeFundo'
@@ -12,6 +13,7 @@ import { Rodape } from './Rodape'
 export function SiteLayout() {
   useMigrarCorDoNavegador()
   useSeo()
+  useAbrirPeloAviso()
   // O chat ocupa a tela inteira, com a rolagem dentro da conversa: sem o rodapé embaixo.
   const noChat = useLocation().pathname.startsWith('/mensagens')
   return (

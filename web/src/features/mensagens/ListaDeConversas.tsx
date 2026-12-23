@@ -15,6 +15,7 @@ import { mensagemDoErro } from '@/lib/api/formulario'
 import { useAmigos, type Amigo } from '@/lib/api/taberna'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
+import { BotaoDosAvisos, ConviteDosAvisos } from './AvisosNoAparelho'
 import { BotaoDoSom } from './BotaoDoSom'
 import { nomeDaConversa, outroDe, quandoCurto, resumoDaConversa } from './textos'
 
@@ -61,10 +62,12 @@ export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; 
       <header className="ms-lista-cab">
         <h1>Mensagens</h1>
         <BotaoDoSom />
+        <BotaoDosAvisos meuId={meuId} />
         <Link to="/mensagens/novo-grupo" className="ms-botao">
           <UsersRound aria-hidden="true" size={17} strokeWidth={1.8} /> Novo grupo
         </Link>
       </header>
+      <ConviteDosAvisos meuId={meuId} />
       <div className="ms-busca">
         <Search aria-hidden="true" size={17} strokeWidth={1.8} />
         <Entrada

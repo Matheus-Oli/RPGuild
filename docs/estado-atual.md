@@ -210,6 +210,7 @@ Decisões do Matheus:
 - **Texto, emojis e links**, sem envio de arquivo.
 - **1 a 1 e grupos de amigos.**
 - **As mensagens são apagadas depois de 1 ano.**
+- **Mensagem nova avisa no sininho e no aparelho** (notificação do navegador, para quem ligar), sem e-mail.
 
 **Chat da campanha** (22/12/2026), decisões do Matheus:
 

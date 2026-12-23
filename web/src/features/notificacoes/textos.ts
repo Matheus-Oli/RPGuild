@@ -2,7 +2,7 @@ import { dataDaSessao } from '@/lib/datas'
 import type { Notificacao } from '@/lib/tempo-real/sininho'
 
 /** Categoria do aviso: escolhe o ícone e as cores (as do protótipo). */
-export type Categoria = 'convite' | 'sessao' | 'conflito' | 'amigo' | 'doc' | 'outra'
+export type Categoria = 'convite' | 'sessao' | 'conflito' | 'amigo' | 'doc' | 'mensagem' | 'outra'
 
 /** Um pedaço do texto; os nomes (pessoas, campanhas, sessões, documentos) vão em negrito. */
 export type Parte = readonly [texto: string, negrito: boolean]
@@ -242,6 +242,17 @@ const TIPOS: Record<string, Montador> = {
       t(` no mesmo horário, ${dataDaSessao(texto(d, 'start'))}.`),
     ],
     acao: { rotulo: 'Resolver', para: `/agenda?sessao=${id(d, 'sessionId')}` },
+  }),
+
+  conversation_message: (d) => ({
+    categoria: 'mensagem',
+    partes: [
+      n(pessoa(d, 'name', 'nick')),
+      t(' mandou mensagem'),
+      ...(texto(d, 'groupName') ? [t(' em '), n(texto(d, 'groupName'))] : []),
+      t('.'),
+    ],
+    acao: { rotulo: 'Abrir conversa', para: `/mensagens/${id(d, 'conversationId')}` },
   }),
 
   document_published: (d) => ({

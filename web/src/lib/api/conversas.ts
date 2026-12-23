@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { useEventoDoSininho, useReconexaoDoSininho } from '@/lib/tempo-real/sininho'
+import { fecharAvisoDaConversa } from '@/lib/avisosNoAparelho'
 import { conversaNaTela, tocarSomDeMensagem } from '@/lib/somDasMensagens'
 import type { FotoPronta } from '@/lib/prepararFoto'
 import { api } from './client'
@@ -142,6 +143,13 @@ export function useMensagensNaoLidas(): number {
   return data.reduce((total, c) => total + naoLidasDe(c), 0)
 }
 
+/** Grupos em que me puseram e que ainda não abri, sem mensagem: os únicos que não têm aviso no sininho. */
+export function useGruposNovos(): number {
+  const logado = useSessao((s) => s.status === 'logado')
+  const { data } = useConversas()
+  return logado && data ? data.filter((c) => c.isNew && c.unread === 0).length : 0
+}
+
 export const naoLidasDe = (c: Conversa) => c.unread || (c.isNew ? 1 : 0)
 
 /** As mensagens, das mais novas para as mais antigas, em páginas pelo `nextCursor`. */
@@ -254,6 +262,7 @@ export function marcarApagada(queryClient: QueryClient, id: string, mensagemId: 
 
 /** Marca lida até essa mensagem: o contador zera na hora, antes da resposta da API. */
 export function lerConversa(queryClient: QueryClient, id: string, ate: Mensagem, meuId: string) {
+  fecharAvisoDaConversa(id)
   mudarConversa(queryClient, id, (c) => ({
     ...c,
     unread: 0,
@@ -422,7 +431,10 @@ export function useConversasAoVivo() {
       members: c.members.map((m) => (m.userId === userId ? { ...m, readUntil } : m)),
     }))
     // Li em outra aba ou aparelho.
-    if (userId === meuId) void queryClient.invalidateQueries({ queryKey: chaveDaLista })
+    if (userId === meuId) {
+      fecharAvisoDaConversa(conversationId)
+      void queryClient.invalidateQueries({ queryKey: chaveDaLista })
+    }
   })
   useEventoDoSininho('ConversationChanged', ({ conversationId, action }) => {
     if (action === 'deleted') {

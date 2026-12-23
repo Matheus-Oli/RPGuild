@@ -4,7 +4,8 @@ namespace RPGuild.Application.Conversas;
 /// Avisa quem participa do chat da campanha de que ele mudou (nome, membros, ligado ou desligado). Os participantes são
 /// gravados junto com os membros da campanha, nos repositórios dela.
 /// </summary>
-public sealed class ChatDaCampanha(IConversaRepository conversas, EventosDasConversas eventos, FotosDasConversas fotos)
+public sealed class ChatDaCampanha(
+    IConversaRepository conversas, EventosDasConversas eventos, AvisosDeMensagem avisos, FotosDasConversas fotos)
 {
     /// <param name="saiu">Quem acabou de sair da campanha: o chat some para ele.</param>
     public async Task AvisarMudancaAsync(Guid campanhaId, CancellationToken cancellationToken, Guid? saiu = null)
@@ -15,10 +16,17 @@ public sealed class ChatDaCampanha(IConversaRepository conversas, EventosDasConv
         }
 
         var membros = await conversas.ParticipantesAsync(chat.Id, cancellationToken);
-        await eventos.MudouAsync([.. membros.Select(m => m.UserId)], chat.Id, EventosDasConversas.Atualizada, cancellationToken);
+        List<Guid> ids = [.. membros.Select(m => m.UserId)];
+        await eventos.MudouAsync(ids, chat.Id, EventosDasConversas.Atualizada, cancellationToken);
+        if (!await conversas.ChatLigadoAsync(campanhaId, cancellationToken))
+        {
+            await avisos.LimparAsync(ids, chat.Id, cancellationToken);
+        }
+
         if (saiu is { } userId)
         {
             await eventos.MudouAsync([userId], chat.Id, EventosDasConversas.Excluida, cancellationToken);
+            await avisos.LimparAsync([userId], chat.Id, cancellationToken);
         }
     }
 
@@ -38,6 +46,7 @@ public sealed class ChatDaCampanha(IConversaRepository conversas, EventosDasConv
         return async ct =>
         {
             await eventos.MudouAsync(ids, chat.Id, EventosDasConversas.Excluida, ct);
+            await avisos.LimparAsync(ids, chat.Id, ct);
             await fotos.ApagarSemUsoAsync(fotosDoChat);
         };
     }

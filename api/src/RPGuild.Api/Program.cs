@@ -27,6 +27,7 @@ using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Infrastructure;
 using RPGuild.Infrastructure.Conteudo;
+using RPGuild.Infrastructure.Conversas;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
 
@@ -93,6 +94,12 @@ var hangfireHabilitado = FilaHangfire.EstaHabilitado(builder.Configuration, buil
 if (hangfireHabilitado)
 {
     builder.Services.AddFilaHangfire(builder.Configuration);
+}
+
+// Nos testes a fila só acumula: eles chamam o AvisosDeMensagem direto, sem esperar.
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService(sp => sp.GetRequiredService<FilaDeAvisosDeMensagem>());
 }
 
 // Em produção o front (Cloudflare Pages) repassa /api e /hubs para cá e fica no mesmo endereço: não há CORS.

@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Notificacoes;
 using RPGuild.Domain.Contas;
 
 namespace RPGuild.Application.Contas;
@@ -9,7 +10,8 @@ namespace RPGuild.Application.Contas;
 /// <param name="FamilyId">Família do token: identifica a sessão (claim "sid" do access token).</param>
 public sealed record RefreshTokenEmitido(string Token, Guid UserId, Guid FamilyId, DateTimeOffset ExpiresAt);
 
-public sealed class RefreshTokenService(IRefreshTokenRepository repositorio, TimeProvider relogio)
+public sealed class RefreshTokenService(
+    IRefreshTokenRepository repositorio, IAssinaturaDePushRepository assinaturasDePush, TimeProvider relogio)
 {
     public const int TamanhoEmBytes = 64;
 
@@ -81,6 +83,8 @@ public sealed class RefreshTokenService(IRefreshTokenRepository repositorio, Tim
         }
 
         await repositorio.SalvarAlteracoesAsync(cancellationToken);
+        // Um aparelho sem sessão não pode continuar mostrando mensagens. O atual liga de novo sozinho na próxima visita.
+        await assinaturasDePush.ApagarTodasDoUsuarioAsync(userId, cancellationToken);
     }
 
     public static string CalcularHash(string token) =>

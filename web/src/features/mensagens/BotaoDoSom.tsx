@@ -1,10 +1,10 @@
-import { Bell, BellOff } from 'lucide-react'
+import { Volume2, VolumeX } from 'lucide-react'
 import { useSomDasMensagens } from '@/lib/somDasMensagens'
 
 /** Liga e desliga o som de mensagem nova (vale para todas as conversas, neste navegador). */
 export function BotaoDoSom() {
   const { ligado, alternar } = useSomDasMensagens()
-  const Icone = ligado ? Bell : BellOff
+  const Icone = ligado ? Volume2 : VolumeX
   return (
     <button
       type="button"

@@ -40,6 +40,11 @@ public interface IConversaRepository
 
     Task<MensagemDaConversa?> BuscarMensagemAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// A mensagem de texto mais nova que não foi apagada.
+    /// </summary>
+    Task<MensagemDaConversa?> UltimaDeTextoAsync(Guid conversaId, CancellationToken cancellationToken);
+
     Task<int> ContarDoAutorAsync(Guid conversaId, Guid autorId, DateTimeOffset desde, CancellationToken cancellationToken);
 
     /// <summary>
