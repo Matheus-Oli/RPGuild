@@ -2379,6 +2379,40 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_conversation_messages_conversation_id");
+
+                    b.OwnsOne("RPGuild.Domain.Conversas.FotoDaMensagem", "Foto", b1 =>
+                        {
+                            b1.Property<Guid>("MensagemDaConversaId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<int>("Altura")
+                                .HasColumnType("integer")
+                                .HasColumnName("image_height");
+
+                            b1.Property<int>("Largura")
+                                .HasColumnType("integer")
+                                .HasColumnName("image_width");
+
+                            b1.Property<string>("Path")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("image_path");
+
+                            b1.HasKey("MensagemDaConversaId");
+
+                            b1.HasIndex("Path")
+                                .HasDatabaseName("ix_conversation_messages_image_path");
+
+                            b1.ToTable("conversation_messages");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MensagemDaConversaId")
+                                .HasConstraintName("fk_conversation_messages_conversation_messages_id");
+                        });
+
+                    b.Navigation("Foto");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Conversas.ParticipanteDaConversa", b =>

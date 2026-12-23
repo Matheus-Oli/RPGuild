@@ -27,16 +27,16 @@ export function PrivacidadePage() {
           </li>
           <li>
             <strong>Imagens que você envia:</strong> avatar, capas e banners de campanha, retratos
-            de personagem, mapas e imagens dentro de documentos.
+            de personagem, mapas, imagens dentro de documentos e fotos das mensagens.
           </li>
           <li>
             <strong>Conteúdo que você cria:</strong> campanhas, fichas, documentos, sessões da
             agenda, rolagens de dados, amizades e as suas preferências (como a cor dos dados).
           </li>
           <li>
-            <strong>Mensagens privadas:</strong> o que você escreve nas conversas com amigos e nos
-            grupos. Elas são apagadas do servidor depois de um ano, e você pode apagar as suas antes
-            disso.
+            <strong>Mensagens privadas:</strong> o que você escreve e as fotos que manda nas
+            conversas com amigos e nos grupos. Elas são apagadas do servidor depois de um ano, e
+            você pode apagar as suas antes disso.
           </li>
           <li>
             <strong>Avisos no aparelho:</strong> se você ligar os avisos de mensagem nova, guardamos
@@ -92,7 +92,8 @@ export function PrivacidadePage() {
           </li>
           <li>
             As mensagens privadas aparecem só para quem participa da conversa. Elas não são
-            criptografadas de ponta a ponta.
+            criptografadas de ponta a ponta. A foto de uma mensagem fica num endereço secreto: quem
+            receber esse endereço consegue abri-la.
           </li>
           <li>No seu perfil, cada pessoa vê só as campanhas que vocês dois dividem.</li>
         </ul>

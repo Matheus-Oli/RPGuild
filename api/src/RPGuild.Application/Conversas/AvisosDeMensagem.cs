@@ -67,7 +67,7 @@ public sealed class AvisosDeMensagem(
         if (aparelhos.Count > 0)
         {
             var titulo = conversa.EhGrupo ? $"{autor.Nome} em {conversa.Nome}" : autor.Nome;
-            var aviso = new AvisoNoAparelho(titulo, Trecho(mensagem.Texto), $"/mensagens/{conversaId}", conversaId);
+            var aviso = new AvisoNoAparelho(titulo, TextoDoAviso(mensagem), $"/mensagens/{conversaId}", conversaId);
             var mortas = await push.EnviarAsync(aparelhos, aviso, cancellationToken);
             await assinaturas.ApagarAsync(mortas, cancellationToken);
         }
@@ -95,6 +95,9 @@ public sealed class AvisosDeMensagem(
             await sininho.LidaAsync(aviso.UserId, aviso.Id, cancellationToken);
         }
     }
+
+    private static string TextoDoAviso(MensagemDaConversa mensagem) =>
+        mensagem.Texto.Length == 0 && mensagem.Foto is not null ? "Mandou uma foto" : Trecho(mensagem.Texto);
 
     // Corta sem partir um emoji ao meio.
     private static string Trecho(string texto)

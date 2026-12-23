@@ -18,6 +18,7 @@ public sealed class ConversaService(
     EventosDasConversas eventos,
     AvisosDeMensagem avisos,
     IFilaDeAvisosDeMensagem filaDeAvisos,
+    FotosDasConversas fotos,
     TimeProvider relogio)
 {
     /// <summary>Quantas mensagens a pessoa manda na mesma conversa dentro da <see cref="Janela"/>.</summary>
@@ -188,7 +189,10 @@ public sealed class ConversaService(
         }
 
         var ficam = TirarMembro(conversa, membros, membroId);
+        // Saiu o último: o grupo vai embora, com as fotos.
+        var fotosDoGrupo = ficam.Count == 0 ? await conversas.FotosDaConversaAsync(conversaId, cancellationToken) : [];
         await conversas.SalvarAsync(cancellationToken);
+        await fotos.ApagarSemUsoAsync(fotosDoGrupo);
 
         await eventos.MudouAsync([membroId], conversaId, EventosDasConversas.Excluida, cancellationToken);
         await eventos.MudouAsync(ficam, conversaId, EventosDasConversas.Atualizada, cancellationToken);
@@ -205,10 +209,12 @@ public sealed class ConversaService(
         }
 
         var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
+        var fotosDoGrupo = await conversas.FotosDaConversaAsync(conversaId, cancellationToken);
         conversas.Remover(grupo.Valor!);
         await conversas.SalvarAsync(cancellationToken);
         await eventos.MudouAsync(Ids(membros), conversaId, EventosDasConversas.Excluida, cancellationToken);
         await avisos.LimparAsync(Ids(membros), conversaId, cancellationToken);
+        await fotos.ApagarSemUsoAsync(fotosDoGrupo);
         return Vazio.Valor;
     }
 
@@ -245,6 +251,11 @@ public sealed class ConversaService(
             return ErrosDeConversas.ConversaNaoEncontrada;
         }
 
+        if (request.Foto is not null && !FotosDasConversas.EhDe(userId, request.Foto.Path))
+        {
+            return ErrosDeConversas.FotoDeFora;
+        }
+
         var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
         if (!await PodeEscreverAsync(conversa, membros, userId, cancellationToken))
         {
@@ -257,7 +268,8 @@ public sealed class ConversaService(
             return ErrosDeConversas.Espere((int)Janela.TotalSeconds);
         }
 
-        var mensagem = MensagemDaConversa.Escrever(conversaId, userId, RegrasDaConversa.Limpar(request.Texto), agora);
+        var foto = request.Foto is { } f ? new FotoDaMensagem(f.Path!, f.Largura, f.Altura) : null;
+        var mensagem = MensagemDaConversa.Escrever(conversaId, userId, RegrasDaConversa.Limpar(request.Texto), agora, foto: foto);
         conversas.Adicionar(mensagem);
         conversa.TeveAtividade(agora);
         // Quem escreve já viu o que veio antes.
@@ -293,11 +305,13 @@ public sealed class ConversaService(
             return ErrosDeConversas.MensagemNaoEncontrada;
         }
 
+        var foto = mensagem.Foto?.Path;
         if (mensagem.Apagar(relogio.GetUtcNow()))
         {
             await conversas.SalvarAsync(cancellationToken);
             var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
             await eventos.ApagadaAsync(Ids(membros), conversaId, mensagemId, cancellationToken);
+            await fotos.ApagarSemUsoAsync(foto is null ? [] : [foto]);
         }
 
         return Vazio.Valor;
@@ -355,11 +369,12 @@ public sealed class ConversaService(
 
     /// <summary>
     /// Na exclusão da conta, dentro da transação dela: as conversas de dois somem, e a pessoa sai dos grupos (as mensagens
-    /// dela vão junto com o usuário, pelo cascade). Devolve os avisos para mandar depois de confirmar.
+    /// dela vão junto com o usuário, pelo cascade). Devolve o que fazer depois de confirmar: os avisos e a exclusão das fotos.
     /// </summary>
     public async Task<Func<CancellationToken, Task>> TirarNaExclusaoDaContaAsync(Guid userId, CancellationToken cancellationToken)
     {
         List<(Guid ConversaId, IReadOnlyCollection<Guid> Para, string Acao)> avisos = [];
+        var fotosDaConta = await conversas.FotosDaContaAsync(userId, cancellationToken);
         foreach (var (conversaId, outro) in await conversas.ApagarAsDeDoisAsync(userId, cancellationToken))
         {
             avisos.Add((conversaId, [outro], EventosDasConversas.Excluida));
@@ -379,6 +394,8 @@ public sealed class ConversaService(
             {
                 await eventos.MudouAsync(para, conversaId, acao, ct);
             }
+
+            await fotos.ApagarSemUsoAsync(fotosDaConta);
         };
     }
 
@@ -451,7 +468,8 @@ public sealed class ConversaService(
         m.Mensagem.Tipo,
         m.Mensagem.Texto,
         m.Mensagem.ApagadaEm is not null,
-        m.Mensagem.CreatedAt);
+        m.Mensagem.CreatedAt,
+        m.Mensagem.Foto is { } foto ? new(storage.ObterUrlPublica(foto.Path), foto.Largura, foto.Altura) : null);
 
     private string? Avatar(PessoaDaLista pessoa) => pessoa.AvatarPath is null ? null : storage.ObterUrlPublica(pessoa.AvatarPath);
 }

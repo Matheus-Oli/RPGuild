@@ -35,11 +35,13 @@ public sealed class SupabaseStorageService(HttpClient http, SupabaseOptions opti
 
     public string ObterUrlPublica(string path) => $"{BaseDoStorage(options)}/object/public/{CaminhoNoBucket(path)}";
 
-    public async Task ApagarAsync(string path, CancellationToken ct)
+    public Task ApagarAsync(string path, CancellationToken ct) => ApagarAsync([path], ct);
+
+    public async Task ApagarAsync(IReadOnlyCollection<string> paths, CancellationToken ct)
     {
         using var requisicao = new HttpRequestMessage(HttpMethod.Delete, $"object/{Uri.EscapeDataString(options.Bucket)}")
         {
-            Content = JsonContent.Create(new { prefixes = new[] { path } }),
+            Content = JsonContent.Create(new { prefixes = paths }),
         };
         using var resposta = await http.SendAsync(requisicao, ct);
         await GarantirSucessoAsync(resposta, "apagar o arquivo", ct);

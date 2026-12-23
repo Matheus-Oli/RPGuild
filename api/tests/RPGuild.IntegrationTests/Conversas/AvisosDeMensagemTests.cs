@@ -133,6 +133,18 @@ public sealed class AvisosDeMensagemTests : IDisposable
     }
 
     [Fact]
+    public async Task Avisar_FotoSemTexto_DizQueEUmaFoto()
+    {
+        var (a, b, _, grupo) = await GrupoAsync();
+        await LigarAsync(b, "b1");
+        var foto = await ChamarAsync(a, HttpMethod.Post, "/api/uploads/sign", new { type = "message", contentType = "image/webp" });
+        var mensagem = await ChamarAsync(
+            a, HttpMethod.Post, $"{Raiz}/{grupo}/messages", new { image = new { path = foto.GetProperty("path").GetString(), width = 800, height = 600 } });
+        await AvisarAsync(grupo, mensagem.GetProperty("id").GetGuid());
+        _push.Enviados.ShouldHaveSingleItem().Aviso.Texto.ShouldBe("Mandou uma foto");
+    }
+
+    [Fact]
     public async Task Aparelho_TrocaDePessoaDesligaEMorre()
     {
         var (a, b, c, grupo) = await GrupoAsync();

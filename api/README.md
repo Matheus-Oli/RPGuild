@@ -277,13 +277,14 @@ Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não rece
 
 **Fluxo**
 
-1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)) e `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)). Outro tipo responde 400 ("ainda não suportado").
+1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)), `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)) e `message` (foto de uma [conversa](#conversas)). Outro tipo responde 400 ("ainda não suportado").
 2. `contentType` permitido (o mesmo para todos os tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
    - avatar: `avatars/{userId}/{guid}.{ext}`;
    - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload;
    - retrato: `characters/{userId}/{guid}.{ext}`, também na pasta de quem sobe;
    - documento: `documents/{userId}/{guid}.{ext}`, na pasta de quem sobe.
-   - mapa mental: `mindmaps/{userId}/{guid}.{ext}`, na pasta de quem sobe.
+   - mapa mental: `mindmaps/{userId}/{guid}.{ext}`, na pasta de quem sobe;
+   - foto de conversa: `messages/{userId}/{guid}.{ext}`, na pasta de quem sobe.
 3. A resposta traz a `uploadUrl` (assinada, com `?token=`; o Supabase a deixa valer por 2 horas), o `path` e a `publicUrl`.
 4. O front sobe o arquivo com `PUT` na `uploadUrl`, corpo binário e `Content-Type` do arquivo. Não precisa de chave nem de Bearer: o token da URL autoriza só aquele path.
 5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) no `POST`/`PUT` da campanha (`coverPath`, `bannerPath`) ou no `POST`/`PATCH` da ficha (`portraitPath`). A imagem antiga é apagada do bucket nessa hora. A imagem de documento não vai por path: vai no conteúdo do documento, pela `publicUrl` (veja [Imagens](#documentos)).
@@ -1307,12 +1308,13 @@ Mensagens privadas entre amigos (1 a 1) e em grupo, em `/api/conversations`. Tud
 | `PUT /{id}` · `DELETE /{id}`                      | renomeia e exclui o grupo (só o dono)                                                                  |
 | `POST /{id}/members` · `DELETE /{id}/members/{userId}` | o dono põe amigos dele e tira gente; qualquer um tira a si mesmo (sair)                           |
 | `GET /{id}/messages`                              | as mensagens, da mais nova para a mais antiga, por cursor (30 por página, até 50)                      |
-| `POST /{id}/messages` `{text}`                    | envia (até 2000 caracteres)                                                                            |
-| `DELETE /{id}/messages/{messageId}`               | apaga para todos a própria mensagem: o texto sai do banco e fica o aviso de mensagem apagada           |
+| `POST /{id}/messages` `{text, image?}`            | envia texto (até 2000 caracteres), uma foto ou os dois                                                 |
+| `DELETE /{id}/messages/{messageId}`               | apaga para todos a própria mensagem: o texto e a foto somem e fica o aviso de mensagem apagada         |
 | `POST /{id}/read`                                 | marca como lida até uma mensagem                                                                       |
 
 - **Amizade:** no 1 a 1, só amigos escrevem. Se a amizade acabar, o histórico continua legível e o envio é recusado; refeita a amizade, a mesma conversa volta. No grupo, a amizade só conta para pôr alguém.
 - **Grupo:** até 20 pessoas e nome de até 60 caracteres. Quem entra só vê as mensagens dali em diante. Se o dono sai, passa a ser quem está há mais tempo; quando sai o último, o grupo é apagado. Criar, renomear, entrar, sair e ser tirado viram mensagens do sistema.
+- **Foto:** `image` é `{path, width, height}`, com o `path` do [upload](#uploads) de tipo `message` feito por quem envia (outro responde 400); na resposta, `{url, width, height}`. O navegador reduz a foto antes de subir (a API nunca vê o arquivo; no Storage o limite é o do bucket). A foto sai do Storage com a mensagem apagada, o grupo, a limpeza de 1 ano ou a conta, se nenhuma outra mensagem a usar (`FotosDasConversas`; falha só vai para o log). O bucket é público: quem tiver o endereço de uma foto consegue abri-la, mesmo fora da conversa.
 - **Limite:** 15 mensagens a cada 10 s por pessoa em cada conversa; acima disso, 429.
 - **Guarda de 1 ano:** o job `limpeza-de-mensagens` apaga as mais antigas (veja [Jobs](#jobs-hangfire)).
 - **Exclusão da conta:** as conversas 1 a 1 da pessoa são apagadas, e ela sai dos grupos pela mesma regra do dono.

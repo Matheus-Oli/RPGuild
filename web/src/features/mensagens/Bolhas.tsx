@@ -3,13 +3,23 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
-import { apagarMensagem, marcarApagada, type Envio, type Mensagem } from '@/lib/api/conversas'
+import {
+  apagarMensagem,
+  marcarApagada,
+  type Envio,
+  type FotoDaMensagem,
+  type Mensagem,
+} from '@/lib/api/conversas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { linkDoPerfil } from '@/lib/api/usuarios'
 import { avisar } from '@/lib/avisos'
 import { horaDaRolagem } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import { comLinks } from './textos'
+
+function Foto({ url, width, height }: FotoDaMensagem) {
+  return <img src={url} width={width} height={height} alt="Foto" className="ms-foto" />
+}
 
 interface BolhaDaMensagemProps {
   conversaId: string
@@ -74,9 +84,23 @@ export function BolhaDaMensagem({
             </button>
           )}
           <div
-            className={cn('ms-bolha', mensagem.isDeleted && 'ms-apagada')}
+            className={cn(
+              'ms-bolha',
+              mensagem.isDeleted && 'ms-apagada',
+              mensagem.image && 'ms-com-foto',
+            )}
             onClick={minha ? () => setTocada((t) => !t) : undefined}
           >
+            {mensagem.image && (
+              <a
+                href={mensagem.image.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Ver inteira"
+              >
+                <Foto {...mensagem.image} />
+              </a>
+            )}
             <span className="ms-texto-da-msg">
               {mensagem.isDeleted ? 'Mensagem apagada' : comLinks(mensagem.text)}
             </span>
@@ -116,7 +140,12 @@ export function BolhaDoEnvio({ envio, aoTentar, aoDesistir }: BolhaDoEnvioProps)
   return (
     <div className="ms-msg ms-minha">
       <div className="ms-msg-col">
-        <div className={cn('ms-bolha ms-indo', envio.erro && 'ms-falhou')}>
+        <div
+          className={cn('ms-bolha ms-indo', envio.erro && 'ms-falhou', envio.foto && 'ms-com-foto')}
+        >
+          {envio.foto && (
+            <Foto url={envio.foto.url} width={envio.foto.width} height={envio.foto.height} />
+          )}
           <span className="ms-texto-da-msg">{envio.texto}</span>
         </div>
         {envio.erro ? (
