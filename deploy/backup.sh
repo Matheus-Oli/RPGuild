@@ -18,8 +18,10 @@ VOLUME=rpguild_musicas
 # que ainda existem, e as que o mestre apagou somem sozinhas (a VM não tem permissão de apagar nada no bucket).
 DIAS_REENVIO=30
 DIAS_RETENCAO=90
-# O bucket grátis tem 20 GB e, passando disso, a Oracle pode apagar tudo. O resto fica para as cópias do banco.
-LIMITE_MUSICAS=$((12 * 1024 * 1024 * 1024))
+# Numa conta Pay As You Go só 10 GB são grátis e o resto é cobrado. Os tetos somam menos que isso: 6 GB de músicas
+# mais até 34 cópias do banco (30 diárias e as mensais) de no máximo 90 MB.
+LIMITE_MUSICAS=$((6 * 1024 * 1024 * 1024))
+LIMITE_BANCO=$((90 * 1024 * 1024))
 
 ETAPA="início"
 registrar() { echo "$(date -Is) $*"; }
@@ -124,7 +126,12 @@ docker run --rm -i --memory 64m "$IMAGEM" pg_restore -l <"$DUMP" >"$TMP/indice.t
 grep -q 'TABLE DATA public __EFMigrationsHistory' "$TMP/indice.txt" || falhar "a cópia do banco saiu sem as tabelas do RPGuild."
 
 ETAPA="envio do banco"
-enviar "$DUMP" "banco/diario/rpguild-$(date -u +%Y%m%d-%H%M).dump"
+TAMANHO_DUMP="$(stat -c %s "$DUMP")"
+if ((TAMANHO_DUMP > LIMITE_BANCO)); then
+  falhar "a cópia do banco tem $((TAMANHO_DUMP / 1024 / 1024)) MB, acima do teto de $((LIMITE_BANCO / 1024 / 1024)) MB: não foi enviada, para não passar dos 10 GB grátis. Reveja os tetos no backup.sh."
+fi
+# Um nome por dia: rodar de novo à mão troca a cópia do dia em vez de somar outra.
+enviar "$DUMP" "banco/diario/rpguild-$(date -u +%Y%m%d).dump"
 MES="$(date -u +%Y-%m)"
 if [[ "$(cat "$MES_COPIADO" 2>/dev/null || true)" != "$MES" ]]; then
   enviar "$DUMP" "banco/mensal/rpguild-$MES.dump"
@@ -146,8 +153,8 @@ declare -A TAMANHO_ENVIADO=()
 OCUPADO=0
 if [[ -f "$MANIFESTO" ]]; then
   while read -r nome quando tamanho; do
-    # Passou da retenção: o lifecycle já apagou.
-    if ((AGORA - quando < DIAS_RETENCAO * 86400)); then
+    # Passou da retenção: o lifecycle já apagou (dois dias de folga, porque ele roda uma vez por dia).
+    if ((AGORA - quando < (DIAS_RETENCAO + 2) * 86400)); then
       ENVIADA_EM["$nome"]="$quando"
       TAMANHO_ENVIADO["$nome"]="$tamanho"
       OCUPADO=$((OCUPADO + tamanho))

@@ -6,6 +6,9 @@ services:
     container_name: rpguild-api
     restart: unless-stopped
     env_file: .env
+    # Sem um init, o .NET roda como PID 1 e, se cair ao subir (ex.: banco fora do ar), pode ficar preso a 100% de CPU
+    # sem encerrar, e o "restart" nunca age.
+    init: true
     mem_limit: 600m
     # Sem "ports": a API só é alcançada pelo Caddy, pela rede do Compose.
     expose:

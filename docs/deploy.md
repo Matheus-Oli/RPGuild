@@ -156,7 +156,7 @@ Espaço: até 200 MB por campanha; a API recusa envios com menos de 3 GB livres 
 
 ### Backup
 
-O `deploy/backup.sh` roda todo dia às 07:30 UTC (04:30 em Brasília) pelo cron da VM e manda as cópias para um bucket **privado** do Object Storage da Oracle (Always Free: 20 GB).
+O `deploy/backup.sh` roda todo dia às 07:30 UTC (04:30 em Brasília) pelo cron da VM e manda as cópias para um bucket **privado** do Object Storage da Oracle. Numa conta Pay As You Go, os 10 GB Standard são grátis e o que passar é **cobrado**; os tetos abaixo mantêm tudo dentro disso.
 
 | O quê | Pasta no bucket | Guardado por |
 | --- | --- | --- |
@@ -167,12 +167,12 @@ O `deploy/backup.sh` roda todo dia às 07:30 UTC (04:30 em Brasília) pelo cron 
 - O plano grátis do Supabase não faz backup, por isso a cópia do banco também sai daqui.
 - **Peso:** um contêiner por vez, com no máximo 192 MB, meia CPU e envio a 5 MB/s.
 - **Falha:** o script manda um e-mail para a conta do `Email__Usuario`. Log: `tail ~/rpguild/backup.log`. Se a VM inteira cair, não há e-mail.
-- **Limite:** as músicas param em 12 GB. Passando dos 20 GB do plano grátis, a Oracle pode apagar o bucket inteiro.
+- **Limite:** até 6 GB de músicas e 90 MB por cópia do banco. Acima disso, o script não envia o excedente e avisa por e-mail. Os tetos supõem que o bucket só guarda este backup, com o versionamento desligado e as regras de limpeza ativas.
 - **Fora do backup:** as imagens (Supabase Storage) e o `.env` da VM.
 
 #### Configurar (uma vez)
 
-1. Oracle → **Storage → Buckets → Create bucket**: nome `rpguild-backup`, tier Standard, visibilidade **privada**.
+1. Oracle → **Storage → Buckets → Create bucket**: nome `rpguild-backup`, tier Standard, visibilidade **privada**, sem versionamento.
 2. **Identity → Policies → Create policy**, no compartimento raiz, para o bucket poder apagar as cópias antigas (troque o compartimento se o bucket não estiver na raiz):
 
    ```
@@ -192,7 +192,7 @@ Quando o link vencer, o backup falha e o e-mail avisa: crie outro e troque no `.
 3. Numa máquina com Docker (caracteres especiais da senha precisam de URL encoding):
 
    ```bash
-   RESTAURAR_PARA='postgresql://usuario:senha@host:5432/postgres' bash restaurar.sh banco rpguild-AAAAMMDD-HHMM.dump
+   RESTAURAR_PARA='postgresql://usuario:senha@host:5432/postgres' bash restaurar.sh banco rpguild-AAAAMMDD.dump
    ```
 
 4. Para voltar a produção, troque a `ConnectionStrings__Default` no `.env` e suba com `docker compose -f docker-compose.prod.yml up -d`. Os lembretes agendados voltam junto: os que já venceram podem ser enviados na subida.
