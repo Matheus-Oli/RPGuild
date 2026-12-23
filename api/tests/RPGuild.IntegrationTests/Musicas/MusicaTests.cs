@@ -323,6 +323,82 @@ public sealed class MusicaTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
+    public async Task PorCima_Mestre_TocaMudaEPara_SemMexerNaPrincipal()
+    {
+        // Arrange
+        var (mestre, jogador) = await _factory.CriarDoisUsuariosLogadosAsync();
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+        await _factory.AdicionarJogadorAsync(campanha.Id, jogador);
+        var principal = (await EnviarOkAsync(mestre, campanha.Id)).GetProperty("id").GetGuid();
+        var chuva = (await EnviarOkAsync(mestre, campanha.Id, "Chuva")).GetProperty("id").GetGuid();
+        await ControlarAsync(mestre, campanha.Id, new { trackId = principal, playing = true, positionMs = 0, repeat = "all" });
+        using var doMestre = _factory.CriarClienteAutenticado(mestre.AccessToken);
+        using var doJogador = _factory.CriarClienteAutenticado(jogador.AccessToken);
+        var url = $"{Musicas(campanha.Id)}/player/layers/{chuva}";
+
+        // Act
+        var toca = await doMestre.PutAsJsonAsync(url, new { volume = 50, loop = true });
+        var inicio = (await VerAsync(jogador, campanha.Id)).GetProperty("player").GetProperty("layers")[0];
+        var muda = await doMestre.PutAsJsonAsync(url, new { volume = 20, loop = false });
+        var mudado = (await VerAsync(jogador, campanha.Id)).GetProperty("player");
+        var negado = await doJogador.DeleteAsync(url);
+        var volumeErrado = await doMestre.PutAsJsonAsync(url, new { volume = 101, loop = false });
+        var para = await (await doMestre.DeleteAsync(url)).Content.ReadFromJsonAsync<JsonElement>();
+
+        // Assert
+        toca.StatusCode.ShouldBe(HttpStatusCode.OK);
+        muda.StatusCode.ShouldBe(HttpStatusCode.OK);
+        negado.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        volumeErrado.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        inicio.GetProperty("track").GetProperty("name").GetString().ShouldBe("Chuva");
+        inicio.GetProperty("volume").GetInt32().ShouldBe(50);
+        var depois = mudado.GetProperty("layers")[0];
+        depois.GetProperty("volume").GetInt32().ShouldBe(20);
+        depois.GetProperty("loop").GetBoolean().ShouldBeFalse();
+        depois.GetProperty("startedAt").GetDateTimeOffset().ShouldBe(inicio.GetProperty("startedAt").GetDateTimeOffset());
+        mudado.GetProperty("track").GetProperty("id").GetGuid().ShouldBe(principal);
+        para.GetProperty("layers").GetArrayLength().ShouldBe(0);
+        para.GetProperty("playing").GetBoolean().ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task PorCima_LimiteVideoEPararTudo()
+    {
+        // Arrange
+        var mestre = await _factory.CriarUsuarioELogarAsync();
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+        using var cliente = _factory.CriarClienteAutenticado(mestre.AccessToken);
+        var video = (await (await cliente.PostAsJsonAsync(
+            $"{Musicas(campanha.Id)}/tracks/youtube", new { videoId = "dQw4w9WgXcQ", name = "Vídeo", durationMs = 60_000 }))
+            .Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var camadas = $"{Musicas(campanha.Id)}/player/layers";
+        var ids = new List<Guid>();
+        for (var i = 0; i < 5; i++)
+        {
+            ids.Add((await EnviarOkAsync(mestre, campanha.Id, $"Som {i}")).GetProperty("id").GetGuid());
+        }
+
+        // Act
+        var doVideo = await cliente.PutAsJsonAsync($"{camadas}/{video}", new { volume = 50, loop = true });
+        foreach (var id in ids.Take(4))
+        {
+            (await cliente.PutAsJsonAsync($"{camadas}/{id}", new { volume = 50, loop = true })).StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+
+        var quinto = await cliente.PutAsJsonAsync($"{camadas}/{ids[4]}", new { volume = 50, loop = true });
+        await cliente.DeleteAsync($"{Musicas(campanha.Id)}/tracks/{ids[0]}");
+        var semOApagado = (await VerAsync(mestre, campanha.Id)).GetProperty("player").GetProperty("layers").GetArrayLength();
+        var silencio = await (await cliente.DeleteAsync($"{Musicas(campanha.Id)}/player")).Content.ReadFromJsonAsync<JsonElement>();
+
+        // Assert
+        doVideo.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        quinto.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        semOApagado.ShouldBe(3);
+        silencio.GetProperty("layers").GetArrayLength().ShouldBe(0);
+        silencio.GetProperty("playing").GetBoolean().ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Avancar_Cruzando_AceitaAntesDoFim()
     {
         // Arrange

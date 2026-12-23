@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Escolha } from '@/components/comum/Escolha'
 import { useArraste } from '@/features/musica/useArraste'
 import type { Tocador, Transicao } from '@/lib/api/musicas'
@@ -27,7 +28,7 @@ export function TransicaoDasMusicas({
 
   return (
     <div className="mu-transicao">
-      <span>Transição</span>
+      <b>Transição entre músicas</b>
       <Escolha
         compacta
         rotulo="Transição entre músicas"
@@ -39,13 +40,14 @@ export function TransicaoDasMusicas({
         <div className="mu-duracao">
           <input
             type="range"
-            className="mu-barra"
+            className="mu-fina"
             min={0}
             max={10000}
             step={500}
             value={mostrado}
             aria-label="Duração da transição"
             aria-valuetext={segundos(mostrado)}
+            style={{ '--parte': `${mostrado / 100}%` } as CSSProperties}
             {...eventos}
           />
           <span className="tabular-nums">{segundos(mostrado)}</span>

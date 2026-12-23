@@ -26,7 +26,7 @@ export function PainelDaMesa({
 }) {
   const painel = useRef<HTMLDivElement>(null)
   const [posicao, setPosicao] = useState<{ top: number; right: number } | null>(null)
-  const { tocador, podeControlar, musicas, campanhaId, bloqueado } = mesa
+  const { tocador, sons, podeControlar, musicas, campanhaId, bloqueado } = mesa
   const musica = tocador.track
   const { fechada, setFechada } = useJanelaDoYoutube()
 
@@ -67,13 +67,13 @@ export function PainelDaMesa({
     }
   }, [ancora, onFechar])
 
-  if (!musica) return null
+  if (!musica && !sons.length) return null
 
   const mandar = (pedido: Parameters<typeof controlarTocador>[1]) =>
     void controlarTocador(campanhaId, pedido).catch((e: unknown) =>
       avisar(mensagemDoErro(e), 'erro'),
     )
-  const i = musicas.findIndex((m) => m.id === musica.id)
+  const i = musicas.findIndex((m) => m.id === musica?.id)
   const proxima = musicas.length > 1 ? musicas[(i + 1) % musicas.length] : null
 
   return createPortal(
@@ -87,25 +87,35 @@ export function PainelDaMesa({
     >
       <div className="mu-painel-cab">
         <span className="mu-painel-titulo">
-          {tocador.playing ? 'Tocando na mesa' : 'Pausada na mesa'}
+          {musica && !tocador.playing ? 'Pausada na mesa' : 'Tocando na mesa'}
         </span>
         <button type="button" className="mu-icone" aria-label="Fechar" onClick={onFechar}>
           <X aria-hidden="true" size={16} strokeWidth={1.8} />
         </button>
       </div>
-      <b className="mu-nome">{musica.name}</b>
+      {musica && (
+        <b className="mu-corta" title={musica.name}>
+          {musica.name}
+        </b>
+      )}
+      {sons.length > 0 && (
+        <span className="text-sm break-words">
+          {musica ? 'Por cima: ' : ''}
+          {sons.map((s) => s.track.name).join(', ')}
+        </span>
+      )}
       {bloqueado && (
         <small className="text-muted-foreground">
           O navegador segurou o som: clique em qualquer lugar da página para ouvir.
         </small>
       )}
-      {musica.youtubeId && tocador.playing && fechada && (
+      {musica?.youtubeId && tocador.playing && fechada && (
         <button type="button" className="mu-alternar" onClick={() => setFechada(false)}>
           <TvMinimalPlay aria-hidden="true" size={15} strokeWidth={1.8} />
           Abrir o vídeo para ouvir
         </button>
       )}
-      {podeControlar && (
+      {podeControlar && musica && (
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

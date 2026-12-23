@@ -1433,6 +1433,13 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("track_id");
 
+                    b.Property<string>("PorCima")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("layers")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<int>("PosicaoMs")
                         .HasColumnType("integer")
                         .HasColumnName("position_ms");

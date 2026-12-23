@@ -8,6 +8,17 @@ function novoAudio() {
   return audio
 }
 
+let pode: boolean | undefined
+/** No iPhone o volume do áudio é só de leitura: quem manda é o botão do aparelho. */
+export function podeMudarVolume(): boolean {
+  if (pode === undefined) {
+    const audio = new Audio()
+    audio.volume = 0.5
+    pode = audio.volume === 0.5
+  }
+  return pode
+}
+
 function esvaziar(audio: HTMLAudioElement) {
   audio.pause()
   audio.removeAttribute('src')
@@ -20,19 +31,13 @@ function esvaziar(audio: HTMLAudioElement) {
  * mudar o volume (nem dar play num segundo áudio sem um toque): lá fica um só e a troca é seca.
  */
 export class MesaDeAudio {
-  readonly fazTransicao: boolean
+  private readonly fazTransicao = podeMudarVolume()
   private readonly decks = [novoAudio(), novoAudio()]
   private atual = 0
   private saida: { desde: number; ms: number; ganho: number } | null = null
   private volume = 1
   private ganho: () => number = () => 1
   private relogio = 0
-
-  constructor() {
-    const [a] = this.decks
-    a.volume = 0.5
-    this.fazTransicao = a.volume === 0.5
-  }
 
   /** O áudio da música que toca (ou vai tocar) agora. */
   get audio() {
