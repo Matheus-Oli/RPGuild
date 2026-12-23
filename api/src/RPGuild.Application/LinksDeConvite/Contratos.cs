@@ -28,6 +28,16 @@ public sealed record ConviteDoLinkResponse(
     int? TotalDeJogadores,
     DateTimeOffset ExpiraEm);
 
+/// <summary>
+/// O que a prévia do link mostra ao ser colado no WhatsApp, Discord etc. É público: quem tem o link vê. Só isto, sem ids,
+/// nicks nem quem joga.
+/// </summary>
+/// <param name="Tipo">Um dos <see cref="TiposDeLink"/>.</param>
+/// <param name="Nome">Quem convida.</param>
+/// <param name="CampanhaNome">Null no link de amizade.</param>
+/// <param name="ImagemUrl">O banner ou a capa da campanha; na amizade, o avatar. Null se não há.</param>
+public sealed record PreviaDoLinkResponse(string Tipo, string Nome, string? CampanhaNome, string? ImagemUrl);
+
 public static class TiposDeLink
 {
     public const string Amizade = "friend";

@@ -454,6 +454,7 @@ DELETE /campaign-invites/{id} (mestre cancela)
 GET, POST e DELETE /campaigns/{id}/invite-link (link da campanha; só o mestre) → {link} · {code, createdAt, expiresAt}
 GET, POST e DELETE /friends/invite-link (meu link de amizade)
 GET /invite-links/{code} (o que quem abre vê; exige login)
+GET /invite-links/{code}/preview (sem login; para a prévia do link) → {type, name, campaignName, imageUrl}
 POST /invite-links/{code}/accept (vira amigo ou jogador na hora)
 ```
 
