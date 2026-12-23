@@ -23,6 +23,10 @@ public sealed class NotificacaoRepositoryFalso : INotificacaoRepository
     public Task<Notificacao?> BuscarDoUsuarioAsync(Guid id, Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(Notificacoes.SingleOrDefault(n => n.Id == id && n.UserId == userId));
 
+    public Task<IReadOnlyList<Notificacao>> NaoLidasDaConversaAsync(
+        IReadOnlyCollection<Guid> userIds, Guid conversaId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task MarcarTodasComoLidasAsync(Guid userId, DateTimeOffset agora, CancellationToken cancellationToken)
     {
         foreach (var notificacao in Notificacoes.Where(n => n.UserId == userId))

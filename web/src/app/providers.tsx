@@ -3,11 +3,13 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useCampanhasAoVivo } from '@/lib/api/campanhas'
 import { renovarSessao } from '@/lib/api/client'
 import { useConversasAoVivo } from '@/lib/api/conversas'
+import { useUsuario } from '@/lib/api/me'
 import { useNotificacoesAoVivo } from '@/lib/api/notificacoes'
 import { ehServidorForaDoAr, isApiError } from '@/lib/api/problem'
 import { useSessao } from '@/lib/api/session'
 import { useTabernaAoVivo } from '@/lib/api/taberna'
 import { avisar } from '@/lib/avisos'
+import { useAvisosEmDia } from '@/lib/avisosNoAparelho'
 import { aoServidorVoltar, useServidor } from '@/lib/servidor'
 import { useConexaoDoSininho } from '@/lib/tempo-real/sininho'
 
@@ -83,6 +85,7 @@ function TempoReal() {
   useConversasAoVivo()
   useTabernaAoVivo()
   useCampanhasAoVivo()
+  useAvisosEmDia(useUsuario().usuario?.id)
   return null
 }
 

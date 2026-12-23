@@ -128,7 +128,7 @@ useEventoDaCampanha('SessionChanged', ({ campaignId }) => recarregar(campaignId)
 
 O sino do menu (`src/components/layout/Sininho.tsx`), com o painel em `src/features/notificacoes/`, igual ao protótipo no PC e no celular. Deslogado, o sino só leva ao login (sem contador e sem painel).
 
-- **Contador:** `useNaoLidas()` (`src/lib/api/notificacoes.ts`, `['notificacoes', 'nao-lidas']`) busca `GET /api/notifications/unread-count` ao entrar; depois, quem atualiza é o `UnreadCount`. Sem número quando é 0 (acima de 99, "99+"). O mesmo total vai para o título da aba: "(3) RPGuild".
+- **Contador:** `useNaoLidas()` (`src/lib/api/notificacoes.ts`, `['notificacoes', 'nao-lidas']`) busca `GET /api/notifications/unread-count` ao entrar; depois, quem atualiza é o `UnreadCount`. Sem número quando é 0 (acima de 99, "99+"). O mesmo total, mais os grupos novos do chat, vai para o título da aba: "(3) RPGuild".
 - **Notificação nova** (`NotificationCreated`): o contador sobe e o sino dá uma balançada curta (sem aviso flutuante e sem som; sem a balançada com o movimento reduzido no sistema).
 - **Painel:** só as não lidas, as mais novas primeiro (`GET /api/notifications?unread=true&limit=20`, `useInfiniteQuery` em `['notificacoes', 'lista']`). Só busca na primeira vez que abre; a próxima página vem pelo `nextCursor` ao rolar até o fim (ou em "Carregar mais"). Abre e fecha como no protótipo: clique fora e Esc fecham, e com Esc o foco volta ao sino.
 - **Ações** (`useAcoesDasNotificacoes`), que mudam a lista e o contador na hora, antes da resposta:
@@ -158,8 +158,9 @@ Conversas entre amigos e em grupo, em `/mensagens/:id?/:painel?` (`src/features/
 - **Dados e envio:** `src/lib/api/conversas.ts`. O envio aparece na hora; se falhar, a mensagem fica em vermelho com "Tentar de novo" e "Descartar". As mensagens antigas carregam ao rolar para cima.
 - **Foto:** uma por mensagem, pelo botão ou colando na caixa de escrever. `prepararFoto` (`src/lib/prepararFoto.ts`) reduz no navegador antes de subir: até 1600 px no maior lado e 500 KB, em WebP (JPEG no Safari), sem os dados escondidos do arquivo (EXIF). O GIF sobe como veio, até 1 MB. "Tentar de novo" não sobe outra vez a foto que já subiu.
 - **Tempo real:** a mesma conexão do sininho (`src/lib/tempo-real/sininho.ts`). Ao reconectar, a lista e a conversa aberta são buscadas de novo.
-- **Não lidas:** número no ícone e somado ao título da aba. A conversa só conta como lida com a janela em foco.
+- **Não lidas:** número no ícone. No sininho entra um aviso por conversa, que some ao ler. A conversa só conta como lida com a janela em foco.
 - **Som:** curto, gerado no navegador (`src/lib/somDasMensagens.ts`), com o botão de desligar no topo da lista; a escolha fica no navegador.
+- **Avisos no aparelho:** `src/lib/avisosNoAparelho.ts` liga e desliga (botão do sino no topo da lista, e um convite que dá para dispensar); `public/sw.js` mostra o aviso e, no toque, abre a conversa sem recarregar a página. O service worker só cuida disso: não há cache. Sair da conta desliga. No iPhone e no iPad, só funciona com o site na Tela de Início (por isso o `manifest.webmanifest`), e o convite explica como.
 - **Atalhos:** botão Mensagem no perfil de um amigo e na lista de amigos da Taberna.
 - A área das mensagens é `column-reverse`: o zero da rolagem é o fim da conversa.
 

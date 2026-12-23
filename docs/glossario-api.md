@@ -385,6 +385,7 @@ Valores que **não** mudam: os slugs dos sistemas (`dnd2024`, `ordem2`, `t20`, `
 | 26 | `sessao_conflito` | `session_conflict` |
 | 28 | `documento_publicado` | `document_published` |
 | 29 | `documento_editado` | `document_updated` |
+| — | — (novo) | `conversation_message` |
 
 **Chaves de `dados` das notificações** (só as que não estão em [Comuns](#comuns)):
 
@@ -397,6 +398,7 @@ Valores que **não** mudam: os slugs dos sistemas (`dnd2024`, `ordem2`, `t20`, `
 | `sessaoId` | `sessionId` | 19 a 26 |
 | `resultado` | `result` | 15 |
 | `documentoId` | `documentId` | 28, 29 |
+| — (novo) | `conversationId`, `groupName` | `conversation_message` |
 | `conflitoComId`, `conflitoComTitulo`, `conflitoComCampanhaId`, `conflitoComCampanhaNome`, `conflitoComInicio`, `conflitoComDuracaoMin` | `conflictWithId`, `conflictWithTitle`, `conflictWithCampaignId`, `conflictWithCampaignName`, `conflictWithStart`, `conflictWithDurationMin` | 26 |
 | `userId`, `nome`, `nick`, `campanhaId`, `campanhaNome`, `titulo`, `inicio`, `duracaoMin`, `status`, `motivo`, `mensagem` | como em [Comuns](#comuns) | vários |
 

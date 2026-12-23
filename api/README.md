@@ -1318,7 +1318,14 @@ Mensagens privadas entre amigos (1 a 1) e em grupo, em `/api/conversations`. Tud
 - **Limite:** 15 mensagens a cada 10 s por pessoa em cada conversa; acima disso, 429.
 - **Guarda de 1 ano:** o job `limpeza-de-mensagens` apaga as mais antigas (veja [Jobs](#jobs-hangfire)).
 - **Exclusão da conta:** as conversas 1 a 1 da pessoa são apagadas, e ela sai dos grupos pela mesma regra do dono.
-- As mensagens não criam notificação no sininho nem e-mail, e o texto nunca vai para o log. Não há criptografia de ponta a ponta.
+- O texto das mensagens nunca vai para o log, e elas não geram e-mail. Não há criptografia de ponta a ponta.
+
+**Avisos de mensagem nova** (`AvisosDeMensagem`): 3 s depois do envio, quem ainda não leu é avisado; quem está com a conversa aberta já leu e não recebe nada. Numa rajada, só a última mensagem avisa.
+
+- **Sininho:** `conversation_message`, com `{conversationId, groupName, userId, name, nick}`. Um por conversa até a pessoa ler; ler a conversa, sair do grupo ou excluí-lo marca o aviso como lido.
+- **Aparelho (Web Push):** para cada navegador em que a pessoa ligou, com quem escreveu e o começo do texto (até 140 caracteres), cifrado para só o aparelho ler. Rotas em `/api/push`: `GET /key` (a chave pública), `PUT /subscription` `{endpoint, p256dh, auth}` e `DELETE /subscription` `{endpoint}`. Só são aceitos endereços dos serviços do Google, da Apple, da Mozilla e da Microsoft; até 10 aparelhos por pessoa. A assinatura que o serviço diz não existir mais é apagada, e trocar a senha ou o e-mail apaga todas (o aparelho em uso liga de novo sozinho na próxima visita).
+- **Chaves:** o par VAPID sai da `Jwt:Key` (HKDF), então não há variável nova no `.env`.
+- **Fila:** na memória (`FilaDeAvisosDeMensagem`), sem gravar jobs no banco. Se a API reiniciar, os avisos dos últimos segundos se perdem, e a mensagem continua como não lida.
 
 **Tempo real:** eventos do `NotificationHub`, só para quem participa: `ConversationMessage` `{conversationId, message}`, `ConversationMessageDeleted` `{conversationId, messageId}`, `ConversationRead` `{conversationId, userId, readUntil}`, `ConversationTyping` `{conversationId, userId}` e `ConversationChanged` `{conversationId, action: "created" | "updated" | "deleted"}` (`deleted` também para quem saiu ou foi tirado). A emissão fica no `EventosDasConversas`, com a porta `IConversasTempoReal`; falha ao empurrar só vira log.
 

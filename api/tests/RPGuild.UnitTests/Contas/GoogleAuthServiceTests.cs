@@ -35,7 +35,7 @@ public class GoogleAuthServiceTests
             _tokensDeCadastro,
             _identity,
             _tokens,
-            new RefreshTokenService(_refreshTokens, new FakeTimeProvider(Agora)),
+            new RefreshTokenService(_refreshTokens, Substitute.For<IAssinaturaDePushRepository>(), new FakeTimeProvider(Agora)),
             _notificador);
     }
 

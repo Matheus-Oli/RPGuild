@@ -1,4 +1,13 @@
-import { Bell, Calendar, File, Swords, Trash2, Users, type LucideIcon } from 'lucide-react'
+import {
+  Bell,
+  Calendar,
+  File,
+  MessageCircle,
+  Swords,
+  Trash2,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import { useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { Link } from 'react-router'
 import { quandoFoi } from '@/lib/datas'
@@ -36,6 +45,11 @@ const CATEGORIAS: Record<
   conflito: { fundo: 'rgb(var(--terracota-rgb) / 0.15)', cor: 'var(--terracota)', Icone: Swords },
   amigo: { fundo: 'rgb(var(--azul-escuro-rgb) / 0.12)', cor: 'var(--azul-escuro)', Icone: Users },
   doc: { fundo: 'rgb(var(--papiro-escuro-rgb) / 0.55)', cor: 'var(--tinta)', Icone: File },
+  mensagem: {
+    fundo: 'rgb(var(--azul-escuro-rgb) / 0.12)',
+    cor: 'var(--azul-escuro)',
+    Icone: MessageCircle,
+  },
   outra: { fundo: 'rgb(var(--papiro-escuro-rgb) / 0.55)', cor: 'var(--tinta)', Icone: Bell },
 }
 
