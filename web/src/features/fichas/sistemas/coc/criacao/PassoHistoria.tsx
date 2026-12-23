@@ -154,8 +154,8 @@ export function PassoEquipamento({ estado: e, mudar, ficha, epoca }: PropsDoPass
 
 const CAMPOS_DA_IDENTIDADE = [
   { id: 'genero', rotulo: 'Gênero', exemplo: '' },
-  { id: 'residencia', rotulo: 'Residência', exemplo: 'Ex.: Arkham, Massachusetts' },
-  { id: 'nascimento', rotulo: 'Local de nascimento', exemplo: 'Ex.: Boston' },
+  { id: 'residencia', rotulo: 'Residência', exemplo: 'Ex.: Cidade e estado' },
+  { id: 'nascimento', rotulo: 'Local de nascimento', exemplo: 'Ex.: Cidade e país' },
 ] as const
 
 /** Passo 8: nome (obrigatório), retrato e os dados pessoais. */
@@ -174,7 +174,7 @@ export function PassoDetalhes({ estado: e, mudar }: PropsDoPasso) {
           value={e.nome}
           maxLength={80}
           autoComplete="off"
-          placeholder="Ex.: Harvey Walters"
+          placeholder="Nome do investigador"
           onChange={(ev) => mudar({ nome: ev.target.value })}
         />
       </label>

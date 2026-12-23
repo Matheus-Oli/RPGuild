@@ -18,7 +18,17 @@ export interface MenuDaCampanhaProps {
   irPara: (id: IdDaSecao) => void
   /** A seção é novidade e a pessoa ainda não abriu. */
   ehNova: (id: IdDaSecao) => boolean
+  /** Mensagens não lidas no chat da campanha. */
+  naoLidas: number
 }
+
+/** Quantas mensagens do chat faltam ler. */
+export const ContaDoChat = ({ total }: { total: number }) => (
+  <span className="camp-conta">
+    {total > 99 ? '99+' : total}
+    <span className="sr-only"> não lidas</span>
+  </span>
+)
 
 export const Selo = () => <span className="camp-novidade">Novidade!</span>
 
@@ -92,6 +102,7 @@ export function MenuLateral({
   irParaArea,
   irPara,
   ehNova,
+  naoLidas,
 }: MenuDaCampanhaProps & { nome: string }) {
   const estreita = useTelaEstreita()
   const [recolhido, setRecolhido] = useState(() => lerJson(CHAVE_RECOLHIDO, false))
@@ -132,7 +143,8 @@ export function MenuLateral({
             const temRamos = !soIcones && secoes.length > 1
             const aberta = temRamos && ativa && !semRamos
             // Com os atalhos à vista, o selo fica no atalho, e não na área.
-            const nova = !aberta && secoes.some(ehNova)
+            const conta = id === 'chat' ? naoLidas : 0
+            const nova = !conta && !aberta && secoes.some(ehNova)
             return (
               <li key={id}>
                 <button
@@ -152,6 +164,7 @@ export function MenuLateral({
                 >
                   <Icone aria-hidden="true" size={24} strokeWidth={1.6} />
                   <span className={cn('flex-auto', soIcones && 'sr-only')}>{titulo}</span>
+                  {conta > 0 && <ContaDoChat total={conta} />}
                   {nova && (soIcones ? <span className="camp-novidade-ponto" /> : <Selo />)}
                   {temRamos && (
                     <ChevronDown

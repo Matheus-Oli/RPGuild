@@ -128,7 +128,7 @@ useEventoDaCampanha('SessionChanged', ({ campaignId }) => recarregar(campaignId)
 
 O sino do menu (`src/components/layout/Sininho.tsx`), com o painel em `src/features/notificacoes/`, igual ao protótipo no PC e no celular. Deslogado, o sino só leva ao login (sem contador e sem painel).
 
-- **Contador:** `useNaoLidas()` (`src/lib/api/notificacoes.ts`, `['notificacoes', 'nao-lidas']`) busca `GET /api/notifications/unread-count` ao entrar; depois, quem atualiza é o `UnreadCount`. Sem número quando é 0 (acima de 99, "99+"). O mesmo total vai para o título da aba: "(3) RPGuild".
+- **Contador:** `useNaoLidas()` (`src/lib/api/notificacoes.ts`, `['notificacoes', 'nao-lidas']`) busca `GET /api/notifications/unread-count` ao entrar; depois, quem atualiza é o `UnreadCount`. Sem número quando é 0 (acima de 99, "99+"). O mesmo total, mais os grupos novos do chat, vai para o título da aba: "(3) RPGuild".
 - **Notificação nova** (`NotificationCreated`): o contador sobe e o sino dá uma balançada curta (sem aviso flutuante e sem som; sem a balançada com o movimento reduzido no sistema).
 - **Painel:** só as não lidas, as mais novas primeiro (`GET /api/notifications?unread=true&limit=20`, `useInfiniteQuery` em `['notificacoes', 'lista']`). Só busca na primeira vez que abre; a próxima página vem pelo `nextCursor` ao rolar até o fim (ou em "Carregar mais"). Abre e fecha como no protótipo: clique fora e Esc fecham, e com Esc o foco volta ao sino.
 - **Ações** (`useAcoesDasNotificacoes`), que mudam a lista e o contador na hora, antes da resposta:
@@ -156,9 +156,12 @@ novo_tipo: (d) => ({
 Conversas entre amigos e em grupo, em `/mensagens/:id?/:painel?` (`src/features/mensagens/`), com o ícone no menu (`src/components/layout/BotaoDeMensagens.tsx`). No PC, a lista fica ao lado da conversa; no celular, uma tela por vez. `/mensagens/novo-grupo` e o painel `grupo` são telas da própria página, sem popup.
 
 - **Dados e envio:** `src/lib/api/conversas.ts`. O envio aparece na hora; se falhar, a mensagem fica em vermelho com "Tentar de novo" e "Descartar". As mensagens antigas carregam ao rolar para cima.
+- **Foto:** uma por mensagem, pelo botão ou colando na caixa de escrever. `prepararFoto` (`src/lib/prepararFoto.ts`) reduz no navegador antes de subir: até 1600 px no maior lado e 500 KB, em WebP (JPEG no Safari), sem os dados escondidos do arquivo (EXIF). O GIF sobe como veio, até 1 MB. "Tentar de novo" não sobe outra vez a foto que já subiu.
 - **Tempo real:** a mesma conexão do sininho (`src/lib/tempo-real/sininho.ts`). Ao reconectar, a lista e a conversa aberta são buscadas de novo.
-- **Não lidas:** número no ícone e somado ao título da aba. A conversa só conta como lida com a janela em foco.
+- **Não lidas:** número no ícone. No sininho entra um aviso por conversa, que some ao ler. A conversa só conta como lida com a janela em foco.
 - **Som:** curto, gerado no navegador (`src/lib/somDasMensagens.ts`), com o botão de desligar no topo da lista; a escolha fica no navegador.
+- **Chat da campanha:** a mesma conversa aparece na lista e na área Chat da página da campanha (`src/features/campanhas/pagina/SecaoChat.tsx`), com as não lidas no menu lateral e na barra do celular. A chave `chatOff` das regras da mesa desliga (`pagina/chat.ts`).
+- **Avisos no aparelho:** `src/lib/avisosNoAparelho.ts` liga e desliga (botão do sino no topo da lista, e um convite que dá para dispensar); `public/sw.js` mostra o aviso e, no toque, abre a conversa sem recarregar a página. O service worker só cuida disso: não há cache. Sair da conta desliga. No iPhone e no iPad, só funciona com o site na Tela de Início (por isso o `manifest.webmanifest`), e o convite explica como.
 - **Atalhos:** botão Mensagem no perfil de um amigo e na lista de amigos da Taberna.
 - A área das mensagens é `column-reverse`: o zero da rolagem é o fim da conversa.
 
@@ -548,7 +551,7 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - O ⋯ de cada cartão da lista renomeia, trava e exclui sem abrir o mapa. Jogador só renomeia; num mapa travado, não vê o ⋯.
 - É um quadro livre, no jeito do Miro: cards, textos, formas, desenhos à mão, molduras e balões de comentário em qualquer lugar. A tela é do [React Flow](https://reactflow.dev) (`@xyflow/react`, MIT; o crédito no pé fica à vista, como a licença gratuita pede), em `features/mapa-mental/Quadro.tsx`, com os itens em `itens.tsx` e as linhas em `LigacaoDoQuadro.tsx`.
 - O estado mora fora do React, no `EditorDoQuadro.ts` (`assinar` e `ver`): seleção, arrasto, gravação e desfazer. `conteudo.ts` compara o que está na tela com o que está salvo e manda só a diferença; as mudanças dos outros entram por baixo do que ainda não foi enviado. Desfazer vale só para as próprias ações.
-- `BarraDeFerramentas` fica do lado no PC e embaixo no celular; `useCriarNoQuadro` faz os gestos que criam (clicar põe, arrastar escolhe o tamanho). `FerramentasDaSelecao` segue o que está selecionado. Os atalhos estão em `useTeclasDoQuadro` e as letras das ferramentas, em `ferramentas.ts`.
+- `BarraDeFerramentas` fica do lado no PC e embaixo no celular; o botão Foto dela cria um card com a foto no meio do que está à vista, reduzida como a das [mensagens](#mensagens) (a do `PainelDoItem` também); `useCriarNoQuadro` faz os gestos que criam (clicar põe, arrastar escolhe o tamanho). `FerramentasDaSelecao` segue o que está selecionado. Os atalhos estão em `useTeclasDoQuadro` e as letras das ferramentas, em `ferramentas.ts`.
 - Arrastar uma moldura leva o que está dentro dela, e arrastar um item leva os balões de comentário presos nele (`levarOQueEstaDentro`).
 - `BalaoDeComentario`: a ferramenta de comentar abre a conversa onde a pessoa tocar. O item do tipo `comment` só nasce com o primeiro comentário e some com o último.
 - `Ponteiros` mostra o cursor dos outros ao vivo (`useMandarPonteiro` manda o seu, no máximo a cada 80 ms).

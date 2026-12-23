@@ -224,6 +224,11 @@ public sealed class MusicaService(
                     return;
                 }
 
+                if (tocador.PorCima.Any(s => s.MusicaId == musicaId))
+                {
+                    tocador.MudarPorCima([.. tocador.PorCima.Where(s => s.MusicaId != musicaId)]);
+                }
+
                 if (tocador.MusicaId == musicaId)
                 {
                     tocador.Mudar(null, tocando: false, 0, tocador.Repeticao, agora);
@@ -279,7 +284,15 @@ public sealed class MusicaService(
                     posicao = posicao >= musica.DuracaoMs ? 0 : posicao;
                 }
 
-                tocador.Mudar(musica?.Id, request.Tocando, posicao, request.Repeticao!, agora);
+                if (musica is not null && request.Tocando && musica.Id != tocador.MusicaId)
+                {
+                    tocador.Trocar(lista.FirstOrDefault(m => m.Id == tocador.MusicaId), musica, posicao, request.Repeticao!, agora);
+                }
+                else
+                {
+                    tocador.Mudar(musica?.Id, request.Tocando, posicao, request.Repeticao!, agora);
+                }
+
                 await musicas.SalvarAlteracoesAsync(cancellationToken);
                 estado = Resposta(tocador, lista);
             },
@@ -294,7 +307,164 @@ public sealed class MusicaService(
     }
 
     /// <summary>
-    /// A música acabou e a lista segue. Qualquer membro pode avisar (o mestre pode não estar na tela): vale só o primeiro
+    /// Toca um som por cima da principal, ou muda o volume e a repetição do que já toca (sem recomeçar).
+    /// </summary>
+    public Task<Resultado<TocadorResponse>> TocarPorCimaAsync(
+        Guid userId, Guid campanhaId, Guid musicaId, TocarPorCimaRequest request, CancellationToken cancellationToken) =>
+        MudarPorCimaAsync(
+            userId,
+            campanhaId,
+            (sons, lista, agora) =>
+            {
+                if (lista.FirstOrDefault(m => m.Id == musicaId) is not { } musica)
+                {
+                    return ErrosDasMusicas.MusicaNaoEncontrada;
+                }
+
+                if (musica.YoutubeId is not null)
+                {
+                    return ErrosDasMusicas.VideoPorCima;
+                }
+
+                var i = sons.FindIndex(s => s.MusicaId == musicaId);
+                if (i >= 0)
+                {
+                    // Deixando de repetir, termina a volta atual em vez de sumir por já ter passado da duração.
+                    var volta = (long)Math.Max(0, (agora - sons[i].IniciadoEm).TotalMilliseconds) / musica.DuracaoMs;
+                    sons[i] = sons[i] with
+                    {
+                        Volume = request.Volume,
+                        Repete = request.Repete,
+                        IniciadoEm = sons[i].IniciadoEm.AddMilliseconds(volta * musica.DuracaoMs),
+                    };
+                    return null;
+                }
+
+                if (sons.Count >= SomPorCima.MaximoPorVez)
+                {
+                    return ErrosDasMusicas.MuitosSonsPorCima;
+                }
+
+                sons.Add(new SomPorCima(musicaId, request.Volume, request.Repete, agora));
+                return null;
+            },
+            cancellationToken);
+
+    public Task<Resultado<TocadorResponse>> PararPorCimaAsync(
+        Guid userId, Guid campanhaId, Guid musicaId, CancellationToken cancellationToken) =>
+        MudarPorCimaAsync(
+            userId,
+            campanhaId,
+            (sons, _, _) =>
+            {
+                sons.RemoveAll(s => s.MusicaId == musicaId);
+                return null;
+            },
+            cancellationToken);
+
+    /// <summary>
+    /// Silêncio: para a principal e tudo que toca por cima.
+    /// </summary>
+    public async Task<Resultado<TocadorResponse>> PararTudoAsync(
+        Guid userId, Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        TocadorResponse? estado = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                var agora = relogio.GetUtcNow();
+                var tocador = await musicas.TocadorParaAlterarAsync(campanhaId, agora, cancellationToken);
+                tocador.Mudar(null, tocando: false, 0, tocador.Repeticao, agora);
+                tocador.MudarPorCima([]);
+                await musicas.SalvarAlteracoesAsync(cancellationToken);
+                estado = Resposta(tocador, []);
+            },
+            cancellationToken);
+
+        await eventos.MudouAsync(campanhaId, estado!, listaMudou: false, cancellationToken);
+        return estado!;
+    }
+
+    private async Task<Resultado<TocadorResponse>> MudarPorCimaAsync(
+        Guid userId,
+        Guid campanhaId,
+        Func<List<SomPorCima>, IReadOnlyList<MusicaDaCampanha>, DateTimeOffset, Erro?> mudar,
+        CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        Erro? erro = null;
+        TocadorResponse? estado = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                var agora = relogio.GetUtcNow();
+                var tocador = await musicas.TocadorParaAlterarAsync(campanhaId, agora, cancellationToken);
+                var lista = await musicas.ListarAsync(campanhaId, cancellationToken);
+
+                // Os que tocaram uma vez e acabaram saem aqui: ninguém avisa o fim deles.
+                var sons = tocador.PorCima
+                    .Where(s => lista.FirstOrDefault(m => m.Id == s.MusicaId) is { } m && !s.Acabou(m.DuracaoMs, agora))
+                    .ToList();
+                erro = mudar(sons, lista, agora);
+                if (erro is not null)
+                {
+                    return;
+                }
+
+                tocador.MudarPorCima(sons);
+                await musicas.SalvarAlteracoesAsync(cancellationToken);
+                estado = Resposta(tocador, lista);
+            },
+            cancellationToken);
+        if (erro is not null)
+        {
+            return erro;
+        }
+
+        await eventos.MudouAsync(campanhaId, estado!, listaMudou: false, cancellationToken);
+        return estado!;
+    }
+
+    /// <summary>
+    /// Como uma música dá lugar à outra. A que toca não para nem muda de ponto.
+    /// </summary>
+    public async Task<Resultado<TocadorResponse>> MudarTransicaoAsync(
+        Guid userId, Guid campanhaId, MudarTransicaoRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        TocadorResponse? estado = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                var tocador = await musicas.TocadorParaAlterarAsync(campanhaId, relogio.GetUtcNow(), cancellationToken);
+                tocador.MudarTransicao(request.Tipo!, request.DuracaoMs);
+                await musicas.SalvarAlteracoesAsync(cancellationToken);
+                estado = Resposta(tocador, await musicas.ListarAsync(campanhaId, cancellationToken));
+            },
+            cancellationToken);
+
+        await eventos.MudouAsync(campanhaId, estado!, listaMudou: false, cancellationToken);
+        return estado!;
+    }
+
+    /// <summary>
+    /// A música acabou (ou está na hora de cruzar com a próxima) e a lista segue. Qualquer membro pode avisar (o mestre pode não estar na tela): vale só o primeiro
     /// aviso de cada versão, e só se a música já devia ter acabado. Devolve sempre o estado atual.
     /// </summary>
     public async Task<Resultado<TocadorResponse>> AvancarAsync(
@@ -319,9 +489,11 @@ public sealed class MusicaService(
                     && tocador.Tocando
                     && tocador.Versao == request.Versao
                     && tocador.Repeticao == TocadorDaCampanha.RepetirTodas
-                    && tocador.PosicaoEm(agora + RegrasDasMusicas.FolgaDoFim, lista[atual].DuracaoMs) >= lista[atual].DuracaoMs)
+                    && tocador.PosicaoEm(
+                        agora + RegrasDasMusicas.FolgaDoFim + tocador.AntecedenciaDaProxima(lista[atual]), lista[atual].DuracaoMs)
+                    >= lista[atual].DuracaoMs)
                 {
-                    tocador.Mudar(lista[(atual + 1) % lista.Count].Id, tocando: true, 0, tocador.Repeticao, agora);
+                    tocador.Trocar(lista[atual], lista[(atual + 1) % lista.Count], 0, tocador.Repeticao, agora);
                     await musicas.SalvarAlteracoesAsync(cancellationToken);
                     avancou = true;
                 }
@@ -339,13 +511,14 @@ public sealed class MusicaService(
     }
 
     /// <summary>
-    /// Pausa a música se a campanha ficou sem ninguém por um tempo. Chamado antes de alguém entrar.
+    /// Pausa a música e tira os sons por cima se a campanha ficou sem ninguém por um tempo. Chamado antes de alguém entrar.
     /// </summary>
     public async Task PausarSeVaziaAsync(Guid campanhaId, CancellationToken cancellationToken)
     {
         if (presenca.VaziaDesde(campanhaId) is not { } desde
             || relogio.GetUtcNow() - desde < RegrasDasMusicas.PausaComMesaVazia
-            || await musicas.TocadorAsync(campanhaId, cancellationToken) is not { Tocando: true })
+            || await musicas.TocadorAsync(campanhaId, cancellationToken) is not { } visto
+            || (!visto.Tocando && visto.PorCima.Count == 0))
         {
             return;
         }
@@ -356,13 +529,17 @@ public sealed class MusicaService(
                 var agora = relogio.GetUtcNow();
                 var tocador = await musicas.TocadorParaAlterarAsync(campanhaId, agora, cancellationToken);
                 var musica = (await musicas.ListarAsync(campanhaId, cancellationToken)).FirstOrDefault(m => m.Id == tocador.MusicaId);
-                if (!tocador.Tocando || musica is null)
+                if (tocador.PorCima.Count > 0)
                 {
-                    return;
+                    tocador.MudarPorCima([]);
                 }
 
-                // O ponto em que a última pessoa saiu.
-                tocador.Mudar(musica.Id, tocando: false, tocador.PosicaoEm(desde, musica.DuracaoMs), tocador.Repeticao, agora);
+                if (tocador.Tocando && musica is not null)
+                {
+                    // O ponto em que a última pessoa saiu.
+                    tocador.Mudar(musica.Id, tocando: false, tocador.PosicaoEm(desde, musica.DuracaoMs), tocador.Repeticao, agora);
+                }
+
                 await musicas.SalvarAlteracoesAsync(cancellationToken);
             },
             cancellationToken);
@@ -373,12 +550,28 @@ public sealed class MusicaService(
 
     private static TocadorResponse Resposta(TocadorDaCampanha? t, IReadOnlyList<MusicaDaCampanha> lista) =>
         t is null
-            ? new(null, false, 0, DateTimeOffset.UnixEpoch, TocadorDaCampanha.RepetirTodas, 0)
+            ? new(
+                null,
+                false,
+                0,
+                DateTimeOffset.UnixEpoch,
+                TocadorDaCampanha.RepetirTodas,
+                TocadorDaCampanha.TransicaoCruzar,
+                TocadorDaCampanha.TransicaoPadraoMs,
+                [],
+                0)
             : new(
                 lista.FirstOrDefault(m => m.Id == t.MusicaId) is { } m ? Resposta(m) : null,
                 t.Tocando,
                 t.PosicaoMs,
                 t.IniciadaEm,
                 t.Repeticao,
+                t.Transicao,
+                t.TransicaoMs,
+                [
+                    .. from som in t.PorCima
+                       join faixa in lista on som.MusicaId equals faixa.Id
+                       select new SomPorCimaResponse(Resposta(faixa), som.Volume, som.Repete, som.IniciadoEm),
+                ],
                 t.Versao);
 }

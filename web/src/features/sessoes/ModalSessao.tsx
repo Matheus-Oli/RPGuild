@@ -338,7 +338,7 @@ function Formulario({
         <Entrada
           id="ms-tit"
           autoComplete="off"
-          placeholder="Sessão 3 · O vau"
+          placeholder="Sessão 3 · A viagem"
           invalido={!!errors.title}
           {...register('title')}
         />

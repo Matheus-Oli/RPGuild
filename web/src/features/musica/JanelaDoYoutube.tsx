@@ -4,8 +4,11 @@ import { createPortal } from 'react-dom'
 import { pontoAtual, type Musica, type Tocador } from '@/lib/api/musicas'
 import { cn } from '@/lib/utils'
 import { useJanelaDoYoutube } from './janela'
+import { usePrevia } from './previa'
 import { CONFERIR_A_CADA_MS, EVENTOS_DE_INTERACAO, FOLGA_DO_FIM_MS, TOLERANCIA_S } from './tempo'
 import { useMoverJanela } from './useMoverJanela'
+import { curva, ganhoDaMusica } from './transicao'
+import type { VideoDaMesa } from './video'
 import { useVolumeDaMesa } from './volume'
 import { criarPlayer, ESTADO, type PlayerDoYoutube } from './youtube'
 
@@ -16,25 +19,28 @@ import { criarPlayer, ESTADO, type PlayerDoYoutube } from './youtube'
  * pessoa).
  */
 export function JanelaDoYoutube({
-  tocador,
+  video,
   musica,
   bloqueado,
   onBloqueado,
   onAcabou,
 }: {
-  tocador: Tocador
+  video: VideoDaMesa
   musica: Musica & { youtubeId: string }
   bloqueado: boolean
   onBloqueado: (versao: number | null) => void
   onAcabou: (versao: number) => void
 }) {
+  const { tocador } = video
   const lugar = useRef<HTMLDivElement>(null)
   const [player, setPlayer] = useState<PlayerDoYoutube | null>(null)
   /** O vídeo que falhou e por quê (`id` vazio: o próprio YouTube não carregou). */
   const [falha, setFalha] = useState<{ id: string | null; texto: string } | null>(null)
   const { lado, pequena, irParaOCanto, alternarTamanho, setFechada } = useJanelaDoYoutube()
   const { ref: janela, estilo, outroCanto, eventos } = useMoverJanela()
-  const { volume, mudo } = useVolumeDaMesa()
+  const { volume, mudo: mutado } = useVolumeDaMesa()
+  const ouvindoSo = usePrevia((s) => s.ouvindo)
+  const mudo = mutado || ouvindoSo
 
   const atual = useRef({ tocador, onBloqueado, onAcabou })
   useEffect(() => {
@@ -84,10 +90,20 @@ export function JanelaDoYoutube({
   // Antes do efeito que carrega o vídeo, para ele já começar no volume da pessoa.
   useEffect(() => {
     if (!player) return
-    player.setVolume(Math.round(volume * 100))
     if (mudo) player.mute()
     else player.unMute()
-  }, [player, volume, mudo])
+    let ultimo = -1
+    const aplicar = () => {
+      const { saida, entrada } = video
+      const saindo = saida ? curva(1 - (Date.now() - saida.desde) / saida.ms) : 1
+      const novo = Math.round(volume * 100 * saindo * ganhoDaMusica(video.tocador, entrada))
+      if (novo !== ultimo) player.setVolume(novo)
+      ultimo = novo
+    }
+    aplicar()
+    const id = window.setInterval(aplicar, 100)
+    return () => window.clearInterval(id)
+  }, [player, volume, mudo, video])
 
   useEffect(() => {
     if (!player) return
@@ -130,7 +146,9 @@ export function JanelaDoYoutube({
       aria-label={`Vídeo da música da mesa: ${musica.name}`}
     >
       <div className="yt-cab" title="Arraste para mover" {...eventos}>
-        <span className="yt-nome">{pequena ? 'YouTube' : musica.name}</span>
+        <span className="yt-nome mu-corta" title={musica.name}>
+          {pequena ? 'YouTube' : musica.name}
+        </span>
         <button
           type="button"
           className="mu-icone"

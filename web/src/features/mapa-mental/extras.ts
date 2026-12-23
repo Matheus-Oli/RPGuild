@@ -1,5 +1,10 @@
 import type { ArvoreDeDocumentos, NoDaArvore, NoDeDocumento } from '@/lib/api/documentos'
+import { mensagemDoErro } from '@/lib/api/formulario'
 import { LINK_MAXIMO, type ImagemDoMapaMental } from '@/lib/api/mapasMentais'
+import { isApiError } from '@/lib/api/problem'
+import { subirImagem } from '@/lib/api/uploads'
+import { avisar } from '@/lib/avisos'
+import { FotoRecusada, prepararFoto } from '@/lib/prepararFoto'
 import { urlValida } from '../documentos/regras'
 
 const LINK_DO_SITE = /^\/campanhas\/[0-9a-f-]{36}\/(fichas|documentos)\/[0-9a-f-]{36}$/
@@ -40,17 +45,21 @@ export function documentosDaArvore(arvore: ArvoreDeDocumentos | undefined): NoDe
   return [...abrir(arvore.mine), ...arvore.others.flatMap((o) => o.documents)]
 }
 
-/** O tamanho original de uma imagem do computador. Falha se o arquivo não for uma imagem de verdade. */
-export async function medirImagem(
-  arquivo: File,
-): Promise<Pick<ImagemDoMapaMental, 'width' | 'height'>> {
-  const url = URL.createObjectURL(arquivo)
+/** Reduz e sobe a foto escolhida, pronta para entrar num item. Com erro, avisa a pessoa e devolve null. */
+export async function subirFotoDoItem(arquivo: File): Promise<ImagemDoMapaMental | null> {
   try {
-    const img = new Image()
-    img.src = url
-    await img.decode()
-    return { width: img.naturalWidth, height: img.naturalHeight }
-  } finally {
-    URL.revokeObjectURL(url)
+    const { imagem, width, height } = await prepararFoto(arquivo)
+    const { publicUrl } = await subirImagem(imagem, 'mindmap')
+    return { url: publicUrl, width, height }
+  } catch (erro) {
+    avisar(
+      erro instanceof FotoRecusada
+        ? erro.message
+        : isApiError(erro)
+          ? mensagemDoErro(erro)
+          : 'Não foi possível enviar a imagem. Tente de novo.',
+      'erro',
+    )
+    return null
   }
 }

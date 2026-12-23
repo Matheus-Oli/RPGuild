@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using Microsoft.Extensions.Time.Testing;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Notificacoes;
 
 namespace RPGuild.UnitTests.Contas;
 
@@ -16,7 +17,7 @@ public class RefreshTokenServiceTests
 
     public RefreshTokenServiceTests()
     {
-        _service = new RefreshTokenService(_repositorio, _relogio);
+        _service = new RefreshTokenService(_repositorio, Substitute.For<IAssinaturaDePushRepository>(), _relogio);
     }
 
     [Fact]

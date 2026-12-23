@@ -270,6 +270,27 @@
   }
 }
 
+/* Convite para ligar os avisos no aparelho */
+
+.ms-convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(var(--azul-escuro-rgb) / 0.1);
+}
+
+.ms-convite p {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 15px;
+  line-height: 21px;
+}
+
 /* Botões pequenos */
 
 .ms-icone {
@@ -509,6 +530,45 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.ms-com-foto {
+  max-width: 340px;
+  padding: 5px 5px 8px;
+}
+
+.ms-com-foto > :is(.ms-texto-da-msg, time) {
+  margin-inline: 8px;
+}
+
+/* A largura e a altura da foto reservam o lugar dela antes de carregar. */
+.ms-foto {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 360px;
+  margin: 0 auto 4px;
+  border-radius: 12px;
+}
+
+.ms-foto-escolhida {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--muted-foreground);
+}
+
+.ms-foto-escolhida img {
+  max-width: 160px;
+  max-height: 96px;
+  border-radius: 10px;
+}
+
+.ms-icone:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .ms-bolha time {
@@ -793,4 +853,31 @@
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 12px;
+}
+
+/* O chat dentro da página da campanha: uma caixa da altura da tela, embaixo da faixa do banner. */
+.ms-campanha {
+  max-width: none;
+  /* Sem o menu do site (72px), a barra de baixo, as folgas e a faixa da Bandeja e do Tour (56px),
+     que flutuam e tapariam a caixa de escrever. */
+  height: calc(
+    100dvh - 72px - var(--altura-barra-camp) - 24px - 56px - env(safe-area-inset-bottom)
+  );
+  margin: 12px 0 0;
+  scroll-margin-top: 84px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: rgb(var(--papiro-rgb) / 0.88);
+}
+
+@media (width >= 1024px) {
+  .ms-campanha {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    /* Menu (84px), faixa do banner (112px), a folga de cima (32px) e a faixa da Bandeja e do Tour. */
+    height: calc(100dvh - 84px - 112px - 32px - 76px);
+    margin: 0;
+    scroll-margin-top: 96px;
+  }
 }

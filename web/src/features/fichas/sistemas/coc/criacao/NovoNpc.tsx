@@ -101,7 +101,7 @@ export function NovaCriatura({
               value={nome}
               maxLength={80}
               autoComplete="off"
-              placeholder="Ex.: Carniçal do cemitério"
+              placeholder="Ex.: Vigia do cemitério"
               aria-invalid={!!erroNoNome}
               onChange={(e) => {
                 setNome(e.target.value)
@@ -115,7 +115,7 @@ export function NovaCriatura({
             <input
               value={tipo}
               maxLength={60}
-              placeholder="Ex.: Carniçal, cultista, abissal"
+              placeholder="Ex.: Pessoa, animal, monstro"
               onChange={(e) => setTipo(e.target.value)}
             />
           </label>

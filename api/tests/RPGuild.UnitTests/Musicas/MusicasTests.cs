@@ -68,6 +68,48 @@ public class TocadorDaCampanhaTests
         tocador.PosicaoMs.ShouldBe(0);
         tocador.Versao.ShouldBe(1);
     }
+
+    private static MusicaDaCampanha Arquivo() => MusicaDaCampanha.Criar(Guid.NewGuid(), "Arquivo", "a.mp3", 1, 60_000, Agora);
+
+    private static MusicaDaCampanha Video() => MusicaDaCampanha.DoYoutube(Guid.NewGuid(), "Vídeo", "dQw4w9WgXcQ", 60_000, Agora);
+
+    [Theory]
+    [InlineData("cross", false, false, 0)]
+    [InlineData("cross", true, false, 2000)]
+    [InlineData("cross", false, true, 2000)]
+    [InlineData("fade", false, false, 2000)]
+    [InlineData("cut", false, false, 0)]
+    public void Trocar_ANovaEsperaAAnteriorSumirQuandoNaoCruza(string transicao, bool deVideo, bool paraVideo, int esperaMs)
+    {
+        // Arrange
+        var de = deVideo ? Video() : Arquivo();
+        var tocador = TocadorDaCampanha.Criar(Guid.NewGuid(), Agora);
+        tocador.MudarTransicao(transicao, 4000);
+        tocador.Mudar(de.Id, tocando: true, 0, TocadorDaCampanha.RepetirTodas, Agora);
+
+        // Act
+        tocador.Trocar(de, paraVideo ? Video() : Arquivo(), 0, TocadorDaCampanha.RepetirTodas, Agora.AddSeconds(10));
+
+        // Assert
+        tocador.IniciadaEm.ShouldBe(Agora.AddSeconds(10).AddMilliseconds(esperaMs));
+        tocador.PosicaoEm(Agora.AddSeconds(10), 60_000).ShouldBe(0);
+    }
+
+    [Fact]
+    public void Trocar_NoFimDaMusica_NaoDeixaSilencio()
+    {
+        // Arrange
+        var de = Arquivo();
+        var tocador = TocadorDaCampanha.Criar(Guid.NewGuid(), Agora);
+        tocador.MudarTransicao(TocadorDaCampanha.TransicaoSumir, 4000);
+        tocador.Mudar(de.Id, tocando: true, 0, TocadorDaCampanha.RepetirTodas, Agora);
+
+        // Act
+        tocador.Trocar(de, Arquivo(), 0, TocadorDaCampanha.RepetirTodas, Agora.AddSeconds(60));
+
+        // Assert
+        tocador.IniciadaEm.ShouldBe(Agora.AddSeconds(60));
+    }
 }
 
 public class FormatosDeMusicaTests

@@ -17,6 +17,7 @@ import { tituloDoDia } from '@/lib/datas'
 import { useEventoDoSininho } from '@/lib/tempo-real/sininho'
 import { AdministrarGrupo } from './AdministrarGrupo'
 import { BolhaDaMensagem, BolhaDoEnvio } from './Bolhas'
+import { BotaoDoSom } from './BotaoDoSom'
 import { Escrever } from './Escrever'
 import { AvatarDaConversa } from './ListaDeConversas'
 import { mostrarConversa } from '@/lib/somDasMensagens'
@@ -33,10 +34,12 @@ interface ConversaAbertaProps {
   id: string
   meuId: string
   /** A administração do grupo no lugar das mensagens. */
-  noGrupo: boolean
+  noGrupo?: boolean
+  /** O chat aberto dentro da página da campanha. */
+  naCampanha?: boolean
 }
 
-export function ConversaAberta({ id, meuId, noGrupo }: ConversaAbertaProps) {
+export function ConversaAberta({ id, meuId, noGrupo, naCampanha = false }: ConversaAbertaProps) {
   const { conversa, carregando, erro } = useConversa(id)
 
   if (carregando) return null
@@ -58,7 +61,7 @@ export function ConversaAberta({ id, meuId, noGrupo }: ConversaAbertaProps) {
   if (noGrupo && conversa.type === 'group') {
     return <AdministrarGrupo conversa={conversa} meuId={meuId} />
   }
-  return <Mensagens conversa={conversa} meuId={meuId} />
+  return <Mensagens conversa={conversa} meuId={meuId} naCampanha={naCampanha} />
 }
 
 /** Quem está escrevendo agora. */
@@ -128,7 +131,15 @@ function leituraDe(conversa: Conversa, mensagem: Mensagem, meuId: string): strin
   return `Lida por ${leram.map((m) => primeiroNome(m.name)).join(', ')}`
 }
 
-function Mensagens({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
+function Mensagens({
+  conversa,
+  meuId,
+  naCampanha,
+}: {
+  conversa: Conversa
+  meuId: string
+  naCampanha: boolean
+}) {
   const { id } = conversa
   const lista = useMensagens(id)
   const { envios, enviar, tentarDeNovo, desistir } = useEnviar(id)
@@ -173,14 +184,24 @@ function Mensagens({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
   return (
     <>
       <header className="ms-cab">
-        <Link to="/mensagens" className="ms-icone ms-voltar" aria-label="Voltar às conversas">
-          <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.8} />
-        </Link>
-        <AvatarDaConversa conversa={conversa} meuId={meuId} />
+        {!naCampanha && (
+          <>
+            <Link to="/mensagens" className="ms-icone ms-voltar" aria-label="Voltar às conversas">
+              <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.8} />
+            </Link>
+            <AvatarDaConversa conversa={conversa} meuId={meuId} />
+          </>
+        )}
         <div className="ms-cab-txt">
           <h2>
             {outro ? (
               <Link to={linkDoPerfil(outro.nick)}>{outro.name}</Link>
+            ) : naCampanha ? (
+              'Chat da campanha'
+            ) : conversa.campaignId ? (
+              <Link to={`/campanhas/${conversa.campaignId}`}>
+                {nomeDaConversa(conversa, meuId)}
+              </Link>
             ) : (
               nomeDaConversa(conversa, meuId)
             )}
@@ -193,6 +214,7 @@ function Mensagens({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
                   .join(', ')}
           </p>
         </div>
+        {naCampanha && <BotaoDoSom />}
         {conversa.type === 'group' && (
           <Link
             to={`${linkDaConversa(id)}/grupo`}
@@ -245,7 +267,7 @@ function Mensagens({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
                       conversaId={id}
                       mensagem={m}
                       minha={m.author.userId === meuId}
-                      comAutor={conversa.type === 'group'}
+                      comAutor={conversa.type !== 'direct'}
                       junta={junta}
                       leitura={
                         m === minhaUltima && !m.isDeleted ? leituraDe(conversa, m, meuId) : null

@@ -128,7 +128,7 @@ export function CadastroPage() {
             id="c-nick"
             type="text"
             autoComplete="username"
-            placeholder="rowan_lobo"
+            placeholder="seu_nick"
             maxLength={20}
             invalido={!!errors.nick || nickStatus.tom === 'erro'}
             {...register('nick')}

@@ -277,13 +277,14 @@ Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não rece
 
 **Fluxo**
 
-1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)) e `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)). Outro tipo responde 400 ("ainda não suportado").
+1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)), `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)) e `message` (foto de uma [conversa](#conversas)). Outro tipo responde 400 ("ainda não suportado").
 2. `contentType` permitido (o mesmo para todos os tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
    - avatar: `avatars/{userId}/{guid}.{ext}`;
    - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload;
    - retrato: `characters/{userId}/{guid}.{ext}`, também na pasta de quem sobe;
    - documento: `documents/{userId}/{guid}.{ext}`, na pasta de quem sobe.
-   - mapa mental: `mindmaps/{userId}/{guid}.{ext}`, na pasta de quem sobe.
+   - mapa mental: `mindmaps/{userId}/{guid}.{ext}`, na pasta de quem sobe;
+   - foto de conversa: `messages/{userId}/{guid}.{ext}`, na pasta de quem sobe.
 3. A resposta traz a `uploadUrl` (assinada, com `?token=`; o Supabase a deixa valer por 2 horas), o `path` e a `publicUrl`.
 4. O front sobe o arquivo com `PUT` na `uploadUrl`, corpo binário e `Content-Type` do arquivo. Não precisa de chave nem de Bearer: o token da URL autoriza só aquele path.
 5. Com o upload feito, o front manda o `path` em `PUT /api/me` (`avatarPath`) no `POST`/`PUT` da campanha (`coverPath`, `bannerPath`) ou no `POST`/`PATCH` da ficha (`portraitPath`). A imagem antiga é apagada do bucket nessa hora. A imagem de documento não vai por path: vai no conteúdo do documento, pela `publicUrl` (veja [Imagens](#documentos)).
@@ -1058,18 +1059,24 @@ O mestre envia músicas e toca para a mesa: todos com a campanha (ou uma ficha o
 | `PUT /api/campaigns/{id}/music/tracks/{trackId}` | mestre | `{name}` | 200 música · 400 · 403 · 404 |
 | `DELETE /api/campaigns/{id}/music/tracks/{trackId}` | mestre | — | 204 · 403 · 404 |
 | `PUT /api/campaigns/{id}/music/player` | mestre | `{trackId, playing, positionMs?, repeat: "one" \| "all"}` | 200 tocador · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/music/player/transition` | mestre | `{type: "cross" \| "fade" \| "cut", durationMs}` (0 a 10000) | 200 tocador · 400 · 403 · 404 |
+| `PUT /api/campaigns/{id}/music/player/layers/{trackId}` | mestre | `{volume, loop}` (0 a 100) | 200 tocador · 400 · 403 · 404 · 409 `music_layers_full` |
+| `DELETE /api/campaigns/{id}/music/player/layers/{trackId}` | mestre | — | 200 tocador · 403 · 404 |
+| `DELETE /api/campaigns/{id}/music/player` | mestre | — | 200 tocador (tudo parado) · 403 · 404 |
 | `POST /api/campaigns/{id}/music/player/advance` | membros | `{version}` | 200 tocador · 404 |
 | `GET /api/music/{arquivo}` | qualquer um (sem login) | — | 200/206 áudio (com Range) · 404 |
 
-- Música: `{id, name, url, youtubeId, durationMs, sizeBytes}` (arquivo enviado tem `url`; vídeo do YouTube tem `youtubeId`). Tocador: `{track, playing, positionMs, startedAt, repeat, version}`. Tocando, a música estava em `positionMs` no instante `startedAt`; o front calcula o ponto atual com o `serverNow` (diferença de relógio) e acerta o áudio a cada 5 s. Os jogadores recebem `tracks` vazio e `usedBytes` 0: só veem o que toca.
+- Música: `{id, name, url, youtubeId, durationMs, sizeBytes}` (arquivo enviado tem `url`; vídeo do YouTube tem `youtubeId`). Tocador: `{track, playing, positionMs, startedAt, repeat, transition, transitionMs, version}`. Tocando, a música estava em `positionMs` no instante `startedAt`; o front calcula o ponto atual com o `serverNow` (diferença de relógio) e acerta o áudio a cada 5 s. Os jogadores recebem `tracks` vazio e `usedBytes` 0: só veem o que toca.
 - **Envio:** a API recebe o arquivo em fluxo (nada inteiro na memória) e reconhece o formato pelos primeiros bytes (MP3, OGG, M4A, WAV); o tipo do navegador não conta. A duração vem do front (lida pelo navegador; de 1 s a 6 h). O limite da campanha é conferido de novo no fim, com a linha do tocador travada. O disco precisa ficar com 3 GB livres; abaixo disso, 503.
 - **Arquivo:** `{guid aleatório}.{ext}` na pasta `Musicas:Pasta` (na imagem Docker, `/data/musicas`, num volume). O nome aleatório é o segredo da URL, como as imagens públicas do bucket. Cache de um ano (o arquivo nunca muda).
 - **YouTube:** a API guarda só o id do vídeo, o nome e a duração (lidos pelo player no navegador do mestre); não baixa nem repassa nada do YouTube, porque os termos deles proíbem. Não conta nos 200 MB; até 200 vídeos por campanha.
 - **Seguir a lista:** quando a música acaba, qualquer membro avisa (`advance` com a versão em que ela tocava); vale o primeiro aviso, e só se a música já devia ter acabado (2 s de folga).
+- **Transição:** uma por campanha (padrão: `cross`, 2,5 s). `cross` cruza as duas músicas, e o `advance` vale antes do fim, pela duração da transição (no máximo metade da música); `fade` some com uma e só então entra a outra, metade do tempo para cada; `cut` é o corte seco. Com um vídeo do YouTube no meio, `cross` age como `fade` (há um player só na tela). Quando uma espera a outra sumir, o `startedAt` da nova vem uns segundos no futuro. O volume quem muda é o front (`web/src/features/musica/transicao.ts`).
+- **Sons por cima:** `player.layers` traz até 4 `{track, volume, loop, startedAt}` que tocam junto com a principal, ou sem ela. Só arquivos (vídeo do YouTube dá 400). O `PUT` começa o som ou muda volume e repetição sem voltar ao começo. Sem repetir, o som que chegou ao fim pode continuar no estado até a próxima mudança; o front o ignora.
 - **Mesa vazia:** com ninguém na campanha por mais de 5 minutos, a música é pausada no ponto em que a última pessoa saiu, na próxima entrada (`JoinCampaign` ou `GET`).
 - Apagar a música que toca para a mesa; excluir a campanha apaga os arquivos dela.
 
-**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migrations `MusicasDaCampanha` e `MusicasDoYoutube`), FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
+**Modelo:** tabelas `campaign_music_tracks` e `campaign_music_player` (uma linha por campanha, criada no primeiro uso) (migrations `MusicasDaCampanha`, `MusicasDoYoutube`, `TransicaoDasMusicas` e `SonsPorCimaDaMusica`), com os sons por cima em jsonb na coluna `layers`, FK cascade para `campaigns`; o tocador aponta para a música com `SET NULL`.
 
 **Tempo real:** `MusicChanged` `{campaignId, player, tracksChanged}` para o grupo da campanha, com o tocador inteiro (todos trocam de música sem buscar de novo); `tracksChanged` diz à tela do mestre que a lista mudou.
 
@@ -1296,27 +1303,37 @@ Nos testes, `NotificacoesDeTeste` grava notificações direto no banco, com o `c
 
 ## Conversas
 
-Mensagens privadas entre amigos (1 a 1) e em grupo, em `/api/conversations`. Tudo exige login. **Só quem participa lê:** para qualquer outra pessoa a conversa não existe (404), nas rotas e no tempo real.
+Mensagens privadas entre amigos (1 a 1), em grupo e no chat de cada campanha, em `/api/conversations`. Tudo exige login. **Só quem participa lê:** para qualquer outra pessoa a conversa não existe (404), nas rotas e no tempo real.
 
 | Rota                                              | O que faz                                                                                              |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `GET /`                                           | as conversas da pessoa, com a última mensagem e o total de não lidas                                   |
 | `GET /{id}`                                       | uma conversa                                                                                           |
+| `GET /campaigns/{campaignId}`                     | o chat da campanha, mesmo ainda sem mensagens; 404 com ele desligado                                   |
 | `POST /direct` `{userId}`                         | abre a conversa com um amigo, ou devolve a que já existe                                               |
 | `POST /groups`                                    | cria o grupo, com nome e amigos de quem cria                                                           |
 | `PUT /{id}` · `DELETE /{id}`                      | renomeia e exclui o grupo (só o dono)                                                                  |
 | `POST /{id}/members` · `DELETE /{id}/members/{userId}` | o dono põe amigos dele e tira gente; qualquer um tira a si mesmo (sair)                           |
 | `GET /{id}/messages`                              | as mensagens, da mais nova para a mais antiga, por cursor (30 por página, até 50)                      |
-| `POST /{id}/messages` `{text}`                    | envia (até 2000 caracteres)                                                                            |
-| `DELETE /{id}/messages/{messageId}`               | apaga para todos a própria mensagem: o texto sai do banco e fica o aviso de mensagem apagada           |
+| `POST /{id}/messages` `{text, image?}`            | envia texto (até 2000 caracteres), uma foto ou os dois                                                 |
+| `DELETE /{id}/messages/{messageId}`               | apaga para todos a própria mensagem: o texto e a foto somem e fica o aviso de mensagem apagada         |
 | `POST /{id}/read`                                 | marca como lida até uma mensagem                                                                       |
 
 - **Amizade:** no 1 a 1, só amigos escrevem. Se a amizade acabar, o histórico continua legível e o envio é recusado; refeita a amizade, a mesma conversa volta. No grupo, a amizade só conta para pôr alguém.
 - **Grupo:** até 20 pessoas e nome de até 60 caracteres. Quem entra só vê as mensagens dali em diante. Se o dono sai, passa a ser quem está há mais tempo; quando sai o último, o grupo é apagado. Criar, renomear, entrar, sair e ser tirado viram mensagens do sistema.
+- **Chat da campanha** (`type: "campaign"`, com `campaignId` e o nome da campanha): uma conversa por campanha, criada com ela. Participam o mestre e os jogadores: a entrada e a saída são gravadas junto com as da campanha (`CampanhaRepository` e `SaidaRepository`), e ninguém administra pelas rotas de grupo (404). Quem entra lê tudo desde o começo, sem contar como não lido. Só vai para a lista depois da primeira mensagem. A regra da mesa `chatOff` em `optionalRules` desliga: some da lista e o envio dá 403, mas as mensagens ficam. Excluir a campanha apaga o chat.
+- **Foto:** `image` é `{path, width, height}`, com o `path` do [upload](#uploads) de tipo `message` feito por quem envia (outro responde 400); na resposta, `{url, width, height}`. O navegador reduz a foto antes de subir (a API nunca vê o arquivo; no Storage o limite é o do bucket). A foto sai do Storage com a mensagem apagada, o grupo, a campanha, a limpeza de 1 ano ou a conta, se nenhuma outra mensagem a usar (`FotosDasConversas`; falha só vai para o log). O bucket é público: quem tiver o endereço de uma foto consegue abri-la, mesmo fora da conversa.
 - **Limite:** 15 mensagens a cada 10 s por pessoa em cada conversa; acima disso, 429.
 - **Guarda de 1 ano:** o job `limpeza-de-mensagens` apaga as mais antigas (veja [Jobs](#jobs-hangfire)).
 - **Exclusão da conta:** as conversas 1 a 1 da pessoa são apagadas, e ela sai dos grupos pela mesma regra do dono.
-- As mensagens não criam notificação no sininho nem e-mail, e o texto nunca vai para o log. Não há criptografia de ponta a ponta.
+- O texto das mensagens nunca vai para o log, e elas não geram e-mail. Não há criptografia de ponta a ponta.
+
+**Avisos de mensagem nova** (`AvisosDeMensagem`): 3 s depois do envio, quem ainda não leu é avisado; quem está com a conversa aberta já leu e não recebe nada. Numa rajada, só a última mensagem avisa.
+
+- **Sininho:** `conversation_message`, com `{conversationId, groupName, userId, name, nick}`. Um por conversa até a pessoa ler; ler a conversa, sair do grupo ou excluí-lo marca o aviso como lido.
+- **Aparelho (Web Push):** para cada navegador em que a pessoa ligou, com quem escreveu e o começo do texto (até 140 caracteres), cifrado para só o aparelho ler. Rotas em `/api/push`: `GET /key` (a chave pública), `PUT /subscription` `{endpoint, p256dh, auth}` e `DELETE /subscription` `{endpoint}`. Só são aceitos endereços dos serviços do Google, da Apple, da Mozilla e da Microsoft; até 10 aparelhos por pessoa. A assinatura que o serviço diz não existir mais é apagada, e trocar a senha ou o e-mail apaga todas (o aparelho em uso liga de novo sozinho na próxima visita).
+- **Chaves:** o par VAPID sai da `Jwt:Key` (HKDF), então não há variável nova no `.env`.
+- **Fila:** na memória (`FilaDeAvisosDeMensagem`), sem gravar jobs no banco. Se a API reiniciar, os avisos dos últimos segundos se perdem, e a mensagem continua como não lida.
 
 **Tempo real:** eventos do `NotificationHub`, só para quem participa: `ConversationMessage` `{conversationId, message}`, `ConversationMessageDeleted` `{conversationId, messageId}`, `ConversationRead` `{conversationId, userId, readUntil}`, `ConversationTyping` `{conversationId, userId}` e `ConversationChanged` `{conversationId, action: "created" | "updated" | "deleted"}` (`deleted` também para quem saiu ou foi tirado). A emissão fica no `EventosDasConversas`, com a porta `IConversasTempoReal`; falha ao empurrar só vira log.
 

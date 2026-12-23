@@ -104,6 +104,63 @@ public sealed class MusicaController(MusicaService musicas) : ControllerBase
     }
 
     /// <summary>
+    /// Só o mestre: silêncio, para a principal e tudo que toca por cima.
+    /// </summary>
+    [HttpDelete("player")]
+    [ProducesResponseType<TocadorResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> PararTudo(Guid campaignId, CancellationToken cancellationToken)
+    {
+        var resultado = await musicas.PararTudoAsync(User.Id(), campaignId, cancellationToken);
+        return this.ParaResposta(resultado, t => Ok(t));
+    }
+
+    /// <summary>
+    /// Só o mestre: toca um som por cima da principal, ou muda o volume e a repetição do que já toca.
+    /// </summary>
+    [HttpPut("player/layers/{trackId:guid}")]
+    [ProducesResponseType<TocadorResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> TocarPorCima(
+        Guid campaignId, Guid trackId, TocarPorCimaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await musicas.TocarPorCimaAsync(User.Id(), campaignId, trackId, request, cancellationToken);
+        return this.ParaResposta(resultado, t => Ok(t));
+    }
+
+    /// <summary>
+    /// Só o mestre: para um som que toca por cima.
+    /// </summary>
+    [HttpDelete("player/layers/{trackId:guid}")]
+    [ProducesResponseType<TocadorResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> PararPorCima(Guid campaignId, Guid trackId, CancellationToken cancellationToken)
+    {
+        var resultado = await musicas.PararPorCimaAsync(User.Id(), campaignId, trackId, cancellationToken);
+        return this.ParaResposta(resultado, t => Ok(t));
+    }
+
+    /// <summary>
+    /// Só o mestre: como uma música dá lugar à outra, para a campanha toda.
+    /// </summary>
+    [HttpPut("player/transition")]
+    [ProducesResponseType<TocadorResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> MudarTransicao(
+        Guid campaignId, MudarTransicaoRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await musicas.MudarTransicaoAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, t => Ok(t));
+    }
+
+    /// <summary>
     /// A música desta versão acabou: passa para a próxima da lista (qualquer membro avisa; vale o primeiro).
     /// </summary>
     [HttpPost("player/advance")]

@@ -191,6 +191,10 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivos **no disco da VM** (volume `rpguild_musicas`; backup diário desde 22/12/2026, veja docs/deploy.md, seção Backup), **só o mestre** envia e controla, **20 MB por música e 200 MB por campanha**.
 
 - Seção **Músicas** na página da campanha, só para o mestre: enviar (MP3, OGG, M4A, WAV), renomear, apagar, tocar para a mesa, pausar, parar, próxima, mudar o ponto e "Repetir esta música" (desligado, segue a lista).
+- Visual (22/12/2026): no jeito do Spotify, com as cores do site, a pedido do Matheus. Capa e nome da campanha no topo, lista numerada com busca e a barra do player embaixo (no PC, ela acompanha a rolagem). O primeiro visual, baseado numa imagem de outro artista, foi trocado: não voltar a ele.
+- **Transição entre músicas** (decisão do Matheus, 22/12/2026): uma só para a campanha, com tipo (cruzar, sumir e entrar ou corte seco) e duração de 0 a 10 s, escolhidos no player. Com o YouTube, um some e o outro entra. No iPhone a troca é sempre seca, porque o Safari não deixa o site mudar o volume.
+- **Sons por cima da principal** (22/12/2026): o mestre toca até 4 músicas em arquivo junto com a principal (chuva, taberna), cada uma com volume próprio (para todos) e repetição; "Parar tudo" cala a mesa. Não vale para vídeo do YouTube. No iPhone tocam no volume cheio, porque o Safari não deixa o site mudar o volume.
+- **Ouvir só você** (22/12/2026): o fone na linha toca a música só no navegador do mestre, antes de ir para a mesa. A mesa segue tocando para os outros e fica muda só para ele.
 - Todos com a campanha, uma ficha ou um documento dela aberto ouvem a mesma música, no mesmo ponto; quem entra no meio pega o ponto certo. O controle fica **no botão de som do menu do topo** (decisão do Matheus, para não somar botões flutuantes): com música na mesa, ele ganha um ponto azul e abre um popup com o nome, **mudo e volume de cada pessoa** (salvos no navegador) e, para o mestre, pausar e próxima. Se o navegador segurar o som, o ponto fica laranja e o popup pede um clique na página.
 - A trilha de fundo do site pausa enquanto a música da mesa toca. Com a campanha vazia por 5 minutos, a música pausa.
 - **Link do YouTube** (22/12/2026): o mestre cola o link e o vídeo entra na mesma lista. Toca pelo player oficial numa **janelinha no canto** (escolha do Matheus), que cada um arrasta para onde quiser, encolhe (200 x 200 px, o mínimo do YouTube) ou fecha. Baixar o áudio ou tocar escondido é proibido pelos termos do YouTube. Não dá para playlist, transmissão ao vivo nem vídeo cujo dono bloqueia a incorporação.
@@ -209,8 +213,15 @@ Decisões do Matheus:
 - **Texto, emojis e links**, sem envio de arquivo.
 - **1 a 1 e grupos de amigos.**
 - **As mensagens são apagadas depois de 1 ano.**
+- **Mensagem nova avisa no sininho e no aparelho** (notificação do navegador, para quem ligar), sem e-mail.
 
-O chat da campanha fica para depois. Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
+**Chat da campanha** (22/12/2026), decisões do Matheus:
+
+- Aparece no menu da campanha e também na página Mensagens.
+- Vem ligado; o mestre desliga em Configurações, Seções, sem perder as mensagens.
+- Quem entra na campanha depois lê todo o histórico (até 1 ano, como no chat privado).
+
+Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 
 ## Mapa mental da mesa (22/12/2026)
 

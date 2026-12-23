@@ -7,11 +7,14 @@ import {
 } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { useEventoDoSininho, useReconexaoDoSininho } from '@/lib/tempo-real/sininho'
+import { fecharAvisoDaConversa } from '@/lib/avisosNoAparelho'
 import { conversaNaTela, tocarSomDeMensagem } from '@/lib/somDasMensagens'
+import type { FotoPronta } from '@/lib/prepararFoto'
 import { api } from './client'
 import { mensagemDoErro } from './formulario'
 import { useUsuario } from './me'
 import { isApiError } from './problem'
+import { subirImagem } from './uploads'
 import { useSessao } from './session'
 import type { Pessoa } from './taberna'
 
@@ -19,12 +22,19 @@ import type { Pessoa } from './taberna'
 export type TipoDaMensagem =
   'text' | 'group_created' | 'group_renamed' | 'member_added' | 'member_removed' | 'member_left'
 
+export interface FotoDaMensagem {
+  url: string
+  width: number
+  height: number
+}
+
 export interface Mensagem {
   id: string
   author: Pessoa
   type: TipoDaMensagem
-  /** Vazio quando a mensagem foi apagada. */
+  /** Vazio quando a mensagem foi apagada ou é só uma foto. */
   text: string
+  image: FotoDaMensagem | null
   isDeleted: boolean
   createdAt: string
 }
@@ -37,10 +47,12 @@ export interface MembroDaConversa extends Pessoa {
 /** `GET /api/conversations` */
 export interface Conversa {
   id: string
-  type: 'direct' | 'group'
-  /** Só o grupo tem nome. */
+  type: 'direct' | 'group' | 'campaign'
+  /** O nome do grupo ou da campanha. */
   name: string | null
   ownerId: string | null
+  /** No chat da mesa, a campanha dele. */
+  campaignId: string | null
   members: MembroDaConversa[]
   lastMessage: Mensagem | null
   unread: number
@@ -98,12 +110,44 @@ export function useConversa(id: string) {
   }
 }
 
+/**
+ * O id do chat da campanha: o da lista ou, se ele ainda não tem mensagem (e por isso não está lá), o
+ * buscado.
+ */
+export function useChatDaCampanha(campanhaId: string) {
+  const queryClient = useQueryClient()
+  const lista = useConversas()
+  const daLista = lista.data?.find((c) => c.campaignId === campanhaId)
+  const avulsa = useQuery({
+    queryKey: [...chaveDasConversas, 'campanha', campanhaId],
+    queryFn: async ({ signal }) => {
+      const conversa = await api<Conversa>(`${RAIZ}/campaigns/${campanhaId}`, { signal })
+      queryClient.setQueryData(chaveDaConversa(conversa.id), conversa)
+      return conversa.id
+    },
+    enabled: !lista.isPending && !daLista,
+  })
+  return { id: daLista?.id ?? avulsa.data, erro: avulsa.isError, tentarDeNovo: avulsa.refetch }
+}
+
+/** Mensagens não lidas do chat de uma campanha. */
+export function useNaoLidasDaCampanha(campanhaId: string): number {
+  return useConversas().data?.find((c) => c.campaignId === campanhaId)?.unread ?? 0
+}
+
 /** Mensagens não lidas de todas as conversas, mais os grupos novos. */
 export function useMensagensNaoLidas(): number {
   const logado = useSessao((s) => s.status === 'logado')
   const { data } = useConversas()
   if (!logado || !data) return 0
   return data.reduce((total, c) => total + naoLidasDe(c), 0)
+}
+
+/** Grupos em que me puseram e que ainda não abri, sem mensagem: os únicos que não têm aviso no sininho. */
+export function useGruposNovos(): number {
+  const logado = useSessao((s) => s.status === 'logado')
+  const { data } = useConversas()
+  return logado && data ? data.filter((c) => c.isNew && c.unread === 0).length : 0
 }
 
 export const naoLidasDe = (c: Conversa) => c.unread || (c.isNew ? 1 : 0)
@@ -203,7 +247,8 @@ function porMensagem(queryClient: QueryClient, id: string, mensagem: Mensagem) {
 }
 
 export function marcarApagada(queryClient: QueryClient, id: string, mensagemId: string) {
-  const apagar = (m: Mensagem) => (m.id === mensagemId ? { ...m, text: '', isDeleted: true } : m)
+  const apagar = (m: Mensagem) =>
+    m.id === mensagemId ? { ...m, text: '', image: null, isDeleted: true } : m
   queryClient.setQueryData<MensagensEmCache>(chaveDasMensagens(id), (antes) =>
     antes
       ? { ...antes, pages: antes.pages.map((p) => ({ ...p, items: p.items.map(apagar) })) }
@@ -217,6 +262,7 @@ export function marcarApagada(queryClient: QueryClient, id: string, mensagemId: 
 
 /** Marca lida até essa mensagem: o contador zera na hora, antes da resposta da API. */
 export function lerConversa(queryClient: QueryClient, id: string, ate: Mensagem, meuId: string) {
+  fecharAvisoDaConversa(id)
   mudarConversa(queryClient, id, (c) => ({
     ...c,
     unread: 0,
@@ -228,10 +274,16 @@ export function lerConversa(queryClient: QueryClient, id: string, ate: Mensagem,
   })
 }
 
+/** Uma foto pronta para ir, com a prévia (`url`) que vive até ela chegar ou ser descartada. */
+export interface FotoParaEnviar extends FotoPronta {
+  url: string
+}
+
 /** Uma mensagem que ainda não chegou ao servidor (`erro`: por que não foi). */
 export interface Envio {
   chave: number
   texto: string
+  foto: FotoParaEnviar | null
   erro: string | null
 }
 
@@ -252,6 +304,22 @@ useSessao.subscribe((sessao) => {
   if (sessao.status === 'anonimo') useEnvios.setState({ porConversa: {} })
 })
 
+/** O path das fotos que já subiram: tentar de novo não sobe a mesma foto outra vez. */
+const subidas = new WeakMap<FotoParaEnviar, string>()
+
+/** Uma rede parada não pode segurar a fila das mensagens para sempre. */
+const PRAZO_DA_FOTO_MS = 90_000
+
+async function subirFoto(foto: FotoParaEnviar) {
+  const path =
+    subidas.get(foto) ??
+    (await subirImagem(foto.imagem, 'message', AbortSignal.timeout(PRAZO_DA_FOTO_MS))).path
+  subidas.set(foto, path)
+  return { path, width: foto.width, height: foto.height }
+}
+
+const soltarPrevia = ({ foto }: Envio) => foto && URL.revokeObjectURL(foto.url)
+
 const NENHUM: Envio[] = []
 let proximaChave = 1
 /** Um envio por vez, para as mensagens chegarem na ordem em que foram escritas. */
@@ -269,11 +337,13 @@ export function useEnviar(id: string) {
     fila = fila.then(async () => {
       enviando++
       try {
+        const image = envio.foto && (await subirFoto(envio.foto))
         const mensagem = await api<Mensagem>(`${RAIZ}/${id}/messages`, {
           method: 'POST',
-          body: { text: envio.texto },
+          body: { text: envio.texto, image },
         })
         mudar(id, (lista) => lista.filter((e) => e.chave !== envio.chave))
+        soltarPrevia(envio)
         porMensagem(queryClient, id, mensagem)
         receberNaLista(queryClient, id, mensagem, mensagem.author.userId)
       } catch (erro) {
@@ -294,8 +364,8 @@ export function useEnviar(id: string) {
 
   return {
     envios,
-    enviar: (texto: string) => {
-      const envio: Envio = { chave: proximaChave++, texto, erro: null }
+    enviar: (texto: string, foto: FotoParaEnviar | null) => {
+      const envio: Envio = { chave: proximaChave++, texto, foto, erro: null }
       mudar(id, (lista) => [...lista, envio])
       mandar(envio)
     },
@@ -303,7 +373,10 @@ export function useEnviar(id: string) {
       mudar(id, (lista) => lista.map((e) => (e.chave === envio.chave ? { ...e, erro: null } : e)))
       mandar(envio)
     },
-    desistir: (envio: Envio) => mudar(id, (lista) => lista.filter((e) => e.chave !== envio.chave)),
+    desistir: (envio: Envio) => {
+      mudar(id, (lista) => lista.filter((e) => e.chave !== envio.chave))
+      soltarPrevia(envio)
+    },
   }
 }
 
@@ -358,7 +431,10 @@ export function useConversasAoVivo() {
       members: c.members.map((m) => (m.userId === userId ? { ...m, readUntil } : m)),
     }))
     // Li em outra aba ou aparelho.
-    if (userId === meuId) void queryClient.invalidateQueries({ queryKey: chaveDaLista })
+    if (userId === meuId) {
+      fecharAvisoDaConversa(conversationId)
+      void queryClient.invalidateQueries({ queryKey: chaveDaLista })
+    }
   })
   useEventoDoSininho('ConversationChanged', ({ conversationId, action }) => {
     if (action === 'deleted') {

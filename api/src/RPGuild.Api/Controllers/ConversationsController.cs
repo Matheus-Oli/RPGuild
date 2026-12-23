@@ -6,7 +6,7 @@ using RPGuild.Application.Conversas;
 namespace RPGuild.Api.Controllers;
 
 /// <summary>
-/// Chat privado: conversas entre dois amigos e grupos de amigos.
+/// Conversas entre dois amigos, grupos de amigos e o chat de cada campanha.
 /// </summary>
 [ApiController]
 [Authorize]
@@ -25,6 +25,14 @@ public sealed class ConversationsController(ConversaService conversas) : Control
     [ProducesResponseType<ConversaResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Obter(Guid id, CancellationToken cancellationToken) =>
         this.ParaResposta(await conversas.ObterAsync(User.Id(), id, cancellationToken), Ok);
+
+    /// <summary>
+    /// O chat da campanha (mestre e jogadores). 404 com o chat desligado.
+    /// </summary>
+    [HttpGet("campaigns/{campaignId:guid}")]
+    [ProducesResponseType<ConversaResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> DaCampanha(Guid campaignId, CancellationToken cancellationToken) =>
+        this.ParaResposta(await conversas.DaCampanhaAsync(User.Id(), campaignId, cancellationToken), Ok);
 
     [HttpPost("direct")]
     [ProducesResponseType<ConversaResponse>(StatusCodes.Status200OK)]

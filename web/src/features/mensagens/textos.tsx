@@ -35,9 +35,11 @@ export function resumoDaConversa(c: Conversa, meuId: string): string {
   const m = c.lastMessage
   if (!m) return 'Nenhuma mensagem ainda'
   if (m.type !== 'text') return textoDoAcontecimento(m, meuId)
-  const texto = m.isDeleted ? 'Mensagem apagada' : m.text
+  const texto = m.isDeleted
+    ? 'Mensagem apagada'
+    : [m.image && 'Foto', m.text].filter(Boolean).join(': ')
   if (m.author.userId === meuId) return `Você: ${texto}`
-  return c.type === 'group' ? `${primeiroNome(m.author.name)}: ${texto}` : texto
+  return c.type !== 'direct' ? `${primeiroNome(m.author.name)}: ${texto}` : texto
 }
 
 /** A hora, se foi hoje; "Ontem"; ou o dia. */

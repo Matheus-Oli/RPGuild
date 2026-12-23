@@ -69,7 +69,8 @@ public sealed class ConviteRepository(AppDbContext db) : IConviteRepository
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException
         {
             SqlState: PostgresErrorCodes.UniqueViolation,
-            ConstraintName: MembroDaCampanhaConfiguration.ChavePrimaria,
+            // O aceite grava o jogador e a entrada dele no chat: a corrida bate na chave de um dos dois.
+            ConstraintName: MembroDaCampanhaConfiguration.ChavePrimaria or ParticipanteDaConversaConfiguration.ChavePrimaria,
         })
         {
             throw new JogadorJaNaCampanhaException(ex);

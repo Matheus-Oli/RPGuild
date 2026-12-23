@@ -595,6 +595,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("activity_at");
 
+                    b.Property<Guid?>("CampanhaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
                     b.Property<string>("ChaveDoPar")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -615,6 +619,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_conversations");
+
+                    b.HasIndex("CampanhaId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_conversations_campaign_id");
 
                     b.HasIndex("ChaveDoPar")
                         .IsUnique()
@@ -1425,6 +1433,13 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("track_id");
 
+                    b.Property<string>("PorCima")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("layers")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
                     b.Property<int>("PosicaoMs")
                         .HasColumnType("integer")
                         .HasColumnName("position_ms");
@@ -1439,6 +1454,20 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("playing");
 
+                    b.Property<string>("Transicao")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasDefaultValue("cross")
+                        .HasColumnName("transition");
+
+                    b.Property<int>("TransicaoMs")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(2500)
+                        .HasColumnName("transition_ms");
+
                     b.Property<int>("Versao")
                         .HasColumnType("integer")
                         .HasColumnName("version");
@@ -1450,6 +1479,51 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_campaign_music_player_track_id");
 
                     b.ToTable("campaign_music_player", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Notificacoes.AssinaturaDePush", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ChaveAuth")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("auth");
+
+                    b.Property<string>("ChaveP256dh")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("p256dh");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Endereco")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("endpoint");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_push_subscriptions");
+
+                    b.HasIndex("Endereco")
+                        .IsUnique()
+                        .HasDatabaseName("ix_push_subscriptions_endpoint");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_push_subscriptions_user_id");
+
+                    b.ToTable("push_subscriptions", (string)null);
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>
@@ -2312,6 +2386,12 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("RPGuild.Domain.Conversas.Conversa", b =>
                 {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampanhaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_conversations_campaigns_campaign_id");
+
                     b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
@@ -2334,6 +2414,40 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_conversation_messages_conversation_id");
+
+                    b.OwnsOne("RPGuild.Domain.Conversas.FotoDaMensagem", "Foto", b1 =>
+                        {
+                            b1.Property<Guid>("MensagemDaConversaId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<int>("Altura")
+                                .HasColumnType("integer")
+                                .HasColumnName("image_height");
+
+                            b1.Property<int>("Largura")
+                                .HasColumnType("integer")
+                                .HasColumnName("image_width");
+
+                            b1.Property<string>("Path")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("image_path");
+
+                            b1.HasKey("MensagemDaConversaId");
+
+                            b1.HasIndex("Path")
+                                .HasDatabaseName("ix_conversation_messages_image_path");
+
+                            b1.ToTable("conversation_messages");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MensagemDaConversaId")
+                                .HasConstraintName("fk_conversation_messages_conversation_messages_id");
+                        });
+
+                    b.Navigation("Foto");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Conversas.ParticipanteDaConversa", b =>
@@ -2580,6 +2694,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MusicaId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_campaign_music_player_campaign_music_tracks_track_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Notificacoes.AssinaturaDePush", b =>
+                {
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_push_subscriptions_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Notificacoes.Notificacao", b =>

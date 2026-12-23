@@ -136,7 +136,7 @@ function Formulario({ campanha, onFechar }: Omit<ModalNovaFichaProps, 'aberto'>)
               value={nome}
               maxLength={80}
               autoComplete="off"
-              placeholder={mestre ? 'Ex.: Capitã Ysra' : 'Ex.: Rowan'}
+              placeholder={mestre ? 'Ex.: Guarda da cidade' : 'Nome do personagem'}
               aria-invalid={!!erroNoNome}
               onChange={(e) => {
                 setNome(e.target.value)

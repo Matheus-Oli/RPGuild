@@ -1,38 +1,43 @@
 import {
+  Headphones,
+  Layers,
   Link,
   Pause,
   Pencil,
   Play,
-  Repeat1,
-  SkipForward,
-  Square,
   Trash2,
   Upload,
+  Volume2,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import {
   apagarMusica,
-  controlarTocador,
   enviarMusica,
-  pontoAtual,
+  pararPorCima,
   renomearMusica,
+  tocarPorCima,
   useMusicas,
   type Musica,
-  type MusicasDaCampanha,
   type Tocador,
 } from '@/lib/api/musicas'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
-import { ControleDeVolume } from '@/features/musica/ControleDeVolume'
+import { CapaDaMusica } from '@/features/musica/CapaDaMusica'
+import { useSonsPorCima } from '@/features/musica/sonsPorCima'
 import { megas, tempo } from '@/features/musica/tempo'
+import { semAcento } from '../regras'
+import { CampoDeBusca } from './Abas'
+import { BarraDoPlayer } from './BarraDoPlayer'
 import { ModalConfirmar } from './ModalConfirmar'
 import { ModalDoYoutube } from './ModalDoYoutube'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
+import { PreviaDaMusica } from './PreviaDaMusica'
+import { useControleDoTocador, type ControleDoTocador } from './useControleDoTocador'
 
 const TIPOS_ACEITOS = '.mp3,.ogg,.oga,.opus,.m4a,.wav,audio/mpeg,audio/ogg,audio/mp4,audio/wav'
 
@@ -63,159 +68,30 @@ const nomeDoArquivo = (arquivo: File) =>
     .trim()
     .slice(0, 120) || 'Música'
 
-/** O ponto da música, atualizado na tela a cada meio segundo enquanto toca. */
-function usePontoNaTela(tocador: Tocador | undefined) {
-  const [, setTique] = useState(0)
-  useEffect(() => {
-    if (!tocador?.playing) return
-    const id = window.setInterval(() => setTique((n) => n + 1), 500)
-    return () => window.clearInterval(id)
-  }, [tocador])
-  return tocador?.track ? pontoAtual(tocador) : 0
-}
-
-function TocandoAgora({ campanhaId, dados }: { campanhaId: string; dados: MusicasDaCampanha }) {
-  const t = dados.player
-  const ponto = usePontoNaTela(t)
-  const [arrastando, setArrastando] = useState<number | null>(null)
-  const musica = t.track
-  const lista = dados.tracks
-
-  const mandar = (pedido: Parameters<typeof controlarTocador>[1]) =>
-    void controlarTocador(campanhaId, pedido).catch((e: unknown) =>
-      avisar(mensagemDoErro(e), 'erro'),
-    )
-
-  const proxima = () => {
-    if (!lista.length) return
-    const i = lista.findIndex((m) => m.id === musica?.id)
-    mandar({
-      trackId: lista[(i + 1) % lista.length].id,
-      playing: true,
-      positionMs: 0,
-      repeat: t.repeat,
-    })
-  }
-
-  if (!musica)
-    return (
-      <div className="mu-agora vazio">
-        <span className="text-muted-foreground">
-          Nada tocando. Clique em ▶ numa música da lista para tocar para a mesa toda.
-        </span>
-      </div>
-    )
-
-  return (
-    <div className="mu-agora">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">
-          {t.playing ? 'TOCANDO PARA A MESA' : 'PAUSADA'}
-        </span>
-        <b className="min-w-0 break-words">{musica.name}</b>
-      </div>
-      <div className="mu-progresso">
-        <span className="tabular-nums">{tempo(arrastando ?? ponto)}</span>
-        <input
-          type="range"
-          className="mu-barra"
-          min={0}
-          max={musica.durationMs}
-          step={1000}
-          value={arrastando ?? ponto}
-          aria-label="Ponto da música (para todos)"
-          aria-valuetext={tempo(arrastando ?? ponto)}
-          onChange={(e) => setArrastando(Number(e.target.value))}
-          onPointerUp={() => {
-            if (arrastando === null) return
-            mandar({
-              trackId: musica.id,
-              playing: t.playing,
-              positionMs: arrastando,
-              repeat: t.repeat,
-            })
-            setArrastando(null)
-          }}
-          onKeyUp={() => {
-            if (arrastando === null) return
-            mandar({
-              trackId: musica.id,
-              playing: t.playing,
-              positionMs: arrastando,
-              repeat: t.repeat,
-            })
-            setArrastando(null)
-          }}
-        />
-        <span className="tabular-nums">{tempo(musica.durationMs)}</span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="linha"
-          onClick={() => mandar({ trackId: musica.id, playing: !t.playing, repeat: t.repeat })}
-        >
-          {t.playing ? (
-            <Pause aria-hidden="true" size={15} strokeWidth={1.8} />
-          ) : (
-            <Play aria-hidden="true" size={15} strokeWidth={1.8} />
-          )}
-          {t.playing ? 'PAUSAR' : 'CONTINUAR'}
-        </Button>
-        <Button
-          type="button"
-          size="linha"
-          onClick={() => mandar({ trackId: null, playing: false, repeat: t.repeat })}
-        >
-          <Square aria-hidden="true" size={14} strokeWidth={1.8} />
-          PARAR
-        </Button>
-        <Button type="button" size="linha" disabled={lista.length < 2} onClick={proxima}>
-          <SkipForward aria-hidden="true" size={15} strokeWidth={1.8} />
-          PRÓXIMA
-        </Button>
-        <button
-          type="button"
-          className={cn('mu-alternar', t.repeat === 'one' && 'ligado')}
-          aria-pressed={t.repeat === 'one'}
-          title={
-            t.repeat === 'one'
-              ? 'Repetindo esta música. Clique para seguir a lista.'
-              : 'Seguindo a lista. Clique para repetir só esta música.'
-          }
-          onClick={() =>
-            mandar({
-              trackId: musica.id,
-              playing: t.playing,
-              repeat: t.repeat === 'one' ? 'all' : 'one',
-            })
-          }
-        >
-          <Repeat1 aria-hidden="true" size={15} strokeWidth={1.8} />
-          Repetir esta música
-        </button>
-        <span className="ml-auto max-sm:ml-0">
-          <ControleDeVolume />
-        </span>
-      </div>
-    </div>
-  )
-}
-
 function LinhaDaMusica({
   campanhaId,
+  numero,
+  controle,
   musica,
   tocador,
+  ouvindo,
+  onOuvir,
 }: {
   campanhaId: string
+  numero: number
+  controle: ControleDoTocador
   musica: Musica
   tocador: Tocador
+  /** O mestre ouve esta, só ele. */
+  ouvindo: boolean
+  onOuvir: (id: string | null) => void
 }) {
   const [editando, setEditando] = useState(false)
   const [nome, setNome] = useState(musica.name)
   const [apagando, setApagando] = useState(false)
   const atual = tocador.track?.id === musica.id
   const tocandoEsta = atual && tocador.playing
+  const porCima = useSonsPorCima(tocador).some((s) => s.track.id === musica.id)
 
   const salvar = async () => {
     const limpo = nome.trim()
@@ -232,23 +108,27 @@ function LinhaDaMusica({
     <li className={cn('mu-linha', atual && 'atual')}>
       <button
         type="button"
-        className="mu-tocar"
+        className="mu-numero"
         aria-label={tocandoEsta ? `Pausar ${musica.name}` : `Tocar ${musica.name} para a mesa`}
         title={tocandoEsta ? 'Pausar' : 'Tocar para a mesa'}
-        onClick={() =>
-          void controlarTocador(campanhaId, {
-            trackId: musica.id,
-            playing: !tocandoEsta,
-            repeat: tocador.repeat,
-          }).catch((e: unknown) => avisar(mensagemDoErro(e), 'erro'))
-        }
+        onClick={() => {
+          // Quem põe na mesa quer ouvir a mesa.
+          onOuvir(null)
+          void controle.mandar({ trackId: musica.id, playing: !tocandoEsta })
+        }}
       >
         {tocandoEsta ? (
-          <Pause aria-hidden="true" size={16} strokeWidth={1.9} />
+          <Volume2 className="em-repouso" aria-hidden="true" size={17} strokeWidth={1.9} />
         ) : (
-          <Play aria-hidden="true" size={16} strokeWidth={1.9} />
+          <span className="em-repouso">{numero}</span>
+        )}
+        {tocandoEsta ? (
+          <Pause className="ao-passar" aria-hidden="true" size={16} fill="currentColor" />
+        ) : (
+          <Play className="ao-passar" aria-hidden="true" size={16} fill="currentColor" />
         )}
       </button>
+      <CapaDaMusica />
       {editando ? (
         <form
           className="flex min-w-0 flex-auto flex-wrap items-center gap-2"
@@ -280,34 +160,68 @@ function LinhaDaMusica({
           </Button>
         </form>
       ) : (
-        <span className="flex min-w-0 flex-auto flex-col">
-          <b className="break-words">{musica.name}</b>
-          <span className="text-sm text-muted-foreground tabular-nums">
-            {tempo(musica.durationMs)} · {musica.youtubeId ? 'YouTube' : megas(musica.sizeBytes)}
+        <>
+          <span className="mu-linha-nome">
+            <b className="mu-corta" title={musica.name}>
+              {musica.name}
+            </b>
+            <span>
+              <span className="mu-tempo-curto">{tempo(musica.durationMs)} · </span>
+              {musica.youtubeId ? 'YouTube' : megas(musica.sizeBytes)}
+              {atual && !tocador.playing && ' · pausada'}
+              {atual && tocador.repeat === 'one' && ' · repetindo'}
+            </span>
           </span>
-        </span>
-      )}
-      {!editando && (
-        <span className="flex gap-1">
-          <button
-            type="button"
-            className="mu-icone"
-            aria-label={`Renomear ${musica.name}`}
-            title="Renomear"
-            onClick={() => setEditando(true)}
-          >
-            <Pencil aria-hidden="true" size={15} strokeWidth={1.8} />
-          </button>
-          <button
-            type="button"
-            className="mu-icone perigo"
-            aria-label={`Apagar ${musica.name}`}
-            title="Apagar"
-            onClick={() => setApagando(true)}
-          >
-            <Trash2 aria-hidden="true" size={15} strokeWidth={1.8} />
-          </button>
-        </span>
+          <span className="mu-linha-acoes">
+            <button
+              type="button"
+              className={cn('mu-icone', ouvindo && 'ligado')}
+              aria-pressed={ouvindo}
+              aria-label={`Ouvir ${musica.name} só você`}
+              title={ouvindo ? 'Parar de ouvir' : 'Ouvir só você'}
+              onClick={() => onOuvir(ouvindo ? null : musica.id)}
+            >
+              <Headphones aria-hidden="true" size={16} strokeWidth={1.8} />
+            </button>
+            {!musica.youtubeId && (!atual || porCima) && (
+              <button
+                type="button"
+                className={cn('mu-icone', porCima && 'ligado')}
+                aria-pressed={porCima}
+                aria-label={`Tocar ${musica.name} por cima`}
+                title={porCima ? 'Parar de tocar por cima' : 'Tocar por cima da principal'}
+                onClick={() =>
+                  void controle.aplicar(
+                    porCima
+                      ? pararPorCima(campanhaId, musica.id)
+                      : tocarPorCima(campanhaId, musica.id, { volume: 60, loop: true }),
+                  )
+                }
+              >
+                <Layers aria-hidden="true" size={16} strokeWidth={1.8} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="mu-icone"
+              aria-label={`Renomear ${musica.name}`}
+              title="Renomear"
+              onClick={() => setEditando(true)}
+            >
+              <Pencil aria-hidden="true" size={15} strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              className="mu-icone perigo"
+              aria-label={`Apagar ${musica.name}`}
+              title="Apagar"
+              onClick={() => setApagando(true)}
+            >
+              <Trash2 aria-hidden="true" size={15} strokeWidth={1.8} />
+            </button>
+          </span>
+          <span className="mu-linha-tempo">{tempo(musica.durationMs)}</span>
+        </>
       )}
       <ModalConfirmar
         aberto={apagando}
@@ -346,6 +260,12 @@ export function SecaoMusicas({
   const [doYoutube, setDoYoutube] = useState(false)
   const dados = musicas.data
   const lista = dados?.tracks ?? []
+  const controle = useControleDoTocador(detalhe.id, dados)
+  const [busca, setBusca] = useState('')
+  const [previaId, setPreviaId] = useState<string | null>(null)
+  const previa = lista.find((m) => m.id === previaId)
+  const termo = semAcento(busca.trim())
+  const achadas = lista.filter((m) => semAcento(m.name).includes(termo))
 
   const enviar = async (arquivos: File[]) => {
     if (!dados) return
@@ -431,35 +351,102 @@ export function SecaoMusicas({
         </p>
       )}
       {dados && (
-        <div className="cartao flex flex-col gap-4 p-6 max-lg:p-[18px]">
-          <TocandoAgora campanhaId={detalhe.id} dados={dados} />
+        <div className="mu-area cartao">
+          <header className="mu-topo">
+            {detalhe.coverUrl ? (
+              <img className="mu-topo-capa" src={detalhe.coverUrl} alt="" />
+            ) : (
+              <CapaDaMusica className="mu-topo-capa" />
+            )}
+            <div className="min-w-0">
+              <span className="text-sm">Trilha sonora</span>
+              <h3 className="mu-topo-nome font-cinzel">{detalhe.name}</h3>
+              <p className="m-0 text-sm text-muted-foreground tabular-nums">
+                {lista.length === 1 ? '1 música' : `${lista.length} músicas`}
+                {lista.length > 0 && `, ${tempo(lista.reduce((s, m) => s + m.durationMs, 0))}`}
+                {' · '}
+                {megas(dados.usedBytes)} de {megas(dados.limitBytes)} usados
+              </p>
+            </div>
+          </header>
+          {lista.length > 0 && (
+            <div className="mu-acoes">
+              <button
+                type="button"
+                className="mu-tocar grande"
+                aria-label={dados.player.playing ? 'Pausar a trilha' : 'Tocar a trilha'}
+                title={dados.player.playing ? 'Pausar' : 'Tocar para a mesa'}
+                onClick={controle.tocarOuPausar}
+              >
+                {dados.player.playing ? (
+                  <Pause aria-hidden="true" size={24} fill="currentColor" />
+                ) : (
+                  <Play aria-hidden="true" size={24} fill="currentColor" />
+                )}
+              </button>
+              {lista.length > 1 && (
+                <CampoDeBusca
+                  id="mu-busca"
+                  rotulo="Buscar na trilha"
+                  placeholder="Buscar na trilha"
+                  valor={busca}
+                  onMudar={setBusca}
+                  className="ml-auto min-w-0 flex-[0_1_280px]"
+                />
+              )}
+            </div>
+          )}
           {enviando && (
-            <p className="m-0 text-sm text-muted-foreground" role="status">
+            <p className="mu-aviso" role="status">
               Enviando "{enviando}"…
             </p>
           )}
-          {lista.length ? (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {lista.map((m) => (
-                <LinhaDaMusica
-                  key={m.id}
-                  campanhaId={detalhe.id}
-                  musica={m}
-                  tocador={dados.player}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0 text-muted-foreground">
+          {!lista.length && (
+            <p className="mu-aviso">
               Nenhuma música ainda. Envie arquivos MP3, OGG, M4A ou WAV de até{' '}
               {megas(dados.maxFileBytes)} ou cole um link do YouTube: o que você tocar aqui sai para
               todos que estiverem com a campanha ou uma ficha aberta, no mesmo ponto.
             </p>
           )}
-          <p className="m-0 text-sm text-muted-foreground tabular-nums">
-            {megas(dados.usedBytes)} de {megas(dados.limitBytes)} usados (os links do YouTube não
-            contam). Cada jogador controla o próprio volume e pode mutar.
-          </p>
+          {lista.length > 0 && !achadas.length && (
+            <p className="mu-aviso break-words" role="status">
+              Nenhuma música com "{busca.trim()}".
+            </p>
+          )}
+          {achadas.length > 0 && (
+            <ol className="mu-lista">
+              {achadas.map((m) => (
+                <LinhaDaMusica
+                  key={m.id}
+                  campanhaId={detalhe.id}
+                  numero={lista.indexOf(m) + 1}
+                  controle={controle}
+                  musica={m}
+                  tocador={dados.player}
+                  ouvindo={m.id === previaId}
+                  onOuvir={setPreviaId}
+                />
+              ))}
+            </ol>
+          )}
+          <BarraDoPlayer
+            campanhaId={detalhe.id}
+            tocador={dados.player}
+            lista={lista}
+            controle={controle}
+          >
+            {previa && (
+              <PreviaDaMusica
+                key={previa.id}
+                musica={previa}
+                onParar={() => setPreviaId(null)}
+                onTocar={() => {
+                  setPreviaId(null)
+                  void controle.mandar({ trackId: previa.id, playing: true, positionMs: 0 })
+                }}
+              />
+            )}
+          </BarraDoPlayer>
         </div>
       )}
     </Secao>

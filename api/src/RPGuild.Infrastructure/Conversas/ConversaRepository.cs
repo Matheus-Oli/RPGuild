@@ -3,6 +3,7 @@ using Npgsql;
 using RPGuild.Application.Conversas;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Taberna;
+using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Conversas;
 using RPGuild.Domain.Taberna;
 using RPGuild.Infrastructure.Persistence;
@@ -17,12 +18,15 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             from p in db.ParticipantesDasConversas
             where p.UserId == userId && (conversaId == null || p.ConversaId == conversaId)
             join c in db.Conversas on p.ConversaId equals c.Id
-            where conversaId != null || c.ChaveDoPar == null || db.MensagensDasConversas.Any(m => m.ConversaId == c.Id)
+            join campanha in db.Campanhas on c.CampanhaId equals (Guid?)campanha.Id into campanhas
+            from campanha in campanhas.DefaultIfEmpty()
+            where conversaId != null || (c.ChaveDoPar == null && c.CampanhaId == null) || db.MensagensDasConversas.Any(m => m.ConversaId == c.Id)
             orderby c.AtividadeEm descending, c.Id descending
             select new
             {
                 Conversa = c,
                 Eu = p,
+                Campanha = campanha,
                 Ultima = db.MensagensDasConversas
                     .Where(m => m.ConversaId == c.Id && m.CreatedAt >= p.EntrouEm)
                     .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
@@ -37,6 +41,8 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             })
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+        // As regras da mesa são um JSON convertido: o filtro do chat desligado é aqui, e não no banco.
+        minhas.RemoveAll(c => c.Campanha is not null && c.Campanha.OpcoesDeRegras.TemRegra(OpcoesDeRegras.SemChat));
         if (minhas.Count == 0)
         {
             return [];
@@ -59,7 +65,7 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             .Select(u => new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath))
             .ToDictionaryAsync(p => p.Id, cancellationToken);
 
-        var outros = minhas.Where(c => !c.Conversa.EhGrupo)
+        var outros = minhas.Where(c => c.Conversa.ChaveDoPar is not null)
             .SelectMany(c => membros[c.Conversa.Id].Select(m => m.Pessoa.Id))
             .Where(id => id != userId)
             .ToList();
@@ -73,7 +79,8 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
                 [.. membros[c.Conversa.Id]],
                 c.Ultima is not null && pessoas.TryGetValue(c.Ultima.AutorId, out var autor) ? new MensagemDaLista(c.Ultima, autor) : null,
                 c.NaoLidas,
-                !c.Conversa.EhGrupo && membros[c.Conversa.Id].Any(m => amigos.Contains(m.Pessoa.Id)))),
+                c.Conversa.ChaveDoPar is not null && membros[c.Conversa.Id].Any(m => amigos.Contains(m.Pessoa.Id)),
+                c.Campanha?.Nome)),
         ];
     }
 
@@ -85,6 +92,15 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     {
         var chave = Conversa.ChaveDe(a, b);
         return db.Conversas.SingleOrDefaultAsync(c => c.ChaveDoPar == chave, cancellationToken);
+    }
+
+    public Task<Conversa?> BuscarDaCampanhaAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        db.Conversas.SingleOrDefaultAsync(c => c.CampanhaId == campanhaId, cancellationToken);
+
+    public async Task<bool> ChatLigadoAsync(Guid campanhaId, CancellationToken cancellationToken)
+    {
+        var regras = await db.Campanhas.Where(c => c.Id == campanhaId).Select(c => c.OpcoesDeRegras).SingleOrDefaultAsync(cancellationToken);
+        return regras is not null && !regras.TemRegra(OpcoesDeRegras.SemChat);
     }
 
     public async Task<IReadOnlyList<ParticipanteDaConversa>> ParticipantesAsync(Guid conversaId, CancellationToken cancellationToken) =>
@@ -116,6 +132,13 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     public Task<MensagemDaConversa?> BuscarMensagemAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken) =>
         db.MensagensDasConversas.SingleOrDefaultAsync(m => m.Id == mensagemId && m.ConversaId == conversaId, cancellationToken);
 
+    public Task<MensagemDaConversa?> UltimaDeTextoAsync(Guid conversaId, CancellationToken cancellationToken) =>
+        db.MensagensDasConversas
+            .AsNoTracking()
+            .Where(m => m.ConversaId == conversaId && m.Tipo == TipoDaMensagem.Texto && m.ApagadaEm == null)
+            .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public Task<int> ContarDoAutorAsync(Guid conversaId, Guid autorId, DateTimeOffset desde, CancellationToken cancellationToken) =>
         db.MensagensDasConversas.CountAsync(
             m => m.ConversaId == conversaId && m.CreatedAt > desde && m.AutorId == autorId && m.Tipo == TipoDaMensagem.Texto, cancellationToken);
@@ -139,7 +162,7 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             from p in db.ParticipantesDasConversas
             where p.UserId == userId
             join c in db.Conversas on p.ConversaId equals c.Id
-            where c.ChaveDoPar == null
+            where c.ChaveDoPar == null && c.CampanhaId == null
             select c.Id)
             .ToListAsync(cancellationToken);
 
@@ -157,8 +180,35 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
         return [.. outros.Select(o => (o.ConversaId, o.UserId))];
     }
 
-    public Task ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken) =>
-        db.MensagensDasConversas.Where(m => m.CreatedAt < limite).ExecuteDeleteAsync(cancellationToken);
+    public async Task<IReadOnlyList<string>> ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken)
+    {
+        var velhas = db.MensagensDasConversas.Where(m => m.CreatedAt < limite);
+        var fotos = await PathsAsync(velhas, cancellationToken);
+        await velhas.ExecuteDeleteAsync(cancellationToken);
+        return fotos;
+    }
+
+    public Task<IReadOnlyList<string>> FotosDaConversaAsync(Guid conversaId, CancellationToken cancellationToken) =>
+        PathsAsync(db.MensagensDasConversas.Where(m => m.ConversaId == conversaId), cancellationToken);
+
+    public Task<IReadOnlyList<string>> FotosDaContaAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        // As conversas que vão embora com ela: as de dois e os grupos sem mais ninguém.
+        var somem = db.Conversas.Where(c =>
+            db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId == userId)
+            && (c.ChaveDoPar != null || !db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId != userId)));
+        return PathsAsync(
+            db.MensagensDasConversas.Where(m => m.AutorId == userId || somem.Any(c => c.Id == m.ConversaId)), cancellationToken);
+    }
+
+    public async Task<IReadOnlySet<string>> FotosEmUsoAsync(IReadOnlyCollection<string> paths, CancellationToken cancellationToken) =>
+        await db.MensagensDasConversas
+            .Where(m => m.Foto != null && paths.Contains(m.Foto.Path))
+            .Select(m => m.Foto!.Path)
+            .ToHashSetAsync(cancellationToken);
+
+    private static async Task<IReadOnlyList<string>> PathsAsync(IQueryable<MensagemDaConversa> mensagens, CancellationToken cancellationToken) =>
+        await mensagens.Where(m => m.Foto != null).Select(m => m.Foto!.Path).ToListAsync(cancellationToken);
 
     public void Adicionar(Conversa conversa) => db.Conversas.Add(conversa);
 

@@ -7,7 +7,8 @@ namespace RPGuild.Application.Conversas;
 public interface IConversaRepository
 {
     /// <summary>
-    /// As conversas da pessoa, a de atividade mais recente primeiro. Sem as de dois que ainda não têm mensagem.
+    /// As conversas da pessoa, a de atividade mais recente primeiro. Sem as de dois e as de campanha que ainda não têm
+    /// mensagem, e sem as das campanhas com o chat desligado.
     /// Com <paramref name="conversaId"/>, só ela (e aí mesmo vazia).
     /// </summary>
     Task<IReadOnlyList<ConversaDaLista>> ListarAsync(Guid userId, Guid? conversaId, CancellationToken cancellationToken);
@@ -18,6 +19,13 @@ public interface IConversaRepository
     Task<Conversa?> BuscarAsync(Guid conversaId, Guid userId, CancellationToken cancellationToken);
 
     Task<Conversa?> BuscarDoParAsync(Guid a, Guid b, CancellationToken cancellationToken);
+
+    Task<Conversa?> BuscarDaCampanhaAsync(Guid campanhaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// O mestre não desligou o chat nas regras da mesa.
+    /// </summary>
+    Task<bool> ChatLigadoAsync(Guid campanhaId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Quem está na conversa, por ordem de entrada.
@@ -31,6 +39,11 @@ public interface IConversaRepository
         Guid conversaId, DateTimeOffset desde, CursorDeNotificacoes? apos, int quantidade, CancellationToken cancellationToken);
 
     Task<MensagemDaConversa?> BuscarMensagemAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A mensagem de texto mais nova que não foi apagada.
+    /// </summary>
+    Task<MensagemDaConversa?> UltimaDeTextoAsync(Guid conversaId, CancellationToken cancellationToken);
 
     Task<int> ContarDoAutorAsync(Guid conversaId, Guid autorId, DateTimeOffset desde, CancellationToken cancellationToken);
 
@@ -47,9 +60,25 @@ public interface IConversaRepository
     Task<IReadOnlyList<(Guid ConversaId, Guid Outro)>> ApagarAsDeDoisAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Apaga, de todas as conversas, as mensagens criadas antes do instante.
+    /// Apaga, de todas as conversas, as mensagens criadas antes do instante. Devolve os paths das fotos delas.
     /// </summary>
-    Task ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken);
+    Task<IReadOnlyList<string>> ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os paths das fotos da conversa.
+    /// </summary>
+    Task<IReadOnlyList<string>> FotosDaConversaAsync(Guid conversaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os paths das fotos que somem com a conta: as que a pessoa mandou, as das conversas de dois dela e as dos grupos em que só
+    /// ela sobrou.
+    /// </summary>
+    Task<IReadOnlyList<string>> FotosDaContaAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Dos paths dados, os que alguma mensagem ainda usa.
+    /// </summary>
+    Task<IReadOnlySet<string>> FotosEmUsoAsync(IReadOnlyCollection<string> paths, CancellationToken cancellationToken);
 
     void Adicionar(Conversa conversa);
 
@@ -78,4 +107,5 @@ public sealed record ConversaDaLista(
     IReadOnlyList<MembroDaLista> Membros,
     MensagemDaLista? Ultima,
     int NaoLidas,
-    bool SaoAmigos);
+    bool SaoAmigos,
+    string? NomeDaCampanha);

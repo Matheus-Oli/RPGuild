@@ -500,7 +500,7 @@ function Estoque({ campanhaId, fichas }: { campanhaId: string; fichas: FichaDaLi
           <Entrada
             className="w-56"
             maxLength={80}
-            placeholder="Ex.: Pelo de lobo prateado"
+            placeholder="Ex.: Minério de ferro"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
           />

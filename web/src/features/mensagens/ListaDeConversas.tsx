@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Bell, BellOff, Search, UsersRound } from 'lucide-react'
+import { Search, Swords, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
@@ -15,17 +15,19 @@ import { mensagemDoErro } from '@/lib/api/formulario'
 import { useAmigos, type Amigo } from '@/lib/api/taberna'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
-import { useSomDasMensagens } from '@/lib/somDasMensagens'
+import { BotaoDosAvisos, ConviteDosAvisos } from './AvisosNoAparelho'
+import { BotaoDoSom } from './BotaoDoSom'
 import { nomeDaConversa, outroDe, quandoCurto, resumoDaConversa } from './textos'
 
 const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
-/** O avatar da pessoa ou, no grupo, o símbolo dele. */
+/** O avatar da pessoa ou, no grupo e na campanha, um símbolo. */
 export function AvatarDaConversa({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
-  if (conversa.type === 'group') {
+  if (conversa.type !== 'direct') {
+    const Icone = conversa.type === 'group' ? UsersRound : Swords
     return (
       <span className="ms-av-grupo" aria-hidden="true">
-        <UsersRound size={20} strokeWidth={1.6} />
+        <Icone size={20} strokeWidth={1.6} />
       </span>
     )
   }
@@ -37,7 +39,6 @@ export function AvatarDaConversa({ conversa, meuId }: { conversa: Conversa; meuI
 export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; meuId: string }) {
   const conversas = useConversas()
   const amigos = useAmigos()
-  const som = useSomDasMensagens()
   const [busca, setBusca] = useState('')
 
   const procurado = semAcento(busca.trim())
@@ -60,24 +61,13 @@ export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; 
     <aside className="ms-lista" aria-label="Conversas">
       <header className="ms-lista-cab">
         <h1>Mensagens</h1>
-        <button
-          type="button"
-          className="ms-icone"
-          aria-pressed={som.ligado}
-          aria-label="Som de mensagem nova"
-          title={som.ligado ? 'Som ligado' : 'Som desligado'}
-          onClick={som.alternar}
-        >
-          {som.ligado ? (
-            <Bell aria-hidden="true" size={19} strokeWidth={1.7} />
-          ) : (
-            <BellOff aria-hidden="true" size={19} strokeWidth={1.7} />
-          )}
-        </button>
+        <BotaoDoSom />
+        <BotaoDosAvisos meuId={meuId} />
         <Link to="/mensagens/novo-grupo" className="ms-botao">
           <UsersRound aria-hidden="true" size={17} strokeWidth={1.8} /> Novo grupo
         </Link>
       </header>
+      <ConviteDosAvisos meuId={meuId} />
       <div className="ms-busca">
         <Search aria-hidden="true" size={17} strokeWidth={1.8} />
         <Entrada

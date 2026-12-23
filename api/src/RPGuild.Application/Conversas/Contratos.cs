@@ -14,7 +14,12 @@ public sealed record RenomearGrupoRequest(string Nome);
 
 public sealed record AdicionarAoGrupoRequest(IReadOnlyList<Guid> UserIds);
 
-public sealed record EnviarMensagemRequest(string Texto);
+/// <param name="Texto">Pode faltar quando há foto.</param>
+public sealed record EnviarMensagemRequest(string? Texto = null, [property: JsonPropertyName("image")] FotoDaMensagemRequest? Foto = null);
+
+/// <param name="Path">O path devolvido por POST /api/uploads/sign, com o tipo "message".</param>
+public sealed record FotoDaMensagemRequest(
+    string? Path, [property: JsonPropertyName("width")] int Largura, [property: JsonPropertyName("height")] int Altura);
 
 /// <param name="MensagemId">A última mensagem que apareceu na tela; sem ela, tudo até agora.</param>
 public sealed record LerConversaRequest([property: JsonPropertyName("messageId")] Guid? MensagemId = null);
@@ -68,11 +73,21 @@ public sealed class AdicionarAoGrupoRequestValidator : AbstractValidator<Adicion
 
 public sealed class EnviarMensagemRequestValidator : AbstractValidator<EnviarMensagemRequest>
 {
-    public EnviarMensagemRequestValidator() => RuleFor(r => r.Texto)
-        .Cascade(CascadeMode.Stop)
-        .Must(texto => RegrasDaConversa.Limpar(texto).Length > 0).WithMessage("Escreva uma mensagem.")
-        .Must(texto => RegrasDaConversa.Limpar(texto).Length <= MensagemDaConversa.TextoTamanhoMaximo)
-        .WithMessage($"A mensagem pode ter até {MensagemDaConversa.TextoTamanhoMaximo} caracteres.");
+    private const int LadoMaximo = 20_000;
+
+    public EnviarMensagemRequestValidator()
+    {
+        RuleFor(r => r.Texto)
+            .Cascade(CascadeMode.Stop)
+            .Must((r, texto) => r.Foto is not null || RegrasDaConversa.Limpar(texto).Length > 0).WithMessage("Escreva uma mensagem.")
+            .Must(texto => RegrasDaConversa.Limpar(texto).Length <= MensagemDaConversa.TextoTamanhoMaximo)
+            .WithMessage($"A mensagem pode ter até {MensagemDaConversa.TextoTamanhoMaximo} caracteres.");
+
+        // De quem é o path, o serviço confere.
+        RuleFor(r => r.Foto)
+            .Must(foto => foto is null || (foto.Largura is > 0 and <= LadoMaximo && foto.Altura is > 0 and <= LadoMaximo))
+            .WithMessage("O tamanho da foto é inválido.");
+    }
 }
 
 public sealed class ListarMensagensRequestValidator : AbstractValidator<ListarMensagensRequest>
@@ -93,17 +108,21 @@ public sealed record MembroDaConversaResponse(
     Guid UserId, string Nome, string Nick, string? AvatarUrl, [property: JsonPropertyName("readUntil")] DateTimeOffset? LidaAte);
 
 /// <param name="Tipo">Um dos valores de <see cref="TipoDaMensagem"/>.</param>
-/// <param name="Texto">Vazio quando a mensagem foi apagada.</param>
+/// <param name="Texto">Vazio quando a mensagem foi apagada ou é só uma foto.</param>
 public sealed record MensagemResponse(
     Guid Id,
     UsuarioDaTaberna Autor,
     string Tipo,
     string Texto,
     [property: JsonPropertyName("isDeleted")] bool Apagada,
-    DateTimeOffset CriadaEm);
+    DateTimeOffset CriadaEm,
+    [property: JsonPropertyName("image")] FotoDaMensagemResponse? Foto);
 
-/// <param name="Tipo">"direct" (dois amigos) ou "group".</param>
-/// <param name="Nome">O nome do grupo; null na conversa de dois.</param>
+public sealed record FotoDaMensagemResponse(
+    string Url, [property: JsonPropertyName("width")] int Largura, [property: JsonPropertyName("height")] int Altura);
+
+/// <param name="Tipo">"direct" (dois amigos), "group" ou "campaign" (o chat da mesa).</param>
+/// <param name="Nome">O nome do grupo ou da campanha; null na conversa de dois.</param>
 /// <param name="NaoLidas">Mensagens de texto dos outros ainda não lidas.</param>
 /// <param name="Nova">Um grupo em que a pessoa foi posta e que ela ainda não abriu.</param>
 /// <param name="PodeEscrever">Na conversa de dois, só enquanto são amigos.</param>
@@ -112,6 +131,7 @@ public sealed record ConversaResponse(
     string Tipo,
     string? Nome,
     Guid? OwnerId,
+    [property: JsonPropertyName("campaignId")] Guid? CampanhaId,
     IReadOnlyList<MembroDaConversaResponse> Membros,
     [property: JsonPropertyName("lastMessage")] MensagemResponse? UltimaMensagem,
     int NaoLidas,

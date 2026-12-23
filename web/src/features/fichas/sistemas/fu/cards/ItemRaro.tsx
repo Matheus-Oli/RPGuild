@@ -409,7 +409,7 @@ export function JanelaDoItemRaro({
               <Entrada
                 value={c.nome}
                 maxLength={80}
-                placeholder="Ex.: Lâmina do Juramento"
+                placeholder="Ex.: Espada de gelo"
                 onChange={(e) => mudar({ nome: e.target.value })}
               />
             </label>

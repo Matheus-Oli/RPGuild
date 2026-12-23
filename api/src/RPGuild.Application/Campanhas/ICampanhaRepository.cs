@@ -4,10 +4,13 @@ namespace RPGuild.Application.Campanhas;
 
 public interface ICampanhaRepository
 {
+    /// <summary>
+    /// A campanha nasce com o chat dela, com o mestre dentro.
+    /// </summary>
     Task AdicionarAsync(Campanha campanha, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Põe o usuário como jogador (o aceite do convite).
+    /// Põe o usuário como jogador (o aceite do convite), também no chat da campanha.
     /// </summary>
     Task AdicionarJogadorAsync(MembroDaCampanha membro, CancellationToken cancellationToken);
 

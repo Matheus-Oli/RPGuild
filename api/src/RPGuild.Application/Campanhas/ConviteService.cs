@@ -1,5 +1,6 @@
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.LinksDeConvite;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Taberna;
@@ -23,6 +24,7 @@ public sealed class ConviteService(
     IStorageService storage,
     INotificador notificador,
     EventosDaCampanha eventos,
+    ChatDaCampanha chat,
     TimeProvider relogio) : IConvitesEntreAmigos
 {
     /// <summary>
@@ -402,6 +404,7 @@ public sealed class ConviteService(
 
         await eventos.JogadorEntrouAsync(
             campanha.Campanha.Id, MembroDaCampanhaResponse.De(quem, PapeisNaCampanha.Jogador, entrou.EntrouEm, new PresencaResponse(Foi: 0, Total: 0), ultimaRolagem: null, Url), cancellationToken);
+        await chat.AvisarMudancaAsync(campanhaId, cancellationToken);
     }
 
     // Para quem não é o convidado, o convite "não existe" (404).
