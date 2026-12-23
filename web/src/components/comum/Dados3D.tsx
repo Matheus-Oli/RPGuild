@@ -132,6 +132,8 @@ interface CaixaInterna {
     geometries: Record<string, unknown>
   }
   strength: number
+  /** Rolando (a simulação e a animação). */
+  rolling?: boolean
   clearDice(): void
   world: {
     addBody(c: CorpoFisico): void
@@ -518,7 +520,22 @@ export function Dados3D({
       const paredes: Paredes = new Map()
       pararNoContorno(interna.world.narrowphase, paredes)
       assentarDados(interna)
+      // Se o mundo não mudou (só o desenho foi ampliado), as paredes ficam: trocá-las no meio de uma
+      // rolagem mudaria o resultado que os dados mostram.
+      let montado: { w: number; h: number; limite?: [number, number][]; folga: number } | null =
+        null
       interna.makeWorldBox = () => {
+        const { containerWidth: w, containerHeight: h } = interna.display
+        const { limite: contorno, folga: margem } = configRef.current
+        if (
+          montado &&
+          montado.limite === contorno &&
+          montado.folga === margem &&
+          Math.abs(montado.w - w) < 1 &&
+          Math.abs(montado.h - h) < 1
+        )
+          return
+        montado = { w, h, limite: contorno, folga: margem }
         montarCaixa()
         const lim = configRef.current.limite
         if (lim) paredesDoLimite(interna, lim, configRef.current.folga, paredes)
@@ -526,8 +543,13 @@ export function Dados3D({
       // Com `larguraBase`, o mundo para de crescer nela e a câmera amplia o desenho: os dados na
       // mesa, os que estão rolando e os próximos acompanham o contêiner, com a mesma física.
       const medir = interna.setDimensions.bind(interna)
+      let medido = ''
       interna.setDimensions = () => {
         const { clientWidth: w, clientHeight: h } = interna.container
+        if (!w || !h) return
+        // o formato trocou no meio de uma rolagem: a caixa muda quando os dados pararem
+        if (interna.rolling && montado && montado.limite !== configRef.current.limite) return
+        medido = `${w}x${h}`
         const base = configRef.current.larguraBase
         const ampliacao = base ? Math.max(1, w / base) : 1
         medir({ x: w / ampliacao, y: h / ampliacao })
@@ -590,7 +612,14 @@ export function Dados3D({
       } finally {
         window.addEventListener = original
       }
+      // A biblioteca só mede de novo quando a janela muda; a área também muda sozinha (ampliar a bandeja).
+      const observador = new ResizeObserver(() => {
+        const { clientWidth: w, clientHeight: h } = interna.container
+        if (medido && medido !== `${w}x${h}`) interna.setDimensions()
+      })
+      observador.observe(interna.container)
       limparRef.current = () => {
+        observador.disconnect()
         ouvintes.forEach((o) => window.removeEventListener('resize', o))
         const r = caixa.renderer
         // Sem forceContextLoss: forçar a perda do contexto deste renderer derruba o de outra caixa
