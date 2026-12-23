@@ -104,7 +104,7 @@ function LinhaDaMusica({
           <Play className="ao-passar" aria-hidden="true" size={16} fill="currentColor" />
         )}
       </button>
-      <CapaDaMusica id={musica.id} />
+      <CapaDaMusica />
       {editando ? (
         <form
           className="flex min-w-0 flex-auto flex-wrap items-center gap-2"
@@ -138,7 +138,9 @@ function LinhaDaMusica({
       ) : (
         <>
           <span className="mu-linha-nome">
-            <b>{musica.name}</b>
+            <b className="mu-corta" title={musica.name}>
+              {musica.name}
+            </b>
             <span>
               <span className="mu-tempo-curto">{tempo(musica.durationMs)} · </span>
               {musica.youtubeId ? 'YouTube' : megas(musica.sizeBytes)}
@@ -300,7 +302,7 @@ export function SecaoMusicas({
             {detalhe.coverUrl ? (
               <img className="mu-topo-capa" src={detalhe.coverUrl} alt="" />
             ) : (
-              <CapaDaMusica id={detalhe.id} className="mu-topo-capa" />
+              <CapaDaMusica className="mu-topo-capa" />
             )}
             <div className="min-w-0">
               <span className="text-sm">Trilha sonora</span>

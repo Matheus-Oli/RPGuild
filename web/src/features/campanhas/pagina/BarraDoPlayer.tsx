@@ -84,9 +84,11 @@ export function BarraDoPlayer({
         </div>
       )}
       <div className="mu-player-musica">
-        {musica && <CapaDaMusica id={musica.id} />}
+        {musica && <CapaDaMusica />}
         <span className="min-w-0">
-          <b className="mu-nome">{musica?.name ?? 'Nada tocando'}</b>
+          <b className="mu-corta" title={musica?.name}>
+            {musica?.name ?? 'Nada tocando'}
+          </b>
           <span className="mu-player-estado">
             {!musica ? 'Escolha uma música da lista' : t.playing ? 'Tocando na mesa' : 'Pausada'}
           </span>
