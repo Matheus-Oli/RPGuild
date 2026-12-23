@@ -111,7 +111,7 @@ export function FormDoPedido({ aberto, onFechar, onEnviado }: FormDoPedidoProps)
                 id="tb-pedido"
                 type="text"
                 autoComplete="off"
-                placeholder="muirenn ou muirenn@email.com"
+                placeholder="nick ou amigo@email.com"
                 invalido={!!errors.emailOrNick?.message}
                 onKeyDown={tecla}
                 {...register('emailOrNick')}

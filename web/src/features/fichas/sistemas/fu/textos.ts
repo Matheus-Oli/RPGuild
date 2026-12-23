@@ -57,9 +57,9 @@ export const deDano = (tipo: string) =>
 
 /** Os três Traits: rótulo e exemplo do campo. */
 export const TRAITS = [
-  ['identity', 'Identidade', 'Ex.: Cavaleiro sem rainha'],
+  ['identity', 'Identidade', 'Ex.: Guarda aposentado'],
   ['theme', 'Tema', 'Ex.: Vingança, Dever, Esperança'],
-  ['origin', 'Origem', 'Ex.: Reino de Valdor'],
+  ['origin', 'Origem', 'Ex.: Vila no litoral'],
 ] as const
 
 /** Pronomes (texto livre, fora dos Traits que se invocam). */

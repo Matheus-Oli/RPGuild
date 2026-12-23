@@ -29,7 +29,7 @@ export function PassoDetalhes({ estado, mudar, listas, numeros }: PropsDoPasso) 
             value={estado.nome}
             maxLength={80}
             autoComplete="off"
-            placeholder="Ex.: Rowan"
+            placeholder="Nome do personagem"
             onChange={(e) => mudar({ nome: e.target.value })}
           />
         </label>

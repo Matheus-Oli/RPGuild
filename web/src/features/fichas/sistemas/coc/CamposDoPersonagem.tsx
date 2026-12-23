@@ -6,7 +6,7 @@ type CampoDeTexto = 'occupation' | 'gender' | 'residence' | 'birthplace'
 const CAMPOS: [CampoDeTexto, string, string][] = [
   ['occupation', 'Ocupação', 'Ex.: Antiquário, Jornalista, Médico'],
   ['gender', 'Gênero', ''],
-  ['residence', 'Residência', 'Ex.: Arkham, Massachusetts'],
+  ['residence', 'Residência', 'Ex.: Cidade e estado'],
   ['birthplace', 'Local de nascimento', ''],
 ]
 

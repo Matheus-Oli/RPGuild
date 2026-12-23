@@ -99,7 +99,7 @@ function FormularioDoNick({ estado }: { estado: EstadoDoNickDoGoogle }) {
           id="g-nick"
           type="text"
           autoComplete="username"
-          placeholder="rowan_lobo"
+          placeholder="seu_nick"
           maxLength={20}
           autoFocus
           invalido={!!errors.nick || nickStatus.tom === 'erro'}

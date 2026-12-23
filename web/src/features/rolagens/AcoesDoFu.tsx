@@ -340,7 +340,7 @@ function ModalOportunidade({
               className="ed"
               maxLength={200}
               value={nota}
-              placeholder="Ex.: o Lobo fica lento"
+              placeholder="Ex.: o inimigo fica lento"
               onChange={(e) => setNota(e.target.value)}
             />
           </label>

@@ -41,7 +41,7 @@ export function FichaDaCriatura() {
         <span className="lb">O que é</span>
         <CampoDeTexto
           rotulo="O que é"
-          placeholder="Ex.: Carniçal, cultista, abissal"
+          placeholder="Ex.: Pessoa, animal, monstro"
           valor={c.type}
           maxLength={60}
           aoMudar={(type) => mudarDados({ creature: { type } })}

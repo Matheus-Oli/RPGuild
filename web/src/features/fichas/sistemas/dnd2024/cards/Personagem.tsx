@@ -368,7 +368,7 @@ function ModalCompanheiro({ aberto, onFechar }: { aberto: boolean; onFechar: () 
           <input
             data-autofoco
             value={c.name}
-            placeholder="Ex.: Brasa"
+            placeholder="Nome do companheiro"
             autoComplete="off"
             onChange={(e) => setC({ ...c, name: e.target.value })}
           />

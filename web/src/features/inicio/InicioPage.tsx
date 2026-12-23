@@ -354,16 +354,16 @@ export function InicioPage() {
             >
               <div className="ac-avs">
                 <span className="ac-av" style={{ background: '#c8b89b' }}>
-                  TH
+                  PE
                 </span>
                 <span className="ac-av" style={{ background: '#d9c7a3' }}>
-                  MU
+                  AN
                 </span>
                 <span className="ac-av" style={{ background: '#b9a27f' }}>
-                  KA
+                  LU
                 </span>
                 <span className="ac-av" style={{ background: '#cdbb98' }}>
-                  SE
+                  CL
                 </span>
               </div>
               <span className="ac-selo">+2 pedidos</span>

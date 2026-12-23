@@ -650,7 +650,7 @@ export function PassoDetalhes({ estado: e, mudar, mudarDados }: PropsDoPasso) {
           value={e.nome}
           maxLength={80}
           autoComplete="off"
-          placeholder="Ex.: Camila"
+          placeholder="Nome do personagem"
           onChange={(ev) => mudar({ nome: ev.target.value })}
         />
       </label>
