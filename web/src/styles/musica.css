@@ -56,16 +56,6 @@
   gap: 8px;
   min-width: 200px;
 }
-.mu-volume .mu-barra {
-  flex: auto;
-}
-
-.mu-barra {
-  height: 24px;
-  margin: 0;
-  accent-color: var(--azul-escuro);
-  cursor: pointer;
-}
 
 .mu-icone {
   display: inline-flex;
@@ -88,96 +78,190 @@
 }
 .mu-icone:focus-visible,
 .mu-tocar:focus-visible,
+.mu-numero:focus-visible,
 .mu-alternar:focus-visible {
   outline: 2px solid var(--azul-escuro);
   outline-offset: 2px;
 }
 
-/* A lista e o player do mestre: lado a lado quando cabe; no estreito, o player vem primeiro. */
+/* A trilha da campanha: capa e nome no topo, a lista e a barra do player embaixo. */
 .mu-area {
   container-type: inline-size;
 }
-.mu-grade {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-.mu-tocador {
+.mu-topo {
   display: flex;
-  order: -1;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  padding: 18px;
+  align-items: flex-end;
+  gap: 20px;
+  padding: 24px;
+  border-radius: 17px 17px 0 0;
+  background: linear-gradient(rgb(var(--azul-rgb) / 0.38), rgb(var(--azul-rgb) / 0.12));
 }
-@container (min-width: 720px) {
-  .mu-grade {
-    grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
-    align-items: start;
-  }
-  .mu-tocador {
-    position: sticky;
-    top: 96px;
-    order: 0;
-  }
+.mu-capa {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  color: var(--papiro);
 }
-.mu-titulo {
-  font-size: 21px;
-  line-height: 28px;
+.mu-topo-capa {
+  flex: none;
+  width: 132px;
+  height: 132px;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: 0 8px 24px rgb(var(--sombra-rgb) / 0.35);
+}
+.mu-topo-nome {
+  margin: 4px 0 8px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 40px;
   overflow-wrap: anywhere;
 }
-.mu-estado {
-  display: inline-flex;
+.mu-acoes {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 16px;
+  padding: 18px 24px 10px;
+}
+.mu-aviso {
+  margin: 0;
+  padding: 12px 24px 20px;
+  color: var(--muted-foreground);
+}
+.mu-lista {
+  margin: 0;
+  padding: 4px 12px 16px;
+  list-style: none;
+}
+
+.mu-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.mu-linha:hover,
+.mu-linha:focus-within {
+  background: rgb(var(--tinta-rgb) / 0.07);
+}
+.mu-numero {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mu-linha.atual .mu-numero,
+.mu-linha.atual .mu-linha-nome b {
+  color: var(--azul-escuro);
+}
+/* O número vira o botão de tocar com o mouse na linha ou o foco. */
+.mu-numero .ao-passar,
+.mu-linha:hover .em-repouso,
+.mu-numero:focus-visible .em-repouso {
+  display: none;
+}
+.mu-linha:hover .ao-passar,
+.mu-numero:focus-visible .ao-passar {
+  display: block;
+}
+.mu-linha:hover .mu-numero {
+  color: var(--tinta);
+}
+.mu-linha-nome {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+.mu-linha-nome b {
+  overflow-wrap: anywhere;
+}
+.mu-linha-nome > span {
   font-size: 14px;
   color: var(--muted-foreground);
 }
-.mu-estado::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgb(var(--tinta-rgb) / 0.4);
+.mu-linha-acoes {
+  display: flex;
+  flex: none;
 }
-.mu-estado.tocando::before {
-  background: var(--azul);
+.mu-linha-tempo {
+  flex: none;
+  min-width: 44px;
+  font-size: 15px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+@media (hover: hover) {
+  .mu-linha:not(:hover, :focus-within) .mu-linha-acoes {
+    opacity: 0;
+  }
 }
 
-/* A onda: as barras são o desenho e o input, transparente por cima, é quem recebe o arraste. */
-.mu-onda {
-  position: relative;
-  height: 56px;
-  border-radius: 8px;
+/* A barra do player. No PC, acompanha a rolagem da lista, acima dos botões dos cantos. */
+.mu-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin: 0 8px 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--folha);
+  box-shadow: 0 6px 20px rgb(var(--sombra-rgb) / 0.18);
 }
-.mu-onda:has(input:focus-visible) {
-  outline: 2px solid var(--azul-escuro);
-  outline-offset: 3px;
+.mu-tempo-curto {
+  display: none;
 }
-.mu-onda-barras {
+.mu-player-musica {
   display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 100%;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
-.mu-onda-barras span {
-  flex: 1 1 0;
-  height: var(--altura);
-  border-radius: 2px;
-  background: rgb(var(--tinta-rgb) / 0.26);
-  transform-origin: bottom;
+.mu-player-musica > span:last-child {
+  display: flex;
+  flex-direction: column;
 }
-.mu-onda-barras .tocada {
-  background: var(--azul-escuro);
+.mu-player-estado {
+  font-size: 14px;
+  color: var(--muted-foreground);
 }
-.mu-onda input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
+.mu-player-centro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.mu-player-lado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.mu-player-lado .mu-volume {
+  flex: 0 1 180px;
+  min-width: 0;
+}
+.mu-player-transicao {
+  grid-column: 1 / -1;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
 }
 .mu-controles {
   display: flex;
@@ -185,53 +269,157 @@
   justify-content: center;
   gap: 8px;
 }
-.mu-controles .mu-icone {
-  width: 40px;
-  height: 40px;
+.mu-progresso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
 }
-.mu-icone:disabled {
+.mu-progresso span {
+  min-width: 34px;
+}
+.mu-progresso span:first-child {
+  text-align: right;
+}
+@container (min-width: 720px) {
+  .mu-player {
+    position: sticky;
+    bottom: 76px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 12px 20px;
+  }
+  .mu-player-lado {
+    justify-content: flex-end;
+  }
+}
+@container (max-width: 520px) {
+  .mu-topo {
+    gap: 14px;
+    padding: 16px;
+  }
+  .mu-topo-capa {
+    width: 84px;
+    height: 84px;
+  }
+  .mu-topo-nome {
+    font-size: 23px;
+    line-height: 28px;
+  }
+  .mu-acoes,
+  .mu-aviso {
+    padding-inline: 16px;
+  }
+  .mu-lista {
+    padding-inline: 4px;
+  }
+  .mu-linha {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .mu-numero {
+    width: 24px;
+  }
+  /* A duração vai para baixo do nome, que fica com o espaço dela. */
+  .mu-linha-tempo {
+    display: none;
+  }
+  .mu-tempo-curto {
+    display: inline;
+  }
+}
+
+@container (max-width: 330px) {
+  .mu-linha .mu-capa {
+    display: none;
+  }
+}
+
+/* A barra fina de arrastar: a parte já andada é pintada e a bolinha aparece com o mouse. */
+.mu-fina {
+  flex: auto;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  --cheio: linear-gradient(
+    to right,
+    var(--tinta) var(--parte),
+    rgb(var(--tinta-rgb) / 0.24) var(--parte)
+  );
+}
+.mu-fina:hover,
+.mu-fina:focus-visible {
+  --cheio: linear-gradient(
+    to right,
+    var(--azul-escuro) var(--parte),
+    rgb(var(--tinta-rgb) / 0.24) var(--parte)
+  );
+}
+.mu-fina:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+.mu-fina::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--cheio);
+}
+.mu-fina::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--cheio);
+}
+.mu-fina::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  appearance: none;
+  border-radius: 999px;
+  background: var(--tinta);
+}
+.mu-fina::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tinta);
+}
+@media (hover: hover) {
+  .mu-fina:not(:hover, :focus-visible)::-webkit-slider-thumb {
+    opacity: 0;
+  }
+  .mu-fina:not(:hover, :focus-visible)::-moz-range-thumb {
+    opacity: 0;
+  }
+}
+
+.mu-icone:disabled,
+.mu-tocar:disabled {
   opacity: 0.4;
   cursor: default;
 }
 .mu-icone.ligado {
-  background: rgb(var(--azul-escuro-rgb) / 0.14);
   color: var(--azul-escuro);
 }
 .mu-transicao {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
 }
 .mu-duracao {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.mu-duracao .mu-barra {
-  flex: auto;
-  min-width: 0;
+  max-width: 420px;
 }
 .mu-duracao span {
   min-width: 44px;
   text-align: right;
-}
-.mu-seu-volume {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-.mu-seu-volume .mu-volume {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-.mu-seu-volume .mu-barra {
-  min-width: 0;
 }
 
 .mu-alternar:disabled {
@@ -258,19 +446,6 @@
   font-weight: 600;
 }
 
-.mu-linha {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-.mu-linha.atual {
-  border-color: var(--azul-escuro);
-  background: rgb(var(--azul-escuro-rgb) / 0.06);
-}
 .mu-tocar {
   display: inline-flex;
   flex: none;
@@ -288,70 +463,8 @@
   filter: brightness(1.15);
 }
 .mu-tocar.grande {
-  width: 52px;
-  height: 52px;
-}
-.mu-selo {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--azul-escuro);
-  color: var(--papiro);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 20px;
-}
-
-/* A música que toca mostra as barrinhas; com o mouse ou o foco, o botão vira o de pausar. */
-.mu-equalizador {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
-}
-.mu-equalizador i {
-  width: 3px;
-  height: 100%;
-  border-radius: 1px;
-  background: currentcolor;
-  transform-origin: bottom;
-}
-.mu-equalizador i:nth-child(1) {
-  scale: 1 0.5;
-}
-.mu-equalizador i:nth-child(3) {
-  scale: 1 0.7;
-}
-.mu-tocar.tocando > svg,
-.mu-tocar.tocando:is(:hover, :focus-visible) > .mu-equalizador {
-  display: none;
-}
-.mu-tocar.tocando:is(:hover, :focus-visible) > svg {
-  display: block;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mu-onda.tocando span {
-    animation: muPulsa 1.6s ease-in-out var(--atraso) infinite alternate;
-  }
-  .mu-equalizador i {
-    animation: muPulsa 0.7s ease-in-out infinite alternate;
-  }
-  .mu-equalizador i:nth-child(2) {
-    animation-delay: -0.4s;
-  }
-  .mu-equalizador i:nth-child(3) {
-    animation-delay: -0.2s;
-  }
-  .mu-equalizador i:nth-child(4) {
-    animation-delay: -0.6s;
-  }
-}
-@keyframes muPulsa {
-  from {
-    transform: scaleY(0.72);
-  }
-  to {
-    transform: scaleY(1);
-  }
+  width: 56px;
+  height: 56px;
 }
 
 /* A janelinha do YouTube, logo acima dos botões do canto (Bandeja ou Tour). O vídeo tem pelo menos
