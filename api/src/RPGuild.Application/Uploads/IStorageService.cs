@@ -17,4 +17,12 @@ public interface IStorageService
     string ObterUrlPublica(string path);
 
     Task ApagarAsync(string path, CancellationToken ct);
+
+    /// <summary>
+    /// Apaga vários de uma vez, no máximo <see cref="MaximoPorVez"/>.
+    /// </summary>
+    Task ApagarAsync(IReadOnlyCollection<string> paths, CancellationToken ct);
+
+    /// <summary>O limite do Supabase para uma exclusão.</summary>
+    const int MaximoPorVez = 1000;
 }

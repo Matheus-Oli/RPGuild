@@ -1,15 +1,5 @@
-import {
-  Link,
-  Pause,
-  Pencil,
-  Play,
-  Repeat1,
-  SkipForward,
-  Square,
-  Trash2,
-  Upload,
-} from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Link, Pause, Pencil, Play, Trash2, Upload } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
@@ -18,21 +8,21 @@ import {
   apagarMusica,
   controlarTocador,
   enviarMusica,
-  pontoAtual,
   renomearMusica,
   useMusicas,
   type Musica,
-  type MusicasDaCampanha,
   type Tocador,
 } from '@/lib/api/musicas'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
-import { ControleDeVolume } from '@/features/musica/ControleDeVolume'
 import { megas, tempo } from '@/features/musica/tempo'
+import { semAcento } from '../regras'
+import { CampoDeBusca } from './Abas'
 import { ModalConfirmar } from './ModalConfirmar'
 import { ModalDoYoutube } from './ModalDoYoutube'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
+import { TocandoAgora } from './TocandoAgora'
 
 const TIPOS_ACEITOS = '.mp3,.ogg,.oga,.opus,.m4a,.wav,audio/mpeg,audio/ogg,audio/mp4,audio/wav'
 
@@ -62,145 +52,6 @@ const nomeDoArquivo = (arquivo: File) =>
     .replace(/[_]+/g, ' ')
     .trim()
     .slice(0, 120) || 'Música'
-
-/** O ponto da música, atualizado na tela a cada meio segundo enquanto toca. */
-function usePontoNaTela(tocador: Tocador | undefined) {
-  const [, setTique] = useState(0)
-  useEffect(() => {
-    if (!tocador?.playing) return
-    const id = window.setInterval(() => setTique((n) => n + 1), 500)
-    return () => window.clearInterval(id)
-  }, [tocador])
-  return tocador?.track ? pontoAtual(tocador) : 0
-}
-
-function TocandoAgora({ campanhaId, dados }: { campanhaId: string; dados: MusicasDaCampanha }) {
-  const t = dados.player
-  const ponto = usePontoNaTela(t)
-  const [arrastando, setArrastando] = useState<number | null>(null)
-  const musica = t.track
-  const lista = dados.tracks
-
-  const mandar = (pedido: Parameters<typeof controlarTocador>[1]) =>
-    void controlarTocador(campanhaId, pedido).catch((e: unknown) =>
-      avisar(mensagemDoErro(e), 'erro'),
-    )
-
-  const proxima = () => {
-    if (!lista.length) return
-    const i = lista.findIndex((m) => m.id === musica?.id)
-    mandar({
-      trackId: lista[(i + 1) % lista.length].id,
-      playing: true,
-      positionMs: 0,
-      repeat: t.repeat,
-    })
-  }
-
-  if (!musica)
-    return (
-      <div className="mu-agora vazio">
-        <span className="text-muted-foreground">
-          Nada tocando. Clique em ▶ numa música da lista para tocar para a mesa toda.
-        </span>
-      </div>
-    )
-
-  return (
-    <div className="mu-agora">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">
-          {t.playing ? 'TOCANDO PARA A MESA' : 'PAUSADA'}
-        </span>
-        <b className="min-w-0 break-words">{musica.name}</b>
-      </div>
-      <div className="mu-progresso">
-        <span className="tabular-nums">{tempo(arrastando ?? ponto)}</span>
-        <input
-          type="range"
-          className="mu-barra"
-          min={0}
-          max={musica.durationMs}
-          step={1000}
-          value={arrastando ?? ponto}
-          aria-label="Ponto da música (para todos)"
-          aria-valuetext={tempo(arrastando ?? ponto)}
-          onChange={(e) => setArrastando(Number(e.target.value))}
-          onPointerUp={() => {
-            if (arrastando === null) return
-            mandar({
-              trackId: musica.id,
-              playing: t.playing,
-              positionMs: arrastando,
-              repeat: t.repeat,
-            })
-            setArrastando(null)
-          }}
-          onKeyUp={() => {
-            if (arrastando === null) return
-            mandar({
-              trackId: musica.id,
-              playing: t.playing,
-              positionMs: arrastando,
-              repeat: t.repeat,
-            })
-            setArrastando(null)
-          }}
-        />
-        <span className="tabular-nums">{tempo(musica.durationMs)}</span>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          size="linha"
-          onClick={() => mandar({ trackId: musica.id, playing: !t.playing, repeat: t.repeat })}
-        >
-          {t.playing ? (
-            <Pause aria-hidden="true" size={15} strokeWidth={1.8} />
-          ) : (
-            <Play aria-hidden="true" size={15} strokeWidth={1.8} />
-          )}
-          {t.playing ? 'PAUSAR' : 'CONTINUAR'}
-        </Button>
-        <Button
-          type="button"
-          size="linha"
-          onClick={() => mandar({ trackId: null, playing: false, repeat: t.repeat })}
-        >
-          <Square aria-hidden="true" size={14} strokeWidth={1.8} />
-          PARAR
-        </Button>
-        <Button type="button" size="linha" disabled={lista.length < 2} onClick={proxima}>
-          <SkipForward aria-hidden="true" size={15} strokeWidth={1.8} />
-          PRÓXIMA
-        </Button>
-        <button
-          type="button"
-          className={cn('mu-alternar', t.repeat === 'one' && 'ligado')}
-          aria-pressed={t.repeat === 'one'}
-          title={
-            t.repeat === 'one'
-              ? 'Repetindo esta música. Clique para seguir a lista.'
-              : 'Seguindo a lista. Clique para repetir só esta música.'
-          }
-          onClick={() =>
-            mandar({
-              trackId: musica.id,
-              playing: t.playing,
-              repeat: t.repeat === 'one' ? 'all' : 'one',
-            })
-          }
-        >
-          <Repeat1 aria-hidden="true" size={15} strokeWidth={1.8} />
-          Repetir esta música
-        </button>
-        <span className="ml-auto max-sm:ml-0">
-          <ControleDeVolume />
-        </span>
-      </div>
-    </div>
-  )
-}
 
 function LinhaDaMusica({
   campanhaId,
@@ -232,7 +83,7 @@ function LinhaDaMusica({
     <li className={cn('mu-linha', atual && 'atual')}>
       <button
         type="button"
-        className="mu-tocar"
+        className={cn('mu-tocar', tocandoEsta && 'tocando')}
         aria-label={tocandoEsta ? `Pausar ${musica.name}` : `Tocar ${musica.name} para a mesa`}
         title={tocandoEsta ? 'Pausar' : 'Tocar para a mesa'}
         onClick={() =>
@@ -244,7 +95,15 @@ function LinhaDaMusica({
         }
       >
         {tocandoEsta ? (
-          <Pause aria-hidden="true" size={16} strokeWidth={1.9} />
+          <>
+            <span className="mu-equalizador" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+            <Pause aria-hidden="true" size={16} strokeWidth={1.9} />
+          </>
         ) : (
           <Play aria-hidden="true" size={16} strokeWidth={1.9} />
         )}
@@ -280,15 +139,17 @@ function LinhaDaMusica({
           </Button>
         </form>
       ) : (
-        <span className="flex min-w-0 flex-auto flex-col">
+        <span className="flex min-w-0 flex-[1_1_160px] flex-col">
           <b className="break-words">{musica.name}</b>
           <span className="text-sm text-muted-foreground tabular-nums">
             {tempo(musica.durationMs)} · {musica.youtubeId ? 'YouTube' : megas(musica.sizeBytes)}
+            {atual && tocador.repeat === 'one' && ' · repete'}
           </span>
         </span>
       )}
       {!editando && (
-        <span className="flex gap-1">
+        <span className="flex items-center gap-1">
+          {atual && <span className="mu-selo">{tocador.playing ? 'Na mesa' : 'Pausada'}</span>}
           <button
             type="button"
             className="mu-icone"
@@ -346,6 +207,9 @@ export function SecaoMusicas({
   const [doYoutube, setDoYoutube] = useState(false)
   const dados = musicas.data
   const lista = dados?.tracks ?? []
+  const [busca, setBusca] = useState('')
+  const termo = semAcento(busca.trim())
+  const achadas = lista.filter((m) => semAcento(m.name).includes(termo))
 
   const enviar = async (arquivos: File[]) => {
     if (!dados) return
@@ -431,35 +295,55 @@ export function SecaoMusicas({
         </p>
       )}
       {dados && (
-        <div className="cartao flex flex-col gap-4 p-6 max-lg:p-[18px]">
-          <TocandoAgora campanhaId={detalhe.id} dados={dados} />
-          {enviando && (
-            <p className="m-0 text-sm text-muted-foreground" role="status">
-              Enviando "{enviando}"…
-            </p>
-          )}
-          {lista.length ? (
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {lista.map((m) => (
-                <LinhaDaMusica
-                  key={m.id}
-                  campanhaId={detalhe.id}
-                  musica={m}
-                  tocador={dados.player}
+        <div className="mu-area">
+          <div className="mu-grade">
+            <div className="cartao flex min-w-0 flex-col gap-4 p-6 max-lg:p-[18px]">
+              {lista.length > 1 && (
+                <CampoDeBusca
+                  id="mu-busca"
+                  rotulo="Buscar música"
+                  placeholder="Buscar música"
+                  valor={busca}
+                  onMudar={setBusca}
+                  className="min-w-0 flex-none"
                 />
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0 text-muted-foreground">
-              Nenhuma música ainda. Envie arquivos MP3, OGG, M4A ou WAV de até{' '}
-              {megas(dados.maxFileBytes)} ou cole um link do YouTube: o que você tocar aqui sai para
-              todos que estiverem com a campanha ou uma ficha aberta, no mesmo ponto.
-            </p>
-          )}
-          <p className="m-0 text-sm text-muted-foreground tabular-nums">
-            {megas(dados.usedBytes)} de {megas(dados.limitBytes)} usados (os links do YouTube não
-            contam). Cada jogador controla o próprio volume e pode mutar.
-          </p>
+              )}
+              {enviando && (
+                <p className="m-0 text-sm text-muted-foreground" role="status">
+                  Enviando "{enviando}"…
+                </p>
+              )}
+              {!lista.length && (
+                <p className="m-0 text-muted-foreground">
+                  Nenhuma música ainda. Envie arquivos MP3, OGG, M4A ou WAV de até{' '}
+                  {megas(dados.maxFileBytes)} ou cole um link do YouTube: o que você tocar aqui sai
+                  para todos que estiverem com a campanha ou uma ficha aberta, no mesmo ponto.
+                </p>
+              )}
+              {lista.length > 0 && !achadas.length && (
+                <p className="m-0 break-words text-muted-foreground" role="status">
+                  Nenhuma música com "{busca.trim()}".
+                </p>
+              )}
+              {achadas.length > 0 && (
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {achadas.map((m) => (
+                    <LinhaDaMusica
+                      key={m.id}
+                      campanhaId={detalhe.id}
+                      musica={m}
+                      tocador={dados.player}
+                    />
+                  ))}
+                </ul>
+              )}
+              <p className="m-0 text-sm text-muted-foreground tabular-nums">
+                {megas(dados.usedBytes)} de {megas(dados.limitBytes)} usados (os links do YouTube
+                não contam).
+              </p>
+            </div>
+            <TocandoAgora campanhaId={detalhe.id} dados={dados} />
+          </div>
         </div>
       )}
     </Secao>

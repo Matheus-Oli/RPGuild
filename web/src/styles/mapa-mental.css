@@ -390,8 +390,9 @@ html:has(.mm-tela) .aviso-flutuante {
   }
 
   .mm-caixa-de-ferramentas .mm-botao {
-    min-width: 36px;
-    padding: 0 7px;
+    /* As dez ferramentas cabem lado a lado até no celular estreito. */
+    min-width: min(36px, calc((100vw - 34px) / 10));
+    padding: 0 4px;
   }
 
   .mm-ferramentas .mm-botao {

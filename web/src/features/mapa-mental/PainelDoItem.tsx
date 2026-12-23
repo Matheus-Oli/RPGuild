@@ -14,17 +14,12 @@ import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { useArvoreDeDocumentos } from '@/lib/api/documentos'
 import { useFichas } from '@/lib/api/fichas'
-import { mensagemDoErro } from '@/lib/api/formulario'
 import {
   NOTA_MAXIMA,
   type ComentarioDoMapaMental,
   type NoDoMapaMental,
 } from '@/lib/api/mapasMentais'
-import { isApiError } from '@/lib/api/problem'
-import { subirImagem } from '@/lib/api/uploads'
-import { avisar } from '@/lib/avisos'
 import { TIPOS_DE_IMAGEM } from '@/lib/recortarImagem'
-import { problemaDaImagem } from '../documentos/regras'
 import { Comentarios } from './Comentarios'
 import type { EditorDoQuadro } from './EditorDoQuadro'
 import {
@@ -33,7 +28,7 @@ import {
   linkDaFicha,
   linkDoDocumento,
   linkServe,
-  medirImagem,
+  subirFotoDoItem,
   nomeDoLink,
 } from './extras'
 
@@ -202,23 +197,10 @@ function Imagem({ editor, no, podeEditar }: PartesDoItem) {
     const escolhido = e.target.files?.[0]
     e.target.value = ''
     if (!escolhido) return
-    const problema = problemaDaImagem(escolhido)
-    if (problema) return avisar(problema, 'erro')
     setEnviando(true)
-    try {
-      const tamanho = await medirImagem(escolhido)
-      const { publicUrl } = await subirImagem(escolhido, 'mindmap')
-      editor.mudarItem(no.id, { image: { url: publicUrl, ...tamanho } })
-    } catch (erro) {
-      avisar(
-        isApiError(erro)
-          ? mensagemDoErro(erro)
-          : 'Não foi possível enviar a imagem. Tente de novo.',
-        'erro',
-      )
-    } finally {
-      setEnviando(false)
-    }
+    const image = await subirFotoDoItem(escolhido)
+    setEnviando(false)
+    if (image) editor.mudarItem(no.id, { image })
   }
 
   return (

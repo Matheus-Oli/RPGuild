@@ -30,14 +30,20 @@ public sealed class FakeStorageService : IStorageService
 
     public string ObterUrlPublica(string path) => $"{UrlBase}/public/{path}";
 
-    public Task ApagarAsync(string path, CancellationToken ct)
+    public Task ApagarAsync(string path, CancellationToken ct) => ApagarAsync([path], ct);
+
+    public Task ApagarAsync(IReadOnlyCollection<string> paths, CancellationToken ct)
     {
         if (FalharAoApagar)
         {
             throw new HttpRequestException("Storage indisponível (simulado nos testes).");
         }
 
-        _apagados.Enqueue(path);
+        foreach (var path in paths)
+        {
+            _apagados.Enqueue(path);
+        }
+
         return Task.CompletedTask;
     }
 }

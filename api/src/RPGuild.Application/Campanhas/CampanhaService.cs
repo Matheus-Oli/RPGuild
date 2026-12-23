@@ -230,7 +230,7 @@ public sealed class CampanhaService(
 
         var imagensDosMapas = await imagensDosMapasMentais.PathsAsync(campanhaId, null, cancellationToken);
 
-        var avisarOChat = await chat.PrepararExclusaoAsync(campanhaId, cancellationToken);
+        var depoisDoChat = await chat.PrepararExclusaoAsync(campanhaId, cancellationToken);
 
         campanhas.Remover(campanha);
         await campanhas.SalvarAlteracoesAsync(cancellationToken);
@@ -258,7 +258,7 @@ public sealed class CampanhaService(
         }
 
         await eventos.CampanhaExcluidaAsync(campanha.Id, campanha.Nome, cancellationToken);
-        await avisarOChat(cancellationToken);
+        await depoisDoChat(cancellationToken);
 
         return Vazio.Valor;
     }

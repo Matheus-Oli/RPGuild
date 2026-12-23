@@ -23,6 +23,11 @@ public static class TipoDaMensagem
     public const string Saiu = "member_left";
 }
 
+/// <summary>
+/// A foto de uma mensagem: o path no storage e o tamanho em pixels, para a tela reservar o lugar antes de carregar.
+/// </summary>
+public sealed record FotoDaMensagem(string Path, int Largura, int Altura);
+
 public sealed class MensagemDaConversa
 {
     public const int TextoTamanhoMaximo = 2000;
@@ -40,25 +45,34 @@ public sealed class MensagemDaConversa
     /// <summary>Um dos valores de <see cref="TipoDaMensagem"/>.</summary>
     public string Tipo { get; private set; } = TipoDaMensagem.Texto;
 
+    /// <summary>Pode ser vazio quando há <see cref="Foto"/>.</summary>
     public string Texto { get; private set; } = string.Empty;
+
+    public FotoDaMensagem? Foto { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset? ApagadaEm { get; private set; }
 
     public static MensagemDaConversa Escrever(
-        Guid conversaId, Guid autorId, string texto, DateTimeOffset agora, string tipo = TipoDaMensagem.Texto) => new()
+        Guid conversaId,
+        Guid autorId,
+        string texto,
+        DateTimeOffset agora,
+        string tipo = TipoDaMensagem.Texto,
+        FotoDaMensagem? foto = null) => new()
         {
             Id = Guid.CreateVersion7(agora),
             ConversaId = conversaId,
             AutorId = autorId,
             Tipo = tipo,
             Texto = texto,
+            Foto = foto,
             CreatedAt = agora,
         };
 
     /// <summary>
-    /// Fica o lugar da mensagem na conversa, mas o texto some do banco. Devolve se mudou.
+    /// Fica o lugar da mensagem na conversa, mas o texto e a foto somem do banco. Devolve se mudou.
     /// </summary>
     public bool Apagar(DateTimeOffset agora)
     {
@@ -69,6 +83,7 @@ public sealed class MensagemDaConversa
 
         ApagadaEm = agora;
         Texto = string.Empty;
+        Foto = null;
         return true;
     }
 }

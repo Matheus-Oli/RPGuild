@@ -8,10 +8,12 @@ import {
 import { create } from 'zustand'
 import { useEventoDoSininho, useReconexaoDoSininho } from '@/lib/tempo-real/sininho'
 import { conversaNaTela, tocarSomDeMensagem } from '@/lib/somDasMensagens'
+import type { FotoPronta } from '@/lib/prepararFoto'
 import { api } from './client'
 import { mensagemDoErro } from './formulario'
 import { useUsuario } from './me'
 import { isApiError } from './problem'
+import { subirImagem } from './uploads'
 import { useSessao } from './session'
 import type { Pessoa } from './taberna'
 
@@ -19,12 +21,19 @@ import type { Pessoa } from './taberna'
 export type TipoDaMensagem =
   'text' | 'group_created' | 'group_renamed' | 'member_added' | 'member_removed' | 'member_left'
 
+export interface FotoDaMensagem {
+  url: string
+  width: number
+  height: number
+}
+
 export interface Mensagem {
   id: string
   author: Pessoa
   type: TipoDaMensagem
-  /** Vazio quando a mensagem foi apagada. */
+  /** Vazio quando a mensagem foi apagada ou é só uma foto. */
   text: string
+  image: FotoDaMensagem | null
   isDeleted: boolean
   createdAt: string
 }
@@ -230,7 +239,8 @@ function porMensagem(queryClient: QueryClient, id: string, mensagem: Mensagem) {
 }
 
 export function marcarApagada(queryClient: QueryClient, id: string, mensagemId: string) {
-  const apagar = (m: Mensagem) => (m.id === mensagemId ? { ...m, text: '', isDeleted: true } : m)
+  const apagar = (m: Mensagem) =>
+    m.id === mensagemId ? { ...m, text: '', image: null, isDeleted: true } : m
   queryClient.setQueryData<MensagensEmCache>(chaveDasMensagens(id), (antes) =>
     antes
       ? { ...antes, pages: antes.pages.map((p) => ({ ...p, items: p.items.map(apagar) })) }
@@ -255,10 +265,16 @@ export function lerConversa(queryClient: QueryClient, id: string, ate: Mensagem,
   })
 }
 
+/** Uma foto pronta para ir, com a prévia (`url`) que vive até ela chegar ou ser descartada. */
+export interface FotoParaEnviar extends FotoPronta {
+  url: string
+}
+
 /** Uma mensagem que ainda não chegou ao servidor (`erro`: por que não foi). */
 export interface Envio {
   chave: number
   texto: string
+  foto: FotoParaEnviar | null
   erro: string | null
 }
 
@@ -279,6 +295,22 @@ useSessao.subscribe((sessao) => {
   if (sessao.status === 'anonimo') useEnvios.setState({ porConversa: {} })
 })
 
+/** O path das fotos que já subiram: tentar de novo não sobe a mesma foto outra vez. */
+const subidas = new WeakMap<FotoParaEnviar, string>()
+
+/** Uma rede parada não pode segurar a fila das mensagens para sempre. */
+const PRAZO_DA_FOTO_MS = 90_000
+
+async function subirFoto(foto: FotoParaEnviar) {
+  const path =
+    subidas.get(foto) ??
+    (await subirImagem(foto.imagem, 'message', AbortSignal.timeout(PRAZO_DA_FOTO_MS))).path
+  subidas.set(foto, path)
+  return { path, width: foto.width, height: foto.height }
+}
+
+const soltarPrevia = ({ foto }: Envio) => foto && URL.revokeObjectURL(foto.url)
+
 const NENHUM: Envio[] = []
 let proximaChave = 1
 /** Um envio por vez, para as mensagens chegarem na ordem em que foram escritas. */
@@ -296,11 +328,13 @@ export function useEnviar(id: string) {
     fila = fila.then(async () => {
       enviando++
       try {
+        const image = envio.foto && (await subirFoto(envio.foto))
         const mensagem = await api<Mensagem>(`${RAIZ}/${id}/messages`, {
           method: 'POST',
-          body: { text: envio.texto },
+          body: { text: envio.texto, image },
         })
         mudar(id, (lista) => lista.filter((e) => e.chave !== envio.chave))
+        soltarPrevia(envio)
         porMensagem(queryClient, id, mensagem)
         receberNaLista(queryClient, id, mensagem, mensagem.author.userId)
       } catch (erro) {
@@ -321,8 +355,8 @@ export function useEnviar(id: string) {
 
   return {
     envios,
-    enviar: (texto: string) => {
-      const envio: Envio = { chave: proximaChave++, texto, erro: null }
+    enviar: (texto: string, foto: FotoParaEnviar | null) => {
+      const envio: Envio = { chave: proximaChave++, texto, foto, erro: null }
       mudar(id, (lista) => [...lista, envio])
       mandar(envio)
     },
@@ -330,7 +364,10 @@ export function useEnviar(id: string) {
       mudar(id, (lista) => lista.map((e) => (e.chave === envio.chave ? { ...e, erro: null } : e)))
       mandar(envio)
     },
-    desistir: (envio: Envio) => mudar(id, (lista) => lista.filter((e) => e.chave !== envio.chave)),
+    desistir: (envio: Envio) => {
+      mudar(id, (lista) => lista.filter((e) => e.chave !== envio.chave))
+      soltarPrevia(envio)
+    },
   }
 }
 

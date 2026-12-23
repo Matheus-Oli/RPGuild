@@ -167,6 +167,111 @@ public sealed class ConversasTests(PostgresFixture postgres) : IDisposable
         (await PostAsync(a, Mensagens(id), new { texto = "mais uma" })).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
     }
 
+    private async Task<string> SubirFotoAsync(UsuarioLogado quem) =>
+        (await LerAsync(await PostAsync(quem, "/api/uploads/sign", new { type = "message", contentType = "image/webp" })))
+        .GetProperty("path").GetString()!;
+
+    private static object ComFoto(string path, string? text = null) => new { text, image = new { path, width = 800, height = 600 } };
+
+    [Fact]
+    public async Task Foto_ChegaParaOOutro_EApagarTiraDoStorage()
+    {
+        var (a, b, _) = await AmigosAsync();
+        var id = await AbrirAsync(a, b);
+        var path = await SubirFotoAsync(a);
+        path.ShouldStartWith($"messages/{a.Id}/");
+
+        var enviada = await LerAsync(await PostAsync(a, Mensagens(id), ComFoto(path)), HttpStatusCode.Created);
+
+        var foto = (await MensagensDeAsync(b, id)).ShouldHaveSingleItem().GetProperty("image");
+        foto.GetProperty("url").GetString().ShouldBe(_factory.Storage.ObterUrlPublica(path));
+        foto.GetProperty("width").GetInt32().ShouldBe(800);
+        foto.GetProperty("height").GetInt32().ShouldBe(600);
+        (await ConversasDeAsync(b))[0].GetProperty("lastMessage").GetProperty("image").ValueKind.ShouldBe(JsonValueKind.Object);
+
+        // O mesmo envio repetido usa a mesma foto: ela só sai com a última mensagem.
+        var repetida = await LerAsync(await PostAsync(a, Mensagens(id), ComFoto(path, "legenda")), HttpStatusCode.Created);
+        await _factory.DeleteAsync(a, $"{Mensagens(id)}/{enviada.GetProperty("id").GetGuid()}");
+        _factory.Storage.Apagados.ShouldNotContain(path);
+        await _factory.DeleteAsync(a, $"{Mensagens(id)}/{repetida.GetProperty("id").GetGuid()}");
+        _factory.Storage.Apagados.ShouldContain(path);
+        (await MensagensDeAsync(b, id)).ShouldAllBe(m => m.GetProperty("image").ValueKind == JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task Foto_DeOutraPessoaDeForaOuSemTamanho_ERecusada()
+    {
+        var (a, b, _) = await AmigosAsync();
+        var id = await AbrirAsync(a, b);
+        var path = await SubirFotoAsync(a);
+        foreach (var corpo in new[]
+        {
+            ComFoto(await SubirFotoAsync(b)),
+            ComFoto(path.Replace("messages/", "avatars/", StringComparison.Ordinal)),
+            ComFoto($"messages/{a.Id}/../x.webp"),
+            ComFoto("https://exemplo.invalid/foto.webp"),
+            new { text = "oi", image = new { path = (string?)null, width = 800, height = 600 } },
+            new { text = "oi", image = new { path, width = 0, height = 600 } },
+        })
+        {
+            (await PostAsync(a, Mensagens(id), corpo)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        }
+    }
+
+    [Fact]
+    public async Task Foto_SaiDoStorageComOGrupoAContaEALimpeza()
+    {
+        var (a, b, c) = await AmigosAsync();
+        var direta = await AbrirAsync(a, b);
+        var ficaGrupo = await GrupoAsync(a, b, c);
+        var somem = new List<string>();
+        async Task<string> MandarAsync(UsuarioLogado quem, Guid conversa)
+        {
+            var path = await SubirFotoAsync(quem);
+            (await PostAsync(quem, Mensagens(conversa), ComFoto(path))).StatusCode.ShouldBe(HttpStatusCode.Created);
+            return path;
+        }
+
+        // O dono exclui o grupo.
+        var excluido = await GrupoAsync(a, b);
+        somem.Add(await MandarAsync(b, excluido));
+        (await _factory.DeleteAsync(a, $"{Raiz}/{excluido}")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        _factory.Storage.Apagados.ShouldBe(somem);
+
+        // O último sai do grupo.
+        var vazio = await GrupoAsync(a, b);
+        somem.Add(await MandarAsync(b, vazio));
+        await _factory.DeleteAsync(b, $"{Raiz}/{vazio}/members/{b.Id}");
+        _factory.Storage.Apagados.Count.ShouldBe(1);
+        await _factory.DeleteAsync(a, $"{Raiz}/{vazio}/members/{a.Id}");
+        _factory.Storage.Apagados.ShouldBe(somem);
+
+        // A limpeza de um ano.
+        var velha = await MandarAsync(b, ficaGrupo);
+        somem.Add(velha);
+        await using var db = postgres.CriarDbContext();
+        await db.MensagensDasConversas.Where(m => m.Foto!.Path == velha)
+            .ExecuteUpdateAsync(s => s.SetProperty(m => m.CreatedAt, DateTimeOffset.UtcNow.AddDays(-367)));
+        using (var escopo = _factory.Services.CreateScope())
+        {
+            await escopo.ServiceProvider.GetRequiredService<LimpezaDeMensagens>().ExecutarAsync(CancellationToken.None);
+        }
+
+        _factory.Storage.Apagados.ShouldBe(somem);
+
+        // A conta: as fotos dela e as das conversas de dois; a de B no grupo fica.
+        var deB = await MandarAsync(b, ficaGrupo);
+        somem.AddRange([await MandarAsync(a, ficaGrupo), await MandarAsync(b, direta)]);
+        using var cliente = _factory.CriarClienteAutenticado(a.AccessToken);
+        using var pedido = new HttpRequestMessage(HttpMethod.Delete, "/api/me")
+        {
+            Content = new StringContent($$"""{"password":"{{a.Dados.Senha}}"}""", System.Text.Encoding.UTF8, "application/json"),
+        };
+        (await cliente.SendAsync(pedido)).IsSuccessStatusCode.ShouldBeTrue();
+        _factory.Storage.Apagados.ShouldBe(somem, ignoreOrder: true);
+        _factory.Storage.Apagados.ShouldNotContain(deB);
+    }
+
     [Fact]
     public async Task Mensagens_PaginamDasMaisNovasSemRepetir()
     {

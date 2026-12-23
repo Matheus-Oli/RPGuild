@@ -162,13 +162,20 @@ public sealed class ChatDaCampanhaTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
-    public async Task ExcluirACampanha_ApagaOChat()
+    public async Task ExcluirACampanha_ApagaOChatComAsFotos()
     {
         var (mestre, amigos) = await _factory.CriarMestreComAmigosAsync(1);
         var campanha = await _factory.CriarCampanhaAsync(mestre, "Curta");
         await EntrarAsync(mestre, campanha.Id, amigos[0]);
         var id = await ChatDeAsync(mestre, campanha.Id);
         await EscreverAsync(mestre, id, "fim");
+        var foto = $"messages/{mestre.Id}/{Guid.NewGuid()}.webp";
+        using (var cliente = _factory.CriarClienteAutenticado(mestre.AccessToken))
+        {
+            (await cliente.PostAsJsonAsync(Mensagens(id), new { image = new { path = foto, width = 800, height = 600 } }))
+                .StatusCode.ShouldBe(HttpStatusCode.Created);
+        }
+
         await using var hub = await ConexaoNoHub.AbrirAsync(_factory, amigos[0].AccessToken);
 
         (await _factory.ExcluirAsync(mestre, campanha.Id, "Curta", ConfirmacaoDeExclusao.Frase)).IsSuccessStatusCode.ShouldBeTrue();
@@ -177,6 +184,7 @@ public sealed class ChatDaCampanhaTests(PostgresFixture postgres) : IDisposable
         await using var db = postgres.CriarDbContext();
         (await db.Conversas.AnyAsync(c => c.Id == id)).ShouldBeFalse();
         (await db.MensagensDasConversas.AnyAsync(m => m.ConversaId == id)).ShouldBeFalse();
+        _factory.Storage.Apagados.ShouldContain(foto);
     }
 
     [Fact]

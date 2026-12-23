@@ -86,6 +86,18 @@ public static class CaminhoDeImagemDeMapaMental
 }
 
 /// <summary>
+/// Onde ficam as fotos das conversas no bucket: messages/{userId}/{guid}.{ext}. A pasta é de quem manda.
+/// </summary>
+public static class CaminhoDeFotoDeMensagem
+{
+    private static readonly PastaDoUsuario Pasta = new("messages");
+
+    public static string Gerar(Guid userId, string contentType) => Pasta.Gerar(userId, contentType);
+
+    public static bool PertenceAo(Guid userId, string? path) => Pasta.PertenceAo(userId, path);
+}
+
+/// <summary>
 /// Uma pasta por usuário dentro de uma pasta do bucket ({pasta}/{userId}/{guid}.{ext}).
 /// </summary>
 internal sealed class PastaDoUsuario(string pasta)
