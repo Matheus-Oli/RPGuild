@@ -197,6 +197,26 @@
   background: rgb(var(--azul-escuro-rgb) / 0.14);
   color: var(--azul-escuro);
 }
+.mu-transicao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.mu-duracao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mu-duracao .mu-barra {
+  flex: auto;
+  min-width: 0;
+}
+.mu-duracao span {
+  min-width: 44px;
+  text-align: right;
+}
 .mu-seu-volume {
   display: flex;
   flex-wrap: wrap;

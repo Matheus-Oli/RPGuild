@@ -23,9 +23,13 @@ export interface Musica {
 /** `one`: repete a música; `all`: segue a lista e volta ao começo. */
 export type Repeticao = 'one' | 'all'
 
+/** `cross`: cruza as duas; `fade`: uma some e a outra entra; `cut`: corte seco. */
+export type Transicao = 'cross' | 'fade' | 'cut'
+
 /**
  * O tocador da mesa, igual para todos. Tocando, a música estava em `positionMs` no instante
- * `startedAt` (hora do servidor); pausada, parou em `positionMs`.
+ * `startedAt` (hora do servidor, uns segundos no futuro se a anterior ainda some); pausada, parou em
+ * `positionMs`.
  */
 export interface Tocador {
   track: Musica | null
@@ -33,6 +37,9 @@ export interface Tocador {
   positionMs: number
   startedAt: string
   repeat: Repeticao
+  transition: Transicao
+  /** A duração da troca inteira, de 0 a 10 s. */
+  transitionMs: number
   version: number
 }
 
@@ -148,7 +155,14 @@ export const controlarTocador = (
   pedido: { trackId: string | null; playing: boolean; positionMs?: number; repeat: Repeticao },
 ) => api<Tocador>(`/api/campaigns/${campanhaId}/music/player`, { method: 'PUT', body: pedido })
 
-/** A música da `version` acabou: segue a lista (vale o primeiro navegador que avisar). */
+/** Só o mestre: como uma música dá lugar à outra, na campanha toda. */
+export const mudarTransicao = (campanhaId: string, type: Transicao, durationMs: number) =>
+  api<Tocador>(`/api/campaigns/${campanhaId}/music/player/transition`, {
+    method: 'PUT',
+    body: { type, durationMs },
+  })
+
+/** A música da `version` acabou (ou já pode cruzar com a próxima): segue a lista (vale o primeiro navegador que avisar). */
 export const avancarTocador = (campanhaId: string, version: number) =>
   api<Tocador>(`/api/campaigns/${campanhaId}/music/player/advance`, {
     method: 'POST',

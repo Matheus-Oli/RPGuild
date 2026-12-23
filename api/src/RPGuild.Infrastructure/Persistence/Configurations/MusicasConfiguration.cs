@@ -42,6 +42,10 @@ public sealed class TocadorDaCampanhaConfiguration : IEntityTypeConfiguration<To
         builder.Property(t => t.PosicaoMs).HasColumnName("position_ms");
         builder.Property(t => t.IniciadaEm).HasColumnName("started_at");
         builder.Property(t => t.Repeticao).HasColumnName("repeat").HasMaxLength(3).IsRequired();
+        builder.Property(t => t.Transicao).HasColumnName("transition").HasMaxLength(5).IsRequired()
+            .HasDefaultValue(TocadorDaCampanha.TransicaoCruzar);
+        builder.Property(t => t.TransicaoMs).HasColumnName("transition_ms")
+            .HasDefaultValue(TocadorDaCampanha.TransicaoPadraoMs).HasSentinel(-1);
         builder.Property(t => t.Versao).HasColumnName("version");
 
         builder.HasOne<Campanha>()

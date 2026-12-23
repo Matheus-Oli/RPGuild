@@ -4,10 +4,12 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ControleDeVolume } from '@/features/musica/ControleDeVolume'
 import { desenhoDaOnda } from '@/features/musica/onda'
 import { tempo } from '@/features/musica/tempo'
+import { useArraste } from '@/features/musica/useArraste'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import {
   chaveDasMusicas,
   controlarTocador,
+  mudarTransicao,
   pontoAtual,
   type Musica,
   type MusicasDaCampanha,
@@ -15,6 +17,7 @@ import {
 } from '@/lib/api/musicas'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
+import { TransicaoDasMusicas } from './TransicaoDasMusicas'
 
 /** Passado este ponto, "Anterior" recomeça a música em vez de voltar uma (ms). */
 const VOLTA_AO_COMECO_MS = 3000
@@ -44,17 +47,9 @@ function Onda({
   onIrPara: (ms: number) => Promise<void>
 }) {
   const ponto = usePontoNaTela(tocador)
-  const [arrastando, setArrastando] = useState<number | null>(null)
+  const { mostrado, eventos } = useArraste(ponto, onIrPara)
   const barras = useMemo(() => desenhoDaOnda(musica.id), [musica.id])
-  const mostrado = arrastando ?? ponto
   const tocado = (mostrado / musica.durationMs) * barras.length
-
-  // Só larga o valor escolhido quando a resposta chega: antes disso, a barra voltaria ao ponto antigo
-  // e o `change` que o navegador manda ao soltar o prenderia ali.
-  const soltar = () => {
-    if (arrastando === null) return
-    void onIrPara(arrastando).then(() => setArrastando((a) => (a === arrastando ? null : a)))
-  }
 
   return (
     <div>
@@ -78,10 +73,7 @@ function Onda({
           value={mostrado}
           aria-label="Ponto da música (para todos)"
           aria-valuetext={tempo(mostrado)}
-          onChange={(e) => setArrastando(Number(e.target.value))}
-          onPointerUp={soltar}
-          onKeyUp={soltar}
-          onPointerCancel={soltar}
+          {...eventos}
         />
       </div>
       <div className="flex justify-between text-sm text-muted-foreground tabular-nums">
@@ -105,22 +97,26 @@ export function TocandoAgora({
   const musica = t.track
   const lista = dados.tracks
 
-  const mandar = (pedido: Partial<Parameters<typeof controlarTocador>[1]>) =>
-    controlarTocador(campanhaId, {
-      trackId: musica?.id ?? null,
-      playing: t.playing,
-      repeat: t.repeat,
-      ...pedido,
-    })
-      .then((player) =>
+  /** Guarda na hora o estado que a API respondeu, sem esperar o aviso em tempo real. */
+  const aplicar = (resposta: Promise<Tocador>) =>
+    resposta.then(
+      (player) => {
         queryClient.setQueryData<MusicasDaCampanha>(chaveDasMusicas(campanhaId), (d) =>
           d && player.version >= d.player.version ? { ...d, player } : d,
-        ),
-      )
-      .then(
-        () => {},
-        (e: unknown) => avisar(mensagemDoErro(e), 'erro'),
-      )
+        )
+      },
+      (e: unknown) => avisar(mensagemDoErro(e), 'erro'),
+    )
+
+  const mandar = (pedido: Partial<Parameters<typeof controlarTocador>[1]>) =>
+    aplicar(
+      controlarTocador(campanhaId, {
+        trackId: musica?.id ?? null,
+        playing: t.playing,
+        repeat: t.repeat,
+        ...pedido,
+      }),
+    )
 
   /** Vai para a música `passo` posições adiante na lista, dando a volta. */
   const andar = (passo: number) => {
@@ -217,6 +213,11 @@ export function TocandoAgora({
           Nada tocando. Clique em ▶ numa música da lista para tocar para a mesa toda.
         </p>
       )}
+      <TransicaoDasMusicas
+        tocador={t}
+        temVideo={lista.some((m) => m.youtubeId)}
+        onMudar={(tipo, ms) => aplicar(mudarTransicao(campanhaId, tipo, ms))}
+      />
       <div className="mu-seu-volume">
         <span>Seu volume</span>
         <ControleDeVolume />

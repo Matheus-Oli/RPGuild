@@ -279,7 +279,15 @@ public sealed class MusicaService(
                     posicao = posicao >= musica.DuracaoMs ? 0 : posicao;
                 }
 
-                tocador.Mudar(musica?.Id, request.Tocando, posicao, request.Repeticao!, agora);
+                if (musica is not null && request.Tocando && musica.Id != tocador.MusicaId)
+                {
+                    tocador.Trocar(lista.FirstOrDefault(m => m.Id == tocador.MusicaId), musica, posicao, request.Repeticao!, agora);
+                }
+                else
+                {
+                    tocador.Mudar(musica?.Id, request.Tocando, posicao, request.Repeticao!, agora);
+                }
+
                 await musicas.SalvarAlteracoesAsync(cancellationToken);
                 estado = Resposta(tocador, lista);
             },
@@ -294,7 +302,34 @@ public sealed class MusicaService(
     }
 
     /// <summary>
-    /// A música acabou e a lista segue. Qualquer membro pode avisar (o mestre pode não estar na tela): vale só o primeiro
+    /// Como uma música dá lugar à outra. A que toca não para nem muda de ponto.
+    /// </summary>
+    public async Task<Resultado<TocadorResponse>> MudarTransicaoAsync(
+        Guid userId, Guid campanhaId, MudarTransicaoRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMestreAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        TocadorResponse? estado = null;
+        await transacao.ExecutarAsync(
+            async () =>
+            {
+                var tocador = await musicas.TocadorParaAlterarAsync(campanhaId, relogio.GetUtcNow(), cancellationToken);
+                tocador.MudarTransicao(request.Tipo!, request.DuracaoMs);
+                await musicas.SalvarAlteracoesAsync(cancellationToken);
+                estado = Resposta(tocador, await musicas.ListarAsync(campanhaId, cancellationToken));
+            },
+            cancellationToken);
+
+        await eventos.MudouAsync(campanhaId, estado!, listaMudou: false, cancellationToken);
+        return estado!;
+    }
+
+    /// <summary>
+    /// A música acabou (ou está na hora de cruzar com a próxima) e a lista segue. Qualquer membro pode avisar (o mestre pode não estar na tela): vale só o primeiro
     /// aviso de cada versão, e só se a música já devia ter acabado. Devolve sempre o estado atual.
     /// </summary>
     public async Task<Resultado<TocadorResponse>> AvancarAsync(
@@ -319,9 +354,11 @@ public sealed class MusicaService(
                     && tocador.Tocando
                     && tocador.Versao == request.Versao
                     && tocador.Repeticao == TocadorDaCampanha.RepetirTodas
-                    && tocador.PosicaoEm(agora + RegrasDasMusicas.FolgaDoFim, lista[atual].DuracaoMs) >= lista[atual].DuracaoMs)
+                    && tocador.PosicaoEm(
+                        agora + RegrasDasMusicas.FolgaDoFim + tocador.AntecedenciaDaProxima(lista[atual]), lista[atual].DuracaoMs)
+                    >= lista[atual].DuracaoMs)
                 {
-                    tocador.Mudar(lista[(atual + 1) % lista.Count].Id, tocando: true, 0, tocador.Repeticao, agora);
+                    tocador.Trocar(lista[atual], lista[(atual + 1) % lista.Count], 0, tocador.Repeticao, agora);
                     await musicas.SalvarAlteracoesAsync(cancellationToken);
                     avancou = true;
                 }
@@ -373,12 +410,22 @@ public sealed class MusicaService(
 
     private static TocadorResponse Resposta(TocadorDaCampanha? t, IReadOnlyList<MusicaDaCampanha> lista) =>
         t is null
-            ? new(null, false, 0, DateTimeOffset.UnixEpoch, TocadorDaCampanha.RepetirTodas, 0)
+            ? new(
+                null,
+                false,
+                0,
+                DateTimeOffset.UnixEpoch,
+                TocadorDaCampanha.RepetirTodas,
+                TocadorDaCampanha.TransicaoCruzar,
+                TocadorDaCampanha.TransicaoPadraoMs,
+                0)
             : new(
                 lista.FirstOrDefault(m => m.Id == t.MusicaId) is { } m ? Resposta(m) : null,
                 t.Tocando,
                 t.PosicaoMs,
                 t.IniciadaEm,
                 t.Repeticao,
+                t.Transicao,
+                t.TransicaoMs,
                 t.Versao);
 }

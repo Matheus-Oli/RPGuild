@@ -104,6 +104,21 @@ public sealed class MusicaController(MusicaService musicas) : ControllerBase
     }
 
     /// <summary>
+    /// Só o mestre: como uma música dá lugar à outra, para a campanha toda.
+    /// </summary>
+    [HttpPut("player/transition")]
+    [ProducesResponseType<TocadorResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> MudarTransicao(
+        Guid campaignId, MudarTransicaoRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await musicas.MudarTransicaoAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, t => Ok(t));
+    }
+
+    /// <summary>
     /// A música desta versão acabou: passa para a próxima da lista (qualquer membro avisa; vale o primeiro).
     /// </summary>
     [HttpPost("player/advance")]

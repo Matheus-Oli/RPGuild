@@ -16,6 +16,21 @@ public sealed class TocadorDaCampanha
     /// </summary>
     public const string RepetirTodas = "all";
 
+    /// <summary>
+    /// Uma música sai enquanto a outra entra.
+    /// </summary>
+    public const string TransicaoCruzar = "cross";
+
+    /// <summary>
+    /// A que tocava some e só então a outra entra.
+    /// </summary>
+    public const string TransicaoSumir = "fade";
+
+    public const string TransicaoCorte = "cut";
+
+    public const int TransicaoPadraoMs = 2500;
+    public const int TransicaoMaximaMs = 10_000;
+
     private TocadorDaCampanha()
     {
     }
@@ -50,6 +65,16 @@ public sealed class TocadorDaCampanha
     public int Versao { get; private set; }
 
     /// <summary>
+    /// Como uma música dá lugar à outra: uma das constantes Transicao*. Vale para a campanha toda.
+    /// </summary>
+    public string Transicao { get; private set; } = TransicaoCruzar;
+
+    /// <summary>
+    /// A duração da troca inteira. No "sumir", metade para sair e metade para entrar.
+    /// </summary>
+    public int TransicaoMs { get; private set; } = TransicaoPadraoMs;
+
+    /// <summary>
     /// O ponto da música agora. Repetindo uma, dá a volta; seguindo a lista, para no fim.
     /// </summary>
     public int PosicaoEm(DateTimeOffset agora, int duracaoMs)
@@ -72,4 +97,37 @@ public sealed class TocadorDaCampanha
         IniciadaEm = agora;
         Versao++;
     }
+
+    public void MudarTransicao(string transicao, int duracaoMs)
+    {
+        Transicao = transicao;
+        TransicaoMs = duracaoMs;
+        Versao++;
+    }
+
+    /// <summary>
+    /// Troca a música que toca por <paramref name="para"/>, do começo. Quando uma precisa sumir antes da outra entrar, a
+    /// nova começa um pouco depois (<see cref="IniciadaEm"/> no futuro), para ninguém perder o começo dela.
+    /// </summary>
+    public void Trocar(MusicaDaCampanha? de, MusicaDaCampanha para, int posicaoMs, string repeticao, DateTimeOffset agora)
+    {
+        var espera = 0;
+        if (Tocando && de is not null && UmaDeCadaVez(de, para))
+        {
+            espera = Math.Min(TransicaoMs / 2, de.DuracaoMs - PosicaoEm(agora, de.DuracaoMs));
+        }
+
+        Mudar(para.Id, tocando: true, posicaoMs, repeticao, agora.AddMilliseconds(espera));
+    }
+
+    /// <summary>
+    /// Quanto antes do fim a próxima pode entrar: só no cruzar, e só saindo de um arquivo. Nunca mais que metade da música.
+    /// </summary>
+    public TimeSpan AntecedenciaDaProxima(MusicaDaCampanha atual) =>
+        TimeSpan.FromMilliseconds(Transicao == TransicaoCruzar && atual.YoutubeId is null ? Math.Min(TransicaoMs, atual.DuracaoMs / 2) : 0);
+
+    // O YouTube tem um player só na tela: com ele no meio, não dá para cruzar.
+    private bool UmaDeCadaVez(MusicaDaCampanha de, MusicaDaCampanha para) =>
+        Transicao == TransicaoSumir
+        || (Transicao == TransicaoCruzar && (de.YoutubeId is not null || para.YoutubeId is not null));
 }
