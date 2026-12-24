@@ -31,6 +31,29 @@ public static partial class RegrasDePreferencias
     /// </summary>
     public static string? NormalizarCorDoDado(string? cor) => cor?.ToLowerInvariant();
 
+    /// <summary>
+    /// Quantos dados personalizados cada pessoa guarda.
+    /// </summary>
+    public const int MaximoDeDadosSalvos = 12;
+
+    public static bool DadoSalvoValido(string? dado) => EhDadoPersonalizado(dado) && CorDoDadoValida(dado!);
+
+    /// <summary>
+    /// A lista de dados salvos depois de trocar as preferências. Com <paramref name="novos"/>, ela substitui a guardada;
+    /// sem ela, o dado personalizado em uso entra no fim, se ainda não estiver na lista e couber.
+    /// </summary>
+    public static string[] DadosSalvos(IReadOnlyList<string> guardados, IReadOnlyList<string>? novos, string? corDoDado)
+    {
+        if (novos is not null)
+        {
+            return [.. novos.Select(d => d.ToLowerInvariant()).Distinct()];
+        }
+
+        return EhDadoPersonalizado(corDoDado) && !guardados.Contains(corDoDado!) && guardados.Count < MaximoDeDadosSalvos
+            ? [.. guardados, corDoDado!]
+            : [.. guardados];
+    }
+
     [GeneratedRegex(@"^[a-z0-9_-]{1,32}$")]
     private static partial Regex IdDeDadoPronto();
 

@@ -65,10 +65,10 @@ public interface IIdentityService
         Guid userId, string nome, Nick nick, string? avatarPath, ApresentacaoDoPerfil apresentacao, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Troca as duas preferências (null = o padrão) e guarda o dado personalizado, se for um. Erro: usuário que não existe mais.
+    /// Troca as duas preferências (null = o padrão) e guarda o dado personalizado, se for um, e a lista de dados salvos (null = ver RegrasDePreferencias.DadosSalvos). Erro: usuário que não existe mais.
     /// </summary>
     Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
-        Guid userId, string? corDoDado, string? corDaBandeja, CancellationToken cancellationToken);
+        Guid userId, string? corDoDado, string? corDaBandeja, IReadOnlyList<string>? dadosSalvos, CancellationToken cancellationToken);
 
     /// <summary>
     /// Confere a senha, grava o e-mail pendente e gera o token de troca. O e-mail atual não muda.

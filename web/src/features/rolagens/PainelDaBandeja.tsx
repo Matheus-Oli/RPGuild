@@ -259,7 +259,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
           <X aria-hidden="true" size={19} strokeWidth={1.8} />
         </button>
         {corAberta && (
-          <div id={corId} ref={corRef} className="bj-cor">
+          <div id={corId} ref={corRef} className="bj-cor" data-sem-arraste>
             <span className="lb">Seu dado · todos na mesa veem</span>
             <EscolhaDaCorDosDados />
             <Link to="/perfil" className="bj-link">
