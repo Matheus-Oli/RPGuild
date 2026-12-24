@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import type { DefinicaoDeSistema } from '../tipos'
 import { calculos } from './calculos'
+import { paraBaixar } from './paraBaixar'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { Ataques } from './cards/Ataques'
 import { Atributos, Combate, Pericias, Salvaguardas, Sentidos } from './cards/Basicos'
@@ -232,6 +233,8 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
 
   AcoesDoCabecalho: AcoesDoPersonagem,
   CamposDoPersonagem,
+  paraBaixar,
+  folha: () => import('./folha').then((m) => m.desenharFolha),
   AssistenteDeCriacao,
   testes,
   useCatalogo: useCatalogoDaFicha,
