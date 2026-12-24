@@ -235,6 +235,7 @@ Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 - Fica no Chat da campanha, com a voz numa coluna à esquerda da conversa, como no Discord, e o chat ocupando a tela toda, sem banner nem rodapé (pedido dele; a primeira versão ficava na Mesa). Tem botão de desligar o fone e um atalho de teclado para se mutar, que cada um configura.
 - A coluna da voz segue o tema do site (clara no claro, pedido dele), com cada pessoa numa faixa da cor dela, e as mesmas cores aparecem no chat de texto (ele achou a versão anterior sem cor).
 - No PC, todas as páginas da campanha (as áreas do menu, a ficha e o documento) e a página Mensagens ocupam a largura inteira, sem o limite de 1400 px (pedido dele).
+- Volume de cada pessoa (pedido dele, 24/12/2026): clicar nela, no chat de voz ou na tela da chamada, abre um controle de 0% a 200% que só vale para quem ajusta e fica salvo para as próximas chamadas. Não aparece no iPhone.
 - Ficou para depois: sussurro do mestre, destaque do mestre e salas separadas.
 
 Funcionamento em `api/README.md` e `web/README.md` ("Chamada de voz").

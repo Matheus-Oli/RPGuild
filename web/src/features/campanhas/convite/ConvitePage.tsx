@@ -69,13 +69,13 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
 
   const nomes = card.members.map((m) => m.name)
   const mesa = (
-    <div className="flex items-center gap-3 rounded-[14px] bg-[rgb(var(--papiro-escuro-rgb)/0.35)] px-4 py-3.5">
-      <div className="flex flex-none pl-2">
+    <div className="flex items-center gap-3 rounded-[14px] bg-[rgb(var(--papiro-escuro-rgb)/0.35)] px-4 py-3.5 max-sm:flex-col max-sm:items-start">
+      <div className="flex flex-none flex-wrap gap-y-1 pl-2 sm:max-w-[45%]">
         {card.members.map((m) => (
           <span
             key={m.userId}
             aria-hidden="true"
-            className="-ml-2 flex size-8 items-center justify-center overflow-hidden rounded-full border-2 border-papiro bg-papiro-escuro text-xs font-bold"
+            className="-ml-2 flex size-8 flex-none items-center justify-center overflow-hidden rounded-full border-2 border-papiro bg-papiro-escuro text-xs font-bold"
           >
             {m.avatarUrl ? (
               <img src={m.avatarUrl} alt="" className="size-full object-cover" />
@@ -85,7 +85,7 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
           </span>
         ))}
       </div>
-      <span className="text-[15px] leading-[21px] text-muted-foreground">
+      <span className="max-w-full min-w-0 text-[15px] leading-[21px] break-words text-muted-foreground">
         {nomes.map((nome, i) => (
           <span key={`${nome}-${i}`}>
             <b className="text-tinta">{nome}</b>
