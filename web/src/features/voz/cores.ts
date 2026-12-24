@@ -1,6 +1,7 @@
 import type { Participante } from '@/lib/api/chamada'
+import { useConversas } from '@/lib/api/conversas'
 
-/** Uma para cada pessoa que cabe na chamada, todas escuras o bastante para o texto claro por cima. */
+/** Mais do que cabe na chamada (8), todas escuras o bastante para o texto claro por cima. */
 const CORES = [
   '#2f6db0',
   '#a83232',
@@ -10,23 +11,34 @@ const CORES = [
   '#127a7a',
   '#b03a78',
   '#8f6a10',
+  '#4a59b8',
+  '#5f7320',
+  '#8a4a5c',
+  '#3d6675',
 ]
 
 const sorteio = (userId: string) =>
   [...userId].reduce((soma, letra) => (soma * 31 + letra.charCodeAt(0)) % 9973, 7) % CORES.length
 
-/**
- * A cor de cada pessoa, por `userId`: a mesma em todos os navegadores. Se a cor já tem dono, quem chegou depois fica com
- * a próxima livre, então ninguém repete.
- */
-export function coresDaChamada(pessoas: Participante[]): Record<string, string> {
+/** A cor de cada pessoa, por `userId`: a mesma em todos os navegadores e, até 12 pessoas, sem repetir. */
+export function coresDe(pessoas: { userId: string }[]): Record<string, string> {
   const cores: Record<string, string> = {}
   const usadas = new Set<number>()
-  for (const { userId } of pessoas) {
+  const ids = [...new Set(pessoas.map((p) => p.userId))].sort()
+  for (const userId of ids) {
     let i = sorteio(userId)
     while (usadas.has(i) && usadas.size < CORES.length) i = (i + 1) % CORES.length
     usadas.add(i)
     cores[userId] = CORES[i]
   }
   return cores
+}
+
+/** As cores de quem está na chamada: as mesmas do chat de texto da campanha. */
+export function useCoresDaChamada(
+  campanhaId: string | undefined,
+  pessoas: Participante[],
+): Record<string, string> {
+  const conversa = useConversas().data?.find((c) => c.campaignId === campanhaId)
+  return coresDe([...(conversa?.members ?? []), ...pessoas])
 }

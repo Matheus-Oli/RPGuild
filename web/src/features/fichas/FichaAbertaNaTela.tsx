@@ -251,7 +251,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
   })
 
   return (
-    <Pagina className="ficha max-w-[1440px]">
+    <Pagina className="ficha max-w-none">
       <TourDaTela
         tour={(def ?? doSistema)?.tour ?? tourDaFicha}
         pronto={!!contexto && layout.carregado}

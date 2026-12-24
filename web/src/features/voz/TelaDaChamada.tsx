@@ -8,7 +8,7 @@ import type { Participante } from '@/lib/api/chamada'
 import { cn } from '@/lib/utils'
 import { AjustesDeSom } from './AjustesDeSom'
 import { mudarVolumeDe } from './chamada'
-import { coresDaChamada } from './cores'
+import { useCoresDaChamada } from './cores'
 import { BotaoDeSair, BotaoDoFone, BotaoDoMicrofone } from './Controles'
 import { expandirChamada, useChamada, usePreferenciasDeVoz } from './estado'
 
@@ -16,7 +16,7 @@ import { expandirChamada, useChamada, usePreferenciasDeVoz } from './estado'
 export function TelaDaChamada() {
   const { status, campanha, participantes, meuPeerId, semMicrofone, somBloqueado } = useChamada()
   const [ajustes, setAjustes] = useState(false)
-  const cores = coresDaChamada(participantes)
+  const cores = useCoresDaChamada(campanha?.id, participantes)
   const tela = useRef<HTMLDivElement>(null)
 
   // O foco volta para a tela: o que estava em foco saiu, e o Esc seguinte precisa chegar aqui.

@@ -1,11 +1,12 @@
-import { HeadphoneOff, Maximize2, MicOff, Phone, PhoneOff, Volume2 } from 'lucide-react'
-import { useEffect } from 'react'
+import { HeadphoneOff, Headphones, Maximize2, MicOff, Phone, PhoneOff, Volume2 } from 'lucide-react'
+import { useEffect, type CSSProperties } from 'react'
 import { Button } from '@/components/ui/button'
-import { MAXIMO_NA_CHAMADA, useQuemEstaNaChamada } from '@/lib/api/chamada'
+import { cn } from '@/lib/utils'
+import { MAXIMO_NA_CHAMADA, useQuemEstaNaChamada, type Participante } from '@/lib/api/chamada'
 import { AvatarNaChamada } from './AvatarNaChamada'
 import { entrarNaChamada, sairDaChamada } from './chamada'
 import { BotaoDeSair, BotaoDoFone, BotaoDoMicrofone } from './Controles'
-import { coresDaChamada } from './cores'
+import { useCoresDaChamada } from './cores'
 import { expandirChamada, useCartaoNaTela, useChamada } from './estado'
 
 const juntar = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
@@ -19,7 +20,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   const status = useChamada((s) => (s.campanha?.id === campanha.id ? s.status : 'fora'))
   const naChamada = useChamada((s) => s.participantes)
   const pessoas = status === 'dentro' ? naChamada : naApi
-  const cores = coresDaChamada(pessoas)
+  const cores = useCoresDaChamada(campanha.id, pessoas)
   const nomes = juntar.format(pessoas.map((p) => p.name))
   const cheia = status === 'fora' && pessoas.length >= MAXIMO_NA_CHAMADA
   const dentro = status === 'dentro'
@@ -32,26 +33,26 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   }, [dentro])
 
   return (
-    <section className="voz-cartao" aria-label="Chat de voz">
-      <h2 className="voz-cartao-titulo">
-        <Volume2 aria-hidden="true" size={20} strokeWidth={1.7} /> Chat de voz
-      </h2>
+    <section className="voz-cartao voz-escuro" aria-label="Chat de voz">
+      <header className="voz-cartao-cab">
+        <span className={cn('voz-cartao-simbolo', pessoas.length > 0 && 'ligado')}>
+          <Volume2 aria-hidden="true" size={20} strokeWidth={1.8} />
+        </span>
+        <div className="min-w-0">
+          <h2>Chat de voz</h2>
+          <p>{pessoas.length > 0 ? `${pessoas.length} de ${MAXIMO_NA_CHAMADA}` : 'Vazio agora'}</p>
+        </div>
+      </header>
       {pessoas.length === 0 ? (
-        <p className="voz-cartao-texto">Ninguém agora. Quem entrar primeiro avisa o grupo.</p>
+        <div className="voz-cartao-vazio">
+          <Headphones aria-hidden="true" size={40} strokeWidth={1.4} />
+          <p>Entre para conversar com a mesa. O grupo recebe um aviso.</p>
+        </div>
       ) : (
         <>
           <ul className="voz-cartao-lista">
             {pessoas.map((p) => (
-              <li key={p.peerId}>
-                <AvatarNaChamada pessoa={p} cor={cores[p.userId]} />
-                <span className="voz-cartao-nome" title={p.name}>
-                  {p.name}
-                </span>
-                {p.muted && <MicOff aria-label="Microfone desligado" size={16} strokeWidth={1.8} />}
-                {p.deafened && (
-                  <HeadphoneOff aria-label="Fone desligado" size={16} strokeWidth={1.8} />
-                )}
-              </li>
+              <Pessoa key={p.peerId} pessoa={p} cor={cores[p.userId]} />
             ))}
           </ul>
           <span className="voz-cartao-texto voz-cartao-nomes" title={nomes} aria-hidden="true">
@@ -94,5 +95,20 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
         </div>
       )}
     </section>
+  )
+}
+
+/** Na coluna, uma faixa na cor da pessoa, com contorno enquanto fala; nas outras telas, só o avatar. */
+function Pessoa({ pessoa, cor }: { pessoa: Participante; cor: string }) {
+  const falando = useChamada((s) => s.falando.has(pessoa.peerId))
+  return (
+    <li className={cn(falando && 'falando')} style={{ '--cor': cor } as CSSProperties}>
+      <AvatarNaChamada pessoa={pessoa} cor={cor} />
+      <span className="voz-cartao-nome" title={pessoa.name}>
+        {pessoa.name}
+      </span>
+      {pessoa.muted && <MicOff aria-label="Microfone desligado" size={17} strokeWidth={2} />}
+      {pessoa.deafened && <HeadphoneOff aria-label="Fone desligado" size={17} strokeWidth={2} />}
+    </li>
   )
 }

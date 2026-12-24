@@ -589,6 +589,6 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
   return naJanela ? (
     <div className="dv-pagina dv-na-janela">{conteudo}</div>
   ) : (
-    <Pagina className="dv-pagina max-w-[1024px]">{conteudo}</Pagina>
+    <Pagina className="dv-pagina max-w-none">{conteudo}</Pagina>
   )
 }

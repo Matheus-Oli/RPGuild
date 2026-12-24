@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowLeft, MessageCircle, Settings } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { coresDe } from '@/features/voz/cores'
 import { CartaoDaChamada } from '@/features/voz/CartaoDaChamada'
 import {
   lerConversa,
@@ -142,6 +143,7 @@ function Mensagens({
   naCampanha: boolean
 }) {
   const { id } = conversa
+  const cores = conversa.type === 'direct' ? {} : coresDe(conversa.members)
   const lista = useMensagens(id)
   const { envios, enviar, tentarDeNovo, desistir } = useEnviar(id)
   const digitando = useDigitando(id)
@@ -277,6 +279,7 @@ function Mensagens({
                       minha={m.author.userId === meuId}
                       comAutor={conversa.type !== 'direct'}
                       junta={junta}
+                      cor={m.author.userId === meuId ? undefined : cores[m.author.userId]}
                       leitura={
                         m === minhaUltima && !m.isDeleted ? leituraDe(conversa, m, meuId) : null
                       }
