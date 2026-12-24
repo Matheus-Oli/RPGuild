@@ -1,10 +1,14 @@
 import { tocarNotas } from '@/lib/tocarNotas'
 import { usePreferenciasDeVoz } from './estado'
 
-/** Desligar desce, ligar sobe. O fone é mais grave e tem uma nota a mais que o microfone. */
+/** Um som para cada ação: ligar e entrar sobem, desligar e sair descem. */
 const NOTAS = {
-  microfone: [440, 660],
-  fone: [262, 392, 523],
+  'ligar-microfone': [440, 660],
+  'desligar-microfone': [660, 440],
+  'ligar-fone': [262, 392, 523],
+  'desligar-fone': [523, 392, 262],
+  entrar: [392, 523, 659, 784],
+  sair: [784, 659, 523, 392],
 }
 
 /** O TypeScript ainda não conhece; o Safari e o Firefox não têm. */
@@ -12,8 +16,8 @@ type ComSaida = AudioContext & { setSinkId?: (id: string) => Promise<void> }
 
 let audio: ComSaida | null = null
 
-/** O som de ligar ou desligar o microfone ou o fone, só para quem clicou, na saída de som da chamada. */
-export async function tocarSomDoBotao(botao: keyof typeof NOTAS, ligou: boolean) {
+/** Toca o som da ação só neste navegador, na saída de som da chamada. */
+export async function tocarSomDaChamada(acao: keyof typeof NOTAS) {
   try {
     audio ??= new AudioContext()
     const contexto = audio
@@ -22,8 +26,8 @@ export async function tocarSomDoBotao(botao: keyof typeof NOTAS, ligou: boolean)
     await contexto
       .setSinkId?.(usePreferenciasDeVoz.getState().saida)
       .catch(() => contexto.setSinkId?.(''))
-    tocarNotas(contexto, ligou ? NOTAS[botao] : [...NOTAS[botao]].reverse())
+    tocarNotas(contexto, NOTAS[acao])
   } catch {
-    // sem som, o botão continua mostrando se está ligado
+    // sem som, a tela continua mostrando o que mudou
   }
 }
