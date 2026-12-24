@@ -5,6 +5,7 @@ import { FotoDoDado } from '@/components/comum/FotoDoDado'
 import { Button } from '@/components/ui/button'
 import { MAXIMO_DE_DADOS_SALVOS } from '@/lib/api/preferencias'
 import {
+  escolhaDoTexto,
   MATERIAIS,
   textoDaEscolha,
   TEXTURAS,
@@ -28,6 +29,15 @@ export function Dados({ aberto, onAbrir, onFechar }: DadosProps) {
   const [editado, setEditado] = useState<DadoLivre>()
   const [excluindo, setExcluindo] = useState<string>()
   const emUso = textoDaEscolha(escolha)
+  // Para excluir um dado é preciso escolhê-lo: depois, a pessoa volta para o que usava antes dele.
+  const [uso, setUso] = useState<{ agora: string; antes?: string }>({ agora: emUso })
+  if (uso.agora !== emUso) setUso({ agora: emUso, antes: uso.agora })
+  const anterior =
+    uso.antes &&
+    (escolhaDoTexto(uso.antes).tipo === 'pronta' ||
+      salvos.some((d) => textoDaEscolha(d) === uso.antes))
+      ? uso.antes
+      : undefined
   const atual = salvos.find((d) => textoDaEscolha(d) === emUso)
   const cheio = salvos.length >= MAXIMO_DE_DADOS_SALVOS
   const abrir = (dado?: DadoLivre) => {
@@ -80,7 +90,7 @@ export function Dados({ aberto, onAbrir, onFechar }: DadosProps) {
                   type="button"
                   className="pf-link perigo"
                   onClick={() => {
-                    excluir(atual)
+                    excluir(atual, anterior)
                     setExcluindo(undefined)
                   }}
                 >

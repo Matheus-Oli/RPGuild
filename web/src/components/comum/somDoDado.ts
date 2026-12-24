@@ -20,7 +20,13 @@ export interface CaixaComSom {
   /** Os sons já baixados, por material, e o material que está tocando. */
   sounds_dice: Record<string, HTMLAudioElement[] | undefined>
   sound_dieMaterial: string
+  /** Os sons da batida no fundo e nas paredes, por superfície, e a superfície que está tocando. */
+  sounds_table: Record<string, HTMLAudioElement[] | undefined>
+  surface: string
 }
+
+/** O feltro do tema (`red-felt`): o som da mesa para o plástico. */
+const FELTRO = 'felt'
 
 /** Os sons de cada caixa que já foram pedidos. */
 const pedidos = new WeakMap<CaixaComSom, Map<string, Promise<void>>>()
@@ -33,23 +39,33 @@ async function baixar(caixa: CaixaComSom, material: keyof typeof SONS) {
     ),
   )
   const prontos = sons.filter((s) => s !== undefined)
-  if (prontos.length) caixa.sounds_dice[material] = prontos
+  if (!prontos.length) return
+  caixa.sounds_dice[material] = prontos
+  caixa.sounds_table[material] = prontos
+}
+
+/** O material que bate: dado com dado, no fundo da bandeja e nas paredes. */
+function tocar(caixa: CaixaComSom, material: MaterialDoDado) {
+  const pronto = !!caixa.sounds_dice[material]
+  caixa.sound_dieMaterial = pronto ? material : 'plastic'
+  caixa.surface = pronto ? material : FELTRO
 }
 
 /**
  * Faz os dados baterem com o som do material, com a caixa já iniciada. Os sons só são baixados quando
- * um dado daquele material aparece, sem segurar a rolagem: até chegarem, toca o plástico. `emUso` diz
- * o material de quando eles chegam, porque outra pessoa pode ter rolado nesse meio tempo.
+ * um dado daquele material aparece (a promessa resolve com eles prontos): até chegarem, toca o
+ * plástico. `emUso` diz o material de quando eles chegam, porque outra pessoa pode ter rolado nesse
+ * meio tempo.
  */
-export function usarSomDoMaterial(caixa: CaixaComSom, emUso: () => MaterialDoDado) {
+export function usarSomDoMaterial(caixa: CaixaComSom, emUso: () => MaterialDoDado): Promise<void> {
   const material = emUso()
-  caixa.sound_dieMaterial = caixa.sounds_dice[material] ? material : 'plastic'
-  if (material === 'plastico' || caixa.sounds_dice[material]) return
+  tocar(caixa, material)
+  if (material === 'plastico' || caixa.sounds_dice[material]) return Promise.resolve()
   const daCaixa = pedidos.get(caixa) ?? new Map<string, Promise<void>>()
   pedidos.set(caixa, daCaixa)
   const pedido = daCaixa.get(material) ?? baixar(caixa, material)
   daCaixa.set(material, pedido)
-  void pedido.then(() => {
-    if (caixa.sounds_dice[material] && emUso() === material) caixa.sound_dieMaterial = material
+  return pedido.then(() => {
+    if (emUso() === material) tocar(caixa, material)
   })
 }

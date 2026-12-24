@@ -417,6 +417,9 @@ const TEMA = {
 const trocarSom = (caixa: DiceBox, cores: RefObject<CoresDoDado>) =>
   usarSomDoMaterial(caixa as unknown as CaixaComSom, () => cores.current.material ?? 'plastico')
 
+/** Quanto a rolagem espera os sons de um material que aparece pela primeira vez. */
+const ESPERA_DOS_SONS_MS = 800
+
 /**
  * Dados 3D (three.js + cannon-es, via @3d-dice/dice-box-threejs) que caem no resultado
  * que o servidor sorteou. A biblioteca só é baixada quando o componente aparece na tela
@@ -495,7 +498,7 @@ export function Dados3D({
     await (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
       theme_customColorset: conjuntoDeCores(cores),
     })
-    trocarSom(caixa, coresRef)
+    void trocarSom(caixa, coresRef)
   }
   useEffect(() => {
     padraoRef.current = padrao
@@ -644,7 +647,7 @@ export function Dados3D({
         }
       }
       await inicio
-      trocarSom(caixa, coresRef)
+      void trocarSom(caixa, coresRef)
       if (caixa.renderer) caixa.renderer.domElement.style.filter = halo(coresRef.current) ?? ''
       return caixa
     })()
@@ -673,6 +676,11 @@ export function Dados3D({
     rolar: async (notacao, opcoes) => {
       const caixa = await carregar()
       await aplicarCores(caixa, opcoes?.cores ?? padraoRef.current)
+      if (configRef.current.sons)
+        await Promise.race([
+          trocarSom(caixa, coresRef),
+          new Promise((ok) => window.setTimeout(ok, ESPERA_DOS_SONS_MS)),
+        ])
       const onde = largar()
       if (onde?.length) lancamentoRef.current = onde
       const interna = caixa as unknown as CaixaInterna

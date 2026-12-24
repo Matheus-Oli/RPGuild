@@ -292,7 +292,8 @@
   inset: 0;
   pointer-events: none;
 }
-.ef-momento.bj-dados3d {
+.ef-momento.bj-dados3d,
+.ef-momento.bandeja-dados {
   inset: 7.1% 6% 7% 6%;
 }
 .ef-momento canvas {

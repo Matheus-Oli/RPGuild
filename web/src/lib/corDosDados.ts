@@ -307,12 +307,12 @@ export function useCorDosDados() {
     },
     [mutate, trayColor, salvos],
   )
-  /** Tira o dado da lista; quem o estava usando volta ao padrão. */
+  /** Tira o dado da lista; quem o estava usando passa para o `voltarPara` (sem ele, o padrão). */
   const excluir = useCallback(
-    (dado: DadoLivre) => {
+    (dado: DadoLivre, voltarPara?: string) => {
       const texto = textoDaEscolha(dado)
       mutate({
-        diceColor: textoDaEscolha(escolha) === texto ? null : diceColor,
+        diceColor: textoDaEscolha(escolha) === texto ? (voltarPara ?? null) : diceColor,
         trayColor,
         savedDice: salvos.map(textoDaEscolha).filter((d) => d !== texto),
       })
