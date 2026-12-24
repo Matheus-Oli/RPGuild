@@ -22,10 +22,11 @@ import { useEventoDoSininho } from '@/lib/tempo-real/sininho'
 import { AdministrarGrupo } from './AdministrarGrupo'
 import { BolhaDaMensagem, BolhaDoEnvio } from './Bolhas'
 import { BotaoDoSom } from './BotaoDoSom'
+import { useCelular } from '@/lib/useCelular'
 import { BuscaNaConversa } from './BuscaNaConversa'
 import { Escrever } from './Escrever'
 import { Fixadas } from './Fixadas'
-import { AvatarDaConversa } from './ListaDeConversas'
+import { AvatarDaConversa } from './AvatarDaConversa'
 import { MenuDaConversa } from './MenuDaConversa'
 import { mostrarConversa } from '@/lib/somDasMensagens'
 import { nomeDaConversa, outroDe, primeiroNome, textoDoAcontecimento } from './textos'
@@ -176,6 +177,7 @@ function Mensagens({
   meuId: string
   naCampanha: boolean
 }) {
+  const celular = useCelular()
   const { id } = conversa
   const cores = conversa.type === 'direct' ? {} : coresDe(conversa.members)
   const lista = useMensagens(id)
@@ -272,7 +274,8 @@ function Mensagens({
         </button>
         <MenuDaConversa conversa={conversa} meuId={meuId} />
       </header>
-      {conversa.campaignId && !naCampanha && (
+      {/* No PC, a página põe a voz numa coluna à esquerda. */}
+      {celular && conversa.campaignId && !naCampanha && (
         <CartaoDaChamada
           campanha={{ id: conversa.campaignId, name: nomeDaConversa(conversa, meuId) }}
         />

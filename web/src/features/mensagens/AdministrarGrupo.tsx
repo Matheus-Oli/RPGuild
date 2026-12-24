@@ -27,7 +27,7 @@ import { avisar } from '@/lib/avisos'
 import { useSeletorDeImagem } from '@/features/campanhas/useSeletorDeImagem'
 import { FOTO_DO_GRUPO } from './FotoDoGrupo'
 import { EscolherAmigos } from './EscolherAmigos'
-import { AvatarDaConversa } from './ListaDeConversas'
+import { AvatarDaConversa } from './AvatarDaConversa'
 
 /** O grupo por dentro: quem está nele, sair e, para quem administra, nome, membros e excluir. */
 export function AdministrarGrupo({ conversa, meuId }: { conversa: Conversa; meuId: string }) {

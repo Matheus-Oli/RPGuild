@@ -28,7 +28,7 @@
   background: #276a3e;
 }
 
-/* O chat de voz como faixa em cima da conversa (celular e página Mensagens). */
+/* O chat de voz como faixa em cima da conversa (celular). */
 .voz-cartao {
   display: flex;
   flex: none;
@@ -88,7 +88,7 @@
 .voz-cartao-vazio {
   color: var(--muted-foreground);
 }
-.voz-cartao-vazio svg {
+:is(.voz-cartao-fone, .voz-cartao-vazio strong) {
   display: none;
 }
 .voz-cartao-nomes {
@@ -119,8 +119,8 @@
 }
 
 @media (min-width: 1024px) {
-  /* A coluna à esquerda do Chat da campanha: as pessoas no meio e os botões sempre embaixo. */
-  .ms-campanha > .voz-cartao {
+  /* A coluna à esquerda da conversa: as pessoas no meio e os botões sempre embaixo. */
+  .ms > .voz-cartao {
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
@@ -130,7 +130,7 @@
     border-right: 1px solid var(--linha);
     border-bottom: 0;
   }
-  .ms-campanha .voz-cartao-lista {
+  .ms > .voz-cartao .voz-cartao-lista {
     flex: 1 1 0;
     flex-direction: column;
     flex-wrap: nowrap;
@@ -139,7 +139,7 @@
     padding: 4px 14px;
     overflow-y: auto;
   }
-  .ms-campanha .voz-cartao-lista li {
+  .ms > .voz-cartao .voz-cartao-lista li {
     display: flex;
     flex: none;
     align-items: center;
@@ -153,19 +153,19 @@
     color: #fff;
     transition: box-shadow 0.12s ease;
   }
-  .ms-campanha .voz-cartao-lista li.falando {
+  .ms > .voz-cartao .voz-cartao-lista li.falando {
     box-shadow:
       0 0 0 2px var(--papiro),
       0 0 0 4px rgb(var(--verde-rgb));
   }
-  .ms-campanha .voz-cartao-lista .voz-avatar.falando {
+  .ms > .voz-cartao .voz-cartao-lista .voz-avatar.falando {
     box-shadow: none;
   }
-  .ms-campanha .voz-cartao-lista .voz-avatar > :first-child {
+  .ms > .voz-cartao .voz-cartao-lista .voz-avatar > :first-child {
     border: 2px solid #fff;
     background: rgb(from var(--cor) calc(r * 0.6) calc(g * 0.6) calc(b * 0.6));
   }
-  .ms-campanha .voz-cartao-nome {
+  .ms > .voz-cartao .voz-cartao-nome {
     position: static;
     flex: 1 1 0;
     min-width: 0;
@@ -175,15 +175,15 @@
     font-weight: 600;
     text-overflow: ellipsis;
   }
-  .ms-campanha .voz-cartao-lista svg:not(.voz-avatar svg) {
+  .ms > .voz-cartao .voz-cartao-lista svg:not(.voz-avatar svg) {
     display: block;
     flex: none;
   }
-  .ms-campanha .voz-cartao-nomes,
-  .ms-campanha .voz-avatar-mudo {
+  .ms > .voz-cartao .voz-cartao-nomes,
+  .ms > .voz-cartao .voz-avatar-mudo {
     display: none;
   }
-  .ms-campanha .voz-cartao-vazio {
+  .ms > .voz-cartao .voz-cartao-vazio {
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
@@ -193,23 +193,36 @@
     padding: 0 12px;
     text-align: center;
   }
-  .ms-campanha .voz-cartao-vazio svg {
-    display: block;
-    color: rgb(var(--verde-rgb));
+  .ms > .voz-cartao .voz-cartao-fone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: #2f7d4a;
+    color: #fff;
   }
-  .ms-campanha .voz-cartao-botoes {
+  .ms > .voz-cartao .voz-cartao-vazio strong {
+    display: block;
+    margin-bottom: -8px;
+    color: var(--tinta);
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .ms > .voz-cartao .voz-cartao-botoes {
     flex: none;
     padding: 6px;
     border-radius: 16px;
     background: var(--folha);
   }
-  .ms-campanha .voz-cartao-botoes .voz-botao {
+  .ms > .voz-cartao .voz-cartao-botoes .voz-botao {
     flex: 1 1 0;
     width: auto;
     height: 44px;
     border-radius: 12px;
   }
-  .ms-campanha > .voz-cartao > .specular {
+  .ms > .voz-cartao > .specular {
     min-height: 44px;
     justify-content: center;
   }

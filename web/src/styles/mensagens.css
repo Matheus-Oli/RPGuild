@@ -63,21 +63,20 @@
 
 @media (width >= 1024px) {
   .ms {
-    grid-template-columns: 372px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     height: calc(100dvh - 84px);
     overflow: hidden;
     border-top: 1px solid var(--linha);
     background: rgb(var(--papiro-rgb) / 0.88);
   }
 
-  .ms-lista,
-  .ms-aberta .ms-lista,
-  .ms-lado {
-    display: flex;
+  /* Como no Discord: avatares, chamada de voz e conversa. */
+  .ms:has(> .voz-cartao) {
+    grid-template-columns: 76px 272px minmax(0, 1fr);
   }
 
-  .ms-lista {
-    border-right: 1px solid var(--linha);
+  .ms-lado {
+    display: flex;
   }
 
   .ms-voltar {
@@ -243,15 +242,17 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
-  background: rgb(var(--azul-escuro-rgb) / 0.14);
-  color: var(--azul-escuro);
+  border-radius: 13px;
+  background: var(--cor);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .ms-av-grupo img {
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: inherit;
   object-fit: cover;
 }
 
@@ -279,10 +280,165 @@
   justify-content: center;
 }
 
-@media (width >= 1024px) {
-  .ms-lista-cab .ms-botao {
-    flex-grow: 0;
-  }
+/* A barra de avatares do PC */
+
+.ms-barra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 0 10px;
+  border-right: 1px solid var(--linha);
+}
+
+.ms-barra-botao {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 15px;
+  background: color-mix(in srgb, #2f7d4a 18%, var(--papiro));
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.ms-barra-botao:is(:hover, [aria-expanded='true'], [aria-current]) {
+  background: #2f7d4a;
+  color: #fff;
+}
+
+.ms-barra-rola {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.ms-barra-rola ul + ul {
+  position: relative;
+  margin-top: 9px;
+  padding-top: 9px;
+}
+
+.ms-barra-rola ul + ul::before {
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 32px;
+  border-top: 2px solid var(--linha);
+  content: '';
+}
+
+.ms-barra-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.ms-barra-item > :first-child {
+  width: 46px;
+  height: 46px;
+}
+
+.ms-barra-item > .ms-av-grupo {
+  border-radius: 15px;
+}
+
+/* A marca na borda: curta no mouse, comprida na conversa aberta. */
+.ms-barra-item::before {
+  position: absolute;
+  left: 0;
+  width: 4px;
+  height: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--tinta);
+  content: '';
+  transition: height 0.15s ease;
+}
+
+.ms-barra-item:hover::before {
+  height: 20px;
+}
+
+.ms-barra-item[aria-current]::before {
+  height: 40px;
+}
+
+.ms :is(.ms-barra-item, .ms-barra-botao):focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: -2px;
+}
+
+.ms-barra-item > .ms-conta,
+.ms-barra-muda {
+  position: absolute;
+  right: 9px;
+  bottom: 2px;
+  box-shadow: 0 0 0 3px var(--papiro);
+}
+
+.ms-barra-item > .ms-conta-muda,
+.ms-barra-muda {
+  background: color-mix(in srgb, var(--tinta) 22%, var(--papiro));
+  color: var(--tinta);
+}
+
+.ms-barra-muda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.ms-barra-pe {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.ms-nome-flutua {
+  z-index: 67;
+  max-width: 280px;
+  padding: 8px 14px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  border-radius: 10px;
+  background: var(--folha);
+  color: var(--tinta);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow-popover);
+}
+
+.ms.ms-busca-flutua {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  height: min(520px, var(--radix-popover-content-available-height));
+  min-height: 0;
+  margin: 0;
+  padding-top: 14px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  background: var(--folha);
 }
 
 /* Convite para ligar os avisos no aparelho */
@@ -2116,7 +2272,7 @@ body:has(.ms-campanha) .botao-do-tour {
 
 @media (width >= 1024px) {
   /* Como no Discord: a chamada à esquerda e a conversa à direita. */
-  .ms-campanha {
+  .ms.ms-campanha {
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns: 272px minmax(0, 1fr);
     height: calc(100dvh - 84px);
