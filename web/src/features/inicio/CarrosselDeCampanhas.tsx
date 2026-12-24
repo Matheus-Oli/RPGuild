@@ -19,14 +19,14 @@ const CAMPANHAS: CampanhaDeExemplo[] = [
   },
   {
     titulo: 'A Torre Rachada',
-    sistema: 'Fabula Ultima',
+    sistema: 'Call of Cthulhu',
     capa: '/img/inicio/capa-torre-rachada.webp',
     posicao: 'center 40%',
     jogadores: ['BR', 'CL', '+2'],
   },
   {
     titulo: 'Noite em Neon',
-    sistema: 'Call of Cthulhu',
+    sistema: 'Fabula Ultima',
     capa: '/img/inicio/capa-noite-em-neon.webp',
     posicao: 'center 35%',
     jogadores: ['JU', 'RA', '+4'],
