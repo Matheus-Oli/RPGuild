@@ -193,6 +193,10 @@ function Mensagens({
   const novasPrimeiro = lista.data ?? []
   const mensagens = [...novasPrimeiro].reverse()
   const minhaUltima = novasPrimeiro.find((m) => m.type === 'text' && m.author.userId === meuId)
+  // Lido antes de o `useLeitura` marcar: o que veio depois disso é novo para a pessoa.
+  const [lidaAoAbrir] = useState(
+    () => conversa.members.find((m) => m.userId === meuId)?.readUntil ?? null,
+  )
   useLeitura(conversa, meuId, novasPrimeiro[0])
 
   // Chegou ao começo do que está carregado: busca as mais antigas.
@@ -340,6 +344,7 @@ function Mensagens({
                         m === minhaUltima && !m.isDeleted ? leituraDe(conversa, m, meuId) : null
                       }
                       destacada={m.id === destacada}
+                      nova={!lidaAoAbrir || Date.parse(m.createdAt) > Date.parse(lidaAoAbrir)}
                       aoResponder={setRespondendo}
                       aoIrPara={irPara}
                     />

@@ -9,10 +9,14 @@ import { cn } from '@/lib/utils'
 import { useBandeja, useSomDosDados } from './estado'
 import { DURACAO_DO_MOMENTO_MS, EfeitoDoMomento } from './EfeitoDoMomento'
 import { momentoDaRolagem, origensDoMomento, resultadoDaRolagem } from './resultado'
-import { escalaDosDados, naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } from './regras'
+import {
+  ESCALA_NO_POTE,
+  escalaDosDados,
+  naturalDaRolagem,
+  notacaoDoDado3D,
+  testeDaRolagem,
+} from './regras'
 
-/** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
-const ESCALA_NO_POTE = 0.75
 /**
  * Largura (px) da área dos dados na bandeja do PC no tamanho em que ela abre. Ampliando a bandeja,
  * os dados crescem na mesma proporção a partir daqui.

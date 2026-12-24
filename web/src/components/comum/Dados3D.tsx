@@ -27,11 +27,18 @@ export interface Dados3DHandle {
    * `1d20@17`, `2d6@3,5`. Resolve quando os dados param.
    * Se os dados estiverem sendo segurados (`segurar`), são lançados de onde estão.
    * `forca` troca a força do arremesso só nesta rolagem. `escala` é o tamanho dos dados em relação
-   * ao padrão da biblioteca (1); sem ela, vale a `escala` do componente.
+   * ao padrão da biblioteca (1); sem ela, vale a `escala` do componente. `sons` liga ou desliga o som
+   * só nesta rolagem. `parados`: sem animação nem som, os dados já aparecem onde iam parar.
    */
   rolar: (
     notacao: string,
-    opcoes?: { forca?: number; escala?: number; cores?: CoresDoDado },
+    opcoes?: {
+      forca?: number
+      escala?: number
+      cores?: CoresDoDado
+      sons?: boolean
+      parados?: boolean
+    },
   ) => Promise<ResultadoDosDados>
   /**
    * Mostra os dados (ex.: `2d20`) parados no centro, girando cada vez mais rápido,
@@ -42,6 +49,8 @@ export interface Dados3DHandle {
   cancelar: () => void
   /** Onde cada dado parou, em frações do contêiner, na ordem da notação. */
   onde: () => { x: number; y: number }[]
+  /** Os dados como estão agora, com o fundo transparente (data URL). Null antes da primeira rolagem. */
+  foto: () => string | null
 }
 
 interface Dados3DProps {
@@ -133,15 +142,20 @@ interface Vetor {
   axis: Vetor3 & { a: number }
   velocity: Vetor3
 }
-interface DadoNaMesa {
+interface DadoNaMesa extends Copiavel {
   body: CorpoFisico
   /** Os valores lidos no fim da simulação. */
   result: unknown[]
 }
+/** O que muda na malha do dado a cada quadro. */
+interface Copiavel {
+  position: { copy(v: Vetor3): void }
+  quaternion: { copy(q: unknown): void }
+}
 interface CaixaInterna {
   scene: { add(m: Malha): void; remove(m: Malha): void }
   camera: unknown
-  renderer: { render(cena: unknown, camera: unknown): void }
+  renderer: { domElement: HTMLCanvasElement; render(cena: unknown, camera: unknown): void }
   DiceFactory: {
     create(tipo: string): Malha | null
     /** Tamanho dos dados (geometria e corpo físico); a geometria fica em cache por tipo. */
@@ -153,6 +167,7 @@ interface CaixaInterna {
   rolling?: boolean
   clearDice(): void
   world: {
+    step(segundos: number): void
     addBody(c: CorpoFisico): void
     removeBody(c: CorpoFisico): void
     narrowphase: Colisoes
@@ -175,6 +190,14 @@ interface CaixaInterna {
   /** Com `dado`, recoloca o mesmo dado no começo do arremesso. */
   spawnDice(vetor: Vetor, dado?: DadoNaMesa): void
   simulateThrow(): void
+  /** Anima o arremesso já simulado e chama `aoParar` no fim. */
+  animateThrow(rolagem: number, aoParar: (vetores: unknown) => void): void
+  /** Se todos os dados pararam; também lê a face de cada um. */
+  throwFinished(): boolean
+  animstate: string
+  framerate: number
+  iteration: number
+  running: number | false
 }
 
 /** "2d20+1d6" → ["d20", "d20", "d6"] */
@@ -407,6 +430,32 @@ function assentarDados(caixa: CaixaInterna) {
   }
 }
 
+/**
+ * Com `pular` verdadeiro, o arremesso é calculado de uma vez, sem os quadros do meio: a cena vai
+ * direto para os dados parados. Não depende da aba estar à vista.
+ */
+function pularAnimacao(caixa: CaixaInterna, pular: RefObject<boolean>) {
+  const animar = caixa.animateThrow.bind(caixa)
+  caixa.animateThrow = (rolagem, aoParar) => {
+    if (!pular.current) return animar(rolagem, aoParar)
+    // como na simulação, as batidas não tocam som
+    caixa.animstate = 'simulate'
+    while (!caixa.throwFinished()) {
+      caixa.iteration++
+      caixa.world.step(caixa.framerate)
+    }
+    caixa.diceList.forEach((dado) => {
+      dado.position.copy(dado.body.position)
+      dado.quaternion.copy(dado.body.quaternion)
+    })
+    caixa.renderer.render(caixa.scene, caixa.camera)
+    caixa.animstate = 'afterthrow'
+    caixa.running = false
+    caixa.rolling = false
+    aoParar(caixa.notationVectors)
+  }
+}
+
 /** Tema da RPGuild: mesa de feltro e luz quente; a cor do dado é a escolhida pela pessoa. */
 const TEMA = {
   theme_surface: 'red-felt',
@@ -454,6 +503,8 @@ export function Dados3D({
   /** A última rolagem: trocar as paredes no meio dela mudaria o resultado que os dados mostram. */
   const rolandoRef = useRef<Promise<unknown> | undefined>(undefined)
   const limiteRef = useRef(limite)
+  /** A rolagem de agora vai direto para os dados parados. */
+  const paradosRef = useRef(false)
 
   useEffect(() => {
     configRef.current = { sons, volume, forca, limite, folga, escala, reducao, larguraBase }
@@ -537,6 +588,7 @@ export function Dados3D({
       const paredes: Paredes = new Map()
       pararNoContorno(interna.world.narrowphase, paredes)
       assentarDados(interna)
+      pularAnimacao(interna, paradosRef)
       // Se o mundo não mudou (só o desenho foi ampliado), as paredes ficam: trocá-las no meio de uma
       // rolagem mudaria o resultado que os dados mostram.
       let montado: { w: number; h: number; limite?: [number, number][]; folga: number } | null =
@@ -676,7 +728,9 @@ export function Dados3D({
     rolar: async (notacao, opcoes) => {
       const caixa = await carregar()
       await aplicarCores(caixa, opcoes?.cores ?? padraoRef.current)
-      if (configRef.current.sons)
+      const comSom = !opcoes?.parados && (opcoes?.sons ?? configRef.current.sons)
+      ;(caixa as unknown as { volume: number }).volume = comSom ? configRef.current.volume : 0
+      if (comSom)
         await Promise.race([
           trocarSom(caixa, coresRef),
           new Promise((ok) => window.setTimeout(ok, ESPERA_DOS_SONS_MS)),
@@ -687,6 +741,10 @@ export function Dados3D({
       internaRef.current = interna
       interna.strength = opcoes?.forca ?? configRef.current.forca
       ajustarTamanho(interna, opcoes?.escala ?? configRef.current.escala)
+      // O contêiner pode ter acabado de mudar de lugar e de tamanho, antes de o observador ver.
+      if (interna.renderer.domElement.clientWidth !== interna.container.clientWidth)
+        interna.setDimensions()
+      paradosRef.current = opcoes?.parados ?? false
       const rolagem = caixa.roll(notacao)
       rolandoRef.current = rolagem
       const resultado = await rolagem
@@ -742,6 +800,13 @@ export function Dados3D({
         x: (body.position.x / W + 1) / 2,
         y: (1 - body.position.y / H) / 2,
       }))
+    },
+    foto: () => {
+      const caixa = internaRef.current
+      if (!caixa) return null
+      // o navegador apaga o canvas depois de mostrar: desenha de novo e copia na mesma hora
+      caixa.renderer.render(caixa.scene, caixa.camera)
+      return caixa.renderer.domElement.toDataURL('image/webp', 0.9)
     },
   }))
 

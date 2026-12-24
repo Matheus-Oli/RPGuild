@@ -184,7 +184,8 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     private IQueryable<MensagemDaLista> ComAutor(IQueryable<MensagemDaConversa> mensagens) =>
         from m in mensagens
         join u in db.Users on m.AutorId equals u.Id
-        select new MensagemDaLista(m, new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath));
+        select new MensagemDaLista(
+            m, new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath), new DadoEBandeja(u.CorDoDado, u.CorDaBandeja));
 
     public async Task<IReadOnlyList<ReacaoDaLista>> ReacoesAsync(IReadOnlyCollection<Guid> mensagemIds, CancellationToken cancellationToken) =>
         await (

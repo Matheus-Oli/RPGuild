@@ -55,6 +55,8 @@ interface BolhaDaMensagemProps {
   cor?: string
   /** A pessoa acabou de vir até ela pela busca, pela fixada ou pela resposta. */
   destacada: boolean
+  /** Ainda não lida quando a conversa abriu, ou chegou depois. */
+  nova: boolean
   aoResponder: (mensagem: Mensagem) => void
   aoIrPara: (mensagemId: string) => void
 }
@@ -67,6 +69,7 @@ export function BolhaDaMensagem({
   leitura,
   cor,
   destacada,
+  nova,
   aoResponder,
   aoIrPara,
 }: BolhaDaMensagemProps) {
@@ -139,7 +142,7 @@ export function BolhaDaMensagem({
                   <Foto {...image} />
                 </a>
               )}
-              {card && <CartaoNaMensagem cartao={card} />}
+              {card && <CartaoNaMensagem cartao={card} mensagemId={mensagem.id} nova={nova} />}
               {poll && (
                 <VotacaoDoDia conversa={conversa} mensagem={{ ...mensagem, poll }} meuId={meuId} />
               )}

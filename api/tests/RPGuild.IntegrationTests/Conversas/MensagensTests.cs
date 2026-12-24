@@ -304,7 +304,9 @@ public sealed class MensagensTests(PostgresFixture postgres) : IDisposable
 
         (await MandarAsync(amigos[0], direta, "roll", id)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await LerAsync(await _factory.GetAsync(mestre, $"{Raiz}/{direta}/cards"))).GetProperty("rolls").GetArrayLength().ShouldBe(1);
+        await PreferirAsync("vinho", "star-blue");
         (await MandarAsync(mestre, direta, "roll", id)).StatusCode.ShouldBe(HttpStatusCode.Created);
+        await PreferirAsync("#112233", "green");
         await using (var db = postgres.CriarDbContext())
         {
             await db.Rolagens.Where(r => r.Id == id).ExecuteDeleteAsync();
@@ -314,6 +316,26 @@ public sealed class MensagensTests(PostgresFixture postgres) : IDisposable
         cartao.GetProperty("name").GetString().ShouldBe("Dano");
         cartao.GetProperty("roll").GetProperty("total").GetInt32().ShouldBe(rolagem.GetProperty("total").GetInt32());
         cartao.GetProperty("roll").GetProperty("results").GetArrayLength().ShouldBeGreaterThan(0);
+        // O dado e a bandeja são os da hora do envio.
+        (await DadoEBandejaAsync()).ShouldBe(("vinho", "star-blue"));
+
+        // A mensagem de antes de guardar os dois usa os de hoje.
+        await using (var db = postgres.CriarDbContext())
+        {
+            await db.Database.ExecuteSqlAsync(
+                $"UPDATE conversation_messages SET card_roll = card_roll - 'diceColor' - 'trayColor' WHERE conversation_id = {direta}");
+        }
+
+        (await DadoEBandejaAsync()).ShouldBe(("#112233", "green"));
+
+        async Task PreferirAsync(string diceColor, string trayColor) =>
+            (await EnviarAsync(HttpMethod.Put, mestre, "/api/me/preferences", new { diceColor, trayColor })).EnsureSuccessStatusCode();
+
+        async Task<(string?, string?)> DadoEBandejaAsync()
+        {
+            var roll = (await UltimaAsync(amigos[0], direta)).GetProperty("card").GetProperty("roll");
+            return (roll.GetProperty("diceColor").GetString(), roll.GetProperty("trayColor").GetString());
+        }
     }
 
     [Fact]

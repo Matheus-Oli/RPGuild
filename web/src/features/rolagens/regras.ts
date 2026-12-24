@@ -169,6 +169,9 @@ function notacaoSemValores(r: Rolagem): string | null {
   return [...grupos].map(([lados, n]) => `${n}d${lados}`).join('+')
 }
 
+/** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
+export const ESCALA_NO_POTE = 0.75
+
 /**
  * O tamanho dos dados para a quantidade que cai de uma vez: 1 ou 2 dados no tamanho cheio, e
  * cada dado a mais encolhe um pouco, até 45% (com 12 ou mais), para caberem sem se amontoar.
