@@ -15,6 +15,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   const naChamada = useChamada((s) => s.participantes)
   const pessoas = status === 'dentro' ? naChamada : naApi
   const cores = coresDaChamada(pessoas)
+  const nomes = juntar.format(pessoas.map((p) => p.name))
   const cheia = status === 'fora' && pessoas.length >= MAXIMO_NA_CHAMADA
 
   return (
@@ -27,11 +28,15 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
           ))}
         </span>
       )}
-      <span className="voz-cartao-texto">
-        {pessoas.length === 0
-          ? 'Ninguém na chamada agora. Quem entrar primeiro avisa o grupo.'
-          : juntar.format(pessoas.map((p) => p.name))}
-      </span>
+      {pessoas.length === 0 ? (
+        <span className="voz-cartao-texto">
+          Ninguém na chamada agora. Quem entrar primeiro avisa o grupo.
+        </span>
+      ) : (
+        <span className="voz-cartao-texto voz-cartao-nomes" title={nomes}>
+          {nomes}
+        </span>
+      )}
       {status === 'fora' ? (
         <Button
           type="button"

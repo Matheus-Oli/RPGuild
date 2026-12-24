@@ -46,6 +46,12 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.voz-cartao-nomes {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 
 .voz-avatar {
   position: relative;
