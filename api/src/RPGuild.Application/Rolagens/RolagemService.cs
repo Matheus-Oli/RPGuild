@@ -19,6 +19,7 @@ public sealed class RolagemService(
     EventosDasRolagens eventos,
     EventosDaBandeja eventosDaBandeja,
     RespostasDasRolagens respostas,
+    EstatisticasDeRolagem estatisticas,
     ITransacao transacao,
     AgendaOptions agenda,
     TimeProvider relogio)
@@ -285,6 +286,7 @@ public sealed class RolagemService(
                 }
 
                 await rolagens.SalvarAlteracoesAsync(cancellationToken);
+                await estatisticas.ContarAsync(rolagem, campanha.SystemId, cancellationToken);
             },
             cancellationToken);
 
@@ -357,6 +359,7 @@ public sealed class RolagemService(
                 }
 
                 await rolagens.SalvarAlteracoesAsync(cancellationToken);
+                await estatisticas.ContarAsync(rolagem, acesso.Valor.SystemId, cancellationToken);
             },
             cancellationToken);
 
@@ -625,6 +628,7 @@ public sealed class RolagemService(
                 anterior.TrocarTeste(JsonSerializer.Serialize(teste with { RefeitaPor = nova.Id }, RegrasDeRolagem.Json));
                 pedido?.TrocarResposta(userId, anterior.Id, nova.Id);
                 await rolagens.SalvarAlteracoesAsync(cancellationToken);
+                await estatisticas.ContarAsync(nova, campanha.SystemId, cancellationToken);
             },
             cancellationToken);
 
