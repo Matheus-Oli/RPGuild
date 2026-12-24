@@ -1,5 +1,5 @@
 import { Volume1, Volume2, VolumeX } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import ElasticSlider from '@/components/reactbits/ElasticSlider'
 import { useVolumeDaMesa } from './volume'
 
 /** Mudo e volume da música da mesa (só desta pessoa). */
@@ -18,17 +18,11 @@ export function ControleDeVolume() {
       >
         <Icone aria-hidden="true" size={18} strokeWidth={1.8} />
       </button>
-      <input
-        type="range"
-        className="mu-fina"
-        min={0}
-        max={100}
-        step={1}
+      <ElasticSlider
         value={mudo ? 0 : Math.round(volume * 100)}
-        aria-label="Volume da música (só para você)"
-        aria-valuetext={mudo ? 'Mudo' : `${Math.round(volume * 100)}%`}
-        style={{ '--parte': `${mudo ? 0 : volume * 100}%` } as CSSProperties}
-        onChange={(e) => setVolume(Number(e.target.value) / 100)}
+        ariaLabel="Volume da música (só para você)"
+        ariaValueText={mudo ? 'Mudo' : `${Math.round(volume * 100)}%`}
+        onChange={(v) => setVolume(v / 100)}
       />
     </div>
   )
