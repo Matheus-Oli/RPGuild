@@ -68,6 +68,31 @@ public sealed class ApresentacaoEDadoTests(PostgresFixture postgres) : IDisposab
     }
 
     [Fact]
+    public async Task PutPreferences_DadosSalvos_GuardaVariosEAListaMandadaSubstitui()
+    {
+        // Arrange
+        const string outro = "#7a1212/#f3e2b8/wood/madeira";
+        var logado = await _factory.CriarUsuarioELogarAsync();
+        using var cliente = _factory.CriarClienteAutenticado(logado.AccessToken);
+
+        async Task<string?[]> SalvosDepoisDe(object corpo)
+        {
+            (await cliente.PutAsJsonAsync("/api/me/preferences", corpo)).StatusCode.ShouldBe(HttpStatusCode.OK);
+            var preferencias = (await cliente.GetFromJsonAsync<JsonElement>("/api/me")).GetProperty("preferences");
+            return [.. preferencias.GetProperty("savedDice").EnumerateArray().Select(d => d.GetString())];
+        }
+
+        // Act e Assert: usar um personalizado guarda; repetir ou usar um pronto não muda a lista
+        (await SalvosDepoisDe(new { diceColor = Dado, trayColor = (string?)null })).ShouldBe([Dado]);
+        (await SalvosDepoisDe(new { diceColor = outro, trayColor = (string?)null })).ShouldBe([Dado, outro]);
+        (await SalvosDepoisDe(new { diceColor = Dado, trayColor = (string?)null })).ShouldBe([Dado, outro]);
+        (await SalvosDepoisDe(new { diceColor = "vinho", trayColor = (string?)null })).ShouldBe([Dado, outro]);
+
+        // Excluir: a lista mandada substitui a guardada
+        (await SalvosDepoisDe(new { diceColor = "vinho", trayColor = (string?)null, savedDice = new[] { outro } })).ShouldBe([outro]);
+    }
+
+    [Fact]
     public async Task GetUser_OutraPessoa_MostraODadoEABandejaSemOEmail()
     {
         // Arrange

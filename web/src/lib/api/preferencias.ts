@@ -26,23 +26,46 @@ export type CorDaBandeja =
 export interface EscolhasDaPessoa {
   diceColor: string | null
   trayColor: string | null
+  /**
+   * A lista inteira dos dados personalizados guardados. Sem o campo, a API não mexe nela; só guarda no
+   * fim um `diceColor` personalizado novo, se couber.
+   */
+  savedDice?: string[]
 }
+
+/** Quantos dados personalizados a API guarda (`RegrasDePreferencias.MaximoDeDadosSalvos`). */
+export const MAXIMO_DE_DADOS_SALVOS = 12
 
 /** `preferences` do `GET /api/me`. */
 export interface Preferencias extends EscolhasDaPessoa {
   /** O último dado personalizado, que a API guarda sozinha para dar para voltar a ele. */
   customDice: string | null
+  /** Os dados personalizados guardados, na ordem em que foram criados. */
+  savedDice: string[]
 }
 
-const SEM_PREFERENCIAS: Preferencias = { diceColor: null, trayColor: null, customDice: null }
+const SEM_PREFERENCIAS: Preferencias = {
+  diceColor: null,
+  trayColor: null,
+  customDice: null,
+  savedDice: [],
+}
 
 /** Um dado personalizado começa pela cor em hexadecimal; um pronto, pelo id. */
 const ehPersonalizado = (diceColor: string | null) => !!diceColor?.startsWith('#')
 
+/** A lista de dados guardados como a API vai deixar (`RegrasDePreferencias.DadosSalvos`). */
+function salvosDepoisDe({ diceColor, savedDice }: EscolhasDaPessoa, antes: string[]) {
+  if (savedDice) return savedDice
+  if (!diceColor || !ehPersonalizado(diceColor) || antes.includes(diceColor)) return antes
+  return antes.length < MAXIMO_DE_DADOS_SALVOS ? [...antes, diceColor] : antes
+}
+
 /** As preferências de quem está logado (o padrão enquanto carrega ou sem sessão). */
 export function usePreferencias(): Preferencias {
   const { usuario } = useUsuario()
-  return usuario?.preferences ?? SEM_PREFERENCIAS
+  // O site pode ir ao ar antes da API: sem um campo novo, vale o padrão dele.
+  return { ...SEM_PREFERENCIAS, ...usuario?.preferences }
 }
 
 /**
@@ -66,6 +89,7 @@ export function useSalvarPreferencias() {
                 customDice: ehPersonalizado(novas.diceColor)
                   ? novas.diceColor
                   : perfil.preferences.customDice,
+                savedDice: salvosDepoisDe(novas, perfil.preferences.savedDice ?? []),
               },
             }
           : perfil,

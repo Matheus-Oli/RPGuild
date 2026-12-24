@@ -2295,6 +2295,13 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("dado_personalizado");
 
+                    b.PrimitiveCollection<string[]>("DadosSalvos")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("dados_salvos")
+                        .HasDefaultValueSql("'{}'");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")

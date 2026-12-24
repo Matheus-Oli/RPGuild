@@ -27,6 +27,11 @@ public class ApplicationUser : IdentityUser<Guid>
     /// </summary>
     public string? DadoPersonalizado { get; set; }
 
+    /// <summary>
+    /// Os dados personalizados guardados, na ordem em que foram criados (até RegrasDePreferencias.MaximoDeDadosSalvos).
+    /// </summary>
+    public string[] DadosSalvos { get; set; } = [];
+
     public string? Bio { get; set; }
 
     /// <summary>

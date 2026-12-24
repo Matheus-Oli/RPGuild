@@ -1,4 +1,12 @@
-import { useEffect, useId, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type Ref,
+  type RefObject,
+} from 'react'
 import type DiceBox from '@3d-dice/dice-box-threejs'
 import type { ResultadoDaDiceBox } from '@3d-dice/dice-box-threejs'
 import { coresDaEscolha, useCorDosDados, type CoresDoDado } from '@/lib/corDosDados'
@@ -9,6 +17,7 @@ import {
   prepararAcabamentos,
   type CaixaComAcabamento,
 } from './acabamentoDoDado'
+import { usarSomDoMaterial, type CaixaComSom } from './somDoDado'
 
 export type ResultadoDosDados = ResultadoDaDiceBox
 
@@ -31,6 +40,8 @@ export interface Dados3DHandle {
   segurar: (dados: string) => Promise<void>
   /** Larga os dados segurados sem lançar. */
   cancelar: () => void
+  /** Onde cada dado parou, em frações do contêiner, na ordem da notação. */
+  onde: () => { x: number; y: number }[]
 }
 
 interface Dados3DProps {
@@ -403,6 +414,12 @@ const TEMA = {
   light_intensity: 0.85,
 } as const
 
+const trocarSom = (caixa: DiceBox, cores: RefObject<CoresDoDado>) =>
+  usarSomDoMaterial(caixa as unknown as CaixaComSom, () => cores.current.material ?? 'plastico')
+
+/** Quanto a rolagem espera os sons de um material que aparece pela primeira vez. */
+const ESPERA_DOS_SONS_MS = 800
+
 /**
  * Dados 3D (three.js + cannon-es, via @3d-dice/dice-box-threejs) que caem no resultado
  * que o servidor sorteou. A biblioteca só é baixada quando o componente aparece na tela
@@ -432,6 +449,8 @@ export function Dados3D({
   /** Onde os dados segurados estavam ao soltar: a próxima rolagem sai dali. */
   const lancamentoRef = useRef<DadoSeguro[] | null>(null)
   const pedidoRef = useRef(0)
+  /** A caixa que rolou por último: é nela que `onde` procura os dados. */
+  const internaRef = useRef<CaixaInterna | null>(null)
   /** A última rolagem: trocar as paredes no meio dela mudaria o resultado que os dados mostram. */
   const rolandoRef = useRef<Promise<unknown> | undefined>(undefined)
   const limiteRef = useRef(limite)
@@ -479,6 +498,7 @@ export function Dados3D({
     await (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
       theme_customColorset: conjuntoDeCores(cores),
     })
+    void trocarSom(caixa, coresRef)
   }
   useEffect(() => {
     padraoRef.current = padrao
@@ -627,6 +647,7 @@ export function Dados3D({
         }
       }
       await inicio
+      void trocarSom(caixa, coresRef)
       if (caixa.renderer) caixa.renderer.domElement.style.filter = halo(coresRef.current) ?? ''
       return caixa
     })()
@@ -655,9 +676,15 @@ export function Dados3D({
     rolar: async (notacao, opcoes) => {
       const caixa = await carregar()
       await aplicarCores(caixa, opcoes?.cores ?? padraoRef.current)
+      if (configRef.current.sons)
+        await Promise.race([
+          trocarSom(caixa, coresRef),
+          new Promise((ok) => window.setTimeout(ok, ESPERA_DOS_SONS_MS)),
+        ])
       const onde = largar()
       if (onde?.length) lancamentoRef.current = onde
       const interna = caixa as unknown as CaixaInterna
+      internaRef.current = interna
       interna.strength = opcoes?.forca ?? configRef.current.forca
       ajustarTamanho(interna, opcoes?.escala ?? configRef.current.escala)
       const rolagem = caixa.roll(notacao)
@@ -707,6 +734,15 @@ export function Dados3D({
     cancelar: () => {
       largar()
     },
+    onde: () => {
+      const caixa = internaRef.current
+      if (!caixa) return []
+      const { containerWidth: W, containerHeight: H } = caixa.display
+      return caixa.diceList.map(({ body }) => ({
+        x: (body.position.x / W + 1) / 2,
+        y: (1 - body.position.y / H) / 2,
+      }))
+    },
   }))
 
   // Baixa a biblioteca só quando a área chega perto da tela.
@@ -728,6 +764,7 @@ export function Dados3D({
       seguroRef.current = null
       limparRef.current?.()
       limparRef.current = null
+      internaRef.current = null
       caixaRef.current = null
     }
     // carregar só depende do id, que não muda

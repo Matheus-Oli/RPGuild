@@ -9,6 +9,9 @@ import {
 } from 'react'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
 
+/** No cabeçalho, o que não arrasta a janela: controles e o que se abre por cima dela. */
+const SEM_ARRASTE = 'button, a, input, select, [role="radio"], [data-sem-arraste]'
+
 /** Posição (canto superior esquerdo) e tamanho da janela, em px da tela. */
 interface Caixa {
   x: number
@@ -128,7 +131,7 @@ export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDE
 
   /** Duplo clique no cabeçalho (fora dos botões) maximiza ou volta. */
   const duploClique = (e: MouseEvent<HTMLElement>) => {
-    if ((e.target as Element).closest('button, a, input, select, [role="radio"]')) return
+    if ((e.target as Element).closest(SEM_ARRASTE)) return
     alternarMaximizada()
   }
 
@@ -136,11 +139,7 @@ export function useJanelaMovel(ativa: boolean, opcoes: OpcoesDaJanela = DA_BANDE
   const apertar = (e: PointerEvent<HTMLElement>) => {
     const borda = e.currentTarget.dataset.borda as Borda | 'mover' | undefined
     if (!ativa || !borda || e.button !== 0) return
-    if (
-      borda === 'mover' &&
-      (e.target as Element).closest('button, a, input, select, [role="radio"]')
-    )
-      return
+    if (borda === 'mover' && (e.target as Element).closest(SEM_ARRASTE)) return
     const inicio = atual()
     if (!inicio) return
     e.preventDefault()

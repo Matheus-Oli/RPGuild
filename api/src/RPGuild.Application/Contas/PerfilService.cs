@@ -48,7 +48,7 @@ public sealed class PerfilService(
     public Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
         Guid userId, AtualizarPreferenciasRequest request, CancellationToken cancellationToken) =>
         identity.AtualizarPreferenciasAsync(
-            userId, RegrasDePreferencias.NormalizarCorDoDado(request.CorDoDado), request.CorDaBandeja, cancellationToken);
+            userId, RegrasDePreferencias.NormalizarCorDoDado(request.CorDoDado), request.CorDaBandeja, request.DadosSalvos, cancellationToken);
 
     public async Task<Resultado<Vazio>> PedirTrocaDeEmailAsync(
         Guid userId, TrocarEmailRequest request, CancellationToken cancellationToken)
@@ -136,7 +136,7 @@ public sealed class PerfilService(
         perfil.Email,
         perfil.AvatarPath,
         perfil.AvatarPath is null ? null : storage.ObterUrlPublica(perfil.AvatarPath),
-        new PreferenciasResponse(perfil.CorDoDado, perfil.CorDaBandeja, perfil.DadoPersonalizado),
+        new PreferenciasResponse(perfil.CorDoDado, perfil.CorDaBandeja, perfil.DadoPersonalizado, perfil.DadosSalvos ?? []),
         perfil.TemSenha,
         perfil.GoogleSubject is not null,
         perfil.CriadoEm,
