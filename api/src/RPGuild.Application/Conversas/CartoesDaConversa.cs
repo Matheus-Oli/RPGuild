@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Rolagens;
@@ -44,9 +45,9 @@ public sealed class CartoesDaConversa(
                 ? new CartaoDaMensagem(
                     TipoDoCartao.Rolagem,
                     request.Id,
-                    guardada.Rolagem.CampaignId,
-                    guardada.Rolagem.Descricao ?? guardada.Rolagem.Formula,
-                    RolagemEmJson.Escrever(respostas.Rolagem(guardada, completa: true)))
+                    guardada.Rolagem.Rolagem.CampaignId,
+                    guardada.Rolagem.Rolagem.Descricao ?? guardada.Rolagem.Rolagem.Formula,
+                    RolagemEmJson.Escrever(new(respostas.Rolagem(guardada.Rolagem, completa: true), guardada.Dados)))
                 : ErrosDeConversas.CartaoIndisponivel;
         }
 
@@ -64,25 +65,52 @@ public sealed class CartoesDaConversa(
 }
 
 /// <summary>
-/// A cópia da rolagem guardada na mensagem: a mesma resposta da API, com os mesmos nomes.
+/// A cópia da rolagem guardada na mensagem: a mesma resposta da API, com os mesmos nomes, mais o dado e a bandeja de quem
+/// rolou na hora do envio (o chat mostra os dados 3D com eles).
 /// </summary>
+public sealed record RolagemDoCartaoResponse : RolagemResponse
+{
+    public RolagemDoCartaoResponse(RolagemResponse rolagem, DadoEBandeja dados) : base(rolagem)
+    {
+        CorDoDado = dados.CorDoDado;
+        CorDaBandeja = dados.CorDaBandeja;
+    }
+
+    public string? CorDoDado { get; init; }
+
+    public string? CorDaBandeja { get; init; }
+}
+
 internal static class RolagemEmJson
 {
-    public static string Escrever(RolagemResponse rolagem) => JsonSerializer.Serialize(rolagem, RegrasDeRolagem.Json);
+    private static readonly string CorDoDado = RegrasDeRolagem.Json.PropertyNamingPolicy!.ConvertName(nameof(RolagemDoCartaoResponse.CorDoDado));
+    private static readonly string CorDaBandeja = RegrasDeRolagem.Json.PropertyNamingPolicy!.ConvertName(nameof(RolagemDoCartaoResponse.CorDaBandeja));
 
-    public static JsonElement Ler(string json)
+    public static string Escrever(RolagemDoCartaoResponse rolagem) => JsonSerializer.Serialize(rolagem, RegrasDeRolagem.Json);
+
+    /// <param name="deHoje">O que o autor usa hoje: vale para a cópia de antes de 24/12/2026, que não tem o dado nem a bandeja.</param>
+    public static JsonElement Ler(string json, DadoEBandeja? deHoje)
     {
-        using var documento = JsonDocument.Parse(json);
-        return documento.RootElement.Clone();
+        var rolagem = JsonNode.Parse(json)!.AsObject();
+        if (deHoje is not null && !rolagem.ContainsKey(CorDaBandeja))
+        {
+            rolagem[CorDoDado] = deHoje.CorDoDado;
+            rolagem[CorDaBandeja] = deHoje.CorDaBandeja;
+        }
+
+        return JsonSerializer.SerializeToElement(rolagem);
     }
 }
+
+/// <param name="Dados">O dado e a bandeja que quem rolou usa agora.</param>
+public sealed record RolagemParaMandar(RolagemGuardada Rolagem, DadoEBandeja Dados);
 
 public interface ICartoesRepository
 {
     /// <summary>
     /// A rolagem, se é da própria pessoa.
     /// </summary>
-    Task<RolagemGuardada?> RolagemDeAsync(Guid userId, Guid rolagemId, CancellationToken cancellationToken);
+    Task<RolagemParaMandar?> RolagemDeAsync(Guid userId, Guid rolagemId, CancellationToken cancellationToken);
 
     /// <summary>
     /// As campanhas em que todos os <paramref name="participantes"/> estão, com as fichas e os documentos que

@@ -10,14 +10,18 @@ namespace RPGuild.Infrastructure.Conversas;
 
 public sealed class CartoesRepository(AppDbContext db) : ICartoesRepository
 {
-    public async Task<RolagemGuardada?> RolagemDeAsync(Guid userId, Guid rolagemId, CancellationToken cancellationToken)
+    public async Task<RolagemParaMandar?> RolagemDeAsync(Guid userId, Guid rolagemId, CancellationToken cancellationToken)
     {
         var linha = await db.Rolagens
             .AsNoTracking()
             .Where(r => r.Id == rolagemId && r.UserId == userId)
-            .Join(db.Users, r => r.UserId, u => u.Id, (r, u) => new { Rolagem = r, u.Nome, u.Nick, u.AvatarPath })
+            .Join(db.Users, r => r.UserId, u => u.Id, (r, u) => new { Rolagem = r, u.Nome, u.Nick, u.AvatarPath, u.CorDoDado, u.CorDaBandeja })
             .SingleOrDefaultAsync(cancellationToken);
-        return linha is null ? null : new RolagemGuardada(linha.Rolagem, new PessoaGuardada(userId, linha.Nome, linha.Nick, linha.AvatarPath));
+        return linha is null
+            ? null
+            : new RolagemParaMandar(
+                new RolagemGuardada(linha.Rolagem, new PessoaGuardada(userId, linha.Nome, linha.Nick, linha.AvatarPath)),
+                new DadoEBandeja(linha.CorDoDado, linha.CorDaBandeja));
     }
 
     public async Task<IReadOnlyList<CampanhaParaMandarResponse>> DasCampanhasAsync(
