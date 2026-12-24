@@ -15,6 +15,7 @@ import { CartaoDoPerfil } from './CartaoDoPerfil'
 import { Conta } from './Conta'
 import { Dados } from './Dados'
 import { EditarPerfil } from './EditarPerfil'
+import { EstatisticasDeRolagem } from './EstatisticasDeRolagem'
 import { Grupo } from './Grupo'
 import { Preferencias } from './Preferencias'
 
@@ -70,6 +71,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
             onAbrir={() => setPersonalizando(true)}
             onFechar={() => setPersonalizando(false)}
           />
+          <EstatisticasDeRolagem nick={usuario.nick} meu />
           <div className={cn('grid flex-auto gap-5', !personalizando && 'md:grid-cols-2')}>
             {!personalizando && <Conta usuario={usuario} />}
             <Grupo titulo="Convite de amizade">

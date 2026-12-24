@@ -148,6 +148,7 @@ public static class DependencyInjection
         services.AddScoped<IDocumentosDaCampanha, DocumentoRepository>();
         services.AddScoped<IRolagemRepository, RolagemRepository>();
         services.AddScoped<IRolagensDaCampanha, RolagemRepository>();
+        services.AddScoped<IEstatisticasDeRolagemRepository, EstatisticasDeRolagemRepository>();
         services.AddScoped<ITourRepository, TourRepository>();
         services.AddScoped<IMapaRepository, MapaRepository>();
         services.AddScoped<IMapaDaCampanha, MapaRepository>();
