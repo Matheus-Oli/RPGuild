@@ -90,6 +90,8 @@ public sealed class MensagemDaConversaConfiguration : IEntityTypeConfiguration<M
         builder.Property(m => m.EditadaEm).HasColumnName("edited_at");
         builder.Property(m => m.FixadaEm).HasColumnName("pinned_at");
         builder.Property(m => m.RespostaAId).HasColumnName("reply_to_id");
+        builder.Property(m => m.DatasDaEnquete).HasColumnName("poll_dates");
+        builder.Property(m => m.EnqueteEncerradaEm).HasColumnName("poll_closed_at");
         builder.Property(m => m.Mencionados).HasColumnName("mentions").HasDefaultValueSql("'{}'::uuid[]").IsRequired();
 
         builder.OwnsOne(m => m.Foto, foto =>
@@ -159,6 +161,32 @@ public sealed class ReacaoDaMensagemConfiguration : IEntityTypeConfiguration<Rea
             .WithMany()
             .HasForeignKey(r => r.UserId)
             .HasConstraintName("fk_conversation_message_reactions_users_user_id")
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class VotoNaEnqueteConfiguration : IEntityTypeConfiguration<VotoNaEnquete>
+{
+    public void Configure(EntityTypeBuilder<VotoNaEnquete> builder)
+    {
+        builder.ToTable("conversation_poll_votes");
+
+        builder.HasKey(v => new { v.MensagemId, v.UserId, v.Opcao });
+        builder.Property(v => v.MensagemId).HasColumnName("message_id");
+        builder.Property(v => v.Opcao).HasColumnName("option");
+        builder.Property(v => v.Resposta).HasColumnName("answer").HasMaxLength(5).IsRequired();
+        builder.HasIndex(v => v.UserId);
+
+        builder.HasOne<MensagemDaConversa>()
+            .WithMany()
+            .HasForeignKey(v => v.MensagemId)
+            .HasConstraintName("fk_conversation_poll_votes_message_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(v => v.UserId)
+            .HasConstraintName("fk_conversation_poll_votes_users_user_id")
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

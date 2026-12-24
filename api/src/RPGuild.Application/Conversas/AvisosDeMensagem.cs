@@ -119,6 +119,7 @@ public sealed class AvisosDeMensagem(
     private static string TextoDoAviso(MensagemDaConversa mensagem) => (mensagem.Texto, mensagem.Foto, mensagem.Cartao) switch
     {
         ({ Length: > 0 } texto, _, _) => TrechoDoTexto.Cortar(texto, TrechoTamanhoMaximo),
+        _ when mensagem.DatasDaEnquete is not null => "Abriu a votação do melhor dia",
         (_, not null, _) => "Mandou uma foto",
         (_, _, { Tipo: TipoDoCartao.Rolagem }) => "Mandou uma rolagem",
         (_, _, { Tipo: TipoDoCartao.Ficha } ficha) => $"Mandou a ficha {ficha.Nome}",

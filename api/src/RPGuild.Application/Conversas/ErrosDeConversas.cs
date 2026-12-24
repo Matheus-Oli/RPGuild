@@ -48,6 +48,18 @@ public static class ErrosDeConversas
     public static readonly Erro MuitasFixadas = new(
         TipoErro.Conflito, "Muitas mensagens fixadas", $"Uma conversa pode ter até {MensagensService.MaximoDeFixadas} mensagens fixadas.");
 
+    public static readonly Erro EnqueteSoNaCampanha = new(
+        TipoErro.Validacao, "Só no chat da campanha", "A votação do melhor dia só existe no chat da campanha.");
+
+    public static readonly Erro DatasForaDoPrazo = new(
+        TipoErro.Validacao, "Data inválida", "Escolha datas de agora até daqui a um ano.");
+
+    public static readonly Erro EnqueteEncerrada = new(
+        TipoErro.Conflito, "Votação encerrada", "Essa votação já foi encerrada.");
+
+    public static readonly Erro SoQuemAbriuAEnquete = new(
+        TipoErro.Proibido, "Só quem abriu a votação", "Só quem abriu a votação ou o mestre pode fazer isso.");
+
     public static Erro Espere(int segundos) => new(
         TipoErro.MuitasRequisicoes,
         "Devagar",

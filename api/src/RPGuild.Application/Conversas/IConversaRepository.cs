@@ -77,7 +77,17 @@ public interface IConversaRepository
 
     Task<ReacaoDaMensagem?> BuscarReacaoAsync(Guid mensagemId, Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Apaga as reações e os votos da mensagem.
+    /// </summary>
     Task ApagarReacoesAsync(Guid mensagemId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os votos de quem ainda está na conversa.
+    /// </summary>
+    Task<IReadOnlyList<VotoDaLista>> VotosAsync(IReadOnlyCollection<Guid> mensagemIds, CancellationToken cancellationToken);
+
+    Task<VotoNaEnquete?> BuscarVotoAsync(Guid mensagemId, Guid userId, int opcao, CancellationToken cancellationToken);
 
     /// <summary>
     /// Dos nicks (normalizados), os ids de quem participa da conversa.
@@ -138,6 +148,10 @@ public interface IConversaRepository
 
     void Adicionar(ReacaoDaMensagem reacao);
 
+    void Adicionar(VotoNaEnquete voto);
+
+    void Remover(VotoNaEnquete voto);
+
     void Remover(ReacaoDaMensagem reacao);
 
     void Remover(Conversa conversa);
@@ -156,6 +170,8 @@ public sealed record MembroDaLista(PessoaDaLista Pessoa, DateTimeOffset? LidaAte
 public sealed record MensagemDaLista(MensagemDaConversa Mensagem, PessoaDaLista Autor);
 
 public sealed record ReacaoDaLista(Guid MensagemId, string Emoji, PessoaDaLista Pessoa);
+
+public sealed record VotoDaLista(Guid MensagemId, int Opcao, string Resposta, Guid UserId, string Nome);
 
 /// <param name="Mencionada">Alguma das não lidas menciona a pessoa.</param>
 public sealed record ConversaDaLista(

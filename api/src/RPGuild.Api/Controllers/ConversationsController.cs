@@ -134,6 +134,21 @@ public sealed class ConversationsController(ConversaService conversas, Mensagens
     public async Task<IActionResult> Reagir(Guid id, Guid messageId, ReagirRequest request, CancellationToken cancellationToken) =>
         this.ParaResposta(await mensagens.ReagirAsync(User.Id(), id, messageId, request, cancellationToken), Ok);
 
+    /// <summary>
+    /// Se a pessoa pode numa das datas da votação do melhor dia. Com a resposta null, tira o voto.
+    /// </summary>
+    [HttpPut("{id:guid}/messages/{messageId:guid}/vote")]
+    [ProducesResponseType<MensagemResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Votar(Guid id, Guid messageId, VotarRequest request, CancellationToken cancellationToken) =>
+        this.ParaResposta(await mensagens.VotarAsync(User.Id(), id, messageId, request, cancellationToken), Ok);
+
+    [HttpPut("{id:guid}/messages/{messageId:guid}/poll")]
+    [ProducesResponseType<MensagemResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> EncerrarEnquete(
+        Guid id, Guid messageId, EncerrarEnqueteRequest request, CancellationToken cancellationToken) =>
+        this.ParaResposta(await mensagens.EncerrarEnqueteAsync(User.Id(), id, messageId, request, cancellationToken), Ok);
+
     [HttpPut("{id:guid}/messages/{messageId:guid}/pin")]
     [ProducesResponseType<MensagemResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

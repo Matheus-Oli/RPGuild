@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
+using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Domain.Conversas;
 
@@ -29,10 +30,35 @@ public sealed record EnviarMensagemRequest(
     string? Texto = null,
     [property: JsonPropertyName("image")] FotoDaMensagemRequest? Foto = null,
     [property: JsonPropertyName("card")] CartaoRequest? Cartao = null,
-    [property: JsonPropertyName("replyToId")] Guid? RespostaAId = null);
+    [property: JsonPropertyName("replyToId")] Guid? RespostaAId = null,
+    [property: JsonPropertyName("poll")] EnqueteRequest? Enquete = null);
 
 /// <param name="Tipo">Um dos valores de <see cref="TipoDoCartao"/>.</param>
 public sealed record CartaoRequest(string Tipo, Guid Id);
+
+/// <summary>
+/// A votação do melhor dia, só no chat da campanha.
+/// </summary>
+/// <param name="Datas">ISO 8601 com fuso (Z ou ±hh:mm); são gravadas em UTC.</param>
+public sealed record EnqueteRequest([property: JsonPropertyName("dates")] IReadOnlyList<string>? Datas)
+{
+    public const int MinimoDeDatas = 2;
+    public const int MaximoDeDatas = 14;
+
+    /// <summary>Em ordem e sem repetidas. Null se alguma não é uma data.</summary>
+    public IReadOnlyList<DateTimeOffset>? EmOrdem()
+    {
+        var lidas = (Datas ?? []).Select(RegrasDeSessao.LerInstanteComFuso).ToList();
+        return lidas.Contains(null) ? null : [.. lidas.Select(d => RegrasDeSessao.EmUtc(d!.Value)).Distinct().Order()];
+    }
+}
+
+/// <param name="Opcao">A posição da data na votação, a partir do 0.</param>
+/// <param name="Resposta">"yes", "maybe" ou "no"; null tira o voto.</param>
+public sealed record VotarRequest(
+    [property: JsonPropertyName("option")] int Opcao, [property: JsonPropertyName("answer")] string? Resposta);
+
+public sealed record EncerrarEnqueteRequest([property: JsonPropertyName("closed")] bool Encerrada);
 
 public sealed record EditarMensagemRequest(string? Texto);
 
@@ -114,7 +140,7 @@ public sealed class EnviarMensagemRequestValidator : AbstractValidator<EnviarMen
     {
         RuleFor(r => r.Texto)
             .Cascade(CascadeMode.Stop)
-            .Must((r, texto) => r.Foto is not null || r.Cartao is not null || RegrasDaConversa.Limpar(texto).Length > 0).WithMessage("Escreva uma mensagem.")
+            .Must((r, texto) => r.Foto is not null || r.Cartao is not null || r.Enquete is not null || RegrasDaConversa.Limpar(texto).Length > 0).WithMessage("Escreva uma mensagem.")
             .Must(texto => RegrasDaConversa.Limpar(texto).Length <= MensagemDaConversa.TextoTamanhoMaximo)
             .WithMessage($"A mensagem pode ter até {MensagemDaConversa.TextoTamanhoMaximo} caracteres.");
 
@@ -123,6 +149,15 @@ public sealed class EnviarMensagemRequestValidator : AbstractValidator<EnviarMen
             .WithMessage("Dá para mandar uma rolagem, uma ficha ou um documento.")
             .Must((r, cartao) => cartao is null || r.Foto is null)
             .WithMessage("Mande a foto e o cartão em mensagens separadas.");
+
+        RuleFor(r => r.Enquete)
+            .Cascade(CascadeMode.Stop)
+            .Must((r, enquete) => enquete is null || (r.Foto is null && r.Cartao is null))
+            .WithMessage("Mande a votação numa mensagem separada.")
+            .Must(enquete => enquete is null || enquete.EmOrdem() is not null)
+            .WithMessage(RegrasDeSessao.FormatoComFuso)
+            .Must(enquete => enquete is null || enquete.EmOrdem()!.Count is >= EnqueteRequest.MinimoDeDatas and <= EnqueteRequest.MaximoDeDatas)
+            .WithMessage($"Escolha de {EnqueteRequest.MinimoDeDatas} a {EnqueteRequest.MaximoDeDatas} datas diferentes.");
 
         // De quem é o path, o serviço confere.
         RuleFor(r => r.Foto)
@@ -143,6 +178,12 @@ public sealed class ReagirRequestValidator : AbstractValidator<ReagirRequest>
 {
     public ReagirRequestValidator() => RuleFor(r => r.Emoji)
         .Must(emoji => emoji is null || EmojiDaReacao.EhValido(emoji)).WithMessage("Escolha um emoji.");
+}
+
+public sealed class VotarRequestValidator : AbstractValidator<VotarRequest>
+{
+    public VotarRequestValidator() => RuleFor(r => r.Resposta)
+        .Must(resposta => resposta is null || VotoNaEnquete.EhValida(resposta)).WithMessage("Responda se você pode, talvez possa ou não pode.");
 }
 
 public sealed class BuscarMensagensRequestValidator : AbstractValidator<BuscarMensagensRequest>
@@ -194,12 +235,26 @@ public sealed record MensagemResponse(
     [property: JsonPropertyName("mentions")] IReadOnlyList<Guid> Mencionados,
     [property: JsonPropertyName("reactions")] IReadOnlyList<ReacaoResponse> Reacoes,
     [property: JsonPropertyName("editedAt")] DateTimeOffset? EditadaEm,
-    [property: JsonPropertyName("pinnedAt")] DateTimeOffset? FixadaEm);
+    [property: JsonPropertyName("pinnedAt")] DateTimeOffset? FixadaEm,
+    [property: JsonPropertyName("poll")] EnqueteResponse? Enquete);
+
+/// <param name="EncerradaEm">Null enquanto a votação está aberta.</param>
+public sealed record EnqueteResponse(
+    [property: JsonPropertyName("options")] IReadOnlyList<DataDaEnqueteResponse> Opcoes,
+    [property: JsonPropertyName("closedAt")] DateTimeOffset? EncerradaEm);
+
+/// <param name="Votos">Só de quem está na campanha agora.</param>
+public sealed record DataDaEnqueteResponse(
+    [property: JsonPropertyName("startsAt")] DateTimeOffset Inicio,
+    [property: JsonPropertyName("votes")] IReadOnlyList<VotoResponse> Votos);
+
+/// <param name="Resposta">"yes", "maybe" ou "no".</param>
+public sealed record VotoResponse(Guid UserId, string Nome, [property: JsonPropertyName("answer")] string Resposta);
 
 public sealed record ReacaoResponse(Guid UserId, string Nome, [property: JsonPropertyName("emoji")] string Emoji);
 
 /// <param name="Texto">O começo do texto da mensagem citada, como está agora.</param>
-/// <param name="TipoDoCartao">O tipo do cartão da mensagem citada, ou null.</param>
+/// <param name="TipoDoCartao">O tipo do cartão da mensagem citada, "poll" numa votação, ou null.</param>
 public sealed record CitacaoResponse(
     Guid Id,
     UsuarioDaTaberna Autor,

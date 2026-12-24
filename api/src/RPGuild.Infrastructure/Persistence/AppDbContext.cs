@@ -44,6 +44,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<ReacaoDaMensagem> ReacoesDasMensagens => Set<ReacaoDaMensagem>();
 
+    public DbSet<VotoNaEnquete> VotosNasEnquetes => Set<VotoNaEnquete>();
+
     public DbSet<SistemaDeJogo> SistemasDeJogo => Set<SistemaDeJogo>();
 
     public DbSet<Campanha> Campanhas => Set<Campanha>();

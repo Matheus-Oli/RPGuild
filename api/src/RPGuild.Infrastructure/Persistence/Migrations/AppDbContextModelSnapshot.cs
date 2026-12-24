@@ -661,9 +661,17 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.PrimitiveCollection<List<DateTimeOffset>>("DatasDaEnquete")
+                        .HasColumnType("timestamp with time zone[]")
+                        .HasColumnName("poll_dates");
+
                     b.Property<DateTimeOffset?>("EditadaEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("edited_at");
+
+                    b.Property<DateTimeOffset?>("EnqueteEncerradaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("poll_closed_at");
 
                     b.Property<DateTimeOffset?>("FixadaEm")
                         .HasColumnType("timestamp with time zone")
@@ -772,6 +780,39 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_conversation_message_reactions_user_id");
 
                     b.ToTable("conversation_message_reactions", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Conversas.VotoNaEnquete", b =>
+                {
+                    b.Property<Guid>("MensagemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Opcao")
+                        .HasColumnType("integer")
+                        .HasColumnName("option");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Resposta")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("answer");
+
+                    b.HasKey("MensagemId", "UserId", "Opcao")
+                        .HasName("pk_conversation_poll_votes");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_conversation_poll_votes_user_id");
+
+                    b.ToTable("conversation_poll_votes", (string)null);
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Documentos.Documento", b =>
@@ -2627,6 +2668,23 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_conversation_message_reactions_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Conversas.VotoNaEnquete", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Conversas.MensagemDaConversa", null)
+                        .WithMany()
+                        .HasForeignKey("MensagemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_poll_votes_message_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_conversation_poll_votes_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Documentos.Documento", b =>

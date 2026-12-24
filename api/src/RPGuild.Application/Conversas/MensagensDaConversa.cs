@@ -59,10 +59,12 @@ public sealed class MensagensDaConversa(
         Guid[] citadas = [.. mensagens.Select(m => m.Mensagem.RespostaAId).OfType<Guid>().Distinct()];
         CartaoDaMensagem[] comAcesso =
             [.. mensagens.Select(m => m.Mensagem.Cartao).OfType<CartaoDaMensagem>().Where(c => c.Tipo != TipoDoCartao.Rolagem)];
+        Guid[] enquetes = [.. mensagens.Where(m => m.Mensagem.DatasDaEnquete is not null).Select(m => m.Mensagem.Id)];
         return new Partes(
             reacoes.ToLookup(r => r.MensagemId),
             citadas.Length == 0 ? [] : (await conversas.MensagensPorIdAsync(citadas, cancellationToken)).ToDictionary(m => m.Mensagem.Id),
-            comAcesso.Length == 0 ? new Dictionary<Guid, AcessoDoCartao>() : await cartoes.AcessosAsync(comAcesso, cancellationToken));
+            comAcesso.Length == 0 ? new Dictionary<Guid, AcessoDoCartao>() : await cartoes.AcessosAsync(comAcesso, cancellationToken),
+            (enquetes.Length == 0 ? [] : await conversas.VotosAsync(enquetes, cancellationToken)).ToLookup(v => v.MensagemId));
     }
 
     private MensagemResponse Resposta(MensagemDaLista lista, ParticipanteDaConversa quemVe, Partes partes)
@@ -83,7 +85,13 @@ public sealed class MensagensDaConversa(
             m.Mencionados,
             [.. partes.Reacoes[m.Id].Select(r => new ReacaoResponse(r.Pessoa.Id, r.Pessoa.Nome, r.Emoji))],
             m.EditadaEm,
-            m.FixadaEm);
+            m.FixadaEm,
+            m.DatasDaEnquete is { } datas
+                ? new EnqueteResponse(
+                    [.. datas.Select((inicio, opcao) => new DataDaEnqueteResponse(
+                        inicio, [.. partes.Votos[m.Id].Where(v => v.Opcao == opcao).Select(v => new VotoResponse(v.UserId, v.Nome, v.Resposta))]))],
+                    m.EnqueteEncerradaEm)
+                : null);
     }
 
     private CitacaoResponse Citacao(MensagemDaLista original) => new(
@@ -91,7 +99,7 @@ public sealed class MensagensDaConversa(
         Usuario(original.Autor),
         TrechoDoTexto.Cortar(original.Mensagem.Texto, TrechoTamanhoMaximo),
         original.Mensagem.Foto is not null,
-        original.Mensagem.Cartao?.Tipo,
+        original.Mensagem.DatasDaEnquete is null ? original.Mensagem.Cartao?.Tipo : TipoDoCartao.Enquete,
         original.Mensagem.ApagadaEm is not null);
 
     private static CartaoResponse Cartao(CartaoDaMensagem cartao, Guid quemVe, Partes partes) => new(
@@ -105,12 +113,14 @@ public sealed class MensagensDaConversa(
     private sealed record Partes(
         ILookup<Guid, ReacaoDaLista> Reacoes,
         IReadOnlyDictionary<Guid, MensagemDaLista> Citadas,
-        IReadOnlyDictionary<Guid, AcessoDoCartao> Acessos)
+        IReadOnlyDictionary<Guid, AcessoDoCartao> Acessos,
+        ILookup<Guid, VotoDaLista> Votos)
     {
         public static readonly Partes Nenhuma = new(
             Array.Empty<ReacaoDaLista>().ToLookup(r => r.MensagemId),
             new Dictionary<Guid, MensagemDaLista>(),
-            new Dictionary<Guid, AcessoDoCartao>());
+            new Dictionary<Guid, AcessoDoCartao>(),
+            Array.Empty<VotoDaLista>().ToLookup(v => v.MensagemId));
     }
 }
 

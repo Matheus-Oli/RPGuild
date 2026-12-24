@@ -198,8 +198,26 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     public Task<ReacaoDaMensagem?> BuscarReacaoAsync(Guid mensagemId, Guid userId, CancellationToken cancellationToken) =>
         db.ReacoesDasMensagens.SingleOrDefaultAsync(r => r.MensagemId == mensagemId && r.UserId == userId, cancellationToken);
 
-    public Task ApagarReacoesAsync(Guid mensagemId, CancellationToken cancellationToken) =>
-        db.ReacoesDasMensagens.Where(r => r.MensagemId == mensagemId).ExecuteDeleteAsync(cancellationToken);
+    public async Task ApagarReacoesAsync(Guid mensagemId, CancellationToken cancellationToken)
+    {
+        await db.ReacoesDasMensagens.Where(r => r.MensagemId == mensagemId).ExecuteDeleteAsync(cancellationToken);
+        await db.VotosNasEnquetes.Where(v => v.MensagemId == mensagemId).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<VotoDaLista>> VotosAsync(IReadOnlyCollection<Guid> mensagemIds, CancellationToken cancellationToken) =>
+        await (
+            from v in db.VotosNasEnquetes
+            where mensagemIds.Contains(v.MensagemId)
+            join m in db.MensagensDasConversas on v.MensagemId equals m.Id
+            join p in db.ParticipantesDasConversas on new { m.ConversaId, v.UserId } equals new { p.ConversaId, p.UserId }
+            join u in db.Users on v.UserId equals u.Id
+            orderby v.CreatedAt, v.UserId
+            select new VotoDaLista(v.MensagemId, v.Opcao, v.Resposta, u.Id, u.Nome))
+            .ToListAsync(cancellationToken);
+
+    public Task<VotoNaEnquete?> BuscarVotoAsync(Guid mensagemId, Guid userId, int opcao, CancellationToken cancellationToken) =>
+        db.VotosNasEnquetes.SingleOrDefaultAsync(
+            v => v.MensagemId == mensagemId && v.UserId == userId && v.Opcao == opcao, cancellationToken);
 
     public async Task<IReadOnlyList<Guid>> MencionadosAsync(
         Guid conversaId, IReadOnlyCollection<string> nicks, CancellationToken cancellationToken) =>
@@ -330,6 +348,10 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
 
     public void Remover(ReacaoDaMensagem reacao) => db.ReacoesDasMensagens.Remove(reacao);
 
+    public void Adicionar(VotoNaEnquete voto) => db.VotosNasEnquetes.Add(voto);
+
+    public void Remover(VotoNaEnquete voto) => db.VotosNasEnquetes.Remove(voto);
+
     public void Remover(Conversa conversa) => db.Conversas.Remove(conversa);
 
     public void Remover(ParticipanteDaConversa participante) => db.ParticipantesDasConversas.Remove(participante);
@@ -341,7 +363,8 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             await db.SaveChangesAsync(cancellationToken);
             return true;
         }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException
+            || ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             db.ChangeTracker.Clear();
             return false;

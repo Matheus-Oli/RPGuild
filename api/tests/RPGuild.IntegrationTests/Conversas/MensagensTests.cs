@@ -315,4 +315,62 @@ public sealed class MensagensTests(PostgresFixture postgres) : IDisposable
         cartao.GetProperty("roll").GetProperty("total").GetInt32().ShouldBe(rolagem.GetProperty("total").GetInt32());
         cartao.GetProperty("roll").GetProperty("results").GetArrayLength().ShouldBeGreaterThan(0);
     }
+
+    [Fact]
+    public async Task Votacao_CadaUmMarcaQuandoPode_ESoOMestreOuQuemAbriuEncerra()
+    {
+        var (mestre, amigos) = await _factory.CriarMestreComAmigosAsync(2);
+        var (dono, outro) = (amigos[0], amigos[1]);
+        var campanha = await _factory.CriarCampanhaAsync(mestre);
+        foreach (var jogador in new[] { dono, outro })
+        {
+            var convite = (await _factory.ConvidarComSucessoAsync(mestre, campanha.Id, jogador)).ShouldHaveSingleItem();
+            await _factory.AceitarAsync(jogador, convite.Id);
+        }
+
+        var chat = (await LerAsync(await _factory.GetAsync(dono, $"{Raiz}/campaigns/{campanha.Id}"))).GetProperty("id").GetGuid();
+        var sabado = DateTimeOffset.UtcNow.AddDays(3);
+        string[] dates = [sabado.AddDays(1).ToString("O"), sabado.ToString("O")];
+        Task<HttpResponseMessage> AbrirAsync(Guid conversa, params string[] datas) =>
+            EnviarAsync(HttpMethod.Post, dono, Mensagens(conversa), new { poll = new { dates = datas } });
+
+        (await AbrirAsync(chat, dates[0])).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await AbrirAsync(chat, dates[0], DateTimeOffset.UtcNow.AddHours(-1).ToString("O"))).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var aberta = await LerAsync(await AbrirAsync(chat, dates));
+        var opcoes = aberta.GetProperty("poll").GetProperty("options").EnumerateArray().Select(o => o.GetProperty("startsAt").GetDateTimeOffset()).ToList();
+        opcoes.ShouldBeInOrder();
+        var url = $"{Mensagens(chat)}/{aberta.GetProperty("id").GetGuid()}";
+
+        await using var hub = await ConexaoNoHub.AbrirAsync(_factory, dono.AccessToken);
+        await LerAsync(await PutAsync(outro, $"{url}/vote", new { option = 0, answer = "yes" }));
+        await hub.EsperarAsync("ConversationMessageChanged");
+        await LerAsync(await PutAsync(outro, $"{url}/vote", new { option = 0, answer = "maybe" }));
+        await LerAsync(await PutAsync(outro, $"{url}/vote", new { option = 1, answer = "no" }));
+        await LerAsync(await PutAsync(outro, $"{url}/vote", new { option = 1, answer = (string?)null }));
+        (await PutAsync(outro, $"{url}/vote", new { option = 0, answer = "nunca" })).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await PutAsync(outro, $"{url}/vote", new { option = 2, answer = "yes" })).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        var votos = (await UltimaAsync(mestre, chat)).GetProperty("poll").GetProperty("options").EnumerateArray()
+            .Select(o => o.GetProperty("votes").EnumerateArray().Select(v => v.GetProperty("answer").GetString()).ToList()).ToList();
+        votos[0].ShouldBe(["maybe"]);
+        votos[1].ShouldBeEmpty();
+
+        (await PutAsync(outro, $"{url}/poll", new { closed = true })).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        await LerAsync(await PutAsync(mestre, $"{url}/poll", new { closed = true }));
+        (await PutAsync(outro, $"{url}/vote", new { option = 0, answer = "yes" })).StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        await LerAsync(await PutAsync(dono, $"{url}/poll", new { closed = false }));
+        await LerAsync(await PutAsync(outro, $"{url}/vote", new { option = 0, answer = "yes" }));
+
+        await _factory.DeleteAsync(dono, url);
+        (await UltimaAsync(mestre, chat)).GetProperty("poll").ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task Votacao_SoNoChatDaCampanha()
+    {
+        var (a, _, _, grupo) = await GrupoAsync();
+        string[] dates = [DateTimeOffset.UtcNow.AddDays(1).ToString("O"), DateTimeOffset.UtcNow.AddDays(2).ToString("O")];
+
+        (await EnviarAsync(HttpMethod.Post, a, Mensagens(grupo), new { poll = new { dates } })).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
 }

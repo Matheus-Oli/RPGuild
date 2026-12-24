@@ -1,3 +1,4 @@
+using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Domain.Conversas;
@@ -5,11 +6,12 @@ using RPGuild.Domain.Conversas;
 namespace RPGuild.Application.Conversas;
 
 /// <summary>
-/// O que se faz com uma mensagem que já está na conversa: editar, apagar, reagir, fixar e buscar.
+/// O que se faz com uma mensagem que já está na conversa: editar, apagar, reagir, votar, fixar e buscar.
 /// </summary>
 public sealed class MensagensService(
     IConversaRepository conversas,
     AcessoAConversa acesso,
+    AcessoACampanha campanhas,
     MensagensDaConversa mensagens,
     EventosDasConversas eventos,
     FotosDasConversas fotos,
@@ -38,7 +40,7 @@ public sealed class MensagensService(
         }
 
         var texto = RegrasDaConversa.Limpar(request.Texto);
-        if (texto.Length == 0 && mensagem.Foto is null && mensagem.Cartao is null)
+        if (texto.Length == 0 && mensagem.Foto is null && mensagem.Cartao is null && mensagem.DatasDaEnquete is null)
         {
             return ErrosDeConversas.MensagemVazia;
         }
@@ -120,6 +122,88 @@ public sealed class MensagensService(
             return (await mensagens.ParaAsync(aberta.Eu, [lista], cancellationToken))[0];
         }
 
+        return await mensagens.EmpurrarAsync(aberta, lista, nova: false, cancellationToken);
+    }
+
+    /// <summary>
+    /// Diz se a pessoa pode numa das datas da votação, ou tira a resposta (null).
+    /// </summary>
+    public async Task<Resultado<MensagemResponse>> VotarAsync(
+        Guid userId, Guid conversaId, Guid mensagemId, VotarRequest request, CancellationToken cancellationToken)
+    {
+        var alvo = await BuscarParaMexerAsync(userId, conversaId, mensagemId, cancellationToken);
+        if (!alvo.Sucesso)
+        {
+            return alvo.Erro!;
+        }
+
+        var (aberta, lista) = alvo.Valor!;
+        if (lista.Mensagem.DatasDaEnquete is not { } datas || request.Opcao < 0 || request.Opcao >= datas.Count)
+        {
+            return ErrosDeConversas.MensagemNaoEncontrada;
+        }
+
+        if (lista.Mensagem.EnqueteEncerradaEm is not null)
+        {
+            return ErrosDeConversas.EnqueteEncerrada;
+        }
+
+        var atual = await conversas.BuscarVotoAsync(mensagemId, userId, request.Opcao, cancellationToken);
+        var mudou = true;
+        switch (atual, request.Resposta)
+        {
+            case (null, null):
+                mudou = false;
+                break;
+            case (null, { } resposta):
+                conversas.Adicionar(VotoNaEnquete.Votar(mensagemId, userId, request.Opcao, resposta, relogio.GetUtcNow()));
+                break;
+            case ({ } meu, null):
+                conversas.Remover(meu);
+                break;
+            case ({ } meu, { } resposta):
+                mudou = meu.Trocar(resposta);
+                break;
+        }
+
+        // False: dois toques seguidos, e o primeiro já gravou.
+        if (!mudou || !await conversas.SalvarAsync(cancellationToken))
+        {
+            return (await mensagens.ParaAsync(aberta.Eu, [lista], cancellationToken))[0];
+        }
+
+        return await mensagens.EmpurrarAsync(aberta, lista, nova: false, cancellationToken);
+    }
+
+    /// <summary>
+    /// Quem abriu a votação ou o mestre encerra e reabre.
+    /// </summary>
+    public async Task<Resultado<MensagemResponse>> EncerrarEnqueteAsync(
+        Guid userId, Guid conversaId, Guid mensagemId, EncerrarEnqueteRequest request, CancellationToken cancellationToken)
+    {
+        var alvo = await BuscarParaMexerAsync(userId, conversaId, mensagemId, cancellationToken);
+        if (!alvo.Sucesso)
+        {
+            return alvo.Erro!;
+        }
+
+        var (aberta, lista) = alvo.Valor!;
+        if (lista.Mensagem.DatasDaEnquete is null || aberta.Conversa.CampanhaId is not { } campanhaId)
+        {
+            return ErrosDeConversas.MensagemNaoEncontrada;
+        }
+
+        if (lista.Mensagem.AutorId != userId && !(await campanhas.DeMestreAsync(userId, campanhaId, cancellationToken)).Sucesso)
+        {
+            return ErrosDeConversas.SoQuemAbriuAEnquete;
+        }
+
+        if (!lista.Mensagem.EncerrarEnquete(request.Encerrada, relogio.GetUtcNow()))
+        {
+            return (await mensagens.ParaAsync(aberta.Eu, [lista], cancellationToken))[0];
+        }
+
+        await conversas.SalvarAsync(cancellationToken);
         return await mensagens.EmpurrarAsync(aberta, lista, nova: false, cancellationToken);
     }
 

@@ -48,6 +48,9 @@ public static class TipoDoCartao
     public const string Rolagem = "roll";
     public const string Ficha = "sheet";
     public const string Documento = "document";
+
+    /// <summary>A votação do melhor dia: só aparece no trecho citado, porque fica na própria mensagem.</summary>
+    public const string Enquete = "poll";
 }
 
 public sealed class MensagemDaConversa
@@ -67,7 +70,7 @@ public sealed class MensagemDaConversa
     /// <summary>Um dos valores de <see cref="TipoDaMensagem"/>.</summary>
     public string Tipo { get; private set; } = TipoDaMensagem.Texto;
 
-    /// <summary>Pode ser vazio quando há <see cref="Foto"/> ou <see cref="Cartao"/>.</summary>
+    /// <summary>Pode ser vazio quando há <see cref="Foto"/>, <see cref="Cartao"/> ou votação.</summary>
     public string Texto { get; private set; } = string.Empty;
 
     public FotoDaMensagem? Foto { get; private set; }
@@ -79,6 +82,11 @@ public sealed class MensagemDaConversa
 
     /// <summary>Quem o texto menciona com @nick.</summary>
     public List<Guid> Mencionados { get; private set; } = [];
+
+    /// <summary>As datas da votação do melhor dia, em ordem e em UTC; null nas outras mensagens.</summary>
+    public List<DateTimeOffset>? DatasDaEnquete { get; private set; }
+
+    public DateTimeOffset? EnqueteEncerradaEm { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -97,7 +105,8 @@ public sealed class MensagemDaConversa
         FotoDaMensagem? foto = null,
         CartaoDaMensagem? cartao = null,
         Guid? respostaA = null,
-        IEnumerable<Guid>? mencionados = null) => new()
+        IEnumerable<Guid>? mencionados = null,
+        IEnumerable<DateTimeOffset>? datas = null) => new()
         {
             Id = Guid.CreateVersion7(agora),
             ConversaId = conversaId,
@@ -108,6 +117,7 @@ public sealed class MensagemDaConversa
             Cartao = cartao,
             RespostaAId = respostaA,
             Mencionados = [.. mencionados ?? []],
+            DatasDaEnquete = datas is null ? null : [.. datas],
             CreatedAt = agora,
         };
 
@@ -142,7 +152,21 @@ public sealed class MensagemDaConversa
     }
 
     /// <summary>
-    /// Fica o lugar da mensagem na conversa, mas o texto, a foto e o cartão somem do banco. Devolve se mudou.
+    /// Encerra ou reabre a votação. Devolve se mudou.
+    /// </summary>
+    public bool EncerrarEnquete(bool encerrada, DateTimeOffset agora)
+    {
+        if (DatasDaEnquete is null || encerrada == (EnqueteEncerradaEm is not null))
+        {
+            return false;
+        }
+
+        EnqueteEncerradaEm = encerrada ? agora : null;
+        return true;
+    }
+
+    /// <summary>
+    /// Fica o lugar da mensagem na conversa, mas o texto, a foto, o cartão e a votação somem do banco. Devolve se mudou.
     /// </summary>
     public bool Apagar(DateTimeOffset agora)
     {
@@ -157,6 +181,8 @@ public sealed class MensagemDaConversa
         Cartao = null;
         RespostaAId = null;
         Mencionados = [];
+        DatasDaEnquete = null;
+        EnqueteEncerradaEm = null;
         EditadaEm = null;
         FixadaEm = null;
         return true;

@@ -249,6 +249,17 @@ public sealed class ConversaService(
         }
 
         var agora = relogio.GetUtcNow();
+        var datas = request.Enquete?.EmOrdem();
+        if (datas is not null && conversa.Conversa.CampanhaId is null)
+        {
+            return ErrosDeConversas.EnqueteSoNaCampanha;
+        }
+
+        if (datas is not null && (datas[0] <= agora || datas[^1] > agora.AddYears(1)))
+        {
+            return ErrosDeConversas.DatasForaDoPrazo;
+        }
+
         if (await conversas.ContarDoAutorAsync(conversaId, userId, agora - Janela, cancellationToken) >= MaximoNaJanela)
         {
             return ErrosDeConversas.Espere((int)Janela.TotalSeconds);
@@ -284,7 +295,8 @@ public sealed class ConversaService(
             foto: request.Foto is { } f ? new FotoDaMensagem(f.Path!, f.Largura, f.Altura) : null,
             cartao: cartao,
             respostaA: request.RespostaAId,
-            mencionados: await conversas.MencionadosAsync(conversaId, Mencoes.Nicks(texto), cancellationToken));
+            mencionados: await conversas.MencionadosAsync(conversaId, Mencoes.Nicks(texto), cancellationToken),
+            datas: datas);
         conversas.Adicionar(mensagem);
         conversa.Conversa.TeveAtividade(agora);
         // Quem escreve já viu o que veio antes.
