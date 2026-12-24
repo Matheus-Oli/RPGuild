@@ -5,6 +5,8 @@ import { CarrosselDeCampanhas } from './CarrosselDeCampanhas'
 import { Hero } from './Hero'
 import { LivroDaMesa } from './LivroDaMesa'
 import { Secao } from './Secao'
+import { Chamada, FaixaDeDados, FichasDePapel, MesaConversando, TelaDaSessao, TambemNaMesa, TrilhaDaMesa } from './Novidades'
+import { LayoutDashboard, HeartPulse, SlidersHorizontal, Users, CalendarCheck, AudioLines, ListMusic, CloudRain, Volume2 } from 'lucide-react'
 
 /** Ícones das listas, desenhados no protótipo. */
 function Icone({ children }: { children: ReactNode }) {
@@ -66,7 +68,7 @@ export function InicioPage() {
         numero="I"
         rotulo="Campanhas"
         titulo="Uma página para cada campanha"
-        texto="Quem cria a campanha é o mestre. Convide os amigos da Taberna, escolha capa e banner, e tenha jogadores, fichas, sessões e documentos numa página só."
+        texto="Quem cria a campanha é o mestre. Convide os amigos da Taberna ou mande um link no grupo, escolha capa e banner, e tenha tudo da mesa numa página só."
         itens={[
           {
             icone: (
@@ -84,7 +86,7 @@ export function InicioPage() {
                 <path d="M16 5.2a3 3 0 0 1 0 5.6M18 14c1.6.6 2.6 2.4 3 5" />
               </Icone>
             ),
-            texto: 'Jogadores chegam pela Taberna',
+            texto: 'Jogadores chegam pela Taberna ou por link',
           },
           {
             icone: (
@@ -101,12 +103,12 @@ export function InicioPage() {
         visual={<CarrosselDeCampanhas />}
       />
 
-      <Secao
+      <Secao invertida separador
         id="fichas"
         numero="II"
         rotulo="Fichas"
         titulo="Fichas que fazem as contas"
-        texto="Fichas no formato do sistema da sua mesa com criação passo a passo, atributos, perícias, recursos e inventário calculados na hora. O mestre acompanha tudo em tempo real."
+        texto="D&D 2024, Call of Cthulhu e Fabula Ultima, com criação passo a passo e tudo calculado na hora. Quer no papel? Baixe em PDF, com a cara da ficha de cada sistema."
         itens={[
           {
             icone: (
@@ -140,26 +142,20 @@ export function InicioPage() {
           },
         ]}
         cta={{ texto: 'ABRIR UMA CAMPANHA', aba: '/campanhas' }}
-        invertida
-        separador
-        visual={
-          <div className="vis-in flex justify-center">
-            <img
-              src="/img/inicio/fichas.webp"
-              alt="Fichas de diferentes sistemas de RPG espalhadas"
-              loading="lazy"
-              className="block h-auto w-full max-w-[360px] md:max-w-[540px]"
-            />
-          </div>
-        }
+        visual={<FichasDePapel />}
       />
 
-      <Secao
+      <Secao separador id="sessao" numero="III" rotulo="Modo sessão" titulo="A mesa inteira numa tela só"
+        texto="Na hora de jogar, tudo fica lado a lado, sem trocar de página. Cada pessoa abre, esconde e muda o tamanho do que quiser. Feito para o computador."
+        itens={[{icone:<LayoutDashboard size={18}/>,texto:'Ficha, mapa, chat, dados e música juntos'},{icone:<HeartPulse size={18}/>,texto:'O mestre vê a vida e a defesa do grupo'},{icone:<SlidersHorizontal size={18}/>,texto:'Cada um arruma a tela do seu jeito'}]}
+        cta={{texto:'ABRIR UMA CAMPANHA',aba:'/campanhas'}} visual={<TelaDaSessao />} />
+
+      <Secao invertida separador
         id="rolagens"
-        numero="III"
+        numero="IV"
         rotulo="Rolagens"
         titulo="Dados que ninguém contesta"
-        texto="Clique num atributo ou perícia da ficha e os dados rolam na tela, já com os modificadores. O resultado é sorteado no servidor e fica no histórico por 7 dias, sem que ninguém possa editar."
+        texto="Clique num atributo ou perícia da ficha e os dados rolam na tela, já com os modificadores. O servidor sorteia, a mesa inteira vê e ninguém edita. Escolha a bandeja e monte o seu dado: cor, textura e material."
         itens={[
           {
             icone: (
@@ -186,20 +182,29 @@ export function InicioPage() {
                 <path d="M3 3v5h5M12 7v5l3 2" />
               </Icone>
             ),
-            texto: 'Histórico dos últimos 7 dias',
+            texto: 'Dado e bandeja do seu jeito',
           },
         ]}
         cta={{ texto: 'ABRIR UMA CAMPANHA', aba: '/campanhas' }}
-        separador
-        visual={<BandejaDeDados />}
+        visual={<div className="vis-in flex w-full flex-col items-stretch gap-5"><BandejaDeDados /><FaixaDeDados /></div>}
       />
 
-      <Secao
+      <Secao separador id="conversa" numero="V" rotulo="Voz e chat" titulo="A conversa fica junto da mesa"
+        texto="Chat da campanha, conversas privadas e chamada de voz no próprio site. Mande uma rolagem, uma ficha ou uma foto sem sair da mesa."
+        itens={[{icone:<Volume2 size={18}/>,texto:'Chamada de voz para até 8 pessoas'},{icone:<Users size={18}/>,texto:'Chat da campanha, grupos e conversas privadas'},{icone:<CalendarCheck size={18}/>,texto:'Votação do melhor dia da sessão'}]}
+        cta={{texto:'ABRIR MENSAGENS',aba:'/mensagens'}} visual={<MesaConversando />} />
+
+      <Secao invertida separador id="musica" numero="VI" rotulo="Música" titulo="A trilha toca para todo mundo"
+        texto="O mestre envia as músicas ou cola um link do YouTube, e a mesa inteira ouve junto. Dá para pôr chuva, vento ou fogueira por cima, e cada um ajusta o próprio volume."
+        itens={[{icone:<ListMusic size={18}/>,texto:'Arquivos seus ou do YouTube'},{icone:<CloudRain size={18}/>,texto:'Sons por cima da música'},{icone:<AudioLines size={18}/>,texto:'A música abaixa quando alguém fala'}]}
+        cta={{texto:'ABRIR UMA CAMPANHA',aba:'/campanhas'}} visual={<TrilhaDaMesa />} />
+
+      <Secao separador
         id="documentos"
-        numero="IV"
+        numero="VII"
         rotulo="Documentos"
         titulo="A lore da mesa, guardada"
-        texto="Pastas, diários e anotações com editor de texto. Deixe privado ou público para a mesa. O mestre vê tudo; os jogadores veem o que é deles e o que foi compartilhado. Ideal para consultar durante a sessão."
+        texto="Pastas, diários e anotações com editor de texto. Deixe privado ou público para a mesa. Já tem tudo escrito? Importe do Word ou Markdown, e baixe quando quiser."
         itens={[
           {
             icone: (
@@ -229,14 +234,12 @@ export function InicioPage() {
           },
         ]}
         cta={{ texto: 'ABRIR UMA CAMPANHA', aba: '/campanhas' }}
-        invertida
-        separador
         visual={<LivroDaMesa />}
       />
 
-      <Secao
+      <Secao invertida separador
         id="agenda"
-        numero="V"
+        numero="VIII"
         rotulo="Agenda"
         titulo="Todo mundo sabe quando é a próxima sessão"
         texto="O mestre marca a sessão e escolhe quem vai. Cada um responde vou, não vou ou talvez. Lembrete por e-mail 24h e 1h antes, e aviso se o horário bater com outra mesa."
@@ -270,7 +273,6 @@ export function InicioPage() {
           },
         ]}
         cta={{ texto: 'ABRIR AGENDA', aba: '/agenda' }}
-        separador
         visual={
           <>
             <div className="vis-in flex justify-center">
@@ -299,12 +301,12 @@ export function InicioPage() {
         }
       />
 
-      <Secao
+      <Secao separador
         id="taberna"
-        numero="VI"
+        numero="IX"
         rotulo="Taberna"
         titulo="Seus amigos, prontos para a próxima mesa"
-        texto="Adicione os amigos pelo nick ou e-mail e crie novos laços. Só quem está na sua Taberna pode ser convidado para as suas campanhas."
+        texto="Adicione os amigos pelo nick ou e-mail e crie novos laços. Para jogar, convide quem já é seu amigo ou mande o link da campanha."
         itens={[
           {
             icone: (
@@ -313,7 +315,7 @@ export function InicioPage() {
                 <path d="M15.5 12v1.5a2.5 2.5 0 0 0 5 0V12a8.5 8.5 0 1 0-3.4 6.8" />
               </Icone>
             ),
-            texto: 'Adicione pelo nick ou e-mail',
+            texto: 'Adicione pelo nick, e-mail ou link',
           },
           {
             icone: (
@@ -336,8 +338,6 @@ export function InicioPage() {
           },
         ]}
         cta={{ texto: 'IR PARA A TABERNA', aba: '/taberna' }}
-        invertida
-        separador
         visual={
           <>
             <div className="vis-in flex justify-center">
@@ -371,6 +371,8 @@ export function InicioPage() {
           </>
         }
       />
+      <TambemNaMesa />
+      <Chamada />
     </main>
   )
 }
