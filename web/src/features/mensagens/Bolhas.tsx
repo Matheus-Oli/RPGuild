@@ -71,6 +71,10 @@ export function BolhaDaMensagem({
   aoIrPara,
 }: BolhaDaMensagemProps) {
   const [menu, setMenu] = useState<TelaDoMenu | null>(null)
+  /** O menu abre junto do botão ou do toque: a mensagem pode ser alta demais para ele caber em volta. */
+  const ancora = useRef<{ getBoundingClientRect: () => DOMRect }>({
+    getBoundingClientRect: () => new DOMRect(),
+  })
   const [editando, setEditando] = useState(false)
   const { author, image, card, poll, replyTo, isDeleted } = mensagem
   const minha = author.userId === meuId
@@ -81,7 +85,14 @@ export function BolhaDaMensagem({
   const tocar = (e: MouseEvent) => {
     if (!window.matchMedia('(hover: none)').matches) return
     if ((e.target as Element).closest('a, button, input, textarea')) return
+    const ponto = new DOMRect(e.clientX, e.clientY, 0, 0)
+    ancora.current = { getBoundingClientRect: () => ponto }
     setMenu('menu')
+  }
+
+  const abrirNoBotao = (e: MouseEvent<HTMLButtonElement>, tela: TelaDoMenu) => {
+    ancora.current = e.currentTarget
+    setMenu(tela)
   }
 
   return (
@@ -109,95 +120,90 @@ export function BolhaDaMensagem({
           </Link>
         )}
         <Popover.Root open={menu !== null} onOpenChange={(aberto) => !aberto && setMenu(null)}>
-          <Popover.Anchor asChild>
-            <div className={cn('ms-msg-linha', menu && 'ms-com-menu')}>
-              <div
-                className={cn(
-                  'ms-bolha',
-                  isDeleted && 'ms-apagada',
-                  image && 'ms-com-foto',
-                  (card || poll) && 'ms-com-cartao',
-                )}
-                onClick={comMenu ? tocar : undefined}
-              >
-                {replyTo && (
-                  <Citada citacao={replyTo} meuId={meuId} aoIr={() => aoIrPara(replyTo.id)} />
-                )}
-                {image && (
-                  <a href={image.url} target="_blank" rel="noopener noreferrer" title="Ver inteira">
-                    <Foto {...image} />
-                  </a>
-                )}
-                {card && <CartaoNaMensagem cartao={card} />}
-                {poll && (
-                  <VotacaoDoDia
-                    conversa={conversa}
-                    mensagem={{ ...mensagem, poll }}
-                    meuId={meuId}
-                  />
-                )}
-                {editando ? (
-                  <Editar
-                    conversaId={conversa.id}
-                    mensagem={mensagem}
-                    aoFechar={() => setEditando(false)}
-                  />
-                ) : (
-                  <>
-                    <span className="ms-texto-da-msg">
-                      {isDeleted ? (
-                        'Mensagem apagada'
-                      ) : (
-                        <TextoDaMensagem
-                          texto={mensagem.text}
-                          membros={conversa.members}
-                          meuId={meuId}
-                        />
-                      )}
-                    </span>
-                    <span className="ms-hora">
-                      {mensagem.pinnedAt && <Pin aria-label="Fixada" size={13} strokeWidth={2} />}
-                      {mensagem.editedAt && 'editada '}
-                      <time dateTime={mensagem.createdAt}>{horaDaRolagem(mensagem.createdAt)}</time>
-                    </span>
-                  </>
-                )}
-              </div>
-              {comMenu && (
-                <div className="ms-acoes">
-                  {conversa.canSend && (
-                    <>
-                      <button
-                        type="button"
-                        aria-label="Reagir"
-                        title="Reagir"
-                        onClick={() => setMenu('emojis')}
-                      >
-                        <SmilePlus aria-hidden="true" size={17} strokeWidth={1.8} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Responder"
-                        title="Responder"
-                        onClick={() => aoResponder(mensagem)}
-                      >
-                        <Reply aria-hidden="true" size={17} strokeWidth={1.8} />
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    aria-label="Mais opções"
-                    title="Mais opções"
-                    aria-haspopup="dialog"
-                    onClick={() => setMenu('menu')}
-                  >
-                    <Ellipsis aria-hidden="true" size={17} strokeWidth={1.8} />
-                  </button>
-                </div>
+          <Popover.Anchor virtualRef={ancora} />
+          <div className={cn('ms-msg-linha', menu && 'ms-com-menu')}>
+            <div
+              className={cn(
+                'ms-bolha',
+                isDeleted && 'ms-apagada',
+                image && 'ms-com-foto',
+                (card || poll) && 'ms-com-cartao',
+              )}
+              onClick={comMenu ? tocar : undefined}
+            >
+              {replyTo && (
+                <Citada citacao={replyTo} meuId={meuId} aoIr={() => aoIrPara(replyTo.id)} />
+              )}
+              {image && (
+                <a href={image.url} target="_blank" rel="noopener noreferrer" title="Ver inteira">
+                  <Foto {...image} />
+                </a>
+              )}
+              {card && <CartaoNaMensagem cartao={card} />}
+              {poll && (
+                <VotacaoDoDia conversa={conversa} mensagem={{ ...mensagem, poll }} meuId={meuId} />
+              )}
+              {editando ? (
+                <Editar
+                  conversaId={conversa.id}
+                  mensagem={mensagem}
+                  aoFechar={() => setEditando(false)}
+                />
+              ) : (
+                <>
+                  <span className="ms-texto-da-msg">
+                    {isDeleted ? (
+                      'Mensagem apagada'
+                    ) : (
+                      <TextoDaMensagem
+                        texto={mensagem.text}
+                        membros={conversa.members}
+                        meuId={meuId}
+                      />
+                    )}
+                  </span>
+                  <span className="ms-hora">
+                    {mensagem.pinnedAt && <Pin aria-label="Fixada" size={13} strokeWidth={2} />}
+                    {mensagem.editedAt && 'editada '}
+                    <time dateTime={mensagem.createdAt}>{horaDaRolagem(mensagem.createdAt)}</time>
+                  </span>
+                </>
               )}
             </div>
-          </Popover.Anchor>
+            {comMenu && (
+              <div className="ms-acoes">
+                {conversa.canSend && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Reagir"
+                      title="Reagir"
+                      onClick={(e) => abrirNoBotao(e, 'emojis')}
+                    >
+                      <SmilePlus aria-hidden="true" size={17} strokeWidth={1.8} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Responder"
+                      title="Responder"
+                      onClick={() => aoResponder(mensagem)}
+                    >
+                      <Reply aria-hidden="true" size={17} strokeWidth={1.8} />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  aria-label="Mais opções"
+                  title="Mais opções"
+                  aria-haspopup="dialog"
+                  onClick={(e) => abrirNoBotao(e, 'menu')}
+                >
+                  <Ellipsis aria-hidden="true" size={17} strokeWidth={1.8} />
+                </button>
+              </div>
+            )}
+          </div>
           {menu && (
             <MenuDaMensagem
               conversaId={conversa.id}

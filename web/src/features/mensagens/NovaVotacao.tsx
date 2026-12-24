@@ -119,11 +119,13 @@ export function NovaVotacao({ aberto, aoFechar, aoCriar }: NovaVotacaoProps) {
         {escolhidos.length > 0 && (
           <ul className="ms-cal-dias">
             {escolhidos.map((dia) => {
-              const nome = new Date(`${dia}T12:00`).toLocaleDateString('pt-BR', {
-                weekday: 'short',
-                day: '2-digit',
-                month: '2-digit',
-              })
+              const nome = new Date(`${dia}T12:00`)
+                .toLocaleDateString('pt-BR', {
+                  weekday: 'short',
+                  day: '2-digit',
+                  month: '2-digit',
+                })
+                .replace(/[.,]/g, '')
               return (
                 <li key={dia}>
                   <span>{nome}</span>

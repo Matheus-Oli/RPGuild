@@ -195,7 +195,7 @@ function LinhaDoAmigo({ amigo }: { amigo: Amigo }) {
   return (
     <li>
       <button type="button" className="ms-linha" disabled={abrindo} onClick={() => void abrir()}>
-        <Avatar nome={amigo.name || amigo.nick} url={amigo.avatarUrl} />
+        <Avatar nome={amigo.alias || amigo.name || amigo.nick} url={amigo.avatarUrl} />
         <span className="ms-linha-txt">
           <span className="ms-linha-nome">{amigo.alias ?? amigo.name}</span>
           <span className="ms-linha-resumo">@{amigo.nick}</span>

@@ -47,6 +47,7 @@ export default function PainelDeEmojis({ aoEscolher }: { aoEscolher: (emoji: str
   const [recentes] = useState(lerRecentes)
 
   const termos = semAcento(busca.trim()).split(/\s+/).filter(Boolean)
+  const noNome = ([, nome]: Emoji) => termos.every((t) => semAcento(nome).includes(t))
   const achados =
     termos.length > 0
       ? CATEGORIAS.flatMap((c) => c.emojis)
@@ -54,6 +55,8 @@ export default function PainelDeEmojis({ aoEscolher }: { aoEscolher: (emoji: str
             const texto = semAcento(`${nome} ${palavras}`)
             return termos.every((t) => texto.includes(t))
           })
+          // Primeiro os que têm a palavra no nome.
+          .sort((a, b) => Number(noNome(b)) - Number(noNome(a)))
           .slice(0, ACHADOS_MAXIMO)
       : null
 

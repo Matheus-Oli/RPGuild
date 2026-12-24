@@ -45,7 +45,7 @@ export function CreditosPage() {
           Textos traduzidos e adaptados para o português pelo RPGuild (medidas convertidas para o
           sistema métrico). O RPGuild é compatível com a quinta edição (5E) e não tem relação com a
           Wizards of the Coast. Dados estruturados obtidos de 5e-bits/5e-database (MIT) e
-          ttrpg_srd_markdown (MIT).
+          ttrpg_srd_markdown (MIT). Nomes e busca dos emojis: emojibase (MIT).
         </p>
 
         <h2>Call of Cthulhu</h2>

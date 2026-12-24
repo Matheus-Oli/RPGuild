@@ -157,6 +157,12 @@ Conversas entre amigos e em grupo, em `/mensagens/:id?/:painel?` (`src/features/
 
 - **Dados e envio:** `src/lib/api/conversas.ts`. O envio aparece na hora; se falhar, a mensagem fica em vermelho com "Tentar de novo" e "Descartar". As mensagens antigas carregam ao rolar para cima.
 - **Foto:** uma por mensagem, pelo botão ou colando na caixa de escrever. `prepararFoto` (`src/lib/prepararFoto.ts`) reduz no navegador antes de subir: até 1600 px no maior lado e 500 KB, em WebP (JPEG no Safari), sem os dados escondidos do arquivo (EXIF). O GIF sobe como veio, até 1 MB. "Tentar de novo" não sobe outra vez a foto que já subiu.
+- **Menu da mensagem** (`MenuDaMensagem.tsx`): clique em "..." no PC ou toque na mensagem no celular. Tem reações rápidas, responder, copiar, editar, fixar e apagar. Os painéis que flutuam (`Flutuante.tsx`, sobre o Popover do Radix) fecham ao clicar fora e com Esc.
+- **Emojis** (`PainelDeEmojis.tsx`): `emojis.json`, com nomes e busca em português, carregado só ao abrir. É gerado por `node scripts/gerar-emojis.mjs` a partir do `emojibase-data` (MIT).
+- **Cartões** (`EscolherCartao.tsx`, `CartaoNaMensagem.tsx`): rolagem, ficha e documento, pelo botão "+". Sem permissão, o cartão aparece mas não abre.
+- **Votação do melhor dia** (`NovaVotacao.tsx`, `VotacaoDoDia.tsx`): só no chat da campanha. Ganha a data com mais "posso", com "talvez" no desempate. O mestre tem "Marcar a sessão", que abre o `ModalSessao` já preenchido e encerra a votação ao salvar.
+- **Fixadas e busca** (`Fixadas.tsx`, `BuscaNaConversa.tsx`): clicar leva à mensagem, carregando as antigas até ela (`carregarAte`).
+- **Apelido** (`ModalApelido.tsx`, `useApelidos`): só quem deu vê, no chat, na Taberna e nos avisos. Dá para mudar na conversa, na Taberna e no perfil do amigo.
 - **Tempo real:** a mesma conexão do sininho (`src/lib/tempo-real/sininho.ts`). Ao reconectar, a lista e a conversa aberta são buscadas de novo.
 - **Não lidas:** número no ícone. No sininho entra um aviso por conversa, que some ao ler. A conversa só conta como lida com a janela em foco.
 - **Som:** curto, gerado no navegador (`src/lib/somDasMensagens.ts`), com o botão de desligar no topo da lista; a escolha fica no navegador.

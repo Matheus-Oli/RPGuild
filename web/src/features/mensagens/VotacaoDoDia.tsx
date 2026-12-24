@@ -145,7 +145,7 @@ export function VotacaoDoDia({ conversa, mensagem, meuId }: VotacaoDoDiaProps) {
       </p>
       {conversa.canSend && (souMestre || mensagem.author.userId === meuId) && (
         <div className="ms-votacao-acoes">
-          {souMestre && melhores.length > 0 && (
+          {souMestre && !poll.closedAt && melhores.length > 0 && (
             <button
               type="button"
               className="ms-votacao-marcar"

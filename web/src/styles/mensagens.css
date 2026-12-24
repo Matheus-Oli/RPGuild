@@ -760,7 +760,7 @@
 
 .ms-acoes {
   position: absolute;
-  top: -16px;
+  top: -26px;
   z-index: 2;
   display: flex;
   padding: 2px;
@@ -932,7 +932,8 @@
 
 .ms-reacoes button[aria-pressed='true'] {
   border-color: var(--azul-escuro);
-  background: rgb(var(--azul-escuro-rgb) / 0.18);
+  background: var(--azul-escuro);
+  color: var(--papiro);
 }
 
 .ms-editar {
@@ -1294,11 +1295,11 @@ a.ms-cartao:hover b {
   margin-bottom: 8px;
   padding: 5px 4px 5px 12px;
   border-radius: 12px;
-  background: rgb(var(--azul-escuro-rgb) / 0.12);
+  background: color-mix(in srgb, #2f6db0 22%, var(--papiro));
 }
 
 .ms-respondendo {
-  border-left: 4px solid var(--azul-escuro);
+  border-left: 4px solid #2f6db0;
 }
 
 .ms-respondendo > span {
@@ -1391,7 +1392,7 @@ a.ms-cartao:hover b {
   padding: 6px 16px;
   border: 0;
   border-bottom: 1px solid var(--linha);
-  background: rgb(var(--azul-escuro-rgb) / 0.1);
+  background: color-mix(in srgb, #b3541e 16%, var(--papiro));
   color: var(--tinta);
   font: inherit;
   font-size: 16px;
@@ -1401,7 +1402,7 @@ a.ms-cartao:hover b {
 }
 
 .ms-fixadas:hover {
-  background: rgb(var(--azul-escuro-rgb) / 0.17);
+  background: color-mix(in srgb, #b3541e 26%, var(--papiro));
 }
 
 .ms-fixadas > svg {
@@ -1433,7 +1434,7 @@ a.ms-cartao:hover b {
   font-weight: 700;
 }
 
-.ms-muda {
+.ms-cab-txt h2 > .ms-muda {
   display: inline;
   margin: -3px 0 0 7px;
   vertical-align: middle;
@@ -1639,7 +1640,8 @@ a.ms-cartao:hover b {
   flex-direction: column;
   width: 356px;
   max-width: 100%;
-  height: min(380px, var(--radix-popover-content-available-height));
+  /* Cabe em cima ou embaixo de qualquer mensagem. */
+  height: min(380px, 44dvh);
 }
 
 .ms-emojis-busca {
@@ -1660,6 +1662,10 @@ a.ms-cartao:hover b {
   color: inherit;
   font: inherit;
   outline: none;
+}
+
+:is(.ms-emojis-busca, .ms-buscando-campo) input::-webkit-search-cancel-button {
+  display: none;
 }
 
 .ms-emojis-rola {
@@ -1871,15 +1877,15 @@ a.ms-cartao:hover b {
   padding: 0;
   border: 0;
   border-radius: 11px;
-  background: rgb(var(--azul-escuro-rgb) / 0.1);
+  background: color-mix(in srgb, #2f6db0 20%, var(--papiro));
   color: var(--tinta);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-.ms-cal > button:hover:not(:disabled) {
-  background: rgb(var(--azul-escuro-rgb) / 0.24);
+.ms-cal > button:hover:not(:disabled, [aria-pressed='true']) {
+  background: color-mix(in srgb, #2f6db0 38%, var(--papiro));
 }
 
 .ms-cal > button:disabled {
@@ -1895,7 +1901,7 @@ a.ms-cartao:hover b {
 
 .ms-cal-dias {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
   gap: 6px;
 }
 
@@ -1905,11 +1911,17 @@ a.ms-cartao:hover b {
   gap: 6px;
   padding: 3px 4px 3px 12px;
   border-radius: 11px;
-  background: rgb(var(--azul-escuro-rgb) / 0.1);
+  background: color-mix(in srgb, #2f7d4a 20%, var(--papiro));
 }
 
 .ms-cal-dias li > span {
   flex: 1;
+  white-space: nowrap;
+}
+
+.ms-cal-dias .ms-icone {
+  width: 34px;
+  height: 34px;
 }
 
 .ms-cal-dias input {
