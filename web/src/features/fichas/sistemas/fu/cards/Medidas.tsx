@@ -3,9 +3,12 @@ import { CampoNumerico } from '../../../componentes/campos'
 import { useEdicao } from '../../../componentes/edicao'
 import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
 import { useMudarComoMestre } from '../../../componentes/edicao'
+import { DicaInfo } from '../../../componentes/DicaInfo'
 import type { DadosFu } from '../dados'
+import { DICAS } from '../dicas'
 import {
   atualDa,
+  contaDoMaximo,
   corDaBarra,
   definir,
   emCrisis,
@@ -16,7 +19,7 @@ import {
   tetoDaDosagem,
   type Medida,
 } from '../regras'
-import { lembretesDe, parcelasDaFicha, textoDasParcelas } from '../motor'
+import { lembretesDe } from '../motor'
 import { useRegraDoFu } from '../atlas/useRegras'
 import { REGRA_FU } from '../regrasDaMesa'
 import { useFu } from '../useFu'
@@ -94,6 +97,15 @@ function IguariasRecebidas() {
   )
 }
 
+/** O "i" do card: a conta de cada máximo com os números desta ficha. */
+export function DicaDasMedidas({ tour }: { tour?: string }) {
+  const { dados } = useFu()
+  const contas = MEDIDAS.map(
+    ({ m, sigla }) => `${sigla} máximo: ${maximoDa(dados, m)} = ${contaDoMaximo(dados, m)}.`,
+  )
+  return <DicaInfo texto={[...contas, DICAS.medidasUso].join('\n\n')} tour={tour} />
+}
+
 /** HP, MP e IP: o atual (editável), o máximo e os botões de tirar e devolver pelo número. */
 export function Medidas() {
   const { dados, mestre, naCriacao } = useFu()
@@ -102,19 +114,7 @@ export function Medidas() {
   const [quantia, setQuantia] = useState(1)
   const [dosagem, setDosagem] = useState(false)
   const crisis = emCrisis(dados)
-  const parcelas = parcelasDaFicha(dados)
   const lembretes = crisis ? lembretesDe(dados, 'crisis') : []
-  // A conta do máximo, para a dica: "nível 5 + 5 × d8 · +5 · Guardian · +3 · Fortress".
-  const conta = (m: Medida) => {
-    const base =
-      m === 'hp'
-        ? `nível ${dados.level} + 5 × d${dados.attributes.mig} (VIG)`
-        : m === 'mp'
-          ? `nível ${dados.level} + 5 × d${dados.attributes.wlp} (VON)`
-          : '6'
-    const extra = textoDasParcelas(parcelas[m])
-    return extra ? `${base} · ${extra}` : base
-  }
   return (
     <div className="fu-medidas">
       {MEDIDAS.map(({ m, sigla, nome, menos, mais }) => {
@@ -137,7 +137,12 @@ export function Medidas() {
                   aoMudar={(v) => mudarDados((d) => definir(d, m, v))}
                 />
               </EdicaoDoMestre>
-              <span className="fu-de" title={`${sigla} máximo: ${conta(m)}`}>
+              <span
+                className="fu-de"
+                title={
+                  dados.kind === 'npc' ? undefined : `${sigla} máximo: ${contaDoMaximo(dados, m)}`
+                }
+              >
                 / {max}
               </span>
             </span>

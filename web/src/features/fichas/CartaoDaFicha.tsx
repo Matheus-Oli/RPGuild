@@ -36,7 +36,7 @@ export function CartaoDaFicha({
   style,
   ref,
 }: CartaoDaFichaProps) {
-  const { Componente, NoCabecalho, icone: Icone } = card
+  const { Componente, NoCabecalho, Dica, icone: Icone } = card
   return (
     <section
       ref={ref}
@@ -55,7 +55,11 @@ export function CartaoDaFicha({
           <Icone size={16} strokeWidth={1.8} />
         </span>
         <h2>{card.titulo}</h2>
-        <DicaInfo texto={card.dica} tour={marcarDica ? 'ficha-dica' : undefined} />
+        {Dica ? (
+          <Dica tour={marcarDica ? 'ficha-dica' : undefined} />
+        ) : (
+          <DicaInfo texto={card.dica} tour={marcarDica ? 'ficha-dica' : undefined} />
+        )}
         {NoCabecalho && !recolhido && <NoCabecalho />}
         {controles}
         {card.recolhivel && (

@@ -23,6 +23,8 @@ export interface DefinicaoDeCard {
   titulo: string
   /** Texto do "i" ao lado do título, para quem nunca jogou. */
   dica: string
+  /** O "i" com os números da ficha aberta, no lugar do texto fixo de `dica`. */
+  Dica?: ComponentType<{ tour?: string }>
   icone: LucideIcon
   Componente: ComponentType
   /** Algo pequeno no cabeçalho, antes do botão de recolher (ex.: a carga do inventário). */
