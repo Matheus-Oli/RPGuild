@@ -5,12 +5,15 @@ using RPGuild.Application.Uploads;
 namespace RPGuild.Application.Conversas;
 
 /// <summary>
-/// As fotos das mensagens no storage: de quem são e quando saem dele.
+/// As fotos das mensagens e dos grupos no storage: de quem são e quando saem dele.
 /// </summary>
 public sealed partial class FotosDasConversas(IConversaRepository conversas, IStorageService storage, ILogger<FotosDasConversas> logger)
 {
     [GeneratedRegex(@"^messages/[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|webp|gif)\z")]
     private static partial Regex PathDeUpload();
+
+    [GeneratedRegex(@"^groups/[0-9a-f-]{36}/[0-9a-f-]{36}\.(jpg|png|webp|gif)\z")]
+    private static partial Regex PathDeGrupo();
 
     /// <summary>
     /// Só entra foto que a própria pessoa subiu pelo site (tipo "message").
@@ -19,7 +22,13 @@ public sealed partial class FotosDasConversas(IConversaRepository conversas, ISt
         CaminhoDeFotoDeMensagem.PertenceAo(userId, path) && PathDeUpload().IsMatch(path!);
 
     /// <summary>
-    /// Depois do commit: apaga do storage as fotos que nenhuma mensagem usa mais (um envio repetido pode ter posto a mesma foto em
+    /// A foto do grupo é a que o dono subiu pelo site (tipo "group").
+    /// </summary>
+    public static bool EhDeGrupo(Guid userId, string? path) =>
+        CaminhoDeFotoDeGrupo.PertenceAo(userId, path) && PathDeGrupo().IsMatch(path!);
+
+    /// <summary>
+    /// Depois do commit: apaga do storage as fotos que nenhuma mensagem e nenhum grupo usam mais (um envio repetido pode ter posto a mesma foto em
     /// duas). Não para no meio se quem pediu fechar a página, e uma falha só vai para o log.
     /// </summary>
     public async Task ApagarSemUsoAsync(IReadOnlyCollection<string> paths)

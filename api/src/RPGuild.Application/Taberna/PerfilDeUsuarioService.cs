@@ -49,7 +49,7 @@ public sealed class PerfilDeUsuarioService(
 
     private static AmizadeComUsuarioResponse Situacao(Amizade? linha, Guid userId) => linha?.Status switch
     {
-        StatusDaAmizade.Aceita => new(SituacaoDaAmizade.Amigos, null, linha.RespondedAt),
+        StatusDaAmizade.Aceita => new(SituacaoDaAmizade.Amigos, null, linha.RespondedAt, linha.ApelidoDadoPor(userId)),
         StatusDaAmizade.Pendente when linha.RequesterId == userId => new(SituacaoDaAmizade.PedidoEnviado, linha.Id, null),
         StatusDaAmizade.Pendente => new(SituacaoDaAmizade.PedidoRecebido, linha.Id, null),
         _ => new(SituacaoDaAmizade.Nenhuma, null, null),

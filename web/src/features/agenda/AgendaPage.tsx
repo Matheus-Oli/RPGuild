@@ -36,7 +36,7 @@ import {
   somarMeses,
   tituloDoMes,
 } from './regras'
-import { useCelular } from './useCelular'
+import { useCelular } from '@/lib/useCelular'
 
 /** Os avisos do sininho que mexem na agenda (nº 19 a 23 e 26). */
 const AVISOS_DE_SESSAO = new Set([

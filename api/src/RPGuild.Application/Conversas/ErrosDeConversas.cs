@@ -36,6 +36,30 @@ public static class ErrosDeConversas
     public static readonly Erro FotoDeFora = new(
         TipoErro.Validacao, "Foto inválida", "Envie a foto pelo site.");
 
+    public static readonly Erro MensagemVazia = new(
+        TipoErro.Validacao, "Mensagem vazia", "Escreva uma mensagem.");
+
+    public static readonly Erro CitacaoNaoEncontrada = new(
+        TipoErro.NaoEncontrado, "Mensagem não encontrada", "A mensagem que você está respondendo não existe mais.");
+
+    public static readonly Erro CartaoIndisponivel = new(
+        TipoErro.NaoEncontrado, "Não deu para mandar", "Isso não existe mais ou não pode ser mandado nesta conversa.");
+
+    public static readonly Erro MuitasFixadas = new(
+        TipoErro.Conflito, "Muitas mensagens fixadas", $"Uma conversa pode ter até {MensagensService.MaximoDeFixadas} mensagens fixadas.");
+
+    public static readonly Erro EnqueteSoNaCampanha = new(
+        TipoErro.Validacao, "Só no chat da campanha", "A votação do melhor dia só existe no chat da campanha.");
+
+    public static readonly Erro DatasForaDoPrazo = new(
+        TipoErro.Validacao, "Data inválida", "Escolha datas de agora até daqui a um ano.");
+
+    public static readonly Erro EnqueteEncerrada = new(
+        TipoErro.Conflito, "Votação encerrada", "Essa votação já foi encerrada.");
+
+    public static readonly Erro SoQuemAbriuAEnquete = new(
+        TipoErro.Proibido, "Só quem abriu a votação", "Só quem abriu a votação ou o mestre pode fazer isso.");
+
     public static Erro Espere(int segundos) => new(
         TipoErro.MuitasRequisicoes,
         "Devagar",

@@ -11,6 +11,8 @@ export interface AmizadeComUsuario {
   /** O pedido pendente (para aceitar ou cancelar), ou null. */
   requestId: string | null
   friendsSince: string | null
+  /** O apelido que eu dei. Só eu vejo. */
+  alias: string | null
 }
 
 /** `GET /api/users/{nick}`: perfil de outro usuário. Nunca tem e-mail. */
@@ -51,7 +53,7 @@ export const linkDoPerfil = (nick: string) => `/perfil/${encodeURIComponent(nick
 export function useAmizadeCom(
   userId: string,
   meuId: string | undefined,
-): Omit<AmizadeComUsuario, 'friendsSince'> | undefined {
+): Omit<AmizadeComUsuario, 'friendsSince' | 'alias'> | undefined {
   const amigos = useAmigos()
   const pedidos = usePedidos()
   if (userId === meuId) return { status: 'self', requestId: null }

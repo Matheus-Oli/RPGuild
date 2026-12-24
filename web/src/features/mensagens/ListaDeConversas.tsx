@@ -1,62 +1,20 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { Search, Swords, UsersRound } from 'lucide-react'
+import { BellOff, Search, UsersRound } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import { Entrada } from '@/components/comum/Campos'
-import {
-  abrirConversaCom,
-  linkDaConversa,
-  naoLidasDe,
-  useConversas,
-  type Conversa,
-} from '@/lib/api/conversas'
-import { mensagemDoErro } from '@/lib/api/formulario'
-import { useAmigos, type Amigo } from '@/lib/api/taberna'
-import { avisar } from '@/lib/avisos'
+import { semAcento } from '@/features/campanhas/regras'
+import { linkDaConversa, naoLidasDe, type Conversa } from '@/lib/api/conversas'
+import type { Amigo } from '@/lib/api/taberna'
 import { cn } from '@/lib/utils'
+import { AvatarDaConversa } from './AvatarDaConversa'
 import { BotaoDosAvisos, ConviteDosAvisos } from './AvisosNoAparelho'
 import { BotaoDoSom } from './BotaoDoSom'
-import { nomeDaConversa, outroDe, quandoCurto, resumoDaConversa } from './textos'
-
-const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
-/** O avatar da pessoa ou, no grupo e na campanha, um símbolo. */
-export function AvatarDaConversa({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
-  if (conversa.type !== 'direct') {
-    const Icone = conversa.type === 'group' ? UsersRound : Swords
-    return (
-      <span className="ms-av-grupo" aria-hidden="true">
-        <Icone size={20} strokeWidth={1.6} />
-      </span>
-    )
-  }
-  const outro = outroDe(conversa, meuId)
-  return <Avatar nome={outro?.name ?? '?'} url={outro?.avatarUrl ?? null} />
-}
+import { nomeDaConversa, quandoCurto, resumoDaConversa } from './textos'
+import { useAbrirAmigo, useListaDeConversas } from './useListaDeConversas'
 
 /** As conversas (a mais recente primeiro) e, embaixo, os amigos com quem ainda não se falou. */
 export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; meuId: string }) {
-  const conversas = useConversas()
-  const amigos = useAmigos()
-  const [busca, setBusca] = useState('')
-
-  const procurado = semAcento(busca.trim())
-  const combina = (...textos: string[]) => textos.some((t) => semAcento(t).includes(procurado))
-
-  const todas = conversas.data ?? []
-  const comConversa = new Set(
-    todas.filter((c) => c.type === 'direct').map((c) => outroDe(c, meuId)?.userId),
-  )
-  const achadas = todas.filter((c) =>
-    combina(nomeDaConversa(c, meuId), ...c.members.flatMap((m) => [m.name, m.nick])),
-  )
-  const semConversa = (amigos.data ?? []).filter(
-    (a) => !comConversa.has(a.userId) && combina(a.name, a.nick),
-  )
-  const carregou = conversas.isSuccess && amigos.isSuccess
-  const nada = carregou && achadas.length === 0 && semConversa.length === 0
-
   return (
     <aside className="ms-lista" aria-label="Conversas">
       <header className="ms-lista-cab">
@@ -68,6 +26,33 @@ export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; 
         </Link>
       </header>
       <ConviteDosAvisos meuId={meuId} />
+      <BuscaDeConversas ativa={ativa} meuId={meuId} />
+    </aside>
+  )
+}
+
+/** O campo de busca e as conversas e amigos com nome. No PC abre pela lupa da `BarraDeConversas`. */
+export function BuscaDeConversas({
+  ativa,
+  meuId,
+  aoAbrir,
+}: {
+  ativa: string | undefined
+  meuId: string
+  aoAbrir?: () => void
+}) {
+  const [busca, setBusca] = useState('')
+  const { conversas, semConversa, carregou, erro, tentarDeNovo } = useListaDeConversas(meuId)
+
+  const procurado = semAcento(busca.trim())
+  const combina = (...textos: string[]) => textos.some((t) => semAcento(t).includes(procurado))
+  const achadas = conversas.filter((c) =>
+    combina(nomeDaConversa(c, meuId), ...c.members.flatMap((m) => [m.name, m.nick])),
+  )
+  const amigos = semConversa.filter((a) => combina(a.name, a.nick, a.alias ?? ''))
+
+  return (
+    <>
       <div className="ms-busca">
         <Search aria-hidden="true" size={17} strokeWidth={1.8} />
         <Entrada
@@ -81,10 +66,10 @@ export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; 
       </div>
 
       <div className="ms-rola">
-        {conversas.isError && !conversas.data && (
+        {erro && (
           <p className="ms-nota">
             Não deu para carregar as conversas.{' '}
-            <button type="button" className="ms-texto" onClick={() => void conversas.refetch()}>
+            <button type="button" className="ms-texto" onClick={tentarDeNovo}>
               Tentar de novo
             </button>
           </p>
@@ -92,21 +77,27 @@ export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; 
         {achadas.length > 0 && (
           <ul>
             {achadas.map((c) => (
-              <LinhaDaConversa key={c.id} conversa={c} meuId={meuId} ativa={c.id === ativa} />
+              <LinhaDaConversa
+                key={c.id}
+                conversa={c}
+                meuId={meuId}
+                ativa={c.id === ativa}
+                aoAbrir={aoAbrir}
+              />
             ))}
           </ul>
         )}
-        {semConversa.length > 0 && (
+        {amigos.length > 0 && (
           <>
             <h2>Amigos</h2>
             <ul>
-              {semConversa.map((a) => (
-                <LinhaDoAmigo key={a.userId} amigo={a} />
+              {amigos.map((a) => (
+                <LinhaDoAmigo key={a.userId} amigo={a} aoAbrir={aoAbrir} />
               ))}
             </ul>
           </>
         )}
-        {nada && (
+        {carregou && achadas.length === 0 && amigos.length === 0 && (
           <p className="ms-nota">
             {procurado ? (
               'Ninguém com esse nome.'
@@ -119,7 +110,7 @@ export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; 
           </p>
         )}
       </div>
-    </aside>
+    </>
   )
 }
 
@@ -127,10 +118,12 @@ function LinhaDaConversa({
   conversa,
   meuId,
   ativa,
+  aoAbrir,
 }: {
   conversa: Conversa
   meuId: string
   ativa: boolean
+  aoAbrir?: () => void
 }) {
   const naoLidas = naoLidasDe(conversa)
   return (
@@ -138,7 +131,11 @@ function LinhaDaConversa({
       <Link
         to={linkDaConversa(conversa.id)}
         aria-current={ativa ? 'page' : undefined}
-        className={cn('ms-linha', naoLidas > 0 && 'ms-nova')}
+        onClick={aoAbrir}
+        className={cn(
+          'ms-linha',
+          naoLidas > 0 && (!conversa.isMuted || conversa.isMentioned) && 'ms-nova',
+        )}
       >
         <AvatarDaConversa conversa={conversa} meuId={meuId} />
         <span className="ms-linha-txt">
@@ -146,11 +143,21 @@ function LinhaDaConversa({
           <span className="ms-linha-resumo">{resumoDaConversa(conversa, meuId)}</span>
         </span>
         <span className="ms-linha-lado">
-          <span>{quandoCurto(conversa.activityAt)}</span>
+          <span>
+            {conversa.isMuted && <BellOff aria-label="Silenciada" size={14} strokeWidth={2} />}
+            {quandoCurto(conversa.activityAt)}
+          </span>
           {naoLidas > 0 && (
-            <span className="ms-conta">
-              {conversa.unread === 0 ? 'novo' : naoLidas > 99 ? '99+' : naoLidas}
-              <span className="sr-only"> não lidas</span>
+            <span>
+              {conversa.isMentioned && (
+                <span className="ms-conta" title="Mencionaram você">
+                  @<span className="sr-only"> mencionaram você</span>
+                </span>
+              )}
+              <span className={cn('ms-conta', conversa.isMuted && 'ms-conta-muda')}>
+                {conversa.unread === 0 ? 'novo' : naoLidas > 99 ? '99+' : naoLidas}
+                <span className="sr-only"> não lidas</span>
+              </span>
             </span>
           )}
         </span>
@@ -159,29 +166,15 @@ function LinhaDaConversa({
   )
 }
 
-function LinhaDoAmigo({ amigo }: { amigo: Amigo }) {
-  const queryClient = useQueryClient()
-  const navigate = useNavigate()
-  const [abrindo, setAbrindo] = useState(false)
-
-  const abrir = async () => {
-    setAbrindo(true)
-    try {
-      const conversa = await abrirConversaCom(queryClient, amigo.userId)
-      void navigate(linkDaConversa(conversa.id))
-    } catch (erro) {
-      avisar(mensagemDoErro(erro), 'erro')
-    } finally {
-      setAbrindo(false)
-    }
-  }
+function LinhaDoAmigo({ amigo, aoAbrir }: { amigo: Amigo; aoAbrir?: () => void }) {
+  const { abrindo, abrir } = useAbrirAmigo(amigo.userId, aoAbrir)
 
   return (
     <li>
-      <button type="button" className="ms-linha" disabled={abrindo} onClick={() => void abrir()}>
-        <Avatar nome={amigo.name || amigo.nick} url={amigo.avatarUrl} />
+      <button type="button" className="ms-linha" disabled={abrindo} onClick={abrir}>
+        <Avatar nome={amigo.alias || amigo.name || amigo.nick} url={amigo.avatarUrl} />
         <span className="ms-linha-txt">
-          <span className="ms-linha-nome">{amigo.name}</span>
+          <span className="ms-linha-nome">{amigo.alias ?? amigo.name}</span>
           <span className="ms-linha-resumo">@{amigo.nick}</span>
         </span>
       </button>

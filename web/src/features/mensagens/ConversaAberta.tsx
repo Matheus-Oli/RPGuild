@@ -1,27 +1,33 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowLeft, MessageCircle, Settings } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowLeft, BellOff, MessageCircle, Search } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { coresDe } from '@/features/voz/cores'
 import { CartaoDaChamada } from '@/features/voz/CartaoDaChamada'
 import {
+  carregarAte,
   lerConversa,
-  linkDaConversa,
   useConversa,
   useEnviar,
   useMensagens,
   type Conversa,
   type Mensagem,
 } from '@/lib/api/conversas'
+import { mensagemDoErro } from '@/lib/api/formulario'
 import { isApiError } from '@/lib/api/problem'
 import { linkDoPerfil } from '@/lib/api/usuarios'
+import { avisar } from '@/lib/avisos'
 import { tituloDoDia } from '@/lib/datas'
 import { useEventoDoSininho } from '@/lib/tempo-real/sininho'
 import { AdministrarGrupo } from './AdministrarGrupo'
 import { BolhaDaMensagem, BolhaDoEnvio } from './Bolhas'
 import { BotaoDoSom } from './BotaoDoSom'
+import { useCelular } from '@/lib/useCelular'
+import { BuscaNaConversa } from './BuscaNaConversa'
 import { Escrever } from './Escrever'
-import { AvatarDaConversa } from './ListaDeConversas'
+import { Fixadas } from './Fixadas'
+import { AvatarDaConversa } from './AvatarDaConversa'
+import { MenuDaConversa } from './MenuDaConversa'
 import { mostrarConversa } from '@/lib/somDasMensagens'
 import { nomeDaConversa, outroDe, primeiroNome, textoDoAcontecimento } from './textos'
 
@@ -31,6 +37,8 @@ const JUNTAS_MS = 5 * 60 * 1000
 const DIGITANDO_MS = 4000
 /** A partir de quanto rolado para cima aparece o botão de voltar ao fim. */
 const LONGE_DO_FIM_PX = 240
+/** Quanto dura o destaque da mensagem a que a pessoa foi levada. */
+const DESTAQUE_MS = 2200
 
 interface ConversaAbertaProps {
   id: string
@@ -133,6 +141,33 @@ function leituraDe(conversa: Conversa, mensagem: Mensagem, meuId: string): strin
   return `Lida por ${leram.map((m) => primeiroNome(m.name)).join(', ')}`
 }
 
+/** Leva até uma mensagem, mesmo antiga: carrega o que falta, rola até ela e a destaca. */
+function useIrPara(id: string, rolagem: RefObject<HTMLDivElement | null>) {
+  const queryClient = useQueryClient()
+  // Objeto, para ir de novo à mesma mensagem.
+  const [alvo, setAlvo] = useState<{ id: string } | null>(null)
+
+  useEffect(() => {
+    if (!alvo) return
+    rolagem.current
+      ?.querySelector(`[data-mensagem="${alvo.id}"]`)
+      ?.scrollIntoView({ block: 'center' })
+    const prazo = window.setTimeout(() => setAlvo(null), DESTAQUE_MS)
+    return () => window.clearTimeout(prazo)
+  }, [alvo, rolagem])
+
+  const irPara = async (mensagemId: string) => {
+    try {
+      if (await carregarAte(queryClient, id, mensagemId)) setAlvo({ id: mensagemId })
+      else avisar('Essa mensagem não está mais na conversa.', 'erro')
+    } catch (erro) {
+      avisar(mensagemDoErro(erro), 'erro')
+    }
+  }
+
+  return { destacada: alvo?.id, irPara: (mensagemId: string) => void irPara(mensagemId) }
+}
+
 function Mensagens({
   conversa,
   meuId,
@@ -142,6 +177,7 @@ function Mensagens({
   meuId: string
   naCampanha: boolean
 }) {
+  const celular = useCelular()
   const { id } = conversa
   const cores = conversa.type === 'direct' ? {} : coresDe(conversa.members)
   const lista = useMensagens(id)
@@ -150,8 +186,11 @@ function Mensagens({
   const rolagem = useRef<HTMLDivElement>(null)
   const topo = useRef<HTMLDivElement>(null)
   const [longe, setLonge] = useState(false)
+  const [buscando, setBuscando] = useState(false)
+  const [respondendo, setRespondendo] = useState<Mensagem | null>(null)
+  const { destacada, irPara } = useIrPara(id, rolagem)
 
-  const novasPrimeiro = lista.data?.pages.flatMap((p) => p.items) ?? []
+  const novasPrimeiro = lista.data ?? []
   const mensagens = [...novasPrimeiro].reverse()
   const minhaUltima = novasPrimeiro.find((m) => m.type === 'text' && m.author.userId === meuId)
   useLeitura(conversa, meuId, novasPrimeiro[0])
@@ -210,6 +249,9 @@ function Mensagens({
             ) : (
               nomeDaConversa(conversa, meuId)
             )}
+            {conversa.isMuted && (
+              <BellOff aria-label="Silenciada" size={16} strokeWidth={2} className="ms-muda" />
+            )}
           </h2>
           <p>
             {outro
@@ -220,24 +262,39 @@ function Mensagens({
           </p>
         </div>
         {naCampanha && <BotaoDoSom />}
-        {conversa.type === 'group' && (
-          <Link
-            to={`${linkDaConversa(id)}/grupo`}
-            className="ms-icone"
-            aria-label="Ver o grupo"
-            title="Ver o grupo"
-          >
-            <Settings aria-hidden="true" size={20} strokeWidth={1.7} />
-          </Link>
-        )}
+        <button
+          type="button"
+          className="ms-icone"
+          aria-label="Buscar nas mensagens"
+          title="Buscar nas mensagens"
+          aria-expanded={buscando}
+          onClick={() => setBuscando((v) => !v)}
+        >
+          <Search aria-hidden="true" size={19} strokeWidth={1.8} />
+        </button>
+        <MenuDaConversa conversa={conversa} meuId={meuId} />
       </header>
-      {conversa.campaignId && !naCampanha && (
+      {/* No PC, a página põe a voz numa coluna à esquerda. */}
+      {celular && conversa.campaignId && !naCampanha && (
         <CartaoDaChamada
           campanha={{ id: conversa.campaignId, name: nomeDaConversa(conversa, meuId) }}
         />
       )}
 
+      <Fixadas conversa={conversa} meuId={meuId} aoIrPara={irPara} />
+
       <div className="ms-miolo">
+        {buscando && (
+          <BuscaNaConversa
+            conversa={conversa}
+            meuId={meuId}
+            aoFechar={() => setBuscando(false)}
+            aoIrPara={(mensagemId) => {
+              setBuscando(false)
+              irPara(mensagemId)
+            }}
+          />
+        )}
         <div
           ref={rolagem}
           className="ms-mensagens"
@@ -270,19 +327,21 @@ function Mensagens({
                 antes.author.userId === m.author.userId &&
                 Date.parse(m.createdAt) - Date.parse(antes.createdAt) < JUNTAS_MS
               return (
-                <div key={m.id} className="ms-item">
+                <div key={m.id} className="ms-item" data-mensagem={m.id}>
                   {diaNovo && <p className="ms-dia">{dia}</p>}
                   {m.type === 'text' ? (
                     <BolhaDaMensagem
-                      conversaId={id}
+                      conversa={conversa}
                       mensagem={m}
-                      minha={m.author.userId === meuId}
-                      comAutor={conversa.type !== 'direct'}
+                      meuId={meuId}
                       junta={junta}
                       cor={m.author.userId === meuId ? undefined : cores[m.author.userId]}
                       leitura={
                         m === minhaUltima && !m.isDeleted ? leituraDe(conversa, m, meuId) : null
                       }
+                      destacada={m.id === destacada}
+                      aoResponder={setRespondendo}
+                      aoIrPara={irPara}
                     />
                   ) : (
                     <p className="ms-aconteceu">{textoDoAcontecimento(m, meuId)}</p>
@@ -317,7 +376,13 @@ function Mensagens({
           `${escrevendo.join(', ')} ${escrevendo.length === 1 ? 'está' : 'estão'} digitando…`}
       </p>
       {conversa.canSend ? (
-        <Escrever conversaId={id} aoEnviar={enviar} />
+        <Escrever
+          conversa={conversa}
+          meuId={meuId}
+          resposta={respondendo}
+          aoTirarResposta={() => setRespondendo(null)}
+          aoEnviar={enviar}
+        />
       ) : (
         <p className="ms-fechada">
           Vocês não são mais amigos. O histórico continua aqui, mas para conversar é preciso refazer

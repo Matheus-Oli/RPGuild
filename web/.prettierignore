@@ -3,3 +3,4 @@ _originais
 public
 package-lock.json
 src/components/reactbits
+src/features/mensagens/emojis.json

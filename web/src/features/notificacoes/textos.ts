@@ -256,6 +256,17 @@ const TIPOS: Record<string, Montador> = {
     acao: { rotulo: 'Abrir conversa', para: `/mensagens/${id(d, 'conversationId')}` },
   }),
 
+  conversation_mention: (d) => ({
+    categoria: 'mensagem',
+    partes: [
+      n(pessoa(d, 'name', 'nick')),
+      t(' mencionou você'),
+      ...(texto(d, 'groupName') ? [t(' em '), n(texto(d, 'groupName'))] : []),
+      t('.'),
+    ],
+    acao: { rotulo: 'Abrir conversa', para: `/mensagens/${id(d, 'conversationId')}` },
+  }),
+
   call_started: (d) => ({
     categoria: 'chamada',
     partes: [

@@ -2,7 +2,7 @@ import { ChevronRight, Plus } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { useCelular } from '@/features/agenda/useCelular'
+import { useCelular } from '@/lib/useCelular'
 import { ModalNovaFicha } from '@/features/fichas/ModalNovaFicha'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { useFichas, type FichaDaLista } from '@/lib/api/fichas'
@@ -103,8 +103,8 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
   const visiveis = naAba.filter(
     (f) =>
       !termo ||
-      bateComABusca({ userId: f.id, name: f.name, nick: f.owner.nick, avatarUrl: null }, termo) ||
-      bateComABusca({ ...f.owner, avatarUrl: null }, termo),
+      bateComABusca({ name: f.name, nick: f.owner.nick }, termo) ||
+      bateComABusca(f.owner, termo),
   )
   const naAbaDeMinhas = !mestre || aba === 'minhas'
 

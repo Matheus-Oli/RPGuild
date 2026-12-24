@@ -28,6 +28,7 @@ public sealed class NotificationHub(ConversaService conversas, ChamadaService ch
         public const string NotificationsReadAll = nameof(NotificationsReadAll);
         public const string NotificationDeleted = nameof(NotificationDeleted);
         public const string ConversationMessage = nameof(ConversationMessage);
+        public const string ConversationMessageChanged = nameof(ConversationMessageChanged);
         public const string ConversationMessageDeleted = nameof(ConversationMessageDeleted);
         public const string ConversationRead = nameof(ConversationRead);
         public const string ConversationChanged = nameof(ConversationChanged);

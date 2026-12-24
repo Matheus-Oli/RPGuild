@@ -12,6 +12,9 @@ public sealed class HubConversasTempoReal(IHubContext<NotificationHub> hub) : IC
     public Task MensagemAsync(IReadOnlyCollection<Guid> para, MensagemNaConversaEvento evento, CancellationToken cancellationToken) =>
         Usuarios(para).SendAsync(NotificationHub.Eventos.ConversationMessage, evento, cancellationToken);
 
+    public Task MensagemMudouAsync(IReadOnlyCollection<Guid> para, MensagemNaConversaEvento evento, CancellationToken cancellationToken) =>
+        Usuarios(para).SendAsync(NotificationHub.Eventos.ConversationMessageChanged, evento, cancellationToken);
+
     public Task MensagemApagadaAsync(IReadOnlyCollection<Guid> para, MensagemApagadaEvento evento, CancellationToken cancellationToken) =>
         Usuarios(para).SendAsync(NotificationHub.Eventos.ConversationMessageDeleted, evento, cancellationToken);
 

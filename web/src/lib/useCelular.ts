@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-/** O mesmo corte do menu: abaixo de 1024 px, a Agenda usa o layout do celular. */
+/** O mesmo corte do menu: abaixo de 1024 px, vale o layout do celular. */
 const CELULAR = '(max-width: 1023.98px)'
 
 function assinar(avisar: () => void) {

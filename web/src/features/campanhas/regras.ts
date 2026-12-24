@@ -25,7 +25,7 @@ export const semAcento = (texto: string) =>
     .toLowerCase()
 
 /** A pessoa bate com a busca pelo nome ou pelo nick (com ou sem @). */
-export function bateComABusca(pessoa: Pessoa, busca: string): boolean {
+export function bateComABusca(pessoa: Pick<Pessoa, 'name' | 'nick'>, busca: string): boolean {
   const termo = semAcento(busca.trim().replace(/^@/, ''))
   if (!termo) return true
   return semAcento(pessoa.name).includes(termo) || semAcento(pessoa.nick).includes(termo)

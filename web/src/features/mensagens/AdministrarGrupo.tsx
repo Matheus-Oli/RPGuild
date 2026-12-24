@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, UserMinus } from 'lucide-react'
+import { ArrowLeft, Camera, UserMinus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
@@ -16,13 +16,18 @@ import {
   NOME_DO_GRUPO_MAXIMO,
   renomearGrupo,
   tirarDoGrupo,
+  trocarFotoDoGrupo,
   type Conversa,
   type MembroDaConversa,
 } from '@/lib/api/conversas'
 import { mensagemDoErro } from '@/lib/api/formulario'
+import { enviarImagem } from '@/lib/api/uploads'
 import { linkDoPerfil } from '@/lib/api/usuarios'
 import { avisar } from '@/lib/avisos'
+import { useSeletorDeImagem } from '@/features/campanhas/useSeletorDeImagem'
+import { FOTO_DO_GRUPO } from './FotoDoGrupo'
 import { EscolherAmigos } from './EscolherAmigos'
+import { AvatarDaConversa } from './AvatarDaConversa'
 
 /** O grupo por dentro: quem está nele, sair e, para quem administra, nome, membros e excluir. */
 export function AdministrarGrupo({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
@@ -52,6 +57,16 @@ export function AdministrarGrupo({ conversa, meuId }: { conversa: Conversa; meuI
     }
   }
 
+  const foto = useSeletorDeImagem(FOTO_DO_GRUPO, (escolhida) => {
+    if (escolhida.tipo !== 'nova') return
+    const { imagem, url } = escolhida
+    URL.revokeObjectURL(url)
+    void rodar(
+      async () => trocarFotoDoGrupo(conversa.id, await enviarImagem(imagem, 'group')),
+      'Foto do grupo atualizada.',
+    )
+  })
+
   const renomear = (e: FormEvent) => {
     e.preventDefault()
     void rodar(() => renomearGrupo(conversa.id, nome.trim()), 'Nome do grupo atualizado.')
@@ -80,12 +95,38 @@ export function AdministrarGrupo({ conversa, meuId }: { conversa: Conversa; meuI
         <Link to={linkDaConversa(conversa.id)} className="ms-icone" aria-label="Voltar à conversa">
           <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.8} />
         </Link>
+        <AvatarDaConversa conversa={conversa} meuId={meuId} />
         <div className="ms-cab-txt">
           <h2>{conversa.name}</h2>
           <p>{conversa.members.length === 1 ? '1 pessoa' : `${conversa.members.length} pessoas`}</p>
         </div>
       </header>
       <div className="ms-painel">
+        {souDono && (
+          <section className="ms-foto-do-grupo">
+            <AvatarDaConversa conversa={conversa} meuId={meuId} />
+            <div>
+              <button type="button" className="ms-botao" disabled={ocupado} onClick={foto.abrir}>
+                <Camera aria-hidden="true" size={17} strokeWidth={1.8} />
+                {conversa.imageUrl ? 'Trocar a foto' : 'Pôr uma foto'}
+              </button>
+              {conversa.imageUrl && (
+                <button
+                  type="button"
+                  className="ms-texto ms-perigo"
+                  disabled={ocupado}
+                  onClick={() =>
+                    void rodar(() => trocarFotoDoGrupo(conversa.id, null), 'Foto tirada.')
+                  }
+                >
+                  Tirar a foto
+                </button>
+              )}
+            </div>
+            {foto.erro && <p role="alert">{foto.erro}</p>}
+            {foto.elemento}
+          </section>
+        )}
         {souDono && (
           <form onSubmit={renomear}>
             <Campo id="nome-do-grupo" rotulo="Nome do grupo">

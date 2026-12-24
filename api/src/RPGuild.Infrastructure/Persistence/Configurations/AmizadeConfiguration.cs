@@ -27,6 +27,9 @@ public sealed class AmizadeConfiguration : IEntityTypeConfiguration<Amizade>
             .HasMaxLength(10)
             .IsRequired();
 
+        builder.Property(a => a.ApelidoDoRequester).HasColumnName("requester_alias").HasMaxLength(Amizade.ApelidoTamanhoMaximo);
+        builder.Property(a => a.ApelidoDoAddressee).HasColumnName("addressee_alias").HasMaxLength(Amizade.ApelidoTamanhoMaximo);
+
         // Nome fixo: esta configuração roda antes da que renomeia a tabela de usuários para "users".
         builder.HasOne<ApplicationUser>()
             .WithMany()

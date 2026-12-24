@@ -12,8 +12,8 @@ import { expandirChamada, useCartaoNaTela, useChamada } from './estado'
 const juntar = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
 
 /**
- * O chat de voz: quem está nele e o botão para entrar ou os controles. É uma coluna à esquerda do Chat da campanha
- * no PC e uma faixa em cima da conversa no celular e na página Mensagens.
+ * O chat de voz: quem está nele e o botão para entrar ou os controles. É uma coluna à esquerda da conversa no PC
+ * (no Chat da campanha e em Mensagens) e uma faixa em cima dela no celular.
  */
 export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: string } }) {
   const naApi = useQuemEstaNaChamada(campanha.id)
@@ -45,7 +45,10 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
       </header>
       {pessoas.length === 0 ? (
         <div className="voz-cartao-vazio">
-          <Headphones aria-hidden="true" size={40} strokeWidth={1.4} />
+          <span className="voz-cartao-fone">
+            <Headphones aria-hidden="true" size={34} strokeWidth={1.5} />
+          </span>
+          <strong>Ninguém na chamada</strong>
           <p>Entre para conversar com a mesa. O grupo recebe um aviso.</p>
         </div>
       ) : (

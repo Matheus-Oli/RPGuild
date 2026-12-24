@@ -279,7 +279,7 @@ Imagens ficam no Supabase Storage, no bucket público `imagens`. A API não rece
 
 **Fluxo**
 
-1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)), `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)) e `message` (foto de uma [conversa](#conversas)). Outro tipo responde 400 ("ainda não suportado").
+1. O front chama `POST /api/uploads/sign` com o `type` e o `contentType` do arquivo. Tipos: `avatar`, `cover` e `banner` (os dois últimos da [campanha](#campanhas)), `portrait` (da [ficha](#fichas)) `document` (imagem dentro de um [documento](#documentos)), `mindmap` (imagem de um item de um [mapa mental](#mapas-mentais)), `message` (foto de uma [conversa](#conversas)) e `group` (foto de um grupo de conversa). Outro tipo responde 400 ("ainda não suportado").
 2. `contentType` permitido (o mesmo para todos os tipos): `image/jpeg`, `image/png`, `image/webp`, `image/gif`. A API escolhe o path, com a extensão vinda do `contentType` (`jpg`, `png`, `webp`, `gif`):
    - avatar: `avatars/{userId}/{guid}.{ext}`;
    - capa e banner: `campaigns/{userId}/{guid}.{ext}`. A pasta é de quem sobe, porque a campanha ainda não existe na hora do upload;
@@ -321,12 +321,13 @@ Amizades entre usuários. Todos os endpoints exigem `Authorization: Bearer` (401
 
 | Endpoint                                  | Entrada         | Saída                                                                                                                                     |
 | ----------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/friends`                        | —               | 200 `[{userId, name, nick, avatarUrl, campaignsInCommon, friendsSince}]`                                                                  |
+| `GET /api/friends`                        | —               | 200 `[{userId, name, nick, avatarUrl, campaignsInCommon, friendsSince, alias}]`                                                           |
 | `GET /api/friends/requests`               | —               | 200 `{received: [{id, from, createdAt}], sent: [{id, to, createdAt}]}`                                                                    |
 | `POST /api/friends/requests`              | `{emailOrNick}` | 201 `{id, to, createdAt}` · 400 vazio, inválido ou para si mesmo · 404 ninguém com esse e-mail ou nick · 409 já amigos ou pedido pendente |
 | `POST /api/friends/requests/{id}/accept`  | —               | 204 · 404 pedido inexistente ou que não é para mim · 409 não está pendente                                                                |
 | `POST /api/friends/requests/{id}/decline` | —               | 204 · 404 · 409 (mesmas regras do aceite)                                                                                                 |
 | `DELETE /api/friends/requests/{id}`       | —               | 204 (cancela o pedido enviado) · 404 inexistente ou não é meu · 409 não está pendente                                                     |
+| `PUT /api/friends/{userId}/alias`         | `{alias}`       | 204: apelido particular, até 40 caracteres; vazio ou `null` tira. Só quem deu vê, e some com a amizade · 404 se não são amigos            |
 | `DELETE /api/friends/{userId}`            | —               | 204 (desfaz a amizade) · 404 se não são amigos                                                                                            |
 
 `from` e `to` são `{userId, name, nick, avatarUrl}`.
@@ -1322,11 +1323,27 @@ Mensagens privadas entre amigos (1 a 1), em grupo e no chat de cada campanha, em
 | `POST /{id}/messages` `{text, image?}`            | envia texto (até 2000 caracteres), uma foto ou os dois                                                 |
 | `DELETE /{id}/messages/{messageId}`               | apaga para todos a própria mensagem: o texto e a foto somem e fica o aviso de mensagem apagada         |
 | `POST /{id}/read`                                 | marca como lida até uma mensagem                                                                       |
+| `PUT /{id}/messages/{messageId}` `{text}`         | edita o texto da própria mensagem, sem prazo; a resposta traz `editedAt`                               |
+| `PUT /{id}/messages/{messageId}/reaction` `{emoji}` | reage, troca a reação ou tira (`null`); uma por pessoa                                               |
+| `PUT /{id}/messages/{messageId}/pin` `{pinned}`   | fixa ou solta; quem pode escrever pode fixar, até 20 por conversa                                      |
+| `PUT /{id}/messages/{messageId}/vote` `{option, answer}` | responde uma data da votação: `yes`, `maybe`, `no` ou `null`; 409 com ela encerrada             |
+| `PUT /{id}/messages/{messageId}/poll` `{closed}`  | encerra ou reabre a votação (quem abriu ou o mestre)                                                   |
+| `GET /{id}/messages/pinned`                       | as fixadas                                                                                             |
+| `GET /{id}/messages/search?search=&cursor=`       | busca no texto, sem diferenciar acento nem maiúscula                                                   |
+| `GET /{id}/cards`                                 | as rolagens, fichas e documentos que a pessoa pode mandar ali                                          |
+| `PUT /{id}/image` `{path}`                        | põe ou tira (`null`) a foto do grupo (só o dono)                                                       |
+| `PUT /{id}/mute` `{muted}`                        | silencia a conversa para quem pediu                                                                    |
 
 - **Amizade:** no 1 a 1, só amigos escrevem. Se a amizade acabar, o histórico continua legível e o envio é recusado; refeita a amizade, a mesma conversa volta. No grupo, a amizade só conta para pôr alguém.
 - **Grupo:** até 20 pessoas e nome de até 60 caracteres. Quem entra só vê as mensagens dali em diante. Se o dono sai, passa a ser quem está há mais tempo; quando sai o último, o grupo é apagado. Criar, renomear, entrar, sair e ser tirado viram mensagens do sistema.
 - **Chat da campanha** (`type: "campaign"`, com `campaignId` e o nome da campanha): uma conversa por campanha, criada com ela. Participam o mestre e os jogadores: a entrada e a saída são gravadas junto com as da campanha (`CampanhaRepository` e `SaidaRepository`), e ninguém administra pelas rotas de grupo (404). Quem entra lê tudo desde o começo, sem contar como não lido. Só vai para a lista depois da primeira mensagem. A regra da mesa `chatOff` em `optionalRules` desliga: some da lista e o envio dá 403, mas as mensagens ficam. Excluir a campanha apaga o chat.
 - **Foto:** `image` é `{path, width, height}`, com o `path` do [upload](#uploads) de tipo `message` feito por quem envia (outro responde 400); na resposta, `{url, width, height}`. O navegador reduz a foto antes de subir (a API nunca vê o arquivo; no Storage o limite é o do bucket). A foto sai do Storage com a mensagem apagada, o grupo, a campanha, a limpeza de 1 ano ou a conta, se nenhuma outra mensagem a usar (`FotosDasConversas`; falha só vai para o log). O bucket é público: quem tiver o endereço de uma foto consegue abri-la, mesmo fora da conversa.
+- **Resposta:** `replyToId` no envio; a mensagem traz `replyTo` com o autor e o trecho. Quem entrou no grupo depois da mensagem citada não vê o trecho, nem pelo tempo real.
+- **Menção:** `mentions` lista quem foi citado com @nick e participa da conversa. Gera `conversation_mention` no sininho e no aparelho, mesmo com a conversa silenciada.
+- **Silenciada** (`isMuted`): sem som, sininho nem push. As não lidas continuam contando na lista.
+- **Cartão:** `card` manda uma rolagem da própria pessoa (cópia do resultado), uma ficha (a própria; o mestre, qualquer uma da campanha) ou um documento (o próprio ou um público). Só quando todos da conversa estão na campanha do item. O cartão **não dá acesso**: cada pessoa abre só o que já podia abrir (`canOpen`).
+- **Votação do melhor dia:** `poll: {dates}` no envio, só no chat da campanha, com 2 a 14 datas distintas, no futuro e até 1 ano à frente. A mensagem traz `poll: {options: [{startsAt, votes}], closedAt}`; só contam os votos de quem ainda está na campanha.
+- **Foto do grupo:** [upload](#uploads) de tipo `group`; na conversa, `imageUrl`.
 - **Limite:** 15 mensagens a cada 10 s por pessoa em cada conversa; acima disso, 429.
 - **Guarda de 1 ano:** o job `limpeza-de-mensagens` apaga as mais antigas (veja [Jobs](#jobs-hangfire)).
 - **Exclusão da conta:** as conversas 1 a 1 da pessoa são apagadas, e ela sai dos grupos pela mesma regra do dono.
@@ -1334,12 +1351,12 @@ Mensagens privadas entre amigos (1 a 1), em grupo e no chat de cada campanha, em
 
 **Avisos de mensagem nova** (`AvisosDeMensagem`): 3 s depois do envio, quem ainda não leu é avisado; quem está com a conversa aberta já leu e não recebe nada. Numa rajada, só a última mensagem avisa.
 
-- **Sininho:** `conversation_message`, com `{conversationId, groupName, userId, name, nick}`. Um por conversa até a pessoa ler; ler a conversa, sair do grupo ou excluí-lo marca o aviso como lido.
+- **Sininho:** `conversation_message`, com `{conversationId, groupName, userId, name, nick}`. Um por conversa até a pessoa ler; ler a conversa, sair do grupo ou excluí-lo marca o aviso como lido. A menção com @ usa `conversation_mention`, com os mesmos dados.
 - **Aparelho (Web Push):** para cada navegador em que a pessoa ligou, com quem escreveu e o começo do texto (até 140 caracteres), cifrado para só o aparelho ler. Rotas em `/api/push`: `GET /key` (a chave pública), `PUT /subscription` `{endpoint, p256dh, auth}` e `DELETE /subscription` `{endpoint}`. Só são aceitos endereços dos serviços do Google, da Apple, da Mozilla e da Microsoft; até 10 aparelhos por pessoa. A assinatura que o serviço diz não existir mais é apagada, e trocar a senha ou o e-mail apaga todas (o aparelho em uso liga de novo sozinho na próxima visita).
 - **Chaves:** o par VAPID sai da `Jwt:Key` (HKDF), então não há variável nova no `.env`.
 - **Fila:** na memória (`FilaDeAvisosDeMensagem`), sem gravar jobs no banco. Se a API reiniciar, os avisos dos últimos segundos se perdem, e a mensagem continua como não lida.
 
-**Tempo real:** eventos do `NotificationHub`, só para quem participa: `ConversationMessage` `{conversationId, message}`, `ConversationMessageDeleted` `{conversationId, messageId}`, `ConversationRead` `{conversationId, userId, readUntil}`, `ConversationTyping` `{conversationId, userId}` e `ConversationChanged` `{conversationId, action: "created" | "updated" | "deleted"}` (`deleted` também para quem saiu ou foi tirado). A emissão fica no `EventosDasConversas`, com a porta `IConversasTempoReal`; falha ao empurrar só vira log.
+**Tempo real:** eventos do `NotificationHub`, só para quem participa: `ConversationMessage` `{conversationId, message}`, `ConversationMessageChanged` `{conversationId, message}` (edição, reação, fixar e voto), `ConversationMessageDeleted` `{conversationId, messageId}`, `ConversationRead` `{conversationId, userId, readUntil}`, `ConversationTyping` `{conversationId, userId}` e `ConversationChanged` `{conversationId, action: "created" | "updated" | "deleted"}` (`deleted` também para quem saiu ou foi tirado). A emissão fica no `EventosDasConversas`, com a porta `IConversasTempoReal`; falha ao empurrar só vira log.
 
 ## Chamada de voz
 

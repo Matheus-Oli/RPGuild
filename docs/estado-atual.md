@@ -221,6 +221,10 @@ Decisões do Matheus:
 - Vem ligado; o mestre desliga em Configurações, Seções, sem perder as mensagens.
 - Quem entra na campanha depois lê todo o histórico (até 1 ano, como no chat privado).
 
+**Melhorias do chat** (24/12/2026), pedidas pelo Matheus para entrar tudo junto, nas conversas privadas, nos grupos e no chat da campanha: editar, excluir e reagir pelo menu da mensagem; mais emojis; foto do grupo; apelido para amigo; responder; silenciar; mencionar com @; fixar; buscar; mandar rolagem, ficha e documento de uma campanha em comum; votação do melhor dia da sessão no chat da campanha. Mandar ficha ou documento não dá acesso a quem não tinha.
+
+Na página Mensagens do PC, as conversas são só avatares, com o nome ao passar o mouse, e o chat de voz fica sempre numa coluna à esquerda da conversa, com aviso quando está vazio (pedido dele, 24/12/2026).
+
 Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 
 ## Chamada de voz na campanha (24/12/2026)

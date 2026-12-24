@@ -13,6 +13,8 @@ public enum StatusDaAmizade
 /// </summary>
 public sealed class Amizade
 {
+    public const int ApelidoTamanhoMaximo = 40;
+
     private Amizade()
     {
     }
@@ -32,6 +34,12 @@ public sealed class Amizade
     /// </summary>
     public DateTimeOffset? RespondedAt { get; private set; }
 
+    /// <summary>Como quem pediu chama o outro. Só ele vê.</summary>
+    public string? ApelidoDoRequester { get; private set; }
+
+    /// <summary>Como quem recebeu o pedido chama o outro. Só ele vê.</summary>
+    public string? ApelidoDoAddressee { get; private set; }
+
     public bool EstaPendente => Status == StatusDaAmizade.Pendente;
 
     public static Amizade Pedir(Guid de, Guid para, DateTimeOffset agora)
@@ -49,6 +57,28 @@ public sealed class Amizade
             Status = StatusDaAmizade.Pendente,
             CreatedAt = agora,
         };
+    }
+
+    /// <summary>
+    /// O apelido que <paramref name="userId"/> deu ao outro, ou null.
+    /// </summary>
+    public string? ApelidoDadoPor(Guid userId) => userId == RequesterId ? ApelidoDoRequester : ApelidoDoAddressee;
+
+    public void DarApelido(Guid userId, string? apelido)
+    {
+        if (!Envolve(userId))
+        {
+            throw new ArgumentException("Só um dos dois amigos dá apelido.", nameof(userId));
+        }
+
+        if (userId == RequesterId)
+        {
+            ApelidoDoRequester = apelido;
+        }
+        else
+        {
+            ApelidoDoAddressee = apelido;
+        }
     }
 
     public bool Envolve(Guid userId) => RequesterId == userId || AddresseeId == userId;

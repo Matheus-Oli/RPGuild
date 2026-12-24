@@ -5,6 +5,7 @@ import {
   type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { create } from 'zustand'
 import { useEventoDoSininho, useReconexaoDoSininho } from '@/lib/tempo-real/sininho'
 import { fecharAvisoDaConversa } from '@/lib/avisosNoAparelho'
@@ -14,13 +15,21 @@ import { api } from './client'
 import { mensagemDoErro } from './formulario'
 import { useUsuario } from './me'
 import { isApiError } from './problem'
+import type { Rolagem } from './rolagens'
 import { subirImagem } from './uploads'
 import { useSessao } from './session'
-import type { Pessoa } from './taberna'
+import { useApelidos, type Pessoa } from './taberna'
 
 /** `text` é de alguém; os outros contam algo que aconteceu no grupo (`text` traz o nome envolvido). */
 export type TipoDaMensagem =
-  'text' | 'group_created' | 'group_renamed' | 'member_added' | 'member_removed' | 'member_left'
+  | 'text'
+  | 'group_created'
+  | 'group_renamed'
+  | 'group_photo_changed'
+  | 'group_photo_removed'
+  | 'member_added'
+  | 'member_removed'
+  | 'member_left'
 
 export interface FotoDaMensagem {
   url: string
@@ -28,15 +37,67 @@ export interface FotoDaMensagem {
   height: number
 }
 
+export type TipoDoCartao = 'roll' | 'sheet' | 'document'
+
+/** Uma rolagem, uma ficha ou um documento mandado na conversa. */
+export interface CartaoDaMensagem {
+  type: TipoDoCartao
+  id: string
+  campaignId: string
+  /** O nome da ficha, o título do documento ou o teste da rolagem, da hora do envio. */
+  name: string
+  /** Se eu tenho acesso à ficha ou ao documento agora. */
+  canOpen: boolean
+  /** A rolagem como estava na hora do envio. */
+  roll: Rolagem | null
+}
+
+/** O começo da mensagem que outra responde. */
+export interface Citacao {
+  id: string
+  author: Pessoa
+  text: string
+  hasImage: boolean
+  cardType: TipoDoCartao | 'poll' | null
+  isDeleted: boolean
+}
+
+export type RespostaDaVotacao = 'yes' | 'maybe' | 'no'
+
+/** A votação do melhor dia, no chat da campanha. */
+export interface VotacaoDoDia {
+  /** Da data mais próxima para a mais distante. */
+  options: {
+    startsAt: string
+    votes: { userId: string; name: string; answer: RespostaDaVotacao }[]
+  }[]
+  closedAt: string | null
+}
+
+export interface Reacao {
+  userId: string
+  name: string
+  emoji: string
+}
+
 export interface Mensagem {
   id: string
   author: Pessoa
   type: TipoDaMensagem
-  /** Vazio quando a mensagem foi apagada ou é só uma foto. */
+  /** Vazio quando a mensagem foi apagada ou é só uma foto ou um cartão. */
   text: string
   image: FotoDaMensagem | null
+  card: CartaoDaMensagem | null
+  /** Null também para quem entrou no grupo depois da mensagem citada. */
+  replyTo: Citacao | null
+  /** Os ids de quem o texto menciona. */
+  mentions: string[]
+  reactions: Reacao[]
   isDeleted: boolean
   createdAt: string
+  editedAt: string | null
+  pinnedAt: string | null
+  poll: VotacaoDoDia | null
 }
 
 export interface MembroDaConversa extends Pessoa {
@@ -61,6 +122,25 @@ export interface Conversa {
   /** Na conversa de dois, só enquanto são amigos. */
   canSend: boolean
   activityAt: string
+  /** A foto do grupo. */
+  imageUrl: string | null
+  /** Só as menções a mim avisam. */
+  isMuted: boolean
+  /** Alguma das não lidas me menciona. */
+  isMentioned: boolean
+}
+
+/** `GET /api/conversations/{id}/cards`: o que posso mandar como cartão nesta conversa. */
+export interface ParaMandar {
+  /** As minhas, as mais novas primeiro. */
+  rolls: Rolagem[]
+  /** As campanhas em que todos da conversa estão. */
+  campaigns: {
+    id: string
+    name: string
+    sheets: { id: string; name: string }[]
+    documents: { id: string; name: string }[]
+  }[]
 }
 
 interface PaginaDeMensagens {
@@ -81,21 +161,63 @@ export const chaveDasConversas = ['conversas'] as const
 const chaveDaLista = [...chaveDasConversas, 'lista'] as const
 const chaveDaConversa = (id: string) => [...chaveDasConversas, 'uma', id] as const
 const chaveDasMensagens = (id: string) => [...chaveDasConversas, 'mensagens', id] as const
+const chaveDasFixadas = (id: string) => [...chaveDasConversas, 'fixadas', id] as const
+const chaveDaBusca = (id: string) => [...chaveDasConversas, 'busca', id] as const
 
 export const linkDaConversa = (id: string) => `/mensagens/${id}`
 
-export function useConversas() {
+type Apelidos = Record<string, string>
+
+/** O apelido que dei à pessoa no lugar do nome dela. */
+const comApelido = <T extends { userId: string; name: string }>(
+  pessoa: T,
+  apelidos: Apelidos,
+): T => (apelidos[pessoa.userId] ? { ...pessoa, name: apelidos[pessoa.userId] } : pessoa)
+
+const mensagemComApelidos = (m: Mensagem, apelidos: Apelidos): Mensagem => ({
+  ...m,
+  author: comApelido(m.author, apelidos),
+  replyTo: m.replyTo && { ...m.replyTo, author: comApelido(m.replyTo.author, apelidos) },
+  reactions: m.reactions.map((r) => comApelido(r, apelidos)),
+  poll: m.poll && {
+    ...m.poll,
+    options: m.poll.options.map((o) => ({
+      ...o,
+      votes: o.votes.map((v) => comApelido(v, apelidos)),
+    })),
+  },
+})
+
+const conversaComApelidos = (c: Conversa, apelidos: Apelidos): Conversa => ({
+  ...c,
+  members: c.members.map((m) => comApelido(m, apelidos)),
+  lastMessage: c.lastMessage && mensagemComApelidos(c.lastMessage, apelidos),
+})
+
+function useLista<T = Conversa[]>(select?: (lista: Conversa[]) => T) {
   const logado = useSessao((s) => s.status === 'logado')
   return useQuery({
     queryKey: chaveDaLista,
     queryFn: ({ signal }) => api<Conversa[]>(RAIZ, { signal }),
     enabled: logado,
     refetchOnWindowFocus: true,
+    select,
   })
+}
+
+export function useConversas() {
+  const apelidos = useApelidos()
+  return useLista(
+    useCallback(
+      (lista: Conversa[]) => lista.map((c) => conversaComApelidos(c, apelidos)),
+      [apelidos],
+    ),
+  )
 }
 
 /** Uma conversa: a da lista ou, se ela ainda não tem mensagem (e por isso não está lá), a buscada. */
 export function useConversa(id: string) {
+  const apelidos = useApelidos()
   const lista = useConversas()
   const daLista = lista.data?.find((c) => c.id === id)
   const avulsa = useQuery({
@@ -104,7 +226,7 @@ export function useConversa(id: string) {
     enabled: !lista.isPending && !daLista,
   })
   return {
-    conversa: daLista ?? avulsa.data,
+    conversa: daLista ?? (avulsa.data && conversaComApelidos(avulsa.data, apelidos)),
     carregando: lista.isPending || (!daLista && avulsa.isPending),
     erro: avulsa.error,
   }
@@ -116,7 +238,7 @@ export function useConversa(id: string) {
  */
 export function useChatDaCampanha(campanhaId: string) {
   const queryClient = useQueryClient()
-  const lista = useConversas()
+  const lista = useLista()
   const daLista = lista.data?.find((c) => c.campaignId === campanhaId)
   const avulsa = useQuery({
     queryKey: [...chaveDasConversas, 'campanha', campanhaId],
@@ -132,37 +254,120 @@ export function useChatDaCampanha(campanhaId: string) {
 
 /** Mensagens não lidas do chat de uma campanha. */
 export function useNaoLidasDaCampanha(campanhaId: string): number {
-  return useConversas().data?.find((c) => c.campaignId === campanhaId)?.unread ?? 0
+  const chat = useLista().data?.find((c) => c.campaignId === campanhaId)
+  return chat ? noTotal(chat) : 0
 }
 
 /** Mensagens não lidas de todas as conversas, mais os grupos novos. */
 export function useMensagensNaoLidas(): number {
   const logado = useSessao((s) => s.status === 'logado')
-  const { data } = useConversas()
+  const { data } = useLista()
   if (!logado || !data) return 0
-  return data.reduce((total, c) => total + naoLidasDe(c), 0)
+  return data.reduce((total, c) => total + noTotal(c), 0)
 }
 
 /** Grupos em que me puseram e que ainda não abri, sem mensagem: os únicos que não têm aviso no sininho. */
 export function useGruposNovos(): number {
   const logado = useSessao((s) => s.status === 'logado')
-  const { data } = useConversas()
+  const { data } = useLista()
   return logado && data ? data.filter((c) => c.isNew && c.unread === 0).length : 0
 }
 
 export const naoLidasDe = (c: Conversa) => c.unread || (c.isNew ? 1 : 0)
+
+/** A silenciada fica fora do número do ícone, a não ser que alguém me mencione nela. */
+const noTotal = (c: Conversa) => (c.isMuted ? Number(c.isMentioned) : naoLidasDe(c))
+
+const comCursor = (cursor: string | null) => (cursor ? `cursor=${encodeURIComponent(cursor)}` : '')
+
+/** As mensagens das páginas em cache numa lista só, das mais novas para as mais antigas. */
+function useJuntarPaginas() {
+  const apelidos = useApelidos()
+  return useCallback(
+    ({ pages }: MensagensEmCache) =>
+      pages.flatMap((p) => p.items.map((m) => mensagemComApelidos(m, apelidos))),
+    [apelidos],
+  )
+}
 
 /** As mensagens, das mais novas para as mais antigas, em páginas pelo `nextCursor`. */
 export function useMensagens(id: string) {
   return useInfiniteQuery({
     queryKey: chaveDasMensagens(id),
     queryFn: ({ pageParam, signal }) =>
+      api<PaginaDeMensagens>(`${RAIZ}/${id}/messages?${comCursor(pageParam)}`, { signal }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (ultima) => ultima.nextCursor,
+    select: useJuntarPaginas(),
+  })
+}
+
+/** Carrega as páginas até essa mensagem. Devolve se ela está em cache no fim. */
+export async function carregarAte(
+  queryClient: QueryClient,
+  id: string,
+  mensagemId: string,
+): Promise<boolean> {
+  const chave = chaveDasMensagens(id)
+  // Uma página mais antiga chegando ao mesmo tempo entraria repetida.
+  await queryClient.cancelQueries({ queryKey: chave })
+  for (;;) {
+    const antes = queryClient.getQueryData<MensagensEmCache>(chave)
+    if (!antes) return false
+    if (antes.pages.some((p) => p.items.some((m) => m.id === mensagemId))) return true
+    const cursor = antes.pages.at(-1)?.nextCursor ?? null
+    if (!cursor) return false
+    const pagina = await api<PaginaDeMensagens>(
+      `${RAIZ}/${id}/messages?${comCursor(cursor)}&until=${mensagemId}`,
+    )
+    queryClient.setQueryData<MensagensEmCache>(chave, (cache) =>
+      cache && cache.pages.at(-1)?.nextCursor === cursor
+        ? { pages: [...cache.pages, pagina], pageParams: [...cache.pageParams, cursor] }
+        : cache,
+    )
+  }
+}
+
+/** As fixadas, a fixada por último primeiro. */
+export function useFixadas(id: string) {
+  const apelidos = useApelidos()
+  return useQuery({
+    queryKey: chaveDasFixadas(id),
+    queryFn: ({ signal }) => api<Mensagem[]>(`${RAIZ}/${id}/messages/pinned`, { signal }),
+    select: useCallback(
+      (lista: Mensagem[]) => lista.map((m) => mensagemComApelidos(m, apelidos)),
+      [apelidos],
+    ),
+  })
+}
+
+/** O menor texto que a API procura. */
+export const BUSCA_MINIMA = 2
+export const BUSCA_MAXIMA = 100
+
+export function useBuscaNasMensagens(id: string, texto: string) {
+  return useInfiniteQuery({
+    queryKey: [...chaveDaBusca(id), texto],
+    queryFn: ({ pageParam, signal }) =>
       api<PaginaDeMensagens>(
-        `${RAIZ}/${id}/messages${pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ''}`,
+        `${RAIZ}/${id}/messages/search?search=${encodeURIComponent(texto)}&${comCursor(pageParam)}`,
         { signal },
       ),
     initialPageParam: null as string | null,
     getNextPageParam: (ultima) => ultima.nextCursor,
+    enabled: texto.length >= BUSCA_MINIMA,
+    gcTime: 0,
+    select: useJuntarPaginas(),
+  })
+}
+
+export function useParaMandar(id: string) {
+  return useQuery({
+    queryKey: [...chaveDasConversas, 'cartoes', id],
+    queryFn: ({ signal }) => api<ParaMandar>(`${RAIZ}/${id}/cards`, { signal }),
+    // A rolagem que acabei de fazer tem que estar lá.
+    staleTime: 0,
+    gcTime: 0,
   })
 }
 
@@ -176,8 +381,23 @@ export async function abrirConversaCom(
   return conversa
 }
 
-export function criarGrupo(name: string, userIds: string[]): Promise<Conversa> {
-  return api<Conversa>(`${RAIZ}/groups`, { method: 'POST', body: { name, userIds } })
+/** @param imagePath O path da foto que já subiu (tipo `group`), ou null. */
+export function criarGrupo(
+  name: string,
+  userIds: string[],
+  imagePath: string | null,
+): Promise<Conversa> {
+  return api<Conversa>(`${RAIZ}/groups`, { method: 'POST', body: { name, userIds, imagePath } })
+}
+
+/** Com `null`, o grupo fica sem foto. */
+export function trocarFotoDoGrupo(id: string, path: string | null): Promise<Conversa> {
+  return api<Conversa>(`${RAIZ}/${id}/image`, { method: 'PUT', body: { path } })
+}
+
+/** Só para mim: as mensagens novas param de avisar, menos as que me mencionam. */
+export function silenciarConversa(id: string, muted: boolean): Promise<Conversa> {
+  return api<Conversa>(`${RAIZ}/${id}/mute`, { method: 'PUT', body: { muted } })
 }
 
 export function renomearGrupo(id: string, name: string): Promise<Conversa> {
@@ -201,8 +421,53 @@ export function apagarMensagem(id: string, mensagemId: string): Promise<void> {
   return api<void>(`${RAIZ}/${id}/messages/${mensagemId}`, { method: 'DELETE' })
 }
 
-/** Põe na lista em cache a conversa que a API devolveu. */
+export function editarMensagem(id: string, mensagemId: string, text: string): Promise<Mensagem> {
+  return api<Mensagem>(`${RAIZ}/${id}/messages/${mensagemId}`, { method: 'PUT', body: { text } })
+}
+
+/** Com `null`, tira a minha reação. */
+export function reagir(id: string, mensagemId: string, emoji: string | null): Promise<Mensagem> {
+  return api<Mensagem>(`${RAIZ}/${id}/messages/${mensagemId}/reaction`, {
+    method: 'PUT',
+    body: { emoji },
+  })
+}
+
+export function fixarMensagem(id: string, mensagemId: string, pinned: boolean): Promise<Mensagem> {
+  return api<Mensagem>(`${RAIZ}/${id}/messages/${mensagemId}/pin`, {
+    method: 'PUT',
+    body: { pinned },
+  })
+}
+
+/** Com `null`, tira a minha resposta daquela data. */
+export function votar(
+  id: string,
+  mensagemId: string,
+  option: number,
+  answer: RespostaDaVotacao | null,
+): Promise<Mensagem> {
+  return api<Mensagem>(`${RAIZ}/${id}/messages/${mensagemId}/vote`, {
+    method: 'PUT',
+    body: { option, answer },
+  })
+}
+
+/** Só quem abriu a votação ou o mestre. */
+export function encerrarVotacao(
+  id: string,
+  mensagemId: string,
+  closed: boolean,
+): Promise<Mensagem> {
+  return api<Mensagem>(`${RAIZ}/${id}/messages/${mensagemId}/poll`, {
+    method: 'PUT',
+    body: { closed },
+  })
+}
+
+/** Põe em cache a conversa que a API devolveu. */
 export function guardarConversa(queryClient: QueryClient, conversa: Conversa) {
+  queryClient.setQueryData<Conversa>(chaveDaConversa(conversa.id), (c) => c && conversa)
   queryClient.setQueryData<Conversa[]>(chaveDaLista, (lista) =>
     lista ? porAtividade([conversa, ...lista.filter((c) => c.id !== conversa.id)]) : lista,
   )
@@ -213,6 +478,7 @@ export function esquecerConversa(queryClient: QueryClient, id: string) {
   queryClient.setQueryData<Conversa[]>(chaveDaLista, (lista) => lista?.filter((c) => c.id !== id))
   queryClient.removeQueries({ queryKey: chaveDaConversa(id) })
   queryClient.removeQueries({ queryKey: chaveDasMensagens(id) })
+  queryClient.removeQueries({ queryKey: chaveDasFixadas(id) })
 }
 
 const porAtividade = (lista: Conversa[]) =>
@@ -246,18 +512,74 @@ function porMensagem(queryClient: QueryClient, id: string, mensagem: Mensagem) {
   })
 }
 
-export function marcarApagada(queryClient: QueryClient, id: string, mensagemId: string) {
-  const apagar = (m: Mensagem) =>
-    m.id === mensagemId ? { ...m, text: '', image: null, isDeleted: true } : m
+/** Muda uma mensagem em cache e o trecho dela nas respostas. */
+function mudarMensagem(
+  queryClient: QueryClient,
+  id: string,
+  mensagemId: string,
+  mudar: (m: Mensagem) => Mensagem,
+  citacao: Partial<Citacao>,
+) {
+  const aplicar = (m: Mensagem): Mensagem => {
+    if (m.id === mensagemId) return mudar(m)
+    if (m.replyTo?.id === mensagemId) return { ...m, replyTo: { ...m.replyTo, ...citacao } }
+    return m
+  }
   queryClient.setQueryData<MensagensEmCache>(chaveDasMensagens(id), (antes) =>
     antes
-      ? { ...antes, pages: antes.pages.map((p) => ({ ...p, items: p.items.map(apagar) })) }
+      ? { ...antes, pages: antes.pages.map((p) => ({ ...p, items: p.items.map(aplicar) })) }
       : antes,
   )
   mudarConversa(queryClient, id, (c) => ({
     ...c,
-    lastMessage: c.lastMessage && apagar(c.lastMessage),
+    lastMessage: c.lastMessage && aplicar(c.lastMessage),
   }))
+  void queryClient.invalidateQueries({ queryKey: chaveDaBusca(id) })
+}
+
+export function marcarApagada(queryClient: QueryClient, id: string, mensagemId: string) {
+  mudarMensagem(
+    queryClient,
+    id,
+    mensagemId,
+    (m) => ({
+      ...m,
+      text: '',
+      image: null,
+      card: null,
+      replyTo: null,
+      mentions: [],
+      reactions: [],
+      editedAt: null,
+      pinnedAt: null,
+      poll: null,
+      isDeleted: true,
+    }),
+    { text: '', hasImage: false, cardType: null, isDeleted: true },
+  )
+  tirarDasFixadas(queryClient, id, mensagemId)
+}
+
+const tirarDasFixadas = (queryClient: QueryClient, id: string, mensagemId: string) =>
+  queryClient.setQueryData<Mensagem[]>(chaveDasFixadas(id), (lista) =>
+    lista?.filter((m) => m.id !== mensagemId),
+  )
+
+/** A mensagem editada, fixada ou com outra reação, como a API devolveu. */
+export function trocarMensagem(queryClient: QueryClient, id: string, nova: Mensagem) {
+  mudarMensagem(queryClient, id, nova.id, () => nova, { text: nova.text })
+  if (!nova.pinnedAt) {
+    tirarDasFixadas(queryClient, id, nova.id)
+    return
+  }
+  queryClient.setQueryData<Mensagem[]>(
+    chaveDasFixadas(id),
+    (lista) =>
+      lista &&
+      [nova, ...lista.filter((m) => m.id !== nova.id)].sort(
+        (a, b) => Date.parse(b.pinnedAt ?? '') - Date.parse(a.pinnedAt ?? ''),
+      ),
+  )
 }
 
 /** Marca lida até essa mensagem: o contador zera na hora, antes da resposta da API. */
@@ -267,6 +589,7 @@ export function lerConversa(queryClient: QueryClient, id: string, ate: Mensagem,
     ...c,
     unread: 0,
     isNew: false,
+    isMentioned: false,
     members: c.members.map((m) => (m.userId === meuId ? { ...m, readUntil: ate.createdAt } : m)),
   }))
   api<void>(`${RAIZ}/${id}/read`, { method: 'POST', body: { messageId: ate.id } }).catch(() => {
@@ -279,11 +602,26 @@ export interface FotoParaEnviar extends FotoPronta {
   url: string
 }
 
+/** Um cartão escolhido, com o nome para mostrar enquanto ele não chega. */
+export interface CartaoParaMandar {
+  type: TipoDoCartao
+  id: string
+  name: string
+}
+
+/** O que a caixa de escrever manda. */
+export type NovaMensagem = Pick<Envio, 'texto' | 'foto' | 'cartao' | 'datas' | 'resposta'>
+
 /** Uma mensagem que ainda não chegou ao servidor (`erro`: por que não foi). */
 export interface Envio {
   chave: number
   texto: string
   foto: FotoParaEnviar | null
+  cartao: CartaoParaMandar | null
+  /** As datas da votação do melhor dia (ISO), ou null. */
+  datas: string[] | null
+  /** A mensagem que esta responde. */
+  resposta: Mensagem | null
   erro: string | null
 }
 
@@ -340,7 +678,13 @@ export function useEnviar(id: string) {
         const image = envio.foto && (await subirFoto(envio.foto))
         const mensagem = await api<Mensagem>(`${RAIZ}/${id}/messages`, {
           method: 'POST',
-          body: { text: envio.texto, image },
+          body: {
+            text: envio.texto,
+            image,
+            card: envio.cartao && { type: envio.cartao.type, id: envio.cartao.id },
+            replyToId: envio.resposta?.id ?? null,
+            poll: envio.datas && { dates: envio.datas },
+          },
         })
         mudar(id, (lista) => lista.filter((e) => e.chave !== envio.chave))
         soltarPrevia(envio)
@@ -364,8 +708,8 @@ export function useEnviar(id: string) {
 
   return {
     envios,
-    enviar: (texto: string, foto: FotoParaEnviar | null) => {
-      const envio: Envio = { chave: proximaChave++, texto, foto, erro: null }
+    enviar: (nova: NovaMensagem) => {
+      const envio: Envio = { ...nova, chave: proximaChave++, erro: null }
       mudar(id, (lista) => [...lista, envio])
       mandar(envio)
     },
@@ -397,6 +741,7 @@ function receberNaLista(
       lastMessage: mensagem,
       activityAt: mensagem.createdAt,
       unread: minha ? 0 : c.unread + 1,
+      isMentioned: !minha && (c.isMentioned || (!!meuId && mensagem.mentions.includes(meuId))),
       // Quem escreve já leu o que veio antes.
       members: c.members.map((m) =>
         m.userId === mensagem.author.userId ? { ...m, readUntil: mensagem.createdAt } : m,
@@ -418,7 +763,14 @@ export function useConversasAoVivo() {
     if (minha && enviando > 0) guardadas.push({ id: conversationId, mensagem: message })
     else porMensagem(queryClient, conversationId, message)
     receberNaLista(queryClient, conversationId, message, meuId)
-    if (!minha && !conversaNaTela(conversationId)) tocarSomDeMensagem()
+    const silenciada = queryClient
+      .getQueryData<Conversa[]>(chaveDaLista)
+      ?.some((c) => c.id === conversationId && c.isMuted)
+    const comSom = !silenciada || (!!meuId && message.mentions.includes(meuId))
+    if (!minha && comSom && !conversaNaTela(conversationId)) tocarSomDeMensagem()
+  })
+  useEventoDoSininho('ConversationMessageChanged', ({ conversationId, message }) => {
+    trocarMensagem(queryClient, conversationId, message)
   })
   useEventoDoSininho('ConversationMessageDeleted', ({ conversationId, messageId }) => {
     marcarApagada(queryClient, conversationId, messageId)
@@ -444,6 +796,7 @@ export function useConversasAoVivo() {
     void queryClient.invalidateQueries({ queryKey: chaveDaLista })
     void queryClient.invalidateQueries({ queryKey: chaveDaConversa(conversationId) })
     void queryClient.invalidateQueries({ queryKey: chaveDasMensagens(conversationId) })
+    void queryClient.invalidateQueries({ queryKey: chaveDasFixadas(conversationId) })
   })
   // A amizade nova (ou refeita) libera a escrita na conversa que já existia.
   useEventoDoSininho('NotificationCreated', ({ type }) => {

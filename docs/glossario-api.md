@@ -290,10 +290,14 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Onde | C# | JSON |
 | --- | --- | --- |
 | Mensagem | `Texto`, `Foto` (`Path` ou `Url`, `Largura`, `Altura`) | `text`, `image` (`path` ou `url`, `width`, `height`) |
-| Grupo | `Membros` | `members` |
+| Grupo | `Membros`, foto | `members`, `imageUrl` |
+| Mensagem (24/12/2026) | resposta, menções, reações, edição, fixada, cartão | `replyTo`, `mentions`, `reactions`, `editedAt`, `pinnedAt`, `card` |
+| Votação do melhor dia | `Enquete`, `DatasDaEnquete`, `EnqueteEncerradaEm`, `VotoNaEnquete` | `poll`, `options`, `closedAt`, `votes` (`yes`, `maybe`, `no`) |
+| Conversa silenciada | — (novo) | `isMuted` |
+| Apelido de amigo | — (novo) | `alias` |
 | Chat da campanha | `CampanhaId` | `campaignId` |
 | Rota | — (novo) | `/api/conversations` |
-| Eventos | — (novo) | `ConversationMessage`, `ConversationMessageDeleted`, `ConversationRead`, `ConversationTyping`, `ConversationChanged` |
+| Eventos | — (novo) | `ConversationMessage`, `ConversationMessageChanged`, `ConversationMessageDeleted`, `ConversationRead`, `ConversationTyping`, `ConversationChanged` |
 
 ## Mapas mentais
 
@@ -390,6 +394,7 @@ Valores que **não** mudam: os slugs dos sistemas (`dnd2024`, `ordem2`, `t20`, `
 | 28 | `documento_publicado` | `document_published` |
 | 29 | `documento_editado` | `document_updated` |
 | — | — (novo) | `conversation_message` |
+| — | — (novo) | `conversation_mention` |
 
 **Chaves de `dados` das notificações** (só as que não estão em [Comuns](#comuns)):
 
@@ -402,7 +407,7 @@ Valores que **não** mudam: os slugs dos sistemas (`dnd2024`, `ordem2`, `t20`, `
 | `sessaoId` | `sessionId` | 19 a 26 |
 | `resultado` | `result` | 15 |
 | `documentoId` | `documentId` | 28, 29 |
-| — (novo) | `conversationId`, `groupName` | `conversation_message` |
+| — (novo) | `conversationId`, `groupName` | `conversation_message`, `conversation_mention` |
 | `conflitoComId`, `conflitoComTitulo`, `conflitoComCampanhaId`, `conflitoComCampanhaNome`, `conflitoComInicio`, `conflitoComDuracaoMin` | `conflictWithId`, `conflictWithTitle`, `conflictWithCampaignId`, `conflictWithCampaignName`, `conflictWithStart`, `conflictWithDurationMin` | 26 |
 | `userId`, `nome`, `nick`, `campanhaId`, `campanhaNome`, `titulo`, `inicio`, `duracaoMin`, `status`, `motivo`, `mensagem` | como em [Comuns](#comuns) | vários |
 

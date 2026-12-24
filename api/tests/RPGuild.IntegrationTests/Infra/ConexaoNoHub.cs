@@ -20,7 +20,7 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     private static readonly Dictionary<string, string[]> EventosDoHub = new()
     {
         [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted",
-            "ConversationMessage", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping", "CallChanged", "CallSignal", "CallEnded"],
+            "ConversationMessage", "ConversationMessageChanged", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping", "CallChanged", "CallSignal", "CallEnded"],
         [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "MindMapCursorMoved", "MindMapPresenceChanged", "DocumentChanged"],
     };
 
