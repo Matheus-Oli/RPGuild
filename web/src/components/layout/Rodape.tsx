@@ -27,7 +27,7 @@ export function Rodape() {
   const { pathname, search } = useLocation()
 
   return (
-    <footer className="relative overflow-hidden bg-escuro px-5 pt-14 pb-6 text-claro lg:px-10 lg:pt-[72px] lg:pb-7">
+    <footer className="rodape-do-site relative overflow-hidden bg-escuro px-5 pt-14 pb-6 text-claro lg:px-10 lg:pt-[72px] lg:pb-7">
       <AnimatedContent
         stagger={0.08}
         distance={60}

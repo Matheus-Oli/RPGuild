@@ -2,7 +2,8 @@ import { dataDaSessao } from '@/lib/datas'
 import type { Notificacao } from '@/lib/tempo-real/sininho'
 
 /** Categoria do aviso: escolhe o ícone e as cores (as do protótipo). */
-export type Categoria = 'convite' | 'sessao' | 'conflito' | 'amigo' | 'doc' | 'mensagem' | 'outra'
+export type Categoria =
+  'convite' | 'sessao' | 'conflito' | 'amigo' | 'doc' | 'mensagem' | 'chamada' | 'outra'
 
 /** Um pedaço do texto; os nomes (pessoas, campanhas, sessões, documentos) vão em negrito. */
 export type Parte = readonly [texto: string, negrito: boolean]
@@ -253,6 +254,17 @@ const TIPOS: Record<string, Montador> = {
       t('.'),
     ],
     acao: { rotulo: 'Abrir conversa', para: `/mensagens/${id(d, 'conversationId')}` },
+  }),
+
+  call_started: (d) => ({
+    categoria: 'chamada',
+    partes: [
+      n(pessoa(d, 'name', 'nick')),
+      t(' abriu a chamada de voz de '),
+      n(texto(d, 'campaignName')),
+      t('.'),
+    ],
+    acao: { rotulo: 'Abrir o chat', para: `/campanhas/${id(d, 'campaignId')}#sec-chat` },
   }),
 
   document_published: (d) => ({

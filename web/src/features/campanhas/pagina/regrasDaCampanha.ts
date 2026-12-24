@@ -254,9 +254,9 @@ const CHAT: RegraDeChave = {
   tipo: 'chave',
   aoContrario: true,
   chave: REGRA_SEM_CHAT,
-  rotulo: 'Chat da campanha',
+  rotulo: 'Chat de texto',
   resumo: 'A conversa da mesa inteira, aqui e na página Mensagens.',
-  dica: 'Só você e os jogadores leem. Quem entra depois vê a conversa desde o começo. Desligar esconde o chat para todos; as mensagens voltam ao ligar de novo.',
+  dica: 'Só você e os jogadores leem. Quem entra depois vê a conversa desde o começo. Desligar esconde o chat de texto para todos e deixa só o de voz; as mensagens voltam ao ligar de novo.',
 }
 
 const MAPAS_MENTAIS: RegraDeChave = {

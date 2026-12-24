@@ -5,7 +5,7 @@ import { api } from '@/lib/api/client'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
 
 /**
- * Os avisos de mensagem nova no aparelho (Web Push), que chegam mesmo com o site fechado. Cada navegador é ligado por
+ * Os avisos de mensagem nova e de chamada aberta no aparelho (Web Push), que chegam mesmo com o site fechado. Cada navegador é ligado por
  * si; quem mostra o aviso é o `public/sw.js`.
  */
 export type EstadoDosAvisos =
@@ -142,14 +142,14 @@ export function useAvisosEmDia(meuId: string | undefined) {
   }, [meuId])
 }
 
-/** O toque no aviso, com o site já aberto: vai para a conversa sem recarregar a página. */
+/** O toque no aviso, com o site já aberto: vai para a conversa (ou a campanha da chamada) sem recarregar a página. */
 export function useAbrirPeloAviso() {
   const navigate = useNavigate()
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
     const ouvir = ({ data }: MessageEvent<{ abrir?: unknown } | null>) => {
       const rota = data?.abrir
-      if (typeof rota === 'string' && rota.startsWith('/mensagens/')) void navigate(rota)
+      if (typeof rota === 'string' && /^\/(mensagens|campanhas)\//.test(rota)) void navigate(rota)
     }
     navigator.serviceWorker.addEventListener('message', ouvir)
     navigator.serviceWorker.startMessages()

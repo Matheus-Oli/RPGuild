@@ -1,13 +1,8 @@
 import { create } from 'zustand'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
+import type { Posicao } from '@/lib/useJanelaArrastavel'
 
 const CHAVE = 'rpguild-janela-do-youtube'
-
-/** O canto superior esquerdo da janela, em px da tela. */
-export interface Posicao {
-  x: number
-  y: number
-}
 
 interface Memoria {
   lado: 'direita' | 'esquerda'

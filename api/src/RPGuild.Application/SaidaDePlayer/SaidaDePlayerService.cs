@@ -8,6 +8,7 @@ using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
+using RPGuild.Application.Voz;
 using RPGuild.Domain.Documentos;
 using RPGuild.Domain.Fichas;
 using RPGuild.Domain.SaidaDePlayer;
@@ -35,6 +36,7 @@ public sealed class SaidaDePlayerService(
     EventosDaSaida eventos,
     EventosDaCampanha eventosDaCampanha,
     ChatDaCampanha chat,
+    ChamadaService chamadas,
     EventosDaFicha eventosDaFicha,
     EventosDosDocumentos eventosDosDocumentos,
     PedidoDeTesteService pedidosDeTeste,
@@ -349,6 +351,7 @@ public sealed class SaidaDePlayerService(
         await eventosDaCampanha.JogadorSaiuAsync(
             campanha.Id, MembroDaCampanhaResponse.De(jogador.Pessoa, PapeisNaCampanha.Jogador, jogador.EntrouEm, presenca, ultimaRolagem: null, Url), cancellationToken);
         await chat.AvisarMudancaAsync(campanha.Id, cancellationToken, saiu: jogadorId);
+        await chamadas.RetirarAsync(campanha.Id, jogadorId, cancellationToken);
         if (feita.Pedido is not null)
         {
             await eventos.PedidoMudouAsync(feita.Pedido, TiposDeMudancaDoPedido.Aprovado, cancellationToken);

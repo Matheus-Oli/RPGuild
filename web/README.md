@@ -542,6 +542,22 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - `features/musica/volume.ts` e `ControleDeVolume.tsx`: volume e mudo de cada pessoa (`localStorage` `rpguild-musica-da-mesa`).
 - `features/campanhas/pagina/SecaoMusicas.tsx`: a seção do mestre (a duração é lida pelo navegador antes de enviar).
 
+## Chamada de voz
+
+Em `src/features/voz/`. A API está em `api/README.md` ("Chamada de voz").
+
+- `chamada.ts`: a chamada desta aba, fora do React (entrar, sair, mudo, microfone, volumes, reconexão). Publica o estado em `estado.ts`; as escolhas da pessoa ficam no `localStorage` (`rpguild-voz`).
+- `ligacao.ts`: a conexão direta (WebRTC) com cada pessoa. Quem tem o menor `peerId` oferece; se a voz não chega ou cai, tenta de novo sozinha.
+- `ChamadaDeVoz.tsx` (no `SiteLayout`): escolhe o que mostrar e ouve o aviso "abriu a chamada", com o botão Entrar. `CartaoDaChamada.tsx`: o chat de voz, numa coluna à esquerda do chat de texto na área Chat da campanha (no celular, numa faixa em cima) e em faixa na conversa dela em Mensagens. Com ele à vista, a miniatura some. Com o chat de texto desligado pelo mestre, o de voz continua; o menu da campanha mostra quando há gente nele.
+- `MiniaturaDaChamada.tsx`: a lista solta por cima de todas as páginas, meio transparente, que acende em quem fala e a pessoa arrasta (o lugar fica salvo). Começa só com os avatares; a setinha mostra nomes e controles. `TelaDaChamada.tsx`: a chamada na tela inteira, com um bloco e o volume de cada pessoa.
+- `cores.ts`: a cor de cada pessoa, igual em todos os navegadores e, até 12 pessoas, sem repetir. A do chat de voz é a mesma do chat de texto (nome, avatar sem foto e bolha), porque as duas saem dos membros da conversa. A tela da chamada, a miniatura e a janelinha são escuras nos dois temas (`.voz-escuro`); o chat de voz segue o tema do site.
+- `foraDoNavegador.ts` e `ChamadaPorCima.tsx`: a mesma lista numa janelinha por cima dos outros programas (Document Picture-in-Picture, só no Chrome e no Edge do PC). Ela não fica transparente nem aparece sobre jogo em tela cheia exclusiva: é limite do navegador.
+- Fone (`mudarFone`): desligado, a pessoa não ouve ninguém e o microfone vai junto; ao ligar, o microfone volta como estava. Ligar o microfone liga o fone. Os outros veem o fone cortado no avatar.
+- `atalho.ts`: a tecla que liga e desliga o microfone (padrão Alt + M), trocada nos ajustes da tela da chamada. Só funciona com o site ou a janelinha em foco: o navegador não ouve teclas dentro de outros programas.
+- `musicaComVoz.ts`: a música (mesa, sons por cima, YouTube e trilha do site) abaixa enquanto outra pessoa fala.
+- Sem microfone ou sem permissão, a pessoa entra só ouvindo. No iPhone o site não muda volume: lá não há volume por pessoa e a música não abaixa.
+- Para testar numa máquina só: Chrome com `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`.
+
 ## Mídias
 
 - Hero: `public/video/hero.webm` e `hero.mp4`, convertidos do GIF original (que fica fora do Git, em `web/_originais/`).

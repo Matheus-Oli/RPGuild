@@ -3,6 +3,7 @@ import {
   Calendar,
   File,
   MessageCircle,
+  Phone,
   Swords,
   Trash2,
   Users,
@@ -50,6 +51,7 @@ const CATEGORIAS: Record<
     cor: 'var(--azul-escuro)',
     Icone: MessageCircle,
   },
+  chamada: { fundo: 'rgb(var(--verde-rgb) / 0.14)', cor: 'var(--verde-texto)', Icone: Phone },
   outra: { fundo: 'rgb(var(--papiro-escuro-rgb) / 0.55)', cor: 'var(--tinta)', Icone: Bell },
 }
 

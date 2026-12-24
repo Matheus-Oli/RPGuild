@@ -12,6 +12,8 @@ const OCUPAM_O_CANTO = [
   '.botao-flutuante',
   '.botao-do-tour',
   '.yt-janela',
+  '.voz-mini',
+  '.voz-tela-controles',
   '.camp-barra',
   '.pf-barra-salvar.ativa',
   '.ms-escrever',

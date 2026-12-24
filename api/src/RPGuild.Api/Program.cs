@@ -25,6 +25,7 @@ using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
+using RPGuild.Application.Voz;
 using RPGuild.Infrastructure;
 using RPGuild.Infrastructure.Conteudo;
 using RPGuild.Infrastructure.Conversas;
@@ -67,6 +68,8 @@ builder.Services.AddSignalR()
 builder.Services.AddSingleton<IUserIdProvider, UsuarioPeloSub>();
 builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>();
 builder.Services.AddSingleton<IConversasTempoReal, HubConversasTempoReal>();
+builder.Services.AddSingleton<IVozTempoReal, HubVozTempoReal>();
+builder.Services.AddSingleton<QuedasDaChamada>();
 builder.Services.AddSingleton<ICampanhaTempoReal, HubCampanhaTempoReal>();
 builder.Services.AddSingleton<IFichaTempoReal, HubFichaTempoReal>();
 builder.Services.AddSingleton<IDocumentoTempoReal, HubDocumentoTempoReal>();

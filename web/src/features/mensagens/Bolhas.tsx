@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
 import {
@@ -30,6 +30,8 @@ interface BolhaDaMensagemProps {
   /** Continua a mensagem de cima (mesma pessoa, logo em seguida). */
   junta: boolean
   leitura: string | null
+  /** No grupo e na campanha, a cor de quem escreveu. */
+  cor?: string
 }
 
 export function BolhaDaMensagem({
@@ -39,6 +41,7 @@ export function BolhaDaMensagem({
   comAutor,
   junta,
   leitura,
+  cor,
 }: BolhaDaMensagemProps) {
   const queryClient = useQueryClient()
   // No toque não há hover: tocar na própria mensagem mostra a lixeira.
@@ -57,7 +60,16 @@ export function BolhaDaMensagem({
   }
 
   return (
-    <div className={cn('ms-msg', minha && 'ms-minha', junta && 'ms-junta', tocada && 'ms-tocada')}>
+    <div
+      className={cn(
+        'ms-msg',
+        minha && 'ms-minha',
+        junta && 'ms-junta',
+        tocada && 'ms-tocada',
+        cor && 'ms-colorida',
+      )}
+      style={cor ? ({ '--cor': cor } as CSSProperties) : undefined}
+    >
       {comAutor && !minha && (
         <span className="ms-msg-av">
           {!junta && (

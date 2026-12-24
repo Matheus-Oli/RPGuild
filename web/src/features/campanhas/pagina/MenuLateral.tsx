@@ -1,4 +1,11 @@
-import { ArrowLeft, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Volume2,
+} from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
@@ -20,6 +27,8 @@ export interface MenuDaCampanhaProps {
   ehNova: (id: IdDaSecao) => boolean
   /** Mensagens não lidas no chat da campanha. */
   naoLidas: number
+  /** Há gente no chat de voz agora. */
+  naChamada: boolean
 }
 
 /** Quantas mensagens do chat faltam ler. */
@@ -27,6 +36,13 @@ export const ContaDoChat = ({ total }: { total: number }) => (
   <span className="camp-conta">
     {total > 99 ? '99+' : total}
     <span className="sr-only"> não lidas</span>
+  </span>
+)
+
+export const EmChamada = () => (
+  <span className="camp-em-chamada" title="Chamada de voz aberta">
+    <Volume2 aria-hidden="true" size={14} strokeWidth={2.2} />
+    <span className="sr-only">Chamada de voz aberta</span>
   </span>
 )
 
@@ -103,6 +119,7 @@ export function MenuLateral({
   irPara,
   ehNova,
   naoLidas,
+  naChamada,
 }: MenuDaCampanhaProps & { nome: string }) {
   const estreita = useTelaEstreita()
   const [recolhido, setRecolhido] = useState(() => lerJson(CHAVE_RECOLHIDO, false))
@@ -144,7 +161,8 @@ export function MenuLateral({
             const aberta = temRamos && ativa && !semRamos
             // Com os atalhos à vista, o selo fica no atalho, e não na área.
             const conta = id === 'chat' ? naoLidas : 0
-            const nova = !conta && !aberta && secoes.some(ehNova)
+            const ligada = id === 'chat' && naChamada
+            const nova = !conta && !ligada && !aberta && secoes.some(ehNova)
             return (
               <li key={id}>
                 <button
@@ -164,6 +182,7 @@ export function MenuLateral({
                 >
                   <Icone aria-hidden="true" size={24} strokeWidth={1.6} />
                   <span className={cn('flex-auto', soIcones && 'sr-only')}>{titulo}</span>
+                  {ligada && <EmChamada />}
                   {conta > 0 && <ContaDoChat total={conta} />}
                   {nova && (soIcones ? <span className="camp-novidade-ponto" /> : <Selo />)}
                   {temRamos && (

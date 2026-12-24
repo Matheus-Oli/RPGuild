@@ -1,0 +1,633 @@
+/*
+ * Chamada de voz: o cartão no alto da Mesa, a tela da chamada e a miniatura que fica solta nas outras páginas.
+ */
+
+/* A chamada é escura nos dois temas, para as cores das pessoas aparecerem. */
+.voz-escuro {
+  --papiro-rgb: 32 28 25;
+  --tinta-rgb: 243 236 226;
+  --vinho-rgb: 240 128 114;
+  --azul-escuro-rgb: 160 190 226;
+  --papiro: rgb(var(--papiro-rgb));
+  --tinta: rgb(var(--tinta-rgb));
+  --folha: #2b2622;
+  --vinho: rgb(var(--vinho-rgb));
+  --azul-escuro: rgb(var(--azul-escuro-rgb));
+  --terracota: #f0a070;
+  --border: rgb(var(--tinta-rgb) / 0.16);
+  --muted-foreground: rgb(var(--tinta-rgb) / 0.72);
+  --voz-fala: #5fe08c;
+  color: var(--tinta);
+}
+
+.specular.voz-entrar {
+  background: #2f7d4a;
+  color: #fff;
+}
+.specular.voz-entrar:hover {
+  background: #276a3e;
+}
+
+/* O chat de voz como faixa em cima da conversa (celular e página Mensagens). */
+.voz-cartao {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--linha);
+  background: rgb(var(--papiro-escuro-rgb) / 0.55);
+}
+.voz-cartao-cab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.voz-cartao-simbolo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(var(--tinta-rgb) / 0.12);
+}
+.voz-cartao-simbolo.ligado {
+  background: #2f7d4a;
+  color: #fff;
+}
+.voz-cartao-cab h2 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.voz-cartao-cab p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 18px;
+}
+.voz-cartao-simbolo.ligado + div p {
+  color: var(--verde-texto);
+}
+.voz-cartao-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.voz-cartao-texto,
+.voz-cartao-vazio {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.voz-cartao-vazio {
+  color: var(--muted-foreground);
+}
+.voz-cartao-vazio svg {
+  display: none;
+}
+.voz-cartao-nomes {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* Na faixa o nome de cada um fica só para leitores de tela, e o avatar já mostra o mudo. */
+.voz-cartao-nome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.voz-cartao-lista svg:not(.voz-avatar svg) {
+  display: none;
+}
+.voz-cartao-botoes {
+  display: flex;
+  gap: 6px;
+}
+.voz-cartao .voz-botao {
+  width: 40px;
+  height: 40px;
+}
+
+@media (min-width: 1024px) {
+  /* A coluna à esquerda do Chat da campanha: as pessoas no meio e os botões sempre embaixo. */
+  .ms-campanha > .voz-cartao {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 16px;
+    min-height: 0;
+    padding: 16px 14px;
+    border-right: 1px solid var(--linha);
+    border-bottom: 0;
+  }
+  .ms-campanha .voz-cartao-lista {
+    flex: 1 1 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-height: 0;
+    margin: 0 -14px;
+    padding: 4px 14px;
+    overflow-y: auto;
+  }
+  .ms-campanha .voz-cartao-lista li {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 52px;
+    padding: 8px 12px 8px 10px;
+    border-radius: 14px;
+    background: var(--cor);
+    color: #fff;
+    transition: box-shadow 0.12s ease;
+  }
+  .ms-campanha .voz-cartao-lista li.falando {
+    box-shadow:
+      0 0 0 2px var(--papiro),
+      0 0 0 4px rgb(var(--verde-rgb));
+  }
+  .ms-campanha .voz-cartao-lista .voz-avatar.falando {
+    box-shadow: none;
+  }
+  .ms-campanha .voz-cartao-lista .voz-avatar > :first-child {
+    border: 2px solid #fff;
+    background: rgb(from var(--cor) calc(r * 0.6) calc(g * 0.6) calc(b * 0.6));
+  }
+  .ms-campanha .voz-cartao-nome {
+    position: static;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+  .ms-campanha .voz-cartao-lista svg:not(.voz-avatar svg) {
+    display: block;
+    flex: none;
+  }
+  .ms-campanha .voz-cartao-nomes,
+  .ms-campanha .voz-avatar-mudo {
+    display: none;
+  }
+  .ms-campanha .voz-cartao-vazio {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 12px;
+    text-align: center;
+  }
+  .ms-campanha .voz-cartao-vazio svg {
+    display: block;
+    color: rgb(var(--verde-rgb));
+  }
+  .ms-campanha .voz-cartao-botoes {
+    flex: none;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--folha);
+  }
+  .ms-campanha .voz-cartao-botoes .voz-botao {
+    flex: 1 1 0;
+    width: auto;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .ms-campanha > .voz-cartao > .specular {
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+
+.voz-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  border-radius: 999px;
+  transition: box-shadow 0.12s ease;
+}
+.voz-avatar.falando {
+  box-shadow:
+    0 0 0 2px var(--papiro),
+    0 0 0 4px var(--voz-fala, rgb(var(--verde-rgb)));
+}
+/* Sem foto, as iniciais ficam na cor da pessoa. */
+.voz-avatar > :first-child {
+  border-color: transparent;
+  background: var(--cor);
+  color: #fff;
+}
+.voz-avatar.esperando > :first-child {
+  opacity: 0.45;
+}
+.voz-avatar-mudo {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border: 2px solid var(--papiro);
+  border-radius: 999px;
+  background: #c0302c;
+  color: #fff;
+}
+
+.voz-corta {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voz-botao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--tinta-rgb) / 0.08);
+  color: var(--tinta);
+  cursor: pointer;
+}
+.voz-botao:hover {
+  background: rgb(var(--tinta-rgb) / 0.16);
+}
+.voz-botao.mudo {
+  background: #fff;
+  color: #c0302c;
+}
+.voz-botao.sair {
+  background: #c0302c;
+  color: #fff;
+}
+.voz-botao.sair:hover {
+  filter: brightness(1.15);
+}
+.voz-botao:focus-visible,
+.voz-tela-campanha:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+/* A tela da chamada cobre a página, menos a janelinha do YouTube, que nada pode cobrir. */
+.voz-tela {
+  position: fixed;
+  inset: 0;
+  z-index: 63;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 16px 24px calc(20px + env(safe-area-inset-bottom));
+  background: var(--papiro);
+  outline: none;
+}
+/* Um erro do microfone aparece por cima da tela. */
+body:has(.voz-tela) .aviso-flutuante {
+  z-index: 64;
+}
+.voz-tela-cab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.voz-tela-campanha {
+  font-family: var(--font-cinzel);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  text-decoration: none;
+}
+.voz-tela-entrando {
+  margin: auto;
+  font-size: 20px;
+}
+.voz-tela-aviso {
+  flex: none;
+  margin: 0;
+  color: var(--terracota);
+  text-align: center;
+}
+
+.voz-blocos {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  grid-auto-rows: minmax(150px, 1fr);
+  gap: 16px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+.voz-bloco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 12px 52px;
+  border-radius: 18px;
+  background: var(--cor);
+  color: #fff;
+  transition: box-shadow 0.12s ease;
+  container-type: size;
+}
+.voz-bloco.falando {
+  box-shadow:
+    0 0 0 3px var(--papiro),
+    0 0 0 6px var(--voz-fala);
+}
+.voz-bloco-avatar {
+  width: clamp(56px, 45cqmin, 140px);
+  height: clamp(56px, 45cqmin, 140px);
+  font-size: clamp(20px, 15cqmin, 46px);
+}
+/* Só o avatar sem foto: um tom mais escuro da cor do bloco. */
+.voz-bloco-avatar {
+  border: 3px solid #fff;
+  background: rgb(from var(--cor) calc(r * 0.6) calc(g * 0.6) calc(b * 0.6));
+}
+.voz-bloco.esperando .voz-bloco-avatar {
+  opacity: 0.45;
+}
+.voz-bloco-espera {
+  font-size: 15px;
+  line-height: 20px;
+  text-align: center;
+}
+.voz-bloco-pe {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+.voz-bloco-nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.voz-tela-rodape {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+}
+.voz-tela-controles {
+  display: flex;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--folha);
+}
+.voz-tela-controles .voz-botao {
+  width: 52px;
+  height: 52px;
+}
+.voz-ajustes {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(380px, 100%);
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  border-radius: 18px;
+  background: var(--papiro);
+  box-shadow: 0 10px 28px rgb(var(--sombra-rgb) / 0.22);
+}
+.voz-ajustes-fechar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.voz-atalho {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.voz-atalho-tecla {
+  min-height: 36px;
+  padding: 5px 16px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+  border-radius: 10px;
+  background: var(--folha);
+  color: var(--tinta);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.voz-atalho-tecla[data-gravando] {
+  border-color: var(--voz-fala);
+  color: var(--voz-fala);
+}
+/* Sem teclado (celular e tablet), não há atalho. */
+@media (hover: none) {
+  .voz-atalho {
+    display: none;
+  }
+}
+.voz-aparelhos .esc-botao {
+  padding-block: 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Quem está na chamada, um embaixo do outro, como a lista por cima de um jogo. */
+.voz-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voz-pessoa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+.voz-pessoa.falando,
+.voz-mini:hover .voz-pessoa,
+.voz-mini:focus-within .voz-pessoa {
+  opacity: 1;
+}
+.voz-nome {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--papiro);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* A miniatura: sem fundo, no lado direito, até a pessoa arrastar para outro lugar. */
+.voz-mini {
+  position: fixed;
+  top: 30dvh;
+  right: calc(16px + env(safe-area-inset-right));
+  z-index: 63;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 250px;
+  padding: 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+body.arrastando-janela .voz-mini {
+  cursor: grabbing;
+}
+.voz-mini-controles {
+  display: flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--papiro);
+}
+.voz-mini .voz-mini-controles {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+.voz-mini:hover .voz-mini-controles,
+.voz-mini:focus-within .voz-mini-controles {
+  opacity: 1;
+}
+.voz-mini-controles .voz-botao {
+  width: 36px;
+  height: 36px;
+}
+.voz-mini-controles .voz-botao:not(.mudo, .sair, :hover) {
+  background: transparent;
+}
+/* Minimizada: só os avatares e a setinha para voltar. */
+.voz-mini.so-avatares .voz-pessoa .voz-nome {
+  display: none;
+}
+.voz-mini.so-avatares .voz-mini-controles {
+  align-self: center;
+  padding: 0;
+}
+.voz-mini.so-avatares .voz-mini-controles .voz-botao {
+  width: 28px;
+  height: 24px;
+}
+/* A bandeja e a janela da campanha usam o lado direito. */
+body:has(.bj-flutuante, .jc-flutuante) .voz-mini {
+  right: auto;
+  left: calc(16px + env(safe-area-inset-left));
+}
+
+/* A janelinha por cima dos outros programas. */
+.voz-fora {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 12px;
+  overflow: hidden auto;
+  background: var(--papiro);
+}
+.voz-fora .voz-lista {
+  flex: 1 0 auto;
+}
+
+@media (max-width: 1023.98px) {
+  .voz-tela {
+    padding-inline: 12px;
+  }
+  /* No alto do chat, título e botões numa linha e os avatares embaixo: os nomes tomariam o espaço das mensagens. */
+  .voz-cartao-cab {
+    flex: 1 1 auto;
+  }
+  .voz-cartao-lista,
+  .voz-cartao-vazio {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .voz-cartao-nomes {
+    display: none;
+  }
+  /* Em pé, blocos em até duas colunas. */
+  .voz-blocos {
+    grid-template-columns: repeat(min(2, var(--colunas)), minmax(0, 1fr));
+    grid-auto-rows: minmax(130px, 1fr);
+  }
+  /* No celular, só os avatares: os nomes tapariam a página. */
+  .voz-mini {
+    align-items: flex-end;
+  }
+  .voz-mini .voz-pessoa .voz-nome {
+    display: none;
+  }
+  .voz-mini .voz-lista.muitos {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+  .voz-mini .voz-mini-controles {
+    flex-direction: column;
+    align-self: flex-end;
+    opacity: 1;
+  }
+  /* Sair fica na tela da chamada: aqui seria fácil tocar sem querer. */
+  .voz-mini .voz-mini-controles .sair {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  body:has(.camp-lat):has(.bj-flutuante, .jc-flutuante) .voz-mini {
+    left: 312px;
+  }
+}

@@ -3,26 +3,34 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Conversas;
+using RPGuild.Application.Voz;
 
 namespace RPGuild.Infrastructure.Conversas;
 
 /// <summary>
-/// A fila fica na memória, e um laço só a atende: não grava nada no banco por mensagem (o Hangfire gravaria um job para
-/// cada uma). Se a API reiniciar, os avisos dos últimos segundos se perdem; a mensagem continua como não lida.
+/// Os avisos de mensagem nova e de chamada de voz aberta. A fila fica na memória, e um laço só a atende: não grava nada no
+/// banco por mensagem (o Hangfire gravaria um job para cada uma). Se a API reiniciar, os avisos dos últimos segundos se
+/// perdem; a mensagem continua como não lida.
 /// </summary>
 public sealed class FilaDeAvisosDeMensagem(
     IServiceScopeFactory escopos, TimeProvider relogio, ILogger<FilaDeAvisosDeMensagem> logger)
-    : BackgroundService, IFilaDeAvisosDeMensagem
+    : BackgroundService, IFilaDeAvisosDeMensagem, IFilaDeAvisosDaChamada
 {
     private const int Capacidade = 1000;
 
     private readonly Channel<Item> _fila = Channel.CreateBounded<Item>(
         new BoundedChannelOptions(Capacidade) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
 
-    private sealed record Item(Guid ConversaId, Guid MensagemId, DateTimeOffset Quando);
+    private sealed record Item(DateTimeOffset Quando, Func<IServiceProvider, CancellationToken, Task> Avisar);
 
     public void Enfileirar(Guid conversaId, Guid mensagemId) =>
-        _fila.Writer.TryWrite(new Item(conversaId, mensagemId, relogio.GetUtcNow() + AvisosDeMensagem.Espera));
+        Enfileirar((servicos, ct) => servicos.GetRequiredService<AvisosDeMensagem>().AvisarAsync(conversaId, mensagemId, ct));
+
+    public void EnfileirarChamada(Guid campanhaId, Guid quemAbriu) =>
+        Enfileirar((servicos, ct) => servicos.GetRequiredService<AvisosDaChamada>().AvisarAsync(campanhaId, quemAbriu, ct));
+
+    private void Enfileirar(Func<IServiceProvider, CancellationToken, Task> avisar) =>
+        _fila.Writer.TryWrite(new Item(relogio.GetUtcNow() + AvisosDeMensagem.Espera, avisar));
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -37,12 +45,11 @@ public sealed class FilaDeAvisosDeMensagem(
             try
             {
                 await using var escopo = escopos.CreateAsyncScope();
-                await escopo.ServiceProvider.GetRequiredService<AvisosDeMensagem>()
-                    .AvisarAsync(item.ConversaId, item.MensagemId, stoppingToken);
+                await item.Avisar(escopo.ServiceProvider, stoppingToken);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
-                logger.LogWarning(ex, "Falha ao avisar de uma mensagem nova");
+                logger.LogWarning(ex, "Falha ao mandar um aviso");
             }
         }
     }

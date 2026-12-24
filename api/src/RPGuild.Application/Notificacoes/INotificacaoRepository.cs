@@ -23,6 +23,11 @@ public interface INotificacaoRepository
     Task<IReadOnlyList<Notificacao>> NaoLidasDaConversaAsync(
         IReadOnlyCollection<Guid> userIds, Guid conversaId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Os avisos, de todas as pessoas, de que a chamada de voz dessa campanha abriu, ainda não lidos.
+    /// </summary>
+    Task<IReadOnlyList<Notificacao>> NaoLidasDaChamadaAsync(Guid campanhaId, CancellationToken cancellationToken);
+
     Task MarcarTodasComoLidasAsync(Guid userId, DateTimeOffset agora, CancellationToken cancellationToken);
 
     void Remover(Notificacao notificacao);

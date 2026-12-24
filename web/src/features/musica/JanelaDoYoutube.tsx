@@ -9,6 +9,7 @@ import { CONFERIR_A_CADA_MS, EVENTOS_DE_INTERACAO, FOLGA_DO_FIM_MS, TOLERANCIA_S
 import { useMoverJanela } from './useMoverJanela'
 import { curva, ganhoDaMusica } from './transicao'
 import type { VideoDaMesa } from './video'
+import { ganhoComVoz } from '@/features/voz/musicaComVoz'
 import { useVolumeDaMesa } from './volume'
 import { criarPlayer, ESTADO, type PlayerDoYoutube } from './youtube'
 
@@ -96,7 +97,9 @@ export function JanelaDoYoutube({
     const aplicar = () => {
       const { saida, entrada } = video
       const saindo = saida ? curva(1 - (Date.now() - saida.desde) / saida.ms) : 1
-      const novo = Math.round(volume * 100 * saindo * ganhoDaMusica(video.tocador, entrada))
+      const novo = Math.round(
+        volume * 100 * saindo * ganhoComVoz() * ganhoDaMusica(video.tocador, entrada),
+      )
       if (novo !== ultimo) player.setVolume(novo)
       ultimo = novo
     }

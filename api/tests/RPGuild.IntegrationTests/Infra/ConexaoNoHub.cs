@@ -20,7 +20,7 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     private static readonly Dictionary<string, string[]> EventosDoHub = new()
     {
         [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted",
-            "ConversationMessage", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping"],
+            "ConversationMessage", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping", "CallChanged", "CallSignal", "CallEnded"],
         [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "MindMapCursorMoved", "MindMapPresenceChanged", "DocumentChanged"],
     };
 
@@ -143,6 +143,27 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     /// Chama o Typing do hub de notificações.
     /// </summary>
     public Task DigitarAsync(Guid conversaId) => _conexao.InvokeAsync("Typing", conversaId);
+
+    /// <summary>
+    /// Chama o JoinCall do hub de notificações e devolve a resposta dele.
+    /// </summary>
+    public Task<JsonElement> EntrarNaChamadaAsync(Guid campanhaId, string peerId, bool mudo = false, bool voltando = false) =>
+        _conexao.InvokeAsync<JsonElement>("JoinCall", campanhaId, peerId, mudo, false, voltando);
+
+    /// <summary>
+    /// Chama o LeaveCall do hub de notificações.
+    /// </summary>
+    public Task SairDaChamadaAsync() => _conexao.InvokeAsync("LeaveCall");
+
+    /// <summary>
+    /// Chama o SetCallMuted do hub de notificações.
+    /// </summary>
+    public Task MudarMudoAsync(bool mudo, bool semSom = false) => _conexao.InvokeAsync("SetCallMuted", mudo, semSom);
+
+    /// <summary>
+    /// Chama o SignalCall do hub de notificações.
+    /// </summary>
+    public Task SinalizarAsync(string paraPeerId, string dados) => _conexao.InvokeAsync("SignalCall", paraPeerId, dados);
 
     /// <summary>
     /// Esquece os eventos já recebidos, para o próximo passo do teste só enxergar os novos.

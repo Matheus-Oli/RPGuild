@@ -179,3 +179,12 @@ public sealed record MensagemRecebida(
     /// <summary>Por ela o aviso é achado de novo quando a pessoa lê a conversa.</summary>
     public const string ChaveDaConversa = "conversationId";
 }
+
+/// <summary>Para os outros membros, quando alguém abre a chamada de voz da campanha. Some quando a chamada acaba.</summary>
+public sealed record ChamadaAberta(
+    [property: JsonPropertyName(ChamadaAberta.ChaveDaCampanha)] Guid CampanhaId, string CampanhaNome, Guid UserId, string Nome, string Nick)
+    : Aviso(TiposDeNotificacao.ChamadaAberta)
+{
+    /// <summary>Por ela o aviso é achado de novo quando a chamada acaba.</summary>
+    public const string ChaveDaCampanha = "campaignId";
+}

@@ -22,6 +22,7 @@ using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Application.Tours;
 using RPGuild.Application.Uploads;
+using RPGuild.Application.Voz;
 
 namespace RPGuild.Application;
 
@@ -81,6 +82,11 @@ public static class DependencyInjection
         services.AddScoped<PushService>();
         services.AddScoped<FotosDasConversas>();
         services.AddScoped<LimpezaDeMensagens>();
+        services.AddSingleton<SalasDeVoz>();
+        services.AddSingleton<ServidoresDeVoz>();
+        services.AddScoped<EventosDaChamada>();
+        services.AddScoped<AvisosDaChamada>();
+        services.AddScoped<ChamadaService>();
         services.AddScoped<TourService>();
         services.AddScoped<MapaService>();
         services.AddScoped<EventosDosClocks>();

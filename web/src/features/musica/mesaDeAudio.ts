@@ -1,3 +1,4 @@
+import { ganhoComVoz } from '@/features/voz/musicaComVoz'
 import { curva } from './transicao'
 
 const PASSO_MS = 50
@@ -69,7 +70,8 @@ export class MesaDeAudio {
       this.audio.pause()
       return
     }
-    const ganho = this.volume > 0 ? Math.min(1, this.audio.volume / this.volume) : 0
+    const volume = this.volumeAgora
+    const ganho = volume > 0 ? Math.min(1, this.audio.volume / volume) : 0
     this.atual = 1 - this.atual
     esvaziar(this.audio)
     this.saida = { desde: Date.now(), ms: saidaMs, ganho }
@@ -86,11 +88,16 @@ export class MesaDeAudio {
     this.decks.forEach(esvaziar)
   }
 
+  /** O volume da pessoa, mais baixo enquanto alguém fala na chamada de voz. */
+  private get volumeAgora() {
+    return this.volume * ganhoComVoz()
+  }
+
   private aplicar() {
-    if (this.fazTransicao) this.audio.volume = this.volume * this.ganho()
+    if (this.fazTransicao) this.audio.volume = this.volumeAgora * this.ganho()
     if (!this.saida) return
     const x = (Date.now() - this.saida.desde) / this.saida.ms
-    this.outro.volume = this.volume * this.saida.ganho * curva(1 - x)
+    this.outro.volume = this.volumeAgora * this.saida.ganho * curva(1 - x)
     if (x >= 1) {
       esvaziar(this.outro)
       this.saida = null
