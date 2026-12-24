@@ -60,6 +60,8 @@ class Chamada {
   /** Os recados que chegam antes da resposta de quem já está na chamada. */
   private recadosCedo: { from: string; data: string }[] | null = []
   private microfone: MediaStreamTrack | null = null
+  /** O microfone estava ligado ao desligar o fone: volta junto com ele. */
+  private falavaAntes = false
   private iceServers: RTCIceServer[] = []
   private lista: Participante[] = []
   private voltandoAte = 0
@@ -111,8 +113,18 @@ class Chamada {
     if (!mudo && !this.microfone && !(await this.ligarMicrofone())) return
     if (this.acabou) return
     if (this.microfone) this.microfone.enabled = !mudo
+    // Para falar é preciso ouvir: ligar o microfone liga o fone também.
+    this.usarSom(mudo && useChamada.getState().semSom)
     useChamada.setState({ mudo })
     this.contarOMudo()
+  }
+
+  /** Desliga ou liga o fone. O microfone vai junto e volta como estava. */
+  async mudarFone(semSom: boolean) {
+    if (semSom) this.falavaAntes = !useChamada.getState().mudo
+    this.usarSom(semSom)
+    if (semSom || this.falavaAntes) await this.mudarMudo(semSom)
+    else this.contarOMudo()
   }
 
   /** Abre o microfone das preferências e troca o que estava em uso. Devolve se conseguiu. */
@@ -155,6 +167,11 @@ class Chamada {
     this.outros.forEach(({ audio }) => audio.paused && this.tocar(audio))
   }
 
+  private usarSom(semSom: boolean) {
+    this.outros.forEach(({ audio }) => (audio.muted = semSom))
+    useChamada.setState({ semSom })
+  }
+
   private ouvirOHub() {
     this.desligadores.push(
       ouvirSininho('CallSignal', (recado) => {
@@ -185,12 +202,13 @@ class Chamada {
 
   /** Entra (ou volta) na chamada pela API. Devolve se está nela. */
   private async entrarNaSala(voltando: boolean): Promise<boolean> {
-    const { mudo } = useChamada.getState()
+    const { mudo, semSom } = useChamada.getState()
     const { error, participants, iceServers } = await chamarNoSininho<EntradaNaChamada>(
       'JoinCall',
       this.campanhaId,
       this.peerId,
       mudo,
+      semSom,
       voltando,
     )
     if (this.acabou) {
@@ -209,7 +227,8 @@ class Chamada {
     const cedo = this.recadosCedo ?? []
     this.recadosCedo = null
     for (const { from, data } of cedo) this.receber(from, JSON.parse(data) as Recado)
-    if (mudo !== useChamada.getState().mudo) this.contarOMudo()
+    const agora = useChamada.getState()
+    if (mudo !== agora.mudo || semSom !== agora.semSom) this.contarOMudo()
     return true
   }
 
@@ -230,7 +249,8 @@ class Chamada {
 
   private contarOMudo() {
     // Sem conexão agora, vai junto quando ela voltar.
-    chamarNoSininho('SetCallMuted', useChamada.getState().mudo).catch(() => undefined)
+    const { mudo, semSom } = useChamada.getState()
+    chamarNoSininho('SetCallMuted', mudo, semSom).catch(() => undefined)
   }
 
   private usarMicrofone(faixa: MediaStreamTrack | null) {
@@ -271,6 +291,7 @@ class Chamada {
 
   private ligar(peerId: string): Outro {
     const audio = new Audio()
+    audio.muted = useChamada.getState().semSom
     this.usarSaida(audio)
     const ligacao = new Ligacao({
       oferece: this.peerId < peerId,
@@ -348,7 +369,7 @@ class Chamada {
     this.outros.forEach(({ ligacao }, peerId) => {
       if (ligacao.nivel <= LIMITE_DA_FALA) return
       this.falouEm.set(peerId, agora)
-      alguemFalou()
+      if (!useChamada.getState().semSom) alguemFalou()
     })
     const falando = [...this.falouEm]
       .filter(([, quando]) => agora - quando < FALA_CONTINUA_MS)
@@ -384,6 +405,8 @@ export function entrarNaChamada(campanha: { id: string; name: string }): void {
 export const sairDaChamada = () => atual?.sair()
 
 export const alternarMudo = () => void atual?.mudarMudo(!useChamada.getState().mudo)
+
+export const alternarFone = () => void atual?.mudarFone(!useChamada.getState().semSom)
 
 /** Acende quem fala e abaixa a música. A chamada já faz isso sozinha enquanto a aba está à vista. */
 export const medirAsVozes = () => atual?.medirAsVozes()

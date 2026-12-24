@@ -264,7 +264,7 @@ const TIPOS: Record<string, Montador> = {
       n(texto(d, 'campaignName')),
       t('.'),
     ],
-    acao: abrirCampanha(d),
+    acao: { rotulo: 'Abrir o chat', para: `/campanhas/${id(d, 'campaignId')}#sec-chat` },
   }),
 
   document_published: (d) => ({

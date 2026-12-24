@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowLeft, Settings } from 'lucide-react'
+import { ArrowDown, ArrowLeft, MessageCircle, Settings } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { CartaoDaChamada } from '@/features/voz/CartaoDaChamada'
 import {
   lerConversa,
   linkDaConversa,
@@ -197,7 +198,9 @@ function Mensagens({
             {outro ? (
               <Link to={linkDoPerfil(outro.nick)}>{outro.name}</Link>
             ) : naCampanha ? (
-              'Chat da campanha'
+              <>
+                <MessageCircle aria-hidden="true" size={20} strokeWidth={1.7} /> Chat de texto
+              </>
             ) : conversa.campaignId ? (
               <Link to={`/campanhas/${conversa.campaignId}`}>
                 {nomeDaConversa(conversa, meuId)}
@@ -226,6 +229,11 @@ function Mensagens({
           </Link>
         )}
       </header>
+      {conversa.campaignId && !naCampanha && (
+        <CartaoDaChamada
+          campanha={{ id: conversa.campaignId, name: nomeDaConversa(conversa, meuId) }}
+        />
+      )}
 
       <div className="ms-miolo">
         <div

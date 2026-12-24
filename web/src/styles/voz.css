@@ -28,15 +28,28 @@
   background: #276a3e;
 }
 
+/* O chat de voz como faixa em cima da conversa (celular e página Mensagens). */
 .voz-cartao {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  margin: 24px 0;
-  padding: 14px 20px;
+  gap: 8px 14px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--linha);
 }
-.voz-cartao-avatares {
+.voz-cartao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 700;
+}
+.voz-cartao-lista {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -51,6 +64,74 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+/* Na faixa o nome de cada um fica só para leitores de tela, e o avatar já mostra o mudo. */
+.voz-cartao-nome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.voz-cartao-lista svg:not(.voz-avatar svg) {
+  display: none;
+}
+.voz-cartao-botoes {
+  display: flex;
+  gap: 6px;
+}
+.voz-cartao .voz-botao {
+  width: 40px;
+  height: 40px;
+}
+
+@media (min-width: 1024px) {
+  /* A coluna à esquerda do Chat da campanha; embaixo sobra lugar para o botão do Tour. */
+  .ms-campanha > .voz-cartao {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 14px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 16px 72px;
+    border-right: 1px solid var(--linha);
+    border-bottom: 0;
+  }
+  .ms-campanha .voz-cartao-lista {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding-left: 6px;
+  }
+  .ms-campanha .voz-cartao-lista li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .ms-campanha .voz-cartao-nome {
+    position: static;
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    text-overflow: ellipsis;
+  }
+  .ms-campanha .voz-cartao-lista svg:not(.voz-avatar svg) {
+    display: block;
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .ms-campanha .voz-cartao-nomes,
+  .ms-campanha .voz-avatar-mudo {
+    display: none;
+  }
+  .ms-campanha .voz-cartao-texto {
+    flex: none;
+  }
 }
 
 .voz-avatar {
@@ -282,6 +363,32 @@ body:has(.voz-tela) .aviso-flutuante {
   top: 8px;
   right: 8px;
 }
+.voz-atalho {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.voz-atalho-tecla {
+  min-height: 36px;
+  padding: 5px 16px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.3);
+  border-radius: 10px;
+  background: var(--folha);
+  color: var(--tinta);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.voz-atalho-tecla[data-gravando] {
+  border-color: var(--voz-fala);
+  color: var(--voz-fala);
+}
+/* Sem teclado (celular e tablet), não há atalho. */
+@media (hover: none) {
+  .voz-atalho {
+    display: none;
+  }
+}
 .voz-aparelhos .esc-botao {
   padding-block: 5px;
   text-align: left;
@@ -329,7 +436,7 @@ body:has(.voz-tela) .aviso-flutuante {
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  max-width: 216px;
+  max-width: 250px;
   padding: 6px;
   cursor: grab;
   touch-action: none;
@@ -399,6 +506,18 @@ body:has(.bj-flutuante, .jc-flutuante) .voz-mini {
 @media (max-width: 1023.98px) {
   .voz-tela {
     padding-inline: 12px;
+  }
+  /* No alto do chat, título e botões numa linha e os avatares embaixo: os nomes tomariam o espaço das mensagens. */
+  .voz-cartao-titulo {
+    flex: 1 1 auto;
+  }
+  .voz-cartao-lista,
+  .voz-cartao-texto {
+    flex: 1 1 100%;
+    order: 1;
+  }
+  .voz-cartao-nomes {
+    display: none;
   }
   /* Em pé, blocos em até duas colunas. */
   .voz-blocos {

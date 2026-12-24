@@ -3,8 +3,9 @@ import { useLocation } from 'react-router'
 import { useChamadasAoVivo } from '@/lib/api/chamada'
 import { useAvisos } from '@/lib/avisos'
 import { useEventoDoSininho } from '@/lib/tempo-real/sininho'
+import { useAtalhoDoMicrofone } from './atalho'
 import { destravarSom, entrarNaChamada, sairDaChamada } from './chamada'
-import { expandirChamada, useChamada } from './estado'
+import { expandirChamada, useCartaoNaTela, useChamada } from './estado'
 import { ChamadaPorCima } from './ChamadaPorCima'
 import { abrirAoTrocarDeAba, useForaDoNavegador } from './foraDoNavegador'
 import { MiniaturaDaChamada } from './MiniaturaDaChamada'
@@ -34,6 +35,7 @@ function NaChamada() {
   const expandida = useChamada((s) => s.expandida)
   const somBloqueado = useChamada((s) => s.somBloqueado)
   const janela = useForaDoNavegador((s) => s.janela)
+  const cartaoNaTela = useCartaoNaTela()
   const { pathname } = useLocation()
 
   // Foi para outra página (um link da tela, o voltar do navegador): a chamada vira miniatura.
@@ -53,11 +55,12 @@ function NaChamada() {
   }, [])
 
   useEffect(abrirAoTrocarDeAba, [])
+  useAtalhoDoMicrofone()
 
   return (
     <>
       {janela && <ChamadaPorCima janela={janela} />}
-      {expandida ? <TelaDaChamada /> : !janela && <MiniaturaDaChamada />}
+      {expandida ? <TelaDaChamada /> : !janela && !cartaoNaTela && <MiniaturaDaChamada />}
     </>
   )
 }

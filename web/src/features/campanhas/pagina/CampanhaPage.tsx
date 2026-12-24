@@ -58,10 +58,10 @@ import { SecaoItensDoGrupo } from './SecaoItensDoGrupo'
 import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
 import { SecaoMusicas } from './SecaoMusicas'
-import { CartaoDaChamada } from '@/features/voz/CartaoDaChamada'
 import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { temMapasMentais } from './mapasMentais'
 import { SecaoMapasMentais } from './SecaoMapasMentais'
+import { useQuemEstaNaChamada } from '@/lib/api/chamada'
 import { temChat } from './chat'
 import { SecaoChat } from './SecaoChat'
 import { SecaoClocks } from './SecaoClocks'
@@ -239,7 +239,7 @@ function Hero({
       >
         <Settings aria-hidden="true" size={18} strokeWidth={1.8} />
       </button>
-      <div className="relative mx-auto box-border flex w-full max-w-[1400px] flex-col gap-2.5 px-8 pb-10 max-lg:px-4 max-lg:pb-5">
+      <div className="relative box-border flex w-full flex-col gap-2.5 px-8 pb-10 max-lg:px-4 max-lg:pb-5">
         <FadeContent trigger="mount" duration={0.9}>
           <h1 className="m-0 font-cinzel text-5xl leading-[56px] font-bold break-words text-white max-lg:text-[28px] max-lg:leading-[34px]">
             {detalhe.name}
@@ -271,8 +271,8 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const mapa = useMapa(detalhe.id).data
   const fu = detalhe.system.slug === 'fu'
   const itensDoGrupo = temItensDoGrupo(detalhe)
-  const chat = temChat(detalhe)
   const naoLidas = useNaoLidasDaCampanha(detalhe.id)
+  const naChamada = useQuemEstaNaChamada(detalhe.id).length > 0
   const mapasMentais = temMapasMentais(detalhe)
   const mapaNaTela = mapa?.enabled && mapa.imageUrl ? { ...mapa, imageUrl: mapa.imageUrl } : null
   const [saidaAberta, setSaidaAberta] = useState(false)
@@ -298,7 +298,6 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const existe = (id: IdDaSecao) =>
     (id !== 'mapa' || mestre || !!mapaNaTela) &&
     (id !== 'mapas-mentais' || mestre || mapasMentais) &&
-    (id !== 'chat' || chat) &&
     (id !== 'itens' || itensDoGrupo) &&
     (id !== 'musicas' || mestre) &&
     (!id.startsWith('cf-') || mestre) &&
@@ -314,6 +313,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     irPara: secoes.irPara,
     ehNova: secoes.ehNova,
     naoLidas,
+    naChamada,
   }
   const bandejaAberta = useBandejaDaTela(detalhe.id).aberta
   const celular = useCelular()
@@ -325,11 +325,16 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
 
   return (
     <>
-      <Hero
-        detalhe={detalhe}
-        baixo={area !== 'mesa'}
-        onEngrenagem={() => (mestre ? secoes.abrirConfiguracoes() : setSaidaAberta(true))}
-      />
+      {/* O chat ocupa a tela toda, sem o banner. */}
+      {area === 'chat' ? (
+        <h1 className="sr-only">{detalhe.name}</h1>
+      ) : (
+        <Hero
+          detalhe={detalhe}
+          baixo={area !== 'mesa'}
+          onEngrenagem={() => (mestre ? secoes.abrirConfiguracoes() : setSaidaAberta(true))}
+        />
+      )}
       <div id={ID_DO_CONTEUDO} className="camp-corpo">
         <MenuLateral nome={detalhe.name} {...menu} />
         {/* As Configurações abrem pela engrenagem: não cabem mais itens na barra. */}
@@ -342,7 +347,6 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         <div key={area} className="min-w-0">
           {area === 'mesa' && (
             <>
-              <CartaoDaChamada campanha={detalhe} />
               <SecaoVisaoGeral
                 detalhe={detalhe}
                 meuId={usuario?.id}
@@ -415,12 +419,9 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
                 <AbrirSecoes onClick={() => secoes.irPara('cf-secoes')} />
               </Secao>
             ))}
-          {area === 'chat' &&
-            (chat ? (
-              usuario && <SecaoChat campanhaId={detalhe.id} meuId={usuario.id} />
-            ) : (
-              <p className="py-8 text-muted-foreground">O chat desta campanha está desligado.</p>
-            ))}
+          {area === 'chat' && usuario && (
+            <SecaoChat campanha={detalhe} meuId={usuario.id} comTexto={temChat(detalhe)} />
+          )}
           {area === 'documentos' && (
             <SecaoDocumentos
               detalhe={detalhe}

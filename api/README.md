@@ -1344,12 +1344,12 @@ Mensagens privadas entre amigos (1 a 1), em grupo e no chat de cada campanha, em
 
 A voz vai direto de um navegador para o outro (WebRTC, até 8 pessoas). A API guarda quem está na chamada, leva os recados que montam a conexão e avisa o grupo. Só membros da campanha entram. Fica tudo na memória (`SalasDeVoz`): nada vai para o banco e, se a API reinicia, os navegadores entram de novo sozinhos.
 
-`GET /api/campaigns/{id}/call` (membros) → `{campaignId, participants}`. Cada participante: `{userId, name, nick, avatarUrl, peerId, muted, joinedAt}`.
+`GET /api/campaigns/{id}/call` (membros) → `{campaignId, participants}`. Cada participante: `{userId, name, nick, avatarUrl, peerId, muted, deafened, joinedAt}`.
 
 **Métodos do `NotificationHub`** (é o hub que fica ligado no site inteiro):
 
-- `JoinCall(campaignId, peerId, muted, resuming)` → `{error, participants, iceServers}`, com `error` nulo, `not_found`, `full`, `moved` ou `invalid`. O `peerId` é sorteado pelo navegador a cada entrada; ao reconectar, ele manda o mesmo com `resuming: true`.
-- `LeaveCall()`, `SetCallMuted(muted)` e `SignalCall(toPeerId, data)` (até 20.000 caracteres, só para quem está na mesma chamada; a API não lê o conteúdo).
+- `JoinCall(campaignId, peerId, muted, deafened, resuming)` → `{error, participants, iceServers}`, com `error` nulo, `not_found`, `full`, `moved` ou `invalid`. O `peerId` é sorteado pelo navegador a cada entrada; ao reconectar, ele manda o mesmo com `resuming: true`.
+- `LeaveCall()`, `SetCallMuted(muted, deafened)` e `SignalCall(toPeerId, data)` (até 20.000 caracteres, só para quem está na mesma chamada; a API não lê o conteúdo).
 
 **Eventos:** `CallChanged` `{campaignId, participants}` (todos os membros da campanha), `CallSignal` `{campaignId, from, data}` (o destinatário) e `CallEnded` `{campaignId, reason}`, com `moved` (entrou por outra aba), `removed` (saiu da campanha) ou `closed` (campanha excluída).
 

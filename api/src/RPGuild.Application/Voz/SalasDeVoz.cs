@@ -31,6 +31,8 @@ public sealed class SalasDeVoz(TimeProvider relogio)
 
         public required bool Mudo { get; set; }
 
+        public required bool SemSom { get; set; }
+
         /// <summary>Null enquanto a conexão com a API está caída.</summary>
         public required string? ConnectionId { get; set; }
 
@@ -41,7 +43,7 @@ public sealed class SalasDeVoz(TimeProvider relogio)
     /// O navegador já estava na chamada e reconectou. Se a pessoa entrou por outra aba nesse meio tempo, vale a outra.
     /// </param>
     public EntradaNaSala Entrar(
-        Guid campanhaId, PessoaDaCampanhaResponse pessoa, string peerId, bool mudo, bool voltando, string connectionId)
+        Guid campanhaId, PessoaDaCampanhaResponse pessoa, string peerId, bool mudo, bool semSom, bool voltando, string connectionId)
     {
         lock (trava)
         {
@@ -55,6 +57,7 @@ public sealed class SalasDeVoz(TimeProvider relogio)
 
                 jaEstava.Pessoa = pessoa;
                 jaEstava.Mudo = mudo;
+                jaEstava.SemSom = semSom;
                 jaEstava.ConnectionId = connectionId;
                 return new(ResultadoDaEntrada.Entrou);
             }
@@ -80,6 +83,7 @@ public sealed class SalasDeVoz(TimeProvider relogio)
                 Pessoa = pessoa,
                 PeerId = peerId,
                 Mudo = mudo,
+                SemSom = semSom,
                 EntrouEm = relogio.GetUtcNow(),
                 ConnectionId = connectionId,
             });
@@ -146,18 +150,19 @@ public sealed class SalasDeVoz(TimeProvider relogio)
     }
 
     /// <summary>
-    /// Devolve a campanha se o mudo mudou; null se já estava assim ou se a conexão não está em nenhuma chamada.
+    /// Devolve a campanha se o microfone ou o fone mudou; null se já estavam assim ou se a conexão não está em nenhuma chamada.
     /// </summary>
-    public Guid? MudarMudo(string connectionId, bool mudo)
+    public Guid? MudarMudo(string connectionId, bool mudo, bool semSom)
     {
         lock (trava)
         {
-            if (Achar(connectionId) is not var (campanhaId, pessoa) || pessoa.Mudo == mudo)
+            if (Achar(connectionId) is not var (campanhaId, pessoa) || (pessoa.Mudo == mudo && pessoa.SemSom == semSom))
             {
                 return null;
             }
 
             pessoa.Mudo = mudo;
+            pessoa.SemSom = semSom;
             return campanhaId;
         }
     }
@@ -201,7 +206,7 @@ public sealed class SalasDeVoz(TimeProvider relogio)
             return
             [
                 .. (salas.GetValueOrDefault(campanhaId) ?? []).Select(p => new ParticipanteDaChamada(
-                    p.Pessoa.UserId, p.Pessoa.Nome, p.Pessoa.Nick, p.Pessoa.AvatarUrl, p.PeerId, p.Mudo, p.EntrouEm)),
+                    p.Pessoa.UserId, p.Pessoa.Nome, p.Pessoa.Nick, p.Pessoa.AvatarUrl, p.PeerId, p.Mudo, p.SemSom, p.EntrouEm)),
             ];
         }
     }

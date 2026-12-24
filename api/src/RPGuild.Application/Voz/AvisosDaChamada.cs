@@ -51,7 +51,7 @@ public sealed class AvisosDaChamada(
         var aparelhos = await assinaturas.ListarAsync(fora, cancellationToken);
         if (aparelhos.Count > 0)
         {
-            var aviso = new AvisoNoAparelho(nome, $"{autor.Nome} abriu a chamada de voz", $"/campanhas/{campanhaId}", campanhaId);
+            var aviso = new AvisoNoAparelho(nome, $"{autor.Nome} abriu a chamada de voz", $"/campanhas/{campanhaId}#sec-chat", campanhaId);
             var mortas = await push.EnviarAsync(aparelhos, aviso, cancellationToken);
             await assinaturas.ApagarAsync(mortas, cancellationToken);
         }

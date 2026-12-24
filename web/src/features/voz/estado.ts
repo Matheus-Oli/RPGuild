@@ -13,6 +13,8 @@ interface ChamadaState {
   participantes: Participante[]
   meuPeerId: string
   mudo: boolean
+  /** O fone está desligado: não ouve ninguém (e o microfone fica desligado junto). */
+  semSom: boolean
   /** Sem permissão ou sem microfone: só ouve. */
   semMicrofone: boolean
   /** Os `peerId` de quem está falando. */
@@ -31,6 +33,7 @@ export const FORA: ChamadaState = {
   participantes: [],
   meuPeerId: '',
   mudo: false,
+  semSom: false,
   semMicrofone: false,
   falando: new Set(),
   ligacoes: {},
@@ -41,7 +44,21 @@ export const FORA: ChamadaState = {
 /** A chamada de voz em que esta aba está. Quem muda é só `chamada.ts`. */
 export const useChamada = create<ChamadaState>()(() => FORA)
 
+/** O chat de voz da chamada em que se está aparece na página (`CartaoDaChamada`). */
+export const useCartaoNaTela = create<boolean>()(() => false)
+
 const CHAVE = 'rpguild-voz'
+
+/** Uma tecla, com ou sem Ctrl, Alt, Shift. */
+export interface Atalho {
+  code: string
+  ctrl: boolean
+  alt: boolean
+  shift: boolean
+  meta: boolean
+  /** Como aparece para a pessoa: "Alt + M". */
+  rotulo: string
+}
 
 interface Preferencias {
   /** `deviceId`; vazio é o padrão do aparelho. */
@@ -53,6 +70,8 @@ interface Preferencias {
   lugarDaMiniatura: Posicao | null
   /** A miniatura só com os avatares. */
   soAvatares: boolean
+  /** Liga e desliga o microfone; null: sem atalho. */
+  atalhoDoMicrofone: Atalho | null
 }
 
 /** As escolhas desta pessoa para a chamada: ficam no navegador e valem em todas as campanhas. */
@@ -62,6 +81,14 @@ export const usePreferenciasDeVoz = create<Preferencias>()(() => ({
   volumes: {},
   lugarDaMiniatura: null,
   soAvatares: true,
+  atalhoDoMicrofone: {
+    code: 'KeyM',
+    ctrl: false,
+    alt: true,
+    shift: false,
+    meta: false,
+    rotulo: 'Alt + M',
+  },
   ...lerJson<Partial<Preferencias>>(CHAVE, {}),
 }))
 

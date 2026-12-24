@@ -60,17 +60,20 @@ public sealed class NotificationHub(ConversaService conversas, ChamadaService ch
     /// </summary>
     /// <param name="peerId">Criado pelo navegador a cada entrada, e o mesmo ao reconectar.</param>
     /// <param name="voltando">Reconectou no meio da chamada: não avisa o grupo de novo.</param>
-    public Task<EntradaNaChamadaResponse> JoinCall(Guid campanhaId, string? peerId, bool mudo, bool voltando) =>
+    public Task<EntradaNaChamadaResponse> JoinCall(Guid campanhaId, string? peerId, bool mudo, bool semSom, bool voltando) =>
         // Sem o ConnectionAborted: cancelada no meio, a entrada ficaria sem o aviso aos outros. Se a conexão cair, a
         // tolerância tira a pessoa.
-        chamadas.EntrarAsync(Context.User!.Id(), campanhaId, peerId, mudo, voltando, Context.ConnectionId, CancellationToken.None);
+        chamadas.EntrarAsync(Context.User!.Id(), campanhaId, peerId, mudo, semSom, voltando, Context.ConnectionId, CancellationToken.None);
 
     /// <summary>
     /// Sem erro se esta conexão não estava em nenhuma chamada.
     /// </summary>
     public Task LeaveCall() => chamadas.SairAsync(Context.ConnectionId, CancellationToken.None);
 
-    public Task SetCallMuted(bool mudo) => chamadas.MudarMudoAsync(Context.ConnectionId, mudo, CancellationToken.None);
+    /// <param name="mudo">Desligou o microfone.</param>
+    /// <param name="semSom">Desligou o fone.</param>
+    public Task SetCallMuted(bool mudo, bool semSom) =>
+        chamadas.MudarMudoAsync(Context.ConnectionId, mudo, semSom, CancellationToken.None);
 
     /// <summary>
     /// Leva um recado a outra pessoa da mesma chamada, para os dois navegadores se conectarem. Se ela não está mais lá, o

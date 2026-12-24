@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import type { IdDaArea } from './areas'
-import { ContaDoChat, Selo, type MenuDaCampanhaProps } from './MenuLateral'
+import { ContaDoChat, EmChamada, Selo, type MenuDaCampanhaProps } from './MenuLateral'
 import { ancoraDaSecao, SECOES } from './secoes'
 
 /** Campo que abre o teclado virtual: com ele em foco, a barra sai do caminho. */
@@ -48,6 +48,7 @@ export function BarraDaCampanha({
   irPara,
   ehNova,
   naoLidas,
+  naChamada,
   escondida,
 }: MenuDaCampanhaProps & {
   /** Uma tela cheia cobre a página. */
@@ -133,6 +134,7 @@ export function BarraDaCampanha({
         {areas.map(({ id, titulo, curto, icone: Icone, secoes }) => {
           const temLista = secoes.length > 1
           const conta = id === 'chat' ? naoLidas : 0
+          const ligada = id === 'chat' && naChamada
           const nome = areas.length > ITENS_COM_NOME_INTEIRO ? (curto ?? titulo) : titulo
           return (
             <button
@@ -154,7 +156,8 @@ export function BarraDaCampanha({
               <span className="relative flex">
                 <Icone aria-hidden="true" size={24} strokeWidth={1.6} />
                 {conta > 0 && <ContaDoChat total={conta} />}
-                {!conta && secoes.some(ehNova) && (
+                {ligada && <EmChamada />}
+                {!conta && !ligada && secoes.some(ehNova) && (
                   <span className="camp-novidade-ponto">
                     <span className="sr-only">Novidade:</span>
                   </span>

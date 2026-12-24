@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 namespace RPGuild.Application.Voz;
 
 /// <param name="PeerId">Identifica a aba da pessoa na chamada; é por ele que os navegadores se conectam.</param>
+/// <param name="SemSom">Desligou o fone: não ouve ninguém.</param>
 public sealed record ParticipanteDaChamada(
     [property: JsonPropertyName("userId")] Guid UserId,
     [property: JsonPropertyName("name")] string Nome,
@@ -10,6 +11,7 @@ public sealed record ParticipanteDaChamada(
     [property: JsonPropertyName("avatarUrl")] string? AvatarUrl,
     [property: JsonPropertyName("peerId")] string PeerId,
     [property: JsonPropertyName("muted")] bool Mudo,
+    [property: JsonPropertyName("deafened")] bool SemSom,
     [property: JsonPropertyName("joinedAt")] DateTimeOffset EntrouEm);
 
 /// <summary>

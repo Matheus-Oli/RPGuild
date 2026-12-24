@@ -1,4 +1,4 @@
-import { MicOff, Minimize2, Settings2, Volume2, X } from 'lucide-react'
+import { HeadphoneOff, MicOff, Minimize2, Settings2, Volume2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { AjustesDeSom } from './AjustesDeSom'
 import { mudarVolumeDe } from './chamada'
 import { coresDaChamada } from './cores'
-import { BotaoDeSair, BotaoDoMicrofone } from './Controles'
+import { BotaoDeSair, BotaoDoFone, BotaoDoMicrofone } from './Controles'
 import { expandirChamada, useChamada, usePreferenciasDeVoz } from './estado'
 
 /** A chamada na tela inteira: um bloco por pessoa e os controles embaixo. Minimizar deixa a miniatura. */
@@ -18,6 +18,12 @@ export function TelaDaChamada() {
   const [ajustes, setAjustes] = useState(false)
   const cores = coresDaChamada(participantes)
   const tela = useRef<HTMLDivElement>(null)
+
+  // O foco volta para a tela: o que estava em foco saiu, e o Esc seguinte precisa chegar aqui.
+  const fecharAjustes = () => {
+    setAjustes(false)
+    tela.current?.focus({ preventScroll: true })
+  }
 
   useEffect(() => {
     const antes = document.activeElement as HTMLElement | null
@@ -39,13 +45,13 @@ export function TelaDaChamada() {
       tabIndex={-1}
       onKeyDown={(e) => {
         if (e.key !== 'Escape') return
-        if (ajustes) setAjustes(false)
+        if (ajustes) fecharAjustes()
         else expandirChamada(false)
       }}
     >
       <header className="voz-tela-cab">
         <Link
-          to={`/campanhas/${campanha?.id}`}
+          to={`/campanhas/${campanha?.id}#sec-chat`}
           className="voz-corta voz-tela-campanha"
           title={campanha?.name}
           onClick={() => expandirChamada(false)}
@@ -89,9 +95,10 @@ export function TelaDaChamada() {
         </p>
       )}
       <footer className="voz-tela-rodape">
-        {ajustes && <AjustesDeSom onFechar={() => setAjustes(false)} />}
+        {ajustes && <AjustesDeSom onFechar={fecharAjustes} />}
         <div className="voz-tela-controles">
           <BotaoDoMicrofone />
+          <BotaoDoFone />
           <button
             type="button"
             className="voz-botao"
@@ -150,6 +157,14 @@ function Bloco({ pessoa, cor, euMesmo }: { pessoa: Participante; cor: string; eu
           />
         ) : (
           <span className="voz-bloco-nome" title={pessoa.name}>
+            {pessoa.deafened && (
+              <HeadphoneOff
+                aria-label="Fone desligado"
+                size={15}
+                strokeWidth={2}
+                className="flex-none"
+              />
+            )}
             {pessoa.muted && (
               <MicOff
                 aria-label="Microfone desligado"

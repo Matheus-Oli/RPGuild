@@ -148,7 +148,7 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     /// Chama o JoinCall do hub de notificações e devolve a resposta dele.
     /// </summary>
     public Task<JsonElement> EntrarNaChamadaAsync(Guid campanhaId, string peerId, bool mudo = false, bool voltando = false) =>
-        _conexao.InvokeAsync<JsonElement>("JoinCall", campanhaId, peerId, mudo, voltando);
+        _conexao.InvokeAsync<JsonElement>("JoinCall", campanhaId, peerId, mudo, false, voltando);
 
     /// <summary>
     /// Chama o LeaveCall do hub de notificações.
@@ -158,7 +158,7 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     /// <summary>
     /// Chama o SetCallMuted do hub de notificações.
     /// </summary>
-    public Task MudarMudoAsync(bool mudo) => _conexao.InvokeAsync("SetCallMuted", mudo);
+    public Task MudarMudoAsync(bool mudo, bool semSom = false) => _conexao.InvokeAsync("SetCallMuted", mudo, semSom);
 
     /// <summary>
     /// Chama o SignalCall do hub de notificações.

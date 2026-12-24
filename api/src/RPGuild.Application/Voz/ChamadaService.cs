@@ -30,7 +30,7 @@ public sealed class ChamadaService(
     }
 
     public async Task<EntradaNaChamadaResponse> EntrarAsync(
-        Guid userId, Guid campanhaId, string? peerId, bool mudo, bool voltando, string connectionId, CancellationToken cancellationToken)
+        Guid userId, Guid campanhaId, string? peerId, bool mudo, bool semSom, bool voltando, string connectionId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(peerId) || peerId.Length > PeerIdTamanhoMaximo)
         {
@@ -42,7 +42,7 @@ public sealed class ChamadaService(
             return Recusada(ErrosDaEntrada.NaoEncontrada);
         }
 
-        var entrada = salas.Entrar(campanhaId, eu, peerId, mudo, voltando, connectionId);
+        var entrada = salas.Entrar(campanhaId, eu, peerId, mudo, semSom, voltando, connectionId);
         if (entrada.Resultado != ResultadoDaEntrada.Entrou)
         {
             return Recusada(entrada.Resultado switch
@@ -90,9 +90,9 @@ public sealed class ChamadaService(
         }
     }
 
-    public async Task MudarMudoAsync(string connectionId, bool mudo, CancellationToken cancellationToken)
+    public async Task MudarMudoAsync(string connectionId, bool mudo, bool semSom, CancellationToken cancellationToken)
     {
-        if (salas.MudarMudo(connectionId, mudo) is { } campanhaId)
+        if (salas.MudarMudo(connectionId, mudo, semSom) is { } campanhaId)
         {
             await AvisarMudancaAsync(campanhaId, cancellationToken);
         }

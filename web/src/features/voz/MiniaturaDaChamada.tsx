@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp, Maximize2, PictureInPicture2 } from 'lucide-rea
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 import { useJanelaArrastavel } from '@/lib/useJanelaArrastavel'
-import { BotaoDeSair, BotaoDoMicrofone } from './Controles'
+import { BotaoDeSair, BotaoDoFone, BotaoDoMicrofone } from './Controles'
 import { expandirChamada, mudarPreferencias, usePreferenciasDeVoz } from './estado'
 import { abrirForaDoNavegador, podeSairDoNavegador } from './foraDoNavegador'
 import { ListaDaChamada } from './ListaDaChamada'
@@ -43,6 +43,7 @@ export function MiniaturaDaChamada() {
         ) : (
           <>
             <BotaoDoMicrofone />
+            <BotaoDoFone />
             <button
               type="button"
               className="voz-botao"

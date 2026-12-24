@@ -10,6 +10,8 @@ export interface Participante {
   avatarUrl: string | null
   peerId: string
   muted: boolean
+  /** Desligou o fone: não ouve ninguém. */
+  deafened: boolean
   joinedAt: string
 }
 

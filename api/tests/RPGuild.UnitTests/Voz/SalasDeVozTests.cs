@@ -16,7 +16,7 @@ public class SalasDeVozTests
     private static PessoaDaCampanhaResponse Pessoa(string nome) => new(Guid.NewGuid(), nome, nome.ToLowerInvariant(), null);
 
     private EntradaNaSala Entrar(PessoaDaCampanhaResponse quem, string peer, bool voltando = false, Guid? campanha = null) =>
-        _salas.Entrar(campanha ?? Campanha, quem, peer, mudo: false, voltando, $"conexao-{peer}");
+        _salas.Entrar(campanha ?? Campanha, quem, peer, mudo: false, semSom: false, voltando, $"conexao-{peer}");
 
     private string[] Peers(Guid? campanha = null) => [.. _salas.Participantes(campanha ?? Campanha).Select(p => p.PeerId)];
 
@@ -77,7 +77,7 @@ public class SalasDeVozTests
 
         _salas.Caiu("conexao-a").ShouldBe((Campanha, "a"));
         _salas.TirarSeNaoVoltou(Campanha, "a").ShouldBeFalse();
-        _salas.Entrar(Campanha, ana, "a", mudo: true, voltando: true, "conexao-nova").ShouldBe(new(ResultadoDaEntrada.Entrou));
+        _salas.Entrar(Campanha, ana, "a", mudo: true, semSom: true, voltando: true, "conexao-nova").ShouldBe(new(ResultadoDaEntrada.Entrou));
         _relogio.Advance(SalasDeVoz.Tolerancia);
         _salas.TirarSeNaoVoltou(Campanha, "a").ShouldBeFalse("voltou por outra conexão");
         _salas.Participantes(Campanha).ShouldHaveSingleItem().Mudo.ShouldBeTrue();

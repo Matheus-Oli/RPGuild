@@ -72,6 +72,8 @@ public sealed class ChamadaDeVozTests(PostgresFixture postgres) : IDisposable
         // Act e Assert: mudo e saída
         await doJogador.MudarMudoAsync(false);
         await doMestre.EsperarAsync("CallChanged", c => Peers(c).Length == 2 && !c.GetProperty("participants")[1].GetProperty("muted").GetBoolean());
+        await doJogador.MudarMudoAsync(true, semSom: true);
+        await doMestre.EsperarAsync("CallChanged", c => Peers(c).Length == 2 && c.GetProperty("participants")[1].GetProperty("deafened").GetBoolean());
         doMestre.Esquecer();
         await doJogador.SairDaChamadaAsync();
         await doMestre.EsperarAsync("CallChanged", c => Peers(c).SequenceEqual(["m"]));
