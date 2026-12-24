@@ -1,10 +1,9 @@
 import Image from '@tiptap/extension-image'
 import { Placeholder } from '@tiptap/extensions'
 import { useEditor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
 import { useEffect, useRef } from 'react'
 import type { ConteudoDoDocumento } from '@/lib/api/documentos'
-import { linkPermitido } from './regras'
+import { extensoesDoTexto } from './extensoes'
 
 /**
  * A imagem do documento: redimensionável pelos cantos de baixo (a largura e a altura ficam no nó) e
@@ -45,8 +44,8 @@ interface OpcoesDoEditor {
 }
 
 /**
- * O editor TipTap do documento: só o que a barra usa (negrito, itálico, sublinhado, títulos 1 e 2,
- * lista, citação, link e imagem redimensionável). Quem não é dono abre o mesmo editor, só para leitura.
+ * O editor TipTap do documento: só o que a barra usa (negrito, itálico, sublinhado, riscado,
+ * títulos 1 a 3, lista, citação, link, tabela e imagem redimensionável). Quem não é dono abre o mesmo editor, só para leitura.
  */
 export function useEditorDoDocumento({ conteudo, editavel, onMudou, onPedirLink }: OpcoesDoEditor) {
   const avisos = useRef({ onMudou, onPedirLink })
@@ -58,22 +57,7 @@ export function useEditorDoDocumento({ conteudo, editavel, onMudou, onPedirLink 
     content: conteudo,
     editable: editavel,
     extensions: [
-      StarterKit.configure({
-        heading: { levels: [1, 2] },
-        code: false,
-        codeBlock: false,
-        strike: false,
-        horizontalRule: false,
-        link: {
-          openOnClick: !editavel,
-          autolink: true,
-          defaultProtocol: 'https',
-          // Só http e https; o que vier sem protocolo ganha o https.
-          isAllowedUri: (url, ctx) =>
-            ctx.defaultValidate(url) && (linkPermitido(url) || !/^[a-z][a-z\d+.-]*:/i.test(url)),
-          HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' },
-        },
-      }),
+      ...extensoesDoTexto(editavel),
       ImagemNaPauta.configure({
         HTMLAttributes: { loading: 'lazy' },
         resize: {

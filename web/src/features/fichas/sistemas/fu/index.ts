@@ -59,6 +59,7 @@ import { lerDados } from './nomesSalvos'
 import { DICAS } from './dicas'
 import { useModoDeTecnosferas, useRegraDoFu } from './atlas/useRegras'
 import { REGRA_FU } from './regrasDaMesa'
+import { paraBaixar } from './paraBaixar'
 import * as regras from './regras'
 import { depoisDeRolar, invocacoes, testes } from './testes'
 
@@ -555,6 +556,8 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       ? `${d.traits.identity.trim()} · nível ${d.level}`
       : `Nível ${d.level}`,
   CamposDoPersonagem,
+  paraBaixar,
+  folha: () => import('./folha').then((m) => m.desenharFolha),
   AssistenteDeCriacao,
   testes,
   rolagem: 'fu',

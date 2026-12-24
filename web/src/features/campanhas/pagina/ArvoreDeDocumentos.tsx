@@ -11,9 +11,11 @@ import {
   X,
   Check,
   FilePlus,
+  FileUp,
+  LoaderCircle,
 } from 'lucide-react'
-import { useRef, useState, type DragEvent, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import {
@@ -28,6 +30,8 @@ import {
 } from '@/lib/api/documentos'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { useAbrirDocumentoNaJanela } from '@/features/documentos/abrirNaJanela'
+import { TIPOS_PARA_IMPORTAR } from '@/features/documentos/arquivos/tipos'
+import { avisar } from '@/lib/avisos'
 import { quandoFoi } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 import {
@@ -146,6 +150,12 @@ export function ArvoreDeDocumentos({
   const [arrastando, setArrastando] = useState<string | null>(null)
   const [alvo, setAlvo] = useState<string | null>(null)
   const item = useRef<ItemMovido | null>(null)
+  /** O arquivo que está sendo importado, e em que pasta. */
+  const [importando, setImportando] = useState<{ pai: string | null; nome: string } | null>(null)
+  const arquivo = useRef<HTMLInputElement>(null)
+  const pastaDoArquivo = useRef<string | null>(null)
+  const abrirNaJanela = useAbrirDocumentoNaJanela()
+  const navigate = useNavigate()
 
   const recarregar = () =>
     queryClient.invalidateQueries({ queryKey: chaveDosDocumentos(campanhaId) })
@@ -183,6 +193,38 @@ export function ArvoreDeDocumentos({
       onErro(mensagemDoErro(erro))
     } finally {
       setOcupado(false)
+      void recarregar()
+    }
+  }
+
+  const aoEscolherArquivo = async (e: ChangeEvent<HTMLInputElement>) => {
+    const escolhido = e.target.files?.[0]
+    e.target.value = ''
+    if (!escolhido || importando) return
+    const pai = pastaDoArquivo.current
+    onErro(null)
+    cancelarAdicao()
+    setImportando({ pai, nome: escolhido.name })
+    try {
+      const { importarDocumento } = await import('@/features/documentos/arquivos/importar')
+      const { id, titulo, imagensPerdidas } = await importarDocumento(campanhaId, pai, escolhido)
+      abrirPasta(pai)
+      if (imagensPerdidas > 0)
+        avisar(
+          `“${titulo}” foi importado, mas ${imagensPerdidas === 1 ? '1 imagem ficou' : `${imagensPerdidas} imagens ficaram`} de fora.`,
+          'erro',
+        )
+      else avisar(`“${titulo}” foi importado.`)
+      if (abrirNaJanela) abrirNaJanela(id)
+      else await navigate(`/campanhas/${campanhaId}/documentos/${id}`)
+    } catch (erro) {
+      onErro(
+        erro instanceof Error && erro.name === 'ArquivoRecusado'
+          ? erro.message
+          : mensagemDoErro(erro),
+      )
+    } finally {
+      setImportando(null)
       void recarregar()
     }
   }
@@ -252,6 +294,19 @@ export function ArvoreDeDocumentos({
   const linhaAdicionar = (pai: string | null, nivel: number) => {
     const aqui = adicionando?.pai === pai ? adicionando : null
     const podePasta = nivel < NIVEL_MAXIMO_DE_PASTA
+    if (importando?.pai === pai) {
+      return (
+        <div className="dc-escolhe" role="status">
+          <LoaderCircle
+            aria-hidden="true"
+            size={18}
+            strokeWidth={1.8}
+            className="animate-spin text-vinho"
+          />
+          <span className="min-w-0 flex-1 wrap-anywhere">Importando “{importando.nome}”…</span>
+        </div>
+      )
+    }
     if (!aqui) {
       return (
         <button
@@ -290,6 +345,18 @@ export function ArvoreDeDocumentos({
             onClick={() => setAdicionando({ pai, etapa: 'nomear', tipo: 'document' })}
           >
             <FilePlus aria-hidden="true" size={16} strokeWidth={1.7} /> Documento
+          </button>
+          <button
+            type="button"
+            className="dc-chip"
+            disabled={!!importando}
+            title="Word (.docx) ou Markdown (.md)"
+            onClick={() => {
+              pastaDoArquivo.current = pai
+              arquivo.current?.click()
+            }}
+          >
+            <FileUp aria-hidden="true" size={16} strokeWidth={1.7} /> Importar arquivo
           </button>
           <button type="button" className="dc-x" aria-label="Cancelar" onClick={cancelarAdicao}>
             <X aria-hidden="true" size={16} strokeWidth={1.8} />
@@ -490,15 +557,26 @@ export function ArvoreDeDocumentos({
   )
 
   return (
-    <ul
-      className={cn('dc-lista dc-raiz', alvo === 'raiz' && 'alvo')}
-      onDragOver={(e) => sobre(e, 'raiz')}
-      onDrop={(e) => {
-        e.preventDefault()
-        void mover(null, null)
-      }}
-    >
-      {nivel(nos, null, 0)}
-    </ul>
+    <>
+      <input
+        ref={arquivo}
+        type="file"
+        accept={TIPOS_PARA_IMPORTAR}
+        className="hidden"
+        tabIndex={-1}
+        aria-label="Arquivo para importar"
+        onChange={(e) => void aoEscolherArquivo(e)}
+      />
+      <ul
+        className={cn('dc-lista dc-raiz', alvo === 'raiz' && 'alvo')}
+        onDragOver={(e) => sobre(e, 'raiz')}
+        onDrop={(e) => {
+          e.preventDefault()
+          void mover(null, null)
+        }}
+      >
+        {nivel(nos, null, 0)}
+      </ul>
+    </>
   )
 }

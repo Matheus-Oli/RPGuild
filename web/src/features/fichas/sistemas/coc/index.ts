@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { tourDaCriaturaDoCoc, tourDaFichaDoCoc } from '@/features/tours/definicoes/characterCoc'
 import type { DefinicaoDeSistema } from '../tipos'
+import { paraBaixar } from './paraBaixar'
 import { CamposDoPersonagem } from './CamposDoPersonagem'
 import { AssistenteDeCriacao } from './criacao/Assistente'
 import { Caracteristicas, Combate, SorteEMagia, TopoDoCelular } from './cards/Basicos'
@@ -278,6 +279,8 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
           .join(' · ') || 'Investigador',
   variante: (d) => (d.kind === 'creature' ? CRIATURA : null),
   CamposDoPersonagem,
+  paraBaixar,
+  folha: () => import('./folha').then((m) => m.desenharFolha),
   AssistenteDeCriacao,
   testes: (dados) => testes(dados),
   rolagem: 'd100',

@@ -30,6 +30,7 @@ import { useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { useSaidaProtegida } from '@/lib/useSaidaProtegida'
 import { cn } from '@/lib/utils'
 import { TITULO_DO_DOCUMENTO_MAXIMO } from '@/features/campanhas/pagina/regrasDeDocumentos'
+import { MenuBaixar } from './arquivos/MenuBaixar'
 import { BarraDoEditor } from './BarraDoEditor'
 import { Dica } from './Dica'
 import { DocumentoIndisponivel } from './DocumentoIndisponivel'
@@ -358,15 +359,18 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
   const conteudo = (
     <>
       <div className="flex flex-col gap-4">
-        {naJanela ? (
-          <button type="button" className="dv-voltar" onClick={voltarParaALista}>
-            <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para os documentos
-          </button>
-        ) : (
-          <Link to={voltar} className="dv-voltar">
-            <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
-          </Link>
-        )}
+        <div className="dv-topo">
+          {naJanela ? (
+            <button type="button" className="dv-voltar" onClick={voltarParaALista}>
+              <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para os documentos
+            </button>
+          ) : (
+            <Link to={voltar} className="dv-voltar">
+              <ChevronLeft aria-hidden="true" size={16} strokeWidth={2} /> Voltar para a campanha
+            </Link>
+          )}
+          <MenuBaixar ler={() => editor && { titulo: tituloNaTela, conteudo: editor.getJSON() }} />
+        </div>
         <nav aria-label="Caminho" className="dv-caminho">
           {naJanela ? campanha.name : <Link to={voltar}>{campanha.name}</Link>} / Documentos
           {base.breadcrumb?.map((pasta) => (
