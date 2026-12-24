@@ -48,19 +48,19 @@ export const PAGINAS: PaginaDesenhada[] = [
     ],
   },
   {
-    rotulo: 'III · Rolagens',
-    titulo: 'Dados à vista',
+    rotulo: 'III · Na sessão',
+    titulo: 'Todos à mesa',
     paragrafos: [
-      'Clique numa perícia e os dados rolam na tela, já com os modificadores.',
-      'O sorteio é feito no servidor e fica no histórico, sem que ninguém possa editar.',
+      'Mapa, fichas, dados, voz e música numa tela só, com a mesa inteira ouvindo a mesma trilha.',
+      'O sorteio dos dados é feito no servidor e fica no histórico, sem que ninguém possa editar.',
     ],
   },
   {
-    rotulo: 'IV · Agenda e Taberna',
-    titulo: 'A próxima sessão',
+    rotulo: 'IV · Entre as sessões',
+    titulo: 'A história continua',
     paragrafos: [
-      'O mestre marca a data, cada um responde vou, não vou ou talvez, e o lembrete chega por e-mail.',
-      'Na Taberna você adiciona amigos e monta a próxima mesa.',
+      'A conversa segue no chat, e a lore da campanha fica guardada nos documentos.',
+      'O mestre marca a data, cada um responde, e na Taberna você monta a próxima mesa.',
     ],
   },
   {

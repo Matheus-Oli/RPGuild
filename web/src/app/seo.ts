@@ -9,7 +9,7 @@ export const SITE_URL = 'https://rpguild.pages.dev'
 export const NOME_DO_SITE = 'RPGuild'
 
 export const DESCRICAO_PADRAO =
-  'RPGuild: campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar. Grátis, em português, com D&D 2024.'
+  'RPGuild: fichas, mapa, dados 3D, voz, música e agenda da sua mesa de RPG num só lugar. Grátis, em português, com D&D 2024, Call of Cthulhu e Fabula Ultima.'
 
 export interface SeoDaPagina {
   /** Sem o " | RPGuild": ele é acrescentado sozinho (menos na Início). */
@@ -29,7 +29,7 @@ export const PAGINAS_PUBLICAS: Record<string, SeoDaPagina> = {
   '/cadastro': {
     titulo: 'Criar conta',
     descricao:
-      'Crie sua conta grátis no RPGuild e monte sua mesa de RPG: campanhas, fichas de D&D 2024, rolagens de dados e agenda de sessões.',
+      'Crie sua conta grátis no RPGuild e monte sua mesa de RPG: campanhas, fichas de D&D 2024, Call of Cthulhu e Fabula Ultima, rolagens de dados e agenda de sessões.',
     indexar: true,
   },
   '/creditos': {

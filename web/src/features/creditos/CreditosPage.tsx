@@ -18,6 +18,7 @@ const Externo = ({ href }: { href: string }) => (
  * atribuições em inglês, exatamente como a licença CC-BY 4.0 pede, e o parágrafo em português.
  * Call of Cthulhu: o aviso que a Política de Material de Fã da Chaosium exige, no texto dela (versão
  * de 13/10/2023), com o link da política. É o único lugar do site com esse aviso.
+ * Interface: de onde vieram os componentes (a versão grátis do Skiper UI pede o crédito).
  * Fabula Ultima: o aviso da seção 6 da Third-Party Tabletop License 1.0, a linha "requires" e o link
  * da licença. Sem o aviso de conteúdo de IA (decisão do Matheus, 20/12/2026).
  */
@@ -86,6 +87,14 @@ export function CreditosPage() {
           A ficha, as rolagens e as listas do RPGuild seguem as regras do livro básico e dos três
           Atlas, com os termos de jogo em inglês e as dicas escritas por nós, sem copiar o texto dos
           livros. Para jogar, é preciso ter o livro básico.
+        </p>
+
+        <h2>Interface</h2>
+        <p>
+          Alguns componentes e efeitos do site são adaptados de{' '}
+          <Externo href="https://reactbits.dev" /> (React Bits),{' '}
+          <Externo href="https://magicui.design" /> (Magic UI, MIT) e{' '}
+          <Externo href="https://skiper-ui.com" /> (Skiper UI, a troca entre claro e escuro).
         </p>
       </article>
     </Pagina>

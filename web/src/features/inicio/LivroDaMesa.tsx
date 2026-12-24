@@ -1,14 +1,7 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-} from 'react'
+import { lazy, Suspense, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { reduzMovimento } from '@/lib/movimento'
 import { IMAGENS_DO_LIVRO } from './livro/paginas'
+import { usePerto } from './usePerto'
 
 // three.js + React Three Fiber + drei só são baixados quando o livro chega perto da tela.
 const CenaDoLivro = lazy(() => import('./livro/CenaDoLivro'))
@@ -18,8 +11,8 @@ const ULTIMA = 3
 const DESCRICAO = [
   'Livro fechado: capa do Diário do Mestre',
   'Aberto no verso da capa e na página 1, Campanhas',
-  'Páginas 2 e 3: Fichas e Rolagens',
-  'Página 4, Agenda e Taberna, e o fim do livro',
+  'Páginas 2 e 3: Fichas e Na sessão',
+  'Página 4, Entre as sessões, e o fim do livro',
 ]
 
 const CAPA_PARADA = (
@@ -31,28 +24,6 @@ const CAPA_PARADA = (
     />
   </div>
 )
-
-/** Monta a cena só quando a seção chega perto da tela (e mantém depois). */
-function usePerto<T extends Element>() {
-  const ref = useRef<T>(null)
-  const [perto, setPerto] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const obs = new IntersectionObserver(
-      (entradas) => {
-        if (entradas.some((e) => e.isIntersecting)) {
-          setPerto(true)
-          obs.disconnect()
-        }
-      },
-      { rootMargin: '300px 0px' },
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
-  return [ref, perto] as const
-}
 
 /**
  * Documentos, na Início: o Diário do Mestre em 3D. A capa abre de verdade e as duas folhas

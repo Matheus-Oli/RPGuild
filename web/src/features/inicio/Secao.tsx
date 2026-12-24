@@ -61,7 +61,7 @@ function Cta({ texto, aba }: { texto: string; aba: string }) {
 }
 
 /** Numerais cuja ponta subiria até a linha que separa as seções. */
-const NUMERAIS_ALTOS = ['IV', 'V', 'VI']
+const NUMERAIS_ALTOS = ['IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
 
 const REVELAR = { distance: 100, duration: 0.8, ease: 'power2.out', threshold: 0.1 } as const
 
