@@ -48,6 +48,20 @@ public sealed class NotificacaoRepository(AppDbContext db) : INotificacaoReposit
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Notificacao>> NaoLidasDaChamadaAsync(Guid campanhaId, CancellationToken cancellationToken)
+    {
+        // Pelos membros, para usar o índice por usuário.
+        var membros = db.MembrosDeCampanha.Where(m => m.CampaignId == campanhaId).Select(m => m.UserId)
+            .Union(db.Campanhas.Where(c => c.Id == campanhaId).Select(c => c.OwnerId));
+        var daCampanha = $$"""{"{{ChamadaAberta.ChaveDaCampanha}}":"{{campanhaId}}"}""";
+        return await db.Notificacoes
+            .Where(n => membros.Contains(n.UserId)
+                && n.LidaEm == null
+                && n.Tipo == TiposDeNotificacao.ChamadaAberta
+                && EF.Functions.JsonContains(n.Dados, daCampanha))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task MarcarTodasComoLidasAsync(Guid userId, DateTimeOffset agora, CancellationToken cancellationToken) =>
         db.Notificacoes
             .Where(n => n.UserId == userId && n.LidaEm == null)

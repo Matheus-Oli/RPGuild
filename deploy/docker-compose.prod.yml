@@ -47,6 +47,44 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Chamada de voz: por onde a voz passa quando a rede de alguém não deixa a conexão direta (docs/deploy.md, Chamada de
+  # voz). Só sobe com COMPOSE_PROFILES=voz no .env.
+  coturn:
+    image: coturn/coturn:4.7-alpine
+    container_name: rpguild-coturn
+    profiles: ["voz"]
+    restart: unless-stopped
+    mem_limit: 128m
+    # Direto na rede da VM: são muitas portas UDP, e publicar uma a uma pelo Docker pesa.
+    network_mode: host
+    environment:
+      DOMAIN: ${DOMAIN}
+      TURN_SECRET: ${Turn__Secret:-}
+      # O endereço público e o da rede da Oracle. Vazio: descobre sozinho.
+      REAL_EXTERNAL_IP: ${TURN_EXTERNAL_IP:-}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        [ -n "$$TURN_SECRET" ] || { echo "Defina Turn__Secret no .env"; exit 1; }
+        publico="$$(detect-external-ip)" || exit 1
+        interno="$$(ip -4 route get 1.1.1.1 | sed -n 's/.* src \([0-9.]*\).*/\1/p')"
+        exec turnserver -n --log-file=stdout --simple-log --no-cli \
+          --listening-ip="$$interno" --relay-ip="$$interno" --external-ip="$$publico/$$interno" \
+          --listening-port=3478 --min-port=49152 --max-port=50151 --no-tls --no-dtls \
+          --fingerprint --use-auth-secret --static-auth-secret="$$TURN_SECRET" --realm="$$DOMAIN" \
+          --no-tcp-relay --user-quota=60 --total-quota=900 --max-bps=64000 --stale-nonce=600 --no-multicast-peers \
+          --denied-peer-ip=0.0.0.0-0.255.255.255 --denied-peer-ip=10.0.0.0-10.255.255.255 \
+          --denied-peer-ip=100.64.0.0-100.127.255.255 --denied-peer-ip=127.0.0.0-127.255.255.255 \
+          --denied-peer-ip=169.254.0.0-169.254.255.255 --denied-peer-ip=172.16.0.0-172.31.255.255 \
+          --denied-peer-ip=192.0.0.0-192.0.0.255 --denied-peer-ip=192.168.0.0-192.168.255.255 \
+          --denied-peer-ip=198.18.0.0-198.19.255.255 --denied-peer-ip=224.0.0.0-255.255.255.255 \
+          --denied-peer-ip=::-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   musicas:
   caddy_data:

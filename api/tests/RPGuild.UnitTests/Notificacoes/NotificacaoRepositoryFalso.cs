@@ -27,6 +27,9 @@ public sealed class NotificacaoRepositoryFalso : INotificacaoRepository
         IReadOnlyCollection<Guid> userIds, Guid conversaId, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
+    public Task<IReadOnlyList<Notificacao>> NaoLidasDaChamadaAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task MarcarTodasComoLidasAsync(Guid userId, DateTimeOffset agora, CancellationToken cancellationToken)
     {
         foreach (var notificacao in Notificacoes.Where(n => n.UserId == userId))

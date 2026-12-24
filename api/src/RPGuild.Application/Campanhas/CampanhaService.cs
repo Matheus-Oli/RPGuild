@@ -8,6 +8,7 @@ using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Uploads;
+using RPGuild.Application.Voz;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Sessoes;
 
@@ -34,6 +35,7 @@ public sealed class CampanhaService(
     INotificador notificador,
     EventosDaCampanha eventos,
     ChatDaCampanha chat,
+    ChamadaService chamadas,
     ITransacao transacao,
     TimeProvider relogio,
     ILogger<CampanhaService> logger)
@@ -231,6 +233,9 @@ public sealed class CampanhaService(
         var imagensDosMapas = await imagensDosMapasMentais.PathsAsync(campanhaId, null, cancellationToken);
 
         var depoisDoChat = await chat.PrepararExclusaoAsync(campanhaId, cancellationToken);
+
+        // Antes de excluir: os avisos da chamada são achados pelos membros.
+        await chamadas.EncerrarAsync(campanhaId, cancellationToken);
 
         campanhas.Remover(campanha);
         await campanhas.SalvarAlteracoesAsync(cancellationToken);

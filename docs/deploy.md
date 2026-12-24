@@ -127,6 +127,9 @@ Depois do primeiro deploy, em **Packages → rpguild-api → Package settings**,
 | `Supabase__Url`, `Supabase__ServiceKey`, `Supabase__Bucket` | sim | Storage de imagens |
 | `Google__ClientId` | não | Client ID OAuth do "Continuar com Google" (o mesmo do `VITE_GOOGLE_CLIENT_ID`). Sem ele, `/api/auth/google` responde 503 |
 
+| `COMPOSE_PROFILES`, `Turn__Host`, `Turn__Secret` | não | Ligam o servidor de passagem da [chamada de voz](#chamada-de-voz) |
+| `TURN_EXTERNAL_IP` | não | IP público da VM para o servidor de passagem. Vazio: descobre sozinho |
+
 As variáveis de memória do .NET (`DOTNET_gcServer=0`, `DOTNET_gcConcurrent=0`, `DOTNET_GCHeapHardLimitPercent=46` [hex, 70%], `DOTNET_TieredPGO=0`) já vêm na imagem; só mexa nelas no `.env` se precisar.
 
 ### No Cloudflare Pages
@@ -153,6 +156,19 @@ docker run --rm -v rpguild_musicas:/m -v "$PWD":/b alpine tar xzf /b/musicas.tgz
 ```
 
 Espaço: até 200 MB por campanha; a API recusa envios com menos de 3 GB livres no disco. Ver o uso: `docker system df -v | grep musicas`.
+
+### Chamada de voz
+
+A voz vai direto de um navegador para o outro; a API só apresenta as pessoas. Em algumas redes (4G, faculdade, empresa) essa conexão direta é bloqueada, e aí a voz precisa passar pela VM: é o contêiner `coturn`. Sem ele a chamada funciona, menos para quem está numa rede dessas. Para ligar:
+
+1. No painel da Oracle, na **Security List** da VM, libere a entrada de `3478/udp`, `3478/tcp` e `49152-50151/udp`.
+2. Na VM, libere as mesmas portas: `sudo firewall-cmd --permanent --add-port=3478/udp --add-port=3478/tcp --add-port=49152-50151/udp && sudo firewall-cmd --reload`.
+3. No `~/rpguild/.env`: `COMPOSE_PROFILES=voz`, `Turn__Host` com o mesmo valor do `DOMAIN` e `Turn__Secret` com o resultado de `openssl rand -hex 32`.
+4. `docker compose -f docker-compose.prod.yml up -d` (a API reinicia para ler o segredo) e confira com `docker compose -f docker-compose.prod.yml logs coturn`.
+
+O segredo não sai da VM: cada pessoa recebe da API uma senha que vale 12 horas. O `coturn` recusa repassar para a rede interna da VM.
+
+Para desligar, esvazie as três variáveis e rode `docker compose -f docker-compose.prod.yml --profile voz rm -sf coturn` e `docker compose -f docker-compose.prod.yml up -d`.
 
 ### Backup
 

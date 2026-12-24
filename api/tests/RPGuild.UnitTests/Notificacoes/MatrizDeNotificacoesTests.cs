@@ -20,6 +20,7 @@ public class MatrizDeNotificacoesTests
     [InlineData(TiposDeNotificacao.ConviteRecusado, true, EnvioPorEmail.Nenhum)]
     [InlineData(TiposDeNotificacao.ConviteCancelado, true, EnvioPorEmail.Nenhum)]
     [InlineData(TiposDeNotificacao.JogadorEntrou, true, EnvioPorEmail.Fila)]
+    [InlineData(TiposDeNotificacao.ChamadaAberta, true, EnvioPorEmail.Nenhum)]
     public void CanaisDe_TipoConhecido_TemOsCanaisDaMatriz(string tipo, bool sininho, EnvioPorEmail email)
     {
         // Act

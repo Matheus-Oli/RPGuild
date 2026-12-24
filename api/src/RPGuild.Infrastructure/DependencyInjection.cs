@@ -29,6 +29,7 @@ using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
 using RPGuild.Application.Tours;
 using RPGuild.Application.Uploads;
+using RPGuild.Application.Voz;
 using RPGuild.Infrastructure.Campanhas;
 using RPGuild.Infrastructure.Clocks;
 using RPGuild.Infrastructure.Materiais;
@@ -127,6 +128,8 @@ public static class DependencyInjection
             .RemoveAllLoggers();
         services.AddSingleton<FilaDeAvisosDeMensagem>();
         services.AddSingleton<IFilaDeAvisosDeMensagem>(sp => sp.GetRequiredService<FilaDeAvisosDeMensagem>());
+        services.AddSingleton<IFilaDeAvisosDaChamada>(sp => sp.GetRequiredService<FilaDeAvisosDeMensagem>());
+        services.AddSingleton(new TurnOptions(configuration["Turn:Host"], configuration["Turn:Secret"]));
         services.AddScoped<ISistemasRepository, SistemasRepository>();
         services.AddScoped<ICampanhaRepository, CampanhaRepository>();
         services.AddScoped<ICampanhasEmComum, CampanhaRepository>();
