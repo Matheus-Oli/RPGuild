@@ -27,7 +27,7 @@ let refreshEmAndamento: Promise<boolean> | null = null
  * Renova a sessão pelo cookie HttpOnly (`POST /api/auth/refresh`).
  * Só um refresh por vez: chamadas simultâneas esperam o mesmo. Isso importa porque a API
  * rotaciona o refresh token e trata um token reaproveitado como roubo (derruba a sessão).
- * Com a API fora do ar, lança o erro e a sessão fica como está: a pessoa não é deslogada por isso.
+ * Com a API fora do ar ou no limite de pedidos (429), lança o erro e a sessão fica como está: a pessoa não é deslogada por isso.
  */
 export function renovarSessao(): Promise<boolean> {
   refreshEmAndamento ??= (async () => {
@@ -37,7 +37,10 @@ export function renovarSessao(): Promise<boolean> {
         { method: 'POST', credentials: 'include' },
         true,
       )
-      if (respostaDeForaDoAr(resposta)) throw new ApiError(await lerProblema(resposta))
+      // O 429 é só esperar: a sessão continua valendo.
+      if (respostaDeForaDoAr(resposta) || resposta.status === 429) {
+        throw new ApiError(await lerProblema(resposta))
+      }
       if (!resposta.ok) {
         useSessao.getState().sair()
         return false

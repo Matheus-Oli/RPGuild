@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using RPGuild.Api.Http;
 using RPGuild.Application.Taberna;
 
@@ -21,6 +22,7 @@ public sealed class FriendsController(AmizadeService amizades) : ControllerBase
         Ok(await amizades.ListarPedidosAsync(User.Id(), cancellationToken));
 
     [HttpPost("requests")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Email)]
     [ProducesResponseType<PedidoEnviadoResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

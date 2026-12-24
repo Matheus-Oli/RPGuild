@@ -125,6 +125,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 
+// Desligado só nos testes, que criam centenas de contas do mesmo IP.
+var limitarRequisicoes = builder.Configuration.GetValue("LimiteDeRequisicoes:Habilitado", true);
+if (limitarRequisicoes)
+{
+    builder.Services.AddLimiteDeRequisicoes();
+}
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -175,6 +182,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthentication();
+// Depois da autenticação, para contar por usuário; antes da autorização, para o 401 em massa contar também.
+if (limitarRequisicoes)
+{
+    app.UseRateLimiter();
+}
+
 app.UseAuthorization();
 
 app.MapControllers();

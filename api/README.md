@@ -186,6 +186,22 @@ No front, as chamadas a `/api/auth/*` precisam de `credentials: "include"` para 
 
 Nos testes, a `RPGuildApiFactory` define uma chave própria e aceita um `TimeProvider` (por exemplo `FakeTimeProvider`) para controlar o relógio. O helper `CriarUsuarioELogarAsync()` devolve o access token e o cookie de refresh; `LogarAsync(usuario)` abre outra sessão do mesmo usuário e `SessaoContinuaAsync(cookie)` diz se uma sessão ainda renova. O `PedirRedefinicaoAsync()` devolve o token de redefinição que veio no e-mail, e o `PedirTrocaDeEmailAsync(logado)`, o token de troca de e-mail.
 
+## Limite de requisições
+
+Contra abuso (`Http/LimiteDeRequisicoes.cs`, com o rate limiter do ASP.NET). Conta por usuário; sem login, por IP (no IPv6, pela rede /64). Acima do limite: **429** com `Retry-After`, `retryAfterSeconds` e `code: "too_many_requests"`.
+
+| Limite   | Valor                                         | Onde                                                                                  |
+| -------- | --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Geral    | 300 pedidos de uma vez, e mais 10 por segundo | toda a API, inclusive abrir conexão nos `/hubs`; menos o `/health`                    |
+| `Senha`  | 20 por minuto                                 | login, Google, `reset-password`, trocar a senha e confirmar e-mail                    |
+| `Email`  | 30 por hora                                   | cadastro (também pelo Google), `forgot-password`, trocar o e-mail e pedido de amizade |
+| `Upload` | 200 por hora                                  | `POST /api/uploads/sign`                                                              |
+
+- As mensagens dentro de um WebSocket já aberto não contam. O 429 da [bandeja](#rolagens) e o das [conversas](#conversas) são à parte e continuam valendo.
+- Pedido que chega sem o IP da pessoa (o endereço dos Workers da Cloudflare, como na prévia do link de convite) não tem limite por IP: contar por ele juntaria todo mundo.
+- A contagem fica na memória da API e zera quando ela reinicia.
+- Desliga com `LimiteDeRequisicoes:Habilitado=false`. Nos testes já vem desligado; o `LimiteDeRequisicoesTests` liga.
+
 ## Perfil
 
 Endpoints do usuário logado. Todos exigem `Authorization: Bearer`, menos o `confirm`, que é anônimo porque o link chega por e-mail.
