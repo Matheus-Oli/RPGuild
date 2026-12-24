@@ -8,8 +8,9 @@ import {
   type EdgeProps,
   type InternalNode,
 } from '@xyflow/react'
-import { memo, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { TEXTO_MAXIMO } from '@/lib/api/mapasMentais'
+import { reduzMovimento } from '@/lib/movimento'
 import { useQuadro } from './contexto'
 import { ladosDaLigacao, pontoDoLado, type Caixa, type Lado } from './geometria'
 import type { ItemNaTela, LigacaoNaTela } from './montar'
@@ -65,6 +66,50 @@ function CaixaDoNome({ id, texto }: { id: string; texto: string }) {
   )
 }
 
+/** O rastro do pulso, do pedaço mais comprido e largo ao núcleo claro da ponta. */
+const RASTRO = [0.36, 0.22, 0.11, 0.04]
+const DURACAO_DO_PULSO = 900
+
+/**
+ * O pulso que corre pela linha, do item clicado até o outro. Vem do Agent Relay do React Bits
+ * (https://reactbits.dev/micro/agent-relay), com as linhas do quadro no lugar das dele.
+ */
+function Pulso({ d, cor }: { d: string; cor: string }) {
+  const grupo = useRef<SVGGElement>(null)
+  useEffect(() => {
+    if (!grupo.current || reduzMovimento()) return
+    const animacoes = [...grupo.current.children].map((pedaco, i) => {
+      const len = RASTRO[i]
+      return pedaco.animate(
+        [
+          { strokeDashoffset: String(0.08 + len), opacity: 0 },
+          { strokeDashoffset: String(len - 0.31), opacity: 1, offset: 0.26 },
+          { strokeDashoffset: String(len - 0.94), opacity: 1, offset: 0.72 },
+          { strokeDashoffset: String(len - 1.42), opacity: 0 },
+        ],
+        { duration: DURACAO_DO_PULSO, easing: 'cubic-bezier(.36,0,.26,1)' },
+      )
+    })
+    return () => animacoes.forEach((a) => a.cancel())
+  }, [])
+  return (
+    <g ref={grupo} className="mm-pulso" aria-hidden="true">
+      {RASTRO.map((len, i) => (
+        <path
+          key={len}
+          d={d}
+          pathLength={1}
+          stroke={i === RASTRO.length - 1 ? 'var(--papiro)' : cor}
+          strokeOpacity={i === RASTRO.length - 1 ? 0.9 : 0.34 + i * 0.25}
+          strokeWidth={9 - i * 1.8}
+          strokeDasharray={`${len} 2`}
+          opacity={0}
+        />
+      ))}
+    </g>
+  )
+}
+
 const Ligacao = memo(function Ligacao({
   id,
   source,
@@ -80,7 +125,7 @@ const Ligacao = memo(function Ligacao({
   const para = useInternalNode<ItemNaTela>(target)
   if (!de || !para || !data) return null
   const [d, x, y] = caminho(de, para)
-  const { ligacao, escrevendo } = data
+  const { ligacao, escrevendo, aceso } = data
   return (
     <>
       <BaseEdge
@@ -90,6 +135,10 @@ const Ligacao = memo(function Ligacao({
         markerEnd={markerEnd}
         interactionWidth={interactionWidth}
       />
+      {aceso && (
+        // O pulso sai sempre do item clicado, mesmo quando a ligação foi feita no outro sentido.
+        <Pulso key={aceso.id} d={aceso.id === source ? d : caminho(para, de)[0]} cor={aceso.cor} />
+      )}
       {(ligacao.label || escrevendo) && (
         <EdgeLabelRenderer>
           <div

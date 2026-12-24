@@ -402,6 +402,7 @@ export function ArvoreDeDocumentos({
           return (
             <li key={no.id}>
               <div
+                data-linha={no.id}
                 className={cn(
                   'dc-arrasta dc-linha-com-acoes',
                   arrastando === no.id && 'arrastando',
@@ -443,6 +444,7 @@ export function ArvoreDeDocumentos({
         return (
           <li key={no.id}>
             <div
+              data-linha={no.id}
               className={cn('dc-arrasta dc-linha-com-acoes', arrastando === no.id && 'arrastando')}
               draggable={!buscando && !editando}
               onDragStart={(e) => comecarArrasto(e, { type: 'folder', id: no.id })}

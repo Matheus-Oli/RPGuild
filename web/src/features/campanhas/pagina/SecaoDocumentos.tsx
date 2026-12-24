@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Info, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { picotar } from '@/components/reactbits/picotar'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import {
   chaveDosDocumentos,
@@ -143,10 +144,15 @@ export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha 
   const [excluindo, setExcluindo] = useState<AlvoDaExclusao | null>(null)
   const [excluirAberto, setExcluirAberto] = useState(false)
 
+  const lista = useRef<HTMLDivElement>(null)
+  /** A árvore de antes da exclusão, enquanto a linha é picada: o aviso ao vivo a tiraria da lista. */
+  const [naTela, setNaTela] = useState<Arvore | null>(null)
+  const dados = naTela ?? arvore.data
+
   const termo = busca.trim()
   const diarioId = detalhe.journal?.id ?? null
-  const meus = arvore.data?.mine ?? []
-  const outros = arvore.data?.others ?? []
+  const meus = dados?.mine ?? []
+  const outros = dados?.others ?? []
   const nOutros = outros.reduce((n, g) => n + g.documents.length, 0)
 
   const meusVisiveis = filtrarArvore(meus, termo)
@@ -168,9 +174,23 @@ export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha 
 
   const confirmarExclusao = async () => {
     if (!excluindo) return
-    if (excluindo.tipo === 'folder') await excluirPasta(excluindo.id)
-    else await excluirDocumento(excluindo.id)
-    void queryClient.invalidateQueries({ queryKey: chaveDosDocumentos(detalhe.id) })
+    setNaTela(arvore.data ?? null)
+    try {
+      if (excluindo.tipo === 'folder') await excluirPasta(excluindo.id)
+      else await excluirDocumento(excluindo.id)
+    } catch (e) {
+      setNaTela(null)
+      throw e
+    }
+    void picarLinha(excluindo.id)
+  }
+
+  /** O item já foi excluído: a linha dele é picada assim que o modal some, e só então sai da lista. */
+  const picarLinha = async (id: string) => {
+    const linha = lista.current?.querySelector<HTMLElement>(`[data-linha="${id}"]`)
+    if (linha) await picotar(linha)
+    await queryClient.invalidateQueries({ queryKey: chaveDosDocumentos(detalhe.id) })
+    setNaTela(null)
   }
 
   return (
@@ -212,7 +232,7 @@ export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha 
               dela.
             </span>
           )}
-          <div className="dc-arvore fx-lista">
+          <div ref={lista} className="dc-arvore fx-lista">
             <ArvoreDeDocumentos
               campanhaId={detalhe.id}
               nos={meusVisiveis}

@@ -1,5 +1,5 @@
 import { Repeat, X } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import ElasticSlider from '@/components/reactbits/ElasticSlider'
 import { useArraste } from '@/features/musica/useArraste'
 import {
   pararPorCima,
@@ -22,7 +22,7 @@ function LinhaDoSom({
   const { track, volume, loop } = som
   const mudar = (novo: { volume: number; loop: boolean }) =>
     aplicar(tocarPorCima(campanhaId, track.id, novo))
-  const { mostrado, eventos } = useArraste(volume, (v) => mudar({ volume: v, loop }))
+  const { mostrado, elastica } = useArraste(volume, (v) => mudar({ volume: v, loop }))
   return (
     <li>
       <span className="mu-corta" title={track.name}>
@@ -51,17 +51,12 @@ function LinhaDoSom({
       >
         <X aria-hidden="true" size={16} strokeWidth={1.8} />
       </button>
-      <input
-        type="range"
-        className="mu-fina"
-        min={0}
-        max={100}
-        step={5}
+      <ElasticSlider
         value={mostrado}
-        aria-label={`Volume de ${track.name} (para todos)`}
-        aria-valuetext={`${mostrado}%`}
-        style={{ '--parte': `${mostrado}%` } as CSSProperties}
-        {...eventos}
+        stepSize={5}
+        ariaLabel={`Volume de ${track.name} (para todos)`}
+        ariaValueText={`${mostrado}%`}
+        {...elastica}
       />
     </li>
   )

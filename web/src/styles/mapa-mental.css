@@ -842,6 +842,12 @@ html:has(.mm-tela) .aviso-flutuante {
   stroke: var(--azul-escuro);
 }
 
+.mm-pulso {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
 .mm-puxando {
   fill: none;
   stroke: var(--azul-escuro);

@@ -1,10 +1,15 @@
 import type { Edge, Node } from '@xyflow/react'
-import type { LigacaoDoMapaMental, NoDoMapaMental } from '@/lib/api/mapasMentais'
+import { RAIZ, type LigacaoDoMapaMental, type NoDoMapaMental } from '@/lib/api/mapasMentais'
 import { tomDaCor } from './cores'
 import type { EstadoDoEditor } from './EditorDoQuadro'
 
 export type ItemNaTela = Node<{ no: NoDoMapaMental; escrevendo: boolean; comentarios: number }>
-export type LigacaoNaTela = Edge<{ ligacao: LigacaoDoMapaMental; escrevendo: boolean }>
+export type LigacaoNaTela = Edge<{
+  ligacao: LigacaoDoMapaMental
+  escrevendo: boolean
+  /** O item clicado, quando a linha sai dele ou chega nele: ela fica destacada, na cor dele. */
+  aceso: { id: string; cor: string } | null
+}>
 
 /** As molduras ficam atrás das linhas (que estão no 0); o resto, na frente. */
 const ATRAS = -100_000
@@ -84,23 +89,37 @@ export function criarMontador() {
   }
 
   const ligacoes = (e: EstadoDoEditor): LigacaoNaTela[] => {
+    // Só com um item escolhido: com vários (a seleção em caixa), o quadro inteiro piscaria.
+    const [clicado] = e.selecionados.size === 1 ? e.selecionados : []
+    const corDoClicado =
+      tomDaCor(e.conteudo.nos.get(clicado ?? '')?.color ?? null) ??
+      // Sem cor escolhida, o card com o nome do mapa é azul; os outros ficam com a cor das linhas.
+      (clicado === RAIZ ? 'var(--mm-raiz)' : 'var(--mm-ligacao)')
     const prontas = [...e.conteudo.ligacoes.values()].map((ligacao) => {
       const { id } = ligacao
+      const acesa = clicado !== undefined && (ligacao.from === clicado || ligacao.to === clicado)
+      const corAcesa = acesa ? corDoClicado : null
       const selected = e.ligacoesSelecionadas.has(id)
       const escrevendo = e.escrevendo === id
-      return linhas.um(id, [ligacao, selected, escrevendo], () => {
+      return linhas.um(id, [ligacao, selected, escrevendo, acesa && clicado, corAcesa], () => {
         const cor = selected
           ? 'var(--azul-escuro)'
-          : (tomDaCor(ligacao.color) ?? (ligacao.plain ? 'var(--mm-linha)' : 'var(--mm-ligacao)'))
+          : (corAcesa ??
+            tomDaCor(ligacao.color) ??
+            (ligacao.plain ? 'var(--mm-linha)' : 'var(--mm-ligacao)'))
         const seta = { type: 'arrowclosed' as const, color: cor, width: 16, height: 16 }
         return {
           id,
           type: 'ligacao',
           source: ligacao.from,
           target: ligacao.to,
-          data: { ligacao, escrevendo },
+          data: {
+            ligacao,
+            escrevendo,
+            aceso: acesa && corAcesa ? { id: clicado, cor: corAcesa } : null,
+          },
           selected,
-          style: { stroke: cor, strokeWidth: selected ? 3 : 2 },
+          style: { stroke: cor, strokeWidth: selected || acesa ? 3 : 2 },
           interactionWidth: 24,
           ...(!ligacao.plain && { markerEnd: seta }),
           ...(ligacao.bidirectional && { markerStart: { ...seta, orient: 'auto-start-reverse' } }),
