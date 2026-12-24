@@ -54,7 +54,7 @@ export function ConversaAberta({ id, meuId, noGrupo, naCampanha = false }: Conve
 
   if (carregando) return null
   if (!conversa) {
-    const naoExiste = isApiError(erro) && erro.status < 500
+    const naoExiste = isApiError(erro) && erro.status < 500 && erro.status !== 429
     return (
       <div className="ms-vazio">
         <p>

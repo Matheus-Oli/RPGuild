@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using RPGuild.Api.Http;
 using RPGuild.Application.Contas;
 
@@ -38,6 +39,7 @@ public sealed class MeController(IPerfilService perfil, ExclusaoDeContaService e
     }
 
     [HttpPut("email")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Email)]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
@@ -48,6 +50,7 @@ public sealed class MeController(IPerfilService perfil, ExclusaoDeContaService e
     }
 
     [HttpPut("password")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Senha)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> PutPassword(TrocarSenhaRequest request, CancellationToken cancellationToken)
@@ -87,6 +90,7 @@ public sealed class MeController(IPerfilService perfil, ExclusaoDeContaService e
     // Anônimo: o link chega por e-mail e pode ser aberto sem estar logado. Se vier Bearer, a sessão dele continua.
     [AllowAnonymous]
     [HttpPost("email/confirm")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Senha)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

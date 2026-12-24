@@ -19,8 +19,8 @@ function criarQueryClient() {
       queries: {
         refetchOnWindowFocus: false,
         retry: (falhas, erro) => {
-          // 4xx não melhora tentando de novo
-          if (isApiError(erro) && erro.status < 500) return false
+          // 4xx não melhora tentando de novo, menos o 429 (muitos pedidos), que passa em segundos
+          if (isApiError(erro) && erro.status < 500 && erro.status !== 429) return false
           return falhas < 2
         },
       },
@@ -30,6 +30,8 @@ function criarQueryClient() {
 
 /** Depois disso, segue sem login (ex.: uma extensão do navegador bloqueia só o refresh). */
 const TENTATIVAS_DE_RESTAURAR = 5
+/** Espera para tentar de novo quando a API recusa por excesso de pedidos (429). */
+const ESPERA_DO_LIMITE_MS = 3000
 
 /**
  * Ao abrir o site, tenta restaurar a sessão pelo cookie de refresh. Se a API estiver fora do ar, a
@@ -38,15 +40,23 @@ const TENTATIVAS_DE_RESTAURAR = 5
 function RestaurarSessao() {
   useEffect(() => {
     let falhas = 0
+    let espera = 0
     const restaurar = () => {
       if (useSessao.getState().status !== 'verificando') return
-      renovarSessao().catch(() => {
+      renovarSessao().catch((erro: unknown) => {
         falhas += 1
         if (falhas >= TENTATIVAS_DE_RESTAURAR) useSessao.getState().sair()
+        // No limite de pedidos o servidor está no ar: ninguém avisa que ele "voltou".
+        else if (isApiError(erro) && erro.status === 429)
+          espera = window.setTimeout(restaurar, ESPERA_DO_LIMITE_MS)
       })
     }
     restaurar()
-    return aoServidorVoltar(restaurar)
+    const parar = aoServidorVoltar(restaurar)
+    return () => {
+      parar()
+      window.clearTimeout(espera)
+    }
   }, [])
   return null
 }

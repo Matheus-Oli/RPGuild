@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using RPGuild.Api.Http;
 using RPGuild.Application.Contas;
 
@@ -9,6 +10,7 @@ namespace RPGuild.Api.Controllers;
 public sealed class AuthController(IAuthService auth, GoogleAuthService google) : ControllerBase
 {
     [HttpPost("register")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Email)]
     [ProducesResponseType<UsuarioResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Register(RegistrarRequest request, CancellationToken cancellationToken)
@@ -18,6 +20,7 @@ public sealed class AuthController(IAuthService auth, GoogleAuthService google) 
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Senha)]
     [ProducesResponseType<AccessTokenResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {
@@ -27,6 +30,7 @@ public sealed class AuthController(IAuthService auth, GoogleAuthService google) 
 
     // Conta ligada ao Google (ou com o mesmo e-mail): entra. Sem conta: 200 com needsNick e o token de cadastro.
     [HttpPost("google")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Senha)]
     [ProducesResponseType<AccessTokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<CadastroPendenteDoGoogleResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -38,6 +42,7 @@ public sealed class AuthController(IAuthService auth, GoogleAuthService google) 
     }
 
     [HttpPost("google/complete")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Email)]
     [ProducesResponseType<AccessTokenResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
@@ -66,6 +71,7 @@ public sealed class AuthController(IAuthService auth, GoogleAuthService google) 
 
     // Sempre 204, com ou sem conta para o e-mail: a resposta não revela quais e-mails estão cadastrados.
     [HttpPost("forgot-password")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Email)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ForgotPassword(EsqueciSenhaRequest request, CancellationToken cancellationToken)
     {
@@ -74,6 +80,7 @@ public sealed class AuthController(IAuthService auth, GoogleAuthService google) 
     }
 
     [HttpPost("reset-password")]
+    [EnableRateLimiting(LimiteDeRequisicoes.Senha)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ResetPassword(RedefinirSenhaRequest request, CancellationToken cancellationToken)
