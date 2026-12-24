@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<BandejaService>();
         services.AddScoped<IBandejaDaCampanha>(sp => sp.GetRequiredService<BandejaService>());
         services.AddScoped<LimpezaDeRolagens>();
+        services.AddScoped<EstatisticasDeRolagem>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<EnvioDeEmail>();
         services.AddScoped<INotificador, Notificador>();

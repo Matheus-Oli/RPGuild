@@ -1698,6 +1698,37 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("roll_request_targets", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.EstatisticaDeRolagens", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("system_id");
+
+                    b.Property<int>("Criticos")
+                        .HasColumnType("integer")
+                        .HasColumnName("criticos");
+
+                    b.Property<int>("FalhasCriticas")
+                        .HasColumnType("integer")
+                        .HasColumnName("falhas_criticas");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("integer")
+                        .HasColumnName("total");
+
+                    b.HasKey("UserId", "SystemId")
+                        .HasName("pk_roll_stats");
+
+                    b.HasIndex("SystemId")
+                        .HasDatabaseName("ix_roll_stats_system_id");
+
+                    b.ToTable("roll_stats", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Rolagens.PedidoDeTeste", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2957,6 +2988,23 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_roll_request_targets_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Rolagens.EstatisticaDeRolagens", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.SistemaDeJogo", null)
+                        .WithMany()
+                        .HasForeignKey("SystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_roll_stats_game_systems_system_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_roll_stats_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Rolagens.PedidoDeTeste", b =>

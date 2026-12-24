@@ -8,6 +8,7 @@ import { isApiError } from '@/lib/api/problem'
 import { usePerfilDeUsuario } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
 import { CartaoDoPerfil } from '@/features/contas/perfil/CartaoDoPerfil'
+import { EstatisticasDeRolagem } from '@/features/contas/perfil/EstatisticasDeRolagem'
 import { BotaoDeMensagem } from '@/features/mensagens/BotaoDeMensagem'
 import { ModalApelido } from '@/features/mensagens/ModalApelido'
 import { BotaoDeAmizade } from './BotaoDeAmizade'
@@ -84,6 +85,7 @@ export function PerfilDeUsuarioPage() {
         </section>
         <div className="flex min-w-0 flex-col gap-5">
           <DadoEBandeja perfil={p} />
+          <EstatisticasDeRolagem nick={p.nick} />
           <section
             aria-labelledby="pu-campanhas"
             className="flex flex-col gap-3 rounded-[18px] border bg-papiro p-5 lg:p-6"

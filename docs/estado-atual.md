@@ -415,6 +415,7 @@ No protótipo existe só uma amostra (25 itens) para simular. Na Fase 2/3, fazer
 - Ninguém edita nem apaga rolagem na mão; a exclusão é só automática.
 - Implementação: job recorrente diário no Hangfire que apaga de `dice_rolls` o que tiver `created_at` com mais de 7 dias.
 - Substitui a regra antiga "histórico imutável que não pode ser apagado".
+- **Estatísticas do perfil (24/12/2026):** o total de rolagens, de críticos e de falhas críticas de cada pessoa, por sistema, fica em `roll_stats` e não é apagado. Só conta o que a mesa viu: a escondida, a oculta e a cega entram quando são reveladas.
 
 ## Ideia para depois da v1: Grid tático (estilo Owlbear Rodeo) (25/11/2026)
 
