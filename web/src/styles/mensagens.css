@@ -2343,9 +2343,37 @@ body:has(.ms-campanha) .botao-do-tour {
   display: none;
 }
 
-/* A Bandeja flutua embaixo da caixa de escrever. */
-.ms-campanha .ms-escrever {
-  padding-bottom: 64px;
+/* No celular, a Bandeja flutua logo acima da caixa de escrever, que cresce (`Escrever.tsx`). */
+@media (width < 1024px) {
+  .ms-campanha .ms-escrever {
+    padding-bottom: 12px;
+  }
+
+  body:has(.camp-barra):has(.ms-campanha .ms-escrever) .botoes-flutuantes {
+    bottom: calc(
+      var(--altura-barra-camp) + var(--altura-escrever, 56px) + 8px + env(safe-area-inset-bottom)
+    );
+  }
+
+  body:has(.camp-barra):has(.ms-campanha .ms-escrever) .yt-janela {
+    bottom: calc(
+      var(--altura-barra-camp) + var(--altura-escrever, 56px) + 64px + env(safe-area-inset-bottom)
+    );
+  }
+
+  /* A lista de quem mencionar abre no mesmo lugar. */
+  body:has(.ms-campanha .ms-sugestoes) .botoes-flutuantes {
+    visibility: hidden;
+  }
+
+  /* A última mensagem e o botão de ir ao fim não ficam embaixo dela. */
+  .ms-campanha .ms-fluxo {
+    padding-bottom: 42px;
+  }
+
+  .ms-campanha .ms-ao-fim {
+    bottom: 44px;
+  }
 }
 
 @media (width >= 1024px) {
