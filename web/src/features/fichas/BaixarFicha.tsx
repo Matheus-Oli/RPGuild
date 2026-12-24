@@ -16,11 +16,28 @@ interface BaixarFichaProps {
 /** "Baixar" da ficha: vira um documento e sai nos mesmos formatos. Só leitura, sem importar. */
 export function BaixarFicha({ ficha, def, dados, regras }: BaixarFichaProps) {
   const catalogo = (def.useCatalogo ?? semCatalogo)(dados)
-  const { paraBaixar } = def
+  const { paraBaixar, folha } = def
   if (!paraBaixar) return null
   const notas = typeof ficha.notes.text === 'string' ? ficha.notes.text : ''
   return (
     <MenuBaixar
+      gerarPdf={
+        folha &&
+        (async () => {
+          const [{ folhaEmPdf }, desenhar] = await Promise.all([
+            import('./folha/folhaEmPdf'),
+            folha(),
+          ])
+          return folhaEmPdf(desenhar, dados, {
+            nome: ficha.name,
+            jogador: ficha.owner.name,
+            retratoUrl: ficha.portraitUrl,
+            anotacoes: notas,
+            catalogo,
+            regras,
+          })
+        })
+      }
       ler={() => ({
         titulo: ficha.name,
         conteudo: {

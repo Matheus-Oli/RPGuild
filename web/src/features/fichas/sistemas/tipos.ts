@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
+import type { DesenharFolha } from '../folha/folhaEmPdf'
 import type { No } from '@/features/documentos/arquivos/texto'
 import type { DetalheDaCampanha, OpcoesDeRegras } from '@/lib/api/campanhas'
 import type { Dificuldade, Rolagem, TesteEnviado, TipoDeDano } from '@/lib/api/rolagens'
@@ -255,6 +256,8 @@ export interface DefinicaoDeSistema<D, C = unknown> {
   resumo: (dados: D) => string
   /** A ficha como documento, para baixar em PDF, Word ou Markdown (as anotações entram no fim). */
   paraBaixar?: (dados: D, contexto: { catalogo: unknown; regras: OpcoesDeRegras }) => No[]
+  /** O PDF da ficha, desenhado como uma ficha de papel (sem ela, sai o texto do `paraBaixar`). */
+  folha?: () => Promise<DesenharFolha<D>>
   /** Ações do sistema no cabeçalho, perto do nível e da classe (ex.: "Subir de nível"). */
   AcoesDoCabecalho?: ComponentType
   CamposDoPersonagem?: ComponentType<PropsDoEditarPersonagem<D>>

@@ -6,7 +6,7 @@ import garamondNegrito from '@fontsource/eb-garamond/files/eb-garamond-latin-700
 import garamondNegritoItalico from '@fontsource/eb-garamond/files/eb-garamond-latin-700-italic.woff?url'
 import pdfMake from 'pdfmake/build/pdfmake'
 import type { Content, ContentText, Decoration, TableCell } from 'pdfmake/interfaces'
-import { tamanhoNoArquivo, type ImagemPronta } from './imagens'
+import { emDataUrl, tamanhoNoArquivo, type ImagemPronta } from './imagens'
 import {
   gradeDaTabela,
   hrefDoLink,
@@ -210,17 +210,6 @@ function blocos(nos: No[], ctx: Contexto): Content[] {
 
 const ehTitulo = (no: { style?: unknown }) =>
   typeof no.style === 'string' && no.style.startsWith('titulo')
-
-function emDataUrl(imagem: ImagemPronta): Promise<string> {
-  return new Promise((ok, falha) => {
-    const leitor = new FileReader()
-    leitor.onload = () => ok(leitor.result as string)
-    leitor.onerror = () => falha(leitor.error ?? new Error('Falha ao ler a imagem.'))
-    leitor.readAsDataURL(
-      new Blob([imagem.dados], { type: imagem.tipo === 'png' ? 'image/png' : 'image/jpeg' }),
-    )
-  })
-}
 
 /** O documento em PDF (A4), com texto de verdade: dá para buscar e copiar. */
 export async function paraPdf(

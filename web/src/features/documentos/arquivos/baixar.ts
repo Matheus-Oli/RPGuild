@@ -47,6 +47,9 @@ async function gerar(formato: Formato, titulo: string, conteudo: No) {
   return { arquivo, falharam }
 }
 
+/** Um PDF com desenho próprio (a ficha), no lugar do PDF de texto corrido. */
+export type GerarPdf = () => Promise<{ arquivo: Blob; falharam: number }>
+
 /**
  * Gera o arquivo no navegador e baixa. Devolve quantas imagens não entraram. As bibliotecas de cada
  * formato só são carregadas na hora de usar.
@@ -55,9 +58,12 @@ export async function baixarConteudo(
   formato: Formato,
   titulo: string,
   conteudo: No,
+  gerarPdf?: GerarPdf,
 ): Promise<number> {
   const nome = titulo.trim() || 'Sem título'
-  const { arquivo, falharam } = await gerar(formato, nome, conteudo)
+  const { arquivo, falharam } = await (formato === 'pdf' && gerarPdf
+    ? gerarPdf()
+    : gerar(formato, nome, conteudo))
   salvar(arquivo, nomeDoArquivo(nome, FORMATOS.find((f) => f.id === formato)!.extensao))
   return falharam
 }

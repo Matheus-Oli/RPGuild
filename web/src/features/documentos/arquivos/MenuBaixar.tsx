@@ -2,16 +2,17 @@ import { Download, LoaderCircle } from 'lucide-react'
 import { useState } from 'react'
 import { MenuSuspenso } from '@/features/fichas/MenuSuspenso'
 import { avisar } from '@/lib/avisos'
-import { baixarConteudo, FORMATOS, type Formato } from './baixar'
+import { baixarConteudo, FORMATOS, type Formato, type GerarPdf } from './baixar'
 import type { No } from './texto'
 
 interface MenuBaixarProps {
   /** O título e o conteúdo de agora, lidos na hora do clique. */
   ler: () => { titulo: string; conteudo: No } | null
+  gerarPdf?: GerarPdf
 }
 
 /** O botão "Baixar", com os três formatos. */
-export function MenuBaixar({ ler }: MenuBaixarProps) {
+export function MenuBaixar({ ler, gerarPdf }: MenuBaixarProps) {
   const [aberto, setAberto] = useState(false)
   const [gerando, setGerando] = useState(false)
 
@@ -20,7 +21,7 @@ export function MenuBaixar({ ler }: MenuBaixarProps) {
     if (!oque || gerando) return
     setGerando(true)
     try {
-      const falharam = await baixarConteudo(formato, oque.titulo, oque.conteudo)
+      const falharam = await baixarConteudo(formato, oque.titulo, oque.conteudo, gerarPdf)
       if (falharam > 0)
         avisar(
           falharam === 1

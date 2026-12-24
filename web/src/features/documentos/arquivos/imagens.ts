@@ -77,3 +77,14 @@ export function tamanhoNoArquivo(no: No, imagem: ImagemPronta, maximo: number, p
   const largura = Math.min(maximo, (Number(no.attrs?.width) || imagem.largura) * porPixel)
   return { largura, altura: largura * proporcao }
 }
+
+export function emDataUrl(imagem: ImagemPronta): Promise<string> {
+  return new Promise((ok, falha) => {
+    const leitor = new FileReader()
+    leitor.onload = () => ok(leitor.result as string)
+    leitor.onerror = () => falha(leitor.error ?? new Error('Falha ao ler a imagem.'))
+    leitor.readAsDataURL(
+      new Blob([imagem.dados], { type: imagem.tipo === 'png' ? 'image/png' : 'image/jpeg' }),
+    )
+  })
+}

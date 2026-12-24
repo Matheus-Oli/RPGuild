@@ -234,6 +234,7 @@ export const dnd2024: DefinicaoDeSistema<DadosDnd2024, typeof calculos> = {
   AcoesDoCabecalho: AcoesDoPersonagem,
   CamposDoPersonagem,
   paraBaixar,
+  folha: () => import('./folha').then((m) => m.desenharFolha),
   AssistenteDeCriacao,
   testes,
   useCatalogo: useCatalogoDaFicha,

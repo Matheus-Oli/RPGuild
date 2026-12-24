@@ -557,6 +557,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       : `Nível ${d.level}`,
   CamposDoPersonagem,
   paraBaixar,
+  folha: () => import('./folha').then((m) => m.desenharFolha),
   AssistenteDeCriacao,
   testes,
   rolagem: 'fu',

@@ -280,6 +280,7 @@ export const coc: DefinicaoDeSistema<DadosCoc, typeof regras> = {
   variante: (d) => (d.kind === 'creature' ? CRIATURA : null),
   CamposDoPersonagem,
   paraBaixar,
+  folha: () => import('./folha').then((m) => m.desenharFolha),
   AssistenteDeCriacao,
   testes: (dados) => testes(dados),
   rolagem: 'd100',
