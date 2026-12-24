@@ -1,5 +1,5 @@
 import { useEditorState, type Editor } from '@tiptap/react'
-import { ImageIcon, Link as IconeDeLink, List, LoaderCircle, Quote } from 'lucide-react'
+import { ImageIcon, Link as IconeDeLink, List, LoaderCircle, Quote, Table } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Dica } from './Dica'
@@ -50,11 +50,14 @@ export function BarraDoEditor({ editor, onLink, onImagem, enviandoImagem }: Barr
       negrito: e.isActive('bold'),
       italico: e.isActive('italic'),
       sublinhado: e.isActive('underline'),
+      riscado: e.isActive('strike'),
       titulo1: e.isActive('heading', { level: 1 }),
       titulo2: e.isActive('heading', { level: 2 }),
+      titulo3: e.isActive('heading', { level: 3 }),
       lista: e.isActive('bulletList'),
       citacao: e.isActive('blockquote'),
       link: e.isActive('link'),
+      tabela: e.isActive('table'),
     }),
   })
 
@@ -86,6 +89,14 @@ export function BarraDoEditor({ editor, onLink, onImagem, enviandoImagem }: Barr
       >
         <u>U</u>
       </Botao>
+      <Botao
+        rotulo="Riscado"
+        atalho={atalho('Shift S')}
+        ativo={ativo.riscado}
+        onClick={() => cadeia().toggleStrike().run()}
+      >
+        <s>S</s>
+      </Botao>
       <Espaco />
       <Botao
         rotulo="Título 1"
@@ -101,6 +112,13 @@ export function BarraDoEditor({ editor, onLink, onImagem, enviandoImagem }: Barr
       >
         H2
       </Botao>
+      <Botao
+        rotulo="Título 3"
+        ativo={ativo.titulo3}
+        onClick={() => cadeia().toggleHeading({ level: 3 }).run()}
+      >
+        H3
+      </Botao>
       <Espaco />
       <Botao rotulo="Lista" ativo={ativo.lista} onClick={() => cadeia().toggleBulletList().run()}>
         <List aria-hidden="true" size={16} strokeWidth={1.6} />
@@ -112,6 +130,14 @@ export function BarraDoEditor({ editor, onLink, onImagem, enviandoImagem }: Barr
       >
         <Quote aria-hidden="true" size={16} strokeWidth={1.6} />
       </Botao>
+      <Botao
+        rotulo="Tabela"
+        ativo={ativo.tabela}
+        disabled={ativo.tabela}
+        onClick={() => cadeia().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+      >
+        <Table aria-hidden="true" size={16} strokeWidth={1.6} />
+      </Botao>
       <Botao rotulo="Link" atalho={atalho('K')} ativo={ativo.link} onClick={onLink}>
         <IconeDeLink aria-hidden="true" size={16} strokeWidth={1.6} />
       </Botao>
@@ -122,6 +148,25 @@ export function BarraDoEditor({ editor, onLink, onImagem, enviandoImagem }: Barr
           <ImageIcon aria-hidden="true" size={16} strokeWidth={1.6} />
         )}
       </Botao>
+      {ativo.tabela && (
+        <div role="group" aria-label="Tabela" className="dv-da-tabela">
+          <Botao rotulo="Nova linha abaixo" onClick={() => cadeia().addRowAfter().run()}>
+            + Linha
+          </Botao>
+          <Botao rotulo="Nova coluna à direita" onClick={() => cadeia().addColumnAfter().run()}>
+            + Coluna
+          </Botao>
+          <Botao rotulo="Excluir esta linha" onClick={() => cadeia().deleteRow().run()}>
+            − Linha
+          </Botao>
+          <Botao rotulo="Excluir esta coluna" onClick={() => cadeia().deleteColumn().run()}>
+            − Coluna
+          </Botao>
+          <Botao rotulo="Excluir a tabela" onClick={() => cadeia().deleteTable().run()}>
+            Excluir tabela
+          </Botao>
+        </div>
+      )}
     </div>
   )
 }

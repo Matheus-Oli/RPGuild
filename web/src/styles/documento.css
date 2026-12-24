@@ -25,6 +25,58 @@
   translate: -3px 0;
 }
 
+.dv-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Botão "Baixar" (documento e ficha) */
+
+.mb-ancora {
+  position: relative;
+  display: inline-flex;
+}
+
+.mb-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.mb-botao:hover:not(:disabled),
+.mb-botao[aria-expanded='true'] {
+  border-color: var(--azul-escuro);
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
+}
+
+.mb-botao:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.mb-extensao {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--muted-foreground);
+}
+
 .dv-caminho {
   font-size: 15px;
   line-height: 20px;
@@ -330,8 +382,27 @@
 }
 
 .dv-ferramenta:disabled {
-  cursor: progress;
+  cursor: default;
   opacity: 0.6;
+}
+
+.dv-ferramenta s {
+  text-decoration-thickness: 1.5px;
+}
+
+.dv-da-tabela {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-left: 8px;
+}
+
+.dv-da-tabela .dv-ferramenta {
+  flex: none;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Dica (warm tooltip) */
@@ -473,6 +544,57 @@
   font-weight: 700;
   font-size: 21px;
   line-height: var(--dv-linha);
+}
+
+.dv-folha .ProseMirror h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: var(--dv-linha);
+}
+
+/* As linhas da tabela são sombra por dentro, e não borda: a borda somaria altura e tiraria o texto
+   seguinte de cima da pauta. */
+.dv-folha .ProseMirror .tableWrapper {
+  overflow-x: auto;
+}
+
+.dv-folha .ProseMirror table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--folha);
+  box-shadow: inset 1px 1px 0 rgb(var(--tinta-rgb) / 0.3);
+}
+
+.dv-folha .ProseMirror th,
+.dv-folha .ProseMirror td {
+  position: relative;
+  min-width: 90px;
+  padding: 0 10px;
+  /* A palavra não se parte: com pouco espaço, a tabela rola para o lado. */
+  overflow-wrap: break-word;
+  text-align: left;
+  vertical-align: top;
+  box-shadow: inset -1px -1px 0 rgb(var(--tinta-rgb) / 0.3);
+}
+
+.dv-folha .ProseMirror th {
+  font-weight: 700;
+  background: rgb(var(--papiro-escuro-rgb) / 0.45);
+}
+
+.dv-folha .ProseMirror th > *,
+.dv-folha .ProseMirror td > * {
+  margin: 0;
+}
+
+.dv-folha .ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--azul-escuro-rgb) / 0.14);
+  pointer-events: none;
 }
 
 .dv-folha .ProseMirror ul,
@@ -676,6 +798,11 @@
 
   .dv-barra::-webkit-scrollbar {
     display: none;
+  }
+
+  .dv-da-tabela {
+    flex: none;
+    flex-wrap: nowrap;
   }
 
   .dv-pagina .wt-tip {

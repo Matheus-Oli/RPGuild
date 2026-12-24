@@ -31,6 +31,7 @@ import type { Ficha } from '@/lib/api/fichas'
 import { avisar } from '@/lib/avisos'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import { useTextoQueCabe } from './componentes/useTextoQueCabe'
+import { BaixarFicha } from './BaixarFicha'
 import { ColunaLateral } from './ColunaLateral'
 import { ContextoDaFicha, type FichaAberta } from './contexto'
 import { FichaMovel } from './FichaMovel'
@@ -334,6 +335,9 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
               <LayoutGrid aria-hidden="true" size={16} strokeWidth={1.8} />
               ORGANIZAR FICHA
             </Button>
+          )}
+          {def && dados !== undefined && (
+            <BaixarFicha ficha={ficha} def={def} dados={dados} regras={opcoesDeRegras} />
           )}
           {ficha.canEdit && (
             <span className="fx-ancora">
