@@ -265,7 +265,7 @@ public sealed record CitacaoResponse(
 
 /// <param name="Nome">O nome da ficha, o título do documento ou a descrição da rolagem, da hora do envio.</param>
 /// <param name="PodeAbrir">Se quem está vendo tem acesso à ficha ou ao documento agora.</param>
-/// <param name="Rolagem">A rolagem como estava na hora do envio (o formato de <see cref="RolagemResponse"/>); null nos outros.</param>
+/// <param name="Rolagem">A rolagem como estava na hora do envio (o formato de <see cref="RolagemDoCartaoResponse"/>); null nos outros.</param>
 public sealed record CartaoResponse(
     string Tipo,
     Guid Id,

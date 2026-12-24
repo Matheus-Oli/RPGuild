@@ -167,7 +167,15 @@ public interface IConversaRepository
 
 public sealed record MembroDaLista(PessoaDaLista Pessoa, DateTimeOffset? LidaAte);
 
-public sealed record MensagemDaLista(MensagemDaConversa Mensagem, PessoaDaLista Autor);
+/// <param name="Dados">
+/// O dado e a bandeja que o autor usa hoje, para a rolagem mandada antes de a mensagem guardar os dela. Null onde não faz
+/// falta (a mensagem recém-escrita e a lista de conversas).
+/// </param>
+public sealed record MensagemDaLista(MensagemDaConversa Mensagem, PessoaDaLista Autor, DadoEBandeja? Dados = null);
+
+/// <param name="CorDoDado">Id de cor pronta ou o dado personalizado; null = o padrão do front.</param>
+/// <param name="CorDaBandeja">Null = a bandeja padrão do front.</param>
+public sealed record DadoEBandeja(string? CorDoDado, string? CorDaBandeja);
 
 public sealed record ReacaoDaLista(Guid MensagemId, string Emoji, PessoaDaLista Pessoa);
 

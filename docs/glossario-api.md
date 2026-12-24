@@ -291,6 +291,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | --- | --- | --- |
 | Mensagem | `Texto`, `Foto` (`Path` ou `Url`, `Largura`, `Altura`) | `text`, `image` (`path` ou `url`, `width`, `height`) |
 | Grupo | `Membros`, foto | `members`, `imageUrl` |
+| Rolagem dentro do cartão da mensagem (`card.roll`) | — (novo; o dado e a bandeja de quem rolou, da hora do envio) | `diceColor`, `trayColor` |
 | Mensagem (24/12/2026) | resposta, menções, reações, edição, fixada, cartão | `replyTo`, `mentions`, `reactions`, `editedAt`, `pinnedAt`, `card` |
 | Votação do melhor dia | `Enquete`, `DatasDaEnquete`, `EnqueteEncerradaEm`, `VotoNaEnquete` | `poll`, `options`, `closedAt`, `votes` (`yes`, `maybe`, `no`) |
 | Conversa silenciada | — (novo) | `isMuted` |

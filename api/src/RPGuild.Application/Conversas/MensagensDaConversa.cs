@@ -69,7 +69,7 @@ public sealed class MensagensDaConversa(
 
     private MensagemResponse Resposta(MensagemDaLista lista, ParticipanteDaConversa quemVe, Partes partes)
     {
-        var (m, autor) = lista;
+        var (m, autor, dados) = lista;
         return new MensagemResponse(
             m.Id,
             Usuario(autor),
@@ -78,7 +78,7 @@ public sealed class MensagensDaConversa(
             m.ApagadaEm is not null,
             m.CreatedAt,
             m.Foto is { } foto ? new(storage.ObterUrlPublica(foto.Path), foto.Largura, foto.Altura) : null,
-            m.Cartao is { } cartao ? Cartao(cartao, quemVe.UserId, partes) : null,
+            m.Cartao is { } cartao ? Cartao(cartao, quemVe.UserId, dados, partes) : null,
             m.RespostaAId is { } citada && partes.Citadas.TryGetValue(citada, out var original) && original.Mensagem.CreatedAt >= quemVe.EntrouEm
                 ? Citacao(original)
                 : null,
@@ -102,13 +102,13 @@ public sealed class MensagensDaConversa(
         original.Mensagem.DatasDaEnquete is null ? original.Mensagem.Cartao?.Tipo : TipoDoCartao.Enquete,
         original.Mensagem.ApagadaEm is not null);
 
-    private static CartaoResponse Cartao(CartaoDaMensagem cartao, Guid quemVe, Partes partes) => new(
+    private static CartaoResponse Cartao(CartaoDaMensagem cartao, Guid quemVe, DadoEBandeja? dados, Partes partes) => new(
         cartao.Tipo,
         cartao.ReferenciaId,
         cartao.CampanhaId,
         cartao.Nome,
         cartao.Tipo != TipoDoCartao.Rolagem && partes.Acessos.TryGetValue(cartao.ReferenciaId, out var acesso) && acesso.PodeAbrir(quemVe),
-        cartao.Rolagem is null ? null : RolagemEmJson.Ler(cartao.Rolagem));
+        cartao.Rolagem is null ? null : RolagemEmJson.Ler(cartao.Rolagem, dados));
 
     private sealed record Partes(
         ILookup<Guid, ReacaoDaLista> Reacoes,

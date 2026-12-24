@@ -1,11 +1,8 @@
 import { Dices, FileText, ScrollText, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import { Faces } from '@/features/rolagens/Faces'
-import { formulaDaRolagem, naturalDaRolagem, testeDaRolagem } from '@/features/rolagens/regras'
-import { resultadoDaRolagem } from '@/features/rolagens/resultado'
 import type { CartaoDaMensagem, TipoDoCartao } from '@/lib/api/conversas'
-import type { Rolagem } from '@/lib/api/rolagens'
 import { cn } from '@/lib/utils'
+import { RolagemNaMensagem } from './RolagemNaMensagem'
 import { NOME_DO_CARTAO } from './textos'
 
 export const ICONE_DO_CARTAO: Record<TipoDoCartao, LucideIcon> = {
@@ -14,9 +11,17 @@ export const ICONE_DO_CARTAO: Record<TipoDoCartao, LucideIcon> = {
   document: FileText,
 }
 
+interface CartaoNaMensagemProps {
+  cartao: CartaoDaMensagem
+  mensagemId: string
+  /** A pessoa ainda não tinha visto a mensagem. */
+  nova: boolean
+}
+
 /** A rolagem, a ficha ou o documento dentro da mensagem. */
-export function CartaoNaMensagem({ cartao }: { cartao: CartaoDaMensagem }) {
-  if (cartao.roll) return <Rolada rolagem={cartao.roll} />
+export function CartaoNaMensagem({ cartao, mensagemId, nova }: CartaoNaMensagemProps) {
+  if (cartao.roll)
+    return <RolagemNaMensagem mensagemId={mensagemId} rolagem={cartao.roll} nova={nova} />
 
   const Icone = ICONE_DO_CARTAO[cartao.type]
   const conteudo = (
@@ -39,31 +44,5 @@ export function CartaoNaMensagem({ cartao }: { cartao: CartaoDaMensagem }) {
     >
       {conteudo}
     </Link>
-  )
-}
-
-function Rolada({ rolagem }: { rolagem: Rolagem }) {
-  const resultado = resultadoDaRolagem(rolagem)
-  const natural = naturalDaRolagem(rolagem)
-  return (
-    <div className="ms-cartao">
-      <span
-        className={cn(
-          'ms-cartao-total num',
-          natural === 20 && 'ms-vinte',
-          natural === 1 && 'ms-um',
-        )}
-        aria-label="Total"
-      >
-        {rolagem.total ?? <Dices aria-hidden="true" size={24} strokeWidth={1.7} />}
-      </span>
-      <span className="ms-cartao-txt">
-        <small>{rolagem.character?.name ?? rolagem.author.name}</small>
-        <b>{testeDaRolagem(rolagem)}</b>
-        <small className="num">{formulaDaRolagem(rolagem)}</small>
-        <Faces rolagem={rolagem} className="ms-cartao-faces" />
-        {resultado && <b className={resultado.classe}>{resultado.texto}</b>}
-      </span>
-    </div>
   )
 }

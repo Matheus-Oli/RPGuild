@@ -39,6 +39,9 @@ export interface FotoDaMensagem {
 
 export type TipoDoCartao = 'roll' | 'sheet' | 'document'
 
+/** A rolagem como estava na hora do envio, com o dado e a bandeja de quem rolou. */
+export type RolagemDoCartao = Rolagem & { trayColor?: string | null }
+
 /** Uma rolagem, uma ficha ou um documento mandado na conversa. */
 export interface CartaoDaMensagem {
   type: TipoDoCartao
@@ -48,8 +51,7 @@ export interface CartaoDaMensagem {
   name: string
   /** Se eu tenho acesso à ficha ou ao documento agora. */
   canOpen: boolean
-  /** A rolagem como estava na hora do envio. */
-  roll: Rolagem | null
+  roll: RolagemDoCartao | null
 }
 
 /** O começo da mensagem que outra responde. */
