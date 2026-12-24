@@ -18,6 +18,7 @@ import {
 import { Ligacao, type Recado } from './ligacao'
 import { abrirMicrofone, MedidorDeVoz, motivoSemMicrofone, temChamadaDeVoz } from './microfone'
 import { alguemFalou, ninguemFala } from './musicaComVoz'
+import { tocarSomDoBotao } from './sonsDosBotoes'
 
 const MEDE_A_VOZ_MS = 100
 const CONFERE_AS_LIGACOES_MS = 1000
@@ -404,9 +405,22 @@ export function entrarNaChamada(campanha: { id: string; name: string }): void {
 
 export const sairDaChamada = () => atual?.sair()
 
-export const alternarMudo = () => void atual?.mudarMudo(!useChamada.getState().mudo)
+export async function alternarMudo(): Promise<void> {
+  const chamada = atual
+  if (!chamada) return
+  const mudo = !useChamada.getState().mudo
+  await chamada.mudarMudo(mudo)
+  // Sem microfone liberado, continua mudo e não toca.
+  if (atual === chamada && useChamada.getState().mudo === mudo)
+    void tocarSomDoBotao('microfone', !mudo)
+}
 
-export const alternarFone = () => void atual?.mudarFone(!useChamada.getState().semSom)
+export function alternarFone(): void {
+  if (!atual) return
+  const semSom = !useChamada.getState().semSom
+  void atual.mudarFone(semSom)
+  void tocarSomDoBotao('fone', !semSom)
+}
 
 /** Acende quem fala e abaixa a música. A chamada já faz isso sozinha enquanto a aba está à vista. */
 export const medirAsVozes = () => atual?.medirAsVozes()
