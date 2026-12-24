@@ -1,5 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Bell, BellOff, EllipsisVertical, Tag, UserRound, UsersRound } from 'lucide-react'
+import {
+  Bell,
+  BellOff,
+  CircleHelp,
+  EllipsisVertical,
+  Tag,
+  UserRound,
+  UsersRound,
+} from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -18,7 +26,16 @@ import { ModalApelido } from './ModalApelido'
 import { outroDe } from './textos'
 
 /** O "⋮" do cabeçalho: silenciar e, conforme a conversa, o grupo, o perfil e o apelido. */
-export function MenuDaConversa({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
+export function MenuDaConversa({
+  conversa,
+  meuId,
+  aoVerTour,
+}: {
+  conversa: Conversa
+  meuId: string
+  /** Só em Mensagens: na campanha, o tour é o da página dela. */
+  aoVerTour?: () => void
+}) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const amigos = useAmigos()
@@ -84,6 +101,17 @@ export function MenuDaConversa({ conversa, meuId }: { conversa: Conversa; meuId:
             {outro && (
               <ItemDoMenu icone={UserRound} onClick={() => void navigate(linkDoPerfil(outro.nick))}>
                 Ver o perfil
+              </ItemDoMenu>
+            )}
+            {aoVerTour && (
+              <ItemDoMenu
+                icone={CircleHelp}
+                onClick={() => {
+                  setAberto(false)
+                  aoVerTour()
+                }}
+              >
+                Ver o tour
               </ItemDoMenu>
             )}
           </div>

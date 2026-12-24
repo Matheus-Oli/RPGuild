@@ -12,7 +12,7 @@ export function Preferencias({ meuId }: { meuId: string }) {
   const { tema, alternar } = useTema()
   const tour = useBotaoDoTour()
   return (
-    <Grupo titulo="Preferências">
+    <Grupo titulo="Preferências" tour="perfil-preferencias">
       <div className="flex flex-col">
         {avisos.estado !== 'indisponivel' && (
           <Chave

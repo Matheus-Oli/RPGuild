@@ -49,6 +49,7 @@ export function BotaoDeSom({ cor, compacto = false }: { cor: string; compacto?: 
       <button
         ref={botao}
         type="button"
+        data-tour="som"
         className={cn(
           'som flex h-11 cursor-pointer items-center justify-center border-0 bg-transparent px-2.5',
           tocando && 'tocando',

@@ -290,7 +290,7 @@ export function Escrever({ conversa, meuId, resposta, aoTirarResposta, aoEnviar 
             </button>
           </div>
         )}
-        <div className="ms-escrever-linha">
+        <div className="ms-escrever-linha" data-tour="conversa-escrever">
           <input
             ref={arquivo}
             type="file"

@@ -22,6 +22,8 @@ import { useEventoDoSininho } from '@/lib/tempo-real/sininho'
 import { AdministrarGrupo } from './AdministrarGrupo'
 import { BolhaDaMensagem, BolhaDoEnvio } from './Bolhas'
 import { BotaoDoSom } from './BotaoDoSom'
+import { tourDeMensagens } from '@/features/tours/definicoes/mensagens'
+import { useTourDaTela } from '@/features/tours/useTourDaTela'
 import { useCelular } from '@/lib/useCelular'
 import { BuscaNaConversa } from './BuscaNaConversa'
 import { Escrever } from './Escrever'
@@ -189,6 +191,7 @@ function Mensagens({
   const [buscando, setBuscando] = useState(false)
   const [respondendo, setRespondendo] = useState<Mensagem | null>(null)
   const { destacada, irPara } = useIrPara(id, rolagem)
+  const tour = useTourDaTela(tourDeMensagens, { pronto: lista.isSuccess, bloqueado: naCampanha })
 
   const novasPrimeiro = lista.data ?? []
   const mensagens = [...novasPrimeiro].reverse()
@@ -229,7 +232,7 @@ function Mensagens({
 
   return (
     <>
-      <header className="ms-cab">
+      <header className="ms-cab" data-tour="conversa-cabecalho">
         {!naCampanha && (
           <>
             <Link to="/mensagens" className="ms-icone ms-voltar" aria-label="Voltar às conversas">
@@ -276,7 +279,11 @@ function Mensagens({
         >
           <Search aria-hidden="true" size={19} strokeWidth={1.8} />
         </button>
-        <MenuDaConversa conversa={conversa} meuId={meuId} />
+        <MenuDaConversa
+          conversa={conversa}
+          meuId={meuId}
+          aoVerTour={naCampanha ? undefined : tour.abrir}
+        />
       </header>
       {/* No PC, a página põe a voz numa coluna à esquerda. */}
       {celular && conversa.campaignId && !naCampanha && (
@@ -287,7 +294,7 @@ function Mensagens({
 
       <Fixadas conversa={conversa} meuId={meuId} aoIrPara={irPara} />
 
-      <div className="ms-miolo">
+      <div className="ms-miolo" data-tour="conversa-mensagens">
         {buscando && (
           <BuscaNaConversa
             conversa={conversa}

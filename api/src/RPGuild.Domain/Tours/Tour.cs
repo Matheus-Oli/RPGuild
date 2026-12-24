@@ -17,13 +17,19 @@ public static class Tour
     public const string CampanhaJogador = "campaign_player";
     public const string Agenda = "schedule";
 
+    /// <summary>A página Mensagens, com uma conversa aberta.</summary>
+    public const string Mensagens = "messages";
+
+    /// <summary>O perfil da própria pessoa.</summary>
+    public const string Perfil = "profile";
+
     /// <summary>
     /// Não é um tour com passos: a dica de mover, redimensionar e maximizar que aparece na primeira vez que uma janela
     /// flutuante (bandeja, documentos e mapa) abre.
     /// </summary>
     public const string JanelasFlutuantes = "floating_windows";
 
-    public static readonly IReadOnlyList<string> Todos = [Ficha, FichaCoc, FichaFu, CampanhaMestre, CampanhaJogador, Agenda, JanelasFlutuantes];
+    public static readonly IReadOnlyList<string> Todos = [Ficha, FichaCoc, FichaFu, CampanhaMestre, CampanhaJogador, Agenda, Mensagens, Perfil, JanelasFlutuantes];
 
     public static bool EhValido(string? nome) => nome is not null && Todos.Contains(nome);
 

@@ -44,12 +44,19 @@ function prenderOFoco(e: KeyboardEvent) {
  * `preparar()` dele) e só então chamam `moveTo`. Passo cujo elemento não aparece é pulado, e o
  * contador ("2 de 5") só conta os que vão aparecer.
  */
-export async function executarTour(tour: Tour, sinal: AbortSignal): Promise<ResultadoDoTour> {
+export async function executarTour(inteiro: Tour, sinal: AbortSignal): Promise<ResultadoDoTour> {
+  const noCelular = () => window.innerWidth < LARGURA_DO_PC
+  const tour = noCelular() ? { ...inteiro, steps: inteiro.steps.filter((p) => !p.soNoPc) } : inteiro
+
   // O elemento pode estar chegando (dados, grade da ficha): espera algum passo aparecer.
   const limite = performance.now() + 2500
   while (!tour.steps.some((p) => estaVisivel(acharAlvo(p.alvo)))) {
     if (sinal.aborted) return 'interrompido'
-    if (performance.now() >= limite) return 'sem-passos'
+    if (performance.now() >= limite) {
+      // Nada à vista, mas um passo ainda pode trazer o seu elemento (só passos novos, no celular).
+      if (tour.steps.some((p) => p.preparar)) break
+      return 'sem-passos'
+    }
     await esperar(80)
   }
   if (sinal.aborted) return 'interrompido'
@@ -98,7 +105,6 @@ export async function executarTour(tour: Tour, sinal: AbortSignal): Promise<Resu
     topo.append(popover.progress, popover.closeButton)
   }
 
-  const noCelular = () => window.innerWidth < LARGURA_DO_PC
   const textoDo = (passo: Tour['steps'][number]) =>
     noCelular() && passo.textoNoCelular ? passo.textoNoCelular : passo.texto
 

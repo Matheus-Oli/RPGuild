@@ -22,7 +22,7 @@ export function BarraDeConversas({ ativa, meuId }: { ativa: string | undefined; 
 
   return (
     <Tooltip.Provider delayDuration={80} skipDelayDuration={300}>
-      <aside className="ms-barra" aria-label="Conversas">
+      <aside className="ms-barra" aria-label="Conversas" data-tour="mensagens-lista">
         <h1 className="sr-only">Mensagens</h1>
         <Popover.Root open={buscando} onOpenChange={setBuscando}>
           <ComNome nome="Buscar conversa ou amigo">

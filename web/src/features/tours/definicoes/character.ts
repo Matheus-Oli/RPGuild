@@ -1,5 +1,6 @@
 import { esperar, esperarAlvo } from '../dom'
 import type { Tour } from '../tipos'
+import { baixarFicha } from './comuns'
 
 /** No celular, vai para a aba com esse nome (no PC não há abas: não faz nada). */
 async function irParaAba(rotulo: string) {
@@ -32,7 +33,7 @@ async function irParaODadinho() {
  */
 export const tourDaFicha: Tour = {
   id: 'character',
-  version: 2,
+  version: 3,
   steps: [
     {
       alvo: 'ficha-rolar',
@@ -70,6 +71,7 @@ export const tourDaFicha: Tour = {
       texto:
         'Organizar ficha deixa você arrastar, redimensionar e recolher os cards. No celular, você muda a ordem dos blocos de cada aba.',
     },
+    baixarFicha(3),
     {
       alvo: 'ficha-dica',
       titulo: 'Ficou com dúvida? Toque no i',

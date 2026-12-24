@@ -21,6 +21,7 @@ export function BaixarFicha({ ficha, def, dados, regras }: BaixarFichaProps) {
   const notas = typeof ficha.notes.text === 'string' ? ficha.notes.text : ''
   return (
     <MenuBaixar
+      tour="ficha-baixar"
       gerarPdf={
         folha &&
         (async () => {

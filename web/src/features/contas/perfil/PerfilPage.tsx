@@ -9,6 +9,8 @@ import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
 import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
 import { useUsuario, type Perfil } from '@/lib/api/me'
+import { TourDaTela } from '@/features/tours/TourDaTela'
+import { tourDoPerfil } from '@/features/tours/definicoes/perfil'
 import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
 import { cn } from '@/lib/utils'
 import { CartaoDoPerfil } from './CartaoDoPerfil'
@@ -25,6 +27,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
 
   return (
     <Pagina>
+      <TourDaTela tour={tourDoPerfil} pronto={!editando && !personalizando} />
       <div className="mb-6">
         <TituloDaPagina>Perfil</TituloDaPagina>
       </div>
@@ -33,7 +36,8 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
         <div className="contents min-w-0 flex-col gap-5 lg:flex">
           <section
             aria-label="Meu perfil"
-            className="relative flex min-w-0 flex-auto flex-col rounded-[18px] border bg-papiro p-5 lg:p-7"
+            data-tour="perfil-cartao"
+            className="relative flex min-w-0 flex-auto scroll-mt-24 flex-col rounded-[18px] border bg-papiro p-5 lg:p-7"
           >
             {editando ? (
               <EditarPerfil usuario={usuario} onFechar={() => setEditando(false)} />
@@ -59,6 +63,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
         <div className="flex min-w-0 flex-col gap-5">
           <section
             aria-labelledby="pf-bandejas"
+            data-tour="perfil-bandejas"
             className="flex flex-col gap-3 rounded-[18px] border bg-papiro p-5 lg:p-6"
           >
             <h2 id="pf-bandejas" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
@@ -74,7 +79,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
           <EstatisticasDeRolagem nick={usuario.nick} meu />
           <div className={cn('grid flex-auto gap-5', !personalizando && 'md:grid-cols-2')}>
             {!personalizando && <Conta usuario={usuario} />}
-            <Grupo titulo="Convite de amizade">
+            <Grupo titulo="Convite de amizade" tour="perfil-convite">
               <div className="border-t pt-3">
                 <LinkDeConvite />
               </div>

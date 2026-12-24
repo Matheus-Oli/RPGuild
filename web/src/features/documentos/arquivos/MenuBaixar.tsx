@@ -9,10 +9,12 @@ interface MenuBaixarProps {
   /** O título e o conteúdo de agora, lidos na hora do clique. */
   ler: () => { titulo: string; conteudo: No } | null
   gerarPdf?: GerarPdf
+  /** O `data-tour` do botão, quando um passo do tour o destaca. */
+  tour?: string
 }
 
 /** O botão "Baixar", com os três formatos. */
-export function MenuBaixar({ ler, gerarPdf }: MenuBaixarProps) {
+export function MenuBaixar({ ler, gerarPdf, tour }: MenuBaixarProps) {
   const [aberto, setAberto] = useState(false)
   const [gerando, setGerando] = useState(false)
 
@@ -42,6 +44,7 @@ export function MenuBaixar({ ler, gerarPdf }: MenuBaixarProps) {
       <button
         type="button"
         className="mb-botao"
+        data-tour={tour}
         aria-haspopup="menu"
         aria-expanded={aberto}
         disabled={gerando}
