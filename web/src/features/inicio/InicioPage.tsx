@@ -5,8 +5,8 @@ import { CarrosselDeCampanhas } from './CarrosselDeCampanhas'
 import { Hero } from './Hero'
 import { LivroDaMesa } from './LivroDaMesa'
 import { Secao } from './Secao'
-import { Chamada, FaixaDeDados, FichasDePapel, MesaConversando, TelaDaSessao, TambemNaMesa, TrilhaDaMesa } from './Novidades'
-import { LayoutDashboard, HeartPulse, SlidersHorizontal, Users, CalendarCheck, AudioLines, ListMusic, CloudRain, Volume2 } from 'lucide-react'
+import { FaixaDeDados, FichasDePapel, MesaConversando, MesaNoMundo, TelaDaSessao, TambemNaMesa, TrilhaDaMesa } from './Novidades'
+import { Dices, LayoutDashboard, HeartPulse, SlidersHorizontal, Users, CalendarCheck, AudioLines, ListMusic, CloudRain, Volume2 } from 'lucide-react'
 
 /** Ícones das listas, desenhados no protótipo. */
 function Icone({ children }: { children: ReactNode }) {
@@ -146,8 +146,8 @@ export function InicioPage() {
       />
 
       <Secao separador id="sessao" numero="III" rotulo="Modo sessão" titulo="A mesa inteira numa tela só"
-        texto="Na hora de jogar, tudo fica lado a lado, sem trocar de página. Cada pessoa abre, esconde e muda o tamanho do que quiser. Feito para o computador."
-        itens={[{icone:<LayoutDashboard size={18}/>,texto:'Ficha, mapa, chat, dados e música juntos'},{icone:<HeartPulse size={18}/>,texto:'O mestre vê a vida e a defesa do grupo'},{icone:<SlidersHorizontal size={18}/>,texto:'Cada um arruma a tela do seu jeito'}]}
+        texto="No computador, tudo da sessão fica lado a lado, e cada um arruma do seu jeito. No celular, a ficha e a bandeja vão na mão."
+        itens={[{icone:<LayoutDashboard size={18}/>,texto:'Ficha, mapa, chat, dados e música juntos'},{icone:<HeartPulse size={18}/>,texto:'O mestre vê a vida e a defesa do grupo'},{icone:<SlidersHorizontal size={18}/>,texto:'Ficha e bandeja também no celular'}]}
         cta={{texto:'ABRIR UMA CAMPANHA',aba:'/campanhas'}} visual={<TelaDaSessao />} />
 
       <Secao invertida separador
@@ -189,19 +189,24 @@ export function InicioPage() {
         visual={<div className="vis-in flex w-full flex-col items-stretch gap-5"><BandejaDeDados /><FaixaDeDados /></div>}
       />
 
-      <Secao separador id="conversa" numero="V" rotulo="Voz e chat" titulo="A conversa fica junto da mesa"
-        texto="Chat da campanha, conversas privadas e chamada de voz no próprio site. Mande uma rolagem, uma ficha ou uma foto sem sair da mesa."
-        itens={[{icone:<Volume2 size={18}/>,texto:'Chamada de voz para até 8 pessoas'},{icone:<Users size={18}/>,texto:'Chat da campanha, grupos e conversas privadas'},{icone:<CalendarCheck size={18}/>,texto:'Votação do melhor dia da sessão'}]}
+      <Secao separador id="voz" numero="V" rotulo="Chamada de voz" titulo="Longe um do outro, na mesma mesa"
+        texto="Um em cada canto do mundo? Abra a chamada da campanha e jogue com a voz de todo mundo, no próprio site, sem instalar nada."
+        itens={[{icone:<Volume2 size={18}/>,texto:'Até 8 pessoas na chamada'},{icone:<SlidersHorizontal size={18}/>,texto:'Volume de cada pessoa do seu jeito'},{icone:<AudioLines size={18}/>,texto:'A música abaixa quando alguém fala'}]}
+        cta={{texto:'ABRIR UMA CAMPANHA',aba:'/campanhas'}} visual={<MesaNoMundo />} />
+
+      <Secao invertida separador id="conversa" numero="VI" rotulo="Chat" titulo="A conversa fica junto da mesa"
+        texto="Chat da campanha, grupos e conversas privadas. Mande uma rolagem, uma ficha ou uma foto sem sair da mesa."
+        itens={[{icone:<Users size={18}/>,texto:'Campanha, grupos e conversas privadas'},{icone:<Dices size={18}/>,texto:'Rolagens, fichas e documentos na conversa'},{icone:<CalendarCheck size={18}/>,texto:'Votação do melhor dia da sessão'}]}
         cta={{texto:'ABRIR MENSAGENS',aba:'/mensagens'}} visual={<MesaConversando />} />
 
-      <Secao invertida separador id="musica" numero="VI" rotulo="Música" titulo="A trilha toca para todo mundo"
+      <Secao separador id="musica" numero="VII" rotulo="Música" titulo="A trilha toca para todo mundo"
         texto="O mestre envia as músicas ou cola um link do YouTube, e a mesa inteira ouve junto. Dá para pôr chuva, vento ou fogueira por cima, e cada um ajusta o próprio volume."
-        itens={[{icone:<ListMusic size={18}/>,texto:'Arquivos seus ou do YouTube'},{icone:<CloudRain size={18}/>,texto:'Sons por cima da música'},{icone:<AudioLines size={18}/>,texto:'A música abaixa quando alguém fala'}]}
+        itens={[{icone:<ListMusic size={18}/>,texto:'Arquivos seus ou do YouTube'},{icone:<CloudRain size={18}/>,texto:'Sons por cima da música'},{icone:<AudioLines size={18}/>,texto:'Troca suave de uma música para outra'}]}
         cta={{texto:'ABRIR UMA CAMPANHA',aba:'/campanhas'}} visual={<TrilhaDaMesa />} />
 
-      <Secao separador
+      <Secao invertida separador
         id="documentos"
-        numero="VII"
+        numero="VIII"
         rotulo="Documentos"
         titulo="A lore da mesa, guardada"
         texto="Pastas, diários e anotações com editor de texto. Deixe privado ou público para a mesa. Já tem tudo escrito? Importe do Word ou Markdown, e baixe quando quiser."
@@ -237,9 +242,9 @@ export function InicioPage() {
         visual={<LivroDaMesa />}
       />
 
-      <Secao invertida separador
+      <Secao separador
         id="agenda"
-        numero="VIII"
+        numero="IX"
         rotulo="Agenda"
         titulo="Todo mundo sabe quando é a próxima sessão"
         texto="O mestre marca a sessão e escolhe quem vai. Cada um responde vou, não vou ou talvez. Lembrete por e-mail 24h e 1h antes, e aviso se o horário bater com outra mesa."
@@ -301,9 +306,9 @@ export function InicioPage() {
         }
       />
 
-      <Secao separador
+      <Secao invertida separador
         id="taberna"
-        numero="IX"
+        numero="X"
         rotulo="Taberna"
         titulo="Seus amigos, prontos para a próxima mesa"
         texto="Adicione os amigos pelo nick ou e-mail e crie novos laços. Para jogar, convide quem já é seu amigo ou mande o link da campanha."
@@ -372,7 +377,6 @@ export function InicioPage() {
         }
       />
       <TambemNaMesa />
-      <Chamada />
     </main>
   )
 }

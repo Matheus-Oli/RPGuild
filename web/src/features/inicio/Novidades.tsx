@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { MicOff, Swords, CloudRain, Flame, Network, Map, Backpack, ChartNoAxesColumn, EyeOff, Moon, FileDown, Bell, Smartphone } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { Swords, CloudRain, Flame } from 'lucide-react'
+import OrbitImages from '@/components/reactbits/OrbitImages'
+import { Iphone } from '@/components/magicui/iphone'
+import { reduzMovimento } from '@/lib/movimento'
 import { useBandejaEscolhida } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { cn } from '@/lib/utils'
-import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
 
 export function FichasDePapel() {
   return (
@@ -18,14 +19,27 @@ export function FichasDePapel() {
 
 export function TelaDaSessao() {
   return (
-    <div className="vis-in cam" role="img" aria-label="Grupo, mapa e bandeja lado a lado no Modo sessão">
+    <div className="vis-in cam" role="img" aria-label="Mapa da campanha, com o grupo e a bandeja em dois celulares">
       <div className="cam-palco">
         <img className="cam-mapa" src="/img/inicio/rascunho/p-mapa.webp" alt="" />
-        <img className="cam-grupo" src="/img/inicio/rascunho/p-grupo.webp" alt="" />
-        <img className="cam-bandeja" src="/img/inicio/rascunho/p-bandeja.webp" alt="" />
+        <div className="cam-grupo"><Iphone src="/img/inicio/rascunho/cel-grupo.webp" /></div>
+        <div className="cam-bandeja"><Iphone src="/img/inicio/rascunho/cel-bandeja.webp" /></div>
       </div>
     </div>
   )
+}
+
+const Globo = lazy(() => import('./GloboDaVoz'))
+export function MesaNoMundo() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [perto, setPerto] = useState(false)
+  useEffect(() => {
+    if (!ref.current) return
+    const obs = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { setPerto(true); obs.disconnect() } }, { rootMargin: '300px' })
+    obs.observe(ref.current)
+    return () => obs.disconnect()
+  }, [])
+  return <div ref={ref} className="vis-in gv" aria-hidden="true">{perto && <Suspense fallback={null}><Globo parado={reduzMovimento()} /></Suspense>}</div>
 }
 
 const CORES = ['dourado', 'vinho', 'safira', 'esmeralda', 'ametista', 'obsidiana']
@@ -37,14 +51,6 @@ export function FaixaDeDados() {
   )
 }
 
-const PESSOAS = [
-  { n: 'Ana', s: 'AN', c: '#2f6db0' },
-  { n: 'Pedro', s: 'PE', c: '#b3541e' },
-  { n: 'Marina', s: 'MA', c: '#2f7d4a' },
-  { n: 'Caio', s: 'CA', c: '#7a4bb0', mudo: true },
-]
-/** Quem está falando em cada passo da conversa. */
-const FALA = [1, 1, 0, 0, 2, 2]
 const TEMPOS = [500, 1500, 1500, 0, 900]
 
 export function MesaConversando() {
@@ -92,14 +98,6 @@ export function MesaConversando() {
   const f = bandeja.formato
   return (
     <div ref={ref} className="vis-in ini-cv">
-      <div className="ini-cv-voz" aria-hidden="true">
-        {PESSOAS.map((p, i) => (
-          <div key={p.n} className={cn('ini-cv-av', FALA[passo] === i && 'fala')} style={{ background: p.c }}>
-            {p.s}
-            {p.mudo && <i><MicOff size={14} /></i>}
-          </div>
-        ))}
-      </div>
       <div className="ini-cv-chat">
         <p className={cn('ini-cv-b', passo >= 1 && 'on')} style={{ '--c': '#b3541e' } as CSSProperties}><b>Pedro</b>A ponte caiu. Quem pula primeiro?</p>
         <p className={cn('ini-cv-b', passo >= 2 && 'on')} style={{ '--c': '#2f6db0' } as CSSProperties}><b>Ana</b>Eu! Segura a corda.</p>
@@ -144,33 +142,26 @@ export function TrilhaDaMesa() {
 }
 
 const MAIS = [
-  [Network, 'Mapa mental', 'Um quadro livre que a mesa inteira edita ao mesmo tempo.'],
-  [EyeOff, 'Rolagem escondida', 'Role só para o mestre e revele depois, se quiser.'],
-  [Map, 'Mapa com alfinetes', 'Suba o mapa e marque onde cada um está.'],
-  [Backpack, 'Itens do grupo', 'O mestre entrega e cada um põe na própria ficha.'],
-  [FileDown, 'Baixar e importar', 'Fichas em PDF e documentos em PDF, Word ou Markdown.'],
-  [ChartNoAxesColumn, 'Suas estatísticas', 'Quantos críticos você já tirou, por sistema.'],
-  [Bell, 'Avisos', 'Mensagens e sessões no sininho e no aparelho.'],
-  [Moon, 'Modo escuro', 'Para a sessão que passa da meia-noite.'],
-  [Smartphone, 'No celular também', 'Abre no navegador, sem instalar nada.'],
+  ['mapa-mental', 'Mapa mental', 'Um quadro livre que a mesa inteira edita ao mesmo tempo.'],
+  ['escondida', 'Rolagem escondida', 'Role só para o mestre ver e revele depois, se quiser.'],
+  ['mapa', 'Mapa com alfinetes', 'Suba o mapa e marque onde cada um está.'],
+  ['itens', 'Itens do grupo', 'O mestre deixa o item disponível e cada um põe na própria ficha.'],
+  ['baixar', 'Baixar e importar', 'Fichas em PDF e documentos em PDF, Word ou Markdown.'],
+  ['estatisticas', 'Suas estatísticas', 'Quantos críticos você já tirou, por sistema.'],
+  ['avisos', 'Avisos', 'Mensagens e sessões no sininho e no aparelho.'],
+  ['escuro', 'Modo escuro', 'Para a sessão que passa da meia-noite.'],
 ] as const
 export function TambemNaMesa() {
+  const [atual, setAtual] = useState(0)
+  const [cel] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
+  const imagens = useMemo(() => MAIS.map(([id, t]) => ({ src: `/img/inicio/rascunho/orb-${id}.webp`, alt: t })), [])
   return (
     <section className="secao-sep is-in relative mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-24" aria-labelledby="mais-t">
-      <h2 id="mais-t" className="m-0 mb-8 font-cinzel text-[26px] font-bold md:text-[30px]">E ainda tem</h2>
-      <ul className="tb">
-        {MAIS.map(([I, t, x]) => <li key={t}><I size={24} strokeWidth={1.6} /><div><b>{t}</b><span>{x}</span></div></li>)}
-      </ul>
-    </section>
-  )
-}
-
-export function Chamada() {
-  return (
-    <section className="ch secao-sep is-in relative mx-auto max-w-[1200px]">
-      <h2>Chame a mesa</h2>
-      <p>De graça, em português e direto no navegador.</p>
-      <Button asChild size="sm" className="font-cinzel!"><Link to="/cadastro">CRIAR CONTA →</Link></Button>
+      <h2 id="mais-t" className="m-0 text-center font-cinzel text-[26px] font-bold md:text-[34px]">E ainda tem</h2>
+      <OrbitImages images={imagens} baseWidth={cel ? 700 : 1400} radiusX={cel ? 265 : 560} radiusY={cel ? 400 : 235} rotation={cel ? 0 : -5}
+        itemSize={cel ? 190 : 250} depth={0.55} duration={60} itemRadius={18} shadow={0.25} showPath pathColor="rgb(var(--tinta-rgb) / .18)"
+        onItemClick={(i) => setAtual(i)}
+        centerContent={<div className="orb-c" aria-live="polite"><b>{MAIS[atual][1]}</b><span>{MAIS[atual][2]}</span></div>} />
     </section>
   )
 }
