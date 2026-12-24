@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Camera, UsersRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
@@ -12,14 +12,21 @@ import {
   NOME_DO_GRUPO_MAXIMO,
 } from '@/lib/api/conversas'
 import { mensagemDoErro } from '@/lib/api/formulario'
+import { enviarImagem } from '@/lib/api/uploads'
+import { usePreviaDaImagem, useSeletorDeImagem } from '@/features/campanhas/useSeletorDeImagem'
+import type { ImagemNoForm } from '@/features/campanhas/imagens'
+import { FOTO_DO_GRUPO } from './FotoDoGrupo'
 import { EscolherAmigos } from './EscolherAmigos'
 
-/** Criar um grupo, na própria página: o nome e os amigos. */
+/** Criar um grupo, na própria página: a foto (opcional), o nome e os amigos. */
 export function NovoGrupo() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [nome, setNome] = useState('')
   const [escolhidos, setEscolhidos] = useState<string[]>([])
+  const [foto, setFoto] = useState<ImagemNoForm>({ tipo: 'removida' })
+  const previa = usePreviaDaImagem(foto, null)
+  const seletor = useSeletorDeImagem(FOTO_DO_GRUPO, setFoto)
   const [erro, setErro] = useState<string | null>(null)
   const [criando, setCriando] = useState(false)
 
@@ -28,7 +35,8 @@ export function NovoGrupo() {
     setCriando(true)
     setErro(null)
     try {
-      const grupo = await criarGrupo(nome.trim(), escolhidos)
+      const path = foto.tipo === 'nova' ? await enviarImagem(foto.imagem, 'group') : null
+      const grupo = await criarGrupo(nome.trim(), escolhidos, path)
       guardarConversa(queryClient, grupo)
       void navigate(linkDaConversa(grupo.id), { replace: true })
     } catch (falha) {
@@ -48,6 +56,28 @@ export function NovoGrupo() {
         </div>
       </header>
       <form className="ms-painel" onSubmit={(e) => void criar(e)}>
+        <section className="ms-foto-do-grupo">
+          <span className="ms-av-grupo" aria-hidden="true">
+            {previa ? <img src={previa} alt="" /> : <UsersRound size={28} strokeWidth={1.6} />}
+          </span>
+          <div>
+            <button type="button" className="ms-botao" onClick={seletor.abrir}>
+              <Camera aria-hidden="true" size={17} strokeWidth={1.8} />
+              {previa ? 'Trocar a foto' : 'Pôr uma foto'}
+            </button>
+            {previa && (
+              <button
+                type="button"
+                className="ms-texto ms-perigo"
+                onClick={() => setFoto({ tipo: 'removida' })}
+              >
+                Tirar a foto
+              </button>
+            )}
+          </div>
+          {seletor.erro && <p role="alert">{seletor.erro}</p>}
+          {seletor.elemento}
+        </section>
         <Campo id="nome-do-grupo" rotulo="Nome do grupo">
           <Entrada
             id="nome-do-grupo"

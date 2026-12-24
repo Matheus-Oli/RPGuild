@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { X } from 'lucide-react'
+import { Tag, X } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { BotaoDeSegurar } from '@/components/comum/BotaoDeSegurar'
 import { Button } from '@/components/ui/button'
 import { BotaoDeMensagem } from '@/features/mensagens/BotaoDeMensagem'
+import { ModalApelido } from '@/features/mensagens/ModalApelido'
 import {
   aceitarPedido,
   cancelarPedido,
@@ -134,6 +135,7 @@ export function LinhaDeAmigo({ amigo, atraso }: { amigo: Amigo; atraso: number }
   const { linha, sair } = useSaidaDaLista()
   // Trocar a key devolve o botão de segurar ao começo depois de um erro.
   const [tentativa, setTentativa] = useState(0)
+  const [apelidando, setApelidando] = useState(false)
 
   const remover = () =>
     void sair(
@@ -155,10 +157,26 @@ export function LinhaDeAmigo({ amigo, atraso }: { amigo: Amigo; atraso: number }
       ref={linha}
       className="tb-amigo"
       style={{ '--d': `${atraso}ms` } as CSSProperties}
-      pessoa={amigo}
-      detalhe={`@${amigo.nick} · ${campanhasEmComum(amigo.campaignsInCommon)}`}
+      pessoa={amigo.alias ? { ...amigo, name: amigo.alias } : amigo}
+      detalhe={[
+        amigo.alias && amigo.name,
+        `@${amigo.nick}`,
+        campanhasEmComum(amigo.campaignsInCommon),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
       acoes={
         <>
+          <button
+            type="button"
+            className="tb-apelido"
+            aria-label={`Dar um apelido a ${amigo.name}`}
+            title={amigo.alias ? 'Mudar o apelido' : 'Dar um apelido'}
+            onClick={() => setApelidando(true)}
+          >
+            <Tag aria-hidden="true" size={18} strokeWidth={1.8} />
+          </button>
+          <ModalApelido amigo={amigo} aberto={apelidando} aoFechar={() => setApelidando(false)} />
           <BotaoDeMensagem userId={amigo.userId} size="linha" className="h-11" />
           <BotaoDeSegurar
             key={tentativa}

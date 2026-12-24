@@ -30,6 +30,8 @@ export interface EventosDoSininho {
   NotificationDeleted: { id: string }
   /** Chat privado: mensagem nova (também para as outras abas de quem escreveu). */
   ConversationMessage: { conversationId: string; message: Mensagem }
+  /** Editada, fixada ou com uma reação nova. */
+  ConversationMessageChanged: { conversationId: string; message: Mensagem }
   ConversationMessageDeleted: { conversationId: string; messageId: string }
   ConversationRead: { conversationId: string; userId: string; readUntil: string }
   /** `deleted` também chega para quem saiu ou foi tirado do grupo. */
@@ -52,6 +54,7 @@ const EVENTOS: NomeDoEvento[] = [
   'NotificationsReadAll',
   'NotificationDeleted',
   'ConversationMessage',
+  'ConversationMessageChanged',
   'ConversationMessageDeleted',
   'ConversationRead',
   'ConversationChanged',

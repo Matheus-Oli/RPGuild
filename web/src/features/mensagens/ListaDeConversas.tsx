@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Search, Swords, UsersRound } from 'lucide-react'
+import { BellOff, Search, Swords, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
@@ -13,21 +13,24 @@ import {
 } from '@/lib/api/conversas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { useAmigos, type Amigo } from '@/lib/api/taberna'
+import { semAcento } from '@/features/campanhas/regras'
 import { avisar } from '@/lib/avisos'
 import { cn } from '@/lib/utils'
 import { BotaoDosAvisos, ConviteDosAvisos } from './AvisosNoAparelho'
 import { BotaoDoSom } from './BotaoDoSom'
 import { nomeDaConversa, outroDe, quandoCurto, resumoDaConversa } from './textos'
 
-const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
-/** O avatar da pessoa ou, no grupo e na campanha, um símbolo. */
+/** O avatar da pessoa, a foto do grupo ou, sem foto e na campanha, um símbolo. */
 export function AvatarDaConversa({ conversa, meuId }: { conversa: Conversa; meuId: string }) {
   if (conversa.type !== 'direct') {
     const Icone = conversa.type === 'group' ? UsersRound : Swords
     return (
       <span className="ms-av-grupo" aria-hidden="true">
-        <Icone size={20} strokeWidth={1.6} />
+        {conversa.imageUrl ? (
+          <img src={conversa.imageUrl} alt="" />
+        ) : (
+          <Icone size={20} strokeWidth={1.6} />
+        )}
       </span>
     )
   }
@@ -52,7 +55,7 @@ export function ListaDeConversas({ ativa, meuId }: { ativa: string | undefined; 
     combina(nomeDaConversa(c, meuId), ...c.members.flatMap((m) => [m.name, m.nick])),
   )
   const semConversa = (amigos.data ?? []).filter(
-    (a) => !comConversa.has(a.userId) && combina(a.name, a.nick),
+    (a) => !comConversa.has(a.userId) && combina(a.name, a.nick, a.alias ?? ''),
   )
   const carregou = conversas.isSuccess && amigos.isSuccess
   const nada = carregou && achadas.length === 0 && semConversa.length === 0
@@ -138,7 +141,10 @@ function LinhaDaConversa({
       <Link
         to={linkDaConversa(conversa.id)}
         aria-current={ativa ? 'page' : undefined}
-        className={cn('ms-linha', naoLidas > 0 && 'ms-nova')}
+        className={cn(
+          'ms-linha',
+          naoLidas > 0 && (!conversa.isMuted || conversa.isMentioned) && 'ms-nova',
+        )}
       >
         <AvatarDaConversa conversa={conversa} meuId={meuId} />
         <span className="ms-linha-txt">
@@ -146,11 +152,21 @@ function LinhaDaConversa({
           <span className="ms-linha-resumo">{resumoDaConversa(conversa, meuId)}</span>
         </span>
         <span className="ms-linha-lado">
-          <span>{quandoCurto(conversa.activityAt)}</span>
+          <span>
+            {conversa.isMuted && <BellOff aria-label="Silenciada" size={14} strokeWidth={2} />}
+            {quandoCurto(conversa.activityAt)}
+          </span>
           {naoLidas > 0 && (
-            <span className="ms-conta">
-              {conversa.unread === 0 ? 'novo' : naoLidas > 99 ? '99+' : naoLidas}
-              <span className="sr-only"> não lidas</span>
+            <span>
+              {conversa.isMentioned && (
+                <span className="ms-conta" title="Mencionaram você">
+                  @<span className="sr-only"> mencionaram você</span>
+                </span>
+              )}
+              <span className={cn('ms-conta', conversa.isMuted && 'ms-conta-muda')}>
+                {conversa.unread === 0 ? 'novo' : naoLidas > 99 ? '99+' : naoLidas}
+                <span className="sr-only"> não lidas</span>
+              </span>
             </span>
           )}
         </span>
@@ -181,7 +197,7 @@ function LinhaDoAmigo({ amigo }: { amigo: Amigo }) {
       <button type="button" className="ms-linha" disabled={abrindo} onClick={() => void abrir()}>
         <Avatar nome={amigo.name || amigo.nick} url={amigo.avatarUrl} />
         <span className="ms-linha-txt">
-          <span className="ms-linha-nome">{amigo.name}</span>
+          <span className="ms-linha-nome">{amigo.alias ?? amigo.name}</span>
           <span className="ms-linha-resumo">@{amigo.nick}</span>
         </span>
       </button>

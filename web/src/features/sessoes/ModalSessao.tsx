@@ -56,6 +56,10 @@ export interface ModalSessaoProps {
   sessao?: Sessao | null
   /** Ao marcar, a data que já vem preenchida ("2026-12-06"), como no clique num dia da Agenda. */
   dataInicial?: string
+  /** Ao marcar, a hora que já vem preenchida ("19:30"). */
+  horaInicial?: string
+  /** Ao marcar, quem já vem na sessão. */
+  convidadosIniciais?: string[]
   /** Depois de gravar (a sessão como a API devolveu). */
   onSalva?: (sessao: Sessao) => void
 }
@@ -141,13 +145,15 @@ function Formulario({
   campanhas = [],
   sessao,
   dataInicial = '',
+  horaInicial = '',
+  convidadosIniciais = [],
   onSalva,
 }: FormularioProps) {
   const queryClient = useQueryClient()
   const editando = !!sessao
   const escolhendoCampanha = !campanhaFixa && !sessao
 
-  const inicial = sessao ? dataEHoraLocais(sessao.start) : { date: dataInicial, time: '' }
+  const inicial = sessao ? dataEHoraLocais(sessao.start) : { date: dataInicial, time: horaInicial }
   const {
     register,
     handleSubmit,
@@ -179,13 +185,14 @@ function Formulario({
   const jogadores = (membros.data ?? []).filter((m) => m.role === 'player')
 
   const idsIniciais = (sessao?.invitees ?? []).map((c) => c.userId)
-  const [convidados, setConvidados] = useState<string[]>(idsIniciais)
+  const [convidados, setConvidados] = useState<string[]>(sessao ? idsIniciais : convidadosIniciais)
   const [busca, setBusca] = useState('')
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const [salva, setSalva] = useState<Sessao | null>(null)
   const [gravou, setGravou] = useState(false)
 
-  const sujo = !gravou && (isDirty || !mesmosConvidados(convidados, idsIniciais))
+  const sujo =
+    !gravou && (isDirty || !mesmosConvidados(convidados, sessao ? idsIniciais : convidadosIniciais))
   useEffect(() => onSujo(sujo), [sujo, onSujo])
 
   // Quem já está na sessão e saiu da campanha ainda aparece (pelo nome que a API mandou).

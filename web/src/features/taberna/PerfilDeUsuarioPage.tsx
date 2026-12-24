@@ -1,4 +1,5 @@
-import { ArrowLeft, Check, Swords } from 'lucide-react'
+import { ArrowLeft, Check, Swords, Tag } from 'lucide-react'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { Pagina } from '@/components/comum/Pagina'
@@ -8,6 +9,7 @@ import { usePerfilDeUsuario } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
 import { CartaoDoPerfil } from '@/features/contas/perfil/CartaoDoPerfil'
 import { BotaoDeMensagem } from '@/features/mensagens/BotaoDeMensagem'
+import { ModalApelido } from '@/features/mensagens/ModalApelido'
 import { BotaoDeAmizade } from './BotaoDeAmizade'
 import { DadoEBandeja } from './DadoEBandeja'
 
@@ -65,6 +67,7 @@ export function PerfilDeUsuarioPage() {
             acoes={
               <div className="flex flex-col gap-2 pb-6">
                 {amigos && <BotaoDeMensagem userId={p.userId} className="w-full" />}
+                {amigos && <Apelido userId={p.userId} nick={p.nick} alias={p.friendship.alias} />}
                 {amigos ? (
                   <span className="flex min-h-9 flex-wrap items-center justify-center gap-1.5 text-center font-semibold text-azul-escuro">
                     <Check aria-hidden="true" size={16} strokeWidth={2.4} />
@@ -114,5 +117,21 @@ export function PerfilDeUsuarioPage() {
         </div>
       </div>
     </Pagina>
+  )
+}
+
+/** O apelido que dei a esse amigo, com o botão de dar ou mudar. */
+function Apelido({ alias, ...amigo }: { userId: string; nick: string; alias: string | null }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <>
+      <button type="button" className="ms-botao justify-center" onClick={() => setAberto(true)}>
+        <Tag aria-hidden="true" size={17} strokeWidth={1.8} className="flex-none" />
+        <span className="min-w-0 [overflow-wrap:anywhere]">
+          {alias ? `Apelido: ${alias}` : 'Dar um apelido'}
+        </span>
+      </button>
+      <ModalApelido amigo={amigo} aberto={aberto} aoFechar={() => setAberto(false)} />
+    </>
   )
 }

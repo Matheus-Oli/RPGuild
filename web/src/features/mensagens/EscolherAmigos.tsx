@@ -23,7 +23,9 @@ export function EscolherAmigos({ escolhidos, aoMudar, fora = [], vagas }: Escolh
   const [busca, setBusca] = useState('')
   const disponiveis = (amigos.data ?? []).filter((a) => !fora.includes(a.userId))
   const procurado = busca.trim().toLowerCase().replace(/^@/, '')
-  const achados = disponiveis.filter((a) => `${a.name} ${a.nick}`.toLowerCase().includes(procurado))
+  const achados = disponiveis.filter((a) =>
+    `${a.alias ?? ''} ${a.name} ${a.nick}`.toLowerCase().includes(procurado),
+  )
 
   if (amigos.isError && !amigos.data) {
     return <p className="ms-nota">Não deu para carregar os seus amigos.</p>
@@ -71,7 +73,7 @@ export function EscolherAmigos({ escolhidos, aoMudar, fora = [], vagas }: Escolh
               >
                 <Avatar nome={a.name || a.nick} url={a.avatarUrl} />
                 <span className="ms-linha-txt">
-                  <span className="ms-linha-nome">{a.name}</span>
+                  <span className="ms-linha-nome">{a.alias ?? a.name}</span>
                   <span className="ms-linha-resumo">@{a.nick}</span>
                 </span>
                 <span className="ms-marca" aria-hidden="true">

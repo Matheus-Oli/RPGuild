@@ -15,6 +15,8 @@ export interface Pessoa {
 export interface Amigo extends Pessoa {
   campaignsInCommon: number
   friendsSince: string
+  /** O apelido que eu dei. Só eu vejo. */
+  alias: string | null
 }
 
 export interface PedidoRecebido {
@@ -48,6 +50,24 @@ export function useAmigos() {
   })
 }
 
+/** O limite da API. */
+export const APELIDO_MAXIMO = 40
+
+const NENHUM_APELIDO: Record<string, string> = {}
+
+/** Os apelidos que dei aos amigos, por `userId`. */
+export function useApelidos(): Record<string, string> {
+  const { data } = useQuery({
+    queryKey: chaveDosAmigos,
+    queryFn: ({ signal }) => api<Amigo[]>('/api/friends', { signal }),
+    select: apelidosDe,
+  })
+  return data ?? NENHUM_APELIDO
+}
+
+const apelidosDe = (amigos: Amigo[]) =>
+  Object.fromEntries(amigos.flatMap((a) => (a.alias ? [[a.userId, a.alias]] : [])))
+
 export function usePedidos() {
   return useQuery({
     queryKey: chaveDosPedidos,
@@ -70,6 +90,11 @@ export function recusarPedido(id: string): Promise<void> {
 
 export function cancelarPedido(id: string): Promise<void> {
   return api<void>(`/api/friends/requests/${id}`, { method: 'DELETE' })
+}
+
+/** Vazio tira o apelido. */
+export function darApelido(userId: string, alias: string): Promise<void> {
+  return api<void>(`/api/friends/${userId}/alias`, { method: 'PUT', body: { alias } })
 }
 
 export function removerAmigo(userId: string): Promise<void> {

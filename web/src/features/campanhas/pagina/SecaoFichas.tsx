@@ -103,8 +103,8 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
   const visiveis = naAba.filter(
     (f) =>
       !termo ||
-      bateComABusca({ userId: f.id, name: f.name, nick: f.owner.nick, avatarUrl: null }, termo) ||
-      bateComABusca({ ...f.owner, avatarUrl: null }, termo),
+      bateComABusca({ name: f.name, nick: f.owner.nick }, termo) ||
+      bateComABusca(f.owner, termo),
   )
   const naAbaDeMinhas = !mestre || aba === 'minhas'
 
