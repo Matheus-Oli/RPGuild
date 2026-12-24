@@ -13,6 +13,8 @@ export type NomeDoTour =
   | 'campaign_gm'
   | 'campaign_player'
   | 'schedule'
+  | 'messages'
+  | 'profile'
   | 'floating_windows'
 
 /** `GET /api/me/tours`: só os tours que a pessoa já viu, com a versão vista. */

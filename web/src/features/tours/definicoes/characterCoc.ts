@@ -1,9 +1,10 @@
 import { irAteOAlvo, irParaAPrimeiraAba } from '../dom'
 import type { Tour } from '../tipos'
+import { baixarFicha } from './comuns'
 
 const ID = 'character_coc'
 /** Suba junto nas duas fichas: as duas usam o mesmo id na API. */
-const VERSAO = 1
+const VERSAO = 2
 
 /**
  * Tour da ficha do investigador no Call of Cthulhu. Separado do `character` (D&D): quem já viu um
@@ -90,6 +91,7 @@ export const tourDaFichaDoCoc: Tour = {
       texto:
         'Organizar ficha deixa você arrastar, redimensionar e recolher os cards. No celular, você muda a ordem dos blocos de cada aba.',
     },
+    baixarFicha(2),
     {
       alvo: 'ficha-dica',
       titulo: 'Ficou com dúvida? Toque no i',
@@ -176,6 +178,7 @@ export const tourDaCriaturaDoCoc: Tour = {
       texto:
         'Organizar ficha deixa você arrastar, redimensionar e recolher os cards. No celular, você muda a ordem dos blocos de cada aba.',
     },
+    baixarFicha(2),
     {
       alvo: 'ficha-dica',
       titulo: 'Ficou com dúvida? Toque no i',

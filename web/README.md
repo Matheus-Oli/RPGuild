@@ -493,12 +493,14 @@ Tours guiados (driver.js) em `src/features/tours/`. A API só guarda **qual vers
 
 | Tour (`id` da API) | Tela                                          | Definição                    | Passos       |
 | ------------------ | --------------------------------------------- | ---------------------------- | ------------ |
-| `character`        | Ficha (também a de NPC)                       | `definicoes/character.ts`    | 8            |
-| `character_coc`    | Ficha do Call of Cthulhu (investigador e NPC) | `definicoes/characterCoc.ts` | 13 (NPC: 10) |
-| `character_fu`     | Ficha do Fabula Ultima (personagem e NPC)     | `definicoes/characterFu.ts`  | 16 (NPC: 11) |
-| `campaign_gm`      | Campanha do mestre                            | `definicoes/campanha.ts`     | 8            |
-| `campaign_player`  | Campanha do jogador                           | `definicoes/campanha.ts`     | 8            |
+| `character`        | Ficha (também a de NPC)                       | `definicoes/character.ts`    | 10           |
+| `character_coc`    | Ficha do Call of Cthulhu (investigador e NPC) | `definicoes/characterCoc.ts` | 15 (NPC: 12) |
+| `character_fu`     | Ficha do Fabula Ultima (personagem e NPC)     | `definicoes/characterFu.ts`  | 17 (NPC: 12) |
+| `campaign_gm`      | Campanha do mestre                            | `definicoes/campanha.ts`     | 13           |
+| `campaign_player`  | Campanha do jogador                           | `definicoes/campanha.ts`     | 13           |
 | `schedule`         | Agenda                                        | `definicoes/agenda.ts`       | 4            |
+| `messages`         | Mensagens, com uma conversa aberta            | `definicoes/mensagens.ts`    | 5            |
+| `profile`          | O próprio perfil                              | `definicoes/perfil.ts`       | 6            |
 
 - **Quando abre:** sozinho na primeira visita à tela, se o tour não está na lista de vistos ou se a versão vista é menor que a do código. Só depois da tela carregar (`pronto`), nunca por cima de um modal nem com a bandeja da mesa aberta (espera fechar) e nunca na visita que chegou por deep link com modal (`bloqueado`; hoje, `/agenda?sessao=`: abre na próxima). O botão fixo "Tour" (canto inferior esquerdo) abre mesmo já visto. O X dele tira o botão de todas as telas (`useBotaoDoTour`, salvo no navegador); ele volta em Perfil, Preferências, "Botão do tour". Fechar o botão não impede um tour ainda não visto de abrir sozinho. Ao concluir ou pular, grava a versão do código (`PUT`) e atualiza o cache (`['me', 'tours']`, buscado uma vez por sessão). Sair da tela com o tour aberto fecha, sem marcar como visto.
 - **Passo pulado:** elemento que não existe ou não está visível (depois do `preparar()`), como o menu lateral no celular, o lápis da ficha só leitura ou MARCAR SESSÃO para quem não é mestre. O contador ("2 de 5") só conta os passos que vão aparecer.
@@ -533,7 +535,9 @@ export const tourDaTela: Tour = {
 
 **Tour por sistema:** a `DefinicaoDeSistema` pode trazer o próprio `tour` (sem ele, vale o `character`, do D&D). O Call of Cthulhu usa o `character_coc` (decisão do Matheus, 11/12/2026: tour próprio, para não reabrir o do D&D para todos), com duas listas de passos e o mesmo id: a do investigador (`tourDaFichaDoCoc`: características, perícias, aviso da fase de desenvolvimento, bônus/penalidade e histórico, topo fixo no celular, PV, Sanidade, armas, magias, editar, organizar, dica, bandeja e documentos) e a da ficha simplificada de NPC (`tourDaCriaturaDoCoc`, na `variante`). Os cards marcam o alvo pelo campo `tour` da definição (`coc-caracteristicas`, `coc-pericias`, `coc-pv`, `coc-sanidade`, `coc-armas`, `coc-magias`, `coc-criatura`, `coc-horror`), na grade do PC e nas abas do celular; o aviso da fase é `coc-fase`. No celular, o `preparar()` troca de aba até o alvo aparecer.
 
-**Subir a versão:** mude `version` na definição quando o conteúdo mudar a ponto de valer rever (passo novo, texto que muda o sentido). Quem viu uma versão menor ganha o tour de novo na próxima visita; quem já viu a atual, não. Correção pequena de texto não precisa subir.
+**Subir a versão:** mude `version` na definição quando o conteúdo mudar a ponto de valer rever (passo novo, texto que muda o sentido). Marque os passos novos com `desde: <versão nova>`: quem já viu uma versão menor recebe sozinho só eles (o botão "Tour" continua mostrando tudo); sem nenhum `desde` novo, o tour inteiro abre de novo. Quem já viu a atual não recebe nada. `soNoPc` deixa o passo fora do celular. Correção pequena de texto não precisa subir.
+
+**Mensagens** não tem o botão "Tour" no canto, que taparia a caixa de escrever: o tour abre de novo em "Ver o tour", nos três pontos da conversa. No chat dentro da campanha vale o tour da campanha.
 
 **Versão 2 (passos de rolagem e bandeja):** os tours de ficha, campanha do mestre e campanha do jogador estão na `version: 2` (a agenda segue na 1). Quem viu a v1 vê o tour inteiro de novo na próxima visita. Os alvos são: `ficha-rolar` (bloco de atributos, só para quem pode rolar), `ficha-dadinho` (o dadinho do acerto e do dano dos ataques e das magias; no celular o `preparar()` troca para a aba Ações ou Magias), `ficha-rolagens` (painel ROLAGENS no PC e botão "Rolagens" no celular) e `bandeja` (o botão flutuante "Bandeja", em ficha e campanha). Nenhum passo abre a bandeja: com ela aberta, o botão some e o passo é pulado, e o tour não abre sozinho até ela fechar (o botão "Tour" abre mesmo assim). Ficha: rolar, dadinho (extra), histórico e vantagem/desvantagem, PV, editar, organizar, dica, bandeja. Campanha do jogador tem ainda o passo extra "Pedido do mestre" logo depois da bandeja.
 

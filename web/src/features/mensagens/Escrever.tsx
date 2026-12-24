@@ -57,6 +57,20 @@ interface EscreverProps {
   aoEnviar: (nova: NovaMensagem) => void
 }
 
+/** Publica a altura da caixa, que muda com o texto e os anexos: no celular, a Bandeja fica em cima dela. */
+function medirACaixa(el: HTMLElement | null) {
+  if (!el) return
+  const raiz = document.documentElement.style
+  const observador = new ResizeObserver(() =>
+    raiz.setProperty('--altura-escrever', `${el.offsetHeight}px`),
+  )
+  observador.observe(el)
+  return () => {
+    observador.disconnect()
+    raiz.removeProperty('--altura-escrever')
+  }
+}
+
 /** A caixa de escrever: Enter manda e Shift+Enter pula linha (no toque, Enter pula linha). */
 export function Escrever({ conversa, meuId, resposta, aoTirarResposta, aoEnviar }: EscreverProps) {
   const conversaId = conversa.id
@@ -207,6 +221,7 @@ export function Escrever({ conversa, meuId, resposta, aoTirarResposta, aoEnviar 
   return (
     <>
       <form
+        ref={medirACaixa}
         className="ms-escrever"
         onSubmit={(e) => {
           e.preventDefault()
@@ -290,7 +305,7 @@ export function Escrever({ conversa, meuId, resposta, aoTirarResposta, aoEnviar 
             </button>
           </div>
         )}
-        <div className="ms-escrever-linha">
+        <div className="ms-escrever-linha" data-tour="conversa-escrever">
           <input
             ref={arquivo}
             type="file"

@@ -161,6 +161,7 @@ export function MenuLateral({
       <Link
         to={`/campanhas/${campanhaId}/sessao`}
         className="camp-lat-sessao"
+        data-tour="campanha-modo-sessao"
         title="Modo sessão: ficha, mapa, bandeja, música e chat numa tela só"
         onClick={() => marcarVista('modo-sessao')}
       >

@@ -1,9 +1,10 @@
 import { irAteOAlvo, irParaAPrimeiraAba } from '../dom'
 import type { PassoDoTour, Tour } from '../tipos'
+import { baixarFicha } from './comuns'
 
 const ID = 'character_fu'
 /** Suba junto nas duas fichas: as duas usam o mesmo id na API. */
-const VERSAO = 1
+const VERSAO = 2
 
 /** Os passos do fim, iguais na ficha do PJ e na do NPC. */
 const comuns = (editar: PassoDoTour): PassoDoTour[] => [
@@ -14,6 +15,7 @@ const comuns = (editar: PassoDoTour): PassoDoTour[] => [
     texto:
       'Organizar ficha deixa você arrastar, redimensionar e recolher os cards. No celular, você muda a ordem dos blocos de cada aba.',
   },
+  baixarFicha(2),
   {
     alvo: 'ficha-dica',
     titulo: 'Ficou com dúvida? Toque no i',

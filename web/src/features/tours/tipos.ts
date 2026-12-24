@@ -10,6 +10,13 @@ export interface PassoDoTour {
   textoNoCelular?: string
   /** O elemento é mais alto que a tela (uma seção): a página rola até o topo dele, não ao meio. */
   alto?: boolean
+  /** Só no computador (a partir de 1024px): no celular o passo nem entra. */
+  soNoPc?: boolean
+  /**
+   * A versão do tour em que este passo entrou. Quem já viu uma versão menor recebe sozinho só os
+   * passos com `desde` maior que ela; sem `desde`, o passo é da primeira versão.
+   */
+  desde?: number
   /**
    * Deixa o elemento na tela antes de destacá-lo (trocar de aba, abrir uma seção). Roda quando a
    * pessoa chega ao passo; se o elemento não aparecer depois dele, o passo é pulado.
@@ -18,8 +25,8 @@ export interface PassoDoTour {
 }
 
 /**
- * Um tour guiado. O `id` é o nome da API; suba a `version` quando o conteúdo mudar a ponto de
- * valer mostrar de novo para quem já viu.
+ * Um tour guiado. O `id` é o nome da API; ao pôr passos novos, suba a `version` e marque-os com
+ * `desde`: quem já viu o tour recebe só eles. Sem nenhum `desde` novo, o tour inteiro abre de novo.
  */
 export interface Tour {
   id: NomeDoTour

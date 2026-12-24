@@ -24,6 +24,7 @@ import { ModalSessao } from '@/features/sessoes/ModalSessao'
 import { TourDaTela } from '@/features/tours/TourDaTela'
 import {
   tourDaCampanhaDoJogador,
+  tourDoJogadorSemMapasMentais,
   tourDaCampanhaDoMestre,
 } from '@/features/tours/definicoes/campanha'
 import { Etiqueta, FundoDaCampanha } from '../comum'
@@ -364,7 +365,13 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         />
       )}
       <TourDaTela
-        tour={mestre ? tourDaCampanhaDoMestre : tourDaCampanhaDoJogador}
+        tour={
+          mestre
+            ? tourDaCampanhaDoMestre
+            : mapasMentais
+              ? tourDaCampanhaDoJogador
+              : tourDoJogadorSemMapasMentais
+        }
         pronto={!membros.isPending}
         bloqueado={configurando}
       />

@@ -61,6 +61,7 @@ export function EstatisticasDeRolagem({ nick, meu }: { nick: string; meu?: boole
   return (
     <section
       aria-labelledby="pf-rolagens"
+      data-tour="perfil-rolagens"
       className="flex flex-col gap-4 rounded-[18px] border bg-papiro p-5 lg:p-6"
     >
       <div className="flex flex-col gap-1">

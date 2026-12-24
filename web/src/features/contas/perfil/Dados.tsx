@@ -49,6 +49,7 @@ export function Dados({ aberto, onAbrir, onFechar }: DadosProps) {
   return (
     <section
       aria-labelledby="pf-dados"
+      data-tour="perfil-dados"
       className="flex flex-col gap-4 rounded-[18px] border bg-papiro p-5 lg:p-6"
     >
       <div className="flex flex-col gap-1">
