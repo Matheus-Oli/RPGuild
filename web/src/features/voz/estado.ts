@@ -49,6 +49,9 @@ export const useCartaoNaTela = create<boolean>()(() => false)
 
 const CHAVE = 'rpguild-voz'
 
+/** Até o dobro, para quem fala baixo. */
+export const VOLUME_MAXIMO = 2
+
 /** Uma tecla, com ou sem Ctrl, Alt, Shift. */
 export interface Atalho {
   code: string
@@ -64,7 +67,7 @@ interface Preferencias {
   /** `deviceId`; vazio é o padrão do aparelho. */
   microfone: string
   saida: string
-  /** O volume de cada pessoa, de 0 a 1, por `userId`. */
+  /** O volume de cada pessoa, de 0 a `VOLUME_MAXIMO`, por `userId`; 1 é o normal. */
   volumes: Record<string, number>
   /** Onde a pessoa soltou a miniatura; null: no canto. */
   lugarDaMiniatura: Posicao | null

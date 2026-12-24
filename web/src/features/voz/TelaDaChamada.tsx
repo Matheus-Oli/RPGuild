@@ -1,16 +1,15 @@
-import { HeadphoneOff, MicOff, Minimize2, Settings2, Volume2, X } from 'lucide-react'
+import { HeadphoneOff, MicOff, Minimize2, Settings2 } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
-import { podeMudarVolume } from '@/features/musica/mesaDeAudio'
 import type { Participante } from '@/lib/api/chamada'
 import { cn } from '@/lib/utils'
 import { AjustesDeSom } from './AjustesDeSom'
-import { mudarVolumeDe } from './chamada'
 import { useCoresDaChamada } from './cores'
 import { BotaoDeSair, BotaoDoFone, BotaoDoMicrofone } from './Controles'
-import { expandirChamada, useChamada, usePreferenciasDeVoz } from './estado'
+import { expandirChamada, useChamada } from './estado'
+import { VolumeDaPessoa } from './VolumeDaPessoa'
 
 /** A chamada na tela inteira: um bloco por pessoa e os controles embaixo. Minimizar deixa a miniatura. */
 export function TelaDaChamada() {
@@ -44,7 +43,8 @@ export function TelaDaChamada() {
       aria-label="Chamada de voz"
       tabIndex={-1}
       onKeyDown={(e) => {
-        if (e.key !== 'Escape') return
+        // O Esc que fecha o volume de alguém não fecha a tela.
+        if (e.key !== 'Escape' || e.defaultPrevented) return
         if (ajustes) fecharAjustes()
         else expandirChamada(false)
       }}
@@ -117,21 +117,16 @@ export function TelaDaChamada() {
   )
 }
 
-/** Uma pessoa, na cor dela: o avatar grande, o contorno enquanto fala, o nome e, nos outros, o volume. */
+/** Uma pessoa, na cor dela: o avatar grande, o contorno enquanto fala, o nome e, nos outros, o volume ao clicar. */
 function Bloco({ pessoa, cor, euMesmo }: { pessoa: Participante; cor: string; euMesmo: boolean }) {
   const falando = useChamada((s) => s.falando.has(pessoa.peerId))
   const ligacao = useChamada((s) => s.ligacoes[pessoa.peerId])
-  const volume = usePreferenciasDeVoz((s) => s.volumes[pessoa.userId] ?? 1)
-  const [noVolume, setNoVolume] = useState(false)
-  const porCento = Math.round(volume * 100)
   const espera =
     ligacao === 'sem-conexao'
       ? 'Sem conexão. Tentando de novo…'
       : ligacao === 'ligando'
         ? 'Ligando…'
         : null
-  const Icone = noVolume ? X : Volume2
-  const rotulo = noVolume ? 'Fechar o volume' : `Volume de ${pessoa.name}`
 
   return (
     <li
@@ -141,52 +136,26 @@ function Bloco({ pessoa, cor, euMesmo }: { pessoa: Participante; cor: string; eu
       <Avatar nome={pessoa.name} url={pessoa.avatarUrl} className="voz-bloco-avatar" />
       {espera && <span className="voz-bloco-espera">{espera}</span>}
       <div className="voz-bloco-pe">
-        {noVolume ? (
-          <input
-            type="range"
-            className="mu-fina min-w-0 flex-auto"
-            min={0}
-            max={100}
-            step={1}
-            autoFocus
-            value={porCento}
-            aria-label={`Volume de ${pessoa.name} (só para você)`}
-            aria-valuetext={`${porCento}%`}
-            style={{ '--parte': `${porCento}%` } as CSSProperties}
-            onChange={(e) => mudarVolumeDe(pessoa.userId, Number(e.target.value) / 100)}
-          />
-        ) : (
-          <span className="voz-bloco-nome" title={pessoa.name}>
-            {pessoa.deafened && (
-              <HeadphoneOff
-                aria-label="Fone desligado"
-                size={15}
-                strokeWidth={2}
-                className="flex-none"
-              />
-            )}
-            {pessoa.muted && (
-              <MicOff
-                aria-label="Microfone desligado"
-                size={15}
-                strokeWidth={2}
-                className="flex-none"
-              />
-            )}
-            <b className="voz-corta">{euMesmo ? 'Você' : pessoa.name}</b>
-          </span>
-        )}
-        {!euMesmo && podeMudarVolume() && (
-          <button
-            type="button"
-            className="mu-icone"
-            aria-label={rotulo}
-            title={rotulo}
-            onClick={() => setNoVolume((v) => !v)}
-          >
-            <Icone aria-hidden="true" size={17} strokeWidth={1.8} />
-          </button>
-        )}
+        <span className="voz-bloco-nome" title={pessoa.name}>
+          {pessoa.deafened && (
+            <HeadphoneOff
+              aria-label="Fone desligado"
+              size={15}
+              strokeWidth={2}
+              className="flex-none"
+            />
+          )}
+          {pessoa.muted && (
+            <MicOff
+              aria-label="Microfone desligado"
+              size={15}
+              strokeWidth={2}
+              className="flex-none"
+            />
+          )}
+          <b className="voz-corta">{euMesmo ? 'Você' : pessoa.name}</b>
+        </span>
+        {!euMesmo && <VolumeDaPessoa pessoa={pessoa} className="voz-escuro" />}
       </div>
     </li>
   )

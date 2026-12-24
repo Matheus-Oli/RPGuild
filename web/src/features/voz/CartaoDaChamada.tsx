@@ -8,6 +8,7 @@ import { entrarNaChamada, sairDaChamada } from './chamada'
 import { BotaoDeSair, BotaoDoFone, BotaoDoMicrofone } from './Controles'
 import { useCoresDaChamada } from './cores'
 import { expandirChamada, useCartaoNaTela, useChamada } from './estado'
+import { VolumeDaPessoa } from './VolumeDaPessoa'
 
 const juntar = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
 
@@ -19,6 +20,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   const naApi = useQuemEstaNaChamada(campanha.id)
   const status = useChamada((s) => (s.campanha?.id === campanha.id ? s.status : 'fora'))
   const naChamada = useChamada((s) => s.participantes)
+  const meuPeerId = useChamada((s) => s.meuPeerId)
   const pessoas = status === 'dentro' ? naChamada : naApi
   const cores = useCoresDaChamada(campanha.id, pessoas)
   const nomes = juntar.format(pessoas.map((p) => p.name))
@@ -55,7 +57,12 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
         <>
           <ul className="voz-cartao-lista">
             {pessoas.map((p) => (
-              <Pessoa key={p.peerId} pessoa={p} cor={cores[p.userId]} />
+              <Pessoa
+                key={p.peerId}
+                pessoa={p}
+                cor={cores[p.userId]}
+                comVolume={dentro && p.peerId !== meuPeerId}
+              />
             ))}
           </ul>
           <span className="voz-cartao-texto voz-cartao-nomes" title={nomes} aria-hidden="true">
@@ -89,7 +96,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
             type="button"
             className="voz-botao"
             aria-label="Abrir a chamada"
-            title="Abrir a chamada (volume de cada um, microfone, saída de som e atalho)"
+            title="Abrir a chamada (microfone, saída de som e atalho)"
             onClick={() => expandirChamada(true)}
           >
             <Maximize2 aria-hidden="true" size={18} strokeWidth={1.8} />
@@ -101,8 +108,16 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   )
 }
 
-/** Na coluna, uma faixa na cor da pessoa, com contorno enquanto fala; nas outras telas, só o avatar. */
-function Pessoa({ pessoa, cor }: { pessoa: Participante; cor: string }) {
+/** Na coluna, uma faixa na cor da pessoa, com contorno enquanto fala; nas outras telas, só o avatar. Clicar abre o volume. */
+function Pessoa({
+  pessoa,
+  cor,
+  comVolume,
+}: {
+  pessoa: Participante
+  cor: string
+  comVolume: boolean
+}) {
   const falando = useChamada((s) => s.falando.has(pessoa.peerId))
   return (
     <li className={cn(falando && 'falando')} style={{ '--cor': cor } as CSSProperties}>
@@ -112,6 +127,7 @@ function Pessoa({ pessoa, cor }: { pessoa: Participante; cor: string }) {
       </span>
       {pessoa.muted && <MicOff aria-label="Microfone desligado" size={17} strokeWidth={2} />}
       {pessoa.deafened && <HeadphoneOff aria-label="Fone desligado" size={17} strokeWidth={2} />}
+      {comVolume && <VolumeDaPessoa pessoa={pessoa} />}
     </li>
   )
 }

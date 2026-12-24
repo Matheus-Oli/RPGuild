@@ -18,6 +18,7 @@ import {
 import { Ligacao, type Recado } from './ligacao'
 import { abrirMicrofone, MedidorDeVoz, motivoSemMicrofone, temChamadaDeVoz } from './microfone'
 import { alguemFalou, ninguemFala } from './musicaComVoz'
+import { SomDaVoz } from './somDaVoz'
 import { tocarSomDaChamada } from './sonsDaChamada'
 
 const MEDE_A_VOZ_MS = 100
@@ -44,10 +45,10 @@ const ERROS: Record<NonNullable<EntradaNaChamada['error']>, string> = {
 
 const esperar = (ms: number) => new Promise((pronto) => window.setTimeout(pronto, ms))
 
-/** Alguém da chamada, visto daqui: a conexão com ele e o áudio que toca a voz dele. */
+/** Alguém da chamada, visto daqui: a conexão com ele e o som da voz dele. */
 interface Outro {
   ligacao: Ligacao
-  audio: HTMLAudioElement
+  som: SomDaVoz
 }
 
 /** A chamada em que esta aba está, do entrar ao sair. Uma por vez. */
@@ -157,21 +158,26 @@ class Chamada {
   mudarVolume(userId: string, volume: number) {
     for (const p of this.lista) {
       const outro = this.outros.get(p.peerId)
-      if (outro && p.userId === userId) outro.audio.volume = volume
+      if (!outro || p.userId !== userId) continue
+      // Passar de 100% troca o caminho do som, que precisa tocar de novo.
+      if (outro.som.mudarVolume(volume)) this.tocar(outro.som.audio)
     }
   }
 
   mudarSaida() {
-    this.outros.forEach(({ audio }) => this.usarSaida(audio))
+    this.outros.forEach(({ som }) => this.usarSaida(som.audio))
   }
 
   /** Toca de novo o que o navegador segurou (precisa vir de um clique). */
   destravarSom() {
-    this.outros.forEach(({ audio }) => audio.paused && this.tocar(audio))
+    this.outros.forEach(({ som }) => {
+      som.destravar()
+      if (som.audio.paused) this.tocar(som.audio)
+    })
   }
 
   private usarSom(semSom: boolean) {
-    this.outros.forEach(({ audio }) => (audio.muted = semSom))
+    this.outros.forEach(({ som }) => (som.audio.muted = semSom))
     useChamada.setState({ semSom })
   }
 
@@ -306,9 +312,9 @@ class Chamada {
   private listaDaApi: Participante[] | null = null
 
   private ligar(peerId: string): Outro {
-    const audio = new Audio()
-    audio.muted = useChamada.getState().semSom
-    this.usarSaida(audio)
+    const som = new SomDaVoz()
+    som.audio.muted = useChamada.getState().semSom
+    this.usarSaida(som.audio)
     const ligacao = new Ligacao({
       oferece: this.peerId < peerId,
       iceServers: this.iceServers,
@@ -318,13 +324,13 @@ class Chamada {
       },
       aoOuvir: (voz) => {
         const pessoa = this.lista.find((p) => p.peerId === peerId)
-        if (pessoa) audio.volume = volumeDe(pessoa.userId)
-        audio.srcObject = voz
-        this.tocar(audio)
+        if (pessoa) som.mudarVolume(volumeDe(pessoa.userId))
+        som.usarVoz(voz)
+        this.tocar(som.audio)
       },
       aoMudar: () => this.contarLigacoes(),
     })
-    const outro = { ligacao, audio }
+    const outro = { ligacao, som }
     this.outros.set(peerId, outro)
     return outro
   }
@@ -335,8 +341,7 @@ class Chamada {
     this.outros.delete(peerId)
     this.falouEm.delete(peerId)
     outro.ligacao.fechar()
-    outro.audio.pause()
-    outro.audio.srcObject = null
+    outro.som.fechar()
   }
 
   private receber(de: string, recado: Recado) {
