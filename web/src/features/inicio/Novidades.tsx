@@ -17,13 +17,32 @@ export function FichasDePapel() {
   )
 }
 
+/** Fatias que dão a espessura do aparelho: metal claro no meio, escuro nas quinas. */
+const FATIAS = Array.from({ length: 15 }, (_, i) => i)
+const METAL = ['#3a3835', '#6b6660', '#98918a', '#aaa39b', '#b5aea6', '#b9b2aa', '#bcb5ad', '#bcb5ad', '#b9b2aa', '#b5aea6', '#aaa39b', '#98918a', '#6b6660', '#4a4743', '#2a2826']
+function Celular({ src, className }: { src: string; className: string }) {
+  return (
+    <div className={`cel3 ${className}`}>
+      {FATIAS.map((i) => (
+        <i key={i} className="cel3-fatia" style={{ background: METAL[i], transform: `translateZ(${-i * 1.7}px)` }}>
+          {i > 4 && i < 10 && <b />}
+        </i>
+      ))}
+      <Iphone src={src} className="cel3-frente" />
+      <i className="cel3-vidro" />
+    </div>
+  )
+}
+
 export function TelaDaSessao() {
   return (
     <div className="vis-in cam" role="img" aria-label="Mapa da campanha, com o grupo e a bandeja em dois celulares">
       <div className="cam-palco">
         <img className="cam-mapa" src="/img/inicio/rascunho/p-mapa.webp" alt="" />
-        <div className="cam-grupo"><Iphone src="/img/inicio/rascunho/cel-grupo.webp" /></div>
-        <div className="cam-bandeja"><Iphone src="/img/inicio/rascunho/cel-bandeja.webp" /></div>
+        <i className="cam-sombra cam-sombra-g" />
+        <i className="cam-sombra cam-sombra-b" />
+        <Celular className="cam-grupo" src="/img/inicio/rascunho/cel-grupo.webp" />
+        <Celular className="cam-bandeja" src="/img/inicio/rascunho/cel-bandeja.webp" />
       </div>
     </div>
   )
