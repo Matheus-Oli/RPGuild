@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '@/lib/utils'
 
@@ -27,6 +27,7 @@ export function DicaInfo({
 }) {
   const [pos, setPos] = useState<Posicao | null>(null)
   const alvo = useRef<HTMLSpanElement>(null)
+  const balao = useRef<HTMLSpanElement>(null)
   const ponteiro = useRef('mouse')
   const id = useId()
 
@@ -44,6 +45,15 @@ export function DicaInfo({
     )
   }
   const fechar = () => setPos(null)
+
+  // Texto alto que passaria do fim da tela abre para cima, se lá houver mais espaço.
+  useLayoutEffect(() => {
+    const r = alvo.current?.getBoundingClientRect()
+    if (!r || !balao.current || pos?.top === undefined) return
+    const cabe = pos.top + balao.current.offsetHeight <= window.innerHeight - 8
+    if (!cabe && r.top > window.innerHeight - r.bottom)
+      setPos({ left: pos.left, bottom: window.innerHeight - r.top + 8 })
+  }, [pos])
 
   useEffect(() => {
     if (!pos) return
@@ -99,7 +109,7 @@ export function DicaInfo({
       </span>
       {pos &&
         createPortal(
-          <span id={id} role="tooltip" className="dica-pop" style={pos}>
+          <span ref={balao} id={id} role="tooltip" className="dica-pop" style={pos}>
             {texto}
           </span>,
           document.body,

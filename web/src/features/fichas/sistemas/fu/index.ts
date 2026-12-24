@@ -53,7 +53,7 @@ import { Ataques, Equipamento } from './cards/Equipamento'
 import { Inventario } from './cards/Inventario'
 import { Materiais } from './cards/Materiais'
 import { Projects } from './cards/Projects'
-import { FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
+import { DicaDasMedidas, FabulaPoints, Medidas, TopoDoCelular } from './cards/Medidas'
 import { dadosIniciais, VERSAO, type DadosFu } from './dados'
 import { lerDados } from './nomesSalvos'
 import { DICAS } from './dicas'
@@ -288,6 +288,7 @@ export const fu: DefinicaoDeSistema<DadosFu, typeof regras> = {
       id: 'medidas',
       titulo: 'PV, PM e PI',
       dica: DICAS.medidas,
+      Dica: DicaDasMedidas,
       icone: Heart,
       Componente: Medidas,
       minimo: { w: 4, h: 10 },
