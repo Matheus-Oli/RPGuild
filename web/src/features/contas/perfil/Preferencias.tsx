@@ -1,14 +1,16 @@
 import { useId } from 'react'
 import { useSomDosDados } from '@/features/rolagens/estado'
 import { useAvisosDeMensagem } from '@/features/mensagens/useAvisosDeMensagem'
+import { useBotaoDoTour } from '@/features/tours/botaoVisivel'
 import { useTema } from '@/lib/tema'
 import { Grupo } from './Grupo'
 
-/** O que vale só neste navegador: avisos de mensagem, som dos dados e modo escuro. */
+/** O que vale só neste navegador: avisos de mensagem, som dos dados, modo escuro e botão do tour. */
 export function Preferencias({ meuId }: { meuId: string }) {
   const avisos = useAvisosDeMensagem(meuId)
   const som = useSomDosDados()
   const { tema, alternar } = useTema()
+  const tour = useBotaoDoTour()
   return (
     <Grupo titulo="Preferências">
       <div className="flex flex-col">
@@ -22,6 +24,7 @@ export function Preferencias({ meuId }: { meuId: string }) {
         )}
         <Chave rotulo="Som dos dados" ligada={som.ligado} onAlternar={som.alternar} />
         <Chave rotulo="Modo escuro" ligada={tema === 'escuro'} onAlternar={alternar} />
+        <Chave rotulo="Botão do tour" ligada={tour.visivel} onAlternar={tour.alternar} />
       </div>
     </Grupo>
   )
