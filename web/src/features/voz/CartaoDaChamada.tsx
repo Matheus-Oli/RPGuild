@@ -33,7 +33,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   }, [dentro])
 
   return (
-    <section className="voz-cartao voz-escuro" aria-label="Chat de voz">
+    <section className="voz-cartao" aria-label="Chat de voz">
       <header className="voz-cartao-cab">
         <span className={cn('voz-cartao-simbolo', pessoas.length > 0 && 'ligado')}>
           <Volume2 aria-hidden="true" size={20} strokeWidth={1.8} />

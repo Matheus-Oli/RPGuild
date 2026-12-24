@@ -39,7 +39,8 @@
   min-width: 0;
   min-height: 64px;
   padding: 10px 14px;
-  background: var(--papiro);
+  border-bottom: 1px solid var(--linha);
+  background: rgb(var(--papiro-escuro-rgb) / 0.55);
 }
 .voz-cartao-cab {
   display: flex;
@@ -71,7 +72,7 @@
   line-height: 18px;
 }
 .voz-cartao-simbolo.ligado + div p {
-  color: var(--voz-fala);
+  color: var(--verde-texto);
 }
 .voz-cartao-lista {
   display: flex;
@@ -126,6 +127,8 @@
     gap: 16px;
     min-height: 0;
     padding: 16px 14px;
+    border-right: 1px solid var(--linha);
+    border-bottom: 0;
   }
   .ms-campanha .voz-cartao-lista {
     flex: 1 1 0;
@@ -153,7 +156,7 @@
   .ms-campanha .voz-cartao-lista li.falando {
     box-shadow:
       0 0 0 2px var(--papiro),
-      0 0 0 4px var(--voz-fala);
+      0 0 0 4px rgb(var(--verde-rgb));
   }
   .ms-campanha .voz-cartao-lista .voz-avatar.falando {
     box-shadow: none;
@@ -192,7 +195,7 @@
   }
   .ms-campanha .voz-cartao-vazio svg {
     display: block;
-    color: var(--voz-fala);
+    color: rgb(var(--verde-rgb));
   }
   .ms-campanha .voz-cartao-botoes {
     flex: none;

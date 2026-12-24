@@ -229,7 +229,7 @@ Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 - Até 8 pessoas, direto entre os navegadores, sem custo. Para redes que bloqueiam a conexão direta há um servidor de passagem opcional na VM (`docs/deploy.md`).
 - Visual pedido por ele: como a lista do Discord por cima de um jogo (avatar e nome, acesa em quem fala), que dá para arrastar e, no Chrome e no Edge do PC, soltar por cima dos outros programas. Começa minimizada, só com os avatares. A chamada também abre na tela inteira. Cada pessoa tem uma cor, sobre fundo escuro (ele achou a primeira versão de uma cor só).
 - Fica no Chat da campanha, com a voz numa coluna à esquerda da conversa, como no Discord, e o chat ocupando a tela toda, sem banner nem rodapé (pedido dele; a primeira versão ficava na Mesa). Tem botão de desligar o fone e um atalho de teclado para se mutar, que cada um configura.
-- A coluna da voz é escura, com cada pessoa numa faixa da cor dela, e as mesmas cores aparecem no chat de texto (ele achou a versão anterior sem cor).
+- A coluna da voz segue o tema do site (clara no claro, pedido dele), com cada pessoa numa faixa da cor dela, e as mesmas cores aparecem no chat de texto (ele achou a versão anterior sem cor).
 - No PC, todas as páginas da campanha (as áreas do menu, a ficha e o documento) e a página Mensagens ocupam a largura inteira, sem o limite de 1400 px (pedido dele).
 - Ficou para depois: sussurro do mestre, destaque do mestre e salas separadas.
 
