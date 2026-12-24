@@ -51,6 +51,8 @@ interface Preferencias {
   volumes: Record<string, number>
   /** Onde a pessoa soltou a miniatura; null: no canto. */
   lugarDaMiniatura: Posicao | null
+  /** A miniatura só com os avatares. */
+  soAvatares: boolean
 }
 
 /** As escolhas desta pessoa para a chamada: ficam no navegador e valem em todas as campanhas. */
@@ -59,6 +61,7 @@ export const usePreferenciasDeVoz = create<Preferencias>()(() => ({
   saida: '',
   volumes: {},
   lugarDaMiniatura: null,
+  soAvatares: true,
   ...lerJson<Partial<Preferencias>>(CHAVE, {}),
 }))
 

@@ -28,7 +28,7 @@ export async function abrirForaDoNavegador(): Promise<void> {
     janela.document.head.append(estilo.cloneNode(true))
   janela.document.title = 'Chamada de voz'
   janela.document.documentElement.lang = 'pt-BR'
-  janela.document.body.className = 'voz-fora'
+  janela.document.body.className = 'voz-fora voz-escuro'
   // A chamada acabou: a janelinha fecha junto.
   const parar = useChamada.subscribe(({ status }) => status === 'fora' && janela.close())
   janela.addEventListener('pagehide', () => {

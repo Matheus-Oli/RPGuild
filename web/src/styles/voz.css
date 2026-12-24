@@ -2,6 +2,32 @@
  * Chamada de voz: o cartão no alto da Mesa, a tela da chamada e a miniatura que fica solta nas outras páginas.
  */
 
+/* A chamada é escura nos dois temas, para as cores das pessoas aparecerem. */
+.voz-escuro {
+  --papiro-rgb: 32 28 25;
+  --tinta-rgb: 243 236 226;
+  --vinho-rgb: 240 128 114;
+  --azul-escuro-rgb: 160 190 226;
+  --papiro: rgb(var(--papiro-rgb));
+  --tinta: rgb(var(--tinta-rgb));
+  --folha: #2b2622;
+  --vinho: rgb(var(--vinho-rgb));
+  --azul-escuro: rgb(var(--azul-escuro-rgb));
+  --terracota: #f0a070;
+  --border: rgb(var(--tinta-rgb) / 0.16);
+  --muted-foreground: rgb(var(--tinta-rgb) / 0.72);
+  --voz-fala: #5fe08c;
+  color: var(--tinta);
+}
+
+.specular.voz-entrar {
+  background: #2f7d4a;
+  color: #fff;
+}
+.specular.voz-entrar:hover {
+  background: #276a3e;
+}
+
 .voz-cartao {
   display: flex;
   flex-wrap: wrap;
@@ -31,7 +57,13 @@
 .voz-avatar.falando {
   box-shadow:
     0 0 0 2px var(--papiro),
-    0 0 0 4px rgb(var(--verde-rgb));
+    0 0 0 4px var(--voz-fala, rgb(var(--verde-rgb)));
+}
+/* Sem foto, as iniciais ficam na cor da pessoa. */
+.voz-avatar > :first-child {
+  border-color: transparent;
+  background: var(--cor);
+  color: #fff;
 }
 .voz-avatar.esperando > :first-child {
   opacity: 0.45;
@@ -47,8 +79,8 @@
   height: 17px;
   border: 2px solid var(--papiro);
   border-radius: 999px;
-  background: var(--vinho);
-  color: var(--papiro);
+  background: #c0302c;
+  color: #fff;
 }
 
 .voz-corta {
@@ -75,12 +107,12 @@
   background: rgb(var(--tinta-rgb) / 0.16);
 }
 .voz-botao.mudo {
-  background: rgb(var(--vinho-rgb) / 0.16);
-  color: var(--vinho);
+  background: #fff;
+  color: #c0302c;
 }
 .voz-botao.sair {
-  background: var(--vinho);
-  color: var(--papiro);
+  background: #c0302c;
+  color: #fff;
 }
 .voz-botao.sair:hover {
   filter: brightness(1.15);
@@ -138,13 +170,13 @@ body:has(.voz-tela) .aviso-flutuante {
   flex: 1 1 0;
   grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
   grid-auto-rows: minmax(150px, 1fr);
-  gap: 12px;
+  gap: 16px;
   box-sizing: border-box;
   width: 100%;
   min-height: 0;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 4px;
+  padding: 8px;
   overflow-y: auto;
   list-style: none;
 }
@@ -157,25 +189,31 @@ body:has(.voz-tela) .aviso-flutuante {
   gap: 8px;
   min-width: 0;
   padding: 16px 12px 52px;
-  border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--folha-funda);
+  background: var(--cor);
+  color: #fff;
   transition: box-shadow 0.12s ease;
   container-type: size;
 }
 .voz-bloco.falando {
-  box-shadow: 0 0 0 3px rgb(var(--verde-rgb));
+  box-shadow:
+    0 0 0 3px var(--papiro),
+    0 0 0 6px var(--voz-fala);
 }
 .voz-bloco-avatar {
   width: clamp(56px, 45cqmin, 140px);
   height: clamp(56px, 45cqmin, 140px);
   font-size: clamp(20px, 15cqmin, 46px);
 }
+/* Só o avatar sem foto: um tom mais escuro da cor do bloco. */
+.voz-bloco-avatar {
+  border: 3px solid #fff;
+  background: rgb(from var(--cor) calc(r * 0.6) calc(g * 0.6) calc(b * 0.6));
+}
 .voz-bloco.esperando .voz-bloco-avatar {
   opacity: 0.45;
 }
 .voz-bloco-espera {
-  color: var(--muted-foreground);
   font-size: 15px;
   line-height: 20px;
   text-align: center;
@@ -258,7 +296,7 @@ body:has(.voz-tela) .aviso-flutuante {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  opacity: 0.6;
+  opacity: 0.75;
   transition: opacity 0.15s ease;
 }
 .voz-pessoa.falando,
@@ -317,6 +355,18 @@ body.arrastando-janela .voz-mini {
 }
 .voz-mini-controles .voz-botao:not(.mudo, .sair, :hover) {
   background: transparent;
+}
+/* Minimizada: só os avatares e a setinha para voltar. */
+.voz-mini.so-avatares .voz-pessoa .voz-nome {
+  display: none;
+}
+.voz-mini.so-avatares .voz-mini-controles {
+  align-self: center;
+  padding: 0;
+}
+.voz-mini.so-avatares .voz-mini-controles .voz-botao {
+  width: 28px;
+  height: 24px;
 }
 /* A bandeja e a janela da campanha usam o lado direito. */
 body:has(.bj-flutuante, .jc-flutuante) .voz-mini {

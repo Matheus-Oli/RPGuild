@@ -549,7 +549,8 @@ Em `src/features/voz/`. A API está em `api/README.md` ("Chamada de voz").
 - `chamada.ts`: a chamada desta aba, fora do React (entrar, sair, mudo, microfone, volumes, reconexão). Publica o estado em `estado.ts`; as escolhas da pessoa ficam no `localStorage` (`rpguild-voz`).
 - `ligacao.ts`: a conexão direta (WebRTC) com cada pessoa. Quem tem o menor `peerId` oferece; se a voz não chega ou cai, tenta de novo sozinha.
 - `ChamadaDeVoz.tsx` (no `SiteLayout`): escolhe o que mostrar e ouve o aviso "abriu a chamada", com o botão Entrar. `CartaoDaChamada.tsx`: o cartão no alto da Mesa.
-- `MiniaturaDaChamada.tsx`: a lista solta por cima de todas as páginas, meio transparente, que acende em quem fala e a pessoa arrasta (o lugar fica salvo). `TelaDaChamada.tsx`: a chamada na tela inteira, com um bloco e o volume de cada pessoa.
+- `MiniaturaDaChamada.tsx`: a lista solta por cima de todas as páginas, meio transparente, que acende em quem fala e a pessoa arrasta (o lugar fica salvo). Começa só com os avatares; a setinha mostra nomes e controles. `TelaDaChamada.tsx`: a chamada na tela inteira, com um bloco e o volume de cada pessoa.
+- `cores.ts`: a cor de cada pessoa, igual em todos os navegadores e sem repetir. A chamada é escura nos dois temas (`.voz-escuro`).
 - `foraDoNavegador.ts` e `ChamadaPorCima.tsx`: a mesma lista numa janelinha por cima dos outros programas (Document Picture-in-Picture, só no Chrome e no Edge do PC). Ela não fica transparente nem aparece sobre jogo em tela cheia exclusiva: é limite do navegador.
 - `musicaComVoz.ts`: a música (mesa, sons por cima, YouTube e trilha do site) abaixa enquanto outra pessoa fala.
 - Sem microfone ou sem permissão, a pessoa entra só ouvindo. No iPhone o site não muda volume: lá não há volume por pessoa e a música não abaixa.

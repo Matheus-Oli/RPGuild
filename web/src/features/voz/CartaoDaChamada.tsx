@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { MAXIMO_NA_CHAMADA, useQuemEstaNaChamada } from '@/lib/api/chamada'
 import { AvatarNaChamada } from './AvatarNaChamada'
 import { entrarNaChamada, sairDaChamada } from './chamada'
+import { coresDaChamada } from './cores'
 import { expandirChamada, useChamada } from './estado'
 
 const juntar = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
@@ -13,6 +14,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   const status = useChamada((s) => (s.campanha?.id === campanha.id ? s.status : 'fora'))
   const naChamada = useChamada((s) => s.participantes)
   const pessoas = status === 'dentro' ? naChamada : naApi
+  const cores = coresDaChamada(pessoas)
   const cheia = status === 'fora' && pessoas.length >= MAXIMO_NA_CHAMADA
 
   return (
@@ -21,7 +23,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
       {pessoas.length > 0 && (
         <span className="voz-cartao-avatares">
           {pessoas.map((p) => (
-            <AvatarNaChamada key={p.peerId} pessoa={p} />
+            <AvatarNaChamada key={p.peerId} pessoa={p} cor={cores[p.userId]} />
           ))}
         </span>
       )}
@@ -34,6 +36,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
         <Button
           type="button"
           size="linha"
+          className="voz-entrar"
           disabled={cheia}
           onClick={() => entrarNaChamada(campanha)}
         >
@@ -47,7 +50,7 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
               <Maximize2 aria-hidden="true" size={15} strokeWidth={1.8} /> ABRIR
             </Button>
           )}
-          <Button type="button" size="linha" onClick={sairDaChamada}>
+          <Button type="button" size="linha" variant="perigo" onClick={sairDaChamada}>
             <PhoneOff aria-hidden="true" size={15} strokeWidth={1.8} />
             {status === 'entrando' ? 'CANCELAR' : 'SAIR DA CHAMADA'}
           </Button>

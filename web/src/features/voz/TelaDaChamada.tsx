@@ -8,6 +8,7 @@ import type { Participante } from '@/lib/api/chamada'
 import { cn } from '@/lib/utils'
 import { AjustesDeSom } from './AjustesDeSom'
 import { mudarVolumeDe } from './chamada'
+import { coresDaChamada } from './cores'
 import { BotaoDeSair, BotaoDoMicrofone } from './Controles'
 import { expandirChamada, useChamada, usePreferenciasDeVoz } from './estado'
 
@@ -15,6 +16,7 @@ import { expandirChamada, useChamada, usePreferenciasDeVoz } from './estado'
 export function TelaDaChamada() {
   const { status, campanha, participantes, meuPeerId, semMicrofone, somBloqueado } = useChamada()
   const [ajustes, setAjustes] = useState(false)
+  const cores = coresDaChamada(participantes)
   const tela = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function TelaDaChamada() {
   return createPortal(
     <div
       ref={tela}
-      className="voz-tela"
+      className="voz-tela voz-escuro"
       role="dialog"
       aria-modal="true"
       aria-label="Chamada de voz"
@@ -70,7 +72,12 @@ export function TelaDaChamada() {
           style={{ '--colunas': Math.ceil(Math.sqrt(participantes.length)) } as CSSProperties}
         >
           {participantes.map((p) => (
-            <Bloco key={p.peerId} pessoa={p} euMesmo={p.peerId === meuPeerId} />
+            <Bloco
+              key={p.peerId}
+              pessoa={p}
+              cor={cores[p.userId]}
+              euMesmo={p.peerId === meuPeerId}
+            />
           ))}
         </ul>
       )}
@@ -103,8 +110,8 @@ export function TelaDaChamada() {
   )
 }
 
-/** Uma pessoa: o avatar grande, o contorno enquanto fala, o nome e, nos outros, o volume. */
-function Bloco({ pessoa, euMesmo }: { pessoa: Participante; euMesmo: boolean }) {
+/** Uma pessoa, na cor dela: o avatar grande, o contorno enquanto fala, o nome e, nos outros, o volume. */
+function Bloco({ pessoa, cor, euMesmo }: { pessoa: Participante; cor: string; euMesmo: boolean }) {
   const falando = useChamada((s) => s.falando.has(pessoa.peerId))
   const ligacao = useChamada((s) => s.ligacoes[pessoa.peerId])
   const volume = usePreferenciasDeVoz((s) => s.volumes[pessoa.userId] ?? 1)
@@ -120,7 +127,10 @@ function Bloco({ pessoa, euMesmo }: { pessoa: Participante; euMesmo: boolean }) 
   const rotulo = noVolume ? 'Fechar o volume' : `Volume de ${pessoa.name}`
 
   return (
-    <li className={cn('voz-bloco', falando && 'falando', espera && 'esperando')}>
+    <li
+      className={cn('voz-bloco', falando && 'falando', espera && 'esperando')}
+      style={{ '--cor': cor } as CSSProperties}
+    >
       <Avatar nome={pessoa.name} url={pessoa.avatarUrl} className="voz-bloco-avatar" />
       {espera && <span className="voz-bloco-espera">{espera}</span>}
       <div className="voz-bloco-pe">
@@ -145,7 +155,7 @@ function Bloco({ pessoa, euMesmo }: { pessoa: Participante; euMesmo: boolean }) 
                 aria-label="Microfone desligado"
                 size={15}
                 strokeWidth={2}
-                className="flex-none text-vinho"
+                className="flex-none"
               />
             )}
             <b className="voz-corta">{euMesmo ? 'Você' : pessoa.name}</b>
