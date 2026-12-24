@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Swords, CloudRain, Flame } from 'lucide-react'
-import OrbitImages from '@/components/reactbits/OrbitImages'
+import CircularGallery from '@/components/reactbits/CircularGallery'
+import { useTema } from '@/lib/tema'
 import { Iphone } from '@/components/magicui/iphone'
 import { reduzMovimento } from '@/lib/movimento'
 import { useBandejaEscolhida } from '@/components/comum/bandejaDeDados'
@@ -38,7 +39,7 @@ export function TelaDaSessao() {
   return (
     <div className="vis-in cam" role="img" aria-label="Mapa da campanha, com o grupo e a bandeja em dois celulares">
       <div className="cam-palco">
-        <img className="cam-mapa" src="/img/inicio/rascunho/p-mapa.webp" alt="" />
+        <img className="cam-mapa" src="/img/inicio/rascunho/mapa-mundo.webp" alt="" />
         <i className="cam-sombra cam-sombra-g" />
         <i className="cam-sombra cam-sombra-b" />
         <Celular className="cam-grupo" src="/img/inicio/rascunho/cel-grupo.webp" />
@@ -161,26 +162,27 @@ export function TrilhaDaMesa() {
 }
 
 const MAIS = [
-  ['mapa-mental', 'Mapa mental', 'Um quadro livre que a mesa inteira edita ao mesmo tempo.'],
-  ['escondida', 'Rolagem escondida', 'Role só para o mestre ver e revele depois, se quiser.'],
   ['mapa', 'Mapa com alfinetes', 'Suba o mapa e marque onde cada um está.'],
-  ['itens', 'Itens do grupo', 'O mestre deixa o item disponível e cada um põe na própria ficha.'],
-  ['baixar', 'Baixar e importar', 'Fichas em PDF e documentos em PDF, Word ou Markdown.'],
-  ['estatisticas', 'Suas estatísticas', 'Quantos críticos você já tirou, por sistema.'],
+  ['mental', 'Mapa mental', 'Um quadro livre que a mesa inteira edita ao mesmo tempo.'],
+  ['escondida', 'Rolagem escondida', 'Só você e o mestre veem o resultado. Dá para revelar depois.'],
+  ['itens', 'Itens do mestre', 'O mestre deixa o item disponível e cada um pega para a própria ficha.'],
+  ['ficha', 'Baixar a ficha', 'Em PDF, Word ou Markdown.'],
+  ['perfil', 'Suas estatísticas', 'Quantos críticos você já tirou, por sistema.'],
   ['avisos', 'Avisos', 'Mensagens e sessões no sininho e no aparelho.'],
-  ['escuro', 'Modo escuro', 'Para a sessão que passa da meia-noite.'],
+  ['sessao', 'Modo escuro', 'Para a sessão que passa da meia-noite.'],
 ] as const
 export function TambemNaMesa() {
-  const [atual, setAtual] = useState(0)
+  const escuro = useTema((t) => t.tema) === 'escuro'
   const [cel] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768)
-  const imagens = useMemo(() => MAIS.map(([id, t]) => ({ src: `/img/inicio/rascunho/orb-${id}.webp`, alt: t })), [])
+  const itens = useMemo(() => MAIS.map(([id, text, description]) => ({ image: `/img/inicio/rascunho/tela-${id}.webp`, text, description, alt: text })), [])
   return (
-    <section className="secao-sep is-in relative mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-24" aria-labelledby="mais-t">
-      <h2 id="mais-t" className="m-0 text-center font-cinzel text-[26px] font-bold md:text-[34px]">E ainda tem</h2>
-      <OrbitImages images={imagens} baseWidth={cel ? 700 : 1400} radiusX={cel ? 265 : 560} radiusY={cel ? 400 : 235} rotation={cel ? 0 : -5}
-        itemSize={cel ? 190 : 250} depth={0.55} duration={60} itemRadius={18} shadow={0.25} showPath pathColor="rgb(var(--tinta-rgb) / .18)"
-        onItemClick={(i) => setAtual(i)}
-        centerContent={<div className="orb-c" aria-live="polite"><b>{MAIS[atual][1]}</b><span>{MAIS[atual][2]}</span></div>} />
+    <section className="secao-sep is-in relative mx-auto max-w-[1200px] pt-14 md:pt-24" aria-labelledby="mais-t">
+      <h2 id="mais-t" className="m-0 px-5 text-center font-cinzel text-[26px] font-bold md:text-[34px]">E ainda tem</h2>
+      <p className="mx-auto mt-3 mb-0 max-w-[560px] px-5 text-center text-[19px] text-[rgb(var(--tinta-rgb)/0.75)]">Arraste para o lado e clique numa tela para ver de perto.</p>
+      <div className="orb-galeria">
+        <CircularGallery items={itens} itemAspect={4 / 3} itemSize={cel ? 0.9 : 0.86} bend={cel ? 1.2 : 2.4} gap={0.16} wave={0.5} borderRadius={0.04} shadow={0.3}
+          font={`700 ${cel ? 19 : 26}px "EB Garamond"`} textColor={escuro ? '#ece3d6' : '#121212'} autoScroll={reduzMovimento() ? 0 : 0.25} />
+      </div>
     </section>
   )
 }
