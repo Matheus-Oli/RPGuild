@@ -15,7 +15,7 @@ export function BotaoDoMicrofone() {
       aria-pressed={mudo}
       aria-label={rotulo}
       title={atalho ? `${rotulo} (${atalho.rotulo})` : rotulo}
-      onClick={alternarMudo}
+      onClick={() => void alternarMudo()}
     >
       <Icone aria-hidden="true" size={20} strokeWidth={1.8} />
     </button>

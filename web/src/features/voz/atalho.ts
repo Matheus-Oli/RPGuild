@@ -59,7 +59,7 @@ export function useAtalhoDoMicrofone(janela: Window = window) {
         return
       e.preventDefault()
       e.stopPropagation()
-      if (!e.repeat) alternarMudo()
+      if (!e.repeat) void alternarMudo()
     }
     janela.addEventListener('keydown', ouvir, true)
     return () => janela.removeEventListener('keydown', ouvir, true)

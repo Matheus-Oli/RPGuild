@@ -10,6 +10,7 @@ import {
   defesaFixaDaArmadura,
   defesaMagicaFixaDoVeiculo,
   imuneAoStatus,
+  parcelasDaFicha,
   temHeroica,
   type Bonus,
 } from './motor'
@@ -96,6 +97,25 @@ export const mpMaximo = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>
 
 /** IP máximo: 6 + bônus. */
 export const ipMaximo = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) => 6 + (bonus.ip ?? 0)
+
+/**
+ * A conta do máximo com os números da ficha: "5 (nível) + 30 (5 × d6 de Vigor) + 5 (Tecnosferas)". Só
+ * para o personagem: o NPC simplificado tem outra conta.
+ */
+export function contaDoMaximo(d: DadosFu, m: Medida): string {
+  const base =
+    m === 'ip'
+      ? '6 (de todo personagem)'
+      : `${d.level} (nível) + ${
+          m === 'hp'
+            ? `${5 * d.attributes.mig} (5 × d${d.attributes.mig} de Vigor)`
+            : `${5 * d.attributes.wlp} (5 × d${d.attributes.wlp} de Vontade)`
+        }`
+  const parcelas = parcelasDaFicha(d)[m]
+  return parcelas
+    .filter((p) => p.valor)
+    .reduce((s, p) => `${s} ${p.valor > 0 ? '+' : '−'} ${Math.abs(p.valor)} (${p.origem})`, base)
+}
 
 /** Crisis: metade do HP máximo, para baixo. */
 export const limiteDaCrisis = (d: DadosFu, bonus: Bonus = bonusDaFicha(d)) =>

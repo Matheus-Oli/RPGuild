@@ -18,6 +18,7 @@ import {
 import { Ligacao, type Recado } from './ligacao'
 import { abrirMicrofone, MedidorDeVoz, motivoSemMicrofone, temChamadaDeVoz } from './microfone'
 import { alguemFalou, ninguemFala } from './musicaComVoz'
+import { tocarSomDaChamada } from './sonsDaChamada'
 
 const MEDE_A_VOZ_MS = 100
 const CONFERE_AS_LIGACOES_MS = 1000
@@ -89,14 +90,16 @@ class Chamada {
     })
     if (!entrou) return
     useChamada.setState({ status: 'dentro' })
+    void tocarSomDaChamada('entrar')
     this.repetir(() => this.medirAsVozes(), MEDE_A_VOZ_MS)
     this.repetir(() => this.conferir(), CONFERE_AS_LIGACOES_MS)
   }
 
-  /** Sai da chamada e solta o microfone. */
-  sair() {
+  /** Sai da chamada e solta o microfone. Quem só trocou de aba continua na chamada: sem som. */
+  sair(trocouDeAba = false) {
     if (this.acabou) return
     this.acabou = true
+    if (!trocouDeAba && useChamada.getState().status === 'dentro') void tocarSomDaChamada('sair')
     // Se não chegar, a API tira a pessoa quando a conexão cair.
     chamarNoSininho('LeaveCall').catch(() => undefined)
     this.desligadores.forEach((desligar) => desligar())
@@ -184,7 +187,7 @@ class Chamada {
       }),
       ouvirSininho('CallEnded', ({ campaignId, reason }) => {
         if (campaignId !== this.campanhaId) return
-        this.sair()
+        this.sair(reason === 'moved')
         if (reason === 'moved') avisar(ERROS.moved)
       }),
       ouvirReconexaoDoSininho(() => void this.voltar()),
@@ -217,7 +220,7 @@ class Chamada {
       return false
     }
     if (error) {
-      this.sair()
+      this.sair(error === 'moved')
       avisar(ERROS[error], error === 'moved' ? 'ok' : 'erro')
       return false
     }
@@ -275,7 +278,9 @@ class Chamada {
         esperando &&
         (p.peerId === this.peerId || this.outros.get(p.peerId)?.ligacao.ligada),
     )
+    const antes = this.lista
     this.lista = [...faltam, ...lista].sort((a, b) => a.joinedAt.localeCompare(b.joinedAt))
+    this.contarQuemMudou(antes)
     for (const peerId of [...this.outros.keys()])
       if (!this.lista.some((p) => p.peerId === peerId)) this.soltar(peerId)
     for (const { peerId } of this.lista)
@@ -284,6 +289,17 @@ class Chamada {
     this.contarLigacoes()
     if (faltam.length) this.listaDaApi = lista
     else this.listaDaApi = null
+  }
+
+  /** O som de quem entrou e de quem saiu. Com o fone desligado, não toca. */
+  private contarQuemMudou(antes: Participante[]) {
+    const { status, semSom } = useChamada.getState()
+    if (status !== 'dentro' || semSom) return
+    // Pela pessoa, não pela aba: quem trocou de aba não saiu.
+    const falta = (p: Participante, onde: Participante[]) =>
+      p.peerId !== this.peerId && !onde.some((q) => q.userId === p.userId)
+    if (this.lista.some((p) => falta(p, antes))) void tocarSomDaChamada('entrar')
+    if (antes.some((p) => falta(p, this.lista))) void tocarSomDaChamada('sair')
   }
 
   /** A última lista da API, enquanto a daqui ainda espera alguém voltar. */
@@ -404,9 +420,22 @@ export function entrarNaChamada(campanha: { id: string; name: string }): void {
 
 export const sairDaChamada = () => atual?.sair()
 
-export const alternarMudo = () => void atual?.mudarMudo(!useChamada.getState().mudo)
+export async function alternarMudo(): Promise<void> {
+  const chamada = atual
+  if (!chamada) return
+  const mudo = !useChamada.getState().mudo
+  await chamada.mudarMudo(mudo)
+  // Sem microfone liberado, continua mudo e não toca.
+  if (atual === chamada && useChamada.getState().mudo === mudo)
+    void tocarSomDaChamada(mudo ? 'desligar-microfone' : 'ligar-microfone')
+}
 
-export const alternarFone = () => void atual?.mudarFone(!useChamada.getState().semSom)
+export function alternarFone(): void {
+  if (!atual) return
+  const semSom = !useChamada.getState().semSom
+  void atual.mudarFone(semSom)
+  void tocarSomDaChamada(semSom ? 'desligar-fone' : 'ligar-fone')
+}
 
 /** Acende quem fala e abaixa a música. A chamada já faz isso sozinha enquanto a aba está à vista. */
 export const medirAsVozes = () => atual?.medirAsVozes()

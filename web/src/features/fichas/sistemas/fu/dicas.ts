@@ -1,3 +1,6 @@
+const USO_DAS_MEDIDAS =
+  'Com o PV na metade do máximo ou menos, o personagem está em crise. Digite um número e use os botões para tirar ou devolver.'
+
 /** Os textos dos "i", para quem nunca jogou Fabula Ultima (resumos nossos, não o texto do livro). */
 export const DICAS = {
   traits:
@@ -10,8 +13,9 @@ export const DICAS = {
     'Um teste rola dois dados de atributo e soma os modificadores; passa com resultado igual ou maior que o nível de dificuldade (ND), que o mestre diz. Rolagem alta (RA) é o maior dos dois dados. Dois dados iguais, de 6 para cima: sucesso crítico. Dois 1: falha crítica, e o personagem ganha 1 Ponto de Fabula.',
   status:
     'Cada condição baixa um ou dois atributos em um tamanho de dado. Condições diferentes no mesmo atributo somam; a mesma condição duas vezes não faz nada. Condições não mudam PV e PM máximos. Quem é imune a uma condição não sofre o efeito dela.',
-  medidas:
-    'PV máximo: nível + 5 × o dado base de VIG. PM máximo: nível + 5 × o dado base de VON. PI máximo: 6. Com o PV na metade do máximo ou menos, o personagem está em crise. Digite um número e use os botões para tirar ou devolver.',
+  medidas: `PV máximo: nível + 5 × o dado base de VIG. PM máximo: nível + 5 × o dado base de VON. PI máximo: 6. ${USO_DAS_MEDIDAS}`,
+  /** Vem depois da conta com os números da ficha (`DicaDasMedidas`). */
+  medidasUso: USO_DAS_MEDIDAS,
   conflito:
     'O que acontece no conflito. "Tomar dano" aplica a afinidade do tipo de dano: Vulnerável perde o dobro, Resistente a metade, Imune nada e Absorção recupera o PV. Guarda deixa Resistente a todo dano até o começo do seu próximo turno. Com 0 PV, escolha: rendição (fica inconsciente até a próxima cena e ganha 2 Pontos de Fabula) ou sacrifício (dá a vida num feito heroico). Descansar recupera todo o PV, o PM e as condições.',
   acoes: 'O que dá para fazer no seu turno (uma ação, em geral). Mover-se e falar não gastam ação.',
