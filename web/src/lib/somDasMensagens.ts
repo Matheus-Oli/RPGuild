@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
+import { tocarNotas } from '@/lib/tocarNotas'
 
 const CHAVE = 'rpguild-som-das-mensagens'
 
@@ -31,27 +32,11 @@ export const conversaNaTela = (id: string) => aberta === id && document.hasFocus
 
 let audio: AudioContext | null = null
 
-/** Duas notas curtas e baixas, feitas na hora (sem arquivo para baixar). */
 function tocar() {
   try {
     audio ??= new AudioContext()
     void audio.resume()
-    const agora = audio.currentTime
-    for (const [nota, atraso] of [
-      [660, 0],
-      [880, 0.09],
-    ]) {
-      const som = audio.createOscillator()
-      const volume = audio.createGain()
-      som.type = 'sine'
-      som.frequency.value = nota
-      volume.gain.setValueAtTime(0.0001, agora + atraso)
-      volume.gain.exponentialRampToValueAtTime(0.09, agora + atraso + 0.015)
-      volume.gain.exponentialRampToValueAtTime(0.0001, agora + atraso + 0.22)
-      som.connect(volume).connect(audio.destination)
-      som.start(agora + atraso)
-      som.stop(agora + atraso + 0.24)
-    }
+    tocarNotas(audio, [660, 880])
   } catch {
     // navegador sem Web Audio: fica só o contador
   }
