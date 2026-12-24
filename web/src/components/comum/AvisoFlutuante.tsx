@@ -17,6 +17,7 @@ const OCUPAM_O_CANTO = [
   '.camp-barra',
   '.pf-barra-salvar.ativa',
   '.ms-escrever',
+  '.ss-musica',
   '.mm-pe > *',
   '.mm-caixa-de-ferramentas',
 ].join(',')

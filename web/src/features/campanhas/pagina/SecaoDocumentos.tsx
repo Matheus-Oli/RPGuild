@@ -206,7 +206,7 @@ export function ConteudoDosDocumentos({ detalhe }: { detalhe: DetalheDaCampanha 
       {arvore.data && aba === 'meus' && (
         <>
           {!termo && (
-            <span className="flex items-center gap-2 text-[15px] text-muted-foreground">
+            <span className="dc-dica flex items-center gap-2 text-[15px] text-muted-foreground">
               <Info aria-hidden="true" size={16} strokeWidth={1.7} className="flex-none" />
               Arraste pastas e documentos para organizar. Solte em uma pasta para mover para dentro
               dela.

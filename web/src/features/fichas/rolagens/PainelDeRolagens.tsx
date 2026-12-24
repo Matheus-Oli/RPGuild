@@ -149,126 +149,140 @@ function LinhaDoHistorico({
   )
 }
 
-/** O conteúdo do painel (igual no PC e no bottom sheet do celular). */
-function ConteudoDasRolagens({
-  fichaId,
+/** Como sai a próxima rolagem: vantagem, dados extras ou modificador, e se ela é escondida. */
+export function SeletorDaRolagem({
   podeRolar,
-  mestre,
   modo,
   aoMudarModo,
   rolagem,
   extras = 0,
   aoMudarExtras,
-  acoes,
   escondida,
   aoMudarEscondida,
-}: ConteudoProps) {
-  const historico = useRolagensDaFicha(fichaId)
-  const itens = historico.data?.pages.flatMap((p) => p.items) ?? []
+}: Omit<ConteudoProps, 'fichaId' | 'mestre' | 'acoes'>) {
+  if (!podeRolar) return null
   const seletor = rolagem === 'd100' || rolagem === 'fu' ? SELETOR_DE_EXTRAS[rolagem] : null
   return (
-    <>
-      {podeRolar && (
-        <div className="rf-modo">
-          {seletor ? (
-            <>
-              <span className="rf-modo-tit">
-                {seletor.titulo}
-                <DicaInfo texto={seletor.dica} />
-              </span>
-              <div className="rf-modo-bts rf-extras" role="group" aria-label={seletor.rotulo}>
-                {seletor.opcoes.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={m.classe}
-                    title={m.titulo}
-                    aria-label={m.titulo}
-                    aria-pressed={extras === m.id}
-                    onClick={() => aoMudarExtras?.(m.id)}
-                  >
-                    {m.rotulo}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <span className="rf-modo-tit">
-                Próxima rolagem de d20
-                <DicaInfo texto={DICA_DA_VANTAGEM} />
-              </span>
-              <div className="rf-modo-bts" role="group" aria-label="Próxima rolagem de d20">
-                {MODOS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={m.id}
-                    aria-pressed={modo === m.id}
-                    onClick={() => aoMudarModo(m.id)}
-                  >
-                    {m.rotulo}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {aoMudarEscondida && (
-            <button
-              type="button"
-              className="bj-oc rf-escondida"
-              aria-pressed={escondida}
-              onClick={() => aoMudarEscondida(!escondida)}
-            >
-              <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
-              <span>
-                <b>Próxima rolagem escondida</b>
-                <small>Só você e o mestre veem o resultado. Você pode revelar depois.</small>
-              </span>
-              <span className="bj-sw" aria-hidden="true" />
-            </button>
-          )}
-          <p className="rf-convite">
-            {seletor?.convite ?? 'Clique em qualquer bônus da ficha para rolar.'}
-          </p>
-        </div>
+    <div className="rf-modo">
+      {seletor ? (
+        <>
+          <span className="rf-modo-tit">
+            {seletor.titulo}
+            <DicaInfo texto={seletor.dica} />
+          </span>
+          <div className="rf-modo-bts rf-extras" role="group" aria-label={seletor.rotulo}>
+            {seletor.opcoes.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={m.classe}
+                title={m.titulo}
+                aria-label={m.titulo}
+                aria-pressed={extras === m.id}
+                onClick={() => aoMudarExtras?.(m.id)}
+              >
+                {m.rotulo}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <span className="rf-modo-tit">
+            Próxima rolagem de d20
+            <DicaInfo texto={DICA_DA_VANTAGEM} />
+          </span>
+          <div className="rf-modo-bts" role="group" aria-label="Próxima rolagem de d20">
+            {MODOS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={m.id}
+                aria-pressed={modo === m.id}
+                onClick={() => aoMudarModo(m.id)}
+              >
+                {m.rotulo}
+              </button>
+            ))}
+          </div>
+        </>
       )}
-      <ul className="rf-hist" aria-label="Histórico de rolagens">
-        {itens.map((r, i) => (
-          // As ações do sistema só na última rolagem da ficha (a mais recente).
-          <LinhaDoHistorico
-            key={r.id}
-            rolagem={r}
-            mestre={mestre}
-            acoes={i === 0 ? acoes : undefined}
-          />
-        ))}
-        {historico.isPending && <li className="rf-hist-vazio">Carregando…</li>}
-        {historico.isError && (
-          <li className="rf-hist-vazio">
-            Não foi possível carregar as rolagens.{' '}
-            <button type="button" className="bj-link" onClick={() => void historico.refetch()}>
-              Tentar de novo
-            </button>
-          </li>
-        )}
-        {historico.isSuccess && !itens.length && (
-          <li className="rf-hist-vazio">Nenhuma rolagem nos últimos 7 dias.</li>
-        )}
-        {historico.hasNextPage && (
-          <li>
-            <button
-              type="button"
-              className="rf-mais"
-              disabled={historico.isFetchingNextPage}
-              onClick={() => void historico.fetchNextPage()}
-            >
-              {historico.isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
-            </button>
-          </li>
-        )}
-        <li className="rf-hist-pe">As rolagens ficam guardadas por 7 dias.</li>
-      </ul>
+      {aoMudarEscondida && (
+        <button
+          type="button"
+          className="bj-oc rf-escondida"
+          aria-pressed={escondida}
+          onClick={() => aoMudarEscondida(!escondida)}
+        >
+          <EyeOff aria-hidden="true" size={18} strokeWidth={1.8} />
+          <span>
+            <b>Próxima rolagem escondida</b>
+            <small>Só você e o mestre veem o resultado. Você pode revelar depois.</small>
+          </span>
+          <span className="bj-sw" aria-hidden="true" />
+        </button>
+      )}
+      <p className="rf-convite">
+        {seletor?.convite ?? 'Clique em qualquer bônus da ficha para rolar.'}
+      </p>
+    </div>
+  )
+}
+
+/** As últimas rolagens da ficha, com as ações do sistema na mais recente. */
+export function HistoricoDasRolagens({
+  fichaId,
+  mestre,
+  acoes,
+}: Pick<ConteudoProps, 'fichaId' | 'mestre' | 'acoes'>) {
+  const historico = useRolagensDaFicha(fichaId)
+  const itens = historico.data?.pages.flatMap((p) => p.items) ?? []
+  return (
+    <ul className="rf-hist" aria-label="Histórico de rolagens">
+      {itens.map((r, i) => (
+        // As ações do sistema só na última rolagem da ficha (a mais recente).
+        <LinhaDoHistorico
+          key={r.id}
+          rolagem={r}
+          mestre={mestre}
+          acoes={i === 0 ? acoes : undefined}
+        />
+      ))}
+      {historico.isPending && <li className="rf-hist-vazio">Carregando…</li>}
+      {historico.isError && (
+        <li className="rf-hist-vazio">
+          Não foi possível carregar as rolagens.{' '}
+          <button type="button" className="bj-link" onClick={() => void historico.refetch()}>
+            Tentar de novo
+          </button>
+        </li>
+      )}
+      {historico.isSuccess && !itens.length && (
+        <li className="rf-hist-vazio">Nenhuma rolagem nos últimos 7 dias.</li>
+      )}
+      {historico.hasNextPage && (
+        <li>
+          <button
+            type="button"
+            className="rf-mais"
+            disabled={historico.isFetchingNextPage}
+            onClick={() => void historico.fetchNextPage()}
+          >
+            {historico.isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
+          </button>
+        </li>
+      )}
+      <li className="rf-hist-pe">As rolagens ficam guardadas por 7 dias.</li>
+    </ul>
+  )
+}
+
+/** O conteúdo do painel (igual no PC e no bottom sheet do celular). */
+function ConteudoDasRolagens(props: ConteudoProps) {
+  return (
+    <>
+      <SeletorDaRolagem {...props} />
+      <HistoricoDasRolagens {...props} />
     </>
   )
 }

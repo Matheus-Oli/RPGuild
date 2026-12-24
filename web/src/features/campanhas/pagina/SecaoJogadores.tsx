@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { BotaoDeAmizade } from '@/features/taberna/BotaoDeAmizade'
 import { ModalConvidar } from './ModalConvidar'
 import { ModalEditarJogador } from './ModalEditarJogador'
-import { useResumoDaFicha, type ResumoDaFicha } from './resumoDaFicha'
+import { fichaMaisRecente, useResumoDaFicha, type ResumoDaFicha } from './resumoDaFicha'
 
 /** Os sistemas em que o mestre edita PV, nível, XP e dinheiro do jogador pelo EDITAR. */
 const SISTEMAS_EDITAVEIS = ['dnd2024', 'coc', 'fu']
@@ -94,10 +94,6 @@ function CardLeve({
 
 const classeENivel = (resumo: ResumoDaFicha | null) =>
   resumo?.linha ?? `${resumo?.classe || SEM_DADO} · nível ${resumo?.nivel ?? SEM_DADO}`
-
-/** A ficha mais recente da pessoa, sem as de NPC (a lista vem com as atualizadas por último primeiro). */
-const fichaMaisRecente = (fichas: FichaDaLista[] | undefined, userId: string) =>
-  fichas?.find((f) => f.owner.userId === userId && !f.isNpc)
 
 const linkDaFicha = (fichas: FichaDaLista[] | undefined, campanhaId: string, userId: string) => {
   const ficha = fichaMaisRecente(fichas, userId)

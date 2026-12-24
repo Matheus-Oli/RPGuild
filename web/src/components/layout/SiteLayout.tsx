@@ -16,16 +16,19 @@ export function SiteLayout() {
   useSeo()
   useAbrirPeloAviso()
   // O chat ocupa a tela inteira, com a rolagem dentro da conversa: sem o rodapé embaixo.
-  const noChat = useLocation().pathname.startsWith('/mensagens')
+  const { pathname } = useLocation()
+  const noChat = pathname.startsWith('/mensagens')
+  // O Modo sessão é uma tela só, com a própria barra: sem o menu e o rodapé do site.
+  const naSessao = /^\/campanhas\/[^/]+\/sessao\/?$/.test(pathname)
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <Menu />
+      {!naSessao && <Menu />}
       <div className="flex flex-auto flex-col">
         <Suspense fallback={null}>
           <Outlet />
         </Suspense>
       </div>
-      {!noChat && <Rodape />}
+      {!noChat && !naSessao && <Rodape />}
       <MusicaDeFundo />
       <ChamadaDeVoz />
       <AvisoFlutuante />

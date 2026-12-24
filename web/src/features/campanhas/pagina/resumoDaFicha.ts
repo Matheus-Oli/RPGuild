@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
-import type { Ficha } from '@/lib/api/fichas'
+import type { Ficha, FichaDaLista } from '@/lib/api/fichas'
 import { corDoPV } from '@/features/fichas/sistemas/dnd2024/calculos'
 import { lerDados, type DadosDnd2024 } from '@/features/fichas/sistemas/dnd2024/dados'
+import { CONDICAO } from '@/features/fichas/sistemas/dnd2024/textos'
 import { numerosDaFicha, temRef } from '@/features/fichas/sistemas/dnd2024/motor'
 import { useCatalogoDaFicha } from '@/features/fichas/sistemas/dnd2024/useCatalogoDaFicha'
 import {
@@ -15,14 +16,22 @@ import {
   pvAtual as pvAtualCoc,
   pvMaximo as pvMaximoCoc,
   sanidadeAtual,
+  valorDaPericia,
 } from '@/features/fichas/sistemas/coc/regras'
-import { lerDados as lerDadosFu } from '@/features/fichas/sistemas/fu/dados'
+import { lerDados as lerDadosFu, STATUS } from '@/features/fichas/sistemas/fu/dados'
 import {
   atualDa,
   corDaBarra as corDaBarraFu,
+  defense,
   emCrisis,
+  magicDefense,
   maximoDa,
 } from '@/features/fichas/sistemas/fu/regras'
+import { NOME_DO_STATUS } from '@/features/fichas/sistemas/fu/textos'
+
+/** A ficha mais recente da pessoa, sem as de NPC (a lista vem com as atualizadas por último primeiro). */
+export const fichaMaisRecente = (fichas: FichaDaLista[] | undefined, userId: string) =>
+  fichas?.find((f) => f.owner.userId === userId && !f.isNpc)
 
 /** O que o card do jogador mostra da ficha dele (só o mestre vê). */
 export interface ResumoDaFicha {
@@ -36,6 +45,12 @@ export interface ResumoDaFicha {
   pvCor: string
   /** A linha embaixo do nome, quando o sistema não tem classe e nível (Call of Cthulhu). */
   linha?: string
+  /** As defesas, na ordem em que o mestre procura (CA; Defesa e Defesa Mágica; Esquivar). */
+  defesas: { rotulo: string; valor: number; nome: string }[]
+  /** Condições, status e estados que valem agora. */
+  marcas: string[]
+  /** O que mais o mestre consulta sem abrir a ficha: percepção passiva, Sanidade, PM. */
+  notas: string[]
 }
 
 const lerSemErro = (ficha: Ficha | undefined): DadosDnd2024 | undefined => {
@@ -71,9 +86,10 @@ const ESTADOS_POR_GRAVIDADE: Estado[] = [
   'temporaryInsanity',
   'majorWound',
 ]
+const estadosDe = (d: DadosCoc) =>
+  ESTADOS_POR_GRAVIDADE.filter((e) => d.status[e]).map((e) => NOME_DO_ESTADO[e].nome)
 const estadoMaisGrave = (d: DadosCoc) => {
-  const e = ESTADOS_POR_GRAVIDADE.find((x) => d.status[x])
-  return e ? NOME_DO_ESTADO[e].nome : ''
+  return estadosDe(d)[0] ?? ''
 }
 
 /** Ocupação, Sanidade, o estado mais grave e PV de uma ficha de Call of Cthulhu. */
@@ -96,6 +112,9 @@ function resumoCoc(ficha: Ficha): ResumoDaFicha | null {
       ]
         .filter(Boolean)
         .join(' · '),
+      defesas: [{ rotulo: 'ESQ', valor: valorDaPericia(d, 'dodge'), nome: 'Esquivar' }],
+      marcas: estadosDe(d),
+      notas: [`Sanidade ${sanidadeAtual(d)}`, `Sorte ${d.luck.current}`],
     }
   } catch {
     return null
@@ -118,6 +137,15 @@ function resumoFu(ficha: Ficha): ResumoDaFicha | null {
       linha: [d.traits.identity.trim(), `Nível ${d.level}`, emCrisis(d) ? 'Crise' : '']
         .filter(Boolean)
         .join(' · '),
+      defesas: [
+        { rotulo: 'DEF', valor: defense(d), nome: 'Defesa' },
+        { rotulo: 'DEF M', valor: magicDefense(d), nome: 'Defesa Mágica' },
+      ],
+      marcas: [
+        ...(emCrisis(d) ? ['Crise'] : []),
+        ...STATUS.filter((x) => d.statuses[x]).map((x) => NOME_DO_STATUS[x].nome),
+      ],
+      notas: [`PM ${atualDa(d, 'mp')} / ${maximoDa(d, 'mp')}`],
     }
   } catch {
     return null
@@ -147,6 +175,13 @@ function useResumoDnd(ficha: Ficha | undefined, sistema: string): ResumoDaFicha 
         pvMaximo,
         pvPct: pvMaximo > 0 ? Math.min(100, Math.max(0, (pvAtual / pvMaximo) * 100)) : 0,
         pvCor: corDoPV(pvAtual, pvMaximo),
+        defesas: [{ rotulo: 'CA', valor: numeros.ca.valor, nome: 'Classe de Armadura' }],
+        marcas: [
+          ...(dados.hp.temp > 0 ? [`+${dados.hp.temp} PV temporários`] : []),
+          ...(dados.concentration ? ['Concentrando'] : []),
+          ...dados.conditions.map((c) => CONDICAO[c].nome),
+        ],
+        notas: [`Percepção passiva ${numeros.passivas.perception.valor}`],
       }
     } catch {
       return null
