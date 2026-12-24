@@ -67,7 +67,12 @@ class Chamada {
 
   constructor(campanha: { id: string; name: string }) {
     this.campanhaId = campanha.id
-    useChamada.setState({ ...FORA, status: 'entrando', campanha, meuPeerId: this.peerId })
+    useChamada.setState({
+      ...FORA,
+      status: 'entrando',
+      campanha,
+      meuPeerId: this.peerId,
+    })
   }
 
   async entrar() {
@@ -336,7 +341,7 @@ class Chamada {
     if (this.listaDaApi) this.mudarLista(this.listaDaApi)
   }
 
-  private medirAsVozes() {
+  medirAsVozes() {
     const agora = Date.now()
     if (!useChamada.getState().mudo && this.medidor.nivel > LIMITE_DA_FALA)
       this.falouEm.set(this.peerId, agora)
@@ -365,7 +370,10 @@ export function entrarNaChamada(campanha: { id: string; name: string }): void {
     )
     return
   }
-  if (atual && useChamada.getState().campanha?.id === campanha.id) return
+  if (atual && useChamada.getState().campanha?.id === campanha.id) {
+    useChamada.setState({ expandida: true })
+    return
+  }
   // O convite para entrar já foi atendido.
   useAvisos.getState().fechar()
   atual?.sair()
@@ -376,6 +384,9 @@ export function entrarNaChamada(campanha: { id: string; name: string }): void {
 export const sairDaChamada = () => atual?.sair()
 
 export const alternarMudo = () => void atual?.mudarMudo(!useChamada.getState().mudo)
+
+/** Acende quem fala e abaixa a música. A chamada já faz isso sozinha enquanto a aba está à vista. */
+export const medirAsVozes = () => atual?.medirAsVozes()
 
 export const destravarSom = () => atual?.destravarSom()
 

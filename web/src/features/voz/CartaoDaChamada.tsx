@@ -1,9 +1,9 @@
-import { Phone, PhoneOff } from 'lucide-react'
+import { Maximize2, Phone, PhoneOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { MAXIMO_NA_CHAMADA, useQuemEstaNaChamada } from '@/lib/api/chamada'
 import { AvatarNaChamada } from './AvatarNaChamada'
 import { entrarNaChamada, sairDaChamada } from './chamada'
-import { useChamada } from './estado'
+import { expandirChamada, useChamada } from './estado'
 
 const juntar = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
 
@@ -41,10 +41,17 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
           {cheia ? 'CHAMADA CHEIA' : 'ENTRAR NA CHAMADA'}
         </Button>
       ) : (
-        <Button type="button" size="linha" onClick={sairDaChamada}>
-          <PhoneOff aria-hidden="true" size={15} strokeWidth={1.8} />
-          {status === 'entrando' ? 'CANCELAR' : 'SAIR DA CHAMADA'}
-        </Button>
+        <span className="flex flex-wrap gap-2">
+          {status === 'dentro' && (
+            <Button type="button" size="linha" onClick={() => expandirChamada(true)}>
+              <Maximize2 aria-hidden="true" size={15} strokeWidth={1.8} /> ABRIR
+            </Button>
+          )}
+          <Button type="button" size="linha" onClick={sairDaChamada}>
+            <PhoneOff aria-hidden="true" size={15} strokeWidth={1.8} />
+            {status === 'entrando' ? 'CANCELAR' : 'SAIR DA CHAMADA'}
+          </Button>
+        </span>
       )}
     </section>
   )

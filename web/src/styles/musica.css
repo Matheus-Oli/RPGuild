@@ -552,10 +552,10 @@ body:has(.bj-flutuante, .jc-flutuante) .yt-janela {
   user-select: none;
 }
 /* Arrastando: o vídeo não rouba o ponteiro. */
-body.yt-arrastando .yt-cab {
+body.arrastando-janela .yt-cab {
   cursor: grabbing;
 }
-body.yt-arrastando iframe {
+body.arrastando-janela iframe {
   pointer-events: none;
 }
 .yt-nome {

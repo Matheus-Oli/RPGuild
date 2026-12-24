@@ -1,5 +1,5 @@
 /*
- * Chamada de voz: o cartão no alto da Mesa, a barra que fica na tela em todas as páginas e o painel dela.
+ * Chamada de voz: o cartão no alto da Mesa, a tela da chamada e a miniatura que fica solta nas outras páginas.
  */
 
 .voz-cartao {
@@ -51,83 +51,31 @@
   color: var(--papiro);
 }
 
-/* No meio do canto de baixo, entre o Tour (esquerda) e a Bandeja (direita). Abaixo da janelinha do
-   YouTube, que nada pode cobrir. */
-.voz-barra {
-  position: fixed;
-  top: 76px;
-  right: 0;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  left: 0;
-  z-index: 63;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  pointer-events: none;
+.voz-corta {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.voz-barra > * {
-  pointer-events: auto;
-}
-/* A última mensagem não fica atrás da barra. */
-body:has(.voz-barra):not(:has(.camp-corpo)) .ms-fluxo {
-  padding-bottom: 72px;
-}
-.voz-pilula {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  min-height: 48px;
-  padding: 4px 6px;
-  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
-  border-radius: 999px;
-  background: var(--papiro);
-  box-shadow: 0 8px 20px rgb(var(--sombra-rgb) / 0.18);
-}
-.voz-entrando {
-  padding: 0 6px 0 12px;
-  font-weight: 600;
-}
-.voz-pessoas {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--tinta);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.voz-quantos {
-  display: none;
-  align-items: center;
-  gap: 5px;
-}
+
 .voz-botao {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: rgb(var(--tinta-rgb) / 0.08);
   color: var(--tinta);
   cursor: pointer;
 }
-.voz-pessoas:hover,
 .voz-botao:hover {
-  background: rgb(var(--tinta-rgb) / 0.08);
+  background: rgb(var(--tinta-rgb) / 0.16);
 }
 .voz-botao.mudo {
-  background: rgb(var(--vinho-rgb) / 0.14);
+  background: rgb(var(--vinho-rgb) / 0.16);
   color: var(--vinho);
 }
 .voz-botao.sair {
@@ -137,51 +85,158 @@ body:has(.voz-barra):not(:has(.camp-corpo)) .ms-fluxo {
 .voz-botao.sair:hover {
   filter: brightness(1.15);
 }
-.voz-pessoas:focus-visible,
 .voz-botao:focus-visible,
-.voz-campanha:focus-visible {
+.voz-tela-campanha:focus-visible {
   outline: 2px solid var(--azul-escuro);
   outline-offset: 2px;
 }
 
-.voz-painel {
+/* A tela da chamada cobre a página, menos a janelinha do YouTube, que nada pode cobrir. */
+.voz-tela {
+  position: fixed;
+  inset: 0;
+  z-index: 63;
   display: flex;
   flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  padding: 16px 24px calc(20px + env(safe-area-inset-bottom));
+  background: var(--papiro);
+  outline: none;
+}
+/* Um erro do microfone aparece por cima da tela. */
+body:has(.voz-tela) .aviso-flutuante {
+  z-index: 64;
+}
+.voz-tela-cab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.voz-tela-campanha {
+  font-family: var(--font-cinzel);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  text-decoration: none;
+}
+.voz-tela-entrando {
+  margin: auto;
+  font-size: 20px;
+}
+.voz-tela-aviso {
+  flex: none;
+  margin: 0;
+  color: var(--terracota);
+  text-align: center;
+}
+
+.voz-blocos {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  grid-auto-rows: minmax(150px, 1fr);
   gap: 12px;
   box-sizing: border-box;
-  width: min(340px, calc(100vw - 32px));
+  width: 100%;
   min-height: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 4px;
   overflow-y: auto;
-  padding: 12px 14px 14px;
+  list-style: none;
+}
+.voz-bloco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 12px 52px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--folha-funda);
+  transition: box-shadow 0.12s ease;
+  container-type: size;
+}
+.voz-bloco.falando {
+  box-shadow: 0 0 0 3px rgb(var(--verde-rgb));
+}
+.voz-bloco-avatar {
+  width: clamp(56px, 45cqmin, 140px);
+  height: clamp(56px, 45cqmin, 140px);
+  font-size: clamp(20px, 15cqmin, 46px);
+}
+.voz-bloco.esperando .voz-bloco-avatar {
+  opacity: 0.45;
+}
+.voz-bloco-espera {
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 20px;
+  text-align: center;
+}
+.voz-bloco-pe {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+.voz-bloco-nome {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.voz-tela-rodape {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+}
+.voz-tela-controles {
+  display: flex;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--folha);
+}
+.voz-tela-controles .voz-botao {
+  width: 52px;
+  height: 52px;
+}
+.voz-ajustes {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(380px, 100%);
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+  padding: 14px;
   border: 1px solid rgb(var(--tinta-rgb) / 0.2);
   border-radius: 18px;
   background: var(--papiro);
   box-shadow: 0 10px 28px rgb(var(--sombra-rgb) / 0.22);
 }
-.voz-campanha {
-  overflow: hidden;
-  min-width: 0;
-  font-weight: 600;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.voz-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.voz-pessoa {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.voz-pessoa .mu-fina {
-  display: block;
-  width: 100%;
+.voz-ajustes-fechar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
 }
 .voz-aparelhos .esc-botao {
   padding-block: 5px;
@@ -189,38 +244,134 @@ body:has(.voz-barra):not(:has(.camp-corpo)) .ms-fluxo {
   overflow-wrap: anywhere;
 }
 
-.voz-painel .so-no-celular {
-  display: none;
+/* Quem está na chamada, um embaixo do outro, como a lista por cima de um jogo. */
+.voz-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+.voz-pessoa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+.voz-pessoa.falando,
+.voz-mini:hover .voz-pessoa,
+.voz-mini:focus-within .voz-pessoa {
+  opacity: 1;
+}
+.voz-nome {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--papiro);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* A miniatura: sem fundo, no lado direito, até a pessoa arrastar para outro lugar. */
+.voz-mini {
+  position: fixed;
+  top: 30dvh;
+  right: calc(16px + env(safe-area-inset-right));
+  z-index: 63;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 216px;
+  padding: 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+body.arrastando-janela .voz-mini {
+  cursor: grabbing;
+}
+.voz-mini-controles {
+  display: flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--papiro);
+}
+.voz-mini .voz-mini-controles {
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+.voz-mini:hover .voz-mini-controles,
+.voz-mini:focus-within .voz-mini-controles {
+  opacity: 1;
+}
+.voz-mini-controles .voz-botao {
+  width: 36px;
+  height: 36px;
+}
+.voz-mini-controles .voz-botao:not(.mudo, .sair, :hover) {
+  background: transparent;
+}
+/* A bandeja e a janela da campanha usam o lado direito. */
+body:has(.bj-flutuante, .jc-flutuante) .voz-mini {
+  right: auto;
+  left: calc(16px + env(safe-area-inset-left));
+}
+
+/* A janelinha por cima dos outros programas. */
+.voz-fora {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 12px;
+  overflow: hidden auto;
+  background: var(--papiro);
+}
+.voz-fora .voz-lista {
+  flex: 1 0 auto;
+}
+
 @media (max-width: 1023.98px) {
-  .voz-pilula .so-no-pc,
-  .voz-pessoas .voz-avatar {
+  .voz-tela {
+    padding-inline: 12px;
+  }
+  /* Em pé, blocos em até duas colunas. */
+  .voz-blocos {
+    grid-template-columns: repeat(min(2, var(--colunas)), minmax(0, 1fr));
+    grid-auto-rows: minmax(130px, 1fr);
+  }
+  /* No celular, só os avatares: os nomes tapariam a página. */
+  .voz-mini {
+    align-items: flex-end;
+  }
+  .voz-mini .voz-pessoa .voz-nome {
     display: none;
   }
-  .voz-quantos {
-    display: inline-flex;
+  .voz-mini .voz-lista.muitos {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
   }
-  .voz-painel .so-no-celular {
-    display: inline-flex;
+  .voz-mini .voz-mini-controles {
+    flex-direction: column;
+    align-self: flex-end;
+    opacity: 1;
   }
-  .voz-pilula {
-    min-height: 44px;
-    padding: 1px 3px;
-  }
-  /* A Bandeja é mais larga que o Tour: o meio do espaço livre fica um pouco à esquerda. */
-  body:has(.botoes-flutuantes) .voz-barra {
-    right: 34px;
-  }
-  body:has(.camp-barra:not(.escondida)) .voz-barra {
-    bottom: calc(var(--altura-barra-camp) + 12px + env(safe-area-inset-bottom));
+  /* Sair fica na tela da chamada: aqui seria fácil tocar sem querer. */
+  .voz-mini .voz-mini-controles .sair {
+    display: none;
   }
 }
 @media (min-width: 1024px) {
-  /* No meio do conteúdo, ao lado do menu da campanha. */
-  body:has(.camp-lat) .voz-barra {
-    left: 296px;
-  }
-  body:has(.camp-lat.recolhida) .voz-barra {
-    left: 80px;
+  body:has(.camp-lat):has(.bj-flutuante, .jc-flutuante) .voz-mini {
+    left: 312px;
   }
 }

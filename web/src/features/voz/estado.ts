@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Participante } from '@/lib/api/chamada'
+import type { Posicao } from '@/lib/useJanelaArrastavel'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
 
 /** A voz de outra pessoa: chegando, tentando chegar ou sem conseguir (as tentativas continuam). */
@@ -20,6 +21,8 @@ interface ChamadaState {
   ligacoes: Readonly<Record<string, EstadoDaLigacao>>
   /** O navegador segurou o som até um clique na página. */
   somBloqueado: boolean
+  /** A tela da chamada está aberta; fechada, fica a miniatura. */
+  expandida: boolean
 }
 
 export const FORA: ChamadaState = {
@@ -32,6 +35,7 @@ export const FORA: ChamadaState = {
   falando: new Set(),
   ligacoes: {},
   somBloqueado: false,
+  expandida: false,
 }
 
 /** A chamada de voz em que esta aba está. Quem muda é só `chamada.ts`. */
@@ -45,6 +49,8 @@ interface Preferencias {
   saida: string
   /** O volume de cada pessoa, de 0 a 1, por `userId`. */
   volumes: Record<string, number>
+  /** Onde a pessoa soltou a miniatura; null: no canto. */
+  lugarDaMiniatura: Posicao | null
 }
 
 /** As escolhas desta pessoa para a chamada: ficam no navegador e valem em todas as campanhas. */
@@ -52,6 +58,7 @@ export const usePreferenciasDeVoz = create<Preferencias>()(() => ({
   microfone: '',
   saida: '',
   volumes: {},
+  lugarDaMiniatura: null,
   ...lerJson<Partial<Preferencias>>(CHAVE, {}),
 }))
 
@@ -59,5 +66,7 @@ export function mudarPreferencias(mudou: Partial<Preferencias>): void {
   usePreferenciasDeVoz.setState(mudou)
   gravarJson(CHAVE, usePreferenciasDeVoz.getState())
 }
+
+export const expandirChamada = (expandida: boolean) => useChamada.setState({ expandida })
 
 export const volumeDe = (userId: string) => usePreferenciasDeVoz.getState().volumes[userId] ?? 1

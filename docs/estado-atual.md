@@ -225,8 +225,9 @@ Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 
 ## Chamada de voz na campanha (24/12/2026)
 
-- Só voz, sem vídeo, gravação nem efeito na voz. Aprovado pelo Matheus: avisar o grupo quando alguém abre, contorno em quem fala, mudo, microfone e saída de som, volume por pessoa, barra que continua na tela e música que abaixa quando alguém fala.
+- Só voz, sem vídeo, gravação nem efeito na voz. Aprovado pelo Matheus: avisar o grupo quando alguém abre, contorno em quem fala, mudo, microfone e saída de som, volume por pessoa, chamada que continua na tela em todas as páginas e música que abaixa quando alguém fala.
 - Até 8 pessoas, direto entre os navegadores, sem custo. Para redes que bloqueiam a conexão direta há um servidor de passagem opcional na VM (`docs/deploy.md`).
+- Visual pedido por ele: como a lista do Discord por cima de um jogo (avatar e nome, acesa em quem fala), que dá para arrastar e, no Chrome e no Edge do PC, soltar por cima dos outros programas. A chamada também abre na tela inteira.
 - Ficou para depois: sussurro do mestre, destaque do mestre e salas separadas.
 
 Funcionamento em `api/README.md` e `web/README.md` ("Chamada de voz").
