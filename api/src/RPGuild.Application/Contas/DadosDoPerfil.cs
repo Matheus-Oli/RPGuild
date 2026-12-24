@@ -18,4 +18,5 @@ public sealed record DadosDoPerfil(
     string? GoogleSubject = null,
     DateTimeOffset CriadoEm = default,
     string? DadoPersonalizado = null,
-    ApresentacaoDoPerfil? Apresentacao = null);
+    ApresentacaoDoPerfil? Apresentacao = null,
+    IReadOnlyList<string>? DadosSalvos = null);

@@ -239,7 +239,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
     }
 
     public async Task<Resultado<PreferenciasResponse>> AtualizarPreferenciasAsync(
-        Guid userId, string? corDoDado, string? corDaBandeja, CancellationToken cancellationToken)
+        Guid userId, string? corDoDado, string? corDaBandeja, IReadOnlyList<string>? dadosSalvos, CancellationToken cancellationToken)
     {
         var usuario = await userManager.FindByIdAsync(userId.ToString());
         if (usuario is null)
@@ -249,6 +249,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
 
         usuario.CorDoDado = corDoDado;
         usuario.CorDaBandeja = corDaBandeja;
+        usuario.DadosSalvos = RegrasDePreferencias.DadosSalvos(usuario.DadosSalvos, dadosSalvos, corDoDado);
         if (RegrasDePreferencias.EhDadoPersonalizado(corDoDado))
         {
             usuario.DadoPersonalizado = corDoDado;
@@ -260,7 +261,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             throw new InvalidOperationException(string.Join("; ", resultado.Errors.Select(e => e.Code)));
         }
 
-        return new PreferenciasResponse(usuario.CorDoDado, usuario.CorDaBandeja, usuario.DadoPersonalizado);
+        return new PreferenciasResponse(usuario.CorDoDado, usuario.CorDaBandeja, usuario.DadoPersonalizado, usuario.DadosSalvos);
     }
 
     public async Task<Resultado<DadosDeTrocaDeEmail>> PedirTrocaDeEmailAsync(
@@ -431,10 +432,10 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             .Where(filtro)
             .Select(u => new DadosDoPerfil(
                 u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash != null, u.GoogleSubject, u.CreatedAt,
-                u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos)))
+                u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos), u.DadosSalvos))
             .SingleOrDefaultAsync(cancellationToken);
 
     private static DadosDoPerfil Dados(ApplicationUser u) =>
         new(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash is not null, u.GoogleSubject, u.CreatedAt,
-            u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos));
+            u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos), u.DadosSalvos);
 }

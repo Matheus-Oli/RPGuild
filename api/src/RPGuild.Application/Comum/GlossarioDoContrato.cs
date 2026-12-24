@@ -70,6 +70,7 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["CorDoDado"] = "diceColor",
         ["CorDaBandeja"] = "trayColor",
         ["DadoPersonalizado"] = "customDice",
+        ["DadosSalvos"] = "savedDice",
         ["CostumaJogarComo"] = "playsAs",
         ["SistemasFavoritos"] = "favoriteSystems",
 

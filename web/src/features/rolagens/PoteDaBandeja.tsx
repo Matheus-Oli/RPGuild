@@ -7,7 +7,8 @@ import { chaveDoFeedDaBandeja, semValores, type ItemDoFeed, type Rolagem } from 
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import { useBandeja, useSomDosDados } from './estado'
-import { resultadoDaRolagem } from './resultado'
+import { DURACAO_DO_MOMENTO_MS, EfeitoDoMomento } from './EfeitoDoMomento'
+import { momentoDaRolagem, resultadoDaRolagem } from './resultado'
 import { escalaDosDados, naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } from './regras'
 
 /** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
@@ -25,6 +26,7 @@ const ESPERA_ENTRE_ROLAGENS = 1200
 /** Se a biblioteca travar (sem WebGL, rede), desiste do 3D depois disso. */
 const LIMITE_DA_ANIMACAO_MS = 15000
 const TAMANHO_DO_FEED = 20
+const MEIO = { x: 0.5, y: 0.5 }
 
 const esperar = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms))
 
@@ -58,6 +60,8 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   const [borrado, setBorrado] = useState(false)
   /** Os dados da rolagem atual pararam: o total aparece. */
   const [parou, setParou] = useState(false)
+  /** Onde os dados pararam: o efeito do crítico e da falha crítica sai dali. */
+  const [origem, setOrigem] = useState(MEIO)
 
   useEffect(() => {
     montado.current = true
@@ -102,10 +106,13 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
         setAtual(item.rolagem)
         setParou(false)
         await animar(item.rolagem)
+        setOrigem(dados.current?.onde() ?? MEIO)
         setParou(true)
         noHistorico(item.rolagem)
         item.terminar()
-        await esperar(ESPERA_ENTRE_ROLAGENS)
+        await esperar(
+          momentoDaRolagem(item.rolagem) ? DURACAO_DO_MOMENTO_MS : ESPERA_ENTRE_ROLAGENS,
+        )
         item = fila.current.shift()
       }
       rodando.current = false
@@ -147,9 +154,19 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   const oculta = atual ? semValores(atual) : false
   const natural = atual && !oculta ? naturalDaRolagem(atual) : null
   const resultado = atual && !oculta ? resultadoDaRolagem(atual) : null
+  const momento = atual && parou ? momentoDaRolagem(atual) : null
+  const efeito = atual && momento && (
+    <EfeitoDoMomento
+      key={atual.id}
+      momento={momento}
+      origem={origem}
+      limite={formato.contorno}
+      className="bj-dados3d"
+    />
+  )
   return (
     <div
-      className="bj-mesa"
+      className={cn('bj-mesa', momento === 'falha' && 'ef-tremor')}
       style={{ '--bandeja-proporcao': formato.largura / formato.altura } as CSSProperties}
     >
       <img
@@ -159,6 +176,8 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
         height={formato.altura}
         draggable={false}
       />
+      {/* a rachadura fica embaixo dos dados; as lascas, por cima */}
+      {momento === 'falha' && efeito}
       <Dados3D
         ref={dados}
         className={cn('bj-dados3d', borrado && 'borrado')}
@@ -168,6 +187,7 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
         larguraBase={LARGURA_DOS_DADOS}
         sons={sons}
       />
+      {momento === 'critico' && efeito}
       <div className="bj-res" role="status" aria-live="polite">
         {atual && (
           <>

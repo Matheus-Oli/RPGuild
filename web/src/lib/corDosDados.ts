@@ -259,6 +259,12 @@ export function nomeDoDado(escolha: EscolhaDaCor) {
   return (CORES_PRONTAS.find((c) => c.id === escolha.id) ?? CORES_PRONTAS[0]).nome
 }
 
+/** O nome curto de um dado guardado: a textura ou, na Lisa, o material. */
+export const nomeDoSalvo = ({ textura, material }: DadoLivre) =>
+  textura === 'lisa'
+    ? MATERIAIS.find((m) => m.id === material)?.nome
+    : TEXTURAS.find((t) => t.id === textura)?.nome
+
 const PADRAO: EscolhaDaCor = { tipo: 'pronta', id: CORES_PRONTAS[0].id }
 
 /** A chave onde a escolha ficava, quando era só do navegador (migrada para o back). */
@@ -275,23 +281,53 @@ const DADO_INICIAL: DadoLivre = {
 
 /**
  * O dado 3D de cada pessoa (a Início, a tela da ficha e o pote da bandeja), guardado na conta
- * (`PUT /api/me/preferences`). Sem sessão ou enquanto carrega, vale o padrão. `meuDado` é o último
- * que a pessoa personalizou: a API guarda mesmo que ela troque por um pronto ou copie o de alguém.
+ * (`PUT /api/me/preferences`). Sem sessão ou enquanto carrega, vale o padrão. `salvos` são os dados
+ * que ela personalizou: ficam na conta mesmo que ela use um pronto.
  */
 export function useCorDosDados() {
-  const { diceColor, trayColor, customDice } = usePreferencias()
+  const { diceColor, trayColor, customDice, savedDice } = usePreferencias()
   const { mutate } = useSalvarPreferencias()
   const escolha = useMemo(() => escolhaDoTexto(diceColor), [diceColor])
+  const salvos = useMemo(() => savedDice.map(escolhaDoTexto).filter(ehLivre), [savedDice])
   const escolher = useCallback(
     (nova: EscolhaDaCor) => mutate({ diceColor: textoDaEscolha(nova), trayColor }),
     [mutate, trayColor],
   )
-  const meuDado = useMemo(() => {
-    const guardado = customDice ? escolhaDoTexto(customDice) : PADRAO
-    return guardado.tipo === 'livre' ? guardado : DADO_INICIAL
+  /** Usa o dado e o guarda na lista: no fim, ou no lugar do que foi editado. */
+  const guardar = useCallback(
+    (dado: DadoLivre, noLugarDe?: DadoLivre) => {
+      const texto = textoDaEscolha(dado)
+      const antigo = noLugarDe && textoDaEscolha(noLugarDe)
+      const lista = salvos.map(textoDaEscolha)
+      const nova =
+        antigo && lista.includes(antigo)
+          ? lista.map((d) => (d === antigo ? texto : d))
+          : [...lista, texto]
+      mutate({ diceColor: texto, trayColor, savedDice: [...new Set(nova)] })
+    },
+    [mutate, trayColor, salvos],
+  )
+  /** Tira o dado da lista; quem o estava usando volta ao padrão. */
+  const excluir = useCallback(
+    (dado: DadoLivre) => {
+      const texto = textoDaEscolha(dado)
+      mutate({
+        diceColor: textoDaEscolha(escolha) === texto ? null : diceColor,
+        trayColor,
+        savedDice: salvos.map(textoDaEscolha).filter((d) => d !== texto),
+      })
+    },
+    [mutate, trayColor, salvos, escolha, diceColor],
+  )
+  /** De onde a pessoa começa um dado novo: o último que ela personalizou. */
+  const modelo = useMemo(() => {
+    const ultimo = customDice ? escolhaDoTexto(customDice) : PADRAO
+    return ehLivre(ultimo) ? ultimo : DADO_INICIAL
   }, [customDice])
-  return { escolha, escolher, meuDado, temDadoGuardado: !!customDice }
+  return { escolha, escolher, salvos, guardar, excluir, modelo }
 }
+
+const ehLivre = (escolha: EscolhaDaCor): escolha is DadoLivre => escolha.tipo === 'livre'
 
 /** Já tentou migrar nesta aba (a migração é uma vez só). */
 let migracaoTentada = false

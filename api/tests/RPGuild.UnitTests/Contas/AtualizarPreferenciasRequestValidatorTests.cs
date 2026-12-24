@@ -49,4 +49,19 @@ public class AtualizarPreferenciasRequestValidatorTests
         // Assert
         resultado.IsValid.ShouldBe(valida);
     }
+
+    [Theory]
+    [InlineData(12, "#2e6f73/#f3d48a/marble/neon", true)]
+    [InlineData(13, "#2e6f73/#f3d48a/marble/neon", false)]
+    [InlineData(1, "dourado", false)]
+    [InlineData(1, null, false)]
+    public void Validate_DadosSalvos_AceitaAteOLimiteESoPersonalizados(int quantos, string? dado, bool validos)
+    {
+        // Act
+        var resultado = _validator.TestValidate(
+            new AtualizarPreferenciasRequest(null, null, [.. Enumerable.Repeat(dado!, quantos)]));
+
+        // Assert
+        resultado.IsValid.ShouldBe(validos);
+    }
 }

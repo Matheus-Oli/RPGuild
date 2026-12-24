@@ -1,10 +1,12 @@
-import { Pencil } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
 import { FotoDoDado } from '@/components/comum/FotoDoDado'
 import { Button } from '@/components/ui/button'
+import { MAXIMO_DE_DADOS_SALVOS } from '@/lib/api/preferencias'
 import {
   MATERIAIS,
+  textoDaEscolha,
   TEXTURAS,
   useCorDosDados,
   type DadoLivre,
@@ -19,44 +21,96 @@ interface DadosProps {
   onFechar: () => void
 }
 
-/** Os dados prontos, o último personalizado ("Seu dado") e o Personalizar. */
+/** Os dados prontos, os que a pessoa personalizou e o formulário para criar ou editar um. */
 export function Dados({ aberto, onAbrir, onFechar }: DadosProps) {
+  const { escolha, salvos, excluir } = useCorDosDados()
+  /** O dado guardado que está sendo editado; sem ele, o formulário cria um novo. */
+  const [editado, setEditado] = useState<DadoLivre>()
+  const [excluindo, setExcluindo] = useState<string>()
+  const emUso = textoDaEscolha(escolha)
+  const atual = salvos.find((d) => textoDaEscolha(d) === emUso)
+  const cheio = salvos.length >= MAXIMO_DE_DADOS_SALVOS
+  const abrir = (dado?: DadoLivre) => {
+    setEditado(dado)
+    setExcluindo(undefined)
+    onAbrir()
+  }
+
   return (
     <section
       aria-labelledby="pf-dados"
       className="flex flex-col gap-4 rounded-[18px] border bg-papiro p-5 lg:p-6"
     >
       <div className="flex flex-col gap-1">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id="pf-dados" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
-            Dados
-          </h2>
-          {!aberto && (
-            <button type="button" onClick={onAbrir} className="pf-link">
-              <Pencil aria-hidden="true" size={15} strokeWidth={2} /> Personalizar
-            </button>
-          )}
-        </div>
+        <h2 id="pf-dados" className="m-0 font-cinzel text-[21px] leading-7 font-bold">
+          Dados
+        </h2>
         <span className="text-[15px] leading-5 text-muted-foreground">
           Quem está na mesa com você vê o seu dado.
         </span>
       </div>
-      <EscolhaDaCorDosDados className="pf-dados" onPersonalizar={onAbrir} />
+      <EscolhaDaCorDosDados
+        className="pf-dados"
+        onNovo={aberto || cheio ? undefined : () => abrir()}
+      />
       {aberto ? (
-        <Personalizar onFechar={onFechar} />
+        <Personalizar editado={editado} onFechar={onFechar} />
       ) : (
-        <span className="text-[15px] leading-5 text-muted-foreground">
-          Seu último dado personalizado fica guardado em "Seu dado", mesmo se você escolher outro.
-        </span>
+        <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-5 gap-y-2">
+          <span className="text-[15px] leading-5 text-muted-foreground">
+            {salvos.length === 0
+              ? `Crie até ${MAXIMO_DE_DADOS_SALVOS} dados do seu jeito.`
+              : cheio
+                ? `Você guardou ${MAXIMO_DE_DADOS_SALVOS} dados, o máximo. Para criar outro, exclua um.`
+                : `${salvos.length} de ${MAXIMO_DE_DADOS_SALVOS} dados guardados.`}
+          </span>
+          {atual &&
+            (excluindo === emUso ? (
+              <div role="group" aria-label="Excluir o dado" className="flex items-center gap-5">
+                <span className="text-[15px]">Excluir este dado?</span>
+                <button
+                  type="button"
+                  autoFocus
+                  className="pf-link"
+                  onClick={() => setExcluindo(undefined)}
+                >
+                  Manter
+                </button>
+                <button
+                  type="button"
+                  className="pf-link perigo"
+                  onClick={() => {
+                    excluir(atual)
+                    setExcluindo(undefined)
+                  }}
+                >
+                  Excluir
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-5">
+                <button type="button" className="pf-link" onClick={() => abrir(atual)}>
+                  <Pencil aria-hidden="true" size={15} strokeWidth={2} /> Editar
+                </button>
+                <button
+                  type="button"
+                  className="pf-link perigo"
+                  onClick={() => setExcluindo(emUso)}
+                >
+                  <Trash2 aria-hidden="true" size={15} strokeWidth={2} /> Excluir
+                </button>
+              </div>
+            ))}
+        </div>
       )}
     </section>
   )
 }
 
 /** Monta o dado: nada vai para a conta até SALVAR DADO. */
-function Personalizar({ onFechar }: { onFechar: () => void }) {
-  const { escolher, meuDado } = useCorDosDados()
-  const [dado, setDado] = useState<DadoLivre>(meuDado)
+function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: () => void }) {
+  const { guardar, modelo } = useCorDosDados()
+  const [dado, setDado] = useState<DadoLivre>(editado ?? modelo)
   const mudar = (parte: Partial<DadoLivre>) => setDado((d) => ({ ...d, ...parte }))
   const neon = dado.material === 'neon'
 
@@ -104,7 +158,7 @@ function Personalizar({ onFechar }: { onFechar: () => void }) {
         <Button
           type="button"
           onClick={() => {
-            escolher(dado)
+            guardar(dado, editado)
             onFechar()
           }}
         >

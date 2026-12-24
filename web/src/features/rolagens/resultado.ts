@@ -1,6 +1,7 @@
-import type { Rolagem } from '@/lib/api/rolagens'
+import { semValores, type Rolagem } from '@/lib/api/rolagens'
 import { classeDoCheck, ehCheckFu, resultadoDoCheck, textoDoCheck } from './checkFu'
 import { classeDoNivel, NOME_CURTO_DO_NIVEL, nivelDaRolagem, textoDoNivel } from './niveis'
+import { naturalDaRolagem } from './regras'
 
 /**
  * O que o servidor gravou sobre o resultado, para o alerta, os históricos e o pote: o nível de
@@ -37,4 +38,19 @@ export function resultadoDaRolagem(
       classe: classeDoCheck(r.check),
     }
   return null
+}
+
+export type Momento = 'critico' | 'falha'
+
+/**
+ * A rolagem que merece um efeito na mesa: o crítico e o desastre do Call of Cthulhu, o sucesso e a
+ * falha crítica do Fabula Ultima e, nas outras, o 20 e o 1 naturais. Null nas escondidas de quem vê.
+ */
+export function momentoDaRolagem(r: Rolagem): Momento | null {
+  if (semValores(r)) return null
+  const nivel = nivelDaRolagem(r)
+  if (nivel) return nivel === 'critical' ? 'critico' : nivel === 'fumble' ? 'falha' : null
+  if (ehCheckFu(r.check)) return r.check.critical ? 'critico' : r.check.fumble ? 'falha' : null
+  const natural = naturalDaRolagem(r)
+  return natural === 20 ? 'critico' : natural === 1 ? 'falha' : null
 }

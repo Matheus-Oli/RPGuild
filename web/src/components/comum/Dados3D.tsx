@@ -1,4 +1,12 @@
-import { useEffect, useId, useImperativeHandle, useMemo, useRef, type Ref } from 'react'
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type Ref,
+  type RefObject,
+} from 'react'
 import type DiceBox from '@3d-dice/dice-box-threejs'
 import type { ResultadoDaDiceBox } from '@3d-dice/dice-box-threejs'
 import { coresDaEscolha, useCorDosDados, type CoresDoDado } from '@/lib/corDosDados'
@@ -9,6 +17,7 @@ import {
   prepararAcabamentos,
   type CaixaComAcabamento,
 } from './acabamentoDoDado'
+import { usarSomDoMaterial, type CaixaComSom } from './somDoDado'
 
 export type ResultadoDosDados = ResultadoDaDiceBox
 
@@ -31,6 +40,8 @@ export interface Dados3DHandle {
   segurar: (dados: string) => Promise<void>
   /** Larga os dados segurados sem lançar. */
   cancelar: () => void
+  /** O meio dos dados parados na mesa, em frações do contêiner; null sem dado nenhum. */
+  onde: () => { x: number; y: number } | null
 }
 
 interface Dados3DProps {
@@ -403,6 +414,9 @@ const TEMA = {
   light_intensity: 0.85,
 } as const
 
+const trocarSom = (caixa: DiceBox, cores: RefObject<CoresDoDado>) =>
+  usarSomDoMaterial(caixa as unknown as CaixaComSom, () => cores.current.material ?? 'plastico')
+
 /**
  * Dados 3D (three.js + cannon-es, via @3d-dice/dice-box-threejs) que caem no resultado
  * que o servidor sorteou. A biblioteca só é baixada quando o componente aparece na tela
@@ -432,6 +446,7 @@ export function Dados3D({
   /** Onde os dados segurados estavam ao soltar: a próxima rolagem sai dali. */
   const lancamentoRef = useRef<DadoSeguro[] | null>(null)
   const pedidoRef = useRef(0)
+  const internaRef = useRef<CaixaInterna | null>(null)
   /** A última rolagem: trocar as paredes no meio dela mudaria o resultado que os dados mostram. */
   const rolandoRef = useRef<Promise<unknown> | undefined>(undefined)
   const limiteRef = useRef(limite)
@@ -479,6 +494,7 @@ export function Dados3D({
     await (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
       theme_customColorset: conjuntoDeCores(cores),
     })
+    trocarSom(caixa, coresRef)
   }
   useEffect(() => {
     padraoRef.current = padrao
@@ -513,6 +529,7 @@ export function Dados3D({
       prepararAcabamentos(caixa as unknown as CaixaComAcabamento)
       // Paredes do limite: refeitas toda vez que a biblioteca remonta a caixa (ao redimensionar).
       const interna = caixa as unknown as CaixaInterna
+      internaRef.current = interna
       const montarCaixa = interna.makeWorldBox.bind(interna)
       const paredes: Paredes = new Map()
       pararNoContorno(interna.world.narrowphase, paredes)
@@ -627,6 +644,7 @@ export function Dados3D({
         }
       }
       await inicio
+      trocarSom(caixa, coresRef)
       if (caixa.renderer) caixa.renderer.domElement.style.filter = halo(coresRef.current) ?? ''
       return caixa
     })()
@@ -707,6 +725,14 @@ export function Dados3D({
     cancelar: () => {
       largar()
     },
+    onde: () => {
+      const caixa = internaRef.current
+      if (!caixa?.diceList.length) return null
+      const { containerWidth: W, containerHeight: H } = caixa.display
+      const media = (eixo: 'x' | 'y') =>
+        caixa.diceList.reduce((s, d) => s + d.body.position[eixo], 0) / caixa.diceList.length
+      return { x: (media('x') / W + 1) / 2, y: (1 - media('y') / H) / 2 }
+    },
   }))
 
   // Baixa a biblioteca só quando a área chega perto da tela.
@@ -728,6 +754,7 @@ export function Dados3D({
       seguroRef.current = null
       limparRef.current?.()
       limparRef.current = null
+      internaRef.current = null
       caixaRef.current = null
     }
     // carregar só depende do id, que não muda

@@ -5,8 +5,10 @@ import { coresDoTexto } from '@/lib/corDosDados'
 import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import type { DestinoDosDados } from './destino'
+import { EfeitoDoMomento } from './EfeitoDoMomento'
 import { useSomDosDados } from './estado'
 import { escalaDosDados, notacaoDoDado3D } from './regras'
+import { momentoDaRolagem, type Momento } from './resultado'
 
 /** Depois que os dados param, quanto tempo eles ficam na tela antes de sumir. */
 const DADOS_NA_TELA_MS = 2400
@@ -22,6 +24,11 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
   const sons = useSomDosDados((s) => s.ligado)
   const [montado, setMontado] = useState(false)
   const [visivel, setVisivel] = useState(false)
+  const [efeito, setEfeito] = useState<{
+    id: string
+    momento: Momento
+    origem: { x: number; y: number }
+  } | null>(null)
   const dadosRef = useRef<Dados3DHandle | null>(null)
   const esperando = useRef<((dados: Dados3DHandle) => void)[]>([])
   const falhou = useRef(false)
@@ -41,6 +48,7 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
         window.clearTimeout(sumir.current)
         setMontado(true)
         setVisivel(true)
+        setEfeito(null)
         const dados =
           dadosRef.current ?? (await new Promise<Dados3DHandle>((ok) => esperando.current.push(ok)))
         let limite = 0
@@ -64,6 +72,9 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
         } finally {
           window.clearTimeout(limite)
         }
+        const momento = momentoDaRolagem(rolagem)
+        if (momento)
+          setEfeito({ id: rolagem.id, momento, origem: dados.onde() ?? { x: 0.5, y: 0.5 } })
         sumir.current = window.setTimeout(() => setVisivel(false), DADOS_NA_TELA_MS)
       },
     }),
@@ -73,9 +84,15 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
   useEffect(() => () => window.clearTimeout(sumir.current), [])
 
   if (!montado) return null
+  const camada = efeito && (
+    <EfeitoDoMomento key={efeito.id} momento={efeito.momento} origem={efeito.origem} />
+  )
+  const falha = efeito?.momento === 'falha'
   return createPortal(
-    <div className={cn('rf-tela', visivel && 'visivel')} aria-hidden="true">
+    <div className={cn('rf-tela', visivel && 'visivel', falha && 'ef-tremor')} aria-hidden="true">
+      {falha && camada}
       <Dados3D ref={receber} sons={sons} />
+      {!falha && camada}
     </div>,
     document.body,
   )

@@ -286,6 +286,41 @@
   font-weight: 600;
 }
 
+/* ---------- crítico e falha crítica (EfeitoDoMomento.tsx) ---------- */
+.ef-momento {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ef-momento.bj-dados3d {
+  inset: 7.1% 6% 7% 6%;
+}
+.ef-momento canvas {
+  position: absolute;
+}
+.ef-tremor {
+  animation: efTremor 0.38s linear;
+}
+@keyframes efTremor {
+  20% {
+    translate: -4px 2px;
+  }
+  40% {
+    translate: 4px -2px;
+  }
+  60% {
+    translate: -3px -1px;
+  }
+  80% {
+    translate: 2px 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ef-tremor {
+    animation: none;
+  }
+}
+
 /* ---------- rolar ---------- */
 .bj-bloco {
   display: flex;
@@ -756,6 +791,16 @@
 .cd-opcao .cd-foto {
   width: 58px;
   max-width: 100%;
+}
+.cd-novo {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border-style: dashed;
+}
+.cd-novo .cd-foto {
+  display: grid;
+  place-items: center;
 }
 .cd-foto img {
   display: block;
