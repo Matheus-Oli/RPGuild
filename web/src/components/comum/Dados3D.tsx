@@ -40,8 +40,8 @@ export interface Dados3DHandle {
   segurar: (dados: string) => Promise<void>
   /** Larga os dados segurados sem lançar. */
   cancelar: () => void
-  /** O meio dos dados parados na mesa, em frações do contêiner; null sem dado nenhum. */
-  onde: () => { x: number; y: number } | null
+  /** Onde cada dado parou, em frações do contêiner, na ordem da notação. */
+  onde: () => { x: number; y: number }[]
 }
 
 interface Dados3DProps {
@@ -446,6 +446,7 @@ export function Dados3D({
   /** Onde os dados segurados estavam ao soltar: a próxima rolagem sai dali. */
   const lancamentoRef = useRef<DadoSeguro[] | null>(null)
   const pedidoRef = useRef(0)
+  /** A caixa que rolou por último: é nela que `onde` procura os dados. */
   const internaRef = useRef<CaixaInterna | null>(null)
   /** A última rolagem: trocar as paredes no meio dela mudaria o resultado que os dados mostram. */
   const rolandoRef = useRef<Promise<unknown> | undefined>(undefined)
@@ -529,7 +530,6 @@ export function Dados3D({
       prepararAcabamentos(caixa as unknown as CaixaComAcabamento)
       // Paredes do limite: refeitas toda vez que a biblioteca remonta a caixa (ao redimensionar).
       const interna = caixa as unknown as CaixaInterna
-      internaRef.current = interna
       const montarCaixa = interna.makeWorldBox.bind(interna)
       const paredes: Paredes = new Map()
       pararNoContorno(interna.world.narrowphase, paredes)
@@ -676,6 +676,7 @@ export function Dados3D({
       const onde = largar()
       if (onde?.length) lancamentoRef.current = onde
       const interna = caixa as unknown as CaixaInterna
+      internaRef.current = interna
       interna.strength = opcoes?.forca ?? configRef.current.forca
       ajustarTamanho(interna, opcoes?.escala ?? configRef.current.escala)
       const rolagem = caixa.roll(notacao)
@@ -727,11 +728,12 @@ export function Dados3D({
     },
     onde: () => {
       const caixa = internaRef.current
-      if (!caixa?.diceList.length) return null
+      if (!caixa) return []
       const { containerWidth: W, containerHeight: H } = caixa.display
-      const media = (eixo: 'x' | 'y') =>
-        caixa.diceList.reduce((s, d) => s + d.body.position[eixo], 0) / caixa.diceList.length
-      return { x: (media('x') / W + 1) / 2, y: (1 - media('y') / H) / 2 }
+      return caixa.diceList.map(({ body }) => ({
+        x: (body.position.x / W + 1) / 2,
+        y: (1 - body.position.y / H) / 2,
+      }))
     },
   }))
 

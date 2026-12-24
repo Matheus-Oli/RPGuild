@@ -137,8 +137,8 @@ function desenharFalha(c: CanvasRenderingContext2D, fendas: Fenda[], t: number) 
 
 interface EfeitoDoMomentoProps {
   momento: Momento
-  /** Onde os dados pararam, em frações da área deles. */
-  origem: Ponto
+  /** Os dados de onde o efeito sai, em frações da área deles. Outra lista toca o efeito de novo. */
+  origens: Ponto[]
   className?: string
   /** O contorno do feltro, para a rachadura não passar da bandeja. */
   limite?: [number, number][]
@@ -149,9 +149,8 @@ interface EfeitoDoMomentoProps {
  * dele). Toca uma vez ao montar: use `key` com o id da rolagem. Com o movimento reduzido, nada: o
  * resultado já está escrito.
  */
-export function EfeitoDoMomento({ momento, origem, className, limite }: EfeitoDoMomentoProps) {
+export function EfeitoDoMomento({ momento, origens, className, limite }: EfeitoDoMomentoProps) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const { x, y } = origem
   const sobra = SOBRA[momento]
 
   useEffect(() => {
@@ -164,8 +163,7 @@ export function EfeitoDoMomento({ momento, origem, className, limite }: EfeitoDo
     canvas.height = altura * densidade
     // medidas pensadas para a bandeja de uns 300 px; na tela inteira, um pouco maiores
     const escala = Math.min(1.8, Math.max(0.7, Math.min(largura, altura) / 320))
-    const lascas = criarLascas()
-    const fendas = criarFendas()
+    const focos = origens.map((o) => ({ ...o, lascas: criarLascas(), fendas: criarFendas() }))
     const inicio = performance.now()
     let raf = 0
     const quadro = (agora: number) => {
@@ -175,21 +173,18 @@ export function EfeitoDoMomento({ momento, origem, className, limite }: EfeitoDo
       if (t >= 1) return
       const zoom = densidade * escala
       const lado = 1 + 2 * sobra
-      c.setTransform(
-        zoom,
-        0,
-        0,
-        zoom,
-        ((x + sobra) / lado) * canvas.width,
-        ((y + sobra) / lado) * canvas.height,
-      )
-      if (momento === 'critico') desenharCritico(c, lascas, t)
-      else desenharFalha(c, fendas, t)
+      for (const { x, y, lascas, fendas } of focos) {
+        const meioX = ((x + sobra) / lado) * canvas.width
+        const meioY = ((y + sobra) / lado) * canvas.height
+        c.setTransform(zoom, 0, 0, zoom, meioX, meioY)
+        if (momento === 'critico') desenharCritico(c, lascas, t)
+        else desenharFalha(c, fendas, t)
+      }
       raf = requestAnimationFrame(quadro)
     }
     raf = requestAnimationFrame(quadro)
     return () => cancelAnimationFrame(raf)
-  }, [momento, x, y, sobra])
+  }, [momento, origens, sobra])
 
   return (
     <div

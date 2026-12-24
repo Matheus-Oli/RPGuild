@@ -378,7 +378,9 @@ Entra na v1, dentro do módulo de rolagens. Muda a regra antiga "jogador vê só
 - **Fila no pote:** só uma rolagem anima por vez, com o nome de quem rolou; as outras esperam com o indicador "+N na fila". Se houver mais de 3 na fila, as extras vão direto para o histórico, sem animação.
 - **Espera entre rolagens:** cada pessoa espera 4 segundos entre uma rolagem e outra na bandeja (o botão mostra "AGUARDE Xs").
 - **O servidor valida as regras da bandeja** (decidido em 01/12/2026): o modo, o pedido de teste e a espera de 4 s são conferidos na API, não só no front. Detalhes no `api/README.md` (Rolagens).
-- **Som:** botão no cabeçalho da bandeja para silenciar o som dos dados. Vale para a bandeja e para os dados na tela da ficha; preferência de cada pessoa, salva no navegador.
+- **Som:** botão no cabeçalho da bandeja para silenciar o som dos dados. Vale para a bandeja e para os dados na tela da ficha; preferência de cada pessoa, salva no navegador. Cada material de dado bate com um som (plástico, madeira, metal, vidro, neon e pérola); os sons de um material só são baixados quando ele aparece.
+- **Crítico e falha crítica:** quando os dados param, saltam lascas de ouro do dado (crítico) ou a mesa racha embaixo dele (falha). Vê quem está com a bandeja aberta e quem rolou pela ficha. Não aparece em rolagem escondida nem com "reduzir movimento" ligado no aparelho.
+- **Dados personalizados:** cada pessoa guarda até 12, no Perfil, e troca entre eles também pela bandeja.
 - **Visibilidade da rolagem** (campo novo em `dice_rolls`):
   - `publica`: padrão, todos veem os valores.
   - `oculta_mestre`: só o mestre pode usar, e só na bandeja (as rolagens feitas pela ficha são sempre públicas). A mesa vê que ele rolou e quantos/quais dados, com os números borrados. Os valores **nunca** são enviados ao front dos jogadores; o servidor manda só os dados sem resultado. Só o mestre recebe o valor real.

@@ -8,7 +8,7 @@ import { reduzMovimento } from '@/lib/movimento'
 import { cn } from '@/lib/utils'
 import { useBandeja, useSomDosDados } from './estado'
 import { DURACAO_DO_MOMENTO_MS, EfeitoDoMomento } from './EfeitoDoMomento'
-import { momentoDaRolagem, resultadoDaRolagem } from './resultado'
+import { momentoDaRolagem, origensDoMomento, resultadoDaRolagem } from './resultado'
 import { escalaDosDados, naturalDaRolagem, notacaoDoDado3D, testeDaRolagem } from './regras'
 
 /** O pote é pequeno: os dados nele são menores que os da tela, mesmo sozinhos. */
@@ -26,7 +26,6 @@ const ESPERA_ENTRE_ROLAGENS = 1200
 /** Se a biblioteca travar (sem WebGL, rede), desiste do 3D depois disso. */
 const LIMITE_DA_ANIMACAO_MS = 15000
 const TAMANHO_DO_FEED = 20
-const MEIO = { x: 0.5, y: 0.5 }
 
 const esperar = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms))
 
@@ -60,8 +59,8 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
   const [borrado, setBorrado] = useState(false)
   /** Os dados da rolagem atual pararam: o total aparece. */
   const [parou, setParou] = useState(false)
-  /** Onde os dados pararam: o efeito do crítico e da falha crítica sai dali. */
-  const [origem, setOrigem] = useState(MEIO)
+  /** Os dados de onde sai o efeito do crítico e da falha crítica. */
+  const [origens, setOrigens] = useState<{ x: number; y: number }[]>([])
 
   useEffect(() => {
     montado.current = true
@@ -106,7 +105,7 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
         setAtual(item.rolagem)
         setParou(false)
         await animar(item.rolagem)
-        setOrigem(dados.current?.onde() ?? MEIO)
+        setOrigens(origensDoMomento(item.rolagem, dados.current?.onde() ?? []))
         setParou(true)
         noHistorico(item.rolagem)
         item.terminar()
@@ -159,7 +158,7 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
     <EfeitoDoMomento
       key={atual.id}
       momento={momento}
-      origem={origem}
+      origens={origens}
       limite={formato.contorno}
       className="bj-dados3d"
     />

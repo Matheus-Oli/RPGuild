@@ -8,7 +8,7 @@ import type { DestinoDosDados } from './destino'
 import { EfeitoDoMomento } from './EfeitoDoMomento'
 import { useSomDosDados } from './estado'
 import { escalaDosDados, notacaoDoDado3D } from './regras'
-import { momentoDaRolagem, type Momento } from './resultado'
+import { momentoDaRolagem, origensDoMomento, type Momento } from './resultado'
 
 /** Depois que os dados param, quanto tempo eles ficam na tela antes de sumir. */
 const DADOS_NA_TELA_MS = 2400
@@ -27,7 +27,7 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
   const [efeito, setEfeito] = useState<{
     id: string
     momento: Momento
-    origem: { x: number; y: number }
+    origens: { x: number; y: number }[]
   } | null>(null)
   const dadosRef = useRef<Dados3DHandle | null>(null)
   const esperando = useRef<((dados: Dados3DHandle) => void)[]>([])
@@ -74,7 +74,7 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
         }
         const momento = momentoDaRolagem(rolagem)
         if (momento)
-          setEfeito({ id: rolagem.id, momento, origem: dados.onde() ?? { x: 0.5, y: 0.5 } })
+          setEfeito({ id: rolagem.id, momento, origens: origensDoMomento(rolagem, dados.onde()) })
         sumir.current = window.setTimeout(() => setVisivel(false), DADOS_NA_TELA_MS)
       },
     }),
@@ -85,7 +85,7 @@ export function DadosNaTela({ ref }: { ref?: Ref<DestinoDosDados> }) {
 
   if (!montado) return null
   const camada = efeito && (
-    <EfeitoDoMomento key={efeito.id} momento={efeito.momento} origem={efeito.origem} />
+    <EfeitoDoMomento key={efeito.id} momento={efeito.momento} origens={efeito.origens} />
   )
   const falha = efeito?.momento === 'falha'
   return createPortal(
