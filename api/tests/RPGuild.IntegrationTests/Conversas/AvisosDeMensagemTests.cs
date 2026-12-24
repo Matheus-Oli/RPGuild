@@ -58,11 +58,11 @@ public sealed class AvisosDeMensagemTests : IDisposable
 
     private static string Endereco(string aparelho) => $"https://fcm.googleapis.com/fcm/send/{aparelho}";
 
-    private async Task<List<JsonElement>> SininhoAsync(UsuarioLogado quem)
+    private async Task<List<JsonElement>> SininhoAsync(UsuarioLogado quem, string tipo = "conversation_message")
     {
         var resposta = await _factory.GetAsync(quem, "/api/notifications?unread=true");
         var pagina = await resposta.Content.ReadFromJsonAsync<JsonElement>();
-        return [.. pagina.GetProperty("items").EnumerateArray().Where(n => n.GetProperty("type").GetString() == "conversation_message")];
+        return [.. pagina.GetProperty("items").EnumerateArray().Where(n => n.GetProperty("type").GetString() == tipo)];
     }
 
     private async Task<(UsuarioLogado A, UsuarioLogado B, UsuarioLogado C, Guid Grupo)> GrupoAsync()
@@ -123,6 +123,47 @@ public sealed class AvisosDeMensagemTests : IDisposable
         await hubDeB.EsperarAsync("NotificationRead");
         (await SininhoAsync(b)).ShouldBeEmpty();
         (await SininhoAsync(c)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Silenciada_SoAMencaoAvisa_ESomeAoLer()
+    {
+        var (a, b, c, grupo) = await GrupoAsync();
+        await LigarAsync(b, "b1");
+        await ChamarAsync(b, HttpMethod.Put, $"{Raiz}/{grupo}/mute", new { muted = true });
+        await AvisarAsync(grupo, await EscreverAsync(a, grupo, "oi"));
+        (await SininhoAsync(b)).ShouldBeEmpty();
+        (await SininhoAsync(c)).ShouldHaveSingleItem();
+        _push.Enviados.ShouldBeEmpty();
+
+        // A menção avisa mesmo quando já veio outra mensagem depois dela.
+        var comMencao = await EscreverAsync(a, grupo, $"vem, @{b.Dados.Nick.ToUpperInvariant()}! contato@{c.Dados.Nick}");
+        await EscreverAsync(a, grupo, "é hoje");
+        await AvisarAsync(grupo, comMencao);
+
+        (await SininhoAsync(b, "conversation_mention")).ShouldHaveSingleItem();
+        (await SininhoAsync(c, "conversation_mention")).ShouldBeEmpty("o e-mail não é uma menção");
+        _push.Enviados.ShouldHaveSingleItem().Aviso.Titulo.ShouldEndWith(" mencionou você em Mesa de sexta");
+        var naLista = await _factory.GetAsync(b, $"{Raiz}/{grupo}");
+        (await naLista.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("isMentioned").GetBoolean().ShouldBeTrue();
+
+        await ChamarAsync(b, HttpMethod.Post, $"{Raiz}/{grupo}/read", new { });
+        (await SininhoAsync(b, "conversation_mention")).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Avisar_ComApelido_CadaUmVeOSeu()
+    {
+        var (a, b, c, grupo) = await GrupoAsync();
+        await LigarAsync(b, "b1");
+        await LigarAsync(c, "c1");
+        await ChamarAsync(b, HttpMethod.Put, $"/api/friends/{a.Id}/alias", new { alias = "Chefe" });
+
+        await AvisarAsync(grupo, await EscreverAsync(a, grupo, "oi"));
+
+        (await SininhoAsync(b)).ShouldHaveSingleItem().GetProperty("data").GetProperty("name").GetString().ShouldBe("Chefe");
+        (await SininhoAsync(c)).ShouldHaveSingleItem().GetProperty("data").GetProperty("name").GetString().ShouldBe(a.Dados.Nome);
+        _push.Enviados.Select(e => e.Aviso.Titulo).ShouldBe(["Chefe em Mesa de sexta", $"{a.Dados.Nome} em Mesa de sexta"], ignoreOrder: true);
     }
 
     [Fact]

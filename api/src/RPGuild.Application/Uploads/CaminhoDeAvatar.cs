@@ -98,6 +98,18 @@ public static class CaminhoDeFotoDeMensagem
 }
 
 /// <summary>
+/// Onde fica a foto de um grupo no bucket: groups/{userId}/{guid}.{ext}. A pasta é de quem sobe (o dono do grupo).
+/// </summary>
+public static class CaminhoDeFotoDeGrupo
+{
+    private static readonly PastaDoUsuario Pasta = new("groups");
+
+    public static string Gerar(Guid userId, string contentType) => Pasta.Gerar(userId, contentType);
+
+    public static bool PertenceAo(Guid userId, string? path) => Pasta.PertenceAo(userId, path);
+}
+
+/// <summary>
 /// Uma pasta por usuário dentro de uma pasta do bucket ({pasta}/{userId}/{guid}.{ext}).
 /// </summary>
 internal sealed class PastaDoUsuario(string pasta)

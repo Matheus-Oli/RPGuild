@@ -83,9 +83,27 @@ public sealed class AmizadeService(
             {
                 var amigo = Usuario(a.Amigo);
                 return new AmigoResponse(
-                    amigo.UserId, amigo.Nome, amigo.Nick, amigo.AvatarUrl, emComum.GetValueOrDefault(amigo.UserId), a.AmigosDesde);
+                    amigo.UserId, amigo.Nome, amigo.Nick, amigo.AvatarUrl, emComum.GetValueOrDefault(amigo.UserId), a.AmigosDesde, a.Apelido);
             }),
         ];
+    }
+
+    /// <summary>
+    /// O apelido é só de quem deu: aparece no lugar do nome para ele, e o amigo não é avisado. Some com a amizade.
+    /// </summary>
+    public async Task<Resultado<Vazio>> DarApelidoAsync(
+        Guid userId, Guid amigoId, DarApelidoRequest request, CancellationToken cancellationToken)
+    {
+        var amizade = await amizades.BuscarDoParAsync(userId, amigoId, cancellationToken);
+        if (amizade is not { Status: StatusDaAmizade.Aceita })
+        {
+            return ErrosDaTaberna.AmizadeNaoEncontrada;
+        }
+
+        var apelido = DarApelidoRequestValidator.Limpar(request.Apelido);
+        amizade.DarApelido(userId, apelido.Length == 0 ? null : apelido);
+        await amizades.SalvarAlteracoesAsync(cancellationToken);
+        return Vazio.Valor;
     }
 
     public async Task<PedidosResponse> ListarPedidosAsync(Guid userId, CancellationToken cancellationToken)

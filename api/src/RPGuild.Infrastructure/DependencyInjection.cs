@@ -118,6 +118,7 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IAmizadeRepository, AmizadeRepository>();
         services.AddScoped<IConversaRepository, ConversaRepository>();
+        services.AddScoped<ICartoesRepository, CartoesRepository>();
         services.AddScoped<INotificacaoRepository, NotificacaoRepository>();
         services.AddScoped<IAssinaturaDePushRepository, AssinaturaDePushRepository>();
         services.AddSingleton<IEnvioDePush, EnvioDeWebPush>();

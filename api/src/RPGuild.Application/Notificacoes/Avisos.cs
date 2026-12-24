@@ -180,6 +180,17 @@ public sealed record MensagemRecebida(
     public const string ChaveDaConversa = "conversationId";
 }
 
+/// <summary>Para quem foi mencionado com @ numa conversa e ainda não leu, mesmo com ela silenciada.</summary>
+/// <param name="GrupoNome">Null na conversa de dois.</param>
+/// <param name="Nome">Quem mencionou.</param>
+public sealed record MencaoNaConversa(
+    [property: JsonPropertyName(MensagemRecebida.ChaveDaConversa)] Guid ConversaId,
+    [property: JsonPropertyName("groupName")] string? GrupoNome,
+    Guid UserId,
+    string Nome,
+    string Nick)
+    : Aviso(TiposDeNotificacao.MencaoNaConversa);
+
 /// <summary>Para os outros membros, quando alguém abre a chamada de voz da campanha. Some quando a chamada acaba.</summary>
 public sealed record ChamadaAberta(
     [property: JsonPropertyName(ChamadaAberta.ChaveDaCampanha)] Guid CampanhaId, string CampanhaNome, Guid UserId, string Nome, string Nick)

@@ -61,6 +61,16 @@ public sealed class FriendsController(AmizadeService amizades) : ControllerBase
         return this.ParaResposta(resultado, _ => NoContent());
     }
 
+    /// <summary>
+    /// O apelido do amigo, que só quem deu vê. Vazio tira.
+    /// </summary>
+    [HttpPut("{userId:guid}/alias")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DarApelido(Guid userId, DarApelidoRequest request, CancellationToken cancellationToken) =>
+        this.ParaResposta(await amizades.DarApelidoAsync(User.Id(), userId, request, cancellationToken), _ => NoContent());
+
     [HttpDelete("{userId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

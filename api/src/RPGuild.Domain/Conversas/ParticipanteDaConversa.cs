@@ -16,6 +16,9 @@ public sealed class ParticipanteDaConversa
     /// <summary>A data da última mensagem lida. Null: nunca abriu a conversa.</summary>
     public DateTimeOffset? LidaAte { get; private set; }
 
+    /// <summary>A pessoa não é avisada das mensagens novas, só das que a mencionam.</summary>
+    public bool Silenciada { get; private set; }
+
     public static ParticipanteDaConversa Entrar(Guid conversaId, Guid userId, DateTimeOffset agora) =>
         new() { ConversaId = conversaId, UserId = userId, EntrouEm = agora };
 
@@ -24,6 +27,8 @@ public sealed class ParticipanteDaConversa
     /// </summary>
     public static ParticipanteDaConversa EntrarNaCampanha(Conversa chat, Guid userId, DateTimeOffset agora) =>
         new() { ConversaId = chat.Id, UserId = userId, EntrouEm = chat.CreatedAt, LidaAte = agora };
+
+    public void Silenciar(bool silenciada) => Silenciada = silenciada;
 
     /// <summary>
     /// A leitura só anda para a frente. Devolve se mudou.

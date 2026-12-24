@@ -43,7 +43,7 @@ public sealed class NotificacaoRepository(AppDbContext db) : INotificacaoReposit
         return await db.Notificacoes
             .Where(n => userIds.Contains(n.UserId)
                 && n.LidaEm == null
-                && n.Tipo == TiposDeNotificacao.MensagemRecebida
+                && (n.Tipo == TiposDeNotificacao.MensagemRecebida || n.Tipo == TiposDeNotificacao.MencaoNaConversa)
                 && EF.Functions.JsonContains(n.Dados, daConversa))
             .ToListAsync(cancellationToken);
     }

@@ -33,18 +33,20 @@ public sealed class AvisosDeMensagem(
 
     public async Task AvisarAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken)
     {
-        // Só a última avisa: numa rajada, sai um aviso só, com o texto mais novo.
-        var mensagem = await conversas.UltimaDeTextoAsync(conversaId, cancellationToken);
-        if (mensagem is null || mensagem.Id != mensagemId)
+        if (await conversas.BuscarMensagemAsync(conversaId, mensagemId, cancellationToken) is not { ApagadaEm: null } mensagem)
         {
             return;
         }
 
+        // Numa rajada, só a última avisa: sai um aviso só, com o texto mais novo. A menção avisa sempre, até na conversa
+        // silenciada.
+        var ehAUltima = (await conversas.UltimaDeTextoAsync(conversaId, cancellationToken))?.Id == mensagemId;
         var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
         var faltaLer = membros
             .Where(m => m.UserId != mensagem.AutorId
                 && m.EntrouEm <= mensagem.CreatedAt
-                && (m.LidaAte is null || m.LidaAte < mensagem.CreatedAt))
+                && (m.LidaAte is null || m.LidaAte < mensagem.CreatedAt)
+                && (mensagem.Mencionados.Contains(m.UserId) || (ehAUltima && !m.Silenciada)))
             .Select(m => m.UserId)
             .ToList();
         if (faltaLer.Count == 0
@@ -57,24 +59,39 @@ public sealed class AvisosDeMensagem(
 
         // Null só na conversa de dois.
         var nome = conversa.NomeDaCampanha ?? conversa.Conversa.Nome;
-        var jaAvisados = (await notificacoes.NaoLidasDaConversaAsync(faltaLer, conversaId, cancellationToken))
-            .Select(n => n.UserId)
-            .ToHashSet();
-        foreach (var userId in faltaLer.Where(id => !jaAvisados.Contains(id)))
+        // Cada um vê quem escreveu pelo apelido que deu.
+        var apelidos = await conversas.ApelidosDadosAAsync(autor.Id, faltaLer, cancellationToken);
+        var jaAvisados = await notificacoes.NaoLidasDaConversaAsync(faltaLer, conversaId, cancellationToken);
+        foreach (var userId in faltaLer)
         {
-            await notificador.NotificarAsync(
-                userId, new MensagemRecebida(conversaId, nome, autor.Id, autor.Nome, autor.Nick), cancellationToken);
+            var quem = apelidos.GetValueOrDefault(userId, autor.Nome);
+            Aviso aviso = mensagem.Mencionados.Contains(userId)
+                ? new MencaoNaConversa(conversaId, nome, autor.Id, quem, autor.Nick)
+                : new MensagemRecebida(conversaId, nome, autor.Id, quem, autor.Nick);
+            // Quem já tem o aviso de menção não precisa do outro.
+            if (!jaAvisados.Any(n => n.UserId == userId && (n.Tipo == aviso.Tipo || n.Tipo == TiposDeNotificacao.MencaoNaConversa)))
+            {
+                await notificador.NotificarAsync(userId, aviso, cancellationToken);
+            }
         }
 
         var aparelhos = await assinaturas.ListarAsync(faltaLer, cancellationToken);
-        if (aparelhos.Count > 0)
+        foreach (var grupo in aparelhos.GroupBy(a => Titulo(
+            apelidos.GetValueOrDefault(a.UserId, autor.Nome), nome, mensagem.Mencionados.Contains(a.UserId))))
         {
-            var titulo = nome is null ? autor.Nome : $"{autor.Nome} em {nome}";
-            var aviso = new AvisoNoAparelho(titulo, TextoDoAviso(mensagem), $"/mensagens/{conversaId}", conversaId);
-            var mortas = await push.EnviarAsync(aparelhos, aviso, cancellationToken);
+            var aviso = new AvisoNoAparelho(grupo.Key, TextoDoAviso(mensagem), $"/mensagens/{conversaId}", conversaId);
+            var mortas = await push.EnviarAsync([.. grupo], aviso, cancellationToken);
             await assinaturas.ApagarAsync(mortas, cancellationToken);
         }
     }
+
+    private static string Titulo(string autor, string? conversa, bool mencao) => (mencao, conversa) switch
+    {
+        (true, null) => $"{autor} mencionou você",
+        (true, _) => $"{autor} mencionou você em {conversa}",
+        (false, null) => autor,
+        _ => $"{autor} em {conversa}",
+    };
 
     /// <summary>
     /// A pessoa leu a conversa ou saiu dela: o aviso some do sininho.
@@ -99,18 +116,13 @@ public sealed class AvisosDeMensagem(
         }
     }
 
-    private static string TextoDoAviso(MensagemDaConversa mensagem) =>
-        mensagem.Texto.Length == 0 && mensagem.Foto is not null ? "Mandou uma foto" : Trecho(mensagem.Texto);
-
-    // Corta sem partir um emoji ao meio.
-    private static string Trecho(string texto)
+    private static string TextoDoAviso(MensagemDaConversa mensagem) => (mensagem.Texto, mensagem.Foto, mensagem.Cartao) switch
     {
-        if (texto.Length <= TrechoTamanhoMaximo)
-        {
-            return texto;
-        }
-
-        var fim = char.IsHighSurrogate(texto[TrechoTamanhoMaximo - 1]) ? TrechoTamanhoMaximo - 1 : TrechoTamanhoMaximo;
-        return $"{texto[..fim].TrimEnd()}…";
-    }
+        ({ Length: > 0 } texto, _, _) => TrechoDoTexto.Cortar(texto, TrechoTamanhoMaximo),
+        (_, not null, _) => "Mandou uma foto",
+        (_, _, { Tipo: TipoDoCartao.Rolagem }) => "Mandou uma rolagem",
+        (_, _, { Tipo: TipoDoCartao.Ficha } ficha) => $"Mandou a ficha {ficha.Nome}",
+        (_, _, { } documento) => $"Mandou o documento {documento.Nome}",
+        _ => string.Empty,
+    };
 }

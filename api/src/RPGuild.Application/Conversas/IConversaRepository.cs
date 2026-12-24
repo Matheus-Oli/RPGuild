@@ -41,6 +41,56 @@ public interface IConversaRepository
     Task<MensagemDaConversa?> BuscarMensagemAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// A mensagem, rastreada, com quem a escreveu.
+    /// </summary>
+    Task<MensagemDaLista?> BuscarComAutorAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<MensagemDaLista>> MensagensPorIdAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Quantas mensagens há de <paramref name="desde"/> em diante e antes do cursor.
+    /// </summary>
+    Task<int> ContarAsync(Guid conversaId, DateTimeOffset desde, CursorDeNotificacoes? apos, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// As mensagens cujo texto casa com a expressão (<see cref="BuscaSemAcento"/>), das mais novas para as mais antigas.
+    /// </summary>
+    Task<IReadOnlyList<MensagemDaLista>> ProcurarAsync(
+        Guid conversaId,
+        DateTimeOffset desde,
+        string padrao,
+        CursorDeNotificacoes? apos,
+        int quantidade,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// As fixadas a partir de <paramref name="desde"/>, a fixada por último primeiro.
+    /// </summary>
+    Task<IReadOnlyList<MensagemDaLista>> FixadasAsync(Guid conversaId, DateTimeOffset desde, CancellationToken cancellationToken);
+
+    Task<int> ContarFixadasAsync(Guid conversaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// As reações das mensagens, na ordem em que foram postas.
+    /// </summary>
+    Task<IReadOnlyList<ReacaoDaLista>> ReacoesAsync(IReadOnlyCollection<Guid> mensagemIds, CancellationToken cancellationToken);
+
+    Task<ReacaoDaMensagem?> BuscarReacaoAsync(Guid mensagemId, Guid userId, CancellationToken cancellationToken);
+
+    Task ApagarReacoesAsync(Guid mensagemId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Dos nicks (normalizados), os ids de quem participa da conversa.
+    /// </summary>
+    Task<IReadOnlyList<Guid>> MencionadosAsync(Guid conversaId, IReadOnlyCollection<string> nicks, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// O apelido que cada um dos <paramref name="por"/> deu à pessoa. Sem quem não deu.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, string>> ApelidosDadosAAsync(
+        Guid userId, IReadOnlyCollection<Guid> por, CancellationToken cancellationToken);
+
+    /// <summary>
     /// A mensagem de texto mais nova que não foi apagada.
     /// </summary>
     Task<MensagemDaConversa?> UltimaDeTextoAsync(Guid conversaId, CancellationToken cancellationToken);
@@ -65,7 +115,7 @@ public interface IConversaRepository
     Task<IReadOnlyList<string>> ApagarMensagensAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Os paths das fotos da conversa.
+    /// Os paths das fotos da conversa, com a do grupo.
     /// </summary>
     Task<IReadOnlyList<string>> FotosDaConversaAsync(Guid conversaId, CancellationToken cancellationToken);
 
@@ -76,7 +126,7 @@ public interface IConversaRepository
     Task<IReadOnlyList<string>> FotosDaContaAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Dos paths dados, os que alguma mensagem ainda usa.
+    /// Dos paths dados, os que alguma mensagem ou grupo ainda usa.
     /// </summary>
     Task<IReadOnlySet<string>> FotosEmUsoAsync(IReadOnlyCollection<string> paths, CancellationToken cancellationToken);
 
@@ -86,13 +136,17 @@ public interface IConversaRepository
 
     void Adicionar(MensagemDaConversa mensagem);
 
+    void Adicionar(ReacaoDaMensagem reacao);
+
+    void Remover(ReacaoDaMensagem reacao);
+
     void Remover(Conversa conversa);
 
     void Remover(ParticipanteDaConversa participante);
 
     /// <summary>
-    /// Devolve false (e esquece o que ia gravar) se a mesma coisa acabou de ser gravada por outra requisição: a conversa do par ou o
-    /// mesmo membro no grupo.
+    /// Devolve false (e esquece o que ia gravar) se a mesma coisa acabou de ser gravada por outra requisição: a conversa do par, o
+    /// mesmo membro no grupo ou a reação da pessoa.
     /// </summary>
     Task<bool> SalvarAsync(CancellationToken cancellationToken);
 }
@@ -101,11 +155,15 @@ public sealed record MembroDaLista(PessoaDaLista Pessoa, DateTimeOffset? LidaAte
 
 public sealed record MensagemDaLista(MensagemDaConversa Mensagem, PessoaDaLista Autor);
 
+public sealed record ReacaoDaLista(Guid MensagemId, string Emoji, PessoaDaLista Pessoa);
+
+/// <param name="Mencionada">Alguma das não lidas menciona a pessoa.</param>
 public sealed record ConversaDaLista(
     Conversa Conversa,
     ParticipanteDaConversa Eu,
     IReadOnlyList<MembroDaLista> Membros,
     MensagemDaLista? Ultima,
     int NaoLidas,
+    bool Mencionada,
     bool SaoAmigos,
     string? NomeDaCampanha);

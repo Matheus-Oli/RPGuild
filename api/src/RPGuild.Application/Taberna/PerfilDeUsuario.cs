@@ -25,10 +25,12 @@ public static class SituacaoDaAmizade
 /// <param name="Status">Um dos valores de <see cref="SituacaoDaAmizade"/>.</param>
 /// <param name="PedidoDeAmizadeId">O pedido pendente (para aceitar, recusar ou cancelar), ou null.</param>
 /// <param name="AmigosDesde">Quando o pedido foi aceito, se são amigos.</param>
+/// <param name="Apelido">O que quem vê deu ao amigo, ou null.</param>
 public sealed record AmizadeComUsuarioResponse(
     string Status,
     [property: JsonPropertyName("requestId")] Guid? PedidoDeAmizadeId,
-    DateTimeOffset? AmigosDesde);
+    DateTimeOffset? AmigosDesde,
+    [property: JsonPropertyName("alias")] string? Apelido = null);
 
 /// <summary>
 /// Perfil de outro usuário (<c>GET /api/users/{nick}</c>). Nunca leva e-mail.

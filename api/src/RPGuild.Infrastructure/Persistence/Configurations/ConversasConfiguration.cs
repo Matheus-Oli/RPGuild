@@ -17,6 +17,7 @@ public sealed class ConversaConfiguration : IEntityTypeConfiguration<Conversa>
         builder.Property(c => c.Nome).HasColumnName("name").HasMaxLength(Conversa.NomeTamanhoMaximo);
         builder.Property(c => c.ChaveDoPar).HasColumnName("pair_key").HasMaxLength(64);
         builder.Property(c => c.CampanhaId).HasColumnName("campaign_id");
+        builder.Property(c => c.FotoPath).HasColumnName("image_path").HasMaxLength(200);
         builder.Property(c => c.AtividadeEm).HasColumnName("activity_at");
         builder.Ignore(c => c.EhGrupo);
 
@@ -55,6 +56,7 @@ public sealed class ParticipanteDaConversaConfiguration : IEntityTypeConfigurati
         builder.Property(p => p.ConversaId).HasColumnName("conversation_id");
         builder.Property(p => p.EntrouEm).HasColumnName("joined_at");
         builder.Property(p => p.LidaAte).HasColumnName("read_until");
+        builder.Property(p => p.Silenciada).HasColumnName("is_muted").HasDefaultValue(false);
 
         builder.HasIndex(p => p.UserId);
 
@@ -85,6 +87,10 @@ public sealed class MensagemDaConversaConfiguration : IEntityTypeConfiguration<M
         builder.Property(m => m.Tipo).HasColumnName("type").HasMaxLength(20).IsRequired();
         builder.Property(m => m.Texto).HasColumnName("text").HasMaxLength(MensagemDaConversa.TextoTamanhoMaximo).IsRequired();
         builder.Property(m => m.ApagadaEm).HasColumnName("deleted_at");
+        builder.Property(m => m.EditadaEm).HasColumnName("edited_at");
+        builder.Property(m => m.FixadaEm).HasColumnName("pinned_at");
+        builder.Property(m => m.RespostaAId).HasColumnName("reply_to_id");
+        builder.Property(m => m.Mencionados).HasColumnName("mentions").HasDefaultValueSql("'{}'::uuid[]").IsRequired();
 
         builder.OwnsOne(m => m.Foto, foto =>
         {
@@ -92,6 +98,15 @@ public sealed class MensagemDaConversaConfiguration : IEntityTypeConfiguration<M
             foto.Property(f => f.Largura).HasColumnName("image_width");
             foto.Property(f => f.Altura).HasColumnName("image_height");
             foto.HasIndex(f => f.Path).HasDatabaseName("ix_conversation_messages_image_path");
+        });
+
+        builder.OwnsOne(m => m.Cartao, cartao =>
+        {
+            cartao.Property(c => c.Tipo).HasColumnName("card_type").HasMaxLength(10).IsRequired();
+            cartao.Property(c => c.ReferenciaId).HasColumnName("card_ref_id");
+            cartao.Property(c => c.CampanhaId).HasColumnName("card_campaign_id");
+            cartao.Property(c => c.Nome).HasColumnName("card_name").HasMaxLength(300).IsRequired();
+            cartao.Property(c => c.Rolagem).HasColumnName("card_roll").HasColumnType("jsonb");
         });
 
         // A página da conversa (as mais novas primeiro) e a contagem das não lidas.
@@ -103,10 +118,47 @@ public sealed class MensagemDaConversaConfiguration : IEntityTypeConfiguration<M
             .HasConstraintName("fk_conversation_messages_conversation_id")
             .OnDelete(DeleteBehavior.Cascade);
 
+        // As fixadas de uma conversa são poucas; o índice só guarda elas.
+        builder.HasIndex(m => m.ConversaId)
+            .HasDatabaseName("ix_conversation_messages_pinned")
+            .HasFilter("pinned_at IS NOT NULL");
+
+        builder.HasIndex(m => m.RespostaAId);
+        builder.HasOne<MensagemDaConversa>()
+            .WithMany()
+            .HasForeignKey(m => m.RespostaAId)
+            .HasConstraintName("fk_conversation_messages_reply_to_id")
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(m => m.AutorId)
             .HasConstraintName("fk_conversation_messages_users_author_id")
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class ReacaoDaMensagemConfiguration : IEntityTypeConfiguration<ReacaoDaMensagem>
+{
+    public void Configure(EntityTypeBuilder<ReacaoDaMensagem> builder)
+    {
+        builder.ToTable("conversation_message_reactions");
+
+        builder.HasKey(r => new { r.MensagemId, r.UserId });
+        builder.Property(r => r.MensagemId).HasColumnName("message_id");
+        builder.Property(r => r.Emoji).HasColumnName("emoji").HasMaxLength(ReacaoDaMensagem.EmojiTamanhoMaximo).IsRequired();
+        builder.HasIndex(r => r.UserId);
+
+        builder.HasOne<MensagemDaConversa>()
+            .WithMany()
+            .HasForeignKey(r => r.MensagemId)
+            .HasConstraintName("fk_conversation_message_reactions_message_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(r => r.UserId)
+            .HasConstraintName("fk_conversation_message_reactions_users_user_id")
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

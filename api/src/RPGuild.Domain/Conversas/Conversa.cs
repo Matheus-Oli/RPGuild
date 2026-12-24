@@ -31,6 +31,9 @@ public sealed class Conversa
     /// <summary>A campanha de que este é o chat (uma conversa por campanha). Null nas outras.</summary>
     public Guid? CampanhaId { get; private set; }
 
+    /// <summary>A foto do grupo, no storage. Null nas outras e no grupo sem foto.</summary>
+    public string? FotoPath { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     /// <summary>A última mensagem (ou a criação): a ordem da lista.</summary>
@@ -46,11 +49,12 @@ public sealed class Conversa
         AtividadeEm = agora,
     };
 
-    public static Conversa Grupo(Guid dono, string nome, DateTimeOffset agora) => new()
+    public static Conversa Grupo(Guid dono, string nome, DateTimeOffset agora, string? fotoPath = null) => new()
     {
         Id = Guid.CreateVersion7(agora),
         Nome = nome,
         OwnerId = dono,
+        FotoPath = fotoPath,
         CreatedAt = agora,
         AtividadeEm = agora,
     };
@@ -74,6 +78,8 @@ public sealed class Conversa
     }
 
     public void Renomear(string nome) => Nome = nome;
+
+    public void TrocarFoto(string? path) => FotoPath = path;
 
     public void PassarPara(Guid novoDono) => OwnerId = novoDono;
 

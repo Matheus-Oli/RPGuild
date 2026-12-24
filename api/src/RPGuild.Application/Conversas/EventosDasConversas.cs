@@ -10,6 +10,11 @@ public interface IConversasTempoReal
 {
     Task MensagemAsync(IReadOnlyCollection<Guid> para, MensagemNaConversaEvento evento, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// A mensagem foi editada, fixada ou ganhou ou perdeu uma reação.
+    /// </summary>
+    Task MensagemMudouAsync(IReadOnlyCollection<Guid> para, MensagemNaConversaEvento evento, CancellationToken cancellationToken);
+
     Task MensagemApagadaAsync(IReadOnlyCollection<Guid> para, MensagemApagadaEvento evento, CancellationToken cancellationToken);
 
     Task LidaAsync(IReadOnlyCollection<Guid> para, ConversaLidaEvento evento, CancellationToken cancellationToken);
@@ -44,8 +49,12 @@ public sealed class EventosDasConversas(IConversasTempoReal tempoReal, ILogger<E
     public const string Atualizada = "updated";
     public const string Excluida = "deleted";
 
-    public Task MensagemAsync(IReadOnlyCollection<Guid> para, Guid conversaId, MensagemResponse mensagem, CancellationToken cancellationToken) =>
-        EmpurrarAsync("mensagem", () => tempoReal.MensagemAsync(para, new(conversaId, mensagem), cancellationToken));
+    // Uma pessoa por vez: cada uma vê a mensagem de um jeito (o trecho citado e o cartão).
+    public Task MensagemAsync(Guid para, Guid conversaId, MensagemResponse mensagem, CancellationToken cancellationToken) =>
+        EmpurrarAsync("mensagem", () => tempoReal.MensagemAsync([para], new(conversaId, mensagem), cancellationToken));
+
+    public Task MensagemMudouAsync(Guid para, Guid conversaId, MensagemResponse mensagem, CancellationToken cancellationToken) =>
+        EmpurrarAsync("mensagem mudou", () => tempoReal.MensagemMudouAsync([para], new(conversaId, mensagem), cancellationToken));
 
     public Task ApagadaAsync(IReadOnlyCollection<Guid> para, Guid conversaId, Guid mensagemId, CancellationToken cancellationToken) =>
         EmpurrarAsync("mensagem apagada", () => tempoReal.MensagemApagadaAsync(para, new(conversaId, mensagemId), cancellationToken));

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Rolagens;
 
 namespace RPGuild.Api.Http;
@@ -12,10 +13,12 @@ namespace RPGuild.Api.Http;
 /// </summary>
 public sealed class NomesDoContratoNaQuery : IBindingMetadataProvider
 {
-    // O filtro de texto do painel de rolagens: "Teste" é "check" no corpo, mas "search" na query.
+    // Os que têm outro nome na query: "Teste" é "check" no corpo, mas "search" no filtro do painel de rolagens.
     private static readonly Dictionary<(Type Tipo, string Propriedade), string> Excecoes = new()
     {
         [(typeof(PainelDeRolagensRequest), nameof(PainelDeRolagensRequest.Teste))] = NomesNaQuery.Busca,
+        [(typeof(BuscarMensagensRequest), nameof(BuscarMensagensRequest.Texto))] = NomesNaQuery.Busca,
+        [(typeof(ListarMensagensRequest), nameof(ListarMensagensRequest.Ate))] = "until",
     };
 
     public void CreateBindingMetadata(BindingMetadataProviderContext context)

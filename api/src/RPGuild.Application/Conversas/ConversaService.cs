@@ -15,6 +15,9 @@ public sealed class ConversaService(
     IConversaRepository conversas,
     IIdentityService identity,
     IStorageService storage,
+    AcessoAConversa acesso,
+    MensagensDaConversa mensagens,
+    CartoesDaConversa cartoes,
     EventosDasConversas eventos,
     AvisosDeMensagem avisos,
     IFilaDeAvisosDeMensagem filaDeAvisos,
@@ -89,9 +92,14 @@ public sealed class ConversaService(
             return ErrosDeConversas.SoAmigosNoGrupo;
         }
 
+        if (request.FotoPath is not null && !FotosDasConversas.EhDeGrupo(userId, request.FotoPath))
+        {
+            return ErrosDeConversas.FotoDeFora;
+        }
+
         var agora = relogio.GetUtcNow();
         var nome = RegrasDaConversa.Limpar(request.Nome);
-        var grupo = Conversa.Grupo(userId, nome, agora);
+        var grupo = Conversa.Grupo(userId, nome, agora, request.FotoPath);
         conversas.Adicionar(grupo);
 
         var dono = ParticipanteDaConversa.Entrar(grupo.Id, userId, agora);
@@ -226,48 +234,18 @@ public sealed class ConversaService(
         return Vazio.Valor;
     }
 
-    /// <summary>
-    /// As mais novas primeiro, paginadas por cursor, desde a entrada da pessoa.
-    /// </summary>
-    public async Task<Resultado<PaginaDeMensagensResponse>> MensagensAsync(
-        Guid userId, Guid conversaId, ListarMensagensRequest request, CancellationToken cancellationToken)
-    {
-        var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
-        if (membros.FirstOrDefault(m => m.UserId == userId) is not { } eu)
-        {
-            return ErrosDeConversas.ConversaNaoEncontrada;
-        }
-
-        var limite = request.LimiteEfetivo;
-        var apos = string.IsNullOrEmpty(request.Cursor) ? null : CursorDeNotificacoes.Decodificar(request.Cursor);
-
-        // Uma a mais para saber se há próxima página.
-        var encontradas = await conversas.MensagensAsync(conversaId, eu.EntrouEm, apos, limite + 1, cancellationToken);
-        var pagina = encontradas.Take(limite).ToList();
-        var proximo = encontradas.Count > limite
-            ? new CursorDeNotificacoes(pagina[^1].Mensagem.CreatedAt, pagina[^1].Mensagem.Id).Codificar()
-            : null;
-        return new PaginaDeMensagensResponse([.. pagina.Select(Resposta)], proximo);
-    }
-
     public async Task<Resultado<MensagemResponse>> EnviarAsync(
         Guid userId, Guid conversaId, EnviarMensagemRequest request, CancellationToken cancellationToken)
     {
-        var conversa = await conversas.BuscarAsync(conversaId, userId, cancellationToken);
-        if (conversa is null)
-        {
-            return ErrosDeConversas.ConversaNaoEncontrada;
-        }
-
         if (request.Foto is not null && !FotosDasConversas.EhDe(userId, request.Foto.Path))
         {
             return ErrosDeConversas.FotoDeFora;
         }
 
-        var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
-        if (!await PodeEscreverAsync(conversa, membros, userId, cancellationToken))
+        var aberta = await acesso.AbrirParaEscreverAsync(userId, conversaId, cancellationToken);
+        if (aberta.Valor is not { } conversa)
         {
-            return conversa.CampanhaId is null ? ErrosDeConversas.NaoSaoAmigos : ErrosDeConversas.ChatDesligado;
+            return aberta.Erro!;
         }
 
         var agora = relogio.GetUtcNow();
@@ -276,12 +254,41 @@ public sealed class ConversaService(
             return ErrosDeConversas.Espere((int)Janela.TotalSeconds);
         }
 
-        var foto = request.Foto is { } f ? new FotoDaMensagem(f.Path!, f.Largura, f.Altura) : null;
-        var mensagem = MensagemDaConversa.Escrever(conversaId, userId, RegrasDaConversa.Limpar(request.Texto), agora, foto: foto);
+        if (request.RespostaAId is { } citadaId)
+        {
+            var citada = await conversas.BuscarMensagemAsync(conversaId, citadaId, cancellationToken);
+            if (citada is not { Tipo: TipoDaMensagem.Texto, ApagadaEm: null } || citada.CreatedAt < conversa.Eu.EntrouEm)
+            {
+                return ErrosDeConversas.CitacaoNaoEncontrada;
+            }
+        }
+
+        CartaoDaMensagem? cartao = null;
+        if (request.Cartao is not null)
+        {
+            var montado = await cartoes.MontarAsync(userId, conversa, request.Cartao, cancellationToken);
+            if (!montado.Sucesso)
+            {
+                return montado.Erro!;
+            }
+
+            cartao = montado.Valor;
+        }
+
+        var texto = RegrasDaConversa.Limpar(request.Texto);
+        var mensagem = MensagemDaConversa.Escrever(
+            conversaId,
+            userId,
+            texto,
+            agora,
+            foto: request.Foto is { } f ? new FotoDaMensagem(f.Path!, f.Largura, f.Altura) : null,
+            cartao: cartao,
+            respostaA: request.RespostaAId,
+            mencionados: await conversas.MencionadosAsync(conversaId, Mencoes.Nicks(texto), cancellationToken));
         conversas.Adicionar(mensagem);
-        conversa.TeveAtividade(agora);
+        conversa.Conversa.TeveAtividade(agora);
         // Quem escreve já viu o que veio antes.
-        membros.First(m => m.UserId == userId).LerAte(agora);
+        conversa.Eu.LerAte(agora);
         await conversas.SalvarAsync(cancellationToken);
 
         var autor = await identity.BuscarPerfilAsync(userId, cancellationToken);
@@ -290,39 +297,60 @@ public sealed class ConversaService(
             return ErrosDeConversas.ConversaNaoEncontrada;
         }
 
-        var resposta = Resposta(new MensagemDaLista(mensagem, new PessoaDaLista(autor.Id, autor.Nome, autor.Nick, autor.AvatarPath)));
-        await eventos.MensagemAsync(Ids(membros), conversaId, resposta, cancellationToken);
+        var naLista = new MensagemDaLista(mensagem, new PessoaDaLista(autor.Id, autor.Nome, autor.Nick, autor.AvatarPath));
+        var resposta = await mensagens.EmpurrarAsync(conversa, naLista, nova: true, cancellationToken);
         filaDeAvisos.Enfileirar(conversaId, mensagem.Id);
         return resposta;
     }
 
     /// <summary>
-    /// Só o autor apaga, e para todo mundo. Apagar de novo não muda nada.
+    /// Silenciar é de cada um: ninguém mais fica sabendo, e o aviso que já estava no sininho some.
     /// </summary>
-    public async Task<Resultado<Vazio>> ApagarMensagemAsync(
-        Guid userId, Guid conversaId, Guid mensagemId, CancellationToken cancellationToken)
+    public async Task<Resultado<ConversaResponse>> SilenciarAsync(
+        Guid userId, Guid conversaId, SilenciarRequest request, CancellationToken cancellationToken)
     {
-        if (await conversas.BuscarAsync(conversaId, userId, cancellationToken) is null)
+        var aberta = await acesso.AbrirAsync(userId, conversaId, cancellationToken);
+        if (aberta.Valor is not { } conversa)
         {
-            return ErrosDeConversas.ConversaNaoEncontrada;
+            return aberta.Erro!;
         }
 
-        var mensagem = await conversas.BuscarMensagemAsync(conversaId, mensagemId, cancellationToken);
-        if (mensagem is not { Tipo: TipoDaMensagem.Texto } || mensagem.AutorId != userId)
+        conversa.Eu.Silenciar(request.Silenciada);
+        await conversas.SalvarAsync(cancellationToken);
+        if (request.Silenciada)
         {
-            return ErrosDeConversas.MensagemNaoEncontrada;
+            await avisos.LimparAsync([userId], conversaId, cancellationToken);
         }
 
-        var foto = mensagem.Foto?.Path;
-        if (mensagem.Apagar(relogio.GetUtcNow()))
+        await eventos.MudouAsync([userId], conversaId, EventosDasConversas.Atualizada, cancellationToken);
+        return await ObterAsync(userId, conversaId, cancellationToken);
+    }
+
+    public async Task<Resultado<ConversaResponse>> TrocarFotoAsync(
+        Guid userId, Guid conversaId, FotoDoGrupoRequest request, CancellationToken cancellationToken)
+    {
+        var grupo = await BuscarGrupoDoDonoAsync(userId, conversaId, cancellationToken);
+        if (!grupo.Sucesso)
         {
+            return grupo.Erro!;
+        }
+
+        if (request.Path is not null && !FotosDasConversas.EhDeGrupo(userId, request.Path))
+        {
+            return ErrosDeConversas.FotoDeFora;
+        }
+
+        var antiga = grupo.Valor!.FotoPath;
+        if (request.Path != antiga)
+        {
+            grupo.Valor.TrocarFoto(request.Path);
+            Registrar(grupo.Valor, userId, request.Path is null ? TipoDaMensagem.FotoTirada : TipoDaMensagem.FotoTrocada, string.Empty);
             await conversas.SalvarAsync(cancellationToken);
-            var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
-            await eventos.ApagadaAsync(Ids(membros), conversaId, mensagemId, cancellationToken);
-            await fotos.ApagarSemUsoAsync(foto is null ? [] : [foto]);
+            await AvisarMudancaAsync(conversaId, cancellationToken);
+            await fotos.ApagarSemUsoAsync(antiga is null ? [] : [antiga]);
         }
 
-        return Vazio.Valor;
+        return await ObterAsync(userId, conversaId, cancellationToken);
     }
 
     public async Task<Resultado<Vazio>> LerAsync(
@@ -362,16 +390,9 @@ public sealed class ConversaService(
     /// </summary>
     public async Task DigitandoAsync(Guid userId, Guid conversaId, CancellationToken cancellationToken)
     {
-        var conversa = await conversas.BuscarAsync(conversaId, userId, cancellationToken);
-        if (conversa is null)
+        if ((await acesso.AbrirParaEscreverAsync(userId, conversaId, cancellationToken)).Valor is { } aberta)
         {
-            return;
-        }
-
-        var membros = await conversas.ParticipantesAsync(conversaId, cancellationToken);
-        if (await PodeEscreverAsync(conversa, membros, userId, cancellationToken))
-        {
-            await eventos.DigitandoAsync([.. Ids(membros).Where(id => id != userId)], conversaId, userId, cancellationToken);
+            await eventos.DigitandoAsync([.. aberta.Ids.Where(id => id != userId)], conversaId, userId, cancellationToken);
         }
     }
 
@@ -448,13 +469,6 @@ public sealed class ConversaService(
         await eventos.MudouAsync(
             Ids(await conversas.ParticipantesAsync(conversaId, cancellationToken)), conversaId, EventosDasConversas.Atualizada, cancellationToken);
 
-    private async Task<bool> PodeEscreverAsync(
-        Conversa conversa, IReadOnlyList<ParticipanteDaConversa> membros, Guid userId, CancellationToken cancellationToken) =>
-        conversa.CampanhaId is { } campanhaId
-            ? await conversas.ChatLigadoAsync(campanhaId, cancellationToken)
-            : conversa.EhGrupo
-                || (membros.FirstOrDefault(m => m.UserId != userId) is { } outro && await SaoAmigosAsync(userId, outro.UserId, cancellationToken));
-
     private async Task<bool> SaoAmigosAsync(Guid userId, Guid outro, CancellationToken cancellationToken) =>
         (await conversas.AmigosEntreAsync(userId, [outro], cancellationToken)).Count > 0;
 
@@ -466,21 +480,19 @@ public sealed class ConversaService(
         c.NomeDaCampanha ?? c.Conversa.Nome,
         c.Conversa.OwnerId,
         c.Conversa.CampanhaId,
-        [.. c.Membros.Select(m => new MembroDaConversaResponse(m.Pessoa.Id, m.Pessoa.Nome, m.Pessoa.Nick, Avatar(m.Pessoa), m.LidaAte))],
-        c.Ultima is null ? null : Resposta(c.Ultima),
+        [.. c.Membros.Select(Membro)],
+        c.Ultima is null ? null : mensagens.Resumo(c.Ultima, c.Eu),
         c.NaoLidas,
         c.Conversa.EhGrupo && c.Eu.LidaAte is null,
         c.Conversa.ChaveDoPar is null || c.SaoAmigos,
-        c.Conversa.AtividadeEm);
+        c.Conversa.AtividadeEm,
+        c.Conversa.FotoPath is null ? null : storage.ObterUrlPublica(c.Conversa.FotoPath),
+        c.Eu.Silenciada,
+        c.Mencionada);
 
-    private MensagemResponse Resposta(MensagemDaLista m) => new(
-        m.Mensagem.Id,
-        new UsuarioDaTaberna(m.Autor.Id, m.Autor.Nome, m.Autor.Nick, Avatar(m.Autor)),
-        m.Mensagem.Tipo,
-        m.Mensagem.Texto,
-        m.Mensagem.ApagadaEm is not null,
-        m.Mensagem.CreatedAt,
-        m.Mensagem.Foto is { } foto ? new(storage.ObterUrlPublica(foto.Path), foto.Largura, foto.Altura) : null);
-
-    private string? Avatar(PessoaDaLista pessoa) => pessoa.AvatarPath is null ? null : storage.ObterUrlPublica(pessoa.AvatarPath);
+    private MembroDaConversaResponse Membro(MembroDaLista membro)
+    {
+        var pessoa = mensagens.Usuario(membro.Pessoa);
+        return new(pessoa.UserId, pessoa.Nome, pessoa.Nick, pessoa.AvatarUrl, membro.LidaAte);
+    }
 }

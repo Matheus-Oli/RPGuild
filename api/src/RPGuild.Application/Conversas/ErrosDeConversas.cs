@@ -36,6 +36,18 @@ public static class ErrosDeConversas
     public static readonly Erro FotoDeFora = new(
         TipoErro.Validacao, "Foto inválida", "Envie a foto pelo site.");
 
+    public static readonly Erro MensagemVazia = new(
+        TipoErro.Validacao, "Mensagem vazia", "Escreva uma mensagem.");
+
+    public static readonly Erro CitacaoNaoEncontrada = new(
+        TipoErro.NaoEncontrado, "Mensagem não encontrada", "A mensagem que você está respondendo não existe mais.");
+
+    public static readonly Erro CartaoIndisponivel = new(
+        TipoErro.NaoEncontrado, "Não deu para mandar", "Isso não existe mais ou não pode ser mandado nesta conversa.");
+
+    public static readonly Erro MuitasFixadas = new(
+        TipoErro.Conflito, "Muitas mensagens fixadas", $"Uma conversa pode ter até {MensagensService.MaximoDeFixadas} mensagens fixadas.");
+
     public static Erro Espere(int segundos) => new(
         TipoErro.MuitasRequisicoes,
         "Devagar",

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using RPGuild.Application.Conversas;
@@ -38,6 +39,12 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
                     && m.AutorId != userId
                     && m.Tipo == TipoDaMensagem.Texto
                     && m.ApagadaEm == null),
+                Mencionada = db.MensagensDasConversas.Any(m =>
+                    m.ConversaId == c.Id
+                    && m.CreatedAt >= p.EntrouEm
+                    && (p.LidaAte == null || m.CreatedAt > p.LidaAte)
+                    && m.Mencionados.Contains(userId)
+                    && m.AutorId != userId),
             })
             .AsNoTracking()
             .ToListAsync(cancellationToken);
@@ -79,6 +86,7 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
                 [.. membros[c.Conversa.Id]],
                 c.Ultima is not null && pessoas.TryGetValue(c.Ultima.AutorId, out var autor) ? new MensagemDaLista(c.Ultima, autor) : null,
                 c.NaoLidas,
+                c.Mencionada,
                 c.Conversa.ChaveDoPar is not null && membros[c.Conversa.Id].Any(m => amigos.Contains(m.Pessoa.Id)),
                 c.Campanha?.Nome)),
         ];
@@ -112,21 +120,112 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     public async Task<IReadOnlyList<MensagemDaLista>> MensagensAsync(
         Guid conversaId, DateTimeOffset desde, CursorDeNotificacoes? apos, int quantidade, CancellationToken cancellationToken)
     {
+        var pagina = Desde(conversaId, desde, apos).OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id).Take(quantidade);
+        return await MaisNovasPrimeiroAsync(pagina, cancellationToken);
+    }
+
+    public Task<int> ContarAsync(Guid conversaId, DateTimeOffset desde, CursorDeNotificacoes? apos, CancellationToken cancellationToken) =>
+        Desde(conversaId, desde, apos).CountAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<MensagemDaLista>> ProcurarAsync(
+        Guid conversaId,
+        DateTimeOffset desde,
+        string padrao,
+        CursorDeNotificacoes? apos,
+        int quantidade,
+        CancellationToken cancellationToken)
+    {
+        var achadas = Desde(conversaId, desde, apos)
+            .Where(m => m.Tipo == TipoDaMensagem.Texto && m.ApagadaEm == null && Regex.IsMatch(m.Texto, padrao, RegexOptions.IgnoreCase))
+            .OrderByDescending(m => m.CreatedAt).ThenByDescending(m => m.Id)
+            .Take(quantidade);
+        return await MaisNovasPrimeiroAsync(achadas, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MensagemDaLista>> FixadasAsync(
+        Guid conversaId, DateTimeOffset desde, CancellationToken cancellationToken) =>
+    [
+        .. (await ComAutor(db.MensagensDasConversas.Where(m => m.ConversaId == conversaId && m.FixadaEm != null && m.CreatedAt >= desde))
+            .AsNoTracking()
+            .ToListAsync(cancellationToken))
+            .OrderByDescending(m => m.Mensagem.FixadaEm),
+    ];
+
+    public Task<int> ContarFixadasAsync(Guid conversaId, CancellationToken cancellationToken) =>
+        db.MensagensDasConversas.CountAsync(m => m.ConversaId == conversaId && m.FixadaEm != null, cancellationToken);
+
+    public Task<MensagemDaLista?> BuscarComAutorAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken) =>
+        ComAutor(db.MensagensDasConversas.Where(m => m.Id == mensagemId && m.ConversaId == conversaId)).SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<MensagemDaLista>> MensagensPorIdAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken) =>
+        await ComAutor(db.MensagensDasConversas.Where(m => ids.Contains(m.Id))).AsNoTracking().ToListAsync(cancellationToken);
+
+    private IQueryable<MensagemDaConversa> Desde(Guid conversaId, DateTimeOffset desde, CursorDeNotificacoes? apos)
+    {
         var consulta = db.MensagensDasConversas.Where(m => m.ConversaId == conversaId && m.CreatedAt >= desde);
-        if (apos is not null)
+        if (apos is null)
         {
-            var (criadaEm, id) = (apos.CriadoEm, apos.Id);
-            consulta = consulta.Where(m => m.CreatedAt < criadaEm || (m.CreatedAt == criadaEm && m.Id < id));
+            return consulta;
         }
 
-        return await (
-            from m in consulta
-            join u in db.Users on m.AutorId equals u.Id
-            orderby m.CreatedAt descending, m.Id descending
-            select new MensagemDaLista(m, new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath)))
-            .Take(quantidade)
-            .AsNoTracking()
+        var (criadaEm, id) = (apos.CriadoEm, apos.Id);
+        return consulta.Where(m => m.CreatedAt < criadaEm || (m.CreatedAt == criadaEm && m.Id < id));
+    }
+
+    // O join com o autor não garante a ordem da página: ela é refeita aqui.
+    private async Task<IReadOnlyList<MensagemDaLista>> MaisNovasPrimeiroAsync(
+        IQueryable<MensagemDaConversa> pagina, CancellationToken cancellationToken) =>
+    [
+        .. (await ComAutor(pagina).AsNoTracking().ToListAsync(cancellationToken))
+            .OrderByDescending(m => m.Mensagem.CreatedAt)
+            .ThenByDescending(m => m.Mensagem.Id),
+    ];
+
+    private IQueryable<MensagemDaLista> ComAutor(IQueryable<MensagemDaConversa> mensagens) =>
+        from m in mensagens
+        join u in db.Users on m.AutorId equals u.Id
+        select new MensagemDaLista(m, new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath));
+
+    public async Task<IReadOnlyList<ReacaoDaLista>> ReacoesAsync(IReadOnlyCollection<Guid> mensagemIds, CancellationToken cancellationToken) =>
+        await (
+            from r in db.ReacoesDasMensagens
+            where mensagemIds.Contains(r.MensagemId)
+            join u in db.Users on r.UserId equals u.Id
+            orderby r.CreatedAt, r.UserId
+            select new ReacaoDaLista(r.MensagemId, r.Emoji, new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath)))
             .ToListAsync(cancellationToken);
+
+    public Task<ReacaoDaMensagem?> BuscarReacaoAsync(Guid mensagemId, Guid userId, CancellationToken cancellationToken) =>
+        db.ReacoesDasMensagens.SingleOrDefaultAsync(r => r.MensagemId == mensagemId && r.UserId == userId, cancellationToken);
+
+    public Task ApagarReacoesAsync(Guid mensagemId, CancellationToken cancellationToken) =>
+        db.ReacoesDasMensagens.Where(r => r.MensagemId == mensagemId).ExecuteDeleteAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Guid>> MencionadosAsync(
+        Guid conversaId, IReadOnlyCollection<string> nicks, CancellationToken cancellationToken) =>
+        nicks.Count == 0
+            ? []
+            : await (
+                from p in db.ParticipantesDasConversas
+                where p.ConversaId == conversaId
+                join u in db.Users on p.UserId equals u.Id
+                where nicks.Contains(u.Nick.ToLower())
+                select u.Id)
+                .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyDictionary<Guid, string>> ApelidosDadosAAsync(
+        Guid userId, IReadOnlyCollection<Guid> por, CancellationToken cancellationToken)
+    {
+        var amizades = await db.Amizades
+            .AsNoTracking()
+            .Where(a => a.Status == StatusDaAmizade.Aceita
+                && ((a.RequesterId == userId && por.Contains(a.AddresseeId)) || (a.AddresseeId == userId && por.Contains(a.RequesterId))))
+            .ToListAsync(cancellationToken);
+        return amizades
+            .Select(a => a.RequesterId == userId ? a.AddresseeId : a.RequesterId)
+            .Zip(amizades, (quem, a) => (quem, apelido: a.ApelidoDadoPor(quem)))
+            .Where(x => x.apelido is not null)
+            .ToDictionary(x => x.quem, x => x.apelido!);
     }
 
     public Task<MensagemDaConversa?> BuscarMensagemAsync(Guid conversaId, Guid mensagemId, CancellationToken cancellationToken) =>
@@ -188,24 +287,35 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
         return fotos;
     }
 
-    public Task<IReadOnlyList<string>> FotosDaConversaAsync(Guid conversaId, CancellationToken cancellationToken) =>
-        PathsAsync(db.MensagensDasConversas.Where(m => m.ConversaId == conversaId), cancellationToken);
+    public async Task<IReadOnlyList<string>> FotosDaConversaAsync(Guid conversaId, CancellationToken cancellationToken) =>
+    [
+        .. await PathsAsync(db.MensagensDasConversas.Where(m => m.ConversaId == conversaId), cancellationToken),
+        .. await FotosDosGruposAsync(db.Conversas.Where(c => c.Id == conversaId), cancellationToken),
+    ];
 
-    public Task<IReadOnlyList<string>> FotosDaContaAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<string>> FotosDaContaAsync(Guid userId, CancellationToken cancellationToken)
     {
         // As conversas que vão embora com ela: as de dois e os grupos sem mais ninguém.
         var somem = db.Conversas.Where(c =>
             db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId == userId)
             && (c.ChaveDoPar != null || !db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId != userId)));
-        return PathsAsync(
-            db.MensagensDasConversas.Where(m => m.AutorId == userId || somem.Any(c => c.Id == m.ConversaId)), cancellationToken);
+        return
+        [
+            .. await PathsAsync(
+                db.MensagensDasConversas.Where(m => m.AutorId == userId || somem.Any(c => c.Id == m.ConversaId)), cancellationToken),
+            .. await FotosDosGruposAsync(somem, cancellationToken),
+        ];
     }
 
     public async Task<IReadOnlySet<string>> FotosEmUsoAsync(IReadOnlyCollection<string> paths, CancellationToken cancellationToken) =>
         await db.MensagensDasConversas
             .Where(m => m.Foto != null && paths.Contains(m.Foto.Path))
             .Select(m => m.Foto!.Path)
+            .Union(db.Conversas.Where(c => c.FotoPath != null && paths.Contains(c.FotoPath)).Select(c => c.FotoPath!))
             .ToHashSetAsync(cancellationToken);
+
+    private static async Task<IReadOnlyList<string>> FotosDosGruposAsync(IQueryable<Conversa> conversas, CancellationToken cancellationToken) =>
+        await conversas.Where(c => c.FotoPath != null).Select(c => c.FotoPath!).ToListAsync(cancellationToken);
 
     private static async Task<IReadOnlyList<string>> PathsAsync(IQueryable<MensagemDaConversa> mensagens, CancellationToken cancellationToken) =>
         await mensagens.Where(m => m.Foto != null).Select(m => m.Foto!.Path).ToListAsync(cancellationToken);
@@ -215,6 +325,10 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
     public void Adicionar(ParticipanteDaConversa participante) => db.ParticipantesDasConversas.Add(participante);
 
     public void Adicionar(MensagemDaConversa mensagem) => db.MensagensDasConversas.Add(mensagem);
+
+    public void Adicionar(ReacaoDaMensagem reacao) => db.ReacoesDasMensagens.Add(reacao);
+
+    public void Remover(ReacaoDaMensagem reacao) => db.ReacoesDasMensagens.Remove(reacao);
 
     public void Remover(Conversa conversa) => db.Conversas.Remove(conversa);
 
