@@ -23,7 +23,7 @@ export function Preferencias({ meuId }: { meuId: string }) {
           />
         )}
         <Chave rotulo="Som dos dados" ligada={som.ligado} onAlternar={som.alternar} />
-        <Chave rotulo="Modo escuro" ligada={tema === 'escuro'} onAlternar={() => alternar()} />
+        <Chave rotulo="Modo escuro" ligada={tema === 'escuro'} onAlternar={alternar} />
         <Chave rotulo="Botão do tour" ligada={tour.visivel} onAlternar={tour.alternar} />
       </div>
     </Grupo>
