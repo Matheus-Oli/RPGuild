@@ -334,8 +334,8 @@ export function Hero() {
               <span className="h-px w-[72px] bg-papiro" />
             </div>
             <p className="relative m-0 max-w-[600px] text-[17px] leading-[27px] text-claro lg:text-xl lg:leading-8">
-              Agende sessões, crie fichas, faça rolagens com histórico e guarde a lore da campanha.
-              Tudo da sua mesa, antes, durante e depois da sessão.
+              Fichas, mapa, dados, voz, música e a lore da campanha. Tudo da sua mesa, antes,
+              durante e depois da sessão.
             </p>
             <div className="relative mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
               {logado ? (

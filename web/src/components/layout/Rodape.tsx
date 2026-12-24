@@ -38,7 +38,7 @@ export function Rodape() {
       >
         <div className="col-span-full flex max-w-[340px] flex-col gap-5 lg:col-span-1">
           <p className="m-0 text-lg leading-7 text-claro">
-            Todas as suas mesas, agora com rolagens, agenda e conexões com seus amigos!
+            Todas as suas mesas, com fichas, dados, voz, música e os seus amigos por perto!
           </p>
         </div>
         <div className="flex flex-col gap-2.5">

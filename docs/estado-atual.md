@@ -38,7 +38,7 @@ Pontos para a Fase 4 (deploy), por causa do uso aberto:
 - **Imagens:** a cota grátis do Supabase Storage é de 1 GB.
 - **Rate limit** por usuário e por IP na API: feito em 24/12/2026 (`api/README.md`, Limite de requisições).
 - **Termos de uso e política de privacidade** publicados no site.
-- **Imagens da Início com possíveis direitos de terceiros:** trocar a arte de Cyberpunk (capa "Noite em Neon"), as fichas do D&D Beyond e de Ordem Paranormal (imagem da seção Fichas) e, talvez, o GIF do hero (paisagem com ruínas, que também vira a capa "As Ruínas de Valdrak").
+- **Imagens da Início com possíveis direitos de terceiros:** trocar a arte de Cyberpunk (capa "Noite em Neon") e, talvez, o GIF do hero (paisagem com ruínas, que também vira a capa "As Ruínas de Valdrak").
 
 ## Andamento da Fase 2 (back-end) — 01/12/2026
 

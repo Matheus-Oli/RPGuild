@@ -1,0 +1,27 @@
+/* Troca de tema: a cor nova sobe de baixo para cima (lib/tema.ts). Efeito do Skiper UI, https://skiper-ui.com/v1/skiper26 */
+::view-transition-group(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: -1;
+}
+::view-transition-new(root) {
+  animation-name: tema-sobe;
+  mix-blend-mode: normal;
+}
+@keyframes tema-sobe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.trocando-tema *,
+.trocando-tema *::before,
+.trocando-tema *::after {
+  transition: none !important;
+}

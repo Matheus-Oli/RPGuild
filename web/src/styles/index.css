@@ -258,7 +258,9 @@
 }
 
 @import './layout.css';
+@import './tema.css';
 @import './inicio.css';
+@import './inicio-visuais.css';
 @import './contas.css';
 @import './taberna.css';
 @import './notificacoes.css';
