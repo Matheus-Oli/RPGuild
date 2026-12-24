@@ -563,7 +563,7 @@ Em `src/features/voz/`. A API está em `api/README.md` ("Chamada de voz").
 - `foraDoNavegador.ts` e `ChamadaPorCima.tsx`: a mesma lista numa janelinha por cima dos outros programas (Document Picture-in-Picture, só no Chrome e no Edge do PC). Ela não fica transparente nem aparece sobre jogo em tela cheia exclusiva: é limite do navegador.
 - Fone (`mudarFone`): desligado, a pessoa não ouve ninguém e o microfone vai junto; ao ligar, o microfone volta como estava. Ligar o microfone liga o fone. Os outros veem o fone cortado no avatar.
 - `atalho.ts`: a tecla que liga e desliga o microfone (padrão Alt + M), trocada nos ajustes da tela da chamada. Só funciona com o site ou a janelinha em foco: o navegador não ouve teclas dentro de outros programas.
-- `sonsDosBotoes.ts`: o som curto ao desligar e ligar o microfone (botão ou atalho) e o fone, só para quem clicou e na saída de som da chamada (Chrome e Edge; nos outros, na saída padrão). Desligar desce, ligar sobe.
+- `sonsDaChamada.ts`: um som curto para cada ação. Entrar e sair tocam para todos na chamada (menos para quem está com o fone desligado; trocar de aba não toca). Ligar e desligar o microfone (botão ou atalho) e o fone, só para quem clicou. Sai pela saída de som da chamada (Chrome e Edge; nos outros, pela padrão).
 - `musicaComVoz.ts`: a música (mesa, sons por cima, YouTube e trilha do site) abaixa enquanto outra pessoa fala.
 - Sem microfone ou sem permissão, a pessoa entra só ouvindo. No iPhone o site não muda volume: lá não há volume por pessoa e a música não abaixa.
 - Para testar numa máquina só: Chrome com `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`.
