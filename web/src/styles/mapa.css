@@ -227,7 +227,8 @@
   font-family: var(--font-cinzel);
   font-size: 17px;
   font-weight: 700;
-  color: var(--tinta);
+  /* A cabeça é clara nos dois temas. */
+  color: #121212;
 }
 
 /* Ao colocar: cai e assenta */

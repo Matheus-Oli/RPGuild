@@ -17,12 +17,18 @@ import { avisar } from '@/lib/avisos'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
 import { AlfineteNoMapa } from './AlfineteNoMapa'
+import { useMapaLivre } from './useMapaLivre'
 import { useZoomDoMapa } from './useZoomDoMapa'
 
 export interface MapaComAlfinetesProps {
   detalhe: DetalheDaCampanha
   mapa: MapaDaCampanha & { imageUrl: string }
   meuId: string | undefined
+  /**
+   * No PC, a imagem cabe inteira na moldura (que ocupa o lugar que tiver), a roda do mouse amplia e
+   * arrastar move o mapa. Sem isto, a imagem tem a largura da página e o zoom é só do celular.
+   */
+  livre?: boolean
 }
 
 /** Quanto tempo o alfinete recém-colocado fica com a animação de "espetar". */
@@ -32,13 +38,20 @@ const DURACAO_DO_ESPETAR = 700
  * O mapa com os alfinetes: `acoes` (COLOCAR ALFINETE / CANCELAR) e `corpo` (a imagem, o zoom e a
  * escolha do personagem). Vai na seção da página da campanha e na janela da ficha.
  */
-export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesProps) {
+export function useMapaComAlfinetes({
+  detalhe,
+  mapa,
+  meuId,
+  livre = false,
+}: MapaComAlfinetesProps) {
   const queryClient = useQueryClient()
   const chave = chaveDoMapa(detalhe.id)
   const fichas = useFichas(detalhe.id)
   const moldura = useRef<HTMLDivElement>(null)
   const palco = useRef<HTMLDivElement>(null)
-  const zoom = useZoomDoMapa(moldura)
+  const zoomDoCelular = useZoomDoMapa(moldura)
+  const mapaLivre = useMapaLivre(moldura, livre)
+  const zoom = livre ? mapaLivre : zoomDoCelular
   const [colocando, setColocando] = useState(false)
   const [ponto, setPonto] = useState<{ x: number; y: number } | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
@@ -104,7 +117,7 @@ export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesPr
   }
 
   const aoClicarNoMapa = (e: MouseEvent<HTMLDivElement>) => {
-    if ((e.target as Element).closest('.mp-pino')) return
+    if ((e.target as Element).closest('.mp-pino') || mapaLivre.arrastou()) return
     setAberto(null)
     if (!colocando) return
     const caixa = palco.current?.getBoundingClientRect()
@@ -125,7 +138,7 @@ export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesPr
         <X aria-hidden="true" size={15} strokeWidth={1.8} /> CANCELAR
       </Button>
     ) : (
-      <span title={semFichas ? dicaSemFichas : undefined}>
+      <span title={semFichas ? dicaSemFichas : livre ? 'Colocar alfinete' : undefined}>
         <Button
           type="button"
           size="linha"
@@ -136,7 +149,8 @@ export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesPr
             setColocando(true)
           }}
         >
-          <MapPin aria-hidden="true" size={15} strokeWidth={1.8} /> COLOCAR ALFINETE
+          <MapPin aria-hidden="true" size={15} strokeWidth={1.8} />{' '}
+          <span className="mp-rotulo">COLOCAR ALFINETE</span>
         </Button>
       </span>
     ),
@@ -157,6 +171,7 @@ export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesPr
           ref={moldura}
           className={cn(
             'mp-moldura',
+            livre && 'livre',
             colocando && 'colocando',
             zoom.vista.escala > 1 && 'ampliada',
           )}
@@ -166,6 +181,7 @@ export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesPr
             className="mp-palco"
             style={
               {
+                ...(livre && mapaLivre.tamanho),
                 transform: `translate(${zoom.vista.x}px, ${zoom.vista.y}px) scale(${zoom.vista.escala})`,
                 '--mp-escala': zoom.vista.escala,
               } as CSSProperties
@@ -177,6 +193,7 @@ export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesPr
               alt="Mapa da campanha"
               className="mp-imagem"
               draggable={false}
+              onLoad={livre ? mapaLivre.aoCarregar : undefined}
             />
             {mapa.pins.map((alfinete) => (
               <AlfineteNoMapa
@@ -194,7 +211,7 @@ export function useMapaComAlfinetes({ detalhe, mapa, meuId }: MapaComAlfinetesPr
             ))}
           </div>
 
-          <div className="mp-zoom lg:hidden">
+          <div className={cn('mp-zoom', !livre && 'lg:hidden')}>
             <button
               type="button"
               aria-label="Ampliar o mapa"

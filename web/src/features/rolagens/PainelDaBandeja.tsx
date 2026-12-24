@@ -65,11 +65,14 @@ interface PainelDaBandejaProps {
    * `flutuante`: no PC (a partir de 1024 px), um painel no canto inferior direito, saindo do botão,
    * com o pote à esquerda e o resto à direita; a página atrás continua usável. Move pelo cabeçalho
    * e muda de tamanho pelas bordas: o pote e a coluna da direita crescem junto, o cabeçalho não. `gaveta`: no
-   * celular, subindo de baixo. Nenhum dos dois tem fundo escuro: não é um popup.
+   * celular, subindo de baixo. `painel`: encaixada na tela, no lugar onde foi desenhada (Modo sessão).
+   * Nenhum deles tem fundo escuro: não é um popup.
    */
-  como: 'flutuante' | 'gaveta'
+  como: 'flutuante' | 'gaveta' | 'painel'
   /** A ficha aberta na tela (na página da ficha): o card do pedido responde com ela, se for sua. */
   fichaId?: string
+  /** Ao fechar pelo X, além de fechar a bandeja. */
+  aoFechar?: () => void
 }
 
 /**
@@ -78,10 +81,14 @@ interface PainelDaBandejaProps {
  * passa pelo pote. Esc fecha (com as cores abertas, fecha só elas); o foco vai para o título ao
  * abrir. Clicar fora não fecha: a ficha atrás continua usável com a bandeja aberta.
  */
-export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProps) {
+export function PainelDaBandeja({ campanha, como, fichaId, aoFechar }: PainelDaBandejaProps) {
   const queryClient = useQueryClient()
   const { usuario } = useUsuario()
-  const { fechar } = useBandejaDaTela(campanha.id)
+  const bandeja = useBandejaDaTela(campanha.id)
+  const fechar = () => {
+    bandeja.fechar()
+    aoFechar?.()
+  }
   const som = useSomDosDados()
   const tituloId = useId()
   const corId = useId()
@@ -90,6 +97,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
   const paletaRef = useRef<HTMLButtonElement>(null)
   const corRef = useRef<HTMLDivElement>(null)
   const flutuante = como === 'flutuante'
+  const encaixada = como === 'painel'
   const {
     ref: janelaRef,
     estilo: estiloDaJanela,
@@ -110,9 +118,10 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
       void queryClient.invalidateQueries({ queryKey: chaveDoFeedDaBandeja(campanha.id) })
   })
 
+  // Encaixada, ela já nasce na tela: não tira o foco de ninguém.
   useEffect(() => {
-    tituloRef.current?.focus({ preventScroll: true })
-  }, [])
+    if (!encaixada) tituloRef.current?.focus({ preventScroll: true })
+  }, [encaixada])
 
   /** Só o mestre: o Opposed do Fabula Ultima empatou, e ele pede o mesmo Check de novo. */
   const repetir = async (anterior: PedidoDeTeste) => {
@@ -157,9 +166,9 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
     return () => document.removeEventListener('pointerdown', clique)
   }, [corAberta])
 
-  // Esc fecha primeiro as cores; só com elas fechadas fecha a bandeja.
+  // Esc fecha primeiro as cores; só com elas fechadas fecha a bandeja (a encaixada só fecha pelo X).
   const tecla = (e: Pick<KeyboardEvent, 'key' | 'defaultPrevented' | 'stopPropagation'>) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return
+    if (e.key !== 'Escape' || e.defaultPrevented || (encaixada && !corAberta)) return
     e.stopPropagation()
     if (corAberta) fecharCor(true)
     else fechar()
@@ -188,7 +197,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
     <aside
       ref={janelaRef}
       id="bandeja-da-mesa"
-      className={cn('bj', flutuante ? 'bj-flutuante' : 'bj-gaveta')}
+      className={cn('bj', `bj-${como}`)}
       style={estiloDaJanela}
       role={flutuante ? 'dialog' : undefined}
       aria-labelledby={tituloId}
@@ -296,6 +305,7 @@ export function PainelDaBandeja({ campanha, como, fichaId }: PainelDaBandejaProp
       </AreaDeRolagem>
     </aside>
   )
+  if (encaixada) return painel
   // Num portal: dentro de um ancestral com `transform`, o `fixed` ficaria preso nele.
   return createPortal(painel, document.body)
 }

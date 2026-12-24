@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronRight,
+  MonitorPlay,
   PanelLeftClose,
   PanelLeftOpen,
   Volume2,
@@ -12,6 +13,7 @@ import { Link } from 'react-router'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
 import { cn } from '@/lib/utils'
 import type { AreaDaCampanha, IdDaArea } from './areas'
+import { useNovidades } from './novidades'
 import { ancoraDaSecao, SECOES, type IdDaSecao } from './secoes'
 
 export interface MenuDaCampanhaProps {
@@ -111,6 +113,7 @@ function Ramos({
  * lembra a escolha.
  */
 export function MenuLateral({
+  campanhaId,
   nome,
   areas,
   area,
@@ -120,8 +123,10 @@ export function MenuLateral({
   ehNova,
   naoLidas,
   naChamada,
-}: MenuDaCampanhaProps & { nome: string }) {
+}: MenuDaCampanhaProps & { campanhaId: string; nome: string }) {
   const estreita = useTelaEstreita()
+  const { ehNova: ehNovidade, marcarVista } = useNovidades()
+  const sessaoNova = ehNovidade('modo-sessao')
   const [recolhido, setRecolhido] = useState(() => lerJson(CHAVE_RECOLHIDO, false))
   /** Clicar na área que já está aberta esconde os atalhos dela; trocar de área mostra de novo. */
   const [semRamos, setSemRamos] = useState(false)
@@ -153,6 +158,16 @@ export function MenuLateral({
         )}
       </div>
       {!soIcones && <p className="camp-lat-nome">{nome}</p>}
+      <Link
+        to={`/campanhas/${campanhaId}/sessao`}
+        className="camp-lat-sessao"
+        title="Modo sessão: ficha, mapa, bandeja, música e chat numa tela só"
+        onClick={() => marcarVista('modo-sessao')}
+      >
+        <MonitorPlay aria-hidden="true" size={22} strokeWidth={1.7} />
+        <span className={cn('flex-auto', soIcones && 'sr-only')}>Modo sessão</span>
+        {sessaoNova && (soIcones ? <span className="camp-novidade-ponto" /> : <Selo />)}
+      </Link>
       <nav aria-label="Seções da campanha" className="camp-lat-meio" data-tour="campanha-menu">
         <ul className="camp-painel-lista">
           {areas.map(({ id, titulo, icone: Icone, secoes }) => {

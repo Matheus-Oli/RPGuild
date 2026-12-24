@@ -2,20 +2,16 @@ import { BookOpen, ScrollText, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
-import { Button } from '@/components/ui/button'
 import { Abas } from '@/features/campanhas/pagina/Abas'
 import { useMapaComAlfinetes } from '@/features/campanhas/pagina/mapa/useMapaComAlfinetes'
-import { ConteudoDosDocumentos } from '@/features/campanhas/pagina/SecaoDocumentos'
-import { AbrirDocumentoNaJanela } from '@/features/documentos/abrirNaJanela'
-import { EditorDoDocumento } from '@/features/documentos/EditorDoDocumento'
 import { BotaoMaximizar, DicaDaJanela } from '@/features/rolagens/JanelaFlutuante'
 import { BORDAS, useJanelaMovel, type OpcoesDaJanela } from '@/features/rolagens/useJanelaMovel'
 import { modalAberto } from '@/features/tours/dom'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import { useDocumento } from '@/lib/api/documentos'
 import type { MapaDaCampanha } from '@/lib/api/mapa'
 import { useUsuario } from '@/lib/api/me'
 import { cn } from '@/lib/utils'
+import { DocumentosNaJanela } from './DocumentosNaJanela'
 import { useMapaNaTela } from './useMapaNaTela'
 
 type AbaDaJanela = 'documentos' | 'mapa'
@@ -24,38 +20,6 @@ const OPCOES_DA_JANELA: OpcoesDaJanela = {
   chave: 'rpguild.ficha.janela-da-campanha',
   larguraMinima: 380,
   alturaMinima: 320,
-}
-
-function DocumentoNaJanela({
-  id,
-  campanha,
-  aoVoltar,
-}: {
-  id: string
-  campanha: DetalheDaCampanha
-  aoVoltar: () => void
-}) {
-  const documento = useDocumento(id)
-  const outraCampanha = documento.data && documento.data.campaignId !== campanha.id
-  if (documento.error || outraCampanha)
-    return (
-      <div className="dv-janela-vazio">
-        <b>Não foi possível abrir o documento</b>
-        <span>Ele não existe mais ou você não tem permissão para vê-lo.</span>
-        <Button type="button" size="linha" onClick={aoVoltar}>
-          VOLTAR PARA OS DOCUMENTOS
-        </Button>
-      </div>
-    )
-  if (!documento.data) return <p className="jc-carregando">Carregando…</p>
-  return (
-    <EditorDoDocumento
-      key={id}
-      inicial={documento.data}
-      campanha={campanha}
-      naJanela={{ aoVoltar }}
-    />
-  )
 }
 
 function MapaNaJanela({
@@ -175,17 +139,11 @@ export function JanelaDaCampanha({ campanha, como, aberta, onFechar }: JanelaDaC
       <AreaDeRolagem className="jc-rolagem" rotulo={abaAtual === 'mapa' ? 'Mapa' : 'Documentos'}>
         {/* As duas abas ficam montadas: trocar de aba não perde o documento aberto. */}
         <div className="jc-corpo" hidden={abaAtual !== 'documentos'}>
-          <AbrirDocumentoNaJanela.Provider value={setDocumentoId}>
-            {documentoId ? (
-              <DocumentoNaJanela
-                id={documentoId}
-                campanha={campanha}
-                aoVoltar={() => setDocumentoId(null)}
-              />
-            ) : (
-              <ConteudoDosDocumentos detalhe={campanha} />
-            )}
-          </AbrirDocumentoNaJanela.Provider>
+          <DocumentosNaJanela
+            campanha={campanha}
+            documentoId={documentoId}
+            aoTrocar={setDocumentoId}
+          />
         </div>
         {mapa && (
           <div className="jc-corpo" hidden={abaAtual !== 'mapa'}>

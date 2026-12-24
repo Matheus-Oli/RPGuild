@@ -1,10 +1,11 @@
 import { Blend, Pause, Play, Repeat1, SkipBack, SkipForward, Square } from 'lucide-react'
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import { CapaDaMusica } from '@/features/musica/CapaDaMusica'
 import { ControleDeVolume } from '@/features/musica/ControleDeVolume'
 import { useSonsPorCima } from '@/features/musica/sonsPorCima'
 import { tempo } from '@/features/musica/tempo'
 import { useArraste } from '@/features/musica/useArraste'
+import { usePontoNaTela } from '@/features/musica/usePontoNaTela'
 import { mudarTransicao, pontoAtual, type Musica, type Tocador } from '@/lib/api/musicas'
 import { cn } from '@/lib/utils'
 import { PorCima } from './PorCima'
@@ -13,17 +14,6 @@ import type { ControleDoTocador } from './useControleDoTocador'
 
 /** Passado este ponto, "Anterior" recomeça a música em vez de voltar uma (ms). */
 const VOLTA_AO_COMECO_MS = 3000
-
-/** O ponto da música, atualizado na tela a cada meio segundo enquanto toca. */
-function usePontoNaTela(tocador: Tocador) {
-  const [, setTique] = useState(0)
-  useEffect(() => {
-    if (!tocador.playing) return
-    const id = window.setInterval(() => setTique((n) => n + 1), 500)
-    return () => window.clearInterval(id)
-  }, [tocador])
-  return tocador.track ? pontoAtual(tocador) : 0
-}
 
 /** O ponto da música: arrastar (ou usar as setas) muda para todos ao soltar. */
 function Progresso({
@@ -62,12 +52,15 @@ export function BarraDoPlayer({
   tocador: t,
   lista,
   controle,
+  semPorCima = false,
   children,
 }: {
   campanhaId: string
   tocador: Tocador
   lista: Musica[]
   controle: ControleDoTocador
+  /** Os sons por cima ficam em outro lugar da tela (Modo sessão). */
+  semPorCima?: boolean
   /** A prévia do mestre, no alto da barra. */
   children?: ReactNode
 }) {
@@ -90,7 +83,7 @@ export function BarraDoPlayer({
         </div>
       )}
       {children}
-      <PorCima campanhaId={campanhaId} sons={sons} aplicar={aplicar} />
+      {!semPorCima && <PorCima campanhaId={campanhaId} sons={sons} aplicar={aplicar} />}
       <div className="mu-player-musica">
         {musica && <CapaDaMusica />}
         <span className="min-w-0">

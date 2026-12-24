@@ -1,0 +1,846 @@
+/* Modo sessão (src/features/campanhas/sessao): a tela única para jogar no computador. A página não rola;
+   cada parte rola por dentro. Fora de @layer: precisa vencer os ajustes de tela cheia das partes. */
+
+.ss {
+  --linha-da-sessao: rgb(var(--tinta-rgb) / 0.16);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--papiro-escuro);
+  color: var(--tinta);
+}
+
+/* ---------- a barra de cima ---------- */
+.ss-topo {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--linha-da-sessao);
+  background: var(--papiro);
+}
+.ss-topo h1 {
+  flex: 1 1 0;
+  min-width: 60px;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-cinzel);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-partes {
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  gap: 2px;
+}
+.ss-partes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.66);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ss-partes button:hover {
+  background: rgb(var(--tinta-rgb) / 0.06);
+}
+.ss-partes button[aria-pressed='true'] {
+  border-bottom-color: var(--azul-escuro);
+  color: var(--tinta);
+}
+.ss-topo-lado {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+/* Sem espaço para os nomes, ficam os ícones (o nome aparece ao passar o mouse). */
+@media (max-width: 1439.98px) {
+  .ss-partes button {
+    padding-inline: 13px;
+  }
+  .ss-partes button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.ss-voz-topo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+}
+.ss-voz-topo > button:first-child {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.ss-voz-topo .voz-botao {
+  width: 38px;
+  height: 38px;
+}
+
+/* ---------- botões ---------- */
+.ss-bt,
+.ss-acao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.26);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ss-bt:hover,
+.ss-bt.ligado {
+  background: rgb(var(--tinta-rgb) / 0.07);
+}
+.ss-sair {
+  border-radius: 999px;
+}
+.ss-acao {
+  border-color: transparent;
+  color: #fff;
+}
+.ss-acao.cura {
+  background: #2f7d4a;
+}
+.ss-acao.cura:hover {
+  background: #276a3e;
+}
+.ss-acao.dano {
+  background: #a83232;
+}
+.ss-acao.dano:hover {
+  background: #8f2929;
+}
+.ss-acao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ss-icone {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgb(var(--tinta-rgb) / 0.72);
+  cursor: pointer;
+}
+.ss-icone:hover {
+  background: rgb(var(--tinta-rgb) / 0.08);
+  color: var(--tinta);
+}
+.ss-bt:focus-visible,
+.ss-acao:focus-visible,
+.ss-icone:focus-visible,
+.ss-partes button:focus-visible,
+.ss-pers-bt:focus-visible,
+.ss-pilulas button:focus-visible,
+.ss-lista-tocar:focus-visible,
+.ss-voz-topo > button:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: -2px;
+}
+
+/* ---------- as colunas ---------- */
+.ss-meio {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 10px;
+}
+.ss-coluna {
+  display: flex;
+  flex: 0 1 var(--largura);
+  flex-direction: column;
+  min-width: 230px;
+  min-height: 0;
+}
+.ss-coluna.cresce {
+  flex: 1 1 0;
+  min-width: 260px;
+}
+.ss-coluna[hidden],
+.ss-metade[hidden] {
+  display: none;
+}
+.ss-metade {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.ss-metade-chat {
+  flex: 0 1 var(--altura, 45%);
+}
+.ss-painel {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha-da-sessao);
+  border-radius: 14px;
+  background: var(--papiro);
+}
+.ss-painel-cab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 7px 0 14px;
+  border-bottom: 1px solid var(--linha-da-sessao);
+}
+.ss-painel-cab > svg {
+  flex: none;
+}
+.ss-painel-cab h2 {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 0 0 2px;
+  overflow: hidden;
+  font-family: var(--font-cinzel);
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-divisoria {
+  position: relative;
+  flex: none;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.ss-divisoria.deitada {
+  width: auto;
+  height: 10px;
+  cursor: row-resize;
+}
+.ss-divisoria::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 22px) 3px;
+  border-radius: 999px;
+  background: rgb(var(--tinta-rgb) / 0.26);
+}
+.ss-divisoria.deitada::after {
+  inset: 3px calc(50% - 22px);
+}
+.ss-divisoria:hover::after,
+.ss-divisoria:focus-visible::after {
+  background: var(--azul-escuro);
+}
+.ss-divisoria:focus-visible {
+  outline: none;
+}
+.ss-aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 18px;
+  color: var(--muted-foreground);
+}
+.ss-aviso p {
+  margin: 0;
+}
+
+/* ---------- a ficha ---------- */
+.ss-ficha {
+  gap: 12px;
+  padding: 0 12px 14px;
+}
+/* O resumo gruda no alto da coluna, colado nas bordas dela. */
+.ss-ficha .fm-topo {
+  top: 0;
+  margin: 0 -12px;
+  padding: 10px 12px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: var(--papiro);
+  box-shadow: none;
+}
+.ss-ficha .rf-modo {
+  padding: 0;
+  border: 0;
+}
+.ss-ficha .rf-convite,
+.ss-ficha .rf-escondida small {
+  display: none;
+}
+.ss-ficha .rf-hist {
+  margin: 0;
+}
+.ss-pilulas {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--linha-da-sessao);
+}
+.ss-pilulas button {
+  max-width: 100%;
+  min-height: 30px;
+  padding: 3px 12px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.26);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ss-pilulas button[aria-pressed='true'] {
+  border-color: var(--azul-escuro);
+  background: var(--azul-escuro);
+  color: var(--papiro);
+}
+
+/* ---------- o grupo ---------- */
+.ss-grupo-abas {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.ss-grupo-abas .fx-abas {
+  min-width: 0;
+  width: 100%;
+}
+.ss-grupo-abas > .relative {
+  flex: none;
+}
+.ss-grupo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px 12px;
+  list-style: none;
+}
+.ss-pers {
+  container-type: inline-size;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha-da-sessao);
+  border-radius: 12px;
+  background: var(--folha);
+}
+.ss-pers.aberto {
+  border-color: var(--azul-escuro);
+}
+.ss-pers-bt {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ss-pers-bt:hover {
+  background: rgb(var(--tinta-rgb) / 0.04);
+}
+.ss-pers > .ss-pers-topo {
+  padding: 11px 12px;
+}
+.ss-pers-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ss-pers-nome {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 20px;
+}
+.ss-pers-nome > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-pers-nome b {
+  font-size: 17px;
+}
+.ss-pers-nome span {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.ss-defesa {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 38px;
+  padding: 3px 6px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.26);
+  border-radius: 9px;
+  line-height: 18px;
+}
+.ss-defesa small {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 13px;
+  white-space: nowrap;
+}
+.ss-defesa b {
+  font-size: 17px;
+}
+.ss-pv {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.ss-pv .jg-barra {
+  flex: 1 1 0;
+  height: 9px;
+}
+.ss-marcas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--muted-foreground);
+}
+.ss-marcas b {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--vinho);
+  color: var(--papiro);
+  font-weight: 600;
+}
+.ss-pers-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.ss-curar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.ss-passos {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.26);
+  border-radius: 10px;
+}
+.ss-passos button {
+  width: 30px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.ss-passos button:hover {
+  background: rgb(var(--tinta-rgb) / 0.07);
+}
+.ss-passos input {
+  width: 42px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+@container (max-width: 279.98px) {
+  .ss-curar .ss-acao svg {
+    display: none;
+  }
+  .ss-curar .ss-acao {
+    padding-inline: 6px;
+  }
+}
+
+/* ---------- o mapa ---------- */
+.ss-mapa {
+  container: mapa-da-sessao / inline-size;
+}
+/* Mapa estreito: o botão do alfinete fica só com o ícone, e o de esconder continua à vista. */
+@container mapa-da-sessao (max-width: 379.98px) {
+  .mp-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.ss-mapa-corpo {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.mp-moldura.livre {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  cursor: grab;
+}
+.mp-moldura.livre.arrastando {
+  cursor: grabbing;
+}
+.mp-moldura.livre.colocando {
+  outline-offset: -4px;
+}
+.mp-moldura.livre .mp-palco {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.mp-moldura.livre .mp-imagem {
+  height: 100%;
+  border-radius: 0;
+}
+.mp-moldura.livre .mp-zoom {
+  right: auto;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+}
+.mp-moldura.livre .mp-zoom button {
+  width: 38px;
+  height: 38px;
+}
+/* Os recados ficam por cima do mapa, sem empurrar a imagem. */
+.ss-mapa-corpo > span {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 5;
+  box-sizing: border-box;
+  max-width: calc(100% - 24px);
+  padding: 7px 14px;
+  border: 1px solid var(--linha-da-sessao);
+  border-radius: 10px;
+  background: var(--papiro);
+  text-align: center;
+  translate: -50% 0;
+}
+
+/* ---------- o chat e os documentos ---------- */
+.ms.ss-chat {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.ss-chat .ms-lado {
+  flex: 1 1 0;
+}
+/* O cabeçalho da parte já diz o que é: da conversa ficam só os botões. */
+.ss-chat .ms-cab-txt h2,
+.ss-chat .voz-cartao-cab {
+  display: none;
+}
+.ms.ss-chat > .voz-cartao {
+  flex: 1 1 0;
+  gap: 12px;
+  border-right: 0;
+  background: transparent;
+}
+.ss-documentos {
+  gap: 12px;
+  padding: 12px;
+}
+
+/* Na coluna estreita, o nome do documento fica com o lugar da data e a dica de arrastar sai. */
+.ss-documentos .dc-meta,
+.ss-documentos .dc-dica {
+  display: none;
+}
+
+/* ---------- a bandeja encaixada ---------- */
+.bj-painel {
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 14px;
+}
+.bj-painel .bj-cab {
+  padding: 5px 7px 5px 14px;
+}
+.bj-painel .bj-cab h2 {
+  font-size: 16px;
+  line-height: 20px;
+}
+.bj-painel .bj-cab small {
+  font-size: 13px;
+}
+.bj-painel .bj-x {
+  width: 32px;
+  height: 32px;
+}
+.bj-painel .bj-dados {
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+.bj-painel .bj-testes {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* ---------- a música ---------- */
+.ss-musica {
+  position: relative;
+  z-index: 20;
+  flex: none;
+  box-sizing: border-box;
+  min-height: 72px;
+  padding: 6px 14px;
+  border-top: 1px solid var(--linha-da-sessao);
+  background: var(--papiro);
+}
+.ss-ouvinte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  min-height: 59px;
+}
+.ss-ouvinte .mu-capa,
+.ss-musica .mu-player .mu-capa {
+  width: 44px;
+  height: 44px;
+}
+.ss-ouvinte-lado {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.ss-ouvinte-lado .mu-volume {
+  flex: 0 1 200px;
+  min-width: 120px;
+}
+.ss-progresso {
+  flex: 1 1 0;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--tinta-rgb) / 0.24);
+}
+.ss-progresso::after {
+  content: '';
+  display: block;
+  width: var(--parte);
+  height: 100%;
+  background: var(--tinta);
+}
+.ss-musica-aviso {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--muted-foreground);
+}
+.ss-mestre-musica {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ss-musica .mu-player {
+  position: static;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ss-musica .mu-player-centro {
+  gap: 0;
+}
+.ss-musica .mu-player-lado {
+  justify-content: flex-end;
+}
+.ss-musica .mu-player-lado .mu-volume {
+  min-width: 100px;
+}
+.ss-musica .mu-player-transicao,
+.ss-lista {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  z-index: 25;
+  box-sizing: border-box;
+  max-width: calc(100vw - 28px);
+  padding: 14px;
+  border: 1px solid var(--linha-da-sessao);
+  border-radius: 14px;
+  background: var(--papiro);
+  box-shadow: 0 14px 34px rgb(var(--sombra-rgb) / 0.26);
+}
+.ss-musica .mu-player-transicao {
+  right: 14px;
+  width: 460px;
+}
+.ss-lista {
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 400px;
+  max-height: min(520px, 70dvh);
+}
+.ss-lista .ar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ss-lista .ar li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9px;
+}
+.ss-lista .ar li.atual {
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+.ss-lista-tocar {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ss-lista-tocar:hover {
+  background: rgb(var(--tinta-rgb) / 0.06);
+}
+.ss-lista-tocar > svg {
+  flex: none;
+}
+.ss-lista-tocar > .mu-corta {
+  flex: 1 1 0;
+}
+.ss-lista-tocar > .num {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+/* ---------- a entrada, no menu da campanha ---------- */
+.camp-lat-sessao {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 16px 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--azul-escuro);
+  color: var(--papiro);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* O vermelho do selo some no azul do botão. */
+.camp-lat-sessao .camp-novidade {
+  color: inherit;
+}
+.camp-lat-sessao:hover {
+  background: var(--azul);
+}
+.camp-lat-sessao:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+.camp-lat.recolhida .camp-lat-sessao {
+  position: relative;
+  justify-content: center;
+  margin-inline: 14px;
+  padding: 0;
+}
+.camp-lat.recolhida .camp-lat-sessao .camp-novidade-ponto {
+  top: 6px;
+  left: calc(50% + 12px);
+}

@@ -23,6 +23,9 @@ const CampanhasPage = lazy(() =>
 const CampanhaPage = lazy(() =>
   import('@/features/campanhas/pagina/CampanhaPage').then((m) => ({ default: m.CampanhaPage })),
 )
+const ModoSessaoPage = lazy(() =>
+  import('@/features/campanhas/sessao/ModoSessaoPage').then((m) => ({ default: m.ModoSessaoPage })),
+)
 const CadastroPage = lazy(() =>
   import('@/features/contas/CadastroPage').then((m) => ({ default: m.CadastroPage })),
 )
@@ -119,6 +122,14 @@ export const router = createBrowserRouter([
         element: (
           <ExigeLogin titulo="Campanha" texto={TEXTO_CAMPANHAS}>
             <CampanhaPage />
+          </ExigeLogin>
+        ),
+      },
+      {
+        path: '/campanhas/:id/sessao',
+        element: (
+          <ExigeLogin titulo="Modo sessão" texto={TEXTO_CAMPANHAS}>
+            <ModoSessaoPage />
           </ExigeLogin>
         ),
       },
