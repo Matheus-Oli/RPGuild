@@ -6,6 +6,7 @@ import {
 } from '@microsoft/signalr'
 import { useEffect, useRef } from 'react'
 import { API_URL } from '@/lib/api/config'
+import type { Participante } from '@/lib/api/chamada'
 import type { Mensagem } from '@/lib/api/conversas'
 import { useSessao } from '@/lib/api/session'
 import { esperaDaTentativa, tokenAtual } from './comum'
@@ -34,6 +35,12 @@ export interface EventosDoSininho {
   /** `deleted` também chega para quem saiu ou foi tirado do grupo. */
   ConversationChanged: { conversationId: string; action: 'created' | 'updated' | 'deleted' }
   ConversationTyping: { conversationId: string; userId: string }
+  /** Chamada de voz: alguém entrou, saiu ou mudou o mudo (para todos da campanha). */
+  CallChanged: { campaignId: string; participants: Participante[] }
+  /** O recado de outro navegador para montar a conexão direta (ver `features/voz/ligacao.ts`). */
+  CallSignal: { campaignId: string; from: string; data: string }
+  /** A pessoa foi tirada da chamada: entrou por outra aba, saiu da campanha ou a campanha foi excluída. */
+  CallEnded: { campaignId: string; reason: 'moved' | 'removed' | 'closed' }
 }
 
 export type NomeDoEvento = keyof EventosDoSininho
@@ -49,6 +56,9 @@ const EVENTOS: NomeDoEvento[] = [
   'ConversationRead',
   'ConversationChanged',
   'ConversationTyping',
+  'CallChanged',
+  'CallSignal',
+  'CallEnded',
 ]
 
 type Ouvinte = (payload: never) => void
@@ -150,6 +160,36 @@ export function avisarQueEstaDigitando(conversaId: string) {
     .catch((erro: unknown) => logar('não avisou que está digitando', erro))
 }
 
+export const sininhoConectado = () => conexao?.state === HubConnectionState.Connected
+
+/** Chama um método do hub e espera a resposta. Sem conexão agora, falha na hora. */
+export function chamarNoSininho<T = void>(metodo: string, ...dados: unknown[]): Promise<T> {
+  if (!conexao || !sininhoConectado())
+    return Promise.reject(new Error('sem conexão com o servidor'))
+  return conexao.invoke<T>(metodo, ...dados)
+}
+
+/** Como o `useReconexaoDoSininho`, fora de um componente. Devolve como parar de ouvir. */
+export function ouvirReconexaoDoSininho(ouvir: () => void): () => void {
+  aoReconectar.add(ouvir)
+  return () => {
+    aoReconectar.delete(ouvir)
+  }
+}
+
+/** Como o `useEventoDoSininho`, fora de um componente. Devolve como parar de ouvir. */
+export function ouvirSininho<N extends NomeDoEvento>(
+  nome: N,
+  ouvir: (payload: EventosDoSininho[N]) => void,
+): () => void {
+  const doEvento = ouvintes.get(nome) ?? new Set<Ouvinte>()
+  ouvintes.set(nome, doEvento)
+  doEvento.add(ouvir as Ouvinte)
+  return () => {
+    doEvento.delete(ouvir as Ouvinte)
+  }
+}
+
 /** Chama `callback` quando a conexão volta: quem ouve busca de novo o que pode ter perdido. */
 export function useReconexaoDoSininho(callback: () => void) {
   const atual = useRef(callback)
@@ -158,13 +198,7 @@ export function useReconexaoDoSininho(callback: () => void) {
     atual.current = callback
   }, [callback])
 
-  useEffect(() => {
-    const ouvir = () => atual.current()
-    aoReconectar.add(ouvir)
-    return () => {
-      aoReconectar.delete(ouvir)
-    }
-  }, [])
+  useEffect(() => ouvirReconexaoDoSininho(() => atual.current()), [])
 }
 
 /**
@@ -181,13 +215,5 @@ export function useEventoDoSininho<N extends NomeDoEvento>(
     atual.current = callback
   }, [callback])
 
-  useEffect(() => {
-    const ouvir = (payload: EventosDoSininho[N]) => atual.current(payload)
-    const doEvento = ouvintes.get(nome) ?? new Set<Ouvinte>()
-    ouvintes.set(nome, doEvento)
-    doEvento.add(ouvir as Ouvinte)
-    return () => {
-      doEvento.delete(ouvir as Ouvinte)
-    }
-  }, [nome])
+  useEffect(() => ouvirSininho(nome, (payload) => atual.current(payload)), [nome])
 }

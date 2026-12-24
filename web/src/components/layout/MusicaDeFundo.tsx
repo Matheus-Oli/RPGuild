@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react'
+import { useChamada } from '@/features/voz/estado'
+import { ganhoComVoz } from '@/features/voz/musicaComVoz'
 import { gravarMemoriaDaMusica, lerMemoriaDaMusica, useMusica } from './musica'
+
+const VOLUME = 0.4
 
 /** Eventos que contam como interação para o navegador liberar o áudio. */
 const EVENTOS_DE_INTERACAO = ['pointerdown', 'click', 'keydown', 'touchend'] as const
@@ -17,12 +21,24 @@ export function MusicaDeFundo() {
   const mesaTocando = useMusica((s) => s.mesaTocando)
   // Com a música da mesa tocando, a trilha do site espera (e volta sozinha depois).
   const deveTocar = ligada && !mesaTocando
+  const naChamada = useChamada((s) => s.status === 'dentro')
+
+  // Na chamada de voz, a trilha abaixa enquanto alguém fala.
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || !naChamada || !deveTocar) return
+    const id = window.setInterval(() => (audio.volume = VOLUME * ganhoComVoz()), 50)
+    return () => {
+      window.clearInterval(id)
+      audio.volume = VOLUME
+    }
+  }, [naChamada, deveTocar])
 
   // Volta para onde a música parou e vai guardando o ponto (no máximo 1 vez por segundo).
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
-    audio.volume = 0.4
+    audio.volume = VOLUME
     const { t } = lerMemoriaDaMusica()
     const irPara = () => {
       if (!t) return

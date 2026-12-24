@@ -1,0 +1,51 @@
+import { Phone, PhoneOff } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { MAXIMO_NA_CHAMADA, useQuemEstaNaChamada } from '@/lib/api/chamada'
+import { AvatarNaChamada } from './AvatarNaChamada'
+import { entrarNaChamada, sairDaChamada } from './chamada'
+import { useChamada } from './estado'
+
+const juntar = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
+
+/** A chamada de voz no alto da Mesa: quem está nela e o botão para entrar. */
+export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: string } }) {
+  const naApi = useQuemEstaNaChamada(campanha.id)
+  const status = useChamada((s) => (s.campanha?.id === campanha.id ? s.status : 'fora'))
+  const naChamada = useChamada((s) => s.participantes)
+  const pessoas = status === 'dentro' ? naChamada : naApi
+  const cheia = status === 'fora' && pessoas.length >= MAXIMO_NA_CHAMADA
+
+  return (
+    <section className="cartao camp-entra voz-cartao" aria-label="Chamada de voz">
+      <span className="rotulo-cartao">CHAMADA DE VOZ</span>
+      {pessoas.length > 0 && (
+        <span className="voz-cartao-avatares">
+          {pessoas.map((p) => (
+            <AvatarNaChamada key={p.peerId} pessoa={p} />
+          ))}
+        </span>
+      )}
+      <span className="voz-cartao-texto">
+        {pessoas.length === 0
+          ? 'Ninguém na chamada agora. Quem entrar primeiro avisa o grupo.'
+          : juntar.format(pessoas.map((p) => p.name))}
+      </span>
+      {status === 'fora' ? (
+        <Button
+          type="button"
+          size="linha"
+          disabled={cheia}
+          onClick={() => entrarNaChamada(campanha)}
+        >
+          <Phone aria-hidden="true" size={15} strokeWidth={1.8} />
+          {cheia ? 'CHAMADA CHEIA' : 'ENTRAR NA CHAMADA'}
+        </Button>
+      ) : (
+        <Button type="button" size="linha" onClick={sairDaChamada}>
+          <PhoneOff aria-hidden="true" size={15} strokeWidth={1.8} />
+          {status === 'entrando' ? 'CANCELAR' : 'SAIR DA CHAMADA'}
+        </Button>
+      )}
+    </section>
+  )
+}

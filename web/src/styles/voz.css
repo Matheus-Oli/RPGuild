@@ -1,0 +1,226 @@
+/*
+ * Chamada de voz: o cartão no alto da Mesa, a barra que fica na tela em todas as páginas e o painel dela.
+ */
+
+.voz-cartao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 24px 0;
+  padding: 14px 20px;
+}
+.voz-cartao-avatares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.voz-cartao-texto {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.voz-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  border-radius: 999px;
+  transition: box-shadow 0.12s ease;
+}
+.voz-avatar.falando {
+  box-shadow:
+    0 0 0 2px var(--papiro),
+    0 0 0 4px rgb(var(--verde-rgb));
+}
+.voz-avatar.esperando > :first-child {
+  opacity: 0.45;
+}
+.voz-avatar-mudo {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border: 2px solid var(--papiro);
+  border-radius: 999px;
+  background: var(--vinho);
+  color: var(--papiro);
+}
+
+/* No meio do canto de baixo, entre o Tour (esquerda) e a Bandeja (direita). Abaixo da janelinha do
+   YouTube, que nada pode cobrir. */
+.voz-barra {
+  position: fixed;
+  top: 76px;
+  right: 0;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 63;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+.voz-barra > * {
+  pointer-events: auto;
+}
+/* A última mensagem não fica atrás da barra. */
+body:has(.voz-barra):not(:has(.camp-corpo)) .ms-fluxo {
+  padding-bottom: 72px;
+}
+.voz-pilula {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  border-radius: 999px;
+  background: var(--papiro);
+  box-shadow: 0 8px 20px rgb(var(--sombra-rgb) / 0.18);
+}
+.voz-entrando {
+  padding: 0 6px 0 12px;
+  font-weight: 600;
+}
+.voz-pessoas {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.voz-quantos {
+  display: none;
+  align-items: center;
+  gap: 5px;
+}
+.voz-botao {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+.voz-pessoas:hover,
+.voz-botao:hover {
+  background: rgb(var(--tinta-rgb) / 0.08);
+}
+.voz-botao.mudo {
+  background: rgb(var(--vinho-rgb) / 0.14);
+  color: var(--vinho);
+}
+.voz-botao.sair {
+  background: var(--vinho);
+  color: var(--papiro);
+}
+.voz-botao.sair:hover {
+  filter: brightness(1.15);
+}
+.voz-pessoas:focus-visible,
+.voz-botao:focus-visible,
+.voz-campanha:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+.voz-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px 14px;
+  border: 1px solid rgb(var(--tinta-rgb) / 0.2);
+  border-radius: 18px;
+  background: var(--papiro);
+  box-shadow: 0 10px 28px rgb(var(--sombra-rgb) / 0.22);
+}
+.voz-campanha {
+  overflow: hidden;
+  min-width: 0;
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voz-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voz-pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.voz-pessoa .mu-fina {
+  display: block;
+  width: 100%;
+}
+.voz-aparelhos .esc-botao {
+  padding-block: 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.voz-painel .so-no-celular {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  .voz-pilula .so-no-pc,
+  .voz-pessoas .voz-avatar {
+    display: none;
+  }
+  .voz-quantos {
+    display: inline-flex;
+  }
+  .voz-painel .so-no-celular {
+    display: inline-flex;
+  }
+  .voz-pilula {
+    min-height: 44px;
+    padding: 1px 3px;
+  }
+  /* A Bandeja é mais larga que o Tour: o meio do espaço livre fica um pouco à esquerda. */
+  body:has(.botoes-flutuantes) .voz-barra {
+    right: 34px;
+  }
+  body:has(.camp-barra:not(.escondida)) .voz-barra {
+    bottom: calc(var(--altura-barra-camp) + 12px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1024px) {
+  /* No meio do conteúdo, ao lado do menu da campanha. */
+  body:has(.camp-lat) .voz-barra {
+    left: 296px;
+  }
+  body:has(.camp-lat.recolhida) .voz-barra {
+    left: 80px;
+  }
+}

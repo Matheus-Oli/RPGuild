@@ -1,6 +1,7 @@
 import { AlertTriangle, Check } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useAvisos } from '@/lib/avisos'
+import { porAcima } from '@/lib/noCanto'
 import { cn } from '@/lib/utils'
 
 const DURACAO_MS = 3200
@@ -12,33 +13,14 @@ const OCUPAM_O_CANTO = [
   '.botao-flutuante',
   '.botao-do-tour',
   '.yt-janela',
+  '.voz-pilula',
+  '.voz-painel',
   '.camp-barra',
   '.pf-barra-salvar.ativa',
   '.ms-escrever',
   '.mm-pe > *',
   '.mm-caixa-de-ferramentas',
 ].join(',')
-const FOLGA_PX = 12
-
-/** Deixa o aviso no canto (o `bottom` do CSS) ou logo acima do que já estiver ali. */
-function posicionar(aviso: HTMLElement) {
-  aviso.style.bottom = ''
-  const { left, right } = aviso.getBoundingClientRect()
-  const altura = aviso.offsetHeight
-  const noCanto = parseFloat(getComputedStyle(aviso).bottom)
-  let bottom = noCanto
-
-  const ocupados = [...document.querySelectorAll(OCUPAM_O_CANTO)]
-    .filter((el) => el.checkVisibility({ visibilityProperty: true }))
-    .map((el) => el.getBoundingClientRect())
-    .filter((r) => r.height > 0 && r.left < right && r.right > left)
-    .sort((a, b) => b.bottom - a.bottom)
-  for (const r of ocupados) {
-    const base = window.innerHeight - bottom
-    if (r.top < base && r.bottom > base - altura) bottom = window.innerHeight - r.top + FOLGA_PX
-  }
-  if (bottom !== noCanto) aviso.style.bottom = `${bottom}px`
-}
 
 /** Aviso que aparece no canto da tela e some sozinho (fica no layout, vale para todas as telas). */
 export function AvisoFlutuante() {
@@ -59,8 +41,8 @@ export function AvisoFlutuante() {
   useLayoutEffect(() => {
     const aviso = ref.current
     if (!aviso) return
-    posicionar(aviso)
-    const t = window.setInterval(() => posicionar(aviso), 200)
+    porAcima(aviso, OCUPAM_O_CANTO)
+    const t = window.setInterval(() => porAcima(aviso, OCUPAM_O_CANTO), 200)
     return () => window.clearInterval(t)
   }, [texto, id])
 

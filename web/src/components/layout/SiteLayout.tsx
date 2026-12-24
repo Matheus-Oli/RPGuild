@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useSeo } from '@/app/useSeo'
 import { AvisoFlutuante } from '@/components/comum/AvisoFlutuante'
 import { FaixaForaDoAr } from '@/components/comum/ForaDoAr'
+import { ChamadaDeVoz } from '@/features/voz/ChamadaDeVoz'
 import { useAbrirPeloAviso } from '@/lib/avisosNoAparelho'
 import { useMigrarCorDoNavegador } from '@/lib/corDosDados'
 import { Menu } from './Menu'
@@ -26,6 +27,7 @@ export function SiteLayout() {
       </div>
       {!noChat && <Rodape />}
       <MusicaDeFundo />
+      <ChamadaDeVoz />
       <AvisoFlutuante />
       <FaixaForaDoAr />
       <ScrollRestoration />

@@ -58,6 +58,7 @@ import { SecaoItensDoGrupo } from './SecaoItensDoGrupo'
 import { SecaoJogadores } from './SecaoJogadores'
 import { SecaoMapa } from './mapa/SecaoMapa'
 import { SecaoMusicas } from './SecaoMusicas'
+import { CartaoDaChamada } from '@/features/voz/CartaoDaChamada'
 import { MusicaDaMesa } from '@/features/musica/MusicaDaMesa'
 import { temMapasMentais } from './mapasMentais'
 import { SecaoMapasMentais } from './SecaoMapasMentais'
@@ -341,6 +342,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         <div key={area} className="min-w-0">
           {area === 'mesa' && (
             <>
+              <CartaoDaChamada campanha={detalhe} />
               <SecaoVisaoGeral
                 detalhe={detalhe}
                 meuId={usuario?.id}

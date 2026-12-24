@@ -40,8 +40,8 @@ export function PrivacidadePage() {
             você pode apagar as suas antes disso.
           </li>
           <li>
-            <strong>Avisos no aparelho:</strong> se você ligar os avisos de mensagem nova, guardamos
-            o endereço que o seu navegador cria para recebê-los. O aviso passa pelo serviço do
+            <strong>Avisos no aparelho:</strong> se você ligar os avisos neste aparelho, guardamos o
+            endereço que o seu navegador cria para recebê-los. O aviso passa pelo serviço do
             navegador (Google, Apple, Mozilla ou Microsoft) criptografado, e só o seu aparelho
             consegue ler. Ao desligar os avisos ou sair da conta, o endereço é apagado.
           </li>
@@ -78,6 +78,16 @@ export function PrivacidadePage() {
             Política de Privacidade do Google
           </a>
           .
+        </p>
+
+        <h2>Chamada de voz</h2>
+        <p>
+          Na chamada de voz de uma campanha, a sua voz vai criptografada do seu navegador direto
+          para o de cada pessoa da chamada. Não gravamos nem ouvimos nada. Para essa conexão direta
+          existir, os aparelhos de quem está na chamada trocam os endereços IP entre si. Para
+          descobrir o próprio IP, o seu navegador consulta servidores da Cloudflare e do Google. Se
+          a sua rede não deixar a conexão direta, a voz passa, ainda criptografada, pelo nosso
+          servidor. O microfone só é usado enquanto você está na chamada.
         </p>
 
         <h2>Quem vê o que você cria</h2>

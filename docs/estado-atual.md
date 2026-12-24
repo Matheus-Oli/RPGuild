@@ -223,6 +223,14 @@ Decisões do Matheus:
 
 Funcionamento em `api/README.md` ("Conversas") e `web/README.md` ("Mensagens").
 
+## Chamada de voz na campanha (24/12/2026)
+
+- Só voz, sem vídeo, gravação nem efeito na voz. Aprovado pelo Matheus: avisar o grupo quando alguém abre, contorno em quem fala, mudo, microfone e saída de som, volume por pessoa, barra que continua na tela e música que abaixa quando alguém fala.
+- Até 8 pessoas, direto entre os navegadores, sem custo. Para redes que bloqueiam a conexão direta há um servidor de passagem opcional na VM (`docs/deploy.md`).
+- Ficou para depois: sussurro do mestre, destaque do mestre e salas separadas.
+
+Funcionamento em `api/README.md` e `web/README.md` ("Chamada de voz").
+
 ## Mapa mental da mesa (22/12/2026)
 
 Decisões do Matheus, na branch `feature/fabula-ultima` (PR 54):

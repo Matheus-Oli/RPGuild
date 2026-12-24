@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { agoraNoServidor, type SomPorCima, type Tocador } from '@/lib/api/musicas'
+import { ganhoComVoz } from '@/features/voz/musicaComVoz'
 import { podeMudarVolume } from './mesaDeAudio'
 import { TOLERANCIA_S } from './tempo'
 import { curva } from './transicao'
@@ -122,11 +123,12 @@ export class SonsPorCima {
 
   private aplicar() {
     const agora = Date.now()
+    const volume = this.volume * ganhoComVoz()
     for (const t of [...this.tocando.values(), ...this.saindo]) {
       const entrada = curva((agora - t.entrou) / ENTRA_E_SAI_MS)
       const saida = t.saiu === null ? 1 : curva(1 - (agora - t.saiu) / ENTRA_E_SAI_MS)
       t.audio.muted = this.mudo
-      t.audio.volume = this.volume * (t.som.volume / 100) * entrada * saida
+      t.audio.volume = volume * (t.som.volume / 100) * entrada * saida
       if (t.saiu !== null && (saida <= 0 || !podeMudarVolume())) {
         soltar(t.audio)
         this.saindo.delete(t)

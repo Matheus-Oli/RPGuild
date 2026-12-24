@@ -1340,11 +1340,29 @@ Mensagens privadas entre amigos (1 a 1), em grupo e no chat de cada campanha, em
 
 **Tempo real:** eventos do `NotificationHub`, só para quem participa: `ConversationMessage` `{conversationId, message}`, `ConversationMessageDeleted` `{conversationId, messageId}`, `ConversationRead` `{conversationId, userId, readUntil}`, `ConversationTyping` `{conversationId, userId}` e `ConversationChanged` `{conversationId, action: "created" | "updated" | "deleted"}` (`deleted` também para quem saiu ou foi tirado). A emissão fica no `EventosDasConversas`, com a porta `IConversasTempoReal`; falha ao empurrar só vira log.
 
+## Chamada de voz
+
+A voz vai direto de um navegador para o outro (WebRTC, até 8 pessoas). A API guarda quem está na chamada, leva os recados que montam a conexão e avisa o grupo. Só membros da campanha entram. Fica tudo na memória (`SalasDeVoz`): nada vai para o banco e, se a API reinicia, os navegadores entram de novo sozinhos.
+
+`GET /api/campaigns/{id}/call` (membros) → `{campaignId, participants}`. Cada participante: `{userId, name, nick, avatarUrl, peerId, muted, joinedAt}`.
+
+**Métodos do `NotificationHub`** (é o hub que fica ligado no site inteiro):
+
+- `JoinCall(campaignId, peerId, muted, resuming)` → `{error, participants, iceServers}`, com `error` nulo, `not_found`, `full`, `moved` ou `invalid`. O `peerId` é sorteado pelo navegador a cada entrada; ao reconectar, ele manda o mesmo com `resuming: true`.
+- `LeaveCall()`, `SetCallMuted(muted)` e `SignalCall(toPeerId, data)` (até 20.000 caracteres, só para quem está na mesma chamada; a API não lê o conteúdo).
+
+**Eventos:** `CallChanged` `{campaignId, participants}` (todos os membros da campanha), `CallSignal` `{campaignId, from, data}` (o destinatário) e `CallEnded` `{campaignId, reason}`, com `moved` (entrou por outra aba), `removed` (saiu da campanha) ou `closed` (campanha excluída).
+
+- Cada pessoa fica numa chamada só, de uma aba só: vale a última.
+- Quem perde a conexão com a API continua na chamada por 25 s (a conexão é trocada a cada renovação do token).
+- **Aviso:** quem abre a chamada avisa os outros membros com `call_started` (sininho e aparelho), 3 s depois e no máximo uma vez a cada 10 minutos por campanha. O aviso some quando a chamada acaba.
+- **Servidor de passagem:** com `Turn:Host` e `Turn:Secret`, o `iceServers` traz também o `coturn`, com uma senha que vale 12 horas. Como ligar: `docs/deploy.md`, seção Chamada de voz.
+
 ## Tempo real
 
 SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[Authorize]` e a mesma autenticação:
 
-- `NotificationHub`, em **`/hubs/notifications`**: o sininho. O hub empurra os eventos do sininho e das conversas para o usuário. O único método que o cliente chama é o `Typing(conversationId)` (veja [Conversas](#conversas)).
+- `NotificationHub`, em **`/hubs/notifications`**: o sininho. O hub empurra os eventos do sininho e das conversas para o usuário. O cliente chama o `Typing(conversationId)` (veja [Conversas](#conversas)) e os métodos da [chamada de voz](#chamada-de-voz).
 - `CampaignHub`, em **`/hubs/campaign`**: o que muda numa campanha aberta. Veja [CampaignHub](#campaignhub).
 
 **Autenticação**

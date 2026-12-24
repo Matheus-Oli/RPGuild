@@ -542,6 +542,17 @@ Fontes servidas pelo próprio site (`@fontsource`): Cinzel Decorative 700 nos t�
 - `features/musica/volume.ts` e `ControleDeVolume.tsx`: volume e mudo de cada pessoa (`localStorage` `rpguild-musica-da-mesa`).
 - `features/campanhas/pagina/SecaoMusicas.tsx`: a seção do mestre (a duração é lida pelo navegador antes de enviar).
 
+## Chamada de voz
+
+Em `src/features/voz/`. A API está em `api/README.md` ("Chamada de voz").
+
+- `chamada.ts`: a chamada desta aba, fora do React (entrar, sair, mudo, microfone, volumes, reconexão). Publica o estado em `estado.ts`; as escolhas da pessoa ficam no `localStorage` (`rpguild-voz`).
+- `ligacao.ts`: a conexão direta (WebRTC) com cada pessoa. Quem tem o menor `peerId` oferece; se a voz não chega ou cai, tenta de novo sozinha.
+- `ChamadaDeVoz.tsx` (no `SiteLayout`): a barra que continua em todas as páginas e o aviso "abriu a chamada" com o botão Entrar. `CartaoDaChamada.tsx`: o cartão no alto da Mesa.
+- `musicaComVoz.ts`: a música (mesa, sons por cima, YouTube e trilha do site) abaixa enquanto outra pessoa fala.
+- Sem microfone ou sem permissão, a pessoa entra só ouvindo. No iPhone o site não muda volume: lá não há volume por pessoa e a música não abaixa.
+- Para testar numa máquina só: Chrome com `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`.
+
 ## Mídias
 
 - Hero: `public/video/hero.webm` e `hero.mp4`, convertidos do GIF original (que fica fora do Git, em `web/_originais/`).
