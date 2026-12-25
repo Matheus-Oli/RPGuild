@@ -33,6 +33,7 @@ function Item({ item }: { item: ItemDaOficina }) {
       </Link>
       <CartaoDaCriacao
         como="section"
+        ver="inteira"
         criacao={comoCriacao(item)}
         tipo={tipo}
         subtitulo={sistemaETipo(item)}

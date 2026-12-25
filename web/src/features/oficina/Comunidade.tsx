@@ -120,6 +120,7 @@ export function Comunidade() {
             daqui && (
               <CartaoDaCriacao
                 key={i.id}
+                ver="abrir"
                 criacao={comoCriacao(i)}
                 tipo={daqui}
                 subtitulo={<Autoria item={i} />}

@@ -47,6 +47,57 @@
   overflow-wrap: anywhere;
 }
 
+/* O cartão que abre: o texto em poucas linhas, e o "Ver detalhes" vale para o cartão inteiro. */
+.hb-abrivel {
+  position: relative;
+}
+
+.hb-abrivel:hover {
+  border-color: var(--azul-escuro);
+}
+
+.hb-abrivel > .hb-texto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.hb-abrir {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--azul-escuro);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hb-abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+
+.hb-abrir:focus-visible {
+  outline: none;
+}
+
+.hb-abrir:focus-visible::after {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+/* Os links e botões do cartão ficam por cima da área que abre. */
+.hb-abrivel :is(a, button:not(.hb-abrir)) {
+  position: relative;
+  z-index: 1;
+}
+
 .hb-pe {
   display: flex;
   flex-wrap: wrap;

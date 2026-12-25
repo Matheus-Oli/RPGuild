@@ -224,6 +224,17 @@ export const TIPOS_DO_DND: TipoDoSistema[] = [
           k.casting !== 'none' && `${NOME_DA_CONJURACAO[k.casting]} (${sigla(k.castingAbility)})`,
         ]),
         texto: k.description,
+        mais: [
+          {
+            nome: 'Perícias',
+            texto: `${k.skillCount} à escolha ${
+              k.skills.length
+                ? `entre ${k.skills.map((s) => NOME_DA_PERICIA[s]).join(', ')}`
+                : 'entre todas'
+            }.`,
+          },
+          { nome: 'Moedas para começar', texto: `${k.gold} PO` },
+        ],
         detalhes: poderes(k.features),
       }
     },

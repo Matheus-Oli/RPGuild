@@ -71,6 +71,7 @@ export function OficinaDePage() {
             tipo && (
               <CartaoDaCriacao
                 key={i.id}
+                ver="abrir"
                 criacao={comoCriacao(i)}
                 tipo={tipo}
                 subtitulo={sistemaETipo(i)}

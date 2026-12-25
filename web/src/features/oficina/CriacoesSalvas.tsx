@@ -90,6 +90,7 @@ export function CriacoesSalvas({ salvas }: { salvas: ItemSalvo[] }) {
             tipo && (
               <CartaoDaCriacao
                 key={s.id}
+                ver="abrir"
                 criacao={comoCriacao(s)}
                 tipo={tipo}
                 subtitulo={<Autoria item={s} />}

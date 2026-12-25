@@ -31,6 +31,8 @@ export interface Resumo {
   /** Os números, cada um num quadrinho. */
   numeros: string[]
   texto?: string
+  /** O resto do que foi preenchido, que só aparece com a criação aberta inteira. */
+  mais?: { nome: string; texto: string }[]
   /** O texto comprido (os poderes da classe), que o cartão mostra só quando abrem. */
   detalhes?: { titulo: string; itens: { nome: string; texto: string }[] }
 }

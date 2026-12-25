@@ -114,6 +114,7 @@ export function MinhasCriacoes({ itens }: { itens: ItemDaOficina[] }) {
           {lista.map((i) => (
             <CartaoDaCriacao
               key={i.id}
+              ver="abrir"
               criacao={comoCriacao(i)}
               tipo={tipo}
               subtitulo={
