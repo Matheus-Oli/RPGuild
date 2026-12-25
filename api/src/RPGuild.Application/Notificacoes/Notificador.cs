@@ -144,12 +144,18 @@ public sealed class Notificador(
             nome, para, lembrete.Titulo, lembrete.CampanhaNome, "amanhã", Horario(lembrete.Inicio, lembrete.DuracaoMin), LinkDaSessao(lembrete.SessaoId)),
         LembreteDe1h lembrete => EmailTemplates.LembreteDeSessao(
             nome, para, lembrete.Titulo, lembrete.CampanhaNome, "daqui a 1 hora", Horario(lembrete.Inicio, lembrete.DuracaoMin), LinkDaSessao(lembrete.SessaoId)),
+        CriacaoModerada moderada => EmailTemplates.CriacaoModerada(
+            nome, para, moderada.Titulo, moderada.Acao, moderada.Motivo, moderada.Comentario, LinkDaDecisao(moderada.DecisaoId)),
+        ContestacaoRespondida respondida => EmailTemplates.ContestacaoRespondida(
+            nome, para, respondida.Titulo, respondida.Acao, respondida.Aceita, respondida.Comentario, LinkDaDecisao(respondida.DecisaoId)),
         _ => throw new InvalidOperationException($"O tipo \"{aviso.Tipo}\" tem e-mail na matriz, mas não tem modelo de e-mail."),
     };
 
     private string Link(string rota) => $"{front.BaseUrl.TrimEnd('/')}/{rota}";
 
     private string LinkDaSessao(Guid sessaoId) => Link($"agenda?sessao={sessaoId}");
+
+    private string LinkDaDecisao(Guid decisaoId) => Link($"moderacao/{decisaoId}");
 
     private string Horario(DateTimeOffset inicio, int duracaoMin) => HorarioDaSessao.Formatar(inicio, duracaoMin, agenda.Fuso());
 }

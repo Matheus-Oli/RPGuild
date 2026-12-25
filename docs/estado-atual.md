@@ -210,6 +210,15 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 - Não há denúncia nem moderação.
 - Funcionamento em `api/README.md`, seção "Oficina".
 
+## Administrador, parte 1: denúncias (25/12/2026)
+
+- **Denunciar:** no menu ⋯ das criações de outras pessoas. Motivo, texto opcional, uma por pessoa e criação.
+- **`/administracao`**, por um cartão no Perfil que só o administrador vê: Denúncias (Abertas, Contestações, Resolvidas) e Histórico. A criação abre inteira, com Ignorar, Só advertir e Tirar do ar.
+- O administrador escreve para o autor e vê o e-mail pronto antes de enviar. O autor recebe o motivo no sininho e por e-mail, e pode contestar uma vez em `/moderacao/{id}`.
+- Ao publicar, a pessoa confirma que a criação é dela ou que tem permissão.
+- **Parte 2, ainda não feita:** visão geral do uso, contas (suspender e banir) e avisos em pop-up.
+- Funcionamento em `api/README.md`, seção "Administração e denúncias".
+
 ## Músicas da mesa (22/12/2026)
 
 Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivos **no disco da VM** (volume `rpguild_musicas`; backup diário desde 22/12/2026, veja docs/deploy.md, seção Backup), **só o mestre** envia e controla, **20 MB por música e 200 MB por campanha**.

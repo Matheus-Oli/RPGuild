@@ -1,0 +1,111 @@
+/* A Administração: as listas de denúncias e do histórico. */
+
+.ad-lista {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--folha);
+  list-style: none;
+}
+
+.ad-lista > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.ad-linha {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 18px;
+  color: var(--tinta);
+  font: inherit;
+  text-align: left;
+}
+
+button.ad-linha {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button.ad-linha:hover {
+  background: rgb(var(--tinta-rgb) / 0.05);
+}
+
+button.ad-linha:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: -3px;
+  border-radius: 18px;
+}
+
+.ad-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.ad-texto > span:not(.ad-feito),
+.ad-lado {
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.ad-lado {
+  max-width: 220px;
+  text-align: right;
+}
+
+.ad-email {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--folha);
+  overflow-wrap: anywhere;
+}
+
+.ad-email p {
+  margin: 0;
+  line-height: 24px;
+  white-space: pre-line;
+}
+
+@media (max-width: 640px) {
+  .ad-linha {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+
+  button.ad-linha {
+    position: relative;
+    padding-right: 40px;
+  }
+
+  button.ad-linha > svg {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    translate: 0 -50%;
+  }
+
+  .ad-texto {
+    flex-basis: 100%;
+  }
+
+  .ad-lado {
+    max-width: none;
+    text-align: left;
+  }
+}

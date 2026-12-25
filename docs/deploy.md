@@ -170,6 +170,16 @@ O segredo não sai da VM: cada pessoa recebe da API uma senha que vale 12 horas.
 
 Para desligar, esvazie as três variáveis e rode `docker compose -f docker-compose.prod.yml --profile voz rm -sf coturn` e `docker compose -f docker-compose.prod.yml up -d`.
 
+### Administrador
+
+Quem vê a página Administração é a conta marcada no banco. Rode uma vez, no SQL Editor do Supabase, depois do deploy que tem a migration `Moderacao`:
+
+```sql
+UPDATE users SET is_admin = true WHERE normalized_email = upper('email-da-conta@exemplo.com');
+```
+
+Tem que responder 1 linha alterada. Para tirar, o mesmo comando com `false`. Vale na hora; no site, basta recarregar a página.
+
 ### Backup
 
 O `deploy/backup.sh` roda todo dia às 07:30 UTC (04:30 em Brasília) pelo cron da VM e manda as cópias para um bucket **privado** do Object Storage da Oracle. Numa conta Pay As You Go, os 10 GB Standard são grátis e o que passar é **cobrado**; os tetos abaixo mantêm tudo dentro disso.

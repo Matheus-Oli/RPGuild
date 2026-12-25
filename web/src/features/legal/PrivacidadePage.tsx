@@ -40,6 +40,10 @@ export function PrivacidadePage() {
             você pode apagar as suas antes disso.
           </li>
           <li>
+            <strong>Denúncias da oficina:</strong> quem denunciou, o motivo e o que foi escrito,
+            além da decisão da administração e da contestação do autor.
+          </li>
+          <li>
             <strong>Avisos no aparelho:</strong> se você ligar os avisos neste aparelho, guardamos o
             endereço que o seu navegador cria para recebê-los. O aviso passa pelo serviço do
             navegador (Google, Apple, Mozilla ou Microsoft) criptografado, e só o seu aparelho
@@ -102,6 +106,12 @@ export function PrivacidadePage() {
             sobre você, como costuma jogar, seus sistemas favoritos, seu dado e sua bandeja) pode
             ser visto por qualquer pessoa com conta no RPGuild. O seu e-mail nunca aparece para
             outras pessoas.
+          </li>
+          <li>
+            As criações públicas da oficina aparecem para qualquer pessoa com conta. As privadas
+            abrem só para quem tem o link. Se alguém denunciar uma criação, a administração do
+            RPGuild vê a criação inteira, mesmo privada, e quem denunciou. O autor não fica sabendo
+            quem foi.
           </li>
           <li>
             As mensagens privadas aparecem só para quem participa da conversa. Elas não são

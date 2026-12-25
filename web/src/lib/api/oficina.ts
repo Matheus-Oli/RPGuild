@@ -29,6 +29,10 @@ export interface ItemDaOficina extends ItemBase {
   /** Quantas pessoas salvaram. */
   saves: number
   isMine: boolean
+  /** Eu já denunciei. */
+  isReported?: boolean
+  /** A decisão que tirou do ar (só o autor recebe), ou null. */
+  removalId?: string | null
   /** A minha cópia, ou null. */
   saveId: string | null
   author: AutorDoItem

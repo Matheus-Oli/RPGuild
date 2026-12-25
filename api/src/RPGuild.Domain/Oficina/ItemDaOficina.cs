@@ -41,6 +41,11 @@ public sealed class ItemDaOficina
     /// </summary>
     public int Versao { get; private set; }
 
+    /// <summary>
+    /// A decisão da moderação que tirou o item do ar, ou null. Fora do ar, só o autor vê, e ele não muda a visibilidade.
+    /// </summary>
+    public Guid? RemocaoId { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -70,6 +75,13 @@ public sealed class ItemDaOficina
     }
 
     public void MudarVisibilidade(bool publica) => Publica = publica;
+
+    public void TirarDoAr(Guid decisaoId) => RemocaoId = decisaoId;
+
+    /// <summary>
+    /// Volta como estava: pública ou privada.
+    /// </summary>
+    public void VoltarAoAr() => RemocaoId = null;
 }
 
 /// <summary>

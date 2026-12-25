@@ -21,6 +21,7 @@ public sealed class ItemDaOficinaConfiguration : IEntityTypeConfiguration<ItemDa
         builder.Property(i => i.Publica).HasColumnName("public");
         builder.Property(i => i.Codigo).HasColumnName("code").HasMaxLength(ItemDaOficina.CodigoTamanho).IsRequired();
         builder.Property(i => i.Versao).HasColumnName("version");
+        builder.Property(i => i.RemocaoId).HasColumnName("removal_id");
 
         builder.HasIndex(i => i.Codigo).IsUnique();
         builder.HasIndex(i => i.UserId);

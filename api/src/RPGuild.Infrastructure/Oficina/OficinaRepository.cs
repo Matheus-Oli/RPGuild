@@ -15,7 +15,7 @@ public sealed class OficinaRepository(AppDbContext db) : IOficinaRepository
     public async Task<IReadOnlyList<ItemGuardado>> ListarDaComunidadeAsync(
         FiltroDaComunidade filtro, Guid quemVe, int pular, int limite, CancellationToken cancellationToken)
     {
-        var itens = db.ItensDaOficina.Where(i => i.Publica);
+        var itens = db.ItensDaOficina.Where(i => i.Publica && i.RemocaoId == null);
         if (filtro.SistemaId is { } sistemaId)
         {
             itens = itens.Where(i => i.SystemId == sistemaId);
@@ -51,19 +51,19 @@ public sealed class OficinaRepository(AppDbContext db) : IOficinaRepository
     public async Task<IReadOnlyList<ItemGuardado>> ListarDoAutorAsync(
         Guid autorId, Guid quemVe, bool soPublicas, CancellationToken cancellationToken) =>
         await Guardados(
-                db.ItensDaOficina.Where(i => i.UserId == autorId && (!soPublicas || i.Publica))
+                db.ItensDaOficina.Where(i => i.UserId == autorId && (!soPublicas || (i.Publica && i.RemocaoId == null)))
                     .OrderByDescending(i => i.CreatedAt).ThenBy(i => i.Id),
                 quemVe)
             .ToListAsync(cancellationToken);
 
     public Task<ItemGuardado?> VerPorCodigoAsync(string codigo, Guid quemVe, CancellationToken cancellationToken) =>
-        Guardados(db.ItensDaOficina.Where(i => i.Codigo == codigo), quemVe).SingleOrDefaultAsync(cancellationToken);
+        Guardados(db.ItensDaOficina.Where(i => i.Codigo == codigo && (i.RemocaoId == null || i.UserId == quemVe)), quemVe).SingleOrDefaultAsync(cancellationToken);
 
     public Task<ItemDaOficina?> BuscarAsync(Guid autorId, Guid id, CancellationToken cancellationToken) =>
         db.ItensDaOficina.SingleOrDefaultAsync(i => i.Id == id && i.UserId == autorId, cancellationToken);
 
     public Task<int> ContarDoAutorAsync(Guid autorId, bool soPublicas, CancellationToken cancellationToken) =>
-        db.ItensDaOficina.CountAsync(i => i.UserId == autorId && (!soPublicas || i.Publica), cancellationToken);
+        db.ItensDaOficina.CountAsync(i => i.UserId == autorId && (!soPublicas || (i.Publica && i.RemocaoId == null)), cancellationToken);
 
     public async Task AdicionarAsync(ItemDaOficina item, CancellationToken cancellationToken) =>
         await db.ItensDaOficina.AddAsync(item, cancellationToken);
@@ -82,7 +82,7 @@ public sealed class OficinaRepository(AppDbContext db) : IOficinaRepository
             select new SalvoGuardado(
                 s,
                 u == null ? null : new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath),
-                i == null ? null : i.Versao))
+                i == null ? null : i.RemocaoId != null ? s.Versao : i.Versao))
             .ToListAsync(cancellationToken);
 
     public async Task<(ItemSalvo Salvo, ItemDaOficina? Item)?> BuscarSalvoAsync(Guid userId, Guid id, CancellationToken cancellationToken)
@@ -126,7 +126,8 @@ public sealed class OficinaRepository(AppDbContext db) : IOficinaRepository
             i,
             new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath),
             db.ItensSalvos.Count(s => s.ItemId == i.Id),
-            db.ItensSalvos.Where(s => s.ItemId == i.Id && s.UserId == quemVe).Select(s => (Guid?)s.Id).FirstOrDefault());
+            db.ItensSalvos.Where(s => s.ItemId == i.Id && s.UserId == quemVe).Select(s => (Guid?)s.Id).FirstOrDefault(),
+            db.Denuncias.Any(d => d.ItemId == i.Id && d.UserId == quemVe));
 
     private static string EscaparLike(string texto) =>
         texto.Replace(EscapeDoLike, EscapeDoLike + EscapeDoLike).Replace("%", EscapeDoLike + "%").Replace("_", EscapeDoLike + "_");

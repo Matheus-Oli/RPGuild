@@ -144,7 +144,8 @@ public sealed class OficinaService(
         if (nome != item.Nome || !MesmoJson(payload, item.Payload))
         {
             item.Editar(nome, payload, relogio.GetUtcNow());
-            var avisar = await oficina.ParaAvisarAsync(id, cancellationToken);
+            // Fora do ar, quem salvou não recebe a versão nova.
+            var avisar = item.RemocaoId is null ? await oficina.ParaAvisarAsync(id, cancellationToken) : [];
             foreach (var salvo in avisar)
             {
                 salvo.MarcarAvisado();
@@ -168,6 +169,11 @@ public sealed class OficinaService(
         if (await oficina.BuscarAsync(userId, id, cancellationToken) is not { } item)
         {
             return ErrosDaOficina.NaoEncontrado;
+        }
+
+        if (item.RemocaoId is not null)
+        {
+            return ErrosDaOficina.ForaDoAr;
         }
 
         item.MudarVisibilidade(request.Publica!.Value);
@@ -246,6 +252,11 @@ public sealed class OficinaService(
         if (busca.Item is null)
         {
             return ErrosDaOficina.AutorApagou;
+        }
+
+        if (busca.Item.RemocaoId is not null)
+        {
+            return ErrosDaOficina.AtualizacaoForaDoAr;
         }
 
         busca.Salvo.Atualizar(busca.Item);
@@ -351,6 +362,8 @@ public sealed class OficinaService(
                 g.Salvamentos,
                 g.Item.UserId == userId,
                 g.SalvoId,
+                g.Denunciado,
+                g.Item.RemocaoId,
                 Autor(g.Autor),
                 g.Item.UpdatedAt)),
         ];

@@ -1,5 +1,6 @@
-import { Globe, Link2, Lock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CircleOff, Globe, Link2, Lock, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Escolha } from '@/components/comum/Escolha'
 import { Button } from '@/components/ui/button'
 import { ModalConfirmar } from '@/features/campanhas/pagina/ModalConfirmar'
@@ -10,6 +11,7 @@ import { ModalDaCriacao } from '@/features/homebrew/ModalDaCriacao'
 import { tiposDoSistema } from '@/features/homebrew/sistemas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import type { CriacaoSalva, TipoDeCriacao } from '@/lib/api/homebrew'
+import { linkDaDecisao } from '@/lib/api/moderacao'
 import {
   apagarItem,
   comoCriacao,
@@ -26,9 +28,13 @@ import { Salvamentos } from './BotaoSalvar'
 import { SISTEMAS_DA_OFICINA, nomeDoSistema } from './filtros'
 
 type Aberto =
-  { modal: 'criar' | 'catalogo' } | { modal: 'editar' | 'apagar'; item: ItemDaOficina } | null
+  | { modal: 'criar' | 'catalogo' }
+  | { modal: 'editar' | 'apagar' | 'publicar'; item: ItemDaOficina }
+  | null
 
 const PUBLICA = 'Aparece na Comunidade e no seu perfil. Qualquer pessoa com conta pode salvar.'
+const AUTORIA =
+  'Publicando, você confirma que a criação é sua ou que tem permissão de quem fez. Texto copiado de livro pode sair do ar.'
 const PRIVADA = 'Só você vê, e quem abrir o link que você mandar.'
 
 /** As minhas criações: um sistema e um tipo de cada vez, para criar já no lugar certo. */
@@ -59,12 +65,10 @@ export function MinhasCriacoes({ itens }: { itens: ItemDaOficina[] }) {
     }
   }
 
-  const alternar = (i: ItemDaOficina) =>
+  const tornarPrivada = (i: ItemDaOficina) =>
     tentar(
-      () => mudarVisibilidade(i.id, !i.public),
-      i.public
-        ? `${i.name} agora é privada. Quem já tem o link ainda abre.`
-        : `${i.name} agora é pública.`,
+      () => mudarVisibilidade(i.id, false),
+      `${i.name} agora é privada. Quem já tem o link ainda abre.`,
     )
 
   const copiarLink = async (i: ItemDaOficina) => {
@@ -118,14 +122,21 @@ export function MinhasCriacoes({ itens }: { itens: ItemDaOficina[] }) {
               criacao={comoCriacao(i)}
               tipo={tipo}
               subtitulo={
-                <>
-                  {i.public ? (
-                    <Globe aria-hidden="true" size={15} strokeWidth={1.8} />
-                  ) : (
-                    <Lock aria-hidden="true" size={15} strokeWidth={1.8} />
-                  )}
-                  {i.public ? 'Pública' : 'Privada, só com o link'}
-                </>
+                i.removalId ? (
+                  <>
+                    <CircleOff aria-hidden="true" size={15} strokeWidth={1.8} />
+                    Fora do ar, só você vê
+                  </>
+                ) : (
+                  <>
+                    {i.public ? (
+                      <Globe aria-hidden="true" size={15} strokeWidth={1.8} />
+                    ) : (
+                      <Lock aria-hidden="true" size={15} strokeWidth={1.8} />
+                    )}
+                    {i.public ? 'Pública' : 'Privada, só com o link'}
+                  </>
+                )
               }
               menu={[
                 {
@@ -133,11 +144,21 @@ export function MinhasCriacoes({ itens }: { itens: ItemDaOficina[] }) {
                   Icone: Pencil,
                   aoEscolher: () => setAberto({ modal: 'editar', item: i }),
                 },
-                {
-                  rotulo: i.public ? 'Tornar privada' : 'Tornar pública',
-                  Icone: i.public ? Lock : Globe,
-                  aoEscolher: () => void alternar(i),
-                },
+                ...(i.removalId
+                  ? []
+                  : [
+                      i.public
+                        ? {
+                            rotulo: 'Tornar privada',
+                            Icone: Lock,
+                            aoEscolher: () => void tornarPrivada(i),
+                          }
+                        : {
+                            rotulo: 'Tornar pública',
+                            Icone: Globe,
+                            aoEscolher: () => setAberto({ modal: 'publicar', item: i }),
+                          },
+                    ]),
                 {
                   rotulo: 'Apagar',
                   Icone: Trash2,
@@ -147,9 +168,15 @@ export function MinhasCriacoes({ itens }: { itens: ItemDaOficina[] }) {
               ]}
             >
               <Salvamentos n={i.saves} />
-              <Button type="button" size="linha" onClick={() => void copiarLink(i)}>
-                <Link2 aria-hidden="true" size={15} strokeWidth={1.8} /> COPIAR LINK
-              </Button>
+              {i.removalId ? (
+                <Button asChild size="linha">
+                  <Link to={linkDaDecisao(i.removalId)}>VER MOTIVO</Link>
+                </Button>
+              ) : (
+                <Button type="button" size="linha" onClick={() => void copiarLink(i)}>
+                  <Link2 aria-hidden="true" size={15} strokeWidth={1.8} /> COPIAR LINK
+                </Button>
+              )}
             </CartaoDaCriacao>
           ))}
         </ul>
@@ -174,7 +201,7 @@ export function MinhasCriacoes({ itens }: { itens: ItemDaOficina[] }) {
                 foi não mudam.
               </p>
             ) : (
-              <Rotulado titulo="Quem vê" dica={publica ? PUBLICA : PRIVADA}>
+              <Rotulado titulo="Quem vê" dica={publica ? `${PUBLICA} ${AUTORIA}` : PRIVADA}>
                 <Escolha
                   rotulo="Quem vê"
                   valor={publica ? 'publica' : 'privada'}
@@ -200,6 +227,22 @@ export function MinhasCriacoes({ itens }: { itens: ItemDaOficina[] }) {
               `${c.name} está na sua oficina, privada.`,
             )
           }
+        />
+      )}
+      {aberto?.modal === 'publicar' && (
+        <ModalConfirmar
+          aberto
+          onFechar={fechar}
+          tom="normal"
+          titulo={`Tornar ${aberto.item.name} pública?`}
+          texto={`${PUBLICA} ${AUTORIA}`}
+          rotulo="TORNAR PÚBLICA"
+          rotuloEnviando="PUBLICANDO…"
+          onConfirmar={async () => {
+            await mudarVisibilidade(aberto.item.id, true)
+            await recarregar()
+            avisar(`${aberto.item.name} agora é pública.`)
+          }}
         />
       )}
       {aberto?.modal === 'apagar' && (

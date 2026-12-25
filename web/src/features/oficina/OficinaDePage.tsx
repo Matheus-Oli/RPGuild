@@ -4,6 +4,7 @@ import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
 import { CartaoDaCriacao } from '@/features/homebrew/CartaoDaCriacao'
+import { useDenunciar } from '@/features/moderacao/useDenunciar'
 import { comoCriacao, useOficinaDe } from '@/lib/api/oficina'
 import { isApiError } from '@/lib/api/problem'
 import { linkDoPerfil } from '@/lib/api/usuarios'
@@ -16,6 +17,7 @@ export function OficinaDePage() {
   const { nick = '' } = useParams()
   const { data, isPending, error } = useOficinaDe(nick)
   const { pilulas, lista } = useFiltroDaLista(data ?? [])
+  const { menuDe, modalDeDenuncia } = useDenunciar()
 
   if (isPending) return <Pagina>{null}</Pagina>
   if (!data?.length) {
@@ -74,7 +76,13 @@ export function OficinaDePage() {
                 ver="abrir"
                 criacao={comoCriacao(i)}
                 tipo={tipo}
-                subtitulo={sistemaETipo(i)}
+                subtitulo={
+                  <>
+                    {sistemaETipo(i)}
+                    {i.isReported && ' · você denunciou'}
+                  </>
+                }
+                menu={menuDe(i)}
               >
                 {i.isMine ? <Salvamentos n={i.saves} /> : <BotaoSalvar item={i} />}
               </CartaoDaCriacao>
@@ -82,6 +90,7 @@ export function OficinaDePage() {
           )
         })}
       </ul>
+      {modalDeDenuncia}
     </Pagina>
   )
 }

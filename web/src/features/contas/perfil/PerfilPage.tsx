@@ -7,6 +7,7 @@ import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
+import { CartaoDaAdministracao } from '@/features/administracao/CartaoDaAdministracao'
 import { CartaoDaOficina } from '@/features/oficina/CartaoDaOficina'
 import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
 import { useUsuario, type Perfil } from '@/lib/api/me'
@@ -83,6 +84,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
             para="/oficina"
             botao="ABRIR OFICINA"
           />
+          {usuario.isAdmin && <CartaoDaAdministracao />}
           <div className={cn('grid flex-auto gap-5', !personalizando && 'md:grid-cols-2')}>
             {!personalizando && <Conta usuario={usuario} />}
             <Grupo titulo="Convite de amizade" tour="perfil-convite">

@@ -39,6 +39,8 @@ public sealed record AutorDoItemResponse(
 /// <param name="Salvamentos">Quantas pessoas salvaram.</param>
 /// <param name="Meu">Quem pede é o autor.</param>
 /// <param name="SalvoId">A cópia de quem pede, ou null.</param>
+/// <param name="Denunciado">Quem pede já denunciou.</param>
+/// <param name="RemocaoId">A decisão da moderação que tirou do ar, ou null. Só o autor recebe um item assim.</param>
 public sealed record ItemDaOficinaResponse(
     [property: JsonPropertyName("id")] Guid Id,
     [property: JsonPropertyName("system")] string Sistema,
@@ -50,6 +52,8 @@ public sealed record ItemDaOficinaResponse(
     [property: JsonPropertyName("saves")] int Salvamentos,
     [property: JsonPropertyName("isMine")] bool Meu,
     [property: JsonPropertyName("saveId")] Guid? SalvoId,
+    [property: JsonPropertyName("isReported")] bool Denunciado,
+    [property: JsonPropertyName("removalId")] Guid? RemocaoId,
     [property: JsonPropertyName("author")] AutorDoItemResponse Autor,
     [property: JsonPropertyName("updatedAt")] DateTimeOffset AtualizadoEm);
 

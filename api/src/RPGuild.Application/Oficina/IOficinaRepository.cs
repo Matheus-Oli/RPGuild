@@ -4,9 +4,10 @@ using RPGuild.Domain.Oficina;
 namespace RPGuild.Application.Oficina;
 
 /// <param name="SalvoId">A cópia de quem está vendo, ou null.</param>
-public sealed record ItemGuardado(ItemDaOficina Item, PessoaDaLista Autor, int Salvamentos, Guid? SalvoId);
+/// <param name="Denunciado">Quem está vendo já denunciou.</param>
+public sealed record ItemGuardado(ItemDaOficina Item, PessoaDaLista Autor, int Salvamentos, Guid? SalvoId, bool Denunciado);
 
-/// <param name="VersaoAtual">A do item de agora; null se o autor apagou.</param>
+/// <param name="VersaoAtual">A do item de agora; null se o autor apagou. Com o item fora do ar, é a da cópia: não há o que atualizar.</param>
 public sealed record SalvoGuardado(ItemSalvo Salvo, PessoaDaLista? Autor, int? VersaoAtual);
 
 /// <param name="Busca">Parte do nome da criação, do autor ou do nick dele, sem ligar para acento.</param>
@@ -29,7 +30,7 @@ public interface IOficinaRepository
         Guid autorId, Guid quemVe, bool soPublicas, CancellationToken cancellationToken);
 
     /// <summary>
-    /// O item (sem rastrear) do link, público ou não.
+    /// O item (sem rastrear) do link, público ou não. Fora do ar, só para o autor.
     /// </summary>
     Task<ItemGuardado?> VerPorCodigoAsync(string codigo, Guid quemVe, CancellationToken cancellationToken);
 

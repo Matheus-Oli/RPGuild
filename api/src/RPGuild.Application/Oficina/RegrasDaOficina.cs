@@ -40,6 +40,12 @@ public static class ErrosDaOficina
     public static readonly Erro AutorApagou = new(
         TipoErro.Conflito, "Não há o que atualizar", "O autor apagou esta criação. A sua cópia continua aqui.");
 
+    public static readonly Erro ForaDoAr = new(
+        TipoErro.Conflito, "Esta criação está fora do ar", "A administração tirou esta criação do ar. Você pode contestar a decisão.");
+
+    public static readonly Erro AtualizacaoForaDoAr = new(
+        TipoErro.Conflito, "Não há o que atualizar", "Esta criação saiu do ar. A sua cópia continua aqui.");
+
     public static readonly Erro OutroSistema = new(
         TipoErro.Validacao, "Criação de outro sistema", "Uma das criações não é do sistema da campanha.");
 }
