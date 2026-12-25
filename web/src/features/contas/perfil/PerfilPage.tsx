@@ -15,6 +15,7 @@ import { TourDaTela } from '@/features/tours/TourDaTela'
 import { tourDoPerfil } from '@/features/tours/definicoes/perfil'
 import { linkDeCadastro, linkDeLogin } from '@/lib/rotas'
 import { cn } from '@/lib/utils'
+import { BaixarApp } from './BaixarApp'
 import { CartaoDoPerfil } from './CartaoDoPerfil'
 import { Conta } from './Conta'
 import { Dados } from './Dados'
@@ -56,6 +57,7 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
               </>
             )}
           </section>
+          <BaixarApp />
           <div className="order-last flex min-w-0 flex-col gap-5">
             <Preferencias meuId={usuario.id} />
             {personalizando && <Conta usuario={usuario} />}

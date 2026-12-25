@@ -4,7 +4,7 @@
   "description": "Campanhas, fichas, rolagens, documentos e agenda da sua mesa de RPG num só lugar.",
   "lang": "pt-BR",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/taberna",
   "scope": "/",
   "display": "standalone",
   "background_color": "#e7dcd0",

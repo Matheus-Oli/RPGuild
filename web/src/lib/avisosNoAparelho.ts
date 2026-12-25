@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { create } from 'zustand'
 import { api } from '@/lib/api/client'
+import { ehIOS } from '@/lib/aparelho'
 import { gravarJson, lerJson } from '@/lib/armazenamento'
 
 /**
@@ -26,10 +27,6 @@ const CHAVE_DA_DISPENSA = 'rpguild-avisos-no-aparelho-dispensado'
 
 const temPush = () =>
   'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
-
-const ehIOS = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
 
 function estadoAtual(): EstadoDosAvisos {
   if (typeof window === 'undefined') return 'indisponivel'
