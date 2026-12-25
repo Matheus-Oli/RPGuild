@@ -82,6 +82,7 @@ Em `src/features/contas/`, iguais ao protótipo (PC e celular). Formulários com
 - **Foto do perfil:** a pessoa enquadra no editor "Ajustar imagem" (`EditorDeImagem`, máscara redonda) e a foto é recortada em quadrado (até 512×512, WebP ou JPEG) no navegador (`useSeletorDeImagem`, que usa `recortarArea` de `src/lib/recortarImagem.ts`; GIF sobe como veio), enviada pela URL assinada de `POST /api/uploads/sign` (`enviarImagem` em `src/lib/api/uploads.ts`) e gravada com `PUT /api/me`.
 - **Excluir conta:** senha atual e o botão de segurar (2 s). O 409 lista as campanhas em que a pessoa é mestre, com link para cada uma.
 - **Aviso flutuante:** `avisar(texto)` (`src/lib/avisos.ts`) mostra o aviso do canto da tela por 3,2 s; `avisar(texto, 'erro')` mostra em vinho, com o ícone de alerta. `avisarComDesfazer(texto, desfazer)` põe o botão "Desfazer" e fica 6 s.
+- **Baixar o app** (`BaixarApp`, no Perfil, só no celular): instala o site como aplicativo (`public/manifest.webmanifest`, abre na Taberna). No Android usa a janela de instalação do Chrome (`src/lib/instalarApp.ts`); no iPhone, e onde o navegador não oferece a janela, mostra os passos do menu. Some quando o site já está aberto como app. Não há cache nem uso sem internet.
 - **Botão de segurar:** `BotaoDeSegurar` (`src/components/comum/`), usado no Perfil e na Taberna.
 
 ## Tempo real
