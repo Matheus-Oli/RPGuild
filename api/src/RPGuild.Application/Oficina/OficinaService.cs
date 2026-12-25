@@ -52,6 +52,39 @@ public sealed class OficinaService(
         return await RespostasAsync(await oficina.ListarDoAutorAsync(autor.Id, userId, soPublicas: true, cancellationToken), userId, cancellationToken);
     }
 
+    /// <summary>
+    /// As públicas de todo mundo, também as de quem pede, uma página de cada vez (a primeira é a 1).
+    /// </summary>
+    public async Task<Resultado<PaginaDaComunidadeResponse>> ListarDaComunidadeAsync(
+        Guid userId, string? sistema, string? tipo, string? busca, bool soDeAmigos, bool maisSalvas, int pagina, CancellationToken cancellationToken)
+    {
+        int? sistemaId = null;
+        if (!string.IsNullOrWhiteSpace(sistema))
+        {
+            if (await sistemas.BuscarPorSlugAsync(sistema, cancellationToken) is not { } achado)
+            {
+                return ErrosDaOficina.SistemaInvalido;
+            }
+
+            sistemaId = achado.Id;
+        }
+
+        var texto = busca?.Trim() ?? "";
+        var filtro = new FiltroDaComunidade(
+            sistemaId,
+            string.IsNullOrWhiteSpace(tipo) ? null : tipo,
+            texto.Length == 0 ? null : texto[..Math.Min(texto.Length, RegrasDaOficina.BuscaTamanhoMaximo)],
+            soDeAmigos,
+            maisSalvas);
+        var pular = (Math.Clamp(pagina, 1, RegrasDaOficina.MaximoDePaginas) - 1) * RegrasDaOficina.PorPagina;
+
+        // Uma a mais só para saber se há outra página.
+        var guardados = await oficina.ListarDaComunidadeAsync(filtro, userId, pular, RegrasDaOficina.PorPagina + 1, cancellationToken);
+        return new PaginaDaComunidadeResponse(
+            await RespostasAsync([.. guardados.Take(RegrasDaOficina.PorPagina)], userId, cancellationToken),
+            guardados.Count > RegrasDaOficina.PorPagina);
+    }
+
     public async Task<Resultado<ItemDaOficinaResponse>> VerAsync(Guid userId, string codigo, CancellationToken cancellationToken)
     {
         if (await oficina.VerPorCodigoAsync(codigo, userId, cancellationToken) is not { } guardado)

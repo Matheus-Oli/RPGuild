@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type { Criacao, CriacaoSalva, TipoDeCriacao } from './homebrew'
 import { chaveDaTaberna } from './taberna'
@@ -76,6 +76,39 @@ export const useOficinaDe = (nick: string) =>
     queryKey: [...chaveDaOficina, 'de', nick.toLowerCase()],
     queryFn: ({ signal }) =>
       api<ItemDaOficina[]>(`${URL}/users/${encodeURIComponent(nick)}`, { signal }),
+  })
+
+export interface FiltrosDaComunidade {
+  /** O slug; null são todos. */
+  system: string | null
+  type: TipoDeCriacao | null
+  /** Parte do nome da criação, do autor ou do nick. */
+  search: string
+  soDeAmigos: boolean
+  maisSalvas: boolean
+}
+
+interface PaginaDaComunidade {
+  items: ItemDaOficina[]
+  hasMore: boolean
+}
+
+/** As públicas de todo mundo, em páginas. Trocar o filtro mantém a lista de antes até a nova chegar. */
+export const useComunidade = (f: FiltrosDaComunidade) =>
+  useInfiniteQuery({
+    queryKey: [...chaveDaOficina, 'comunidade', f],
+    queryFn: ({ pageParam, signal }) => {
+      const query = new URLSearchParams({ page: String(pageParam) })
+      if (f.system) query.set('system', f.system)
+      if (f.type) query.set('type', f.type)
+      if (f.search) query.set('search', f.search)
+      if (f.soDeAmigos) query.set('friends', 'true')
+      if (f.maisSalvas) query.set('sort', 'popular')
+      return api<PaginaDaComunidade>(`${URL}/community?${query}`, { signal })
+    },
+    initialPageParam: 1,
+    getNextPageParam: (ultima, todas) => (ultima.hasMore ? todas.length + 1 : undefined),
+    placeholderData: keepPreviousData,
   })
 
 export const useItemDoLink = (codigo: string, ligado: boolean) =>

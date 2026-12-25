@@ -1,19 +1,18 @@
 import { Bookmark, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { CartaoDaCriacao } from '@/features/homebrew/CartaoDaCriacao'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import {
   atualizarSalvo,
   comoCriacao,
-  linkDaOficina,
   tirarDosSalvos,
   useRecarregarOficina,
   type ItemSalvo,
 } from '@/lib/api/oficina'
 import { avisar } from '@/lib/avisos'
-import { sistemaETipo, tipoDoItem, useFiltroDaLista } from './filtros'
+import { Autoria } from './Autoria'
+import { tipoDoItem, useFiltroDaLista } from './filtros'
 
 function PeDaSalva({ salva }: { salva: ItemSalvo }) {
   const recarregar = useRecarregarOficina()
@@ -77,8 +76,7 @@ export function CriacoesSalvas({ salvas }: { salvas: ItemSalvo[] }) {
   if (!salvas.length) {
     return (
       <p className="m-0 text-muted-foreground">
-        Nada salvo ainda. Abra a oficina no perfil de alguém, ou um link que te mandarem, e use
-        SALVAR.
+        Nada salvo ainda. Procure na Comunidade, ou abra um link que te mandarem, e use SALVAR.
       </p>
     )
   }
@@ -94,19 +92,7 @@ export function CriacoesSalvas({ salvas }: { salvas: ItemSalvo[] }) {
                 key={s.id}
                 criacao={comoCriacao(s)}
                 tipo={tipo}
-                subtitulo={
-                  <span>
-                    {sistemaETipo(s)}
-                    {s.author && (
-                      <>
-                        {' · de '}
-                        <Link to={linkDaOficina(s.author.nick)} className="text-azul-escuro">
-                          {s.author.name}
-                        </Link>
-                      </>
-                    )}
-                  </span>
-                }
+                subtitulo={<Autoria item={s} />}
               >
                 <PeDaSalva salva={s} />
               </CartaoDaCriacao>

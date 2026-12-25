@@ -53,6 +53,11 @@ public sealed record ItemDaOficinaResponse(
     [property: JsonPropertyName("author")] AutorDoItemResponse Autor,
     [property: JsonPropertyName("updatedAt")] DateTimeOffset AtualizadoEm);
 
+/// <param name="TemMais">Há outra página.</param>
+public sealed record PaginaDaComunidadeResponse(
+    [property: JsonPropertyName("items")] IReadOnlyList<ItemDaOficinaResponse> Itens,
+    [property: JsonPropertyName("hasMore")] bool TemMais);
+
 /// <param name="Mudou">O autor mudou o item depois desta cópia: dá para atualizar.</param>
 /// <param name="Apagado">O autor apagou o item. A cópia fica.</param>
 /// <param name="Autor">Null se a conta não existe mais.</param>

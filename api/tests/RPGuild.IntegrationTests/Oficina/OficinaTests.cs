@@ -35,6 +35,54 @@ public sealed class OficinaTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
+    public async Task Comunidade_SoAsPublicas_ComFiltroBuscaEOrdem()
+    {
+        var (autor, outro) = await _factory.CriarDoisUsuariosLogadosAsync();
+        // O banco é o mesmo para os outros testes: a marca separa as daqui.
+        var marca = Guid.NewGuid().ToString("N")[..8];
+        var antiga = await PublicarAsync(autor, $"Lâmina {marca}", publica: true);
+        await PublicarAsync(autor, $"Escondida {marca}", publica: false);
+        await PublicarAsync(autor, $"Bengala {marca}", publica: true);
+        await OkAsync(PostAsync(outro, $"{Url}/link/{Codigo(antiga)}/save", new { }));
+
+        (await NomesAsync($"search={marca}")).ShouldBe([$"Bengala {marca}", $"Lâmina {marca}"]);
+        (await NomesAsync($"search={marca}&sort=popular")).ShouldBe([$"Lâmina {marca}", $"Bengala {marca}"]);
+        (await NomesAsync($"search=LAMINA {marca}&system=coc&type=weapon")).ShouldBe([$"Lâmina {marca}"]);
+        (await NomesAsync($"search={marca}&type=spell")).ShouldBeEmpty();
+        (await NomesAsync($"search={marca}&system=fu")).ShouldBeEmpty();
+        (await NomesAsync("search=%25" + marca)).ShouldBeEmpty();
+
+        var nick = antiga.GetProperty("author").GetProperty("nick").GetString();
+        (await NomesAsync($"search={nick}")).Count.ShouldBe(2);
+
+        (await NomesAsync($"search={marca}&friends=true")).ShouldBeEmpty();
+        await _factory.TornarAmigosAsync(outro, autor);
+        (await NomesAsync($"search={marca}&friends=true")).Count.ShouldBe(2);
+        (await _factory.GetAsync(outro, $"{Url}/community?system=nada")).DeveSerProblema(HttpStatusCode.BadRequest);
+
+        async Task<List<string>> NomesAsync(string filtro) =>
+            [.. (await GetAsync(outro, $"{Url}/community?{filtro}")).GetProperty("items").EnumerateArray().Select(i => i.GetProperty("name").GetString()!)];
+    }
+
+    [Fact]
+    public async Task Comunidade_VemEmPaginas()
+    {
+        var (autor, outro) = await _factory.CriarDoisUsuariosLogadosAsync();
+        var marca = Guid.NewGuid().ToString("N")[..8];
+        for (var i = 0; i < 25; i++)
+        {
+            await PublicarAsync(autor, $"{marca} {i}", publica: true);
+        }
+
+        var primeira = await GetAsync(outro, $"{Url}/community?search={marca}");
+        primeira.GetProperty("items").GetArrayLength().ShouldBe(24);
+        primeira.GetProperty("hasMore").GetBoolean().ShouldBeTrue();
+        var segunda = await GetAsync(outro, $"{Url}/community?search={marca}&page=2");
+        segunda.GetProperty("items").EnumerateArray().Single().GetProperty("name").GetString().ShouldBe($"{marca} 0");
+        segunda.GetProperty("hasMore").GetBoolean().ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Link_SemLogin_Pede401()
     {
         var autor = await _factory.CriarUsuarioELogarAsync();

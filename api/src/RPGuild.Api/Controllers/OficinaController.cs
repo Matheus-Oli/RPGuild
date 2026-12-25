@@ -21,6 +21,28 @@ public sealed class OficinaController(OficinaService oficina) : ControllerBase
     public async Task<IActionResult> Listar(CancellationToken cancellationToken) =>
         Ok(await oficina.ListarMinhasAsync(User.Id(), cancellationToken));
 
+    /// <summary>
+    /// As públicas de todo mundo, em páginas de 24. A busca vale para o nome da criação e do autor.
+    /// </summary>
+    /// <param name="friends">true: só as dos meus amigos.</param>
+    /// <param name="sort">popular: as mais salvas primeiro. Sem ele, as mais novas.</param>
+    [HttpGet("community")]
+    [ProducesResponseType<PaginaDaComunidadeResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Comunidade(
+        CancellationToken cancellationToken,
+        string? system = null,
+        string? type = null,
+        string? search = null,
+        bool friends = false,
+        string? sort = null,
+        int page = 1)
+    {
+        var resultado = await oficina.ListarDaComunidadeAsync(
+            User.Id(), system, type, search, friends, sort == "popular", page, cancellationToken);
+        return this.ParaResposta(resultado, p => Ok(p));
+    }
+
     [HttpPost]
     [ProducesResponseType<ItemDaOficinaResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

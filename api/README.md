@@ -1188,6 +1188,7 @@ As criações que cada pessoa faz fora das campanhas, nos três sistemas, com os
 | `PUT /{id}` | Troca `name` e `data`. Quem salvou é avisado. |
 | `PUT /{id}/visibility` | `{public}`. |
 | `DELETE /{id}` | Apaga. As cópias de quem salvou continuam. |
+| `GET /community` | As públicas de todo mundo, em páginas de 24: `{items, hasMore}`. Filtros opcionais: `system`, `type`, `search` (nome da criação ou do autor, sem ligar para acento), `friends=true` (só dos amigos), `sort=popular` (mais salvas; sem ele, mais novas) e `page` (de 1). |
 | `GET /users/{nick}` | As públicas de uma pessoa. |
 | `GET /link/{code}` | Uma criação pelo código do link, mesmo privada. |
 | `POST /link/{code}/save` | Salva uma cópia. Até 500 por pessoa. |

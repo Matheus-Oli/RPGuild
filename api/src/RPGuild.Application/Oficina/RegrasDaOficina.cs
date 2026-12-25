@@ -9,6 +9,9 @@ public static class RegrasDaOficina
 {
     public const int MaximoDeItens = 300;
     public const int MaximoDeSalvos = 500;
+    public const int PorPagina = 24;
+    public const int MaximoDePaginas = 1000;
+    public const int BuscaTamanhoMaximo = 60;
 }
 
 public static class ErrosDaOficina

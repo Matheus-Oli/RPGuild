@@ -28,7 +28,7 @@ import { SISTEMAS_DA_OFICINA, nomeDoSistema } from './filtros'
 type Aberto =
   { modal: 'criar' | 'catalogo' } | { modal: 'editar' | 'apagar'; item: ItemDaOficina } | null
 
-const PUBLICA = 'Aparece na sua oficina, no seu perfil. Qualquer pessoa com conta pode salvar.'
+const PUBLICA = 'Aparece na Comunidade e no seu perfil. Qualquer pessoa com conta pode salvar.'
 const PRIVADA = 'Só você vê, e quem abrir o link que você mandar.'
 
 /** As minhas criações: um sistema e um tipo de cada vez, para criar já no lugar certo. */

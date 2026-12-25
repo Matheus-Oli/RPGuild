@@ -9,8 +9,19 @@ public sealed record ItemGuardado(ItemDaOficina Item, PessoaDaLista Autor, int S
 /// <param name="VersaoAtual">A do item de agora; null se o autor apagou.</param>
 public sealed record SalvoGuardado(ItemSalvo Salvo, PessoaDaLista? Autor, int? VersaoAtual);
 
+/// <param name="Busca">Parte do nome da criação, do autor ou do nick dele, sem ligar para acento.</param>
+/// <param name="SoDeAmigos">Só as dos amigos de quem vê.</param>
+/// <param name="MaisSalvas">As mais salvas primeiro; senão, as mais novas.</param>
+public sealed record FiltroDaComunidade(int? SistemaId, string? Tipo, string? Busca, bool SoDeAmigos, bool MaisSalvas);
+
 public interface IOficinaRepository
 {
+    /// <summary>
+    /// As públicas de todo mundo (sem rastrear).
+    /// </summary>
+    Task<IReadOnlyList<ItemGuardado>> ListarDaComunidadeAsync(
+        FiltroDaComunidade filtro, Guid quemVe, int pular, int limite, CancellationToken cancellationToken);
+
     /// <summary>
     /// Os itens do autor (sem rastrear), do mais novo ao mais antigo.
     /// </summary>

@@ -3,15 +3,57 @@ using Npgsql;
 using RPGuild.Application.Oficina;
 using RPGuild.Application.Taberna;
 using RPGuild.Domain.Oficina;
+using RPGuild.Domain.Taberna;
 using RPGuild.Infrastructure.Persistence;
 
 namespace RPGuild.Infrastructure.Oficina;
 
 public sealed class OficinaRepository(AppDbContext db) : IOficinaRepository
 {
+    private const string EscapeDoLike = "\\";
+
+    public async Task<IReadOnlyList<ItemGuardado>> ListarDaComunidadeAsync(
+        FiltroDaComunidade filtro, Guid quemVe, int pular, int limite, CancellationToken cancellationToken)
+    {
+        var itens = db.ItensDaOficina.Where(i => i.Publica);
+        if (filtro.SistemaId is { } sistemaId)
+        {
+            itens = itens.Where(i => i.SystemId == sistemaId);
+        }
+
+        if (filtro.Tipo is { } tipo)
+        {
+            itens = itens.Where(i => i.Tipo == tipo);
+        }
+
+        if (filtro.SoDeAmigos)
+        {
+            itens = itens.Where(i => db.Amizades.Any(a => a.Status == StatusDaAmizade.Aceita
+                && ((a.RequesterId == quemVe && a.AddresseeId == i.UserId) || (a.AddresseeId == quemVe && a.RequesterId == i.UserId))));
+        }
+
+        if (filtro.Busca is { } busca)
+        {
+            var padrao = $"%{EscaparLike(busca)}%";
+            itens = itens.Where(i =>
+                EF.Functions.ILike(EF.Functions.Unaccent(i.Nome), EF.Functions.Unaccent(padrao), EscapeDoLike)
+                || db.Users.Any(u => u.Id == i.UserId
+                    && (EF.Functions.ILike(EF.Functions.Unaccent(u.Nome), EF.Functions.Unaccent(padrao), EscapeDoLike)
+                        || EF.Functions.ILike(u.Nick, padrao, EscapeDoLike))));
+        }
+
+        var ordem = filtro.MaisSalvas
+            ? itens.OrderByDescending(i => db.ItensSalvos.Count(s => s.ItemId == i.Id)).ThenByDescending(i => i.CreatedAt).ThenBy(i => i.Id)
+            : itens.OrderByDescending(i => i.CreatedAt).ThenBy(i => i.Id);
+        return await Guardados(ordem, quemVe).Skip(pular).Take(limite).ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<ItemGuardado>> ListarDoAutorAsync(
         Guid autorId, Guid quemVe, bool soPublicas, CancellationToken cancellationToken) =>
-        await Guardados(db.ItensDaOficina.Where(i => i.UserId == autorId && (!soPublicas || i.Publica)), quemVe)
+        await Guardados(
+                db.ItensDaOficina.Where(i => i.UserId == autorId && (!soPublicas || i.Publica))
+                    .OrderByDescending(i => i.CreatedAt).ThenBy(i => i.Id),
+                quemVe)
             .ToListAsync(cancellationToken);
 
     public Task<ItemGuardado?> VerPorCodigoAsync(string codigo, Guid quemVe, CancellationToken cancellationToken) =>
@@ -80,10 +122,12 @@ public sealed class OficinaRepository(AppDbContext db) : IOficinaRepository
     private IQueryable<ItemGuardado> Guardados(IQueryable<ItemDaOficina> itens, Guid quemVe) =>
         from i in itens.AsNoTracking()
         join u in db.Users on i.UserId equals u.Id
-        orderby i.CreatedAt descending, i.Id
         select new ItemGuardado(
             i,
             new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath),
             db.ItensSalvos.Count(s => s.ItemId == i.Id),
             db.ItensSalvos.Where(s => s.ItemId == i.Id && s.UserId == quemVe).Select(s => (Guid?)s.Id).FirstOrDefault());
+
+    private static string EscaparLike(string texto) =>
+        texto.Replace(EscapeDoLike, EscapeDoLike + EscapeDoLike).Replace("%", EscapeDoLike + "%").Replace("_", EscapeDoLike + "_");
 }
