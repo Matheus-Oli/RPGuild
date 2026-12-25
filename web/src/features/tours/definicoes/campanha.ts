@@ -64,7 +64,7 @@ const modoSessao = (texto: string): PassoDoTour => ({
 })
 
 /** Campanha vista pelo mestre. */
-export const tourDaCampanhaDoMestre: Tour = {
+const tourDaCampanhaDoMestre: Tour = {
   id: 'campaign_gm',
   version: 5,
   steps: [
@@ -130,7 +130,7 @@ export const tourDaCampanhaDoMestre: Tour = {
 }
 
 /** Campanha vista pelo jogador, com os mapas mentais ligados pelo mestre. */
-export const tourDaCampanhaDoJogador: Tour = {
+const tourDaCampanhaDoJogador: Tour = {
   id: 'campaign_player',
   version: 5,
   steps: [
@@ -188,7 +188,37 @@ export const tourDaCampanhaDoJogador: Tour = {
 }
 
 /** O mesmo tour com os mapas mentais desligados: para o jogador, a seção não existe. */
-export const tourDoJogadorSemMapasMentais: Tour = {
+const tourDoJogadorSemMapasMentais: Tour = {
   ...tourDaCampanhaDoJogador,
   steps: tourDaCampanhaDoJogador.steps.filter((p) => p.alvo !== 'campanha-mapas-mentais'),
+}
+
+/**
+ * Com o Homebrew ligado (Call of Cthulhu), um passo a mais depois das fichas. A versão sobe só aqui,
+ * para o passo não reabrir o tour em quem não tem a seção: a próxima versão dos tours é a 7.
+ */
+const comHomebrew = (tour: Tour, texto: string): Tour => ({
+  ...tour,
+  version: 6,
+  steps: tour.steps.flatMap((p) =>
+    p.alvo === 'campanha-fichas' ? [p, { ...secao('homebrew', 'Homebrew', texto), desde: 6 }] : [p],
+  ),
+})
+
+const PARA_O_JOGADOR =
+  'As armas, magias, perícias, itens e ocupações que o mestre criou. Para usar, procure "Da campanha" nas listas de adicionar da sua ficha.'
+
+// Prontos aqui fora: o tour precisa ser o mesmo objeto a cada desenho da página.
+const DO_MESTRE_COM_HOMEBREW = comHomebrew(
+  tourDaCampanhaDoMestre,
+  'Crie armas, magias, perícias, itens e ocupações da sua mesa. Tudo nasce escondido: libere para os jogadores quando quiser, ou dê direto para a ficha de um deles.',
+)
+const DO_JOGADOR_COM_HOMEBREW = comHomebrew(tourDaCampanhaDoJogador, PARA_O_JOGADOR)
+const DO_JOGADOR_SEM_MAPAS_COM_HOMEBREW = comHomebrew(tourDoJogadorSemMapasMentais, PARA_O_JOGADOR)
+
+/** O tour da página da campanha para quem está vendo, com as seções que ela tem. */
+export function tourDaCampanha(tem: { mestre: boolean; mapasMentais: boolean; homebrew: boolean }) {
+  if (tem.mestre) return tem.homebrew ? DO_MESTRE_COM_HOMEBREW : tourDaCampanhaDoMestre
+  if (tem.mapasMentais) return tem.homebrew ? DO_JOGADOR_COM_HOMEBREW : tourDaCampanhaDoJogador
+  return tem.homebrew ? DO_JOGADOR_SEM_MAPAS_COM_HOMEBREW : tourDoJogadorSemMapasMentais
 }

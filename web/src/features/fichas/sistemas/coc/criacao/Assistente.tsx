@@ -1,12 +1,14 @@
 import { useTituloDaCriacao } from '../../../criacao'
 import { Crown } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { useOpcoesDeRegras } from '@/lib/api/campanhas'
 import { cn } from '@/lib/utils'
 import { useCriarFicha } from '../../../useCriarFicha'
+import { REGRA_HOMEBREW } from '@/features/campanhas/pagina/homebrew'
 import type { PropsDoAssistente } from '../../tipos'
+import { ocupacaoDaCriacao, sugestaoDaCriacao, useHomebrewDaCampanha } from '../homebrew'
 import { epocaDa, financas, valorDaPericia } from '../regras'
 import { formaDeGerar, REGRA, temRegra } from '../regrasDaMesa'
 import {
@@ -54,7 +56,7 @@ export function AssistenteDeCriacao({
   aoMudarAndamento,
   aoFichaLivre,
 }: PropsDoAssistente) {
-  const [estado, setEstado] = useState<EstadoDaCriacao>(estadoInicial)
+  const [escolhas, setEstado] = useState<EstadoDaCriacao>(estadoInicial)
   const [indice, setIndice] = useState(0)
   const [tentou, setTentou] = useState(false)
   const [tipoDeNpc, setTipoDeNpc] = useState<'investigator' | 'creature' | null>(null)
@@ -63,6 +65,15 @@ export function AssistenteDeCriacao({
   const { criar, criando, erro, erroNoNome } = useCriarFicha(campanha, aoCriar)
   const opcoes = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
   const epoca = epocaDa(opcoes.era)
+  const ocupacoesDoMestre = useHomebrewDaCampanha(campanha.id, 'occupation')
+  const periciasDoMestre = useHomebrewDaCampanha(campanha.id, 'skill')
+  const estado = {
+    ...escolhas,
+    periciasDaCampanha: [
+      ...periciasDoMestre.map(sugestaoDaCriacao),
+      ...(escolhas.ocupacaoDaCampanha?.pericias ?? []),
+    ],
+  }
 
   // Toda mudança tira os pontos de perícias que saíram da ocupação (troca de vaga ou de ocupação).
   const mudar = useCallback(
@@ -80,17 +91,15 @@ export function AssistenteDeCriacao({
   useEffect(() => aoMudarAndamento(andamento), [andamento, aoMudarAndamento])
 
   const finais = caracteristicasFinais(estado)?.valores ?? null
-  const ficha = useMemo(() => {
-    const rascunho = montarFicha(estado, {
-      epoca,
-      financas: { cash: '', assets: '', spendingLevel: '' },
-    })
-    const f = financas(valorDaPericia(rascunho, 'creditRating'), epoca)
-    return {
-      ...rascunho,
-      finances: { cash: f.dinheiro, assets: f.patrimonio, spendingLevel: f.gastos },
-    }
-  }, [estado, epoca])
+  const rascunho = montarFicha(estado, {
+    epoca,
+    financas: { cash: '', assets: '', spendingLevel: '' },
+  })
+  const f = financas(valorDaPericia(rascunho, 'creditRating'), epoca)
+  const ficha = {
+    ...rascunho,
+    finances: { cash: f.dinheiro, assets: f.patrimonio, spendingLevel: f.gastos },
+  }
 
   const atual = PASSOS[indice]
   const props: PropsDoPasso = {
@@ -101,6 +110,9 @@ export function AssistenteDeCriacao({
     epoca,
     mestre,
     campanhaId: campanha.id,
+    ocupacoesDaCampanha: opcoes.optionalRules.includes(REGRA_HOMEBREW)
+      ? ocupacoesDoMestre.map((c) => ({ ocupacao: ocupacaoDaCriacao(c), escondida: !c.visible }))
+      : null,
     maximoDaPericia: temRegra(opcoes, REGRA.limiteDePericia)
       ? MAXIMO_COM_LIMITE
       : MAXIMO_DA_PERICIA,

@@ -22,11 +22,7 @@ import { BotaoDaBandeja, PainelDaBandeja } from '@/features/rolagens/PainelDaBan
 import { useBandejaAoVivo } from '@/features/rolagens/useBandejaAoVivo'
 import { ModalSessao } from '@/features/sessoes/ModalSessao'
 import { TourDaTela } from '@/features/tours/TourDaTela'
-import {
-  tourDaCampanhaDoJogador,
-  tourDoJogadorSemMapasMentais,
-  tourDaCampanhaDoMestre,
-} from '@/features/tours/definicoes/campanha'
+import { tourDaCampanha } from '@/features/tours/definicoes/campanha'
 import { Etiqueta, FundoDaCampanha } from '../comum'
 import { siglaDoSistema } from '../textos'
 import { PaginaDeConfiguracoes, TelaDeConfiguracoes } from './Configuracoes'
@@ -38,6 +34,8 @@ import { MenuLateral } from './MenuLateral'
 import { Secao } from './Secao'
 import { SecaoDocumentos } from './SecaoDocumentos'
 import { SecaoFichas } from './SecaoFichas'
+import { temHomebrew } from './homebrew'
+import { SecaoHomebrew } from './SecaoHomebrew'
 import { temItensDoGrupo } from './itensDoGrupo'
 import { SecaoItensDoGrupo } from './SecaoItensDoGrupo'
 import { SecaoJogadores } from './SecaoJogadores'
@@ -145,6 +143,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
   const mapa = useMapa(detalhe.id).data
   const fu = detalhe.system.slug === 'fu'
   const itensDoGrupo = temItensDoGrupo(detalhe)
+  const homebrew = temHomebrew(detalhe)
   const naoLidas = useNaoLidasDaCampanha(detalhe.id)
   const naChamada = useQuemEstaNaChamada(detalhe.id).length > 0
   const mapasMentais = temMapasMentais(detalhe)
@@ -173,6 +172,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
     (id !== 'mapa' || mestre || !!mapaNaTela) &&
     (id !== 'mapas-mentais' || mestre || mapasMentais) &&
     (id !== 'itens' || itensDoGrupo) &&
+    (id !== 'homebrew' || homebrew) &&
     (id !== 'musicas' || mestre) &&
     (!id.startsWith('cf-') || mestre) &&
     ((id !== 'clocks' && id !== 'veiculos') || fu)
@@ -320,6 +320,13 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
                 aberta={secoes.aberta('fichas')}
                 onAlternar={secoes.alternar}
               />
+              {homebrew && (
+                <SecaoHomebrew
+                  detalhe={detalhe}
+                  aberta={secoes.aberta('homebrew')}
+                  onAlternar={secoes.alternar}
+                />
+              )}
               {itensDoGrupo && (
                 <SecaoItensDoGrupo
                   detalhe={detalhe}
@@ -365,13 +372,7 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         />
       )}
       <TourDaTela
-        tour={
-          mestre
-            ? tourDaCampanhaDoMestre
-            : mapasMentais
-              ? tourDaCampanhaDoJogador
-              : tourDoJogadorSemMapasMentais
-        }
+        tour={tourDaCampanha({ mestre, mapasMentais, homebrew })}
         pronto={!membros.isPending}
         bloqueado={configurando}
       />

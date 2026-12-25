@@ -12,6 +12,7 @@ using RPGuild.Application.Conteudo;
 using RPGuild.Application.Conversas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
+using RPGuild.Application.Homebrew;
 using RPGuild.Application.LinksDeConvite;
 using RPGuild.Application.Mapas;
 using RPGuild.Application.Musicas;
@@ -102,6 +103,8 @@ public static class DependencyInjection
         services.AddScoped<BauService>();
         services.AddScoped<EventosDosItensDaCampanha>();
         services.AddScoped<ItensDaCampanhaService>();
+        services.AddScoped<EventosDoHomebrew>();
+        services.AddScoped<HomebrewService>();
         services.AddScoped<EventosDasMusicas>();
         services.AddScoped<MusicaService>();
         services.AddScoped<EventosDosMapasMentais>();

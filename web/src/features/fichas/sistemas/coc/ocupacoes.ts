@@ -1,4 +1,5 @@
 import type { Caracteristica, GrupoDePericia, Pericia } from './dados'
+import type { SugestaoDePericia } from './textos'
 
 /**
  * O catálogo de ocupações do Call of Cthulhu (7ª edição): os exemplos do capítulo 3 do livro básico
@@ -36,6 +37,8 @@ export interface Ocupacao {
   credito: { min: number; max: number }
   pontos: FormulaDePontos
   vagas: Vaga[]
+  /** As perícias da campanha que ela usa, com a base (ocupação criada pelo mestre). */
+  pericias?: SugestaoDePericia[]
 }
 
 const INTERPESSOAL: OpcaoDePericia[] = ['charm', 'fastTalk', 'intimidate', 'persuade']

@@ -36,7 +36,7 @@ export const AREAS: AreaDaCampanha[] = [
     id: 'grupo',
     titulo: 'Grupo',
     icone: Users,
-    secoes: ['jogadores', 'fichas', 'itens', 'veiculos'],
+    secoes: ['jogadores', 'fichas', 'homebrew', 'itens', 'veiculos'],
   },
   // Só com o chat ligado (ele vem ligado; o mestre desliga em Configurações, Seções).
   { id: 'chat', titulo: 'Chat', icone: MessageCircle, secoes: ['chat'] },
