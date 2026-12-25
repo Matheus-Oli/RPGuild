@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Bloco } from '../../dnd2024/criacao/componentes'
 import type { Caracteristica } from '../dados'
+import { idDaSugestao } from '../homebrew'
 import { financas } from '../regras'
 import { NOME_DA_CARACTERISTICA, NOME_DO_GRUPO } from '../textos'
 import {
@@ -76,7 +77,7 @@ function TabelaDePontos({
                   </span>
                 )}
               </th>
-              <td>{baseDoId(id, finais)}</td>
+              <td>{baseDoId(id, finais, e.periciasDaCampanha)}</td>
               {interesse && <td>{e.pontosDaOcupacao[id] ? `+${e.pontosDaOcupacao[id]}` : '—'}</td>}
               <td>
                 <input
@@ -163,6 +164,7 @@ function todasAsPericias(p: PropsDoPasso, comCredito: boolean) {
   return ordenar([
     ...periciasDaEpoca(p.epoca).filter((id) => comCredito || id !== 'creditRating'),
     ...periciasDaOcupacao(e).filter((id) => comCredito || id !== 'creditRating'),
+    ...e.periciasDaCampanha.map(idDaSugestao),
     ...e.extras,
   ])
 }

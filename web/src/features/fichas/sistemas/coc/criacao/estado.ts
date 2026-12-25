@@ -13,7 +13,12 @@ import {
 } from '../dados'
 import { ocupacaoPorId, type Ocupacao, type OpcaoDePericia } from '../ocupacoes'
 import { baseDaPericia, definicaoDaPericia } from '../regras'
-import { NOME_DA_PERICIA, nomeDaOutraPericia, SUGESTOES_DE_PERICIA } from '../textos'
+import {
+  NOME_DA_PERICIA,
+  nomeDaOutraPericia,
+  SUGESTOES_DE_PERICIA,
+  type SugestaoDePericia,
+} from '../textos'
 
 /**
  * O estado do assistente de criação do Call of Cthulhu (capítulo 3 do livro): só na memória, sem
@@ -183,6 +188,10 @@ export interface EstadoDaCriacao {
   /** Os pontos tirados de cada característica pela idade (à escolha do jogador). */
   reducoes: Partial<Record<Caracteristica, number>>
   ocupacao: string | null
+  /** A ocupação criada pelo mestre, quando a escolhida é uma delas (a cópia de quando escolheu). */
+  ocupacaoDaCampanha: Ocupacao | null
+  /** As perícias criadas pelo mestre: o assistente põe as da campanha de agora. */
+  periciasDaCampanha: SugestaoDePericia[]
   /** O nome da ocupação livre (mestre). */
   nomeDaOcupacao: string
   /** A perícia escolhida em cada vaga da ocupação (null: falta escolher). */
@@ -211,6 +220,8 @@ export const estadoInicial = (): EstadoDaCriacao => ({
   rolagensDaIdade: null,
   reducoes: {},
   ocupacao: null,
+  ocupacaoDaCampanha: null,
+  periciasDaCampanha: [],
   nomeDaOcupacao: '',
   vagas: [],
   pontosDaOcupacao: {},
@@ -384,13 +395,17 @@ export function nomeDaOpcao(o: OpcaoDePericia) {
 }
 
 /** A base de uma perícia com as características finais. */
-export function baseDoId(id: IdDePericia, caracteristicas: Record<Caracteristica, number>) {
+export function baseDoId(
+  id: IdDePericia,
+  caracteristicas: Record<Caracteristica, number>,
+  daCampanha: SugestaoDePericia[],
+) {
   if (ePadrao(id)) {
     const d = { ...dadosIniciais(), characteristics: caracteristicas }
     return baseDaPericia(d, definicaoDaPericia(id).base)
   }
   const { grupo, nome } = partesDoId(id)
-  const sugestao = SUGESTOES_DE_PERICIA.find(
+  const sugestao = [...daCampanha, ...SUGESTOES_DE_PERICIA].find(
     (s) => s.grupo === grupo && s.nome.toLowerCase() === nome.toLowerCase(),
   )
   return sugestao?.base ?? BASE_DO_GRUPO[grupo]
@@ -451,7 +466,10 @@ export const valorFinal = (
   e: EstadoDaCriacao,
   id: IdDePericia,
   c: Record<Caracteristica, number>,
-) => baseDoId(id, c) + (e.pontosDaOcupacao[id] ?? 0) + (e.pontosDeInteresse[id] ?? 0)
+) =>
+  baseDoId(id, c, e.periciasDaCampanha) +
+  (e.pontosDaOcupacao[id] ?? 0) +
+  (e.pontosDeInteresse[id] ?? 0)
 
 /** Teto de uma perícia na criação. */
 export const MAXIMO_DA_PERICIA = 99
@@ -462,7 +480,8 @@ export const MAXIMO_COM_LIMITE = 75
 export const tetoDaPericia = (id: IdDePericia, maximo: number) =>
   id === 'creditRating' ? MAXIMO_DA_PERICIA : maximo
 
-export const ocupacaoDoEstado = (e: EstadoDaCriacao) => ocupacaoPorId(e.ocupacao)
+export const ocupacaoDoEstado = (e: EstadoDaCriacao) =>
+  e.ocupacaoDaCampanha ?? ocupacaoPorId(e.ocupacao)
 
 /** Todas as perícias com pontos ou da ocupação (para o resumo e a ficha). */
 export function periciasComPontos(e: EstadoDaCriacao): IdDePericia[] {
@@ -501,7 +520,7 @@ export function montarFicha(e: EstadoDaCriacao, ctx: ContextoDaMontagem): DadosC
   const otherSkills: DadosCoc['otherSkills'] = []
   for (const id of periciasComPontos(e)) {
     const pontos = (e.pontosDaOcupacao[id] ?? 0) + (e.pontosDeInteresse[id] ?? 0)
-    const base = baseDoId(id, c)
+    const base = baseDoId(id, c, e.periciasDaCampanha)
     if (ePadrao(id)) {
       if (pontos > 0) skills[id] = { value: base + pontos, improve: false }
       continue

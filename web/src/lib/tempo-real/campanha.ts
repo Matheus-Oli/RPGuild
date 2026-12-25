@@ -98,6 +98,12 @@ export interface EventosDaCampanha {
     itemId: string
     action: 'created' | 'updated' | 'deleted'
   }
+  /** Call of Cthulhu: uma criação do mestre mudou (escondida, só ele recebe); a tela busca de novo. */
+  HomebrewChanged: {
+    campaignId: string
+    homebrewId: string
+    action: 'created' | 'updated' | 'deleted'
+  }
   /** O tocador da mesa mudou (o estado novo vem inteiro); com `tracksChanged`, a lista também. */
   MusicChanged: MusicaMudou
   /** Um mapa mental mudou; no `content`, `change` traz os itens, para aplicar sem buscar de novo. */
@@ -145,6 +151,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'TechnospheresChanged',
   'VehiclesChanged',
   'CampaignItemsChanged',
+  'HomebrewChanged',
   'MusicChanged',
   'MindMapChanged',
   'MindMapCursorMoved',

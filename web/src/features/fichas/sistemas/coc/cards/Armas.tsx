@@ -31,41 +31,55 @@ import {
   type AjustesDoAtaque,
 } from '../combate'
 import type { Arma } from '../dados'
+import { armaDaCriacao, opcoesDaCampanha, useHomebrewDaFicha } from '../homebrew'
 import { danoExtraECorpo, trio, valorDaPericia } from '../regras'
 import { ARMA_DESARMADO, testeDeAtaque, testeDeDano, testeDePericia } from '../testes'
 import { useCoc, useEpoca } from '../useCoc'
 import { Escolha } from '@/components/comum/Escolha'
+import type { Criacao } from '@/lib/api/homebrew'
 
 const GRUPOS = Object.keys(NOME_DO_GRUPO_DE_ARMAS) as GrupoDeArmas[]
 
-/** O "Adicionar do livro": a Tabela de Armas em grupos, na lista com busca. */
-function AdicionarArma({ aoEscolher }: { aoEscolher: (a: ArmaDoCatalogo) => void }) {
+/** As armas do mestre (homebrew) e a Tabela de Armas do livro em grupos, na lista com busca. */
+function AdicionarArma({
+  aoEscolher,
+  aoEscolherDaCampanha,
+}: {
+  aoEscolher: (a: ArmaDoCatalogo) => void
+  aoEscolherDaCampanha: (c: Criacao) => void
+}) {
   const epoca = useEpoca()
+  const daCampanha = useHomebrewDaFicha('weapon')
   if (!useEdicao()) return null
   // As da outra época ficam no fim do grupo, marcadas.
   const daEpoca = (a: ArmaDoCatalogo) =>
     a.epoca === 'ambas' || (epoca === 'modern' ? a.epoca === 'moderna' : a.epoca === '1920s')
   return (
     <Escolha
-      rotulo="Adicionar arma do livro"
+      rotulo="Adicionar arma"
       acao
       compacta
-      placeholder="Adicionar arma do livro…"
+      placeholder={daCampanha.length ? 'Adicionar arma…' : 'Adicionar arma do livro…'}
       className="coc-adicionar"
       valor=""
-      opcoes={GRUPOS.flatMap((g) =>
-        ARMAS.filter((a) => a.grupo === g)
-          .sort((a, b) => Number(daEpoca(b)) - Number(daEpoca(a)))
-          .map((a) => ({
-            valor: a.slug,
-            rotulo: a.nome,
-            grupo: NOME_DO_GRUPO_DE_ARMAS[g],
-            detalhe: daEpoca(a) ? undefined : a.epoca === 'rara' ? '(rara)' : '(outra época)',
-          })),
-      )}
+      opcoes={[
+        ...opcoesDaCampanha(daCampanha),
+        ...GRUPOS.flatMap((g) =>
+          ARMAS.filter((a) => a.grupo === g)
+            .sort((a, b) => Number(daEpoca(b)) - Number(daEpoca(a)))
+            .map((a) => ({
+              valor: a.slug,
+              rotulo: a.nome,
+              grupo: NOME_DO_GRUPO_DE_ARMAS[g],
+              detalhe: daEpoca(a) ? undefined : a.epoca === 'rara' ? '(rara)' : '(outra época)',
+            })),
+        ),
+      ]}
       aoMudar={(slug) => {
+        const c = daCampanha.find((x) => x.id === slug)
         const a = ARMAS.find((x) => x.slug === slug)
-        if (a) aoEscolher(a)
+        if (c) aoEscolherDaCampanha(c)
+        else if (a) aoEscolher(a)
       }}
     />
   )
@@ -233,7 +247,7 @@ function LinhaDaArma({
                 : [{ valor: a.skill, rotulo: pericia.nome }]),
               ...opcoes.map((o) => ({ valor: o.skill, rotulo: o.nome })),
             ]}
-            aoMudar={(skill) => mudar?.({ skill })}
+            aoMudar={(skill) => mudar?.({ skill, skillBase: null })}
           />
         ) : (
           <span className="coc-arma-pericia">{pericia.nome}</span>
@@ -468,6 +482,7 @@ export function Armas() {
       <div className="coc-adicionar-linha">
         <AdicionarArma
           aoEscolher={(a) => mudarLista((l) => [...l, { id: novoId(), ...armaParaAFicha(a) }])}
+          aoEscolherDaCampanha={(c) => mudarLista((l) => [...l, armaDaCriacao(c)])}
         />
         {useEdicao() && (
           <BotaoAdicionar

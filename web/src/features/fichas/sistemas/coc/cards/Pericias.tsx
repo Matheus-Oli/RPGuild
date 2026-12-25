@@ -5,6 +5,7 @@ import { useEdicao, novoId } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import { PERICIAS, type OutraPericia, type Pericia } from '../dados'
+import { DA_CAMPANHA, sugestaoDaCriacao, useHomebrewDaFicha } from '../homebrew'
 import {
   baseDaPericia,
   definicaoDaPericia,
@@ -101,9 +102,10 @@ export function Pericias() {
   )
 }
 
-/** O "Adicionar perícia": as especializações e as incomuns do livro, ou uma livre. */
+/** O "Adicionar perícia": as do mestre, as especializações e as incomuns do livro, ou uma livre. */
 function AdicionarPericia({ aoEscolher }: { aoEscolher: (s: SugestaoDePericia) => void }) {
   const [aberto, setAberto] = useState(false)
+  const daCampanha = useHomebrewDaFicha('skill')
   const grupos = useMemo(() => {
     const porGrupo = new Map<string, SugestaoDePericia[]>()
     for (const s of SUGESTOES_DE_PERICIA) {
@@ -122,6 +124,22 @@ function AdicionarPericia({ aoEscolher }: { aoEscolher: (s: SugestaoDePericia) =
   }
   return (
     <div className="coc-sugestoes" role="group" aria-label="Escolha a perícia">
+      {daCampanha.length > 0 && (
+        <div className="coc-sugestoes-grupo">
+          <span className="lb">{DA_CAMPANHA}</span>
+          <div className="bj-chips">
+            {daCampanha.map((c) => {
+              const s = sugestaoDaCriacao(c)
+              return (
+                <button key={c.id} type="button" className="bj-chip" onClick={() => escolher(s)}>
+                  {nomeDaOutraPericia(s.grupo, s.nome)}{' '}
+                  <span className="coc-base num">({s.base}%)</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
       {grupos.map(([grupo, sugestoes]) => (
         <div key={grupo} className="coc-sugestoes-grupo">
           <span className="lb">{NOME_DO_GRUPO[grupo as SugestaoDePericia['grupo']]}</span>

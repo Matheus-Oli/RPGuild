@@ -34,9 +34,13 @@ const mesmoNome = (a: string, b: string) =>
 
 /**
  * A perícia que a arma usa, com o valor de agora: a da ficha padrão; ou a especialização
- * (`fighting:Espadas`) que está na ficha; ou, sem ela, a base do livro.
+ * (`fighting:Espadas`) que está na ficha; ou, sem ela, a base (a da campanha ou a do livro).
  */
-export function periciaDaArma(d: DadosCoc, skill: string): PericiaDaArma {
+export function periciaDaArma(
+  d: DadosCoc,
+  skill: string,
+  base: number | null = null,
+): PericiaDaArma {
   if (PADRAO.has(skill)) {
     const p = skill as Pericia
     return { chave: p, nome: NOME_DA_PERICIA[p], valor: valorDaPericia(d, p), naFicha: true }
@@ -58,7 +62,7 @@ export function periciaDaArma(d: DadosCoc, skill: string): PericiaDaArma {
     nome: nomeDoGrupo
       ? nomeDaOutraPericia(grupo as keyof typeof NOME_DO_GRUPO, nome)
       : nome || skill,
-    valor: sugestao?.base ?? 1,
+    valor: base ?? sugestao?.base ?? 1,
     naFicha: false,
   }
 }
@@ -66,10 +70,13 @@ export function periciaDaArma(d: DadosCoc, skill: string): PericiaDaArma {
 /**
  * A perícia do ataque: a chance própria da arma (ataques de criatura, "Garra 40%") ou a perícia dela.
  */
-export function periciaDoAtaque(d: DadosCoc, a: Pick<Arma, 'skill' | 'chance'>): PericiaDaArma {
+export function periciaDoAtaque(
+  d: DadosCoc,
+  a: Pick<Arma, 'skill' | 'skillBase' | 'chance'>,
+): PericiaDaArma {
   if (a.chance != null)
     return { chave: '', nome: 'Chance do ataque', valor: a.chance, naFicha: false }
-  return periciaDaArma(d, a.skill)
+  return periciaDaArma(d, a.skill, a.skillBase)
 }
 
 /** As opções de perícia para a arma personalizada: as de luta e de tiro da ficha. */

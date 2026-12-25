@@ -2,6 +2,7 @@ import type { Epoca } from '@/lib/api/campanhas'
 import type { FormaDeGerar } from '../regrasDaMesa'
 import { erroDoNome } from '../../../useCriarFicha'
 import type { Caracteristica, DadosCoc } from '../dados'
+import type { Ocupacao } from '../ocupacoes'
 import {
   caracteristicasFinais,
   faixaDaIdade,
@@ -56,6 +57,8 @@ export interface PropsDoPasso {
   epoca: Epoca
   mestre: boolean
   campanhaId: string
+  /** As ocupações criadas pelo mestre; null com a seção Homebrew desligada (sem as duas abas). */
+  ocupacoesDaCampanha: { ocupacao: Ocupacao; escondida: boolean }[] | null
   /** O teto das perícias na criação: 99, ou 75 com a regra opcional do limite. */
   maximoDaPericia: number
   /** Como gerar as características (Regras da mesa). */
