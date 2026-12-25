@@ -10,6 +10,24 @@ public static class ErrosDeFicha
     public static readonly Erro SoODono = new(
         TipoErro.Proibido, "Só o dono", "Só o dono da ficha pode alterá-la ou excluí-la.");
 
+    public static readonly Erro SoOMestreFazPronta = new(
+        TipoErro.Proibido, "Só o mestre", "Só o mestre da campanha cria e disponibiliza personagens prontos.");
+
+    public static readonly Erro ProntaNaoSeExclui = new(
+        TipoErro.Proibido, "Personagem pronto", "Este personagem veio do mestre. Devolva em vez de excluir.");
+
+    public static readonly Erro ProntaEstaComJogador = new(
+        TipoErro.Conflito, "Personagem em uso", "Um jogador está com este personagem. Pegue de volta antes.");
+
+    public static readonly Erro ProntaJaEscolhida = new(
+        TipoErro.Conflito, "Personagem já escolhido", "Outra pessoa escolheu este personagem antes.");
+
+    public static readonly Erro JaTemPronta = new(
+        TipoErro.Conflito, "Você já tem um personagem pronto", "Devolva o seu personagem pronto antes de escolher outro.");
+
+    public static readonly Erro NaoEstaComJogador = new(
+        TipoErro.Conflito, "Nada para devolver", "Este personagem já está com o mestre.");
+
     public static readonly Erro RetratoForaDaPasta = new(
         TipoErro.Validacao, "Retrato inválido", "Use uma imagem enviada por você (POST /api/uploads/sign, tipo retrato).");
 

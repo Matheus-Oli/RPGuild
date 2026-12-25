@@ -20,7 +20,7 @@ public sealed record RemoverJogadorRequest(IReadOnlyList<FichaNaRemocaoRequest>?
 /// </summary>
 public sealed record PedidoDeSaidaNaListaResponse(Guid Id, PessoaDaCampanhaResponse Jogador, string? Mensagem, DateTimeOffset CriadoEm);
 
-public sealed record FichaNaPreviaResponse(Guid Id, string Nome, string? RetratoUrl, DateTimeOffset AtualizadoEm);
+public sealed record FichaNaPreviaResponse(Guid Id, string Nome, string? RetratoUrl, DateTimeOffset AtualizadoEm, bool Pronta);
 
 /// <summary>
 /// O que a remoção vai mexer, sem gravar nada.

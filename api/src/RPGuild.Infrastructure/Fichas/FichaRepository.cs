@@ -33,8 +33,23 @@ public sealed class FichaRepository(AppDbContext db) : IFichaRepository
             join u in db.Users on f.OwnerId equals u.Id
             orderby f.UpdatedAt descending
             select new FichaDaLista(
-                f.Id, f.Nome, f.RetratoPath, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), f.OwnerId == mestreId, f.UpdatedAt))
+                f.Id, f.Nome, f.RetratoPath, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), f.OwnerId == mestreId, f.UpdatedAt, f.Pronta))
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<ProntaGuardada>> ListarProntasAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        await (
+            from f in db.Fichas.AsNoTracking()
+            where f.CampaignId == campanhaId && f.Pronta
+            join u in db.Users on f.OwnerId equals u.Id
+            orderby f.Nome, f.Id
+            select new ProntaGuardada(f, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath)))
+            .ToListAsync(cancellationToken);
+
+    public Task<Guid?> CampanhaDaFichaAsync(Guid fichaId, CancellationToken cancellationToken) =>
+        db.Fichas.Where(f => f.Id == fichaId).Select(f => (Guid?)f.CampaignId).SingleOrDefaultAsync(cancellationToken);
+
+    public Task<bool> TemProntaAsync(Guid campanhaId, Guid jogadorId, CancellationToken cancellationToken) =>
+        db.Fichas.AnyAsync(f => f.CampaignId == campanhaId && f.OwnerId == jogadorId && f.Pronta, cancellationToken);
 
     public async Task<IReadOnlyList<Ficha>> DoDonoNaCampanhaAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken) =>
         await db.Fichas.Where(f => f.CampaignId == campanhaId && f.OwnerId == donoId).ToListAsync(cancellationToken);

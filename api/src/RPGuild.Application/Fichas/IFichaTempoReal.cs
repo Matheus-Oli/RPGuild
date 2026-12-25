@@ -12,9 +12,16 @@ public interface IFichaTempoReal
     Task FichaAtualizadaAsync(IReadOnlyCollection<Guid> userIds, FichaAtualizadaEvento evento, CancellationToken cancellationToken);
 
     Task FichaExcluidaAsync(IReadOnlyCollection<Guid> userIds, FichaExcluidaEvento evento, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Vai para o grupo da campanha, só com ids: cada tela busca de novo o que pode ver.
+    /// </summary>
+    Task ProntasMudaramAsync(ProntasMudaramEvento evento, CancellationToken cancellationToken);
 }
 
 /// <param name="Patch">Exatamente o JSON Merge Patch aplicado.</param>
 public sealed record FichaAtualizadaEvento(Guid CharacterId, Guid CampanhaId, JsonElement Patch, DateTimeOffset AtualizadoEm);
 
 public sealed record FichaExcluidaEvento(Guid CharacterId, Guid CampanhaId);
+
+public sealed record ProntasMudaramEvento(Guid CharacterId, Guid CampanhaId);

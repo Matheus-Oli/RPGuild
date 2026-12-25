@@ -156,6 +156,8 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         // Fichas
         ["Anotacoes"] = "notes",
         ["Npc"] = "isNpc",
+        ["Pronta"] = "isReady",
+        ["EscolhidaPor"] = "takenBy",
 
         // Mapa
         ["Ligado"] = "enabled",

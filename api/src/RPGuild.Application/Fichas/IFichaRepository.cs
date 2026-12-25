@@ -24,6 +24,21 @@ public interface IFichaRepository
         Guid campanhaId, Guid mestreId, Guid? donoId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Os personagens prontos da campanha, por nome, com o dono atual e sem rastrear.
+    /// </summary>
+    Task<IReadOnlyList<ProntaGuardada>> ListarProntasAsync(Guid campanhaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A campanha da ficha, sem carregar nem rastrear a ficha (para travar o jogador antes dela). Null se não existe.
+    /// </summary>
+    Task<Guid?> CampanhaDaFichaAsync(Guid fichaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Se o jogador já está com um personagem pronto na campanha.
+    /// </summary>
+    Task<bool> TemProntaAsync(Guid campanhaId, Guid jogadorId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// As fichas do dono na campanha, rastreadas (podem ser alteradas e salvas).
     /// </summary>
     Task<IReadOnlyList<Ficha>> DoDonoNaCampanhaAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken);

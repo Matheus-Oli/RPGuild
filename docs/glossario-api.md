@@ -162,6 +162,8 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | `POST /campaigns/{id}/characters`, ficha, `PATCH` (merge patch) | `dados` | `data` (o conteúdo continua livre) |
 | idem | `anotacoes` | `notes` (o conteúdo continua livre) |
 | Ficha, lista | `npc` | `isNpc` |
+| Ficha, lista, criação | `pronta` | `isReady` |
+| Personagem pronto | `resumo` · `disponivel` · `visivelPara` · `escolhidaPor` | `summary` · `available` · `viewerIds` · `takenBy` |
 | `CharacterUpdated` | `patch` | igual (as chaves de dentro seguem os nomes novos: `name`, `portraitPath`, `data`, `notes`) |
 | `CharacterUpdated`, `CharacterDeleted` | `characterId` | igual |
 | `GET/PUT /characters/{id}/layout` | `layout` | igual |
