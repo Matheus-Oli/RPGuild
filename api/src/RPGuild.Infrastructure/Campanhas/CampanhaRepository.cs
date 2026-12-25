@@ -7,7 +7,7 @@ using RPGuild.Infrastructure.Persistence;
 
 namespace RPGuild.Infrastructure.Campanhas;
 
-public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, ICampanhasEmComum
+public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, ICampanhasEmComum, ICampanhasCanceladasRepository
 {
     public async Task AdicionarAsync(Campanha campanha, CancellationToken cancellationToken)
     {
@@ -34,10 +34,44 @@ public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, I
     public Task<bool> EhJogadorAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken) =>
         db.MembrosDeCampanha.AnyAsync(m => m.CampaignId == campanhaId && m.UserId == userId, cancellationToken);
 
-    public async Task<CampanhaGuardada?> BuscarComPessoasAsync(Guid campanhaId, CancellationToken cancellationToken)
+    public Task<CampanhaGuardada?> BuscarComPessoasAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        BuscarComPessoasAsync(db.Campanhas, campanhaId, cancellationToken);
+
+    public async Task<IReadOnlyList<Campanha>> DoMestreAsync(Guid mestreId, bool canceladas, CancellationToken cancellationToken) =>
+        await (canceladas ? Canceladas : db.Campanhas).Where(c => c.OwnerId == mestreId).OrderBy(c => c.Id).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Campanha>> CanceladasAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken) =>
+        await Canceladas.Where(c => c.CanceladaEm <= limite).ToListAsync(cancellationToken);
+
+    public Task<CampanhaGuardada?> BuscarCanceladaAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        BuscarComPessoasAsync(Canceladas, campanhaId, cancellationToken);
+
+    public async Task<IReadOnlyList<CampanhaGuardada>> CanceladasDoJogadorAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var ids = await Canceladas
+            .Where(c => db.MembrosDeCampanha.Any(m => m.CampaignId == c.Id && m.UserId == userId))
+            .OrderBy(c => c.CanceladaEm).ThenBy(c => c.Id)
+            .Select(c => c.Id)
+            .ToListAsync(cancellationToken);
+        List<CampanhaGuardada> lista = [];
+        foreach (var id in ids)
+        {
+            if (await BuscarCanceladaAsync(id, cancellationToken) is { } guardada)
+            {
+                lista.Add(guardada);
+            }
+        }
+
+        return lista;
+    }
+
+    private IQueryable<Campanha> Canceladas => db.Campanhas.IgnoreQueryFilters().Where(c => c.CanceladaEm != null);
+
+    private async Task<CampanhaGuardada?> BuscarComPessoasAsync(
+        IQueryable<Campanha> campanhas, Guid campanhaId, CancellationToken cancellationToken)
     {
         var campanha = await (
-            from c in db.Campanhas.AsNoTracking()
+            from c in campanhas.AsNoTracking()
             where c.Id == campanhaId
             join s in db.SistemasDeJogo on c.SystemId equals s.Id
             join u in db.Users on c.OwnerId equals u.Id
@@ -80,7 +114,9 @@ public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, I
     {
         // Quem participa de cada campanha: o mestre e os jogadores.
         var participacoes = db.Campanhas.Select(c => new { CampanhaId = c.Id, UserId = c.OwnerId })
-            .Concat(db.MembrosDeCampanha.Select(m => new { CampanhaId = m.CampaignId, m.UserId }));
+            .Concat(db.MembrosDeCampanha
+                .Where(m => db.Campanhas.Any(c => c.Id == m.CampaignId))
+                .Select(m => new { CampanhaId = m.CampaignId, m.UserId }));
         var minhas = participacoes.Where(p => p.UserId == userId).Select(p => p.CampanhaId);
 
         return await participacoes

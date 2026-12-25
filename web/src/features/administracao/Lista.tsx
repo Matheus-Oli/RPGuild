@@ -50,11 +50,14 @@ export function Lista({
 
 /** Uma linha que abre os detalhes. */
 export function LinhaQueAbre({
+  antes,
   nome,
   detalhe,
   lado,
   aoAbrir,
 }: {
+  /** Antes do nome (o avatar). */
+  antes?: ReactNode
   nome: string
   detalhe: string
   /** À direita (embaixo, no celular). */
@@ -64,11 +67,12 @@ export function LinhaQueAbre({
   return (
     <li>
       <button type="button" className="ad-linha" aria-haspopup="dialog" onClick={aoAbrir}>
+        {antes}
         <span className="ad-texto">
           <strong>{nome}</strong>
           <span>{detalhe}</span>
         </span>
-        <span className="ad-lado">{lado}</span>
+        {lado && <span className="ad-lado">{lado}</span>}
         <ChevronRight aria-hidden="true" size={18} strokeWidth={1.8} className="flex-none" />
       </button>
     </li>

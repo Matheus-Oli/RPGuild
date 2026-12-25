@@ -99,9 +99,14 @@ public sealed class ItemSalvo
     public Guid UserId { get; private set; }
 
     /// <summary>
-    /// Null: o autor apagou o item (ou a conta).
+    /// Null: o autor apagou o item (ou a conta), ou a cópia veio de uma campanha.
     /// </summary>
     public Guid? ItemId { get; private set; }
+
+    /// <summary>
+    /// Veio de uma campanha cancelada, e não da oficina de alguém.
+    /// </summary>
+    public bool DeCampanhaCancelada { get; private set; }
 
     /// <summary>
     /// Null: o autor apagou a conta.
@@ -143,6 +148,22 @@ public sealed class ItemSalvo
         salvo.Atualizar(item);
         return salvo;
     }
+
+    /// <summary>
+    /// A cópia de uma criação de campanha cancelada, que nunca esteve na oficina. O autor é o mestre.
+    /// </summary>
+    public static ItemSalvo DeCampanha(Guid userId, Guid mestreId, int sistemaId, CriacaoDaCampanha criacao, DateTimeOffset agora) => new()
+    {
+        Id = Guid.CreateVersion7(agora),
+        UserId = userId,
+        AutorId = mestreId,
+        SystemId = sistemaId,
+        Tipo = criacao.Tipo,
+        Nome = criacao.Nome,
+        Payload = criacao.Payload,
+        DeCampanhaCancelada = true,
+        CreatedAt = agora,
+    };
 
     public void Atualizar(ItemDaOficina item)
     {

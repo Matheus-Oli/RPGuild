@@ -9,6 +9,7 @@ using RPGuild.Api.Configuracao;
 using RPGuild.Api.Http;
 using RPGuild.Api.TempoReal;
 using RPGuild.Application;
+using RPGuild.Application.AvisosGerais;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
 using RPGuild.Application.Materiais;
@@ -16,6 +17,7 @@ using RPGuild.Application.MapasMentais;
 using RPGuild.Application.Tecnosferas;
 using RPGuild.Application.Veiculos;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Contas;
 using RPGuild.Application.Conteudo;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
@@ -30,6 +32,7 @@ using RPGuild.Application.Voz;
 using RPGuild.Infrastructure;
 using RPGuild.Infrastructure.Conteudo;
 using RPGuild.Infrastructure.Conversas;
+using RPGuild.Infrastructure.Moderacao;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Persistence;
 
@@ -64,10 +67,13 @@ builder.Services.PostConfigure<ApiBehaviorOptions>(options =>
     options.InvalidModelStateResponseFactory = context => ChavesDeValidacao.EmCamelCase(padrao(context));
 });
 builder.Services.AddProblemDetails();
-builder.Services.AddSignalR()
+builder.Services.AddSingleton<ConexoesDasPessoas>();
+builder.Services.AddSignalR(options => options.AddFilter<ConexoesDasPessoas>())
     .AddJsonProtocol(options => options.PayloadSerializerOptions.PropertyNamingPolicy = GlossarioDoContrato.Instancia);
 builder.Services.AddSingleton<IUserIdProvider, UsuarioPeloSub>();
 builder.Services.AddSingleton<INotificacoesTempoReal, HubNotificacoesTempoReal>();
+builder.Services.AddSingleton<IContaTempoReal, HubContaTempoReal>();
+builder.Services.AddSingleton<IAvisosGeraisTempoReal, HubAvisosGeraisTempoReal>();
 builder.Services.AddSingleton<IConversasTempoReal, HubConversasTempoReal>();
 builder.Services.AddSingleton<IVozTempoReal, HubVozTempoReal>();
 builder.Services.AddSingleton<QuedasDaChamada>();
@@ -107,6 +113,7 @@ if (hangfireHabilitado)
 if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService(sp => sp.GetRequiredService<FilaDeAvisosDeMensagem>());
+    builder.Services.AddHostedService<AtualizacaoDosBloqueios>();
 }
 
 // Em produção o front (Cloudflare Pages) repassa /api e /hubs para cá e fica no mesmo endereço: não há CORS.
@@ -206,6 +213,10 @@ if (hangfireHabilitado)
         LimpezaDeNotificacoes.IdDoJob, job => job.ExecutarAsync(CancellationToken.None), Cron.Daily());
     jobsRecorrentes.AddOrUpdate<LimpezaDeMensagens>(
         LimpezaDeMensagens.IdDoJob, job => job.ExecutarAsync(CancellationToken.None), Cron.Daily());
+    jobsRecorrentes.AddOrUpdate<LimpezaDeCampanhasCanceladas>(
+        LimpezaDeCampanhasCanceladas.IdDoJob, job => job.ExecutarAsync(CancellationToken.None), Cron.Daily());
+    jobsRecorrentes.AddOrUpdate<PublicacaoDeAvisos>(
+        PublicacaoDeAvisos.IdDoJob, job => job.ExecutarAsync(CancellationToken.None), Cron.Minutely());
     jobsRecorrentes.AddOrUpdate<LimpezaDeRolagens>(
         LimpezaDeRolagens.IdDoJob,
         job => job.ExecutarAsync(CancellationToken.None),

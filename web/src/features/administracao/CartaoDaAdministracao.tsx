@@ -14,7 +14,7 @@ export function CartaoDaAdministracao() {
           Administração
         </h2>
         <p className="m-0 leading-[22px] text-muted-foreground">
-          As denúncias da oficina e o histórico do que você decidiu. Só você vê este cartão.
+          Como o site está, as denúncias, as contas e os avisos. Só você vê este cartão.
         </p>
       </div>
       <Button asChild className="max-sm:w-full">

@@ -111,6 +111,7 @@ Depois do primeiro deploy, em **Packages → rpguild-api → Package settings**,
 | `DUCKDNS_SUBDOMAIN` | sim | Nome do subdomínio no DuckDNS (cron) |
 | `DUCKDNS_TOKEN` | sim | Token do DuckDNS (cron) |
 | `API_TAG` | não | Tag da imagem (padrão `latest`) |
+| `Uso__BancoMb`, `Uso__ImagensMb`, `Uso__MusicasMb` | não | Os limites das barras da Visão geral (padrão 500, 1024 e 6144). Mude se o plano do Supabase mudar |
 | `BACKUP_URL` | não | Link só de gravação do bucket de backup ([Backup](#backup)). Vazio: sem backup |
 | `ASPNETCORE_ENVIRONMENT` | não | `Production` (padrão da imagem) |
 | `Database__MigrateOnStartup` | sim | `true` em produção: aplica as migrations ao subir |
@@ -193,6 +194,7 @@ O `deploy/backup.sh` roda todo dia às 07:30 UTC (04:30 em Brasília) pelo cron 
 - O plano grátis do Supabase não faz backup, por isso a cópia do banco também sai daqui.
 - **Peso:** um contêiner por vez, com no máximo 192 MB, meia CPU e envio a 5 MB/s.
 - **Falha:** o script manda um e-mail para a conta do `Email__Usuario`. Log: `tail ~/rpguild/backup.log`. Se a VM inteira cair, não há e-mail.
+- **Na página Administração:** cada execução grava no volume das músicas o arquivo `.backup-status`, que a API lê para mostrar o último backup.
 - **Limite:** até 6 GB de músicas e 90 MB por cópia do banco. Acima disso, o script não envia o excedente e avisa por e-mail. Os tetos supõem que o bucket só guarda este backup, com o versionamento desligado e as regras de limpeza ativas.
 - **Fora do backup:** as imagens (Supabase Storage) e o `.env` da VM.
 

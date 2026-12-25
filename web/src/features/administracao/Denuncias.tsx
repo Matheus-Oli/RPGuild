@@ -65,7 +65,12 @@ export function Denuncias() {
           { id: 'resolvidas', rotulo: 'Resolvidas' },
         ]}
         valor={pilula}
-        aoMudar={(p) => setParametros(p === 'abertas' ? {} : { ver: p }, { replace: true })}
+        aoMudar={(p) =>
+          setParametros(
+            { aba: 'denuncias', ...(p === 'abertas' ? {} : { ver: p }) },
+            { replace: true },
+          )
+        }
       />
       {pilula === 'abertas' ? (
         <Lista

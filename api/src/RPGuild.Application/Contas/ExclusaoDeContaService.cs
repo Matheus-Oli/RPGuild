@@ -16,6 +16,7 @@ namespace RPGuild.Application.Contas;
 public sealed class ExclusaoDeContaService(
     IIdentityService identity,
     ICampanhaRepository campanhas,
+    ICampanhasCanceladasRepository canceladas,
     SaidaDePlayerService saidas,
     ISessaoRepository sessoes,
     ConversaService conversas,
@@ -58,7 +59,8 @@ public sealed class ExclusaoDeContaService(
                     return;
                 }
 
-                foreach (var campanha in dela)
+                // As canceladas também: as fichas e os documentos dela ainda estão lá até o fim do prazo.
+                foreach (var campanha in dela.Concat(await canceladas.CanceladasDoJogadorAsync(userId, cancellationToken)))
                 {
                     depois.Add(await saidas.TirarNaExclusaoDaContaAsync(campanha, userId, cancellationToken));
                 }

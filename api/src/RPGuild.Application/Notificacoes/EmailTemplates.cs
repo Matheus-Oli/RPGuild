@@ -362,6 +362,70 @@ public static class EmailTemplates
         {Assinatura}
         """);
 
+    // "ate": dia e hora do fim da suspensão; null = banimento.
+    public static EmailMessage ContaBloqueada(string nome, string email, string? ate, string motivo) => new(
+        email,
+        ate is null ? "Sua conta no RPGuild foi banida" : "Sua conta no RPGuild foi suspensa",
+        $"""
+        Olá, {nome}!
+
+        {(ate is null
+            ? "A administração do RPGuild baniu a sua conta. Você não consegue mais entrar no site, e as campanhas em que você é mestre foram canceladas."
+            : $"A administração do RPGuild suspendeu a sua conta até {ate} (horário de Brasília). Até lá você não consegue entrar no site. Depois disso o acesso volta sozinho, com tudo como estava.")}
+
+        O que a administração escreveu:
+
+        {motivo}
+
+        Se você acha que foi um engano, responda este e-mail explicando.
+
+        {Assinatura}
+        """);
+
+    public static EmailMessage ContaLiberada(string nome, string email, string link) => new(
+        email,
+        "Você já pode entrar no RPGuild de novo",
+        $"""
+        Olá, {nome}!
+
+        A administração do RPGuild liberou a sua conta. Você já pode entrar de novo:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // Para os jogadores. Não diz por que o mestre foi banido.
+    public static EmailMessage CampanhaCancelada(
+        string nome, string email, string nomeDaCampanha, string nomeDoMestre, string prazo, string link) => new(
+        email,
+        $"A campanha {nomeDaCampanha} foi cancelada",
+        $"""
+        Olá, {nome}!
+
+        A conta de {nomeDoMestre}, mestre da campanha {nomeDaCampanha}, foi banida do RPGuild, e a campanha foi cancelada.
+
+        Até {prazo} você pode baixar as suas fichas e os documentos que via, e levar as criações da campanha para a sua oficina. Depois desse dia tudo é apagado.
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    public static EmailMessage CampanhaRestaurada(
+        string nome, string email, string nomeDaCampanha, string nomeDoMestre, string link) => new(
+        email,
+        $"A campanha {nomeDaCampanha} voltou",
+        $"""
+        Olá, {nome}!
+
+        O banimento de {nomeDoMestre} foi desfeito, e a campanha {nomeDaCampanha} voltou como estava. Você já pode abri-la:
+
+        {link}
+
+        {Assinatura}
+        """);
+
     private static string MotivoEmTexto(string motivo) => motivo switch
     {
         MotivosDaDenuncia.Copia => "cópia de livro ou do trabalho de outra pessoa",

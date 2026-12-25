@@ -21,7 +21,8 @@ function erroDoGoogle(erro: unknown): string {
   if (isApiError(erro) && erro.status === 503) {
     return 'Entrar com o Google não está disponível no momento. Use e-mail e senha.'
   }
-  if (isApiError(erro) && erro.status === 409)
+  // 403: a conta está suspensa ou banida, e o texto diz até quando e por quê.
+  if (isApiError(erro) && (erro.status === 409 || erro.status === 403))
     return erro.problem.detail ?? 'Não foi possível entrar.'
   return 'Não foi possível entrar com o Google. Tente de novo.'
 }

@@ -64,6 +64,7 @@ public sealed record PaginaDaComunidadeResponse(
 
 /// <param name="Mudou">O autor mudou o item depois desta cópia: dá para atualizar.</param>
 /// <param name="Apagado">O autor apagou o item. A cópia fica.</param>
+/// <param name="DeCampanha">Veio de uma campanha cancelada: nunca esteve na oficina do autor.</param>
 /// <param name="Autor">Null se a conta não existe mais.</param>
 public sealed record ItemSalvoResponse(
     [property: JsonPropertyName("id")] Guid Id,
@@ -73,5 +74,6 @@ public sealed record ItemSalvoResponse(
     [property: JsonPropertyName("data")] JsonElement Dados,
     [property: JsonPropertyName("hasUpdate")] bool Mudou,
     [property: JsonPropertyName("deleted")] bool Apagado,
+    [property: JsonPropertyName("fromCampaign")] bool DeCampanha,
     [property: JsonPropertyName("author")] AutorDoItemResponse? Autor,
     [property: JsonPropertyName("savedAt")] DateTimeOffset SalvoEm);

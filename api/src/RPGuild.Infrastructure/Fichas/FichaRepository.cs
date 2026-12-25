@@ -67,13 +67,19 @@ public sealed class FichaRepository(AppDbContext db) : IFichaRepository
 
     public Task SalvarAlteracoesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
 
-    private async Task<FichaGuardada> ComPessoasAsync(Ficha ficha, CancellationToken cancellationToken)
+    private async Task<FichaGuardada?> ComPessoasAsync(Ficha ficha, CancellationToken cancellationToken)
     {
-        var mestreId = await db.Campanhas.Where(c => c.Id == ficha.CampaignId).Select(c => c.OwnerId).SingleAsync(cancellationToken);
+        var mestreId = await db.Campanhas.Where(c => c.Id == ficha.CampaignId).Select(c => (Guid?)c.OwnerId).SingleOrDefaultAsync(cancellationToken);
+        if (mestreId is null)
+        {
+            // Campanha cancelada: a ficha só abre na página de despedida.
+            return null;
+        }
+
         var dono = await db.Users
             .Where(u => u.Id == ficha.OwnerId)
             .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath))
             .SingleAsync(cancellationToken);
-        return new FichaGuardada(ficha, mestreId, dono);
+        return new FichaGuardada(ficha, mestreId.Value, dono);
     }
 }

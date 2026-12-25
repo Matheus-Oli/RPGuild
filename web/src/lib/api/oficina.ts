@@ -45,6 +45,8 @@ export interface ItemSalvo extends ItemBase {
   hasUpdate: boolean
   /** O autor apagou. */
   deleted: boolean
+  /** Veio de uma campanha cancelada: não tem link nem atualização. */
+  fromCampaign: boolean
   author: AutorDoItem | null
   savedAt: string
 }

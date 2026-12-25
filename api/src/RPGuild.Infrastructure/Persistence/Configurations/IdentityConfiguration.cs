@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Moderacao;
 using RPGuild.Domain.Contas;
 using RPGuild.Infrastructure.Identity;
 
@@ -27,6 +28,10 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
         builder.Property(u => u.EmailPendente).HasMaxLength(RegrasDeConta.EmailTamanhoMaximo);
         builder.Property(u => u.GoogleSubject).HasMaxLength(RegrasDeConta.GoogleSubjectTamanhoMaximo);
         builder.Property(u => u.EhAdministrador).HasColumnName("is_admin").HasDefaultValue(false);
+
+        builder.Property(u => u.BloqueadaEm).HasColumnName("blocked_at");
+        builder.Property(u => u.BloqueadaAte).HasColumnName("blocked_until");
+        builder.Property(u => u.MotivoDoBloqueio).HasColumnName("blocked_reason").HasMaxLength(RegrasDasContas.MotivoTamanhoMaximo);
 
         builder.HasIndex(u => u.NickNormalizado).IsUnique();
         // Vários null não conflitam no Postgres: só as contas ligadas ao Google entram na unicidade.

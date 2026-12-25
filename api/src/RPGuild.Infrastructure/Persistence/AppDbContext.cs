@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using RPGuild.Domain.AvisosGerais;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Clocks;
 using RPGuild.Domain.Materiais;
@@ -107,6 +108,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<DecisaoDaModeracao> DecisoesDaModeracao => Set<DecisaoDaModeracao>();
 
     public DbSet<AcaoDoAdministrador> AcoesDosAdministradores => Set<AcaoDoAdministrador>();
+
+    public DbSet<AvisoGeral> AvisosGerais => Set<AvisoGeral>();
+
+    public DbSet<LeituraDoAviso> LeiturasDosAvisos => Set<LeituraDoAviso>();
 
     public DbSet<MusicaDaCampanha> MusicasDaCampanha => Set<MusicaDaCampanha>();
 

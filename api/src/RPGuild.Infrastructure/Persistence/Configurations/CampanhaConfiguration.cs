@@ -49,6 +49,11 @@ public sealed class CampanhaConfiguration : IEntityTypeConfiguration<Campanha>
         builder.Property(c => c.CapaPath).HasMaxLength(RegrasDeCampanha.ImagemPathTamanhoMaximo);
         builder.Property(c => c.BannerPath).HasMaxLength(RegrasDeCampanha.ImagemPathTamanhoMaximo);
 
+        // As canceladas somem de tudo; quem precisa delas usa IgnoreQueryFilters (CampanhaRepository).
+        builder.Property(c => c.CanceladaEm).HasColumnName("canceled_at");
+        builder.Ignore(c => c.ApagadaEm);
+        builder.HasQueryFilter(c => c.CanceladaEm == null);
+
         // Guardado como texto: free | only_on_request | paused.
         builder.Property(c => c.ModoBandeja)
             .HasConversion(m => m.Texto(), texto => RegrasDaBandeja.Modo(texto)!.Value)

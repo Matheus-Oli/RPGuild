@@ -59,5 +59,17 @@ public class ApplicationUser : IdentityUser<Guid>
     /// </summary>
     public bool EhAdministrador { get; set; }
 
+    /// <summary>
+    /// Suspensa ou banida pela administração desde então; null = conta normal. Depois do prazo a pessoa volta a entrar sozinha.
+    /// </summary>
+    public DateTimeOffset? BloqueadaEm { get; set; }
+
+    /// <summary>
+    /// Fim da suspensão; null com <see cref="BloqueadaEm"/> preenchido = banida.
+    /// </summary>
+    public DateTimeOffset? BloqueadaAte { get; set; }
+
+    public string? MotivoDoBloqueio { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

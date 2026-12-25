@@ -57,8 +57,14 @@ export function TermosPage() {
 
         <h2>Suspensão de contas</h2>
         <p>
-          Podemos suspender ou excluir contas que violem estes termos, como em casos de conteúdo
-          ilegal, abuso de outros usuários ou uso que prejudique o funcionamento do site.
+          Podemos suspender ou banir contas que violem estes termos, como em casos de conteúdo
+          ilegal, abuso de outros usuários ou uso que prejudique o funcionamento do site. A pessoa
+          recebe o motivo por e-mail. Se ela for mestre, os jogadores são avisados, sem o motivo.
+        </p>
+        <p>
+          Quando um mestre é banido, as campanhas dele são canceladas. Os jogadores têm 30 dias para
+          baixar as fichas e os documentos que viam e guardar as criações da campanha na oficina,
+          com o nome de quem criou. Depois disso, tudo é apagado.
         </p>
 
         <h2>O serviço</h2>

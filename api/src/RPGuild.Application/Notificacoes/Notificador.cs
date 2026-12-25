@@ -38,6 +38,11 @@ public sealed class Notificador(
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { PropertyNamingPolicy = GlossarioDoContrato.Instancia };
 
+    /// <summary>
+    /// Serializa pelo tipo concreto: os dados são as propriedades do aviso, sem o tipo.
+    /// </summary>
+    public static string Serializar(Aviso aviso) => JsonSerializer.Serialize(aviso, aviso.GetType(), Json);
+
     public Task NotificarAsync(Guid userId, Aviso aviso, CancellationToken cancellationToken) =>
         ProcessarAsync(userId, aviso, emailDestino: null, cancellationToken);
 
@@ -50,8 +55,7 @@ public sealed class Notificador(
 
         if (canais.Sininho)
         {
-            // Serializa pelo tipo concreto: os dados são as propriedades do aviso, sem o tipo.
-            var dados = JsonSerializer.Serialize(aviso, aviso.GetType(), Json);
+            var dados = Serializar(aviso);
             var notificacao = Notificacao.Criar(userId, aviso.Tipo, dados, relogio.GetUtcNow());
             await notificacoes.AdicionarAsync(notificacao, cancellationToken);
             await notificacoes.SalvarAlteracoesAsync(cancellationToken);
@@ -148,6 +152,14 @@ public sealed class Notificador(
             nome, para, moderada.Titulo, moderada.Acao, moderada.Motivo, moderada.Comentario, LinkDaDecisao(moderada.DecisaoId)),
         ContestacaoRespondida respondida => EmailTemplates.ContestacaoRespondida(
             nome, para, respondida.Titulo, respondida.Acao, respondida.Aceita, respondida.Comentario, LinkDaDecisao(respondida.DecisaoId)),
+        ContaBloqueada bloqueada => EmailTemplates.ContaBloqueada(
+            nome, para, bloqueada.Ate is { } ate ? BloqueioNaEntrada.Momento(ate, agenda.Fuso()) : null, bloqueada.Motivo),
+        ContaLiberada => EmailTemplates.ContaLiberada(nome, para, front.BaseUrl),
+        CampanhaCancelada cancelada => EmailTemplates.CampanhaCancelada(
+            nome, para, cancelada.CampanhaNome, cancelada.MestreNome, BloqueioNaEntrada.Dia(cancelada.Prazo, agenda.Fuso()),
+            Link($"campanhas/canceladas/{cancelada.CampanhaId}")),
+        CampanhaRestaurada restaurada => EmailTemplates.CampanhaRestaurada(
+            nome, para, restaurada.CampanhaNome, restaurada.MestreNome, Link($"campanhas/{restaurada.CampanhaId}")),
         _ => throw new InvalidOperationException($"O tipo \"{aviso.Tipo}\" tem e-mail na matriz, mas não tem modelo de e-mail."),
     };
 

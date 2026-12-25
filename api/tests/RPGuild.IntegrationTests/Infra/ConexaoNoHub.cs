@@ -20,7 +20,8 @@ public sealed class ConexaoNoHub : IAsyncDisposable
     private static readonly Dictionary<string, string[]> EventosDoHub = new()
     {
         [Rota] = ["NotificationCreated", "UnreadCount", "NotificationRead", "NotificationsReadAll", "NotificationDeleted",
-            "ConversationMessage", "ConversationMessageChanged", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping", "CallChanged", "CallSignal", "CallEnded"],
+            "ConversationMessage", "ConversationMessageChanged", "ConversationMessageDeleted", "ConversationRead", "ConversationChanged", "ConversationTyping", "CallChanged", "CallSignal", "CallEnded",
+            "AccountBlocked", "AnnouncementsChanged"],
         [RotaDaCampanha] = ["MemberChanged", "CampaignUpdated", "CampaignDeleted", "InvitesChanged", "MusicChanged", "MindMapChanged", "MindMapCursorMoved", "MindMapPresenceChanged", "DocumentChanged"],
     };
 
@@ -96,6 +97,19 @@ public sealed class ConexaoNoHub : IAsyncDisposable
                 throw new ShouldAssertException(
                     $"O evento {evento} não chegou. Recebidos: {string.Join(", ", _recebidos.Select(r => r.Evento))}.");
             }
+        }
+    }
+
+    /// <summary>
+    /// Espera o servidor fechar a conexão.
+    /// </summary>
+    public async Task EsperarFecharAsync()
+    {
+        var limite = DateTimeOffset.UtcNow + EsperaPadrao;
+        while (_conexao.State != HubConnectionState.Disconnected)
+        {
+            DateTimeOffset.UtcNow.ShouldBeLessThan(limite, "A conexão continuou aberta.");
+            await Task.Delay(50);
         }
     }
 

@@ -63,6 +63,8 @@ const PAGINAS_PRIVADAS: [RegExp, string][] = [
   [/^\/taberna\/?$/, 'Taberna'],
   [/^\/mensagens(\/|$)/, 'Mensagens'],
   [/^\/agenda\/?$/, 'Agenda'],
+  [/^\/avisos\//, 'Aviso'],
+  [/^\/administracao\/?$/, 'Administração'],
 ]
 
 export function tituloCompleto(seo: SeoDaPagina) {

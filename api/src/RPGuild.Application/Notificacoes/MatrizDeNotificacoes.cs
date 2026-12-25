@@ -43,6 +43,12 @@ public static class TiposDeNotificacao
     public const string CriacaoModerada = "workshop_item_moderated";
     public const string ContestacaoRecebida = "moderation_appeal_received";
     public const string ContestacaoRespondida = "moderation_appeal_answered";
+    public const string ContaBloqueada = "account_blocked";
+    public const string ContaLiberada = "account_unblocked";
+    public const string MestreSuspenso = "campaign_gm_suspended";
+    public const string CampanhaCancelada = "campaign_canceled";
+    public const string CampanhaRestaurada = "campaign_restored";
+    public const string AvisoGeral = "announcement";
 }
 
 public enum EnvioPorEmail
@@ -108,6 +114,13 @@ public static class MatrizDeNotificacoes
         [TiposDeNotificacao.CriacaoModerada] = new(Sininho: true, EnvioPorEmail.Fila),
         [TiposDeNotificacao.ContestacaoRecebida] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.ContestacaoRespondida] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.ContaBloqueada] = new(Sininho: false, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.ContaLiberada] = new(Sininho: false, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.MestreSuspenso] = new(Sininho: true, EnvioPorEmail.Nenhum),
+        [TiposDeNotificacao.CampanhaCancelada] = new(Sininho: true, EnvioPorEmail.Fila),
+        [TiposDeNotificacao.CampanhaRestaurada] = new(Sininho: true, EnvioPorEmail.Fila),
+        // Nunca por e-mail: vai para todas as contas, e o Gmail aceita umas 500 mensagens por dia.
+        [TiposDeNotificacao.AvisoGeral] = new(Sininho: true, EnvioPorEmail.Nenhum),
     };
 
     public static CanaisDaNotificacao CanaisDe(string tipo) =>

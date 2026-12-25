@@ -2,6 +2,7 @@ using Microsoft.Extensions.Time.Testing;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
 using RPGuild.Application.Notificacoes;
+using RPGuild.Application.Sessoes;
 using RPGuild.Domain.Contas;
 
 namespace RPGuild.UnitTests.Contas;
@@ -36,6 +37,7 @@ public class GoogleAuthServiceTests
             _identity,
             _tokens,
             new RefreshTokenService(_refreshTokens, Substitute.For<IAssinaturaDePushRepository>(), new FakeTimeProvider(Agora)),
+            new BloqueioNaEntrada(new AgendaOptions(), new FakeTimeProvider(Agora)),
             _notificador);
     }
 

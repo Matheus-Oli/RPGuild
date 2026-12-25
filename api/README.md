@@ -1221,7 +1221,26 @@ O administrador é uma conta com `users.is_admin = true`. A marca só muda no ba
 
 - **Fora do ar:** a criação some da Comunidade, do perfil e do link, e não volta a ser pública. Só o autor a vê, com `removalId` (o id da decisão). Quem salvou fica com a cópia.
 - O autor nunca recebe quem denunciou, nem no site nem no e-mail.
-- **Modelo:** tabelas `workshop_reports`, `moderation_decisions` (com a criação como estava na hora) e `admin_actions` (migration `Moderacao`).
+### Contas, avisos gerais e visão geral
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /api/admin/overview` | Totais, pessoas ativas, crescimento por dia, uso por sistema, espaço e memória, último backup e erros recentes. |
+| `GET /api/admin/accounts?search=&blocked=&page=` | As contas, por nome, nick ou e-mail. `blocked=true`: só as suspensas e banidas. |
+| `POST /api/admin/accounts/{id}/block` | `{days, reason}`: `days` de 1 a 365 suspende; `null` bane. Uma suspensão pode virar outra ou virar banimento. 409 se já estiver banida ou for administradora. |
+| `DELETE /api/admin/accounts/{id}/block` | Desfaz. As campanhas canceladas voltam, se ainda não foram apagadas. |
+| `GET` e `POST /api/admin/announcements`, `PUT` e `DELETE /{id}` | `{title, text, publishAt}`: sem `publishAt`, publica agora. |
+| `GET /api/announcements/pending`, `GET /{id}`, `POST /{id}/read` | O que cada pessoa vê, e o "Entendi". |
+| `GET /api/campaigns/canceled` e `/{id}`, `POST /{id}/save` | O que o jogador ainda pode baixar, e `{homebrewIds}` para levar criações à oficina (`null` são todas). |
+
+- **Bloqueio:** colunas `blocked_at`, `blocked_until` e `blocked_reason` de `users`. Login, Google e refresh respondem 403 com `code: "account_blocked"` e a explicação no `detail`; o token que a pessoa já tinha para de valer na hora, e as conexões dela são fechadas depois do evento `AccountBlocked`. A suspensão acaba sozinha. O e-mail continua na conta, então não dá para criar outra com ele.
+- **Mestre suspenso:** as campanhas continuam, e os jogadores recebem um aviso, sem o motivo.
+- **Mestre banido:** as campanhas ganham `canceled_at` e somem de todas as consultas (filtro global do EF). Cada jogador tem 30 dias para baixar as próprias fichas e os documentos que via, e para guardar cópias privadas das criações liberadas (`workshop_saves.from_campaign`). Depois, um job diário apaga tudo.
+- **Avisos gerais:** aparecem uma vez para cada conta, por até 30 dias, e ficam no sininho. Os agendados saem por um job de um em um minuto. O evento `AnnouncementsChanged` mostra na hora para quem está no site.
+- **Limites das barras:** `Uso__BancoMb` (500), `Uso__ImagensMb` (1024) e `Uso__MusicasMb` (6144). Disco e memória vêm do servidor.
+- **Erros recentes:** os 20 últimos, em memória, sem valores (só o modelo da mensagem e o tipo da exceção). Somem quando a API reinicia.
+
+- **Modelo:** tabelas `announcements` e `announcement_reads` (migration `AdministradorParte2`), `workshop_reports`, `moderation_decisions` (com a criação como estava na hora) e `admin_actions` (migration `Moderacao`).
 
 ## Conteúdo D&D (seed)
 
@@ -1387,6 +1406,12 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `workshop_item_moderated` | —   | sim     | sim        | o autor da criação advertida ou tirada do ar                               | `{decisionId, title, action, reason}` |
 | `moderation_appeal_received` | — | sim    | —          | os administradores                                                         | `{title}` |
 | `moderation_appeal_answered` | — | sim    | sim        | o autor que contestou                                                      | `{decisionId, title, action, accepted}` |
+| `account_blocked`         | —   | —       | sim        | a pessoa suspensa ou banida                                                | — |
+| `account_unblocked`       | —   | —       | sim        | a pessoa, quando o bloqueio é desfeito                                     | — |
+| `campaign_gm_suspended`   | —   | sim     | —          | os jogadores do mestre suspenso                                            | `{campaignId, campaignName, gmName, until}` |
+| `campaign_canceled`       | —   | sim     | sim        | os jogadores do mestre banido                                              | `{campaignId, campaignName, gmName, deadline}` |
+| `campaign_restored`       | —   | sim     | sim        | os jogadores, quando o banimento é desfeito                                | `{campaignId, campaignName}` |
+| `announcement`            | —   | sim     | —          | todas as contas                                                            | `{announcementId, title}` |
 | `session_conflict`        | 26  | sim     | —          | o próprio usuário                                                          | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.
@@ -1509,6 +1534,8 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `UnreadCount`          | depois de criar, ler, ler todas ou apagar              | `{total}` (recontado no banco)                                                             |
 | `NotificationRead`     | `POST /api/notifications/{id}/read` que mudou o estado | `{id}`                                                                                     |
 | `NotificationsReadAll` | `POST /api/notifications/read-all`                     | `{}`                                                                                       |
+| `AccountBlocked`       | a conta foi suspensa ou banida                         | `{message}`                                                                                |
+| `AnnouncementsChanged` | um aviso geral foi publicado, mudou ou saiu do ar      | `{}`                                                                                       |
 | `NotificationDeleted`  | `DELETE /api/notifications/{id}`                       | `{id}`                                                                                     |
 
 - Ler de novo uma notificação já lida não manda nada: nem `NotificationRead` nem `UnreadCount`.

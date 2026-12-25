@@ -28,6 +28,10 @@ export interface EventosDoSininho {
   NotificationRead: { id: string }
   NotificationsReadAll: Record<string, never>
   NotificationDeleted: { id: string }
+  /** A conta foi suspensa ou banida agora; a mensagem explica até quando e por quê. */
+  AccountBlocked: { message: string }
+  /** Um aviso geral foi publicado, mudou ou saiu do ar. */
+  AnnouncementsChanged: Record<string, never>
   /** Chat privado: mensagem nova (também para as outras abas de quem escreveu). */
   ConversationMessage: { conversationId: string; message: Mensagem }
   /** Editada, fixada ou com uma reação nova. */
@@ -53,6 +57,8 @@ const EVENTOS: NomeDoEvento[] = [
   'NotificationRead',
   'NotificationsReadAll',
   'NotificationDeleted',
+  'AccountBlocked',
+  'AnnouncementsChanged',
   'ConversationMessage',
   'ConversationMessageChanged',
   'ConversationMessageDeleted',

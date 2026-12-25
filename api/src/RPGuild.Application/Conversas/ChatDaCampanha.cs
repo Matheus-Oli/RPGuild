@@ -31,6 +31,19 @@ public sealed class ChatDaCampanha(
     }
 
     /// <summary>
+    /// A campanha foi cancelada: o chat some da tela de todos, mas continua guardado (o cancelamento pode ser desfeito).
+    /// </summary>
+    public async Task SumirAsync(Guid campanhaId, CancellationToken cancellationToken)
+    {
+        if (await conversas.BuscarDaCampanhaAsync(campanhaId, cancellationToken) is { } chat)
+        {
+            List<Guid> ids = [.. (await conversas.ParticipantesAsync(chat.Id, cancellationToken)).Select(m => m.UserId)];
+            await eventos.MudouAsync(ids, chat.Id, EventosDasConversas.Excluida, cancellationToken);
+            await avisos.LimparAsync(ids, chat.Id, cancellationToken);
+        }
+    }
+
+    /// <summary>
     /// Antes de excluir a campanha: o chat vai embora com ela. Devolve o que fazer depois de confirmar: o aviso e a exclusão
     /// das fotos.
     /// </summary>
