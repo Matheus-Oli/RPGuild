@@ -83,23 +83,73 @@ public sealed class HomebrewTests(PostgresFixture postgres) : IDisposable
     }
 
     [Fact]
-    public async Task Criar_InvalidaOuOutroSistema_Recusa()
+    public async Task Dar_NoDnd_PoeAsPartesNasListasDeDentro()
+    {
+        var (mestre, jogador, campanha) = await MesaAsync("dnd2024");
+        var ficha = await _factory.CriarFichaAsync(jogador, campanha);
+        var id = await CriarAsync(mestre, campanha, "feat", "Pé leve", new { slug = "hb-1", category = "general" });
+        var talento = new { @ref = new { type = "feat", slug = "hb-1", origin = "homebrew" }, source = "homebrew" };
+        var corpo = new
+        {
+            characterId = ficha,
+            entries = new object[]
+            {
+                new { list = "homebrew", data = new { slug = "hb-1", type = "feat", name = "Pé leve" } },
+                new { list = "feats", data = talento },
+                new { list = "inventory.equipment", data = new { name = "Botas" } },
+            },
+        };
+
+        (await PostAsync(mestre, $"{Url(campanha)}/{id}/give", corpo)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await PostAsync(mestre, $"{Url(campanha)}/{id}/give", corpo)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var dados = (await JsonAsync(await _factory.GetAsync(jogador, $"/api/characters/{ficha}"))).GetProperty("data");
+        dados.GetProperty("homebrew").GetArrayLength().ShouldBe(1);
+        dados.GetProperty("feats").EnumerateArray().Select(t => t.GetProperty("id").GetString()).Distinct().Count().ShouldBe(2);
+        dados.GetProperty("inventory").GetProperty("equipment").GetArrayLength().ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Dar_ForaDasListasDoSistemaOuSemPartes_Recusa()
+    {
+        var (mestre, jogador, campanha) = await MesaAsync("fu");
+        var ficha = await _factory.CriarFichaAsync(jogador, campanha);
+        var arma = await CriarAsync(mestre, campanha, "weapon", "Lâmina do farol", new { });
+        var classe = await CriarAsync(mestre, campanha, "class", "Guardião do farol", new { });
+        object Corpo(string lista) => new { characterId = ficha, entries = new[] { new { list = lista, data = new { name = "X" } } } };
+
+        (await PostAsync(mestre, $"{Url(campanha)}/{arma}/give", Corpo("inventory.items"))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await PostAsync(mestre, $"{Url(campanha)}/{arma}/give", Corpo("level"))).DeveSerProblema(HttpStatusCode.BadRequest);
+        (await PostAsync(mestre, $"{Url(campanha)}/{arma}/give", new { characterId = ficha })).DeveSerProblema(HttpStatusCode.BadRequest);
+        (await PostAsync(mestre, $"{Url(campanha)}/{classe}/give", Corpo("inventory.items"))).DeveSerProblema(HttpStatusCode.Conflict);
+    }
+
+    [Theory]
+    [InlineData("coc", "species")]
+    [InlineData("dnd2024", "occupation")]
+    [InlineData("fu", "feat")]
+    public async Task Criar_TipoDeOutroSistema_Recusa(string sistema, string tipo)
+    {
+        var (mestre, _, campanha) = await MesaAsync(sistema);
+        (await PostAsync(mestre, Url(campanha), new { type = tipo, name = "X", data = new { } })).DeveSerProblema(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Criar_Invalida_Recusa()
     {
         var (mestre, _, campanha) = await MesaAsync();
-        var dnd = (await _factory.CriarCampanhaAsync(mestre)).Id;
 
         (await PostAsync(mestre, Url(campanha), new { type = "monster", name = "X", data = new { } })).DeveSerProblema(HttpStatusCode.BadRequest);
         (await PostAsync(mestre, Url(campanha), new { type = "item", name = " ", data = new { } })).DeveSerProblema(HttpStatusCode.BadRequest);
         (await PostAsync(mestre, Url(campanha), new { type = "item", name = "X", data = "texto" })).DeveSerProblema(HttpStatusCode.BadRequest);
-        (await PostAsync(mestre, Url(dnd), new { type = "item", name = "X", data = new { } })).DeveSerProblema(HttpStatusCode.Conflict);
     }
 
     private static string Url(Guid campanhaId) => $"/api/campaigns/{campanhaId}/homebrew";
 
-    private async Task<(UsuarioLogado Mestre, UsuarioLogado Jogador, Guid Campanha)> MesaAsync()
+    private async Task<(UsuarioLogado Mestre, UsuarioLogado Jogador, Guid Campanha)> MesaAsync(string sistema = "coc")
     {
         var (mestre, jogador) = await _factory.CriarDoisUsuariosLogadosAsync();
-        var resposta = await _factory.CriarAsync(mestre, new { nome = "Mesa de teste", descricao = "Uma aventura.", sistema = "coc" });
+        var resposta = await _factory.CriarAsync(mestre, new { nome = "Mesa de teste", descricao = "Uma aventura.", sistema });
         resposta.StatusCode.ShouldBe(HttpStatusCode.Created);
         var campanha = (await JsonAsync(resposta)).GetProperty("id").GetGuid();
         await _factory.AdicionarJogadorAsync(campanha, jogador);

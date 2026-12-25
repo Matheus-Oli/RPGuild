@@ -52,7 +52,6 @@ public sealed class CampaignHub(
         public const string CraftingRequestChanged = nameof(CraftingRequestChanged);
         public const string TechnospheresChanged = nameof(TechnospheresChanged);
         public const string VehiclesChanged = nameof(VehiclesChanged);
-        public const string CampaignItemsChanged = nameof(CampaignItemsChanged);
         public const string HomebrewChanged = nameof(HomebrewChanged);
         public const string MusicChanged = nameof(MusicChanged);
         public const string MindMapChanged = nameof(MindMapChanged);

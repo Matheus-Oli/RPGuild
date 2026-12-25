@@ -1153,18 +1153,26 @@ Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, reno
 
 ## Homebrew
 
-As criações próprias do mestre para uma campanha de Call of Cthulhu (tabela `campaign_homebrew`, até 300 por campanha). Só o mestre cria, edita, libera, dá e apaga; o jogador lê as liberadas. A regra da mesa `coc.homebrew` só liga a seção: a API não confere.
+As criações próprias do mestre para uma campanha, nos três sistemas (tabela `campaign_homebrew`, até 300 por campanha). Só o mestre cria, edita, libera, dá e apaga; o jogador lê as liberadas. A regra da mesa `homebrew` só liga a seção: a API não confere.
 
 | Rota (`/api/campaigns/{id}/homebrew`) | O que faz |
 | --- | --- |
 | `GET` | A lista. O jogador só recebe as com `visible: true`. |
-| `POST` | Cria com `{type, name, data}`. Nasce escondida. `type`: `weapon`, `spell`, `skill`, `item` ou `occupation`. |
+| `POST` | Cria com `{type, name, data}`. Nasce escondida. `type` depende do sistema: veja abaixo. |
 | `PUT /{homebrewId}` | Troca `name` e `data`. |
 | `PUT /{homebrewId}/visibility` | `{visible}`: libera para a mesa ou esconde. |
-| `POST /{homebrewId}/give` | `{characterId}`: põe uma cópia, com `id` novo, na ficha (`weapons`, `spells`, `otherSkills` ou `possessions`) e manda `CharacterUpdated`. Ocupação responde 409. |
+| `POST /{homebrewId}/give` | `{characterId, entries?}`: põe uma cópia, com `id` novo, na ficha e manda `CharacterUpdated`. `entries` são as partes que o front montou (`{list, data}`), só nas listas que `RegrasDoHomebrew.ListasDoSistema` permite; no Call of Cthulhu a API monta sozinha. Ocupação, espécie, antecedente e classe respondem 409: quem escolhe é o jogador. |
 | `DELETE /{homebrewId}` | Apaga da lista. |
 
-`data` (até 16 KB) é o formato da lista da ficha, sem `id` e `name`; o da ocupação está em `web/src/features/fichas/sistemas/coc/homebrew.ts`. Quem confere o conteúdo é o front. As fichas guardam cópias: editar ou apagar aqui não muda nenhuma. Campanha de outro sistema responde 409 (`homebrew_only_coc`).
+| Sistema | Tipos |
+| --- | --- |
+| Call of Cthulhu | `weapon`, `spell`, `skill`, `item`, `occupation` |
+| D&D 2024 | `weapon`, `spell`, `item`, `feat`, `species`, `background` |
+| Fabula Ultima | `weapon`, `armor`, `shield`, `accessory`, `spell`, `heroic`, `class` |
+
+`data` (até 16 KB) é o que o mestre preencheu; os formatos estão no `homebrew.ts` de cada sistema (`web/src/features/fichas/sistemas/`) e, na classe do Fabula, em `fu/classes/proprias.ts`. Quem confere o conteúdo é o front. As fichas guardam cópias: editar ou apagar aqui não muda nenhuma. No D&D, magia, talento, espécie e antecedente vão para `data.homebrew` da ficha com um `slug` novo a cada vez que o mestre salva; no Fabula, a classe vai para `data.homebrewClasses`.
+
+A migration `HomebrewDosOutrosSistemas` trocou a regra `coc.homebrew` por `homebrew` e trouxe os antigos itens da campanha do D&D (`campaign_items`) como criações `item`, já liberadas.
 
 **Tempo real:** `HomebrewChanged`. Enquanto a criação está escondida, só o mestre recebe.
 
