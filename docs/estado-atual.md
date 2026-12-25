@@ -186,6 +186,15 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 - **Configurações da campanha** (22/12/2026): saíram do popup e viraram uma área do menu lateral (Dados, Seções, Regras da mesa, Jogadores, Excluir); no celular, tela cheia. Regras agrupadas por livro, com explicação curta, busca e filtro das ligadas. Cada cartão da lista de campanhas tem uma engrenagem.
 - **Seção "Itens do grupo"** na página da campanha, entre Mapa e Relógios, **opcional**: o mestre liga em Configurações, Seções (`optionalRules` `groupItems`, só D&D e FU). D&D: itens da campanha. FU: estoque de materiais (só o mestre), pedidos de fabricação (mestre aprova ou recusa; jogador vê e cancela os dele) e baú de tecnosferas (mestre passa para qualquer ficha; jogador pega para a própria), cada parte com a regra dela ligada. Recolher material e devolver esfera ao baú continuam na ficha.
 
+## Homebrew da campanha no Call of Cthulhu (24/12/2026)
+
+- **Seção "Homebrew"** no Grupo, opcional (Configurações, Seções; `optionalRules` `coc.homebrew`; vem desligada). O mestre cria armas, magias, perícias, itens e ocupações completas (perícias, conta dos pontos e faixa de Crédito).
+- Cada criação nasce escondida. O mestre libera para a mesa toda ou usa "Dar para…" e põe direto na ficha de um jogador.
+- **Na ficha**, as liberadas são o grupo "Da campanha", no topo das listas de adicionar arma, feitiço e perícia, e a lista "Adicionar item da campanha".
+- **Na criação do personagem**, a ocupação tem duas abas: "Padrão" e "Criadas pelo mestre". As perícias da campanha entram nas escolhas e nos pontos.
+- As fichas guardam cópias: editar ou apagar na lista não muda ninguém. Criaturas ficam de fora (são fichas de NPC).
+- Funcionamento em `api/README.md`, seção "Homebrew".
+
 ## Músicas da mesa (22/12/2026)
 
 Pedido do Matheus, na branch `feature/fabula-ultima` (PR 54). Decisões: arquivos **no disco da VM** (volume `rpguild_musicas`; backup diário desde 22/12/2026, veja docs/deploy.md, seção Backup), **só o mestre** envia e controla, **20 MB por música e 200 MB por campanha**.
