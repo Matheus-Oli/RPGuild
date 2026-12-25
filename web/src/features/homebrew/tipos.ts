@@ -31,6 +31,10 @@ export interface Resumo {
   /** Os números, cada um num quadrinho. */
   numeros: string[]
   texto?: string
+  /** O resto do que foi preenchido, que só aparece com a criação aberta inteira. */
+  mais?: { nome: string; texto: string }[]
+  /** O texto comprido (os poderes da classe), que o cartão mostra só quando abrem. */
+  detalhes?: { titulo: string; itens: { nome: string; texto: string }[] }
 }
 
 /** Os números de um cartão, sem os que não se aplicam. */
@@ -54,6 +58,6 @@ export interface PropsDosCampos<F> {
   f: F
   mudar(r: Partial<F>): void
   erros: Erros
-  /** Todas as criações da campanha (a arma usa as perícias, o antecedente usa os talentos). */
+  /** Todas as criações da campanha ou da oficina (a arma usa as perícias, o antecedente usa os talentos). */
   criacoes: Criacao[]
 }

@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
 import { Modal } from '@/components/comum/Modal'
@@ -11,15 +11,17 @@ interface Props {
   tipo: TipoDoSistema
   /** Sem ela, é uma criação nova. */
   criacao?: Criacao
-  /** Todas as da campanha (umas podem usar as outras). */
+  /** Todas as da campanha ou da oficina (umas podem usar as outras). */
   criacoes: Criacao[]
   /** Se falhar, o erro aparece no modal. */
   aoSalvar: (c: CriacaoSalva) => Promise<void>
+  /** O que acontece ao salvar (quem vê, o que muda para quem já usa). */
+  rodape: ReactNode
   onFechar: () => void
 }
 
-/** Criar ou editar uma criação do mestre. Monte só quando abrir. */
-export function ModalDaCriacao({ tipo, criacao, criacoes, aoSalvar, onFechar }: Props) {
+/** Criar ou editar uma criação. Monte só quando abrir. */
+export function ModalDaCriacao({ tipo, criacao, criacoes, aoSalvar, rodape, onFechar }: Props) {
   const { textos, formulario } = tipo
   const id = useId()
   const [nome, setNome] = useState(criacao?.name ?? '')
@@ -93,11 +95,7 @@ export function ModalDaCriacao({ tipo, criacao, criacoes, aoSalvar, onFechar }: 
               }))
             }}
           />
-          <p className="m-0 text-[15px] leading-5 text-muted-foreground">
-            {criacao
-              ? 'As fichas que já têm esta criação não mudam: elas guardam uma cópia.'
-              : 'Nasce escondida. Libere para os jogadores quando quiser.'}
-          </p>
+          {rodape}
           {erro && <AvisoDoFormulario tipo="erro">{erro}</AvisoDoFormulario>}
           <div className="mt-1 flex justify-end gap-3 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
             <Button type="button" variant="perigo" onClick={fechar} disabled={enviando}>

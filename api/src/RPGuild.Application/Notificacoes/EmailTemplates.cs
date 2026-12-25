@@ -1,5 +1,6 @@
 using RPGuild.Application.Contas;
 using RPGuild.Application.Sessoes;
+using RPGuild.Domain.Moderacao;
 
 namespace RPGuild.Application.Notificacoes;
 
@@ -308,6 +309,66 @@ public static class EmailTemplates
 
         {Assinatura}
         """);
+
+    // Para o autor da criação. Nunca diz quem denunciou. "acao": warn ou remove.
+    public static EmailMessage CriacaoModerada(
+        string nome, string email, string criacao, string acao, string motivo, string comentario, string link) => new(
+        email,
+        acao == AcoesDaDecisao.TirarDoAr
+            ? $"Sua criação {criacao} saiu do ar no RPGuild"
+            : $"Aviso sobre a sua criação {criacao} no RPGuild",
+        $"""
+        Olá, {nome}!
+
+        A sua criação {criacao}, da oficina, foi denunciada. A administração do RPGuild analisou e {(acao == AcoesDaDecisao.TirarDoAr ? "decidiu tirá-la do ar" : "decidiu mandar este aviso")}.
+
+        Motivo: {MotivoEmTexto(motivo)}.
+
+        O que a administração escreveu:
+
+        {comentario}
+
+        {(acao == AcoesDaDecisao.TirarDoAr
+            ? "E agora? Ela não aparece mais na Comunidade nem abre pelo link, e não pode ser publicada de novo. Ela continua na sua oficina, só para você, e quem já tinha salvado fica com a cópia."
+            : "E agora? A criação continua no ar, e você não precisa responder. Se acontecer de novo, ela pode sair do ar.")}
+
+        Se você não concorda, pode contestar uma vez, por este link:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    // A resposta da contestação, para o autor. "acao" é a da decisão contestada.
+    public static EmailMessage ContestacaoRespondida(
+        string nome, string email, string criacao, string acao, bool aceita, string? comentario, string link) => new(
+        email,
+        aceita ? $"Sua contestação sobre {criacao} foi aceita" : $"Sua contestação sobre {criacao} não foi aceita",
+        $"""
+        Olá, {nome}!
+
+        A administração do RPGuild leu a sua contestação sobre a criação {criacao} e {(aceita ? "concordou com você" : "manteve a decisão")}. {(acao, aceita) switch
+        {
+            (AcoesDaDecisao.TirarDoAr, true) => "Se ela ainda está na sua oficina, voltou ao ar como estava antes.",
+            (AcoesDaDecisao.TirarDoAr, false) => "Ela continua fora do ar.",
+            (_, true) => "O aviso foi retirado.",
+            _ => "O aviso continua valendo.",
+        }}{(comentario is null ? string.Empty : $"\n\nO que a administração escreveu:\n\n{comentario}")}
+
+        Para ver a decisão, abra o link abaixo:
+
+        {link}
+
+        {Assinatura}
+        """);
+
+    private static string MotivoEmTexto(string motivo) => motivo switch
+    {
+        MotivosDaDenuncia.Copia => "cópia de livro ou do trabalho de outra pessoa",
+        MotivosDaDenuncia.Ofensivo => "conteúdo ofensivo",
+        MotivosDaDenuncia.Spam => "spam ou propaganda",
+        _ => "outro, explicado abaixo",
+    };
 
     private static string RespostaEmTexto(string resposta) => resposta switch
     {

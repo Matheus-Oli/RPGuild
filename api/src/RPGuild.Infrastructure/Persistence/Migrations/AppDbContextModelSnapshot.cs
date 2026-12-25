@@ -1501,6 +1501,203 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Moderacao.AcaoDoAdministrador", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AdminId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("admin_id");
+
+                    b.Property<string>("Alvo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("target");
+
+                    b.Property<string>("AlvoNick")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("target_nick");
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_admin_actions");
+
+                    b.HasIndex("AdminId")
+                        .HasDatabaseName("ix_admin_actions_admin_id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_admin_actions_created_at");
+
+                    b.ToTable("admin_actions", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Moderacao.DecisaoDaModeracao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Acao")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("action");
+
+                    b.Property<Guid?>("AutorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("comment");
+
+                    b.Property<string>("Contestacao")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("appeal");
+
+                    b.Property<bool?>("ContestacaoAceita")
+                        .HasColumnType("boolean")
+                        .HasColumnName("appeal_accepted");
+
+                    b.Property<DateTimeOffset?>("ContestadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("appealed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<DateTimeOffset?>("RespondidaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("appeal_answered_at");
+
+                    b.Property<string>("RespostaDaContestacao")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("appeal_answer");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("system_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_moderation_decisions");
+
+                    b.HasIndex("AutorId")
+                        .HasDatabaseName("ix_moderation_decisions_author_id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_moderation_decisions_created_at");
+
+                    b.HasIndex("ItemId")
+                        .HasDatabaseName("ix_moderation_decisions_item_id");
+
+                    b.HasIndex("SystemId")
+                        .HasDatabaseName("ix_moderation_decisions_system_id");
+
+                    b.ToTable("moderation_decisions", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Moderacao.Denuncia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("DecisaoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decision_id");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Texto")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_workshop_reports");
+
+                    b.HasIndex("DecisaoId")
+                        .HasDatabaseName("ix_workshop_reports_decision_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_workshop_reports_user_id");
+
+                    b.HasIndex("ItemId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workshop_reports_item_id_user_id");
+
+                    b.ToTable("workshop_reports", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Musicas.MusicaDaCampanha", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1692,6 +1889,149 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_notifications_user_id_created_at_id");
 
                     b.ToTable("notifications", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Oficina.ItemDaOficina", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<bool>("Publica")
+                        .HasColumnType("boolean")
+                        .HasColumnName("public");
+
+                    b.Property<Guid?>("RemocaoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("removal_id");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("system_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Versao")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_workshop_items");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workshop_items_code");
+
+                    b.HasIndex("SystemId")
+                        .HasDatabaseName("ix_workshop_items_system_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_workshop_items_user_id");
+
+                    b.ToTable("workshop_items", (string)null);
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Oficina.ItemSalvo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AutorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<bool>("Avisado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("notified");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("system_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Versao")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_workshop_saves");
+
+                    b.HasIndex("AutorId")
+                        .HasDatabaseName("ix_workshop_saves_author_id");
+
+                    b.HasIndex("ItemId")
+                        .HasDatabaseName("ix_workshop_saves_item_id");
+
+                    b.HasIndex("SystemId")
+                        .HasDatabaseName("ix_workshop_saves_system_id");
+
+                    b.HasIndex("UserId", "ItemId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workshop_saves_user_id_item_id");
+
+                    b.ToTable("workshop_saves", (string)null);
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Rolagens.ChamadoDoPedido", b =>
@@ -2324,6 +2664,12 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnName("dados_salvos")
                         .HasDefaultValueSql("'{}'");
 
+                    b.Property<bool>("EhAdministrador")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_admin");
+
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
@@ -2950,6 +3296,60 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_crafting_requests_users_requester_id");
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Moderacao.AcaoDoAdministrador", b =>
+                {
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_admin_actions_users_admin_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Moderacao.DecisaoDaModeracao", b =>
+                {
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_moderation_decisions_users_author_id");
+
+                    b.HasOne("RPGuild.Domain.Oficina.ItemDaOficina", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_moderation_decisions_workshop_items_item_id");
+
+                    b.HasOne("RPGuild.Domain.Campanhas.SistemaDeJogo", null)
+                        .WithMany()
+                        .HasForeignKey("SystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_moderation_decisions_systems_system_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Moderacao.Denuncia", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Moderacao.DecisaoDaModeracao", null)
+                        .WithMany()
+                        .HasForeignKey("DecisaoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_workshop_reports_moderation_decisions_decision_id");
+
+                    b.HasOne("RPGuild.Domain.Oficina.ItemDaOficina", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workshop_reports_workshop_items_item_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workshop_reports_users_user_id");
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Musicas.MusicaDaCampanha", b =>
                 {
                     b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
@@ -2994,6 +3394,52 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_notifications_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Oficina.ItemDaOficina", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.SistemaDeJogo", null)
+                        .WithMany()
+                        .HasForeignKey("SystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_workshop_items_systems_system_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workshop_items_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Oficina.ItemSalvo", b =>
+                {
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AutorId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_workshop_saves_users_author_id");
+
+                    b.HasOne("RPGuild.Domain.Oficina.ItemDaOficina", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_workshop_saves_workshop_items_item_id");
+
+                    b.HasOne("RPGuild.Domain.Campanhas.SistemaDeJogo", null)
+                        .WithMany()
+                        .HasForeignKey("SystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_workshop_saves_systems_system_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_workshop_saves_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Rolagens.ChamadoDoPedido", b =>

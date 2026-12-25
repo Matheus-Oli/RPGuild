@@ -47,6 +47,57 @@
   overflow-wrap: anywhere;
 }
 
+/* O cartão que abre: o texto em poucas linhas, e o "Ver detalhes" vale para o cartão inteiro. */
+.hb-abrivel {
+  position: relative;
+}
+
+.hb-abrivel:hover {
+  border-color: var(--azul-escuro);
+}
+
+.hb-abrivel > .hb-texto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.hb-abrir {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--azul-escuro);
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hb-abrir::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+
+.hb-abrir:focus-visible {
+  outline: none;
+}
+
+.hb-abrir:focus-visible::after {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
+}
+
+/* Os links e botões do cartão ficam por cima da área que abre. */
+.hb-abrivel :is(a, button:not(.hb-abrir)) {
+  position: relative;
+  z-index: 1;
+}
+
 .hb-pe {
   display: flex;
   flex-wrap: wrap;
@@ -97,6 +148,32 @@
   flex: none;
 }
 
+/* O poder da classe: o nome e, ao lado, o nível. */
+.hb-poder {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hb-poder > :first-child {
+  flex: 1 1 160px;
+}
+
+.hb-poder label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.hb-poder label input {
+  width: 56px;
+  text-align: center;
+}
+
 .hb-opcao {
   display: inline-flex;
   align-items: center;
@@ -131,4 +208,76 @@
   .hb-poder {
     flex-wrap: wrap;
   }
+}
+
+/* Os poderes da classe, os traços da espécie: abre no próprio cartão. */
+.hb-detalhes > summary {
+  color: var(--azul-escuro);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hb-detalhes > dl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 0;
+}
+
+.hb-detalhes dt {
+  font-weight: 600;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.hb-detalhes dd {
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 22px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* O seletor do que levar da oficina para a campanha. */
+.of-escolher {
+  max-height: 300px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  list-style: none;
+}
+
+.of-escolher li + li {
+  border-top: 1px solid var(--border);
+}
+
+.of-escolher label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.of-escolher label:hover {
+  background: rgb(var(--tinta-rgb) / 0.05);
+}
+
+.of-escolher input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--azul);
+}
+
+.of-escolher label > span {
+  min-width: 0;
+  line-height: 20px;
+  overflow-wrap: anywhere;
 }

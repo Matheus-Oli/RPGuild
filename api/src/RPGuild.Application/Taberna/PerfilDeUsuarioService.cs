@@ -1,5 +1,6 @@
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Oficina;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Contas;
 using RPGuild.Domain.Taberna;
@@ -14,7 +15,8 @@ public sealed class PerfilDeUsuarioService(
     IIdentityService identity,
     IAmizadeRepository amizades,
     ICampanhasEmComum campanhasEmComum,
-    IStorageService storage)
+    IStorageService storage,
+    IOficinaRepository oficina)
 {
     public async Task<Resultado<PerfilDeUsuarioResponse>> ObterAsync(Guid userId, string nick, CancellationToken cancellationToken)
     {
@@ -44,7 +46,8 @@ public sealed class PerfilDeUsuarioService(
             dono.CorDoDado,
             dono.CorDaBandeja,
             emComum,
-            amizade);
+            amizade,
+            await oficina.ContarDoAutorAsync(dono.Id, soPublicas: true, cancellationToken));
     }
 
     private static AmizadeComUsuarioResponse Situacao(Amizade? linha, Guid userId) => linha?.Status switch

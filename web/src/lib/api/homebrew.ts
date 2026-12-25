@@ -17,6 +17,7 @@ export type TipoDeCriacao =
   | 'accessory'
   | 'heroic'
   | 'class'
+  | 'subclass'
 
 /** Uma criação própria do mestre na campanha (`GET /api/campaigns/{id}/homebrew`). */
 export interface Criacao {

@@ -30,6 +30,14 @@ export function TermosPage() {
           terceiros (imagens, textos, mapas) sem permissão de quem tem os direitos.
         </p>
 
+        <h2>Oficina e denúncias</h2>
+        <p>
+          Ao publicar uma criação na oficina, você confirma que ela é sua ou que tem permissão de
+          quem fez. Qualquer pessoa com conta pode denunciar uma criação de outra. A administração
+          analisa e pode ignorar a denúncia, avisar o autor ou tirar a criação do ar. O autor recebe
+          o motivo por e-mail e pode contestar uma vez.
+        </p>
+
         <h2>Vídeos do YouTube</h2>
         <p>
           As músicas do YouTube tocam pelo player do próprio YouTube. Ao usá-las, você também

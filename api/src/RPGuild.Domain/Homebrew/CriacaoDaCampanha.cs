@@ -9,7 +9,7 @@ public sealed class CriacaoDaCampanha
 {
     public const int NomeTamanhoMaximo = 80;
     public const int TipoTamanhoMaximo = 20;
-    public const int PayloadTamanhoMaximo = 16 * 1024;
+    public const int PayloadTamanhoMaximo = 48 * 1024;
 
     private CriacaoDaCampanha()
     {
@@ -82,9 +82,10 @@ public static class TiposDeCriacao
     public const string Acessorio = "accessory";
     public const string PoderHeroico = "heroic";
     public const string Classe = "class";
+    public const string Subclasse = "subclass";
 
     public static readonly IReadOnlyList<string> Todos =
     [
-        Arma, Feitico, Pericia, Item, Ocupacao, Talento, Especie, Antecedente, Armadura, Escudo, Acessorio, PoderHeroico, Classe,
+        Arma, Feitico, Pericia, Item, Ocupacao, Talento, Especie, Antecedente, Armadura, Escudo, Acessorio, PoderHeroico, Classe, Subclasse,
     ];
 }

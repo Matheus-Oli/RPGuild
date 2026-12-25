@@ -4,11 +4,13 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
+import { linkDaOficina } from '@/lib/api/oficina'
 import { isApiError } from '@/lib/api/problem'
 import { usePerfilDeUsuario } from '@/lib/api/usuarios'
 import { mesEAno } from '@/lib/datas'
 import { CartaoDoPerfil } from '@/features/contas/perfil/CartaoDoPerfil'
 import { EstatisticasDeRolagem } from '@/features/contas/perfil/EstatisticasDeRolagem'
+import { CartaoDaOficina } from '@/features/oficina/CartaoDaOficina'
 import { BotaoDeMensagem } from '@/features/mensagens/BotaoDeMensagem'
 import { ModalApelido } from '@/features/mensagens/ModalApelido'
 import { BotaoDeAmizade } from './BotaoDeAmizade'
@@ -86,6 +88,17 @@ export function PerfilDeUsuarioPage() {
         <div className="flex min-w-0 flex-col gap-5">
           <DadoEBandeja perfil={p} />
           <EstatisticasDeRolagem nick={p.nick} />
+          {p.workshopCount > 0 && (
+            <CartaoDaOficina
+              texto={
+                p.workshopCount === 1
+                  ? '1 criação pública. Veja e salve para usar nas suas campanhas.'
+                  : `${p.workshopCount} criações públicas. Veja e salve para usar nas suas campanhas.`
+              }
+              para={linkDaOficina(p.nick)}
+              botao="VER OFICINA"
+            />
+          )}
           <section
             aria-labelledby="pu-campanhas"
             className="flex flex-col gap-3 rounded-[18px] border bg-papiro p-5 lg:p-6"

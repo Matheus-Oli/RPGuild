@@ -13,6 +13,11 @@ public static class RegrasDoHomebrew
     public const int SistemaCallOfCthulhu = 4;
     public const int SistemaFabulaUltima = 6;
 
+    /// <summary>
+    /// A regra da mesa que liga a seção Homebrew.
+    /// </summary>
+    public const string Regra = "homebrew";
+
     public const int MaximoNaCampanha = 300;
     public const int MaximoDePartes = 10;
 
@@ -24,7 +29,7 @@ public static class RegrasDoHomebrew
         SistemaCallOfCthulhu =>
             [TiposDeCriacao.Arma, TiposDeCriacao.Feitico, TiposDeCriacao.Pericia, TiposDeCriacao.Item, TiposDeCriacao.Ocupacao],
         SistemaDnd2024 =>
-            [TiposDeCriacao.Arma, TiposDeCriacao.Feitico, TiposDeCriacao.Item, TiposDeCriacao.Talento, TiposDeCriacao.Especie, TiposDeCriacao.Antecedente],
+            [TiposDeCriacao.Arma, TiposDeCriacao.Feitico, TiposDeCriacao.Item, TiposDeCriacao.Talento, TiposDeCriacao.Especie, TiposDeCriacao.Antecedente, TiposDeCriacao.Classe, TiposDeCriacao.Subclasse],
         SistemaFabulaUltima =>
             [TiposDeCriacao.Arma, TiposDeCriacao.Armadura, TiposDeCriacao.Escudo, TiposDeCriacao.Acessorio, TiposDeCriacao.Feitico, TiposDeCriacao.PoderHeroico, TiposDeCriacao.Classe],
         _ => null,
@@ -34,7 +39,7 @@ public static class RegrasDoHomebrew
     /// O tipo é escolhido na criação da ficha: não se dá para uma ficha pronta.
     /// </summary>
     public static bool SoNaCriacaoDaFicha(string tipo) =>
-        tipo is TiposDeCriacao.Ocupacao or TiposDeCriacao.Especie or TiposDeCriacao.Antecedente or TiposDeCriacao.Classe;
+        tipo is TiposDeCriacao.Ocupacao or TiposDeCriacao.Especie or TiposDeCriacao.Antecedente or TiposDeCriacao.Classe or TiposDeCriacao.Subclasse;
 
     /// <summary>
     /// As listas do <c>data</c> da ficha que o "Dar para…" pode mexer nos sistemas em que o front manda as partes
@@ -48,7 +53,7 @@ public static class RegrasDoHomebrew
     };
 
     /// <summary>
-    /// No D&amp;D 2024, os registros próprios que a ficha guarda (magias, talentos…), apontados pelo slug.
+    /// No D&amp;D 2024, os registros próprios que a ficha guarda (magias, talentos, classes…), apontados pelo slug.
     /// </summary>
     public const string ListaDeRegistros = "homebrew";
 
@@ -121,7 +126,7 @@ public static class RegrasDoHomebrew
     public static IRuleBuilderOptions<T, JsonElement?> DadosDaCriacao<T>(this IRuleBuilderInitial<T, JsonElement?> regra) => regra
         .Cascade(CascadeMode.Stop)
         .Must(d => d is { ValueKind: JsonValueKind.Object }).WithMessage("Os dados precisam ser um objeto.")
-        .Must(d => d!.Value.GetRawText().Length <= CriacaoDaCampanha.PayloadTamanhoMaximo).WithMessage("Os dados passam de 16 KB.");
+        .Must(d => d!.Value.GetRawText().Length <= CriacaoDaCampanha.PayloadTamanhoMaximo).WithMessage("Os dados passam de 48 KB.");
 }
 
 public static class ErrosDoHomebrew
@@ -145,7 +150,7 @@ public static class ErrosDoHomebrew
         TipoErro.Conflito, "Criações demais", "A campanha já tem criações demais: apague as que não usa mais.");
 
     public static readonly Erro SoNaCriacaoDaFicha = new(
-        TipoErro.Conflito, "Não vai para uma ficha pronta", "Esta criação é escolhida na criação da ficha: libere para os jogadores.");
+        TipoErro.Conflito, "Não vai para uma ficha pronta", "Esta criação é escolhida ao criar a ficha ou ao subir de nível: libere para os jogadores.");
 
     public static readonly Erro FichaNaoEncontrada = new(
         TipoErro.NaoEncontrado, "Ficha não encontrada", "A ficha não existe ou não é desta campanha.");

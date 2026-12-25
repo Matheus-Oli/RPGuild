@@ -46,6 +46,11 @@ const lerDocumento = (d: Dados) => ({
   para: `/campanhas/${id(d, 'campaignId')}/documentos/${id(d, 'documentId')}`,
 })
 
+const verDecisao = (d: Dados) => ({
+  rotulo: 'Ver decisão',
+  para: `/moderacao/${id(d, 'decisionId')}`,
+})
+
 /** " Motivo: “...”." quando há motivo; senão, nada. */
 const motivo = (d: Dados): Parte[] =>
   texto(d, 'reason') ? [t(` Motivo: “${texto(d, 'reason')}”.`)] : []
@@ -276,6 +281,45 @@ const TIPOS: Record<string, Montador> = {
       t('.'),
     ],
     acao: { rotulo: 'Abrir o chat', para: `/campanhas/${id(d, 'campaignId')}#sec-chat` },
+  }),
+
+  workshop_item_updated: (d) => ({
+    categoria: 'doc',
+    partes: [
+      n(pessoa(d, 'name', 'nick')),
+      t(' mudou '),
+      n(texto(d, 'title')),
+      t(', que você salvou. A sua cópia continua como estava.'),
+    ],
+    acao: { rotulo: 'Ver e atualizar', para: '/oficina?aba=salvas' },
+  }),
+
+  workshop_item_reported: (d) => ({
+    categoria: 'doc',
+    partes: [t('Denunciaram '), n(texto(d, 'title')), t(' na oficina.')],
+    acao: { rotulo: 'Ver denúncias', para: '/administracao' },
+  }),
+  workshop_item_moderated: (d) => ({
+    categoria: 'doc',
+    partes:
+      texto(d, 'action') === 'remove'
+        ? [t('A sua criação '), n(texto(d, 'title')), t(' saiu do ar.')]
+        : [t('A administração mandou um aviso sobre '), n(texto(d, 'title')), t('.')],
+    acao: verDecisao(d),
+  }),
+  moderation_appeal_received: (d) => ({
+    categoria: 'doc',
+    partes: [t('O autor de '), n(texto(d, 'title')), t(' contestou a sua decisão.')],
+    acao: { rotulo: 'Ver contestação', para: '/administracao?ver=contestacoes' },
+  }),
+  moderation_appeal_answered: (d) => ({
+    categoria: 'doc',
+    partes: [
+      t('A sua contestação sobre '),
+      n(texto(d, 'title')),
+      t(d.accepted === true ? ' foi aceita.' : ' foi recusada.'),
+    ],
+    acao: verDecisao(d),
   }),
 
   document_published: (d) => ({

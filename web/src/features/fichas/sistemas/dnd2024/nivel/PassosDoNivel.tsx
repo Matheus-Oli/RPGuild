@@ -1,7 +1,7 @@
 import { Dices } from 'lucide-react'
 import { useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
-import { textoDaRef, type RegistroDoConteudo } from '@/lib/api/conteudo'
+import { textoDaRef, type Ref, type RegistroDoConteudo } from '@/lib/api/conteudo'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { rolarSemFicha } from '@/lib/api/rolagens'
 import { Pilulas } from '../../../componentes/campos'
@@ -16,6 +16,11 @@ import { aumentosDoTalento, magiasDaSubclasse, pvDoNivel } from './montar'
 import type { PropsDoPassoDoNivel } from './passos'
 
 /** As telas dos passos do "Subir de nível" (visual papiro do assistente de criação). */
+
+const SELO_DA_ORIGEM: Partial<Record<Ref['origin'], string>> = {
+  legacy: 'Legacy',
+  homebrew: 'Do mestre',
+}
 
 const milhar = (n: number) => n.toLocaleString('pt-BR')
 
@@ -131,7 +136,7 @@ export function PassoClasseDoNivel(p: PropsDoPassoDoNivel) {
               id: textoDaRef({ type: 'class', slug: c.slug, origin: c.origin }),
               titulo: c.name,
               subtitulo: `nível 1 · ${c.data.hitDie}`,
-              selo: c.origin === 'legacy' ? 'Legacy' : undefined,
+              selo: SELO_DA_ORIGEM[c.origin],
             }))}
           />
         )}
@@ -277,7 +282,7 @@ export function PassoCaracteristicasDoNivel(p: PropsDoPassoDoNivel) {
                   id: s.slug,
                   titulo: s.name,
                   subtitulo: s.data.summary,
-                  selo: s.origin === 'legacy' ? 'Legacy' : undefined,
+                  selo: SELO_DA_ORIGEM[s.origin],
                 }))}
               />
               {regs.subclasse?.data.description && (

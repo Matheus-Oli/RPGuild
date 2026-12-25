@@ -142,7 +142,8 @@ public sealed class PerfilService(
         perfil.CriadoEm,
         apresentacao.Bio,
         apresentacao.CostumaJogarComo,
-        apresentacao.SistemasFavoritos);
+        apresentacao.SistemasFavoritos,
+        perfil.EhAdministrador);
 
     private async Task ApagarAvatarAntigoAsync(string path, CancellationToken cancellationToken)
     {

@@ -30,6 +30,12 @@ export const tourDoPerfil: Tour = {
         'Quantas vezes você já rolou, com os críticos e as falhas críticas, no total e em cada sistema.',
     },
     {
+      alvo: 'perfil-oficina',
+      titulo: 'Oficina',
+      texto:
+        'Crie armas, magias, classes e mais, fora das campanhas. Você escolhe se cada criação é pública ou se só abre por link.',
+    },
+    {
       alvo: 'perfil-convite',
       titulo: 'Convite de amizade',
       texto: 'Mande este link para alguém virar seu amigo no site.',

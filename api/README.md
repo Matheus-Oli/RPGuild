@@ -1161,20 +1161,67 @@ As criações próprias do mestre para uma campanha, nos três sistemas (tabela 
 | `POST` | Cria com `{type, name, data}`. Nasce escondida. `type` depende do sistema: veja abaixo. |
 | `PUT /{homebrewId}` | Troca `name` e `data`. |
 | `PUT /{homebrewId}/visibility` | `{visible}`: libera para a mesa ou esconde. |
-| `POST /{homebrewId}/give` | `{characterId, entries?}`: põe uma cópia, com `id` novo, na ficha e manda `CharacterUpdated`. `entries` são as partes que o front montou (`{list, data}`), só nas listas que `RegrasDoHomebrew.ListasDoSistema` permite; no Call of Cthulhu a API monta sozinha. Ocupação, espécie, antecedente e classe respondem 409: quem escolhe é o jogador. |
+| `POST /{homebrewId}/give` | `{characterId, entries?}`: põe uma cópia, com `id` novo, na ficha e manda `CharacterUpdated`. `entries` são as partes que o front montou (`{list, data}`), só nas listas que `RegrasDoHomebrew.ListasDoSistema` permite; no Call of Cthulhu a API monta sozinha. Ocupação, espécie, antecedente, classe e subclasse respondem 409: quem escolhe é o jogador. |
 | `DELETE /{homebrewId}` | Apaga da lista. |
+| `POST /from-workshop` | `{items, saves}` (ids da [oficina](#oficina)): copia para a campanha as criações e as salvas do mestre que forem do sistema dela. Entram escondidas, as que já estão iguais na lista são puladas, e a seção Homebrew é ligada. Responde `{added, skipped}`. |
 
 | Sistema | Tipos |
 | --- | --- |
 | Call of Cthulhu | `weapon`, `spell`, `skill`, `item`, `occupation` |
-| D&D 2024 | `weapon`, `spell`, `item`, `feat`, `species`, `background` |
+| D&D 2024 | `weapon`, `spell`, `item`, `feat`, `species`, `background`, `class`, `subclass` |
 | Fabula Ultima | `weapon`, `armor`, `shield`, `accessory`, `spell`, `heroic`, `class` |
 
-`data` (até 16 KB) é o que o mestre preencheu; os formatos estão no `homebrew.ts` de cada sistema (`web/src/features/fichas/sistemas/`) e, na classe do Fabula, em `fu/classes/proprias.ts`. Quem confere o conteúdo é o front. As fichas guardam cópias: editar ou apagar aqui não muda nenhuma. No D&D, magia, talento, espécie e antecedente vão para `data.homebrew` da ficha com um `slug` novo a cada vez que o mestre salva; no Fabula, a classe vai para `data.homebrewClasses`.
+`data` (até 48 KB) é o que o mestre preencheu; os formatos estão no `homebrew.ts` de cada sistema (`web/src/features/fichas/sistemas/`) e, na classe do Fabula, em `fu/classes/proprias.ts`. Quem confere o conteúdo é o front. As fichas guardam cópias: editar ou apagar aqui não muda nenhuma. No D&D, magia, talento, espécie, antecedente, classe e subclasse vão para `data.homebrew` da ficha com um `slug` novo a cada vez que o mestre salva; no Fabula, a classe vai para `data.homebrewClasses`. A classe do D&D guarda também uma `key`, a mesma em todas as versões: é por ela que a subclasse própria acha a classe. Os poderes das duas são só texto.
 
 A migration `HomebrewDosOutrosSistemas` trocou a regra `coc.homebrew` por `homebrew` e trouxe os antigos itens da campanha do D&D (`campaign_items`) como criações `item`, já liberadas.
 
 **Tempo real:** `HomebrewChanged`. Enquanto a criação está escondida, só o mestre recebe.
+
+## Oficina
+
+As criações que cada pessoa faz fora das campanhas, nos três sistemas, com os mesmos tipos e o mesmo `data` do [Homebrew](#homebrew). Todas as rotas pedem conta.
+
+| Rota (`/api/workshop`) | O que faz |
+| --- | --- |
+| `GET` | As minhas, públicas e privadas. |
+| `POST` | Cria com `{system, type, name, data, public}`. Até 300 por pessoa. |
+| `PUT /{id}` | Troca `name` e `data`. Quem salvou é avisado. |
+| `PUT /{id}/visibility` | `{public}`. |
+| `DELETE /{id}` | Apaga. As cópias de quem salvou continuam. |
+| `GET /community` | As públicas de todo mundo, em páginas de 24: `{items, hasMore}`. Filtros opcionais: `system`, `type`, `search` (nome da criação ou do autor, sem ligar para acento), `friends=true` (só dos amigos), `sort=popular` (mais salvas; sem ele, mais novas) e `page` (de 1). |
+| `GET /users/{nick}` | As públicas de uma pessoa. |
+| `GET /link/{code}` | Uma criação pelo código do link, mesmo privada. |
+| `POST /link/{code}/save` | Salva uma cópia. Até 500 por pessoa. |
+| `GET /saves` | As que salvei, com o aviso de que o autor mudou ou apagou a original. |
+| `PUT /saves/{id}/update` | Troca a cópia pela versão atual do autor. |
+| `DELETE /saves/{id}` | Tira das salvas. |
+
+- **Salvar é a única reação:** o contador da criação é o número de pessoas que a têm salva.
+- **A cópia não muda sozinha:** editar avisa quem salvou (`workshop_item_updated`), uma vez só até a pessoa atualizar. Apagar não avisa.
+- **Link:** o código não muda. Uma criação que volta a ser privada continua abrindo para quem tem o link.
+- O perfil público traz `workshopCount`, o número de criações públicas.
+
+**Modelo:** tabelas `workshop_items` e `workshop_saves` (migration `Oficina`), FK cascade para `users`. Apagar a criação mantém a cópia de quem salvou.
+
+## Administração e denúncias
+
+O administrador é uma conta com `users.is_admin = true`. A marca só muda no banco ([deploy](../docs/deploy.md#administrador)), nunca pelo site, e a API confere no banco a cada pedido (`[SoAdministrador]`): para as outras contas, `/api/admin` responde 403. O `GET /api/me` traz `isAdmin`, que o site usa só para mostrar a entrada. O administrador vê a criação denunciada, mesmo privada, e nada de campanhas, fichas ou conversas.
+
+| Rota | O que faz |
+| --- | --- |
+| `POST /api/workshop/link/{código}/report` | `{reason, text}`: denuncia a criação de outra pessoa. `reason`: `copy`, `offensive`, `spam` ou `other`. Uma por pessoa e criação (409 na segunda e na própria criação). |
+| `GET /api/moderation/{id}` | A decisão sobre uma criação minha, com o motivo, o comentário e a contestação. Só o autor abre. |
+| `POST /api/moderation/{id}/appeal` | `{text}`: contesta, uma vez por decisão. |
+| `GET /api/admin/reports` | As criações com denúncias abertas, com quem denunciou. |
+| `POST /api/admin/reports/{itemId}/preview` | `{action, reason, comment}`: o e-mail que o autor receberia, sem mandar nada. |
+| `POST /api/admin/reports/{itemId}/decision` | O mesmo corpo: `ignore` (ninguém é avisado), `warn` ou `remove`. Resolve todas as denúncias abertas da criação. |
+| `GET /api/admin/decisions?page=` | As decisões resolvidas. Com `appealed=true`, as contestações esperando resposta. |
+| `POST /api/admin/decisions/{id}/appeal-answer` | `{accepted, comment}`. Aceitar uma retirada devolve a criação. |
+| `GET /api/admin/history?page=` | Tudo o que a administração fez. |
+
+- **Fora do ar:** a criação some da Comunidade, do perfil e do link, e não volta a ser pública. Só o autor a vê, com `removalId` (o id da decisão). Quem salvou fica com a cópia.
+- O autor nunca recebe quem denunciou, nem no site nem no e-mail.
+- **Modelo:** tabelas `workshop_reports`, `moderation_decisions` (com a criação como estava na hora) e `admin_actions` (migration `Moderacao`).
 
 ## Conteúdo D&D (seed)
 
@@ -1335,6 +1382,11 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `document_published`      | 28  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}` (`name` e `nick` do autor)                                                                                                              |
 | `document_updated`        | 29  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
 | `document_shared`         | —   | sim     | —          | o jogador que o dono acabou de escolher para ver um documento privado      | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
+| `workshop_item_updated`   | —   | sim     | —          | quem salvou a criação da oficina que o autor mudou                         | `{title, name, nick}` (`name` e `nick` do autor) |
+| `workshop_item_reported`  | —   | sim     | —          | os administradores                                                         | `{title}` |
+| `workshop_item_moderated` | —   | sim     | sim        | o autor da criação advertida ou tirada do ar                               | `{decisionId, title, action, reason}` |
+| `moderation_appeal_received` | — | sim    | —          | os administradores                                                         | `{title}` |
+| `moderation_appeal_answered` | — | sim    | sim        | o autor que contestou                                                      | `{decisionId, title, action, accepted}` |
 | `session_conflict`        | 26  | sim     | —          | o próprio usuário                                                          | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.

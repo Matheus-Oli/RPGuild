@@ -27,6 +27,8 @@ export interface Perfil extends Apresentacao {
   /** false na conta criada pelo Google que ainda não definiu senha. */
   hasPassword: boolean
   hasGoogle: boolean
+  /** Só para mostrar a entrada da Administração; quem barra é a API. Falta na API antiga. */
+  isAdmin?: boolean
 }
 
 /**

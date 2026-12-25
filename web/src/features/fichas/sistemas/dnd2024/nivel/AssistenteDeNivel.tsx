@@ -17,6 +17,7 @@ import { PERICIAS } from '../dados'
 import { lerRef, numerosDaFicha, preRequisitoNaoCumprido, type Numeros } from '../motor'
 import { slugsDaLinha } from '../motor/catalogo'
 import { useCriadosPeloMestre } from '../criadosPeloMestre'
+import { subclasseServeNa } from '../homebrew'
 import { useCatalogoDaFicha } from '../useCatalogoDaFicha'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import {
@@ -54,9 +55,12 @@ const TELAS: Record<IdDoPassoDoNivel, (p: PropsDoPassoDoNivel) => React.ReactNod
 
 const REF_DO_AVANCO: Ref = { type: 'table', slug: 'avanco-de-personagem', origin: '2024' }
 
-/** Sem origem, a de cada slug (os criados pelo mestre têm o próprio). */
-const refs = (tipo: string, slugs: string[], origin?: Ref['origin']): Ref[] =>
-  [...new Set(slugs)].map((slug) => ({ type: tipo, slug, origin: origin ?? origemDoSlug(slug) }))
+/** O criado pelo mestre tem origem própria pelo slug, mesmo numa classe do livro (a subclasse dele). */
+const refs = (tipo: string, slugs: string[], origin: Ref['origin'] = '2024'): Ref[] =>
+  [...new Set(slugs)].map((slug) => {
+    const doSlug = origemDoSlug(slug)
+    return { type: tipo, slug, origin: doSlug === 'homebrew' ? doSlug : origin }
+  })
 
 const registrosDe = <T extends RegistroDoConteudo>(
   lista: Ref[],
@@ -115,12 +119,20 @@ export function AssistenteDeNivel({
   // ---- Catálogo ----
   const doMestre = useCriadosPeloMestre(ficha.campaignId)
   const classes = useRegistrosDoTipo('class')
-  const classe = classes.registros?.find((c) => mesma(estado.classe, c)) ?? null
+  // As do livro, as do mestre e a cópia que a ficha já usa (o mestre pode ter mudado a dele).
+  const asDaFicha = d.identity.classes.flatMap((c) =>
+    c.ref?.origin === 'homebrew' ? (obter('class', c.ref.slug, c.ref.origin) ?? []) : [],
+  )
+  const todasAsClasses = classes.registros && [
+    ...classes.registros,
+    ...asDaFicha,
+    ...(doMestre?.class ?? []).filter((c) => !asDaFicha.some((x) => x.data.key === c.data.key)),
+  ]
+  const classe = todasAsClasses?.find((c) => mesma(estado.classe, c)) ?? null
   const atual = d.identity.classes.find((c) => mesma(c.ref, classe)) ?? null
   const nivel = (atual?.level ?? 0) + 1
   const novaClasse = !!classe && !atual
-  const pedeSubclasse =
-    !!classe && !atual?.subclassRef && nivel === (classe.data.subclassLevel ?? 3)
+  const nivelDaSubclasse = classe?.data.subclassLevel ?? 3
 
   // As listas de refs mudam a cada render; o lote usa a chave (os slugs ordenados).
   const refsDasSubclasses = [
@@ -128,10 +140,21 @@ export function AssistenteDeNivel({
     ...(atual?.subclassRef ? [atual.subclassRef] : []),
   ]
   const subs = useRegistros(refsDasSubclasses)
-  const subclasses = registrosDe<RegistroDoConteudo<'subclass'>>(
+  const doLivro = registrosDe<RegistroDoConteudo<'subclass'>>(
     refsDasSubclasses.filter((r) => !mesma(atual?.subclassRef, r)),
     subs.mapa,
   )
+  const subclassesDoMestre = classe
+    ? (doMestre?.subclass ?? []).filter((s) => subclasseServeNa(s, classe))
+    : []
+  const subclasses = [...doLivro, ...subclassesDoMestre]
+  // A classe própria pode não ter subclasse ainda: aí ela pede no primeiro nível em que houver.
+  const pedeSubclasse =
+    !!classe &&
+    !atual?.subclassRef &&
+    (classe.origin === 'homebrew'
+      ? nivel >= nivelDaSubclasse && subclasses.length > 0
+      : nivel === nivelDaSubclasse)
   const subclasse = atual?.subclassRef
     ? doMapa<'subclass'>(subs.mapa, atual.subclassRef)
     : (subclasses.find((s) => s.slug === estado.subclasse) ?? null)
@@ -270,7 +293,7 @@ export function AssistenteDeNivel({
     antes,
     depois,
     fichaDepois,
-    classes: classes.registros,
+    classes: todasAsClasses,
     subclasses,
     excluir,
     extras,

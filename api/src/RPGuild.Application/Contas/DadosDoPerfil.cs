@@ -19,4 +19,5 @@ public sealed record DadosDoPerfil(
     DateTimeOffset CriadoEm = default,
     string? DadoPersonalizado = null,
     ApresentacaoDoPerfil? Apresentacao = null,
-    IReadOnlyList<string>? DadosSalvos = null);
+    IReadOnlyList<string>? DadosSalvos = null,
+    bool EhAdministrador = false);

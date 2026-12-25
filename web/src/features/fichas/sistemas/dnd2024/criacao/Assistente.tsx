@@ -141,7 +141,10 @@ export function AssistenteDeCriacao({
 
   const doMestre = useCriadosPeloMestre(campanha.id)
 
-  const classe = classes.registros?.find((c) => c.slug === estado.classe) ?? null
+  const classe =
+    [...(classes.registros ?? []), ...(doMestre?.class ?? [])].find(
+      (c) => c.slug === estado.classe,
+    ) ?? null
   const antecedente =
     [...(antecedentes.registros ?? []), ...(doMestre?.background ?? [])].find(
       (b) => b.slug === estado.antecedente,

@@ -7,6 +7,7 @@ export interface Aba {
 export const ABAS: Aba[] = [
   { rotulo: 'Início', para: '/' },
   { rotulo: 'Campanhas', para: '/campanhas' },
+  { rotulo: 'Oficina', para: '/oficina' },
   { rotulo: 'Taberna', para: '/taberna' },
   { rotulo: 'Agenda', para: '/agenda' },
 ]

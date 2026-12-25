@@ -71,6 +71,7 @@ public sealed class GlossarioDoContrato : JsonNamingPolicy
         ["CorDaBandeja"] = "trayColor",
         ["DadoPersonalizado"] = "customDice",
         ["DadosSalvos"] = "savedDice",
+        ["EhAdministrador"] = "isAdmin",
         ["CostumaJogarComo"] = "playsAs",
         ["SistemasFavoritos"] = "favoriteSystems",
 

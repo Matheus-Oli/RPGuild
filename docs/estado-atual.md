@@ -190,13 +190,34 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 
 - **Seção "Homebrew"** no Grupo, opcional (Configurações, Seções; `optionalRules` `homebrew`; vem desligada). O que o mestre cria:
   - Call of Cthulhu: armas, magias, perícias, itens e ocupações completas (perícias, conta dos pontos e faixa de Crédito).
-  - D&D 2024: armas, magias, itens (também os do catálogo), talentos, espécies e antecedentes. Classe e subclasse ficaram para depois.
+  - D&D 2024: armas, magias, itens (também os do catálogo), talentos, espécies, antecedentes, classes e subclasses (dado de vida, proficiências, perícias, magias e talentos entram na conta; os poderes são só texto, na ficha em Características).
   - Fabula Ultima: armas, armaduras, escudos, acessórios, feitiços, poderes heroicos e classes (PV, PM, PI, itens marciais e rituais entram na conta; o efeito dos cinco poderes é só texto).
 - Cada criação nasce escondida. O mestre libera para a mesa toda ou usa "Dar para…" e põe direto na ficha de um jogador.
 - **Na ficha**, as liberadas ficam no grupo "Da campanha" das listas de adicionar ou, no D&D, nos botões "Arma da campanha", "Magia da campanha" e "Talento da campanha". Talento, classe e poder heroico aparecem também ao subir de nível.
-- **Na criação do personagem**, a ocupação (Call of Cthulhu), a espécie e o antecedente (D&D) e a classe (Fabula) têm duas abas: "Padrão" e "Criadas pelo mestre". No Call of Cthulhu, as perícias da campanha entram nas escolhas e nos pontos.
+- **Na criação do personagem**, a ocupação (Call of Cthulhu), a classe, a espécie e o antecedente (D&D) e a classe (Fabula) têm duas abas: "Padrão" e "Criadas pelo mestre". No Call of Cthulhu, as perícias da campanha entram nas escolhas e nos pontos.
 - As fichas guardam cópias: editar ou apagar na lista não muda ninguém. Criaturas ficam de fora (são fichas de NPC).
 - Funcionamento em `api/README.md`, seção "Homebrew".
+
+## Oficina (V1, 25/12/2026)
+
+- **`/oficina`**, no menu do site (pedido do Matheus em 25/12/2026) e pelo cartão "Oficina" do Perfil: cada pessoa cria, para os três sistemas, tudo o que o Homebrew aceita.
+- Cada criação é **privada** (o padrão) ou **pública**. A privada abre para quem tiver o link; o link pede conta.
+- As públicas aparecem na oficina da pessoa (`/perfil/{nick}/oficina`), pelo perfil dela. Um botão só, "Salvar", com o contador.
+- Tocar no cartão abre a criação inteira numa janela, sem salvar.
+- A cópia salva não muda se o autor editar ou apagar. Quando ele edita, quem salvou recebe um aviso no sininho e atualiza se quiser.
+- **Levar para a campanha:** ao criar uma campanha, a parte "Da sua oficina" tem duas abas, "Suas criações" e "Da comunidade" (as salvas). Depois, o botão DA OFICINA no Homebrew. Elas entram escondidas.
+- **Aba Comunidade:** as públicas de todo mundo, com busca, filtro por amigos, sistema e tipo, e ordem por mais novas ou mais salvas.
+- Não há denúncia nem moderação.
+- Funcionamento em `api/README.md`, seção "Oficina".
+
+## Administrador, parte 1: denúncias (25/12/2026)
+
+- **Denunciar:** no menu ⋯ das criações de outras pessoas. Motivo, texto opcional, uma por pessoa e criação.
+- **`/administracao`**, por um cartão no Perfil que só o administrador vê: Denúncias (Abertas, Contestações, Resolvidas) e Histórico. A criação abre inteira, com Ignorar, Só advertir e Tirar do ar.
+- O administrador escreve para o autor e vê o e-mail pronto antes de enviar. O autor recebe o motivo no sininho e por e-mail, e pode contestar uma vez em `/moderacao/{id}`.
+- Ao publicar, a pessoa confirma que a criação é dela ou que tem permissão.
+- **Parte 2, ainda não feita:** visão geral do uso, contas (suspender e banir) e avisos em pop-up.
+- Funcionamento em `api/README.md`, seção "Administração e denúncias".
 
 ## Músicas da mesa (22/12/2026)
 

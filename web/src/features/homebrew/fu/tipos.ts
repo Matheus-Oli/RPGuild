@@ -150,10 +150,14 @@ export const TIPOS_DO_FU: TipoDoSistema[] = [
       const k = esquemaDaClassePropria.parse(c.data)
       return {
         numeros: soTextos(textoDosBeneficios(k).split(' · ')).map(comMaiuscula),
-        texto: soTextos([
-          k.summary,
-          `Poderes: ${k.skills.map((s) => (s.max > 1 ? `${s.name} (até NP ${s.max})` : s.name)).join(', ')}.`,
-        ]).join('\n'),
+        texto: k.summary,
+        detalhes: {
+          titulo: `Poderes (${k.skills.length})`,
+          itens: k.skills.map((s) => ({
+            nome: s.max > 1 ? `${s.name} (até NP ${s.max})` : s.name,
+            texto: s.text,
+          })),
+        },
       }
     },
   },

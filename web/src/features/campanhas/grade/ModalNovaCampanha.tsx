@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { Plus, UserPlus, X } from 'lucide-react'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Avatar } from '@/components/comum/Avatar'
@@ -18,8 +18,11 @@ import {
   useSistemas,
 } from '@/lib/api/campanhas'
 import { aplicarErrosDaApi } from '@/lib/api/formulario'
+import { levarParaACampanha } from '@/lib/api/oficina'
 import { useAmigos, type Pessoa } from '@/lib/api/taberna'
 import { avisar } from '@/lib/avisos'
+import { NADA_DA_OFICINA, totalDaOficina, useDaOficina } from '@/features/oficina/daOficina'
+import { EscolherDaOficina } from '@/features/oficina/EscolherDaOficina'
 import { EscolherImagem } from '../EscolherImagem'
 import { BANNER, CAPA, pathParaSalvar, type ImagemNoForm } from '../imagens'
 import { bateComABusca, descricaoParaApi, esquemaDaDescricao, esquemaDoNome } from '../regras'
@@ -54,6 +57,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
   const [banner, setBanner] = useState<ImagemNoForm>(SEM_IMAGEM)
   const [convidados, setConvidados] = useState<Pessoa[]>([])
   const [busca, setBusca] = useState('')
+  const [daOficina, setDaOficina] = useState(NADA_DA_OFICINA)
   const [erroGeral, setErroGeral] = useState<string | null>(null)
 
   const padrao = sistemas.data?.find((s) => s.isActive)?.slug ?? ''
@@ -70,6 +74,9 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
     resetOptions: { keepDirtyValues: true },
   })
 
+  const sistema = useWatch({ control, name: 'system' })
+  const oficina = useDaOficina(sistema)
+
   const fechar = () => {
     if (isSubmitting) return
     onFechar()
@@ -78,6 +85,7 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
     setBanner(SEM_IMAGEM)
     setConvidados([])
     setBusca('')
+    setDaOficina(NADA_DA_OFICINA)
     setErroGeral(null)
   }
 
@@ -101,12 +109,32 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
         bannerPath,
         invitees: convidados.map((c) => c.userId),
       })
-      queryClient.setQueryData(chaveDaCampanha(criada.id), criada)
+      // A campanha já existe: se as criações não forem, dá para trazer depois, no Homebrew.
+      const levou = totalDaOficina(daOficina)
+        ? await levarParaACampanha(criada.id, daOficina).then(
+            () => true,
+            () => false,
+          )
+        : null
+      if (!levou) queryClient.setQueryData(chaveDaCampanha(criada.id), criada)
       void queryClient.invalidateQueries({ queryKey: chaveDasCampanhas })
       fechar()
-      avisar(
-        convidados.length > 0 ? 'Campanha criada. Os convites foram enviados.' : 'Campanha criada.',
-      )
+      if (levou === false) {
+        avisar(
+          'Campanha criada, mas as criações da oficina não foram. Ligue o Homebrew nas Configurações e traga de lá.',
+          'erro',
+        )
+      } else {
+        avisar(
+          [
+            'Campanha criada.',
+            convidados.length > 0 && 'Os convites foram enviados.',
+            levou && 'As criações da oficina estão no Homebrew, escondidas.',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        )
+      }
       void navigate(`/campanhas/${criada.id}`)
     } catch (erro) {
       const recusados = recusadosDoErro(erro)
@@ -166,7 +194,10 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
                       rotulo: s.isActive ? s.name : `${s.name} · em breve`,
                       desligada: !s.isActive,
                     }))}
-                    aoMudar={field.onChange}
+                    aoMudar={(v) => {
+                      field.onChange(v)
+                      setDaOficina(NADA_DA_OFICINA)
+                    }}
                   />
                 )}
               />
@@ -205,6 +236,24 @@ export function ModalNovaCampanha({ aberto, onFechar }: ModalNovaCampanhaProps) 
               />
             </div>
           </section>
+
+          {oficina && oficina.items.length + oficina.saves.length > 0 && (
+            <section className="flex flex-col gap-3.5 border-t border-[rgb(var(--tinta-rgb)/0.12)] pt-5">
+              <div className="flex flex-col gap-1">
+                <h3 className="m-0 font-cinzel text-lg leading-6 font-bold">Da sua oficina</h3>
+                <span className="text-[15px] leading-5 text-muted-foreground">
+                  Você tem criações deste sistema. Marque as que quer levar para esta campanha: elas
+                  vão para o Homebrew, escondidas até você liberar.
+                </span>
+              </div>
+              <EscolherDaOficina
+                key={sistema}
+                opcoes={oficina}
+                escolhidas={daOficina}
+                aoMudar={setDaOficina}
+              />
+            </section>
+          )}
 
           <section className="flex flex-col gap-3.5 border-t border-[rgb(var(--tinta-rgb)/0.12)] pt-5">
             <div className="flex flex-col gap-1">

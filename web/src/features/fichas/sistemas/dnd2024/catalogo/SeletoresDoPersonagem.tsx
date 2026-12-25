@@ -12,7 +12,7 @@ import {
 import type { Remendo } from '../../../remendo'
 import { SISTEMA } from '../criacao/catalogo'
 import { useCriadosPeloMestre } from '../criadosPeloMestre'
-import { copiaDoProprio } from '../homebrew'
+import { copiaDoProprio, subclasseServeNa } from '../homebrew'
 import { pvFixoPorNivel, type DadosDnd2024 } from '../dados'
 import { Escolha } from '@/components/comum/Escolha'
 
@@ -111,7 +111,7 @@ export function SeletoresDoPersonagem({
 
   const daCampanha = useCriadosPeloMestre(campanhaId)
   /** As da campanha e a que a ficha já usa (o mestre pode ter mudado ou apagado a dele). */
-  const proprios = (tipo: 'species' | 'background', atual: Ref | undefined) => {
+  const proprios = (tipo: 'species' | 'background' | 'class', atual: Ref | undefined) => {
     const lista: { slug: string; name: string }[] = daCampanha?.[tipo] ?? []
     const usada = dados.homebrew.find((r) => r.type === tipo && r.slug === atual?.slug)
     return usada && !lista.some((r) => r.slug === usada.slug) ? [...lista, usada] : lista
@@ -167,10 +167,20 @@ export function SeletoresDoPersonagem({
           }
         : {}),
     }
-    trocar([classe.ref], { identity: { classes: [atual, ...outras] } })
+    trocar([classe.ref], { identity: { classes: [atual, ...outras] }, ...copiaDe(ref) })
   }
 
   const subclasses = regClasse?.data.subclasses ?? []
+  const subclassesDoMestre = regClasse
+    ? (daCampanha?.subclass ?? []).filter((s) => subclasseServeNa(s, regClasse))
+    : []
+  const daFicha = dados.homebrew.find(
+    (r) => r.type === 'subclass' && r.slug === classe.subclassRef?.slug,
+  )
+  const subclassesProprias =
+    daFicha && !subclassesDoMestre.some((s) => s.slug === daFicha.slug)
+      ? [...subclassesDoMestre, daFicha]
+      : subclassesDoMestre
   const subespecies = regEspecie?.data.subspecies ?? []
 
   return (
@@ -212,6 +222,7 @@ export function SeletoresDoPersonagem({
           rotulo="Classe"
           tipo="class"
           valor={classe.ref}
+          doMestre={proprios('class', classe.ref)}
           desligado={!!pendente}
           aoEscolher={(ref, nome) => void escolherClasse(ref, nome)}
         />
@@ -220,9 +231,11 @@ export function SeletoresDoPersonagem({
           tipo="subclass"
           valor={classe.subclassRef}
           permitidos={subclasses}
-          desligado={!!pendente || !subclasses.length}
+          doMestre={subclassesProprias}
+          desligado={!!pendente || !(subclasses.length || subclassesProprias.length)}
           aoEscolher={(ref) =>
             aoMudar({
+              ...copiaDe(ref),
               identity: { classes: [{ ...classe, subclassRef: ref ?? undefined }, ...outras] },
             })
           }
