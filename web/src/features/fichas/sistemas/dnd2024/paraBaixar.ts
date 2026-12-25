@@ -10,6 +10,7 @@ import {
 import type { No } from '@/features/documentos/arquivos/texto'
 import { dadosDeVida } from './calculos'
 import { ATRIBUTOS, PERICIAS, type DadosDnd2024, type ItemDoInventario } from './dados'
+import { ataqueNaFicha } from './homebrew'
 import {
   atributoDaMagia,
   bonusDoAtaque,
@@ -180,7 +181,8 @@ export function paraBaixar(d: DadosDnd2024, { catalogo }: { catalogo: unknown })
       'Ataques',
       tabela(
         ['Ataque', 'Alcance', 'Acerto', 'Dano', 'Observações'],
-        d.attacks.map((a) => {
+        d.attacks.map((ataque) => {
+          const a = ataqueNaFicha(ataque, n)
           const b = bonusDoAtaque(n, a)
           return [
             a.name,

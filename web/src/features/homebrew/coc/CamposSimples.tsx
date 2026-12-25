@@ -1,31 +1,20 @@
 import { AreaDeTexto, Campo, Entrada } from '@/components/comum/Campos'
 import { Escolha } from '@/components/comum/Escolha'
+import { DA_CAMPANHA } from '@/features/fichas/homebrew'
 import {
   GRUPOS_DE_PERICIA,
   type DanoExtraDaArma,
   type GrupoDePericia,
 } from '@/features/fichas/sistemas/coc/dados'
-import { idDaSugestao, sugestaoDaCriacao } from '@/features/fichas/sistemas/coc/homebrew'
+import { idDaSugestao, sugestoesDaCampanha } from '@/features/fichas/sistemas/coc/homebrew'
 import {
   NOME_DA_PERICIA,
   NOME_DO_GRUPO,
   nomeDaOutraPericia,
   SUGESTOES_DE_PERICIA,
 } from '@/features/fichas/sistemas/coc/textos'
-import type { PropsDosCampos } from './tipos'
-
-/** Duas ou três colunas no PC, uma no celular. */
-const LINHA = 'grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]'
-
-/** O título de uma escolha (as pílulas têm o próprio nome para leitores de tela). */
-function Rotulado({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <span className="font-semibold">{titulo}</span>
-      {children}
-    </div>
-  )
-}
+import { Linha, Rotulado } from '../campos'
+import type { PropsDosCampos } from '../tipos'
 
 // ---- Arma ----
 
@@ -48,13 +37,13 @@ const danoExtraDe = (skill: string): DanoExtraDaArma =>
 const DE_COMBATE = (s: { grupo: GrupoDePericia; nome: string }) =>
   (s.grupo === 'fighting' || s.grupo === 'firearms') && s.nome !== ''
 
-export function CamposDaArma({ id, f, mudar, erros, pericias }: PropsDosCampos<FormDaArma>) {
-  const daCampanha = pericias.map(sugestaoDaCriacao).filter(DE_COMBATE)
+export function CamposDaArma({ id, f, mudar, erros, criacoes }: PropsDosCampos<FormDaArma>) {
+  const daCampanha = sugestoesDaCampanha(criacoes).filter(DE_COMBATE)
   const opcoes = [
     ...daCampanha.map((s) => ({
       valor: idDaSugestao(s) as string,
       rotulo: nomeDaOutraPericia(s.grupo, s.nome),
-      grupo: 'Da campanha',
+      grupo: DA_CAMPANHA,
     })),
     ...(['fightingBrawl', 'firearmsHandgun', 'firearmsRifle', 'throw'] as const).map((p) => ({
       valor: p as string,
@@ -86,7 +75,7 @@ export function CamposDaArma({ id, f, mudar, erros, pericias }: PropsDosCampos<F
           aoMudar={(skill) => mudar({ skill, db: danoExtraDe(skill) })}
         />
       </Rotulado>
-      <div className={LINHA}>
+      <Linha>
         <Campo
           id={`${id}-dano`}
           rotulo="Dano"
@@ -114,8 +103,8 @@ export function CamposDaArma({ id, f, mudar, erros, pericias }: PropsDosCampos<F
             aoMudar={(db) => mudar({ db: db as DanoExtraDaArma })}
           />
         </Rotulado>
-      </div>
-      <div className={LINHA}>
+      </Linha>
+      <Linha>
         <Campo id={`${id}-alcance`} rotulo="Alcance">
           <Entrada
             id={`${id}-alcance`}
@@ -134,8 +123,8 @@ export function CamposDaArma({ id, f, mudar, erros, pericias }: PropsDosCampos<F
             onChange={(e) => mudar({ attacks: e.target.value })}
           />
         </Campo>
-      </div>
-      <div className={LINHA}>
+      </Linha>
+      <Linha>
         <Campo
           id={`${id}-municao`}
           rotulo="Munição"
@@ -168,7 +157,7 @@ export function CamposDaArma({ id, f, mudar, erros, pericias }: PropsDosCampos<F
             onChange={(e) => mudar({ malfunction: e.target.value })}
           />
         </Campo>
-      </div>
+      </Linha>
       <Rotulado titulo="Empala no sucesso extremo">
         <Escolha
           rotulo="Empala no sucesso extremo"
@@ -213,7 +202,7 @@ const CUSTOS_DA_MAGIA = [
 export function CamposDaMagia({ id, f, mudar, erros }: PropsDosCampos<FormDaMagia>) {
   return (
     <>
-      <div className={LINHA}>
+      <Linha>
         {CUSTOS_DA_MAGIA.map(({ campo, rotulo, exemplo }) => (
           <Campo key={campo} id={`${id}-${campo}`} rotulo={rotulo} erro={erros[campo]}>
             <Entrada
@@ -226,7 +215,7 @@ export function CamposDaMagia({ id, f, mudar, erros }: PropsDosCampos<FormDaMagi
             />
           </Campo>
         ))}
-      </div>
+      </Linha>
       <Campo id={`${id}-tempo`} rotulo="Tempo de conjuração">
         <Entrada
           id={`${id}-tempo`}

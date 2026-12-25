@@ -31,7 +31,8 @@ import {
   type AjustesDoAtaque,
 } from '../combate'
 import type { Arma } from '../dados'
-import { armaDaCriacao, opcoesDaCampanha, useHomebrewDaFicha } from '../homebrew'
+import { opcoesDaCampanha } from '../../../homebrew'
+import { armaDaCriacao, useHomebrewDaFicha } from '../homebrew'
 import { danoExtraECorpo, trio, valorDaPericia } from '../regras'
 import { ARMA_DESARMADO, testeDeAtaque, testeDeDano, testeDePericia } from '../testes'
 import { useCoc, useEpoca } from '../useCoc'

@@ -1,4 +1,4 @@
-import type { Custo, Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
+import { origemDoSlug, type Custo, type Ref, type RegistroDoConteudo } from '@/lib/api/conteudo'
 import {
   ATRIBUTOS,
   dadosIniciais,
@@ -9,6 +9,7 @@ import {
   type Magia,
   type Tamanho,
 } from '../dados'
+import { comOsProprios } from '../homebrew'
 import { danoDaMagia } from '../motor'
 import type { Obter } from './catalogo'
 import { valoresDa, type EscolhaAtiva, type RegistrosDasEscolhas } from './escolhas'
@@ -190,7 +191,15 @@ export function montarFicha(
   if (antecedente?.data.feat)
     feats.push({
       id: 'talento-de-origem',
-      ref: { type: 'feat', slug: antecedente.data.feat.slug, origin: antecedente.origin },
+      ref: {
+        type: 'feat',
+        slug: antecedente.data.feat.slug,
+        // O antecedente do mestre pode usar um talento do catálogo.
+        origin:
+          antecedente.origin === 'homebrew'
+            ? origemDoSlug(antecedente.data.feat.slug)
+            : antecedente.origin,
+      },
       source: `background:${antecedente.slug}`,
       atLevel: 1,
     })
@@ -199,7 +208,7 @@ export function montarFicha(
       for (const slug of valoresDa(e, a))
         feats.push({
           id: `talento-${feats.length}`,
-          ref: { type: 'feat', slug, origin: '2024' },
+          ref: { type: 'feat', slug, origin: origemDoSlug(slug) },
           source: a.prefixo,
           atLevel: 1,
         })
@@ -233,7 +242,7 @@ export function montarFicha(
   )
   const tamanho = e.tamanho && opcoesDeTamanho.includes(e.tamanho) ? e.tamanho : opcoesDeTamanho[0]
 
-  return {
+  return comOsProprios({
     ...d,
     identity: {
       ...d.identity,
@@ -280,5 +289,5 @@ export function montarFicha(
     spellcasting: magiasDaCriacao(e, ativas, r),
     manual: { ...d.manual, size: tamanho ?? d.manual.size },
     personality: e.personalidade,
-  }
+  })
 }

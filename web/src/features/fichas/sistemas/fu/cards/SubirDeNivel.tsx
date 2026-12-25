@@ -31,7 +31,9 @@ import {
   type Subida,
 } from '../niveis'
 import { useModoDeTecnosferas } from '../atlas/useRegras'
+import { DA_CAMPANHA } from '../../../homebrew'
 import { HEROICAS } from '../heroicas'
+import { heroicaDaCriacao, useClassesDaCampanha, useDaCampanha } from '../homebrew'
 import { defense, hpMaximo, ipMaximo, mpMaximo, NIVEL_MAXIMO, XP_POR_NIVEL } from '../regras'
 import {
   NIVEL_DA_MNEMOSFERA_DOMINADA,
@@ -90,7 +92,9 @@ function textoDaMudanca(antes: DadosFu, depois: DadosFu) {
  * nível 50 ainda dá para gastar XP e investir o nível sem subir o personagem.
  */
 function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
-  const { dados, mudarDados } = useFu()
+  const { dados, mudarDados, ficha } = useFu()
+  const daCampanha = useClassesDaCampanha(dados, ficha.campaignId) ?? []
+  const heroicasDaCampanha = useDaCampanha('heroic')
   const inatas = usaClassesInatas(useModoDeTecnosferas())
   const [ids] = useState(() => ({ classe: novoId(), heroica: novoId() }))
   const [s, setS] = useState<Subida>(() => ({
@@ -131,17 +135,21 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
           ? 'dominada (nível 5)'
           : 'sem classe do catálogo',
     })),
-    ...(inatas ? [] : CLASSES)
-      .filter((k) => !jaTem.has(k.id))
-      .map((k) => ({
-        valor: NOVA + k.id,
-        rotulo: k.nome,
-        grupo: 'Classe nova',
-        desligada: cheio,
-        detalhe: cheio
-          ? `já são ${MAXIMO_DE_CLASSES_ABERTAS} não dominadas`
-          : textoDosBeneficios(k.beneficios),
-      })),
+    ...(inatas
+      ? []
+      : [
+          ...daCampanha.filter((x) => !x.jaTem).map((x) => ({ k: x.classe, grupo: DA_CAMPANHA })),
+          ...CLASSES.filter((k) => !jaTem.has(k.id)).map((k) => ({ k, grupo: 'Classe nova' })),
+        ]
+    ).map(({ k, grupo }) => ({
+      valor: NOVA + k.id,
+      rotulo: k.nome,
+      grupo,
+      desligada: cheio,
+      detalhe: cheio
+        ? `já são ${MAXIMO_DE_CLASSES_ABERTAS} não dominadas`
+        : textoDosBeneficios(k.beneficios),
+    })),
   ]
 
   // A classe escolhida: do catálogo (para a lista de Skills) e como está hoje no personagem.
@@ -209,7 +217,9 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
             formato="lista"
             valor={valorDaClasse(s.classe)}
             opcoes={opcoesDeClasse}
-            aoMudar={(v) => mudar({ classe: classeDoValor(v), skill: null, heroica: null })}
+            aoMudar={(v) =>
+              mudar({ classe: classeDoValor(v), skill: null, heroica: null, heroicaDoMestre: null })
+            }
           />
           {cheio && !inatas && (
             <span className="fx-pq">
@@ -244,7 +254,7 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
                       ? `nova (até NP ${k.maximo})`
                       : 'nova',
               }))}
-              aoMudar={(v) => mudar({ skill: v || null, heroica: null })}
+              aoMudar={(v) => mudar({ skill: v || null, heroica: null, heroicaDoMestre: null })}
             />
             {s.skill && (
               <span className="fx-pq">{skills.find((k) => k.id === s.skill)?.resumo}</span>
@@ -304,8 +314,9 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
               rotulo="Poder heroico da maestria"
               placeholder="Escolha o poder heroico…"
               formato="lista"
-              valor={s.heroica ?? ''}
+              valor={s.heroicaDoMestre?.id ?? s.heroica ?? ''}
               opcoes={[
+                ...heroicasDaCampanha.opcoes,
                 ...HEROICAS.map((h) => {
                   const bloqueio = bloqueioDaHeroica(comAsClasses, h)
                   return {
@@ -322,10 +333,18 @@ function JanelaDeSubir({ onFechar }: { onFechar: () => void }) {
                   grupo: 'Outras',
                 },
               ]}
-              aoMudar={(v) => mudar({ heroica: v || null })}
+              aoMudar={(v) => {
+                const c = heroicasDaCampanha.achar(v)
+                mudar({
+                  heroica: c ? HEROICA_LIVRE : v || null,
+                  heroicaDoMestre: c ? { ...heroicaDaCriacao(c), id: c.id } : null,
+                })
+              }}
             />
-            {s.heroica && s.heroica !== HEROICA_LIVRE && (
-              <span className="fx-pq">{HEROICAS.find((h) => h.id === s.heroica)?.resumo}</span>
+            {s.heroica && (
+              <span className="fx-pq">
+                {s.heroicaDoMestre?.notes ?? HEROICAS.find((h) => h.id === s.heroica)?.resumo}
+              </span>
             )}
           </div>
         )}

@@ -3,6 +3,7 @@ import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { BotaoAdicionar, CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
 import { Contador } from '../../../componentes/Contador'
 import { DicaInfo } from '../../../componentes/DicaInfo'
+import { DaCampanha } from '../../../componentes/DaCampanha'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
@@ -11,6 +12,7 @@ import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
 import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
 import { ATRIBUTOS, NIVEIS_DE_MAGIA, type Atributo, type Magia } from '../dados'
 import { DICAS } from '../dicas'
+import { partesDaCriacao } from '../homebrew'
 import { atributoDaMagia, danoDaMagia, fontesDaFicha, lerRef, magiaNaFicha } from '../motor'
 import { buscar } from '../motor/catalogo'
 import { ModalDeConjurar } from '../uso/Conjurar'
@@ -421,6 +423,7 @@ export function Magias() {
             Adicionar magia
           </BotaoAdicionar>
           <BotaoAdicionar onClick={() => setDoCatalogo(true)}>Do catálogo</BotaoAdicionar>
+          <DaCampanha rotulo="Magia da campanha" tipos={['spell']} partes={partesDaCriacao} />
         </div>
       )}
       <ModalDoCatalogo

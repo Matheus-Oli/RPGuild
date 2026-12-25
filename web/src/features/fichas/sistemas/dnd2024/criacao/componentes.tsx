@@ -1,6 +1,7 @@
 import { Check, Search, Sparkles } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { AbasDoCard } from '../../../componentes/campos'
 import type { Numeros } from '../motor'
 import {
   sugestaoDa,
@@ -143,6 +144,56 @@ export function Cartoes({
         </button>
       ))}
     </div>
+  )
+}
+
+const ABAS = [
+  { id: 'padrao', rotulo: 'Padrão' },
+  { id: 'mestre', rotulo: 'Criadas pelo mestre' },
+] as const
+const ABAS_MASCULINAS = [ABAS[0], { id: 'mestre', rotulo: 'Criados pelo mestre' }] as const
+
+type PropsDosCartoes = Parameters<typeof Cartoes>[0]
+
+/** Os cartões em duas abas: os do livro e as criações do mestre (sem homebrew, só os do livro). */
+export function CartoesComAbas({
+  itens,
+  doMestre,
+  mestre,
+  nome,
+  masculino,
+  ...props
+}: PropsDosCartoes & {
+  /** Sem ela, a campanha não usa homebrew. */
+  doMestre: PropsDosCartoes['itens'] | undefined
+  /** Quem está criando é o mestre. */
+  mestre: boolean
+  /** "ocupação", "antecedente". */
+  nome: string
+  masculino?: boolean
+}) {
+  const [aba, setAba] = useState<(typeof ABAS)[number]['id']>(
+    doMestre?.some((i) => i.id === props.valor) ? 'mestre' : 'padrao',
+  )
+  if (!doMestre) return <Cartoes {...props} itens={itens} />
+  const nenhum = masculino ? 'nenhum' : 'nenhuma'
+  return (
+    <>
+      <AbasDoCard
+        rotulo={`De onde vem: ${nome}`}
+        opcoes={masculino ? ABAS_MASCULINAS : ABAS}
+        valor={aba}
+        aoMudar={setAba}
+      />
+      {aba === 'mestre' && !doMestre.length && (
+        <p className="fx-pq">
+          {mestre
+            ? `Você ainda não criou ${nenhum}. Crie na página da campanha, em Homebrew.`
+            : `O mestre ainda não liberou ${nenhum}.`}
+        </p>
+      )}
+      <Cartoes {...props} itens={aba === 'mestre' ? doMestre : itens} />
+    </>
   )
 }
 

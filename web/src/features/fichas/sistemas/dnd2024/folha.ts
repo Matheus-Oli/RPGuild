@@ -10,6 +10,7 @@ import {
 } from '../../folha/pincel'
 import { dadosDeVida } from './calculos'
 import { ATRIBUTOS, PERICIAS, type DadosDnd2024, type ItemDoInventario } from './dados'
+import { ataqueNaFicha } from './homebrew'
 import {
   atributoDaMagia,
   bonusDoAtaque,
@@ -395,7 +396,8 @@ export const desenharFolha: DesenharFolha<DadosDnd2024> = (d, ctx) => {
   const numeroDaMagia = (m: (typeof magias)[number]) =>
     n.conjuracao.porAtributo[atributoDaMagia(m, d, cat, n.conjuracao.atributo)]
   const ataques = [
-    ...d.attacks.map((a) => {
+    ...d.attacks.map((ataque) => {
+      const a = ataqueNaFicha(ataque, n)
       const b = bonusDoAtaque(n, a)
       return {
         nome: a.name || 'Ataque',

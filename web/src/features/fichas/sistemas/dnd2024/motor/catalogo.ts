@@ -23,7 +23,10 @@ export type Catalogo = ReadonlyMap<string, RegistroDoConteudo | null>
 
 export const CATALOGO_VAZIO: Catalogo = new Map()
 
-/** O registro de uma ref; Legacy que não existe no Legacy cai no 2024 (como no seed). */
+/**
+ * O registro de uma ref; o que não existe no Legacy cai no 2024 (como no seed), e o que uma criação
+ * do mestre cita (talento, ferramenta) também é do 2024.
+ */
 export function buscar<T extends TipoDoConteudo>(
   cat: Catalogo,
   tipo: T,
@@ -32,7 +35,7 @@ export function buscar<T extends TipoDoConteudo>(
 ): RegistroDoConteudo<T> | null {
   const achado =
     cat.get(textoDaRef({ type: tipo, slug, origin: origem })) ??
-    (origem === 'legacy' ? cat.get(textoDaRef({ type: tipo, slug, origin: '2024' })) : null)
+    (origem !== '2024' ? cat.get(textoDaRef({ type: tipo, slug, origin: '2024' })) : null)
   return (achado ?? null) as RegistroDoConteudo<T> | null
 }
 
@@ -475,8 +478,8 @@ export function refsDaFicha(d: DadosDnd2024, cat: Catalogo): Ref[] {
   const refs: Ref[] = []
   const pedir = (ref: Ref) => {
     refs.push(ref)
-    // Legacy que não existe no Legacy: pede o do 2024.
-    if (ref.origin === 'legacy' && cat.get(textoDaRef(ref)) === null)
+    // Não existe nessa origem: pede o do 2024.
+    if (ref.origin !== '2024' && cat.get(textoDaRef(ref)) === null)
       refs.push({ ...ref, origin: '2024' })
   }
 

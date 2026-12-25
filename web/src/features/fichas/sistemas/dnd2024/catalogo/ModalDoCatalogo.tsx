@@ -264,7 +264,7 @@ function Conteudo({
         </p>
         {adicionado && (
           <p className="fx-pq ct-ok" role="status">
-            Adicionado à ficha: {adicionado}.
+            Adicionado: {adicionado}.
           </p>
         )}
         {registro && extras?.(registro)}

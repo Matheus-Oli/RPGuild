@@ -5,7 +5,8 @@ import { useEdicao, novoId } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import { PERICIAS, type OutraPericia, type Pericia } from '../dados'
-import { DA_CAMPANHA, sugestaoDaCriacao, useHomebrewDaFicha } from '../homebrew'
+import { DA_CAMPANHA } from '../../../homebrew'
+import { sugestaoDaCriacao, useHomebrewDaFicha } from '../homebrew'
 import {
   baseDaPericia,
   definicaoDaPericia,

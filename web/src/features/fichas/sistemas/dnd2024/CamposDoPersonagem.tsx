@@ -37,6 +37,7 @@ function pvNoNivel(classe: Classe, nivel: number) {
  * vem depois.
  */
 export function CamposDoPersonagem({
+  campanhaId,
   dados,
   aoMudar,
   original,
@@ -78,7 +79,9 @@ export function CamposDoPersonagem({
 
   return (
     <>
-      {!criando && <SeletoresDoPersonagem dados={dados} aoMudar={aoMudar} />}
+      {!criando && (
+        <SeletoresDoPersonagem campanhaId={campanhaId} dados={dados} aoMudar={aoMudar} />
+      )}
       {livres && (
         <div className="ed-grade">
           {!id.speciesRef && campo('speciesText', 'Espécie', SUGESTOES.especies)}

@@ -4,16 +4,8 @@ import { Entrada } from '@/components/comum/Campos'
 import { Escolha } from '@/components/comum/Escolha'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { useFichas, type FichaDaLista } from '@/lib/api/fichas'
 import { mensagemDoErro } from '@/lib/api/formulario'
-import {
-  apagarItemDaCampanha,
-  criarItemDaCampanha,
-  editarItemDaCampanha,
-  useItensDaCampanha,
-  type ItemDaCampanha,
-} from '@/lib/api/itensDaCampanha'
 import {
   apagarMaterial,
   aprovarFabricacao,
@@ -35,7 +27,6 @@ import {
   type EsferaDoBau,
 } from '@/lib/api/tecnosferas'
 import { avisar } from '@/lib/avisos'
-import { ModalDoCatalogo } from '@/features/fichas/sistemas/dnd2024/catalogo/ModalDoCatalogo'
 import { avisoDoValor, VALOR_MINIMO, zenit } from '@/features/fichas/sistemas/fu/natural/materiais'
 import { nomeDoArtesao, rotuloDoStatus } from '@/features/fichas/sistemas/fu/natural/pedidos'
 import { REGRA_FU } from '@/features/fichas/sistemas/fu/regrasDaMesa'
@@ -59,11 +50,6 @@ const tentar = async (f: () => Promise<unknown>, ok?: string) => {
 const inteiro = (texto: string, padrao: number, max: number) => {
   const n = Number.parseInt(texto.replace(/\D/g, ''), 10)
   return Number.isFinite(n) ? Math.min(max, n) : padrao
-}
-
-const decimal = (texto: string) => {
-  const n = Number(texto.replace(',', '.'))
-  return Number.isFinite(n) && n >= 0 ? Math.min(99999, n) : 0
 }
 
 function Titulo({ children }: { children: React.ReactNode }) {
@@ -96,267 +82,6 @@ function EscolhaDaFicha({
       opcoes={fichas.map((f) => ({ valor: f.id, rotulo: f.name, detalhe: f.owner.name }))}
       aoMudar={aoMudar}
     />
-  )
-}
-
-// ---------------------------------------------------------------- D&D: itens da campanha
-
-const vazio = { name: '', qty: '1', weight: '', notes: '' }
-
-function FormularioDoItem({
-  inicial,
-  aoSalvar,
-  aoCancelar,
-  rotuloDoBotao,
-}: {
-  inicial: typeof vazio
-  aoSalvar: (f: typeof vazio) => Promise<boolean>
-  aoCancelar?: () => void
-  rotuloDoBotao: string
-}) {
-  const [f, setF] = useState(inicial)
-  const [salvando, setSalvando] = useState(false)
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted-foreground">Nome</span>
-          <Entrada
-            className="w-56"
-            maxLength={80}
-            placeholder="Ex.: Chave da cripta"
-            value={f.name}
-            onChange={(e) => setF({ ...f, name: e.target.value })}
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted-foreground">Qtd.</span>
-          <Entrada
-            className="w-20"
-            inputMode="numeric"
-            value={f.qty}
-            onChange={(e) => setF({ ...f, qty: e.target.value })}
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted-foreground">Peso (kg)</span>
-          <Entrada
-            className="w-24"
-            inputMode="decimal"
-            placeholder="0"
-            value={f.weight}
-            onChange={(e) => setF({ ...f, weight: e.target.value })}
-          />
-        </label>
-      </div>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm text-muted-foreground">Descrição</span>
-        <Entrada
-          maxLength={500}
-          placeholder="O que o item faz ou de onde veio"
-          value={f.notes}
-          onChange={(e) => setF({ ...f, notes: e.target.value })}
-        />
-      </label>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          size="linha"
-          disabled={!f.name.trim() || salvando}
-          onClick={() => {
-            setSalvando(true)
-            void aoSalvar(f).then((ok) => {
-              setSalvando(false)
-              if (ok && !aoCancelar) setF(vazio)
-            })
-          }}
-        >
-          {rotuloDoBotao}
-        </Button>
-        {aoCancelar && (
-          <Button type="button" size="linha" onClick={aoCancelar}>
-            CANCELAR
-          </Button>
-        )}
-      </div>
-    </div>
-  )
-}
-
-const dadosDoFormulario = (f: typeof vazio, base: Record<string, unknown> = {}) => ({
-  ...base,
-  name: f.name.trim(),
-  qty: Math.max(1, inteiro(f.qty, 1, 99999)),
-  weight: decimal(f.weight),
-  notes: f.notes.trim(),
-})
-
-const formularioDoItem = (i: ItemDaCampanha) => ({
-  name: i.name,
-  qty: String(typeof i.data.qty === 'number' ? i.data.qty : 1),
-  weight: typeof i.data.weight === 'number' && i.data.weight ? String(i.data.weight) : '',
-  notes: typeof i.data.notes === 'string' ? i.data.notes : '',
-})
-
-function LinhaDoItem({
-  campanhaId,
-  item,
-  mestre,
-}: {
-  campanhaId: string
-  item: ItemDaCampanha
-  mestre: boolean
-}) {
-  const [editando, setEditando] = useState(false)
-  const [apagando, setApagando] = useState(false)
-  const d = item.data
-  if (editando)
-    return (
-      <li className="rounded border border-border p-3">
-        <FormularioDoItem
-          inicial={formularioDoItem(item)}
-          rotuloDoBotao="SALVAR"
-          aoCancelar={() => setEditando(false)}
-          aoSalvar={async (f) => {
-            const ok = await tentar(() =>
-              editarItemDaCampanha(campanhaId, item.id, {
-                name: f.name.trim(),
-                data: dadosDoFormulario(f, d),
-              }),
-            )
-            if (ok) setEditando(false)
-            return ok
-          }}
-        />
-      </li>
-    )
-  return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-border p-2">
-      <span className="flex min-w-0 flex-auto flex-col">
-        <b className="break-words">{item.name}</b>
-        <span className="text-sm text-muted-foreground tabular-nums">
-          {typeof d.qty === 'number' && d.qty > 1 ? `${d.qty}× · ` : ''}
-          {typeof d.weight === 'number' && d.weight > 0
-            ? `${String(d.weight).replace('.', ',')} kg`
-            : 'sem peso'}
-          {d.ref ? ' · do catálogo' : ''}
-        </span>
-        {typeof d.notes === 'string' && d.notes && (
-          <span className="text-sm text-muted-foreground">{d.notes}</span>
-        )}
-      </span>
-      {mestre && (
-        <span className="flex gap-2">
-          <Button type="button" size="linha" onClick={() => setEditando(true)}>
-            EDITAR
-          </Button>
-          <button
-            type="button"
-            className="cf-remover"
-            aria-label={`Apagar ${item.name}`}
-            onClick={() => setApagando(true)}
-          >
-            <Trash2 aria-hidden="true" size={15} strokeWidth={1.8} /> Apagar
-          </button>
-          <ModalConfirmar
-            aberto={apagando}
-            onFechar={() => setApagando(false)}
-            titulo="Apagar o item da campanha?"
-            texto={`"${item.name}" sai da lista do mestre. As cópias que os jogadores já pegaram continuam nas fichas.`}
-            rotulo="APAGAR"
-            onConfirmar={() =>
-              apagarItemDaCampanha(campanhaId, item.id).then(() => avisar('Item apagado.'))
-            }
-          />
-        </span>
-      )}
-    </li>
-  )
-}
-
-function ItensDoDnd({ detalhe }: { detalhe: DetalheDaCampanha }) {
-  const mestre = detalhe.role === 'gm'
-  const itens = useItensDaCampanha(detalhe.id)
-  const [catalogo, setCatalogo] = useState(false)
-  const lista = itens.data ?? []
-  const doCatalogo = (r: RegistroDoConteudo) => {
-    const peso =
-      r.type === 'equipment' ? ((r as RegistroDoConteudo<'equipment'>).data.weightKg ?? 0) : 0
-    void tentar(
-      () =>
-        criarItemDaCampanha(detalhe.id, {
-          name: r.name.slice(0, 80),
-          data: {
-            ref: { type: r.type, slug: r.slug, origin: r.origin },
-            name: r.name,
-            qty: 1,
-            weight: peso,
-            notes: '',
-          },
-        }),
-      `${r.name} ficou disponível para os jogadores.`,
-    )
-  }
-  return (
-    <div className="cartao flex flex-col gap-3 p-6 max-lg:p-[18px]">
-      <Titulo>ITENS DA CAMPANHA</Titulo>
-      <p className="m-0 text-sm text-muted-foreground">
-        {mestre
-          ? 'Os itens que você deixar aqui ficam disponíveis para os jogadores. Cada um pega quando quiser, na própria ficha: Inventário, "Adicionar item", aba "Do mestre".'
-          : 'Os itens que o mestre deixou para o grupo. Para pegar um, abra a sua ficha: Inventário, "Adicionar item", aba "Do mestre".'}
-      </p>
-      {itens.isPending && <p className="m-0 text-muted-foreground">Carregando…</p>}
-      {itens.isError && (
-        <p className="m-0 text-muted-foreground">
-          Não foi possível carregar os itens.{' '}
-          <button type="button" className="bj-link" onClick={() => void itens.refetch()}>
-            Tentar de novo
-          </button>
-        </p>
-      )}
-      {itens.isSuccess && !lista.length && (
-        <p className="m-0 text-muted-foreground">Nenhum item ainda.</p>
-      )}
-      {lista.length > 0 && (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {lista.map((i) => (
-            <LinhaDoItem key={i.id} campanhaId={detalhe.id} item={i} mestre={mestre} />
-          ))}
-        </ul>
-      )}
-      {mestre && (
-        <>
-          <span className="text-sm font-semibold">Novo item</span>
-          <FormularioDoItem
-            inicial={vazio}
-            rotuloDoBotao="DEIXAR DISPONÍVEL"
-            aoSalvar={(f) =>
-              tentar(
-                () =>
-                  criarItemDaCampanha(detalhe.id, {
-                    name: f.name.trim(),
-                    data: dadosDoFormulario(f),
-                  }),
-                'Item disponível para os jogadores.',
-              )
-            }
-          />
-          <div>
-            <Button type="button" size="linha" onClick={() => setCatalogo(true)}>
-              <Plus aria-hidden="true" size={15} strokeWidth={1.8} />
-              DO CATÁLOGO
-            </Button>
-          </div>
-          <ModalDoCatalogo
-            aberto={catalogo}
-            onFechar={() => setCatalogo(false)}
-            titulo="Item do catálogo para a campanha"
-            tipos={['equipment', 'magicItem']}
-            aoAdicionar={doCatalogo}
-          />
-        </>
-      )}
-    </div>
   )
 }
 
@@ -814,9 +539,8 @@ function Bau({
 // ---------------------------------------------------------------- a seção
 
 /**
- * ITENS DO GRUPO (opcional, o mestre liga em Configurações, Seções). D&D: os itens que o mestre deixa para
- * os jogadores pegarem. Fabula Ultima: o estoque de materiais, os pedidos de fabricação e o baú de
- * tecnosferas, cada parte com a regra dela ligada. O jogador vê só o baú e os próprios pedidos.
+ * ITENS DO GRUPO (só Fabula Ultima; opcional, o mestre liga em Configurações, Seções): o estoque de
+ * materiais, os pedidos de fabricação e o baú de tecnosferas, cada parte com a regra dela ligada. O jogador vê só o baú e os próprios pedidos.
  */
 export function SecaoItensDoGrupo({
   detalhe,
@@ -830,17 +554,15 @@ export function SecaoItensDoGrupo({
   onAlternar: (id: IdDaSecao) => void
 }) {
   const mestre = detalhe.role === 'gm'
-  const fu = detalhe.system.slug === 'fu'
   const fichas = useFichas(detalhe.id)
   const regras = detalhe.ruleOptions.optionalRules
-  const materiais = fu && regras.includes(REGRA_FU.materials)
-  const bau = fu && modoDaMesa(regras) !== 'off'
+  const materiais = regras.includes(REGRA_FU.materials)
+  const bau = modoDaMesa(regras) !== 'off'
   const deJogadores = (fichas.data ?? []).filter((f) => !f.isNpc)
   const minhas = deJogadores.filter((f) => f.owner.userId === meuId)
   return (
     <Secao id="itens" titulo="Itens do grupo" aberta={aberta} onAlternar={onAlternar}>
-      {!fu && <ItensDoDnd detalhe={detalhe} />}
-      {fu && !materiais && !bau && (
+      {!materiais && !bau && (
         <p className="m-0 text-muted-foreground">
           {mestre
             ? 'Ligue "Materiais e fabricação" ou as Tecnosferas em Regras da mesa para usar o estoque, os pedidos e o baú aqui.'

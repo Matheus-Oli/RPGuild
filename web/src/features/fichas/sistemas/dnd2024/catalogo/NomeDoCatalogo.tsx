@@ -30,12 +30,17 @@ export function NomeDoCatalogo({
       <button
         type="button"
         className="ct-nome"
-        title="Ver a descrição do catálogo"
+        title="Ver a descrição"
         onClick={() => setAberto(true)}
       >
         {nome}
       </button>
       {refDoCatalogo.origin === 'legacy' && <span className="fx-tag ct-tag-legacy">Legacy</span>}
+      {refDoCatalogo.origin === 'homebrew' && (
+        <span className="fx-tag mestre" title="Criado pelo mestre">
+          mestre
+        </span>
+      )}
       {naoEncontrado && (
         <span className="fx-pq ct-sumiu" title="A ficha mostra o nome gravado.">
           não encontrado no catálogo
@@ -82,15 +87,17 @@ function Detalhe({
           <DescricaoDoCatalogo texto={data?.data.description} />
         )}
       </div>
-      <div className="ed-pe ct-pe">
-        <p className="ct-creditos">
-          Conteúdo do SRD 5.2.1 / SRD 5.1 (CC-BY 4.0).{' '}
-          <Link to="/creditos" target="_blank" className="bj-link">
-            Ver Créditos
-          </Link>
-          .
-        </p>
-      </div>
+      {refDoCatalogo.origin !== 'homebrew' && (
+        <div className="ed-pe ct-pe">
+          <p className="ct-creditos">
+            Conteúdo do SRD 5.2.1 / SRD 5.1 (CC-BY 4.0).{' '}
+            <Link to="/creditos" target="_blank" className="bj-link">
+              Ver Créditos
+            </Link>
+            .
+          </p>
+        </div>
+      )}
     </>
   )
 }

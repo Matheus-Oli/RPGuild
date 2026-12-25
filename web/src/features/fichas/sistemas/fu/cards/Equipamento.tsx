@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Escolha, type OpcaoDaEscolha } from '@/components/comum/Escolha'
 import { useCampanha } from '@/lib/api/campanhas'
-import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
+import { CampoDeTexto, CampoNumerico, TextoLongo } from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { useEdicao } from '../../../componentes/edicao'
 import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
@@ -37,12 +37,15 @@ import {
 } from '../resumoDoItem'
 import { BotaoArmaPersonalizada, TrocarDeForma } from './ArmaPersonalizada'
 import { BotaoEncomendar, BotaoItemRaro } from './ItemRaro'
+import { EQUIPAMENTOS, itemDaCriacao, useDaCampanha } from '../homebrew'
 import {
   adicionar,
   comprar,
   equipar,
   espacoDoItem,
+  comprarItem,
   itemLivre,
+  motivoParaNaoComprarItem,
   motivoParaNaoComprar,
   mudarItem,
   opcoesDoEspaco,
@@ -328,12 +331,12 @@ function ItemDaMochila({ item }: { item: ItemDoInventario }) {
       {editavel && item.custom?.pair && <TrocarDeForma item={item} />}
       {editavel && compraLiberada && podeEncomendar(item) && <BotaoEncomendar item={item} />}
       {editavel ? (
-        <CampoDeTexto
+        <TextoLongo
           className="fu-item-notas"
           rotulo="Anotações do item"
           placeholder="Anotações (o que o item faz)"
           valor={item.notes}
-          maxLength={300}
+          maxLength={1000}
           aoMudar={(notes) => mudar({ notes })}
         />
       ) : (
@@ -472,21 +475,34 @@ function Adicionar() {
   // Talking Beast com o benefício "armas personalizadas" equipa mesmo sem a regra da mesa (Natural, p. 124).
   const armasPersonalizadas =
     useRegraDoFu(REGRA_FU.customWeapons) || beneficiosDaFera(dados).includes('weapons')
-  const opcoesDeCompra: OpcaoDaEscolha[] = GRUPOS.flatMap(([grupo, itens]) =>
-    itens
-      .filter((e) => e.custo > 0)
-      .map((e) => {
-        const motivo = motivoParaNaoComprar(dados, e)
-        return {
-          valor: e.id,
-          rotulo: e.nome,
-          grupo,
-          detalhe: motivo ?? `${custoEmZenit(dados, e.custo)} z`,
-          desligada: !!motivo,
-        }
-      }),
-  )
+  const daCampanha = useDaCampanha(...EQUIPAMENTOS)
+  const opcoesDeCompra: OpcaoDaEscolha[] = [
+    ...daCampanha.criacoes.map((c, i) => {
+      const item = itemDaCriacao(c)
+      const motivo = motivoParaNaoComprarItem(dados, item)
+      return {
+        ...daCampanha.opcoes[i],
+        detalhe: motivo ?? `${custoEmZenit(dados, item.cost)} z`,
+        desligada: !!motivo,
+      }
+    }),
+    ...GRUPOS.flatMap(([grupo, itens]) =>
+      itens
+        .filter((e) => e.custo > 0)
+        .map((e) => {
+          const motivo = motivoParaNaoComprar(dados, e)
+          return {
+            valor: e.id,
+            rotulo: e.nome,
+            grupo,
+            detalhe: motivo ?? `${custoEmZenit(dados, e.custo)} z`,
+            desligada: !!motivo,
+          }
+        }),
+    ),
+  ]
   const opcoesSemCusto: OpcaoDaEscolha[] = [
+    ...daCampanha.opcoes,
     ...GRUPOS.flatMap(([grupo, itens]) =>
       itens.map((e) => ({ valor: e.id, rotulo: e.nome, grupo })),
     ),
@@ -506,6 +522,12 @@ function Adicionar() {
         valor=""
         opcoes={opcoesDeCompra}
         aoMudar={(id) => {
+          const c = daCampanha.achar(id)
+          if (c) {
+            const item = itemDaCriacao(c)
+            mudarDados((d) => (motivoParaNaoComprarItem(d, item) ? {} : comprarItem(d, item)))
+            return
+          }
           const e = equipamentoDoCatalogo(id)
           if (e) mudarDados((d) => (motivoParaNaoComprar(d, e) ? {} : comprar(d, e)))
         }}
@@ -518,6 +540,7 @@ function Adicionar() {
         valor=""
         opcoes={opcoesSemCusto}
         aoMudar={(id) => {
+          if (daCampanha.adicionar(id)) return
           if (id.startsWith(LIVRE)) {
             const kind = id.slice(LIVRE.length) as TipoDeItem
             mudarDados((d) => adicionar(d, itemLivre(kind)))

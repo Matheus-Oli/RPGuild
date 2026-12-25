@@ -102,3 +102,33 @@
   align-items: center;
   gap: 5px;
 }
+
+/* O nome do poder e o NP máximo dele (classe do Fabula Ultima). */
+.hb-poder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.hb-poder > label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.hb-poder > label input {
+  width: 56px;
+  padding-inline: 8px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .hb-poder {
+    flex-wrap: wrap;
+  }
+}

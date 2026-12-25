@@ -2,6 +2,8 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import {
   chaveDoRegistro,
+  origemDoSlug,
+  registroProprio,
   textoDaRef,
   useListagemDoConteudo,
   useRegistrosEmLote,
@@ -54,7 +56,7 @@ export function useRegistros(refs: Ref[]) {
   return { mapa: refs.length ? lote.data : MAPA_VAZIO, erro: lote.isError }
 }
 
-/** Um registro de uma ref no mapa (Legacy que não existe cai no 2024, como no seed). */
+/** Um registro de uma ref no mapa (o que não existe na origem cai no 2024). */
 export function doMapa<T extends TipoDoConteudo>(
   mapa: ReadonlyMap<string, RegistroDoConteudo | null> | undefined,
   ref: Ref,
@@ -62,7 +64,7 @@ export function doMapa<T extends TipoDoConteudo>(
   if (!mapa) return null
   const achado =
     mapa.get(textoDaRef(ref)) ??
-    (ref.origin === 'legacy' ? mapa.get(textoDaRef({ ...ref, origin: '2024' })) : null)
+    (ref.origin !== '2024' ? mapa.get(textoDaRef({ ...ref, origin: '2024' })) : null)
   return (achado ?? null) as RegistroDoConteudo<T> | null
 }
 
@@ -74,12 +76,14 @@ export type Obter = <T extends TipoDoConteudo>(
 
 /** Lê um registro já carregado do cache da sessão (os passos carregam o que usam). */
 export function obterDoCache(queryClient: QueryClient): Obter {
-  return (tipo, slug, origem = '2024') => {
+  return (tipo, slug, origem = origemDoSlug(slug)) => {
     const ler = (o: Ref['origin']) =>
-      queryClient.getQueryData<RegistroDoConteudo | null>(
-        chaveDoRegistro(SISTEMA, { type: tipo, slug, origin: o }),
-      )
-    const achado = ler(origem) ?? (origem === 'legacy' ? ler('2024') : null)
+      o === 'homebrew'
+        ? registroProprio({ type: tipo, slug, origin: o })
+        : queryClient.getQueryData<RegistroDoConteudo | null>(
+            chaveDoRegistro(SISTEMA, { type: tipo, slug, origin: o }),
+          )
+    const achado = ler(origem) ?? (origem !== '2024' ? ler('2024') : null)
     return (achado ?? null) as never
   }
 }

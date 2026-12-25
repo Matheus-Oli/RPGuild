@@ -6,6 +6,7 @@ import {
   type HeroicSkill,
   type ItemMarcial,
 } from './classes'
+import { comAClassePropria } from './classes/proprias'
 import type { Remendo } from '../../remendo'
 import { ATRIBUTOS, type Atributo, type DadosFu, type Dado } from './dados'
 import { heroicaDoCatalogo, HEROICAS } from './heroicas'
@@ -199,6 +200,8 @@ export interface Subida {
   theme: string
   /** A Heroic Skill da classe dominada neste nível (id do catálogo ou `livre`). */
   heroica: string | null
+  /** O poder heroico criado pelo mestre, no lugar do livre em branco. */
+  heroicaDoMestre?: { id: string; name: string; notes: string } | null
 }
 
 export const HEROICA_LIVRE = 'livre'
@@ -341,6 +344,9 @@ export function subirDeNivel(
     level: novoNivel,
     exp: d.exp - XP_POR_NIVEL,
     classes,
+    ...(s.classe && 'nova' in s.classe
+      ? { homebrewClasses: comAClassePropria(d.homebrewClasses, s.classe.nova) }
+      : {}),
     traits: { identity: s.identity.trim(), theme: s.theme.trim() },
     // Só os máximos sobem (p. 227): o "cheio" (null) vira o número de agora.
     hp: { current: atualDa(d, 'hp') },
@@ -365,7 +371,12 @@ export function subirDeNivel(
     const h = heroicaDoCatalogo(s.heroica)
     remendo.heroicSkills = [
       ...d.heroicSkills,
-      { id: ids.heroica, catalog: h?.id ?? null, name: h?.nome ?? '', notes: '' },
+      {
+        id: ids.heroica,
+        catalog: h?.id ?? null,
+        name: h?.nome ?? s.heroicaDoMestre?.name ?? '',
+        notes: h ? '' : (s.heroicaDoMestre?.notes ?? ''),
+      },
     ]
   }
   return remendo

@@ -10,16 +10,16 @@ import {
   PERICIAS,
   type Caracteristica,
 } from '@/features/fichas/sistemas/coc/dados'
+import { DA_CAMPANHA } from '@/features/fichas/homebrew'
 import {
-  DA_CAMPANHA,
   idDaSugestao,
-  sugestaoDaCriacao,
+  sugestoesDaCampanha,
   type DadosDaOcupacao,
 } from '@/features/fichas/sistemas/coc/homebrew'
 import type { OpcaoDePericia } from '@/features/fichas/sistemas/coc/ocupacoes'
 import { NOME_DA_CARACTERISTICA, SUGESTOES_DE_PERICIA } from '@/features/fichas/sistemas/coc/textos'
 import type { Criacao } from '@/lib/api/homebrew'
-import type { PropsDosCampos } from './tipos'
+import type { PropsDosCampos } from '../tipos'
 
 const MAXIMO_DE_VAGAS = 12
 
@@ -36,16 +36,13 @@ export interface FormDaOcupacao {
 }
 
 /** As perícias que uma vaga aceita: as da campanha, as da ficha e as especializações. */
-function opcoesDasVagas(pericias: Criacao[]) {
+function opcoesDasVagas(criacoes: Criacao[]) {
   const ordenadas = (ids: OpcaoDePericia[], grupo: string) =>
     ids
       .map((id) => ({ valor: id as string, rotulo: nomeDaOpcao(id), grupo }))
       .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
   return [
-    ...ordenadas(
-      pericias.map((c) => idDaSugestao(sugestaoDaCriacao(c))),
-      DA_CAMPANHA,
-    ),
+    ...ordenadas(sugestoesDaCampanha(criacoes).map(idDaSugestao), DA_CAMPANHA),
     ...ordenadas(
       PERICIAS.map((p) => p.key).filter((k) => k !== 'creditRating' && k !== 'cthulhuMythos'),
       'Da ficha',
@@ -70,9 +67,9 @@ export function CamposDaOcupacao({
   f,
   mudar,
   erros,
-  pericias,
+  criacoes,
 }: PropsDosCampos<FormDaOcupacao>) {
-  const opcoes = opcoesDasVagas(pericias)
+  const opcoes = opcoesDasVagas(criacoes)
   const mudarVaga = (i: number, vaga: OpcaoDePericia[]) =>
     mudar({ vagas: f.vagas.map((v, j) => (j === i ? vaga : v)) })
   return (

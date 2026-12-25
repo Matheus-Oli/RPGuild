@@ -17,6 +17,7 @@ import { merchant } from './merchant'
 import { mutant } from './mutant'
 import { orator } from './orator'
 import { pilot } from './pilot'
+import { classePropria } from './proprias'
 import { rogue } from './rogue'
 import { sharpshooter } from './sharpshooter'
 import { spiritist } from './spiritist'
@@ -73,8 +74,9 @@ export const CLASSES: ClasseFu[] = [
 
 const POR_ID = new Map(CLASSES.map((c) => [c.id, c]))
 
-/** A classe do catálogo pelo id gravado no `data` (ou undefined, se não existe mais). */
-export const classeDoCatalogo = (id: string | null) => (id ? POR_ID.get(id) : undefined)
+/** A classe do livro ou do mestre pelo id gravado no `data` (ou undefined, se não existe mais). */
+export const classeDoCatalogo = (id: string | null) =>
+  id ? (POR_ID.get(id) ?? classePropria(id)) : undefined
 
 /** A Skill de uma classe do catálogo pelo id gravado no `data`. */
 export const skillDaClasse = (classe: ClasseFu, id: string): SkillDeClasse | undefined =>

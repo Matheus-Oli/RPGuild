@@ -3,14 +3,27 @@ import { useEventoDaCampanha, useReconexaoDaCampanha } from '@/lib/tempo-real/ca
 import { chaveDaCampanha } from './campanhas'
 import { api } from './client'
 
-export type TipoDeCriacao = 'weapon' | 'spell' | 'skill' | 'item' | 'occupation'
+export type TipoDeCriacao =
+  | 'weapon'
+  | 'spell'
+  | 'skill'
+  | 'item'
+  | 'occupation'
+  | 'feat'
+  | 'species'
+  | 'background'
+  | 'armor'
+  | 'shield'
+  | 'accessory'
+  | 'heroic'
+  | 'class'
 
-/** Uma criação própria do mestre na campanha de Call of Cthulhu (`GET /api/campaigns/{id}/homebrew`). */
+/** Uma criação própria do mestre na campanha (`GET /api/campaigns/{id}/homebrew`). */
 export interface Criacao {
   id: string
   type: TipoDeCriacao
   name: string
-  /** O formato da lista da ficha, sem id nem nome; quem lê é `sistemas/coc/homebrew.ts`. */
+  /** Sem id nem nome; quem lê é o `homebrew.ts` de cada sistema. */
   data: Record<string, unknown>
   /** Os jogadores veem (para eles, a API só manda as liberadas). */
   visible: boolean
@@ -22,8 +35,14 @@ export interface CriacaoSalva {
   data: Record<string, unknown>
 }
 
+/** O que entra na ficha, e em que lista do `data` ("inventory.items"). O id de cada item é novo. */
+export interface ParteDaCriacao {
+  list: string
+  data: Record<string, unknown>
+}
+
 /** O maior nome que a API aceita. */
-export const NOME_MAXIMO_DA_CRIACAO = 60
+export const NOME_MAXIMO_DA_CRIACAO = 80
 
 const url = (campanhaId: string) => `/api/campaigns/${campanhaId}/homebrew`
 
@@ -61,8 +80,13 @@ export const editarCriacao = (campanhaId: string, id: string, c: CriacaoSalva) =
 export const liberarCriacao = (campanhaId: string, id: string, visible: boolean) =>
   api<Criacao>(`${url(campanhaId)}/${id}/visibility`, { method: 'PUT', body: { visible } })
 
-export const darCriacao = (campanhaId: string, id: string, characterId: string) =>
-  api<void>(`${url(campanhaId)}/${id}/give`, { method: 'POST', body: { characterId } })
+/** No Call of Cthulhu não precisa das partes: a criação já tem o formato da lista da ficha. */
+export const darCriacao = (
+  campanhaId: string,
+  id: string,
+  characterId: string,
+  entries?: ParteDaCriacao[],
+) => api<void>(`${url(campanhaId)}/${id}/give`, { method: 'POST', body: { characterId, entries } })
 
 export const apagarCriacao = (campanhaId: string, id: string) =>
   api<void>(`${url(campanhaId)}/${id}`, { method: 'DELETE' })

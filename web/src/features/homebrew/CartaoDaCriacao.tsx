@@ -2,87 +2,17 @@ import { Ellipsis, Eye, EyeOff, Gift, Pencil, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { MenuSuspenso } from '@/features/fichas/MenuSuspenso'
-import { textoDosCustos } from '@/features/fichas/sistemas/coc/combate'
-import { nomeDaOpcao, nomeDaPericia } from '@/features/fichas/sistemas/coc/criacao/estado'
-import {
-  armaDaCriacao,
-  feiticoDaCriacao,
-  itemDaCriacao,
-  lerOcupacao,
-  periciaDaCriacao,
-} from '@/features/fichas/sistemas/coc/homebrew'
-import type { OpcaoDePericia } from '@/features/fichas/sistemas/coc/ocupacoes'
-import { NOME_DA_CARACTERISTICA, NOME_DO_GRUPO } from '@/features/fichas/sistemas/coc/textos'
 import type { Criacao } from '@/lib/api/homebrew'
-
-interface Resumo {
-  /** Os números, cada um num quadrinho. */
-  numeros: string[]
-  texto?: string
-}
-
-/** O que o cartão mostra de cada tipo. */
-function resumir(c: Criacao): Resumo {
-  switch (c.type) {
-    case 'weapon': {
-      const a = armaDaCriacao(c)
-      const extra = { full: ' + DX', half: ' + ½ DX', none: '' }[a.db]
-      return {
-        numeros: [
-          nomeDaPericia(a.skill as OpcaoDePericia),
-          `Dano ${a.damage}${extra}`,
-          a.range && `Alcance ${a.range}`,
-          `Usos ${a.attacks}`,
-          a.capacity !== null && `Munição ${a.capacity}`,
-          a.malfunction !== null && `Defeito ${a.malfunction}`,
-          a.impale && 'Empala',
-        ].filter((x) => typeof x === 'string' && x !== '') as string[],
-        texto: a.notes,
-      }
-    }
-    case 'spell': {
-      const f = feiticoDaCriacao(c)
-      return {
-        numeros: [textoDosCustos(f) || 'Sem custo', f.castingTime].filter(Boolean),
-        texto: [f.summary, f.notes].filter(Boolean).join('\n'),
-      }
-    }
-    case 'skill': {
-      const p = periciaDaCriacao(c)
-      return {
-        numeros: [`Base ${p.base}%`, ...(p.group === 'custom' ? [] : [NOME_DO_GRUPO[p.group]])],
-      }
-    }
-    case 'item':
-      return { numeros: [], texto: itemDaCriacao(c).notes }
-    case 'occupation': {
-      const o = lerOcupacao(c.data)
-      const outras = o.points.oneOf.map((x) => NOME_DA_CARACTERISTICA[x].sigla).join(' ou ')
-      const vagas = o.slots.filter((v) => v.options.length)
-      const livres = o.slots.length - vagas.length
-      const pericias = [
-        ...vagas.map((v) => v.options.map(nomeDaOpcao).join(' ou ')),
-        ...(livres ? [`${livres} à escolha`] : []),
-      ]
-      return {
-        numeros: [
-          `Crédito ${o.credit.min}–${o.credit.max}`,
-          outras
-            ? `EDU × 2 + ${o.points.oneOf.length > 1 ? `(${outras})` : outras} × 2`
-            : 'EDU × 4',
-        ],
-        texto: [o.summary, `Perícias: ${pericias.join(', ')}.`].filter(Boolean).join('\n'),
-      }
-    }
-  }
-}
+import type { TipoDoSistema } from './tipos'
 
 /** Uma criação da lista. O jogador só lê; o mestre libera, dá, edita e apaga. */
 export function CartaoDaCriacao({
   criacao: c,
+  tipo,
   acoes,
 }: {
   criacao: Criacao
+  tipo: TipoDoSistema
   acoes?: {
     liberar: () => Promise<void>
     dar: () => void
@@ -93,7 +23,7 @@ export function CartaoDaCriacao({
   const botao = useRef<HTMLButtonElement>(null)
   const [menu, setMenu] = useState(false)
   const [mudando, setMudando] = useState(false)
-  const { numeros, texto } = resumir(c)
+  const { numeros, texto } = tipo.resumir(c)
 
   /** O item do menu some ao ser escolhido: o foco volta para o ⋯, e o modal o devolve para lá. */
   const escolher = (acao: () => void) => () => {
@@ -161,7 +91,7 @@ export function CartaoDaCriacao({
             {c.visible ? 'Os jogadores veem' : 'Só você vê'}
           </span>
           <span className="flex flex-wrap gap-2">
-            {c.type !== 'occupation' && (
+            {!tipo.soNaCriacao && (
               <Button type="button" size="linha" onClick={acoes.dar}>
                 <Gift aria-hidden="true" size={14} strokeWidth={1.8} /> DAR PARA…
               </Button>

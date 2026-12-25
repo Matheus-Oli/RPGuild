@@ -8,7 +8,8 @@ import { api } from './client'
  * TanStack Query); o ETag/304 dos GET o navegador já trata.
  */
 
-export type OrigemDoConteudo = '2024' | 'legacy'
+/** `homebrew`: criado pelo mestre da campanha; mora na ficha e nunca é pedido à API. */
+export type OrigemDoConteudo = '2024' | 'legacy' | 'homebrew'
 
 /** Referência a um registro do catálogo (seção 12.16). */
 export interface Ref {
@@ -617,8 +618,13 @@ export function listarConteudo(
 }
 
 /** `GET /api/systems/{sistema}/content/{type}/{origin}/{slug}`: o registro completo. */
-export function buscarRegistro(sistema: string, ref: Ref, signal?: AbortSignal) {
+export async function buscarRegistro(sistema: string, ref: Ref, signal?: AbortSignal) {
   const { type, origin, slug } = ref
+  if (origin === 'homebrew') {
+    const proprio = registroProprio(ref)
+    if (!proprio) throw new Error('Criação não encontrada.')
+    return proprio
+  }
   return api<RegistroDoConteudo>(
     `${base(sistema)}/${encodeURIComponent(type)}/${origin}/${encodeURIComponent(slug)}`,
     { signal },
@@ -653,6 +659,26 @@ export async function buscarEmLote(
     notFound: respostas.flatMap((r) => r.notFound),
   }
 }
+
+// ---- Registros próprios (homebrew) ----
+
+const PREFIXO_DO_HOMEBREW = 'hb-'
+
+/** Um slug novo a cada vez que o mestre salva: o mesmo slug é sempre o mesmo conteúdo. */
+export const novoSlugDoHomebrew = () => `${PREFIXO_DO_HOMEBREW}${crypto.randomUUID()}`
+
+/** A origem de um slug solto (as escolhas da ficha guardam só o slug). */
+export const origemDoSlug = (slug: string): OrigemDoConteudo =>
+  slug.startsWith(PREFIXO_DO_HOMEBREW) ? 'homebrew' : '2024'
+
+const proprios = new Map<string, RegistroDoConteudo>()
+
+/** Os registros do homebrew que a tela conhece (os da ficha aberta e os da campanha). */
+export function guardarProprios(registros: RegistroDoConteudo[]) {
+  for (const r of registros) proprios.set(textoDaRef(r), r)
+}
+
+export const registroProprio = (ref: Ref) => proprios.get(textoDaRef(ref)) ?? null
 
 // ---- Cache (TanStack Query, só em memória) ----
 
@@ -714,6 +740,10 @@ export async function carregarRegistros(
   for (const ref of refs) {
     const chave = textoDaRef(ref)
     if (achados.has(chave)) continue
+    if (ref.origin === 'homebrew') {
+      achados.set(chave, registroProprio(ref))
+      continue
+    }
     const guardado = queryClient.getQueryData<RegistroDoConteudo | null>(
       chaveDoRegistro(sistema, ref),
     )
