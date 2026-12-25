@@ -6,6 +6,7 @@ import { CartaoForaDoAr } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
 import { CartaoDaCriacao } from '@/features/homebrew/CartaoDaCriacao'
+import { useDenunciar } from '@/features/moderacao/useDenunciar'
 import { useUsuario } from '@/lib/api/me'
 import { comoCriacao, useItemDoLink, type ItemDaOficina } from '@/lib/api/oficina'
 import { isApiError } from '@/lib/api/problem'
@@ -17,6 +18,7 @@ import { sistemaETipo, tipoDoItem } from './filtros'
 
 function Item({ item }: { item: ItemDaOficina }) {
   const tipo = tipoDoItem(item)
+  const { menuDe, modalDeDenuncia } = useDenunciar()
   if (!tipo) return null
   const { author } = item
   return (
@@ -36,7 +38,13 @@ function Item({ item }: { item: ItemDaOficina }) {
         ver="inteira"
         criacao={comoCriacao(item)}
         tipo={tipo}
-        subtitulo={sistemaETipo(item)}
+        subtitulo={
+          <>
+            {sistemaETipo(item)}
+            {item.isReported && ' · você denunciou'}
+          </>
+        }
+        menu={menuDe(item)}
       >
         {item.isMine ? <Salvamentos n={item.saves} /> : <BotaoSalvar item={item} />}
       </CartaoDaCriacao>
@@ -53,6 +61,7 @@ function Item({ item }: { item: ItemDaOficina }) {
           Minha oficina
         </Link>
       </div>
+      {modalDeDenuncia}
     </div>
   )
 }
@@ -92,7 +101,7 @@ export function ItemDoLinkPage() {
         titulo={naoExiste ? 'Esta criação não existe mais' : 'Não foi possível abrir a criação'}
         texto={
           naoExiste
-            ? 'O autor apagou a criação, ou o link está incompleto.'
+            ? 'Ela foi apagada ou saiu do ar, ou o link está incompleto.'
             : 'Tente de novo em instantes.'
         }
         acoes={

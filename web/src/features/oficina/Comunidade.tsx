@@ -4,6 +4,7 @@ import { CampoDeBusca } from '@/features/campanhas/pagina/Abas'
 import { Pilulas } from '@/features/fichas/componentes/campos'
 import { CartaoDaCriacao } from '@/features/homebrew/CartaoDaCriacao'
 import { tiposDoSistema } from '@/features/homebrew/sistemas'
+import { useDenunciar } from '@/features/moderacao/useDenunciar'
 import type { TipoDeCriacao } from '@/lib/api/homebrew'
 import { comoCriacao, useComunidade } from '@/lib/api/oficina'
 import { Autoria } from './Autoria'
@@ -20,6 +21,8 @@ export function Comunidade() {
   const [ordem, setOrdem] = useState<'novas' | 'salvas'>('novas')
   const [sistema, setSistema] = useState(TODOS)
   const [tipo, setTipo] = useState<TipoDeCriacao | typeof TODOS>(TODOS)
+
+  const { menuDe, modalDeDenuncia } = useDenunciar()
 
   useEffect(() => {
     const t = window.setTimeout(() => setSearch(digitada.trim()), 300)
@@ -124,6 +127,7 @@ export function Comunidade() {
                 criacao={comoCriacao(i)}
                 tipo={daqui}
                 subtitulo={<Autoria item={i} />}
+                menu={menuDe(i)}
               >
                 {i.isMine ? <Salvamentos n={i.saves} /> : <BotaoSalvar item={i} />}
               </CartaoDaCriacao>
@@ -141,6 +145,7 @@ export function Comunidade() {
           {isFetchingNextPage ? 'CARREGANDO…' : 'MOSTRAR MAIS'}
         </Button>
       )}
+      {modalDeDenuncia}
     </>
   )
 }

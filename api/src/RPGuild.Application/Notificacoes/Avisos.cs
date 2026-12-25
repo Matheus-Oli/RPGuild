@@ -205,3 +205,33 @@ public sealed record ChamadaAberta(
 /// <param name="Nome">O autor.</param>
 public sealed record ItemDaOficinaMudou(string Titulo, string Nome, string Nick)
     : Aviso(TiposDeNotificacao.ItemDaOficinaMudou);
+
+/// <summary>Para os administradores: a primeira denúncia aberta de uma criação da oficina.</summary>
+/// <param name="Titulo">O nome da criação.</param>
+public sealed record CriacaoDenunciadaAviso(string Titulo) : Aviso(TiposDeNotificacao.CriacaoDenunciada);
+
+/// <summary>Para o autor: a administração advertiu ou tirou a criação do ar. Nunca diz quem denunciou.</summary>
+/// <param name="Acao">warn ou remove.</param>
+/// <param name="Comentario">Só no e-mail e na página da decisão.</param>
+public sealed record CriacaoModerada(
+    [property: JsonPropertyName("decisionId")] Guid DecisaoId,
+    string Titulo,
+    string Acao,
+    string Motivo,
+    [property: JsonIgnore] string Comentario)
+    : Aviso(TiposDeNotificacao.CriacaoModerada);
+
+/// <summary>Para os administradores: o autor não concordou com uma decisão.</summary>
+/// <param name="Titulo">O nome da criação.</param>
+public sealed record ContestacaoRecebida(string Titulo) : Aviso(TiposDeNotificacao.ContestacaoRecebida);
+
+/// <summary>Para o autor: a resposta da contestação.</summary>
+/// <param name="Acao">A da decisão contestada: warn ou remove.</param>
+/// <param name="Comentario">Só no e-mail e na página da decisão.</param>
+public sealed record ContestacaoRespondida(
+    [property: JsonPropertyName("decisionId")] Guid DecisaoId,
+    string Titulo,
+    string Acao,
+    [property: JsonPropertyName("accepted")] bool Aceita,
+    [property: JsonIgnore] string? Comentario)
+    : Aviso(TiposDeNotificacao.ContestacaoRespondida);

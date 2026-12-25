@@ -54,5 +54,10 @@ public class ApplicationUser : IdentityUser<Guid>
     /// </summary>
     public string? GoogleSubject { get; set; }
 
+    /// <summary>
+    /// Abre a página Administração. Só muda direto no banco (docs/deploy.md): nenhuma rota escreve aqui.
+    /// </summary>
+    public bool EhAdministrador { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

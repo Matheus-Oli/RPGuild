@@ -75,6 +75,14 @@ const OficinaDePage = lazy(() =>
 const ItemDoLinkPage = lazy(() =>
   import('@/features/oficina/ItemDoLinkPage').then((m) => ({ default: m.ItemDoLinkPage })),
 )
+const DecisaoPage = lazy(() =>
+  import('@/features/moderacao/DecisaoPage').then((m) => ({ default: m.DecisaoPage })),
+)
+const AdministracaoPage = lazy(() =>
+  import('@/features/administracao/AdministracaoPage').then((m) => ({
+    default: m.AdministracaoPage,
+  })),
+)
 const PrivacidadePage = lazy(() =>
   import('@/features/legal/PrivacidadePage').then((m) => ({ default: m.PrivacidadePage })),
 )
@@ -133,6 +141,25 @@ export const router = createBrowserRouter([
         ),
       },
       { path: '/oficina/item/:codigo', element: <ItemDoLinkPage /> },
+      {
+        path: '/moderacao/:id',
+        element: (
+          <ExigeLogin
+            titulo="Decisão sobre a sua criação"
+            texto="Entre com a conta que publicou a criação para ver a decisão e responder."
+          >
+            <DecisaoPage />
+          </ExigeLogin>
+        ),
+      },
+      {
+        path: '/administracao',
+        element: (
+          <ExigeLogin titulo="Administração" texto="Entre com a sua conta para continuar.">
+            <AdministracaoPage />
+          </ExigeLogin>
+        ),
+      },
       { path: '/creditos', element: <CreditosPage /> },
       { path: '/privacidade', element: <PrivacidadePage /> },
       { path: '/termos', element: <TermosPage /> },

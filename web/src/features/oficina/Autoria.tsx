@@ -15,6 +15,7 @@ export function Autoria({ item }: { item: ItemDaOficina | ItemSalvo }) {
           </Link>
         </>
       )}
+      {'isReported' in item && item.isReported && ' · você denunciou'}
     </span>
   )
 }

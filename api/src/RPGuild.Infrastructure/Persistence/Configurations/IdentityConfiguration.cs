@@ -26,6 +26,7 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
         builder.Property(u => u.SistemasFavoritos).HasDefaultValueSql("'{}'");
         builder.Property(u => u.EmailPendente).HasMaxLength(RegrasDeConta.EmailTamanhoMaximo);
         builder.Property(u => u.GoogleSubject).HasMaxLength(RegrasDeConta.GoogleSubjectTamanhoMaximo);
+        builder.Property(u => u.EhAdministrador).HasColumnName("is_admin").HasDefaultValue(false);
 
         builder.HasIndex(u => u.NickNormalizado).IsUnique();
         // Vários null não conflitam no Postgres: só as contas ligadas ao Google entram na unicidade.

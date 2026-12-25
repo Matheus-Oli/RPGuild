@@ -1,4 +1,5 @@
 using Hangfire;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
@@ -88,6 +89,9 @@ builder.Services.AddSingleton<PresencaNosMapasMentais>();
 builder.Services.AddSingleton<IPresencaNaCampanha>(sp => sp.GetRequiredService<ConexoesNaCampanha>());
 builder.Services.AddSingleton<IPresencaNaBandeja>(sp => sp.GetRequiredService<ConexoesNaCampanha>());
 builder.Services.AddSingleton<ISaidaTempoReal, HubSaidaTempoReal>();
+builder.Services.AddScoped<IAuthorizationHandler, SoAdministradorHandler>();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(SoAdministrador.Politica, politica => politica.RequireAuthenticatedUser().AddRequirements(new SoAdministrador()));
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddConteudoDnd(builder.Configuration, builder.Environment.IsEnvironment("Testing"));

@@ -1203,6 +1203,26 @@ As criações que cada pessoa faz fora das campanhas, nos três sistemas, com os
 
 **Modelo:** tabelas `workshop_items` e `workshop_saves` (migration `Oficina`), FK cascade para `users`. Apagar a criação mantém a cópia de quem salvou.
 
+## Administração e denúncias
+
+O administrador é uma conta com `users.is_admin = true`. A marca só muda no banco ([deploy](../docs/deploy.md#administrador)), nunca pelo site, e a API confere no banco a cada pedido (`[SoAdministrador]`): para as outras contas, `/api/admin` responde 403. O `GET /api/me` traz `isAdmin`, que o site usa só para mostrar a entrada. O administrador vê a criação denunciada, mesmo privada, e nada de campanhas, fichas ou conversas.
+
+| Rota | O que faz |
+| --- | --- |
+| `POST /api/workshop/link/{código}/report` | `{reason, text}`: denuncia a criação de outra pessoa. `reason`: `copy`, `offensive`, `spam` ou `other`. Uma por pessoa e criação (409 na segunda e na própria criação). |
+| `GET /api/moderation/{id}` | A decisão sobre uma criação minha, com o motivo, o comentário e a contestação. Só o autor abre. |
+| `POST /api/moderation/{id}/appeal` | `{text}`: contesta, uma vez por decisão. |
+| `GET /api/admin/reports` | As criações com denúncias abertas, com quem denunciou. |
+| `POST /api/admin/reports/{itemId}/preview` | `{action, reason, comment}`: o e-mail que o autor receberia, sem mandar nada. |
+| `POST /api/admin/reports/{itemId}/decision` | O mesmo corpo: `ignore` (ninguém é avisado), `warn` ou `remove`. Resolve todas as denúncias abertas da criação. |
+| `GET /api/admin/decisions?page=` | As decisões resolvidas. Com `appealed=true`, as contestações esperando resposta. |
+| `POST /api/admin/decisions/{id}/appeal-answer` | `{accepted, comment}`. Aceitar uma retirada devolve a criação. |
+| `GET /api/admin/history?page=` | Tudo o que a administração fez. |
+
+- **Fora do ar:** a criação some da Comunidade, do perfil e do link, e não volta a ser pública. Só o autor a vê, com `removalId` (o id da decisão). Quem salvou fica com a cópia.
+- O autor nunca recebe quem denunciou, nem no site nem no e-mail.
+- **Modelo:** tabelas `workshop_reports`, `moderation_decisions` (com a criação como estava na hora) e `admin_actions` (migration `Moderacao`).
+
 ## Conteúdo D&D (seed)
 
 O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
@@ -1363,6 +1383,10 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `document_updated`        | 29  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
 | `document_shared`         | —   | sim     | —          | o jogador que o dono acabou de escolher para ver um documento privado      | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
 | `workshop_item_updated`   | —   | sim     | —          | quem salvou a criação da oficina que o autor mudou                         | `{title, name, nick}` (`name` e `nick` do autor) |
+| `workshop_item_reported`  | —   | sim     | —          | os administradores                                                         | `{title}` |
+| `workshop_item_moderated` | —   | sim     | sim        | o autor da criação advertida ou tirada do ar                               | `{decisionId, title, action, reason}` |
+| `moderation_appeal_received` | — | sim    | —          | os administradores                                                         | `{title}` |
+| `moderation_appeal_answered` | — | sim    | sim        | o autor que contestou                                                      | `{decisionId, title, action, accepted}` |
 | `session_conflict`        | 26  | sim     | —          | o próprio usuário                                                          | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.

@@ -33,7 +33,8 @@ function Lista({ itens }: { itens: { nome: string; texto: string }[] }) {
   )
 }
 
-function Conteudo({ resumo, ver }: { resumo: Resumo; ver: ComoVer }) {
+/** O que a criação faz, sem o nome nem o cartão em volta. */
+export function ConteudoDaCriacao({ resumo, ver }: { resumo: Resumo; ver: ComoVer }) {
   const { numeros, texto, mais = [], detalhes } = resumo
   const temDetalhes = detalhes && detalhes.itens.length > 0
   return (
@@ -142,7 +143,7 @@ export function CartaoDaCriacao({
         )}
       </div>
       {subtitulo && <span className="hb-estado flex-wrap">{subtitulo}</span>}
-      <Conteudo resumo={resumo} ver={ver} />
+      <ConteudoDaCriacao resumo={resumo} ver={ver} />
       {ver === 'abrir' && (
         <button
           type="button"
@@ -172,7 +173,7 @@ export function CartaoDaCriacao({
                 {c.name}
               </h2>
               {subtitulo && <span className="hb-estado flex-wrap">{subtitulo}</span>}
-              <Conteudo resumo={resumo} ver="inteira" />
+              <ConteudoDaCriacao resumo={resumo} ver="inteira" />
               {children && <div className="hb-pe">{children}</div>}
             </div>
           </AreaDeRolagem>
