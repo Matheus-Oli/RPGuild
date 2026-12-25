@@ -52,8 +52,10 @@
   transform: rotateX(14deg) rotateY(-20deg) rotateZ(3deg);
   transition: transform 0.9s var(--ease-saida);
 }
-.mesa-na-tela:hover .mesa-na-tela-palco {
-  transform: rotateX(6deg) rotateY(-9deg) rotateZ(1deg);
+/* Com o mouse em cima, inclina para o lado do cursor (--vira-x e --vira-y vêm da TelaDaSessao). */
+.mesa-na-tela.seguindo .mesa-na-tela-palco {
+  transform: rotateX(var(--vira-x)) rotateY(var(--vira-y));
+  transition-duration: 0.45s;
 }
 /* Chat */
 .conversa {
