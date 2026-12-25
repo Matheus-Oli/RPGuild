@@ -63,6 +63,13 @@ function useIndicador(ativa: number) {
     void document.fonts?.ready.then(() => medir(ativa))
   }, [ativa, medir])
 
+  // A largura das abas muda com a janela (padding menor no PC estreito; escondidas no celular).
+  useEffect(() => {
+    const remedir = () => medir(ativa)
+    window.addEventListener('resize', remedir)
+    return () => window.removeEventListener('resize', remedir)
+  }, [ativa, medir])
+
   return { links, ind, medir }
 }
 

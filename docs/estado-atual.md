@@ -200,7 +200,7 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 
 ## Oficina (V1, 25/12/2026)
 
-- **`/oficina`**, aberta pelo cartão "Oficina" do Perfil: cada pessoa cria, para os três sistemas, tudo o que o Homebrew aceita.
+- **`/oficina`**, no menu do site (pedido do Matheus em 25/12/2026) e pelo cartão "Oficina" do Perfil: cada pessoa cria, para os três sistemas, tudo o que o Homebrew aceita.
 - Cada criação é **privada** (o padrão) ou **pública**. A privada abre para quem tiver o link; o link pede conta.
 - As públicas aparecem na oficina da pessoa (`/perfil/{nick}/oficina`), pelo perfil dela. Um botão só, "Salvar", com o contador.
 - Tocar no cartão abre a criação inteira numa janela, sem salvar.

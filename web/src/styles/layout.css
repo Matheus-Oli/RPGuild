@@ -243,6 +243,13 @@
   letter-spacing: 0.06em;
 }
 
+/* Com a conta aberta, o menu do PC estreito não tem folga entre o logo e as abas. */
+@media (max-width: 1180px) {
+  .nav-a {
+    padding: 0 10px;
+  }
+}
+
 .nav-a:hover {
   color: inherit;
 }

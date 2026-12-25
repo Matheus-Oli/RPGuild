@@ -5,7 +5,6 @@ import { AbasDoCard } from '@/features/fichas/componentes/campos'
 import { useMinhaOficina, useSalvos } from '@/lib/api/oficina'
 import { Comunidade } from './Comunidade'
 import { CriacoesSalvas } from './CriacoesSalvas'
-import { Voltar } from './Voltar'
 import { MinhasCriacoes } from './MinhasCriacoes'
 
 const ABAS = ['minhas', 'salvas', 'comunidade'] as const
@@ -24,7 +23,6 @@ export function OficinaPage() {
   return (
     <Pagina className="flex flex-col gap-5">
       <div className="flex flex-col gap-4">
-        <Voltar para="/perfil">Perfil</Voltar>
         <div className="flex flex-col gap-1">
           <TituloDaPagina>Oficina</TituloDaPagina>
           <p className="m-0 text-muted-foreground">
