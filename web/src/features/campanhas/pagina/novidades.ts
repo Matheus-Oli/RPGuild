@@ -6,7 +6,14 @@ import type { IdDaSecao } from './secoes'
 type Novidade = IdDaSecao | 'modo-sessao'
 
 /** As seções com o selo "Novidade!" no menu. Tire daqui quando deixarem de ser novas. */
-const NOVIDADES: Novidade[] = ['modo-sessao', 'chat', 'mapas-mentais', 'itens', 'musicas']
+const NOVIDADES: Novidade[] = [
+  'modo-sessao',
+  'chat',
+  'mapas-mentais',
+  'itens',
+  'homebrew',
+  'musicas',
+]
 
 const CHAVE = 'rpguild-novidades-vistas'
 

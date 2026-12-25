@@ -17,6 +17,7 @@ import {
 } from '@/features/fichas/sistemas/fu/techno/tecnosferas'
 import { semAcento } from '../regras'
 import { REGRA_SEM_CHAT } from './chat'
+import { REGRA_HOMEBREW } from './homebrew'
 import { REGRA_ITENS_DO_GRUPO } from './itensDoGrupo'
 import { REGRA_MAPAS_MENTAIS } from './mapasMentais'
 
@@ -284,5 +285,17 @@ const ITENS_DO_GRUPO: Record<string, RegraDeChave> = {
   },
 }
 
-export const secoesOpcionais = (sistema: string): RegraDeChave[] =>
-  ITENS_DO_GRUPO[sistema] ? [CHAT, MAPAS_MENTAIS, ITENS_DO_GRUPO[sistema]] : [CHAT, MAPAS_MENTAIS]
+const HOMEBREW: RegraDeChave = {
+  tipo: 'chave',
+  chave: REGRA_HOMEBREW,
+  rotulo: 'Homebrew',
+  resumo: 'Armas, magias, perícias, itens e ocupações criados por você.',
+  dica: 'Cada criação nasce escondida: libere quando quiser, e ela aparece nas fichas e na criação de personagem dos jogadores. Desligar só esconde a seção; nada se perde.',
+}
+
+export const secoesOpcionais = (sistema: string): RegraDeChave[] => [
+  CHAT,
+  MAPAS_MENTAIS,
+  ...(ITENS_DO_GRUPO[sistema] ? [ITENS_DO_GRUPO[sistema]] : []),
+  ...(sistema === 'coc' ? [HOMEBREW] : []),
+]

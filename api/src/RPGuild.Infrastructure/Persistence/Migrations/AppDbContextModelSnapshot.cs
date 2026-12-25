@@ -1035,6 +1035,54 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("character_layouts", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Homebrew.CriacaoDaCampanha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("Liberada")
+                        .HasColumnType("boolean")
+                        .HasColumnName("visible");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign_homebrew");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_campaign_homebrew_campaign_id");
+
+                    b.ToTable("campaign_homebrew", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.ItensDaCampanha.ItemDaCampanha", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2803,6 +2851,16 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_character_layouts_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Homebrew.CriacaoDaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_homebrew_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.ItensDaCampanha.ItemDaCampanha", b =>

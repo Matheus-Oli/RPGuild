@@ -1136,6 +1136,23 @@ Vários por campanha (até 30), em qualquer sistema. Todo membro lê, cria, reno
 
 **Tempo real:** `MindMapChanged` para o grupo da campanha. Na edição leva a mudança já aplicada e a versão; quem perdeu uma versão busca o mapa de novo. `action`: `created`, `updated`, `deleted`, `content` ou `comments`. O ponteiro de cada pessoa vai pelo hub (`MoveMindMapCursor` e `MindMapCursorMoved`), só para os outros, e não é guardado. Quem está com o mapa aberto também (`OpenMindMap`, `CloseMindMap` e `MindMapPresenceChanged`).
 
+## Homebrew
+
+As criações próprias do mestre para uma campanha de Call of Cthulhu (tabela `campaign_homebrew`, até 300 por campanha). Só o mestre cria, edita, libera, dá e apaga; o jogador lê as liberadas. A regra da mesa `coc.homebrew` só liga a seção: a API não confere.
+
+| Rota (`/api/campaigns/{id}/homebrew`) | O que faz |
+| --- | --- |
+| `GET` | A lista. O jogador só recebe as com `visible: true`. |
+| `POST` | Cria com `{type, name, data}`. Nasce escondida. `type`: `weapon`, `spell`, `skill`, `item` ou `occupation`. |
+| `PUT /{homebrewId}` | Troca `name` e `data`. |
+| `PUT /{homebrewId}/visibility` | `{visible}`: libera para a mesa ou esconde. |
+| `POST /{homebrewId}/give` | `{characterId}`: põe uma cópia, com `id` novo, na ficha (`weapons`, `spells`, `otherSkills` ou `possessions`) e manda `CharacterUpdated`. Ocupação responde 409. |
+| `DELETE /{homebrewId}` | Apaga da lista. |
+
+`data` (até 16 KB) é o formato da lista da ficha, sem `id` e `name`; o da ocupação está em `web/src/features/fichas/sistemas/coc/homebrew.ts`. Quem confere o conteúdo é o front. As fichas guardam cópias: editar ou apagar aqui não muda nenhuma. Campanha de outro sistema responde 409 (`homebrew_only_coc`).
+
+**Tempo real:** `HomebrewChanged`. Enquanto a criação está escondida, só o mestre recebe.
+
 ## Conteúdo D&D (seed)
 
 O conteúdo do D&D (SRD 5.2.1 como `2024` e SRD 5.1 como `legacy`) vem de arquivos JSON gerados fora do repositório, já traduzidos, e entra no banco na subida da API. A especificação completa (envelope, tipos, vocabulário de `effects`, validação) está em [`docs/conteudo-dnd/especificacao.md`](../docs/conteudo-dnd/especificacao.md), com o glossário e as decisões na mesma pasta. Os relatórios que vêm com os lotes (derivações e conferências feitas na geração) ficam em [`docs/conteudo-dnd/relatorios/`](../docs/conteudo-dnd/relatorios/), e não na pasta do seed. A leitura é pela [API de catálogo](#catálogo-api).
@@ -1461,6 +1478,7 @@ SignalR (sem backplane: a API roda numa VM só). São dois hubs, os dois com `[A
 | `MindMapChanged`                                                                 | mapa mental criado, renomeado, travado, destravado, editado, comentado ou apagado | `campaign:{id}` | `{campaignId, mindMapId, action, change}`: veja [Mapas mentais](#mapas-mentais) |
 | `MindMapCursorMoved` | o ponteiro de alguém andou num mapa mental | os outros de `campaign:{id}` | `{campaignId, mindMapId, userId, x, y}` (`x` e `y` nulos: saiu) |
 | `MindMapPresenceChanged` | alguém abriu ou fechou um mapa mental, caiu ou foi removido da campanha | `campaign:{id}` | `{campaignId, mindMapId, userIds}`: todos os que estão nele agora, cada pessoa uma vez |
+| `HomebrewChanged` | criação própria do mestre criada, editada, liberada, escondida ou apagada | `campaign:{id}` (escondida: só o mestre) | `{campaignId, homebrewId, action}`: `created`, `updated` ou `deleted` |
 
 - O `PUT` igual ao estado atual não manda `CampaignUpdated` (nem o aviso nº 17).
 - Os jogadores não recebem `InvitesChanged`: os convites são só do mestre.

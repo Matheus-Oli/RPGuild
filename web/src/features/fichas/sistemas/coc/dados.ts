@@ -150,7 +150,7 @@ const esquemaDaPericia = objeto({
 })
 export type ValorDaPericia = z.infer<typeof esquemaDaPericia>
 
-const esquemaDeOutraPericia = item({
+export const esquemaDeOutraPericia = item({
   group: z.enum(GRUPOS_DE_PERICIA).catch('custom'),
   /** Só a especialização ("Fotografia", "Espadas") ou, em incomum e livre, o nome inteiro. */
   name: texto(),
@@ -185,7 +185,7 @@ export const CAMPOS_DOS_ANTECEDENTES = [
 ] as const
 export type CampoDosAntecedentes = (typeof CAMPOS_DOS_ANTECEDENTES)[number]
 
-const esquemaDoPertence = item({ name: texto(), notes: texto() })
+export const esquemaDoPertence = item({ name: texto(), notes: texto() })
 export type Pertence = z.infer<typeof esquemaDoPertence>
 
 /** Quanto do Dano Extra a arma soma: todo (`+DX`), metade (`+meio DX`) ou nenhum. */
@@ -196,7 +196,7 @@ export type DanoExtraDaArma = (typeof DANO_EXTRA_DA_ARMA)[number]
  * Uma arma da ficha: uma cópia dos números do catálogo (`catalog` é o slug de lá, ou vazio na arma
  * personalizada), que o jogador pode mudar.
  */
-const esquemaDaArma = item({
+export const esquemaDaArma = item({
   catalog: texto(),
   name: texto(),
   /**
@@ -204,6 +204,8 @@ const esquemaDaArma = item({
    * `grupo:Especialização` (`fighting:Espadas`, `firearms:Submetralhadoras`).
    */
   skill: texto('fightingBrawl'),
+  /** A base da perícia criada na campanha, enquanto ela não está na ficha; null = a do livro. */
+  skillBase: inteiroOuNulo(0, 99),
   /** A fórmula do dano sem o Dano Extra ("1d8+1"); espingarda: um por faixa ("4d6/2d6/1d6"). */
   damage: texto(),
   db: z.enum(DANO_EXTRA_DA_ARMA).catch('none'),
@@ -232,7 +234,7 @@ const esquemaDaArma = item({
 export type Arma = z.infer<typeof esquemaDaArma>
 
 /** Um feitiço conhecido: os custos são números ou fórmulas ("1d6"); vazio = não custa. */
-const esquemaDoFeitico = item({
+export const esquemaDoFeitico = item({
   catalog: texto(),
   name: texto(),
   /** Pontos de magia. */

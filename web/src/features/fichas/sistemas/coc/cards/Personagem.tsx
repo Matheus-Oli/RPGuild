@@ -3,6 +3,7 @@ import type { DadosCoc } from '../dados'
 import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
 import { useMudarComoMestre } from '../../../componentes/edicao'
 import { useState } from 'react'
+import { Escolha } from '@/components/comum/Escolha'
 import {
   AbasDoCard,
   BotaoAdicionar,
@@ -14,6 +15,7 @@ import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import { CAMPOS_DOS_ANTECEDENTES, type Pertence } from '../dados'
+import { itemDaCriacao, opcoesDaCampanha, useHomebrewDaFicha } from '../homebrew'
 import { financas, valorDaPericia } from '../regras'
 import { testeDePericia } from '../testes'
 import { CAMPO_DOS_ANTECEDENTES } from '../textos'
@@ -65,6 +67,7 @@ export function Financas() {
 
 export function Pertences() {
   const { dados, mudarDados } = useCoc()
+  const daCampanha = useHomebrewDaFicha('item')
   const mudarLista = (mudar: (l: Pertence[]) => Pertence[]) =>
     mudarDados((d) => ({ possessions: mudar(d.possessions) }))
   return (
@@ -97,11 +100,28 @@ export function Pertences() {
           </div>
         )}
       </ListaEditavel>
-      <BotaoAdicionar
-        onClick={() => mudarLista((l) => [...l, { id: novoId(), name: '', notes: '' }])}
-      >
-        Adicionar item
-      </BotaoAdicionar>
+      <div className="coc-adicionar-linha">
+        {daCampanha.length > 0 && (
+          <Escolha
+            rotulo="Adicionar item da campanha"
+            acao
+            compacta
+            placeholder="Adicionar item da campanha…"
+            className="coc-adicionar"
+            valor=""
+            opcoes={opcoesDaCampanha(daCampanha)}
+            aoMudar={(id) => {
+              const c = daCampanha.find((x) => x.id === id)
+              if (c) mudarLista((l) => [...l, itemDaCriacao(c)])
+            }}
+          />
+        )}
+        <BotaoAdicionar
+          onClick={() => mudarLista((l) => [...l, { id: novoId(), name: '', notes: '' }])}
+        >
+          Adicionar item
+        </BotaoAdicionar>
+      </div>
     </>
   )
 }

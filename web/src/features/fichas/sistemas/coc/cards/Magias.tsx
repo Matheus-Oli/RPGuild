@@ -22,6 +22,7 @@ import {
   NOME_DO_GRUPO_DE_FEITICOS,
   type GrupoDeFeiticos,
 } from '../feiticos'
+import { feiticoDaCriacao, opcoesDaCampanha, useHomebrewDaFicha } from '../homebrew'
 import { perderSanidade, pmAtual, pmMaximo } from '../regras'
 import { testeDeCaracteristica, testeDeConjurar } from '../testes'
 import { useCoc } from '../useCoc'
@@ -29,24 +30,33 @@ import { Escolha } from '@/components/comum/Escolha'
 
 const GRUPOS = Object.keys(NOME_DO_GRUPO_DE_FEITICOS) as GrupoDeFeiticos[]
 
-function AdicionarFeitico({ aoEscolher }: { aoEscolher: (slug: string) => void }) {
+function AdicionarFeitico({ aoEscolher }: { aoEscolher: (f: Feitico) => void }) {
+  const daCampanha = useHomebrewDaFicha('spell')
   if (!useEdicao()) return null
   return (
     <Escolha
-      rotulo="Adicionar feitiço do livro"
+      rotulo="Adicionar feitiço"
       acao
       compacta
-      placeholder="Adicionar feitiço do livro…"
+      placeholder={daCampanha.length ? 'Adicionar feitiço…' : 'Adicionar feitiço do livro…'}
       className="coc-adicionar"
       valor=""
-      opcoes={GRUPOS.flatMap((g) =>
-        FEITICOS_DO_CATALOGO.filter((f) => f.grupo === g).map((f) => ({
-          valor: f.slug,
-          rotulo: f.nome,
-          grupo: NOME_DO_GRUPO_DE_FEITICOS[g],
-        })),
-      )}
-      aoMudar={(slug) => slug && aoEscolher(slug)}
+      opcoes={[
+        ...opcoesDaCampanha(daCampanha),
+        ...GRUPOS.flatMap((g) =>
+          FEITICOS_DO_CATALOGO.filter((f) => f.grupo === g).map((f) => ({
+            valor: f.slug,
+            rotulo: f.nome,
+            grupo: NOME_DO_GRUPO_DE_FEITICOS[g],
+          })),
+        ),
+      ]}
+      aoMudar={(slug) => {
+        const c = daCampanha.find((x) => x.id === slug)
+        const f = FEITICOS_DO_CATALOGO.find((x) => x.slug === slug)
+        if (c) aoEscolher(feiticoDaCriacao(c))
+        else if (f) aoEscolher({ id: novoId(), ...feiticoParaAFicha(f) })
+      }}
     />
   )
 }
@@ -227,12 +237,7 @@ export function Magias() {
         {(f, { mudar, remover }) => <LinhaDoFeitico f={f} mudar={mudar} remover={remover} />}
       </ListaEditavel>
       <div className="coc-adicionar-linha">
-        <AdicionarFeitico
-          aoEscolher={(slug) => {
-            const f = FEITICOS_DO_CATALOGO.find((x) => x.slug === slug)
-            if (f) mudarLista((l) => [...l, { id: novoId(), ...feiticoParaAFicha(f) }])
-          }}
-        />
+        <AdicionarFeitico aoEscolher={(f) => mudarLista((l) => [...l, f])} />
         {editavel && (
           <BotaoAdicionar
             onClick={() =>

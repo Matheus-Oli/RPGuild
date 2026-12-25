@@ -1,7 +1,9 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import { AbasDoCard } from '../../../componentes/campos'
 import { Bloco, Cartoes } from '../../dnd2024/criacao/componentes'
 import type { GrupoDePericia } from '../dados'
-import { OCUPACOES, type OpcaoDePericia, type Vaga } from '../ocupacoes'
+import { idDaSugestao } from '../homebrew'
+import { OCUPACOES, type Ocupacao, type OpcaoDePericia, type Vaga } from '../ocupacoes'
 import { NOME_DA_CARACTERISTICA, NOME_DO_GRUPO, SUGESTOES_DE_PERICIA } from '../textos'
 import {
   GRUPOS_COM_ESPECIALIZACAO,
@@ -18,6 +20,15 @@ import {
 } from './estado'
 import type { PropsDoPasso } from './passos'
 import { Escolha } from '@/components/comum/Escolha'
+
+const ABAS = [
+  { id: 'padrao', rotulo: 'Padrão' },
+  { id: 'mestre', rotulo: 'Criadas pelo mestre' },
+] as const
+type Aba = (typeof ABAS)[number]['id']
+
+const subtitulo = (o: Ocupacao) =>
+  `${o.frase} Crédito ${o.credito.min}–${o.credito.max}.`.trimStart()
 
 const ehAberta = (o: string) => o.endsWith(':')
 
@@ -122,21 +133,37 @@ const vagasIniciais = (vagas: Vaga[]) =>
 
 /**
  * Passo 3: a ocupação (os exemplos do livro na época da campanha) e as perícias dela, com as
- * escolhas "uma entre" e as especializações. O mestre tem também a ocupação livre.
+ * escolhas "uma entre" e as especializações. Com o homebrew ligado são duas abas: as do livro e as
+ * criadas pelo mestre. O mestre tem também a ocupação livre.
  */
-export function PassoOcupacao({ estado: e, mudar, epoca, mestre, finais }: PropsDoPasso) {
+export function PassoOcupacao({
+  estado: e,
+  mudar,
+  epoca,
+  mestre,
+  finais,
+  ocupacoesDaCampanha,
+}: PropsDoPasso) {
+  const [aba, setAba] = useState<Aba>(e.ocupacaoDaCampanha ? 'mestre' : 'padrao')
+  const doMestre = aba === 'mestre' && ocupacoesDaCampanha !== null
   const lista = OCUPACOES.filter((o) => o.epoca === 'any' || epoca === 'modern')
   const o = ocupacaoDoEstado(e)
-  const opcoesQuaisquer: OpcaoDePericia[] = [
+  const quaisquer: OpcaoDePericia[] = [
     ...periciasDaEpoca(epoca).filter((p) => p !== 'creditRating'),
     ...GRUPOS_COM_ESPECIALIZACAO.map((g) => `${g}:` as const),
-  ].sort((a, b) => nomeDaOpcao(a).localeCompare(nomeDaOpcao(b), 'pt-BR'))
+    ...e.periciasDaCampanha.map(idDaSugestao),
+  ]
+  const opcoesQuaisquer = [...new Set(quaisquer)].sort((a, b) =>
+    nomeDaOpcao(a).localeCompare(nomeDaOpcao(b), 'pt-BR'),
+  )
 
   const escolher = (id: string) => {
     if (id === e.ocupacao) return
-    const nova = OCUPACOES.find((x) => x.id === id)
+    const daCampanha = ocupacoesDaCampanha?.find((x) => x.ocupacao.id === id)?.ocupacao ?? null
+    const nova = daCampanha ?? OCUPACOES.find((x) => x.id === id)
     mudar({
       ocupacao: id,
+      ocupacaoDaCampanha: daCampanha,
       vagas: nova ? vagasIniciais(nova.vagas) : [],
       pontosDaOcupacao: {},
     })
@@ -147,28 +174,52 @@ export function PassoOcupacao({ estado: e, mudar, epoca, mestre, finais }: Props
   return (
     <>
       <Bloco titulo="Ocupação">
-        <Cartoes
-          rotulo="Ocupação"
-          valor={e.ocupacao}
-          aoEscolher={escolher}
-          itens={[
-            ...(mestre
-              ? [
-                  {
-                    id: OCUPACAO_LIVRE,
-                    titulo: 'Ocupação livre',
-                    subtitulo: 'Só para NPC: qualquer nome e pontos em qualquer perícia.',
-                  },
-                ]
-              : []),
-            ...lista.map((x) => ({
+        {ocupacoesDaCampanha && (
+          <AbasDoCard rotulo="De onde vem a ocupação" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+        )}
+        {doMestre && ocupacoesDaCampanha.length === 0 && (
+          <p className="fx-pq">
+            {mestre
+              ? 'Você ainda não criou nenhuma. Crie na página da campanha, em Homebrew.'
+              : 'O mestre ainda não liberou nenhuma ocupação.'}
+          </p>
+        )}
+        {doMestre ? (
+          <Cartoes
+            rotulo="Ocupação"
+            valor={e.ocupacao}
+            aoEscolher={escolher}
+            itens={ocupacoesDaCampanha.map(({ ocupacao: x, escondida }) => ({
               id: x.id,
               titulo: x.nome,
-              subtitulo: `${x.frase} Crédito ${x.credito.min}–${x.credito.max}.`,
-              selo: x.lovecraftiana ? 'Lovecraft' : x.epoca === 'modern' ? 'Moderna' : undefined,
-            })),
-          ]}
-        />
+              subtitulo: subtitulo(x),
+              selo: escondida ? 'Escondida' : undefined,
+            }))}
+          />
+        ) : (
+          <Cartoes
+            rotulo="Ocupação"
+            valor={e.ocupacao}
+            aoEscolher={escolher}
+            itens={[
+              ...(mestre
+                ? [
+                    {
+                      id: OCUPACAO_LIVRE,
+                      titulo: 'Ocupação livre',
+                      subtitulo: 'Só para NPC: qualquer nome e pontos em qualquer perícia.',
+                    },
+                  ]
+                : []),
+              ...lista.map((x) => ({
+                id: x.id,
+                titulo: x.nome,
+                subtitulo: subtitulo(x),
+                selo: x.lovecraftiana ? 'Lovecraft' : x.epoca === 'modern' ? 'Moderna' : undefined,
+              })),
+            ]}
+          />
+        )}
       </Bloco>
 
       {e.ocupacao === OCUPACAO_LIVRE && (
