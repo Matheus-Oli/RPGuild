@@ -28,6 +28,15 @@ public sealed class RefreshTokenService(
     }
 
     /// <summary>
+    /// De quem é o token, ou null se ele não vale mais.
+    /// </summary>
+    public async Task<Guid?> DonoAsync(string token, CancellationToken cancellationToken) =>
+        await repositorio.BuscarPorHashAsync(CalcularHash(token), cancellationToken) is { EstaRevogado: false } atual
+        && !atual.EstaExpirado(relogio.GetUtcNow())
+            ? atual.UserId
+            : null;
+
+    /// <summary>
     /// Troca um refresh token por um novo da mesma família, revogando o atual.
     /// </summary>
     public async Task<Resultado<RefreshTokenEmitido>> RotacionarAsync(string token, CancellationToken cancellationToken)

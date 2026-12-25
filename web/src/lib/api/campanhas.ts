@@ -353,6 +353,8 @@ const AVISOS_DA_GRADE = new Set([
   'leave_request_answered',
   'removed_from_campaign',
   'campaign_deleted',
+  'campaign_canceled',
+  'campaign_restored',
   'session_invite',
   'session_updated',
   'session_canceled',

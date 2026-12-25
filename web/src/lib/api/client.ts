@@ -21,6 +21,9 @@ export interface OpcoesDaRequisicao {
   signal?: AbortSignal
 }
 
+/** `code` do 403 de uma conta suspensa ou banida. */
+const CONTA_BLOQUEADA = 'account_blocked'
+
 let refreshEmAndamento: Promise<boolean> | null = null
 
 /**
@@ -42,7 +45,12 @@ export function renovarSessao(): Promise<boolean> {
         throw new ApiError(await lerProblema(resposta))
       }
       if (!resposta.ok) {
-        useSessao.getState().sair()
+        const problema = await lerProblema(resposta)
+        if (problema.code === CONTA_BLOQUEADA) {
+          useSessao.getState().bloquear(problema.detail ?? 'A sua conta está bloqueada.')
+        } else {
+          useSessao.getState().sair()
+        }
         return false
       }
       const token = (await resposta.json()) as TokenResponse

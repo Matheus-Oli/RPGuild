@@ -235,3 +235,33 @@ public sealed record ContestacaoRespondida(
     [property: JsonPropertyName("accepted")] bool Aceita,
     [property: JsonIgnore] string? Comentario)
     : Aviso(TiposDeNotificacao.ContestacaoRespondida);
+
+/// <summary>Só e-mail, para a pessoa: a administração suspendeu ou baniu a conta.</summary>
+/// <param name="Ate">Null: banida.</param>
+public sealed record ContaBloqueada(DateTimeOffset? Ate, string Motivo) : Aviso(TiposDeNotificacao.ContaBloqueada);
+
+/// <summary>Só e-mail, para a pessoa: a administração desfez a suspensão ou o banimento.</summary>
+public sealed record ContaLiberada() : Aviso(TiposDeNotificacao.ContaLiberada);
+
+/// <summary>Para os jogadores: o mestre foi suspenso. Nunca diz o motivo.</summary>
+public sealed record MestreSuspenso(
+    Guid CampanhaId, string CampanhaNome, string MestreNome, [property: JsonPropertyName("until")] DateTimeOffset Ate)
+    : Aviso(TiposDeNotificacao.MestreSuspenso);
+
+/// <summary>Para os jogadores: o mestre foi banido e a campanha, cancelada. Nunca diz o motivo.</summary>
+/// <param name="Prazo">Até quando dá para baixar o que estava nela.</param>
+public sealed record CampanhaCancelada(
+    Guid CampanhaId, string CampanhaNome, string MestreNome, [property: JsonPropertyName("deadline")] DateTimeOffset Prazo)
+    : Aviso(TiposDeNotificacao.CampanhaCancelada);
+
+/// <summary>Para os jogadores: o banimento foi desfeito e a campanha voltou.</summary>
+public sealed record CampanhaRestaurada(Guid CampanhaId, string CampanhaNome, string MestreNome)
+    : Aviso(TiposDeNotificacao.CampanhaRestaurada);
+
+/// <summary>Para todas as contas: um recado da administração. O texto fica em /avisos/{id}.</summary>
+public sealed record AvisoGeralPublicado([property: JsonPropertyName(AvisoGeralPublicado.ChaveDoAviso)] Guid AvisoId, string Titulo)
+    : Aviso(TiposDeNotificacao.AvisoGeral)
+{
+    /// <summary>Por ela as notificações são achadas de novo quando o aviso é lido, editado ou retirado.</summary>
+    public const string ChaveDoAviso = "announcementId";
+}

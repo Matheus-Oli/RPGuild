@@ -54,10 +54,24 @@ export interface Decisao extends CriacaoBase {
 
 export interface AcaoDoHistorico {
   id: string
-  type: 'report_ignored' | 'author_warned' | 'item_removed' | 'appeal_accepted' | 'appeal_denied'
+  type:
+    | 'report_ignored'
+    | 'author_warned'
+    | 'item_removed'
+    | 'appeal_accepted'
+    | 'appeal_denied'
+    | 'account_suspended'
+    | 'account_banned'
+    | 'account_unblocked'
+    | 'announcement_published'
+    | 'announcement_scheduled'
+    | 'announcement_edited'
+    | 'announcement_removed'
+  /** O nome da criação ou da conta, ou o título do aviso. */
   target: string
   targetNick: string | null
-  reason: Motivo | null
+  /** O motivo da decisão; numa suspensão, o prazo ("7d"). */
+  reason: string | null
   comment: string | null
   createdAt: string
 }
@@ -68,13 +82,13 @@ export interface NovaDecisao {
   comment?: string
 }
 
-interface PaginaDe<T> {
+export interface PaginaDe<T> {
   items: T[]
   hasMore: boolean
 }
 
-const ADMIN = '/api/admin'
-const chaveDaAdministracao = ['administracao'] as const
+export const ADMIN = '/api/admin'
+export const chaveDaAdministracao = ['administracao'] as const
 const chaveDaDecisao = (id: string) => ['moderacao', id] as const
 
 export const denunciarItem = (codigo: string, reason: Motivo, text: string) =>
@@ -107,7 +121,7 @@ export const useDenunciasAbertas = () =>
     queryFn: ({ signal }) => api<CriacaoDenunciada[]>(`${ADMIN}/reports`, { signal }),
   })
 
-const usePaginas = <T>(chave: string, caminho: string, ligado = true) =>
+export const usePaginas = <T>(chave: string, caminho: string, ligado = true) =>
   useInfiniteQuery({
     queryKey: [...chaveDaAdministracao, chave],
     queryFn: ({ pageParam, signal }) =>

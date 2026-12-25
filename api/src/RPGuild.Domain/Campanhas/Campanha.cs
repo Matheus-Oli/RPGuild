@@ -130,6 +130,20 @@ public sealed class Campanha
     /// </summary>
     public string AlvosDoConflito { get; private set; } = "[]";
 
+    /// <summary>
+    /// O mestre foi banido: a campanha some para todos, os jogadores têm <see cref="PrazoDaDespedida"/> para levar o que é
+    /// deles, e depois ela é apagada. Null: não está cancelada. As consultas escondem as canceladas (filtro no EF).
+    /// </summary>
+    public DateTimeOffset? CanceladaEm { get; private set; }
+
+    public static readonly TimeSpan PrazoDaDespedida = TimeSpan.FromDays(30);
+
+    public DateTimeOffset? ApagadaEm => CanceladaEm + PrazoDaDespedida;
+
+    public void Cancelar(DateTimeOffset agora) => CanceladaEm ??= agora;
+
+    public void Restaurar() => CanceladaEm = null;
+
     public static Campanha Criar(
         Guid mestreId,
         int sistemaId,

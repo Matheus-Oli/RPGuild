@@ -36,7 +36,9 @@ function PeDaSalva({ salva }: { salva: ItemSalvo }) {
       <span className="hb-estado flex-[1_1_160px]">
         {salva.hasUpdate
           ? 'O autor mudou esta criação. A sua cópia é a de antes.'
-          : salva.deleted && 'O autor apagou. A sua cópia continua.'}
+          : salva.fromCampaign
+            ? 'Veio de uma campanha cancelada. Só você vê.'
+            : salva.deleted && 'O autor apagou. A sua cópia continua.'}
       </span>
       <span className="flex flex-wrap gap-2">
         {salva.hasUpdate && (

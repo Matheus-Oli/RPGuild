@@ -14,6 +14,7 @@ public sealed class GoogleAuthService(
     IIdentityService identity,
     ITokenService tokens,
     RefreshTokenService refreshTokens,
+    BloqueioNaEntrada bloqueios,
     INotificador notificador)
 {
     /// <summary>
@@ -36,7 +37,7 @@ public sealed class GoogleAuthService(
 
         if (await identity.BuscarPorGoogleAsync(identidade.Subject, cancellationToken) is { } ligado)
         {
-            return new EntradaComGoogle(await AbrirSessaoAsync(ligado, cancellationToken), null);
+            return await EntrarAsync(ligado, cancellationToken);
         }
 
         if (await identity.BuscarPorEmailAsync(identidade.Email, cancellationToken) is { } doEmail)
@@ -47,7 +48,7 @@ public sealed class GoogleAuthService(
             }
 
             await identity.VincularGoogleAsync(doEmail.Id, identidade.Subject, cancellationToken);
-            return new EntradaComGoogle(await AbrirSessaoAsync(doEmail, cancellationToken), null);
+            return await EntrarAsync(doEmail, cancellationToken);
         }
 
         var token = tokensDeCadastro.Gerar(new CadastroDoGoogle(identidade.Subject, identidade.Email, identidade.Nome));
@@ -84,10 +85,15 @@ public sealed class GoogleAuthService(
         return new SessaoAutenticada(tokens.GerarAccessToken(usuario, refresh.FamilyId), refresh);
     }
 
-    private async Task<SessaoAutenticada> AbrirSessaoAsync(DadosDoPerfil perfil, CancellationToken cancellationToken)
+    private async Task<Resultado<EntradaComGoogle>> EntrarAsync(DadosDoPerfil perfil, CancellationToken cancellationToken)
     {
+        if (bloqueios.Conferir(perfil) is { } bloqueio)
+        {
+            return bloqueio;
+        }
+
         var usuario = new UsuarioResponse(perfil.Id, perfil.Nome, perfil.Nick, perfil.Email);
         var refresh = await refreshTokens.EmitirAsync(usuario.Id, cancellationToken);
-        return new SessaoAutenticada(tokens.GerarAccessToken(usuario, refresh.FamilyId), refresh);
+        return new EntradaComGoogle(new SessaoAutenticada(tokens.GerarAccessToken(usuario, refresh.FamilyId), refresh), null);
     }
 }

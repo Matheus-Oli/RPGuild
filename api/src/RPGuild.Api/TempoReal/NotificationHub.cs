@@ -36,6 +36,8 @@ public sealed class NotificationHub(ConversaService conversas, ChamadaService ch
         public const string CallChanged = nameof(CallChanged);
         public const string CallSignal = nameof(CallSignal);
         public const string CallEnded = nameof(CallEnded);
+        public const string AccountBlocked = nameof(AccountBlocked);
+        public const string AnnouncementsChanged = nameof(AnnouncementsChanged);
     }
 
     private const string UltimoDigitando = nameof(UltimoDigitando);

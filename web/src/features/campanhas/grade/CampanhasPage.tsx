@@ -7,6 +7,7 @@ import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
 import { useCampanha, useGrade, useMeusConvites, type MeuConvite } from '@/lib/api/campanhas'
 import { useUsuario } from '@/lib/api/me'
+import { CampanhasCanceladas } from '../canceladas/CampanhasCanceladas'
 import { ModalSaida } from '../pagina/ModalSaida'
 import { CardDaCampanha } from './CardDaCampanha'
 import { ModalNovaCampanha } from './ModalNovaCampanha'
@@ -85,6 +86,8 @@ export function CampanhasPage() {
           ))}
         </div>
       )}
+
+      <CampanhasCanceladas />
 
       {grade.isError && !grade.data && (
         <p className="m-0 rounded-[18px] border bg-papiro px-5 py-4 text-muted-foreground">

@@ -32,3 +32,26 @@ public interface ICampanhaRepository
 
     Task SalvarAlteracoesAsync(CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// As campanhas canceladas (mestre banido). Só estes métodos as enxergam; o <see cref="ICampanhaRepository"/> as esconde.
+/// </summary>
+public interface ICampanhasCanceladasRepository
+{
+    /// <summary>
+    /// As campanhas em que a pessoa é mestre, rastreadas: as normais ou as canceladas.
+    /// </summary>
+    Task<IReadOnlyList<Campanha>> DoMestreAsync(Guid mestreId, bool canceladas, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// As canceladas até o instante, rastreadas.
+    /// </summary>
+    Task<IReadOnlyList<Campanha>> CanceladasAntesDeAsync(DateTimeOffset limite, CancellationToken cancellationToken);
+
+    Task<CampanhaGuardada?> BuscarCanceladaAsync(Guid campanhaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// As canceladas em que a pessoa é jogadora, a que acaba antes primeiro.
+    /// </summary>
+    Task<IReadOnlyList<CampanhaGuardada>> CanceladasDoJogadorAsync(Guid userId, CancellationToken cancellationToken);
+}

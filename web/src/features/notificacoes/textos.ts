@@ -1,4 +1,5 @@
-import { dataDaSessao } from '@/lib/datas'
+import { linkDaCancelada } from '@/lib/api/campanhasCanceladas'
+import { dataDaSessao, diaDoMes, diaEHora } from '@/lib/datas'
 import type { Notificacao } from '@/lib/tempo-real/sininho'
 
 /** Categoria do aviso: escolhe o ícone e as cores (as do protótipo). */
@@ -297,7 +298,7 @@ const TIPOS: Record<string, Montador> = {
   workshop_item_reported: (d) => ({
     categoria: 'doc',
     partes: [t('Denunciaram '), n(texto(d, 'title')), t(' na oficina.')],
-    acao: { rotulo: 'Ver denúncias', para: '/administracao' },
+    acao: { rotulo: 'Ver denúncias', para: '/administracao?aba=denuncias' },
   }),
   workshop_item_moderated: (d) => ({
     categoria: 'doc',
@@ -320,6 +321,39 @@ const TIPOS: Record<string, Montador> = {
       t(d.accepted === true ? ' foi aceita.' : ' foi recusada.'),
     ],
     acao: verDecisao(d),
+  }),
+
+  campaign_gm_suspended: (d) => ({
+    categoria: 'conflito',
+    partes: [
+      t('A conta de '),
+      n(texto(d, 'gmName')),
+      t(', mestre de '),
+      n(texto(d, 'campaignName')),
+      t(`, foi suspensa até ${diaEHora(texto(d, 'until'))}. A campanha continua como está.`),
+    ],
+    acao: abrirCampanha(d),
+  }),
+  campaign_canceled: (d) => ({
+    categoria: 'conflito',
+    partes: [
+      t('A campanha '),
+      n(texto(d, 'campaignName')),
+      t(' foi cancelada, porque a conta de '),
+      n(texto(d, 'gmName')),
+      t(` foi banida. Você pode guardar o que era seu até ${diaDoMes(texto(d, 'deadline'))}.`),
+    ],
+    acao: { rotulo: 'Guardar', para: linkDaCancelada(id(d, 'campaignId')) },
+  }),
+  campaign_restored: (d) => ({
+    categoria: 'convite',
+    partes: [t('A campanha '), n(texto(d, 'campaignName')), t(' voltou.')],
+    acao: abrirCampanha(d),
+  }),
+  announcement: (d) => ({
+    categoria: 'outra',
+    partes: [t('Aviso do RPGuild: '), n(texto(d, 'title'))],
+    acao: { rotulo: 'Ler', para: `/avisos/${id(d, 'announcementId')}` },
   }),
 
   document_published: (d) => ({

@@ -21,6 +21,7 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             join c in db.Conversas on p.ConversaId equals c.Id
             join campanha in db.Campanhas on c.CampanhaId equals (Guid?)campanha.Id into campanhas
             from campanha in campanhas.DefaultIfEmpty()
+            where c.CampanhaId == null || campanha != null
             where conversaId != null || (c.ChaveDoPar == null && c.CampanhaId == null) || db.MensagensDasConversas.Any(m => m.ConversaId == c.Id)
             orderby c.AtividadeEm descending, c.Id descending
             select new
@@ -94,7 +95,9 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
 
     public Task<Conversa?> BuscarAsync(Guid conversaId, Guid userId, CancellationToken cancellationToken) =>
         db.Conversas.SingleOrDefaultAsync(
-            c => c.Id == conversaId && db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId == userId), cancellationToken);
+            c => c.Id == conversaId
+                && (c.CampanhaId == null || db.Campanhas.Any(x => x.Id == c.CampanhaId))
+                && db.ParticipantesDasConversas.Any(p => p.ConversaId == c.Id && p.UserId == userId), cancellationToken);
 
     public Task<Conversa?> BuscarDoParAsync(Guid a, Guid b, CancellationToken cancellationToken)
     {

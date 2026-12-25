@@ -432,10 +432,12 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager, Ti
             .Where(filtro)
             .Select(u => new DadosDoPerfil(
                 u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash != null, u.GoogleSubject, u.CreatedAt,
-                u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos), u.DadosSalvos, u.EhAdministrador))
+                u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos), u.DadosSalvos, u.EhAdministrador,
+                u.BloqueadaEm == null ? null : new BloqueioDaConta(u.BloqueadaEm.Value, u.BloqueadaAte, u.MotivoDoBloqueio ?? string.Empty)))
             .SingleOrDefaultAsync(cancellationToken);
 
     private static DadosDoPerfil Dados(ApplicationUser u) =>
         new(u.Id, u.Nome, u.Nick, u.Email!, u.AvatarPath, u.CorDoDado, u.CorDaBandeja, u.PasswordHash is not null, u.GoogleSubject, u.CreatedAt,
-            u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos), u.DadosSalvos, u.EhAdministrador);
+            u.DadoPersonalizado, new ApresentacaoDoPerfil(u.Bio, u.CostumaJogarComo, u.SistemasFavoritos), u.DadosSalvos, u.EhAdministrador,
+            u.BloqueadaEm is { } desde ? new BloqueioDaConta(desde, u.BloqueadaAte, u.MotivoDoBloqueio ?? string.Empty) : null);
 }

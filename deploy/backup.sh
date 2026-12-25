@@ -68,11 +68,23 @@ user = "$(aspas "$usuario:$senha")"
 EOC
 }
 
+# Conta para a página Administração como foi este backup: a API lê o arquivo no volume das músicas, que já é dela.
+marcar_situacao() { # marcar_situacao <ok|falhou> [etapa]
+  # Sem o volume, o "docker run -v" criaria um vazio.
+  docker volume inspect "$VOLUME" >/dev/null 2>&1 || return 0
+  printf '%s %s %s\n' "$1" "$(date +%s)" "${2:-}" |
+    docker run --rm -i --memory 64m --network none -v "$VOLUME":/m "$IMAGEM" \
+      sh -c 'cat >/m/.backup-status.novo && chmod 644 /m/.backup-status.novo && mv /m/.backup-status.novo /m/.backup-status'
+}
+
 ao_sair() {
   local codigo=$?
   if [[ $codigo -ne 0 ]]; then
     registrar "Backup FALHOU na etapa: $ETAPA." >&2
     avisar_falha || true
+    marcar_situacao falhou "$ETAPA" || true
+  else
+    marcar_situacao ok || registrar "Não deu para marcar a situação do backup." >&2
   fi
   rm -rf "$TMP"
 }
@@ -145,7 +157,7 @@ ETAPA="cópia das músicas"
 # Sem esta conferência, o "docker run -v" criaria um volume vazio.
 docker volume inspect "$VOLUME" >/dev/null || falhar "o volume $VOLUME não existe."
 docker run --rm --memory 64m --network none -v "$VOLUME":/m:ro "$IMAGEM" \
-  sh -c 'cd /m && find . -type f ! -name "*.parcial" -exec stat -c "%s %n" {} +' >"$TMP/musicas.txt"
+  sh -c 'cd /m && find . -type f ! -name "*.parcial" ! -name ".*" -exec stat -c "%s %n" {} +' >"$TMP/musicas.txt"
 
 AGORA="$(date +%s)"
 declare -A ENVIADA_EM=()

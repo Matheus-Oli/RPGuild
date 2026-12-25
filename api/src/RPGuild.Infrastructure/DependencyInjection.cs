@@ -5,50 +5,52 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using RPGuild.Application.AvisosGerais;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Clocks;
-using RPGuild.Application.Materiais;
-using RPGuild.Application.MapasMentais;
-using RPGuild.Application.Tecnosferas;
-using RPGuild.Application.Veiculos;
 using RPGuild.Application.Comum;
 using RPGuild.Application.Contas;
+using RPGuild.Application.Conversas;
 using RPGuild.Application.Documentos;
 using RPGuild.Application.Fichas;
+using RPGuild.Application.Homebrew;
 using RPGuild.Application.LinksDeConvite;
 using RPGuild.Application.Mapas;
+using RPGuild.Application.MapasMentais;
+using RPGuild.Application.Materiais;
 using RPGuild.Application.Moderacao;
 using RPGuild.Application.Musicas;
-using RPGuild.Application.Conversas;
-using RPGuild.Application.Homebrew;
 using RPGuild.Application.Notificacoes;
 using RPGuild.Application.Oficina;
 using RPGuild.Application.Rolagens;
 using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Sessoes;
 using RPGuild.Application.Taberna;
+using RPGuild.Application.Tecnosferas;
 using RPGuild.Application.Tours;
 using RPGuild.Application.Uploads;
+using RPGuild.Application.Veiculos;
+using RPGuild.Application.VisaoGeral;
 using RPGuild.Application.Voz;
+using RPGuild.Infrastructure.AvisosGerais;
 using RPGuild.Infrastructure.Campanhas;
 using RPGuild.Infrastructure.Clocks;
-using RPGuild.Infrastructure.Materiais;
-using RPGuild.Infrastructure.MapasMentais;
-using RPGuild.Infrastructure.Tecnosferas;
-using RPGuild.Infrastructure.Veiculos;
 using RPGuild.Infrastructure.Comum;
 using RPGuild.Infrastructure.Contas;
+using RPGuild.Infrastructure.Conversas;
 using RPGuild.Infrastructure.Documentos;
 using RPGuild.Infrastructure.Fichas;
+using RPGuild.Infrastructure.Homebrew;
 using RPGuild.Infrastructure.Identity;
 using RPGuild.Infrastructure.LinksDeConvite;
 using RPGuild.Infrastructure.Mapas;
+using RPGuild.Infrastructure.MapasMentais;
+using RPGuild.Infrastructure.Materiais;
 using RPGuild.Infrastructure.Moderacao;
 using RPGuild.Infrastructure.Musicas;
-using RPGuild.Infrastructure.Conversas;
-using RPGuild.Infrastructure.Homebrew;
 using RPGuild.Infrastructure.Notificacoes;
 using RPGuild.Infrastructure.Oficina;
 using RPGuild.Infrastructure.Persistence;
@@ -56,8 +58,11 @@ using RPGuild.Infrastructure.Rolagens;
 using RPGuild.Infrastructure.SaidaDePlayer;
 using RPGuild.Infrastructure.Sessoes;
 using RPGuild.Infrastructure.Taberna;
+using RPGuild.Infrastructure.Tecnosferas;
 using RPGuild.Infrastructure.Tours;
 using RPGuild.Infrastructure.Uploads;
+using RPGuild.Infrastructure.Veiculos;
+using RPGuild.Infrastructure.VisaoGeral;
 
 namespace RPGuild.Infrastructure;
 
@@ -137,6 +142,7 @@ public static class DependencyInjection
         services.AddSingleton(new TurnOptions(configuration["Turn:Host"], configuration["Turn:Secret"]));
         services.AddScoped<ISistemasRepository, SistemasRepository>();
         services.AddScoped<ICampanhaRepository, CampanhaRepository>();
+        services.AddScoped<ICampanhasCanceladasRepository, CampanhaRepository>();
         services.AddScoped<ICampanhasEmComum, CampanhaRepository>();
         services.AddScoped<IGradeDeCampanhasRepository, GradeDeCampanhasRepository>();
         services.AddScoped<IConviteRepository, ConviteRepository>();
@@ -163,6 +169,15 @@ public static class DependencyInjection
         services.AddScoped<IHomebrewRepository, HomebrewRepository>();
         services.AddScoped<IOficinaRepository, OficinaRepository>();
         services.AddScoped<IModeracaoRepository, ModeracaoRepository>();
+        services.AddScoped<IContasRepository, ContasRepository>();
+        services.AddScoped<IDespedidaRepository, DespedidaRepository>();
+        services.AddScoped<IAvisoGeralRepository, AvisoGeralRepository>();
+        services.AddScoped<IVisaoGeralRepository, VisaoGeralRepository>();
+        services.AddScoped<IMedidorDoServidor, MedidorDoServidor>();
+        services.AddSingleton(LimitesDeUso.Ler(configuration));
+        services.AddSingleton(new ServidorNoAr(TimeProvider.System.GetUtcNow()));
+        services.AddSingleton<ErrosRecentes>();
+        services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<ErrosRecentes>());
         services.AddScoped<IMapaMentalRepository, MapaMentalRepository>();
         services.AddScoped<IVeiculoRepository, VeiculoRepository>();
         services.AddScoped<IMusicaRepository, MusicaRepository>();
@@ -213,6 +228,18 @@ public static class DependencyInjection
                         if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(CaminhoDosHubs))
                         {
                             context.Token = token;
+                        }
+
+                        return Task.CompletedTask;
+                    },
+
+                    // O access token de quem foi bloqueado ainda está no prazo. O 401 leva o front à renovação, que explica.
+                    OnTokenValidated = context =>
+                    {
+                        if (Guid.TryParse(context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var userId)
+                            && context.HttpContext.RequestServices.GetRequiredService<ContasBloqueadas>().Esta(userId))
+                        {
+                            context.Fail("Conta bloqueada.");
                         }
 
                         return Task.CompletedTask;

@@ -376,7 +376,8 @@ public sealed class OficinaService(
         s.Salvo.Nome,
         Json(s.Salvo.Payload),
         s.VersaoAtual > s.Salvo.Versao,
-        s.VersaoAtual is null,
+        s.VersaoAtual is null && !s.Salvo.DeCampanhaCancelada,
+        s.Salvo.DeCampanhaCancelada,
         s.Autor is null ? null : Autor(s.Autor),
         s.Salvo.CreatedAt);
 

@@ -9,6 +9,7 @@ public sealed class AuthService(
     IIdentityService identity,
     ITokenService tokens,
     RefreshTokenService refreshTokens,
+    BloqueioNaEntrada bloqueios,
     INotificador notificador,
     FrontOptions front,
     ILogger<AuthService> logger) : IAuthService
@@ -37,7 +38,13 @@ public sealed class AuthService(
             return credenciais.Erro!;
         }
 
+        // Só depois da senha certa: quem não é o dono da conta não fica sabendo que ela está bloqueada.
         var usuario = credenciais.Valor!;
+        if (await identity.BuscarPerfilAsync(usuario.Id, cancellationToken) is { } perfil && bloqueios.Conferir(perfil) is { } bloqueio)
+        {
+            return bloqueio;
+        }
+
         var refresh = await refreshTokens.EmitirAsync(usuario.Id, cancellationToken);
         return new SessaoAutenticada(tokens.GerarAccessToken(usuario, refresh.FamilyId), refresh);
     }
@@ -47,6 +54,14 @@ public sealed class AuthService(
         if (string.IsNullOrWhiteSpace(refreshToken))
         {
             return ErrosDeConta.SessaoInvalida;
+        }
+
+        // Antes de trocar o token: ele continua valendo para depois da suspensão.
+        if (await refreshTokens.DonoAsync(refreshToken, cancellationToken) is { } donoId
+            && await identity.BuscarPerfilAsync(donoId, cancellationToken) is { } dono
+            && bloqueios.Conferir(dono) is { } bloqueio)
+        {
+            return bloqueio;
         }
 
         var rotacao = await refreshTokens.RotacionarAsync(refreshToken, cancellationToken);

@@ -19,6 +19,7 @@ const OCUPAM_O_CANTO = [
   '.ms-escrever',
   '.ss-musica',
   '.mm-pe > *',
+  '.ag-canto',
   '.mm-caixa-de-ferramentas',
 ].join(',')
 const FOLGA_PX = 12

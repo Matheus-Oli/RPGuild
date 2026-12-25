@@ -3,6 +3,8 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useSeo } from '@/app/useSeo'
 import { AvisoFlutuante } from '@/components/comum/AvisoFlutuante'
 import { FaixaForaDoAr } from '@/components/comum/ForaDoAr'
+import { AvisosGerais } from '@/features/avisos-gerais/AvisosGerais'
+import { ContaBloqueada } from '@/features/contas/ContaBloqueada'
 import { usePalco } from '@/features/mensagens/palco'
 import { ChamadaDeVoz } from '@/features/voz/ChamadaDeVoz'
 import { useAbrirPeloAviso } from '@/lib/avisosNoAparelho'
@@ -36,6 +38,8 @@ export function SiteLayout() {
       {!noChat && !naSessao && <Rodape />}
       <MusicaDeFundo />
       <ChamadaDeVoz />
+      <AvisosGerais />
+      <ContaBloqueada />
       <AvisoFlutuante />
       <FaixaForaDoAr />
       {comDadosNoChat && (

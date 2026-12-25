@@ -83,6 +83,14 @@ const AdministracaoPage = lazy(() =>
     default: m.AdministracaoPage,
   })),
 )
+const AvisoPage = lazy(() =>
+  import('@/features/avisos-gerais/AvisoPage').then((m) => ({ default: m.AvisoPage })),
+)
+const DespedidaPage = lazy(() =>
+  import('@/features/campanhas/canceladas/DespedidaPage').then((m) => ({
+    default: m.DespedidaPage,
+  })),
+)
 const PrivacidadePage = lazy(() =>
   import('@/features/legal/PrivacidadePage').then((m) => ({ default: m.PrivacidadePage })),
 )
@@ -160,6 +168,14 @@ export const router = createBrowserRouter([
           </ExigeLogin>
         ),
       },
+      {
+        path: '/avisos/:id',
+        element: (
+          <ExigeLogin titulo="Aviso" texto="Entre com a sua conta para ler este aviso.">
+            <AvisoPage />
+          </ExigeLogin>
+        ),
+      },
       { path: '/creditos', element: <CreditosPage /> },
       { path: '/privacidade', element: <PrivacidadePage /> },
       { path: '/termos', element: <TermosPage /> },
@@ -168,6 +184,14 @@ export const router = createBrowserRouter([
         element: (
           <ExigeLogin titulo="Campanhas" texto={TEXTO_CAMPANHAS}>
             <CampanhasPage />
+          </ExigeLogin>
+        ),
+      },
+      {
+        path: '/campanhas/canceladas/:id',
+        element: (
+          <ExigeLogin titulo="Campanha cancelada" texto={TEXTO_CAMPANHAS}>
+            <DespedidaPage />
           </ExigeLogin>
         ),
       },

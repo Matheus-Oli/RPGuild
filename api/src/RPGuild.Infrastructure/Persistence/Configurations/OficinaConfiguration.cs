@@ -64,6 +64,8 @@ public sealed class ItemSalvoConfiguration : IEntityTypeConfiguration<ItemSalvo>
             .HasConstraintName("fk_workshop_saves_users_user_id")
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.Property(s => s.DeCampanhaCancelada).HasColumnName("from_campaign").HasDefaultValue(false);
+
         // O autor apagou o item ou a conta: a cópia fica.
         builder.HasOne<ItemDaOficina>()
             .WithMany()

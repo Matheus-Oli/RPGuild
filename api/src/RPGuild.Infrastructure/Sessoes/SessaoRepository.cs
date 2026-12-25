@@ -25,7 +25,7 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISess
     public async Task<SessaoGuardada?> BuscarAsync(Guid sessaoId, CancellationToken cancellationToken)
     {
         var sessao = await db.Sessoes.SingleOrDefaultAsync(s => s.Id == sessaoId, cancellationToken);
-        return sessao is null ? null : (await ComPessoasAsync([sessao], rastreados: true, cancellationToken))[0];
+        return sessao is null ? null : (await ComPessoasAsync([sessao], rastreados: true, cancellationToken)).SingleOrDefault();
     }
 
     public async Task<IReadOnlyList<SessaoGuardada>> ListarDaCampanhaAsync(
@@ -205,7 +205,8 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISess
 
         return
         [
-            .. sessoes.Select(s => new SessaoGuardada(
+            // A de uma campanha cancelada não aparece.
+            .. sessoes.Where(s => campanhas.ContainsKey(s.CampaignId)).Select(s => new SessaoGuardada(
                 s, campanhas[s.CampaignId].Nome, campanhas[s.CampaignId].Mestre, porSessao.GetValueOrDefault(s.Id, []))),
         ];
     }

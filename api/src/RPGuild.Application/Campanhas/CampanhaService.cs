@@ -224,6 +224,29 @@ public sealed class CampanhaService(
         // Os jogadores, o nome do mestre e quem tinha convite pendente, antes que o cascade apague tudo.
         var guardada = await RecarregarAsync(campanhaId, cancellationToken);
         var avisosDeConvite = await convites.AvisosDeCampanhaExcluidaAsync(campanha, cancellationToken);
+        await ApagarAsync(campanha, cancellationToken);
+
+        foreach (var jogador in guardada.Jogadores)
+        {
+            await notificador.NotificarAsync(
+                jogador.Pessoa.Id, new CampanhaExcluida(campanha.Nome, guardada.Mestre.Nome), cancellationToken);
+        }
+
+        foreach (var aviso in avisosDeConvite)
+        {
+            await notificador.NotificarAsync(aviso.UserId, aviso.Aviso, cancellationToken);
+        }
+
+        return Vazio.Valor;
+    }
+
+    /// <summary>
+    /// Apaga a campanha, o que é dela no storage e no disco, a chamada e o chat, e manda o CampaignDeleted. Não avisa ninguém
+    /// pelo sininho. Usada na exclusão pelo mestre e no fim do prazo de uma campanha cancelada.
+    /// </summary>
+    public async Task ApagarAsync(Campanha campanha, CancellationToken cancellationToken)
+    {
+        var campanhaId = campanha.Id;
         var imagensDosDocumentosDaCampanha = (await documentos.ConteudosAsync(campanhaId, cancellationToken))
             .SelectMany(imagensDosDocumentos.Paths)
             .ToHashSet();
@@ -251,21 +274,8 @@ public sealed class CampanhaService(
 
         await imagensDosMapasMentais.ApagarSemUsoAsync(imagensDosMapas, cancellationToken);
         await imagensDosDocumentos.ApagarSemUsoAsync(imagensDosDocumentosDaCampanha, cancellationToken);
-        foreach (var jogador in guardada.Jogadores)
-        {
-            await notificador.NotificarAsync(
-                jogador.Pessoa.Id, new CampanhaExcluida(campanha.Nome, guardada.Mestre.Nome), cancellationToken);
-        }
-
-        foreach (var aviso in avisosDeConvite)
-        {
-            await notificador.NotificarAsync(aviso.UserId, aviso.Aviso, cancellationToken);
-        }
-
         await eventos.CampanhaExcluidaAsync(campanha.Id, campanha.Nome, cancellationToken);
         await depoisDoChat(cancellationToken);
-
-        return Vazio.Valor;
     }
 
     public async Task<IReadOnlyList<CampanhaCardResponse>> ListarAsync(Guid userId, CancellationToken cancellationToken)

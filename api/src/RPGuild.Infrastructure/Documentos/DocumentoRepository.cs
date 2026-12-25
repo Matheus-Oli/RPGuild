@@ -138,6 +138,14 @@ public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository,
     {
         await db.Documentos.Where(d => d.CampaignId == campanhaId && d.OwnerId == donoId).ExecuteDeleteAsync(cancellationToken);
         await RemoverPastasDoDonoAsync(campanhaId, donoId, cancellationToken);
+
+        // O ExecuteDelete não mexe no que o contexto já carregou, e a exclusão da conta falharia ao achar os documentos ainda ali.
+        foreach (var entrada in db.ChangeTracker.Entries<Documento>()
+            .Where(e => e.Entity.CampaignId == campanhaId && e.Entity.OwnerId == donoId)
+            .ToList())
+        {
+            entrada.State = EntityState.Detached;
+        }
     }
 
     public async Task<DiarioDaCampanhaResponse?> DiarioAsync(Guid campanhaId, CancellationToken cancellationToken) =>

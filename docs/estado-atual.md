@@ -216,7 +216,14 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 - **`/administracao`**, por um cartão no Perfil que só o administrador vê: Denúncias (Abertas, Contestações, Resolvidas) e Histórico. A criação abre inteira, com Ignorar, Só advertir e Tirar do ar.
 - O administrador escreve para o autor e vê o e-mail pronto antes de enviar. O autor recebe o motivo no sininho e por e-mail, e pode contestar uma vez em `/moderacao/{id}`.
 - Ao publicar, a pessoa confirma que a criação é dela ou que tem permissão.
-- **Parte 2, ainda não feita:** visão geral do uso, contas (suspender e banir) e avisos em pop-up.
+- Funcionamento em `api/README.md`, seção "Administração e denúncias".
+
+## Administrador, parte 2: visão geral, contas e avisos (25/12/2026)
+
+- **Visão geral:** totais, pessoas ativas em 7 e 30 dias, gráfico de contas e campanhas novas, uso por sistema, espaço e memória, último backup e erros recentes. Só totais, nada de dentro das campanhas.
+- **Contas:** busca, suspensão (1, 7, 30 dias ou outro prazo; acaba sozinha) e banimento, sempre com motivo e reversíveis. A pessoa sai na hora e lê o motivo na tela e por e-mail.
+- **Mestre banido:** as campanhas são canceladas. Os jogadores têm 30 dias, em `/campanhas/canceladas/{id}`, para baixar fichas e documentos e levar as criações para a oficina deles. Desfeito nesse prazo, tudo volta.
+- **Avisos:** pop-up para todo mundo, publicado na hora ou agendado, com prévia e contagem de quem leu. No Modo sessão e na chamada de voz aparece pequeno, no canto.
 - Funcionamento em `api/README.md`, seção "Administração e denúncias".
 
 ## Músicas da mesa (22/12/2026)

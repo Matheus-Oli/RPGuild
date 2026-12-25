@@ -44,6 +44,10 @@ export function PrivacidadePage() {
             além da decisão da administração e da contestação do autor.
           </li>
           <li>
+            <strong>Suspensões e banimentos:</strong> o motivo, a data e o prazo, se a sua conta for
+            suspensa ou banida.
+          </li>
+          <li>
             <strong>Avisos no aparelho:</strong> se você ligar os avisos neste aparelho, guardamos o
             endereço que o seu navegador cria para recebê-los. O aviso passa pelo serviço do
             navegador (Google, Apple, Mozilla ou Microsoft) criptografado, e só o seu aparelho
@@ -105,7 +109,12 @@ export function PrivacidadePage() {
             Seu perfil (nome, nick, avatar, o mês em que você entrou no RPGuild, o que você contar
             sobre você, como costuma jogar, seus sistemas favoritos, seu dado e sua bandeja) pode
             ser visto por qualquer pessoa com conta no RPGuild. O seu e-mail nunca aparece para
-            outras pessoas.
+            outras pessoas com conta.
+          </li>
+          <li>
+            A administração do RPGuild vê, de cada conta, o nome, o nick, o e-mail, o avatar, quando
+            ela foi criada, o último acesso e em quantas campanhas a pessoa é mestre. Ela não abre
+            campanhas, fichas nem conversas; do uso do site, vê só totais.
           </li>
           <li>
             As criações públicas da oficina aparecem para qualquer pessoa com conta. As privadas

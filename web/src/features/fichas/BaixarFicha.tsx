@@ -7,7 +7,7 @@ import type { QualquerSistema } from './sistemas/registro'
 const semCatalogo = () => undefined
 
 interface BaixarFichaProps {
-  ficha: Ficha
+  ficha: Pick<Ficha, 'name' | 'portraitUrl' | 'notes'> & { owner: { name: string } }
   def: QualquerSistema
   dados: unknown
   regras: OpcoesDeRegras
