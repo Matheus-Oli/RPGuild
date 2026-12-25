@@ -25,7 +25,7 @@ import {
   type Companheiro,
   type DadosDnd2024,
 } from '../dados'
-import { partesDaCriacao } from '../homebrew'
+import { partesDaCriacao, poderesDaFicha } from '../homebrew'
 import { lerRef, preRequisitoNaoCumprido, type Catalogo, type Numeros } from '../motor'
 import { TIPO_DE_COMPANHEIRO } from '../textos'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
@@ -75,6 +75,29 @@ function Talentos({ cat, n }: { cat: Catalogo | undefined; n: Numeros }) {
           )
         }}
       </ListaEditavel>
+    </>
+  )
+}
+
+/** Os poderes em texto da classe e da subclasse criadas pelo mestre, até o nível atual. */
+function PoderesDaClasse({ poderes }: { poderes: ReturnType<typeof poderesDaFicha> }) {
+  if (!poderes.length) return null
+  return (
+    <>
+      <div className="mg-cab">
+        <span className="lb">Poderes da classe</span>
+      </div>
+      {poderes.map((p) => (
+        <div key={p.id} className="ca-it">
+          <div className="ca-tit">
+            <b className="ca-nome">{p.name}</b>
+            <span className="fx-pq">
+              {p.de}, nível {p.level}
+            </span>
+          </div>
+          {p.text && <span className="fx-pq whitespace-pre-line">{p.text}</span>}
+        </div>
+      ))}
     </>
   )
 }
@@ -136,6 +159,7 @@ export function Caracteristicas() {
   const n = useNumeros()
   const cat = useCatalogo()
   const editavel = useEdicao()
+  const poderes = poderesDaFicha(dados)
   const [nova, setNova] = useState<{ name: string; source: string; text: string } | null>(null)
   const [doCatalogo, setDoCatalogo] = useState(false)
   const mudarLista = (f: (l: Caracteristica[]) => Caracteristica[]) =>
@@ -163,7 +187,11 @@ export function Caracteristicas() {
         itens={dados.features}
         aoMudar={mudarLista}
         nome={(c) => lerRef(cat, c.ref, 'feature').registro?.name ?? c.name}
-        vazio={dados.feats.length ? null : <p className="fx-pq">Nenhuma característica ainda.</p>}
+        vazio={
+          dados.feats.length || poderes.length ? null : (
+            <p className="fx-pq">Nenhuma característica ainda.</p>
+          )
+        }
       >
         {(c, { mudar, remover }) => {
           // Do catálogo: nome e descrição vêm dele (o gravado é a reserva).
@@ -219,6 +247,7 @@ export function Caracteristicas() {
           )
         }}
       </ListaEditavel>
+      <PoderesDaClasse poderes={poderes} />
       <Talentos cat={cat} n={n} />
       {nova ? (
         <div className="ca-form">

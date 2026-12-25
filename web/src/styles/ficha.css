@@ -1952,6 +1952,16 @@
     line-height: 18px;
     color: rgb(var(--tinta-rgb) / 0.72);
   }
+  /* Os nomes das classes com o nível: quebram a linha em vez de passar da caixa. */
+  .ed-nivel > .ed-nv {
+    width: auto;
+    min-width: 0;
+    border: 0;
+    font-size: 16px;
+    line-height: 21px;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
   .ed-nivel .hp-step {
     height: 40px;
   }

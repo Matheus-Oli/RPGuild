@@ -151,9 +151,9 @@ export const NOME_DA_ARMA: Record<(typeof ARMAS_DA_CLASSE)[number], string> = {
 }
 export const TIPOS_DE_CONJURACAO = ['none', 'full', 'half'] as const
 export const NOME_DA_CONJURACAO: Record<(typeof TIPOS_DE_CONJURACAO)[number], string> = {
-  none: 'Não conjura',
-  full: 'Conjura desde o começo',
-  half: 'Conjura menos',
+  none: 'Sem magias',
+  full: 'Conjurador completo',
+  half: 'Meio conjurador',
 }
 
 /** Os poderes são só texto: a ficha mostra no nível certo e não faz conta com eles. */
@@ -621,6 +621,20 @@ export const subclasseServeNa = (
   s: RegistroDoConteudo<'subclass'>,
   classe: RegistroDoConteudo<'class'>,
 ) => s.data.class === (classe.origin === 'homebrew' ? classe.data.key : classe.slug)
+
+/** Os poderes que a classe e a subclasse próprias já deram: só texto, a ficha mostra para ler. */
+export const poderesDaFicha = (d: DadosDnd2024) =>
+  d.identity.classes.flatMap((c) =>
+    [c.ref, c.subclassRef].flatMap((ref) => {
+      const r = ref && d.homebrew.find((x) => x.slug === ref.slug)
+      if (!r) return []
+      const esquema = r.type === 'class' ? esquemaDaClasse : esquemaDaSubclasse
+      return esquema
+        .parse(r.data)
+        .features.filter((f) => f.level <= c.level)
+        .map((f, i) => ({ ...f, id: `${r.slug}-${i}`, de: r.name }))
+    }),
+  )
 
 /** Todas as refs de criações do mestre que a ficha usa. */
 const refsProprias = (d: DadosDnd2024) =>

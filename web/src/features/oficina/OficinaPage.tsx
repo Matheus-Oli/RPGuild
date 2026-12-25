@@ -26,7 +26,7 @@ export function OficinaPage() {
             Crie para qualquer sistema, mostre para os outros e leve para as suas campanhas.
           </p>
         </div>
-        <div className="sm:self-start">
+        <div className="w-full max-w-[420px]">
           <AbasDoCard
             rotulo="O que ver na oficina"
             opcoes={[

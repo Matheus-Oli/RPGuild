@@ -1161,20 +1161,46 @@ As criações próprias do mestre para uma campanha, nos três sistemas (tabela 
 | `POST` | Cria com `{type, name, data}`. Nasce escondida. `type` depende do sistema: veja abaixo. |
 | `PUT /{homebrewId}` | Troca `name` e `data`. |
 | `PUT /{homebrewId}/visibility` | `{visible}`: libera para a mesa ou esconde. |
-| `POST /{homebrewId}/give` | `{characterId, entries?}`: põe uma cópia, com `id` novo, na ficha e manda `CharacterUpdated`. `entries` são as partes que o front montou (`{list, data}`), só nas listas que `RegrasDoHomebrew.ListasDoSistema` permite; no Call of Cthulhu a API monta sozinha. Ocupação, espécie, antecedente e classe respondem 409: quem escolhe é o jogador. |
+| `POST /{homebrewId}/give` | `{characterId, entries?}`: põe uma cópia, com `id` novo, na ficha e manda `CharacterUpdated`. `entries` são as partes que o front montou (`{list, data}`), só nas listas que `RegrasDoHomebrew.ListasDoSistema` permite; no Call of Cthulhu a API monta sozinha. Ocupação, espécie, antecedente, classe e subclasse respondem 409: quem escolhe é o jogador. |
 | `DELETE /{homebrewId}` | Apaga da lista. |
+| `POST /from-workshop` | `{items, saves}` (ids da [oficina](#oficina)): copia para a campanha as criações e as salvas do mestre que forem do sistema dela. Entram escondidas, as que já estão iguais na lista são puladas, e a seção Homebrew é ligada. Responde `{added, skipped}`. |
 
 | Sistema | Tipos |
 | --- | --- |
 | Call of Cthulhu | `weapon`, `spell`, `skill`, `item`, `occupation` |
-| D&D 2024 | `weapon`, `spell`, `item`, `feat`, `species`, `background` |
+| D&D 2024 | `weapon`, `spell`, `item`, `feat`, `species`, `background`, `class`, `subclass` |
 | Fabula Ultima | `weapon`, `armor`, `shield`, `accessory`, `spell`, `heroic`, `class` |
 
-`data` (até 16 KB) é o que o mestre preencheu; os formatos estão no `homebrew.ts` de cada sistema (`web/src/features/fichas/sistemas/`) e, na classe do Fabula, em `fu/classes/proprias.ts`. Quem confere o conteúdo é o front. As fichas guardam cópias: editar ou apagar aqui não muda nenhuma. No D&D, magia, talento, espécie e antecedente vão para `data.homebrew` da ficha com um `slug` novo a cada vez que o mestre salva; no Fabula, a classe vai para `data.homebrewClasses`.
+`data` (até 48 KB) é o que o mestre preencheu; os formatos estão no `homebrew.ts` de cada sistema (`web/src/features/fichas/sistemas/`) e, na classe do Fabula, em `fu/classes/proprias.ts`. Quem confere o conteúdo é o front. As fichas guardam cópias: editar ou apagar aqui não muda nenhuma. No D&D, magia, talento, espécie, antecedente, classe e subclasse vão para `data.homebrew` da ficha com um `slug` novo a cada vez que o mestre salva; no Fabula, a classe vai para `data.homebrewClasses`. A classe do D&D guarda também uma `key`, a mesma em todas as versões: é por ela que a subclasse própria acha a classe. Os poderes das duas são só texto.
 
 A migration `HomebrewDosOutrosSistemas` trocou a regra `coc.homebrew` por `homebrew` e trouxe os antigos itens da campanha do D&D (`campaign_items`) como criações `item`, já liberadas.
 
 **Tempo real:** `HomebrewChanged`. Enquanto a criação está escondida, só o mestre recebe.
+
+## Oficina
+
+As criações que cada pessoa faz fora das campanhas, nos três sistemas, com os mesmos tipos e o mesmo `data` do [Homebrew](#homebrew). Todas as rotas pedem conta.
+
+| Rota (`/api/workshop`) | O que faz |
+| --- | --- |
+| `GET` | As minhas, públicas e privadas. |
+| `POST` | Cria com `{system, type, name, data, public}`. Até 300 por pessoa. |
+| `PUT /{id}` | Troca `name` e `data`. Quem salvou é avisado. |
+| `PUT /{id}/visibility` | `{public}`. |
+| `DELETE /{id}` | Apaga. As cópias de quem salvou continuam. |
+| `GET /users/{nick}` | As públicas de uma pessoa. |
+| `GET /link/{code}` | Uma criação pelo código do link, mesmo privada. |
+| `POST /link/{code}/save` | Salva uma cópia. Até 500 por pessoa. |
+| `GET /saves` | As que salvei, com o aviso de que o autor mudou ou apagou a original. |
+| `PUT /saves/{id}/update` | Troca a cópia pela versão atual do autor. |
+| `DELETE /saves/{id}` | Tira das salvas. |
+
+- **Salvar é a única reação:** o contador da criação é o número de pessoas que a têm salva.
+- **A cópia não muda sozinha:** editar avisa quem salvou (`workshop_item_updated`), uma vez só até a pessoa atualizar. Apagar não avisa.
+- **Link:** o código não muda. Uma criação que volta a ser privada continua abrindo para quem tem o link.
+- O perfil público traz `workshopCount`, o número de criações públicas.
+
+**Modelo:** tabelas `workshop_items` e `workshop_saves` (migration `Oficina`), FK cascade para `users`. Apagar a criação mantém a cópia de quem salvou.
 
 ## Conteúdo D&D (seed)
 
@@ -1335,6 +1361,7 @@ Um serviço central, o `Notificador` (`INotificador.NotificarAsync(userId, aviso
 | `document_published`      | 28  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}` (`name` e `nick` do autor)                                                                                                              |
 | `document_updated`        | 29  | sim     | —          | os membros, menos o autor                                                  | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
 | `document_shared`         | —   | sim     | —          | o jogador que o dono acabou de escolher para ver um documento privado      | `{documentId, title, campaignId, campaignName, name, nick}`                                                                                                                                         |
+| `workshop_item_updated`   | —   | sim     | —          | quem salvou a criação da oficina que o autor mudou                         | `{title, name, nick}` (`name` e `nick` do autor) |
 | `session_conflict`        | 26  | sim     | —          | o próprio usuário                                                          | `{sessionId, title, campaignId, campaignName, start, durationMin, conflictWithId, conflictWithTitle, conflictWithCampaignId, conflictWithCampaignName, conflictWithStart, conflictWithDurationMin}` |
 
 - O amigo removido (nº 8) não tem tipo: ninguém é avisado.
