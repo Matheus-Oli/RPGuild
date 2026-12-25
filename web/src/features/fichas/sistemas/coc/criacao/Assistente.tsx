@@ -1,3 +1,4 @@
+import { useTituloDaCriacao } from '../../../criacao'
 import { Crown } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FecharModal } from '@/components/comum/Modal'
@@ -58,6 +59,7 @@ export function AssistenteDeCriacao({
   const [tentou, setTentou] = useState(false)
   const [tipoDeNpc, setTipoDeNpc] = useState<'investigator' | 'creature' | null>(null)
   const corpo = useRef<HTMLDivElement>(null)
+  const titulo = useTituloDaCriacao(mestre)
   const { criar, criando, erro, erroNoNome } = useCriarFicha(campanha, aoCriar)
   const opcoes = useOpcoesDeRegras(campanha.id, campanha.ruleOptions)
   const epoca = epocaDa(opcoes.era)
@@ -143,7 +145,7 @@ export function AssistenteDeCriacao({
     <>
       <div className="ed-cab cr-cab">
         <div className="nf-tit">
-          <h2 id="nf-tit">{mestre ? 'Novo NPC' : 'Nova ficha'}</h2>
+          <h2 id="nf-tit">{titulo}</h2>
           {mestre && (
             <span className="npc-selo">
               <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC

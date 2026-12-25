@@ -14,6 +14,8 @@ export interface FichaNaPrevia {
   id: string
   name: string
   portraitUrl: string | null
+  /** Personagem pronto: ao apagar a conta, volta para o mestre. */
+  isReady: boolean
   updatedAt: string
 }
 

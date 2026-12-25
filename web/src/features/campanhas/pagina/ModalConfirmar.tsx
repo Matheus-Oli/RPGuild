@@ -12,6 +12,8 @@ interface ModalConfirmarProps {
   texto: ReactNode
   /** O botão que confirma ("EXCLUIR PASTA"). */
   rotulo: string
+  /** O mesmo botão enquanto a ação roda. */
+  rotuloEnviando?: string
   /** Roda a ação; se falhar, o erro aparece no modal. */
   onConfirmar: () => Promise<void>
   /**
@@ -28,6 +30,7 @@ export function ModalConfirmar({
   titulo,
   texto,
   rotulo,
+  rotuloEnviando = 'EXCLUINDO…',
   onConfirmar,
   tom = 'perigo',
 }: ModalConfirmarProps) {
@@ -83,7 +86,7 @@ export function ModalConfirmar({
               onClick={() => void confirmar()}
               disabled={enviando}
             >
-              {enviando ? 'EXCLUINDO…' : rotulo}
+              {enviando ? rotuloEnviando : rotulo}
             </Button>
           </div>
         </div>

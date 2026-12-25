@@ -9,6 +9,8 @@ import {
   Pencil,
   RotateCcw,
   Trash2,
+  Undo2,
+  UserRoundCheck,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -43,7 +45,10 @@ import { ModalExcluirFicha } from './ModalExcluirFicha'
 import { RetratoDaFicha } from './RetratoDaFicha'
 import { ContextoDasRolagens } from './rolagens/contexto'
 import { PainelDeRolagens, RolagensNoCelular } from './rolagens/PainelDeRolagens'
-import { linkDasFichas } from './regras'
+import { FaixaDoPronto } from './prontos/FaixaDoPronto'
+import { ModalDevolver } from './prontos/ModalDevolver'
+import { useAcoesDoPronto } from './prontos/useAcoesDoPronto'
+import { linkDasFichas, prontaComJogador } from './regras'
 import { IndicadorDeSalvamento } from './IndicadorDeSalvamento'
 import { useFichaNaTela } from './useFichaNaTela'
 
@@ -62,6 +67,12 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
   const [editando, setEditando] = useState(false)
   const [menu, setMenu] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
+  const [devolvendo, setDevolvendo] = useState(false)
+  const { converter } = useAcoesDoPronto(campanha.id)
+  const mestre = campanha.role === 'gm'
+  const emUso = prontaComJogador(ficha)
+  // Quem só olha um personagem pronto não vê as rolagens: o histórico é do dono e do mestre.
+  const comRolagens = ficha.canEdit || mestre
   const excluiuAqui = useRef(false)
   const navigate = useNavigate()
   const tituloRef = useTextoQueCabe<HTMLHeadingElement>(16)
@@ -122,14 +133,24 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
       </Link>
 
       <header className="fx-cabecalho">
-        <RetratoDaFicha ficha={ficha} mudar={mudar} className="fx-retrato" />
+        <RetratoDaFicha
+          ficha={ficha}
+
+          mudar={mudar}
+          className="fx-retrato"
+        />
         <div className="fx-quem">
           <Link to={`/campanhas/${campanha.id}`} className="fx-campanha">
             {campanha.name}
           </Link>
           <div className="fx-nome-linha">
             <h1 ref={tituloRef}>{ficha.name}</h1>
-            {ficha.isNpc && (
+            {ficha.isReady && (
+              <span className="pp-selo">
+                <UserRoundCheck aria-hidden="true" size={13} strokeWidth={2} /> Personagem pronto
+              </span>
+            )}
+            {ficha.isNpc && !ficha.isReady && (
               <span className="npc-selo">
                 <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC
               </span>
@@ -153,10 +174,10 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
               <def.AcoesDoCabecalho />
             </ContextoDaFicha.Provider>
           )}
-          {!ficha.canEdit && (
+          {!ficha.canEdit && (mestre || !ficha.isReady) && (
             <span className="fx-pq">
               Ficha de {ficha.owner.name}.{' '}
-              {campanha.role === 'gm' && ['dnd2024', 'coc', 'fu'].includes(campanha.system.slug)
+              {mestre && ['dnd2024', 'coc', 'fu'].includes(campanha.system.slug)
                 ? 'Você muda PV, nível, XP e dinheiro; o resto, só o dono.'
                 : 'Só o dono edita.'}
             </span>
@@ -217,21 +238,42 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                 aDireita
                 rotulo="Mais ações"
               >
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="perigo"
-                  onClick={() => setExcluindo(true)}
-                >
-                  <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} /> Excluir ficha
-                </button>
+                {ficha.isNpc && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => void converter(ficha.id, !ficha.isReady)}
+                  >
+                    {ficha.isReady ? (
+                      <Crown aria-hidden="true" size={16} strokeWidth={1.8} />
+                    ) : (
+                      <UserRoundCheck aria-hidden="true" size={16} strokeWidth={1.8} />
+                    )}{' '}
+                    {ficha.isReady ? 'Virar NPC' : 'Virar personagem pronto'}
+                  </button>
+                )}
+                {emUso ? (
+                  <button type="button" role="menuitem" onClick={() => setDevolvendo(true)}>
+                    <Undo2 aria-hidden="true" size={16} strokeWidth={1.8} /> Devolver ao mestre
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="perigo"
+                    onClick={() => setExcluindo(true)}
+                  >
+                    <Trash2 aria-hidden="true" size={16} strokeWidth={1.8} /> Excluir ficha
+                  </button>
+                )}
               </MenuSuspenso>
             </span>
           )}
         </div>
       </header>
 
-      {ficha.isNpc && ficha.canEdit && (
+      {ficha.isReady && <FaixaDoPronto ficha={ficha} mestre={mestre} />}
+      {ficha.isNpc && !ficha.isReady && ficha.canEdit && (
         <div className="npc-faixa" role="note">
           <span className="npc-ico" aria-hidden="true">
             <Crown size={18} strokeWidth={1.8} />
@@ -243,7 +285,16 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
         </div>
       )}
 
-      {ficha.canEdit && (
+      {emUso && ficha.canEdit && (
+        <ModalDevolver
+          campanhaId={campanha.id}
+          ficha={ficha}
+          aberto={devolvendo}
+          onFechar={() => setDevolvendo(false)}
+          aoDevolver={() => void navigate(voltar)}
+        />
+      )}
+      {ficha.canEdit && !emUso && (
         <ModalExcluirFicha
           ficha={ficha}
           aberto={excluindo}
@@ -323,10 +374,12 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                       aoMudar={layout.mudarPC}
                     />
                   </div>
-                  <ColunaLateral>
-                    <PainelDeRolagens {...aberta.conteudoDasRolagens} />
-                    {def.SempreAVista && <def.SempreAVista />}
-                  </ColunaLateral>
+                  {(comRolagens || def.SempreAVista) && (
+                    <ColunaLateral>
+                      {comRolagens && <PainelDeRolagens {...aberta.conteudoDasRolagens} />}
+                      {def.SempreAVista && <def.SempreAVista />}
+                    </ColunaLateral>
+                  )}
                   {bandejaAberta && (
                     <PainelDaBandeja campanha={campanha} como="flutuante" fichaId={ficha.id} />
                   )}
@@ -334,7 +387,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
               ))}
 
             <BotoesFlutuantes>
-              {celular && <RolagensNoCelular {...aberta.conteudoDasRolagens} />}
+              {celular && comRolagens && <RolagensNoCelular {...aberta.conteudoDasRolagens} />}
               <BotaoDaBandeja campanha={campanha} />
               <BotaoDaJanelaDaCampanha
                 aberta={janelaAberta}

@@ -1,3 +1,4 @@
+import { useTituloDaCriacao } from '../../../criacao'
 import { Crown } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
@@ -106,6 +107,7 @@ export function AssistenteDeCriacao({
   const [tentou, setTentou] = useState(false)
   const corpo = useRef<HTMLDivElement>(null)
   const obter = useObter()
+  const titulo = useTituloDaCriacao(mestre)
   const { criar, criando, erro, erroNoNome } = useCriarFicha(campanha, aoCriar)
 
   // As regras da mesa: sem a rolagem 4d6, quem estava nela vale como arranjo padrão (com aviso no passo).
@@ -274,7 +276,7 @@ export function AssistenteDeCriacao({
     <>
       <div className="ed-cab cr-cab">
         <div className="nf-tit">
-          <h2 id="nf-tit">{mestre ? 'Novo NPC' : 'Nova ficha'}</h2>
+          <h2 id="nf-tit">{titulo}</h2>
           {mestre && (
             <span className="npc-selo">
               <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC

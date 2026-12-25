@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { Entrada } from '@/components/comum/Campos'
 import { cn } from '@/lib/utils'
 
@@ -11,20 +12,28 @@ export interface AbaDaSecao<Id extends string> {
 
 interface AbasProps<Id extends string> {
   rotulo: string
-  abas: [AbaDaSecao<Id>, AbaDaSecao<Id>]
+  abas: AbaDaSecao<Id>[]
   atual: Id
   onTrocar: (id: Id) => void
 }
 
-/** As duas abas do protótipo, com a pílula azul que desliza de uma para a outra. */
+/** As abas do protótipo (duas ou três), com a pílula azul que desliza de uma para a outra. */
 export function Abas<Id extends string>({ rotulo, abas, atual, onTrocar }: AbasProps<Id>) {
-  const posicao = atual === abas[1].id ? 100 : 0
+  const posicao = Math.max(
+    0,
+    abas.findIndex((a) => a.id === atual),
+  )
   return (
-    <div className="fx-abas" role="tablist" aria-label={rotulo}>
+    <div
+      className="fx-abas"
+      role="tablist"
+      aria-label={rotulo}
+      style={{ '--abas': abas.length } as CSSProperties}
+    >
       <span
         className="fx-pilula"
         aria-hidden="true"
-        style={{ transform: `translateX(${posicao}%)` }}
+        style={{ transform: `translateX(${posicao * 100}%)` }}
       />
       {abas.map((aba) => (
         <button

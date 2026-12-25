@@ -53,6 +53,8 @@ export interface EventosDaCampanha {
   }
   CharacterUpdated: { characterId: string; campaignId: string; patch: unknown; updatedAt: string }
   CharacterDeleted: { characterId: string; campaignId: string }
+  /** Um personagem pronto foi ligado, desligado, escolhido ou devolvido; a tela busca de novo. */
+  ReadyCharactersChanged: { characterId: string; campaignId: string }
   RollCreated: Rolagem
   RollRevealed: Rolagem
   /** Call of Cthulhu: a rolagem mudou depois de criada (Sorte gasta, ou forçada por outra). */
@@ -132,6 +134,7 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'LeaveRequestChanged',
   'CharacterUpdated',
   'CharacterDeleted',
+  'ReadyCharactersChanged',
   'RollCreated',
   'RollRevealed',
   'RollUpdated',

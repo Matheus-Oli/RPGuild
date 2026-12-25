@@ -45,7 +45,7 @@ export function GrupoNaSessao({
   const [busca, setBusca] = useState('')
 
   const jogadores = membros.filter((m) => m.role === 'player')
-  const npcs = fichas.filter((f) => f.isNpc)
+  const npcs = fichas.filter((f) => f.isNpc && !f.isReady)
   const linhas: { chave: string; ficha?: FichaDaLista; membro?: Membro }[] =
     aba === 'jogadores'
       ? jogadores.map((m) => ({
