@@ -182,16 +182,19 @@ Decisões do Matheus (1C, 2A, 3B, 4A com a seção opcional, 5A), na branch `fea
 
 - **O mestre edita PV, nível, XP e dinheiro do jogador** em dois lugares: EDITAR no painel do jogador (seção Jogadores) e nos próprios campos da ficha do jogador. A API aceita do mestre só essas chaves de `data` (`CamposDoMestre`): D&D `hp.current/temp`, `identity.xp`, `coins` e `levelUpsGranted`; CoC `hp`, `magic`, `sanity` e `luck` (current) e `finances`; FU `hp/mp/ip.current`, `level`, `exp` e `inventory.zenit`.
 - **Nível no D&D:** o mestre não troca o número; clica em "Liberar subida de nível" (`data.levelUpsGranted`). O jogador vê o aviso ao lado do "Subir de nível", e cada nível confirmado no assistente gasta uma subida liberada (o assistente não trava sem ela).
-- **Item da campanha (D&D):** o mestre deixa o item disponível (`campaign_items`, `GET/POST/PUT/DELETE /api/campaigns/{id}/items`, evento `CampaignItemsChanged`); cada jogador pega uma cópia pela aba "Do mestre" do Adicionar item, quantas vezes quiser. A cópia leva `fromGm` (marca "mestre") e não muda quando o original é editado ou apagado.
+- **Item da campanha (D&D):** desde 25/12/2026 faz parte do Homebrew (abaixo). O jogador continua pegando uma cópia pela aba "Do mestre" do Adicionar item, com a marca "mestre".
 - **Configurações da campanha** (22/12/2026): saíram do popup e viraram uma área do menu lateral (Dados, Seções, Regras da mesa, Jogadores, Excluir); no celular, tela cheia. Regras agrupadas por livro, com explicação curta, busca e filtro das ligadas. Cada cartão da lista de campanhas tem uma engrenagem.
-- **Seção "Itens do grupo"** na página da campanha, entre Mapa e Relógios, **opcional**: o mestre liga em Configurações, Seções (`optionalRules` `groupItems`, só D&D e FU). D&D: itens da campanha. FU: estoque de materiais (só o mestre), pedidos de fabricação (mestre aprova ou recusa; jogador vê e cancela os dele) e baú de tecnosferas (mestre passa para qualquer ficha; jogador pega para a própria), cada parte com a regra dela ligada. Recolher material e devolver esfera ao baú continuam na ficha.
+- **Seção "Itens do grupo"** na página da campanha, entre Mapa e Relógios, **opcional**: o mestre liga em Configurações, Seções (`optionalRules` `groupItems`, só FU): estoque de materiais (só o mestre), pedidos de fabricação (mestre aprova ou recusa; jogador vê e cancela os dele) e baú de tecnosferas (mestre passa para qualquer ficha; jogador pega para a própria), cada parte com a regra dela ligada. Recolher material e devolver esfera ao baú continuam na ficha.
 
-## Homebrew da campanha no Call of Cthulhu (24/12/2026)
+## Homebrew da campanha (Call of Cthulhu em 24/12/2026; D&D e Fabula Ultima em 25/12/2026)
 
-- **Seção "Homebrew"** no Grupo, opcional (Configurações, Seções; `optionalRules` `coc.homebrew`; vem desligada). O mestre cria armas, magias, perícias, itens e ocupações completas (perícias, conta dos pontos e faixa de Crédito).
+- **Seção "Homebrew"** no Grupo, opcional (Configurações, Seções; `optionalRules` `homebrew`; vem desligada). O que o mestre cria:
+  - Call of Cthulhu: armas, magias, perícias, itens e ocupações completas (perícias, conta dos pontos e faixa de Crédito).
+  - D&D 2024: armas, magias, itens (também os do catálogo), talentos, espécies e antecedentes. Classe e subclasse ficaram para depois.
+  - Fabula Ultima: armas, armaduras, escudos, acessórios, feitiços, poderes heroicos e classes (PV, PM, PI, itens marciais e rituais entram na conta; o efeito dos cinco poderes é só texto).
 - Cada criação nasce escondida. O mestre libera para a mesa toda ou usa "Dar para…" e põe direto na ficha de um jogador.
-- **Na ficha**, as liberadas são o grupo "Da campanha", no topo das listas de adicionar arma, feitiço e perícia, e a lista "Adicionar item da campanha".
-- **Na criação do personagem**, a ocupação tem duas abas: "Padrão" e "Criadas pelo mestre". As perícias da campanha entram nas escolhas e nos pontos.
+- **Na ficha**, as liberadas ficam no grupo "Da campanha" das listas de adicionar ou, no D&D, nos botões "Arma da campanha", "Magia da campanha" e "Talento da campanha". Talento, classe e poder heroico aparecem também ao subir de nível.
+- **Na criação do personagem**, a ocupação (Call of Cthulhu), a espécie e o antecedente (D&D) e a classe (Fabula) têm duas abas: "Padrão" e "Criadas pelo mestre". No Call of Cthulhu, as perícias da campanha entram nas escolhas e nos pontos.
 - As fichas guardam cópias: editar ou apagar na lista não muda ninguém. Criaturas ficam de fora (são fichas de NPC).
 - Funcionamento em `api/README.md`, seção "Homebrew".
 
