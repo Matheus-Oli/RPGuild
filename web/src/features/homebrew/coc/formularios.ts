@@ -9,7 +9,7 @@ import {
 import {
   idDaSugestao,
   lerOcupacao,
-  sugestaoDaCriacao,
+  sugestoesDaCampanha,
   type DadosDaOcupacao,
 } from '@/features/fichas/sistemas/coc/homebrew'
 import type { OpcaoDePericia } from '@/features/fichas/sistemas/coc/ocupacoes'
@@ -25,11 +25,10 @@ import {
   type FormDaPericia,
   type FormDoItem,
 } from './CamposSimples'
-import { foraDaFaixa, lerInteiro, type Formulario } from './tipos'
+import { foraDaFaixa, lerInteiro, paraTexto } from '../numeros'
+import type { Formulario } from '../tipos'
 
 /** O que cada tipo de criação lê, confere e grava; os campos na tela ficam nos `Campos…`. */
-
-const paraTexto = (n: number | null) => (n === null ? '' : String(n))
 
 export const FORMULARIO_DA_ARMA: Formulario<FormDaArma> = {
   ler: (data) => {
@@ -55,10 +54,9 @@ export const FORMULARIO_DA_ARMA: Formulario<FormDaArma> = {
         : undefined,
     }
   },
-  montar: (f, pericias) => ({
+  montar: (f, criacoes) => ({
     skill: f.skill,
-    skillBase:
-      pericias.map(sugestaoDaCriacao).find((s) => idDaSugestao(s) === f.skill)?.base ?? null,
+    skillBase: sugestoesDaCampanha(criacoes).find((s) => idDaSugestao(s) === f.skill)?.base ?? null,
     damage: f.damage.trim(),
     db: f.db,
     impale: f.impale,
@@ -155,9 +153,9 @@ export const FORMULARIO_DA_OCUPACAO: Formulario<FormDaOcupacao> = {
       vagas: erroDasVagas(f.vagas),
     }
   },
-  montar: (f, pericias) => {
+  montar: (f, criacoes) => {
     const usadas = new Set(f.vagas.flat())
-    const daCampanha = pericias.map(sugestaoDaCriacao).map((s) => ({
+    const daCampanha = sugestoesDaCampanha(criacoes).map((s) => ({
       group: s.grupo,
       name: s.nome,
       base: s.base,

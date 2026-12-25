@@ -107,7 +107,10 @@ function bateComFiltro(
 const opcaoDoRegistro = (r: RegistroDoConteudo): OpcaoNaTela => ({
   valor: r.slug,
   rotulo: r.name,
-  resumo: r.data.summary,
+  resumo:
+    r.origin === 'homebrew'
+      ? ['Criado pelo mestre', r.data.summary].filter(Boolean).join(' · ')
+      : r.data.summary,
   descricao: r.data.description,
 })
 
@@ -203,7 +206,14 @@ export function useOpcoesDaEscolha(
       if (soPericias) return pericias
       if (!lista$ || 'esperar' in lista$) return lista$ ? [] : pericias
       if (!filtrados.registros) return undefined
-      const registros = filtrados.registros
+      // Os do mestre no fim, só na categoria pedida.
+      const doMestre =
+        lista$.tipo === 'feat'
+          ? (regs.talentosDoMestre ?? []).filter((t) =>
+              lista(filtro.category ?? t.data.category).includes(t.data.category),
+            )
+          : []
+      const registros = [...filtrados.registros, ...doMestre]
         .filter((r) => bateComFiltro(r, filtro, armas, extras.nivelDaClasse))
         .filter((r) => !excluir.includes(r.slug))
         .filter((r) => r.type !== 'spell' || naFaixa(r as RegistroDoConteudo<'spell'>))

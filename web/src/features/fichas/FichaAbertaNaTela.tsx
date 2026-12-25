@@ -417,6 +417,7 @@ export function FichaAbertaNaTela({ ficha, campanha }: FichaAbertaNaTelaProps) {
                 aberto={editando}
                 onFechar={() => setEditando(false)}
                 def={def}
+                campanhaId={ficha.campaignId}
                 nome={ficha.name}
                 dados={dados}
                 aoSalvar={(nome, remendo) =>

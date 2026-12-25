@@ -6,8 +6,8 @@ using RPGuild.Application.Homebrew;
 namespace RPGuild.Api.Controllers;
 
 /// <summary>
-/// O homebrew da campanha de Call of Cthulhu: armas, feitiços, perícias, itens e ocupações criados pelo mestre.
-/// Campanha de outro sistema: 409 homebrew_only_coc.
+/// O homebrew da campanha: armas, magias, itens, espécies, classes… criados pelo mestre, conforme o sistema.
+/// Sistema sem homebrew: 409 homebrew_unavailable.
 /// </summary>
 [ApiController]
 [Authorize]
@@ -75,7 +75,7 @@ public sealed class HomebrewController(HomebrewService homebrew) : ControllerBas
     }
 
     /// <summary>
-    /// Só o mestre: põe uma cópia na ficha. Ocupação não se dá (409).
+    /// Só o mestre: põe uma cópia na ficha. O que se escolhe na criação da ficha não se dá (409).
     /// </summary>
     [HttpPost("{homebrewId:guid}/give")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

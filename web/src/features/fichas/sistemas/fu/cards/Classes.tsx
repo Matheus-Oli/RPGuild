@@ -1,12 +1,21 @@
 import { useState } from 'react'
 import { Escolha } from '@/components/comum/Escolha'
-import { BotaoAdicionar, CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
+import {
+  AbasDoCard,
+  BotaoAdicionar,
+  CampoDeTexto,
+  CampoNumerico,
+  TextoLongo,
+} from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { CLASSES, classeDoCatalogo, NOME_DO_ATLAS, type ClasseFu } from '../classes'
 import { efeitoDaHeroica, efeitoDaSkill, type EfeitoDaSkill } from '../efeitos'
+import { DA_CAMPANHA } from '../../../homebrew'
+import { comAClassePropria } from '../classes/proprias'
 import { heroicaDoCatalogo } from '../heroicas'
+import { useClassesDaCampanha, useDaCampanha, type ClasseDaCampanha } from '../homebrew'
 import { fazProjects, fazRituals, marciaisLiberados } from '../motor'
 import {
   type ClasseDoPersonagem,
@@ -65,9 +74,15 @@ function Liberados() {
   return <p className="fx-pq m-0">Pelas classes: {partes.join(' · ')}.</p>
 }
 
+const origemDaClasse = (c: ClasseFu) =>
+  c.propria
+    ? 'Criada pelo mestre'
+    : `${c.livro ? NOME_DO_ATLAS[c.livro] : 'Livro básico'}, p. ${c.pagina}`
+
 /** As classes do personagem (até três não dominadas), com as Skills e as Heroic Skills. */
-export function Classes() {
-  const { dados, mudarDados } = useFu()
+export function Classes({ criadaPeloMestre = false }: { criadaPeloMestre?: boolean }) {
+  const { dados, mudarDados, ficha, naCriacao } = useFu()
+  const daCampanha = useClassesDaCampanha(dados, ficha.campaignId)
   const editavel = useEdicao()
   const [nova, setNova] = useState<ClasseFu | null>(null)
   const mudarLista = (mudar: (l: ClasseDoPersonagem[]) => ClasseDoPersonagem[]) =>
@@ -134,7 +149,10 @@ export function Classes() {
             }))}
             aoMudar={(skill) => {
               if (!skill) return
-              mudarLista((l) => [...l, novaClasse(novoId(), nova, skill)])
+              mudarDados((d) => ({
+                classes: [...d.classes, novaClasse(novoId(), nova, skill)],
+                homebrewClasses: comAClassePropria(d.homebrewClasses, nova.id),
+              }))
               setNova(null)
             }}
           />
@@ -143,23 +161,12 @@ export function Classes() {
       {editavel &&
         !nova &&
         (pode ? (
-          <Escolha
-            rotulo="Adicionar classe"
-            acao
-            compacta
-            placeholder="Adicionar classe…"
-            className="fu-adicionar"
-            valor=""
-            opcoes={[
-              ...CLASSES.map((k) => ({
-                valor: k.id,
-                rotulo: k.nome,
-                desligada: jaTem.has(k.id),
-                detalhe: jaTem.has(k.id) ? 'já tem' : undefined,
-              })),
-              { valor: LIVRE, rotulo: 'Classe livre (escrever à mão)' },
-            ]}
-            aoMudar={(v) => v && escolherClasse(v)}
+          <NovaClasse
+            daCampanha={daCampanha}
+            comAbas={!!naCriacao}
+            mestre={criadaPeloMestre}
+            jaTem={jaTem}
+            aoEscolher={escolherClasse}
           />
         ) : (
           <span className="fx-pq">
@@ -169,6 +176,76 @@ export function Classes() {
         ))}
       <Heroicas />
     </div>
+  )
+}
+
+const DE_ONDE = [
+  { id: 'padrao', rotulo: 'Padrão' },
+  { id: 'mestre', rotulo: 'Criadas pelo mestre' },
+] as const
+
+/** A lista de classes: na criação do personagem, em duas abas; na ficha, numa lista só. */
+function NovaClasse({
+  daCampanha,
+  comAbas,
+  mestre,
+  jaTem,
+  aoEscolher,
+}: {
+  /** null: a campanha não usa homebrew. */
+  daCampanha: ClasseDaCampanha[] | null
+  comAbas: boolean
+  mestre: boolean
+  jaTem: Set<string | null>
+  aoEscolher: (valor: string) => void
+}) {
+  const [aba, setAba] = useState<(typeof DE_ONDE)[number]['id']>('padrao')
+  const doMestre = (daCampanha ?? []).map((x) => ({
+    valor: x.classe.id,
+    rotulo: x.classe.nome,
+    grupo: comAbas ? undefined : DA_CAMPANHA,
+    desligada: x.jaTem,
+    detalhe: x.jaTem ? 'já tem' : x.escondida ? '(escondida)' : undefined,
+  }))
+  const doLivro = [
+    ...CLASSES.map((k) => ({
+      valor: k.id,
+      rotulo: k.nome,
+      grupo: !comAbas && doMestre.length ? 'Do livro' : undefined,
+      desligada: jaTem.has(k.id),
+      detalhe: jaTem.has(k.id) ? 'já tem' : undefined,
+    })),
+    {
+      valor: LIVRE,
+      rotulo: 'Classe livre (escrever à mão)',
+      grupo: !comAbas && doMestre.length ? 'Do livro' : undefined,
+    },
+  ]
+  const soDoMestre = comAbas && daCampanha !== null && aba === 'mestre'
+  return (
+    <>
+      {comAbas && daCampanha && (
+        <AbasDoCard rotulo="De onde vem a classe" opcoes={DE_ONDE} valor={aba} aoMudar={setAba} />
+      )}
+      {soDoMestre && !doMestre.length ? (
+        <p className="fx-pq">
+          {mestre
+            ? 'Você ainda não criou nenhuma. Crie na página da campanha, em Homebrew.'
+            : 'O mestre ainda não liberou nenhuma.'}
+        </p>
+      ) : (
+        <Escolha
+          rotulo="Adicionar classe"
+          acao
+          compacta
+          placeholder="Adicionar classe…"
+          className="fu-adicionar"
+          valor=""
+          opcoes={soDoMestre ? doMestre : comAbas ? doLivro : [...doMestre, ...doLivro]}
+          aoMudar={(v) => v && aoEscolher(v)}
+        />
+      )}
+    </>
   )
 }
 
@@ -216,7 +293,7 @@ function ClasseDoCatalogo({
           <span className="fu-classe-nome">
             <b>{classe.nome}</b>
             <DicaInfo
-              texto={`${classe.frase} benefícios iniciais: ${textoDosBeneficios(classe.beneficios)}. ${classe.livro ? NOME_DO_ATLAS[classe.livro] : 'Livro básico'}, p. ${classe.pagina}.`}
+              texto={`${classe.frase} benefícios iniciais: ${textoDosBeneficios(classe.beneficios)}. ${origemDaClasse(classe)}.`}
             />
           </span>
         }
@@ -371,6 +448,7 @@ function ClasseLivre({
 function Heroicas() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
+  const daCampanha = useDaCampanha('heroic')
   const devidas = heroicasDevidas(dados)
   const faltam = devidas - dados.heroicSkills.length
   if (!devidas && !dados.heroicSkills.length) return null
@@ -407,7 +485,7 @@ function Heroicas() {
                     maxLength={60}
                     aoMudar={(name) => mudar({ name })}
                   />
-                  <CampoDeTexto
+                  <TextoLongo
                     className="fu-heroica-nota"
                     rotulo="O que ela faz"
                     placeholder="O que ela faz"
@@ -439,6 +517,7 @@ function Heroicas() {
           placeholder="Escolher poder heroico…"
           valor=""
           opcoes={[
+            ...daCampanha.opcoes,
             ...heroicasParaEscolher(dados).map(({ heroica, bloqueio }) => ({
               valor: heroica.id,
               rotulo: heroica.nome,
@@ -452,7 +531,7 @@ function Heroicas() {
             })),
             { valor: LIVRE, rotulo: 'Poder heroico livre (escrever à mão)', grupo: 'Outras' },
           ]}
-          aoMudar={(v) => v && escolher(v)}
+          aoMudar={(v) => v && (daCampanha.adicionar(v) || escolher(v))}
         />
       )}
     </div>

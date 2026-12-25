@@ -1,9 +1,27 @@
+import type { Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
 import { Pilulas } from '../../../componentes/campos'
 import { decimal } from '../motor/numeros'
 import { TAMANHOS, type Tamanho } from '../dados'
 import { NOME_DO_TAMANHO } from '../textos'
-import { Bloco, Cartoes, Contagem, Detalhe, EscolhasDoPasso, PilulasMultiplas } from './componentes'
+import {
+  Bloco,
+  Cartoes,
+  CartoesComAbas,
+  Contagem,
+  Detalhe,
+  EscolhasDoPasso,
+  PilulasMultiplas,
+} from './componentes'
 import type { PropsDoPasso } from './passos'
+
+const cartaoDaEspecie = (s: RegistroDoConteudo<'species'>) => ({
+  id: `${s.origin}:${s.slug}`,
+  titulo: s.name,
+  subtitulo: `${s.data.sizeOptions
+    .map((t) => NOME_DO_TAMANHO[t as Tamanho] ?? t)
+    .join(' ou ')} · ${decimal(s.data.speedMeters)} m`,
+  selo: s.origin === 'legacy' ? 'Legacy' : undefined,
+})
 
 /**
  * Passo 3: a espécie (tamanho, deslocamento, traços, subespécie/linhagem e escolha de tamanho) e
@@ -28,20 +46,19 @@ export function PassoEspecie(p: PropsDoPasso) {
         {!listas.especies ? (
           <p className="fx-pq">Carregando as espécies…</p>
         ) : (
-          <Cartoes
+          <CartoesComAbas
             rotulo="Espécie"
+            nome="espécie"
+            mestre={p.mestre}
             valor={estado.especie ? `${estado.especie.origin}:${estado.especie.slug}` : null}
             aoEscolher={(id) => {
-              const [origin, slug] = id.split(':') as ['2024' | 'legacy', string]
+              const [origin, slug] = id.split(':') as [Ref['origin'], string]
               mudar({ especie: { slug, origin }, subespecie: null, tamanho: null })
             }}
-            itens={listas.especies.map((s) => ({
-              id: `${s.origin}:${s.slug}`,
-              titulo: s.name,
-              subtitulo: `${s.data.sizeOptions
-                .map((t) => NOME_DO_TAMANHO[t as Tamanho] ?? t)
-                .join(' ou ')} · ${decimal(s.data.speedMeters)} m`,
-              selo: s.origin === 'legacy' ? 'Legacy' : undefined,
+            itens={listas.especies.map(cartaoDaEspecie)}
+            doMestre={p.doMestre?.species.map((s) => ({
+              ...cartaoDaEspecie(s),
+              selo: p.doMestre?.escondidos.has(s.slug) ? 'Escondida' : undefined,
             }))}
           />
         )}

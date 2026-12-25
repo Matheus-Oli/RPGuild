@@ -440,8 +440,12 @@
     font-family: var(--font-cinzel);
     font-size: 15px;
   }
+  .fu-heroica {
+    flex-wrap: wrap;
+  }
   .fu-heroica-nota {
-    flex: 2 1 auto;
+    order: 1;
+    flex: 1 1 100%;
     min-width: 0;
   }
   .fu-motor {
@@ -642,6 +646,7 @@
     gap: 6px;
   }
   .fu-ofensivo {
+    display: inline-block;
     margin-left: 6px;
     padding: 0 6px;
     border: 1px solid var(--vinho);
@@ -668,8 +673,7 @@
     width: 56px;
   }
   .fu-feitico-livre .fu-feitico-notas {
-    flex: 1 1 220px;
-    width: auto;
+    flex: 1 1 100%;
   }
   .fu-lancar {
     padding: 8px 10px;
@@ -715,9 +719,6 @@
   }
 
   @container (max-width: 460px) {
-    .fu-heroica {
-      flex-wrap: wrap;
-    }
     .fu-freq {
       grid-template-columns: minmax(0, 1fr);
     }

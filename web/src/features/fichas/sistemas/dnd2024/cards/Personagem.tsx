@@ -11,6 +11,7 @@ import {
   Pilulas,
   TextoLongo,
 } from '../../../componentes/campos'
+import { DaCampanha } from '../../../componentes/DaCampanha'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
@@ -24,6 +25,7 @@ import {
   type Companheiro,
   type DadosDnd2024,
 } from '../dados'
+import { partesDaCriacao } from '../homebrew'
 import { lerRef, preRequisitoNaoCumprido, type Catalogo, type Numeros } from '../motor'
 import { TIPO_DE_COMPANHEIRO } from '../textos'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
@@ -263,6 +265,7 @@ export function Caracteristicas() {
             Característica personalizada
           </BotaoAdicionar>
           <BotaoAdicionar onClick={() => setDoCatalogo(true)}>Do catálogo</BotaoAdicionar>
+          <DaCampanha rotulo="Talento da campanha" tipos={['feat']} partes={partesDaCriacao} />
         </div>
       )}
       <CaracteristicaDoCatalogo aberto={doCatalogo} onFechar={() => setDoCatalogo(false)} />

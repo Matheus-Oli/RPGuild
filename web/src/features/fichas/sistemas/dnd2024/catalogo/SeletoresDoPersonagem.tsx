@@ -11,6 +11,8 @@ import {
 } from '@/lib/api/conteudo'
 import type { Remendo } from '../../../remendo'
 import { SISTEMA } from '../criacao/catalogo'
+import { useCriadosPeloMestre } from '../criadosPeloMestre'
+import { copiaDoProprio } from '../homebrew'
 import { pvFixoPorNivel, type DadosDnd2024 } from '../dados'
 import { Escolha } from '@/components/comum/Escolha'
 
@@ -21,7 +23,8 @@ import { Escolha } from '@/components/comum/Escolha'
  * apaga só as `choices` do dono trocado (`<type>:<slug>:<id>`).
  */
 
-const valorDaRef = (ref: Ref | undefined) => (ref ? `${ref.origin}/${ref.slug}` : '')
+const valorDaRef = (ref: Pick<Ref, 'origin' | 'slug'> | undefined) =>
+  ref ? `${ref.origin}/${ref.slug}` : ''
 
 function Seletor({
   rotulo,
@@ -30,6 +33,7 @@ function Seletor({
   aoEscolher,
   permitidos,
   desligado,
+  doMestre = [],
 }: {
   rotulo: string
   tipo: TipoDoConteudo
@@ -38,9 +42,14 @@ function Seletor({
   /** Só esses slugs (as subclasses da classe, as subespécies da espécie). */
   permitidos?: string[]
   desligado?: boolean
+  /** As criações do mestre que também podem ser escolhidas. */
+  doMestre?: { slug: string; name: string }[]
 }) {
   const lista = useListagemDoConteudo(SISTEMA, tipo)
-  const itens = (lista.data ?? []).filter((i) => !permitidos || permitidos.includes(i.slug))
+  const itens = [
+    ...(lista.data ?? []).filter((i) => !permitidos || permitidos.includes(i.slug)),
+    ...doMestre.map(({ slug, name }) => ({ slug, name, origin: 'homebrew' as const })),
+  ]
   return (
     <div className="ed-campo">
       <span className="lb">{rotulo}</span>
@@ -52,7 +61,12 @@ function Seletor({
         opcoes={itens.map((i) => ({
           valor: valorDaRef(i),
           rotulo: i.name,
-          detalhe: i.origin === 'legacy' ? '(Legacy)' : undefined,
+          detalhe:
+            i.origin === 'legacy'
+              ? '(Legacy)'
+              : i.origin === 'homebrew'
+                ? '(do mestre)'
+                : undefined,
         }))}
         aoMudar={(v) => {
           const item = itens.find((i) => valorDaRef(i) === v)
@@ -72,9 +86,11 @@ interface Pendente {
 }
 
 export function SeletoresDoPersonagem({
+  campanhaId,
   dados,
   aoMudar,
 }: {
+  campanhaId: string
   dados: DadosDnd2024
   aoMudar: (remendo: Remendo<DadosDnd2024>) => void
 }) {
@@ -92,6 +108,21 @@ export function SeletoresDoPersonagem({
     RegistroDoConteudo<'species'> | undefined
   useRegistroDoConteudo(SISTEMA, id.backgroundRef ?? null)
   useRegistroDoConteudo(SISTEMA, id.subspeciesRef ?? null)
+
+  const daCampanha = useCriadosPeloMestre(campanhaId)
+  /** As da campanha e a que a ficha já usa (o mestre pode ter mudado ou apagado a dele). */
+  const proprios = (tipo: 'species' | 'background', atual: Ref | undefined) => {
+    const lista: { slug: string; name: string }[] = daCampanha?.[tipo] ?? []
+    const usada = dados.homebrew.find((r) => r.type === tipo && r.slug === atual?.slug)
+    return usada && !lista.some((r) => r.slug === usada.slug) ? [...lista, usada] : lista
+  }
+  /** A escolhida leva a cópia dela para a ficha. */
+  const copiaDe = (ref: Ref | null): Remendo<DadosDnd2024> => {
+    const copia = ref?.origin === 'homebrew' && copiaDoProprio(ref.slug)
+    return copia && !dados.homebrew.some((r) => r.slug === copia.slug)
+      ? { homebrew: [...dados.homebrew, copia] }
+      : {}
+  }
 
   /**
    * Troca o dono: sem escolhas gravadas dele, troca na hora; com escolhas, pede confirmação e,
@@ -150,10 +181,12 @@ export function SeletoresDoPersonagem({
           rotulo="Espécie"
           tipo="species"
           valor={id.speciesRef}
+          doMestre={proprios('species', id.speciesRef)}
           desligado={!!pendente}
           aoEscolher={(ref) =>
             trocar([id.speciesRef, id.subspeciesRef], {
               identity: { speciesRef: ref, subspeciesRef: null },
+              ...copiaDe(ref),
             })
           }
         />
@@ -169,8 +202,11 @@ export function SeletoresDoPersonagem({
           rotulo="Antecedente"
           tipo="background"
           valor={id.backgroundRef}
+          doMestre={proprios('background', id.backgroundRef)}
           desligado={!!pendente}
-          aoEscolher={(ref) => trocar([id.backgroundRef], { identity: { backgroundRef: ref } })}
+          aoEscolher={(ref) =>
+            trocar([id.backgroundRef], { identity: { backgroundRef: ref }, ...copiaDe(ref) })
+          }
         />
         <Seletor
           rotulo="Classe"

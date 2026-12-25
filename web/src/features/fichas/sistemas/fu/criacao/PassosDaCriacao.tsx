@@ -18,7 +18,13 @@ import { classeDoCatalogo, NOME_DO_ATLAS } from '../classes'
 import { ATRIBUTOS, type Atributo, type Dado } from '../dados'
 import { ARMADURAS, ARMAS, ESCUDOS, type EquipamentoDoCatalogo } from '../equipamento'
 import { vagasDeFeiticos } from '../feiticos'
-import { adicionar, espacoDoItem, motivoParaNaoComprar } from '../inventario'
+import { EQUIPAMENTOS, itemDaCriacao, useDaCampanha } from '../homebrew'
+import {
+  adicionar,
+  espacoDoItem,
+  motivoParaNaoComprar,
+  motivoParaNaoComprarItem,
+} from '../inventario'
 import { numerosDaArma, slTotal } from '../motor'
 import { NIVEIS_DO_ATRIBUTO } from '../niveis'
 import { NOME_DO_ESPACO, NOME_DO_TIPO, resumoDoItem } from '../resumoDoItem'
@@ -413,7 +419,7 @@ export function PassoAtributos({ estado: e, mudar }: PropsDoPasso) {
 // ---------------------------------------------------------------- 3. Classes
 
 /** Passo 3: o card Classes da ficha, com a regra das duas ou três classes (p. 160). */
-export function PassoClasses({ estado: e }: PropsDoPasso) {
+export function PassoClasses({ estado: e, mestre }: PropsDoPasso) {
   const n = e.dados.level
   return (
     <Bloco titulo="Classes">
@@ -424,7 +430,7 @@ export function PassoClasses({ estado: e }: PropsDoPasso) {
         Cada nível numa classe é um poder novo ou +1 NP num que acumula. A classe nova dá os
         benefícios iniciais; no nível 10 ela é dominada e dá um poder heroico.
       </p>
-      <Classes />
+      <Classes criadaPeloMestre={mestre} />
       <Gadgets />
     </Bloco>
   )
@@ -506,20 +512,32 @@ export function PassoEquipamento(p: PropsDoPasso) {
   const principal = d.inventory.items.find((i) => i.id === d.equipment.mainHand)
   const duasMaos = !!principal && !!numerosDaArma(principal)?.duasMaos
 
-  const opcoes: OpcaoDaEscolha[] = GRUPOS.flatMap(([grupo, itens]) =>
-    itens
-      .filter((x) => x.custo > 0)
-      .map((x) => {
-        const motivo = motivoParaNaoComprar(rascunho, x)
-        return {
-          valor: x.id,
-          rotulo: x.nome,
-          grupo,
-          detalhe: motivo ?? `${x.custo} z`,
-          desligada: !!motivo,
-        }
-      }),
-  )
+  const daCampanha = useDaCampanha(...EQUIPAMENTOS)
+  const opcoes: OpcaoDaEscolha[] = [
+    ...daCampanha.criacoes.map((c, i) => {
+      const item = itemDaCriacao(c)
+      const motivo = motivoParaNaoComprarItem(rascunho, item)
+      return {
+        ...daCampanha.opcoes[i],
+        detalhe: motivo ?? `${item.cost} z`,
+        desligada: !!motivo,
+      }
+    }),
+    ...GRUPOS.flatMap(([grupo, itens]) =>
+      itens
+        .filter((x) => x.custo > 0)
+        .map((x) => {
+          const motivo = motivoParaNaoComprar(rascunho, x)
+          return {
+            valor: x.id,
+            rotulo: x.nome,
+            grupo,
+            detalhe: motivo ?? `${x.custo} z`,
+            desligada: !!motivo,
+          }
+        }),
+    ),
+  ]
 
   const rolar = async () => {
     const r = await rolarSemFicha(
@@ -560,6 +578,7 @@ export function PassoEquipamento(p: PropsDoPasso) {
             valor=""
             opcoes={opcoes}
             aoMudar={(id) => {
+              if (daCampanha.adicionar(id)) return
               const x = GRUPOS.flatMap(([, l]) => l).find((i) => i.id === id)
               if (x && !motivoParaNaoComprar(rascunho, x))
                 mudarDados((atual) => adicionar(atual, x))

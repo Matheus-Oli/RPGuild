@@ -65,9 +65,9 @@ export const SECOES: SecaoDoMenu[] = [
   { id: 'mapa', titulo: 'Mapa', icone: Map },
   // Só com a seção ligada pelo mestre em Configurações, Seções.
   { id: 'mapas-mentais', titulo: 'Mapas mentais', icone: Network },
-  // Só no D&D e no Fabula Ultima, com a seção ligada pelo mestre em Configurações, Seções.
+  // Só no Fabula Ultima, com a seção ligada pelo mestre em Configurações, Seções.
   { id: 'itens', titulo: 'Itens do grupo', icone: Package },
-  // Só no Call of Cthulhu, com a seção ligada pelo mestre em Configurações, Seções.
+  // Com a seção ligada pelo mestre em Configurações, Seções.
   { id: 'homebrew', titulo: 'Homebrew', icone: Hammer },
   // Só para o mestre (os jogadores controlam o volume pela pílula da música).
   { id: 'musicas', titulo: 'Músicas', icone: Music },

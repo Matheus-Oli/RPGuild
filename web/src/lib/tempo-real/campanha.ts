@@ -94,13 +94,7 @@ export interface EventosDaCampanha {
     esferaId: string | null
     action: 'created' | 'updated' | 'deleted' | 'moved'
   }
-  /** D&D: um item que o mestre deixou disponível na campanha mudou; a tela busca de novo. */
-  CampaignItemsChanged: {
-    campaignId: string
-    itemId: string
-    action: 'created' | 'updated' | 'deleted'
-  }
-  /** Call of Cthulhu: uma criação do mestre mudou (escondida, só ele recebe); a tela busca de novo. */
+  /** Homebrew: uma criação do mestre mudou (escondida, só ele recebe); a tela busca de novo. */
   HomebrewChanged: {
     campaignId: string
     homebrewId: string
@@ -153,7 +147,6 @@ const EVENTOS: NomeDoEventoDaCampanha[] = [
   'CraftingRequestChanged',
   'TechnospheresChanged',
   'VehiclesChanged',
-  'CampaignItemsChanged',
   'HomebrewChanged',
   'MusicChanged',
   'MindMapChanged',

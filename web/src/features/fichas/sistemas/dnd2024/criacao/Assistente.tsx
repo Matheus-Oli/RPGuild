@@ -5,10 +5,11 @@ import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { useOpcoesDeRegras } from '@/lib/api/campanhas'
-import type { Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
+import { origemDoSlug, type Ref, type RegistroDoConteudo } from '@/lib/api/conteudo'
 import { cn } from '@/lib/utils'
 import { useCriarFicha } from '../../../useCriarFicha'
 import type { PropsDoAssistente } from '../../tipos'
+import { useCriadosPeloMestre } from '../criadosPeloMestre'
 import { numerosDaFicha } from '../motor'
 import { slugsDaLinha } from '../motor/catalogo'
 import { useCatalogoDaFicha } from '../useCatalogoDaFicha'
@@ -43,8 +44,9 @@ const TELAS: Record<IdDoPasso, (p: PropsDoPasso) => React.ReactNode> = {
   resumo: Resumo,
 }
 
-const refs = <T extends string>(tipo: T, slugs: string[], origin: Ref['origin'] = '2024'): Ref[] =>
-  [...new Set(slugs)].map((slug) => ({ type: tipo, slug, origin }))
+/** Sem origem, a de cada slug (os criados pelo mestre têm o próprio). */
+const refs = <T extends string>(tipo: T, slugs: string[], origin?: Ref['origin']): Ref[] =>
+  [...new Set(slugs)].map((slug) => ({ type: tipo, slug, origin: origin ?? origemDoSlug(slug) }))
 
 const registrosDe = <T extends RegistroDoConteudo>(
   lista: Ref[],
@@ -137,10 +139,15 @@ export function AssistenteDeCriacao({
   const idiomas = useRegistrosDoTipo('language')
   const tendencias = useRegistrosDoTipo('alignment')
 
+  const doMestre = useCriadosPeloMestre(campanha.id)
+
   const classe = classes.registros?.find((c) => c.slug === estado.classe) ?? null
-  const antecedente = antecedentes.registros?.find((b) => b.slug === estado.antecedente) ?? null
+  const antecedente =
+    [...(antecedentes.registros ?? []), ...(doMestre?.background ?? [])].find(
+      (b) => b.slug === estado.antecedente,
+    ) ?? null
   const especie =
-    especies.registros?.find(
+    [...(especies.registros ?? []), ...(doMestre?.species ?? [])].find(
       (s) => s.slug === estado.especie?.slug && s.origin === estado.especie.origin,
     ) ?? null
 
@@ -173,6 +180,7 @@ export function AssistenteDeCriacao({
     especie,
     subespecie,
     talentos: new Map(),
+    talentosDoMestre: doMestre?.feat,
   }
   const slugsDosTalentos = [
     ...(antecedente?.data.feat ? [antecedente.data.feat.slug] : []),
@@ -236,6 +244,8 @@ export function AssistenteDeCriacao({
     numeros,
     ficha,
     campanhaId: campanha.id,
+    mestre,
+    doMestre,
     opcoes,
     listas: {
       classes: classes.registros,

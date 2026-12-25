@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { usarClassesProprias } from './classes/proprias'
 
 /**
  * Estrutura do `data` da ficha de Fabula Ultima, versão 1. O front define, a API não valida. A ficha
@@ -118,7 +119,7 @@ const tipoDeDano = z.enum([
  * dano (HR + n) e tipo, mãos, alcance. Armadura e escudo: Defense fixa (armadura marcial) ou bônus,
  * Magic Defense, Initiative. Acessório: bônus de Defense, Magic Defense e Initiative.
  */
-const esquemaDosNumeros = objeto({
+export const esquemaDosNumeros = objeto({
   category: z
     .enum([
       'arcane',
@@ -337,6 +338,19 @@ const formaDoTemporario = {
 }
 const efeitoTemporario = z.object(formaDoTemporario)
 
+export const esquemaDoFeitico = item({
+  catalog: textoOuNulo(),
+  className: texto(),
+  name: texto(),
+  mp: inteiro(0, 999, 0),
+  target: texto(),
+  duration: texto(),
+  offensive: simNao(),
+  notes: texto(),
+  damage: inteiroOuNulo(-99, 999),
+  damageType: tipoDeDano.nullable().catch(null),
+})
+
 const esquema = z.object({
   version: z.literal(VERSAO).catch(VERSAO),
   system: z.literal('fu').catch('fu'),
@@ -382,6 +396,17 @@ const esquema = z.object({
       skills: lista(z.object({ catalog: texto(), level: inteiro(1, 10, 1) })),
     }),
   ),
+  /**
+   * As classes criadas pelo mestre que a ficha usa (`classes[].catalog` = `slug`): a cópia daqui é a
+   * que vale, mesmo que ele edite ou apague a dele. Quem lê o `data` é `classes/proprias.ts`.
+   */
+  homebrewClasses: lista(
+    z.object({
+      slug: z.string().min(1),
+      name: texto(),
+      data: z.record(z.string(), z.unknown()).catch({}),
+    }),
+  ),
   heroicSkills: lista(item({ catalog: textoOuNulo(), name: texto(), notes: texto() })),
   /** Ids de itens do inventário (passo 6). */
   equipment: objeto({
@@ -414,20 +439,7 @@ const esquema = z.object({
    * os números vêm do catálogo. Livre (`catalog` null): tudo escrito, com o "n" do dano (HR + n) e o
    * tipo, se causar dano.
    */
-  spells: lista(
-    item({
-      catalog: textoOuNulo(),
-      className: texto(),
-      name: texto(),
-      mp: inteiro(0, 999, 0),
-      target: texto(),
-      duration: texto(),
-      offensive: simNao(),
-      notes: texto(),
-      damage: inteiroOuNulo(-99, 999),
-      damageType: tipoDeDano.nullable().catch(null),
-    }),
-  ),
+  spells: lista(esquemaDoFeitico),
   /**
    * Arcanos do Arcanist (passo 8): os vinculados (`catalog` = id em `arcanos.ts`, ou null num Arcano
    * criado pelo grupo, com os textos escritos) e o id do que está invocado agora (null = nenhum).
@@ -774,7 +786,9 @@ export type DadosFu = z.output<typeof esquema>
 
 /** Lê o `data` da API. Nunca quebra: o que não bate vira o padrão. */
 export function lerDados(bruto: unknown): DadosFu {
-  return esquema.parse(typeof bruto === 'object' && bruto !== null ? bruto : {})
+  const d = esquema.parse(typeof bruto === 'object' && bruto !== null ? bruto : {})
+  usarClassesProprias(d.homebrewClasses)
+  return d
 }
 
 export const dadosIniciais = (): DadosFu => lerDados({})

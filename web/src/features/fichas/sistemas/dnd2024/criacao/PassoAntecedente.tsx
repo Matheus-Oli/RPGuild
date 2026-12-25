@@ -1,8 +1,15 @@
+import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { Pilulas } from '../../../componentes/campos'
 import type { Atributo, Pericia } from '../dados'
 import { NOME_DA_PERICIA, NOME_DO_ATRIBUTO } from '../textos'
-import { Bloco, Cartoes, Detalhe, EscolhasDoPasso } from './componentes'
+import { Bloco, CartoesComAbas, Detalhe, EscolhasDoPasso } from './componentes'
 import type { PropsDoPasso } from './passos'
+
+const cartaoDoAntecedente = (b: RegistroDoConteudo<'background'>) => ({
+  id: b.slug,
+  titulo: b.name,
+  subtitulo: (b.data.abilityOptions ?? []).map((a) => NOME_DO_ATRIBUTO[a].sigla).join(', '),
+})
 
 /**
  * Passo 2: o antecedente. Aumentos de atributo (+2/+1 ou +1/+1/+1 entre os 3 dele), o talento de
@@ -21,18 +28,19 @@ export function PassoAntecedente(p: PropsDoPasso) {
         {!listas.antecedentes ? (
           <p className="fx-pq">Carregando os antecedentes…</p>
         ) : (
-          <Cartoes
+          <CartoesComAbas
             rotulo="Antecedente"
+            nome="antecedente"
+            masculino
+            mestre={p.mestre}
             valor={estado.antecedente}
             aoEscolher={(slug) =>
               mudar({ antecedente: slug, mais2: null, mais1: null, equipamentoDoAntecedente: 'A' })
             }
-            itens={listas.antecedentes.map((b) => ({
-              id: b.slug,
-              titulo: b.name,
-              subtitulo: (b.data.abilityOptions ?? [])
-                .map((a) => NOME_DO_ATRIBUTO[a].sigla)
-                .join(', '),
+            itens={listas.antecedentes.map(cartaoDoAntecedente)}
+            doMestre={p.doMestre?.background.map((b) => ({
+              ...cartaoDoAntecedente(b),
+              selo: p.doMestre?.escondidos.has(b.slug) ? 'Escondido' : undefined,
             }))}
           />
         )}

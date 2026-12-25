@@ -1,4 +1,4 @@
-import type { Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
+import { origemDoSlug, type Ref, type RegistroDoConteudo } from '@/lib/api/conteudo'
 import type { Remendo } from '../../../remendo'
 import { valoresDa, type EscolhaAtiva } from '../criacao/escolhas'
 import {
@@ -10,6 +10,7 @@ import {
   type Magia,
   type RegistroDeNivel,
 } from '../dados'
+import { comOsProprios } from '../homebrew'
 import { danoDaMagia } from '../motor'
 import { doGrimorio, talentosEscolhidos, type RegistrosDoNivel } from './escolhas'
 import { chaveDoAumento, type EstadoDoNivel } from './estado'
@@ -108,7 +109,7 @@ export function aplicarNivel(
   const abilityIncreases = [...d.abilityIncreases]
   talentosEscolhidos(ativas, e).forEach(({ ativa, slug }, i) => {
     const t = r.talentos.get(slug)
-    const refDoTalento: Ref = t ? refDe(t) : { type: 'feat', slug, origin: '2024' }
+    const refDoTalento: Ref = t ? refDe(t) : { type: 'feat', slug, origin: origemDoSlug(slug) }
     const id = `talento-${marca}-${i}`
     feats.push({ id, ref: refDoTalento, source: ativa.prefixo, atLevel: nivelTotal })
     registro.featIds.push(id)
@@ -174,7 +175,7 @@ export function aplicarNivel(
   }
 
   return {
-    dados: {
+    dados: comOsProprios({
       ...d,
       identity: { ...d.identity, classes },
       choices,
@@ -182,7 +183,7 @@ export function aplicarNivel(
       abilityIncreases,
       spellcasting: { ...d.spellcasting, spells, spellbook },
       levelUps: [...d.levelUps, registro],
-    },
+    }),
     registro,
   }
 }

@@ -4,58 +4,24 @@ import { AvisoDoFormulario, Campo, Entrada } from '@/components/comum/Campos'
 import { Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { mensagemDoErro } from '@/lib/api/formulario'
-import {
-  NOME_MAXIMO_DA_CRIACAO,
-  type Criacao,
-  type CriacaoSalva,
-  type TipoDeCriacao,
-} from '@/lib/api/homebrew'
-import {
-  FORMULARIO_DA_ARMA,
-  FORMULARIO_DA_MAGIA,
-  FORMULARIO_DA_OCUPACAO,
-  FORMULARIO_DA_PERICIA,
-  FORMULARIO_DO_ITEM,
-} from './formularios'
-import { TEXTOS_DO_TIPO, type Erros, type Formulario } from './tipos'
+import { NOME_MAXIMO_DA_CRIACAO, type Criacao, type CriacaoSalva } from '@/lib/api/homebrew'
+import type { Erros, TipoDoSistema } from './tipos'
 
 interface Props {
-  tipo: TipoDeCriacao
+  tipo: TipoDoSistema
   /** Sem ela, é uma criação nova. */
   criacao?: Criacao
-  /** As perícias criadas nesta campanha (as armas e as ocupações podem usá-las). */
-  pericias: Criacao[]
+  /** Todas as da campanha (umas podem usar as outras). */
+  criacoes: Criacao[]
   /** Se falhar, o erro aparece no modal. */
   aoSalvar: (c: CriacaoSalva) => Promise<void>
   onFechar: () => void
 }
 
 /** Criar ou editar uma criação do mestre. Monte só quando abrir. */
-export function ModalDaCriacao(p: Props) {
-  switch (p.tipo) {
-    case 'weapon':
-      return <ModalDoTipo {...p} formulario={FORMULARIO_DA_ARMA} />
-    case 'spell':
-      return <ModalDoTipo {...p} formulario={FORMULARIO_DA_MAGIA} />
-    case 'skill':
-      return <ModalDoTipo {...p} formulario={FORMULARIO_DA_PERICIA} />
-    case 'item':
-      return <ModalDoTipo {...p} formulario={FORMULARIO_DO_ITEM} />
-    case 'occupation':
-      return <ModalDoTipo {...p} formulario={FORMULARIO_DA_OCUPACAO} />
-  }
-}
-
-function ModalDoTipo<F>({
-  tipo,
-  criacao,
-  pericias,
-  aoSalvar,
-  onFechar,
-  formulario,
-}: Props & { formulario: Formulario<F> }) {
+export function ModalDaCriacao({ tipo, criacao, criacoes, aoSalvar, onFechar }: Props) {
+  const { textos, formulario } = tipo
   const id = useId()
-  const textos = TEXTOS_DO_TIPO[tipo]
   const [nome, setNome] = useState(criacao?.name ?? '')
   const [f, setF] = useState(() => formulario.ler(criacao?.data ?? null))
   const [erros, setErros] = useState<Erros>({})
@@ -80,7 +46,7 @@ function ModalDoTipo<F>({
     }
     setEnviando(true)
     try {
-      await aoSalvar({ name: nome.trim(), data: formulario.montar(f, pericias) })
+      await aoSalvar({ name: nome.trim(), data: formulario.montar(f, criacoes) })
       onFechar()
     } catch (falha) {
       setErro(mensagemDoErro(falha))
@@ -118,7 +84,7 @@ function ModalDoTipo<F>({
             id={id}
             f={f}
             erros={erros}
-            pericias={pericias}
+            criacoes={criacoes}
             mudar={(r) => {
               setF((x) => ({ ...x, ...r }))
               setErros((x) => ({

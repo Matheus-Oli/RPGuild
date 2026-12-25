@@ -194,8 +194,8 @@ const tourDoJogadorSemMapasMentais: Tour = {
 }
 
 /**
- * Com o Homebrew ligado (Call of Cthulhu), um passo a mais depois das fichas. A versão sobe só aqui,
- * para o passo não reabrir o tour em quem não tem a seção: a próxima versão dos tours é a 7.
+ * Com o Homebrew ligado, um passo a mais depois das fichas. A versão sobe só aqui, para o passo não
+ * reabrir o tour em quem não tem a seção: a próxima versão dos tours é a 7.
  */
 const comHomebrew = (tour: Tour, texto: string): Tour => ({
   ...tour,
@@ -205,20 +205,40 @@ const comHomebrew = (tour: Tour, texto: string): Tour => ({
   ),
 })
 
-const PARA_O_JOGADOR =
-  'As armas, magias, perícias, itens e ocupações que o mestre criou. Para usar, procure "Da campanha" nas listas de adicionar da sua ficha.'
+/** O que dá para criar em cada sistema, no meio da frase. */
+const CRIACOES: Record<string, string> = {
+  coc: 'armas, magias, perícias, itens e ocupações',
+  dnd2024: 'armas, magias, itens, talentos, espécies e antecedentes',
+  fu: 'equipamento, feitiços, poderes heroicos e classes',
+}
 
 // Prontos aqui fora: o tour precisa ser o mesmo objeto a cada desenho da página.
-const DO_MESTRE_COM_HOMEBREW = comHomebrew(
-  tourDaCampanhaDoMestre,
-  'Crie armas, magias, perícias, itens e ocupações da sua mesa. Tudo nasce escondido: libere para os jogadores quando quiser, ou dê direto para a ficha de um deles.',
+const COM_HOMEBREW = Object.fromEntries(
+  Object.entries(CRIACOES).map(([sistema, criacoes]) => {
+    const paraOJogador = `Aqui ficam as criações do mestre: ${criacoes}. Para usar, procure "Da campanha" nas listas de adicionar da sua ficha.`
+    return [
+      sistema,
+      {
+        mestre: comHomebrew(
+          tourDaCampanhaDoMestre,
+          `Crie ${criacoes} da sua mesa. Tudo nasce escondido: libere para os jogadores quando quiser, ou dê direto para a ficha de um deles.`,
+        ),
+        jogador: comHomebrew(tourDaCampanhaDoJogador, paraOJogador),
+        jogadorSemMapas: comHomebrew(tourDoJogadorSemMapasMentais, paraOJogador),
+      },
+    ]
+  }),
 )
-const DO_JOGADOR_COM_HOMEBREW = comHomebrew(tourDaCampanhaDoJogador, PARA_O_JOGADOR)
-const DO_JOGADOR_SEM_MAPAS_COM_HOMEBREW = comHomebrew(tourDoJogadorSemMapasMentais, PARA_O_JOGADOR)
 
 /** O tour da página da campanha para quem está vendo, com as seções que ela tem. */
-export function tourDaCampanha(tem: { mestre: boolean; mapasMentais: boolean; homebrew: boolean }) {
-  if (tem.mestre) return tem.homebrew ? DO_MESTRE_COM_HOMEBREW : tourDaCampanhaDoMestre
-  if (tem.mapasMentais) return tem.homebrew ? DO_JOGADOR_COM_HOMEBREW : tourDaCampanhaDoJogador
-  return tem.homebrew ? DO_JOGADOR_SEM_MAPAS_COM_HOMEBREW : tourDoJogadorSemMapasMentais
+export function tourDaCampanha(tem: {
+  mestre: boolean
+  mapasMentais: boolean
+  /** O sistema da campanha, quando ela tem a seção Homebrew. */
+  homebrew: string | null
+}) {
+  const com = tem.homebrew ? COM_HOMEBREW[tem.homebrew] : undefined
+  if (tem.mestre) return com?.mestre ?? tourDaCampanhaDoMestre
+  if (tem.mapasMentais) return com?.jogador ?? tourDaCampanhaDoJogador
+  return com?.jogadorSemMapas ?? tourDoJogadorSemMapasMentais
 }

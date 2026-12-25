@@ -1067,8 +1067,8 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Nome")
                         .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
                         .HasColumnName("name");
 
                     b.Property<string>("Payload")
@@ -1093,44 +1093,6 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_campaign_homebrew_campaign_id");
 
                     b.ToTable("campaign_homebrew", (string)null);
-                });
-
-            modelBuilder.Entity("RPGuild.Domain.ItensDaCampanha.ItemDaCampanha", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<Guid>("CampaignId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("campaign_id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Nome")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
-                        .HasColumnName("name");
-
-                    b.Property<string>("Payload")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("payload");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.HasKey("Id")
-                        .HasName("pk_campaign_items");
-
-                    b.HasIndex("CampaignId")
-                        .HasDatabaseName("ix_campaign_items_campaign_id");
-
-                    b.ToTable("campaign_items", (string)null);
                 });
 
             modelBuilder.Entity("RPGuild.Domain.LinksDeConvite.LinkDeConvite", b =>
@@ -2873,16 +2835,6 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_homebrew_campaigns_campaign_id");
-                });
-
-            modelBuilder.Entity("RPGuild.Domain.ItensDaCampanha.ItemDaCampanha", b =>
-                {
-                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
-                        .WithMany()
-                        .HasForeignKey("CampaignId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_campaign_items_campaigns_campaign_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.LinksDeConvite.LinkDeConvite", b =>

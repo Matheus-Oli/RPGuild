@@ -7,6 +7,7 @@ import {
   type RegistroDoConteudo,
 } from '@/lib/api/conteudo'
 import type { DadosDnd2024 } from './dados'
+import { usarProprios } from './homebrew'
 import { refsDaFicha, temRef, type Catalogo } from './motor'
 
 const SISTEMA = 'dnd2024'
@@ -23,6 +24,7 @@ async function carregarCatalogo(
   d: DadosDnd2024,
   signal: AbortSignal,
 ): Promise<Catalogo> {
+  usarProprios(d.homebrew)
   const cat = new Map<string, RegistroDoConteudo | null>()
   for (let i = 0; i < VOLTAS; i++) {
     const faltam = refsDaFicha(d, cat).filter((r) => !cat.has(textoDaRef(r)))
@@ -54,7 +56,11 @@ const assinatura = (d: DadosDnd2024) =>
 export function useCatalogoDaFicha(d: DadosDnd2024 | undefined): Catalogo | undefined {
   const queryClient = useQueryClient()
   const ativa = !!d && temRef(d)
-  const chave = useMemo(() => (d && ativa ? assinatura(d) : ''), [d, ativa])
+  const chave = useMemo(() => {
+    if (!d || !ativa) return ''
+    usarProprios(d.homebrew)
+    return assinatura(d)
+  }, [d, ativa])
   const consulta = useQuery({
     queryKey: [...chaveDoConteudo(SISTEMA), 'ficha', chave],
     queryFn: ({ signal }) => carregarCatalogo(queryClient, d!, signal),

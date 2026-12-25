@@ -3,7 +3,7 @@ import { Escolha } from '@/components/comum/Escolha'
 import { cn } from '@/lib/utils'
 import type { TipoDeDano } from '@/lib/api/rolagens'
 import { useCampanha } from '@/lib/api/campanhas'
-import { CampoDeTexto, CampoNumerico } from '../../../componentes/campos'
+import { CampoDeTexto, CampoNumerico, TextoLongo } from '../../../componentes/campos'
 import { DicaInfo } from '../../../componentes/DicaInfo'
 import { useEdicao } from '../../../componentes/edicao'
 import { BotaoRemover } from '../../../componentes/ListaEditavel'
@@ -35,6 +35,7 @@ import {
   vagasDeFeiticos,
   type FeiticoDaFicha,
 } from '../feiticos'
+import { useDaCampanha } from '../homebrew'
 import { armasNasMaos, beneficiosDaFera, slTotal, textoDasParcelas } from '../motor'
 import { atualDa, emCrisis, perder, recuperar } from '../regras'
 import {
@@ -72,6 +73,7 @@ const sinal = (n: number) => `${n > 0 ? '+' : '−'} ${Math.abs(n)}`
 export function Feiticos() {
   const { dados, mudarDados } = useFu()
   const editavel = useEdicao()
+  const daCampanha = useDaCampanha('spell')
   const [aberto, setAberto] = useState<string | null>(null)
   const [aviso, setAviso] = useState('')
   const [danos, setDanos] = useState<DanoParaMandar[]>([])
@@ -114,19 +116,22 @@ export function Feiticos() {
             compacta
             placeholder="Aprender feitiço…"
             valor=""
-            opcoes={FEITICOS.map((x) => {
-              const motivo = motivoParaNaoAprender(dados, x)
-              return {
-                valor: x.id,
-                rotulo: x.nome,
-                grupo: SKILL_DOS_FEITICOS[x.classe].classe,
-                detalhe:
-                  motivo ??
-                  `${x.mp}${x.porAlvo ? ' × alvo' : ''} PM${x.ofensivo ? ' · ofensivo' : ''}`,
-                desligada: !!motivo,
-              }
-            })}
-            aoMudar={aprender}
+            opcoes={[
+              ...daCampanha.opcoes,
+              ...FEITICOS.map((x) => {
+                const motivo = motivoParaNaoAprender(dados, x)
+                return {
+                  valor: x.id,
+                  rotulo: x.nome,
+                  grupo: SKILL_DOS_FEITICOS[x.classe].classe,
+                  detalhe:
+                    motivo ??
+                    `${x.mp}${x.porAlvo ? ' × alvo' : ''} PM${x.ofensivo ? ' · ofensivo' : ''}`,
+                  desligada: !!motivo,
+                }
+              }),
+            ]}
+            aoMudar={(id) => daCampanha.adicionar(id) || aprender(id)}
           />
           <button
             type="button"
@@ -351,7 +356,7 @@ function FeiticoLivre({
           )}
         </>
       )}
-      <CampoDeTexto
+      <TextoLongo
         rotulo="O que o feitiço faz"
         placeholder="O que ele faz"
         className="fu-feitico-notas"

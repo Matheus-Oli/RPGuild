@@ -2,22 +2,25 @@ import { useEffect, useState } from 'react'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import type { Ref, RegistroDoConteudo } from '@/lib/api/conteudo'
-import { useItensDaCampanha, type ItemDaCampanha } from '@/lib/api/itensDaCampanha'
+import type { Criacao } from '@/lib/api/homebrew'
 import {
   AbasDoCard,
   BotaoAdicionar,
   CampoDeTexto,
   CampoNumerico,
 } from '../../../componentes/campos'
+import { DicaInfo } from '../../../componentes/DicaInfo'
 import { novoId, useEdicao } from '../../../componentes/edicao'
 import { EdicaoDoMestre } from '../../../componentes/EdicaoDoMestre'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { useTextoQueCabe } from '../../../componentes/useTextoQueCabe'
+import { remendoDasPartes, useHomebrewDaCampanha } from '../../../homebrew'
 import { MAXIMO_DE_SINTONIZADOS, pesoEmKg, sintonizados } from '../calculos'
 import { ModalDoCatalogo } from '../catalogo/ModalDoCatalogo'
 import { NomeDoCatalogo } from '../catalogo/NomeDoCatalogo'
 import { useRegistros, useRegistrosDoTipo } from '../criacao/catalogo'
 import type { DadosDnd2024, ItemDoInventario } from '../dados'
+import { esquemaDoItem, partesDaCriacao, resumoDoItem } from '../homebrew'
 import { cargaDaFicha, lerRef, nomeDoItem, pesoDoItem } from '../motor'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import { DicaDoNumero } from './DicaDoNumero'
@@ -86,7 +89,6 @@ function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
                     <CampoDeTexto
                       rotulo="Item"
                       placeholder="Item"
-                      title={it.notes || undefined}
                       valor={it.name}
                       aoMudar={(name) => mudar({ name })}
                     />
@@ -97,6 +99,7 @@ function Lista({ onde, titulo }: { onde: Onde; titulo: string }) {
                     )}
                   </>
                 )}
+                {it.notes && <DicaInfo texto={it.notes} />}
                 {it.fromGm && (
                   <span className="fx-tag mestre" title="Dado pelo mestre">
                     mestre
@@ -181,7 +184,9 @@ const vazio = { name: '', qty: '1', weight: '', notes: '' }
 /** "Adicionar item": o Personalizado e os itens que o mestre deixou na campanha (os do livro, pelo "Do catálogo"). */
 function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: () => void }) {
   const { mudarDados, ficha } = useDnd()
-  const [aba, setAba] = useState<(typeof ABAS)[number]['id']>('pers')
+  const doMestre = useHomebrewDaCampanha(ficha.campaignId, 'item')
+  const [escolhida, setAba] = useState<(typeof ABAS)[number]['id']>('pers')
+  const aba = doMestre.length ? escolhida : 'pers'
   const [form, setForm] = useState(vazio)
   const [onde, setOnde] = useState<Onde>('backpack')
   const cancelarRef = useTextoQueCabe<HTMLButtonElement>()
@@ -216,7 +221,9 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
         <FecharModal onClick={fechar} className="static" />
       </div>
       <div className="ed-corpo">
-        <AbasDoCard rotulo="Origem do item" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+        {doMestre.length > 0 && (
+          <AbasDoCard rotulo="Origem do item" opcoes={ABAS} valor={aba} aoMudar={setAba} />
+        )}
         {aba === 'pers' ? (
           <>
             <label className="ed-campo">
@@ -264,14 +271,7 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
             </div>
           </>
         ) : (
-          <ItensDoMestre
-            campanhaId={ficha.campaignId}
-            onde={onde}
-            aoMudarOnde={setOnde}
-            aoAdicionar={(i) =>
-              mudarDados((d) => ({ inventory: { [onde]: [...d.inventory[onde], i] } }))
-            }
-          />
+          <ItensDoMestre itens={doMestre} onde={onde} aoMudarOnde={setOnde} />
         )}
       </div>
       <div className="ed-pe">
@@ -294,80 +294,39 @@ function ModalAdicionarItem({ aberto, onFechar }: { aberto: boolean; onFechar: (
   )
 }
 
-/** O item da campanha copiado para o inventário: id novo e a marca "mestre". */
-function copiaDoItem(i: ItemDaCampanha): ItemDoInventario {
-  const d = i.data as Partial<ItemDoInventario>
-  const numero = (v: unknown, padrao: number) =>
-    typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : padrao
-  return {
-    id: novoId(),
-    ref: d.ref,
-    baseRef: d.baseRef,
-    name: typeof d.name === 'string' && d.name ? d.name : i.name,
-    qty: Math.min(99999, Math.round(numero(d.qty, 1))),
-    weight: numero(d.weight, 0),
-    notes: typeof d.notes === 'string' ? d.notes : '',
-    equipped: false,
-    attuned: false,
-    fromGm: true,
-  }
-}
-
-/** A aba "Do mestre": os itens que o mestre deixou na campanha; cada "Pegar" põe uma cópia na ficha. */
+/** A aba "Do mestre": os itens do Homebrew da campanha; cada "Pegar" põe uma cópia na ficha. */
 function ItensDoMestre({
-  campanhaId,
+  itens,
   onde,
   aoMudarOnde,
-  aoAdicionar,
 }: {
-  campanhaId: string
+  itens: Criacao[]
   onde: Onde
   aoMudarOnde: (o: Onde) => void
-  aoAdicionar: (i: ItemDoInventario) => void
 }) {
-  const itens = useItensDaCampanha(campanhaId)
+  const { mudarDados } = useDnd()
   const [pegos, setPegos] = useState<string[]>([])
-  if (itens.isPending) return <p className="iv-vazio">Carregando…</p>
-  if (itens.isError)
-    return (
-      <p className="iv-vazio">
-        Não deu para carregar os itens do mestre.{' '}
-        <button type="button" className="bj-link" onClick={() => void itens.refetch()}>
-          Tentar de novo
-        </button>
-      </p>
-    )
-  if (!itens.data.length)
-    return (
-      <p className="iv-vazio">
-        O mestre ainda não deixou itens na campanha. Quando deixar, eles aparecem aqui.
-      </p>
-    )
   return (
     <>
       <ul className="iv-mestre">
-        {itens.data.map((i) => {
-          const d = i.data as Partial<ItemDoInventario>
+        {itens.map((c) => {
+          const i = esquemaDoItem.parse(c.data)
           return (
-            <li key={i.id}>
+            <li key={c.id}>
               <span className="iv-mestre-nome">
-                <b>{i.name}</b>
-                <span className="fx-pq num">
-                  {d.qty && d.qty > 1 ? `${d.qty}× · ` : ''}
-                  {d.weight ? `${String(d.weight).replace('.', ',')} kg` : 'sem peso'}
-                  {d.ref ? ' · do catálogo' : ''}
-                </span>
-                {d.notes && <span className="fx-pq">{d.notes}</span>}
+                <b>{c.name}</b>
+                <span className="fx-pq num">{resumoDoItem(i).join(' · ')}</span>
+                {i.notes && <span className="fx-pq">{i.notes}</span>}
               </span>
               <Button
                 type="button"
                 size="linha"
                 onClick={() => {
-                  aoAdicionar(copiaDoItem(i))
-                  setPegos((p) => [...p, i.id])
+                  mudarDados((d) => remendoDasPartes(d, partesDaCriacao(c, onde)))
+                  setPegos((p) => [...p, c.id])
                 }}
               >
-                {pegos.includes(i.id) ? 'PEGAR OUTRO' : 'PEGAR'}
+                {pegos.includes(c.id) ? 'PEGAR OUTRO' : 'PEGAR'}
               </Button>
             </li>
           )

@@ -46,6 +46,8 @@ export interface RegistrosDasEscolhas {
   subespecie: RegistroDoConteudo<'subspecies'> | null
   /** Os talentos já carregados, pelo slug (do antecedente e os escolhidos). */
   talentos: ReadonlyMap<string, RegistroDoConteudo<'feat'>>
+  /** Os criados pelo mestre, que entram nas escolhas de talento da mesma categoria. */
+  talentosDoMestre?: RegistroDoConteudo<'feat'>[]
 }
 
 /** O valor de um contador da tabela da classe num nível (`cantrips`, `weaponMastery`…). */

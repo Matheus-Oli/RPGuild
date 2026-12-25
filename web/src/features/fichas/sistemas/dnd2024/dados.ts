@@ -129,11 +129,14 @@ export const ORIGENS_DOS_AUMENTOS = ['background', 'species', 'feat', 'item', 'a
 const porChave = <K extends string, T extends z.ZodType>(chaves: readonly K[], valor: T) =>
   objeto(Object.fromEntries(chaves.map((k) => [k, valor])) as Record<K, T>)
 
+/** O que o mestre cria e a ficha lê como registro do catálogo. */
+export const TIPOS_DE_REGISTRO_PROPRIO = ['spell', 'feat', 'species', 'background'] as const
+
 /** Referência a um registro do catálogo (`GET /api/systems/dnd2024/content/{type}/{origin}/{slug}`). */
 const esquemaDaRef = z.object({
   type: z.string().min(1),
   slug: z.string().min(1),
-  origin: z.enum(['2024', 'legacy']),
+  origin: z.enum(['2024', 'legacy', 'homebrew']),
 })
 export type Ref = z.output<typeof esquemaDaRef>
 const ref = opcional(esquemaDaRef)
@@ -148,7 +151,7 @@ const itemDoInventario = item({
   notes: texto(),
   equipped: simNao(),
   attuned: simNao(),
-  /** Veio dos itens da campanha (aba "Do mestre"): a linha mostra "mestre". */
+  /** Veio do Homebrew da campanha (aba "Do mestre"): a linha mostra "mestre". */
   fromGm: opcional(z.boolean()),
 })
 
@@ -270,6 +273,27 @@ export const esquema = z.object({
       /** O tipo e o atributo do ataque (opcionais): os bônus das ativações casam por eles. */
       kind: opcional(z.enum(TIPOS_DE_ATAQUE)),
       ability: opcional(z.enum(ATRIBUTOS)),
+      /** Arma criada pelo mestre: o acerto e o dano seguem a ficha até alguém digitar outro valor. */
+      auto: opcional(
+        z.object({
+          dice: z.string(),
+          bonus: z.number().int().min(-99).max(99).catch(0),
+          ability: z.enum([...ATRIBUTOS, 'finesse']).catch('str'),
+        }),
+      ),
+    }),
+  ),
+  /**
+   * As magias, talentos, espécies e antecedentes criados pelo mestre que esta ficha usa (as refs de
+   * origem `homebrew`): a cópia daqui é a que vale, mesmo que ele edite ou apague a dele. Quem lê o
+   * `data` é `homebrew.ts`.
+   */
+  homebrew: lista(
+    z.object({
+      slug: z.string().min(1),
+      type: z.enum(TIPOS_DE_REGISTRO_PROPRIO),
+      name: texto(),
+      data: z.record(z.string(), z.unknown()).catch({}),
     }),
   ),
   /** Só as customizadas; as do conteúdo saem das refs. */
@@ -346,6 +370,7 @@ export const esquema = z.object({
 export type DadosDnd2024 = z.output<typeof esquema>
 export type Classe = DadosDnd2024['identity']['classes'][number]
 export type ItemDoInventario = DadosDnd2024['inventory']['equipment'][number]
+export type RegistroProprio = DadosDnd2024['homebrew'][number]
 export type Ataque = DadosDnd2024['attacks'][number]
 export type Magia = DadosDnd2024['spellcasting']['spells'][number]
 export type Caracteristica = DadosDnd2024['features'][number]

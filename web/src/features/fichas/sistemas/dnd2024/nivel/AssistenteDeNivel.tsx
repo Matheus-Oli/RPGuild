@@ -3,7 +3,12 @@ import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { FecharModal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
 import { useOpcoesDeRegras } from '@/lib/api/campanhas'
-import { useRegistroDoConteudo, type Ref, type RegistroDoConteudo } from '@/lib/api/conteudo'
+import {
+  origemDoSlug,
+  useRegistroDoConteudo,
+  type Ref,
+  type RegistroDoConteudo,
+} from '@/lib/api/conteudo'
 import { cn } from '@/lib/utils'
 import { doMapa, SISTEMA, useObter, useRegistros, useRegistrosDoTipo } from '../criacao/catalogo'
 import type { EscolhaAtiva } from '../criacao/escolhas'
@@ -11,6 +16,7 @@ import type { ExtrasDasOpcoes } from '../criacao/opcoes'
 import { PERICIAS } from '../dados'
 import { lerRef, numerosDaFicha, preRequisitoNaoCumprido, type Numeros } from '../motor'
 import { slugsDaLinha } from '../motor/catalogo'
+import { useCriadosPeloMestre } from '../criadosPeloMestre'
 import { useCatalogoDaFicha } from '../useCatalogoDaFicha'
 import { useCatalogo, useDnd, useNumeros } from '../useDnd'
 import {
@@ -48,8 +54,9 @@ const TELAS: Record<IdDoPassoDoNivel, (p: PropsDoPassoDoNivel) => React.ReactNod
 
 const REF_DO_AVANCO: Ref = { type: 'table', slug: 'avanco-de-personagem', origin: '2024' }
 
-const refs = (tipo: string, slugs: string[], origin: Ref['origin'] = '2024'): Ref[] =>
-  [...new Set(slugs)].map((slug) => ({ type: tipo, slug, origin }))
+/** Sem origem, a de cada slug (os criados pelo mestre têm o próprio). */
+const refs = (tipo: string, slugs: string[], origin?: Ref['origin']): Ref[] =>
+  [...new Set(slugs)].map((slug) => ({ type: tipo, slug, origin: origin ?? origemDoSlug(slug) }))
 
 const registrosDe = <T extends RegistroDoConteudo>(
   lista: Ref[],
@@ -106,6 +113,7 @@ export function AssistenteDeNivel({
   useEffect(() => aoMudarAndamento(andamento), [andamento, aoMudarAndamento])
 
   // ---- Catálogo ----
+  const doMestre = useCriadosPeloMestre(ficha.campaignId)
   const classes = useRegistrosDoTipo('class')
   const classe = classes.registros?.find((c) => mesma(estado.classe, c)) ?? null
   const atual = d.identity.classes.find((c) => mesma(c.ref, classe)) ?? null
@@ -152,6 +160,7 @@ export function AssistenteDeNivel({
     especie: null,
     subespecie: null,
     talentos: new Map(),
+    talentosDoMestre: doMestre?.feat,
     nivel,
     novaClasse,
     subclasse,
@@ -299,6 +308,7 @@ export function AssistenteDeNivel({
           Object.keys(m.registro.choicesBefore).map((k) => [k, m.dados.choices[k]]),
         ),
         feats: m.dados.feats,
+        homebrew: m.dados.homebrew,
         abilityIncreases: m.dados.abilityIncreases,
         spellcasting: {
           spells: m.dados.spellcasting.spells,

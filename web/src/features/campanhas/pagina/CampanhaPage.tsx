@@ -372,7 +372,11 @@ function Campanha({ detalhe }: { detalhe: DetalheDaCampanha }) {
         />
       )}
       <TourDaTela
-        tour={tourDaCampanha({ mestre, mapasMentais, homebrew })}
+        tour={tourDaCampanha({
+          mestre,
+          mapasMentais,
+          homebrew: homebrew ? detalhe.system.slug : null,
+        })}
         pronto={!membros.isPending}
         bloqueado={configurando}
       />

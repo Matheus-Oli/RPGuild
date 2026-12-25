@@ -17,7 +17,7 @@ import {
 } from '@/features/fichas/sistemas/fu/techno/tecnosferas'
 import { semAcento } from '../regras'
 import { REGRA_SEM_CHAT } from './chat'
-import { REGRA_HOMEBREW } from './homebrew'
+import { REGRA_HOMEBREW, sistemaTemHomebrew } from './homebrew'
 import { REGRA_ITENS_DO_GRUPO } from './itensDoGrupo'
 import { REGRA_MAPAS_MENTAIS } from './mapasMentais'
 
@@ -268,34 +268,31 @@ const MAPAS_MENTAIS: RegraDeChave = {
   dica: 'Você pode travar um mapa para os jogadores só lerem. Desligar só esconde a seção; nada se perde.',
 }
 
-const ITENS_DO_GRUPO: Record<string, RegraDeChave> = {
-  dnd2024: {
-    tipo: 'chave',
-    chave: REGRA_ITENS_DO_GRUPO,
-    rotulo: 'Itens do grupo',
-    resumo: 'Os itens que você deixa para os jogadores pegarem.',
-    dica: 'Os jogadores pegam os itens pela aba "Do mestre" da ficha. Desligar só esconde a seção; nada se perde.',
-  },
-  fu: {
-    tipo: 'chave',
-    chave: REGRA_ITENS_DO_GRUPO,
-    rotulo: 'Itens do grupo',
-    resumo: 'Estoque de materiais, pedidos de fabricação e baú de tecnosferas.',
-    dica: 'Cada parte aparece com a regra dela ligada em Regras da mesa. Desligar só esconde a seção; nada se perde.',
-  },
+const ITENS_DO_GRUPO: RegraDeChave = {
+  tipo: 'chave',
+  chave: REGRA_ITENS_DO_GRUPO,
+  rotulo: 'Itens do grupo',
+  resumo: 'Estoque de materiais, pedidos de fabricação e baú de tecnosferas.',
+  dica: 'Cada parte aparece com a regra dela ligada em Regras da mesa. Desligar só esconde a seção; nada se perde.',
 }
 
-const HOMEBREW: RegraDeChave = {
+const RESUMO_DO_HOMEBREW: Record<string, string> = {
+  coc: 'Armas, magias, perícias, itens e ocupações criados por você.',
+  dnd2024: 'Armas, magias, itens, talentos, espécies e antecedentes criados por você.',
+  fu: 'Equipamento, feitiços, poderes heroicos e classes criados por você.',
+}
+
+const homebrewDe = (sistema: string): RegraDeChave => ({
   tipo: 'chave',
   chave: REGRA_HOMEBREW,
   rotulo: 'Homebrew',
-  resumo: 'Armas, magias, perícias, itens e ocupações criados por você.',
-  dica: 'Cada criação nasce escondida: libere quando quiser, e ela aparece nas fichas e na criação de personagem dos jogadores. Desligar só esconde a seção; nada se perde.',
-}
+  resumo: RESUMO_DO_HOMEBREW[sistema],
+  dica: 'Cada criação nasce escondida: libere quando quiser, e ela aparece nas fichas e na criação de personagem dos jogadores. Desligar esconde a seção e as opções nas fichas; nada se perde.',
+})
 
 export const secoesOpcionais = (sistema: string): RegraDeChave[] => [
   CHAT,
   MAPAS_MENTAIS,
-  ...(ITENS_DO_GRUPO[sistema] ? [ITENS_DO_GRUPO[sistema]] : []),
-  ...(sistema === 'coc' ? [HOMEBREW] : []),
+  ...(sistema === 'fu' ? [ITENS_DO_GRUPO] : []),
+  ...(sistemaTemHomebrew(sistema) ? [homebrewDe(sistema)] : []),
 ]

@@ -9,7 +9,7 @@ using RPGuild.Domain.Homebrew;
 namespace RPGuild.Application.Homebrew;
 
 /// <summary>
-/// As criações próprias (homebrew) da campanha de Call of Cthulhu. Só o mestre cria, edita, libera, apaga e dá; o jogador
+/// As criações próprias (homebrew) da campanha (Call of Cthulhu, D&amp;D 2024 e Fabula Ultima). Só o mestre cria, edita, libera, apaga e dá; o jogador
 /// lê só as liberadas e copia para a própria ficha pelo front. Cada mudança empurra o HomebrewChanged (só para o mestre
 /// enquanto a criação está escondida); a ficha que recebe uma criação recebe o CharacterUpdated.
 /// </summary>
@@ -41,6 +41,11 @@ public sealed class HomebrewService(
         if (!acesso.Sucesso)
         {
             return acesso.Erro!;
+        }
+
+        if (!RegrasDoHomebrew.TiposDoSistema(acesso.Valor!.SystemId)!.Contains(request.Tipo!))
+        {
+            return ErrosDoHomebrew.TipoDeOutroSistema;
         }
 
         if (await criacoes.ContarAsync(campanhaId, cancellationToken) >= RegrasDoHomebrew.MaximoNaCampanha)
@@ -106,21 +111,33 @@ public sealed class HomebrewService(
     }
 
     /// <summary>
-    /// O mestre põe uma cópia da criação na ficha (escondida ou não): entra no fim da lista do tipo dela.
+    /// O mestre põe uma cópia da criação na ficha (escondida ou não), no fim das listas dela.
     /// </summary>
     public async Task<Resultado<Vazio>> DarAsync(
         Guid userId, Guid campanhaId, Guid id, DarCriacaoRequest request, CancellationToken cancellationToken)
     {
-        var busca = await DoMestreAsync(userId, campanhaId, id, cancellationToken);
-        if (!busca.Sucesso)
+        var acesso = Conferir(await acessos.DeMestreAsync(userId, campanhaId, cancellationToken));
+        if (!acesso.Sucesso)
         {
-            return busca.Erro!;
+            return acesso.Erro!;
         }
 
-        var criacao = busca.Valor!;
-        if (RegrasDoHomebrew.ListaNaFicha(criacao.Tipo) is not { } chave)
+        if (await criacoes.BuscarAsync(campanhaId, id, cancellationToken) is not { } criacao)
         {
-            return ErrosDoHomebrew.OcupacaoNaoSeDa;
+            return ErrosDoHomebrew.NaoEncontrada;
+        }
+
+        if (RegrasDoHomebrew.SoNaCriacaoDaFicha(criacao.Tipo))
+        {
+            return ErrosDoHomebrew.SoNaCriacaoDaFicha;
+        }
+
+        var sistema = acesso.Valor!.SystemId;
+        var partes = sistema == RegrasDoHomebrew.SistemaCallOfCthulhu ? [ParteDoCallOfCthulhu(criacao)] : request.Partes;
+        if (partes is not { Count: > 0 }
+            || (sistema != RegrasDoHomebrew.SistemaCallOfCthulhu && !partes.All(p => RegrasDoHomebrew.ListasDoSistema(sistema).Contains(p.Lista!))))
+        {
+            return ErrosDoHomebrew.PartesInvalidas;
         }
 
         Erro? erro = null;
@@ -138,12 +155,12 @@ public sealed class HomebrewService(
 
                 var ficha = guardada.Ficha;
                 var dados = JsonNode.Parse(ficha.Dados)!.AsObject();
-                var lista = dados[chave] as JsonArray ?? [];
-                var copia = JsonNode.Parse(criacao.Payload)!.AsObject();
-                copia["id"] = Guid.NewGuid().ToString();
-                copia["name"] = criacao.Nome;
-                lista.Add(copia);
-                dados[chave] = lista;
+                var mudou = new JsonObject();
+                foreach (var parte in partes)
+                {
+                    MergePatch.Aplicar(mudou, RegrasDoHomebrew.Acrescentar(dados, parte));
+                }
+
                 if (RegrasDeFicha.Tamanho(dados) + RegrasDeFicha.Tamanho(JsonNode.Parse(ficha.Anotacoes)) > RegrasDeFicha.DadosTamanhoMaximo)
                 {
                     erro = ErrosDoHomebrew.FichaGrandeDemais;
@@ -152,8 +169,7 @@ public sealed class HomebrewService(
 
                 ficha.Atualizar(ficha.Nome, ficha.RetratoPath, dados.ToJsonString(RegrasDeFicha.Json), ficha.Anotacoes, relogio.GetUtcNow());
                 await fichas.SalvarAlteracoesAsync(cancellationToken);
-                patch = JsonSerializer.SerializeToElement(
-                    new JsonObject { ["data"] = new JsonObject { [chave] = lista.DeepClone() } }, RegrasDeFicha.Json);
+                patch = JsonSerializer.SerializeToElement(new JsonObject { ["data"] = mudou }, RegrasDeFicha.Json);
             },
             cancellationToken);
 
@@ -164,6 +180,16 @@ public sealed class HomebrewService(
 
         await eventosDaFicha.FichaAtualizadaAsync(guardada!.Ficha, guardada.MestreId, patch, cancellationToken);
         return Vazio.Valor;
+    }
+
+    /// <summary>
+    /// No Call of Cthulhu, a criação já é um item da lista da ficha: falta só o nome.
+    /// </summary>
+    private static ParteDaCriacao ParteDoCallOfCthulhu(CriacaoDaCampanha criacao)
+    {
+        var dados = JsonNode.Parse(criacao.Payload)!.AsObject();
+        dados["name"] = criacao.Nome;
+        return new(RegrasDoHomebrew.ListaNaFicha(criacao.Tipo), JsonSerializer.SerializeToElement(dados, RegrasDeFicha.Json));
     }
 
     private async Task<Resultado<CriacaoDaCampanha>> DoMestreAsync(
@@ -179,7 +205,7 @@ public sealed class HomebrewService(
     }
 
     private static Resultado<Campanha> Conferir(Resultado<Campanha> acesso) =>
-        acesso.Sucesso && acesso.Valor!.SystemId != RegrasDoHomebrew.SistemaCallOfCthulhu ? ErrosDoHomebrew.SoNoCallOfCthulhu : acesso;
+        acesso.Sucesso && RegrasDoHomebrew.TiposDoSistema(acesso.Valor!.SystemId) is null ? ErrosDoHomebrew.SistemaSemHomebrew : acesso;
 
     private static CriacaoResponse Resposta(CriacaoDaCampanha c)
     {

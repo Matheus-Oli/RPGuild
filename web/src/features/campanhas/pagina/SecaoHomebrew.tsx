@@ -5,7 +5,7 @@ import { Pilulas } from '@/features/fichas/componentes/campos'
 import { CartaoDaCriacao } from '@/features/homebrew/CartaoDaCriacao'
 import { ModalDaCriacao } from '@/features/homebrew/ModalDaCriacao'
 import { ModalDar } from '@/features/homebrew/ModalDar'
-import { TEXTOS_DO_TIPO, TIPOS } from '@/features/homebrew/tipos'
+import { tiposDoSistema } from '@/features/homebrew/sistemas'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import {
@@ -17,6 +17,7 @@ import {
   useHomebrew,
   useRecarregarHomebrew,
   type Criacao,
+  type CriacaoSalva,
   type TipoDeCriacao,
 } from '@/lib/api/homebrew'
 import { avisar } from '@/lib/avisos'
@@ -24,10 +25,11 @@ import { ModalConfirmar } from './ModalConfirmar'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
-type Aberto = { modal: 'criar' } | { modal: 'editar' | 'dar' | 'apagar'; criacao: Criacao } | null
+type Aberto =
+  { modal: 'criar' | 'catalogo' } | { modal: 'editar' | 'dar' | 'apagar'; criacao: Criacao } | null
 
 /**
- * As criações próprias do mestre para a campanha (Call of Cthulhu). Cada uma nasce escondida; as
+ * As criações próprias do mestre para a campanha. Cada uma nasce escondida; as
  * liberadas os jogadores leem aqui e usam nas fichas e na criação de personagem.
  */
 export function SecaoHomebrew({
@@ -42,21 +44,32 @@ export function SecaoHomebrew({
   const mestre = detalhe.role === 'gm'
   const consulta = useHomebrew(detalhe.id)
   const recarregar = useRecarregarHomebrew(detalhe.id)
-  const [escolhido, setTipo] = useState<TipoDeCriacao>('weapon')
+  const [escolhido, setTipo] = useState<TipoDeCriacao>()
   const [aberto, setAberto] = useState<Aberto>(null)
   const todas = consulta.data ?? []
   const doTipo = (t: TipoDeCriacao) => todas.filter((c) => c.type === t)
 
   // O jogador só vê as abas que têm alguma coisa.
-  const abas = mestre ? TIPOS : TIPOS.filter((t) => doTipo(t).length)
-  const tipo = abas.includes(escolhido) ? escolhido : (abas[0] ?? 'weapon')
-  const textos = TEXTOS_DO_TIPO[tipo]
-  const lista = doTipo(tipo).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+  const tipos = tiposDoSistema(detalhe.system.slug)
+  const abas = mestre ? tipos : tipos.filter((t) => doTipo(t.tipo).length)
+  const tipo = abas.find((t) => t.tipo === escolhido) ?? abas[0] ?? tipos[0]
+  const { textos, DoCatalogo } = tipo
+  const lista = doTipo(tipo.tipo).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
   const fechar = () => setAberto(null)
 
   const liberar = async (c: Criacao) => {
     try {
       await liberarCriacao(detalhe.id, c.id, !c.visible)
+      await recarregar()
+    } catch (e) {
+      avisar(mensagemDoErro(e), 'erro')
+    }
+  }
+
+  const criarDoCatalogo = async (c: CriacaoSalva) => {
+    try {
+      await criarCriacao(detalhe.id, tipo.tipo, c)
+      avisar(`${c.name} está na lista, escondido.`)
       await recarregar()
     } catch (e) {
       avisar(mensagemDoErro(e), 'erro')
@@ -72,10 +85,17 @@ export function SecaoHomebrew({
       info={todas.length || undefined}
       acoes={
         mestre && (
-          <Button type="button" size="linha" onClick={() => setAberto({ modal: 'criar' })}>
-            <Plus aria-hidden="true" size={15} strokeWidth={1.8} />
-            {textos.novo.toUpperCase()}
-          </Button>
+          <>
+            {DoCatalogo && (
+              <Button type="button" size="linha" onClick={() => setAberto({ modal: 'catalogo' })}>
+                DO CATÁLOGO
+              </Button>
+            )}
+            <Button type="button" size="linha" onClick={() => setAberto({ modal: 'criar' })}>
+              <Plus aria-hidden="true" size={15} strokeWidth={1.8} />
+              {textos.novo.toUpperCase()}
+            </Button>
+          </>
         )
       }
     >
@@ -96,10 +116,10 @@ export function SecaoHomebrew({
           <Pilulas
             rotulo="Tipo de criação"
             opcoes={abas.map((t) => {
-              const n = doTipo(t).length
-              return { id: t, rotulo: `${TEXTOS_DO_TIPO[t].plural}${n ? ` (${n})` : ''}` }
+              const n = doTipo(t.tipo).length
+              return { id: t.tipo, rotulo: `${t.textos.plural}${n ? ` (${n})` : ''}` }
             })}
-            valor={tipo}
+            valor={tipo.tipo}
             aoMudar={setTipo}
           />
           {!mestre && <p className="m-0 text-muted-foreground">{textos.comoUsar}</p>}
@@ -109,6 +129,7 @@ export function SecaoHomebrew({
                 <CartaoDaCriacao
                   key={c.id}
                   criacao={c}
+                  tipo={tipo}
                   acoes={
                     mestre
                       ? {
@@ -130,15 +151,22 @@ export function SecaoHomebrew({
 
       {(aberto?.modal === 'criar' || aberto?.modal === 'editar') && (
         <ModalDaCriacao
-          tipo={aberto.modal === 'editar' ? aberto.criacao.type : tipo}
+          tipo={tipo}
           criacao={aberto.modal === 'editar' ? aberto.criacao : undefined}
-          pericias={doTipo('skill')}
+          criacoes={todas}
           aoSalvar={async (c) => {
             if (aberto.modal === 'editar') await editarCriacao(detalhe.id, aberto.criacao.id, c)
-            else await criarCriacao(detalhe.id, tipo, c)
+            else await criarCriacao(detalhe.id, tipo.tipo, c)
             await recarregar()
           }}
           onFechar={fechar}
+        />
+      )}
+      {DoCatalogo && (
+        <DoCatalogo
+          aberto={aberto?.modal === 'catalogo'}
+          onFechar={fechar}
+          aoCriar={(c) => void criarDoCatalogo(c)}
         />
       )}
       {aberto?.modal === 'dar' && (
@@ -146,7 +174,7 @@ export function SecaoHomebrew({
           campanhaId={detalhe.id}
           nome={aberto.criacao.name}
           aoDar={async (ficha) => {
-            await darCriacao(detalhe.id, aberto.criacao.id, ficha.id)
+            await darCriacao(detalhe.id, aberto.criacao.id, ficha.id, tipo.partes?.(aberto.criacao))
             avisar(`${aberto.criacao.name} está na ficha de ${ficha.name}.`)
           }}
           onFechar={fechar}

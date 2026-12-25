@@ -1,6 +1,7 @@
 import type { OpcoesDeRegras } from '@/lib/api/campanhas'
 import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { erroDoNome } from '../../../useCriarFicha'
+import type { CriadosPeloMestre } from '../criadosPeloMestre'
 import { ATRIBUTOS, type DadosDnd2024 } from '../dados'
 import type { Numeros } from '../motor'
 import { completa, type EscolhaAtiva, type PassoDaEscolha } from './escolhas'
@@ -41,6 +42,9 @@ export interface PropsDoPasso {
   numeros: Numeros | undefined
   ficha: DadosDnd2024
   campanhaId: string
+  mestre: boolean
+  /** As criações do mestre (null: a campanha não usa homebrew). */
+  doMestre: CriadosPeloMestre | null
   /** As regras da mesa da campanha (rolar atributos). */
   opcoes: OpcoesDeRegras
   listas: {

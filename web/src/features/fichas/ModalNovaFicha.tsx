@@ -202,6 +202,7 @@ function Formulario({
           </label>
           {Campos && inicial !== undefined && (
             <Campos
+              campanhaId={campanha.id}
               criando
               original={inicial}
               dados={dados}

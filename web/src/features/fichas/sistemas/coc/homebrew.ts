@@ -1,8 +1,7 @@
 import { z } from 'zod'
-import { REGRA_HOMEBREW } from '@/features/campanhas/pagina/homebrew'
-import { useOpcoesDeRegras } from '@/lib/api/campanhas'
-import { useHomebrew, type Criacao, type TipoDeCriacao } from '@/lib/api/homebrew'
+import type { Criacao, TipoDeCriacao } from '@/lib/api/homebrew'
 import { novoId } from '../../componentes/edicao'
+import { useHomebrewDaCampanha } from '../../homebrew'
 import {
   CARACTERISTICAS,
   esquemaDaArma,
@@ -28,9 +27,6 @@ import { useCoc } from './useCoc'
  * formato próprio e vira a `Ocupacao` do assistente.
  */
 
-/** O título do grupo com as criações do mestre nas listas da ficha. */
-export const DA_CAMPANHA = 'Da campanha'
-
 const comoItem = (c: Criacao) => ({ ...c.data, id: novoId(), name: c.name })
 
 export const armaDaCriacao = (c: Criacao): Arma => esquemaDaArma.parse(comoItem(c))
@@ -44,6 +40,10 @@ export function sugestaoDaCriacao(c: Criacao): SugestaoDePericia {
   const { group, name, base } = periciaDaCriacao(c)
   return { grupo: group, nome: name, base }
 }
+
+/** As perícias entre as criações da campanha. */
+export const sugestoesDaCampanha = (criacoes: Criacao[]) =>
+  criacoes.filter((c) => c.type === 'skill').map(sugestaoDaCriacao)
 
 /** O id da perícia nas vagas e nos pontos da criação (`grupo:Nome`). */
 export const idDaSugestao = (s: SugestaoDePericia) => `${s.grupo}:${s.nome}` as const
@@ -113,25 +113,9 @@ export function ocupacaoDaCriacao(c: Criacao): Ocupacao {
   }
 }
 
-/** As criações da campanha, com a seção ligada pelo mestre (desligada, some também das fichas). */
-export function useHomebrewDaCampanha(campanhaId: string, tipo: TipoDeCriacao): Criacao[] {
-  const ligado = useOpcoesDeRegras(campanhaId).optionalRules.includes(REGRA_HOMEBREW)
-  const { data } = useHomebrew(campanhaId, ligado)
-  return ligado ? (data ?? []).filter((c) => c.type === tipo) : []
-}
-
 /** As criações para adicionar na ficha aberta. */
 export function useHomebrewDaFicha(tipo: TipoDeCriacao): Criacao[] {
   const { ficha, podeEditar } = useCoc()
   const lista = useHomebrewDaCampanha(ficha.campaignId, tipo)
   return podeEditar ? lista : []
 }
-
-/** As criações como o primeiro grupo das listas "Adicionar…" da ficha. */
-export const opcoesDaCampanha = (criacoes: Criacao[]) =>
-  criacoes.map((c) => ({
-    valor: c.id,
-    rotulo: c.name,
-    grupo: DA_CAMPANHA,
-    detalhe: c.visible ? undefined : '(escondida)',
-  }))

@@ -50,6 +50,8 @@ export interface ClasseFu {
   pagina: number
   /** O Atlas de onde a classe vem (ausente = livro básico). */
   livro?: LivroDoAtlas
+  /** Criada pelo mestre (homebrew): não tem página. */
+  propria?: boolean
   /** Uma frase nossa sobre a classe. */
   frase: string
   beneficios: FreeBenefits

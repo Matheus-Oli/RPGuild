@@ -1,10 +1,18 @@
 import { useState } from 'react'
-import { BotaoAdicionar, CampoDeTexto, CampoNumerico, Pilulas } from '../../../componentes/campos'
+import {
+  BotaoAdicionar,
+  CampoDeTexto,
+  CampoNumerico,
+  Pilulas,
+  TextoLongo,
+} from '../../../componentes/campos'
+import { DaCampanha } from '../../../componentes/DaCampanha'
 import { novoId } from '../../../componentes/edicao'
 import { BotaoRemover, ListaEditavel } from '../../../componentes/ListaEditavel'
 import { BotaoDeRolar } from '../../../componentes/Rolavel'
 import { useEdicao } from '../../../componentes/edicao'
 import { ATRIBUTOS, TIPOS_DE_ATAQUE, type Ataque, type Atributo, type TipoDeAtaque } from '../dados'
+import { ataqueNaFicha, partesDaCriacao } from '../homebrew'
 import { NOME_DO_ATRIBUTO } from '../textos'
 import { useCriticos } from '../uso/criticos'
 import { testeDeAcerto, testeDeDano } from '../testes'
@@ -138,121 +146,144 @@ export function Ataques() {
             nome={(a) => a.name}
             vazio={<p className="fx-pq">Nenhum ataque ainda. Adicione as suas armas e ataques.</p>}
           >
-            {(a, { mudar, remover }) => (
-              <div className="fx-tab num">
-                <div className="fx-tab-nome">
-                  <CampoDeTexto
-                    className="fx-nome"
-                    rotulo="Nome do ataque"
-                    placeholder="Nome"
-                    valor={a.name}
-                    aoMudar={(name) => mudar({ name })}
-                  />
-                  <CampoDeTexto
-                    className="fx-pq"
-                    rotulo={`Observações de ${a.name || 'ataque'}`}
-                    placeholder="Observações"
-                    valor={a.notes}
-                    aoMudar={(notes) => mudar({ notes })}
-                  />
-                  {/* O tipo e o atributo dizem a quais bônus de ativação o ataque dá direito (Fúria: FOR, corpo a corpo). */}
-                  <span className="at-meta">
-                    <Escolha
-                      rotulo={`Tipo de ${a.name || 'ataque'}`}
-                      compacta
-                      desmarcavel
-                      desligada={!editavel}
-                      valor={a.kind ?? ''}
-                      opcoes={TIPOS_DE_ATAQUE.map((k) => ({
-                        valor: k,
-                        rotulo: NOME_DO_TIPO_DE_ATAQUE[k],
-                      }))}
-                      aoMudar={(v) => mudar({ kind: (v || undefined) as TipoDeAtaque | undefined })}
-                    />
-                    <Escolha
-                      rotulo={`Atributo de ${a.name || 'ataque'}`}
-                      compacta
-                      desmarcavel
-                      desligada={!editavel}
-                      valor={a.ability ?? ''}
-                      opcoes={ATRIBUTOS.map((k) => ({
-                        valor: k,
-                        rotulo: NOME_DO_ATRIBUTO[k].sigla,
-                      }))}
-                      aoMudar={(v) => mudar({ ability: (v || undefined) as Atributo | undefined })}
-                    />
-                  </span>
-                </div>
-                <CampoDeTexto
-                  caber
-                  rotulo={`Alcance de ${a.name || 'ataque'}`}
-                  placeholder="1,5 m"
-                  valor={a.range}
-                  aoMudar={(range) => mudar({ range })}
-                />
-                <span className="fx-bonus fx-bonus-ed">
-                  {a.toHit >= 0 && <span aria-hidden="true">+</span>}
-                  <CampoNumerico
-                    rotulo={`Acerto de ${a.name || 'ataque'}`}
-                    valor={a.toHit}
-                    min={-99}
-                    max={99}
-                    aoMudar={(toHit) => mudar({ toHit })}
-                  />
-                  <BotaoDeRolar teste={testeDeAcerto(a, n)} tour="ficha-dadinho" />
-                </span>
-                <div className="fx-tab-nome">
-                  <span className="fx-com-dado">
+            {(gravado, { mudar, remover }) => {
+              const a = ataqueNaFicha(gravado, n)
+              // Digitar por cima da conta da arma do mestre: daí em diante vale o que está na ficha.
+              const mudarAMao = (r: Partial<Ataque>) =>
+                mudar(
+                  a.auto
+                    ? {
+                        toHit: a.toHit,
+                        damage: a.damage,
+                        ability: a.ability,
+                        auto: undefined,
+                        ...r,
+                      }
+                    : r,
+                )
+              return (
+                <div className="fx-tab num">
+                  <div className="fx-tab-nome">
                     <CampoDeTexto
-                      caber
-                      className="fx-dano"
-                      rotulo={`Dano de ${a.name || 'ataque'}`}
-                      placeholder="1d8+3"
-                      valor={a.damage}
-                      aoMudar={(damage) => mudar({ damage })}
+                      className="fx-nome"
+                      rotulo="Nome do ataque"
+                      placeholder="Nome"
+                      valor={a.name}
+                      aoMudar={(name) => mudar({ name })}
                     />
-                    <BotaoDeRolar teste={testeDeDano(a, n)} />
-                  </span>
+                    <TextoLongo
+                      className="fx-pq"
+                      rotulo={`Observações de ${a.name || 'ataque'}`}
+                      placeholder="Observações"
+                      valor={a.notes}
+                      aoMudar={(notes) => mudar({ notes })}
+                    />
+                    {/* O tipo e o atributo dizem a quais bônus de ativação o ataque dá direito (Fúria: FOR, corpo a corpo). */}
+                    <span className="at-meta">
+                      <Escolha
+                        rotulo={`Tipo de ${a.name || 'ataque'}`}
+                        compacta
+                        desmarcavel
+                        desligada={!editavel}
+                        valor={a.kind ?? ''}
+                        opcoes={TIPOS_DE_ATAQUE.map((k) => ({
+                          valor: k,
+                          rotulo: NOME_DO_TIPO_DE_ATAQUE[k],
+                        }))}
+                        aoMudar={(v) =>
+                          mudar({ kind: (v || undefined) as TipoDeAtaque | undefined })
+                        }
+                      />
+                      <Escolha
+                        rotulo={`Atributo de ${a.name || 'ataque'}`}
+                        compacta
+                        desmarcavel
+                        desligada={!editavel}
+                        valor={a.ability ?? ''}
+                        opcoes={ATRIBUTOS.map((k) => ({
+                          valor: k,
+                          rotulo: NOME_DO_ATRIBUTO[k].sigla,
+                        }))}
+                        aoMudar={(v) =>
+                          mudarAMao({ ability: (v || undefined) as Atributo | undefined })
+                        }
+                      />
+                    </span>
+                  </div>
                   <CampoDeTexto
-                    className="fx-pq"
-                    rotulo={`Tipo de dano de ${a.name || 'ataque'}`}
-                    placeholder="cortante"
-                    valor={a.damageType}
-                    aoMudar={(damageType) => mudar({ damageType })}
+                    caber
+                    rotulo={`Alcance de ${a.name || 'ataque'}`}
+                    placeholder="1,5 m"
+                    valor={a.range}
+                    aoMudar={(range) => mudar({ range })}
                   />
-                  {criticos[a.id] ? (
-                    <span className="at-crit">
-                      <b>Crítico!</b> O próximo dano rola os dados em dobro.
-                      {editavel && (
+                  <span className="fx-bonus fx-bonus-ed">
+                    {a.toHit >= 0 && <span aria-hidden="true">+</span>}
+                    <CampoNumerico
+                      rotulo={`Acerto de ${a.name || 'ataque'}`}
+                      valor={a.toHit}
+                      min={-99}
+                      max={99}
+                      aoMudar={(toHit) => mudarAMao({ toHit })}
+                    />
+                    <BotaoDeRolar teste={testeDeAcerto(a, n)} tour="ficha-dadinho" />
+                  </span>
+                  <div className="fx-tab-nome">
+                    <span className="fx-com-dado">
+                      <CampoDeTexto
+                        caber
+                        className="fx-dano"
+                        rotulo={`Dano de ${a.name || 'ataque'}`}
+                        placeholder="1d8+3"
+                        valor={a.damage}
+                        aoMudar={(damage) => mudarAMao({ damage })}
+                      />
+                      <BotaoDeRolar teste={testeDeDano(a, n)} />
+                    </span>
+                    <CampoDeTexto
+                      className="fx-pq"
+                      rotulo={`Tipo de dano de ${a.name || 'ataque'}`}
+                      placeholder="cortante"
+                      valor={a.damageType}
+                      aoMudar={(damageType) => mudar({ damageType })}
+                    />
+                    {criticos[a.id] ? (
+                      <span className="at-crit">
+                        <b>Crítico!</b> O próximo dano rola os dados em dobro.
+                        {editavel && (
+                          <button
+                            type="button"
+                            className="bj-link"
+                            onClick={() => marcarCritico(a.id, null)}
+                          >
+                            Tirar
+                          </button>
+                        )}
+                      </span>
+                    ) : (
+                      editavel && (
                         <button
                           type="button"
-                          className="bj-link"
-                          onClick={() => marcarCritico(a.id, null)}
+                          className="bj-link at-crit-bt"
+                          title="Contra alvo Paralisado ou Inconsciente a até 1,5 m, o acerto é crítico. A ficha não sabe o alvo: ligue à mão."
+                          onClick={() => marcarCritico(a.id, 'manual')}
                         >
-                          Tirar
+                          Tratar como crítico
                         </button>
-                      )}
-                    </span>
-                  ) : (
-                    editavel && (
-                      <button
-                        type="button"
-                        className="bj-link at-crit-bt"
-                        title="Contra alvo Paralisado ou Inconsciente a até 1,5 m, o acerto é crítico. A ficha não sabe o alvo: ligue à mão."
-                        onClick={() => marcarCritico(a.id, 'manual')}
-                      >
-                        Tratar como crítico
-                      </button>
-                    )
-                  )}
+                      )
+                    )}
+                  </div>
+                  <BotaoRemover nome={a.name || 'ataque'} onClick={remover} />
                 </div>
-                <BotaoRemover nome={a.name || 'ataque'} onClick={remover} />
-              </div>
-            )}
+              )
+            }}
           </ListaEditavel>
-          <BotaoAdicionar onClick={() => mudarLista((l) => [...l, novoAtaque()])}>
-            Adicionar ataque
-          </BotaoAdicionar>
+          <div className="ct-adicionar">
+            <BotaoAdicionar onClick={() => mudarLista((l) => [...l, novoAtaque()])}>
+              Adicionar ataque
+            </BotaoAdicionar>
+            <DaCampanha rotulo="Arma da campanha" tipos={['weapon']} partes={partesDaCriacao} />
+          </div>
         </>
       )}
       {SECOES.filter((s) => filtro === 'todas' || filtro === s.id).map((s) => (

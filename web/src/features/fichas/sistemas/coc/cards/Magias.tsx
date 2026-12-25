@@ -22,7 +22,8 @@ import {
   NOME_DO_GRUPO_DE_FEITICOS,
   type GrupoDeFeiticos,
 } from '../feiticos'
-import { feiticoDaCriacao, opcoesDaCampanha, useHomebrewDaFicha } from '../homebrew'
+import { opcoesDaCampanha } from '../../../homebrew'
+import { feiticoDaCriacao, useHomebrewDaFicha } from '../homebrew'
 import { perderSanidade, pmAtual, pmMaximo } from '../regras'
 import { testeDeCaracteristica, testeDeConjurar } from '../testes'
 import { useCoc } from '../useCoc'

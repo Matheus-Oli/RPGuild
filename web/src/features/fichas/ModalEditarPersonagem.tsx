@@ -9,6 +9,7 @@ interface ModalEditarPersonagemProps {
   aberto: boolean
   onFechar: () => void
   def: QualquerSistema
+  campanhaId: string
   nome: string
   dados: unknown
   /** Grava o nome (se mudou) e o rascunho do `data`. */
@@ -25,7 +26,14 @@ export function ModalEditarPersonagem(props: ModalEditarPersonagemProps) {
   )
 }
 
-function Conteudo({ onFechar, def, nome, dados, aoSalvar }: ModalEditarPersonagemProps) {
+function Conteudo({
+  onFechar,
+  def,
+  campanhaId,
+  nome,
+  dados,
+  aoSalvar,
+}: ModalEditarPersonagemProps) {
   const [novoNome, setNovoNome] = useState(nome)
   const [rascunho, setRascunho] = useState<Record<string, unknown> | null>(null)
   const cancelarRef = useTextoQueCabe<HTMLButtonElement>()
@@ -61,6 +69,7 @@ function Conteudo({ onFechar, def, nome, dados, aoSalvar }: ModalEditarPersonage
           </label>
           {Campos && (
             <Campos
+              campanhaId={campanhaId}
               original={dados}
               dados={rascunho ? aplicarRemendo(dados, rascunho) : dados}
               aoMudar={(r) =>

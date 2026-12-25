@@ -11,6 +11,7 @@ import {
   type Magia,
   type Pericia,
 } from './dados'
+import { ataqueNaFicha } from './homebrew'
 import {
   bonusDoAtaque,
   danoDoAtaque,
@@ -71,7 +72,8 @@ function aoRolarAtaque(id: string) {
   }
 }
 
-export function testeDeAcerto(a: Ataque, n: Numeros): TesteDaFicha {
+export function testeDeAcerto(ataque: Ataque, n: Numeros): TesteDaFicha {
+  const a = ataqueNaFicha(ataque, n)
   const b = bonusDoAtaque(n, a)
   return {
     categoria: 'attack',
@@ -91,7 +93,8 @@ export function testeDeAcerto(a: Ataque, n: Numeros): TesteDaFicha {
  * Dano do ataque: só com uma fórmula válida no campo (senão, não é clicável). Soma os bônus de dano
  * das ativações; com o ataque crítico, rola todos os dados duas vezes e os modificadores uma.
  */
-export function testeDeDano(a: Ataque, n: Numeros): TesteDaFicha | null {
+export function testeDeDano(ataque: Ataque, n: Numeros): TesteDaFicha | null {
+  const a = ataqueNaFicha(ataque, n)
   const { formula, extras } = danoDoAtaque(n, a)
   if (!formulaValida(formula)) return null
   const critico = ehCritico(a.id)

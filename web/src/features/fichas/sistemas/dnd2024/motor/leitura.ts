@@ -30,7 +30,7 @@ import type { Numeros } from './numeros'
 
 export interface Leitura<T extends TipoDoConteudo> {
   registro: RegistroDoConteudo<T> | null
-  /** A API respondeu que a ref não existe (nem no 2024, quando é Legacy). */
+  /** A API respondeu que a ref não existe (nem no 2024, quando é de outra origem). */
   naoEncontrado: boolean
 }
 
@@ -47,7 +47,7 @@ export function lerRef<T extends TipoDoConteudo>(
   return {
     registro: null,
     naoEncontrado:
-      respondida(ref) && (ref.origin !== 'legacy' || respondida({ ...ref, origin: '2024' })),
+      respondida(ref) && (ref.origin === '2024' || respondida({ ...ref, origin: '2024' })),
   }
 }
 
