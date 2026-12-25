@@ -27,12 +27,29 @@ public sealed class Ficha
 
     public string Anotacoes { get; private set; } = "{}";
 
+    /// <summary>
+    /// "Personagem pronto": ficha que o mestre criou para um jogador usar. Com o mestre, espera ser escolhida; com um
+    /// jogador, ele joga com ela, mas não muda o que veio pronto. Continua marcada nas duas mãos.
+    /// </summary>
+    public bool Pronta { get; private set; }
+
+    /// <summary>
+    /// Só nas prontas: os jogadores veem e podem escolher. Continua ligado enquanto ela está com um jogador, para os
+    /// outros verem quem escolheu; ao voltar para o mestre, desliga.
+    /// </summary>
+    public bool Disponivel { get; private set; }
+
+    /// <summary>
+    /// Só nas prontas: os jogadores que a veem quando está disponível. Null é a mesa toda.
+    /// </summary>
+    public List<Guid>? VisivelPara { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
     public static Ficha Criar(
-        Guid campanhaId, Guid donoId, string nome, string? retratoPath, string dados, string anotacoes, DateTimeOffset agora) => new()
+        Guid campanhaId, Guid donoId, string nome, string? retratoPath, string dados, string anotacoes, DateTimeOffset agora, bool pronta = false) => new()
     {
         Id = Guid.CreateVersion7(agora),
         CampaignId = campanhaId,
@@ -41,6 +58,7 @@ public sealed class Ficha
         RetratoPath = retratoPath,
         Dados = dados,
         Anotacoes = anotacoes,
+        Pronta = pronta,
         CreatedAt = agora,
         UpdatedAt = agora,
     };
@@ -58,11 +76,38 @@ public sealed class Ficha
     }
 
     /// <summary>
-    /// Na saída do jogador: a ficha vira NPC do mestre, com o mesmo nome, retrato e dados. O updated_at anda.
+    /// A ficha vai para o mestre (saída do jogador, ou personagem pronto devolvido), com o mesmo nome, retrato e dados.
+    /// O personagem pronto volta indisponível, até o mestre ligar de novo. O updated_at anda.
     /// </summary>
     public void PassarParaOMestre(Guid mestreId, DateTimeOffset agora)
     {
         OwnerId = mestreId;
+        Disponivel = false;
+        UpdatedAt = agora;
+    }
+
+    /// <summary>
+    /// O mestre marca a ficha dele como personagem pronto (ou de volta a NPC), liga ou desliga e escolhe quem vê. O
+    /// updated_at não anda: o conteúdo é o mesmo.
+    /// </summary>
+    public void Disponibilizar(bool pronta, bool disponivel, IEnumerable<Guid>? visivelPara)
+    {
+        Pronta = pronta;
+        Disponivel = pronta && disponivel;
+        VisivelPara = pronta && visivelPara is not null ? [.. visivelPara.Distinct()] : null;
+    }
+
+    /// <summary>
+    /// Disponível para este jogador (sem olhar se já foi escolhida).
+    /// </summary>
+    public bool DisponivelPara(Guid jogadorId) => Pronta && Disponivel && (VisivelPara is null || VisivelPara.Contains(jogadorId));
+
+    /// <summary>
+    /// O jogador escolheu o personagem pronto: a própria ficha troca de dono, sem cópia.
+    /// </summary>
+    public void Escolher(Guid jogadorId, DateTimeOffset agora)
+    {
+        OwnerId = jogadorId;
         UpdatedAt = agora;
     }
 }

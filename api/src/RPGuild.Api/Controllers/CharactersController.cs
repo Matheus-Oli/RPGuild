@@ -32,6 +32,59 @@ public sealed class CharactersController(FichaService fichas, LayoutDaFichaServi
         return this.ParaResposta(resultado, ficha => Created($"/api/characters/{ficha.Id}", ficha));
     }
 
+    // Personagens prontos: o mestre disponibiliza, o jogador escolhe e devolve.
+    [HttpGet("campaigns/{campaignId:guid}/ready-characters")]
+    [ProducesResponseType<IReadOnlyList<PersonagemProntoResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Prontas(Guid campaignId, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.ProntasAsync(User.Id(), campaignId, cancellationToken);
+        return this.ParaResposta(resultado, lista => Ok(lista));
+    }
+
+    [HttpPut("campaigns/{campaignId:guid}/ready-characters")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> LigarProntas(Guid campaignId, LigarProntasRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.LigarVariasAsync(User.Id(), campaignId, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpPut("characters/{id:guid}/ready")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Disponibilizar(Guid id, DisponibilizarFichaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.DisponibilizarAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpPost("characters/{id:guid}/take")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Escolher(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.EscolherAsync(User.Id(), id, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
+    [HttpPost("characters/{id:guid}/return")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Devolver(Guid id, CancellationToken cancellationToken)
+    {
+        var resultado = await fichas.DevolverAsync(User.Id(), id, cancellationToken);
+        return this.ParaResposta(resultado, _ => NoContent());
+    }
+
     // Fabula Ultima, passo 14: os aliados (outros jogadores) e o benefício de uma Atividade de Acampamento.
     [HttpGet("campaigns/{campaignId:guid}/camp-allies")]
     [ProducesResponseType<IReadOnlyList<AliadoResponse>>(StatusCodes.Status200OK)]

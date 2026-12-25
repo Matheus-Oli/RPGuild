@@ -36,6 +36,7 @@ public sealed class CampaignHub(
         public const string InvitesChanged = nameof(InvitesChanged);
         public const string CharacterUpdated = nameof(CharacterUpdated);
         public const string CharacterDeleted = nameof(CharacterDeleted);
+        public const string ReadyCharactersChanged = nameof(ReadyCharactersChanged);
         public const string SessionChanged = nameof(SessionChanged);
         public const string LeaveRequestChanged = nameof(LeaveRequestChanged);
         public const string DocumentChanged = nameof(DocumentChanged);

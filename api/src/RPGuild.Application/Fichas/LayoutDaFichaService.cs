@@ -1,13 +1,15 @@
 using System.Text.Json;
+using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
 
 namespace RPGuild.Application.Fichas;
 
 /// <summary>
-/// O layout do "Organizar ficha", de cada usuário em cada ficha. Quem pode ver a ficha (dono ou mestre) tem o seu;
+/// O layout do "Organizar ficha", de cada usuário em cada ficha. Quem pode ver a ficha (<see cref="FichaService"/>) tem o seu;
 /// o de um usuário nunca aparece para outro. Para quem não vê a ficha, ela "não existe" (404).
 /// </summary>
-public sealed class LayoutDaFichaService(IFichaRepository fichas, ILayoutDaFichaRepository layouts, TimeProvider relogio)
+public sealed class LayoutDaFichaService(
+    IFichaRepository fichas, ILayoutDaFichaRepository layouts, AcessoACampanha acessos, TimeProvider relogio)
 {
     /// <summary>
     /// Limite do layout, em bytes UTF-8 do JSON compacto (64 KB).
@@ -64,7 +66,7 @@ public sealed class LayoutDaFichaService(IFichaRepository fichas, ILayoutDaFicha
 
     private async Task<bool> PodeVerAsync(Guid userId, Guid fichaId, CancellationToken cancellationToken) =>
         await fichas.BuscarAsync(fichaId, cancellationToken) is { } guardada
-        && (guardada.Ficha.OwnerId == userId || guardada.MestreId == userId);
+        && await FichaService.PodeVerAsync(guardada, userId, acessos, cancellationToken);
 
     private static JsonElement Json(string texto)
     {

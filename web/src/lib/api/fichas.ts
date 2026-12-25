@@ -10,6 +10,8 @@ export interface FichaDaLista {
   owner: { userId: string; name: string; nick: string }
   /** A ficha é do mestre (NPC). */
   isNpc: boolean
+  /** "Personagem pronto": o mestre criou para um jogador usar (com o mestre ou já com um jogador). */
+  isReady: boolean
   updatedAt: string
 }
 
@@ -21,6 +23,8 @@ export interface Ficha {
   portraitUrl: string | null
   owner: { userId: string; name: string; nick: string; avatarUrl: string | null }
   isNpc: boolean
+  /** "Personagem pronto": com um jogador, o que veio pronto só o mestre muda. */
+  isReady: boolean
   /** Só o dono edita (o mestre só vê as fichas dos jogadores). */
   canEdit: boolean
   data: Record<string, unknown>
@@ -105,6 +109,8 @@ export function criarFicha(
     portraitPath?: string
     data: Record<string, unknown>
     notes?: Record<string, unknown>
+    /** Personagem pronto (só o mestre). */
+    isReady?: boolean
   },
 ): Promise<Ficha> {
   return api<Ficha>(`/api/campaigns/${campanhaId}/characters`, { method: 'POST', body: dados })
@@ -230,3 +236,54 @@ export function usarPoderZeroCombinado(fichaId: string, partnerId: string) {
     body: { partnerId },
   })
 }
+
+/** Um item de `GET /api/campaigns/{id}/ready-characters`: os personagens prontos que a pessoa vê. */
+export interface PersonagemPronto {
+  id: string
+  name: string
+  portraitUrl: string | null
+  /** Só a parte do `data` que a linha de resumo do sistema lê. */
+  summary: Record<string, unknown>
+  available: boolean
+  /** Só para o mestre: quem vê; `null` é a mesa toda. */
+  viewerIds: string[] | null
+  takenBy: { userId: string; name: string; nick: string; avatarUrl: string | null } | null
+  updatedAt: string
+}
+
+/** Dentro da chave das fichas: o que recarrega a lista de fichas recarrega esta também. */
+export const chaveDosProntos = (campanhaId: string) =>
+  [...chaveDasFichas(campanhaId), 'prontos'] as const
+
+/** Mestre: todos; jogador: os disponíveis para ele e o que está com ele. */
+export function useProntos(campanhaId: string) {
+  return useQuery({
+    queryKey: chaveDosProntos(campanhaId),
+    queryFn: ({ signal }) =>
+      api<PersonagemPronto[]>(`/api/campaigns/${campanhaId}/ready-characters`, { signal }),
+    refetchOnWindowFocus: true,
+  })
+}
+
+/** `PUT /api/characters/{id}/ready`: marca como personagem pronto (ou NPC), liga e diz quem vê. */
+export function disponibilizarFicha(
+  id: string,
+  dados: { isReady: boolean; available: boolean; viewerIds: string[] | null },
+) {
+  return api<void>(`/api/characters/${id}/ready`, { method: 'PUT', body: dados })
+}
+
+/** O mestre liga ou desliga vários de uma vez; quem vê cada um não muda. */
+export const ligarProntos = (campanhaId: string, characters: string[], available: boolean) =>
+  api<void>(`/api/campaigns/${campanhaId}/ready-characters`, {
+    method: 'PUT',
+    body: { characters, available },
+  })
+
+/** O jogador escolhe o personagem pronto: a própria ficha passa a ser dele. */
+export const escolherPronto = (id: string) =>
+  api<void>(`/api/characters/${id}/take`, { method: 'POST' })
+
+/** O jogador devolve, ou o mestre pega de volta. */
+export const devolverPronto = (id: string) =>
+  api<void>(`/api/characters/${id}/return`, { method: 'POST' })

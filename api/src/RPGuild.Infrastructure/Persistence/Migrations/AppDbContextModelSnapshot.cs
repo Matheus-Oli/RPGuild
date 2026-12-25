@@ -976,6 +976,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("dados");
 
+                    b.Property<bool>("Disponivel")
+                        .HasColumnType("boolean")
+                        .HasColumnName("disponivel");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -986,6 +990,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
 
+                    b.Property<bool>("Pronta")
+                        .HasColumnType("boolean")
+                        .HasColumnName("pronta");
+
                     b.Property<string>("RetratoPath")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
@@ -994,6 +1002,10 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
+
+                    b.PrimitiveCollection<List<Guid>>("VisivelPara")
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("visivel_para");
 
                     b.HasKey("Id")
                         .HasName("pk_characters");

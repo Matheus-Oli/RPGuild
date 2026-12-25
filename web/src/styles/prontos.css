@@ -1,0 +1,190 @@
+/* Personagens prontos: os cartões da seção Fichas e a faixa no topo da ficha. */
+@layer components {
+  .pp-lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: 12px;
+    animation: fxIn 0.45s var(--ease-saida) both;
+  }
+
+  .pp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--papiro);
+    color: var(--tinta);
+  }
+  .pp-card.escolhida .pp-quem {
+    opacity: 0.5;
+  }
+
+  .pp-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  /* No celular, a contagem em cima e os botões numa linha só. */
+  @media (max-width: 640px) {
+    .pp-barra > .pp-dono {
+      flex-basis: 100%;
+    }
+  }
+  .pp-marcar {
+    position: relative;
+    padding-right: 52px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pp-marcar:hover {
+    border-color: rgb(var(--azul-escuro-rgb) / 0.5);
+  }
+  .pp-marcar[aria-checked='true'] {
+    border-color: var(--azul-escuro);
+    box-shadow: inset 0 0 0 1px var(--azul-escuro);
+  }
+  .pp-marcar:focus-visible {
+    outline: 2px solid var(--azul-escuro);
+    outline-offset: 2px;
+  }
+  .pp-caixa {
+    position: absolute;
+    top: 28px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid rgb(var(--tinta-rgb) / 0.45);
+    border-radius: 7px;
+  }
+  .pp-marcar[aria-checked='true'] .pp-caixa {
+    border-color: var(--azul-escuro);
+    background: var(--azul-escuro);
+    color: var(--papiro);
+  }
+  .pp-estado {
+    color: var(--muted-foreground);
+    font-size: 15px;
+  }
+
+  .pp-quem {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    border-radius: 12px;
+    color: var(--tinta);
+    text-decoration: none;
+  }
+  a.pp-quem:hover b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  a.pp-quem:focus-visible {
+    outline: 2px solid var(--azul-escuro);
+    outline-offset: 3px;
+  }
+  .pp-nome {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .pp-nome b {
+    font-size: 18px;
+  }
+  .pp-nome span {
+    color: var(--muted-foreground);
+    font-size: 15px;
+  }
+
+  .pp-pe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .pp-dono {
+    flex: 1 1 150px;
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .pp-disp {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgb(var(--tinta-rgb) / 0.12);
+  }
+  .pp-ligar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    line-height: 1.35;
+  }
+
+  .pp-faixa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--papiro);
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .pp-ico {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--azul-escuro);
+    color: var(--papiro);
+  }
+  .pp-texto {
+    flex: 1 1 200px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .pp-faixa .pp-disp {
+    flex: 0 1 auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pp-selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgb(var(--tinta-rgb) / 0.08);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}

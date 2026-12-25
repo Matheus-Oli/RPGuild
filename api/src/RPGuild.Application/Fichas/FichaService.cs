@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.SaidaDePlayer;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Fichas;
 
@@ -15,6 +16,7 @@ namespace RPGuild.Application.Fichas;
 public sealed partial class FichaService(
     IFichaRepository fichas,
     AcessoACampanha acessos,
+    ISaidaRepository saidas,
     IStorageService storage,
     EventosDaFicha eventos,
     ITransacao transacao,
@@ -38,7 +40,7 @@ public sealed partial class FichaService(
         var lista = await fichas.ListarDaCampanhaAsync(campanhaId, mestreId, userId == mestreId ? null : userId, cancellationToken);
         return lista
             .Select(f => new FichaNaListaResponse(
-                f.Id, f.Nome, Url(f.RetratoPath), new DonoNaListaResponse(f.Dono.Id, f.Dono.Nome, f.Dono.Nick), f.Npc, f.AtualizadoEm))
+                f.Id, f.Nome, Url(f.RetratoPath), new DonoNaListaResponse(f.Dono.Id, f.Dono.Nome, f.Dono.Nick), f.Npc, f.AtualizadoEm, f.Pronta))
             .ToArray();
     }
 
@@ -54,6 +56,11 @@ public sealed partial class FichaService(
             return acesso.Erro!;
         }
 
+        if (request.Pronta && acesso.Valor!.OwnerId != userId)
+        {
+            return ErrosDeFicha.SoOMestreFazPronta;
+        }
+
         if (!RetratoDoUsuario(userId, request.RetratoPath))
         {
             return ErrosDeFicha.RetratoForaDaPasta;
@@ -66,7 +73,8 @@ public sealed partial class FichaService(
             request.RetratoPath,
             ObjetoOuVazio(request.Dados),
             ObjetoOuVazio(request.Anotacoes),
-            relogio.GetUtcNow());
+            relogio.GetUtcNow(),
+            request.Pronta);
         await fichas.AdicionarAsync(ficha, cancellationToken);
         await fichas.SalvarAlteracoesAsync(cancellationToken);
 
@@ -78,7 +86,7 @@ public sealed partial class FichaService(
     public async Task<Resultado<FichaResponse>> DetalheAsync(Guid userId, Guid fichaId, CancellationToken cancellationToken)
     {
         var guardada = await fichas.BuscarAsync(fichaId, cancellationToken);
-        return guardada is not null && PodeVer(guardada, userId) ? Resposta(guardada, userId) : ErrosDeFicha.FichaNaoEncontrada;
+        return guardada is not null && await PodeVerAsync(guardada, userId, cancellationToken) ? Resposta(guardada, userId) : ErrosDeFicha.FichaNaoEncontrada;
     }
 
     /// <summary>
@@ -343,6 +351,11 @@ public sealed partial class FichaService(
         }
 
         var ficha = guardada.Ficha;
+        if (ficha.Pronta && ficha.OwnerId != guardada.MestreId)
+        {
+            return ErrosDeFicha.ProntaNaoSeExclui;
+        }
+
         if (!ConfirmacaoDeExclusaoDaFicha.Confere(ficha.Nome, request.ConfirmacaoNome, request.ConfirmacaoFrase))
         {
             return ErrosDeFicha.ConfirmacaoIncorreta;
@@ -357,11 +370,27 @@ public sealed partial class FichaService(
         }
 
         await eventos.FichaExcluidaAsync(ficha, guardada.MestreId, cancellationToken);
+        if (ficha.Pronta)
+        {
+            await eventos.ProntasMudaramAsync(ficha, cancellationToken);
+        }
+
         return Vazio.Valor;
     }
 
-    private static bool PodeVer(FichaGuardada guardada, Guid userId) =>
-        guardada.Ficha.OwnerId == userId || guardada.MestreId == userId;
+    /// <summary>
+    /// O dono, o mestre e, no personagem pronto disponível que ainda está com o mestre, os jogadores que podem escolhê-lo.
+    /// </summary>
+    internal static async Task<bool> PodeVerAsync(
+        FichaGuardada guardada, Guid userId, AcessoACampanha acessos, CancellationToken cancellationToken) =>
+        guardada.Ficha.OwnerId == userId
+        || guardada.MestreId == userId
+        || (guardada.Ficha.OwnerId == guardada.MestreId
+            && guardada.Ficha.DisponivelPara(userId)
+            && (await acessos.DeMembroAsync(userId, guardada.Ficha.CampaignId, cancellationToken)).Sucesso);
+
+    private Task<bool> PodeVerAsync(FichaGuardada guardada, Guid userId, CancellationToken cancellationToken) =>
+        PodeVerAsync(guardada, userId, acessos, cancellationToken);
 
     // O mestre vê a ficha do jogador, mas não altera (403); quem não vê, nem fica sabendo que ela existe (404).
     private static Erro? ErroDeAlteracao(FichaGuardada guardada, Guid userId) =>
@@ -514,7 +543,8 @@ public sealed partial class FichaService(
             Json(ficha.Dados),
             Json(ficha.Anotacoes),
             ficha.CreatedAt,
-            ficha.UpdatedAt);
+            ficha.UpdatedAt,
+            ficha.Pronta);
     }
 
     private static JsonElement Json(string texto)

@@ -33,6 +33,14 @@ public sealed class EventosDaFicha(IFichaTempoReal tempoReal, ILogger<EventosDaF
             "ficha excluída",
             () => tempoReal.FichaExcluidaAsync([mestreId], new FichaExcluidaEvento(ficha.Id, ficha.CampaignId), cancellationToken));
 
+    /// <summary>
+    /// Um personagem pronto foi ligado, desligado, escolhido, devolvido ou excluído.
+    /// </summary>
+    public Task ProntasMudaramAsync(Ficha ficha, CancellationToken cancellationToken) =>
+        EmpurrarAsync(
+            "personagens prontos",
+            () => tempoReal.ProntasMudaramAsync(new ProntasMudaramEvento(ficha.Id, ficha.CampaignId), cancellationToken));
+
     // Na ficha de NPC o dono é o mestre: um destinatário só.
     private static Guid[] Destinatarios(Ficha ficha, Guid mestreId) => [.. new[] { ficha.OwnerId, mestreId }.Distinct()];
 

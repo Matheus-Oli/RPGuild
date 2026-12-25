@@ -1,8 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { BotoesDoD100, type AcoesDoD100 } from '@/features/rolagens/AcoesDoD100'
 import { BotoesDoFu, type AcoesDoFu } from '@/features/rolagens/AcoesDoFu'
 import { useOpcoesDeRegras, type DetalheDaCampanha } from '@/lib/api/campanhas'
-import type { Ficha } from '@/lib/api/fichas'
+import { chaveDaFicha, chaveDasFichas, type Ficha } from '@/lib/api/fichas'
 import type { Rolagem } from '@/lib/api/rolagens'
 import { useCampanhaAoVivo, useEventoDaCampanha } from '@/lib/tempo-real/campanha'
 import type { FichaAberta } from './contexto'
@@ -18,6 +19,7 @@ import { useSalvamentoAutomatico } from './useSalvamentoAutomatico'
  * salvamento, o layout, as rolagens e o tempo real. A página da ficha e o Modo sessão desenham por cima.
  */
 export function useFichaNaTela(ficha: Ficha, campanha: DetalheDaCampanha) {
+  const queryClient = useQueryClient()
   const doSistema = definicaoDoSistema(campanha.system.slug)
   const dados = useMemo(() => doSistema?.lerDados(ficha.data), [doSistema, ficha.data])
   // A forma da ficha (Call of Cthulhu: investigador ou criatura) troca os cards e o layout padrão.
@@ -121,6 +123,13 @@ export function useFichaNaTela(ficha: Ficha, campanha: DetalheDaCampanha) {
   useCampanhaAoVivo(campanha.id)
   useEventoDaCampanha('CharacterUpdated', ({ characterId, patch, updatedAt }) => {
     if (characterId === ficha.id) salvamento.aplicarRemoto(patch, updatedAt)
+  })
+  // Personagem pronto escolhido, devolvido ou pego de volta: muda quem pode ver e editar.
+  useEventoDaCampanha('ReadyCharactersChanged', ({ characterId, campaignId }) => {
+    if (campaignId === campanha.id)
+      void queryClient.invalidateQueries({ queryKey: chaveDasFichas(campanha.id) })
+    if (characterId === ficha.id)
+      void queryClient.invalidateQueries({ queryKey: chaveDaFicha(ficha.id), exact: true })
   })
 
   return {

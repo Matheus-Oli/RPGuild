@@ -196,7 +196,7 @@ public sealed class SaidaDePlayerService(
         return new PreviaDaRemocaoResponse(
             Pessoa(jogador.Valor!.Jogador.Pessoa),
             pendente is null ? null : new PedidoDeSaidaResponse(pendente.Id, pendente.Mensagem, pendente.CreatedAt),
-            [.. lista.Select(f => new FichaNaPreviaResponse(f.Id, f.Nome, Url(f.RetratoPath), f.AtualizadoEm))],
+            [.. lista.Select(f => new FichaNaPreviaResponse(f.Id, f.Nome, Url(f.RetratoPath), f.AtualizadoEm, f.Pronta))],
             await documentos.ContarDoDonoAsync(campanhaId, jogadorId, cancellationToken),
             await sessoes.ContarFuturasDoConvidadoAsync(campanhaId, jogadorId, cancellationToken));
     }
@@ -258,7 +258,7 @@ public sealed class SaidaDePlayerService(
 
     /// <summary>
     /// Na exclusão da conta, dentro da transação dela: o jogador sai da campanha como numa remoção em que o mestre
-    /// exclui todas as fichas e todos os documentos. Devolve o que fazer depois de confirmar (o storage e os eventos,
+    /// exclui todas as fichas e todos os documentos (o personagem pronto, que é do mestre, volta para ele). Devolve o que fazer depois de confirmar (o storage e os eventos,
     /// sem aviso para o jogador, que não existe mais). Se ele já não é jogador da campanha, não há o que fazer.
     /// </summary>
     public async Task<Func<CancellationToken, Task>> TirarNaExclusaoDaContaAsync(
@@ -273,7 +273,7 @@ public sealed class SaidaDePlayerService(
 
         var presenca = await PresencaAsync(campanhaId, jogadorId, cancellationToken);
         var atuais = await fichas.DoDonoNaCampanhaAsync(campanhaId, jogadorId, cancellationToken);
-        var decisoes = atuais.ToDictionary(f => f.Id, _ => AcoesDaFicha.Excluir);
+        var decisoes = atuais.ToDictionary(f => f.Id, f => f.Pronta ? AcoesDaFicha.Npc : AcoesDaFicha.Excluir);
         var feita = await TirarDaCampanhaAsync(guardada, jogador, atuais, decisoes, DestinosDosDocumentos.Excluir, cancellationToken);
         return depoisCancellationToken => DepoisDaSaidaAsync(guardada, jogador, presenca, feita, avisarOJogador: false, depoisCancellationToken);
     }

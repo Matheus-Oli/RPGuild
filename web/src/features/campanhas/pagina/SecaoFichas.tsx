@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button'
 import { useCelular } from '@/lib/useCelular'
 import { ModalNovaFicha } from '@/features/fichas/ModalNovaFicha'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
-import { useFichas, type FichaDaLista } from '@/lib/api/fichas'
+import { useFichas, useProntos, type FichaDaLista } from '@/lib/api/fichas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
 import { bateComABusca } from '../regras'
 import { Abas, CampoDeBusca } from './Abas'
 import { moverLuz } from './luz'
+import { ProntosDaMesa } from './ProntosDaMesa'
 import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
@@ -21,7 +22,7 @@ const Bestiario = lazy(() =>
   })),
 )
 
-type AbaDeFichas = 'minhas' | 'outras'
+type AbaDeFichas = 'minhas' | 'outras' | 'prontos'
 
 function CartaoDaFicha({
   ficha,
@@ -48,7 +49,9 @@ function CartaoDaFicha({
       </span>
       <span className="flex min-w-0 flex-col items-start gap-1 leading-6">
         <b className="max-w-full truncate text-lg">{ficha.name}</b>
-        {ficha.isNpc && <span className="fx-selo">Ficha de NPC</span>}
+        {(ficha.isNpc || ficha.isReady) && (
+          <span className="fx-selo">{ficha.isReady ? 'Personagem pronto' : 'Ficha de NPC'}</span>
+        )}
       </span>
       <span className="fx-dono">
         <span className="leading-5">
@@ -75,15 +78,17 @@ interface SecaoFichasProps {
 }
 
 /**
- * Fichas da campanha. O mestre vê "Minhas fichas" (os NPCs) e "Outras fichas" (as dos jogadores);
- * o jogador só as dele, porque as fichas são privadas.
+ * Fichas da campanha. O mestre vê "Minhas fichas" (os NPCs), "Outras fichas" (as dos jogadores) e
+ * "Para os jogadores" (os personagens prontos); o jogador, as dele e, se o mestre deixou alguma, as
+ * "Prontas para usar". As outras fichas são privadas.
  */
 export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasProps) {
   const mestre = detalhe.role === 'gm'
   const fichas = useFichas(detalhe.id)
-  const [aba, setAba] = useState<AbaDeFichas>('minhas')
+  const prontos = useProntos(detalhe.id)
+  const [abaEscolhida, setAba] = useState<AbaDeFichas>('minhas')
   const [busca, setBusca] = useState('')
-  const [criando, setCriando] = useState(false)
+  const [criando, setCriando] = useState<'ficha' | 'pronto' | null>(null)
   const [bestiario, setBestiario] = useState(false)
   const temBestiario = mestre && detalhe.system.slug === 'fu'
   const celular = useCelular()
@@ -96,8 +101,12 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
         : 'Filtrar por nome'
 
   const todas = fichas.data ?? []
-  const minhas = mestre ? todas.filter((f) => f.owner.userId === meuId) : todas
+  const minhas = mestre ? todas.filter((f) => f.owner.userId === meuId && !f.isReady) : todas
   const outras = mestre ? todas.filter((f) => f.owner.userId !== meuId) : []
+  const osProntos = prontos.data ?? []
+  // A aba do jogador só existe enquanto houver um personagem pronto para ele ver.
+  const temProntos = mestre || osProntos.length > 0
+  const aba = abaEscolhida === 'prontos' && !temProntos ? 'minhas' : abaEscolhida
   const naAba = mestre && aba === 'outras' ? outras : minhas
   const termo = busca.trim()
   const visiveis = naAba.filter(
@@ -106,17 +115,31 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
       bateComABusca({ name: f.name, nick: f.owner.nick }, termo) ||
       bateComABusca(f.owner, termo),
   )
-  const naAbaDeMinhas = !mestre || aba === 'minhas'
+  const prontosVisiveis = osProntos.filter(
+    (p) =>
+      !termo ||
+      bateComABusca({ name: p.name, nick: p.takenBy?.nick ?? '' }, termo) ||
+      (!!p.takenBy && bateComABusca(p.takenBy, termo)),
+  )
+  const naAbaDeMinhas = aba === 'minhas'
+  const lista = aba === 'prontos' ? prontos : fichas
 
   return (
     <Secao id="fichas" titulo="Fichas" aberta={aberta} onAlternar={onAlternar}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {mestre ? (
+        {temProntos ? (
           <Abas
             rotulo="Filtrar fichas"
             abas={[
               { id: 'minhas', rotulo: 'Minhas fichas', contagem: minhas.length },
-              { id: 'outras', rotulo: 'Outras fichas', contagem: outras.length },
+              ...(mestre
+                ? [{ id: 'outras' as const, rotulo: 'Outras fichas', contagem: outras.length }]
+                : []),
+              {
+                id: 'prontos',
+                rotulo: mestre ? 'Para os jogadores' : 'Prontas para usar',
+                contagem: osProntos.length,
+              },
             ]}
             atual={aba}
             onTrocar={setAba}
@@ -146,12 +169,21 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
         </div>
       </div>
 
-      {fichas.isError && !fichas.data && (
+      {lista.isError && !lista.data && (
         <p className="m-0 text-muted-foreground">
           Não foi possível carregar as fichas. Tente de novo.
         </p>
       )}
-      {fichas.data && (
+      {aba === 'prontos' && prontos.data && (
+        <ProntosDaMesa
+          campanha={detalhe}
+          meuId={meuId}
+          todos={osProntos}
+          visiveis={prontosVisiveis}
+          aoCriar={mestre && !termo ? () => setCriando('pronto') : undefined}
+        />
+      )}
+      {aba !== 'prontos' && fichas.data && (
         <div
           key={`${aba}-${termo}`}
           className="fx-lista grid grid-cols-[repeat(auto-fill,minmax(420px,1fr))] gap-3 max-lg:grid-cols-1"
@@ -169,28 +201,35 @@ export function SecaoFichas({ detalhe, meuId, aberta, onAlternar }: SecaoFichasP
               type="button"
               className="fx-novo"
               aria-haspopup="dialog"
-              onClick={() => setCriando(true)}
+              onClick={() => setCriando('ficha')}
             >
               <span className="fx-novo-ico">
                 <Plus aria-hidden="true" size={22} strokeWidth={1.6} />
               </span>
               <span className="leading-[22px]">
-                <b>{mestre ? 'Novo NPC' : 'Nova ficha'}</b>
+                <b>Nova ficha</b>
                 <br />
-                <span className="text-[15px] text-muted-foreground">Criar ficha</span>
+                <span className="text-[15px] text-muted-foreground">
+                  {mestre ? 'NPC ou personagem pronto' : 'Criar ficha'}
+                </span>
               </span>
             </button>
           )}
         </div>
       )}
-      {fichas.data && visiveis.length === 0 && termo && (
+      {lista.data && (aba === 'prontos' ? prontosVisiveis : visiveis).length === 0 && termo && (
         <div className="cartao border-dashed px-5 py-8 text-center text-muted-foreground">
           <b className="text-tinta">Nenhuma ficha encontrada</b>
           <br />
           Nada bate com “{termo}” nesta aba.
         </div>
       )}
-      <ModalNovaFicha campanha={detalhe} aberto={criando} onFechar={() => setCriando(false)} />
+      <ModalNovaFicha
+        campanha={detalhe}
+        aberto={criando !== null}
+        pronto={criando === 'pronto'}
+        onFechar={() => setCriando(null)}
+      />
       {temBestiario && bestiario && (
         <Suspense fallback={null}>
           <Bestiario campanha={detalhe} aberto onFechar={() => setBestiario(false)} />

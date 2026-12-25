@@ -6,7 +6,9 @@ namespace RPGuild.Application.Fichas;
 /// <param name="RetratoPath">Path devolvido pelo POST /api/uploads/sign (tipo "portrait"), na pasta do usuário.</param>
 /// <param name="Dados">Objeto JSON livre; ausente vira {}.</param>
 /// <param name="Anotacoes">Objeto JSON livre; ausente vira {}.</param>
-public sealed record CriarFichaRequest(string Nome, string? RetratoPath, JsonElement? Dados, JsonElement? Anotacoes);
+/// <param name="Pronta">"Personagem pronto", para um jogador usar. Só o mestre cria.</param>
+public sealed record CriarFichaRequest(
+    string Nome, string? RetratoPath, JsonElement? Dados, JsonElement? Anotacoes, bool Pronta = false);
 
 /// <param name="ConfirmacaoNome">O nome da ficha, igual.</param>
 /// <param name="ConfirmacaoFrase">A frase "desejo excluir a ficha", igual.</param>
@@ -41,7 +43,7 @@ public sealed record VilaoEntrouResponse(int Characters);
 
 /// <param name="Npc">Se o dono é o mestre da campanha.</param>
 public sealed record FichaNaListaResponse(
-    Guid Id, string Nome, string? RetratoUrl, DonoNaListaResponse Dono, bool Npc, DateTimeOffset AtualizadoEm);
+    Guid Id, string Nome, string? RetratoUrl, DonoNaListaResponse Dono, bool Npc, DateTimeOffset AtualizadoEm, bool Pronta);
 
 /// <param name="Npc">Se o dono é o mestre da campanha.</param>
 /// <param name="PodeEditar">Só o dono edita e exclui.</param>
@@ -56,7 +58,8 @@ public sealed record FichaResponse(
     JsonElement Dados,
     JsonElement Anotacoes,
     DateTimeOffset CriadoEm,
-    DateTimeOffset AtualizadoEm);
+    DateTimeOffset AtualizadoEm,
+    bool Pronta);
 
 /// <summary>
 /// A ficha com o mestre da campanha (para saber se é NPC e se quem pede é o mestre) e o dono, como estão guardados.
@@ -67,7 +70,7 @@ public sealed record FichaGuardada(Domain.Fichas.Ficha Ficha, Guid MestreId, Pes
 /// Uma linha da lista, como está guardada (o retrato ainda é o path no storage).
 /// </summary>
 public sealed record FichaDaLista(
-    Guid Id, string Nome, string? RetratoPath, PessoaGuardada Dono, bool Npc, DateTimeOffset AtualizadoEm);
+    Guid Id, string Nome, string? RetratoPath, PessoaGuardada Dono, bool Npc, DateTimeOffset AtualizadoEm, bool Pronta);
 
 /// <summary>
 /// Um parceiro de Poder Zero Combinado (Fabula Ultima, Atlas High Fantasy p. 131): ids, nomes e o Relógio Zero.
@@ -86,3 +89,29 @@ public sealed record EfeitoDeIguariaRequest(int Effect, string? Option);
 /// <param name="OverMax">Quem preparou tem Dosagem Precisa: a cura passa do máximo, até 150%.</param>
 /// <param name="Effects">Os efeitos da iguaria (1 a 6).</param>
 public sealed record IguariaRequest(string From, int Level, bool OverMax, EfeitoDeIguariaRequest[] Effects);
+
+/// <param name="Pronta">False volta a ficha para NPC (e desliga).</param>
+/// <param name="Disponivel">Os jogadores veem e podem escolher.</param>
+/// <param name="VisivelPara">Os jogadores que veem. Null é a mesa toda.</param>
+public sealed record DisponibilizarFichaRequest(bool Pronta, bool Disponivel, IReadOnlyList<Guid>? VisivelPara);
+
+/// <param name="Fichas">Os personagens prontos para ligar ou desligar juntos. Quem vê cada um não muda.</param>
+public sealed record LigarProntasRequest(IReadOnlyList<Guid> Fichas, bool Disponivel);
+
+/// <summary>
+/// Um personagem pronto na lista. O jogador recebe só os disponíveis para ele (e o que ele já escolheu).
+/// </summary>
+/// <param name="Resumo">Só a parte dos dados que a linha de resumo usa (classe e nível, ocupação, conceito).</param>
+/// <param name="VisivelPara">Só para o mestre; null é a mesa toda.</param>
+/// <param name="EscolhidaPor">O jogador que está com a ficha, ou null.</param>
+public sealed record PersonagemProntoResponse(
+    Guid Id,
+    string Nome,
+    string? RetratoUrl,
+    JsonElement Resumo,
+    bool Disponivel,
+    IReadOnlyList<Guid>? VisivelPara,
+    PessoaDaCampanhaResponse? EscolhidaPor,
+    DateTimeOffset AtualizadoEm);
+
+public sealed record ProntaGuardada(Domain.Fichas.Ficha Ficha, PessoaGuardada Dono);

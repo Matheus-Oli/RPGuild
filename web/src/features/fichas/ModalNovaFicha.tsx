@@ -1,4 +1,5 @@
-import { Crown } from 'lucide-react'
+import { ContextoDaPronta, useTituloDaCriacao } from './criacao'
+import { Crown, UserRoundCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AvisoDoFormulario } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
@@ -14,23 +15,34 @@ import { useCriarFicha } from './useCriarFicha'
 interface ModalNovaFichaProps {
   campanha: DetalheDaCampanha
   aberto: boolean
+  /** O mestre já escolheu criar um personagem pronto (aba "Para os jogadores"). */
+  pronto?: boolean
   onFechar: () => void
 }
 
 /**
- * "Nova ficha" (ou "Novo NPC", para o mestre). Se o sistema tem assistente de criação (D&D 2024),
+ * "Nova ficha". O mestre diz antes se é um NPC ou um personagem pronto para um jogador usar. Se o sistema tem assistente de criação (D&D 2024),
  * ele abre primeiro; o "Criar ficha livre" leva ao formulário simples (nome, retrato e a
  * identidade que a definição do sistema pedir), para a ficha sem o livro.
  */
-export function ModalNovaFicha({ campanha, aberto, onFechar }: ModalNovaFichaProps) {
+export function ModalNovaFicha({
+  campanha,
+  aberto,
+  pronto = false,
+  onFechar,
+}: ModalNovaFichaProps) {
   const def = definicaoDoSistema(campanha.system.slug)
   const Assistente = def?.AssistenteDeCriacao
+  const [tipoEscolhido, setTipo] = useState<'npc' | 'pronto' | null>(null)
+  const mestre = campanha.role === 'gm'
+  const tipo = !mestre ? 'jogador' : pronto ? 'pronto' : tipoEscolhido
   const [livre, setLivre] = useState(false)
   const [emAndamento, setEmAndamento] = useState(false)
   const [confirmandoSaida, setConfirmandoSaida] = useState(false)
-  const noAssistente = !!Assistente && !livre
+  const noAssistente = !!Assistente && !livre && tipo !== null
 
   const fechar = () => {
+    setTipo(null)
     setLivre(false)
     setEmAndamento(false)
     setConfirmandoSaida(false)
@@ -58,19 +70,24 @@ export function ModalNovaFicha({ campanha, aberto, onFechar }: ModalNovaFichaPro
       className={noAssistente ? 'ed-card cr-modal' : 'ed-card'}
     >
       {/* Montado só aberto: o formulário começa limpo a cada vez. */}
-      {aberto &&
-        (noAssistente && Assistente ? (
-          <Assistente
-            campanha={campanha}
-            mestre={campanha.role === 'gm'}
-            aoFechar={pedirParaFechar}
-            aoCriar={fechar}
-            aoMudarAndamento={setEmAndamento}
-            aoFichaLivre={() => setLivre(true)}
-          />
-        ) : (
-          <Formulario campanha={campanha} onFechar={fechar} />
-        ))}
+      <ContextoDaPronta.Provider value={tipo === 'pronto'}>
+        {aberto &&
+          (tipo === null ? (
+            <EscolherTipo aoEscolher={setTipo} aoFechar={fechar} />
+          ) : noAssistente && Assistente ? (
+            <Assistente
+              campanha={campanha}
+              // O personagem pronto segue os passos do livro, como a ficha de um jogador.
+              mestre={tipo === 'npc'}
+              aoFechar={pedirParaFechar}
+              aoCriar={fechar}
+              aoMudarAndamento={setEmAndamento}
+              aoFichaLivre={() => setLivre(true)}
+            />
+          ) : (
+            <Formulario campanha={campanha} npc={tipo === 'npc'} onFechar={fechar} />
+          ))}
+      </ContextoDaPronta.Provider>
       {confirmandoSaida && (
         <div className="cr-sair" role="alertdialog" aria-labelledby="cr-sair-tit">
           <div className="cr-sair-caixa">
@@ -94,9 +111,47 @@ export function ModalNovaFicha({ campanha, aberto, onFechar }: ModalNovaFichaPro
   )
 }
 
-function Formulario({ campanha, onFechar }: Omit<ModalNovaFichaProps, 'aberto'>) {
+/** O primeiro passo do mestre: para quem é a ficha. */
+function EscolherTipo({
+  aoEscolher,
+  aoFechar,
+}: {
+  aoEscolher: (tipo: 'npc' | 'pronto') => void
+  aoFechar: () => void
+}) {
+  return (
+    <>
+      <div className="ed-cab">
+        <h2 id="nf-tit">Nova ficha</h2>
+        <FecharModal onClick={aoFechar} className="static" />
+      </div>
+      <div className="ed-corpo">
+        <div className="cr-tipos">
+          <button type="button" className="cr-tipo" onClick={() => aoEscolher('npc')}>
+            <Crown aria-hidden="true" size={22} strokeWidth={1.6} />
+            <b>NPC</b>
+            <span className="fx-pq">Um personagem seu. Só você vê a ficha.</span>
+          </button>
+          <button type="button" className="cr-tipo" onClick={() => aoEscolher('pronto')}>
+            <UserRoundCheck aria-hidden="true" size={22} strokeWidth={1.6} />
+            <b>Personagem pronto</b>
+            <span className="fx-pq">
+              Para um jogador escolher e usar. Começa desligado, e você libera quando quiser.
+            </span>
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+function Formulario({
+  campanha,
+  npc: mestre,
+  onFechar,
+}: Pick<ModalNovaFichaProps, 'campanha' | 'onFechar'> & { npc: boolean }) {
   const def = definicaoDoSistema(campanha.system.slug)
-  const mestre = campanha.role === 'gm'
+  const titulo = useTituloDaCriacao(mestre)
   const [inicial] = useState(() => def?.dadosIniciais())
   const [rascunho, setRascunho] = useState<Record<string, unknown> | null>(null)
   const [nome, setNome] = useState('')
@@ -111,7 +166,7 @@ function Formulario({ campanha, onFechar }: Omit<ModalNovaFichaProps, 'aberto'>)
     <>
       <div className="ed-cab">
         <div className="nf-tit">
-          <h2 id="nf-tit">{mestre ? 'Novo NPC' : 'Nova ficha'}</h2>
+          <h2 id="nf-tit">{titulo}</h2>
           {mestre && (
             <span className="npc-selo">
               <Crown aria-hidden="true" size={13} strokeWidth={2} /> Ficha de NPC

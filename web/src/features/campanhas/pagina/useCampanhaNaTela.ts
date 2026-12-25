@@ -127,6 +127,13 @@ export function useCampanhaNaTela(id: string, meuId: string | undefined, fichaAb
     void queryClient.invalidateQueries({ queryKey: chaveDoMapa(id) })
   })
 
+  // Aqui a ficha aberta também busca de novo: ela pode ter mudado de dono.
+  useEventoDaCampanha('ReadyCharactersChanged', ({ campaignId, characterId }) => {
+    if (campaignId !== id) return
+    void queryClient.invalidateQueries({ queryKey: chaveDasFichas(id) })
+    void queryClient.invalidateQueries({ queryKey: chaveDaFicha(characterId), exact: true })
+  })
+
   // O mestre recebe todas as rolagens; o jogador, as dele.
   useEventoDaCampanha('RollCreated', ({ campaignId }) => {
     if (campaignId === id) void queryClient.invalidateQueries({ queryKey: chaveDasRolagens(id) })

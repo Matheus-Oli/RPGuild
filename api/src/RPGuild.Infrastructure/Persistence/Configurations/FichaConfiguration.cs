@@ -20,6 +20,9 @@ public sealed class FichaConfiguration : IEntityTypeConfiguration<Ficha>
         builder.Property(f => f.Dados).HasColumnType("jsonb").IsRequired();
         builder.Property(f => f.Anotacoes).HasColumnType("jsonb").IsRequired();
 
+        // uuid[], sem FK, como nos documentos: um jogador que saiu só deixa um id sem efeito. Null é a mesa toda.
+        builder.Property(f => f.VisivelPara);
+
         // A lista da campanha.
         builder.HasIndex(f => f.CampaignId);
 

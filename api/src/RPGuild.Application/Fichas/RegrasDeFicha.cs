@@ -78,3 +78,21 @@ public static class ConfirmacaoDeExclusaoDaFicha
         string.Equals(confirmacaoNome?.Trim(), nomeDaFicha.Trim(), StringComparison.Ordinal)
         && string.Equals(confirmacaoFrase?.Trim(), Frase, StringComparison.Ordinal);
 }
+
+public sealed class LigarProntasRequestValidator : AbstractValidator<LigarProntasRequest>
+{
+    public LigarProntasRequestValidator()
+    {
+        RuleFor(r => r.Fichas)
+            .Must(ids => ids is { Count: > 0 and <= 200 }).WithMessage("Escolha de 1 a 200 personagens.");
+    }
+}
+
+public sealed class DisponibilizarFichaRequestValidator : AbstractValidator<DisponibilizarFichaRequest>
+{
+    public DisponibilizarFichaRequestValidator()
+    {
+        RuleFor(r => r.VisivelPara)
+            .Must(ids => ids is null || ids.Count <= 100).WithMessage("Escolha no máximo 100 jogadores.");
+    }
+}

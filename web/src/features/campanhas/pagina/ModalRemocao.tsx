@@ -78,7 +78,7 @@ function Decisoes({ previa, enviando, erro, onCancelar, onConcluir }: DecisoesPr
                     checked={fichas[f.id] === 'npc'}
                     onChange={() => setFichas((s) => ({ ...s, [f.id]: 'npc' }))}
                   />
-                  Virar NPC do mestre
+                  {f.isReady ? 'Voltar para o mestre' : 'Virar NPC do mestre'}
                 </label>
                 <label className="flex cursor-pointer items-center gap-1.5">
                   <input

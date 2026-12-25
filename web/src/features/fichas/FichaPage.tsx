@@ -22,7 +22,7 @@ function FichaIndisponivel({ campanhaId, falhou }: { campanhaId: string; falhou?
         texto={
           falhou
             ? 'Algo deu errado ao carregar. Tente de novo daqui a pouco.'
-            : 'Ela não existe mais ou você não tem permissão para vê-la.'
+            : 'Ela não existe mais, voltou para o mestre ou você não tem permissão para vê-la.'
         }
         acoes={
           <Button asChild>
