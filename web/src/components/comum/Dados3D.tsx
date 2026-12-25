@@ -155,7 +155,12 @@ interface Copiavel {
 interface CaixaInterna {
   scene: { add(m: Malha): void; remove(m: Malha): void }
   camera: unknown
-  renderer: { domElement: HTMLCanvasElement; render(cena: unknown, camera: unknown): void }
+  renderer: {
+    domElement: HTMLCanvasElement
+    render(cena: unknown, camera: unknown): void
+    getPixelRatio(): number
+    setPixelRatio(razao: number): void
+  }
   DiceFactory: {
     create(tipo: string): Malha | null
     /** Tamanho dos dados (geometria e corpo físico); a geometria fica em cache por tipo. */
@@ -466,6 +471,9 @@ const TEMA = {
 const trocarSom = (caixa: DiceBox, cores: RefObject<CoresDoDado>) =>
   usarSomDoMaterial(caixa as unknown as CaixaComSom, () => cores.current.material ?? 'plastico')
 
+/** Pixels da tela por px do desenho, no máximo: acima disso só pesa. */
+const MAXIMO_DE_PIXELS = 2
+
 /** Quanto a rolagem espera os sons de um material que aparece pela primeira vez. */
 const ESPERA_DOS_SONS_MS = 800
 
@@ -618,7 +626,18 @@ export function Dados3D({
         if (!w || !h) return
         // o formato trocou no meio de uma rolagem: a caixa muda quando os dados pararem
         if (interna.rolling && montado && montado.limite !== configRef.current.limite) return
+        const razao = Math.min(MAXIMO_DE_PIXELS, window.devicePixelRatio || 1)
+        // Nada mudou: a biblioteca pede a medida a cada `resize` da janela (no celular, também quando a
+        // barra do navegador some), porque compara o canvas em pixels da tela com o contêiner em px.
+        if (
+          medido === `${w}x${h}` &&
+          razao === interna.renderer.getPixelRatio() &&
+          montado?.limite === configRef.current.limite
+        )
+          return
         medido = `${w}x${h}`
+        // A biblioteca desenha 1 pixel por px, e numa tela de celular (2 ou 3 por px) sai desfocado.
+        interna.renderer.setPixelRatio(razao)
         const base = configRef.current.larguraBase
         const ampliacao = base ? Math.max(1, w / base) : 1
         medir({ x: w / ampliacao, y: h / ampliacao })
