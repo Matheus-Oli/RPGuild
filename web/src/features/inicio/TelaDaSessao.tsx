@@ -1,4 +1,6 @@
+import type { PointerEvent } from 'react'
 import { Iphone } from '@/components/magicui/iphone'
+import { reduzMovimento } from '@/lib/movimento'
 import { useTema } from '@/lib/tema'
 
 /** A espessura do aparelho: uma fatia por cor, metal claro no meio e escuro nas quinas. */
@@ -39,6 +41,23 @@ function Celular({ src, className }: { src: string; className: string }) {
   )
 }
 
+/** Quanto a cena vira com o mouse na borda (graus). */
+const VIRA = { x: 16, y: 22 }
+
+/** Inclina a cena para o lado em que o mouse está; no meio, ela fica de frente. */
+function seguirMouse(e: PointerEvent<HTMLDivElement>) {
+  if (e.pointerType !== 'mouse' || reduzMovimento()) return
+  const el = e.currentTarget
+  const r = el.getBoundingClientRect()
+  // De -1 a 1, a partir do meio: os celulares passam um pouco da borda.
+  const lado = (v: number) => Math.max(-1, Math.min(1, v * 2 - 1))
+  const x = lado((e.clientX - r.left) / r.width)
+  const y = lado((e.clientY - r.top) / r.height)
+  el.style.setProperty('--vira-x', `${(-y * VIRA.x).toFixed(1)}deg`)
+  el.style.setProperty('--vira-y', `${(x * VIRA.y).toFixed(1)}deg`)
+  el.classList.add('seguindo')
+}
+
 /** Modo sessão, na Início: o mapa da campanha com dois celulares por cima, em 3D de CSS. */
 export function TelaDaSessao() {
   const tema = useTema((t) => t.tema) === 'escuro' ? '-escuro' : ''
@@ -47,6 +66,8 @@ export function TelaDaSessao() {
       className="vis-in mesa-na-tela"
       role="img"
       aria-label="Mapa da campanha, com o grupo e a bandeja em dois celulares"
+      onPointerMove={seguirMouse}
+      onPointerLeave={(e) => e.currentTarget.classList.remove('seguindo')}
     >
       <div className="mesa-na-tela-palco">
         <img
