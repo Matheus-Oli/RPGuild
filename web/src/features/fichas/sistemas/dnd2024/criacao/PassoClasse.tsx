@@ -1,5 +1,6 @@
+import type { RegistroDoConteudo } from '@/lib/api/conteudo'
 import { NOME_DO_ATRIBUTO } from '../textos'
-import { Bloco, Cartoes, Detalhe, EscolhasDoPasso } from './componentes'
+import { Bloco, CartoesComAbas, Detalhe, EscolhasDoPasso } from './componentes'
 import type { PropsDoPasso } from './passos'
 
 const nomes = (lista: { nome: string; origem: string }[], origem: string) =>
@@ -7,6 +8,15 @@ const nomes = (lista: { nome: string; origem: string }[], origem: string) =>
     .filter((x) => x.origem === origem)
     .map((x) => x.nome)
     .join(', ') || '—'
+
+const cartaoDaClasse = (c: RegistroDoConteudo<'class'>) => ({
+  id: c.slug,
+  titulo: c.name,
+  subtitulo: `${c.data.hitDie} · ${c.data.primaryAbilities
+    .map((a) => NOME_DO_ATRIBUTO[a].sigla)
+    .join(' ou ')}`,
+  selo: c.origin === 'legacy' ? 'Legacy' : undefined,
+})
 
 /** Passo 1: a classe, com dado de vida, salvaguardas, proficiências, perícias e o nível 1. */
 export function PassoClasse(p: PropsDoPasso) {
@@ -19,19 +29,18 @@ export function PassoClasse(p: PropsDoPasso) {
         {!listas.classes ? (
           <p className="fx-pq">Carregando as classes…</p>
         ) : (
-          <Cartoes
+          <CartoesComAbas
             rotulo="Classe"
+            nome="classe"
+            mestre={p.mestre}
             valor={estado.classe}
             aoEscolher={(slug) =>
               mudar({ classe: slug, equipamentoDaClasse: 'A', sugestaoAplicada: null })
             }
-            itens={listas.classes.map((c) => ({
-              id: c.slug,
-              titulo: c.name,
-              subtitulo: `${c.data.hitDie} · ${c.data.primaryAbilities
-                .map((a) => NOME_DO_ATRIBUTO[a].sigla)
-                .join(' ou ')}`,
-              selo: c.origin === 'legacy' ? 'Legacy' : undefined,
+            itens={listas.classes.map(cartaoDaClasse)}
+            doMestre={p.doMestre?.class.map((c) => ({
+              ...cartaoDaClasse(c),
+              selo: p.doMestre?.escondidos.has(c.slug) ? 'Escondida' : undefined,
             }))}
           />
         )}
@@ -73,7 +82,11 @@ export function PassoClasse(p: PropsDoPasso) {
 
           <Bloco titulo="Características do nível 1">
             {regs.caracteristicas.length === 0 ? (
-              <p className="fx-pq">Carregando…</p>
+              <p className="fx-pq">
+                {classe.data.progression.find((l) => l.level === 1)?.features.length
+                  ? 'Carregando…'
+                  : 'Nenhuma característica neste nível.'}
+              </p>
             ) : (
               regs.caracteristicas.map((f) => (
                 <Detalhe

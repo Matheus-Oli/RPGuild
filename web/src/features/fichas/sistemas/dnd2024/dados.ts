@@ -130,7 +130,14 @@ const porChave = <K extends string, T extends z.ZodType>(chaves: readonly K[], v
   objeto(Object.fromEntries(chaves.map((k) => [k, valor])) as Record<K, T>)
 
 /** O que o mestre cria e a ficha lê como registro do catálogo. */
-export const TIPOS_DE_REGISTRO_PROPRIO = ['spell', 'feat', 'species', 'background'] as const
+export const TIPOS_DE_REGISTRO_PROPRIO = [
+  'spell',
+  'feat',
+  'species',
+  'background',
+  'class',
+  'subclass',
+] as const
 
 /** Referência a um registro do catálogo (`GET /api/systems/dnd2024/content/{type}/{origin}/{slug}`). */
 const esquemaDaRef = z.object({

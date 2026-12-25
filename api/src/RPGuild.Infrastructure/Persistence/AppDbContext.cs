@@ -17,6 +17,7 @@ using RPGuild.Domain.LinksDeConvite;
 using RPGuild.Domain.Mapas;
 using RPGuild.Domain.Musicas;
 using RPGuild.Domain.Notificacoes;
+using RPGuild.Domain.Oficina;
 using RPGuild.Domain.Rolagens;
 using RPGuild.Domain.SaidaDePlayer;
 using RPGuild.Domain.Sessoes;
@@ -95,6 +96,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<EsferaDoBau> EsferasDoBau => Set<EsferaDoBau>();
 
     public DbSet<CriacaoDaCampanha> Homebrew => Set<CriacaoDaCampanha>();
+
+    public DbSet<ItemDaOficina> ItensDaOficina => Set<ItemDaOficina>();
+
+    public DbSet<ItemSalvo> ItensSalvos => Set<ItemSalvo>();
 
     public DbSet<MusicaDaCampanha> MusicasDaCampanha => Set<MusicaDaCampanha>();
 

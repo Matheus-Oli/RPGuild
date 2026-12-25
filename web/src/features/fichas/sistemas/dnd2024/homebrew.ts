@@ -4,6 +4,7 @@ import type { Criacao, ParteDaCriacao } from '@/lib/api/homebrew'
 import { NOME_DA_ESCOLA } from './catalogo/filtros'
 import {
   ATRIBUTOS,
+  DADOS_DE_VIDA,
   PERICIAS,
   TAMANHOS,
   TIPOS_DE_REGISTRO_PROPRIO,
@@ -16,7 +17,7 @@ import { NOME_DO_ATRIBUTO, NOME_DO_TIPO_DE_DANO } from './textos'
 
 /**
  * As criações do mestre (homebrew) no D&D 2024. Arma e item viram linhas da ficha; magia, talento,
- * espécie e antecedente viram registros iguais aos do catálogo, montados a partir do que o mestre
+ * espécie, antecedente, classe e subclasse viram registros iguais aos do catálogo, montados a partir do que o mestre
  * preencheu. A ficha guarda a cópia do que ele preencheu (`data.homebrew`), nunca o registro pronto.
  */
 
@@ -135,6 +136,64 @@ export const esquemaDoAntecedente = z.object({
   gold: inteiro(0, 99999, 50),
   description: texto,
 })
+
+export const ARMADURAS_DA_CLASSE = ['light', 'medium', 'heavy', 'shield'] as const
+export const NOME_DA_ARMADURA: Record<(typeof ARMADURAS_DA_CLASSE)[number], string> = {
+  light: 'Armaduras leves',
+  medium: 'Armaduras médias',
+  heavy: 'Armaduras pesadas',
+  shield: 'Escudos',
+}
+export const ARMAS_DA_CLASSE = ['simple', 'martial'] as const
+export const NOME_DA_ARMA: Record<(typeof ARMAS_DA_CLASSE)[number], string> = {
+  simple: 'Armas simples',
+  martial: 'Armas marciais',
+}
+export const TIPOS_DE_CONJURACAO = ['none', 'full', 'half'] as const
+export const NOME_DA_CONJURACAO: Record<(typeof TIPOS_DE_CONJURACAO)[number], string> = {
+  none: 'Não conjura',
+  full: 'Conjura desde o começo',
+  half: 'Conjura menos',
+}
+
+/** Os poderes são só texto: a ficha mostra no nível certo e não faz conta com eles. */
+const esquemaDosPoderes = z
+  .array(z.object({ name: texto, level: inteiro(1, 20, 1), text: texto }))
+  .catch([])
+
+export const esquemaDaClasse = z.object({
+  slug: texto,
+  /** A mesma em todas as versões da classe: é por ela que as subclasses próprias a acham. */
+  key: texto,
+  hitDie: z.enum(DADOS_DE_VIDA).catch('d8'),
+  primary: varios(ATRIBUTOS),
+  saves: varios(ATRIBUTOS),
+  skillCount: inteiro(0, 6, 2),
+  /** Vazio: o jogador escolhe entre todas. */
+  skills: varios(PERICIAS),
+  armor: varios(ARMADURAS_DA_CLASSE),
+  weapons: varios(ARMAS_DA_CLASSE),
+  gold: inteiro(0, 99999, 100),
+  casting: z.enum(TIPOS_DE_CONJURACAO).catch('none'),
+  castingAbility: z.enum(ATRIBUTOS).catch('int'),
+  /** O slug da classe do catálogo de quem ela usa a lista de magias. */
+  spellList: texto,
+  features: esquemaDosPoderes,
+  description: texto,
+})
+
+export const esquemaDaSubclasse = z.object({
+  slug: texto,
+  /** O slug da classe do catálogo ou a `key` da classe própria. */
+  class: texto,
+  className: texto,
+  features: esquemaDosPoderes,
+  description: texto,
+})
+
+/** Por onde as subclasses próprias apontam para a classe (null: a criação não é uma classe). */
+export const chaveDaClasse = (c: Criacao) =>
+  c.type === 'class' ? esquemaDaClasse.parse(c.data).key || null : null
 
 // ---- Registros ----
 
@@ -289,11 +348,224 @@ function dadosDoAntecedente(r: RegistroProprio): RegistroDoConteudo<'background'
   }
 }
 
+/** Os espaços de magia por nível da classe, do 1 ao 20 (as tabelas do Clérigo e do Paladino). */
+const ESPACOS = {
+  full: [
+    [2, 0, 0, 0, 0, 0, 0, 0, 0],
+    [3, 0, 0, 0, 0, 0, 0, 0, 0],
+    [4, 2, 0, 0, 0, 0, 0, 0, 0],
+    [4, 3, 0, 0, 0, 0, 0, 0, 0],
+    [4, 3, 2, 0, 0, 0, 0, 0, 0],
+    [4, 3, 3, 0, 0, 0, 0, 0, 0],
+    [4, 3, 3, 1, 0, 0, 0, 0, 0],
+    [4, 3, 3, 2, 0, 0, 0, 0, 0],
+    [4, 3, 3, 3, 1, 0, 0, 0, 0],
+    [4, 3, 3, 3, 2, 0, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 0, 0, 0],
+    [4, 3, 3, 3, 2, 1, 1, 0, 0],
+    [4, 3, 3, 3, 2, 1, 1, 0, 0],
+    [4, 3, 3, 3, 2, 1, 1, 1, 0],
+    [4, 3, 3, 3, 2, 1, 1, 1, 0],
+    [4, 3, 3, 3, 2, 1, 1, 1, 1],
+    [4, 3, 3, 3, 3, 1, 1, 1, 1],
+    [4, 3, 3, 3, 3, 2, 1, 1, 1],
+    [4, 3, 3, 3, 3, 2, 2, 1, 1],
+  ],
+  half: [
+    [2, 0, 0, 0, 0],
+    [2, 0, 0, 0, 0],
+    [3, 0, 0, 0, 0],
+    [3, 0, 0, 0, 0],
+    [4, 2, 0, 0, 0],
+    [4, 2, 0, 0, 0],
+    [4, 3, 0, 0, 0],
+    [4, 3, 0, 0, 0],
+    [4, 3, 2, 0, 0],
+    [4, 3, 2, 0, 0],
+    [4, 3, 3, 0, 0],
+    [4, 3, 3, 0, 0],
+    [4, 3, 3, 1, 0],
+    [4, 3, 3, 1, 0],
+    [4, 3, 3, 2, 0],
+    [4, 3, 3, 2, 0],
+    [4, 3, 3, 3, 1],
+    [4, 3, 3, 3, 1],
+    [4, 3, 3, 3, 2],
+    [4, 3, 3, 3, 2],
+  ],
+}
+
+const TRUQUES = (nivel: number) => (nivel < 4 ? 3 : nivel < 10 ? 4 : 5)
+
+const PREPARADAS = {
+  full: [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22],
+  half: [2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15],
+}
+
+/** Os níveis em que toda classe ganha um talento. */
+const NIVEIS_DE_TALENTO = [4, 8, 12, 16]
+const NIVEL_DA_DADIVA = 19
+/** O nível em que se escolhe a subclasse, em todas as classes de 2024. */
+const NIVEL_DA_SUBCLASSE = 3
+
+type Poderes = z.output<typeof esquemaDosPoderes>
+
+/** Os slugs das características que a classe (ou subclasse) gera em `caracteristicasProprias`. */
+const slugDoPoder = (r: RegistroProprio, i: number) => `${r.slug}-p${i}`
+const poderesDoNivel = (r: RegistroProprio, features: Poderes, nivel: number) =>
+  features.flatMap((f, i) => (f.level === nivel ? [slugDoPoder(r, i)] : []))
+
+function dadosDaClasse(r: RegistroProprio): RegistroDoConteudo<'class'>['data'] {
+  const c = esquemaDaClasse.parse(r.data)
+  const { casting } = c
+  const grants = { armor: c.armor, weapons: c.weapons }
+  return {
+    key: c.key,
+    hitDie: c.hitDie,
+    primaryAbilities: c.primary,
+    savingThrows: c.saves,
+    grants,
+    choices: c.skillCount
+      ? [
+          {
+            id: 'pericias',
+            label: c.skillCount === 1 ? 'Escolha 1 perícia' : `Escolha ${c.skillCount} perícias`,
+            kind: 'skill',
+            choose: c.skillCount,
+            from: c.skills.length ? c.skills : [...PERICIAS],
+          },
+        ]
+      : [],
+    startingEquipment: [{ option: 'A', items: [], coins: { amount: c.gold, coin: 'gp' } }],
+    multiclass: {
+      prerequisites: {
+        abilities: Object.fromEntries(c.primary.map((a) => [a, 13])),
+        any: true,
+      },
+      // Como no livro: quem entra pela multiclasse não ganha a armadura pesada.
+      grants: { ...grants, armor: c.armor.filter((a) => a !== 'heavy') },
+    },
+    spellcasting:
+      casting === 'none'
+        ? undefined
+        : { ability: c.castingAbility, progression: casting, preparation: 'prepared' },
+    subclassLevel: NIVEL_DA_SUBCLASSE,
+    subclasses: [],
+    progression: Array.from({ length: 20 }, (_, i) => {
+      const level = i + 1
+      return {
+        level,
+        profBonus: 2 + Math.floor(i / 4),
+        features: [
+          ...(casting !== 'none' && level === 1 ? [`${r.slug}-magia`] : []),
+          ...poderesDoNivel(r, c.features, level),
+          ...(NIVEIS_DE_TALENTO.includes(level) ? [`${r.slug}-aumento`] : []),
+          ...(level === NIVEL_DA_DADIVA ? [`${r.slug}-dadiva`] : []),
+        ],
+        ...(casting === 'none'
+          ? {}
+          : {
+              slots: ESPACOS[casting][i],
+              preparedSpells: PREPARADAS[casting][i],
+              ...(casting === 'full' ? { cantrips: TRUQUES(level) } : {}),
+            }),
+      }
+    }),
+    summary: '',
+    description: c.description,
+  }
+}
+
+function dadosDaSubclasse(r: RegistroProprio): RegistroDoConteudo<'subclass'>['data'] {
+  const s = esquemaDaSubclasse.parse(r.data)
+  const niveis = [...new Set(s.features.map((f) => f.level))].sort((a, b) => a - b)
+  return {
+    key: r.slug,
+    class: s.class,
+    progression: niveis.map((level) => ({
+      level,
+      features: poderesDoNivel(r, s.features, level),
+    })),
+    summary: 'Criada pelo mestre',
+    description: s.description,
+  }
+}
+
+/** Os registros das características: os poderes em texto e, na classe, os talentos e as magias. */
+function caracteristicasProprias(r: RegistroProprio): RegistroDoConteudo<'feature'>[] {
+  if (r.type !== 'class' && r.type !== 'subclass') return []
+  const caracteristica = (
+    slug: string,
+    name: string,
+    level: number,
+    data: Partial<RegistroDoConteudo<'feature'>['data']>,
+  ): RegistroDoConteudo<'feature'> => ({
+    type: 'feature',
+    slug,
+    origin: 'homebrew',
+    name,
+    version: 1,
+    data: { key: slug, owner: { class: r.slug, level }, ...data },
+  })
+  const poderes = (features: Poderes) =>
+    features.map((f, i) =>
+      caracteristica(slugDoPoder(r, i), f.name, f.level, { description: f.text }),
+    )
+  if (r.type === 'subclass') return poderes(esquemaDaSubclasse.parse(r.data).features)
+
+  const c = esquemaDaClasse.parse(r.data)
+  const talento = (category: string | string[], label: string, recommended?: string) => [
+    {
+      id: 'talento',
+      label,
+      kind: 'feat' as const,
+      choose: 1,
+      from: { filter: { type: 'feat', category } },
+      recommended,
+    },
+  ]
+  const magias = (id: string, label: string, counter: string, filtro: Record<string, unknown>) => ({
+    id,
+    label,
+    kind: 'spell' as const,
+    choose: { counter },
+    from: { filter: { type: 'spell', classes: c.spellList, ...filtro } },
+  })
+  return [
+    ...poderes(c.features),
+    caracteristica(`${r.slug}-aumento`, 'Aumento no Valor de Atributo', NIVEIS_DE_TALENTO[0], {
+      choices: talento(['general', 'origin'], 'Talento', 'aumento-no-valor-de-atributo'),
+      description:
+        'Você ganha o talento Aumento no Valor de Atributo ou outro para o qual se qualifique.',
+    }),
+    caracteristica(`${r.slug}-dadiva`, 'Dádiva Épica', NIVEL_DA_DADIVA, {
+      choices: talento('epicBoon', 'Dádiva Épica'),
+      description: 'Você ganha um talento de Dádiva Épica.',
+    }),
+    ...(c.casting === 'none'
+      ? []
+      : [
+          caracteristica(`${r.slug}-magia`, 'Conjuração de Magia', 1, {
+            choices: [
+              ...(c.casting === 'full'
+                ? [magias('truques', 'Truques', 'cantrips', { level: 0 })]
+                : []),
+              magias('magias', 'Magias preparadas', 'preparedSpells', { minLevel: 1 }),
+            ],
+            description: `Você conjura magias com ${NOME_DO_ATRIBUTO[c.castingAbility].nome}.`,
+          }),
+        ]),
+  ]
+}
+
 const DADOS = {
   spell: dadosDaMagia,
   feat: dadosDoTalento,
   species: dadosDaEspecie,
   background: dadosDoAntecedente,
+  class: dadosDaClasse,
+  subclass: dadosDaSubclasse,
 }
 
 const comoRegistro = (r: RegistroProprio): RegistroDoConteudo => ({
@@ -323,7 +595,7 @@ export function usarProprios(registros: RegistroProprio[]) {
     .flatMap((r) => [r, ...talentoDoAntecedente(r)])
     .filter((r) => !copias.has(r.slug))
   novos.forEach((r) => copias.set(r.slug, r))
-  guardarProprios(novos.map(comoRegistro))
+  guardarProprios(novos.flatMap((r) => [comoRegistro(r), ...caracteristicasProprias(r)]))
 }
 
 const ehTipoDeRegistro = (t: string): t is RegistroProprio['type'] =>
@@ -344,11 +616,18 @@ export function registrosDasCriacoes<T extends RegistroProprio['type']>(criacoes
   return proprios.map((r) => comoRegistro(r) as RegistroDoConteudo<T>)
 }
 
+/** A subclasse própria é desta classe (do livro ou também própria). */
+export const subclasseServeNa = (
+  s: RegistroDoConteudo<'subclass'>,
+  classe: RegistroDoConteudo<'class'>,
+) => s.data.class === (classe.origin === 'homebrew' ? classe.data.key : classe.slug)
+
 /** Todas as refs de criações do mestre que a ficha usa. */
 const refsProprias = (d: DadosDnd2024) =>
   [
     d.identity.speciesRef,
     d.identity.backgroundRef,
+    ...d.identity.classes.flatMap((c) => [c.ref, c.subclassRef]),
     ...d.feats.map((f) => f.ref),
     ...d.spellcasting.spells.map((m) => m.ref),
   ].filter((r): r is Ref => r?.origin === 'homebrew')

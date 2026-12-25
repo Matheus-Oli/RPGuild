@@ -1,11 +1,16 @@
 import { NOME_DA_CATEGORIA_DE_TALENTO } from '@/features/fichas/sistemas/dnd2024/catalogo/filtros'
 import {
   esquemaDaArma,
+  esquemaDaClasse,
   esquemaDaEspecie,
   esquemaDaMagia,
+  esquemaDaSubclasse,
   esquemaDoAntecedente,
   esquemaDoItem,
   esquemaDoTalento,
+  NOME_DA_ARMA,
+  NOME_DA_ARMADURA,
+  NOME_DA_CONJURACAO,
   partesDaCriacao,
   resumoDaMagia,
   resumoDoItem,
@@ -21,8 +26,10 @@ import { comSinal, paraTexto } from '../numeros'
 import { soTextos, type TipoDoSistema } from '../tipos'
 import {
   FORMULARIO_DA_ARMA,
+  FORMULARIO_DA_CLASSE,
   FORMULARIO_DA_ESPECIE,
   FORMULARIO_DA_MAGIA,
+  FORMULARIO_DA_SUBCLASSE,
   FORMULARIO_DO_ANTECEDENTE,
   FORMULARIO_DO_ITEM,
   FORMULARIO_DO_TALENTO,
@@ -30,6 +37,12 @@ import {
 import { ItemDoCatalogo } from './ItemDoCatalogo'
 
 const sigla = (a: keyof typeof NOME_DO_ATRIBUTO) => NOME_DO_ATRIBUTO[a].sigla
+
+/** Os poderes da classe e da subclasse, que o cartão mostra quando abre. */
+const poderes = (features: { name: string; level: number; text: string }[]) => ({
+  titulo: `Poderes (${features.length})`,
+  itens: features.map((f) => ({ nome: `Nível ${f.level} · ${f.name}`, texto: f.text })),
+})
 
 export const TIPOS_DO_DND: TipoDoSistema[] = [
   {
@@ -149,10 +162,11 @@ export const TIPOS_DO_DND: TipoDoSistema[] = [
           ...e.resistances.map((r) => `Resiste a ${(NOME_DO_TIPO_DE_DANO[r] ?? r).toLowerCase()}`),
           e.extraHp && '+1 PV por nível',
         ]),
-        texto: soTextos([
-          e.description,
-          e.traits.length > 0 && `Traços: ${e.traits.map((t) => t.name).join(', ')}.`,
-        ]).join('\n'),
+        texto: e.description,
+        detalhes: {
+          titulo: `Traços (${e.traits.length})`,
+          itens: e.traits.map((t) => ({ nome: t.name, texto: t.text })),
+        },
       }
     },
   },
@@ -182,6 +196,57 @@ export const TIPOS_DO_DND: TipoDoSistema[] = [
           a.items.length > 0 &&
             `Equipamento: ${a.items.map((i) => (i.qty > 1 ? `${i.qty}× ${i.name}` : i.name)).join(', ')}.`,
         ]).join('\n'),
+      }
+    },
+  },
+  {
+    tipo: 'class',
+    textos: {
+      plural: 'Classes',
+      novo: 'Nova classe',
+      editar: 'Editar classe',
+      exemplo: 'Ex.: Domador de tempestades',
+      vazio: 'Nenhuma classe criada ainda.',
+      comoUsar:
+        'Para usar, escolha a aba "Criadas pelo mestre" na classe ao criar um personagem, ou comece outra classe ao subir de nível.',
+    },
+    formulario: FORMULARIO_DA_CLASSE,
+    soNaCriacao: true,
+    resumir: (c) => {
+      const k = esquemaDaClasse.parse(c.data)
+      return {
+        numeros: soTextos([
+          `Dado de vida ${k.hitDie}`,
+          k.primary.map((a) => NOME_DO_ATRIBUTO[a].nome).join(' ou '),
+          `Salvaguardas ${k.saves.map(sigla).join(' e ')}`,
+          k.armor.length > 0 && k.armor.map((a) => NOME_DA_ARMADURA[a]).join(', '),
+          k.weapons.length > 0 && k.weapons.map((a) => NOME_DA_ARMA[a]).join(', '),
+          k.casting !== 'none' && `${NOME_DA_CONJURACAO[k.casting]} (${sigla(k.castingAbility)})`,
+        ]),
+        texto: k.description,
+        detalhes: poderes(k.features),
+      }
+    },
+  },
+  {
+    tipo: 'subclass',
+    textos: {
+      plural: 'Subclasses',
+      novo: 'Nova subclasse',
+      editar: 'Editar subclasse',
+      exemplo: 'Ex.: Círculo das marés',
+      vazio: 'Nenhuma subclasse criada ainda.',
+      comoUsar:
+        'Para usar, suba o personagem para o nível 3 da classe: ela aparece junto das subclasses do livro.',
+    },
+    formulario: FORMULARIO_DA_SUBCLASSE,
+    soNaCriacao: true,
+    resumir: (c) => {
+      const k = esquemaDaSubclasse.parse(c.data)
+      return {
+        numeros: [`Subclasse de ${k.className}`],
+        texto: k.description,
+        detalhes: poderes(k.features),
       }
     },
   },

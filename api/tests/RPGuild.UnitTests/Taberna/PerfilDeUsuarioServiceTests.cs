@@ -1,5 +1,6 @@
 using RPGuild.Application.Contas;
 using RPGuild.Application.Taberna;
+using RPGuild.Application.Oficina;
 using RPGuild.Application.Uploads;
 using RPGuild.Domain.Taberna;
 
@@ -26,7 +27,7 @@ public class PerfilDeUsuarioServiceTests
         _storage.ObterUrlPublica("avatars/t.png").Returns("https://cdn/t.png");
         _campanhasEmComum.ListarAsync(Eu.Id, Outro.Id, Arg.Any<CancellationToken>())
             .Returns([new CampanhaEmComumResponse(Guid.NewGuid(), "A Mina Perdida")]);
-        _service = new PerfilDeUsuarioService(_identity, _amizades, _campanhasEmComum, _storage);
+        _service = new PerfilDeUsuarioService(_identity, _amizades, _campanhasEmComum, _storage, Substitute.For<IOficinaRepository>());
     }
 
     [Fact]

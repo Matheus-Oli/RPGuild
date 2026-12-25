@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Eye, EyeOff, Gift, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Pilulas } from '@/features/fichas/componentes/campos'
@@ -6,6 +6,7 @@ import { CartaoDaCriacao } from '@/features/homebrew/CartaoDaCriacao'
 import { ModalDaCriacao } from '@/features/homebrew/ModalDaCriacao'
 import { ModalDar } from '@/features/homebrew/ModalDar'
 import { tiposDoSistema } from '@/features/homebrew/sistemas'
+import { ModalDaOficina } from '@/features/oficina/ModalDaOficina'
 import type { DetalheDaCampanha } from '@/lib/api/campanhas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import {
@@ -26,7 +27,9 @@ import { Secao } from './Secao'
 import type { IdDaSecao } from './secoes'
 
 type Aberto =
-  { modal: 'criar' | 'catalogo' } | { modal: 'editar' | 'dar' | 'apagar'; criacao: Criacao } | null
+  | { modal: 'criar' | 'catalogo' | 'oficina' }
+  | { modal: 'editar' | 'dar' | 'apagar'; criacao: Criacao }
+  | null
 
 /**
  * As criações próprias do mestre para a campanha. Cada uma nasce escondida; as
@@ -86,6 +89,9 @@ export function SecaoHomebrew({
       acoes={
         mestre && (
           <>
+            <Button type="button" size="linha" onClick={() => setAberto({ modal: 'oficina' })}>
+              DA OFICINA
+            </Button>
             {DoCatalogo && (
               <Button type="button" size="linha" onClick={() => setAberto({ modal: 'catalogo' })}>
                 DO CATÁLOGO
@@ -130,17 +136,34 @@ export function SecaoHomebrew({
                   key={c.id}
                   criacao={c}
                   tipo={tipo}
-                  acoes={
+                  menu={
                     mestre
-                      ? {
-                          liberar: () => liberar(c),
-                          dar: () => setAberto({ modal: 'dar', criacao: c }),
-                          editar: () => setAberto({ modal: 'editar', criacao: c }),
-                          apagar: () => setAberto({ modal: 'apagar', criacao: c }),
-                        }
-                      : undefined
+                      ? [
+                          {
+                            rotulo: 'Editar',
+                            Icone: Pencil,
+                            aoEscolher: () => setAberto({ modal: 'editar', criacao: c }),
+                          },
+                          {
+                            rotulo: 'Apagar',
+                            Icone: Trash2,
+                            perigo: true,
+                            aoEscolher: () => setAberto({ modal: 'apagar', criacao: c }),
+                          },
+                        ]
+                      : []
                   }
-                />
+                >
+                  {mestre && (
+                    <PeDoMestre
+                      visivel={c.visible}
+                      liberar={() => liberar(c)}
+                      dar={
+                        tipo.soNaCriacao ? undefined : () => setAberto({ modal: 'dar', criacao: c })
+                      }
+                    />
+                  )}
+                </CartaoDaCriacao>
               ))}
             </ul>
           ) : (
@@ -159,6 +182,21 @@ export function SecaoHomebrew({
             else await criarCriacao(detalhe.id, tipo.tipo, c)
             await recarregar()
           }}
+          rodape={
+            <p className="m-0 text-[15px] leading-5 text-muted-foreground">
+              {aberto.modal === 'editar'
+                ? 'As fichas que já têm esta criação não mudam: elas guardam uma cópia.'
+                : 'Nasce escondida. Libere para os jogadores quando quiser.'}
+            </p>
+          }
+          onFechar={fechar}
+        />
+      )}
+      {aberto?.modal === 'oficina' && (
+        <ModalDaOficina
+          campanhaId={detalhe.id}
+          sistema={detalhe.system.slug}
+          aoLevar={recarregar}
           onFechar={fechar}
         />
       )}
@@ -194,5 +232,45 @@ export function SecaoHomebrew({
         />
       )}
     </Secao>
+  )
+}
+
+/** Quem vê a criação, com DAR PARA… e LIBERAR. */
+function PeDoMestre({
+  visivel,
+  liberar,
+  dar,
+}: {
+  visivel: boolean
+  liberar: () => Promise<void>
+  dar?: () => void
+}) {
+  const [mudando, setMudando] = useState(false)
+  const Icone = visivel ? Eye : EyeOff
+  return (
+    <>
+      <span className="hb-estado">
+        <Icone aria-hidden="true" size={15} strokeWidth={1.8} />
+        {visivel ? 'Os jogadores veem' : 'Só você vê'}
+      </span>
+      <span className="flex flex-wrap gap-2">
+        {dar && (
+          <Button type="button" size="linha" onClick={dar}>
+            <Gift aria-hidden="true" size={14} strokeWidth={1.8} /> DAR PARA…
+          </Button>
+        )}
+        <Button
+          type="button"
+          size="linha"
+          disabled={mudando}
+          onClick={() => {
+            setMudando(true)
+            void liberar().finally(() => setMudando(false))
+          }}
+        >
+          {visivel ? 'ESCONDER' : 'LIBERAR'}
+        </Button>
+      </span>
+    </>
   )
 }

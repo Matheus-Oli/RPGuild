@@ -3,13 +3,18 @@ import {
   PERICIAS,
   TAMANHOS,
   type Atributo,
+  type DadoDeVida,
   type Pericia,
   type Tamanho,
 } from '@/features/fichas/sistemas/dnd2024/dados'
 import {
+  ARMADURAS_DA_CLASSE,
+  ARMAS_DA_CLASSE,
   esquemaDaArma,
+  esquemaDaClasse,
   esquemaDaEspecie,
   esquemaDaMagia,
+  esquemaDaSubclasse,
   esquemaDoAntecedente,
   esquemaDoItem,
   esquemaDoTalento,
@@ -18,17 +23,19 @@ import {
   type CATEGORIAS_DE_TALENTO,
   type COMPONENTES,
   type ESCOLAS,
+  type TIPOS_DE_CONJURACAO,
 } from '@/features/fichas/sistemas/dnd2024/homebrew'
 import { formulaValida } from '@/features/rolagens/formula'
 import { novoSlugDoHomebrew } from '@/lib/api/conteudo'
 import { foraDaFaixa, lerBonus, lerDecimal, lerInteiro, paraTexto, semZero } from '../numeros'
 import type { Formulario } from '../tipos'
 import { CamposDaArma, CamposDaMagia, CamposDoItem, CamposDoTalento } from './CamposSimples'
+import { CamposDaClasse, CamposDaSubclasse } from './CamposDaClasse'
 import { CamposDaEspecie, CamposDoAntecedente } from './CamposDaOrigem'
 
 /**
- * O que cada tipo de criação do D&D 2024 lê, confere e grava. Magia, talento, espécie e antecedente
- * ganham um slug novo a cada gravação: a ficha que já usa a versão antiga continua com a cópia dela.
+ * O que cada tipo de criação do D&D 2024 lê, confere e grava. Magia, talento, espécie, antecedente,
+ * classe e subclasse ganham um slug novo a cada gravação: a ficha que já usa a versão antiga continua com a cópia dela.
  */
 
 /** Um dos valores de uma lista de constantes. */
@@ -311,4 +318,142 @@ export const FORMULARIO_DO_ANTECEDENTE: Formulario<FormDoAntecedente> = {
     }
   },
   Campos: CamposDoAntecedente,
+}
+
+// ---- Classe e subclasse ----
+
+export interface FormDoPoder {
+  name: string
+  level: string
+  text: string
+}
+
+const PODER_VAZIO = { name: '', text: '' }
+
+const erroDosPoderes = (poderes: FormDoPoder[], minimo: number) => {
+  const usados = poderes.filter((p) => p.name.trim() || p.text.trim())
+  if (usados.some((p) => !p.name.trim())) return 'Dê um nome a cada poder.'
+  return usados.some(
+    (p) => lerInteiro(p.level) === null || foraDaFaixa(lerInteiro(p.level), minimo, 20),
+  )
+    ? `O nível de cada poder vai de ${minimo} a 20.`
+    : undefined
+}
+
+const montarPoderes = (poderes: FormDoPoder[]) =>
+  poderes
+    .map((p) => ({
+      name: p.name.trim(),
+      level: lerInteiro(p.level) ?? 1,
+      text: p.text.trim(),
+    }))
+    .filter((p) => p.name)
+    .sort((a, b) => a.level - b.level)
+
+const lerPoderes = (poderes: { name: string; level: number; text: string }[]) =>
+  poderes.map((p) => ({ ...p, level: String(p.level) }))
+
+export interface FormDaClasse {
+  key: string
+  hitDie: DadoDeVida
+  primary: Atributo[]
+  saves: Atributo[]
+  skillCount: string
+  skills: Pericia[]
+  armor: Um<typeof ARMADURAS_DA_CLASSE>[]
+  weapons: Um<typeof ARMAS_DA_CLASSE>[]
+  gold: string
+  casting: Um<typeof TIPOS_DE_CONJURACAO>
+  castingAbility: Atributo
+  spellList: string
+  features: FormDoPoder[]
+  description: string
+}
+
+export const FORMULARIO_DA_CLASSE: Formulario<FormDaClasse> = {
+  ler: (data) => {
+    const c = esquemaDaClasse.parse(
+      data ?? { weapons: ['simple'], features: [{ ...PODER_VAZIO, level: 1 }] },
+    )
+    return {
+      key: c.key,
+      hitDie: c.hitDie,
+      primary: c.primary,
+      saves: c.saves,
+      skills: c.skills,
+      armor: c.armor,
+      weapons: c.weapons,
+      casting: c.casting,
+      castingAbility: c.castingAbility,
+      spellList: c.spellList,
+      description: c.description,
+      skillCount: String(c.skillCount),
+      gold: String(c.gold),
+      features: lerPoderes(c.features),
+    }
+  },
+  validar: (f) => {
+    const quantas = lerInteiro(f.skillCount) ?? 0
+    return {
+      primary: f.primary.length ? undefined : 'Marque pelo menos um atributo.',
+      saves: f.saves.length === 2 ? undefined : 'Marque duas salvaguardas.',
+      skillCount:
+        foraDaFaixa(quantas, 0, 6) || (f.skills.length > 0 && f.skills.length < quantas)
+          ? 'Um número de 0 a 6, sem passar das perícias marcadas.'
+          : undefined,
+      gold: foraDaFaixa(lerInteiro(f.gold), 0, 99999) ? 'Um número, como 100.' : undefined,
+      spellList: f.casting === 'none' || f.spellList ? undefined : 'Escolha a lista de magias.',
+      features: erroDosPoderes(f.features, 1),
+    }
+  },
+  montar: (f) => ({
+    slug: novoSlugDoHomebrew(),
+    // A mesma em todas as versões: é por ela que as subclasses acham a classe.
+    key: f.key || crypto.randomUUID(),
+    hitDie: f.hitDie,
+    primary: naOrdem(ATRIBUTOS, f.primary),
+    saves: naOrdem(ATRIBUTOS, f.saves),
+    skillCount: lerInteiro(f.skillCount) ?? 0,
+    skills: naOrdem(PERICIAS, f.skills),
+    armor: naOrdem(ARMADURAS_DA_CLASSE, f.armor),
+    weapons: naOrdem(ARMAS_DA_CLASSE, f.weapons),
+    gold: lerInteiro(f.gold) ?? 0,
+    casting: f.casting,
+    castingAbility: f.castingAbility,
+    spellList: f.casting === 'none' ? '' : f.spellList,
+    features: montarPoderes(f.features),
+    description: f.description.trim(),
+  }),
+  Campos: CamposDaClasse,
+}
+
+export interface FormDaSubclasse {
+  class: string
+  className: string
+  features: FormDoPoder[]
+  description: string
+}
+
+export const FORMULARIO_DA_SUBCLASSE: Formulario<FormDaSubclasse> = {
+  ler: (data) => {
+    const s = esquemaDaSubclasse.parse(data ?? { features: [{ ...PODER_VAZIO, level: 3 }] })
+    return {
+      class: s.class,
+      className: s.className,
+      description: s.description,
+      features: lerPoderes(s.features),
+    }
+  },
+  validar: (f) => ({
+    class: f.class ? undefined : 'Escolha a classe.',
+    features: erroDosPoderes(f.features, 3),
+  }),
+  montar: (f) => ({
+    slug: novoSlugDoHomebrew(),
+    class: f.class,
+    className: f.className,
+    features: montarPoderes(f.features),
+    description: f.description.trim(),
+  }),
+  Campos: CamposDaSubclasse,
 }

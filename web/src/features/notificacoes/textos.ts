@@ -278,6 +278,17 @@ const TIPOS: Record<string, Montador> = {
     acao: { rotulo: 'Abrir o chat', para: `/campanhas/${id(d, 'campaignId')}#sec-chat` },
   }),
 
+  workshop_item_updated: (d) => ({
+    categoria: 'doc',
+    partes: [
+      n(pessoa(d, 'name', 'nick')),
+      t(' mudou '),
+      n(texto(d, 'title')),
+      t(', que você salvou. A sua cópia continua como estava.'),
+    ],
+    acao: { rotulo: 'Ver e atualizar', para: '/oficina?aba=salvas' },
+  }),
+
   document_published: (d) => ({
     categoria: 'doc',
     partes: [

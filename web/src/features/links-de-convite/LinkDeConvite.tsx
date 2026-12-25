@@ -12,19 +12,11 @@ import {
 } from '@/lib/api/linksDeConvite'
 import { isApiError } from '@/lib/api/problem'
 import { avisar } from '@/lib/avisos'
+import { copiar } from '@/lib/copiar'
 import { diaDoMes, hora } from '@/lib/datas'
 import { cn } from '@/lib/utils'
 
 const enderecoDo = (link: LinkAtivo) => `${window.location.origin}/convite/${link.code}`
-
-async function copiar(texto: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(texto)
-    return true
-  } catch {
-    return false
-  }
-}
 
 const botaoDeTexto =
   'cursor-pointer border-0 bg-transparent p-0 font-semibold underline-offset-2 hover:underline disabled:opacity-50'

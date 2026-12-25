@@ -66,6 +66,15 @@ const MensagensPage = lazy(() =>
 const FichaSobDemanda = lazy(() =>
   import('@/features/fichas/FichaSobDemanda').then((m) => ({ default: m.FichaSobDemanda })),
 )
+const OficinaPage = lazy(() =>
+  import('@/features/oficina/OficinaPage').then((m) => ({ default: m.OficinaPage })),
+)
+const OficinaDePage = lazy(() =>
+  import('@/features/oficina/OficinaDePage').then((m) => ({ default: m.OficinaDePage })),
+)
+const ItemDoLinkPage = lazy(() =>
+  import('@/features/oficina/ItemDoLinkPage').then((m) => ({ default: m.ItemDoLinkPage })),
+)
 const PrivacidadePage = lazy(() =>
   import('@/features/legal/PrivacidadePage').then((m) => ({ default: m.PrivacidadePage })),
 )
@@ -82,6 +91,7 @@ const TabernaPage = lazy(() =>
 )
 
 const TEXTO_CAMPANHAS = 'As campanhas ficam guardadas na sua conta. Entre para ver as suas mesas.'
+const TEXTO_OFICINA = 'As criações ficam guardadas na sua conta. Entre para ver a oficina.'
 
 export const router = createBrowserRouter([
   {
@@ -106,6 +116,23 @@ export const router = createBrowserRouter([
           </ExigeLogin>
         ),
       },
+      {
+        path: '/perfil/:nick/oficina',
+        element: (
+          <ExigeLogin titulo="Oficina" texto={TEXTO_OFICINA}>
+            <OficinaDePage />
+          </ExigeLogin>
+        ),
+      },
+      {
+        path: '/oficina',
+        element: (
+          <ExigeLogin titulo="Oficina" texto={TEXTO_OFICINA}>
+            <OficinaPage />
+          </ExigeLogin>
+        ),
+      },
+      { path: '/oficina/item/:codigo', element: <ItemDoLinkPage /> },
       { path: '/creditos', element: <CreditosPage /> },
       { path: '/privacidade', element: <PrivacidadePage /> },
       { path: '/termos', element: <TermosPage /> },

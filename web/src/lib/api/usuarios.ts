@@ -27,6 +27,8 @@ export interface PerfilDeUsuario extends Apresentacao {
   trayColor: string | null
   campaignsInCommon: { id: string; name: string }[]
   friendship: AmizadeComUsuario
+  /** Quantas criações públicas a pessoa tem na oficina. */
+  workshopCount: number
 }
 
 /** Fica sob a chave da Taberna: pedido enviado, aceito ou cancelado atualiza o perfil junto. */

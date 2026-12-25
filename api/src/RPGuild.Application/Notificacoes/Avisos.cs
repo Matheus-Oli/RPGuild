@@ -199,3 +199,9 @@ public sealed record ChamadaAberta(
     /// <summary>Por ela o aviso é achado de novo quando a chamada acaba.</summary>
     public const string ChaveDaCampanha = "campaignId";
 }
+
+/// <summary>Para quem salvou uma criação da oficina que o autor mudou. Não repete até a pessoa atualizar a cópia.</summary>
+/// <param name="Titulo">O nome da criação na cópia salva.</param>
+/// <param name="Nome">O autor.</param>
+public sealed record ItemDaOficinaMudou(string Titulo, string Nome, string Nick)
+    : Aviso(TiposDeNotificacao.ItemDaOficinaMudou);

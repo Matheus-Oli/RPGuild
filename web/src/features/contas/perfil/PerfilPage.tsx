@@ -7,6 +7,7 @@ import { PaginaEmEspera } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
 import { TituloDaPagina } from '@/components/comum/TituloDaPagina'
 import { Button } from '@/components/ui/button'
+import { CartaoDaOficina } from '@/features/oficina/CartaoDaOficina'
 import { LinkDeConvite } from '@/features/links-de-convite/LinkDeConvite'
 import { useUsuario, type Perfil } from '@/lib/api/me'
 import { TourDaTela } from '@/features/tours/TourDaTela'
@@ -77,6 +78,11 @@ function PerfilLogado({ usuario }: { usuario: Perfil }) {
             onFechar={() => setPersonalizando(false)}
           />
           <EstatisticasDeRolagem nick={usuario.nick} meu />
+          <CartaoDaOficina
+            texto="Crie armas, magias, classes e o que mais quiser, de qualquer sistema. Publique ou mande por link, e leve para as suas campanhas."
+            para="/oficina"
+            botao="ABRIR OFICINA"
+          />
           <div className={cn('grid flex-auto gap-5', !personalizando && 'md:grid-cols-2')}>
             {!personalizando && <Conta usuario={usuario} />}
             <Grupo titulo="Convite de amizade" tour="perfil-convite">

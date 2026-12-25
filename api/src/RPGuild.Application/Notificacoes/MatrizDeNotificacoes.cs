@@ -38,6 +38,7 @@ public static class TiposDeNotificacao
     public const string MensagemRecebida = "conversation_message";
     public const string MencaoNaConversa = "conversation_mention";
     public const string ChamadaAberta = "call_started";
+    public const string ItemDaOficinaMudou = "workshop_item_updated";
 }
 
 public enum EnvioPorEmail
@@ -98,6 +99,7 @@ public static class MatrizDeNotificacoes
         [TiposDeNotificacao.MensagemRecebida] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.MencaoNaConversa] = new(Sininho: true, EnvioPorEmail.Nenhum),
         [TiposDeNotificacao.ChamadaAberta] = new(Sininho: true, EnvioPorEmail.Nenhum),
+        [TiposDeNotificacao.ItemDaOficinaMudou] = new(Sininho: true, EnvioPorEmail.Nenhum),
     };
 
     public static CanaisDaNotificacao CanaisDe(string tipo) =>

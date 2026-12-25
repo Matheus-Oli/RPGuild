@@ -38,6 +38,7 @@ public sealed record AmizadeComUsuarioResponse(
 /// <param name="CorDoDado">O dado que a pessoa usa, ou null (o padrão do front).</param>
 /// <param name="CorDaBandeja">A bandeja que a pessoa usa, ou null (a padrão do front).</param>
 /// <param name="CampanhasEmComum">As campanhas que quem vê e o dono do perfil dividem.</param>
+/// <param name="NaOficina">Quantas criações públicas a pessoa tem na oficina.</param>
 public sealed record PerfilDeUsuarioResponse(
     Guid UserId,
     string Nome,
@@ -50,4 +51,5 @@ public sealed record PerfilDeUsuarioResponse(
     string? CorDoDado,
     string? CorDaBandeja,
     IReadOnlyList<CampanhaEmComumResponse> CampanhasEmComum,
-    AmizadeComUsuarioResponse Amizade);
+    AmizadeComUsuarioResponse Amizade,
+    [property: JsonPropertyName("workshopCount")] int NaOficina);
