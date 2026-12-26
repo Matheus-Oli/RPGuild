@@ -106,7 +106,8 @@ export function CreditosPage() {
         </p>
         <p>
           Alguns sons dos dados são gravações em domínio público (CC0), entre elas as batidas da{' '}
-          <Externo href="https://kenney.nl" /> e os miados de Kerzoven. A lista completa está em{' '}
+          <Externo href="https://kenney.nl" /> e os miados de Kerzoven, AntumDeluge e Ben Burnes. A
+          lista completa está em{' '}
           <a href="/dados/sounds/LICENSE.txt" className="creditos-link">
             /dados/sounds/LICENSE.txt
           </a>

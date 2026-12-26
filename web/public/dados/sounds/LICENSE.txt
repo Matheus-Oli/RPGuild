@@ -7,7 +7,8 @@ Gravações em CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/
 ajustadas para o RPGuild:
 
 - rubber, crystal, bone, brushed e holo: Impact Sounds, de Kenney (https://kenney.nl).
-- cat: Cat Purr & Meow, de Kerzoven (https://opengameart.org/content/cat-purr-meow).
+- cat: Cat Purr & Meow, de Kerzoven (https://opengameart.org/content/cat-purr-meow); Kitten Mew, de
+  AntumDeluge (https://opengameart.org/content/kitten-mew); e Micro Pack - Cat Meows, de Ben Burnes.
 - porcelain: Retail Therapy Sample Pack, de Ben Burnes (Abstraction,
   https://abstractionmusic.com).
 - stone e ember: 80 CC0 RPG SFX (o ember também tem uma batida feita para o RPGuild).
