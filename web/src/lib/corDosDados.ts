@@ -270,22 +270,13 @@ const PADRAO: EscolhaDaCor = { tipo: 'pronta', id: CORES_PRONTAS[0].id }
 /** A chave onde a escolha ficava, quando era só do navegador (migrada para o back). */
 const CHAVE_ANTIGA = 'rpguild-cor-dados'
 
-/** De onde a pessoa começa a montar o primeiro dado dela. */
-const DADO_INICIAL: DadoLivre = {
-  tipo: 'livre',
-  cor: '#2e6f73',
-  numeros: '#f3d48a',
-  textura: 'marble',
-  material: 'plastico',
-}
-
 /**
  * O dado 3D de cada pessoa (a Início, a tela da ficha e o pote da bandeja), guardado na conta
  * (`PUT /api/me/preferences`). Sem sessão ou enquanto carrega, vale o padrão. `salvos` são os dados
  * que ela personalizou: ficam na conta mesmo que ela use um pronto.
  */
 export function useCorDosDados() {
-  const { diceColor, trayColor, customDice, savedDice } = usePreferencias()
+  const { diceColor, trayColor, savedDice } = usePreferencias()
   const { mutate } = useSalvarPreferencias()
   const escolha = useMemo(() => escolhaDoTexto(diceColor), [diceColor])
   const salvos = useMemo(() => savedDice.map(escolhaDoTexto).filter(ehLivre), [savedDice])
@@ -319,11 +310,18 @@ export function useCorDosDados() {
     },
     [mutate, trayColor, salvos, escolha, diceColor],
   )
-  /** De onde a pessoa começa um dado novo: o último que ela personalizou. */
-  const modelo = useMemo(() => {
-    const ultimo = customDice ? escolhaDoTexto(customDice) : PADRAO
-    return ehLivre(ultimo) ? ultimo : DADO_INICIAL
-  }, [customDice])
+  /** De onde a pessoa começa um dado novo: o que ela está usando, com as cores dele. */
+  const modelo = useMemo((): DadoLivre => {
+    if (ehLivre(escolha)) return escolha
+    const { background, foreground } = coresDaEscolha(escolha)
+    return {
+      tipo: 'livre',
+      cor: background,
+      numeros: foreground,
+      textura: 'lisa',
+      material: 'plastico',
+    }
+  }, [escolha])
   return { escolha, escolher, salvos, guardar, excluir, modelo }
 }
 

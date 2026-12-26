@@ -14,7 +14,9 @@ import {
   type MaterialDoDado,
   type TexturaDoDado,
 } from '@/lib/corDosDados'
+import { useCelular } from '@/lib/useCelular'
 import { cn } from '@/lib/utils'
+import { SeletorDeCor } from './SeletorDeCor'
 
 interface DadosProps {
   aberto: boolean
@@ -130,11 +132,17 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
       <div className="flex min-w-0 flex-col items-center gap-5 self-center">
         <FotoDoDado escolha={dado} className="pf-previa" />
         <div className="grid w-full max-w-[300px] grid-cols-2 gap-3 md:w-auto md:grid-cols-1">
-          <Cor rotulo="Cor do dado" valor={dado.cor} aoMudar={(cor) => mudar({ cor })} />
+          <Cor
+            rotulo="Cor do dado"
+            valor={dado.cor}
+            comACor={(cor) => ({ ...dado, cor })}
+            aoMudar={(cor) => mudar({ cor })}
+          />
           <Cor
             rotulo="Cor dos números"
             valor={neon ? dado.cor : dado.numeros}
             desligada={neon}
+            comACor={(numeros) => ({ ...dado, numeros })}
             aoMudar={(numeros) => mudar({ numeros })}
           />
         </div>
@@ -180,33 +188,66 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
   )
 }
 
-function Cor({
-  rotulo,
-  valor,
-  desligada,
-  aoMudar,
-}: {
+interface CorProps {
   rotulo: string
   valor: string
   desligada?: boolean
+  /** Como o dado fica com outra cor aqui (a prévia do seletor do celular). */
+  comACor: (cor: string) => DadoLivre
   aoMudar: (cor: string) => void
-}) {
+}
+
+/** No PC, o seletor do navegador; no celular, o do site, porque o do Android não tem campo hex. */
+function Cor({ rotulo, valor, desligada, comACor, aoMudar }: CorProps) {
+  const id = useId()
+  const celular = useCelular()
+  const [aberto, setAberto] = useState(false)
+  const caixa =
+    'h-11 w-full cursor-pointer rounded-[10px] border bg-papiro p-1 disabled:cursor-not-allowed md:w-14 md:flex-none'
   return (
-    <label
+    <div
       className={cn(
         'flex flex-col gap-1.5 text-center text-[15px] md:flex-row-reverse md:items-center md:justify-end md:gap-3 md:text-left md:text-[16px]',
         desligada && 'opacity-50',
       )}
     >
-      <span className="font-semibold">{rotulo}</span>
-      <input
-        type="color"
-        value={valor}
-        disabled={desligada}
-        onChange={(e) => aoMudar(e.target.value)}
-        className="h-11 w-full cursor-pointer rounded-[10px] border bg-papiro p-1 disabled:cursor-not-allowed md:w-14 md:flex-none"
+      <label htmlFor={id} className="font-semibold">
+        {rotulo}
+      </label>
+      {celular ? (
+        <button
+          id={id}
+          type="button"
+          disabled={desligada}
+          aria-haspopup="dialog"
+          aria-label={`${rotulo}: ${valor}`}
+          onClick={() => setAberto(true)}
+          className={caixa}
+        >
+          <span className="block size-full rounded-[6px]" style={{ background: valor }} />
+        </button>
+      ) : (
+        <input
+          id={id}
+          type="color"
+          value={valor}
+          disabled={desligada}
+          onChange={(e) => aoMudar(e.target.value)}
+          className={caixa}
+        />
+      )}
+      <SeletorDeCor
+        rotulo={rotulo}
+        aberto={celular && aberto}
+        valor={valor}
+        comACor={comACor}
+        onFechar={() => setAberto(false)}
+        onUsar={(cor) => {
+          aoMudar(cor)
+          setAberto(false)
+        }}
       />
-    </label>
+    </div>
   )
 }
 
