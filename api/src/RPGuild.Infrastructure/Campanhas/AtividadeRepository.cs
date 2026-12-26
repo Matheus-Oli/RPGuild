@@ -17,7 +17,13 @@ public sealed class AtividadeRepository(AppDbContext db) : IAtividadeRepository
             join u in db.Users on a.UserId equals u.Id into autores
             from u in autores.DefaultIfEmpty()
             orderby a.CreatedAt descending, a.Id descending
-            select new AtividadeGuardada(a.Id, a.Tipo, a.UserId, u == null ? null : u.AvatarPath, a.Dados, a.CreatedAt))
+            select new AtividadeGuardada(
+                a.Id,
+                a.Tipo,
+                a.UserId,
+                u == null ? null : db.FotosNasCampanhas.Where(f => f.CampaignId == campanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath,
+                a.Dados,
+                a.CreatedAt))
             .Take(limite)
             .ToListAsync(cancellationToken);
 }

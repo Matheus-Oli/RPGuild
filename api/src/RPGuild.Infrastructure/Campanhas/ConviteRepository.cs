@@ -49,7 +49,11 @@ public sealed class ConviteRepository(AppDbContext db) : IConviteRepository
             join u in db.Users on campanha.OwnerId equals u.Id
             orderby c.CreatedAt descending, c.Id
             select new ConviteGuardado(
-                c.Id, campanha.Id, campanha.Nome, s, campanha.CapaPath, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), c.CreatedAt))
+                c.Id, campanha.Id, campanha.Nome, s, campanha.CapaPath, new PessoaGuardada(
+                    u.Id,
+                    u.Nome,
+                    u.Nick,
+                    db.FotosNasCampanhas.Where(f => f.CampaignId == campanha.Id && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath), c.CreatedAt))
             .ToListAsync(cancellationToken);
 
     public async Task SalvarAlteracoesAsync(CancellationToken cancellationToken)

@@ -30,10 +30,15 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
             .Join(db.Campanhas, f => f.CampaignId, c => c.Id, (f, c) => new FichaParaRolar(f.Id, f.CampaignId, f.OwnerId, c.OwnerId, f.Nome, f.Dados))
             .SingleOrDefaultAsync(cancellationToken);
 
-    public Task<PessoaGuardada> PessoaAsync(Guid userId, CancellationToken cancellationToken) =>
+    public Task<PessoaGuardada> PessoaAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken) =>
         db.Users
             .Where(u => u.Id == userId)
-            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath, u.CorDoDado))
+            .Select(u => new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == campanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath,
+                u.CorDoDado))
             .SingleAsync(cancellationToken);
 
     public async Task<IReadOnlyList<RolagemGuardada>> ListarAsync(
@@ -84,7 +89,13 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
                 db.Users,
                 r => r.UserId,
                 u => u.Id,
-                (r, u) => new { Rolagem = r, u.Nome, u.Nick, u.AvatarPath })
+                (r, u) => new
+                {
+                    Rolagem = r,
+                    u.Nome,
+                    u.Nick,
+                    AvatarPath = db.FotosNasCampanhas.Where(f => f.CampaignId == r.CampaignId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath,
+                })
             .OrderByDescending(l => l.Rolagem.CreatedAt)
             .ThenBy(l => l.Rolagem.Id)
             .Take(quantidade)
@@ -126,12 +137,17 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
         return ultimas.ToDictionary(u => u.UserId, u => new UltimaRolagemResponse(u.Descricao ?? u.Formula, u.Total, u.CreatedAt));
     }
 
-    public async Task<IReadOnlyList<PessoaGuardada>> PessoasAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<PessoaGuardada>> PessoasAsync(
+        Guid campanhaId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
         await db.Users
             .Where(u => userIds.Contains(u.Id))
             .OrderBy(u => u.Nome)
             .ThenBy(u => u.Id)
-            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath))
+            .Select(u => new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == campanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath))
             .ToListAsync(cancellationToken);
 
     public async Task AdicionarAsync(PedidoDeTeste pedido, CancellationToken cancellationToken) =>
@@ -194,12 +210,18 @@ public sealed class RolagemRepository(AppDbContext db) : IRolagemRepository, IRo
         }
     }
 
+    // Os pedidos são todos da mesma campanha.
     private async Task<IReadOnlyList<PedidoGuardado>> ComPessoasETotaisAsync(
         IReadOnlyList<PedidoDeTeste> pedidos, CancellationToken cancellationToken)
     {
+        if (pedidos.Count == 0)
+        {
+            return [];
+        }
+
         var userIds = pedidos.SelectMany(p => p.Chamados.Select(c => c.UserId)).ToHashSet();
         var rolagemIds = pedidos.SelectMany(p => p.Chamados.Select(c => c.RollId)).OfType<Guid>().ToHashSet();
-        var pessoas = (await PessoasAsync(userIds, cancellationToken)).ToDictionary(p => p.Id);
+        var pessoas = (await PessoasAsync(pedidos[0].CampaignId, userIds, cancellationToken)).ToDictionary(p => p.Id);
         var totais = await db.Rolagens
             .Where(r => rolagemIds.Contains(r.Id))
             .ToDictionaryAsync(r => r.Id, r => new TotalDoChamado(r.Total, r.Visibilidade, r.ReveladaEm != null, r.Teste, r.PersonagemNome), cancellationToken);

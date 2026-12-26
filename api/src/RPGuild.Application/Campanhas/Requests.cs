@@ -1,4 +1,5 @@
 using FluentValidation;
+using RPGuild.Application.Contas;
 
 namespace RPGuild.Application.Campanhas;
 
@@ -25,6 +26,9 @@ public sealed record MudarOpcoesDeRegrasRequest(
     IReadOnlyList<string>? RegrasOpcionais,
     bool? PermitirRolagensEscondidas = null,
     string? Epoca = null);
+
+/// <param name="AvatarPath">Path devolvido pelo POST /api/uploads/sign (tipo "avatar"), na pasta do usuário, ou null para voltar à foto do perfil.</param>
+public sealed record TrocarFotoNaCampanhaRequest(string? AvatarPath);
 
 /// <param name="Aberta">Obrigatório: true abre a fase de desenvolvimento para a mesa (de novo, se já estava aberta); false
 /// fecha.</param>
@@ -122,6 +126,16 @@ public sealed class MudarOpcoesDeRegrasRequestValidator : AbstractValidator<Muda
             .Must(regra => !string.IsNullOrWhiteSpace(regra)).WithMessage("A regra opcional não pode ser vazia.")
             .Must(regra => regra is null || regra.Trim().Length <= RegrasDeCampanha.RegraOpcionalTamanhoMaximo)
             .WithMessage($"A regra opcional pode ter no máximo {RegrasDeCampanha.RegraOpcionalTamanhoMaximo} caracteres.");
+    }
+}
+
+public sealed class TrocarFotoNaCampanhaRequestValidator : AbstractValidator<TrocarFotoNaCampanhaRequest>
+{
+    public TrocarFotoNaCampanhaRequestValidator()
+    {
+        RuleFor(r => r.AvatarPath)
+            .MaximumLength(RegrasDeConta.AvatarPathTamanhoMaximo)
+            .WithMessage($"O caminho da foto pode ter no máximo {RegrasDeConta.AvatarPathTamanhoMaximo} caracteres.");
     }
 }
 

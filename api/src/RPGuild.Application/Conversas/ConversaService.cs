@@ -303,13 +303,12 @@ public sealed class ConversaService(
         conversa.Eu.LerAte(agora);
         await conversas.SalvarAsync(cancellationToken);
 
-        var autor = await identity.BuscarPerfilAsync(userId, cancellationToken);
-        if (autor is null)
+        // Com a foto do autor nesta campanha, se for o chat dela.
+        if (await conversas.BuscarComAutorAsync(conversaId, mensagem.Id, cancellationToken) is not { } naLista)
         {
             return ErrosDeConversas.ConversaNaoEncontrada;
         }
 
-        var naLista = new MensagemDaLista(mensagem, new PessoaDaLista(autor.Id, autor.Nome, autor.Nick, autor.AvatarPath));
         var resposta = await mensagens.EmpurrarAsync(conversa, naLista, nova: true, cancellationToken);
         filaDeAvisos.Enfileirar(conversaId, mensagem.Id);
         return resposta;

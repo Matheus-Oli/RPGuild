@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RPGuild.Application.Campanhas;
 using RPGuild.Application.Comum;
+using RPGuild.Application.Contas;
 using RPGuild.Application.Rolagens;
 using RPGuild.Domain.Campanhas;
 using RPGuild.Domain.Rolagens;
@@ -125,6 +126,29 @@ public sealed class MembroDaCampanhaConfiguration : IEntityTypeConfiguration<Mem
             .WithMany()
             .HasForeignKey(m => m.UserId)
             .HasConstraintName("fk_campaign_members_users_user_id")
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class FotoNaCampanhaConfiguration : IEntityTypeConfiguration<FotoNaCampanha>
+{
+    public void Configure(EntityTypeBuilder<FotoNaCampanha> builder)
+    {
+        builder.ToTable("campaign_avatars");
+
+        builder.HasKey(f => new { f.CampaignId, f.UserId });
+        builder.Property(f => f.Path).HasColumnName("avatar_path").HasMaxLength(RegrasDeConta.AvatarPathTamanhoMaximo).IsRequired();
+
+        builder.HasOne<Campanha>()
+            .WithMany()
+            .HasForeignKey(f => f.CampaignId)
+            .HasConstraintName("fk_campaign_avatars_campaigns_campaign_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(f => f.UserId)
+            .HasConstraintName("fk_campaign_avatars_users_user_id")
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -21,6 +21,14 @@ public sealed class EventosDaCampanha(ICampanhaTempoReal tempoReal, ILogger<Even
             "membro mudou",
             () => tempoReal.MembroMudouAsync(new MembroMudouEvento(campanhaId, TiposDeMudancaDeMembro.Saiu, membro), cancellationToken));
 
+    /// <summary>
+    /// O membro (jogador ou mestre) trocou a foto dele na campanha.
+    /// </summary>
+    public Task MembroAtualizadoAsync(Guid campanhaId, MembroDaCampanhaResponse membro, CancellationToken cancellationToken) =>
+        EmpurrarAsync(
+            "membro mudou",
+            () => tempoReal.MembroMudouAsync(new MembroMudouEvento(campanhaId, TiposDeMudancaDeMembro.Atualizado, membro), cancellationToken));
+
     public Task CampanhaAtualizadaAsync(CampanhaAtualizadaEvento evento, CancellationToken cancellationToken) =>
         EmpurrarAsync("campanha atualizada", () => tempoReal.CampanhaAtualizadaAsync(evento, cancellationToken));
 

@@ -23,7 +23,7 @@ public interface IRolagemRepository
     /// </summary>
     Task<FichaParaRolar?> FichaAsync(Guid fichaId, CancellationToken cancellationToken);
 
-    Task<PessoaGuardada> PessoaAsync(Guid userId, CancellationToken cancellationToken);
+    Task<PessoaGuardada> PessoaAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
     /// As rolagens do filtro, das mais recentes para as mais antigas (desempate pelo id), depois do cursor.
@@ -47,7 +47,8 @@ public interface IRolagemRepository
     /// </summary>
     Task<DateTimeOffset?> UltimaDeBandejaAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<PessoaGuardada>> PessoasAsync(IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
+    Task<IReadOnlyList<PessoaGuardada>> PessoasAsync(
+        Guid campanhaId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 
     Task AdicionarAsync(PedidoDeTeste pedido, CancellationToken cancellationToken);
 

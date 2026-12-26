@@ -185,6 +185,23 @@ public sealed class SalasDeVoz(TimeProvider relogio)
     }
 
     /// <summary>
+    /// A pessoa trocou a foto dela na campanha. Devolve se ela estava na chamada.
+    /// </summary>
+    public bool TrocarFoto(Guid campanhaId, Guid userId, string? avatarUrl)
+    {
+        lock (trava)
+        {
+            if (salas.GetValueOrDefault(campanhaId)?.Find(p => p.Pessoa.UserId == userId) is not { } pessoa)
+            {
+                return false;
+            }
+
+            pessoa.Pessoa = pessoa.Pessoa with { AvatarUrl = avatarUrl };
+            return true;
+        }
+    }
+
+    /// <summary>
     /// A campanha foi excluída. Devolve as conexões de quem estava na chamada.
     /// </summary>
     public IReadOnlyList<string> Encerrar(Guid campanhaId)

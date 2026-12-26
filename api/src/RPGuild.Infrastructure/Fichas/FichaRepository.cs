@@ -33,7 +33,11 @@ public sealed class FichaRepository(AppDbContext db) : IFichaRepository
             join u in db.Users on f.OwnerId equals u.Id
             orderby f.UpdatedAt descending
             select new FichaDaLista(
-                f.Id, f.Nome, f.RetratoPath, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), f.OwnerId == mestreId, f.UpdatedAt, f.Pronta))
+                f.Id, f.Nome, f.RetratoPath, new PessoaGuardada(
+                    u.Id,
+                    u.Nome,
+                    u.Nick,
+                    db.FotosNasCampanhas.Where(x => x.CampaignId == f.CampaignId && x.UserId == u.Id).Select(x => x.Path).FirstOrDefault() ?? u.AvatarPath), f.OwnerId == mestreId, f.UpdatedAt, f.Pronta))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<ProntaGuardada>> ListarProntasAsync(Guid campanhaId, CancellationToken cancellationToken) =>
@@ -42,7 +46,11 @@ public sealed class FichaRepository(AppDbContext db) : IFichaRepository
             where f.CampaignId == campanhaId && f.Pronta
             join u in db.Users on f.OwnerId equals u.Id
             orderby f.Nome, f.Id
-            select new ProntaGuardada(f, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath)))
+            select new ProntaGuardada(f, new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(x => x.CampaignId == campanhaId && x.UserId == u.Id).Select(x => x.Path).FirstOrDefault() ?? u.AvatarPath)))
             .ToListAsync(cancellationToken);
 
     public Task<Guid?> CampanhaDaFichaAsync(Guid fichaId, CancellationToken cancellationToken) =>
@@ -78,7 +86,11 @@ public sealed class FichaRepository(AppDbContext db) : IFichaRepository
 
         var dono = await db.Users
             .Where(u => u.Id == ficha.OwnerId)
-            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath))
+            .Select(u => new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == ficha.CampaignId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath))
             .SingleAsync(cancellationToken);
         return new FichaGuardada(ficha, mestreId.Value, dono);
     }

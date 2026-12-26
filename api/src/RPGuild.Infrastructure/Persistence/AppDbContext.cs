@@ -55,6 +55,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
 
     public DbSet<MembroDaCampanha> MembrosDeCampanha => Set<MembroDaCampanha>();
 
+    public DbSet<FotoNaCampanha> FotosNasCampanhas => Set<FotoNaCampanha>();
+
     public DbSet<PosicaoNaGrade> OrdemDasCampanhas => Set<PosicaoNaGrade>();
 
     public DbSet<ConviteDeCampanha> ConvitesDeCampanha => Set<ConviteDeCampanha>();

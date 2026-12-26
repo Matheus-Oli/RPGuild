@@ -251,6 +251,7 @@ public sealed class CampanhaService(
             .SelectMany(imagensDosDocumentos.Paths)
             .ToHashSet();
         var imagemDoMapa = await mapa.ImagemAsync(campanhaId, cancellationToken);
+        var fotosDosMembros = await campanhas.PathsDasFotosAsync(campanhaId, cancellationToken);
         var musicasDaCampanha = await musicas.ListarAsync(campanhaId, cancellationToken);
 
         var imagensDosMapas = await imagensDosMapasMentais.PathsAsync(campanhaId, null, cancellationToken);
@@ -263,7 +264,7 @@ public sealed class CampanhaService(
         campanhas.Remover(campanha);
         await campanhas.SalvarAlteracoesAsync(cancellationToken);
 
-        await ApagarImagensAsync([campanha.CapaPath, campanha.BannerPath, imagemDoMapa], cancellationToken);
+        await ApagarImagensAsync([campanha.CapaPath, campanha.BannerPath, imagemDoMapa, .. fotosDosMembros], cancellationToken);
         foreach (var musica in musicasDaCampanha)
         {
             if (musica.Arquivo is { } arquivo)
@@ -319,6 +320,63 @@ public sealed class CampanhaService(
                 ultimas.GetValueOrDefault(j.Pessoa.Id))),
         ];
         return membros;
+    }
+
+    /// <summary>
+    /// Cada membro (o mestre também) troca só a própria foto nesta campanha; null volta para a do perfil. A foto antiga
+    /// sai do storage, e quem está com a campanha, o chat ou a chamada abertos recebe a nova.
+    /// </summary>
+    public async Task<Resultado<MembroDaCampanhaResponse>> TrocarFotoAsync(
+        Guid userId, Guid campanhaId, TrocarFotoNaCampanhaRequest request, CancellationToken cancellationToken)
+    {
+        var acesso = await acessos.DeMembroAsync(userId, campanhaId, cancellationToken);
+        if (!acesso.Sucesso)
+        {
+            return acesso.Erro!;
+        }
+
+        var nova = request.AvatarPath;
+        if (nova is not null && !CaminhoDeAvatar.PertenceAo(userId, nova))
+        {
+            return ErrosDeCampanha.FotoForaDaPasta;
+        }
+
+        var foto = await campanhas.FotoAsync(campanhaId, userId, cancellationToken);
+        var antiga = foto?.Path;
+        if (nova is null)
+        {
+            if (foto is not null)
+            {
+                campanhas.Remover(foto);
+            }
+        }
+        else if (foto is null)
+        {
+            campanhas.Adicionar(new FotoNaCampanha(campanhaId, userId, nova));
+        }
+        else
+        {
+            foto.Trocar(nova);
+        }
+
+        await campanhas.SalvarAlteracoesAsync(cancellationToken);
+
+        var membros = await MembrosAsync(userId, campanhaId, cancellationToken);
+        if (!membros.Sucesso)
+        {
+            return membros.Erro!;
+        }
+
+        var eu = membros.Valor!.Single(m => m.UserId == userId);
+        if (antiga != nova)
+        {
+            await ApagarImagensAsync([antiga], cancellationToken);
+            await eventos.MembroAtualizadoAsync(campanhaId, eu, cancellationToken);
+            await chat.AvisarMudancaAsync(campanhaId, cancellationToken);
+            await chamadas.TrocarFotoAsync(campanhaId, userId, eu.AvatarUrl, cancellationToken);
+        }
+
+        return eu;
     }
 
     private async Task<Resultado<CampanhaGuardada>> DeMembroAsync(Guid userId, Guid campanhaId, CancellationToken cancellationToken)

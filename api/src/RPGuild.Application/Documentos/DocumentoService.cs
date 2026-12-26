@@ -172,7 +172,7 @@ public sealed class DocumentoService(
 
                 if (aviso != AvisoDoDocumento.Nenhum || entraram.Count > 0)
                 {
-                    autor = await documentos.PessoaAsync(documento.OwnerId, cancellationToken);
+                    autor = await documentos.PessoaAsync(documento.CampaignId, documento.OwnerId, cancellationToken);
                 }
 
                 if (aviso == AvisoDoDocumento.Publicado)
@@ -364,7 +364,7 @@ public sealed class DocumentoService(
     {
         var ehDono = documento.OwnerId == userId;
         var caminho = ehDono ? await CaminhoAsync(documento.FolderId, cancellationToken) : null;
-        var dono = await documentos.PessoaAsync(documento.OwnerId, cancellationToken);
+        var dono = await documentos.PessoaAsync(documento.CampaignId, documento.OwnerId, cancellationToken);
         using var conteudo = JsonDocument.Parse(documento.Conteudo);
         return new DocumentoResponse(
             documento.Id,

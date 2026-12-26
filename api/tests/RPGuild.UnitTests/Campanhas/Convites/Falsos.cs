@@ -51,6 +51,16 @@ public sealed class CampanhaRepositoryFalso : ICampanhaRepository
     public Task<IReadOnlyList<CampanhaGuardada>> ListarDoUsuarioAsync(Guid userId, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
+    public Task<FotoNaCampanha?> FotoAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<string>> PathsDasFotosAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public void Adicionar(FotoNaCampanha foto) => throw new NotSupportedException();
+
+    public void Remover(FotoNaCampanha foto) => throw new NotSupportedException();
+
     public void Remover(Campanha campanha) => Campanhas.Remove(campanha);
 
     public Task SalvarAlteracoesAsync(CancellationToken cancellationToken) => Task.CompletedTask;

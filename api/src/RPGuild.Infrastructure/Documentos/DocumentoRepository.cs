@@ -36,10 +36,14 @@ public sealed class DocumentoRepository(AppDbContext db) : IDocumentoRepository,
         return arvore is null ? null : (arvore.CampaignId, arvore.OwnerId);
     }
 
-    public Task<PessoaGuardada> PessoaAsync(Guid userId, CancellationToken cancellationToken) =>
+    public Task<PessoaGuardada> PessoaAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken) =>
         db.Users
             .Where(u => u.Id == userId)
-            .Select(u => new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath))
+            .Select(u => new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == campanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath))
             .SingleAsync(cancellationToken);
 
     public async Task TravarArvoreAsync(Guid campanhaId, Guid donoId, CancellationToken cancellationToken)

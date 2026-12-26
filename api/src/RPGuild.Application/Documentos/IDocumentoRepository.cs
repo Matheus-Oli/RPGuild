@@ -30,7 +30,7 @@ public interface IDocumentoRepository
     /// </summary>
     Task<(Guid CampanhaId, Guid DonoId)?> ArvoreDoDocumentoAsync(Guid documentoId, CancellationToken cancellationToken);
 
-    Task<PessoaGuardada> PessoaAsync(Guid userId, CancellationToken cancellationToken);
+    Task<PessoaGuardada> PessoaAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Trava a árvore do dono na campanha até o fim da transação (advisory lock): criar e mover itens calculam e

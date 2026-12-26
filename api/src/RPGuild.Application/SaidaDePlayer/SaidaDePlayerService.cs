@@ -310,13 +310,13 @@ public sealed class SaidaDePlayerService(
         await layouts.RemoverDoUsuarioNaCampanhaAsync(jogadorId, campanha.Id, cancellationToken);
         var depoisDasSessoes = await sessoes.TirarDasFuturasAsync(campanha.Id, jogadorId, cancellationToken);
         var depoisDoPedidoDeTeste = await pedidosDeTeste.TirarJogadorAsync(campanha.Id, campanha.OwnerId, jogadorId, cancellationToken);
-        await saidas.TirarJogadorAsync(campanha.Id, jogadorId, cancellationToken);
+        var foto = await saidas.TirarJogadorAsync(campanha.Id, jogadorId, cancellationToken);
 
         var pedido = await saidas.PendenteAsync(campanha.Id, jogadorId, cancellationToken);
         pedido?.Aprovar(agora);
         await saidas.SalvarAlteracoesAsync(cancellationToken);
 
-        return new SaidaFeita(pedido, excluidas, destinoDosDocumentos, docs, depoisDasSessoes, depoisDoPedidoDeTeste);
+        return new SaidaFeita(pedido, excluidas, destinoDosDocumentos, docs, depoisDasSessoes, depoisDoPedidoDeTeste, foto);
     }
 
     // Depois de confirmar: os retratos das fichas excluídas e as imagens dos documentos excluídos (que nenhum outro
@@ -332,9 +332,9 @@ public sealed class SaidaDePlayerService(
     {
         var campanha = guardada.Campanha;
         var jogadorId = jogador.Pessoa.Id;
-        foreach (var retrato in feita.Excluidas.Select(f => f.RetratoPath).OfType<string>())
+        foreach (var imagem in feita.Excluidas.Select(f => f.RetratoPath).Append(feita.Foto).OfType<string>())
         {
-            await ApagarRetratoAsync(retrato, cancellationToken);
+            await ApagarImagemAsync(imagem, cancellationToken);
         }
 
         await imagensDosDocumentos.ApagarSemUsoAsync(feita.Docs.Imagens, cancellationToken);
@@ -501,7 +501,7 @@ public sealed class SaidaDePlayerService(
             ?? throw new InvalidOperationException($"A campanha {campanhaId} sumiu no meio da requisição.");
 
     // A remoção já foi confirmada: um arquivo órfão no bucket não justifica falhar a requisição (como no DELETE de ficha).
-    private async Task ApagarRetratoAsync(string path, CancellationToken cancellationToken)
+    private async Task ApagarImagemAsync(string path, CancellationToken cancellationToken)
     {
         try
         {
@@ -509,7 +509,7 @@ public sealed class SaidaDePlayerService(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Falha ao apagar o retrato {Path} do storage", path);
+            logger.LogWarning(ex, "Falha ao apagar a imagem {Path} do storage", path);
         }
     }
 
@@ -523,13 +523,15 @@ public sealed class SaidaDePlayerService(
 /// </summary>
 /// <param name="Pedido">O pedido pendente que ficou aprovado, se havia.</param>
 /// <param name="Excluidas">As fichas excluídas (as outras viraram NPC).</param>
+/// <param name="Foto">O path da foto que ele tinha escolhido para a campanha, ou null.</param>
 internal sealed record SaidaFeita(
     PedidoDeSaida? Pedido,
     IReadOnlyList<Ficha> Excluidas,
     string DestinoDosDocumentos,
     DocumentosNaSaida Docs,
     Func<CancellationToken, Task> DepoisDasSessoes,
-    Func<CancellationToken, Task> DepoisDoPedidoDeTeste);
+    Func<CancellationToken, Task> DepoisDoPedidoDeTeste,
+    string? Foto);
 
 /// <param name="PastaDoMestre">A pasta "Documentos - ex player {nick}", se foi criada.</param>
 /// <param name="Afetados">Os documentos do jogador com quem via cada um antes da remoção.</param>

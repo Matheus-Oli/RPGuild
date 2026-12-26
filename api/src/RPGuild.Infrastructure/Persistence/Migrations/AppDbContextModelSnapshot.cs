@@ -363,6 +363,31 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                     b.ToTable("campaign_invites", (string)null);
                 });
 
+            modelBuilder.Entity("RPGuild.Domain.Campanhas.FotoNaCampanha", b =>
+                {
+                    b.Property<Guid>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("avatar_path");
+
+                    b.HasKey("CampaignId", "UserId")
+                        .HasName("pk_campaign_avatars");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_campaign_avatars_user_id");
+
+                    b.ToTable("campaign_avatars", (string)null);
+                });
+
             modelBuilder.Entity("RPGuild.Domain.Campanhas.MembroDaCampanha", b =>
                 {
                     b.Property<Guid>("CampaignId")
@@ -2966,6 +2991,23 @@ namespace RPGuild.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_invites_users_user_id");
+                });
+
+            modelBuilder.Entity("RPGuild.Domain.Campanhas.FotoNaCampanha", b =>
+                {
+                    b.HasOne("RPGuild.Domain.Campanhas.Campanha", null)
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_avatars_campaigns_campaign_id");
+
+                    b.HasOne("RPGuild.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_avatars_users_user_id");
                 });
 
             modelBuilder.Entity("RPGuild.Domain.Campanhas.MembroDaCampanha", b =>
