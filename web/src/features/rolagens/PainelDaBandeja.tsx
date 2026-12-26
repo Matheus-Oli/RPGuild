@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { createPortal } from 'react-dom'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { EscolhaDaCorDaBandeja } from '@/components/comum/EscolhaDaCorDaBandeja'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
 import { chaveDaCampanha, type DetalheDaCampanha } from '@/lib/api/campanhas'
@@ -38,8 +39,9 @@ function Presenca({ campanha }: { campanha: DetalheDaCampanha }) {
       <ul className="bj-av" aria-label={`${pessoas.length} com a bandeja aberta`}>
         {visiveis.map((p) => (
           <li key={p.userId} className="bj-avi" title={p.name}>
-            <Avatar nome={p.name} url={p.avatarUrl} className="bj-avi-img" />
-            <span className="sr-only">{p.name}</span>
+            <LinkDaPessoa nick={p.nick} aria-label={p.name}>
+              <Avatar nome={p.name} url={p.avatarUrl} className="bj-avi-img" />
+            </LinkDaPessoa>
             <i aria-hidden="true" />
           </li>
         ))}

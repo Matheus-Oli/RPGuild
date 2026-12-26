@@ -327,7 +327,7 @@ Tipos e chaves de `dados`: veja [Notificações e atividades](#notificações-e-
 | Motivo do convidado recusado (campanha) | `nao_amigo`, `mestre`, `ja_jogador`, `ja_convidado` | `not_friend`, `gm`, `already_player`, `already_invited` |
 | Motivo do convidado recusado (sessão) | `nao_jogador` | `not_player` |
 | Motivo do chamado recusado (pedido de teste) | `nao_e_jogador` | `not_player` (o mesmo da sessão) |
-| `MemberChanged.tipo` | `entrou`, `saiu` | `joined`, `left` |
+| `MemberChanged.tipo` | `entrou`, `saiu`, `atualizado` | `joined`, `left`, `updated` |
 | `InvitesChanged.acao` | `criado`, `aceito`, `recusado`, `cancelado` | `created`, `accepted`, `declined`, `canceled` |
 | Status da sessão | `agendada`, `cancelada` | `scheduled`, `canceled` |
 | Resposta da sessão (e `minhaResposta`, convidados, `contagem`) | `pendente`, `vou`, `nao_vou`, `talvez` | `pending`, `going`, `not_going`, `maybe` |

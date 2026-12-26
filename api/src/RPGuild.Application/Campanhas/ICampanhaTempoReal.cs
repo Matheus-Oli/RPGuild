@@ -32,7 +32,7 @@ public interface ICampanhaTempoReal
     Task ConvitesMudaramAsync(ConvitesMudaramEvento evento, CancellationToken cancellationToken);
 }
 
-/// <param name="Tipo">"joined" ou "left".</param>
+/// <param name="Tipo">"joined", "left" ou "updated" (trocou a foto na campanha).</param>
 /// <param name="Membro">No formato do GET /campaigns/{id}/members.</param>
 public sealed record MembroMudouEvento(Guid CampanhaId, string Tipo, MembroDaCampanhaResponse Membro);
 
@@ -64,4 +64,5 @@ public static class TiposDeMudancaDeMembro
 {
     public const string Entrou = "joined";
     public const string Saiu = "left";
+    public const string Atualizado = "updated";
 }

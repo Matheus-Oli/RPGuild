@@ -3,6 +3,7 @@ import { ArrowLeft, Camera, UserMinus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { BotaoDeSegurar } from '@/components/comum/BotaoDeSegurar'
 import { Campo, Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
@@ -22,7 +23,6 @@ import {
 } from '@/lib/api/conversas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { enviarImagem } from '@/lib/api/uploads'
-import { linkDoPerfil } from '@/lib/api/usuarios'
 import { avisar } from '@/lib/avisos'
 import { useSeletorDeImagem } from '@/features/campanhas/useSeletorDeImagem'
 import { FOTO_DO_GRUPO } from './FotoDoGrupo'
@@ -154,15 +154,13 @@ export function AdministrarGrupo({ conversa, meuId }: { conversa: Conversa; meuI
           <ul>
             {conversa.members.map((m) => (
               <li key={m.userId} className="ms-membro">
-                <Avatar nome={m.name || m.nick} url={m.avatarUrl} />
+                <LinkDaPessoa foto nick={m.nick}>
+                  <Avatar nome={m.name || m.nick} url={m.avatarUrl} />
+                </LinkDaPessoa>
                 <span className="ms-linha-txt">
-                  {m.userId === meuId ? (
-                    <span className="ms-linha-nome">Você</span>
-                  ) : (
-                    <Link to={linkDoPerfil(m.nick)} className="ms-linha-nome">
-                      {m.name}
-                    </Link>
-                  )}
+                  <LinkDaPessoa nick={m.nick} className="ms-linha-nome">
+                    {m.userId === meuId ? 'Você' : m.name}
+                  </LinkDaPessoa>
                   <span className="ms-linha-resumo">
                     @{m.nick}
                     {m.userId === conversa.ownerId && ' · administra o grupo'}

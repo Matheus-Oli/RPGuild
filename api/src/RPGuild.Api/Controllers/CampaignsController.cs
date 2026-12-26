@@ -64,6 +64,16 @@ public sealed class CampaignsController(CampanhaService campanhas, ConviteServic
         return this.ParaResposta(resultado, membros => Ok(membros));
     }
 
+    [HttpPut("{id:guid}/members/me/avatar")]
+    [ProducesResponseType<MembroDaCampanhaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> TrocarFoto(Guid id, TrocarFotoNaCampanhaRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await campanhas.TrocarFotoAsync(User.Id(), id, request, cancellationToken);
+        return this.ParaResposta(resultado, membro => Ok(membro));
+    }
+
     [HttpPut("{id:guid}")]
     [ProducesResponseType<CampanhaDetalheResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

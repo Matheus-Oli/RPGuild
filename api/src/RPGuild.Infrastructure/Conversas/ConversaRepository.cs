@@ -60,9 +60,18 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
         var membros = (await (
             from p in db.ParticipantesDasConversas
             where ids.Contains(p.ConversaId)
+            join c in db.Conversas on p.ConversaId equals c.Id
             join u in db.Users on p.UserId equals u.Id
             orderby p.EntrouEm, p.UserId
-            select new { p.ConversaId, Membro = new MembroDaLista(new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath), p.LidaAte) })
+            select new
+            {
+                p.ConversaId,
+                Membro = new MembroDaLista(new PessoaDaLista(
+                    u.Id,
+                    u.Nome,
+                    u.Nick,
+                    db.FotosNasCampanhas.Where(f => f.CampaignId == c.CampanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath), p.LidaAte),
+            })
             .ToListAsync(cancellationToken))
             .ToLookup(m => m.ConversaId, m => m.Membro);
 
@@ -72,6 +81,10 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
             .Where(u => autores.Contains(u.Id))
             .Select(u => new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath))
             .ToDictionaryAsync(p => p.Id, cancellationToken);
+        var campanhaIds = minhas.Where(c => c.Ultima is not null).Select(c => c.Conversa.CampanhaId).OfType<Guid>().ToList();
+        var fotos = await db.FotosNasCampanhas.AsNoTracking()
+            .Where(f => campanhaIds.Contains(f.CampaignId) && autores.Contains(f.UserId))
+            .ToDictionaryAsync(f => ((Guid?)f.CampaignId, f.UserId), f => f.Path, cancellationToken);
 
         var outros = minhas.Where(c => c.Conversa.ChaveDoPar is not null)
             .SelectMany(c => membros[c.Conversa.Id].Select(m => m.Pessoa.Id))
@@ -85,7 +98,8 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
                 c.Conversa,
                 c.Eu,
                 [.. membros[c.Conversa.Id]],
-                c.Ultima is not null && pessoas.TryGetValue(c.Ultima.AutorId, out var autor) ? new MensagemDaLista(c.Ultima, autor) : null,
+                c.Ultima is not null && pessoas.TryGetValue(c.Ultima.AutorId, out var autor) ? new MensagemDaLista(
+                        c.Ultima, autor with { AvatarPath = fotos.GetValueOrDefault((c.Conversa.CampanhaId, autor.Id)) ?? autor.AvatarPath }) : null,
                 c.NaoLidas,
                 c.Mencionada,
                 c.Conversa.ChaveDoPar is not null && membros[c.Conversa.Id].Any(m => amigos.Contains(m.Pessoa.Id)),
@@ -186,17 +200,30 @@ public sealed class ConversaRepository(AppDbContext db) : IConversaRepository
 
     private IQueryable<MensagemDaLista> ComAutor(IQueryable<MensagemDaConversa> mensagens) =>
         from m in mensagens
+        join c in db.Conversas on m.ConversaId equals c.Id
         join u in db.Users on m.AutorId equals u.Id
         select new MensagemDaLista(
-            m, new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath), new DadoEBandeja(u.CorDoDado, u.CorDaBandeja));
+            m,
+            new PessoaDaLista(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == c.CampanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath),
+            new DadoEBandeja(u.CorDoDado, u.CorDaBandeja));
 
     public async Task<IReadOnlyList<ReacaoDaLista>> ReacoesAsync(IReadOnlyCollection<Guid> mensagemIds, CancellationToken cancellationToken) =>
         await (
             from r in db.ReacoesDasMensagens
             where mensagemIds.Contains(r.MensagemId)
+            join m in db.MensagensDasConversas on r.MensagemId equals m.Id
+            join c in db.Conversas on m.ConversaId equals c.Id
             join u in db.Users on r.UserId equals u.Id
             orderby r.CreatedAt, r.UserId
-            select new ReacaoDaLista(r.MensagemId, r.Emoji, new PessoaDaLista(u.Id, u.Nome, u.Nick, u.AvatarPath)))
+            select new ReacaoDaLista(r.MensagemId, r.Emoji, new PessoaDaLista(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == c.CampanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath)))
             .ToListAsync(cancellationToken);
 
     public Task<ReacaoDaMensagem?> BuscarReacaoAsync(Guid mensagemId, Guid userId, CancellationToken cancellationToken) =>

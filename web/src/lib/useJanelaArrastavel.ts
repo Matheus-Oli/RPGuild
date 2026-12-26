@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 
 /** O canto superior esquerdo da janela, em px da tela. */
 export interface Posicao {
@@ -8,6 +8,8 @@ export interface Posicao {
 
 /** Espaço mínimo entre a janela e a borda da tela. */
 const MARGEM = 8
+/** Quanto o ponteiro anda, em px, até virar arrasto. */
+const LIMIAR = 4
 
 interface Medidas {
   largura: number
@@ -28,7 +30,8 @@ const medir = (janela: HTMLElement): Medidas => ({
 
 /**
  * Arrasta uma janelinha solta na página (a do YouTube, a da chamada de voz), sempre inteira na tela, também quando a
- * tela ou ela mudam de tamanho. Sem `posicao`, vale o canto do CSS. Os `eventos` vão na parte que arrasta.
+ * tela ou ela mudam de tamanho. Sem `posicao`, vale o canto do CSS. Os `eventos` vão na parte que arrasta; um
+ * link dentro dela abre com um clique e arrasta como o resto.
  */
 export function useJanelaArrastavel({
   posicao,
@@ -43,7 +46,14 @@ export function useJanelaArrastavel({
 }) {
   const ref = useRef<HTMLElement>(null)
   const [medidas, setMedidas] = useState<Medidas | null>(null)
-  const gesto = useRef<{ dx: number; dy: number; moveu: boolean } | null>(null)
+  const gesto = useRef<{
+    dx: number
+    dy: number
+    /** Onde o ponteiro desceu: até `LIMIAR`, ainda é um clique. */
+    inicio: Posicao
+    moveu: boolean
+    link: HTMLAnchorElement | null
+  } | null>(null)
 
   useEffect(() => {
     const janela = ref.current!
@@ -59,9 +69,11 @@ export function useJanelaArrastavel({
   }, [])
 
   const soltar = () => {
-    if (gesto.current?.moveu) guardar()
+    const g = gesto.current
     gesto.current = null
     document.body.classList.remove('arrastando-janela')
+    if (g?.moveu) guardar()
+    return g
   }
 
   const lugar = posicao && medidas ? limitar(posicao, medidas) : null
@@ -77,7 +89,13 @@ export function useJanelaArrastavel({
         // Sem isto, o navegador começa a arrastar o link que estava debaixo da janela.
         e.preventDefault()
         const r = ref.current!.getBoundingClientRect()
-        gesto.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, moveu: false }
+        gesto.current = {
+          dx: e.clientX - r.left,
+          dy: e.clientY - r.top,
+          inicio: { x: e.clientX, y: e.clientY },
+          moveu: false,
+          link: (e.target as Element).closest('a'),
+        }
         e.currentTarget.setPointerCapture(e.pointerId)
         document.body.classList.add('arrastando-janela')
       },
@@ -85,12 +103,22 @@ export function useJanelaArrastavel({
         const g = gesto.current
         if (!g) return
         // O botão foi solto fora do navegador, sem aviso.
-        if (!e.buttons) return soltar()
+        if (!e.buttons) return void soltar()
+        if (!g.moveu && Math.hypot(e.clientX - g.inicio.x, e.clientY - g.inicio.y) < LIMIAR) return
         g.moveu = true
         mover(limitar({ x: e.clientX - g.dx, y: e.clientY - g.dy }, medir(ref.current!)))
       },
-      onPointerUp: soltar,
-      onPointerCancel: soltar,
+      onPointerUp: () => {
+        const g = soltar()
+        if (g && !g.moveu) g.link?.click()
+      },
+      onPointerCancel: () => void soltar(),
+      // Com o ponteiro preso na janela, o clique do navegador num link dela varia: vale só o do `onPointerUp`.
+      onClickCapture: (e: MouseEvent<HTMLElement>) => {
+        if (!e.isTrusted || !e.detail || !(e.target as Element).closest('a')) return
+        e.preventDefault()
+        e.stopPropagation()
+      },
     },
   }
 }

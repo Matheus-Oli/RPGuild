@@ -70,5 +70,10 @@ public sealed class MapaRepository(AppDbContext db) : IMapaRepository, IMapaDaCa
         join f in db.Fichas on a.CharacterId equals f.Id
         join u in db.Users on f.OwnerId equals u.Id
         orderby a.Id
-        select new AlfineteGuardado(a, f.Nome, f.RetratoPath, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath, u.CorDoDado));
+        select new AlfineteGuardado(a, f.Nome, f.RetratoPath, new PessoaGuardada(
+            u.Id,
+            u.Nome,
+            u.Nick,
+            db.FotosNasCampanhas.Where(x => x.CampaignId == a.CampaignId && x.UserId == u.Id).Select(x => x.Path).FirstOrDefault() ?? u.AvatarPath,
+            u.CorDoDado));
 }

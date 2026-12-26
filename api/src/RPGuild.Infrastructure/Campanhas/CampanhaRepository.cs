@@ -75,7 +75,11 @@ public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, I
             where c.Id == campanhaId
             join s in db.SistemasDeJogo on c.SystemId equals s.Id
             join u in db.Users on c.OwnerId equals u.Id
-            select new { Campanha = c, Sistema = s, Mestre = new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath) })
+            select new { Campanha = c, Sistema = s, Mestre = new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == c.Id && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath) })
             .SingleOrDefaultAsync(cancellationToken);
         if (campanha is null)
         {
@@ -98,7 +102,11 @@ public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, I
             join p in db.OrdemDasCampanhas.Where(p => p.UserId == userId) on c.Id equals p.CampaignId into posicoes
             from p in posicoes.DefaultIfEmpty()
             orderby p == null ? -1 : p.Posicao, c.CreatedAt descending
-            select new { Campanha = c, Sistema = s, Mestre = new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath) })
+            select new { Campanha = c, Sistema = s, Mestre = new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == c.Id && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath) })
             .ToListAsync(cancellationToken);
 
         var jogadores = await JogadoresAsync([.. campanhas.Select(c => c.Campanha.Id)], cancellationToken);
@@ -142,6 +150,16 @@ public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, I
             .ToListAsync(cancellationToken);
     }
 
+    public Task<FotoNaCampanha?> FotoAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken) =>
+        db.FotosNasCampanhas.SingleOrDefaultAsync(f => f.CampaignId == campanhaId && f.UserId == userId, cancellationToken);
+
+    public async Task<IReadOnlyList<string>> PathsDasFotosAsync(Guid campanhaId, CancellationToken cancellationToken) =>
+        await db.FotosNasCampanhas.Where(f => f.CampaignId == campanhaId).Select(f => f.Path).ToListAsync(cancellationToken);
+
+    public void Adicionar(FotoNaCampanha foto) => db.FotosNasCampanhas.Add(foto);
+
+    public void Remover(FotoNaCampanha foto) => db.FotosNasCampanhas.Remove(foto);
+
     public void Remover(Campanha campanha) => db.Campanhas.Remove(campanha);
 
     public Task SalvarAlteracoesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
@@ -155,7 +173,11 @@ public sealed class CampanhaRepository(AppDbContext db) : ICampanhaRepository, I
             where campanhaIds.Contains(m.CampaignId)
             join u in db.Users on m.UserId equals u.Id
             orderby m.JoinedAt, u.Id
-            select new { m.CampaignId, Jogador = new JogadorGuardado(new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), m.JoinedAt) })
+            select new { m.CampaignId, Jogador = new JogadorGuardado(new PessoaGuardada(
+                    u.Id,
+                    u.Nome,
+                    u.Nick,
+                    db.FotosNasCampanhas.Where(f => f.CampaignId == m.CampaignId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath), m.JoinedAt) })
             .ToListAsync(cancellationToken);
 
         return jogadores.GroupBy(j => j.CampaignId).ToDictionary(g => g.Key, g => g.Select(j => j.Jogador).ToList());

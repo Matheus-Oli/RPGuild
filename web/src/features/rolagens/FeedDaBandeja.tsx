@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import {
   escondidaDaMesa,
   etiquetaDaVisibilidade,
@@ -31,10 +32,15 @@ function LinhaDaRolagem({ rolagem, clocksDe }: { rolagem: Rolagem; clocksDe?: st
   const resultado = sem ? null : resultadoDaRolagem(rolagem)
   return (
     <li className={cn('bj-h', escondidaDaMesa(rolagem) && 'oculta')}>
-      <Avatar nome={rolagem.author.name} url={rolagem.author.avatarUrl} className="bj-h-av" />
+      <LinkDaPessoa foto nick={rolagem.author.nick}>
+        <Avatar nome={rolagem.author.name} url={rolagem.author.avatarUrl} className="bj-h-av" />
+      </LinkDaPessoa>
       <div>
         <div>
-          <b>{rolagem.author.name}</b> · {testeDaRolagem(rolagem)}
+          <LinkDaPessoa nick={rolagem.author.nick} className="font-bold">
+            {rolagem.author.name}
+          </LinkDaPessoa>{' '}
+          · {testeDaRolagem(rolagem)}
           {etiqueta && (
             <span className="bj-tag" title={etiqueta.dica}>
               {etiqueta.texto}

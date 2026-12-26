@@ -23,4 +23,7 @@ public static class ErrosDeCampanha
 
     public static readonly Erro ImagemForaDaPasta = new(
         TipoErro.Validacao, "Imagem inválida", "Use uma imagem enviada por você (POST /api/uploads/sign, tipo capa ou banner).");
+
+    public static readonly Erro FotoForaDaPasta = new(
+        TipoErro.Validacao, "Foto inválida", "Use uma foto enviada por você (POST /api/uploads/sign, tipo avatar).");
 }

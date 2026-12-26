@@ -1,5 +1,6 @@
 import { ChevronRight, Dices, SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { Campo, Entrada } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import { BotaoAplicarNoClock } from '@/features/rolagens/AplicarNoClock'
@@ -67,7 +68,9 @@ function LinhaDaRolagem({
         </span>
       </span>
       <span className="rl-txt">
-        <span>{rolagem.author.name}</span>
+        <span>
+          <LinkDaPessoa nick={rolagem.author.nick}>{rolagem.author.name}</LinkDaPessoa>
+        </span>
       </span>
       <span className="rl-txt">
         <b>{testeDaRolagem(rolagem)}</b>

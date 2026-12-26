@@ -3,6 +3,7 @@ import { Check, Search, UserPlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { AvisoDoFormulario, Entrada } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
@@ -159,15 +160,21 @@ export function ModalConvidar({ campanhaId, membros, aberto, onFechar }: ModalCo
               key={a.userId}
               className={cn('cx-card', convite && 'enviado', jaNaMesa && 'na-mesa')}
             >
-              <Avatar
-                nome={a.name}
-                url={a.avatarUrl}
-                className="cx-card-av size-[72px] border-[3px] border-papiro text-xl font-bold"
-              />
+              <LinkDaPessoa foto nick={a.nick}>
+                <Avatar
+                  nome={a.name}
+                  url={a.avatarUrl}
+                  className="cx-card-av size-[72px] border-[3px] border-papiro text-xl font-bold"
+                />
+              </LinkDaPessoa>
               <span className="flex w-full min-w-0 flex-col items-center text-center leading-[21px]">
-                <b className="max-w-full truncate" title={a.name}>
+                <LinkDaPessoa
+                  nick={a.nick}
+                  className="max-w-full truncate font-bold"
+                  title={a.name}
+                >
                   {a.name}
-                </b>
+                </LinkDaPessoa>
                 <span className="max-w-full truncate text-[15px] text-muted-foreground">
                   @{a.nick}
                 </span>

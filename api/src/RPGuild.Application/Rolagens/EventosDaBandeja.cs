@@ -101,7 +101,7 @@ public sealed class EventosDaBandeja(
     public async Task<IReadOnlyList<PessoaDaCampanhaResponse>> PresentesAsync(Guid campanhaId, CancellationToken cancellationToken)
     {
         var ids = presenca.UsuariosNaBandeja(campanhaId);
-        return ids.Count == 0 ? [] : [.. (await rolagens.PessoasAsync(ids, cancellationToken)).Select(respostas.Pessoa)];
+        return ids.Count == 0 ? [] : [.. (await rolagens.PessoasAsync(campanhaId, ids, cancellationToken)).Select(respostas.Pessoa)];
     }
 
     private async Task EmpurrarAsync(string evento, Func<Task> empurrar)

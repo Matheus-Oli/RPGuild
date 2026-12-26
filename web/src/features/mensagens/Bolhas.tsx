@@ -2,8 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Ellipsis, Pin, Reply, SmilePlus } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
-import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import {
   editarMensagem,
   TEXTO_MAXIMO,
@@ -15,7 +15,6 @@ import {
   type Mensagem,
 } from '@/lib/api/conversas'
 import { mensagemDoErro } from '@/lib/api/formulario'
-import { linkDoPerfil } from '@/lib/api/usuarios'
 import { avisar } from '@/lib/avisos'
 import { horaDaRolagem } from '@/lib/datas'
 import { cn } from '@/lib/utils'
@@ -112,15 +111,17 @@ export function BolhaDaMensagem({
       {comAutor && (
         <span className="ms-msg-av">
           {!junta && (
-            <Avatar nome={author.name} url={author.avatarUrl} className="size-8 text-xs" />
+            <LinkDaPessoa foto nick={author.nick}>
+              <Avatar nome={author.name} url={author.avatarUrl} className="size-8 text-xs" />
+            </LinkDaPessoa>
           )}
         </span>
       )}
       <div className="ms-msg-col">
         {comAutor && !junta && (
-          <Link to={linkDoPerfil(author.nick)} className="ms-msg-autor">
+          <LinkDaPessoa nick={author.nick} className="ms-msg-autor">
             {author.name}
-          </Link>
+          </LinkDaPessoa>
         )}
         <Popover.Root open={menu !== null} onOpenChange={(aberto) => !aberto && setMenu(null)}>
           <Popover.Anchor virtualRef={ancora} />

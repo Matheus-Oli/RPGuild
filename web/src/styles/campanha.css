@@ -924,7 +924,47 @@ section.sec {
   border-color: rgb(var(--azul-escuro-rgb) / 0.5);
 }
 
-.jg:focus-visible {
+.jg-abre {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.jg-abre:focus-visible {
+  outline: 0;
+}
+.jg .lk-pessoa,
+.jg-foto {
+  position: relative;
+  z-index: 1;
+}
+.jg-foto {
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.jg-camera {
+  position: absolute;
+  bottom: -4px;
+  left: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--papiro);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--tinta);
+  color: var(--papiro);
+}
+.jg:has(> .jg-abre:focus-visible) {
   outline: 2px solid var(--azul-escuro);
   outline-offset: 2px;
 }
@@ -1118,6 +1158,25 @@ section.sec {
   font-size: 15px;
   line-height: 20px;
   color: var(--muted-foreground);
+}
+
+/* O link do título cobre o cartão inteiro; o que tem link próprio (as pessoas) fica por cima. */
+.link-do-cartao {
+  color: inherit;
+  text-decoration: none;
+}
+.link-do-cartao::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.link-do-cartao:focus-visible {
+  outline: 0;
+}
+.link-do-cartao:focus-visible::after {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 2px;
 }
 
 .camp-link:hover {

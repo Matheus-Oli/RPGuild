@@ -1,4 +1,5 @@
 import type { CSSProperties, PointerEvent, ReactNode, Ref } from 'react'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import type { Pessoa } from '@/lib/api/campanhas'
 import { iniciais } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
@@ -65,8 +66,9 @@ export interface AvatarNaFila {
 }
 
 /**
- * Avatares sobrepostos com a dica de nome ao passar o mouse. Com `maximo`, quem passa dele vira um
- * "+N" no fim, com os nomes na dica. Com `focavel`, a dica também abre no toque e no Tab.
+ * Avatares sobrepostos com a dica de nome ao passar o mouse; cada um abre o perfil da pessoa. Com
+ * `maximo`, quem passa dele vira um "+N" no fim, com os nomes na dica. Com `focavel`, a dica do
+ * "+N" também abre no toque e no Tab. Dentro de um cartão que é link, use `.link-do-cartao` nele.
  */
 export function FilaDeAvatares({
   itens,
@@ -87,7 +89,6 @@ export function FilaDeAvatares({
         <span
           key={pessoa.userId}
           className="at"
-          tabIndex={focavel ? 0 : undefined}
           onPointerMove={inclinarDica}
           onPointerLeave={endireitarDica}
         >
@@ -95,7 +96,8 @@ export function FilaDeAvatares({
             <b>{pessoa.name}</b>
             <i>{detalhe}</i>
           </span>
-          <span
+          <LinkDaPessoa
+            nick={pessoa.nick}
             className={cn('at-av', mestre && 'mestre')}
             aria-label={`${pessoa.name}, ${detalhe}`}
             style={anel ? { boxShadow: `0 0 0 2px ${anel}` } : undefined}
@@ -105,7 +107,7 @@ export function FilaDeAvatares({
             ) : (
               iniciais(pessoa.name)
             )}
-          </span>
+          </LinkDaPessoa>
         </span>
       ))}
       {resto.length > 0 && (

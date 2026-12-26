@@ -70,6 +70,7 @@
 
 .at {
   position: relative;
+  z-index: 1;
   margin-left: -10px;
   --tx: 0px;
   --rot: 0deg;
@@ -97,7 +98,8 @@
   color: var(--papiro);
 }
 
-.at:hover {
+.at:hover,
+.at:focus-within {
   z-index: 30;
 }
 
@@ -127,7 +129,7 @@
     transform 0.5s var(--ease-mola);
 }
 
-.at:hover .at-tip {
+.at:is(:hover, :has(:focus-visible)) .at-tip {
   opacity: 1;
   transform: translateX(calc(-50% + var(--tx))) rotate(var(--rot));
 }

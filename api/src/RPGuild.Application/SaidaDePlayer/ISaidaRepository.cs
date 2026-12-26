@@ -28,9 +28,10 @@ public interface ISaidaRepository
     Task<bool> TravarJogadorAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Apaga, na hora, a posição da campanha na grade do usuário e a linha dele em campaign_members.
+    /// Apaga, na hora, a posição da campanha na grade do usuário e a linha dele em campaign_members, com a foto que
+    /// ele tinha escolhido para ela. Devolve o path dessa foto, para apagar do storage depois do commit.
     /// </summary>
-    Task TirarJogadorAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
+    Task<string?> TirarJogadorAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Dois pedidos pendentes ao mesmo tempo viram <see cref="PedidoDeSaidaPendenteJaExisteException"/>.

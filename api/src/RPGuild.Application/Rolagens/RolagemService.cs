@@ -295,7 +295,7 @@ public sealed class RolagemService(
             return erro;
         }
 
-        var guardada = new RolagemGuardada(rolagem!, await rolagens.PessoaAsync(userId, cancellationToken));
+        var guardada = new RolagemGuardada(rolagem!, await rolagens.PessoaAsync(rolagem!.CampaignId, userId, cancellationToken));
         var corDoDado = guardada.Autor.CorDoDado;
         var completa = new RolagemCriadaResponse(respostas.Rolagem(guardada, completa: true), corDoDado);
         var paraABandeja = visibilidade == VisibilidadeDaRolagem.Publica
@@ -368,7 +368,7 @@ public sealed class RolagemService(
             return erro;
         }
 
-        var revelada = respostas.Rolagem(new RolagemGuardada(rolagem!, await rolagens.PessoaAsync(userId, cancellationToken)), completa: true);
+        var revelada = respostas.Rolagem(new RolagemGuardada(rolagem!, await rolagens.PessoaAsync(rolagem!.CampaignId, userId, cancellationToken)), completa: true);
         await eventos.RolagemReveladaAsync(campanhaId, userId, revelada, cancellationToken);
         if (rolagem!.PedidoId is { } pedidoId && await rolagens.PedidoAsync(pedidoId, cancellationToken) is { } pedido)
         {
@@ -637,7 +637,7 @@ public sealed class RolagemService(
             return erro;
         }
 
-        var guardada = new RolagemGuardada(nova!, await rolagens.PessoaAsync(userId, cancellationToken));
+        var guardada = new RolagemGuardada(nova!, await rolagens.PessoaAsync(nova!.CampaignId, userId, cancellationToken));
         var corDoDado = guardada.Autor.CorDoDado;
         var completa = new RolagemCriadaResponse(respostas.Rolagem(guardada, completa: true), corDoDado);
         var paraABandeja = nova!.Visibilidade == VisibilidadeDaRolagem.Publica
@@ -890,7 +890,7 @@ public sealed class RolagemService(
     /// </summary>
     private async Task<RolagemResponse> AvisarAlteradaAsync(Rolagem rolagem, Guid mestreId, CancellationToken cancellationToken)
     {
-        var guardada = new RolagemGuardada(rolagem, await rolagens.PessoaAsync(rolagem.UserId, cancellationToken));
+        var guardada = new RolagemGuardada(rolagem, await rolagens.PessoaAsync(rolagem.CampaignId, rolagem.UserId, cancellationToken));
         var completa = respostas.Rolagem(guardada, completa: true);
         var paraABandeja = RespostasDasRolagens.PodeVerOsValores(rolagem, Guid.Empty, mestreId)
             ? completa

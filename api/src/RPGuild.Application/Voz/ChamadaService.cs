@@ -134,6 +134,17 @@ public sealed class ChamadaService(
     }
 
     /// <summary>
+    /// A pessoa trocou a foto dela na campanha: se está na chamada, os outros veem a nova.
+    /// </summary>
+    public async Task TrocarFotoAsync(Guid campanhaId, Guid userId, string? avatarUrl, CancellationToken cancellationToken)
+    {
+        if (salas.TrocarFoto(campanhaId, userId, avatarUrl))
+        {
+            await AvisarMudancaAsync(campanhaId, cancellationToken);
+        }
+    }
+
+    /// <summary>
     /// A campanha vai ser excluída: a chamada e os avisos dela acabam.
     /// </summary>
     public async Task EncerrarAsync(Guid campanhaId, CancellationToken cancellationToken)

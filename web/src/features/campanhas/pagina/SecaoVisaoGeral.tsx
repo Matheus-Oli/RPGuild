@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarPlus } from 'lucide-react'
 import { Link } from 'react-router'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha, ProximaSessao } from '@/lib/api/campanhas'
 import { useDocumento, type ConteudoDoDocumento } from '@/lib/api/documentos'
@@ -87,10 +88,7 @@ function CartaoDaProxima({ proxima }: { proxima: ProximaSessao }) {
   const dias = Math.max(0, diasAte(proxima.start))
   const resumo = resumoDasRespostas(proxima)
   return (
-    <Link
-      to={`/agenda?sessao=${encodeURIComponent(proxima.id)}`}
-      className="cartao camp-link flex flex-auto flex-col gap-3.5 border-vinho p-6 max-lg:p-5"
-    >
+    <div className="cartao camp-link relative flex flex-auto flex-col gap-3.5 border-vinho p-6 max-lg:p-5">
       <span className="rotulo-cartao">PRÓXIMA SESSÃO</span>
       <span className="flex items-baseline gap-2.5">
         {dias === 0 ? (
@@ -103,7 +101,12 @@ function CartaoDaProxima({ proxima }: { proxima: ProximaSessao }) {
         )}
       </span>
       <span className="leading-[22px]">
-        <b className="break-words">{proxima.title}</b>
+        <Link
+          to={`/agenda?sessao=${encodeURIComponent(proxima.id)}`}
+          className="link-do-cartao font-bold break-words"
+        >
+          {proxima.title}
+        </Link>
         <br />
         <span className="text-muted-foreground tabular-nums">
           {horarioDaSessao(proxima.start, proxima.end)}
@@ -125,7 +128,7 @@ function CartaoDaProxima({ proxima }: { proxima: ProximaSessao }) {
           <span className="text-sm text-muted-foreground">Ninguém convidado ainda.</span>
         )}
       </span>
-    </Link>
+    </div>
   )
 }
 
@@ -260,10 +263,12 @@ export function SecaoVisaoGeral({
           <ul className="ativ-faixa">
             {recentActivity.map((a) => {
               const eu = !!meuId && a.author.userId === meuId
+              const nick = a.author.userId && a.author.nick
               return (
                 <li key={a.id} className="ativ">
-                  <span
-                    aria-hidden="true"
+                  <LinkDaPessoa
+                    foto
+                    nick={nick}
                     className={cn(
                       'flex size-8 flex-none items-center justify-center overflow-hidden rounded-full text-xs font-bold',
                       eu ? 'bg-tinta text-papiro' : 'bg-papiro-escuro text-tinta',
@@ -274,9 +279,12 @@ export function SecaoVisaoGeral({
                     ) : (
                       iniciais(a.author.name)
                     )}
-                  </span>
+                  </LinkDaPessoa>
                   <span className="min-w-0 flex-auto leading-[22px] break-words">
-                    <b>{eu ? 'Você' : a.author.name}</b> {fraseDaAtividade(a)}
+                    <LinkDaPessoa nick={nick} className="font-bold">
+                      {eu ? 'Você' : a.author.name}
+                    </LinkDaPessoa>{' '}
+                    {fraseDaAtividade(a)}
                     <br />
                     <span className="text-sm text-muted-foreground">{quandoFoi(a.createdAt)}</span>
                   </span>

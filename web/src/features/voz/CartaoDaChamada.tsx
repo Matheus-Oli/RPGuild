@@ -1,5 +1,6 @@
 import { HeadphoneOff, Headphones, Maximize2, MicOff, Phone, PhoneOff, Volume2 } from 'lucide-react'
 import { useEffect, type CSSProperties } from 'react'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { MAXIMO_NA_CHAMADA, useQuemEstaNaChamada, type Participante } from '@/lib/api/chamada'
@@ -108,7 +109,10 @@ export function CartaoDaChamada({ campanha }: { campanha: { id: string; name: st
   )
 }
 
-/** Na coluna, uma faixa na cor da pessoa, com contorno enquanto fala; nas outras telas, só o avatar. Clicar abre o volume. */
+/**
+ * Na coluna, uma faixa na cor da pessoa, com contorno enquanto fala: a foto e o nome abrem o perfil, e o resto da
+ * faixa, o volume. Nas outras telas só cabe o avatar: com volume, ele abre o volume, que tem o link do perfil.
+ */
 function Pessoa({
   pessoa,
   cor,
@@ -121,10 +125,12 @@ function Pessoa({
   const falando = useChamada((s) => s.falando.has(pessoa.peerId))
   return (
     <li className={cn(falando && 'falando')} style={{ '--cor': cor } as CSSProperties}>
-      <AvatarNaChamada pessoa={pessoa} cor={cor} />
-      <span className="voz-cartao-nome" title={pessoa.name}>
+      <LinkDaPessoa foto nick={pessoa.nick}>
+        <AvatarNaChamada pessoa={pessoa} cor={cor} />
+      </LinkDaPessoa>
+      <LinkDaPessoa nick={pessoa.nick} className="voz-cartao-nome" title={pessoa.name}>
         {pessoa.name}
-      </span>
+      </LinkDaPessoa>
       {pessoa.muted && <MicOff aria-label="Microfone desligado" size={17} strokeWidth={2} />}
       {pessoa.deafened && <HeadphoneOff aria-label="Fone desligado" size={17} strokeWidth={2} />}
       {comVolume && <VolumeDaPessoa pessoa={pessoa} />}

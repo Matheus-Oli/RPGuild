@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { UserMinus } from 'lucide-react'
 import { useState } from 'react'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { AreaDeTexto, AvisoDoFormulario } from '@/components/comum/Campos'
 import { Button } from '@/components/ui/button'
 import type { Membro, Pessoa } from '@/lib/api/campanhas'
@@ -20,13 +21,13 @@ const MOTIVO_MAXIMO = 500
 
 function AvatarDoCartao({ pessoa }: { pessoa: Pessoa }) {
   return (
-    <span aria-hidden="true" className="cf-av">
+    <LinkDaPessoa foto nick={pessoa.nick} className="cf-av">
       {pessoa.avatarUrl ? (
         <img src={pessoa.avatarUrl} alt="" className="size-full object-cover" />
       ) : (
         iniciais(pessoa.name)
       )}
-    </span>
+    </LinkDaPessoa>
   )
 }
 
@@ -49,7 +50,9 @@ export function JogadoresNaMesa({ membros, onRemover }: JogadoresNaMesaProps) {
             <li key={j.userId} className="cf-jog">
               <AvatarDoCartao pessoa={j} />
               <span className="min-w-0 flex-auto leading-5">
-                <b className="break-words">{j.name}</b>
+                <LinkDaPessoa nick={j.nick} className="font-bold break-words">
+                  {j.name}
+                </LinkDaPessoa>
                 <br />
                 <span className="text-sm text-muted-foreground">@{j.nick}</span>
               </span>
@@ -117,7 +120,9 @@ function Pedido({ campanhaId, pedido, onAprovar }: PedidoProps) {
       <div className="flex items-center gap-2.5">
         <AvatarDoCartao pessoa={pedido.player} />
         <span className="min-w-0 leading-5">
-          <b className="break-words">{pedido.player.name}</b>
+          <LinkDaPessoa nick={pedido.player.nick} className="font-bold break-words">
+            {pedido.player.name}
+          </LinkDaPessoa>
           <br />
           <span className="text-sm text-muted-foreground">{quandoFoi(pedido.createdAt)}</span>
         </span>

@@ -32,7 +32,11 @@ public sealed class SaidaRepository(AppDbContext db) : ISaidaRepository, IPedido
             where p.CampaignId == campanhaId && p.Status == StatusDoPedidoDeSaida.Pendente
             join u in db.Users on p.UserId equals u.Id
             orderby p.CreatedAt, p.Id
-            select new PedidoComJogador(p.Id, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), p.Mensagem, p.CreatedAt))
+            select new PedidoComJogador(p.Id, new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == campanhaId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath), p.Mensagem, p.CreatedAt))
             .ToListAsync(cancellationToken);
 
     public async Task<bool> TravarJogadorAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken)
@@ -44,13 +48,17 @@ public sealed class SaidaRepository(AppDbContext db) : ISaidaRepository, IPedido
         return linhas.Count > 0;
     }
 
-    public async Task TirarJogadorAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken)
+    public async Task<string?> TirarJogadorAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken)
     {
+        var fotos = db.FotosNasCampanhas.Where(f => f.CampaignId == campanhaId && f.UserId == userId);
+        var foto = await fotos.Select(f => f.Path).SingleOrDefaultAsync(cancellationToken);
+        await fotos.ExecuteDeleteAsync(cancellationToken);
         await db.OrdemDasCampanhas.Where(p => p.UserId == userId && p.CampaignId == campanhaId).ExecuteDeleteAsync(cancellationToken);
         await db.MembrosDeCampanha.Where(m => m.CampaignId == campanhaId && m.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         await db.ParticipantesDasConversas
             .Where(p => p.UserId == userId && db.Conversas.Any(c => c.Id == p.ConversaId && c.CampanhaId == campanhaId))
             .ExecuteDeleteAsync(cancellationToken);
+        return foto;
     }
 
     public async Task SalvarAlteracoesAsync(CancellationToken cancellationToken)

@@ -18,7 +18,7 @@ import { esperaDaTentativa, tokenAtual } from './comum'
  * cada um. Os de fichas, rolagens, bandeja e saída de player ganham o tipo nas telas deles.
  */
 export interface EventosDaCampanha {
-  MemberChanged: { campaignId: string; type: 'joined' | 'left'; member: Membro }
+  MemberChanged: { campaignId: string; type: 'joined' | 'left' | 'updated'; member: Membro }
   CampaignUpdated: {
     id: string
     name: string

@@ -26,6 +26,20 @@ public interface ICampanhaRepository
     Task<IReadOnlyList<CampanhaGuardada>> ListarDoUsuarioAsync(Guid userId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// A foto que a pessoa escolheu para a campanha, rastreada, ou null se vale a do perfil.
+    /// </summary>
+    Task<FotoNaCampanha?> FotoAsync(Guid campanhaId, Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Os paths no storage de todas as fotos escolhidas para a campanha.
+    /// </summary>
+    Task<IReadOnlyList<string>> PathsDasFotosAsync(Guid campanhaId, CancellationToken cancellationToken);
+
+    void Adicionar(FotoNaCampanha foto);
+
+    void Remover(FotoNaCampanha foto);
+
+    /// <summary>
     /// Apaga a campanha; os jogadores e as posições nas grades vão junto (cascade no banco).
     /// </summary>
     void Remover(Campanha campanha);

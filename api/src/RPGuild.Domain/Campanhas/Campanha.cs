@@ -251,6 +251,31 @@ public sealed class MembroDaCampanha
 }
 
 /// <summary>
+/// A foto que a pessoa (mestre ou jogador) escolheu para uma campanha. Sem linha, vale a do perfil.
+/// </summary>
+public sealed class FotoNaCampanha
+{
+    private FotoNaCampanha()
+    {
+    }
+
+    public FotoNaCampanha(Guid campaignId, Guid userId, string path)
+    {
+        CampaignId = campaignId;
+        UserId = userId;
+        Path = path;
+    }
+
+    public Guid CampaignId { get; private set; }
+
+    public Guid UserId { get; private set; }
+
+    public string Path { get; private set; } = string.Empty;
+
+    public void Trocar(string path) => Path = path;
+}
+
+/// <summary>
 /// Posição de uma campanha na grade de um usuário (mestre ou jogador). 0 é a primeira.
 /// </summary>
 public sealed class PosicaoNaGrade

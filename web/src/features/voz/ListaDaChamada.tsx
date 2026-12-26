@@ -1,3 +1,4 @@
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { cn } from '@/lib/utils'
 import type { Participante } from '@/lib/api/chamada'
 import { AvatarNaChamada } from './AvatarNaChamada'
@@ -23,12 +24,19 @@ export function ListaDaChamada() {
   )
 }
 
+/** Na janelinha por cima dos outros programas, o perfil abre na aba do site: traz ela para a frente. */
+const mostrarOSite = () => window.focus()
+
 function Pessoa({ pessoa, cor }: { pessoa: Participante; cor: string }) {
   const falando = useChamada((s) => s.falando.has(pessoa.peerId))
   return (
     <li className={cn('voz-pessoa', falando && 'falando')}>
-      <AvatarNaChamada pessoa={pessoa} cor={cor} />
-      <span className="voz-nome voz-corta">{pessoa.name}</span>
+      <LinkDaPessoa foto nick={pessoa.nick} onClick={mostrarOSite}>
+        <AvatarNaChamada pessoa={pessoa} cor={cor} />
+      </LinkDaPessoa>
+      <LinkDaPessoa nick={pessoa.nick} className="voz-nome voz-corta" onClick={mostrarOSite}>
+        {pessoa.name}
+      </LinkDaPessoa>
     </li>
   )
 }

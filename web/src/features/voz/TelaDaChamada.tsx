@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import type { Participante } from '@/lib/api/chamada'
 import { cn } from '@/lib/utils'
 import { AjustesDeSom } from './AjustesDeSom'
@@ -117,7 +118,7 @@ export function TelaDaChamada() {
   )
 }
 
-/** Uma pessoa, na cor dela: o avatar grande, o contorno enquanto fala, o nome e, nos outros, o volume ao clicar. */
+/** Uma pessoa, na cor dela: o avatar grande, o contorno enquanto fala e o nome (os dois abrem o perfil) e, nos outros, o volume ao clicar no resto. */
 function Bloco({ pessoa, cor, euMesmo }: { pessoa: Participante; cor: string; euMesmo: boolean }) {
   const falando = useChamada((s) => s.falando.has(pessoa.peerId))
   const ligacao = useChamada((s) => s.ligacoes[pessoa.peerId])
@@ -133,7 +134,9 @@ function Bloco({ pessoa, cor, euMesmo }: { pessoa: Participante; cor: string; eu
       className={cn('voz-bloco', falando && 'falando', espera && 'esperando')}
       style={{ '--cor': cor } as CSSProperties}
     >
-      <Avatar nome={pessoa.name} url={pessoa.avatarUrl} className="voz-bloco-avatar" />
+      <LinkDaPessoa foto nick={pessoa.nick} onClick={() => expandirChamada(false)}>
+        <Avatar nome={pessoa.name} url={pessoa.avatarUrl} className="voz-bloco-avatar" />
+      </LinkDaPessoa>
       {espera && <span className="voz-bloco-espera">{espera}</span>}
       <div className="voz-bloco-pe">
         <span className="voz-bloco-nome" title={pessoa.name}>
@@ -153,7 +156,13 @@ function Bloco({ pessoa, cor, euMesmo }: { pessoa: Participante; cor: string; eu
               className="flex-none"
             />
           )}
-          <b className="voz-corta">{euMesmo ? 'Você' : pessoa.name}</b>
+          <LinkDaPessoa
+            nick={pessoa.nick}
+            className="voz-corta font-bold"
+            onClick={() => expandirChamada(false)}
+          >
+            {euMesmo ? 'Você' : pessoa.name}
+          </LinkDaPessoa>
         </span>
         {!euMesmo && <VolumeDaPessoa pessoa={pessoa} className="voz-escuro" />}
       </div>

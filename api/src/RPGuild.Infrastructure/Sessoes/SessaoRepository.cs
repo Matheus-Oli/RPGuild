@@ -97,9 +97,14 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISess
         await (
             from i in db.ConvitesDeSessao.AsNoTracking()
             where i.SessionId == sessaoId
+            join s in db.Sessoes on i.SessionId equals s.Id
             join u in db.Users on i.UserId equals u.Id
             orderby u.Nome, u.Id
-            select new ConvidadoComResposta(new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath), i.Status))
+            select new ConvidadoComResposta(new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == s.CampaignId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath), i.Status))
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<SessaoJogada>> JogadasAsync(Guid campanhaId, DateTimeOffset agora, CancellationToken cancellationToken)
@@ -189,7 +194,16 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISess
             from c in db.Campanhas.AsNoTracking()
             where campanhaIds.Contains(c.Id)
             join u in db.Users on c.OwnerId equals u.Id
-            select new { c.Id, c.Nome, Mestre = new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath) })
+            select new
+            {
+                c.Id,
+                c.Nome,
+                Mestre = new PessoaGuardada(
+                    u.Id,
+                    u.Nome,
+                    u.Nick,
+                    db.FotosNasCampanhas.Where(f => f.CampaignId == c.Id && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath),
+            })
             .ToDictionaryAsync(c => c.Id, cancellationToken);
 
         var sessaoIds = sessoes.Select(s => s.Id).ToList();
@@ -197,9 +211,14 @@ public sealed class SessaoRepository(AppDbContext db) : ISessaoRepository, ISess
         var convidados = await (
             from i in convites
             where sessaoIds.Contains(i.SessionId)
+            join s in db.Sessoes on i.SessionId equals s.Id
             join u in db.Users on i.UserId equals u.Id
             orderby u.Nome, u.Id
-            select new ConvidadoGuardado(i, new PessoaGuardada(u.Id, u.Nome, u.Nick, u.AvatarPath)))
+            select new ConvidadoGuardado(i, new PessoaGuardada(
+                u.Id,
+                u.Nome,
+                u.Nick,
+                db.FotosNasCampanhas.Where(f => f.CampaignId == s.CampaignId && f.UserId == u.Id).Select(f => f.Path).FirstOrDefault() ?? u.AvatarPath)))
             .ToListAsync(cancellationToken);
         var porSessao = convidados.GroupBy(c => c.Convite.SessionId).ToDictionary(g => g.Key, g => g.ToList());
 

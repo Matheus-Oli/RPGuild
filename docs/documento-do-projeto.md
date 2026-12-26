@@ -332,6 +332,7 @@ PostgreSQL com núcleo relacional; o que muda por sistema fica em JSONB (charact
 | system_content          | id, system_id, tipo (type do seed: spell, condition, magicItem, monster…), slug, nome, origem (2024, legacy), dados JSONB (o `data` do seed), versao | Único (system_id, tipo, slug, origem); preenchida pelo seed na subida da API |
 | campaigns               | id, owner_id, system_id, nome, descricao, capa_path, banner_path, modo_bandeja (free, only_on_request, paused), rule_options (JSONB: allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls), created_at, updated_at                   | owner = mestre                 |
 | campaign_members        | campaign_id, user_id, joined_at                                                                                                                              | Só jogadores; PK composta      |
+| campaign_avatars        | campaign_id, user_id, path                                                                                                                                   | Foto de perfil só daquela campanha (mestre ou jogador); PK composta; sem linha, vale a do perfil |
 | campaign_user_order     | user_id, campaign_id, posicao                                                                                                                                | Grade de cada usuário; PK composta |
 | campaign_invites        | id, campaign_id, invited_by, user_id, status (pending, accepted, declined, canceled), created_at, responded_at                                               | Só amigos                      |
 | campaign_leave_requests | id, campaign_id, user_id, mensagem (opcional), status (pending, approved, declined, canceled), motivo_recusa (opcional), created_at, responded_at              | Um pendente por player e campanha |
@@ -444,6 +445,7 @@ PUT /campaigns/{id} {name, description, coverPath, bannerPath} (só o mestre; o 
 PUT /campaigns/{id}/rule-options {allowRolledAbilities, allowRolledHp, optionalRules, allowHiddenRolls?} (só o mestre) → detalhe, com `ruleOptions`
 DELETE /campaigns/{id} {confirmName, confirmPhrase} (só o mestre)
 GET /campaigns/{id}/members → [member]
+PUT /campaigns/{id}/members/me/avatar {avatarPath} (a própria foto só nesta campanha; null volta para a do perfil) → member
 POST /campaigns/{id}/invites {userIds\[\]} (só amigos; só o mestre) → [{id, invitee, createdAt}]
 GET /campaigns/{id}/invites (pendentes; só o mestre) → [{id, invitee: {userId, name, nick, avatarUrl}, createdAt}]
 GET /campaign-invites (meus pendentes) → [{id, campaign: {id, name, system, coverUrl}, gm, createdAt}]
