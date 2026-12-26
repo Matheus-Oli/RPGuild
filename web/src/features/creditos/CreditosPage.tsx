@@ -96,6 +96,23 @@ export function CreditosPage() {
           <Externo href="https://magicui.design" /> (Magic UI, MIT) e{' '}
           <Externo href="https://skiper-ui.com" /> (Skiper UI, a troca entre claro e escuro).
         </p>
+        <p>
+          As fontes dos números dos dados são adaptadas de fontes gratuitas do Google Fonts (SIL
+          Open Font License 1.1). Os autores e a licença estão em{' '}
+          <a href="/dados/fontes/LICENSE.txt" className="creditos-link">
+            /dados/fontes/LICENSE.txt
+          </a>
+          .
+        </p>
+        <p>
+          Alguns sons dos dados são gravações em domínio público (CC0), entre elas as batidas da{' '}
+          <Externo href="https://kenney.nl" /> e os miados de Kerzoven, AntumDeluge e Ben Burnes. A
+          lista completa está em{' '}
+          <a href="/dados/sounds/LICENSE.txt" className="creditos-link">
+            /dados/sounds/LICENSE.txt
+          </a>
+          .
+        </p>
       </article>
     </Pagina>
   )

@@ -1,13 +1,22 @@
 import {
   misturar,
   type CoresDoDado,
+  type FonteDoDado,
   type MaterialDoDado,
   type TexturaDoDado,
 } from '@/lib/corDosDados'
+import {
+  pintarBrasa,
+  pintarCarvao,
+  pintarEscovado,
+  pintarOsso,
+  pintarPedra,
+  type Pintura,
+} from './pinturaDoDado'
 
 /*
  * Texturas e materiais dos dados 3D, por cima da @3d-dice/dice-box-threejs. A biblioteca só tem os
- * materiais básicos (plástico e madeira aqui); metal, translúcido, neon e perolado são montados
+ * materiais básicos (plástico e madeira aqui); os outros são montados
  * neste arquivo sobre os dela.
  */
 
@@ -46,6 +55,8 @@ interface Material {
   roughness: number
   shininess: number
   specular: Cor
+  combine: number
+  reflectivity: number
   opacity: number
   side: number
   clone(): Material
@@ -59,6 +70,8 @@ interface Malha {
 }
 
 interface TipoDeDado {
+  type: string
+  font: string
   shape: string
   /** Os números de cada material (0 são as arestas); no d4, uma lista por rotação. */
   labels: unknown[]
@@ -157,17 +170,26 @@ const BASE: Record<MaterialDoDado, string> = {
   translucido: 'none',
   neon: 'none',
   perolado: 'metal',
+  fosco: 'metal',
+  porcelana: 'metal',
+  vidro: 'none',
+  pedra: 'metal',
+  osso: 'metal',
+  escovado: 'metal',
+  holografico: 'metal',
+  brasa: 'metal',
 }
 
 /**
  * O conjunto de cores na forma da biblioteca. Ela guarda cada conjunto pelo nome, então o nome leva
- * tudo: outra cor, textura ou material é outro conjunto. O material vai no fim do nome, e não em
+ * tudo: outra cor, textura, fonte ou material é outro conjunto. O material vai no fim do nome, e não em
  * `material`, porque com ele a biblioteca pede os sons daquele material (o site só tem os do plástico).
  */
 export const conjuntoDeCores = (cores: CoresDoDado) => {
-  const { background, foreground, outline, edge, textura = 'lisa', material = 'plastico' } = cores
+  const { background, foreground, outline, edge } = cores
+  const { textura = 'lisa', material = 'plastico', fonte = 'original' } = cores
   return {
-    name: ['rpguild', background, foreground, outline, edge, textura, material].join('|'),
+    name: ['rpguild', background, foreground, outline, edge, textura, fonte, material].join('|'),
     background,
     foreground,
     outline,
@@ -180,6 +202,33 @@ export const conjuntoDeCores = (cores: CoresDoDado) => {
 const materialDaFabrica = (fabrica: Fabrica) =>
   fabrica.colordata.name.split('|').pop() as MaterialDoDado
 
+/** Quanto esperar uma fonte: a rolagem não pode travar por causa dela. */
+const ESPERA_DA_FONTE_MS = 3000
+
+const familia = (fonte: string) => `rpguild-dado-${fonte}`
+const fontes = new Map<FonteDoDado, Promise<unknown>>()
+const prontas = new Set<string>()
+
+/**
+ * Baixa a fonte dos números. Chamar antes de aplicar as cores: a biblioteca desenha os números num
+ * canvas, que não espera a fonte. Se ela falhar ou demorar, os números saem na original.
+ */
+export async function carregarFonte({ fonte = 'original' }: CoresDoDado) {
+  if (fonte === 'original') return
+  let baixando = fontes.get(fonte)
+  if (!baixando) {
+    baixando = new FontFace(familia(fonte), `url(/dados/fontes/${fonte}.woff2)`)
+      .load()
+      .then((pronta) => {
+        document.fonts.add(pronta)
+        prontas.add(familia(fonte))
+      })
+      .catch(() => fontes.delete(fonte))
+    fontes.set(fonte, baixando)
+  }
+  await Promise.race([baixando, new Promise((ok) => setTimeout(ok, ESPERA_DA_FONTE_MS))])
+}
+
 /** O brilho em volta do dado Neon, um `filter` de CSS; os outros não têm. */
 export const halo = (cores: CoresDoDado) =>
   cores.material === 'neon' ? `drop-shadow(0 0 10px ${cores.foreground})` : undefined
@@ -188,6 +237,7 @@ export const halo = (cores: CoresDoDado) =>
 const COSTAS = 1
 const REFLEXO_EM_VOLTA = 303
 const SRGB = 3001
+const SOMAR = 2
 
 /** Um cenário desenhado num canvas, para o dado refletir. */
 function cenario(Classe: Textura['constructor'], pintar: (c: CanvasRenderingContext2D) => void) {
@@ -260,6 +310,68 @@ function pintarPerola(c: CanvasRenderingContext2D) {
   )
 }
 
+/** O arco-íris que o Holográfico reflete. */
+function pintarArcoIris(c: CanvasRenderingContext2D) {
+  const tons = [
+    '#ff4fa0',
+    '#ffb34f',
+    '#f6ff5e',
+    '#4fffa0',
+    '#4fd8ff',
+    '#7a5cff',
+    '#ff4fd8',
+    '#ffb34f',
+    '#5effb0',
+    '#4f9dff',
+  ]
+  pintarFaixas(
+    c,
+    [1024, 512],
+    [...tons, tons[0]].map((cor, i) => [i / tons.length, cor]),
+  )
+  pintarFaixas(
+    c,
+    [0, 512],
+    [
+      [0, 'rgba(255,255,255,.55)'],
+      [0.45, 'rgba(255,255,255,0)'],
+      [1, 'rgba(20,10,50,.45)'],
+    ],
+  )
+}
+
+/** Os materiais opacos sobre o "metal" da biblioteca: o quanto refletem, e o quê. */
+const OPACOS: Partial<
+  Record<
+    MaterialDoDado,
+    {
+      metalness: number
+      roughness: number
+      reflexo?: { pintar: (c: CanvasRenderingContext2D) => void; forca: number }
+      pintura?: Pintura
+    }
+  >
+> = {
+  metal: { metalness: 1, roughness: 0.16, reflexo: { pintar: pintarEstudio, forca: 1.5 } },
+  perolado: { metalness: 0.55, roughness: 0.28, reflexo: { pintar: pintarPerola, forca: 1.15 } },
+  fosco: { metalness: 0, roughness: 1 },
+  porcelana: { metalness: 0, roughness: 0.06, reflexo: { pintar: pintarEstudio, forca: 0.55 } },
+  pedra: { metalness: 0, roughness: 1, pintura: pintarPedra },
+  osso: { metalness: 0, roughness: 0.55, pintura: pintarOsso },
+  escovado: {
+    metalness: 1,
+    roughness: 0.42,
+    reflexo: { pintar: pintarEstudio, forca: 1.7 },
+    pintura: pintarEscovado,
+  },
+  holografico: {
+    metalness: 1,
+    roughness: 0.12,
+    reflexo: { pintar: pintarArcoIris, forca: 1.9 },
+  },
+  brasa: { metalness: 0, roughness: 0.95, pintura: pintarCarvao },
+}
+
 /**
  * Quantos conjuntos de cores a caixa guarda prontos. Cada face é um canvas de 512 px: sem limite,
  * uma mesa cheia (ou trocar muito de cor) comeria a memória do celular.
@@ -273,6 +385,16 @@ const CONJUNTOS_GUARDADOS = 6
 export function prepararAcabamentos(caixa: CaixaComAcabamento) {
   const fabrica = caixa.DiceFactory
   caixa.DiceColors.getTexture = texturaDaBiblioteca
+
+  // A biblioteca guarda cada face pelo tipo do dado e pelas cores: a fonte entra no tipo.
+  const escrever = fabrica.createTextMaterial.bind(fabrica)
+  fabrica.createTextMaterial = (tipo, ...resto) => {
+    const nome = familia(fabrica.colordata.name.split('|')[6])
+    return escrever(
+      prontas.has(nome) ? { ...tipo, type: tipo.type + nome, font: `${nome}, ${tipo.font}` } : tipo,
+      ...resto,
+    )
+  }
 
   /** As faces extras (máscaras e lado de trás), que a biblioteca não guarda. */
   const extras = new Map<string, Textura>()
@@ -290,8 +412,12 @@ export function prepararAcabamentos(caixa: CaixaComAcabamento) {
     fabrica.dice_material = BASE[materialDaFabrica(fabrica)] ?? 'none'
   }
 
-  let estudio: Textura | undefined
-  let perola: Textura | undefined
+  const cenarios = new Map<unknown, Textura>()
+  const refletir = (Classe: Textura['constructor'], pintar: Parameters<typeof cenario>[1]) => {
+    const pronto = cenarios.get(pintar) ?? cenario(Classe, pintar)
+    cenarios.set(pintar, pronto)
+    return pronto
+  }
   /** As faces de trás de cada lista de materiais translúcidos. */
   const costas = new WeakMap<Material[], Material[]>()
 
@@ -338,26 +464,50 @@ export function prepararAcabamentos(caixa: CaixaComAcabamento) {
       return pronta
     }
 
-    if (material === 'metal' || material === 'perolado') {
-      const Classe = faces[0].map.constructor
-      const reflexo =
-        material === 'metal'
-          ? (estudio ??= cenario(Classe, pintarEstudio))
-          : (perola ??= cenario(Classe, pintarPerola))
+    /** Uma cópia da face com um desenho por cima (a original é a mesma para todos os dados). */
+    const pintada = (base: Textura, i: number, nome: string, pintar: Pintura) => {
+      const chave = [
+        fabrica.colordata.name,
+        d4 ? JSON.stringify(textos[i]) : tipo.shape + String(textos[i]) + i,
+        nome,
+      ].join()
+      let pronta = extras.get(chave)
+      if (!pronta) {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = base.image.width
+        const c = canvas.getContext('2d')
+        c?.drawImage(base.image, 0, 0)
+        if (c) pintar(c, canvas.width, i)
+        pronta = new base.constructor(canvas)
+        pronta.encoding = base.encoding
+        pronta.needsUpdate = true
+        extras.set(chave, pronta)
+      }
+      return pronta
+    }
+
+    const opaco = OPACOS[material]
+    if (opaco) {
+      const { metalness, roughness, reflexo, pintura } = opaco
       faces.forEach((m, i) => {
-        m.envMap = reflexo
+        m.metalness = metalness
+        m.roughness = roughness
         m.color.set('#ffffff')
-        if (material === 'perolado') {
-          m.metalness = 0.55
-          m.roughness = 0.28
-          m.envMapIntensity = 1.15
-          return
-        }
-        m.metalness = 1
-        m.roughness = 0.16
-        m.envMapIntensity = 1.5
+        m.envMap = reflexo ? refletir(faces[0].map.constructor, reflexo.pintar) : null
+        if (reflexo) m.envMapIntensity = reflexo.forca
+        if (i && pintura) m.map = pintada(m.map, i, 'pintura', pintura)
         // os números não refletem, para continuarem legíveis
-        if (i) m.metalnessMap = face(i, '#000000', '#000000', '#ffffff')
+        if (i && metalness === 1) m.metalnessMap = face(i, '#000000', '#000000', '#ffffff')
+        if (material !== 'brasa') return
+        m.emissive.set(i ? '#ffffff' : corpo)
+        m.emissiveIntensity = i ? 1.5 : 0.55
+        if (i)
+          m.emissiveMap = pintada(
+            face(i, numeros, '#000000', '#000000'),
+            i,
+            'brasa',
+            pintarBrasa(corpo),
+          )
       })
       return faces
     }
@@ -371,7 +521,7 @@ export function prepararAcabamentos(caixa: CaixaComAcabamento) {
       return faces
     }
 
-    // Translúcido: a face da frente deixa passar parte da luz (menos nos números) e a de trás é
+    // Translúcido e Vidro: a face da frente deixa passar parte da luz (menos nos números) e a de trás é
     // outra malha, desenhada antes, com os números apagados.
     const tras = faces.map((m, i) => {
       const t = m.clone()
@@ -391,6 +541,13 @@ export function prepararAcabamentos(caixa: CaixaComAcabamento) {
       m.emissive.set('#ffffff')
       m.emissiveMap = m.map
       m.emissiveIntensity = 0.45
+      if (material !== 'vidro') return
+      // mais claro por dentro e com o estúdio refletido
+      m.alphaMap = face(i, '#ffffff', '#ffffff', i ? '#606060' : '#a0a0a0')
+      m.emissiveIntensity = 0.3
+      m.envMap = refletir(faces[0].map.constructor, pintarEstudio)
+      m.combine = SOMAR
+      m.reflectivity = 0.35
     })
     costas.set(faces, tras)
     return faces

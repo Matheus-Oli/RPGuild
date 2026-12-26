@@ -17,6 +17,10 @@ export interface CoresDoDado {
   textura?: TexturaDoDado
   /** Como o dado reflete ou deixa passar a luz (sem ele, o plástico). */
   material?: MaterialDoDado
+  /** A letra dos números (sem ela, a da biblioteca). */
+  fonte?: FonteDoDado
+  /** O som da batida. */
+  som?: SomDoDado
 }
 
 /**
@@ -60,9 +64,85 @@ export const MATERIAIS = [
   { id: 'translucido', nome: 'Translúcido' },
   { id: 'neon', nome: 'Neon' },
   { id: 'perolado', nome: 'Perolado' },
+  { id: 'fosco', nome: 'Fosco' },
+  { id: 'porcelana', nome: 'Porcelana' },
+  { id: 'vidro', nome: 'Vidro' },
+  { id: 'pedra', nome: 'Pedra' },
+  { id: 'osso', nome: 'Osso' },
+  { id: 'escovado', nome: 'Escovado' },
+  { id: 'holografico', nome: 'Holográfico' },
+  { id: 'brasa', nome: 'Brasa' },
 ] as const
 
 export type MaterialDoDado = (typeof MATERIAIS)[number]['id']
+
+/**
+ * As fontes dos números, na ordem da tela. O id também vai no `diceColor` (até 10 letras, o limite da
+ * API) e é o nome do arquivo em `public/dados/fontes/`; a "original" é a da biblioteca.
+ */
+export const FONTES = [
+  { id: 'original', nome: 'Original' },
+  { id: 'cinzel', nome: 'Cinzel' },
+  { id: 'almendra', nome: 'Almendra' },
+  { id: 'germania', nome: 'Germania' },
+  { id: 'rocker', nome: 'Rocker' },
+  { id: 'caesar', nome: 'Caesar' },
+  { id: 'rye', nome: 'Rye' },
+  { id: 'abril', nome: 'Abril' },
+  { id: 'berkshire', nome: 'Berkshire' },
+  { id: 'playfair', nome: 'Playfair' },
+  { id: 'bodoni', nome: 'Bodoni' },
+  { id: 'cormorant', nome: 'Cormorant' },
+  { id: 'gloock', nome: 'Gloock' },
+  { id: 'standard', nome: 'Standard' },
+  { id: 'caslon', nome: 'Caslon' },
+  { id: 'pacifico', nome: 'Pacifico' },
+  { id: 'oxanium', nome: 'Oxanium' },
+  { id: 'wallpoet', nome: 'Wallpoet' },
+  { id: 'blackops', nome: 'Black Ops' },
+  { id: 'pixel', nome: 'Pixel' },
+] as const
+
+export type FonteDoDado = (typeof FONTES)[number]['id']
+
+/** Os sons, na ordem da tela. O id vai no `diceColor` (até 10 letras, como o das fontes). */
+export const SONS = [
+  { id: 'plastico', nome: 'Plástico' },
+  { id: 'madeira', nome: 'Madeira' },
+  { id: 'metal', nome: 'Metal' },
+  { id: 'cristal', nome: 'Cristal' },
+  { id: 'neon', nome: 'Neon' },
+  { id: 'perola', nome: 'Pérola' },
+  { id: 'borracha', nome: 'Borracha' },
+  { id: 'porcelana', nome: 'Porcelana' },
+  { id: 'vidro', nome: 'Vidro' },
+  { id: 'pedra', nome: 'Pedra' },
+  { id: 'osso', nome: 'Osso' },
+  { id: 'escovado', nome: 'Metal pesado' },
+  { id: 'magia', nome: 'Magia' },
+  { id: 'brasa', nome: 'Brasa' },
+  // só som: nenhum material mia
+  { id: 'miado', nome: 'Miado' },
+] as const
+
+export type SomDoDado = (typeof SONS)[number]['id']
+
+export const SOM_DO_MATERIAL: Record<MaterialDoDado, SomDoDado> = {
+  plastico: 'plastico',
+  madeira: 'madeira',
+  metal: 'metal',
+  translucido: 'cristal',
+  neon: 'neon',
+  perolado: 'perola',
+  fosco: 'borracha',
+  porcelana: 'porcelana',
+  vidro: 'vidro',
+  pedra: 'pedra',
+  osso: 'osso',
+  escovado: 'escovado',
+  holografico: 'magia',
+  brasa: 'brasa',
+}
 
 export interface CorPronta extends CoresDoDado {
   id: string
@@ -145,6 +225,9 @@ export interface DadoLivre {
   numeros: string
   textura: TexturaDoDado
   material: MaterialDoDado
+  fonte: FonteDoDado
+  /** Sem ele, o som do material. */
+  som?: SomDoDado
 }
 
 export type EscolhaDaCor = { tipo: 'pronta'; id: string } | DadoLivre
@@ -191,6 +274,8 @@ export function coresDoDadoLivre({
   numeros,
   textura,
   material,
+  fonte,
+  som = SOM_DO_MATERIAL[material],
 }: Omit<DadoLivre, 'tipo'>): CoresDoDado {
   if (material === 'neon') {
     return {
@@ -200,6 +285,8 @@ export function coresDoDadoLivre({
       edge: cor,
       textura,
       material,
+      fonte,
+      som,
     }
   }
   return {
@@ -209,6 +296,8 @@ export function coresDoDadoLivre({
     edge: misturar(cor, '#000000', 0.22),
     textura,
     material,
+    fonte,
+    som,
   }
 }
 
@@ -226,13 +315,13 @@ export function corPrincipal(texto: string) {
 
 /**
  * O texto que a API guarda (`diceColor`) → a escolha: o id de um dado pronto, `#rrggbb` (só a cor,
- * de antes da personalização) ou `#dado/#números/textura/material`. O que não dá para entender vira
- * o padrão; textura ou material desconhecido (de uma versão mais nova do site), o mais simples.
+ * de antes da personalização) ou `#dado/#números/textura/material`, com `/fonte` e `/som` no fim se não forem os de sempre. O que não dá
+ * para entender vira o padrão; textura, material, fonte ou som desconhecidos (de uma versão mais nova do site), o mais simples.
  */
 export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
   if (!texto) return PADRAO
   if (CORES_PRONTAS.some((c) => c.id === texto)) return { tipo: 'pronta', id: texto }
-  const [cor, numeros, textura, material] = texto.split('/')
+  const [cor, numeros, textura, material, fonte, som] = texto.split('/')
   if (!HEX.test(cor)) return PADRAO
   return {
     tipo: 'livre',
@@ -240,6 +329,8 @@ export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
     numeros: numeros && HEX.test(numeros) ? numeros.toLowerCase() : numerosQueContrastam(cor),
     textura: TEXTURAS.find((t) => t.id === textura)?.id ?? 'lisa',
     material: MATERIAIS.find((m) => m.id === material)?.id ?? 'plastico',
+    fonte: FONTES.find((f) => f.id === fonte)?.id ?? 'original',
+    som: SONS.find((s) => s.id === som)?.id,
   }
 }
 
@@ -247,7 +338,20 @@ export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
 export const textoDaEscolha = (escolha: EscolhaDaCor) =>
   escolha.tipo === 'pronta'
     ? escolha.id
-    : [escolha.cor, escolha.numeros, escolha.textura, escolha.material].join('/').toLowerCase()
+    : [
+        escolha.cor,
+        escolha.numeros,
+        escolha.textura,
+        escolha.material,
+        // só o que mudou: assim o texto dos dados já guardados continua o mesmo
+        ...(escolha.som
+          ? [escolha.fonte, escolha.som]
+          : escolha.fonte === 'original'
+            ? []
+            : [escolha.fonte]),
+      ]
+        .join('/')
+        .toLowerCase()
 
 /** As cores do dado para o `diceColor` de uma rolagem ou das preferências. */
 export const coresDoTexto = (texto: string | null | undefined) =>
@@ -270,22 +374,13 @@ const PADRAO: EscolhaDaCor = { tipo: 'pronta', id: CORES_PRONTAS[0].id }
 /** A chave onde a escolha ficava, quando era só do navegador (migrada para o back). */
 const CHAVE_ANTIGA = 'rpguild-cor-dados'
 
-/** De onde a pessoa começa a montar o primeiro dado dela. */
-const DADO_INICIAL: DadoLivre = {
-  tipo: 'livre',
-  cor: '#2e6f73',
-  numeros: '#f3d48a',
-  textura: 'marble',
-  material: 'plastico',
-}
-
 /**
  * O dado 3D de cada pessoa (a Início, a tela da ficha e o pote da bandeja), guardado na conta
  * (`PUT /api/me/preferences`). Sem sessão ou enquanto carrega, vale o padrão. `salvos` são os dados
  * que ela personalizou: ficam na conta mesmo que ela use um pronto.
  */
 export function useCorDosDados() {
-  const { diceColor, trayColor, customDice, savedDice } = usePreferencias()
+  const { diceColor, trayColor, savedDice } = usePreferencias()
   const { mutate } = useSalvarPreferencias()
   const escolha = useMemo(() => escolhaDoTexto(diceColor), [diceColor])
   const salvos = useMemo(() => savedDice.map(escolhaDoTexto).filter(ehLivre), [savedDice])
@@ -319,11 +414,19 @@ export function useCorDosDados() {
     },
     [mutate, trayColor, salvos, escolha, diceColor],
   )
-  /** De onde a pessoa começa um dado novo: o último que ela personalizou. */
-  const modelo = useMemo(() => {
-    const ultimo = customDice ? escolhaDoTexto(customDice) : PADRAO
-    return ehLivre(ultimo) ? ultimo : DADO_INICIAL
-  }, [customDice])
+  /** De onde a pessoa começa um dado novo: o que ela está usando, com as cores dele. */
+  const modelo = useMemo((): DadoLivre => {
+    if (ehLivre(escolha)) return escolha
+    const { background, foreground } = coresDaEscolha(escolha)
+    return {
+      tipo: 'livre',
+      cor: background,
+      numeros: foreground,
+      textura: 'lisa',
+      material: 'plastico',
+      fonte: 'original',
+    }
+  }, [escolha])
   return { escolha, escolher, salvos, guardar, excluir, modelo }
 }
 

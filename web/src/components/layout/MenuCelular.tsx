@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router'
@@ -93,6 +94,38 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
                   A SUA MESA DE RPG
                 </p>
               </div>
+              {logado && usuario && (
+                <div className={cn('flex-none px-5', classeAtivo)}>
+                  <Link
+                    to="/perfil"
+                    aria-label={`Abrir o perfil de ${usuario.name} (@${usuario.nick})`}
+                    aria-current={pathname === '/perfil' ? 'page' : undefined}
+                    onClick={() => setAberto(false)}
+                    className="mi flex min-h-16 items-center gap-3 rounded-[14px] border bg-papiro px-3 py-2.5 text-tinta no-underline"
+                    style={atraso(aberto, 1)}
+                  >
+                    <span className="flex size-10 flex-none items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro-escuro text-sm font-semibold">
+                      {usuario.avatarUrl ? (
+                        <img src={usuario.avatarUrl} alt="" className="size-full object-cover" />
+                      ) : (
+                        iniciais(usuario.name || usuario.nick)
+                      )}
+                    </span>
+                    <span className="flex min-w-0 flex-auto flex-col leading-5">
+                      <span className="truncate font-semibold">{usuario.name}</span>
+                      <span className="truncate text-[15px] text-muted-foreground">
+                        @{usuario.nick}
+                      </span>
+                    </span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      size={20}
+                      strokeWidth={1.8}
+                      className="flex-none"
+                    />
+                  </Link>
+                </div>
+              )}
               <nav
                 aria-label="Principal"
                 className={cn(
@@ -116,50 +149,17 @@ export function MenuCelular({ aberto, setAberto, ativa }: MenuCelularProps) {
                   </Link>
                 ))}
               </nav>
-              {logado && usuario && (
-                <div className={cn('flex items-center gap-3 border-t px-5 pt-5', classeAtivo)}>
-                  <span
-                    className="mi flex size-10 flex-none items-center justify-center overflow-hidden rounded-full border border-[rgb(var(--tinta-rgb)/0.55)] bg-papiro-escuro text-sm font-semibold"
-                    style={atraso(aberto, 5)}
-                  >
-                    {usuario.avatarUrl ? (
-                      <img src={usuario.avatarUrl} alt="" className="size-full object-cover" />
-                    ) : (
-                      iniciais(usuario.name || usuario.nick)
-                    )}
-                  </span>
-                  <span className="mi flex min-w-0 flex-col leading-5" style={atraso(aberto, 5)}>
-                    <span className="truncate font-semibold">{usuario.name}</span>
-                    <span className="truncate text-[15px] text-muted-foreground">
-                      @{usuario.nick}
-                    </span>
-                  </span>
-                </div>
-              )}
-              <div
-                className={cn(
-                  'flex flex-row gap-2.5 px-5 pt-5 pb-7',
-                  !(logado && usuario) && 'border-t',
-                  classeAtivo,
-                )}
-              >
+              <div className={cn('flex flex-row gap-2.5 border-t px-5 pt-5 pb-7', classeAtivo)}>
                 {logado ? (
-                  <>
-                    <Button asChild size="menu" className="mi" style={atraso(aberto, 5)}>
-                      <Link to="/perfil" onClick={() => setAberto(false)}>
-                        PERFIL
-                      </Link>
-                    </Button>
-                    <Button
-                      size="menu"
-                      variant="perigo"
-                      className="mi"
-                      style={atraso(aberto, 6)}
-                      onClick={sair}
-                    >
-                      SAIR
-                    </Button>
-                  </>
+                  <Button
+                    size="menu"
+                    variant="perigo"
+                    className="mi"
+                    style={atraso(aberto, 6)}
+                    onClick={sair}
+                  >
+                    SAIR
+                  </Button>
                 ) : (
                   <>
                     <Button asChild size="menu" className="mi" style={atraso(aberto, 5)}>

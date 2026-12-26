@@ -10,6 +10,7 @@ import { avisar } from '@/lib/avisos'
 import {
   coresDaEscolha,
   escolhaDoTexto,
+  FONTES,
   MATERIAIS,
   nomeDoDado,
   textoDaEscolha,
@@ -143,6 +144,12 @@ export function DadoEBandeja({ perfil }: { perfil: PerfilDeUsuario }) {
                   rotulo="Material"
                   valor={MATERIAIS.find((m) => m.id === dado.material)?.nome}
                 />
+                {dado.fonte !== 'original' && (
+                  <Detalhe
+                    rotulo="Fonte dos números"
+                    valor={FONTES.find((f) => f.id === dado.fonte)?.nome}
+                  />
+                )}
               </dl>
             )}
           </Peca>

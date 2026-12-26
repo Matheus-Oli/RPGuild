@@ -12,6 +12,9 @@ public class AtualizarPreferenciasRequestValidatorTests
     [InlineData("dourado")]
     [InlineData("#2e6f73")]
     [InlineData("#2E6F73/#F3D48A/marmore/neon")]
+    [InlineData("#2e6f73/#f3d48a/marmore/neon/cinzel")]
+    [InlineData("#2e6f73/#f3d48a/marmore/neon/original/pedra")]
+    [InlineData("#2e6f73/#f3d48a/glitter-rpguild/holografico/berkshire/porcelana")]
     public void Validate_DadoValido_NaoTemErros(string? dado)
     {
         // Act
@@ -26,7 +29,9 @@ public class AtualizarPreferenciasRequestValidatorTests
     [InlineData("Dourado")]
     [InlineData("#2e6f7")]
     [InlineData("#2e6f73/#f3d48a")]
-    [InlineData("#2e6f73/#f3d48a/marmore/neon/x")]
+    [InlineData("#2e6f73/#f3d48a/marmore/neon/cinzel/pedra/x")]
+    [InlineData("#2e6f73/#f3d48a/glitter-rpguild-xx/holografico-x/berkshire/porcelana")]
+    [InlineData("#2e6f73/#f3d48a/marmore/neon/fonte-comprida")]
     [InlineData("#2e6f73/#f3d48a/<b>/neon")]
     public void Validate_DadoForaDoFormato_TemErroEmCorDoDado(string dado)
     {

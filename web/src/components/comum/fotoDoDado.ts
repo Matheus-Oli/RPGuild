@@ -1,5 +1,10 @@
 import type { CoresDoDado } from '@/lib/corDosDados'
-import { conjuntoDeCores, prepararAcabamentos, type CaixaComAcabamento } from './acabamentoDoDado'
+import {
+  carregarFonte,
+  conjuntoDeCores,
+  prepararAcabamentos,
+  type CaixaComAcabamento,
+} from './acabamentoDoDado'
 
 /** Lado da foto, em pixels. */
 const LADO = 384
@@ -162,29 +167,56 @@ function descartar({ material, children }: Malha) {
   children.forEach(descartar)
 }
 
-async function tirar(conjunto: ReturnType<typeof conjuntoDeCores>) {
+/** Um d20 na pose da foto. O `desenhar` devolve o canvas do estúdio, que o próximo desenho apaga. */
+async function montar(conjunto: ReturnType<typeof conjuntoDeCores>) {
   const { caixa, camera } = await (estudio ??= abrirEstudio())
   await caixa.updateConfig({ theme_customColorset: conjunto })
   const dado = caixa.DiceFactory.create('d20')
   if (!dado) throw new Error('A biblioteca não montou o d20.')
   posar(dado)
-  caixa.scene.add(dado)
-  caixa.renderer.render(caixa.scene, camera)
-  const foto = caixa.renderer.domElement.toDataURL('image/webp', 0.9)
-  caixa.scene.remove(dado)
-  descartar(dado)
+  const V = dado.position.constructor
+  const Q = dado.quaternion.constructor
+  return {
+    desenhar() {
+      caixa.scene.add(dado)
+      caixa.renderer.render(caixa.scene, camera)
+      caixa.scene.remove(dado)
+      return caixa.renderer.domElement
+    },
+    /** Gira a partir de como está, em radianos: para o lado e para baixo. */
+    girar(lado: number, baixo: number) {
+      dado.quaternion.premultiply(new Q().setFromAxisAngle(new V(0, 1, 0), lado))
+      dado.quaternion.premultiply(new Q().setFromAxisAngle(new V(1, 0, 0), baixo))
+    },
+    descartar: () => descartar(dado),
+  }
+}
+
+export type DadoMontado = Awaited<ReturnType<typeof montar>>
+
+async function tirar(conjunto: ReturnType<typeof conjuntoDeCores>) {
+  const dado = await montar(conjunto)
+  const foto = dado.desenhar().toDataURL('image/webp', 0.9)
+  dado.descartar()
   return foto
 }
 
+/** Um d20 para girar na tela (`DadoGirando`), na mesma fila das fotos. Quem pede descarta. */
+export function montarDado(cores: CoresDoDado): Promise<DadoMontado> {
+  const dado = fila.then(() => carregarFonte(cores)).then(() => montar(conjuntoDeCores(cores)))
+  fila = dado.catch(() => {})
+  return dado
+}
+
 /**
- * A foto de um d20 com qualquer cor, textura e material, igual ao que rola na mesa (data URL). Baixa
+ * A foto de um d20 com qualquer cor, textura, material e fonte, igual ao que rola na mesa (data URL). Baixa
  * a biblioteca na primeira vez; rejeita se o navegador não tiver WebGL.
  */
 export function fotografarDado(cores: CoresDoDado): Promise<string> {
   const conjunto = conjuntoDeCores(cores)
   const pronta = fotos.get(conjunto.name)
   if (pronta) return pronta
-  const foto = fila.then(() => tirar(conjunto))
+  const foto = fila.then(() => carregarFonte(cores)).then(() => tirar(conjunto))
   fila = foto.catch(() => fotos.delete(conjunto.name))
   fotos.set(conjunto.name, foto)
   if (fotos.size > FOTOS_GUARDADAS) fotos.delete(fotos.keys().next().value ?? '')

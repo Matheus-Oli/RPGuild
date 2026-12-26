@@ -1,20 +1,29 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, Volume2 } from 'lucide-react'
 import { useId, useState } from 'react'
+import { Escolha } from '@/components/comum/Escolha'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
-import { FotoDoDado } from '@/components/comum/FotoDoDado'
+import { ouvirSom } from '@/components/comum/somDoDado'
 import { Button } from '@/components/ui/button'
 import { MAXIMO_DE_DADOS_SALVOS } from '@/lib/api/preferencias'
 import {
   escolhaDoTexto,
+  FONTES,
   MATERIAIS,
+  SOM_DO_MATERIAL,
+  SONS,
   textoDaEscolha,
   TEXTURAS,
   useCorDosDados,
   type DadoLivre,
+  type FonteDoDado,
   type MaterialDoDado,
+  type SomDoDado,
   type TexturaDoDado,
 } from '@/lib/corDosDados'
+import { useCelular } from '@/lib/useCelular'
 import { cn } from '@/lib/utils'
+import { DadoGirando } from './DadoGirando'
+import { SeletorDeCor } from './SeletorDeCor'
 
 interface DadosProps {
   aberto: boolean
@@ -128,13 +137,19 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
   return (
     <div className="grid gap-x-7 gap-y-5 border-t pt-5 md:grid-cols-[230px_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col items-center gap-5 self-center">
-        <FotoDoDado escolha={dado} className="pf-previa" />
+        <DadoGirando escolha={dado} />
         <div className="grid w-full max-w-[300px] grid-cols-2 gap-3 md:w-auto md:grid-cols-1">
-          <Cor rotulo="Cor do dado" valor={dado.cor} aoMudar={(cor) => mudar({ cor })} />
+          <Cor
+            rotulo="Cor do dado"
+            valor={dado.cor}
+            comACor={(cor) => ({ ...dado, cor })}
+            aoMudar={(cor) => mudar({ cor })}
+          />
           <Cor
             rotulo="Cor dos números"
             valor={neon ? dado.cor : dado.numeros}
             desligada={neon}
+            comACor={(numeros) => ({ ...dado, numeros })}
             aoMudar={(numeros) => mudar({ numeros })}
           />
         </div>
@@ -159,8 +174,41 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
           opcoes={MATERIAIS}
           valor={dado.material}
           aoMudar={(material) => mudar({ material })}
-          className="pf-materiais"
+          className="pf-texturas"
         />
+        <Opcoes<FonteDoDado>
+          rotulo="Fonte dos números"
+          tipo="fonte"
+          opcoes={FONTES}
+          valor={dado.fonte}
+          aoMudar={(fonte) => mudar({ fonte })}
+          className="pf-texturas"
+        />
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold">Som do dado</span>
+            <button
+              type="button"
+              className="pf-link"
+              onClick={() => ouvirSom(dado.som ?? SOM_DO_MATERIAL[dado.material])}
+            >
+              <Volume2 aria-hidden="true" size={15} strokeWidth={2} /> Ouvir
+            </button>
+          </div>
+          <Escolha
+            rotulo="Som do dado"
+            formato="botoes"
+            compacta
+            vazia="Do material"
+            opcoes={SONS.map((s) => ({ valor: s.id, rotulo: s.nome }))}
+            valor={dado.som ?? ''}
+            aoMudar={(valor) => {
+              const som = (valor || undefined) as SomDoDado | undefined
+              mudar({ som })
+              ouvirSom(som ?? SOM_DO_MATERIAL[dado.material])
+            }}
+          />
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 md:col-span-2">
         <button type="button" onClick={onFechar} className="pf-link perigo min-h-11">
@@ -180,40 +228,73 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
   )
 }
 
-function Cor({
-  rotulo,
-  valor,
-  desligada,
-  aoMudar,
-}: {
+interface CorProps {
   rotulo: string
   valor: string
   desligada?: boolean
+  /** Como o dado fica com outra cor aqui (a prévia do seletor do celular). */
+  comACor: (cor: string) => DadoLivre
   aoMudar: (cor: string) => void
-}) {
+}
+
+/** No PC, o seletor do navegador; no celular, o do site, porque o do Android não tem campo hex. */
+function Cor({ rotulo, valor, desligada, comACor, aoMudar }: CorProps) {
+  const id = useId()
+  const celular = useCelular()
+  const [aberto, setAberto] = useState(false)
+  const caixa =
+    'h-11 w-full cursor-pointer rounded-[10px] border bg-papiro p-1 disabled:cursor-not-allowed md:w-14 md:flex-none'
   return (
-    <label
+    <div
       className={cn(
         'flex flex-col gap-1.5 text-center text-[15px] md:flex-row-reverse md:items-center md:justify-end md:gap-3 md:text-left md:text-[16px]',
         desligada && 'opacity-50',
       )}
     >
-      <span className="font-semibold">{rotulo}</span>
-      <input
-        type="color"
-        value={valor}
-        disabled={desligada}
-        onChange={(e) => aoMudar(e.target.value)}
-        className="h-11 w-full cursor-pointer rounded-[10px] border bg-papiro p-1 disabled:cursor-not-allowed md:w-14 md:flex-none"
+      <label htmlFor={id} className="font-semibold">
+        {rotulo}
+      </label>
+      {celular ? (
+        <button
+          id={id}
+          type="button"
+          disabled={desligada}
+          aria-haspopup="dialog"
+          aria-label={`${rotulo}: ${valor}`}
+          onClick={() => setAberto(true)}
+          className={caixa}
+        >
+          <span className="block size-full rounded-[6px]" style={{ background: valor }} />
+        </button>
+      ) : (
+        <input
+          id={id}
+          type="color"
+          value={valor}
+          disabled={desligada}
+          onChange={(e) => aoMudar(e.target.value)}
+          className={caixa}
+        />
+      )}
+      <SeletorDeCor
+        rotulo={rotulo}
+        aberto={celular && aberto}
+        valor={valor}
+        comACor={comACor}
+        onFechar={() => setAberto(false)}
+        onUsar={(cor) => {
+          aoMudar(cor)
+          setAberto(false)
+        }}
       />
-    </label>
+    </div>
   )
 }
 
 interface OpcoesProps<T extends string> {
   rotulo: string
   /** O começo do nome das miniaturas em `public/img/dados/`. */
-  tipo: 'textura' | 'material'
+  tipo: 'textura' | 'material' | 'fonte'
   opcoes: readonly { id: T; nome: string }[]
   valor: T
   aoMudar: (id: T) => void
