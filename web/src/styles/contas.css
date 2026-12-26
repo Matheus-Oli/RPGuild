@@ -55,16 +55,8 @@
 .pf-dados .cd-paleta {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.pf-bandejas .cd-paleta + .cd-paleta,
-.pf-materiais {
+.pf-bandejas .cd-paleta + .cd-paleta {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.pf-materiais {
-  display: grid;
-  gap: 6px;
-}
-.pf-materiais .cd-opcao {
-  padding-inline: 1px;
 }
 /* Duas fileiras que rolam para o lado. O `relative` prende os rádios escondidos na grade: sem ele,
    os que estão fora da vista alargam a página. */
@@ -100,12 +92,25 @@
   .pf-dados .cd-paleta {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .pf-materiais {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
 }
 .pf-previa {
   width: 192px;
+}
+
+/* O dado gira com o dedo para os lados; para cima e para baixo, a página rola. */
+.pf-girando {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.pf-girando:active {
+  cursor: grabbing;
+}
+
+.pf-girando canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
 }
 
 /* O seletor de cor do celular: a área de tons, o matiz e a prévia do dado. */

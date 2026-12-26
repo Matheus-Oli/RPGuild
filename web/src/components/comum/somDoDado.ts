@@ -1,16 +1,26 @@
 import type { MaterialDoDado } from '@/lib/corDosDados'
 
+/** O fosco também é plástico. */
+type SemSomProprio = 'plastico' | 'fosco'
+
 /**
  * O som da batida de cada material (`public/dados/sounds/dicehit/dicehit_<arquivo><n>.mp3`). A
  * madeira e o metal são da biblioteca, como o plástico, que ela carrega sozinha; os outros foram
- * feitos para o site.
+ * feitos para o site. Os materiais mais novos usam o som do mais parecido com eles.
  */
-const SONS: Record<Exclude<MaterialDoDado, 'plastico'>, { arquivo: string; quantos: number }> = {
+const SONS: Record<Exclude<MaterialDoDado, SemSomProprio>, { arquivo: string; quantos: number }> = {
   madeira: { arquivo: 'wood', quantos: 12 },
   metal: { arquivo: 'metal', quantos: 12 },
   translucido: { arquivo: 'glass', quantos: 6 },
   neon: { arquivo: 'neon', quantos: 6 },
   perolado: { arquivo: 'pearl', quantos: 6 },
+  porcelana: { arquivo: 'pearl', quantos: 6 },
+  vidro: { arquivo: 'glass', quantos: 6 },
+  pedra: { arquivo: 'wood', quantos: 12 },
+  osso: { arquivo: 'wood', quantos: 12 },
+  escovado: { arquivo: 'metal', quantos: 12 },
+  holografico: { arquivo: 'pearl', quantos: 6 },
+  brasa: { arquivo: 'neon', quantos: 6 },
 }
 
 /** As partes da biblioteca que tocam as batidas. */
@@ -60,7 +70,8 @@ function tocar(caixa: CaixaComSom, material: MaterialDoDado) {
 export function usarSomDoMaterial(caixa: CaixaComSom, emUso: () => MaterialDoDado): Promise<void> {
   const material = emUso()
   tocar(caixa, material)
-  if (material === 'plastico' || caixa.sounds_dice[material]) return Promise.resolve()
+  if (material === 'plastico' || material === 'fosco' || caixa.sounds_dice[material])
+    return Promise.resolve()
   const daCaixa = pedidos.get(caixa) ?? new Map<string, Promise<void>>()
   pedidos.set(caixa, daCaixa)
   const pedido = daCaixa.get(material) ?? baixar(caixa, material)

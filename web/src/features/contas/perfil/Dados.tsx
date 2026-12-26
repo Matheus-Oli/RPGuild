@@ -1,7 +1,6 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
-import { FotoDoDado } from '@/components/comum/FotoDoDado'
 import { Button } from '@/components/ui/button'
 import { MAXIMO_DE_DADOS_SALVOS } from '@/lib/api/preferencias'
 import {
@@ -18,6 +17,7 @@ import {
 } from '@/lib/corDosDados'
 import { useCelular } from '@/lib/useCelular'
 import { cn } from '@/lib/utils'
+import { DadoGirando } from './DadoGirando'
 import { SeletorDeCor } from './SeletorDeCor'
 
 interface DadosProps {
@@ -132,7 +132,7 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
   return (
     <div className="grid gap-x-7 gap-y-5 border-t pt-5 md:grid-cols-[230px_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col items-center gap-5 self-center">
-        <FotoDoDado escolha={dado} className="pf-previa" />
+        <DadoGirando escolha={dado} />
         <div className="grid w-full max-w-[300px] grid-cols-2 gap-3 md:w-auto md:grid-cols-1">
           <Cor
             rotulo="Cor do dado"
@@ -169,7 +169,7 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
           opcoes={MATERIAIS}
           valor={dado.material}
           aoMudar={(material) => mudar({ material })}
-          className="pf-materiais"
+          className="pf-texturas"
         />
         <Opcoes<FonteDoDado>
           rotulo="Fonte dos números"

@@ -62,6 +62,14 @@ export const MATERIAIS = [
   { id: 'translucido', nome: 'Translúcido' },
   { id: 'neon', nome: 'Neon' },
   { id: 'perolado', nome: 'Perolado' },
+  { id: 'fosco', nome: 'Fosco' },
+  { id: 'porcelana', nome: 'Porcelana' },
+  { id: 'vidro', nome: 'Vidro' },
+  { id: 'pedra', nome: 'Pedra' },
+  { id: 'osso', nome: 'Osso' },
+  { id: 'escovado', nome: 'Escovado' },
+  { id: 'holografico', nome: 'Holográfico' },
+  { id: 'brasa', nome: 'Brasa' },
 ] as const
 
 export type MaterialDoDado = (typeof MATERIAIS)[number]['id']
