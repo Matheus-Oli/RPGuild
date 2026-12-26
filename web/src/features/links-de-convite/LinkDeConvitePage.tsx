@@ -3,6 +3,7 @@ import { Check, Info, LogIn, UserPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { CartaoForaDoAr } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
@@ -158,13 +159,17 @@ function Convite({ codigo, convite }: { codigo: string; convite: ConviteDoLink }
         selo="CONVITE DE AMIZADE"
         titulo={
           <div className="flex min-w-0 items-center gap-4">
-            <Avatar
-              nome={person.name}
-              url={person.avatarUrl}
-              className="size-[72px] flex-none border-[3px] border-papiro text-xl font-bold"
-            />
+            <LinkDaPessoa foto nick={person.nick}>
+              <Avatar
+                nome={person.name}
+                url={person.avatarUrl}
+                className="size-[72px] flex-none border-[3px] border-papiro text-xl font-bold"
+              />
+            </LinkDaPessoa>
             <div className="min-w-0">
-              <Titulo>{person.name}</Titulo>
+              <Titulo>
+                <LinkDaPessoa nick={person.nick}>{person.name}</LinkDaPessoa>
+              </Titulo>
               <span className="text-muted-foreground">@{person.nick}</span>
             </div>
           </div>

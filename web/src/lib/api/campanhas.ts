@@ -299,6 +299,14 @@ export function excluirCampanha(id: string, confirmName: string, confirmPhrase: 
   })
 }
 
+/** A minha foto só nesta campanha; `null` volta para a do perfil. */
+export function trocarFotoNaCampanha(id: string, avatarPath: string | null): Promise<Membro> {
+  return api<Membro>(`/api/campaigns/${id}/members/me/avatar`, {
+    method: 'PUT',
+    body: { avatarPath },
+  })
+}
+
 export function convidar(id: string, userIds: string[]): Promise<ConviteEnviado[]> {
   return api<ConviteEnviado[]>(`/api/campaigns/${id}/invites`, {
     method: 'POST',

@@ -77,11 +77,7 @@ export function CardDaCampanha({
           <Settings aria-hidden="true" size={18} strokeWidth={1.8} />
         </button>
       )}
-      <Link
-        to={`/campanhas/${card.id}`}
-        draggable={false}
-        className="flex flex-col rounded-[18px] text-inherit no-underline"
-      >
+      <div className="flex flex-col">
         <FundoDaCampanha
           url={card.coverUrl}
           className="h-[150px] rounded-t-[17px] border-b"
@@ -92,7 +88,14 @@ export function CardDaCampanha({
             <Etiqueta>{siglaDoSistema(card.system)}</Etiqueta>
             <Etiqueta tom={mestre ? 'mestre' : 'jogador'}>{mestre ? 'MESTRE' : 'JOGADOR'}</Etiqueta>
           </div>
-          <span className="text-[22px] leading-7 font-bold break-words">{card.name}</span>
+          {/* Cobre o card inteiro; os avatares ficam por cima, cada um com o link do perfil. */}
+          <Link
+            to={`/campanhas/${card.id}`}
+            draggable={false}
+            className="link-do-cartao text-[22px] leading-7 font-bold break-words"
+          >
+            {card.name}
+          </Link>
           <FilaDeAvatares itens={mesa} maximo={MAXIMO_NA_FILA} />
           {card.nextSession && (
             <span className="flex items-center gap-2 text-[15px] text-muted-foreground tabular-nums">
@@ -101,7 +104,7 @@ export function CardDaCampanha({
             </span>
           )}
         </div>
-      </Link>
+      </div>
     </div>
   )
 }

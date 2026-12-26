@@ -251,6 +251,23 @@
   a:hover {
     color: var(--azul-escuro);
   }
+
+  /* A foto ou o nome de alguém, que abre o perfil: com a cor do texto em volta. */
+  a.lk-pessoa,
+  a.lk-pessoa:hover {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.lk-pessoa:not(.lk-foto):hover {
+    text-decoration: underline;
+  }
+
+  .lk-foto {
+    display: flex;
+    flex: none;
+    border-radius: 50%;
+  }
 }
 
 @utility num {

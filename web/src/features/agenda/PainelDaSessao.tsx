@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { AreaDeTexto, AvisoDoFormulario } from '@/components/comum/Campos'
 import { FecharModal, Modal } from '@/components/comum/Modal'
 import { Button } from '@/components/ui/button'
@@ -182,7 +183,12 @@ export function PainelDaSessao({
                   {maiuscula(dataDaSessao(sessao.start))} ({rotuloDaDuracao(sessao.durationMin)})
                 </span>
                 <span className="text-[15px] leading-5 text-muted-foreground">
-                  Mestre: {sessao.isGm ? 'você' : sessao.gm.name}
+                  Mestre:{' '}
+                  {sessao.isGm ? (
+                    'você'
+                  ) : (
+                    <LinkDaPessoa nick={sessao.gm.nick}>{sessao.gm.name}</LinkDaPessoa>
+                  )}
                 </span>
               </div>
 
@@ -275,10 +281,12 @@ export function PainelDaSessao({
                           key={c.userId}
                           className="flex items-start gap-2.5 border-b py-2.5 last:border-b-0"
                         >
-                          <Avatar nome={c.name} url={c.avatarUrl} className="size-8 text-xs" />
+                          <LinkDaPessoa foto nick={c.nick}>
+                            <Avatar nome={c.name} url={c.avatarUrl} className="size-8 text-xs" />
+                          </LinkDaPessoa>
                           <div className="min-w-0 flex-auto break-words">
                             <div>
-                              {c.name}
+                              <LinkDaPessoa nick={c.nick}>{c.name}</LinkDaPessoa>
                               {c.userId === usuarioId && ' (você)'}
                             </div>
                             {c.reason && (

@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { BellRing } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { Button } from '@/components/ui/button'
 import { extrasDoD100, resolverTeste } from '@/features/fichas/rolagens/modo'
 import { definicaoDoSistema } from '@/features/fichas/sistemas/registro'
@@ -276,11 +277,15 @@ function CardDoPedidoComum({ campanha, meuId, fichaId }: CardDoPedidoProps) {
             : null
           return (
             <li key={t.userId} className={cn(feito ? 'feito' : 'espera', resultado)}>
-              <Avatar nome={t.name} url={t.avatarUrl} className="bj-ped-av" />
+              <LinkDaPessoa foto nick={t.nick}>
+                <Avatar nome={t.name} url={t.avatarUrl} className="bj-ped-av" />
+              </LinkDaPessoa>
               <span className="bj-ped-n">
-                {t.roll?.characterName && t.userId === pedido.check.opposed?.userId
-                  ? t.roll.characterName
-                  : t.name}
+                <LinkDaPessoa nick={t.nick}>
+                  {t.roll?.characterName && t.userId === pedido.check.opposed?.userId
+                    ? t.roll.characterName
+                    : t.name}
+                </LinkDaPessoa>
                 {t.userId === meuId && ' (você)'}
                 {lado && <small className="bj-ped-lado"> · {lado}</small>}
               </span>

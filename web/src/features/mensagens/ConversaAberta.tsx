@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowLeft, BellOff, MessageCircle, Search } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { coresDe } from '@/features/voz/cores'
 import { CartaoDaChamada } from '@/features/voz/CartaoDaChamada'
 import {
@@ -15,7 +16,6 @@ import {
 } from '@/lib/api/conversas'
 import { mensagemDoErro } from '@/lib/api/formulario'
 import { isApiError } from '@/lib/api/problem'
-import { linkDoPerfil } from '@/lib/api/usuarios'
 import { avisar } from '@/lib/avisos'
 import { tituloDoDia } from '@/lib/datas'
 import { useEventoDoSininho } from '@/lib/tempo-real/sininho'
@@ -238,13 +238,19 @@ function Mensagens({
             <Link to="/mensagens" className="ms-icone ms-voltar" aria-label="Voltar às conversas">
               <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.8} />
             </Link>
-            <AvatarDaConversa conversa={conversa} meuId={meuId} />
+            {outro ? (
+              <LinkDaPessoa foto nick={outro.nick}>
+                <AvatarDaConversa conversa={conversa} meuId={meuId} />
+              </LinkDaPessoa>
+            ) : (
+              <AvatarDaConversa conversa={conversa} meuId={meuId} />
+            )}
           </>
         )}
         <div className="ms-cab-txt">
           <h2>
             {outro ? (
-              <Link to={linkDoPerfil(outro.nick)}>{outro.name}</Link>
+              <LinkDaPessoa nick={outro.nick}>{outro.name}</LinkDaPessoa>
             ) : naCampanha ? (
               <>
                 <MessageCircle aria-hidden="true" size={20} strokeWidth={1.7} /> Chat de texto

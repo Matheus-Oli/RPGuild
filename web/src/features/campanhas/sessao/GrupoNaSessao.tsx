@@ -3,6 +3,7 @@ import { Heart, Shield, Swords } from 'lucide-react'
 import { useState } from 'react'
 import { AreaDeRolagem } from '@/components/comum/AreaDeRolagem'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { aplicarRemendo } from '@/features/fichas/remendo'
 import type { DetalheDaCampanha, Membro } from '@/lib/api/campanhas'
 import {
@@ -139,9 +140,13 @@ function Personagem({
     return (
       <li className="ss-pers">
         <div className="ss-pers-topo">
-          <Avatar nome={membro!.name} url={membro!.avatarUrl} className="size-11" />
+          <LinkDaPessoa foto nick={membro!.nick}>
+            <Avatar nome={membro!.name} url={membro!.avatarUrl} className="size-11" />
+          </LinkDaPessoa>
           <span className="ss-pers-nome">
-            <b title={membro!.name}>{membro!.name}</b>
+            <b title={membro!.name}>
+              <LinkDaPessoa nick={membro!.nick}>{membro!.name}</LinkDaPessoa>
+            </b>
             <span>Ainda sem ficha nesta campanha</span>
           </span>
         </div>

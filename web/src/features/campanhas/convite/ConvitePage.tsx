@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Check, Info, LogIn, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { EstadoVazio } from '@/components/comum/EstadoVazio'
 import { CartaoForaDoAr } from '@/components/comum/ForaDoAr'
 import { Pagina } from '@/components/comum/Pagina'
@@ -67,14 +68,15 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
     }
   }
 
-  const nomes = card.members.map((m) => m.name)
+  const { members } = card
   const mesa = (
     <div className="flex items-center gap-3 rounded-[14px] bg-[rgb(var(--papiro-escuro-rgb)/0.35)] px-4 py-3.5 max-sm:flex-col max-sm:items-start">
       <div className="flex flex-none flex-wrap gap-y-1 pl-2 sm:max-w-[45%]">
-        {card.members.map((m) => (
-          <span
+        {members.map((m) => (
+          <LinkDaPessoa
             key={m.userId}
-            aria-hidden="true"
+            foto
+            nick={m.nick}
             className="-ml-2 flex size-8 flex-none items-center justify-center overflow-hidden rounded-full border-2 border-papiro bg-papiro-escuro text-xs font-bold"
           >
             {m.avatarUrl ? (
@@ -82,17 +84,19 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
             ) : (
               iniciais(m.name)
             )}
-          </span>
+          </LinkDaPessoa>
         ))}
       </div>
       <span className="max-w-full min-w-0 text-[15px] leading-[21px] break-words text-muted-foreground">
-        {nomes.map((nome, i) => (
-          <span key={`${nome}-${i}`}>
-            <b className="text-tinta">{nome}</b>
-            {i < nomes.length - 2 ? ', ' : i === nomes.length - 2 ? ' e ' : ''}
+        {members.map((m, i) => (
+          <span key={m.userId}>
+            <LinkDaPessoa nick={m.nick} className="font-bold text-tinta">
+              {m.name}
+            </LinkDaPessoa>
+            {i < members.length - 2 ? ', ' : i === members.length - 2 ? ' e ' : ''}
           </span>
         ))}{' '}
-        {nomes.length > 1 ? 'já estão na mesa.' : 'já está na mesa.'}
+        {members.length > 1 ? 'já estão na mesa.' : 'já está na mesa.'}
       </span>
     </div>
   )
@@ -184,7 +188,7 @@ function ConviteCompleto({ card }: { card: CardDoConvite }) {
           {campaign.description}
         </p>
       )}
-      {nomes.length > 0 && mesa}
+      {members.length > 0 && mesa}
       <span className="text-sm text-[rgb(var(--tinta-rgb)/0.65)] tabular-nums">
         Convite enviado por {card.invitedBy.name} para{' '}
         <b className="text-tinta">@{card.invitee.nick}</b> · {quandoFoi(card.createdAt)}

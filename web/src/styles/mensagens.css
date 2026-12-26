@@ -705,7 +705,7 @@
 }
 
 /* No grupo e na campanha, cada pessoa tem uma cor: o avatar sem foto, o nome e a bolha. */
-.ms-colorida .ms-msg-av > * {
+.ms-colorida .ms-msg-av .lk-foto > * {
   border-color: transparent;
   background: var(--cor);
   color: #fff;

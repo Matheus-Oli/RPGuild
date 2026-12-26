@@ -1,6 +1,7 @@
 import { CalendarDays, CalendarPlus, ChevronRight, Clock, Pencil, XCircle } from 'lucide-react'
 import { useState, type PointerEvent } from 'react'
 import { Link } from 'react-router'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { Button } from '@/components/ui/button'
 import type { DetalheDaCampanha, RespostaDaSessao } from '@/lib/api/campanhas'
 import { useSessoesDaCampanha, type ConvidadoDaSessao, type Sessao } from '@/lib/api/sessoes'
@@ -77,8 +78,9 @@ function Resposta({ status }: { status: RespostaDaSessao }) {
 function QuemVai({ convidado }: { convidado: ConvidadoDaSessao }) {
   return (
     <li className="rsvp">
-      <span
-        aria-hidden="true"
+      <LinkDaPessoa
+        foto
+        nick={convidado.nick}
         className="cf-av"
         style={{ boxShadow: `0 0 0 2px ${COR_DA_RESPOSTA[convidado.status]}` }}
       >
@@ -87,9 +89,11 @@ function QuemVai({ convidado }: { convidado: ConvidadoDaSessao }) {
         ) : (
           iniciais(convidado.name)
         )}
-      </span>
+      </LinkDaPessoa>
       <span className="min-w-0 flex-auto leading-5 break-words">
-        <b>{convidado.name}</b>
+        <LinkDaPessoa nick={convidado.nick} className="font-bold">
+          {convidado.name}
+        </LinkDaPessoa>
         {convidado.reason && (
           <>
             <br />

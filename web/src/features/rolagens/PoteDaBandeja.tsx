@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { useBandejaEscolhida } from '@/components/comum/bandejaDeDados'
 import { Dados3D, type Dados3DHandle } from '@/components/comum/Dados3D'
 import { coresDoTexto } from '@/lib/corDosDados'
@@ -194,7 +195,10 @@ export function PoteDaBandeja({ campanhaId }: { campanhaId: string }) {
       <div className="bj-res" role="status" aria-live="polite">
         {atual && (
           <>
-            <b>{atual.author.name}</b> · {testeDaRolagem(atual)}
+            <LinkDaPessoa nick={atual.author.nick} className="font-bold">
+              {atual.author.name}
+            </LinkDaPessoa>{' '}
+            · {testeDaRolagem(atual)}
             {parou ? (
               <>
                 {' · '}

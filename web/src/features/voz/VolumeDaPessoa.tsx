@@ -1,16 +1,17 @@
 import { Volume1, Volume2, VolumeX } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import type { CSSProperties } from 'react'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { Flutuante } from '@/features/mensagens/Flutuante'
 import { podeMudarVolume } from '@/features/musica/mesaDeAudio'
 import type { Participante } from '@/lib/api/chamada'
 import { cn } from '@/lib/utils'
 import { mudarVolumeDe } from './chamada'
-import { usePreferenciasDeVoz, VOLUME_MAXIMO } from './estado'
+import { expandirChamada, usePreferenciasDeVoz, VOLUME_MAXIMO } from './estado'
 
 /**
- * O volume de outra pessoa, só para quem ajusta. O botão cobre a faixa, o avatar ou o bloco em que está: clicar em
- * qualquer parte da pessoa abre. No iPhone não aparece, porque o Safari não deixa mudar o volume.
+ * O volume de outra pessoa, só para quem ajusta. O botão cobre a faixa, o avatar ou o bloco em que está; na faixa
+ * e no bloco, a foto e o nome ficam por cima dele e abrem o perfil. No iPhone não aparece, porque o Safari não deixa mudar o volume.
  */
 export function VolumeDaPessoa({
   pessoa,
@@ -40,9 +41,14 @@ export function VolumeDaPessoa({
       </Popover.Trigger>
       <Flutuante className={cn('voz-volume', className)} aria-label={rotulo}>
         <div className="voz-volume-cab">
-          <b className="voz-corta" title={pessoa.name}>
+          <LinkDaPessoa
+            nick={pessoa.nick}
+            className="voz-corta font-bold"
+            title={`Ver o perfil de ${pessoa.name}`}
+            onClick={() => expandirChamada(false)}
+          >
             {pessoa.name}
-          </b>
+          </LinkDaPessoa>
           <span className="tabular-nums">{porCento}%</span>
         </div>
         <input

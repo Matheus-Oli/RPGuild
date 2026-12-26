@@ -4,6 +4,7 @@ import { BookMarked, ChevronLeft, Eye, Lock, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Avatar } from '@/components/comum/Avatar'
+import { LinkDaPessoa } from '@/components/comum/LinkDaPessoa'
 import { ModalSalvarAlteracoes } from '@/components/comum/ModalSalvarAlteracoes'
 import { Pagina } from '@/components/comum/Pagina'
 import { Button } from '@/components/ui/button'
@@ -485,10 +486,14 @@ export function EditorDoDocumento({ inicial, campanha, naJanela }: EditorDoDocum
             <div className="dv-cabecalho">
               <h1 className="dv-titulo dv-titulo-leitura">{base.title}</h1>
               <div className="dv-autor">
-                <Avatar nome={base.owner.name} url={base.owner.avatarUrl} />
+                <LinkDaPessoa foto nick={base.owner.nick}>
+                  <Avatar nome={base.owner.name} url={base.owner.avatarUrl} />
+                </LinkDaPessoa>
                 <span className="flex flex-col leading-5">
                   <span className="text-[15px] text-muted-foreground">Escrito por</span>
-                  <b>{base.owner.name}</b>
+                  <LinkDaPessoa nick={base.owner.nick} className="font-bold">
+                    {base.owner.name}
+                  </LinkDaPessoa>
                 </span>
               </div>
             </div>
