@@ -18,7 +18,7 @@ import {
   prepararAcabamentos,
   type CaixaComAcabamento,
 } from './acabamentoDoDado'
-import { usarSomDoMaterial, type CaixaComSom } from './somDoDado'
+import { usarSom, type CaixaComSom } from './somDoDado'
 
 export type ResultadoDosDados = ResultadoDaDiceBox
 
@@ -470,7 +470,7 @@ const TEMA = {
 } as const
 
 const trocarSom = (caixa: DiceBox, cores: RefObject<CoresDoDado>) =>
-  usarSomDoMaterial(caixa as unknown as CaixaComSom, () => cores.current.material ?? 'plastico')
+  usarSom(caixa as unknown as CaixaComSom, () => cores.current.som ?? 'plastico')
 
 /** Pixels da tela por px do desenho, no máximo: acima disso só pesa. */
 const MAXIMO_DE_PIXELS = 2
@@ -553,8 +553,12 @@ export function Dados3D({
   const coresRef = useRef(padrao)
   const aplicarCores = async (caixa: DiceBox, cores: CoresDoDado) => {
     await carregarFonte(cores)
-    if (conjuntoDeCores(cores).name === conjuntoDeCores(coresRef.current).name) return
+    const mesmoVisual = conjuntoDeCores(cores).name === conjuntoDeCores(coresRef.current).name
     coresRef.current = cores
+    if (mesmoVisual) {
+      void trocarSom(caixa, coresRef)
+      return
+    }
     if (caixa.renderer) caixa.renderer.domElement.style.filter = halo(cores) ?? ''
     await (caixa as unknown as { updateConfig(c: object): Promise<void> }).updateConfig({
       theme_customColorset: conjuntoDeCores(cores),

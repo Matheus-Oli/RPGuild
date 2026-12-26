@@ -19,6 +19,8 @@ export interface CoresDoDado {
   material?: MaterialDoDado
   /** A letra dos números (sem ela, a da biblioteca). */
   fonte?: FonteDoDado
+  /** O som da batida. */
+  som?: SomDoDado
 }
 
 /**
@@ -103,6 +105,43 @@ export const FONTES = [
 
 export type FonteDoDado = (typeof FONTES)[number]['id']
 
+/** Os sons, na ordem da tela. O id vai no `diceColor` (até 10 letras, como o das fontes). */
+export const SONS = [
+  { id: 'plastico', nome: 'Plástico' },
+  { id: 'madeira', nome: 'Madeira' },
+  { id: 'metal', nome: 'Metal' },
+  { id: 'cristal', nome: 'Cristal' },
+  { id: 'neon', nome: 'Neon' },
+  { id: 'perola', nome: 'Pérola' },
+  { id: 'borracha', nome: 'Borracha' },
+  { id: 'porcelana', nome: 'Porcelana' },
+  { id: 'vidro', nome: 'Vidro' },
+  { id: 'pedra', nome: 'Pedra' },
+  { id: 'osso', nome: 'Osso' },
+  { id: 'escovado', nome: 'Metal pesado' },
+  { id: 'magia', nome: 'Magia' },
+  { id: 'brasa', nome: 'Brasa' },
+] as const
+
+export type SomDoDado = (typeof SONS)[number]['id']
+
+export const SOM_DO_MATERIAL: Record<MaterialDoDado, SomDoDado> = {
+  plastico: 'plastico',
+  madeira: 'madeira',
+  metal: 'metal',
+  translucido: 'cristal',
+  neon: 'neon',
+  perolado: 'perola',
+  fosco: 'borracha',
+  porcelana: 'porcelana',
+  vidro: 'vidro',
+  pedra: 'pedra',
+  osso: 'osso',
+  escovado: 'escovado',
+  holografico: 'magia',
+  brasa: 'brasa',
+}
+
 export interface CorPronta extends CoresDoDado {
   id: string
   nome: string
@@ -185,6 +224,8 @@ export interface DadoLivre {
   textura: TexturaDoDado
   material: MaterialDoDado
   fonte: FonteDoDado
+  /** Sem ele, o som do material. */
+  som?: SomDoDado
 }
 
 export type EscolhaDaCor = { tipo: 'pronta'; id: string } | DadoLivre
@@ -232,6 +273,7 @@ export function coresDoDadoLivre({
   textura,
   material,
   fonte,
+  som = SOM_DO_MATERIAL[material],
 }: Omit<DadoLivre, 'tipo'>): CoresDoDado {
   if (material === 'neon') {
     return {
@@ -242,6 +284,7 @@ export function coresDoDadoLivre({
       textura,
       material,
       fonte,
+      som,
     }
   }
   return {
@@ -252,6 +295,7 @@ export function coresDoDadoLivre({
     textura,
     material,
     fonte,
+    som,
   }
 }
 
@@ -269,13 +313,13 @@ export function corPrincipal(texto: string) {
 
 /**
  * O texto que a API guarda (`diceColor`) → a escolha: o id de um dado pronto, `#rrggbb` (só a cor,
- * de antes da personalização) ou `#dado/#números/textura/material`, com `/fonte` no fim se não for a original. O que não dá
- * para entender vira o padrão; textura, material ou fonte desconhecidos (de uma versão mais nova do site), o mais simples.
+ * de antes da personalização) ou `#dado/#números/textura/material`, com `/fonte` e `/som` no fim se não forem os de sempre. O que não dá
+ * para entender vira o padrão; textura, material, fonte ou som desconhecidos (de uma versão mais nova do site), o mais simples.
  */
 export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
   if (!texto) return PADRAO
   if (CORES_PRONTAS.some((c) => c.id === texto)) return { tipo: 'pronta', id: texto }
-  const [cor, numeros, textura, material, fonte] = texto.split('/')
+  const [cor, numeros, textura, material, fonte, som] = texto.split('/')
   if (!HEX.test(cor)) return PADRAO
   return {
     tipo: 'livre',
@@ -284,6 +328,7 @@ export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
     textura: TEXTURAS.find((t) => t.id === textura)?.id ?? 'lisa',
     material: MATERIAIS.find((m) => m.id === material)?.id ?? 'plastico',
     fonte: FONTES.find((f) => f.id === fonte)?.id ?? 'original',
+    som: SONS.find((s) => s.id === som)?.id,
   }
 }
 
@@ -296,8 +341,12 @@ export const textoDaEscolha = (escolha: EscolhaDaCor) =>
         escolha.numeros,
         escolha.textura,
         escolha.material,
-        // sem a original: assim o texto dos dados já guardados continua o mesmo
-        ...(escolha.fonte === 'original' ? [] : [escolha.fonte]),
+        // só o que mudou: assim o texto dos dados já guardados continua o mesmo
+        ...(escolha.som
+          ? [escolha.fonte, escolha.som]
+          : escolha.fonte === 'original'
+            ? []
+            : [escolha.fonte]),
       ]
         .join('/')
         .toLowerCase()

@@ -1,18 +1,23 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, Volume2 } from 'lucide-react'
 import { useId, useState } from 'react'
+import { Escolha } from '@/components/comum/Escolha'
 import { EscolhaDaCorDosDados } from '@/components/comum/EscolhaDaCorDosDados'
+import { ouvirSom } from '@/components/comum/somDoDado'
 import { Button } from '@/components/ui/button'
 import { MAXIMO_DE_DADOS_SALVOS } from '@/lib/api/preferencias'
 import {
   escolhaDoTexto,
   FONTES,
   MATERIAIS,
+  SOM_DO_MATERIAL,
+  SONS,
   textoDaEscolha,
   TEXTURAS,
   useCorDosDados,
   type DadoLivre,
   type FonteDoDado,
   type MaterialDoDado,
+  type SomDoDado,
   type TexturaDoDado,
 } from '@/lib/corDosDados'
 import { useCelular } from '@/lib/useCelular'
@@ -179,6 +184,31 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
           aoMudar={(fonte) => mudar({ fonte })}
           className="pf-texturas"
         />
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold">Som do dado</span>
+            <button
+              type="button"
+              className="pf-link"
+              onClick={() => ouvirSom(dado.som ?? SOM_DO_MATERIAL[dado.material])}
+            >
+              <Volume2 aria-hidden="true" size={15} strokeWidth={2} /> Ouvir
+            </button>
+          </div>
+          <Escolha
+            rotulo="Som do dado"
+            formato="botoes"
+            compacta
+            vazia="Do material"
+            opcoes={SONS.map((s) => ({ valor: s.id, rotulo: s.nome }))}
+            valor={dado.som ?? ''}
+            aoMudar={(valor) => {
+              const som = (valor || undefined) as SomDoDado | undefined
+              mudar({ som })
+              ouvirSom(som ?? SOM_DO_MATERIAL[dado.material])
+            }}
+          />
+        </div>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 md:col-span-2">
         <button type="button" onClick={onFechar} className="pf-link perigo min-h-11">

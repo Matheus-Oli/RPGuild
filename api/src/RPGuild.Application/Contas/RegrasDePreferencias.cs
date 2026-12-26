@@ -19,10 +19,11 @@ public static partial class RegrasDePreferencias
 
     /// <summary>
     /// Id de um dado pronto (minúsculas, dígitos, "-" e "_") ou um dado personalizado: a cor do corpo (#RRGGBB), sozinha
-    /// ou seguida da cor dos números, da textura, do material e, se não for a original, da fonte dos números
-    /// (#RRGGBB/#RRGGBB/marmore/neon/cinzel). O back não conhece as listas de prontos, texturas, materiais e fontes.
+    /// ou seguida da cor dos números, da textura, do material e, se a pessoa trocou, da fonte dos números e do
+    /// som (#RRGGBB/#RRGGBB/marmore/neon/cinzel/pedra). O back não conhece as listas de cada um.
     /// </summary>
-    public static bool CorDoDadoValida(string cor) => IdDeDadoPronto().IsMatch(cor) || DadoPersonalizado().IsMatch(cor);
+    public static bool CorDoDadoValida(string cor) =>
+        cor.Length <= CorDoDadoTamanhoMaximo && (IdDeDadoPronto().IsMatch(cor) || DadoPersonalizado().IsMatch(cor));
 
     public static bool EhDadoPersonalizado(string? cor) => cor is not null && cor.StartsWith('#');
 
@@ -57,6 +58,6 @@ public static partial class RegrasDePreferencias
     [GeneratedRegex(@"^[a-z0-9_-]{1,32}$")]
     private static partial Regex IdDeDadoPronto();
 
-    [GeneratedRegex(@"^#[0-9a-fA-F]{6}(/#[0-9a-fA-F]{6}/[a-z0-9_-]{1,20}/[a-z0-9_-]{1,16}(/[a-z0-9_-]{1,10})?)?$")]
+    [GeneratedRegex(@"^#[0-9a-fA-F]{6}(/#[0-9a-fA-F]{6}/[a-z0-9_-]{1,20}/[a-z0-9_-]{1,16}(/[a-z0-9_-]{1,10}){0,2})?$")]
     private static partial Regex DadoPersonalizado();
 }
