@@ -184,12 +184,12 @@ function Conteudo({
 
 /** À parte para o dado só mudar de objeto (e ser fotografado de novo) quando a cor muda. */
 function Previa({ dado }: { dado: DadoLivre }) {
-  const { cor, numeros, textura, material } = dado
+  const { cor, numeros, textura, material, fonte } = dado
   return (
     <FotoDoDado
       escolha={useMemo(
-        () => ({ tipo: 'livre', cor, numeros, textura, material }),
-        [cor, numeros, textura, material],
+        () => ({ tipo: 'livre', cor, numeros, textura, material, fonte }),
+        [cor, numeros, textura, material, fonte],
       )}
       className="pf-cor-previa"
     />

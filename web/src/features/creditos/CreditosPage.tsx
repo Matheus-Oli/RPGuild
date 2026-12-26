@@ -96,6 +96,14 @@ export function CreditosPage() {
           <Externo href="https://magicui.design" /> (Magic UI, MIT) e{' '}
           <Externo href="https://skiper-ui.com" /> (Skiper UI, a troca entre claro e escuro).
         </p>
+        <p>
+          As fontes dos números dos dados são adaptadas de fontes gratuitas do Google Fonts (SIL
+          Open Font License 1.1). Os autores e a licença estão em{' '}
+          <a href="/dados/fontes/LICENSE.txt" className="creditos-link">
+            /dados/fontes/LICENSE.txt
+          </a>
+          .
+        </p>
       </article>
     </Pagina>
   )

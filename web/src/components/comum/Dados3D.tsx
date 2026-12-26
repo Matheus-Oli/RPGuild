@@ -12,6 +12,7 @@ import type { ResultadoDaDiceBox } from '@3d-dice/dice-box-threejs'
 import { coresDaEscolha, useCorDosDados, type CoresDoDado } from '@/lib/corDosDados'
 import { cn } from '@/lib/utils'
 import {
+  carregarFonte,
   conjuntoDeCores,
   halo,
   prepararAcabamentos,
@@ -551,6 +552,7 @@ export function Dados3D({
   /** As cores que a caixa está usando agora. */
   const coresRef = useRef(padrao)
   const aplicarCores = async (caixa: DiceBox, cores: CoresDoDado) => {
+    await carregarFonte(cores)
     if (conjuntoDeCores(cores).name === conjuntoDeCores(coresRef.current).name) return
     coresRef.current = cores
     if (caixa.renderer) caixa.renderer.domElement.style.filter = halo(cores) ?? ''
@@ -579,7 +581,10 @@ export function Dados3D({
 
   const carregar = () => {
     caixaRef.current ??= (async () => {
-      const { default: DiceBoxClass } = await import('@3d-dice/dice-box-threejs')
+      const [{ default: DiceBoxClass }] = await Promise.all([
+        import('@3d-dice/dice-box-threejs'),
+        carregarFonte(coresRef.current),
+      ])
       // Os sons sempre carregam: desligar é volume 0, para dar para ligar de novo depois.
       const caixa = new DiceBoxClass(`#${id}`, {
         assetPath: '/dados/',

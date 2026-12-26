@@ -6,11 +6,13 @@ import { Button } from '@/components/ui/button'
 import { MAXIMO_DE_DADOS_SALVOS } from '@/lib/api/preferencias'
 import {
   escolhaDoTexto,
+  FONTES,
   MATERIAIS,
   textoDaEscolha,
   TEXTURAS,
   useCorDosDados,
   type DadoLivre,
+  type FonteDoDado,
   type MaterialDoDado,
   type TexturaDoDado,
 } from '@/lib/corDosDados'
@@ -169,6 +171,14 @@ function Personalizar({ editado, onFechar }: { editado?: DadoLivre; onFechar: ()
           aoMudar={(material) => mudar({ material })}
           className="pf-materiais"
         />
+        <Opcoes<FonteDoDado>
+          rotulo="Fonte dos números"
+          tipo="fonte"
+          opcoes={FONTES}
+          valor={dado.fonte}
+          aoMudar={(fonte) => mudar({ fonte })}
+          className="pf-texturas"
+        />
       </div>
       <div className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 md:col-span-2">
         <button type="button" onClick={onFechar} className="pf-link perigo min-h-11">
@@ -254,7 +264,7 @@ function Cor({ rotulo, valor, desligada, comACor, aoMudar }: CorProps) {
 interface OpcoesProps<T extends string> {
   rotulo: string
   /** O começo do nome das miniaturas em `public/img/dados/`. */
-  tipo: 'textura' | 'material'
+  tipo: 'textura' | 'material' | 'fonte'
   opcoes: readonly { id: T; nome: string }[]
   valor: T
   aoMudar: (id: T) => void

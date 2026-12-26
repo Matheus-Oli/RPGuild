@@ -1,6 +1,7 @@
 import {
   misturar,
   type CoresDoDado,
+  type FonteDoDado,
   type MaterialDoDado,
   type TexturaDoDado,
 } from '@/lib/corDosDados'
@@ -59,6 +60,8 @@ interface Malha {
 }
 
 interface TipoDeDado {
+  type: string
+  font: string
   shape: string
   /** Os números de cada material (0 são as arestas); no d4, uma lista por rotação. */
   labels: unknown[]
@@ -161,13 +164,14 @@ const BASE: Record<MaterialDoDado, string> = {
 
 /**
  * O conjunto de cores na forma da biblioteca. Ela guarda cada conjunto pelo nome, então o nome leva
- * tudo: outra cor, textura ou material é outro conjunto. O material vai no fim do nome, e não em
+ * tudo: outra cor, textura, fonte ou material é outro conjunto. O material vai no fim do nome, e não em
  * `material`, porque com ele a biblioteca pede os sons daquele material (o site só tem os do plástico).
  */
 export const conjuntoDeCores = (cores: CoresDoDado) => {
-  const { background, foreground, outline, edge, textura = 'lisa', material = 'plastico' } = cores
+  const { background, foreground, outline, edge } = cores
+  const { textura = 'lisa', material = 'plastico', fonte = 'original' } = cores
   return {
-    name: ['rpguild', background, foreground, outline, edge, textura, material].join('|'),
+    name: ['rpguild', background, foreground, outline, edge, textura, fonte, material].join('|'),
     background,
     foreground,
     outline,
@@ -179,6 +183,33 @@ export const conjuntoDeCores = (cores: CoresDoDado) => {
 
 const materialDaFabrica = (fabrica: Fabrica) =>
   fabrica.colordata.name.split('|').pop() as MaterialDoDado
+
+/** Quanto esperar uma fonte: a rolagem não pode travar por causa dela. */
+const ESPERA_DA_FONTE_MS = 3000
+
+const familia = (fonte: string) => `rpguild-dado-${fonte}`
+const fontes = new Map<FonteDoDado, Promise<unknown>>()
+const prontas = new Set<string>()
+
+/**
+ * Baixa a fonte dos números. Chamar antes de aplicar as cores: a biblioteca desenha os números num
+ * canvas, que não espera a fonte. Se ela falhar ou demorar, os números saem na original.
+ */
+export async function carregarFonte({ fonte = 'original' }: CoresDoDado) {
+  if (fonte === 'original') return
+  let baixando = fontes.get(fonte)
+  if (!baixando) {
+    baixando = new FontFace(familia(fonte), `url(/dados/fontes/${fonte}.woff2)`)
+      .load()
+      .then((pronta) => {
+        document.fonts.add(pronta)
+        prontas.add(familia(fonte))
+      })
+      .catch(() => fontes.delete(fonte))
+    fontes.set(fonte, baixando)
+  }
+  await Promise.race([baixando, new Promise((ok) => setTimeout(ok, ESPERA_DA_FONTE_MS))])
+}
 
 /** O brilho em volta do dado Neon, um `filter` de CSS; os outros não têm. */
 export const halo = (cores: CoresDoDado) =>
@@ -273,6 +304,16 @@ const CONJUNTOS_GUARDADOS = 6
 export function prepararAcabamentos(caixa: CaixaComAcabamento) {
   const fabrica = caixa.DiceFactory
   caixa.DiceColors.getTexture = texturaDaBiblioteca
+
+  // A biblioteca guarda cada face pelo tipo do dado e pelas cores: a fonte entra no tipo.
+  const escrever = fabrica.createTextMaterial.bind(fabrica)
+  fabrica.createTextMaterial = (tipo, ...resto) => {
+    const nome = familia(fabrica.colordata.name.split('|')[6])
+    return escrever(
+      prontas.has(nome) ? { ...tipo, type: tipo.type + nome, font: `${nome}, ${tipo.font}` } : tipo,
+      ...resto,
+    )
+  }
 
   /** As faces extras (máscaras e lado de trás), que a biblioteca não guarda. */
   const extras = new Map<string, Textura>()

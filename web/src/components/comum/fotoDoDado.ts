@@ -1,5 +1,10 @@
 import type { CoresDoDado } from '@/lib/corDosDados'
-import { conjuntoDeCores, prepararAcabamentos, type CaixaComAcabamento } from './acabamentoDoDado'
+import {
+  carregarFonte,
+  conjuntoDeCores,
+  prepararAcabamentos,
+  type CaixaComAcabamento,
+} from './acabamentoDoDado'
 
 /** Lado da foto, em pixels. */
 const LADO = 384
@@ -177,14 +182,14 @@ async function tirar(conjunto: ReturnType<typeof conjuntoDeCores>) {
 }
 
 /**
- * A foto de um d20 com qualquer cor, textura e material, igual ao que rola na mesa (data URL). Baixa
+ * A foto de um d20 com qualquer cor, textura, material e fonte, igual ao que rola na mesa (data URL). Baixa
  * a biblioteca na primeira vez; rejeita se o navegador não tiver WebGL.
  */
 export function fotografarDado(cores: CoresDoDado): Promise<string> {
   const conjunto = conjuntoDeCores(cores)
   const pronta = fotos.get(conjunto.name)
   if (pronta) return pronta
-  const foto = fila.then(() => tirar(conjunto))
+  const foto = fila.then(() => carregarFonte(cores)).then(() => tirar(conjunto))
   fila = foto.catch(() => fotos.delete(conjunto.name))
   fotos.set(conjunto.name, foto)
   if (fotos.size > FOTOS_GUARDADAS) fotos.delete(fotos.keys().next().value ?? '')

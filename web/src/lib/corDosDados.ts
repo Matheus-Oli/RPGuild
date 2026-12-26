@@ -17,6 +17,8 @@ export interface CoresDoDado {
   textura?: TexturaDoDado
   /** Como o dado reflete ou deixa passar a luz (sem ele, o plástico). */
   material?: MaterialDoDado
+  /** A letra dos números (sem ela, a da biblioteca). */
+  fonte?: FonteDoDado
 }
 
 /**
@@ -63,6 +65,35 @@ export const MATERIAIS = [
 ] as const
 
 export type MaterialDoDado = (typeof MATERIAIS)[number]['id']
+
+/**
+ * As fontes dos números, na ordem da tela. O id também vai no `diceColor` (até 10 letras, o limite da
+ * API) e é o nome do arquivo em `public/dados/fontes/`; a "original" é a da biblioteca.
+ */
+export const FONTES = [
+  { id: 'original', nome: 'Original' },
+  { id: 'cinzel', nome: 'Cinzel' },
+  { id: 'almendra', nome: 'Almendra' },
+  { id: 'germania', nome: 'Germania' },
+  { id: 'rocker', nome: 'Rocker' },
+  { id: 'caesar', nome: 'Caesar' },
+  { id: 'rye', nome: 'Rye' },
+  { id: 'abril', nome: 'Abril' },
+  { id: 'berkshire', nome: 'Berkshire' },
+  { id: 'playfair', nome: 'Playfair' },
+  { id: 'bodoni', nome: 'Bodoni' },
+  { id: 'cormorant', nome: 'Cormorant' },
+  { id: 'gloock', nome: 'Gloock' },
+  { id: 'standard', nome: 'Standard' },
+  { id: 'caslon', nome: 'Caslon' },
+  { id: 'pacifico', nome: 'Pacifico' },
+  { id: 'oxanium', nome: 'Oxanium' },
+  { id: 'wallpoet', nome: 'Wallpoet' },
+  { id: 'blackops', nome: 'Black Ops' },
+  { id: 'pixel', nome: 'Pixel' },
+] as const
+
+export type FonteDoDado = (typeof FONTES)[number]['id']
 
 export interface CorPronta extends CoresDoDado {
   id: string
@@ -145,6 +176,7 @@ export interface DadoLivre {
   numeros: string
   textura: TexturaDoDado
   material: MaterialDoDado
+  fonte: FonteDoDado
 }
 
 export type EscolhaDaCor = { tipo: 'pronta'; id: string } | DadoLivre
@@ -191,6 +223,7 @@ export function coresDoDadoLivre({
   numeros,
   textura,
   material,
+  fonte,
 }: Omit<DadoLivre, 'tipo'>): CoresDoDado {
   if (material === 'neon') {
     return {
@@ -200,6 +233,7 @@ export function coresDoDadoLivre({
       edge: cor,
       textura,
       material,
+      fonte,
     }
   }
   return {
@@ -209,6 +243,7 @@ export function coresDoDadoLivre({
     edge: misturar(cor, '#000000', 0.22),
     textura,
     material,
+    fonte,
   }
 }
 
@@ -226,13 +261,13 @@ export function corPrincipal(texto: string) {
 
 /**
  * O texto que a API guarda (`diceColor`) → a escolha: o id de um dado pronto, `#rrggbb` (só a cor,
- * de antes da personalização) ou `#dado/#números/textura/material`. O que não dá para entender vira
- * o padrão; textura ou material desconhecido (de uma versão mais nova do site), o mais simples.
+ * de antes da personalização) ou `#dado/#números/textura/material`, com `/fonte` no fim se não for a original. O que não dá
+ * para entender vira o padrão; textura, material ou fonte desconhecidos (de uma versão mais nova do site), o mais simples.
  */
 export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
   if (!texto) return PADRAO
   if (CORES_PRONTAS.some((c) => c.id === texto)) return { tipo: 'pronta', id: texto }
-  const [cor, numeros, textura, material] = texto.split('/')
+  const [cor, numeros, textura, material, fonte] = texto.split('/')
   if (!HEX.test(cor)) return PADRAO
   return {
     tipo: 'livre',
@@ -240,6 +275,7 @@ export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
     numeros: numeros && HEX.test(numeros) ? numeros.toLowerCase() : numerosQueContrastam(cor),
     textura: TEXTURAS.find((t) => t.id === textura)?.id ?? 'lisa',
     material: MATERIAIS.find((m) => m.id === material)?.id ?? 'plastico',
+    fonte: FONTES.find((f) => f.id === fonte)?.id ?? 'original',
   }
 }
 
@@ -247,7 +283,16 @@ export function escolhaDoTexto(texto: string | null | undefined): EscolhaDaCor {
 export const textoDaEscolha = (escolha: EscolhaDaCor) =>
   escolha.tipo === 'pronta'
     ? escolha.id
-    : [escolha.cor, escolha.numeros, escolha.textura, escolha.material].join('/').toLowerCase()
+    : [
+        escolha.cor,
+        escolha.numeros,
+        escolha.textura,
+        escolha.material,
+        // sem a original: assim o texto dos dados já guardados continua o mesmo
+        ...(escolha.fonte === 'original' ? [] : [escolha.fonte]),
+      ]
+        .join('/')
+        .toLowerCase()
 
 /** As cores do dado para o `diceColor` de uma rolagem ou das preferências. */
 export const coresDoTexto = (texto: string | null | undefined) =>
@@ -320,6 +365,7 @@ export function useCorDosDados() {
       numeros: foreground,
       textura: 'lisa',
       material: 'plastico',
+      fonte: 'original',
     }
   }, [escolha])
   return { escolha, escolher, salvos, guardar, excluir, modelo }
