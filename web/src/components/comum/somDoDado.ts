@@ -2,8 +2,8 @@ import type { SomDoDado } from '@/lib/corDosDados'
 
 /**
  * Os arquivos de cada som (`public/dados/sounds/dicehit/dicehit_<arquivo><n>.mp3`). O plástico, a
- * madeira e o metal são da biblioteca, que carrega sozinha o plástico; os outros foram feitos para o
- * site.
+ * madeira e o metal são da biblioteca, que carrega sozinha o plástico; os outros são gravações CC0 ou
+ * foram feitos para o site (origem em `public/dados/sounds/LICENSE.txt`).
  */
 const ARQUIVOS: Record<SomDoDado, { arquivo: string; quantos: number }> = {
   plastico: { arquivo: 'plastic', quantos: 12 },
@@ -20,6 +20,7 @@ const ARQUIVOS: Record<SomDoDado, { arquivo: string; quantos: number }> = {
   escovado: { arquivo: 'brushed', quantos: 6 },
   magia: { arquivo: 'holo', quantos: 6 },
   brasa: { arquivo: 'ember', quantos: 6 },
+  miado: { arquivo: 'cat', quantos: 12 },
 }
 
 const endereco = (som: SomDoDado, n: number) =>

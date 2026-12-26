@@ -121,6 +121,8 @@ export const SONS = [
   { id: 'escovado', nome: 'Metal pesado' },
   { id: 'magia', nome: 'Magia' },
   { id: 'brasa', nome: 'Brasa' },
+  // só som: nenhum material mia
+  { id: 'miado', nome: 'Miado' },
 ] as const
 
 export type SomDoDado = (typeof SONS)[number]['id']

@@ -1,0 +1,15 @@
+Sons dos dados
+
+Os sons plastic, wood, metal e coin (dicehit) e os das superfícies são da biblioteca
+@3d-dice/dice-box-threejs (MIT, ver ../LICENSE.txt).
+
+Gravações em CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/), cortadas e
+ajustadas para o RPGuild:
+
+- rubber, crystal, bone, brushed e holo: Impact Sounds, de Kenney (https://kenney.nl).
+- cat: Cat Purr & Meow, de Kerzoven (https://opengameart.org/content/cat-purr-meow).
+- porcelain: Retail Therapy Sample Pack, de Ben Burnes (Abstraction,
+  https://abstractionmusic.com).
+- stone e ember: 80 CC0 RPG SFX (o ember também tem uma batida feita para o RPGuild).
+
+Feitos para o RPGuild: glass, neon e pearl.
